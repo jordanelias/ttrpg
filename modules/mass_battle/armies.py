@@ -82,7 +82,7 @@ def _centered_line_cols(specs, anchor_col, gap=DEPLOY_GAP):
             x += w + g
         return cols
 
-    lo_bound, hi_bound = 1, BATTLEFIELD_SIZE - 2          # keep a 1-cell margin inside [0, 49]
+    lo_bound, hi_bound = 1, BATTLEFIELD_SIZE - 2          # keep a 1-cell margin inside [0, BATTLEFIELD_SIZE - 1]
     cols = _place(gap)
     lo = min(c + s[0] for c, s in zip(cols, spans))
     hi = max(c + s[1] for c, s in zip(cols, spans))

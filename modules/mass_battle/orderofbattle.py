@@ -76,9 +76,9 @@ def formation_of(strategy: str) -> str:
 #: The FLOOR of the opening distance (was `_APPROACH_ROWS`, 3): what `opening_rows: auto` falls to when no missile arm out-ranges it, so two armies
 #: with no missiles start three rows apart as they always did. The row (`formations.<name>.opening_rows`) is the head where it is a whole number.
 APPROACH_ROWS = 3
-_A_FRONT_ROW = 27   # [canonical: ED-IN-0306 -- a deployment ASSUMPTION of this module, not canon; Jordan to correct]
+_A_FRONT_ROW = BATTLEFIELD_SIZE // 2 + 2   # [canonical: ED-IN-0306 -- a deployment ASSUMPTION of this module, not canon; Jordan to correct] two rows past the centre row, so a 3-row opening is centred on it (27 on the 51 field; B19.23 derives it from the field, as `stress.py --grid` did)
 _SIDE_DIR = {'A': -1, 'B': 1}
-_ANCHOR_COL = 25            # [canonical: armies.build_army's anchor_col default, ED-MB-0017] the field's centre column
+_ANCHOR_COL = BATTLEFIELD_SIZE // 2        # [canonical: ED-MB-0017] the field's centre column (25 on the 51 field, `armies.build_army`'s harness default; B19.23 derives it)
 _MIN_COL, _MAX_COL = 1, BATTLEFIELD_SIZE - 2    # keep a 1-cell margin, as `_centered_line_cols` does
 _MIN_ROW = 1                # and the same margin at the back of B's rearmost line: the cap of the `auto` opening distance
 

@@ -481,7 +481,7 @@ def test_opening_rows_auto_is_the_longest_missile_range_with_a_floor(monkeypatch
     assert _opening_between(plain, with_bows)[0] == 5, "bows on the defender's side only: not the bow's range[1]"
     assert _opening_between(with_bows, with_javelins)[0] == 6, "bows against javelins: not the longest range[1] of either side"
     assert _opening_between(with_slings, plain)[0] == 3, "a range shorter than the floor moved the opening below it"
-    _with_table(monkeypatch, arm_ranges=[('bow', (2, 40))], opening_rows='auto')
+    _with_table(monkeypatch, arm_ranges=[('bow', (2, BATTLEFIELD_SIZE))], opening_rows='auto')   # a bow out-ranging the whole field (B19.23: was 40, past the 51 field)
     gap, b_low, a_high = _opening_between(with_bows, plain)
-    assert 3 < gap < 40, f"a 40-cell bow was not capped to the field: {gap}"
+    assert 3 < gap < BATTLEFIELD_SIZE, f"a bow out-ranging the field was not capped to it: {gap}"
     assert b_low <= 1 and a_high <= BATTLEFIELD_SIZE - 2, f"the cap left room it could have used or went off the field: B from row {b_low}, A to row {a_high}"

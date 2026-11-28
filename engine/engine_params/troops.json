@@ -381,11 +381,11 @@
     "lull_recover": 30
   },
   "deployment": {
-    "cell_troops": 16,
-    "arm": "cap",
+    "cell_troops": 50,
+    "arm": "grid",
     "scale": {
-      "cell_m": 4,
-      "tick_s": 4,
+      "cell_m": 6,
+      "tick_s": 6,
       "bout_ticks": 18,
       "bout_minutes": 30
     },

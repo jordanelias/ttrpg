@@ -136,19 +136,20 @@ fatigue:
   lull_recover: 30         # BETWEEN_TURN_STAMINA_RECOVERY (orchestration.py), per lull (today)
 
 # How a body of troops is laid into cells at deployment (B19.17; `orderofbattle.cells_for` is the one function, three callers: an order of
-# battle's units and the two headcount constructors). A cell is the ground sixteen men stand in close order on, about four metres square.
-#   cell_troops   the troops a cell holds at deployment. SEED: the tier table's density at 400 troops (25 cells). `width` = the body's troops
-#                 over (depth x cell_troops), at least 1, unless the unit row names one
-#   arm           `cap`: today's packing (the densest a cell may be, `cell_cap`), the control arm; `grid`: the width x depth grid above
+# battle's units and the two headcount constructors). A cell is the ground fifty men stand in close order on, about six metres square.
+#   cell_troops   the troops a cell holds at deployment. B19.23 (user ruling: "It should be like 50"; "a cell can hold like 50-150"): 50, the
+#                 low end of that band (was 16, the tier table's density at 400 troops). `width` = the body's troops over (depth x cell_troops),
+#                 at least 1, unless the unit row names one. The field (`config.BATTLEFIELD_SIZE`) is sized so the widest season line fits at it
+#   arm           `cap`: the old packing (the densest a cell may be, `cell_cap`), the control arm; `grid`: the width x depth grid above
 #   scale         (B19.20) what the numbers stand for. Read by the report; by NO resolver. The 50 m tile and 5-minute turn are not adopted.
 #   max_bouts     (B19.20) the bouts a battle may run. 1 is today's field, the control; the seed for the flip is 6 (B19.22: read into `MassBattleInput.max_bouts`)
 deployment:
-  cell_troops: 16
-  arm: cap
+  cell_troops: 50
+  arm: grid
   scale:
-    cell_m: 4              # 16 men at about 3 ft of front and of depth each: four files by four ranks (MV F1)
-    tick_s: 4              # one cell at an ordinary marching pace (MV M3; snippet tier: a seed)
-    bout_ticks: 18         # a bout is one clash, about seventy seconds. States `config.ROUTE_BUDGET_TICKS` (3 x TICKS_PER_PHASE); that constant is the head, nothing here reads it
+    cell_m: 6              # 50 men at about 3 ft of front and of depth each: some seven files by seven ranks, 6.4 m, rounded as the 16-man cell's 3.7 m was to 4 (MV F1)
+    tick_s: 6              # one cell at an ordinary marching pace, about a metre a second as the 4 m / 4 s cell had it (MV M3; snippet tier: a seed)
+    bout_ticks: 18         # a bout is one clash, about two minutes (18 x 6 s). States `config.ROUTE_BUDGET_TICKS` (3 x TICKS_PER_PHASE); that constant is the head, nothing here reads it
     bout_minutes: 30       # a bout and the stand-off before the next, as the report tells it
   max_bouts: 1
 

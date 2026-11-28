@@ -148,12 +148,19 @@ MB_CONVERGENCE_NORM = DEFAULT.MB_CONVERGENCE_NORM
 # [JUSTIFIED: magnitude inherited from the prior baseline; the underlying scale is admitted band-fitting
 #  (orchestration.py header v12 note #4: "moved R1 from 69% to 35%, into 30-50% band") — Tier-3 debt.]
 VOLLEY_LETHALITY_SCALE = 3  # [JUSTIFIED: == the value the prior per-target formula produced at the gauge baseline (disc 5 / cmd 4 / dr 1), so the armour inversion is removed without re-tuning ranged lethality; the underlying scale is admitted band-fitting (ED-MB-0041 Tier-3 debt)]
-BATTLEFIELD_SIZE = 51  # [canonical: designs/provincial/mass_battle_v30.md §A.3b — "engine rescaled; config.py is leading canon" for battlefield geometry]
-# [ED-MB-0055, Jordan directive 2026-07-29] 51: an ODD field has a true centre column and a true centre
-# row, so a mirror matchup is exactly symmetric instead of half-cell biased, and the deployment budget
-# divides cleanly: 5 free rows behind B + 13 (B) + 15 approach + 13 (A) + 5 behind A = 51. The 5-row
-# margins are the tactical pull-back room a formation needs to have anywhere to go but forward; the
-# 15-row approach is what makes an approach phase visible at all.
+BATTLEFIELD_SIZE = 387  # [JUSTIFIED: B19.23, user ruling "larger battlefield": the least ODD field the widest season-built line fits at `deployment.cell_troops` 50 on the grid arm; arithmetic below]
+# [B19.23] THE ONE OWNER OF THE FIELD'S SIZE; the season's deployment centre (`orderofbattle._ANCHOR_COL`, `_A_FRONT_ROW`) and
+# `ORDER_OBEY['signal_reach']` are derived from it. The widest line a season builds is its heaviest side's headcount line: the
+# realm's heaviest faction levies weight 38 (`engine/season/cohorts.yaml`, read through `cohorts_raisable`; 38,000 troops at
+# `under_arms_cap`), which `massbattle._cut` makes 4 units of 9,500 (`MAX_TROOPS_PER_UNIT`), each light_infantry 2 deep, so
+# round(9500 / (2 x 50)) = 95 files: 4 x 95 + 3 deploy gaps = 383 columns, centred on the centre column with the 1-cell margin
+# `_centered_line_cols` keeps (-192 / +190 of it), so the centre is at least 193 and the field 2 x 193 + 1 = 387. Rows are not
+# the bound: two lines 2 to 4 deep at the opening distance stand within 7 rows of the centre. The size costs nothing per field
+# (nothing allocates an N x N array; a field at 1001 times the same as at 387): the cost is the cell count, `cell_troops`'.
+# A body wider than this still fails loudly (`Unit.__post_init__`), and a line wider degrades as `_centered_line_cols` says.
+# [ED-MB-0055, Jordan directive 2026-07-29] ODD: an odd field has a true centre column and a true centre row, so a mirror
+# matchup is exactly symmetric instead of half-cell biased. (Was 51: 5 free rows behind B + 13 (B) + 15 approach + 13 (A) +
+# 5 behind A, a budget for the 50-grid harness armies; the harness still deploys at `SIDE_A_START_ROW`/`SIDE_B_START_ROW`.)
 UNIT_GRID_SIZE = 30  # [canonical: designs/provincial/mass_battle_v30.md §A.3b — "engine rescaled; config.py is leading canon" for battlefield geometry]
 BUFFER_CELLS = 10
 SIDE_A_START_ROW = 34  # step-2 rescale to fit 10k (50-grid)  # [canonical: designs/provincial/mass_battle_v30.md §A.3b — SIDE_A_START_ROW=34/SIDE_B_START_ROW=15 named explicitly in the rescale note]
@@ -585,7 +592,7 @@ ORDER_OBEY = {
     'in_contact': 0,
     'reach': 13,
     'distance': 1,
-    'signal_reach': 51,
+    'signal_reach': BATTLEFIELD_SIZE,   # [B19.23] the field, derived: was the literal 51
 }
 
 
