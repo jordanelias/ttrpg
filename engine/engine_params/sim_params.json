@@ -51414,7 +51414,7 @@
         },
         "formations": {
           "line": {
-            "opening_rows": 3,
+            "opening_rows": "auto",
             "frontage": "centre",
             "posts": {
               "centre": {
@@ -51448,7 +51448,7 @@
             }
           },
           "envelopment": {
-            "opening_rows": 3,
+            "opening_rows": "auto",
             "frontage": "centre",
             "posts": {
               "centre": {
@@ -51479,7 +51479,7 @@
             }
           },
           "refused_flank": {
-            "opening_rows": 3,
+            "opening_rows": "auto",
             "frontage": "whole",
             "posts": {
               "centre": {

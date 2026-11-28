@@ -158,7 +158,7 @@ deployment:
 # a unit stands at a POST of it, `post` on the unit row, else the one `default_post` gives its class.
 #   opening_rows  the clear rows between the two armies' foremost faces at the start (the MB "opening distance"; was `_APPROACH_ROWS`): a whole
 #                 number, or `auto` (B19.21): the longest `range[1]` among the missile arms on either side, capped so both lines fit the field,
-#                 floor 3 (`orderofbattle.APPROACH_ROWS`). Every row is `3` at the control, so no field reads `auto` yet
+#                 floor 3 (`orderofbattle.APPROACH_ROWS`). Every row ships `auto` (B19.25; `3` is the control, and the revert)
 #   frontage      `centre`: the centre line is centred alone and the side posts stand outside it; `whole`: it is centred with the side posts
 #   posts         name -> where it stands:
 #     rank_line   which line behind the first (0 the first); a line stands one clear row behind the depth of the line in front of it
@@ -168,8 +168,8 @@ deployment:
 #     gap         optional, the empty columns between the post and what it stands beside, instead of the `across` term's own
 #   default_post  class (`melee`, `ranged`, `mounted`) -> a post, or a list of posts the units of that class take in turn
 formations:
-  line:                       # today's rule, transcribed: the control
-    opening_rows: 3           # [ASSUMPTION; medium; Jordan to correct] the smallest gap measured to join every melee type in one turn
+  line:                       # today's rule, transcribed
+    opening_rows: auto        # [ASSUMPTION; medium; Jordan to correct] the smallest gap measured to join every melee type in one turn
     frontage: centre
     posts:
       centre:  {rank_line: 0, across: centre}
@@ -179,7 +179,7 @@ formations:
       reserve: {rank_line: 2, across: centre}
     default_post: {melee: centre, ranged: rear, mounted: [left, right]}   # alternating, as now
   envelopment:                # the harness's `build_envelopment` (the Cannae pattern): the centre bowed forward, the wings wide of it. The wings' hold-then-wheel is a standing order, not a row.
-    opening_rows: 3
+    opening_rows: auto
     frontage: centre
     posts:
       centre: {rank_line: 0, across: centre, forward: 2}   # the apex, two rows forward of the flank line
@@ -188,7 +188,7 @@ formations:
       right:  {rank_line: 0, across: wide_right}
     default_post: {melee: centre, ranged: rear, mounted: [left, right]}
   refused_flank:              # the harness's `build_refused_flank` (Leuctra): the strong wing at the front, the refused wing beside it and echeloned back
-    opening_rows: 3
+    opening_rows: auto
     frontage: whole
     posts:
       centre: {rank_line: 0, across: centre}

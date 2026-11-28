@@ -324,7 +324,7 @@ def _volleys_before_contact(oob_a, oob_b, n, first):
 
 def test_bows_shoot_before_contact(monkeypatch):
     """CLASS game-state, lane mass_battle. Bows at their stated [2, 40] against foot, n 200: volley events before the first contact are above
-    zero in every field, and above the control's (gate 2). THE CONTROL IS THE SAME 200 SEEDS on the shipped data ([2, 8], three rows apart).
+    zero in every field, and above the control's (gate 2). THE CONTROL IS THE SAME 200 SEEDS with the control world pinned in-process (bow [2, 8], three rows apart).
     The stated world is the flipped one: `opening_rows: auto` too (B19.24 and B19.25 flip the two, and the opening is what puts the bows out of
     reach of the enemy at the start). DEVIATION FROM THE GATE'S TEXT, measured: the gate says the control's bows shoot 'at most two ticks'
     worth' before contact; the tree's control fires FOUR (the archers stand seven cells from the enemy line from the first tick, inside
@@ -333,6 +333,7 @@ def test_bows_shoot_before_contact(monkeypatch):
     bows = OrderOfBattle((UnitRow('wall', 'heavy_infantry', 300), UnitRow('bows', 'archers', 200)))
     foot = OrderOfBattle((UnitRow('wall', 'heavy_infantry', 500),))
     n = 200
+    _with_arm_ranges(monkeypatch, opening_rows=3, bow=(2, 8))     # the control world, pinned: the shipped data has been the stated world since B19.25
     control = _volleys_before_contact(bows, foot, n, 7_000)
     _with_arm_ranges(monkeypatch, opening_rows='auto', bow=(2, 40))
     stated = _volleys_before_contact(bows, foot, n, 7_000)
