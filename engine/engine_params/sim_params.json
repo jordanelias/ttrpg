@@ -51165,7 +51165,7 @@
             "sidearm": "dagger",
             "range": [
               2,
-              8
+              40
             ],
             "range_stated": [
               2,
@@ -51181,7 +51181,7 @@
             "sidearm": "dagger",
             "range": [
               2,
-              8
+              40
             ],
             "range_stated": [
               2,
@@ -51212,8 +51212,8 @@
             "duel_key_status": "none",
             "sidearm": "dagger",
             "range": [
-              2,
-              8
+              1,
+              6
             ],
             "range_stated": [
               1,

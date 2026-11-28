@@ -67,10 +67,10 @@ arms:
   spear:       {class: pole,                   duel_key: spear,   duel_key_status: exact}   # mass from personal combat's export (its key `spear`)
   arming:      {class: non_pole,               duel_key: arming,  duel_key_status: exact}   # mass from personal combat's export (its key `arming`)
   pike:        {class: pike,     mass_kg: 3.5, duel_key: spear,   duel_key_status: proxy}
-  bow:         {class: missile,  mass_kg: 2.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 40], volleys: 10}
-  crossbow:    {class: missile,  mass_kg: 4.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 40], volleys: 10}
+  bow:         {class: missile,  mass_kg: 2.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}
+  crossbow:    {class: missile,  mass_kg: 4.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}
   sling:       {class: missile,  mass_kg: 0.8, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}
-  javelin:     {class: missile,  mass_kg: 2.5, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [1, 6], volleys: 10}
+  javelin:     {class: missile,  mass_kg: 2.5, duel_key: null, duel_key_status: none, sidearm: dagger, range: [1, 6], range_stated: [1, 6], volleys: 10}
   siege:       {class: missile,  mass_kg: 0.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}   # crew-served: not carried
 
 # A missile arm's volley (B19.21; `table.volley_range`, `table.volleys_of`, read by `core/volley.py`, `hierarchy/units.py`, `armies.py`):
