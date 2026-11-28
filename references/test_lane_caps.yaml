@@ -83,6 +83,15 @@ lanes:
         added: 1
         behaviour: "test_go07_canonical_digest.py (B12b close, the life save): a game saved from the shipped realm (built under REALM_FIXTURES, the supply arm on) resumes through scenarios.resume without the client naming its fixtures, where it came back SnapshotRefused(fixtures_digest) before; the control is that decode under other fixtures still refuses."
 
+      - batch: B21d-fa-arc
+        added: 20
+        behaviour: "test_cr88_duty_of_office.py: an office-holder forms no opponent-rule verb on his own faction's head or officers until his grievance (distinct deeds, firmed by origin, never a build-time stance) exceeds the band; the exemption follows the seat the act is exercised through and only down the chain; the accept price follows the station of his office and is waived only for a peer enemy; a condemned deed done to what he holds weighs as done to himself; the dispute reads a wrong held and not a net sum"
+      - batch: B21d-fa-arc
+        added: 14
+        behaviour: "test_cr89_clocks.py: Church Influence and Turmoil fold from attributed Events of named kinds, clamp at cap and range, count an Event once however many claims report it (a found claim included) and not an Event no act caused; a person believes the share of Events he holds claims of; sittings that dispose of nothing and the breakdown conjunction read from the log; each of the seven trigger switches moves its term only when on, and a declare trigger opens a mandatory question and decides nothing"
+      - batch: B21d-fa-arc
+        added: 1
+        behaviour: "test_cr90_clock_marks.py: reading the clock marks (the clocks instrument) moves no content hash"
       - {batch: B21c-fa-seats, added: 5, behaviour: "a witness of a ladder-post holder's act holds that post in its marks where the ladder shows livery and none where it does not; rank reads the sign of the teller's ordinal against the hearer's on one scale (a post ladder or the title ordinal) and never across the two"}
       - {batch: B21c-fa-seats, added: 8, behaviour: "a vacant elected seat is filled by its faction's bench through determine and refused for a non-faction candidate, a judge outside the faction, a held seat, a second-faction commit or a banned candidate; an uncommitted bench carries less often than a committed one; a contested succession seats a rival and declines once the heir has claimed"}
       - {batch: B21c-fa-seats, added: 7, behaviour: "a nominee is confirmed by a second seat only on a resolution a determine through another seat minted, a failed nomination mints nothing, a nominated vacancy is offered only to a holder of its resolution, and a petition naming no seat is not docked under a seat or Record row"}

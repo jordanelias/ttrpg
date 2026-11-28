@@ -77,6 +77,9 @@ suites:
     - cr36_nomination
     - cr37_deposition
     - cr86_realm_structure
+    - cr88_duty_of_office
+    - cr89_clocks
+    - cr90_clock_marks
     - dispatch_sends
     - fa_decree_binds
     - fa_dismissal
