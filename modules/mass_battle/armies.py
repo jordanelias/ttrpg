@@ -6,10 +6,9 @@ per-subunit spec dicts (`build_army`), with the frontage-aware deployment geomet
 and a module may not reach into `systems/` (the harness and workbench tree), so this module is its one owner
 (`systems/mass_battle/sim/engine.py` re-imports every name below)."""
 from modules.mass_battle.config import BATTLEFIELD_SIZE, ROLE_SPEC, SIDE_A_START_ROW, SIDE_B_START_ROW
-from modules.mass_battle.core.exchange import clamp_command
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.registry import default_role_for, role_allowed, roles_for, unit_type_for
-from modules.mass_battle.hierarchy.units import Officer, Unit, Army
+from modules.mass_battle.hierarchy.units import Officer, Unit, Army, link_span
 from modules.mass_battle.geometry import CELL_PATTERN_FN, footprint_for
 
 __all__ = ['UNIT_CAP', 'DEPLOY_GAP', 'ENVELOP_WING_GAP', 'REFUSE_ECHELON', '_spec_span',
@@ -153,8 +152,8 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
 
     officers: [A3, ED-MB-0067 Part A / ED-MB-0073] Default () — a spec that omits 'officer' counts as a
     direct report, so `direct == len(specs)` below. When given, a list of Officer specs (dicts,
-    e.g. {'name': 'Aulus', 'command': 5}, or {'name':..., 'charisma':..., 'cognition':...} to derive
-    Command the ED-899 way) or Officer instances. A subunit spec may then carry an 'officer': NAME
+    e.g. {'name': 'Aulus', 'command': 5}, or {'name':..., 'record': <CommandRecord>} for the span value of
+    its score, `config.command_span`) or Officer instances. A subunit spec may then carry an 'officer': NAME
     key naming which officer commands it (omitted = a direct report to the general, same as today).
     This is ED-1090's own queued reconciliation: Command clamps 1..7, so fielding more than Command
     (up to the hard ceiling UNIT_CAP=11) "implies a future Command-exceeding mechanism (e.g.
@@ -206,7 +205,7 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
                               f"(known: {sorted(by_name)})")
         counts[oname] = counts.get(oname, 0) + 1
     for oname, n in counts.items():
-        cap = by_name[oname].command
+        cap = by_name[oname].command   # the officer's span (`Officer.command`: `link_span` of its record)
         if n > cap:
             raise ValueError(f"build_army: officer {oname!r} commands {n} units, exceeding "
                               f"their own Command {cap} (C5, ED-MB-0067 Part C: max commanded "
@@ -219,7 +218,7 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
                           f"({len(counts)} officers + {direct} un-officered units) exceeds the "
                           f"videogame cap of {UNIT_CAP} (ED-1090; mass_battle_v30.md §A.5)")
     if officer_objs:
-        clamped_command = clamp_command(command)
+        clamped_command = link_span(commander, command)   # the commander's span (27A-5)
         if general_direct > clamped_command:
             raise ValueError(f"build_army: general commands {general_direct} direct reports "
                               f"({len(counts)} officers + {direct} un-officered units), exceeding "

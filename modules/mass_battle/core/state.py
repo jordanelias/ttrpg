@@ -86,7 +86,7 @@ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
             if frac < 0.25: loss += 1.0    # Size < 25% max -> -1 additional
             if u.disordered: loss += 1.0       # unit formation-disordered pressure (kept unit-scoped for byte-exactness)
             if column_exhausted(u, atom) and atom.eff_discipline > 0 and u.command > 0:
-                loss += 1.0 / (atom.eff_discipline * u.command)   # per-subunit exhaustion pressure, read off the column ledger
+                loss += 1.0 / (atom.eff_discipline * u.span(atom))   # per-subunit exhaustion pressure, read off the column ledger; the divisor is the covering link's span (27A-5)
             # [ED-MB-0024, DG-2 §2.2 EMERGENT auto-entry] When the casualty-fraction trigger pushes a
             # disciplined subunit (eff_discipline >= D_YIELD, parent command > 0) toward the rout cliff, it
             # ENTERS `yielding` -- it starts giving ground in good order rather than only eroding. Sets the

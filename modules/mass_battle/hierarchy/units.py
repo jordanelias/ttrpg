@@ -1,7 +1,7 @@
 """modules.mass_battle.hierarchy.units — Unit and Army dataclasses (the army/unit hierarchy).
 Stage-1 behaviour-frozen extract from orchestration.py. The DATA model + the per-object geometry/
 movement/state methods. Depends only on LOWER layers — config, geometry (_oriented/footprint_for/
-cell_speed/octagon), core.exchange (derive_command),
+cell_speed/octagon), core.exchange (clamp_command),
 troop_types.registry (stats_for), percell (build_column_grid) — and never imports orchestration
 (no cycle). Re-imported by orchestration via star-import so every Unit(...)/Army(...) call site
 is unchanged. [canonical: mass_battle_v30.md §A.3b/§A.4; derived_stats unit composition]"""
@@ -100,7 +100,7 @@ def unit_lures(unit):
                                         for k in getattr(a, 'instructions', ()))
 
 
-__all__ = ['Unit', 'Army', 'Order', 'Officer', 'clamp_command', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'CONTACT_REACH', 'COL_WIDTH',
+__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'CONTACT_REACH', 'COL_WIDTH',
            'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT',
            'MB_ROLE_INSTRUCTIONS', 'ROLE_INSTRUCTION_PRIMITIVES', 'unit_lures',
            'CELL_RADIUS', 'standoff_from_reach', 'standoff', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
@@ -2427,11 +2427,18 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
 # [A3, ED-MB-0067 Part A / ED-MB-0073] ED-1090 (2026-07-02): "the ratified Command formula clamps to 1..7, so
 # reaching [more than Command] commanded sub-units implies a future Command-exceeding mechanism (e.g.
 # subordinate officers/lieutenancy)".
-# An Officer holds its own Command, derived the SAME way a general's is (`derive_command`, ED-899) --
-# no second formula for the same quantity one echelon down. C5 (ED-MB-0067 Part C, ruled 2026-09-25,
+# An Officer holds its own span value, read the SAME way a commander's is (`link_span`, 27_MB_A section 6) --
+# no second table for the same quantity one echelon down. C5 (ED-MB-0067 Part C, ruled 2026-09-25,
 # "one ladder... including the new officer post") is why: an officer's own span-of-control follows
 # the identical "max commanded = Command" rule as the general's, not the concept's separate
 # '3 + Cmd' ladder.
+
+def link_span(record, fallback):
+    """The span value (an integer 1 to 7) of one command link: `config.command_span` of its `CommandRecord`'s score (27A-2's one
+    table), or, with no record, the integer the army was built with, clamped (`COMMAND_DEFAULT` in every field the season builds).
+    The one place a link's span is read: an `Officer`, an `Army` and `build_army`'s span check all ask it."""
+    return command_span(record.score) if record is not None else clamp_command(fallback)
+
 
 @dataclass
 class Officer:
@@ -2439,22 +2446,17 @@ class Officer:
     general's own span-of-control counts OFFICERS rather than every Unit directly (build_army's
     `officers=`/per-spec `'officer'` param does the counting; this class only holds the stat).
 
-    command defaults to 4 (tier-3 baseline) — the SAME default `build_army`'s own `command` parameter
+    command defaults to `COMMAND_DEFAULT` (the tier-3 baseline) -- the SAME default `build_army`'s own `command` parameter
     already uses for a general with no explicit stats; deliberately not a new "quality tier" table
-    invented for this one post (Part A's own text: "a default by quality tier" -- reusing the
-    existing tier-3 baseline everywhere else in this file, rather than fabricating tier-specific
-    numbers nothing has ruled)."""
+    invented for this one post. `record` is the officer's `CommandRecord`: with one, `command` is its span value
+    (`link_span`), whatever integer was given."""
     name: str
-    command: int = 4  # [canonical: sim_mb_06_v9_historical_spec.md — T3 baseline P4/C4/D5/M6, same as build_army/build_unit's own command=4 default]
-    charisma: Optional[int] = None
-    cognition: Optional[int] = None
+    command: int = COMMAND_DEFAULT
+    record: Optional[object] = field(default=None, repr=False)
 
     def __post_init__(self):
-        if COMMAND_SIGMA_ENABLED and self.charisma is not None and self.cognition is not None:
-            self.command = derive_command(self.charisma, self.cognition)
-        # SHARED clamp (core/exchange.clamp_command): one 1-7 clamp for Army's and Officer's `command` alike (see
-        # clamp_command's own docstring).
-        self.command = clamp_command(self.command)
+        # ONE clamp and one table (`link_span`): the record's span, else the given integer clamped.
+        self.command = link_span(self.record, self.command)
 
 
 # ─── UNIT ────────────────────────────────────────────────────────────────────
@@ -2499,9 +2501,6 @@ class Army:
     speed: str = "Standard"  # "Slow" | "Standard" | "Fast"
     # [A6, ED-MB-0067 Part A] Army-level volley pool -- the inherited-else-own target every unseeded (volleys=None) Unit's eff_volleys reads.
     volleys: float = MB_VOLLEYS_START
-    # Jordan directive 2026-06-02: if both provided, Command is DERIVED (Cha primary + Cog secondary).
-    charisma: int = None
-    cognition: int = None
     # [A4, ED-MB-0067 Part A -- squad-engagement synthesis, "go-codes"] Names added here (e.g.
     # `unit.fired_signals.add('advance')`, or an order's own 'fire_signal' behavior key -- see
     # check_orders) make every pending order on any of this Army's units whose trigger is
@@ -2543,15 +2542,17 @@ class Army:
     obey_pool_floor: int = 0
     obey_task: float = 0.0
 
+    def span(self, atom=None):
+        """The span value (1 to 7) of the link that covers `atom`: its officer's, else the commander's (27_MB_A section 6), read from the
+        record by `link_span`; with neither, the integer this army was built with. `atom` None is the commander's alone (an army-wide read)."""
+        officer = getattr(atom, 'officer_record', None)
+        return link_span(officer if officer is not None else self.commander, self.command)
+
     def __post_init__(self):
-        # [canonical: Jordan directive 2026-06-02] Command DERIVED from Charisma (primary) +
-        # Cognition (secondary) when both supplied; else the explicit command stat is used.
-        if COMMAND_SIGMA_ENABLED and self.charisma is not None and self.cognition is not None:
-            self.command = derive_command(self.charisma, self.cognition)
         total = sum(a.troop_count for a in self.units)
         self.size = max(1, total // TROOPS_PER_SIZE)
         self.size_max = self.size
-        self.h_per_size = max(1, min(self.discipline, self.command) + self.dr)
+        self.h_per_size = max(1, min(self.discipline, self.span()) + self.dr)
         # v19: HP = TroopCount = Size × BLOCK_SIZE. Bottom-up: damage = soldier casualties.
         # [canonical: derived_stats architecture — "TroopCount = Size × block_size"]
         self.hp_max = float(total)   # step 1: hp_max = actual troops = Sum(cell troops); emergent from cells

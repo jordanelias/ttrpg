@@ -17,7 +17,7 @@ from modules.mass_battle.resolution import trace_event   # the module's one trac
 from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, net_boost, pool_of, roll_net_continuous  # the one sampler, boost and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource
 
-__all__ = ['check_orders', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
+__all__ = ['command_roll', 'check_orders', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
 
 
 def _visible_enemy_cells(sub, enemy_cells):
@@ -133,8 +133,23 @@ def _obey_terms(order, roller, sub, army, enemy_cells):
                 + (spec['unsteady'] if sub.eff_discipline <= 1 else 0)
                 + (spec['in_contact'] if spec['in_contact'] and _in_contact(sub, enemy_cells) else 0))
     # A-25 [ASSUMPTION as the source marks it]: a body with Discipline 4 or more raises its roller by a `minor` level.
-    levels = roller.levels + (LEVEL_SIGMA['minor'] if sub.eff_discipline >= 4 else 0.0)
-    return pool_of(roller.score, roller.addends, army.obey_pool_add, army.obey_pool_floor), levels, obstacle
+    pool, levels = pool_terms(roller, army, LEVEL_SIGMA['minor'] if sub.eff_discipline >= 4 else 0.0)
+    return pool, levels, obstacle
+
+
+def pool_terms(roller, army, extra_levels=0.0):
+    """`(pool, levels)` of one command roll by `roller`, a `CommandRecord` (or `_DEFAULT_ROLLER`), on the field's inputs: the pool rule
+    `max(pool_floor, score + addends + pool_add)` through `sigma_leverage.pool_of`, and the record's signed levels plus `extra_levels`. The one
+    place a commander's or officer's skill becomes dice: `obey`, the recall, the feint's recognition and the rally read it (27_MB_A section 6)."""
+    return pool_of(roller.score, roller.addends, army.obey_pool_add, army.obey_pool_floor), roller.levels + extra_levels
+
+
+def command_roll(army, step):
+    """One roll by `army`'s commander (`_DEFAULT_ROLLER`, the record `COMMAND_DEFAULT` reads, when it has none) against the obstacle
+    `army.obey_task + step`, on the one sampler and the module's draw stream: `(net, obstacle)`; the caller grades it by
+    `degree_from_net` and traces it. With no record, `obey_task` 0.0 and no pool addition this is `roll_pool(COMMAND_DEFAULT)`."""
+    pool, levels = pool_terms(army.commander if army.commander is not None else _DEFAULT_ROLLER, army)
+    return roll_net_continuous(pool, rng=rngsource.get()) + net_boost(levels, pool), army.obey_task + step
 
 
 def _roller_for(army, sub, source):

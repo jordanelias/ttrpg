@@ -73,7 +73,6 @@ MECHANICS = {
     "between_turn_recovery":{"fn":"between_turn_recovery","toggle":None,       "source":"mass_battle_v30 §A.13", "status":"WIRED"},
     # attrition substrate (P-L) + command-only resolution (canon-structure, ED-899)
     "lanchester_attrition":{"fn":"engaged_files",       "toggle":None,"source":"the contact draw's frontage in men, each contact cell at 1/m of its pairs (B19.12, MBA-04 step 3)", "status":"WIRED"},
-    "command_derivation": {"fn":"derive_command",       "toggle":"COMMAND_SIGMA_ENABLED","source":"ED-899 — Command = f(Charisma primary, Cognition secondary)", "status":"WIRED"},
 }
 
 def mechanics_selftest():

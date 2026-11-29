@@ -380,7 +380,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
                     continue
                 _sdisc = u.agg_discipline()
                 if _sdisc > 0 and u.command > 0 and not discipline_check_cascade(u):
-                    u.cascade_morale_hit(_dmg / (_sdisc * u.command))
+                    u.cascade_morale_hit(_dmg / (_sdisc * u.span()))   # the commander's span: the hit is army-wide (27A-5)
 
         # Rout check AFTER both erosions applied — per-subunit, then derive the unit rout
         # [ED-MB-0041 Tier-2] The two rout triggers share one clock: morale collapse and the annihilation

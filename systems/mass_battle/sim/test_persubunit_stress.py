@@ -5,7 +5,7 @@ broken sections, deep over-erosion, stat-spread mixes, the typed constructor) �
 multi-subunit behaviour the single-subunit byte-exact gauge (bat.py) does NOT cover.
 Byte-exactness of the homogeneous gauge is asserted separately by bat.py (its DIGEST line).
 
-Run:  PER_CELL=1 LANCHESTER_ENABLED=1 COMMAND_SIGMA_ENABLED=1 MB_BRACE_ENABLED=1 \
+Run:  PER_CELL=1 LANCHESTER_ENABLED=1 MB_BRACE_ENABLED=1 \
       python3 systems/mass_battle/sim/test_persubunit_stress.py
 Exit 0 = all pass.  [canonical: designs/provincial/mass_battle_v30.md §A.4, §A.12, §B.2]
 """
@@ -18,7 +18,7 @@ from systems.mass_battle.sim import variant  # noqa: E402
 # [B17.12] the four switches this script runs under (all on, the shipped values) stated as a config, over any variable its
 # caller exported; the engine reads no process variable.
 variant.install(variant.cfg_from_environ(os.environ, base=dataclasses.replace(
-    variant.DEFAULT, PER_CELL=True, LANCHESTER_ENABLED=True, COMMAND_SIGMA_ENABLED=True, MB_BRACE_ENABLED=True)))
+    variant.DEFAULT, PER_CELL=True, LANCHESTER_ENABLED=True, MB_BRACE_ENABLED=True)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/sim')
 # allow direct in-package run too:
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

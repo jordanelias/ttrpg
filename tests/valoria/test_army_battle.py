@@ -230,7 +230,7 @@ def test_draw_trace_names_each_draw_site_that_fired(monkeypatch):
     monkeypatch.setitem(mb_config.ORDER_OBEY, "arm", "on")
     monkeypatch.setattr(orch, "MB_FEIGNED_RETREAT", True)
     pursuer = SimpleNamespace(name="chasers", faction="B", speed="Fast", routed=False, disordered=False, power=2, command=4,
-                              discipline=4, overextended=False)
+                              discipline=4, overextended=False, commander=None, obey_pool_add=0, obey_pool_floor=0, obey_task=0.0)
     routing = SimpleNamespace(name="fleers", faction="A", speed="Slow", routed=True, dr=0, feigned=True)
 
     def fire():

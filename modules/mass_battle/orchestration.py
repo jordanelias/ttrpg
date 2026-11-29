@@ -1073,22 +1073,23 @@ def may_pursue(atom):
 
 
 def recall_check(pursuer):
-    """General attempts to recall pursuing unit. Command Ob 2.
-    Returns True if recalled (pursuit stops).
-    [canonical: designs/provincial/mass_battle_v30.md §A.12]"""
-    net = roll_pool(pursuer.command)
-    trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='recall', band=degree_label(net, RECALL_OB))
-    return net >= RECALL_OB
+    """The pursuing side's commander attempts to recall a pursuing unit: his pool (`contact.command_roll`, `obey`'s pool rule on his
+    record; `COMMAND_DEFAULT` with none) against `obey.task + RECALL_OB`, recalled on Success or better. Returns True if recalled
+    (pursuit stops). [27A-5; was a pool of the side's `command` integer against Ob 2; canonical: mass_battle_v30.md §A.12]"""
+    net, obstacle = command_roll(pursuer, RECALL_OB)
+    band = degree_from_net(net, obstacle)
+    trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='recall', band=degree_label(net, obstacle))
+    return band in (Degree.OVERWHELMING, Degree.SUCCESS)
 
 
 def feigned_retreat_recognized(pursuer):
-    """Pursuing-side general rolls Command d10s vs Ob 2 to RECOGNISE a Feigned Retreat as a feint.
-    Returns True if recognised — the feint has no effect and pursuit proceeds normally.
-    [canonical: mass_battle_v30.md §A.12 Clarification — "d10s equal to the opposing general's
-     Command against Ob 2 to recognise the Feigned Retreat as a feint"]"""
-    net = roll_pool(pursuer.command)
-    trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='feint', band=degree_label(net, FEIGNED_RECOGNIZE_OB))
-    return net >= FEIGNED_RECOGNIZE_OB
+    """The pursuing side's commander rolls to RECOGNISE a Feigned Retreat as a feint: his pool (`contact.command_roll`) against
+    `obey.task + FEIGNED_RECOGNIZE_OB`, recognised on Success or better. Returns True if recognised: the feint has no effect and
+    pursuit proceeds normally. [27A-5; was a pool of the side's `command` integer against Ob 2; canonical: mass_battle_v30.md §A.12 Clarification]"""
+    net, obstacle = command_roll(pursuer, FEIGNED_RECOGNIZE_OB)
+    band = degree_from_net(net, obstacle)
+    trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='feint', band=degree_label(net, obstacle))
+    return band in (Degree.OVERWHELMING, Degree.SUCCESS)
 
 
 def feigned_retreat_check(pursuer):
@@ -1146,4 +1147,4 @@ def discipline_check_cascade(unit):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'derive_command', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_apply', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_apply', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']

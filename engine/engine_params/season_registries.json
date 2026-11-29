@@ -2424,7 +2424,8 @@
               "faction",
               "strategy",
               "trained",
-              "units"
+              "units",
+              "commander_post"
             ],
             "challenge": [
               "terms",

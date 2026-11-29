@@ -57,8 +57,6 @@ _NON_SOURCE_PINS = {'PYTHONHASHSEED'}
 # unpinned fails that test until someone classifies it deliberately (§0.1 #5; the
 # missing direction the A1b critic pass named B1).
 _KNOWN_INERT = {
-    # derive_command needs charisma/cognition the battery never sets:
-    'COMMAND_SIGMA_ENABLED', 'CMD_CHA_WEIGHT', 'CMD_COG_WEIGHT',
     # needs an explicit order/target the battery never issues:
     'MB_VOLLEY_TARGETING',
     # [MEASURED-INERT 2026-07-30, ED-MB-0061] needs yielding=True, which the battery never orders.
@@ -200,7 +198,7 @@ def test_no_unclassified_env_reads():
     # and the inert list must not rot: every member is still a field of the config
     ghost = {n for n in _KNOWN_INERT if n not in defaults}
     assert not ghost, f"_KNOWN_INERT members that are no longer config fields (rot): {sorted(ghost)}"
-    assert len(defaults) >= 82 and _KNOWN_INERT <= set(defaults)     # the sweep is not vacuous
+    assert len(defaults) >= 79 and _KNOWN_INERT <= set(defaults)     # the sweep is not vacuous
 
 
 def test_the_engine_reads_no_process_variable():
@@ -244,7 +242,7 @@ def test_an_exported_variable_moves_no_constant():
     assert read == shipped
     seen = variant.cfg_from_environ(flipped)
     moved = [f.name for f in fields(config.EngineConfig) if getattr(seen, f.name) != shipped[f.name]]
-    assert len(moved) == len(shipped) >= 82, "the control: the variant reader takes every variable"
+    assert len(moved) == len(shipped) >= 79, "the control: the variant reader takes every variable"
 
 
 def test_mode_selectors_cover_every_out_of_budget_golden_mode():
@@ -305,8 +303,7 @@ def test_known_inert_reasons_are_not_self_referential():
     src = open(os.path.abspath(__file__), encoding='utf-8').read()
     defaults = _source_defaults()
     # Scope: the flags whose inertness reason was WRITTEN ASSUMING THEY WERE OFF and which Jordan's
-    # 2026-07-29 ruling then turned ON. Flags that were always ON (COMMAND_SIGMA_ENABLED,
-    # CMD_COG_WEIGHT, MB_VOLLEY_TARGETING) are deliberately OUT of scope: their reasons cite ANOTHER
+    # 2026-07-29 ruling then turned ON. Flags that were always ON (MB_VOLLEY_TARGETING) are deliberately OUT of scope: their reasons cite ANOTHER
     # pinned flag or absent battery data, never their own state, so they were never circular and the
     # flip did not invalidate them. An earlier draft of this guard demanded provenance from them too
     # and was over-broad — a guard that fires on correct code teaches people to silence guards.

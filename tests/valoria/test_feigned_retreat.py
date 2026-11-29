@@ -30,6 +30,7 @@ from systems.mass_battle.sim import variant
 
 import pytest  # noqa: E402
 from engine.dice_engine import draw  # noqa: E402
+from engine.season.queries.inputs import CommandRecord  # noqa: E402
 
 
 def _using(rng):
@@ -48,10 +49,12 @@ def _reload(on):
 
 
 class _Stub:
-    """Minimal pursuer stand-in exposing the attributes the resolvers read."""
+    """Minimal pursuer stand-in exposing the attributes the resolvers read. `command` is the score of its commander's record
+    (27A-5: the recall and the recognition roll the commander's pool, not a side integer)."""
     def __init__(self, discipline=3, command=3, feigned=False):
         self.discipline = discipline
-        self.command = command
+        self.commander = CommandRecord('commander', command, 0, 0.0, None, ())
+        self.obey_pool_add, self.obey_pool_floor, self.obey_task = 0, 0, 0.0
         self.feigned = feigned
         self.name = 'stub'
         self.overextended = False

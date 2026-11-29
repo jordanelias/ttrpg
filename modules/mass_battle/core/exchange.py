@@ -1,18 +1,18 @@
-"""modules.mass_battle.core.exchange — the Command clamp and derivation, and which men of a body are engaged.
+"""modules.mass_battle.core.exchange — the Command clamp, and which men of a body are engaged.
 Pure: depends on config + the support falloff + the geometry's abs-to-orig map + duck-typed unit/atom attributes only; imports
 nothing from orchestration (no cycle). Re-imported by orchestration via `from modules.mass_battle.core.exchange import *`.
 
 B19.12 (MBA-04 step 4): the combat pool left the melee pair, and with it the per-subunit pool, its per-pair share, the
 Command-only base pool and the yield malus: the contact draw (`core/contact_draw.py`) replaces them. Their
 routed/broken/disordered tests moved to the draw's vector builder (`contact_draw.fights`: a body with no fighting men contributes
-`m = 0`), and a yielding body's malus became the posture `retreat` (`contact_draw.commitment`). `derive_command` and `clamp_command`
-stay for whatever still reads Command (morale, formation-hold speed, order-issuing, derive_rout); `derive_command` retires with
-27A-5. `_pair_engaged_troops` stays the one owner of "which men of a body are engaged" and feeds the draw's `support_a`."""
+`m = 0`), and a yielding body's malus became the posture `retreat` (`contact_draw.commitment`). `clamp_command`
+stays for the span value (`config.command_span`) and whatever still reads Command (formation-hold speed, order-issuing, derive_rout).
+`_pair_engaged_troops` stays the one owner of "which men of a body are engaged" and feeds the draw's `support_a`."""
 from modules.mass_battle.config import *
 from modules.mass_battle.troop_types.registry import support_weight
 from modules.mass_battle.geometry import cells_to_orig_coords
 
-__all__ = ['derive_command', 'clamp_command', '_pair_engaged_troops', '_pair_troops', 'D_YIELD']
+__all__ = ['clamp_command', '_pair_engaged_troops', '_pair_troops', 'D_YIELD']
 
 
 def clamp_command(value):
@@ -21,17 +21,6 @@ def clamp_command(value):
     `command` share ONE clamp instead of each re-implementing it (§8: never re-implement a rule). Both sides of
     every Command comparison in `build_army` go through this one function — see `build_army`'s own note."""
     return max(1, min(7, int(value)))  # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — Command clamped 1-7]
-
-
-def derive_command(charisma, cognition):
-    """Command DERIVED from Charisma (primary weight) + Cognition (secondary weight).
-    [canonical: Jordan canon-structure directive] Command = leadership leverage:
-    Charisma primary (inspire/hold the line), Cognition secondary (tactical read).
-    Weighted mean on the 1-7 scale, rounded and clamped to 1-7 (derived_stats weighting convention).
-    """
-    w = CMD_CHA_WEIGHT + CMD_COG_WEIGHT
-    val = round((CMD_CHA_WEIGHT * charisma + CMD_COG_WEIGHT * cognition) / w)
-    return clamp_command(val)
 
 
 def _pair_troops(atom, contact_abs_cells):

@@ -343,7 +343,7 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                     # [canonical: designs/provincial/mass_battle_v30.md §A.4]
                     _disc = target.agg_discipline()   # per-subunit-aware resistance (== unit.discipline if homogeneous)
                     if _disc > 0 and target.command > 0:
-                        erosion = dmg / (_disc * target.command)
+                        erosion = dmg / (_disc * target.span())   # the commander's span: the hit is army-wide (27A-5)
                         target.cascade_morale_hit(erosion)
                     for atom in target.units:
                         if not atom.routed and atom.eff_morale <= 0:
