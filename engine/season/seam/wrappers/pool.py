@@ -177,11 +177,18 @@ def score(w: Any, p: Any, verb: str) -> "int | None":
     B05.25; the attribute is a level, not a score, A-7; B05.11 deleted the opposition's `attribute=` read) and no addend
     (practice raises a pool, never an opposition). The score an opponent's `opposed_ob` reads (`sigma.py::_opposition_of`),
     and the rank `faculty` reads through `rank`."""
-    have = _capability(p, verb)
+    return skill_score(w, p, VERB_CAPABILITY.get(verb))
+
+
+def skill_score(w: Any, p: Any, key: "str | None") -> "int | None":
+    """(B19.70) `score`'s body, keyed by the SKILL itself and not by a verb that names it: a site that reads a skill no verb names (`command`, at the
+    `field` site, whose `march` verb row says `capability: none`) reads it here, so there is one rule for what a person is trained in and not a second beside it.
+    `score(w, p, verb)` is this at `VERB_CAPABILITY[verb]`; `key` `None` (a verb naming no skill) is the untrained score."""
+    have = (getattr(p, "capability", None) or {}).get(key) if key else None
     default = untrained(w.fixtures)
     if have is not None:
         return max(default, int(have))
-    row = descriptors.CAPABILITIES.get(VERB_CAPABILITY.get(verb))
+    row = descriptors.CAPABILITIES.get(key)
     return None if row is not None and row.untrained == "none" else default
 
 

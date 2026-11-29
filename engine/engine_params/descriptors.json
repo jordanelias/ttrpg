@@ -170,7 +170,8 @@
       "inquiry",
       "arms",
       "law",
-      "healing"
+      "healing",
+      "command"
     ],
     "rows": {
       "copying": {
@@ -245,6 +246,18 @@
           "practice"
         ],
         "source": "U1 \u00a72 (PC, tend); B15.07 [ASSUMPTION: the gloss; tend's verb row names its governing attribute]"
+      },
+      "command": {
+        "kind": "skill",
+        "gloss": "Gets a body of armed men to do what was ordered, when it was ordered.",
+        "floor": 0,
+        "ceiling": 7,
+        "untrained": "default",
+        "grows_by": [
+          "train",
+          "practice"
+        ],
+        "source": "A-59; Jordan directive 2026-06-02 (Charisma primary, Cognition secondary); 27_MB_A \u00a71"
       }
     }
   },

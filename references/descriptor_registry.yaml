@@ -84,6 +84,10 @@ capabilities:
     # `healing` (B15.07, U1-C item 3: the row lands with its first use, a co-located ally's level FOR the mortal-wound draw, `rosters.yaml:
     # capability_uses` site `mortal`; `tend` reads it later, B12c/B16). No `base:`: a skill names no attribute (B05.25), the verb row does.
     healing: {kind: skill, gloss: "Tends a wound or a sickness so the body recovers.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "U1 §2 (PC, tend); B15.07 [ASSUMPTION: the gloss; tend's verb row names its governing attribute]"}
+    # `command` (B19.70, 27A-6; `27_MB_A` §1): the field's skill, read by the `field` site's `dice` row (`rosters.yaml: capability_uses`) through the host builder
+    # `seam/wrappers/mass_battle.py::command_record`. No `base:` and no `opposed_by:` (the export refuses both, B05.25: a skill names no attribute): the governing
+    # attributes are two `edge` rows at the `field` site (Presence, Reason) and nothing opposes an order -- the task's difficulty does (`MassBattleInput.obey_task`).
+    command: {kind: skill, gloss: "Gets a body of armed men to do what was ordered, when it was ordered.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "A-59; Jordan directive 2026-06-02 (Charisma primary, Cognition secondary); 27_MB_A §1"}
 
 # TRAITS -- what a person IS MOVED BY, DEFINED ONCE (B04.07; U1 §2a, A-98 (4), A-107: a roster separate from `capabilities`).
 # A trait is held or not (scale [0, 1]) and never gives dice. `seated_by` is the ONE `resonant_style` value of

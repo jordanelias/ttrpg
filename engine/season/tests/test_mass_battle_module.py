@@ -428,6 +428,105 @@ def test_no_commander_reads_the_literal_four():
     assert resolved == 16, resolved
 
 
+def _commander_world(command=None, charisma=None, acuity=None):
+    """A hand-built world (`probes.tiny_world`) whose `p_high` holds the given `command` rank and the two attributes the `field` site's
+    `edge` rows read (`attr.social.charisma`, `attr.mind.acuity`); an argument left `None` is not held."""
+    from engine.season.harness import probes as P
+    w = P.tiny_world()
+    p = w.persons["p_high"]
+    p.capability = {} if command is None else {"command": command}
+    p.attributes = {k: v for k, v in (("attr.social.charisma", charisma), ("attr.mind.acuity", acuity)) if v is not None}
+    return w
+
+
+def test_command_record_is_built_by_the_one_pool_reader(monkeypatch):
+    """GAME STATE · lane season_loop (the host builder, `seam/wrappers/mass_battle.py::command_record`). B19.70 (27A-6): the record's `score` is
+    the one pool reader's (`pool.skill_score`, the reader `pool.score` is the verb's door into), its `addends` the registered addends'
+    sum (`pool.addends_of`), its `levels` the one edge reader's at the `field` site (`edge.site_net_sigma`: Presence and Reason, one
+    `minor` step a point from the mid-point 4), and a person `World` does not hold builds `None`. FALSIFIERS (each would show a second
+    rule): the score replaced under the builder's feet reaches the record; a planted addend reaches it; the two attributes moved to
+    their mid-points leave no level. A side with no acting person is the control: `field_input` hands the module the record it was
+    handed before the builder, whole (`commanders` `(None, None)`, `pool_add`, `pool_floor`, `obey_task` at their defaults)."""
+    import dataclasses
+    from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, even_line, opposed_ob
+    from engine.season.queries.inputs import CommandRecord
+    from engine.season.seam.wrappers import edge, mass_battle as MB, pool
+    checked = 0
+    w = _commander_world(command=5, charisma=7, acuity=4)               # Presence +3 steps, Reason at the mid-point
+    p = w.persons["p_high"]
+    rec = MB.command_record(w, "p_high", None)
+    assert isinstance(rec, CommandRecord) and rec.person == "p_high" and rec.post is None
+    assert rec.score == pool.skill_score(w, p, "command") == 5
+    assert rec.addends == pool.addends_of(w, p, "march") == 0
+    assert rec.levels == edge.site_net_sigma(w, p, "field") == 3 * LEVEL_SIGMA["minor"]
+    assert {(row[1], row[2]) for row in rec.fed_by} >= {("dice", "command"), ("edge", "attr.social.charisma"), ("edge", "attr.mind.acuity")}
+    checked += 1
+    # the pool is not folded: each attribute moves `levels` alone, the skill moves `score` alone
+    low = MB.command_record(_commander_world(command=5, charisma=1, acuity=1), "p_high", None)
+    assert low.score == rec.score and low.levels == -6 * LEVEL_SIGMA["minor"] and low.addends == rec.addends
+    both = MB.command_record(_commander_world(command=5, charisma=6, acuity=6), "p_high", None)
+    assert both.levels == 4 * LEVEL_SIGMA["minor"]
+    checked += 2
+    # untrained: a person holding no rank, or a rank under it, scores the untrained score and holds no level on an unheld attribute
+    default = w.fixtures.get("pool_default")
+    for held in (None, 1):
+        none = MB.command_record(_commander_world(command=held), "p_high", None)
+        assert none.score == max(default, held or 0) == default and none.levels == 0.0, (held, none)
+        checked += 1
+    assert MB.command_record(w, "nobody", None) is None
+    # ONE READER: replace the score reader and the record follows; plant an addend and the record follows
+    monkeypatch.setattr(pool, "skill_score", lambda w_, p_, key: 7)
+    assert MB.command_record(w, "p_high", None).score == 7
+    monkeypatch.undo()
+    monkeypatch.setattr(pool, "POOL_ADDENDS", [lambda w_, p_, verb: 3])
+    assert MB.command_record(w, "p_high", None).addends == 3
+    monkeypatch.undo()
+    checked += 2
+    # THE CONTROL: no acting person on either side builds no record, and the field's input is the one built before the builder
+    claimants, other = ["p_high"], ["p_other"]
+    absent = MB.field_input(w, claimants, other, "S")
+    assert absent.commanders == (None, None) and (absent.pool_add, absent.pool_floor, absent.obey_task) == (0, 0, 0.0)
+    assert dataclasses.replace(absent, commanders=(None, None), pool_add=0, pool_floor=0, obey_task=0.0) == absent
+    # an acting person on the attacking side builds his record and carries the field row's two operands and the task beside it
+    acting = MB.field_input(w, claimants, other, "S", actor="p_high")
+    assert acting.commanders[0] == rec and acting.commanders[1] is None
+    assert (acting.pool_add, acting.pool_floor) == pool.pool_pair(w.fixtures, "field") == (6, 5)
+    assert acting.obey_task == even_line(6) + opposed_ob(default, w.fixtures.get("opposition_rate")) > 0
+    assert dataclasses.replace(acting, commanders=(None, None), pool_add=0, pool_floor=0, obey_task=0.0) == absent
+    assert MB.field_input(w, claimants, other, "S", actor="p_other").commanders == (None, None)       # an actor outside the side
+    checked += 3
+    assert checked == 10, checked
+
+
+def test_a_seat_modifier_reaches_the_commander_as_a_level():
+    """GAME STATE · lane season_loop. B19.70 (27A-6), gate 7 (D-U1-01): with a planted `modifier: moderate` on the commander's march seat's
+    row, his `CommandRecord.levels` rises by that level (`LEVEL_SIGMA['moderate']`), `addends` and `score` are unchanged, and no officer's
+    record changes (an officer is built through no seat). A seat declaring no modifier, an act through no seat and a seat the world does
+    not hold add nothing; the level is the commander's only (`field_input` passes the seat to the attacker's commander when he is the actor)."""
+    from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
+    from engine.season.seam.wrappers import mass_battle as MB
+    w = _commander_world(command=5, charisma=6, acuity=4)
+    w.persons["p_mid"].capability = {"command": 3}
+    seat = w.offices["off_duke"]
+    assert seat.modifier is None
+    base = MB.command_record(w, "p_high", "off_duke")
+    officer = MB.command_record(w, "p_mid", None)
+    assert base == MB.command_record(w, "p_high", None)                              # a seat declaring none adds nothing
+    seat.modifier = "moderate"                                                       # the plant
+    risen = MB.command_record(w, "p_high", "off_duke")
+    assert risen.levels == base.levels + LEVEL_SIGMA["moderate"] and risen.levels > base.levels
+    assert (risen.addends, risen.score, risen.person) == (base.addends, base.score, base.person)
+    assert MB.command_record(w, "p_high", None) == base                              # no seat: nothing
+    assert MB.command_record(w, "p_high", "off_nowhere") == base                     # a seat the world does not hold: nothing
+    assert MB.command_record(w, "p_mid", None) == officer                            # no officer's record changes
+    # through the field's input: the attacker's commander (the actor) carries the level; the defender's has no seat
+    attacker = MB.field_input(w, ["p_high"], ["p_other"], "S", actor="p_high", via="off_duke")
+    assert attacker.commanders[0] == risen and attacker.commanders[1] is None
+    assert MB.field_input(w, ["p_high"], ["p_other"], "S", actor="p_high").commanders[0] == base       # an act through no seat
+    swapped = MB.field_input(w, ["p_mid"], ["p_high"], "S", actor="p_mid", via="off_duke")
+    assert swapped.commanders[1] is None and swapped.commanders[0].levels == officer.levels + LEVEL_SIGMA["moderate"]   # the seat is the marcher's, never the defender's
+
+
 def test_ended_outside_its_set_is_refused():
     """B17.03 step 1: `FieldOutcome.__post_init__` refuses an `ended` outside `'rout' | 'concession' | 'time'`. CONTROL, the
     same record built with each member of the set: it is accepted, so the refusal is the set's and not the record's."""
