@@ -198,7 +198,7 @@ def test_no_unclassified_env_reads():
     # and the inert list must not rot: every member is still a field of the config
     ghost = {n for n in _KNOWN_INERT if n not in defaults}
     assert not ghost, f"_KNOWN_INERT members that are no longer config fields (rot): {sorted(ghost)}"
-    assert len(defaults) >= 79 and _KNOWN_INERT <= set(defaults)     # the sweep is not vacuous
+    assert len(defaults) >= 77 and _KNOWN_INERT <= set(defaults)     # the sweep is not vacuous
 
 
 def test_the_engine_reads_no_process_variable():
@@ -242,7 +242,7 @@ def test_an_exported_variable_moves_no_constant():
     assert read == shipped
     seen = variant.cfg_from_environ(flipped)
     moved = [f.name for f in fields(config.EngineConfig) if getattr(seen, f.name) != shipped[f.name]]
-    assert len(moved) == len(shipped) >= 79, "the control: the variant reader takes every variable"
+    assert len(moved) == len(shipped) >= 77, "the control: the variant reader takes every variable"
 
 
 def test_mode_selectors_cover_every_out_of_budget_golden_mode():

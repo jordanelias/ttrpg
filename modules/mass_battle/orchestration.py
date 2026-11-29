@@ -63,12 +63,12 @@ from modules.mass_battle.core.exchange import *  # [Stage-1] pool primitives ext
 from modules.mass_battle.core.state import *  # [Stage-1] morale/discipline/rout transitions extracted to core.state
 from modules.mass_battle.core.attrition import *  # [Stage-1] Lanchester attrition law extracted to core.attrition
 from modules.mass_battle.core.contact import *  # [Stage-1] targeting/contact extracted to core.contact
-from modules.mass_battle.core.contact_draw import resolve_melee_pair, pursuit_damage, captured_share, REARGUARD_PENALTY, _momentum_speed  # B19.10 (ED-1043): the melee pair's resolution and the pursuit
+from modules.mass_battle.core.contact_draw import resolve_melee_pair, pursuit_damage, captured_share, REARGUARD_PENALTY, _momentum_speed, LEVEL_CHARGE_CAP  # B19.10 (ED-1043): the melee pair's resolution and the pursuit
 from modules.mass_battle.core.volley import volley_phase, _atom_distance  # B19.10 (ED-1043): Phase 2 volley
 from modules.mass_battle.troop_types.registry import *  # [Stage-1] troop-type stats/roles extracted
 from modules.mass_battle.hierarchy.units import *  # [Stage-1] Unit/Army data model extracted
 from modules.mass_battle.resolution import *  # [Stage-1] sigma head (roll/degree/morale-sigma/trace) — restored: import rode into hierarchy with the class block
-from modules.mass_battle.resolution import _subunit_braced  # the one brace reading `stand_draw` and the charge recoil share
+from modules.mass_battle.resolution import _subunit_braced  # the one brace reading `stand_draw` and the charge's situation share
 # [canonical: designs/provincial/mass_battle_v30.md §units — 15×15 cell unit grid fits T4 pattern]
 # [canonical: designs/provincial/mass_battle_v30.md §deployment]
 
@@ -390,7 +390,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
     F-iii: per-cell facing comes from the subunit's LIVE `cell_facing_vec` (via get_cell_facing),
     read inside _octagon_cell_mods.
     t: current battle tick (None -> old instantaneous-brace behaviour; see resolution._brace_setup_ok),
-    threaded to _charge_shock_sigma and the reciprocal-recoil _subunit_braced calls. [ED-1095]
+    threaded to the charge's `situation_of` and `_charge_shock_sigma` reads. [ED-1095]
     eng_counts/atom_sides: [B6] precomputed on the FULL tick by resolve_engagements_cascading and threaded
     in so the multi-side shock + encirclement penalty see the whole tick's engagement, not a cascade group;
     None -> computed locally from `pairs` (direct callers / non-cascading path -> identical, same pairs).
@@ -667,11 +667,18 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
                                            list(set(p["b_cells"])), atom_b, a_fixed_other)
         b_angle_mod = _per_cell_angle_mod(atom_b, list(set(p["b_cells"])),
                                            list(set(p["a_cells"])), atom_a, b_fixed_other)
+        # [B19.63, MBA-06 step 2] A contact's first tick: the charge is read once (its situation and matchup row); a row that makes the charger
+        # draw its will check ends the tick here for a Failure (no contact, the charger halts), and the row's first-tick exposure and levels
+        # enter the contact draw below.
+        reads = _pair_reads(p, unit_a, unit_b, t, _octagon_cell_mods)
+        charge = charge_of(reads, t)
+        if charge is not None and not charge_closes(charge, p, t):
+            continue
         if STAND['arm'] == 'on':   # [B19.54] the stand draw's charge and flank/rear sites; at `off` the pair reads as it did
-            stand_sites(p, unit_a, unit_b, t, _octagon_cell_mods)
+            stand_sites(reads, t, charge, getattr(unit_a, '_bout', 0))
         _pair_a, _pair_b, _sh_a, _sh_b = resolve_melee_pair(
             p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts, _atom_sides,
-            _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t)
+            _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
         dmg_a += _pair_a
         dmg_b += _pair_b
         if _sh_a: shocked_a = True
@@ -951,7 +958,7 @@ def between_turn_recovery(unit):
 # What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
 # sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
 FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
-Shock = namedtuple('Shock', 'kind tick arc horse')   # `kind` charge | arc | fall; `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted
+Shock = namedtuple('Shock', 'kind tick arc horse size', defaults=(0.0,))   # `kind` charge | arc | fall; `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row)
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
 
@@ -990,6 +997,8 @@ def stand_draw(unit, atom, shock):
     pole = _pole_arm(atom)
     charge = shock.kind == 'charge'
     obstacle = terms['base']
+    if charge:
+        obstacle += shock.size   # the charge's moral shock: the matchup row's `stand` over the wall's preparedness (`_charge_size`)
     if charge and shock.horse and not braced and not pole:
         obstacle += terms['charged_by_horse_unbraced']
     if charge and shock.arc == 'front' and (braced or ('hold' in atom.instructions and pole)):
@@ -1024,22 +1033,100 @@ def stand_apply(atom, result):
         atom.gave_ground = True
 
 
-def stand_sites(p, unit_a, unit_b, t, octagon_mods):
-    """The two contact sites of the stand draw, for the pair `p`, read BEFORE the pair's own resolution (the charge latch is set there): for each unit
-    of the pair as the struck one, a CHARGE (the first tick of contact by an enemy whose closing speed was above base pace: once per charger and
-    struck unit) draws with the arc it is struck on, else the first tick it is in contact on a FLANK or REAR arc in a bout draws once. A unit that
-    broke already, or is in no contact cell, draws nothing. `octagon_mods` is `resolve_engagements`' `_octagon_cell_mods`, the one owner of the arc."""
+_ZONE_OF_ARC = {'front': 'GREEN', 'flank': 'YELLOW', 'rear': 'RED'}   # `_arc_of`'s names read as the octagon zones `situation_of` takes
+Charge = namedtuple('Charge', 'side atk dfd unit_atk unit_dfd arc situation row')   # a charge on its first tick; `row` None where the table has none for the pair
+
+
+def _pair_reads(p, unit_a, unit_b, t, octagon_mods):
+    """One read of the pair `p` for each unit of it as the struck one (a struck unit that routed already is not read): `(side, atk, dfd, unit_atk, unit_dfd,
+    arc, dfd_cells, atk_cells, charging)`, `side` 'a' | 'b' the attacker's, `arc` the struck unit's (`_arc_of` the mean of `octagon_mods`, `resolve_engagements`'
+    `_octagon_cell_mods`, the one owner of the arc) and `charging` whether the attacker's closing speed was above base pace with no charge latched on
+    the struck unit (the first tick of contact by a charger, once per charger and struck unit). Read BEFORE the pair's own resolution: the latch is set there."""
     atom_a, atom_b = p["atom_a"], p["atom_b"]
-    bout = getattr(unit_a, '_bout', 0)
-    for atk, dfd, unit_d, atk_cells, dfd_cells in ((atom_a, atom_b, unit_b, p["a_cells"], p["b_cells"]),
-                                                   (atom_b, atom_a, unit_a, p["b_cells"], p["a_cells"])):
+    out = []
+    for side, atk, dfd, unit_atk, unit_dfd, atk_cells, dfd_cells in (('a', atom_a, atom_b, unit_a, unit_b, p["a_cells"], p["b_cells"]),
+                                                                       ('b', atom_b, atom_a, unit_b, unit_a, p["b_cells"], p["a_cells"])):
         if dfd.routed:
             continue
         mods = octagon_mods(dfd, list(set(dfd_cells)), list(set(atk_cells)))
         arc = _arc_of(sum(mods.values()) / len(mods)) if mods else 'front'
         closing = _momentum_speed(atk, atk_cells) - _momentum_speed(dfd, dfd_cells)
-        if closing > FOOT_PACE and id(dfd) not in getattr(atk, '_pressing', ()):
-            stand_apply(dfd, stand_draw(unit_d, dfd, Shock('charge', t, arc, is_mounted(atk.troop_type))))
+        out.append((side, atk, dfd, unit_atk, unit_dfd, arc, dfd_cells, atk_cells,
+                    closing > FOOT_PACE and id(dfd) not in getattr(atk, '_pressing', ())))
+    return out
+
+
+def _class_of(atom):
+    """The matchup class of a unit's troop type (`troop_class`), or None for a type the troop file has no row for (it meets no matchup row)."""
+    try:
+        return _troop_table.troop_class(atom.troop_type)
+    except KeyError:
+        return None
+
+
+def charge_of(reads, t):
+    """The first-tick charge of a pair, as `Charge`, or None where neither unit charges. Its `situation` is `resolution.situation_of`'s (the zone the
+    struck unit is hit in, its brace, the momentum, both formations) and its `row` the matchup table's for the two classes in that situation (None:
+    no row, the plain contact draw). No troop's name is read: the classes are the columns'. (B19.63, MBA-06 step 2.)"""
+    for side, atk, dfd, unit_atk, unit_dfd, arc, _dfd_cells, _atk_cells, charging in reads:
+        if charging:
+            situation = situation_of(atk, dfd, _ZONE_OF_ARC[arc], t, charging)
+            a_cls, d_cls = _class_of(atk), _class_of(dfd)
+            row = _troop_table.matchup_row(a_cls, d_cls, situation) if situation and a_cls and d_cls else None
+            return Charge(side, atk, dfd, unit_atk, unit_dfd, arc, situation, row)
+    return None
+
+
+def charge_closes(charge, p, t):
+    """Whether the charge forms its contact this tick, by its matchup row's `closes` (MBA-06 step 2): `closes` (or no row) always; `draw` a will check
+    of the charging unit, its Discipline pool against the row's `close_ob` on the one sampler, graded on `degree_from_net`, keyed on (the field's key, bout,
+    tick, the pair's two slots, the charger's side) and purpose `close` (A-30): a Failure is no contact this tick and the charger HALTS (its momentum
+    is spent: the H1 refusal, horses will not gallop into the dense mass); `evades` and `refused`: no contact (the kite of an evader is its own
+    movement, `MB_KITE_*`, unchanged). The caller skips the pair on False."""
+    row = charge.row
+    if row is None or row['closes'] == 'closes':
+        return True
+    if row['closes'] == 'draw':
+        unit_a, unit_b = (charge.unit_atk, charge.unit_dfd) if charge.side == 'a' else (charge.unit_dfd, charge.unit_atk)
+        slot_a = next(i for i, u in enumerate(unit_a.units) if u is p["atom_a"])
+        slot_b = next(i for i, u in enumerate(unit_b.units) if u is p["atom_b"])
+        key = _draw.H2(rngsource.get().key, f"close|{getattr(unit_a, '_bout', 0)}|{t}|{slot_a}|{slot_b}|{charge.side.upper()}")
+        net = roll_net_continuous(pool_of(charge.atk.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
+        trace_event('draw', tick=t, side=charge.unit_atk.faction, unit=getattr(charge.atk, 'name', '?'), kind='close', band=degree_label(net, row['close_ob']))
+        if degree_from_net(net, row['close_ob']) is not Degree.FAILURE:
+            return True
+    for cell in charge.atk.cell_last_speed:
+        charge.atk.cell_last_speed[cell] = 0   # halted: the next tick's closing speed is none, and the contact is an ordinary one
+    return False
+
+
+def _first_tick(charge, p):
+    """`resolve_melee_pair`'s `first_tick` for `charge`: `(side, the row's first_tick block, the struck wall's _wall_prep)`, or None with no row."""
+    if charge is None or charge.row is None:
+        return None
+    cells = p["b_cells"] if charge.side == 'a' else p["a_cells"]
+    return charge.side, charge.row['first_tick'], _wall_prep(charge.unit_dfd, cells, charge.dfd)
+
+
+def _charge_size(charge, dfd_cells, t):
+    """The charge's moral shock on the struck unit as an obstacle in skill steps (>= 0) for `stand_draw`: `_charge_shock_sigma` (the row's `stand` over the
+    wall's preparedness) on the one ladder's step, `LEVEL_CHARGE_CAP` steps at the shock's cap `MB_CHARGE_SIGMA` (the conversion the contact draw's
+    charge level made until B19.63). 0 for a charge with no matchup row: the plain contact draw has no impact to add."""
+    if charge is None or charge.row is None or not MB_CHARGE_SIGMA:
+        return 0.0
+    return _charge_shock_sigma(charge.dfd, dfd_cells, charge.row['stand'], charge.dfd, t) / MB_CHARGE_SIGMA * LEVEL_CHARGE_CAP
+
+
+def stand_sites(reads, t, charge, bout):
+    """The two contact sites of the stand draw, for the pair's `reads` (`_pair_reads`, taken BEFORE the pair's own resolution: the charge latch is set there):
+    for each unit of the pair as the struck one, a CHARGE (the first tick of contact by an enemy whose closing speed was above base pace: once per charger
+    and struck unit) draws with the arc it is struck on and the charge's moral shock (`_charge_size`, from the matchup row `charge` carries), else the first
+    tick it is in contact on a FLANK or REAR arc in a bout draws once (`bout`: the pair's first army's). A unit that broke already, or is in no
+    contact cell, draws nothing."""
+    for _side, atk, dfd, _unit_atk, unit_d, arc, dfd_cells, _atk_cells, charging in reads:
+        if charging:
+            size = _charge_size(charge if charge is not None and charge.dfd is dfd else None, dfd_cells, t)
+            stand_apply(dfd, stand_draw(unit_d, dfd, Shock('charge', t, arc, is_mounted(atk.troop_type), size)))
             if arc != 'front':
                 dfd._stand_arc_bout = bout
         elif arc != 'front' and getattr(dfd, '_stand_arc_bout', None) != bout:

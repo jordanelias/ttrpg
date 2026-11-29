@@ -7,7 +7,7 @@ from modules.mass_battle import rngsource  # single owner of engine randomness (
 from modules.mass_battle.config import *
 from modules.mass_battle.percell import *
 
-__all__ = ['roll_pool', '_morale_sigma', '_charge_shock_sigma', '_snap_sigma', '_net_boost', '_unit_braced', '_subunit_braced', '_wall_prep', '_disc_prep', '_depth_prep', 'trace_event', 'tracing', 'tracing_on']
+__all__ = ['roll_pool', '_morale_sigma', 'situation_of', '_charge_shock_sigma', '_snap_sigma', '_net_boost', '_unit_braced', '_subunit_braced', '_wall_prep', '_disc_prep', '_depth_prep', 'trace_event', 'tracing', 'tracing_on']
 
 # ─── passive mechanical-trace collector ─────────────────────────────────────
 # Observe-only. Records per-mechanic internals (melee contest, volley, per-tick markers) inside a
@@ -99,27 +99,38 @@ def _wall_prep(unit, contact_cells, atom=None):
     disc = atom.eff_discipline if atom is not None else getattr(unit, 'discipline', 5)
     return _disc_prep(disc) * _depth_prep(_defender_depth(unit, contact_cells))
 
-def _charge_shock_sigma(defender, def_cells, zone, atom=None, t=None):
-    """Phase 3: DEFENDER moral-shock delta-sigma (<=0) on a charge impact.
+def situation_of(attacker, defender, zone, t, charging=True):
+    """The matchup situation (`references/troops.yaml: matchups`) of `attacker`'s contact with `defender` on its first tick (MBA-06 step 2), read
+    from the octagon `zone` the defender is struck in (GREEN front, YELLOW flank, RED rear), the defender's brace (`_subunit_braced` at tick `t`:
+    the instruction set and the setup delay served, `_brace_setup_ok`), the momentum (`charging`: the caller's reading that the attacker's closing
+    speed is above base pace) and formation state (an attacker or defender routed or disordered makes no charge). `None` where it is not a charge:
+    a contact with no row, which is the plain contact draw. `marching` and `in_cover` have no row yet (B31), so they are not read here."""
+    if not charging or attacker.routed or attacker.disordered or defender.routed:
+        return None
+    if zone != "GREEN":
+        return 'charge_flank_or_rear'
+    return 'charge_front_braced' if MB_BRACE_ENABLED and _subunit_braced(defender, t) else 'charge_front_unbraced'
+
+def _charge_shock_sigma(defender, def_cells, stand, atom=None, t=None):
+    """Phase 3: the charge's MORAL shock on the DEFENDER (>= 0), in sigma, passed to the stand draw (`orchestration.stand_draw`), no longer a
+    sigma on its offence net (B19.63, MBA-06 step 2; du Picq: the moral impulse is not in the casualty count). `stand` is the matchup row's factor
+    for the arc and brace the charge meets (`matchups[].stand`: front 0.15, braced front 0.05, flank or rear 1.0), in place of the arc and brace
+    terms this function applied itself; the preparedness product is unchanged: the defender's discipline and depth retentions (`_disc_prep`,
+    `_depth_prep`, `MB_SHOCK_*`, floored at `MB_SHOCK_BRACE_FLOOR`), a 'hold' stance not braced, and the shaken amplifier.
     Cavalry's weapon is the MORAL impulse (du Picq), gated by the defender's preparedness:
     near-zero vs a braced+disciplined+deep defender facing the charge (Waterloo squares),
     catastrophic vs an in-line / shallow / rear-charged / already-shaken defender (Albuera,
-    Cannae, Hastings-post-feint). Applied to the defender's offensive net successes -> it
-    fights worse that exchange. Composes with _morale_sigma (one morale channel; role-conflation, diagnostic Phase 3d).
+    Cannae, Hastings-post-feint).
     [historical anchor: du Picq Battle Studies; Waterloo/Albuera; precedents_warfare §1.1.
-     bottom-up: stance/discipline/_defender_depth/octagon zone/morale_start — all engine state.]
+     bottom-up: stance/discipline/_defender_depth/morale_start -- all engine state.]
     """
     if not PER_CELL:
         return 0.0
-    # facing gate: can the defender face the charge?
-    if zone == "GREEN":   g_face = MB_SHOCK_FRONT      # faced charge mostly absorbed
-    elif zone == "RED":   g_face = MB_SHOCK_REAR       # rear bypass (cannot face it)
-    else:                 g_face = 1.0                 # YELLOW flank
     # atom (Jordan directive): per-subunit defender stats; None -> unit. Single-subunit: atom.stance==unit.stance,
-    # eff_discipline/eff_morale inherit -> byte-exact. brace gate (multiplicative): hold-stance x discipline x depth.
+    # eff_discipline/eff_morale inherit -> byte-exact. The brace gate is multiplicative: discipline x depth (the brace itself is the row's `stand`).
     _stance = atom.eff_stance if atom is not None else getattr(defender, 'stance', 'balanced')  # [MB-04] role keyword via eff_stance
     _braced = _subunit_braced(atom, t) if atom is not None else _unit_braced(defender, t)
-    b_stance = MB_SHOCK_HOLD_BRACE if (_stance == 'hold' or _braced) else 1.0
+    b_stance = MB_SHOCK_HOLD_BRACE if (_stance == 'hold' and not _braced) else 1.0
     disc = atom.eff_discipline if atom is not None else getattr(defender, 'discipline', 5)
     b_disc = 1.0 - _disc_prep(disc) * (1.0 - MB_SHOCK_DISC_FULL)        # independent disc retention (shared prep curve)
     depth = _defender_depth(defender, def_cells)
@@ -130,7 +141,7 @@ def _charge_shock_sigma(defender, def_cells, zone, atom=None, t=None):
     _morale = atom.eff_morale if atom is not None else defender.morale
     frac = max(0.0, min(1.0, _morale / ms)) if ms else 1.0
     a_shaken = 1.0 + MB_SHOCK_SHAKEN_GAIN * (1.0 - frac)
-    return -MB_CHARGE_SIGMA * g_face * g_brace * a_shaken
+    return MB_CHARGE_SIGMA * stand * g_brace * a_shaken
 
 # [ED-MB-0051 / plan-v2 A2] Snap a numerically-zero sigma to exactly zero at the CHOKEPOINT.
 # This is the semantically correct statement — "no modifier applies" — made once, where every

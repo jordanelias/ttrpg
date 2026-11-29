@@ -125,8 +125,8 @@ contact:
       mounted: {value: 1.6, status: seed}
 
 # How one class of troops meets another in one situation (MBA §3.2). B19.62 writes the ten ★ rows, each a `seed` transcribed from today's
-# constants (`config.py`: `MB_SHOCK_*`, `MB_CHARGE_RECOIL`; `resolution._charge_shock_sigma`) so landing them moves no ordering: nothing reads them
-# until B19.63. B31 writes the rest. Every value is an [ASSUMPTION] for Jordan.
+# constants (`config.py`: `MB_SHOCK_*`; the deleted `MB_CHARGE_RECOIL`, 6; `resolution._charge_shock_sigma`) so landing them moved no ordering. B19.63 reads
+# them (`orchestration.charge_of`, `charge_closes`, `stand_sites`; `contact_draw.resolve_melee_pair`'s `first_tick`). B31 writes the rest. Every value is an [ASSUMPTION] for Jordan.
 # A row is {a, d, situation, closes, close_ob, first_tick: {exposure_a, exposure_d, levels_a, levels_d}, stand, status}: `a` and
 # `d` range over `table.MATCHUP_CLASSES` (and `'*'`, the wildcard, on a `pursuit` row only), `situation` over `table.SITUATIONS`, `closes` over
 # `table.CLOSES`, `status` over `table.STATUSES`; `close_ob` is the will check's obstacle on a `closes: draw` row and on no other.

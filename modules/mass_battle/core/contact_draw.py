@@ -24,9 +24,8 @@ from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_p
 from modules.mass_battle.geometry import _oriented, _oriented_abs_map
 from modules.mass_battle.hierarchy.units import COL_WIDTH
 from modules.mass_battle.percell import _defender_depth, column_stamina_share
-from modules.mass_battle.resolution import (_charge_shock_sigma, _morale_sigma, _subunit_braced, _wall_prep,
-                                            roll_pool, trace_event)
-from modules.mass_battle.troop_types.registry import charge_for, is_mounted, reach_for
+from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
+from modules.mass_battle.troop_types.registry import is_mounted
 from modules.mass_battle.troop_types.table import loadout_for_names
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
@@ -202,29 +201,26 @@ def _morale_level(unit, atom):
     return _morale_sigma(unit, atom) / MORALE_SIGMA_SCALE * LEVEL_MORALE_NEAR_ROUT if MORALE_SIGMA_SCALE else 0.0
 
 
-def _charge_level(defender, def_cells, zone, atom, t):
-    """A charge's moral shock on the struck body as a level in skill steps (<= 0): `_charge_shock_sigma`'s preparedness-gated shape
-    scaled to `contact.levels.charge_cap` at its cap (`MB_CHARGE_SIGMA`). It lowers what the shocked body inflicts."""
-    sig = _charge_shock_sigma(defender, def_cells, zone, atom, t)
-    return sig / MB_CHARGE_SIGMA * LEVEL_CHARGE_CAP if MB_CHARGE_SIGMA else 0.0
-
-
 def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts,
-                       _atom_sides, _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t=None):
+                       _atom_sides, _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t=None, first_tick=None):
     """One contact pair's melee resolution, by the contact draw (B19.12, MBA-04 step 2): each side's casualties are the other side's
     measured felling chance over its exposure and support, drawn once on its own key, and land on the receiving side's contact cells.
     Returns `(cas_a, cas_b, shocked_a, shocked_b)`: the casualties to A and to B (the caller accumulates them) and the two
     envelopment-shock flags the pair set. `cell_dmg_a`/`cell_dmg_b` are the caller's per-cell accumulators, written in place.
-    `_octagon_cell_mods` is the caller's closure (it closes over the tick `t`).
+    `_octagon_cell_mods` is the caller's closure (it closes over the tick `t`). `first_tick` (B19.63, MBA-06 step 2) is `(side, row, prep)` on
+    the first tick of a charge whose matchup row exists, else None: `side` ('a' | 'b') the charger, `row` the row's `first_tick` block, `prep` the
+    struck wall's `_wall_prep` (0..1). The row's exposures MULTIPLY the two sides' exposure and its levels ADD, each scaled by `prep` from the
+    identity (exposure 1, levels 0) to the row's full strength, so a deep, disciplined wall reads the row whole and a raw one barely at all:
+    the reciprocal charge-recoil is the braced rows' `exposure_a`, no longer a constant.
 
     THE LEVELS (MBA §1.3 step 2), in skill steps, one step a die-equivalent (the tree's conversion: `SIGMA_PER_D` sigma a die, one die
     a point of skill). Each is a term of the retired sigma head, kept in the role and the sign it had there: a term that raised a side's
     offence net is a level on the OTHER side's felling chance (`on_b` collects A's offence terms, `on_a` B's). So the vector of the
     receiving side carries every level of the contact that bears on it -- its own posture against the attacker's, the attacker's
-    terrain, morale, momentum and the shock or recoil the attacker suffered -- and there is no `levels_a` (the attacker's terms ARE
-    `levels_d`'s; the other side's are the mirror vector's). Intent (`contact.levels.intent_*`), terrain dice (`terrain_die`), charge
-    shock (`charge_cap`) and morale (`morale_near_rout`) read the troop file's seeds; the puncture and the recoil, which have no row there,
-    keep their die counts (`PUNCTURE_CAP`, `MB_CHARGE_RECOIL`) at one step a die. `RANGED_MELEE_SIGMA` is dropped (a missile troop
+    terrain, morale and momentum -- and there is no `levels_a` (the attacker's terms ARE `levels_d`'s; the other side's are the mirror
+    vector's). Intent (`contact.levels.intent_*`), terrain dice (`terrain_die`) and morale (`morale_near_rout`) read the troop file's
+    seeds; the puncture, which has no row there, keeps its die count (`PUNCTURE_CAP`) at one step a die. A charge's moral shock is not a
+    level here: it is the stand draw's (`orchestration.stand_draw`; B19.63). `RANGED_MELEE_SIGMA` is dropped (a missile troop
     fights with its own sidearm, in the table) and `MB_STAM_SIGMA` is dropped (fatigue is `rounds_d`).
 
     THE EXPOSURE (MBA §1.4): `EXPOSURE_BASE x posture x arc_d x crowding_d x cover_d`; `posture = 1 + POSTURE_K x (cA + cB)` floored at
@@ -256,49 +252,27 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
             b_pen = max(0.0, b_pen - _defender_depth(unit_a, p["a_cells"]))
         if a_pen > 0: on_b.append(min(PUNCTURE_CAP, int(a_pen)))
         if b_pen > 0: on_a.append(min(PUNCTURE_CAP, int(b_pen)))
-        # Phase 3: a landed charge also delivers a DEFENDER moral shock (du Picq), gated by the defender's preparedness
-        # (facing/brace/depth/shaken): the charger's PHYSICAL penetration (the puncture above) is distinct from the defender's
-        # MORAL collapse, which lowers what the shocked body inflicts. Zone = defender's octagon facing-vs-charger (GREEN 0 /
-        # YELLOW -1 / RED -2 via ANGLE_DEF_MOD).
+        # Phase 3: a landed charge also delivers a DEFENDER moral shock (du Picq), gated by the defender's preparedness: the charger's PHYSICAL
+        # penetration (the puncture above) is distinct from the defender's MORAL collapse. [B19.63] That shock is the stand draw's
+        # (`orchestration.stand_sites`, scaled by the matchup row's `stand`), not a level on the casualty count.
         if PER_CELL:
-            if a_pen > 0:
-                _zb = "GREEN" if b_angle_mod > -0.5 else ("YELLOW" if b_angle_mod > -1.5 else "RED")  # [canonical: config.py:148 ANGLE_DEF_MOD GREEN 0/YELLOW -1/RED -2; -0.5, -1.5 are the zone-value midpoints re-binning the per-cell-averaged angle_mod to a zone: -0.5=mid(0,-1), -1.5=mid(-1,-2)]
-                on_a.append(_charge_level(unit_b, p["b_cells"], _zb, atom_b, t))
-            elif MB_ENVELOP_SHOCK and b_fixed_other and b_angle_mod <= -0.5:
+            if a_pen <= 0 and MB_ENVELOP_SHOCK and b_fixed_other and b_angle_mod <= -0.5:
                 # B (envelopment shock): a subunit FIXED frontally by a separate body and struck on its flank/rear cannot face
                 # the new threat. [ED-MB-0075 option (2)] Flag only: a contributing cause of morale collapse, checked against
                 # Discipline once per UNIT per TICK in run_battle's loop, not a second combat-effectiveness term.
                 # [canonical: Cannae 216 BC; du Picq Battle Studies -- the unfaceable attack on a pinned line.]
                 shocked_b = True
-            if b_pen > 0:
-                _za = "GREEN" if a_angle_mod > -0.5 else ("YELLOW" if a_angle_mod > -1.5 else "RED")  # [canonical: config.py:148 ANGLE_DEF_MOD zone midpoints — see the _zb line above]
-                on_b.append(_charge_level(unit_a, p["a_cells"], _za, atom_a, t))
-            elif MB_ENVELOP_SHOCK and a_fixed_other and a_angle_mod <= -0.5:
+            if b_pen <= 0 and MB_ENVELOP_SHOCK and a_fixed_other and a_angle_mod <= -0.5:
                 shocked_a = True   # A (envelopment shock), mirror of the B branch above
-            # Reciprocal charge-recoil: a charge driven home into a BRACED + deep + disciplined wall shatters the charger
-            # (Courtrai/Swiss/Waterloo squares), scaled by the wall's prep (discipline x depth), gated by the 'brace' INSTRUCTION.
-            # [ED-1091] MB_RECOIL_FRONTAL: only the wall's frontal (GREEN) zone recoils. [ED-1095] MB_RECOIL_CHARGER_GATE: the
-            # charger must be a charging troop type (`charge_for > 0`) and the wall's reach >= the charger's.
+            # The charger LATCH (the recoil's gate until B19.63; now `orchestration.stand_sites`' first-tick read of a charge).
             # [ED-MB-0041 Tier-2] CHARGER-ROLE LATCH: `a_mom > b_mom` identifies the charger on the tick of impact (momentum is an
-            # impulse); the role is latched while the pair stays in contact (`_pressing`, cleared by `_expire_charger_latches`),
-            # and every other gate is re-tested each tick, so the wall stops repelling the moment it is broken, flanked or out-reached.
+            # impulse); the role is latched while the pair stays in contact (`_pressing`, cleared by `_expire_charger_latches`).
             _a_press = getattr(atom_a, '_pressing', None)
             if _a_press is None: _a_press = atom_a._pressing = set()
             _b_press = getattr(atom_b, '_pressing', None)
             if _b_press is None: _b_press = atom_b._pressing = set()
             if a_mom > b_mom: _a_press.add(id(atom_b))
             if b_mom > a_mom: _b_press.add(id(atom_a))
-            a_charging = (a_mom > b_mom) or (id(atom_b) in _a_press)
-            b_charging = (b_mom > a_mom) or (id(atom_a) in _b_press)
-            if MB_BRACE_ENABLED:
-                if (a_charging and _subunit_braced(atom_b, t) and (not MB_RECOIL_FRONTAL or b_angle_mod > -0.5)
-                        and (not MB_RECOIL_CHARGER_GATE or (charge_for(atom_a.troop_type) > 0
-                                                             and reach_for(atom_b.troop_type) >= reach_for(atom_a.troop_type)))):
-                    on_b.append(-MB_CHARGE_RECOIL * _wall_prep(unit_b, p["b_cells"], atom_b))
-                elif (b_charging and _subunit_braced(atom_a, t) and (not MB_RECOIL_FRONTAL or a_angle_mod > -0.5)
-                        and (not MB_RECOIL_CHARGER_GATE or (charge_for(atom_b.troop_type) > 0
-                                                             and reach_for(atom_a.troop_type) >= reach_for(atom_b.troop_type)))):
-                    on_a.append(-MB_CHARGE_RECOIL * _wall_prep(unit_a, p["a_cells"], atom_a))
     # INTENT [ED-MB-0029]: a body's own commitment raises what it inflicts (cX x intent_offense) and what it suffers (cX x
     # intent_defense: aggressive EXPOSES, holding BLUNTS); with the posture factor below, two holders grind slowly and two aggressors
     # trade fast and bloody. Balanced = 0 -> inert.
@@ -342,6 +316,18 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     # [B19.13, MBA-04 step 6] The pair carries each side's exposure on the contact, as a multiple of the base, to the column ledger
     # (`percell.update_stamina` scales the tick's drain by it, MBA §1.4): a man in a hot contact tires faster. At `EXPOSURE_BASE = 0`
     # (the plant) the ratio is 1 `[ASSUMPTION: no division by the planted zero -- the plant empties the draw, not the ledger]`.
+    if first_tick is not None:
+        _side, _ft, _prep = first_tick
+        _m_c, _m_d = 1.0 + (_ft['exposure_a'] - 1.0) * _prep, 1.0 + (_ft['exposure_d'] - 1.0) * _prep
+        _l_c, _l_d = _ft['levels_a'] * _prep, _ft['levels_d'] * _prep
+        # `levels_a` bears on the charger's own draw (casualties to the charger), `levels_d` on the struck side's; zero adds nothing.
+        _c_on, _d_on = (on_a, on_b) if _side == 'a' else (on_b, on_a)
+        if _side == 'a':
+            exp_a, exp_b = exp_a * _m_c, exp_b * _m_d
+        else:
+            exp_b, exp_a = exp_b * _m_c, exp_a * _m_d
+        if _l_c: _c_on.append(_l_c)
+        if _l_d: _d_on.append(_l_d)
     p["stamina_scale_a"] = exp_a / EXPOSURE_BASE if EXPOSURE_BASE else 1.0
     p["stamina_scale_b"] = exp_b / EXPOSURE_BASE if EXPOSURE_BASE else 1.0
     a_share, b_share = p.get("a_share"), p.get("b_share")
