@@ -14,7 +14,8 @@ THE TABLES IT REPLACED, each now a function of this loader (or a view of it) und
 B17.11 adds the four columns code used to read by a troop type's spelling -- `charge_of`, `wheels_fast`,
 `default_role_of` and (with `is_mounted`) `mounted` -- and derives reach and support depth from the arm in hand:
 `reach_of` and `support_ranks_of` read the `classes` row of the primary arm's class, so no per-type reach table is kept.
-The views (`stats_table`, `mounted_types`, `role_menus`, `role_spec_table`, `training_sites`) are built from the file
+B19.62 adds `troop_class` (one of `MATCHUP_CLASSES`, from the arm class, `mounted` and `charge`; no name) and `matchup_row` / `matchups`
+(the `matchups` rows; None where the file has none). The views (`stats_table`, `mounted_types`, `role_menus`, `role_spec_table`, `training_sites`) are built from the file
 for a reader that iterates a table; none is a second copy.
 
 IT REFUSES, by name (`TroopFileError`): an unknown or missing column; a troop row naming an arm, armour tier, role or
@@ -38,7 +39,7 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'deployment', 'formations', 'formation', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'deployment', 'formations', 'formation', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
@@ -64,6 +65,19 @@ EXPOSURE_COLUMNS = ('base', 'posture_k', 'cover')
 LEVEL_COLUMNS = ('intent_offense', 'intent_defense', 'terrain_die', 'charge_cap', 'morale_near_rout')
 MISSILE_COLUMNS = ('bands', 'hit', 'shots_per_tick', 'felling_per_hit', 'profile')
 MATCHUP_COLUMNS = ('a', 'd', 'situation', 'closes', 'close_ob', 'first_tick', 'stand', 'status')
+#: (B19.62) `close_ob` is the obstacle of the will check a `closes: draw` row makes, and only such a row carries it.
+MATCHUP_REQUIRED = ('a', 'd', 'situation', 'closes', 'first_tick', 'stand', 'status')
+#: (B19.62) The class a `pursuit` row may name on either side to mean "any": the rout's chase is one law for every pair (MBA-06 step 1).
+#: Accepted on a `pursuit` row only; `matchup_row` falls back to the row keyed `(WILDCARD, WILDCARD)` for `pursuit` and for nothing else.
+#: [ASSUMPTION: the wildcard's spelling -- basis: §3.2's "any | any | ★ pursuit" and MBA-01 step 5's closed-set refusal]
+WILDCARD = '*'
+PURSUIT = 'pursuit'
+#: (B19.62) `troop_class`: the class of the arm in hand maps to the foot class; a row that carries no arm (the unmustered `infantry`) reads as
+#: `DEFAULT_ARM_CLASS`, the melee default `registry.reach_for` takes. An arm of the missile class that is not carried (`mass_kg` 0: crew-served) is `crew`.
+#: [ASSUMPTION: the crew test -- basis: §3.2 names `crew` from the artillery row but gives it no column of its own; the arm's `mass_kg` 0
+#: ("crew-served: not carried", the `siege` arm) is the one column that says so without a name; Jordan may add a column]
+FOOT_CLASS = {'non_pole': 'foot_short', 'pole': 'foot_pole', 'pike': 'foot_pike', 'missile': 'foot_missile'}
+DEFAULT_ARM_CLASS = 'non_pole'
 FIRST_TICK_COLUMNS = ('exposure_a', 'exposure_d', 'levels_a', 'levels_d')
 #: The closed sets (a single Python owner, not prose). `STATUSES` says how a value is known; `DUEL_KEY_STATUSES` how near an arm's
 #: duel weapon is; `MATCHUP_CLASSES` and `SITUATIONS` are §3.2's eight classes and seven situations; `MISSILE_BANDS` the range bands.
@@ -165,16 +179,29 @@ def _check_contact(contact: dict, arms: dict, tiers: set) -> None:
 
 
 def _check_matchups(rows: list) -> None:
-    """Each matchup row names a class, a situation, a `closes` and a `status` of its closed set, and its first tick's four keys."""
+    """Each matchup row names a class, a situation, a `closes` and a `status` of its closed set, and its first tick's four keys; (B19.62) the
+    wildcard class stands on a `pursuit` row only, a `draw` row carries a `close_ob` (a whole number of at least 1) and no other does, and no
+    `(a, d, situation)` is stated twice."""
+    seen = set()
     for i, row in enumerate(rows):
         where = f"matchups[{i}]"
-        _columns(where, row, MATCHUP_COLUMNS, MATCHUP_COLUMNS)
-        _member(where, row['a'], MATCHUP_CLASSES, 'class (a)', nullable=False)
-        _member(where, row['d'], MATCHUP_CLASSES, 'class (d)', nullable=False)
+        _columns(where, row, MATCHUP_COLUMNS, MATCHUP_REQUIRED)
+        wild = PURSUIT == row['situation']
+        for side in ('a', 'd'):
+            if not (wild and row[side] == WILDCARD):
+                _member(where, row[side], MATCHUP_CLASSES, f'class ({side}; `{WILDCARD}` only on a `{PURSUIT}` row)', nullable=False)
         _member(where, row['situation'], SITUATIONS, 'situation', nullable=False)
         _member(where, row['closes'], CLOSES, 'closes', nullable=False)
         _member(where, row['status'], STATUSES, 'status', nullable=False)
         _columns(f"{where}.first_tick", row['first_tick'], FIRST_TICK_COLUMNS, FIRST_TICK_COLUMNS)
+        if (row['closes'] == 'draw') != ('close_ob' in row):
+            raise TroopFileError(f"{where}: `close_ob` is the obstacle of a `closes: draw` row and of no other (closes {row['closes']!r})")
+        if 'close_ob' in row:
+            _whole(f"{where}.close_ob", row['close_ob'], 1)
+        key = (row['a'], row['d'], row['situation'])
+        if key in seen:
+            raise TroopFileError(f"{where}: the row {key} is stated twice")
+        seen.add(key)
 
 
 def _whole(where, v, least):
@@ -446,6 +473,40 @@ def formations() -> tuple:
 def formation(name: str) -> dict:
     """The formation row `name` as a deep copy (`opening_rows`, `frontage`, `posts`, `default_post`); KeyError for a name that is none (B19.18)."""
     return copy.deepcopy(_data()['formations'][name])
+
+
+def troop_class(troop_type) -> str:
+    """(B19.62, MBA-06 step 1) The one of `MATCHUP_CLASSES` a troop type is, from its columns and no name: the class of its primary arm, `mounted`
+    and `charge`. Mounted: a missile arm is `horse_missile`, else `charge` above 0 is `horse_shock`, else `horse_light`. On foot: the arm's class
+    maps through `FOOT_CLASS`, and a missile arm that is not carried is `crew`. KeyError for a type the file has no row for (it has no columns)."""
+    row = _rows().get(troop_type) if isinstance(troop_type, str) else None
+    if row is None:
+        raise KeyError(f"troop_class: no troop row named {troop_type!r}")
+    arm = _data()['arms'][row['primary']] if row['primary'] is not None else None
+    arm_class = arm['class'] if arm is not None else DEFAULT_ARM_CLASS
+    if row['mounted']:
+        return 'horse_missile' if arm_class == MISSILE_CLASS else ('horse_shock' if row['charge'] > 0 else 'horse_light')
+    if arm_class == MISSILE_CLASS and arm.get('mass_kg') == 0:
+        return 'crew'
+    return FOOT_CLASS[arm_class]
+
+
+def matchups() -> tuple:
+    """(B19.62) Every matchup row as a deep copy, in the file's order."""
+    return tuple(copy.deepcopy(_data()['matchups']))
+
+
+def matchup_row(a_cls, d_cls, situation) -> Optional[dict]:
+    """(B19.62, MBA-06 step 1) The row for attacker class, defender class and situation as a deep copy, or None: a missing row means the plain
+    contact draw. For `situation == 'pursuit'` with no row of its own, the row keyed `(WILDCARD, WILDCARD)` answers; no other situation falls back."""
+    rows = _data()['matchups']
+    for key in ((a_cls, d_cls), (WILDCARD, WILDCARD) if situation == PURSUIT else None):
+        if key is None:
+            continue
+        for row in rows:
+            if (row['a'], row['d'], row['situation']) == (key[0], key[1], situation):
+                return copy.deepcopy(row)
+    return None
 
 
 def depth_of(troop_type) -> int:

@@ -51375,7 +51375,150 @@
             }
           }
         },
-        "matchups": [],
+        "matchups": [
+          {
+            "a": "horse_shock",
+            "d": "foot_pike",
+            "situation": "charge_front_braced",
+            "closes": "draw",
+            "close_ob": 2,
+            "first_tick": {
+              "exposure_a": 2.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 0.05,
+            "status": "seed"
+          },
+          {
+            "a": "horse_shock",
+            "d": "foot_pike",
+            "situation": "charge_front_unbraced",
+            "closes": "closes",
+            "first_tick": {
+              "exposure_a": 1.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 0.15,
+            "status": "seed"
+          },
+          {
+            "a": "horse_shock",
+            "d": "foot_pike",
+            "situation": "charge_flank_or_rear",
+            "closes": "closes",
+            "first_tick": {
+              "exposure_a": 1.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 1.0,
+            "status": "seed"
+          },
+          {
+            "a": "horse_shock",
+            "d": "foot_pole",
+            "situation": "charge_front_braced",
+            "closes": "draw",
+            "close_ob": 2,
+            "first_tick": {
+              "exposure_a": 2.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 0.05,
+            "status": "seed"
+          },
+          {
+            "a": "horse_shock",
+            "d": "foot_pole",
+            "situation": "charge_front_unbraced",
+            "closes": "closes",
+            "first_tick": {
+              "exposure_a": 1.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 0.15,
+            "status": "seed"
+          },
+          {
+            "a": "horse_shock",
+            "d": "foot_pole",
+            "situation": "charge_flank_or_rear",
+            "closes": "closes",
+            "first_tick": {
+              "exposure_a": 1.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 1.0,
+            "status": "seed"
+          },
+          {
+            "a": "horse_shock",
+            "d": "foot_short",
+            "situation": "charge_front_unbraced",
+            "closes": "closes",
+            "first_tick": {
+              "exposure_a": 1.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 0.15,
+            "status": "seed"
+          },
+          {
+            "a": "horse_shock",
+            "d": "foot_short",
+            "situation": "charge_flank_or_rear",
+            "closes": "closes",
+            "first_tick": {
+              "exposure_a": 1.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 1.0,
+            "status": "seed"
+          },
+          {
+            "a": "horse_shock",
+            "d": "foot_missile",
+            "situation": "charge_front_unbraced",
+            "closes": "closes",
+            "first_tick": {
+              "exposure_a": 1.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 0.15,
+            "status": "seed"
+          },
+          {
+            "a": "*",
+            "d": "*",
+            "situation": "pursuit",
+            "closes": "closes",
+            "first_tick": {
+              "exposure_a": 0.0,
+              "exposure_d": 1.0,
+              "levels_a": 0,
+              "levels_d": 0
+            },
+            "stand": 0.0,
+            "status": "seed"
+          }
+        ],
         "fatigue": {
           "lull_recover": 30
         },

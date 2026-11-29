@@ -124,10 +124,24 @@ contact:
       foot: {value: 1.0, status: seed}
       mounted: {value: 1.6, status: seed}
 
-# How one class of troops meets another in one situation (MBA §3.2). SHIPPED EMPTY: B19 writes the first rows and B31 the rest.
+# How one class of troops meets another in one situation (MBA §3.2). B19.62 writes the ten ★ rows, each a `seed` transcribed from today's
+# constants (`config.py`: `MB_SHOCK_*`, `MB_CHARGE_RECOIL`; `resolution._charge_shock_sigma`) so landing them moves no ordering: nothing reads them
+# until B19.63. B31 writes the rest. Every value is an [ASSUMPTION] for Jordan.
 # A row is {a, d, situation, closes, close_ob, first_tick: {exposure_a, exposure_d, levels_a, levels_d}, stand, status}: `a` and
-# `d` range over `table.MATCHUP_CLASSES`, `situation` over `table.SITUATIONS`, `closes` over `table.CLOSES`, `status` over `table.STATUSES`.
-matchups: []
+# `d` range over `table.MATCHUP_CLASSES` (and `'*'`, the wildcard, on a `pursuit` row only), `situation` over `table.SITUATIONS`, `closes` over
+# `table.CLOSES`, `status` over `table.STATUSES`; `close_ob` is the will check's obstacle on a `closes: draw` row and on no other.
+# `table.troop_class` names a troop type's class from its columns; `table.matchup_row` finds the row, or None (the plain contact draw).
+matchups:
+  - {a: horse_shock, d: foot_pike, situation: charge_front_braced, closes: draw, close_ob: 2, first_tick: {exposure_a: 2.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.05, status: seed}   # stand: MB_SHOCK_BRACE_FLOOR 0.05 (MB_SHOCK_FRONT x MB_SHOCK_HOLD_BRACE is 0.0525); exposure_a: MB_CHARGE_RECOIL as a first-tick factor (`_wall_prep` applies it, B19.63); close_ob 2: H1
+  - {a: horse_shock, d: foot_pike, situation: charge_front_unbraced, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}   # stand: MB_SHOCK_FRONT
+  - {a: horse_shock, d: foot_pike, situation: charge_flank_or_rear, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 1.0, status: seed}   # stand: the flank factor 1.0 (`_charge_shock_sigma`'s YELLOW); MB_SHOCK_REAR 1.6 is the rear's and is not carried: the lower of the two
+  - {a: horse_shock, d: foot_pole, situation: charge_front_braced, closes: draw, close_ob: 2, first_tick: {exposure_a: 2.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.05, status: seed}   # stand: MB_SHOCK_BRACE_FLOOR 0.05 (MB_SHOCK_FRONT x MB_SHOCK_HOLD_BRACE is 0.0525); exposure_a: MB_CHARGE_RECOIL as a first-tick factor (`_wall_prep` applies it, B19.63); close_ob 2: H1
+  - {a: horse_shock, d: foot_pole, situation: charge_front_unbraced, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}   # stand: MB_SHOCK_FRONT
+  - {a: horse_shock, d: foot_pole, situation: charge_flank_or_rear, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 1.0, status: seed}   # stand: the flank factor 1.0 (`_charge_shock_sigma`'s YELLOW); MB_SHOCK_REAR 1.6 is the rear's and is not carried: the lower of the two
+  - {a: horse_shock, d: foot_short, situation: charge_front_unbraced, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}   # stand: MB_SHOCK_FRONT
+  - {a: horse_shock, d: foot_short, situation: charge_flank_or_rear, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 1.0, status: seed}   # stand: the flank factor 1.0
+  - {a: horse_shock, d: foot_missile, situation: charge_front_unbraced, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}   # stand: MB_SHOCK_FRONT
+  - {a: '*', d: '*', situation: pursuit, closes: closes, first_tick: {exposure_a: 0.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.0, status: seed}   # read every tick of a chase (MBA-04 step 5, B19.64): no answer from the fleeing side; stand 0.0: a chase has no charge shock
 
 # What tires a body (`fatigue`, a closed set of rows, each a bare number): `lull_recover` is the stamina a column block regains at
 # each between-turn lull, on the 0..STAMINA_MAX scale (B19.28: `BETWEEN_TURN_STAMINA_RECOVERY`, `orchestration.py`, deleted; its one reader
