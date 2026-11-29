@@ -23,7 +23,7 @@ site kind that is not a member of its closed set; an arm whose mass is stated bo
 combat's export; a `secondary` equal to the `primary`; (B19a.01) an arm with neither a `duel_key` nor a `sidearm`, a `duel_key` or
 `sidearm` that is not a key of personal combat's weapon export, a `duel_key_status` outside its closed set, a `contact` value with
 no `status` (a null value is admitted only for `exposure.base`), a `matchups` row naming a class, a situation, a `closes` or a
-`status` outside its closed set; (B19.28) a `fatigue` row that is not a number of at least 0, or a column outside `FATIGUE_COLUMNS`; (B19.17) a `deployment` column outside `DEPLOYMENT_COLUMNS`, a `cell_troops` that is not a whole number of at least 1, an `arm` outside `DEPLOYMENT_ARMS`, a troop row whose `depth` is not a whole number of at least 1; (B19.20) a `deployment.scale` row outside `SCALE_COLUMNS` or not a whole number of at least 1, a `deployment.max_bouts` that is not; (B19.54) a `stand` block with a column outside `STAND_COLUMNS`, an `arm` outside `STAND_ARMS`, an `obstacle` term outside `STAND_TERMS` (or missing) or not a number; (B19.21) a missile arm without `range`, `range_stated` (each `[least, greatest]`, whole, 1 <= least <= greatest) or `volleys` (above 0), any other arm with one of them, a `formations.<name>.opening_rows` that is neither a whole number of at least 1 nor `auto`; a column (or section) name that is also a field of `config.EngineConfig`
+`status` outside its closed set; (B19.28) a `fatigue` row that is not a number of at least 0, or a column outside `FATIGUE_COLUMNS`; (B19.17) a `deployment` column outside `DEPLOYMENT_COLUMNS`, a `cell_troops` that is not a whole number of at least 1, an `arm` outside `DEPLOYMENT_ARMS`, a troop row whose `depth` is not a whole number of at least 1; (B19.20) a `deployment.scale` row outside `SCALE_COLUMNS` or not a whole number of at least 1, a `deployment.max_bouts` that is not; (B19.54) a `stand` block with a column outside `STAND_COLUMNS`, an `arm` outside `STAND_ARMS`, an `obstacle` term outside `STAND_TERMS` (or missing) or not a number; (B19.57) an `armour` block with a tier of `armour_tiers` missing a row, a row with no `rally_step` (or a column besides it), a key that is neither a tier nor `mounted_rally_step`, or a step that is not a whole number; (B19.21) a missile arm without `range`, `range_stated` (each `[least, greatest]`, whole, 1 <= least <= greatest) or `volleys` (above 0), any other arm with one of them, a `formations.<name>.opening_rows` that is neither a whole number of at least 1 nor `auto`; a column (or section) name that is also a field of `config.EngineConfig`
 (B17.12: a NAME is the troop file's or the config's, never both; a value copied under another name is not seen). The mass check reads
 `engine/engine_params/combat_engine_v1.json` (its `weapons` section) as DATA, never an import of `modules/combat/`.
 `check` is the one validator. It opens that export, so it runs where a file may be opened -- the exporter, on what it
@@ -39,14 +39,14 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'deployment', 'formations', 'formation', 'stand', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'deployment', 'formations', 'formation', 'stand', 'armour', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
 
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
 META_KEYS = ('_generated', 'schema_version', 'source')
-HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'troops')
+HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'armour', 'troops')
 ROLE_COLUMNS = ('shape', 'instructions')
 ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm', 'range', 'range_stated', 'volleys')
 #: (B19.21) The columns a MISSILE arm (an arm of the `classes` row `MISSILE_CLASS`) must carry, and no other arm may: its volley's `range` (the
@@ -115,6 +115,8 @@ DEFAULT_FORMATION = 'line'
 #: number (`base` at least 0; a term may be negative). `orchestration.stand_draw` reads the terms; `config.STAND` carries the block.
 STAND_COLUMNS = ('arm', 'obstacle')
 STAND_ARMS = ('off', 'on')
+ARMOUR_ROW = ('rally_step',)   # (B19.57) `armour.<tier>`: the step a tier adds to a routed side's rally obstacle; the block's one other key is `MOUNTED_RALLY`
+MOUNTED_RALLY = 'mounted_rally_step'
 STAND_TERMS = ('base', 'charged_by_horse_unbraced', 'struck_flank', 'struck_rear', 'shaken', 'reforming', 'braced_against_front_charge', 'reserve_behind')
 
 
@@ -237,6 +239,19 @@ def _check_volley(where: str, arm: dict) -> None:
         raise TroopFileError(f"{where}.volleys: a number above 0 is required; got {arm['volleys']!r}")
 
 
+def _check_armour(block: dict, tiers) -> None:
+    """(B19.57) The `armour` block: a row for every `armour_tiers` member, each carrying `rally_step`, and `mounted_rally_step`; every step a whole number
+    (negative allowed). A tier with no `rally_step` is refused here, so a body's armour never reads a step the file did not state."""
+    _columns('armour', block, tuple(tiers) + (MOUNTED_RALLY,), tuple(tiers) + (MOUNTED_RALLY,))
+    steps = [(MOUNTED_RALLY, block[MOUNTED_RALLY])]
+    for tier in tiers:
+        _columns(f"armour.{tier}", block[tier], ARMOUR_ROW, ARMOUR_ROW)
+        steps.append((f"{tier}.rally_step", block[tier]['rally_step']))
+    for where, value in steps:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TroopFileError(f"armour.{where}: a whole number is required; got {value!r}")
+
+
 def _check_stand(block: dict) -> None:
     """(B19.54) The `stand` block: its two columns, an `arm` in `STAND_ARMS`, an `obstacle` over exactly `STAND_TERMS`, each term a number (`base` at least 0)."""
     _columns('stand', block, STAND_COLUMNS, STAND_COLUMNS)
@@ -340,6 +355,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
             raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {value!r}")
     _check_formations(data['formations'])
     _check_stand(data['stand'])
+    _check_armour(data['armour'], data['armour_tiers'])
     for name, row in data['troops'].items():
         where = f"troops.{name}"
         _columns(where, row, TROOP_COLUMNS, TROOP_COLUMNS)
@@ -488,6 +504,19 @@ def stand() -> dict:
     block = dict(_data()['stand'])
     block['obstacle'] = dict(block['obstacle'])
     return block
+
+
+def armour() -> dict:
+    """(B19.57) The `armour` block as a deep copy, `{tier: {rally_step}, mounted_rally_step}`."""
+    return copy.deepcopy(_data()['armour'])
+
+
+def rally_step_of(troop_type) -> int:
+    """(B19.57) The step a body of `troop_type` adds to its side's rally obstacle: `armour.<tier>.rally_step` of its row's tier (a row with no armour, and a type
+    the file has no row of, is the `none` tier) plus `mounted_rally_step` when the row is mounted. The one reading `orchestration.rally_roll` weights by men."""
+    block = _data()['armour']
+    _arm, tier = loadout_for_names(troop_type)
+    return block[tier or 'none']['rally_step'] + (block[MOUNTED_RALLY] if troop_type in _mounted() else 0)
 
 
 def formations() -> tuple:

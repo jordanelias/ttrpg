@@ -639,6 +639,21 @@
       "reserve_behind": -1
     }
   },
+  "armour": {
+    "none": {
+      "rally_step": -1
+    },
+    "light": {
+      "rally_step": 0
+    },
+    "medium": {
+      "rally_step": 0
+    },
+    "heavy": {
+      "rally_step": 1
+    },
+    "mounted_rally_step": -1
+  },
   "troops": {
     "levy": {
       "skill": 1,

@@ -144,12 +144,13 @@ def pool_terms(roller, army, extra_levels=0.0):
     return pool_of(roller.score, roller.addends, army.obey_pool_add, army.obey_pool_floor), roller.levels + extra_levels
 
 
-def command_roll(army, step):
+def command_roll(army, step, rng=None):
     """One roll by `army`'s commander (`_DEFAULT_ROLLER`, the record `COMMAND_DEFAULT` reads, when it has none) against the obstacle
     `army.obey_task + step`, on the one sampler and the module's draw stream: `(net, obstacle)`; the caller grades it by
-    `degree_from_net` and traces it. With no record, `obey_task` 0.0 and no pool addition this is `roll_pool(COMMAND_DEFAULT)`."""
+    `degree_from_net` and traces it. With no record, `obey_task` 0.0 and no pool addition this is `roll_pool(COMMAND_DEFAULT)`.
+    `rng`, a keyed `Draw` (B19.57: the rally's), replaces the module's stream for this one roll; None draws from it as the recall does."""
     pool, levels = pool_terms(army.commander if army.commander is not None else _DEFAULT_ROLLER, army)
-    return roll_net_continuous(pool, rng=rngsource.get()) + net_boost(levels, pool), army.obey_task + step
+    return roll_net_continuous(pool, rng=rngsource.get() if rng is None else rng) + net_boost(levels, pool), army.obey_task + step
 
 
 def _roller_for(army, sub, source):

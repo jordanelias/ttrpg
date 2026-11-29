@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 536,
-    "uncited": 412,
+    "total": 537,
+    "uncited": 413,
     "of_which_assumption_grade": 7
   },
-  "count": 536,
+  "count": 537,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 47,
-    "mass_battle": 156,
+    "mass_battle": 157,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -50792,6 +50792,17 @@
       "citation_grade": "source"
     },
     {
+      "key": "mass_battle.RALLY_OB",
+      "name": "RALLY_OB",
+      "value": 2,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/orchestration.py",
+      "note": "[ASSUMPTION: the stated step stays 2, the source's former \"Ob 2\" carried as a step over `obey.task` -- basis: 27_MB_A section 6 states its obstacles as steps over `obey.task`]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "mass_battle.RECALL_OB",
       "name": "RECALL_OB",
       "value": 2,
@@ -51648,6 +51659,21 @@
             "braced_against_front_charge": -1,
             "reserve_behind": -1
           }
+        },
+        "armour": {
+          "none": {
+            "rally_step": -1
+          },
+          "light": {
+            "rally_step": 0
+          },
+          "medium": {
+            "rally_step": 0
+          },
+          "heavy": {
+            "rally_step": 1
+          },
+          "mounted_rally_step": -1
         },
         "troops": {
           "levy": {

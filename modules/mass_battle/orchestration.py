@@ -135,7 +135,8 @@ from modules.mass_battle.resolution import _subunit_braced  # the one brace read
 
 
 def rally_check(unit_a, unit_b, phase_idx):  # noqa: ARG001
-    """Empty hook — rally lands in a future cycle (G-7)."""
+    """Empty phase-boundary hook, and it stays empty: a rally is the end-of-field draw (`rally_roll`), made once when the field's one side is
+    routed, never at a phase boundary. (16_PESSIMIST_MB_rout_has_two_exits step 1.)"""
     pass
 
 # G-8 reform flag: `REFORM_CHECK_ENABLED` (EngineConfig; default ON).
@@ -1080,6 +1081,32 @@ def recall_check(pursuer):
     band = degree_from_net(net, obstacle)
     trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='recall', band=degree_label(net, obstacle))
     return band in (Degree.OVERWHELMING, Degree.SUCCESS)
+
+
+RALLY_OB = 2  # [ASSUMPTION: the stated step stays 2, the source's former "Ob 2" carried as a step over `obey.task` -- basis: 27_MB_A section 6 states its obstacles as steps over `obey.task`]
+
+
+def _rally_armour_step(army):
+    """`s`: the men-weighted armour step of the routed side's parts, `sum(men x rally_step_of(troop type)) / sum(men)` rounded to the nearest whole step,
+    halves up [ASSUMPTION: an obstacle is whole steps on the one ladder; the source says "a step ... weighted by men"]. 0 for a side with no men."""
+    men = sum(a.troop_count for a in army.units)
+    if men <= 0:
+        return 0
+    return math.floor(sum(a.troop_count * _troop_table.rally_step_of(a.troop_type) for a in army.units) / men + 0.5)
+
+
+def rally_roll(army, tick):
+    """The routed side's commander rolls to rally it at the field's end (16_PESSIMIST_MB_rout_has_two_exits step 1): his pool (`contact.command_roll`) against
+    `obey.task + RALLY_OB + s`, `s` the men-weighted armour step (`_rally_armour_step`: unarmoured foot rally more readily than heavy, mounted less),
+    on the keyed draw of the field, the tick and the side alone (A-30), so no other draw moves it. Returns the `Degree` band (`degree_from_net`) and traces
+    it, or None when the commander is out (`army.command <= 0`): that side does not roll. It applies nothing: Success or better is a rallied side, Partial
+    withdraws in order (pursued at `REARGUARD_PENALTY`), Failure runs; the end of `run_battle` applies it."""
+    if army.command <= 0:
+        return None
+    key = _draw.H2(rngsource.get().key, f"rally|{tick}|{army.faction}")
+    net, obstacle = command_roll(army, RALLY_OB + _rally_armour_step(army), rng=_draw.seeded(key))
+    trace_event('draw', tick=tick, side=army.faction, unit=getattr(army, 'name', '?'), kind='rally', band=degree_label(net, obstacle))
+    return degree_from_net(net, obstacle)
 
 
 def feigned_retreat_recognized(pursuer):

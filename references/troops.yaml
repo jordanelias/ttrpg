@@ -236,6 +236,17 @@ stand:
     braced_against_front_charge: -1
     reserve_behind: -1
 
+# What an armour tier does to a routed side's rally (B19.57; 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 5). `armour.<tier>.rally_step` is
+# the step a side of that tier adds to the rally roll's obstacle (heavily armoured men are slow to turn and re-form; unarmoured men run light), a
+# row for each of `armour_tiers` and no other; `mounted_rally_step` is the step a mounted body adds besides. `orchestration.rally_roll` weights both by men.
+# [ASSUMPTION: the four tier seeds and `mounted_rally_step` -1 are the proposal's, uncalibrated; the key name `mounted_rally_step` is this file's]
+armour:
+  none:   {rally_step: -1}
+  light:  {rally_step: 0}
+  medium: {rally_step: 0}
+  heavy:  {rally_step: 1}
+  mounted_rally_step: -1
+
 # One row per troop type, in `TROOP_TYPE_STATS`' order, then the unmustered body.
 #   skill, discipline, morale   today's stat line (§B.2); a row with a null among the three has no preset (`stats_for` None).
 #                               `skill` was `power`, values unchanged: the men's martial skill on the duel's `faculty` scale (B19a.01).
