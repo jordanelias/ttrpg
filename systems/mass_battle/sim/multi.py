@@ -9,8 +9,10 @@ moves them.
 
 Not moved: `pursuit_damage`, `recall_check`, `feigned_retreat_recognized`, `feigned_retreat_check` and
 `resolve_feigned_retreat` stay in `orchestration.py`, where the rout-exit and manoeuvre-order work edits them.
-`pursuit_damage` takes the pool function as an argument, so the module needs no import from this file:
-`run_multi_unit_battle` passes `base_combat_pool` below.
+`pursuit_damage` (B19.58) takes the pursuing army and one of its units and reads no pool: `run_multi_unit_battle` asks each unit of
+a victor that `orchestration.may_pursue` and sums their draws. Each `run_battle` it calls now also runs the module's end-of-field rout
+exits (`orchestration.rout_exits`) on its pair, so a routed unit here is rallied or chased once there before this loop's own pursuit
+phase continues it (the legacy harness is not converted to read them).
 """
 import math
 
@@ -269,7 +271,7 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                 })
                 continue
             # Pursuit damage
-            dmg = _orch.pursuit_damage(pursuer, routing, base_combat_pool)
+            dmg = sum(_orch.pursuit_damage(pursuer, atom, routing) for atom in pursuer.units if _orch.may_pursue(atom))
             if dmg > 0:
                 _pursuit_before = routing.hp                       # [ED-MB-0052 / C1]
                 routing.hp = max(0, routing.hp - dmg)
@@ -425,9 +427,9 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                 victor_side = 'A'
 
             if victor:
-                if victor.speed == "Fast" and routing.hp > 0:
-                    # Fast unit pursues — track for ongoing pursuit
-                    # [canonical: §A.12 L513 — "Pursuit: Fast units only"]
+                if any(_orch.may_pursue(atom) for atom in victor.units) and routing.hp > 0:
+                    # A victor holding a unit that may pursue (mounted, or told to: `orchestration.may_pursue`, B19.58) pursues — track for ongoing pursuit
+                    # [canonical: §A.12 L513 — "Pursuit: Fast units only", replaced by the registry's predicate, 16_PESSIMIST_MB_rout_has_two_exits step 3]
                     # ED-MB-0022: if the "routing" unit is actually feigning (Feigned Retreat, PP-256),
                     # the pursuer may be deceived and overextend. Inert unless MB_FEIGNED_RETREAT is ON.
                     fr = _orch.resolve_feigned_retreat(victor, routing)

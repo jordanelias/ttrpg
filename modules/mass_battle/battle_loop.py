@@ -16,7 +16,8 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
      engagement per turn"]
 
     Returns:
-      {"winner": "A"|"B"|"draw", "turns": int, "phases": int, "tick_in_phase": int, ..., "broke": [(side, unit index), ...]}
+      {"winner": "A"|"B"|"draw", "turns": int, "phases": int, "tick_in_phase": int, ..., "broke": [(side, unit index), ...],
+       "a_rallied": bool, "b_rallied": bool, "a_pursuit_loss": float, "b_pursuit_loss": float}
 
     `broke` (B17.03) is the engine's own ORDER OF BREAKING: `(side, unit index)`, `side` 'A' or 'B' and the index into that army's
     `units`, appended the first time a unit is seen routed while its army still stands. A unit routed by its army's own rout (the
@@ -30,7 +31,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
     from modules.mass_battle.orchestration import (
         CASCADING_ENABLED, COL_WIDTH, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, stand_fall,
+        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, rout_exits, stand_fall,
         _engaged_cols, _is_moving_atom, _oriented, _unit_snapshot, apply_to_subunit, assign_targets,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -80,7 +81,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
     for t in range(1, max_ticks + 1):
         ticks = t
         trace_event('tick', t=t)
-        if unit_a.routed or unit_b.routed: break
+        if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied: break   # a rallied side does not re-enter the fight (B19.58)
         # CP-T04-03: a side every subunit of which has retreated or routed has conceded the field; the battle stops for
         # it as a rout stops it, and `unit.routed` is not set, so it takes no rout facing flip. `massbattle._grade`
         # reads the same predicate, so a conceded side is never graded the winner.
@@ -409,8 +410,12 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         separate_all_bodies(unit_a, unit_b)
         if tracing_on():
             trace_event('positions', t=t, a=_unit_snapshot(unit_a), b=_unit_snapshot(unit_b))
-    winner = ("A" if not unit_a.routed and unit_b.routed else
-              "B" if not unit_b.routed and unit_a.routed else "draw")
+    # [B19.58] THE ROUT'S TWO EXITS, once, after the tick loop and before `winner` is computed (`orchestration.rout_exits`): the routed side's rally
+    # draw, then each pursuing unit of the other side's chase. A rallied side's `routed` is cleared and it is still the field's loser (it left the field).
+    a_pursuit_loss, b_pursuit_loss = rout_exits(unit_a, unit_b, ticks)
+    a_out, b_out = unit_a.routed or unit_a.rallied, unit_b.routed or unit_b.rallied
+    winner = ("A" if not a_out and b_out else
+              "B" if not b_out and a_out else "draw")
     tick_in_phase = ticks % TICKS_PER_PHASE if ticks else 0
     return {"winner": winner, "turns": ticks,
             "phases": current_phase, "tick_in_phase": tick_in_phase,
@@ -424,5 +429,8 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
             "truncated_groups": trunc_groups, "truncated_pairs": trunc_pairs,
             "truncated_troops": trunc_troops, "max_groups": max_groups,
             # B17.03: the order the units broke in, `(side, unit index)` -- read by `massbattle` for `SideOutcome.broke_first`.
-            "broke": broke}
+            "broke": broke,
+            # B19.58: whether the routed side rallied, and the men each side lost to the other's pursuit (0 for the side that was not chased).
+            "a_rallied": unit_a.rallied, "b_rallied": unit_b.rallied,
+            "a_pursuit_loss": a_pursuit_loss, "b_pursuit_loss": b_pursuit_loss}
 

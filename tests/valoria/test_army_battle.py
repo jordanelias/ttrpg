@@ -232,13 +232,18 @@ def test_draw_trace_names_each_draw_site_that_fired(monkeypatch):
     pursuer = SimpleNamespace(name="chasers", faction="B", speed="Fast", routed=False, disordered=False, power=2, command=4,
                               discipline=4, overextended=False, commander=None, obey_pool_add=0, obey_pool_floor=0, obey_task=0.0)
     routing = SimpleNamespace(name="fleers", faction="A", speed="Slow", routed=True, dr=0, feigned=True)
+    # B19.58: the chase is the contact draw of a built mounted unit on a built routed army (it reads their cells, not a stub's)
+    from modules.mass_battle.armies import build_army
+    chaser = build_army([{"troop_type": "cavalry", "shape": "Line", "tier": 2}], "chasers", "B")
+    fleers = build_army([{"troop_type": "levy", "shape": "Line", "tier": 2}], "fleers", "A")
+    fleers.routed = True
 
     def fire():
         with rngsource.using(draw.seeded(draw.H2("b19_06", 1))):
             check_orders(_obeying_army(), 3, [])
             orch.recall_check(pursuer)
             orch.resolve_feigned_retreat(pursuer, routing)
-            orch.pursuit_damage(pursuer, routing, lambda a: 6)
+            orch.pursuit_damage(chaser, chaser.units[0], fleers)
 
     with tracing() as events:
         fire()

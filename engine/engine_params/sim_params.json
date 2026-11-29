@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 537,
-    "uncited": 413,
+    "total": 538,
+    "uncited": 414,
     "of_which_assumption_grade": 7
   },
-  "count": 537,
+  "count": 538,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 47,
-    "mass_battle": 157,
+    "mass_battle": 158,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -1507,7 +1507,7 @@
       "kind": "scalar",
       "module": "mass_battle",
       "file": "modules/mass_battle/core/contact_draw.py",
-      "note": "[canonical: §A.12 — \"Fast may rearguard at −2D Off\"]",
+      "note": "[canonical: §A.12 — \"Fast may rearguard at −2D Off\"] two skill steps off the pursuer's felling chance, read twice below",
       "citation": "§A.12 — \"Fast may rearguard at −2D Off\"",
       "citation_grade": "source"
     },
@@ -50792,6 +50792,17 @@
       "citation_grade": "source"
     },
     {
+      "key": "mass_battle.RALLIED_MORALE",
+      "name": "RALLIED_MORALE",
+      "value": 1,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/orchestration.py",
+      "note": "[ASSUMPTION: \"one step above zero\" is the smallest whole step of the morale scale, not the side's start -- basis: 16_PESSIMIST_MB_rout_has_two_exits step 1 (\"not to its start\"); reversible: this value]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "mass_battle.RALLY_OB",
       "name": "RALLY_OB",
       "value": 2,
@@ -51075,7 +51086,9 @@
           },
           "Pursue": {
             "shape": "Line",
-            "instructions": []
+            "instructions": [
+              "pursue"
+            ]
           },
           "Shock": {
             "shape": "Arrowhead",

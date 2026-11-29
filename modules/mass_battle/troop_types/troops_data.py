@@ -14,7 +14,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
                 'Push': {'shape': 'Line', 'instructions': ['push']},
                 'Skirmish': {'shape': 'GappedLine', 'instructions': []},
                 'Screen': {'shape': 'Line', 'instructions': []},
-                'Pursue': {'shape': 'Line', 'instructions': []},
+                'Pursue': {'shape': 'Line', 'instructions': ['pursue']},
                 'Shock': {'shape': 'Arrowhead', 'instructions': ['charge']},
                 'Flanker': {'shape': 'Line', 'instructions': ['envelop']},
                 'Feint': {'shape': 'Line', 'instructions': ['lure']},

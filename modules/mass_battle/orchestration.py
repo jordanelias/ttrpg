@@ -1149,6 +1149,57 @@ def resolve_feigned_retreat(pursuer, feigning_unit):
     return {'recognized': False, 'overextended': not held}
 
 
+RALLIED_MORALE = 1   # [ASSUMPTION: "one step above zero" is the smallest whole step of the morale scale, not the side's start -- basis: 16_PESSIMIST_MB_rout_has_two_exits step 1 ("not to its start"); reversible: this value]
+
+
+def rout_exits(unit_a, unit_b, tick):
+    """THE ROUT'S TWO EXITS, once, at the end of `run_battle`, when exactly one side is routed (16_PESSIMIST_MB_rout_has_two_exits). Neither routed, or
+    both, or a routed army with no men left (`size` 0, destroyed): nothing runs. Otherwise, in this order:
+      1. RALLY: the routed side's commander's draw (`rally_roll`). Success or better: the side is `rallied` -- its `routed` clears (army and units),
+         its morale is `RALLIED_MORALE`, and it is not pursued. Partial: it withdraws in order and is pursued at the rearguard penalty
+         (`rearguard=True`). Failure, or no commander to roll: it runs, and is pursued as it stands.
+      2. PURSUIT, unless rallied: the winning army's units in order, each that `may_pursue` and is neither routed nor disordered rolls
+         `pursuit_damage` on its own key; the men it fells come off the routed army's hp and cells (`distribute_casualties`), and off each unit's
+         `pursuit_lost`. A feint the routed side declared is resolved first (`resolve_feigned_retreat`, reached here for the first time); a
+         pursuer that fails it is `overextended`. No recall is rolled: no standing order says "do not pursue" (`recall_check` waits for one).
+    Returns `(men of A lost to pursuit, men of B lost to pursuit)`. `tick` is the tick the field ended on, in the draws' keys (A-30)."""
+    if unit_a.routed == unit_b.routed:
+        return 0.0, 0.0
+    routed, winner = (unit_a, unit_b) if unit_a.routed else (unit_b, unit_a)
+    if routed.size <= 0:
+        return 0.0, 0.0
+    band = rally_roll(routed, tick)
+    if band in (Degree.OVERWHELMING, Degree.SUCCESS):
+        routed.rallied = True
+        routed.routed = False
+        routed.set_morale(RALLIED_MORALE)
+        for atom in routed.units:
+            atom.routed = False
+            if atom.morale is not None:
+                atom.set_morale(RALLIED_MORALE)
+        return 0.0, 0.0
+    lost = 0.0
+    chasers = [a for a in winner.units if not a.routed and not a.disordered and may_pursue(a)]
+    if chasers and not winner.routed and not winner.disordered:
+        resolve_feigned_retreat(winner, routed)
+        for atom in chasers:
+            if routed.hp <= 0:
+                break
+            dmg = pursuit_damage(winner, atom, routed, rearguard=band is Degree.PARTIAL, tick=tick)
+            if dmg <= 0:
+                continue
+            before = {id(a): a.cur_troops for a in routed.units}
+            hp_before = routed.hp
+            routed.hp = max(0, routed.hp - dmg)
+            attribute_hp_loss(routed, hp_before, routed.hp, 'pursuit', t=tick)
+            distribute_casualties(routed, dmg, [])
+            routed.recalc_size()
+            for a in routed.units:
+                a.pursuit_lost += max(0.0, before[id(a)] - a.cur_troops)
+            lost += hp_before - routed.hp
+    return (lost, 0.0) if routed is unit_a else (0.0, lost)
+
+
 # ─── MULTI-UNIT BATTLE ORCHESTRATOR (D-3, D-5) ──────────────────────────
 # (B17.05: the multi-engagement loops moved to `systems/mass_battle/sim/multi.py`; what stays here is what the season reaches.)
 # Models battles with multiple units per side. Each engagement pair runs through
@@ -1174,4 +1225,4 @@ def discipline_check_cascade(unit):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_apply', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_apply', 'recall_check', 'rally_roll', 'rout_exits', 'RALLIED_MORALE', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']

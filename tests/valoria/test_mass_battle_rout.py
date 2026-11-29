@@ -70,3 +70,143 @@ def test_rally_roll_reads_the_commanders_record_and_the_armour_step():
 
     with rngsource.using(draw.seeded(draw.H2('b19_57', 0))):
         assert _orch.rally_roll(routed_side('levy', command=0), 12) is None, "a side whose commander is out does not roll"
+
+
+# ─── B19.58: the rout's two exits run at the end of `run_battle` (16_PESSIMIST_MB_rout_has_two_exits steps 1, 2, 4) ─────────────────────────────────
+# A FIELD here is a MIRROR (the same one-unit army both sides) in which one side's will is gone: its morale is 0, so it breaks on the first tick
+# and the field ends in a rout. The cheapest field that does: a natural 18-tick mirror of foot loses about 5% a side and does not break (measured:
+# 0 of 12 mirrors of `infantry`), so waiting for one would cost minutes a test. The side that breaks alternates with the seed; both armies carry
+# the default commander (`COMMAND_DEFAULT`), so each routed side rolls its rally.
+
+_FIELDS = 200
+
+
+def _mirror(k, troop_type, instructions=None):
+    """One mirror field, the side `k % 2` routed from the first tick: `(ran, loser, winner)` after `run_battle`."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    spec = {'troop_type': troop_type, 'shape': 'Line', 'tier': 3}
+    if instructions is not None:
+        spec['instructions'] = tuple(instructions)
+    a, b = build_army([dict(spec)], 'A', 'A'), build_army([dict(spec)], 'B', 'B')
+    loser, winner = (a, b) if k % 2 == 0 else (b, a)
+    _break_will(loser)
+    with rngsource.using(draw.seeded(draw.H2('b19_58', k))):
+        ran = _orch.run_battle(a, b)
+    return ran, loser, winner
+
+
+def _break_will(army):
+    """The army's morale to 0: the unit pool, and every unit that carries its own (a built unit does)."""
+    army.set_morale(0.0)
+    for atom in army.units:
+        if atom.morale is not None:
+            atom.set_morale(0.0)
+
+
+_RUNS = {}
+
+
+def _runs(label, troop_type, instructions=None):
+    """The `_FIELDS` mirror fields of one composition, cached: a row per field for its routed side."""
+    if label not in _RUNS:
+        rows = []
+        for k in range(_FIELDS):
+            ran, loser, winner = _mirror(k, troop_type, instructions)
+            side, other = ('a', 'b') if loser.faction == 'A' else ('b', 'a')
+            rows.append({'rallied': ran[f'{side}_rallied'], 'out': ran[f'{side}_rallied'] or loser.routed,
+                         'pursuit': ran[f'{side}_pursuit_loss'], 'other_pursuit': ran[f'{other}_pursuit_loss'],
+                         'lost': 1.0 - loser.hp / loser.hp_max, 'winner': ran['winner'], 'loser_side': loser.faction})
+        _RUNS[label] = rows
+    return _RUNS[label]
+
+
+def _checked(rows):
+    """The fields that ended in a rout: the routed side is out (routed, or rallied) and the other side is the winner."""
+    return sum(1 for r in rows if r['out'] and r['winner'] == ('B' if r['loser_side'] == 'A' else 'A'))
+
+
+def test_rallied_in_some_not_all():
+    """B19.58 gate 1 (`16_PESSIMIST_MB_rout_has_two_exits`): over 200 mirror fields that end in a rout, the routed side is rallied in some and not in
+    all (both counts above zero); a rallied side is still the field's loser (`winner` is the other side's) with its `routed` cleared and its morale
+    one step above zero. Game state: the armies after `run_battle` and the dict it returns. Lane: mass_battle. Runtime: seconds."""
+    rows = _runs('heavy', 'heavy_infantry')
+    checked = _checked(rows)
+    rallied = sum(r['rallied'] for r in rows)
+    print(f"\nB19.58 rally over {len(rows)} routed mirror fields (heavy_infantry): rallied {rallied}, not rallied {len(rows) - rallied}")
+    assert checked >= 200, f'only {checked} of {len(rows)} fields ended in one side out'
+    assert 0 < rallied < len(rows), (rallied, len(rows))
+    for k in range(40):
+        ran, loser, _w = _mirror(k, 'heavy_infantry')
+        if ran['a_rallied'] or ran['b_rallied']:
+            assert loser.rallied and not loser.routed and all(not u.routed for u in loser.units), 'routed clears, on the units too'
+            assert loser.units[0].eff_morale == _orch.RALLIED_MORALE, 'morale is one step above zero, not its start'
+            break
+    else:
+        raise AssertionError('no rallied field in the first 40 to read the cleared state off')
+
+
+def test_cavalry_pursues_infantry_without_pursue_role_does_not():
+    """B19.58 gate 2: over 200 mirror fields that end in a rout, a winner holding a cavalry unit inflicts `pursuit_loss > 0` in some fields and 0 in
+    some; a winner of heavy infantry with no `Pursue` role inflicts 0 in all; the same infantry given what the `Pursue` role hands out
+    (`ROLE_SPEC['Pursue']['instructions']`, no menu change) inflicts more than 0 in some. A side that rallied is not pursued (0). Falsifier: heavy
+    foot that is ever chased with no instruction, or cavalry that never is. Game state: the dict `run_battle` returns. Lane: mass_battle."""
+    from modules.mass_battle.config import ROLE_SPEC
+    pursue = tuple(ROLE_SPEC['Pursue']['instructions'])
+    assert 'pursue' in pursue, 'the Pursue role hands out its keyword'
+    cav, foot, role = _runs('cav', 'cavalry'), _runs('heavy', 'heavy_infantry'), _runs('heavy_role', 'heavy_infantry', pursue)
+    for name, rows in (('cavalry', cav), ('heavy_infantry', foot), ('heavy_infantry + Pursue', role)):
+        chased = [r['pursuit'] for r in rows if r['pursuit'] > 0]
+        print(f"B19.58 {name}: pursuit_loss > 0 in {len(chased)} of {len(rows)} fields, rallied {sum(r['rallied'] for r in rows)}, "
+              f"mean men felled when felled {sum(chased) / max(1, len(chased)):.2f} (of 400)")
+        assert _checked(rows) >= 200
+    assert any(r['pursuit'] > 0 for r in cav) and any(r['pursuit'] == 0 for r in cav)
+    assert all(r['pursuit'] == 0 for r in foot), 'heavy foot with no Pursue role chases nobody'
+    assert any(r['pursuit'] > 0 for r in role) and any(r['pursuit'] == 0 for r in role)
+    assert all(r['pursuit'] == 0 for r in cav + role if r['rallied']), 'a rallied side is not pursued'
+    assert all(r['other_pursuit'] == 0 for r in cav + foot + role), 'only the routed side is chased'
+
+
+def test_pursued_loser_loses_more_than_unpursued():
+    """B19.58 gate 3: over 200 mirror fields that end in a rout, the mean loss of a loser that did not rally and was chased (the winner holds cavalry)
+    exceeds that of one that was not chased (the same seeds, heavy foot with no `Pursue` role, which never chases). The fields are mirrors of one
+    tick, so the fight takes next to nothing from either and the chase is what is left. Game state: the armies after `run_battle`. Lane: mass_battle."""
+    cav, foot = _runs('cav', 'cavalry'), _runs('heavy', 'heavy_infantry')
+    pursued = [r['lost'] for r in cav if not r['rallied']]
+    unpursued = [r['lost'] for r in foot if not r['rallied']]
+    mean = lambda xs: sum(xs) / len(xs)
+    print(f"\nB19.58 loser's loss, unrallied: chased by cavalry {mean(pursued):.5f} (n {len(pursued)}), not chased {mean(unpursued):.5f} (n {len(unpursued)})")
+    assert _checked(cav) >= 200 and _checked(foot) >= 200
+    assert mean(pursued) > mean(unpursued)
+
+
+def test_rally_and_pursuit_draws_are_keyed_by_purpose():
+    """B19.58 (A-30): the rally and each chase are draws keyed by the field's key, the tick, the side and their purpose, so the same field and side give
+    the same draw whatever else ran. Over 60 fields the same seed is fought twice, the second after the stream is burned of seven draws (the engine's
+    own stream moves, a keyed draw does not): the rally and the chase's men are equal; and the chase's key differs by side, tick, bout and unit slot."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.core.contact_draw import pursuit_z
+
+    def fight(k, burn):
+        a, b = (build_army([{'troop_type': 'cavalry', 'shape': 'Line', 'tier': 3}], f, f) for f in 'AB')
+        _break_will((a, b)[k % 2])
+        rng = draw.seeded(draw.H2('b19_58_keyed', k))
+        for _ in range(burn):
+            rng.random()
+        with rngsource.using(rng):
+            ran = _orch.run_battle(a, b)
+        return ran['a_rallied'], ran['b_rallied'], ran['a_pursuit_loss'], ran['b_pursuit_loss']
+    checked = chased = 0
+    for k in range(60):
+        plain, burned = fight(k, 0), fight(k, 7)
+        assert plain == burned, (k, plain, burned)
+        checked += 1
+        chased += plain[2] > 0 or plain[3] > 0
+    assert checked >= 60 and chased >= 1, 'the comparison must cover a chase, or it compares two zeros'
+    with rngsource.using(draw.seeded(draw.H2('b19_58_keys', 1))):
+        z = pursuit_z(1, 5, 'B', 0)
+        assert pursuit_z(1, 5, 'B', 0) == z, 'one key, one draw'
+        assert len({z, pursuit_z(1, 5, 'A', 0), pursuit_z(1, 6, 'B', 0), pursuit_z(2, 5, 'B', 0), pursuit_z(1, 5, 'B', 1)}) == 5

@@ -170,3 +170,25 @@ def test_yield_facing_stays_locked_toward_engaged_enemy():
             to_target = (tc[0] - my[0], tc[1] - my[1])
             dot = fv[0] * to_target[0] + fv[1] * to_target[1]
             assert dot >= 0, f"cell {(orig_r, orig_c)} facing {fv} points away from the target {to_target}"
+
+
+def test_unarmoured_rally_more_than_heavy():
+    """B19.58, `26_MASS_BATTLE_rout_pursuit_and_giving_ground` gate 6: a routed side of unarmoured foot (`levy`) rallies in more fields than the same
+    side in heavy armour (`knights_templar`), same 200 seeds, same commander (the default), through the field: `run_battle`'s end-of-field rally.
+    The two mirrors break the same side on the same tick under the same keys, so each pair of rallies shares its draw and differs in its obstacle
+    (the armour step). Falsifier: a rally that does not read the troops' armour (equal counts), or one that rallies every field. Game state: the
+    dict `run_battle` returns. Lane: mass_battle. Runtime: seconds."""
+    from tests.valoria.test_mass_battle_rout import _FIELDS, _mirror
+    counts, checked = {}, 0
+    for troop_type in ('levy', 'knights_templar'):
+        rallied = 0
+        for k in range(_FIELDS):
+            ran, loser, _winner = _mirror(k, troop_type)
+            side = 'a' if loser.faction == 'A' else 'b'
+            checked += bool(ran[f'{side}_rallied'] or loser.routed)
+            rallied += ran[f'{side}_rallied']
+        counts[troop_type] = rallied
+    print(f"\nB19.58 routed mirror fields of {_FIELDS} seeds: rallied unarmoured foot (levy) {counts['levy']}, heavy foot (knights_templar) {counts['knights_templar']}")
+    assert checked >= 2 * _FIELDS
+    assert counts['levy'] > counts['knights_templar'], counts
+    assert counts['levy'] < _FIELDS, 'the rally is not certain'

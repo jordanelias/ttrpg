@@ -372,6 +372,13 @@ def _cohort_share(drawn, left, cohort, scale):
     return _share(sum(troops * left[unit] for unit, troops in gave), sum(troops for _unit, troops in gave), scale)
 
 
+def _cohort_fraction(drawn, fraction, cohort):
+    """B19.58: the troops-weighted mean of `fraction` (a unit's name to a fraction of that unit's men) over the units a cohort fed, each by the
+    troops the cohort gave it (`OrderOfBattle.drawn`): the part's share of its own men a quantity of its units' covers, unquantised."""
+    gave = [(unit, troops) for unit, c, troops in drawn if c == cohort]
+    return sum(troops * fraction[unit] for unit, troops in gave) / max(1.0, sum(troops for _unit, troops in gave))
+
+
 def _person_namer(members, owners):
     """B17.03: how the `person` arm names the parts of its side, for `_run_and_grade`. A part is one member and his unit or units
     (B17.16: `owners[i]` is the index into `members` of the person the unit at index `i` is), named by the cohort rule
@@ -382,8 +389,10 @@ def _person_namer(members, owners):
         parts = []
         for k, pid in enumerate(members):
             mine = [sub for sub, o in zip(army.units, owners) if o == k]
-            parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), sum(sub._start_troops for sub in mine), scale),
-                                     all(bool(sub.routed) for sub in mine), gave_ground=any(sub.gave_ground for sub in mine)))
+            start = max(1.0, sum(sub._start_troops for sub in mine))
+            parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), start, scale),
+                                     all(bool(sub.routed) for sub in mine) or army.rallied, gave_ground=any(sub.gave_ground for sub in mine),
+                                     pursuit_loss=sum(sub.pursuit_lost for sub in mine) / start, rallied=army.rallied))
         return tuple(parts), tuple(members[o] for o in owners)
     return name
 
@@ -397,9 +406,11 @@ def _cohort_namer(oob):
         left = {row.name: sub.cur_troops / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}
         out = {row.name: bool(sub.routed) for row, sub in zip(oob.units, army.units)}
         gave = {row.name: bool(sub.gave_ground) for row, sub in zip(oob.units, army.units)}   # B19.54: a unit's stand draw gave ground
+        chased = {row.name: sub.pursuit_lost / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.58: the fraction a chase felled
         parts = tuple(PartOutcome(c, _cohort_share(oob.drawn, left, c, scale),
-                                  all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c),
-                                  gave_ground=any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c))
+                                  all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c) or army.rallied,
+                                  gave_ground=any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c),
+                                  pursuit_loss=_cohort_fraction(oob.drawn, chased, c), rallied=army.rallied)
                       for c in oob.cohorts)
         credit = tuple(max((r for r in oob.drawn if r[0] == row.name), key=lambda r: r[2], default=(None, None, 0))[1]
                        for row in oob.units)
@@ -446,8 +457,8 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     global `random` module at seven sites, so without that holder a seeded run is unpinnable.
     TERRAIN: UPHILL, RIVER_CROSSING and WALLS are applied (UPHILL's two A.9 clauses fully; NARROW_PASS
     is identified and applies nothing, see below); the attacker is `unit_a`, the defender `unit_b`.
-    FOREST_BROKEN's speed half is INERT -- `run_battle` never reads `.speed` (only
-    `orchestration.pursuit_damage` and the multi-unit loop of `systems/mass_battle/sim/multi.py` do, and neither is reachable from here).
+    FOREST_BROKEN's speed half is INERT -- nothing on this path reads `.speed` (who pursues is `orchestration.may_pursue`'s, B19.56, from the
+    troop registry, not the speed tier; the multi-unit loop of `systems/mass_battle/sim/multi.py` is not reachable from here).
     WALLS (plan position `20-iv`, the garrisoned march target) sets the DEFENDER's `cover` (B19.12, MBA §1.4: the factor on the
     duel rounds its front men fight a tick, read by the contact draw), scaled by `walls_dr` against `terrain.WALLS_DEFENDER_DR`;
     mutating it here is the same in-place shape the speed half uses. WALLS' other clauses, "no flanking; Slow cannot
@@ -504,7 +515,8 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
             ran = run_battle(unit_a, unit_b, max_ticks=18)
             bouts, ticks = bout, ticks + ran['turns']
             broke += [b for b in ran['broke'] if b not in broke]
-            if unit_a.routed or unit_b.routed or unit_conceded(unit_a) or unit_conceded(unit_b):
+            if (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied   # B19.58: a rallied side left the field and does not re-enter it
+                    or unit_conceded(unit_a) or unit_conceded(unit_b)):
                 break
             if bout < max_bouts:
                 between_turn_recovery(unit_a)
@@ -527,17 +539,20 @@ def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None
     defender, and a side that is out with the other standing is lost; both out, or neither out when the ticks ran down, is
     drawn. `parts` and `broke_first` are `(attacker's, defender's)`.
 
-    B19.53: each part's `fight_loss` is written here, the share of its men lost, `(scale - share) / scale`, from the share the part
-    already carries; its other four loss fields stay at their defaults until B19.58 to B19.60 fill them."""
-    parts = tuple(tuple(replace(p, fight_loss=(scale - p.share) / scale) for p in side) for side in parts)
-    ended ='rout' if unit_a.routed or unit_b.routed else (
+    B19.53: each part's `fight_loss` is written here, the share of its men lost before it broke or the field ended: all it lost,
+    `(scale - share) / scale` from the share the part already carries, less `pursuit_loss`, the share a chase felled after it broke
+    (B19.58: the namers fill `pursuit_loss` and `rallied` off the units, `rout_exits` having written them; a part's `share` is its men after
+    the chase). `captured` stays at its default until B19.60. A RALLIED side is still the field's loser (A-3): its `routed` is cleared in the
+    engine, and the outcome says it routed all the same (`rallied`, it left the field)."""
+    parts = tuple(tuple(replace(p, fight_loss=max(0.0, (scale - p.share) / scale - p.pursuit_loss)) for p in side) for side in parts)
+    ended ='rout' if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied else (
         'concession' if unit_conceded(unit_a) or unit_conceded(unit_b) else 'time')
     return FieldOutcome(ended=ended, ticks=int(ticks), attacker=_side_outcome(unit_a, scale, parts[0], broke_first[0]),
                         defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts)
 
 
 def _side_outcome(unit, scale, parts, broke_first):
-    return SideOutcome(share=_share(unit.hp, unit.hp_max, scale), routed=bool(unit.routed),
+    return SideOutcome(share=_share(unit.hp, unit.hp_max, scale), routed=bool(unit.routed or unit.rallied),
                        conceded=bool(unit_conceded(unit)), parts=parts, broke_first=broke_first)
 
 

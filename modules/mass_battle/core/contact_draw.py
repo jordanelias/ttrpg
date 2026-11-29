@@ -5,11 +5,11 @@ measured table and a handed-in `z`. `resolve_melee_pair` (moved out of `resolve_
 of one contact per tick (B19.12, MBA-04 step 2: `contact_vector`, the builder) and draws each side's casualties: the pool, the sigma
 head, the opposed degree and the degree-to-damage table left the melee pair here. Each draw's `z` is keyed `(field, bout, tick, pair, side,
 "contact")` on the field's `Draw` (`contact_z`, A-30), so it takes nothing from the field's stream and a change elsewhere never re-keys
-it. `pursuit_damage` is the fast pursuer's attack on a routed body (its own draw until MBA-04 step 5). `_momentum_speed`,
+it. `pursuit_damage` is a pursuing body's attack on a routed army (B19.58: the plain contact draw from the rear, on its own key `pursuit_z`). `_momentum_speed`,
 `_cell_damage_weights` and `_accum_cell_damage` are the helpers only the pair's block calls: they moved with it so this module imports
 nothing from `orchestration` (no cycle). A flag or a value read here is read from THIS module's namespace: a test or an instrument that
 flips one (the planted `EXPOSURE_BASE = 0`, MBA §4.2) patches it here."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from engine.dice_engine import draw as _draw  # the one keyed draw (B06): the contact draw's `z`
 from engine.dice_engine import fmath  # the one owner of `sqrt`, `powf` and the left-to-right sum
@@ -25,11 +25,11 @@ from modules.mass_battle.hierarchy.units import COL_WIDTH
 from modules.mass_battle.percell import _defender_depth, column_stamina_share
 from modules.mass_battle.resolution import (_charge_shock_sigma, _morale_sigma, _subunit_braced, _wall_prep,
                                             roll_pool, trace_event)
-from modules.mass_battle.troop_types.registry import charge_for, reach_for
+from modules.mass_battle.troop_types.registry import charge_for, is_mounted, reach_for
 from modules.mass_battle.troop_types.table import loadout_for_names
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
-           'commitment', 'resolve_melee_pair', 'pursuit_damage', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
+           'commitment', 'resolve_melee_pair', 'pursuit_damage', 'pursuit_z', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
            '_momentum_speed', '_cell_damage_weights', '_accum_cell_damage']
 
 # ─── the vector's factors (MBA §1.3 step 2, §1.4), read from the exported troop file (`references/troops.yaml: contact`) ───────────
@@ -365,45 +365,48 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     return cas_a, cas_b, shocked_a, shocked_b
 
 
-REARGUARD_PENALTY = 2  # [canonical: §A.12 — "Fast may rearguard at −2D Off"]
+REARGUARD_PENALTY = 2  # [canonical: §A.12 — "Fast may rearguard at −2D Off"] two skill steps off the pursuer's felling chance, read twice below
 
 
-def pursuit_damage(pursuer, routing_unit, pool_of):
-    """Fast pursuer attacks routing unit. Routing unit has no defence
-    unless it is also Fast (rearguard at -2D Off).
-    Returns HP damage dealt. `pool_of(army)` is the caller's army pool function: the module holds none of its
-    own, so the one multi-unit loop (systems/mass_battle/sim/multi.py) passes its `base_combat_pool`.
-    [canonical: designs/provincial/mass_battle_v30.md §A.12]"""
-    if pursuer.speed != "Fast":
-        return 0  # Only Fast units can pursue
-    if pursuer.routed or pursuer.disordered:
-        return 0
+def pursuit_z(bout, tick, faction, slot):
+    """The standard normal of one unit's chase (16_PESSIMIST_MB_rout_has_two_exits step 2): the field's `Draw` key re-mixed with
+    `pursuit|bout|tick|side|unit slot` (`draw.H2`), as `contact_z` keys a contact. One key per purpose (A-30): a rally, a contact or another
+    unit's chase never moves it."""
+    return _draw.seeded(_draw.H2(rngsource.get().key, f"pursuit|{bout}|{tick}|{faction}|{slot}")).normal(0.0, 1.0)
+
+
+def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False, tick=0):
+    """The men `pursuer_atom` of `pursuer_unit` fells in one chase of the routed `routing_unit`: the PLAIN CONTACT DRAW (`contact_casualties`) on a
+    `ContactVector` built as the melee pair builds one (`contact_vector`), the pursuing body the attacker and the routing body the defender, every
+    cell of the two in the contact, struck from the rear (`arc_d` = `OCTAGON_DMG_MULT['RED']`, the rear arc); the pursuer takes none ("cannot fight
+    back"). `CASUALTY_SCALE`, the pool and `routing_unit.dr` are not read: the felling chance is the table's, the armour the troop row's.
+    The defender is the routing army's most numerous unit (its first on a tie) for the vector's arm, armour and skill; `men_d`, the draw's clip,
+    is every man the routing army has left. `z` is `pursuit_z`, keyed on the army's `_bout`, `tick`, side and the pursuer's slot.
+    WHO PURSUES is `orchestration.may_pursue`'s (mounted, or the `pursue` instruction), not `Army.speed`: the CALLER asks it (`rout_exits`, the
+    multi-unit loop), since this module cannot import `orchestration` (the cycle `test_import_cycle_game_state_npe` counts). THE COST: a body that pursues and is not mounted (the `pursue` instruction on foot) fights at
+    `REARGUARD_PENALTY` skill steps off, and so does a pursuit of a side that withdrew in order (`rearguard`); both stack
+    [ASSUMPTION: UNDECIDED 4, two reads of one constant, each a level on the pursuer's felling chance].
+    Returns the men felled, 0 for a pursuer routed or disordered, or a routing army that is not routed. Nothing is applied: the caller lands them
+    (`distribute_casualties`)."""
+    if pursuer_unit.routed or pursuer_unit.disordered or pursuer_atom.routed or pursuer_atom.disordered:
+        return 0.0
     if not routing_unit.routed:
-        return 0
-
-    # [canonical: params/mass_combat.md PP-233 — Pool = min(Size,Cmd)+Cmd]
-    a_pool = pool_of(pursuer)
-    a_net = roll_pool(a_pool)
-    trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='pursuit', band=degree_label(a_net, 1))
-
-    # Fast routing unit may rearguard at -2D Off
-    # [canonical: §A.12 — "Fast may rearguard at −2D Off"]
-    if routing_unit.speed == "Fast":
-        rg_pool = max(1, pool_of(routing_unit) - REARGUARD_PENALTY)
-        rg_net = roll_pool(rg_pool)
-        # Rearguard acts as partial defence — reduce pursuer net
-        a_net = max(0, a_net - max(0, rg_net))
-
-    # No defence roll for Slow/Standard routing units
-    # [canonical: §A.12 — "Slow/Standard cannot fight back"]
-
-    # Damage = net successes × (1 + Power), minus DR
-    # [canonical: params/mass_combat.md PP-233]
-    if a_net <= 0:
-        return 0
-    raw_dmg = CASUALTY_SCALE * a_net * (1 + pursuer.power)
-    dmg = max(0, raw_dmg - routing_unit.dr)
-    return dmg
+        return 0.0
+    live = [a for a in routing_unit.units if a.cur_troops > 0]
+    men = sum(a.cur_troops for a in live)
+    if not live or men <= 0:
+        return 0.0
+    target = max(live, key=lambda a: a.cur_troops)   # `max` keeps the first of equals
+    levels = [-REARGUARD_PENALTY] * ((not is_mounted(pursuer_atom.troop_type)) + bool(rearguard))
+    vec = contact_vector(target, routing_unit, set(target.cells()), None, pursuer_atom, pursuer_unit, set(pursuer_atom.cells()), None, None,
+                         True, EXPOSURE_BASE * OCTAGON_DMG_MULT["RED"] * getattr(routing_unit, 'cover', 1.0), levels)
+    vec = replace(vec, men_d=float(men))
+    bout = getattr(pursuer_unit, '_bout', 0)
+    slot = next(i for i, u in enumerate(pursuer_unit.units) if u is pursuer_atom)
+    z = pursuit_z(bout, tick, pursuer_unit.faction, slot)
+    cas = contact_casualties(vec, contact_table, z)
+    trace_event('draw', tick=tick, side=pursuer_unit.faction, unit=getattr(pursuer_atom, 'name', None) or f"{pursuer_unit.name}:{slot}", kind='pursuit', band=degree_label(z, 0))
+    return cas
 
 
 @dataclass(frozen=True)

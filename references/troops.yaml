@@ -44,7 +44,7 @@ role_specs:
   Push:       {shape: Line,       instructions: [push]}
   Skirmish:   {shape: GappedLine, instructions: []}          # open order is the shape's gaps: `loose` and `harass` have no primitive
   Screen:     {shape: Line,       instructions: []}          # `screen` has no primitive; on no menu
-  Pursue:     {shape: Line,       instructions: []}          # `pursue` has no primitive; on no menu
+  Pursue:     {shape: Line,       instructions: [pursue]}    # `pursue` is the primitive `orchestration.may_pursue` reads (B19.58); on no menu
   Shock:      {shape: Arrowhead,  instructions: [charge]}
   Flanker:    {shape: Line,       instructions: [envelop]}   # Column shape not yet defined; Line placeholder
   Feint:      {shape: Line,       instructions: [lure]}
