@@ -13,7 +13,8 @@ from dataclasses import dataclass, replace
 
 from engine.dice_engine import draw as _draw  # the one keyed draw (B06): the contact draw's `z`
 from engine.dice_engine import fmath  # the one owner of `sqrt`, `powf` and the left-to-right sum
-from engine.dice_engine.dice_engine import degree_label  # the one degree ladder (A-5); the field grades nothing of its own
+from engine.dice_engine.dice_engine import degree_from_net, degree_label  # the one degree ladder (A-5); the field grades nothing of its own
+from engine.dice_engine.sigma_leverage import pool_of, roll_net_continuous  # the one sampler and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource  # single owner of engine randomness (see rngsource.py)
 from modules.mass_battle.config import *
 from modules.mass_battle.core import contact_table  # the measured felling chances the draw reads (passed in as `table`)
@@ -29,7 +30,7 @@ from modules.mass_battle.troop_types.registry import charge_for, is_mounted, rea
 from modules.mass_battle.troop_types.table import loadout_for_names
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
-           'commitment', 'resolve_melee_pair', 'pursuit_damage', 'pursuit_z', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
+           'commitment', 'resolve_melee_pair', 'pursuit_damage', 'pursuit_z', 'captured_share', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
            '_momentum_speed', '_cell_damage_weights', '_accum_cell_damage']
 
 # ─── the vector's factors (MBA §1.3 step 2, §1.4), read from the exported troop file (`references/troops.yaml: contact`) ───────────
@@ -409,6 +410,23 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
     cas = contact_casualties(vec, contact_table, z)
     trace_event('draw', tick=tick, side=pursuer_unit.faction, unit=getattr(pursuer_atom, 'name', None) or f"{pursuer_unit.name}:{slot}", kind='pursuit', band=degree_label(z, 0))
     return cas
+
+
+def captured_share(pursuer_unit, pursuer_atom, routed_unit, routed_atom, tick=0):
+    """Of the men a chase felled of `routed_atom` (a unit of `routed_unit`), the SHARE TAKEN ALIVE (B19.60, 26_MASS_BATTLE section 4; the source's `taken`):
+    the pursuer's Discipline pool against `CAPTURED['ob']` on the one sampler (`roll_net_continuous`), graded on the one ladder (`degree_from_net`), the share the
+    band's row of `CAPTURED['share']` (`references/troops.yaml: captured`: 0 on Failure, a quarter on Partial, a half on Success, three-quarters on Overwhelming).
+    The draw is keyed on the field's `Draw` key, the bout, the routed side and the part's slot, and the purpose `captured` (A-30, `(field, part, "captured")`):
+    nothing else moves it. A pursuer under the standing order "no prisoners" (`captured` 0, an order's behaviour) takes none and draws nothing. It changes
+    nothing but the trace; `orchestration.captured_exits` is what lands it."""
+    if pursuer_atom.captured == 0:
+        return 0.0
+    ob = CAPTURED['ob']
+    slot = next(i for i, u in enumerate(routed_unit.units) if u is routed_atom)
+    key = _draw.H2(rngsource.get().key, f"captured|{getattr(routed_unit, '_bout', 0)}|{routed_unit.faction}|{slot}")
+    net = roll_net_continuous(pool_of(pursuer_atom.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
+    trace_event('draw', tick=tick, side=pursuer_unit.faction, unit=getattr(routed_atom, 'name', None) or f"{routed_unit.name}:{slot}", kind='captured', band=degree_label(net, ob))
+    return CAPTURED['share'][degree_from_net(net, ob).value]
 
 
 @dataclass(frozen=True)

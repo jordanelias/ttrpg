@@ -210,3 +210,52 @@ def test_rally_and_pursuit_draws_are_keyed_by_purpose():
         z = pursuit_z(1, 5, 'B', 0)
         assert pursuit_z(1, 5, 'B', 0) == z, 'one key, one draw'
         assert len({z, pursuit_z(1, 5, 'A', 0), pursuit_z(1, 6, 'B', 0), pursuit_z(2, 5, 'B', 0), pursuit_z(1, 5, 'B', 1)}) == 5
+
+
+# ─── B19.60: the captured share (26_MASS_BATTLE_rout_pursuit_and_giving_ground section 4) ───────────────────────────────────────────────────────────────
+
+def test_captured_share_varies_across_routed_fields(monkeypatch):
+    """B19.60 gate 5, first half: over 200 mirror fields that end in a rout, with a winner of cavalry (mounted pursuit) and `stand.arm` planted `on`, the
+    part chased holds men captured alive in some fields and none in others (the draw is the pursuer's Discipline pool against obstacle 2, graded on the one
+    ladder, so the share is one of the four data values); never more than it lost to the chase; each captured field's draw is traced (`kind='captured'`);
+    and `_person_namer` carries the unit's captured share onto its `PartOutcome`. CONTROL, `stand.arm` `off` on the same seeds: nothing is captured in any
+    of them. Falsifier: a captured count at one value at every seed. Game state: the armies after `run_battle`. Lane: mass_battle. Runtime: seconds."""
+    from modules.mass_battle import config as _cfg
+    from modules.mass_battle.massbattle import _person_namer
+    from modules.mass_battle.resolution import tracing
+    shares = {0.0, 0.25, 0.5, 0.75}
+
+    def fields():
+        out = []
+        for k in range(_FIELDS):
+            ran, loser, winner = _mirror(k, 'cavalry')
+            side = 'a' if loser.faction == 'A' else 'b'
+            out.append({'out': ran[f'{side}_rallied'] or loser.routed, 'won': ran['winner'] == ('B' if loser.faction == 'A' else 'A'),
+                        'lost': sum(u.pursuit_lost for u in loser.units), 'captured': sum(u.captured_men for u in loser.units), 'loser': loser})
+        return out
+
+    monkeypatch.setitem(_cfg.STAND, 'arm', 'off')
+    off = fields()
+    monkeypatch.setitem(_cfg.STAND, 'arm', 'on')
+    on = fields()
+    checked = sum(1 for r in on if r['out'] and r['won'])
+    chased = [r for r in on if r['lost'] > 0]
+    some, none = [r for r in chased if r['captured'] > 0], [r for r in chased if r['captured'] == 0]
+    print(f"\nB19.60 over {len(on)} routed mirror fields (cavalry pursuit, arm on): chased {len(chased)}, captured above zero {len(some)}, zero {len(none)}; "
+          f"mean captured of the men felled, when captured {sum(r['captured'] / r['lost'] for r in some) / max(1, len(some)):.3f}; arm off: "
+          f"captured above zero in {sum(1 for r in off if r['captured'] > 0)} of {len(off)}")
+    assert checked >= 200, f'only {checked} of {len(on)} fields ended in one side out'
+    assert some and none, (len(some), len(none))
+    assert all(r['captured'] == 0 for r in off), 'at `stand.arm: off` nothing is captured'
+    assert all(any(abs(r['captured'] / r['lost'] - s) < 1e-9 for s in shares) for r in chased), 'one routed unit, one of the four shares'
+    assert all(r['captured'] <= r['lost'] + 1e-9 for r in on), 'no more captured than the chase felled'
+    sample = some[0]['loser']
+    parts, _credit = _person_namer(['p0'], [0])(sample, 1000)
+    assert parts[0].captured == sample.units[0].captured_men / sample.units[0].pursuit_lost > 0, parts
+    for k in range(_FIELDS):
+        with tracing() as events:
+            _mirror(k, 'cavalry')
+        if any(e.get('kind') == 'captured' for e in events):
+            break
+    else:
+        raise AssertionError('no field traced a captured draw')

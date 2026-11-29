@@ -63,7 +63,7 @@ from modules.mass_battle.core.exchange import *  # [Stage-1] pool primitives ext
 from modules.mass_battle.core.state import *  # [Stage-1] morale/discipline/rout transitions extracted to core.state
 from modules.mass_battle.core.attrition import *  # [Stage-1] Lanchester attrition law extracted to core.attrition
 from modules.mass_battle.core.contact import *  # [Stage-1] targeting/contact extracted to core.contact
-from modules.mass_battle.core.contact_draw import resolve_melee_pair, pursuit_damage, REARGUARD_PENALTY, _momentum_speed  # B19.10 (ED-1043): the melee pair's resolution and the pursuit
+from modules.mass_battle.core.contact_draw import resolve_melee_pair, pursuit_damage, captured_share, REARGUARD_PENALTY, _momentum_speed  # B19.10 (ED-1043): the melee pair's resolution and the pursuit
 from modules.mass_battle.core.volley import volley_phase, _atom_distance  # B19.10 (ED-1043): Phase 2 volley
 from modules.mass_battle.troop_types.registry import *  # [Stage-1] troop-type stats/roles extracted
 from modules.mass_battle.hierarchy.units import *  # [Stage-1] Unit/Army data model extracted
@@ -1200,6 +1200,26 @@ def rout_exits(unit_a, unit_b, tick):
     return (lost, 0.0) if routed is unit_a else (0.0, lost)
 
 
+def captured_exits(unit_a, unit_b, chasing, tick):
+    """THE CAPTURED, once, at the end of `run_battle` after `rout_exits` (B19.60, 26_MASS_BATTLE section 4): for each unit of either army the other's chase felled men of
+    since the last such draw (`pursuit_lost` above what it had seen), `captured_share` of those men are taken alive, and the unit's `captured_men` takes
+    them (`massbattle` reads it into `PartOutcome.captured`). Per pursued unit, the pursuer being the one that chased it inside the bout (`chasing`'s entry for it) or,
+    for the rout's chase, the army's first unit that `may_pursue` and stands; no such pursuer, no draw. Behind `STAND['arm']`: at `off` nothing runs and
+    nothing is captured. The men felled stay in `pursuit_lost`: the share of them captured is what `_eff_march` does not cut from a body."""
+    if STAND['arm'] != 'on':
+        return
+    for routed, winner in ((unit_a, unit_b), (unit_b, unit_a)):
+        for atom in routed.units:
+            fresh = atom.pursuit_lost - getattr(atom, '_captured_seen', 0.0)
+            if fresh <= 0:
+                continue
+            atom._captured_seen = atom.pursuit_lost
+            pursuers = [e[0] for e in chasing.values() if e[1] is atom] or [a for a in winner.units if may_pursue(a)]
+            lead = next((a for a in pursuers if not a.routed and not a.disordered), None)
+            if lead is not None:
+                atom.captured_men += fresh * captured_share(winner, lead, routed, atom, tick)
+
+
 # ─── MULTI-UNIT BATTLE ORCHESTRATOR (D-3, D-5) ──────────────────────────
 # (B17.05: the multi-engagement loops moved to `systems/mass_battle/sim/multi.py`; what stays here is what the season reaches.)
 # Models battles with multiple units per side. Each engagement pair runs through
@@ -1225,4 +1245,4 @@ def discipline_check_cascade(unit):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_apply', 'recall_check', 'rally_roll', 'rout_exits', 'RALLIED_MORALE', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_apply', 'recall_check', 'rally_roll', 'rout_exits', 'captured_exits', 'RALLIED_MORALE', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']

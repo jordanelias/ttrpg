@@ -242,6 +242,8 @@ _ORDER_SAFE_FIELDS = frozenset({
     # PP-256's Feigned Retreat is an Army-wide tactic, per `Army.feigned`'s own declaration, not a
     # per-subunit one). Listed here for the same construction-time-validation reason as `fire_signal`.
     'feign_retreat',
+    # [B19.60] `captured` is a real unit attribute: `0` is the standing order "no prisoners" (the unit as a pursuer takes none alive). Only 0 is admitted (see `Order.__post_init__`).
+    'captured',
 })
 
 # Recognized trigger prefixes -- validated eagerly at construction so a
@@ -315,6 +317,9 @@ class Order:
             _fs = self.behavior['fire_signal']
             if not isinstance(_fs, str) or not _fs:
                 raise ValueError(f"Order.behavior['fire_signal'] must be a non-empty string name, got {_fs!r}")
+        # [B19.60] `captured`'s one value is 0 ("no prisoners"); any other is refused at construction, not read as a share.
+        if 'captured' in self.behavior and (isinstance(self.behavior['captured'], bool) or self.behavior['captured'] != 0):
+            raise ValueError(f"Order.behavior['captured'] must be 0 (no prisoners), got {self.behavior['captured']!r}")
         # `route`'s waypoints must each be a 2-tuple/2-list of numbers, validated eagerly for the same reason:
         # `{'route': (30, 20)}` (a single coordinate pair, not wrapped in an outer tuple) unpacks as two
         # waypoints `30` and `20` and would crash inside _clamp_route_to_budget on the tick the order fires
@@ -432,6 +437,8 @@ class Unit:
     conceded: bool = False    # CP-T04-03: set ONLY by a `retreat_at` order's behaviour dict (see `unit_conceded`, end of file)
     gave_ground: bool = False   # [B19.54] set ONLY by `orchestration.stand_apply` on a `gives_ground` stand draw; read by `massbattle` into `PartOutcome.gave_ground`
     pursuit_lost: float = 0.0   # [B19.58] the men this unit lost to a chase after its army routed; set ONLY by `orchestration.rout_exits`; read by `massbattle` into `PartOutcome.pursuit_loss`
+    captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive (the draw's share of them); set ONLY by `orchestration.captured_exits`; read by `massbattle` into `PartOutcome.captured`
+    captured: Optional[float] = None   # [B19.60] set ONLY by an order's `captured: 0` ("no prisoners"): this unit, as a pursuer, takes none alive (`captured_exits`); None is the troop file's share
     # [ED-MB-0024, DG-2 §2.4 pocket exit] Set live during the yield movement pass when rearward motion is
     # structurally blocked (map edge in the flee direction, or an enemy has gotten behind into the retreat
     # path). While pocketed, yielding converts to a HOLD with the combat malus REMOVED (Cannae's pinned-

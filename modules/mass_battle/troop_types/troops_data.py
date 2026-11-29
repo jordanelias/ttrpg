@@ -211,6 +211,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
             'medium': {'rally_step': 0},
             'heavy': {'rally_step': 1},
             'mounted_rally_step': -1},
+ 'captured': {'ob': 2, 'share': {'failure': 0.0, 'partial': 0.25, 'success': 0.5, 'overwhelming': 0.75}, 'status': 'seed'},
  'troops': {'levy': {'skill': 1,
                      'discipline': 1,
                      'morale': 2,

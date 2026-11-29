@@ -247,6 +247,17 @@ armour:
   heavy:  {rally_step: 1}
   mounted_rally_step: -1
 
+# Of the men a chase fells, the share taken alive (B19.60; 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 4; the source's `taken`, glossary S-2).
+# `contact_draw.captured_share`: per pursued unit, the pursuer's Discipline pool against `ob` on the one sampler, graded on `degree_from_net`; the
+# `share` is the row of the band (`failure`, `partial`, `success`, `overwhelming`), a fraction of the men that unit lost to the chase. A standing order
+# `captured: 0` ("no prisoners") sets it to 0. Behind `stand.arm`: at `off` nothing is captured. Each value `status: seed`, uncalibrated: the only figures
+# read are single battles (Zama, Cynoscephalae, Pharsalus), which support "about half, widely varying" and nothing finer.
+# [ASSUMPTION: the key names and this file as their home -- basis: `stand` and `armour` above, the same file's form]
+captured:
+  ob: 2
+  share: {failure: 0.0, partial: 0.25, success: 0.5, overwhelming: 0.75}
+  status: seed
+
 # One row per troop type, in `TROOP_TYPE_STATS`' order, then the unmustered body.
 #   skill, discipline, morale   today's stat line (§B.2); a row with a null among the three has no preset (`stats_for` None).
 #                               `skill` was `power`, values unchanged: the men's martial skill on the duel's `faculty` scale (B19a.01).

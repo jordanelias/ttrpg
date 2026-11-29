@@ -815,6 +815,47 @@ def test_the_part_that_broke_first_is_observed_on_both_sides():
     assert broke(_fold_planted(w, "Won", field_outcome(0.9, 0.5, defender_out=True), attackers, defenders)) == []
 
 
+def test_captured_persons_arrive_in_custody_with_body_unchanged(monkeypatch):
+    """B19.60 gate 5, second half, WHAT IS WIRED: the season fold of a routed, chased field leaves the CAPTURED men of a part out of the casualty. A
+    defender's part ended with 0.40 of its men, having lost 0.30 in the fight and 0.30 to the chase, half of the chase's men captured: its body is cut
+    by the share it holds plus the captured 0.15, not by 0.40 (`captured` men are not hurt by the field); a part that lost 0.30 to the chase with none
+    captured is cut by its own 0.40; and the band Event carries each part's `field:rallied`, `field:pursuit_loss` and `field:captured` (the captured
+    count, on the body scale) only where the value is not the default. CONTROL, the same fold with `captured` 0 everywhere: every body is cut by its
+    share alone. Falsifier: a captive whose `body` was scaled by the field. NOT WIRED: the custody write for NAMED persons (`capture` under its `war`
+    context): `march`'s write row opens no `detain` edge, which is a verb-table and gate change, so no person arrives in custody here. Game state: the
+    `body` and `Event.observed` the real fold writes. Lane: season_loop. Runtime: seconds."""
+    from dataclasses import replace
+
+    from modules.mass_battle import config as _cfg
+    from ..queries.inputs import PartOutcome
+    monkeypatch.setitem(_cfg.STAND, "arm", "on")
+
+    def fold(captured):
+        w = build_realm(0)
+        attackers = world_q.mustered(w, "set_s_014", CROWN)
+        defenders = world_q.mustered(w, "set_s_036", CHURCH)
+        before = {pid: w.persons[pid].body for pid in defenders}
+        out = field_outcome(0.9, 0.5, defender_out=True)
+        parts = (PartOutcome(defenders[0], round(SCALE * 0.4), True, fight_loss=0.3, pursuit_loss=0.3, captured=captured),
+                 PartOutcome(defenders[1], round(SCALE * 0.4), True, fight_loss=0.3, pursuit_loss=0.3, captured=0.0, rallied=True),
+                 PartOutcome(defenders[2], round(SCALE * 0.7), True, fight_loss=0.3))
+        out = replace(out, defender=replace(out.defender, parts=parts))
+        events = _fold_planted(w, "Won", out, attackers, defenders, fielded=(tuple(attackers), tuple(defenders)))
+        seen = {(o.subject, o.predicate): o.value for e in events for o in e.observed if o.predicate.startswith("field:")}
+        return defenders, before, {pid: w.persons[pid].body for pid in defenders if pid in w.persons}, seen
+
+    defenders, before, after, seen = fold(0.5)
+    kept = round(SCALE * 0.4) + round(SCALE * 0.3 * 0.5)
+    assert after[defenders[0]] == max(1, before[defenders[0]] * kept // SCALE), "the captured half of the chase is not cut"
+    assert after[defenders[1]] == max(1, before[defenders[1]] * round(SCALE * 0.4) // SCALE), "an uncaptured chase is cut as the share says"
+    assert after[defenders[0]] > after[defenders[1]], "same share, same chase: the captured part keeps its captives' men"
+    assert seen == {(defenders[0], "field:pursuit_loss"): round(SCALE * 0.3), (defenders[0], "field:captured"): round(SCALE * 0.15),
+                    (defenders[1], "field:pursuit_loss"): round(SCALE * 0.3), (defenders[1], "field:rallied"): True}, seen
+    _d, before0, after0, seen0 = fold(0.0)
+    assert after0[defenders[0]] == max(1, before0[defenders[0]] * round(SCALE * 0.4) // SCALE), "control: nobody captured, every body cut by its share"
+    assert (defenders[0], "field:captured") not in seen0, "no Observation for a default value"
+
+
 # ---- EXIT (ii) -- H-151's own falsifier ---------------------------------------------------------------
 
 def test_in13_exit_ii_h151_a_march_on_ones_own_occupied_settlement_is_unopposed():

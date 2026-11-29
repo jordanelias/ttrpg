@@ -93,7 +93,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
     from modules.mass_battle.orchestration import (
         CASCADING_ENABLED, COL_WIDTH, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, rout_exits, stand_fall,
+        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, rout_exits, captured_exits, stand_fall,
         _engaged_cols, _is_moving_atom, _oriented, _unit_snapshot, apply_to_subunit, assign_targets,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -489,6 +489,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
     # [B19.58] THE ROUT'S TWO EXITS, once, after the tick loop and before `winner` is computed (`orchestration.rout_exits`): the routed side's rally
     # draw, then each pursuing unit of the other side's chase. A rallied side's `routed` is cleared and it is still the field's loser (it left the field).
     a_pursuit_loss, b_pursuit_loss = rout_exits(unit_a, unit_b, ticks)
+    captured_exits(unit_a, unit_b, chasing, ticks)   # [B19.60] of the men either chase felled, the share taken alive (behind `stand.arm`)
     a_out, b_out = unit_a.routed or unit_a.rallied, unit_b.routed or unit_b.rallied
     winner = ("A" if not a_out and b_out else
               "B" if not b_out and a_out else "draw")

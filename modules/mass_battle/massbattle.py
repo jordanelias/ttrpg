@@ -379,6 +379,11 @@ def _cohort_fraction(drawn, fraction, cohort):
     return sum(troops * fraction[unit] for unit, troops in gave) / max(1.0, sum(troops for _unit, troops in gave))
 
 
+def _captured_of(taken, chased):
+    """B19.60: a part's `captured`, the share of the men a chase felled that were taken alive, from the fraction of its men taken and the fraction felled; 0 where none was felled."""
+    return min(1.0, taken / chased) if chased > 0 else 0.0
+
+
 def _person_namer(members, owners):
     """B17.03: how the `person` arm names the parts of its side, for `_run_and_grade`. A part is one member and his unit or units
     (B17.16: `owners[i]` is the index into `members` of the person the unit at index `i` is), named by the cohort rule
@@ -390,9 +395,11 @@ def _person_namer(members, owners):
         for k, pid in enumerate(members):
             mine = [sub for sub, o in zip(army.units, owners) if o == k]
             start = max(1.0, sum(sub._start_troops for sub in mine))
+            chased = sum(sub.pursuit_lost for sub in mine)
             parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), start, scale),
                                      all(bool(sub.routed) for sub in mine) or army.rallied, gave_ground=any(sub.gave_ground for sub in mine),
-                                     pursuit_loss=sum(sub.pursuit_lost for sub in mine) / start, rallied=army.rallied))
+                                     pursuit_loss=chased / start, rallied=army.rallied,
+                                     captured=_captured_of(sum(sub.captured_men for sub in mine), chased)))
         return tuple(parts), tuple(members[o] for o in owners)
     return name
 
@@ -407,10 +414,12 @@ def _cohort_namer(oob):
         out = {row.name: bool(sub.routed) for row, sub in zip(oob.units, army.units)}
         gave = {row.name: bool(sub.gave_ground) for row, sub in zip(oob.units, army.units)}   # B19.54: a unit's stand draw gave ground
         chased = {row.name: sub.pursuit_lost / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.58: the fraction a chase felled
+        taken = {row.name: sub.captured_men / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.60: the fraction of it taken alive
         parts = tuple(PartOutcome(c, _cohort_share(oob.drawn, left, c, scale),
                                   all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c) or army.rallied,
                                   gave_ground=any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c),
-                                  pursuit_loss=_cohort_fraction(oob.drawn, chased, c), rallied=army.rallied)
+                                  pursuit_loss=_cohort_fraction(oob.drawn, chased, c), rallied=army.rallied,
+                                  captured=_captured_of(_cohort_fraction(oob.drawn, taken, c), _cohort_fraction(oob.drawn, chased, c)))
                       for c in oob.cohorts)
         credit = tuple(max((r for r in oob.drawn if r[0] == row.name), key=lambda r: r[2], default=(None, None, 0))[1]
                        for row in oob.units)
@@ -542,7 +551,8 @@ def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None
     B19.53: each part's `fight_loss` is written here, the share of its men lost before it broke or the field ended: all it lost,
     `(scale - share) / scale` from the share the part already carries, less `pursuit_loss`, the share a chase felled after it broke
     (B19.58: the namers fill `pursuit_loss` and `rallied` off the units, `rout_exits` having written them; a part's `share` is its men after
-    the chase). `captured` stays at its default until B19.60. A RALLIED side is still the field's loser (A-3): its `routed` is cleared in the
+    the chase). B19.60: the namers fill `captured` too, of the men the chase felled the share taken alive (`orchestration.captured_exits`; 0 at `stand.arm: off`), so
+    it is read here beside the rest and not computed. A RALLIED side is still the field's loser (A-3): its `routed` is cleared in the
     engine, and the outcome says it routed all the same (`rallied`, it left the field)."""
     parts = tuple(tuple(replace(p, fight_loss=max(0.0, (scale - p.share) / scale - p.pursuit_loss)) for p in side) for side in parts)
     ended ='rout' if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied else (
