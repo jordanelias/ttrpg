@@ -949,6 +949,12 @@ def between_turn_recovery(unit):
 RECALL_OB = 2  # [canonical: §A.12 — "Recall: Command Ob 2"]
 
 
+def may_pursue(atom):
+    """Who may chase the broken: a unit whose troop type the troop file marks mounted (`registry.is_mounted`),
+    or one carrying the `pursue` instruction (the `Pursue` role; light foot told to pursue do, at foot pace).
+    The one owner of the predicate; `Army.speed` is not read. `hierarchy.units.ROLE_INSTRUCTION_PRIMITIVES` names it
+    for the `pursue` keyword. (16_PESSIMIST_MB_rout_has_two_exits step 3.)"""
+    return is_mounted(atom.troop_type) or 'pursue' in getattr(atom, 'instructions', ())
 
 
 def recall_check(pursuer):
@@ -1025,4 +1031,4 @@ def discipline_check_cascade(unit):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'derive_command', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'derive_command', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']

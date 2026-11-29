@@ -79,8 +79,8 @@ ROLE_INSTRUCTION_PRIMITIVES = {
                       "(reach_for < MB_KITE_STANDOFF): it would hover and never strike."),
     'screen':  (None, "the screening primitive is escort mode, which needs a named friendly to screen; "
                       "the keyword names none, and yield (the other candidate) flees from tick 0."),
-    'pursue':  (None, "pursuit is gated by speed, not instruction (orchestration.pursuit_damage: Fast "
-                      "victors always pursue, others never can, mass_battle_v30 §A.12); nothing to select."),
+    # B19.56 -- the PURSUIT primitive: who may chase the broken is read from the troop registry, or this keyword
+    'pursue':  ('pursuit', 'orchestration.may_pursue'),
     'volley':  (None, "redundant: volley fire is gated by unit_type == 'ranged' and ammunition; every "
                       "VolleyLine troop type is already ranged. VolleyLine carries no 'hold': that stance "
                       "freezes archers (STANCE_SPEED_MOD['hold'] = -99) and braces them against shock."),
