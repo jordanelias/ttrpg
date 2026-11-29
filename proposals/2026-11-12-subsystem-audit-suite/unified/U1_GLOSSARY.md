@@ -465,7 +465,7 @@ group (A–D in `MB_LEXICON.md`, E–G in `_part2`); "D-n" a ladder decision and
 | **duel round** | one round of a duel called from inside a battle (A-4, A-72); also the contact draw's unit: the felling chance is measured per duel round (A-100); the same round as any personal-combat round (A-101) | E; §K |
 | **contact draw**, **felling chance**, **exposure**, **matchup row**, **range band** | the A-100 rows: how a contact is resolved from measured duel rounds, not a pool against an obstacle | §E |
 | **end state**: won, lost, drawn; unopposed, invested | how a battle ended, from the attacker's side; never "a draw" as the noun in MB prose | F, D-8 |
-| **casualty**, **loss**; **dead, captured, injured, fled**; **regroup**, **deserter**, **return** | the engine's count; every man missing after; its four kinds; fled men coming back; those who never do; the partial return | F, D-17; S-2 |
+| **casualty**, **loss**; **dead, captured, injured, fled**; **regroup**, **deserter**, **return** | the engine's count; every man missing after; its four kinds; fled men coming back; those who never do; the partial return | `FieldOutcome` part `captured` (T: of the men a part lost, the share taken alive; declared in `engine/season/queries/inputs.py::PartOutcome` with `fight_loss`, `pursuit_loss`, `gave_ground`, `rallied`; B19.53) | "taken" for the share taken alive (S-2) | F, D-17; S-2 |
 | **march**; **storm, besiege, invest, siege**; **garrison** | the verb; the march postures and their states; (tree) a place's defences | G |
 | **station** (Jordan also: base); camp | where an army stands when not marching; not a game term | G, D-11 |
 | **occupy, seize, withdraw, raze**; **aggressor, rescuer** | A-57 to A-73's land acts and parties | G |

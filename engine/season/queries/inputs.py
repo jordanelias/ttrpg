@@ -1122,10 +1122,21 @@ FIELD_ENDED = ("rout", "concession", "time")
 @dataclass(frozen=True)
 class PartOutcome:
     """One part of a side: a member's person id (the headcount `person` arm) or a cohort's (the army path). `share` is its
-    survivors on the body scale, `round(condition_scale x hp_left / hp_start)`, `0..scale`; `routed` is whether its unit broke."""
+    survivors on the body scale, `round(condition_scale x hp_left / hp_start)`, `0..scale`; `routed` is whether its unit broke.
+
+    B19.53 (D-U1-11e): the part's five loss fields, declared HERE and nowhere else (no `pursuit_loss` per side), each at a default
+    that is the field as it was until B19.58 to B19.60 fill it. `fight_loss` is the share of its men lost before it broke or the
+    field ended, `(scale - share) / scale`, written by `massbattle._grade`; `pursuit_loss` is the share lost after it broke;
+    `captured` is, of those lost, the share taken alive (the source's `taken`, S-2); `gave_ground` is whether the part gave
+    ground; `rallied` is whether a routed part rallied."""
     id: str
     share: int
     routed: bool
+    fight_loss: float = 0.0
+    pursuit_loss: float = 0.0
+    captured: float = 0.0
+    gave_ground: bool = False
+    rallied: bool = False
 
 
 @dataclass(frozen=True)

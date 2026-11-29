@@ -11,7 +11,7 @@ each side and the part that broke first.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from engine.season.queries.inputs import FieldOutcome, PartOutcome, SideOutcome
 from modules.mass_battle import rngsource
@@ -523,8 +523,12 @@ def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None
     field up, else `time`. The band is the host's: `engine/season/seam/ladder.py::field_degree` reads `a_out = routed or conceded`
     (CP-T04-03: a side every one of whose units retreated or routed has given the field up, `unit_conceded`) and the same for the
     defender, and a side that is out with the other standing is lost; both out, or neither out when the ticks ran down, is
-    drawn. `parts` and `broke_first` are `(attacker's, defender's)`."""
-    ended = 'rout' if unit_a.routed or unit_b.routed else (
+    drawn. `parts` and `broke_first` are `(attacker's, defender's)`.
+
+    B19.53: each part's `fight_loss` is written here, the share of its men lost, `(scale - share) / scale`, from the share the part
+    already carries; its other four loss fields stay at their defaults until B19.58 to B19.60 fill them."""
+    parts = tuple(tuple(replace(p, fight_loss=(scale - p.share) / scale) for p in side) for side in parts)
+    ended ='rout' if unit_a.routed or unit_b.routed else (
         'concession' if unit_conceded(unit_a) or unit_conceded(unit_b) else 'time')
     return FieldOutcome(ended=ended, ticks=int(ticks), attacker=_side_outcome(unit_a, scale, parts[0], broke_first[0]),
                         defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts)
