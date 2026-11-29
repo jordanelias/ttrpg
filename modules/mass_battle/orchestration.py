@@ -51,7 +51,10 @@
 import math
 from modules.mass_battle.troop_types import table as _troop_table   # `between_turn_recovery`'s `fatigue.lull_recover`
 from engine.dice_engine import fmath
-from engine.dice_engine.dice_engine import degree_label  # the one degree ladder (A-5); the field grades nothing of its own
+from collections import namedtuple
+from engine.dice_engine import draw as _draw  # the one keyed draw (B06): `stand_draw`'s key
+from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label  # the one degree ladder (A-5); the field grades nothing of its own
+from engine.dice_engine.sigma_leverage import pool_of, roll_net_continuous  # the one sampler and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource  # single owner of engine randomness (see rngsource.py)
 
 # [canonical: designs/provincial/mass_battle_v30.md §map — 25×25 grid, 5-cell buffer per side]
@@ -65,6 +68,7 @@ from modules.mass_battle.core.volley import volley_phase, _atom_distance  # B19.
 from modules.mass_battle.troop_types.registry import *  # [Stage-1] troop-type stats/roles extracted
 from modules.mass_battle.hierarchy.units import *  # [Stage-1] Unit/Army data model extracted
 from modules.mass_battle.resolution import *  # [Stage-1] sigma head (roll/degree/morale-sigma/trace) — restored: import rode into hierarchy with the class block
+from modules.mass_battle.resolution import _subunit_braced  # the one brace reading `stand_draw` and the charge recoil share
 # [canonical: designs/provincial/mass_battle_v30.md §units — 15×15 cell unit grid fits T4 pattern]
 # [canonical: designs/provincial/mass_battle_v30.md §deployment]
 
@@ -662,6 +666,8 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
                                            list(set(p["b_cells"])), atom_b, a_fixed_other)
         b_angle_mod = _per_cell_angle_mod(atom_b, list(set(p["b_cells"])),
                                            list(set(p["a_cells"])), atom_a, b_fixed_other)
+        if STAND['arm'] == 'on':   # [B19.54] the stand draw's charge and flank/rear sites; at `off` the pair reads as it did
+            stand_sites(p, unit_a, unit_b, t, _octagon_cell_mods)
         _pair_a, _pair_b, _sh_a, _sh_b = resolve_melee_pair(
             p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts, _atom_sides,
             _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t)
@@ -940,6 +946,115 @@ def between_turn_recovery(unit):
                     atom.pocketed = False
 
 
+# ─── THE STAND (B19.54, 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 1) ─────────────────────────────────────────────────
+# What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
+# sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
+FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
+Shock = namedtuple('Shock', 'kind tick arc horse')   # `kind` charge | arc | fall; `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted
+STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
+
+
+def _arc_of(mod):
+    """The arc a mean octagon modifier (`_octagon_cell_mods`: 0 front, -1 flank, -2 rear) reads as: the zone bins `resolve_melee_pair` uses."""
+    return 'front' if mod > -0.5 else ('flank' if mod > -1.5 else 'rear')
+
+
+def _pole_arm(atom):
+    """Whether the unit's troop row carries a pole or pike arm (the matchup class `troop_class`); a type with no row does not."""
+    try:
+        return _troop_table.troop_class(atom.troop_type) in ('foot_pole', 'foot_pike')
+    except KeyError:
+        return False
+
+
+def _reserve_behind(unit, atom):
+    """A held reserve of its own army (the `reserve` instruction), not yet broken, behind the unit along its line of advance and within one order's reach."""
+    row, col = atom.centroid()
+    for other in unit.units:
+        if other is atom or other.routed or 'reserve' not in other.instructions:
+            continue
+        r, c = other.centroid()
+        if (r - row) * atom.advance_dir < 0 and fmath.hypot(r - row, c - col) <= ORDER_OBEY['reach']:   # [ASSUMPTION: "within reach" is the reach of one order, `ORDER_OBEY['reach']`, the one reach the field has at the stated scale; reversible: this line]
+            return True
+    return False
+
+
+def stand_draw(unit, atom, shock):
+    """`stands`, `gives_ground` or `breaks` for `atom`, a unit of the army `unit`, struck as `shock` says (26_MASS_BATTLE section 1). A roll of its
+    Discipline pool against `base` plus the `STAND['obstacle']` terms that hold, graded on `degree_from_net`: Success or better stands, Partial gives
+    ground, Failure breaks. Keyed on (the field's key, bout, tick, army, unit, kind) and purpose `stand` (A-30), so no other draw moves it. It changes
+    nothing but the trace; `stand_apply` is what a result does."""
+    terms = STAND['obstacle']
+    braced = _subunit_braced(atom, shock.tick)
+    pole = _pole_arm(atom)
+    charge = shock.kind == 'charge'
+    obstacle = terms['base']
+    if charge and shock.horse and not braced and not pole:
+        obstacle += terms['charged_by_horse_unbraced']
+    if charge and shock.arc == 'front' and (braced or ('hold' in atom.instructions and pole)):
+        obstacle += terms['braced_against_front_charge']
+    if shock.arc == 'flank':
+        obstacle += terms['struck_flank']
+    elif shock.arc == 'rear':
+        obstacle += terms['struck_rear']
+    if atom.eff_morale_start and atom.eff_morale < 0.5 * atom.eff_morale_start:
+        obstacle += terms['shaken']
+    if getattr(atom, 'reforming', False):   # nothing sets it yet: no state of a body says it is re-forming (troops.yaml: stand)
+        obstacle += terms['reforming']
+    if _reserve_behind(unit, atom):
+        obstacle += terms['reserve_behind']
+    slot = next(i for i, u in enumerate(unit.units) if u is atom)
+    key = _draw.H2(rngsource.get().key, f"stand|{getattr(unit, '_bout', 0)}|{shock.tick}|{unit.faction}|{unit.name}|{slot}|{shock.kind}")
+    net = roll_net_continuous(pool_of(atom.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
+    trace_event('draw', tick=shock.tick, side=unit.faction, unit=getattr(atom, 'name', '?'), kind='stand', band=degree_label(net, obstacle))
+    band = degree_from_net(net, obstacle)
+    if band in (Degree.OVERWHELMING, Degree.SUCCESS):
+        return STAND_STANDS
+    return STAND_GIVES_GROUND if band is Degree.PARTIAL else STAND_BREAKS
+
+
+def stand_apply(atom, result):
+    """What a `stand_draw` result does: `breaks` takes the unit's morale to zero (the tick's rout check routs it, as any unit at zero morale),
+    `gives_ground` enters the existing `yielding` switch and marks the unit `gave_ground` (read into `PartOutcome.gave_ground`), `stands` nothing."""
+    if result == STAND_BREAKS:
+        atom.set_morale(0.0)
+    elif result == STAND_GIVES_GROUND:
+        atom.yielding = True
+        atom.gave_ground = True
+
+
+def stand_sites(p, unit_a, unit_b, t, octagon_mods):
+    """The two contact sites of the stand draw, for the pair `p`, read BEFORE the pair's own resolution (the charge latch is set there): for each unit
+    of the pair as the struck one, a CHARGE (the first tick of contact by an enemy whose closing speed was above base pace: once per charger and
+    struck unit) draws with the arc it is struck on, else the first tick it is in contact on a FLANK or REAR arc in a bout draws once. A unit that
+    broke already, or is in no contact cell, draws nothing. `octagon_mods` is `resolve_engagements`' `_octagon_cell_mods`, the one owner of the arc."""
+    atom_a, atom_b = p["atom_a"], p["atom_b"]
+    bout = getattr(unit_a, '_bout', 0)
+    for atk, dfd, unit_d, atk_cells, dfd_cells in ((atom_a, atom_b, unit_b, p["a_cells"], p["b_cells"]),
+                                                   (atom_b, atom_a, unit_a, p["b_cells"], p["a_cells"])):
+        if dfd.routed:
+            continue
+        mods = octagon_mods(dfd, list(set(dfd_cells)), list(set(atk_cells)))
+        arc = _arc_of(sum(mods.values()) / len(mods)) if mods else 'front'
+        closing = _momentum_speed(atk, atk_cells) - _momentum_speed(dfd, dfd_cells)
+        if closing > FOOT_PACE and id(dfd) not in getattr(atk, '_pressing', ()):
+            stand_apply(dfd, stand_draw(unit_d, dfd, Shock('charge', t, arc, is_mounted(atk.troop_type))))
+            if arc != 'front':
+                dfd._stand_arc_bout = bout
+        elif arc != 'front' and getattr(dfd, '_stand_arc_bout', None) != bout:
+            dfd._stand_arc_bout = bout
+            stand_apply(dfd, stand_draw(unit_d, dfd, Shock('arc', t, arc, False)))
+
+
+def stand_fall(unit, t):
+    """The third site: the army's commander is removed from command (`unit.command <= 0`), each unit of it not yet drawn and not routed draws its stand
+    once, in place of the army-wide `set_morale(0.0)`; a unit that breaks routs, the others stand."""
+    for atom in unit.units:
+        if not atom.routed and not getattr(atom, '_stand_fell', False):
+            atom._stand_fell = True
+            stand_apply(atom, stand_draw(unit, atom, Shock('fall', t, 'front', False)))
+
+
 # ─── PURSUIT (G-11) ─────────────────────────────────────────────────────
 # [canonical: designs/provincial/mass_battle_v30.md §A.12-514]
 # "Pursuit: Fast units only. Routing unit loses Size equal to pursuer net
@@ -1031,4 +1146,4 @@ def discipline_check_cascade(unit):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'derive_command', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'derive_command', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_apply', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']

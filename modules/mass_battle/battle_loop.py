@@ -30,7 +30,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
     from modules.mass_battle.orchestration import (
         CASCADING_ENABLED, COL_WIDTH, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction,
+        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, stand_fall,
         _engaged_cols, _is_moving_atom, _oriented, _unit_snapshot, apply_to_subunit, assign_targets,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -357,6 +357,9 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
             # Command=0 models a general removed from command (incapacitated, captured if field lost) — never killed.
             # [canonical: designs/provincial/mass_battle_v30.md §A.4/§A.5 — "General incapacitated/captured (Stage 2): Morale −2 (uncapped), Command=0"; ED-898 death→capture reframe]
             if u.command <= 0:
+                if STAND['arm'] == 'on':   # [B19.54] drawn unit by unit: a unit that breaks routs, the others stand
+                    stand_fall(u, t)
+                    continue
                 u.set_morale(0.0)   # [ED-MB-0042 sweep] must reach the cells, else the rout never lands
                 continue  # rout check below
 

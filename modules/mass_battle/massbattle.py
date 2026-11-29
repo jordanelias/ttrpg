@@ -383,7 +383,7 @@ def _person_namer(members, owners):
         for k, pid in enumerate(members):
             mine = [sub for sub, o in zip(army.units, owners) if o == k]
             parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), sum(sub._start_troops for sub in mine), scale),
-                                     all(bool(sub.routed) for sub in mine)))
+                                     all(bool(sub.routed) for sub in mine), gave_ground=any(sub.gave_ground for sub in mine)))
         return tuple(parts), tuple(members[o] for o in owners)
     return name
 
@@ -396,8 +396,10 @@ def _cohort_namer(oob):
     def name(army, scale):
         left = {row.name: sub.cur_troops / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}
         out = {row.name: bool(sub.routed) for row, sub in zip(oob.units, army.units)}
+        gave = {row.name: bool(sub.gave_ground) for row, sub in zip(oob.units, army.units)}   # B19.54: a unit's stand draw gave ground
         parts = tuple(PartOutcome(c, _cohort_share(oob.drawn, left, c, scale),
-                                  all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c))
+                                  all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c),
+                                  gave_ground=any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c))
                       for c in oob.cohorts)
         credit = tuple(max((r for r in oob.drawn if r[0] == row.name), key=lambda r: r[2], default=(None, None, 0))[1]
                        for row in oob.units)

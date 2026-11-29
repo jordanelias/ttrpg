@@ -210,6 +210,32 @@ formations:
       right:  {rank_line: 0, across: right, gap: 0, forward: -6}   # abutting the strong wing, six rows back
     default_post: {melee: centre, ranged: rear, mounted: right}
 
+# What breaks a body at once, whatever its losses (B19.54; `orchestration.stand_draw` is the one function, `26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 1):
+# a roll of the unit's Discipline pool against `base` plus the terms below that hold, on the one sampler and the one ladder (`degree_from_net`).
+# Success or better: it stands; Partial: it gives ground (`yielding`); Failure: it breaks. Called when a charge reaches it, when it is first struck on a
+# flank or rear arc in a bout, and when its army's commander is removed from command (once per unit).
+#   arm       `off` is the band-only reading, the control: the casualty breakpoint band is the only way a body breaks (and a commander's fall routs
+#             every unit, as `battle_loop` has it); `on` adds the draw. The loader refuses any other value
+#   obstacle  the closed set of terms (a term outside it is refused, naming the row). ALL SEEDS (B19.67 reads them):
+#     base                          every draw
+#     charged_by_horse_unbraced     charged by horse while not braced and not holding a pole or pike arm (MV H1-H3)
+#     struck_flank, struck_rear     the arc the struck body is hit on (CR D2)
+#     shaken                        morale below half its start
+#     reforming                     re-forming or switching weapons this tick (MV X2): no state of a body says so yet, so it reads false until one does (`getattr(atom, 'reforming', False)`)
+#     braced_against_front_charge   braced, or in a Hold role with a pole or pike arm, against a frontal charge (SQ 3 step 5)
+#     reserve_behind                a held reserve of its own side within reach behind it (CR D3; SQ 3 step 6, SQ 8)
+stand:
+  arm: 'off'                  # quoted: unquoted, YAML reads off and on as booleans and the loader refuses them
+  obstacle:
+    base: 1
+    charged_by_horse_unbraced: 1
+    struck_flank: 1
+    struck_rear: 2
+    shaken: 1
+    reforming: 1
+    braced_against_front_charge: -1
+    reserve_behind: -1
+
 # One row per troop type, in `TROOP_TYPE_STATS`' order, then the unmustered body.
 #   skill, discipline, morale   today's stat line (§B.2); a row with a null among the three has no preset (`stats_for` None).
 #                               `skill` was `power`, values unchanged: the men's martial skill on the duel's `faculty` scale (B19a.01).
