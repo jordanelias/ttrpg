@@ -259,3 +259,98 @@ def test_captured_share_varies_across_routed_fields(monkeypatch):
             break
     else:
         raise AssertionError('no field traced a captured draw')
+
+
+# ─── B19.64: the chase's casualties are the contact draw under the `pursuit` row (MBA-04 step 5) ──────────────────────────────────────────────────────
+
+def _chase_fields(fleer, n=_FIELDS, tier=3):
+    """`n` chases that ran (the routed side did not rally), by `rout_exits` on fresh armies: a cavalry winner, a routed `fleer`. Rows
+    `(men the winner lost to the chase, men the loser lost to it, winner, loser)`."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    rows = []
+    for k in range(5 * n):
+        win = build_army([{'troop_type': 'cavalry', 'shape': 'Line', 'tier': tier}], 'A', 'A')
+        run = build_army([{'troop_type': fleer, 'shape': 'Line', 'tier': tier}], 'B', 'B')
+        hp0, men0 = win.hp, [a.cur_troops for a in win.units]
+        run.routed = True
+        for atom in run.units:
+            atom.routed = True
+        with rngsource.using(draw.seeded(draw.H2('b19_64', k))):
+            _lost_win, lost_run = _orch.rout_exits(win, run, 1 + k)
+        if run.rallied:
+            continue
+        rows.append(((hp0 - win.hp) + sum(m - a.cur_troops for m, a in zip(men0, win.units)), lost_run, win, run))
+        if len(rows) == n:
+            break
+    return rows
+
+
+def _chase_vectors(monkeypatch, fleer, ticks, tier=4):
+    """`[(vector, men felled)]` of `ticks` chases of a routed `fleer` army by a cavalry army, the vector read off the contact draw `pursuit_damage` calls."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    import modules.mass_battle.core.contact_draw as _cd
+    seen, real = [], _cd.contact_casualties
+    with monkeypatch.context() as spy:
+        spy.setattr(_cd, 'contact_casualties', lambda vec, tbl, z: (seen.append(vec), real(vec, tbl, z))[1])
+        win = build_army([{'troop_type': 'cavalry', 'shape': 'Line', 'tier': tier}], 'A', 'A')
+        run = build_army([{'troop_type': fleer, 'shape': 'Line', 'tier': tier}], 'B', 'B')
+        run.routed = True
+        with rngsource.using(draw.seeded(draw.H2('b19_64_vec', 0))):
+            felled = [_cd.pursuit_damage(win, win.units[0], run, tick=t) for t in range(ticks)]
+    assert len(seen) == ticks, 'every chase drew once'
+    return list(zip(seen, felled))
+
+
+def test_chase_casualties_are_the_contact_draw_under_the_pursuit_row(monkeypatch):
+    """B19.64 (MBA-04 step 5): a chase's casualties are the contact draw on the routing unit's vector, under the `pursuit` matchup row. Over 200
+    chases the pursuer loses nobody and no hp; the routing unit's mean is `mu` of the vector `pursuit_damage` drew on within 1% (a vector with
+    `mu >= 5`, the form of `test_contact_draw_mean_equals_mu_above_five`); a planted `pursuit` row with `exposure_d: 0.0` fells nobody in any of
+    200 chases, one with `exposure_d` halved and `levels_d` -2 draws on a smaller `mu` (the row is read, not copied); and the chase moves with the
+    routing unit's armour (MBA-04 falsifier (e): a chase whose casualties do not move with armour is a second law). CONTROL: the shipped row fells
+    men in some of the same chases. Game state: the armies after `rout_exits`, the vector the draw read. Lane: mass_battle. Runtime: seconds."""
+    import copy
+    from modules.mass_battle.core import contact_draw as _cd, contact_table
+    from modules.mass_battle.troop_types import table
+    shipped = _chase_fields('levy')
+    checked = len(shipped)
+    assert checked >= 200, f'only {checked} chases ran'
+    assert all(lost_win == 0 for lost_win, _lr, _w, _r in shipped), 'the pursuer takes no casualties from the chase'
+    assert all(w.units[0].pursuit_lost == 0 for _a, _b, w, _r in shipped), 'the pursuer carries no pursuit loss'
+    assert any(lost_run > 0 for _a, lost_run, _w, _r in shipped), 'control: the shipped row fells men'
+
+    doc = copy.deepcopy(table._data())
+    row = next(r for r in doc['matchups'] if (r['a'], r['d'], r['situation']) == ('*', '*', 'pursuit'))
+    row['first_tick']['exposure_d'] = 0.0
+    with monkeypatch.context() as plant:
+        plant.setattr(table, '_data', lambda: doc)
+        none = _chase_fields('levy')
+    assert len(none) >= 200
+    assert all(lost_run == 0 and all(u.pursuit_lost == 0 for u in r.units) for _a, lost_run, _w, r in none), 'exposure_d 0.0: no field loses a man'
+    checked += len(none)
+
+    vecs = _chase_vectors(monkeypatch, 'levy', 4000)
+    mu = _cd.contact_mu_var(vecs[0][0], contact_table)[0]
+    assert len({_cd.contact_mu_var(v, contact_table)[0] for v, _m in vecs}) == 1 and mu >= 5.0, mu
+    got = sum(m for _v, m in vecs) / len(vecs)
+    print(f"\nB19.64 levy chased by cavalry, tier 4: mu {mu:.3f}, mean felled {got:.3f} over {len(vecs)} ticks")
+    assert abs(got - mu) <= 0.01 * mu, (got, mu)
+    checked += len(vecs)
+
+    row['first_tick'].update(exposure_d=0.5, levels_d=-2)
+    with monkeypatch.context() as plant:
+        plant.setattr(table, '_data', lambda: doc)
+        planted = _chase_vectors(monkeypatch, 'levy', 1)[0][0]
+    assert planted.exposure_d == 0.5 * vecs[0][0].exposure_d and planted.levels_d == vecs[0][0].levels_d + (-2.0,), planted
+    assert _cd.contact_mu_var(planted, contact_table)[0] < mu / 2
+
+    means = []
+    for fleer in ('levy', 'infantry', 'heavy_infantry', 'knights_templar'):   # armour none, light, medium, heavy
+        run = _chase_vectors(monkeypatch, fleer, 600)
+        means.append((run[0][0].armour_d, _cd.contact_mu_var(run[0][0], contact_table)[0], sum(m for _v, m in run) / len(run)))
+    print("B19.64 chase by routing armour:", [(a, round(m, 3), round(g, 3)) for a, m, g in means])
+    assert all(x[1] > y[1] and x[2] > y[2] for x, y in zip(means, means[1:])), means
+    assert checked >= 200

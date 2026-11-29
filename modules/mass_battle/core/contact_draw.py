@@ -26,7 +26,7 @@ from modules.mass_battle.hierarchy.units import COL_WIDTH
 from modules.mass_battle.percell import _defender_depth, column_stamina_share
 from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
-from modules.mass_battle.troop_types.table import loadout_for_names
+from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, WILDCARD, PURSUIT
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
            'commitment', 'resolve_melee_pair', 'pursuit_damage', 'pursuit_z', 'captured_share', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
@@ -352,7 +352,7 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     return cas_a, cas_b, shocked_a, shocked_b
 
 
-REARGUARD_PENALTY = 2  # [canonical: §A.12 — "Fast may rearguard at −2D Off"] two skill steps off the pursuer's felling chance, read twice below
+REARGUARD_PENALTY = 2  # [canonical: §A.12 — "Fast may rearguard at −2D Off"] "−2D" is two skill steps (one die-equivalent a step, the tree's conversion, `resolve_melee_pair`) off the pursuer's felling chance, i.e. a level on the routing unit's draw; read twice below
 
 
 def pursuit_z(bout, tick, faction, slot):
@@ -366,7 +366,11 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
     """The men `pursuer_atom` of `pursuer_unit` fells in one chase of the routed `routing_unit`: the PLAIN CONTACT DRAW (`contact_casualties`) on a
     `ContactVector` built as the melee pair builds one (`contact_vector`), the pursuing body the attacker and the routing body the defender, every
     cell of the two in the contact, struck from the rear (`arc_d` = `OCTAGON_DMG_MULT['RED']`, the rear arc); the pursuer takes none ("cannot fight
-    back"). `CASUALTY_SCALE`, the pool and `routing_unit.dr` are not read: the felling chance is the table's, the armour the troop row's.
+    back"). No casualty scale, no pool and no `routing_unit.dr` is read: the felling chance is the table's, the armour the troop row's.
+    THE ROW (B19.64, MBA-04 step 5): the `pursuit` matchup row's `first_tick` is read here on every call, as `resolve_melee_pair` reads a charge's:
+    its `exposure_d` multiplies the routing body's exposure and its `levels_d` adds to the levels on its draw (the pursuer's offence terms,
+    as in the pair). Its `exposure_a: 0.0` is the fleeing side's answer, none: the pursuer's own draw is not built, so a row that gave it a
+    value would be read by nothing (the row is the declaration, as `rearguard` is the cost).
     The defender is the routing army's most numerous unit (its first on a tie) for the vector's arm, armour and skill; `men_d`, the draw's clip,
     is every man the routing army has left. `z` is `pursuit_z`, keyed on the army's `_bout`, `tick`, side and the pursuer's slot.
     WHO PURSUES is `orchestration.may_pursue`'s (mounted, or the `pursue` instruction), not `Army.speed`: the CALLER asks it (`rout_exits`, the
@@ -387,8 +391,14 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
         return 0.0
     target = max(live, key=lambda a: a.cur_troops)   # `max` keeps the first of equals
     levels = [-REARGUARD_PENALTY] * ((not is_mounted(pursuer_atom.troop_type)) + bool(rearguard))
+    exposure = EXPOSURE_BASE * OCTAGON_DMG_MULT["RED"] * getattr(routing_unit, 'cover', 1.0)
+    row = matchup_row(WILDCARD, WILDCARD, PURSUIT)   # B19.64: the `pursuit` row, read on every tick of a chase; none = the plain contact draw
+    if row is not None:
+        exposure *= row['first_tick']['exposure_d']
+        if row['first_tick']['levels_d']:
+            levels.append(row['first_tick']['levels_d'])
     vec = contact_vector(target, routing_unit, set(target.cells()), None, pursuer_atom, pursuer_unit, set(pursuer_atom.cells()), None, None,
-                         True, EXPOSURE_BASE * OCTAGON_DMG_MULT["RED"] * getattr(routing_unit, 'cover', 1.0), levels)
+                         True, exposure, levels)
     vec = replace(vec, men_d=float(men))
     bout = getattr(pursuer_unit, '_bout', 0)
     slot = next(i for i, u in enumerate(pursuer_unit.units) if u is pursuer_atom)

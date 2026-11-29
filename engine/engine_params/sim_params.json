@@ -1507,7 +1507,7 @@
       "kind": "scalar",
       "module": "mass_battle",
       "file": "modules/mass_battle/core/contact_draw.py",
-      "note": "[canonical: §A.12 — \"Fast may rearguard at −2D Off\"] two skill steps off the pursuer's felling chance, read twice below",
+      "note": "[canonical: §A.12 — \"Fast may rearguard at −2D Off\"] \"−2D\" is two skill steps (one die-equivalent a step, the tree's conversion, `resolve_melee_pair`) off the pursuer's felling chance, i.e. a level on the routing unit's draw; read twice below",
       "citation": "§A.12 — \"Fast may rearguard at −2D Off\"",
       "citation_grade": "source"
     },
