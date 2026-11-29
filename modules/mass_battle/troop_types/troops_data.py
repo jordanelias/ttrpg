@@ -197,7 +197,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
                                             'rear': {'rank_line': 1, 'across': 'centre'},
                                             'right': {'rank_line': 0, 'across': 'right', 'gap': 0, 'forward': -6}},
                                   'default_post': {'melee': 'centre', 'ranged': 'rear', 'mounted': 'right'}}},
- 'stand': {'arm': 'off',
+ 'stand': {'arm': 'on',
            'obstacle': {'base': 1,
                         'charged_by_horse_unbraced': 1,
                         'struck_flank': 1,

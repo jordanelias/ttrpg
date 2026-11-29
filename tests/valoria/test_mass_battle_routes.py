@@ -358,7 +358,7 @@ def test_route_rejects_a_non_numeric_waypoint():
 
 
 # ─── B19.54: the stand draw (26_MASS_BATTLE_rout_pursuit_and_giving_ground section 1) ───────────────────────────────────────────
-# Both tests PLANT the arm `on` (`config.STAND`, the troop file's `stand` block); the control of each is the same seeds at `off`.
+# Both tests read the shipped arm (`config.STAND`, the troop file's `stand` block, `on`); the control of each is the same seeds planted `off`.
 
 def _stand_events(events):
     return [e for e in events if e.get('cat') == 'draw' and e.get('kind') == 'stand']
@@ -416,11 +416,12 @@ def test_stand_draw_breaks_some_levy_below_the_floor(monkeypatch):
     at every seed. Game state: the field's units after `run_battle`. Lane: mass_battle."""
     from modules.mass_battle import config as _cfg
     n = 200
-    monkeypatch.setitem(_cfg.STAND, 'arm', 'off')
-    off = [_charge_field(s, 'levy') for s in range(n)]
+    with monkeypatch.context() as control:
+        control.setitem(_cfg.STAND, 'arm', 'off')
+        off = [_charge_field(s, 'levy') for s in range(n)]
     assert not any(drawn for _d, drawn, _l in off), 'control: at `off` the stand draws nothing'
     assert not any(d.routed and _loss(d) < 0.15 for d, _dr, _l in off), 'control: at `off` no levy breaks below its casualty floor'
-    monkeypatch.setitem(_cfg.STAND, 'arm', 'on')
+    assert _cfg.STAND['arm'] == 'on', 'the shipped arm'
     tally, checked = {}, 0
     for s in range(n):
         dfd, drawn, at_draw = _charge_field(s, 'levy')
@@ -477,9 +478,9 @@ def test_a_generals_fall_breaks_some_units_not_all(monkeypatch):
     Game state: the field's units after `run_battle`. Lane: mass_battle."""
     from modules.mass_battle import config as _cfg
     n = 200
-    monkeypatch.setitem(_cfg.STAND, 'arm', 'off')
-    assert all(sum(u.routed for u in _fall_field(s)[0].units) == 10 for s in range(n)), 'control: at `off` the fall routs all ten'
-    monkeypatch.setitem(_cfg.STAND, 'arm', 'on')
+    with monkeypatch.context() as control:
+        control.setitem(_cfg.STAND, 'arm', 'off')
+        assert all(sum(u.routed for u in _fall_field(s)[0].units) == 10 for s in range(n)), 'control: at `off` the fall routs all ten'
     checked = mixed = standing = 0
     counts = []
     for s in range(n):

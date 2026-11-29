@@ -215,7 +215,7 @@ def test_rally_and_pursuit_draws_are_keyed_by_purpose():
 # ─── B19.60: the captured share (26_MASS_BATTLE_rout_pursuit_and_giving_ground section 4) ───────────────────────────────────────────────────────────────
 
 def test_captured_share_varies_across_routed_fields(monkeypatch):
-    """B19.60 gate 5, first half: over 200 mirror fields that end in a rout, with a winner of cavalry (mounted pursuit) and `stand.arm` planted `on`, the
+    """B19.60 gate 5, first half: over 200 mirror fields that end in a rout, with a winner of cavalry (mounted pursuit) and `stand.arm` as shipped (`on`), the
     part chased holds men captured alive in some fields and none in others (the draw is the pursuer's Discipline pool against obstacle 2, graded on the one
     ladder, so the share is one of the four data values); never more than it lost to the chase; each captured field's draw is traced (`kind='captured'`);
     and `_person_namer` carries the unit's captured share onto its `PartOutcome`. CONTROL, `stand.arm` `off` on the same seeds: nothing is captured in any
@@ -234,9 +234,9 @@ def test_captured_share_varies_across_routed_fields(monkeypatch):
                         'lost': sum(u.pursuit_lost for u in loser.units), 'captured': sum(u.captured_men for u in loser.units), 'loser': loser})
         return out
 
-    monkeypatch.setitem(_cfg.STAND, 'arm', 'off')
-    off = fields()
-    monkeypatch.setitem(_cfg.STAND, 'arm', 'on')
+    with monkeypatch.context() as control:
+        control.setitem(_cfg.STAND, 'arm', 'off')
+        off = fields()
     on = fields()
     checked = sum(1 for r in on if r['out'] and r['won'])
     chased = [r for r in on if r['lost'] > 0]

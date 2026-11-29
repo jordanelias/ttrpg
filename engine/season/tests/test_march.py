@@ -815,7 +815,7 @@ def test_the_part_that_broke_first_is_observed_on_both_sides():
     assert broke(_fold_planted(w, "Won", field_outcome(0.9, 0.5, defender_out=True), attackers, defenders)) == []
 
 
-def test_captured_persons_arrive_in_custody_with_body_unchanged(monkeypatch):
+def test_captured_persons_arrive_in_custody_with_body_unchanged():
     """B19.60 gate 5, second half, WHAT IS WIRED: the season fold of a routed, chased field leaves the CAPTURED men of a part out of the casualty. A
     defender's part ended with 0.40 of its men, having lost 0.30 in the fight and 0.30 to the chase, half of the chase's men captured: its body is cut
     by the share it holds plus the captured 0.15, not by 0.40 (`captured` men are not hurt by the field); a part that lost 0.30 to the chase with none
@@ -826,9 +826,7 @@ def test_captured_persons_arrive_in_custody_with_body_unchanged(monkeypatch):
     `body` and `Event.observed` the real fold writes. Lane: season_loop. Runtime: seconds."""
     from dataclasses import replace
 
-    from modules.mass_battle import config as _cfg
     from ..queries.inputs import PartOutcome
-    monkeypatch.setitem(_cfg.STAND, "arm", "on")
 
     def fold(captured):
         w = build_realm(0)

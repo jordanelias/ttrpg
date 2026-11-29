@@ -90,8 +90,8 @@ def test_sweep_displaces_laterally_node():
     assert r.passed, f"V-SWEEP (node) measured={r.measured} expected={r.expected}"
 
 
-def test_hold_order_keeps_horse_in_hand_in_some_fields(monkeypatch):
-    """B19.59 gate 4 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 3), `stand.arm` planted `on`: a wing of horse whose opposite
+def test_hold_order_keeps_horse_in_hand_in_some_fields():
+    """B19.59 gate 4 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 3), `stand.arm` as shipped (`on`): a wing of horse whose opposite
     unit breaks while the field goes on, with the standing order `enemy_broken: hold`, is in the fight at the next tick in some fields and has
     left it in others (the Discipline draw Ob 1: Success keeps it, Failure sends it after the runners); with `enemy_broken: pursue` it has
     left in ALL of them and the unit it chased shows `pursuit_lost` above zero (in most fields: the felling is a draw). Controls (the falsifier): horse with no order chases in all
@@ -100,9 +100,7 @@ def test_hold_order_keeps_horse_in_hand_in_some_fields(monkeypatch):
     from engine.dice_engine import draw
     from modules.mass_battle import rngsource
     from modules.mass_battle.armies import build_army
-    from modules.mass_battle.config import STAND
     from modules.mass_battle.resolution import tracing
-    monkeypatch.setitem(STAND, 'arm', 'on')
 
     def field(k, tt, order=None):
         """The wing (A unit 0, Discipline 2) faces B's middle unit, which is broken from the first tick; B's army stands."""

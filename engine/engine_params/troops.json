@@ -629,7 +629,7 @@
     }
   },
   "stand": {
-    "arm": "off",
+    "arm": "on",
     "obstacle": {
       "base": 1,
       "charged_by_horse_unbraced": 1,
