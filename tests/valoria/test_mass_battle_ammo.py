@@ -340,3 +340,81 @@ def test_bows_shoot_before_contact(monkeypatch):
     assert len(control) == len(stated) == n
     assert min(stated) > 0, f"a field where the bows shot nothing before contact at [2, 40]: {sorted(set(stated))}"
     assert max(control) < min(stated), f"the stated bows shot no more before contact than the control's: {sorted(set(control))} vs {sorted(set(stated))}"
+
+
+# ─── B19.51 (MBA-05): the range-band missile model (`core/volley.py`; `references/troops.yaml: contact.missile`) ──────────────
+# A shooting body's casualties on its target are `clip(mu + z sqrt(var), 0, men_d)`, `mu = Hh x f`; `Hh = men x shots_per_tick x hit[arm, band]
+# x density x cover x profile`; `z` keyed `(field, bout, tick, shooter, target, "volley")` on the field's own `Draw`. These tests call
+# `volley_phase` itself (one shooting body, one target body, no field), n = 400 fields' keys apiece, so each runs in well under a second.
+
+def _volley_mean(shooter_type, target_type, distance, label, n=400):
+    """`(mean, stderr, n)` of the casualties one body of `shooter_type` inflicts in one volley on a body of `target_type` `distance` cells off,
+    over `n` field keys (one `Draw` per key, `rngsource.using`). The shooter's stock is reset each time, so every volley is its first. The same
+    `label` gives the same `n` keys (common random numbers): a comparison across conditions reads one set of draws, so a difference is the model's."""
+    shooter = _shooter(shooter_type)
+    foe = _foe_of(shooter, target_type, distance)
+    su = shooter.units[0]
+    out = []
+    for i in range(n):
+        su.volleys = float(MB_VOLLEYS_START)
+        with rngsource.using(draw.seeded(draw.H2(label, i))):
+            out.append(volley_phase(shooter, foe)['loss_b'])
+    mean = sum(out) / n
+    var = sum((x - mean) ** 2 for x in out) / (n - 1)
+    return mean, (var / n) ** 0.5, len(out)
+
+
+def _foe_of(shooter, troop_type, distance, col=25):
+    """An enemy body of `troop_type` whose nearest cell is exactly `distance` from the shooter's."""
+    from modules.mass_battle.core.volley import _atom_distance
+    for back in range(0, 60):
+        su = Unit(shape='Line', troop_type=troop_type, tier=2, starting_position=(SIDE_A_START_ROW - back, col), advance_dir=1,
+                  stance='hold', unit_type='melee')
+        foe = Army(name='B_target', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[su])
+        if _atom_distance(shooter.units[0], su) == distance:
+            return foe
+    raise AssertionError(f"no row puts an enemy body of {troop_type} exactly {distance} cells off")
+
+
+def test_volley_casualties_fall_with_the_band():
+    """CLASS game-state, lane mass_battle. Bows at the stated [2, 40], one body shooting one body of levy, n 400 per band: the mean casualties per
+    volley fall from the close band (up to a quarter of the arm's maximum, 10 cells) to the effective (a half, 20) to the long (the rest), each step
+    by at least a quarter (the three bands read one set of keys). THE CONTROL IS THE SAME BODY at two distances in one band (3 and 8 cells,
+    both close) on two independent sets of keys, read equal in distribution (within four standard errors). Runtime well under a second (volley_phase calls, no field)."""
+    assert volley_range('archers') == (2, 40), "the stated bow range is the data this test reads"
+    close, eff, far = (_volley_mean('archers', 'levy', d, "vol_band") for d in (5, 15, 30))
+    near, wide = _volley_mean('archers', 'levy', 3, "vol_band_ctl_3"), _volley_mean('archers', 'levy', 8, "vol_band_ctl_8")
+    checked = min(close[2], eff[2], far[2], near[2], wide[2])
+    assert checked >= 400
+    assert abs(near[0] - wide[0]) <= 4 * (near[1] ** 2 + wide[1] ** 2) ** 0.5, f"control: one band, two distances, unequal: {near} vs {wide}"
+    assert close[0] >= 1.25 * eff[0] and eff[0] >= 1.25 * far[0] and far[0] > 0, f"casualties per volley do not fall with the band: {close[0]:.3f} {eff[0]:.3f} {far[0]:.3f}"
+
+
+def test_volley_felling_falls_with_the_armour_tier():
+    """CLASS game-state, lane mass_battle. One body of bows, one distance (5 cells, close), n 400 per target: the mean casualties per volley fall
+    strictly with the target's armour tier, levy (none) > light infantry (light) > heavy infantry (medium) > knights templar (heavy), all foot of
+    one formation (one density). Runtime well under a second (volley_phase calls, no field)."""
+    reads = [_volley_mean('archers', t, 5, "vol_armour") for t in ('levy', 'light_infantry', 'heavy_infantry', 'knights_templar')]
+    checked = min(r[2] for r in reads)
+    assert checked >= 400
+    means = [r[0] for r in reads]
+    assert all(a > b for a, b in zip(means, means[1:])) and means[-1] > 0, f"casualties per volley do not fall with the armour tier: {means}"
+
+
+def test_a_horse_takes_more_per_hit_than_unarmoured_foot(monkeypatch):
+    """CLASS game-state, lane mass_battle. A mounted body (light cavalry, light armour) of one formation takes more casualties per volley than
+    unarmoured foot (levy) at the same distance and density, n 400 each (T-6b). THE PER-HIT HALF: with the size class planted equal
+    (`missile.profile.mounted` read as the foot's 1.0, in this process only) the horseman still takes more per volley, so it is the felling
+    chance per hit (a hit on the horse puts the rider out too) and not only the larger mark. Runtime well under a second."""
+    from modules.mass_battle.core import contact_table, volley
+    foot = _volley_mean('archers', 'levy', 5, "vol_horse")
+    horse = _volley_mean('archers', 'light_cavalry', 5, "vol_horse")
+    assert min(foot[2], horse[2]) >= 400
+    assert volley._volley_density_mult(_foe_of(_shooter('archers'), 'levy', 5)) == \
+        volley._volley_density_mult(_foe_of(_shooter('archers'), 'light_cavalry', 5)), "control: the two bodies are not at one density"
+    assert horse[0] > foot[0], f"a mounted target took no more than unarmoured foot: {horse[0]:.3f} vs {foot[0]:.3f}"
+    real = contact_table.value
+    monkeypatch.setattr(contact_table, 'value', lambda p: 1.0 if p == 'missile.profile.mounted' else real(p))
+    horse_same_mark = _volley_mean('archers', 'light_cavalry', 5, "vol_horse")
+    assert min(foot[2], horse_same_mark[2]) >= 400
+    assert horse_same_mark[0] > foot[0], f"at an equal mark a mounted target took no more per hit: {horse_same_mark[0]:.3f} vs {foot[0]:.3f}"

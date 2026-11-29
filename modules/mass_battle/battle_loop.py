@@ -30,7 +30,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
     from modules.mass_battle.orchestration import (
         CASCADING_ENABLED, COL_WIDTH, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        UNIT_ROUT_FLOOR, TICKS_PER_PHASE, VOLLEY_LETHALITY_SCALE, _draw_friction,
+        UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction,
         _engaged_cols, _is_moving_atom, _oriented, _unit_snapshot, apply_to_subunit, assign_targets,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -88,7 +88,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         # Phase 2 — Volley. Ranged atoms fire at range BEFORE movement.
         # Damage accumulated here, applied with Phase 5 damage at end of turn.
         # [canonical: mass_battle_v30.md §A.7 Phase 2; PP-503]
-        vol = volley_phase(unit_a, unit_b)
+        vol = volley_phase(unit_a, unit_b, t)
         volley_dmg_a = vol["loss_a"]
         volley_dmg_b = vol["loss_b"]
         # Pre-movement contacts -> halt
@@ -234,13 +234,8 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         max_groups = max(max_groups, result.get("n_groups", 0))
         # Apply Phase 2 Volley + Phase 5 Engagement damage simultaneously at Phase 6 Step 1
         # [canonical: mass_battle_v30.md §A.7 — Volley/Thread/Engagement damage applied together]
-        # [canonical: Jordan design 2026-05-12 — volley hp scaling tuned for historical match]
-        # [ED-MB-0041] Volley loss -> troop conversion must NOT depend on the target's own quality: `hp_max` is
-        # the raw troop count (hierarchy/units.py), so the factor is a pure Size->troops lethality scale and has
-        # no business reading the target's stats; armour's real effect lives in the DR subtraction above. Held
-        # at 3 = the value the gauge baseline (disc 5, cmd 4, dr 1) produced.
-        # [JUSTIFIED: magnitude preserved from the prior baseline to isolate the inversion fix; the
-        #  underlying scale is admitted band-fitting (file header v12 note #4) and is Tier-3 debt.]
+        # [B19.51, MBA-05] A volley's loss is the drawn count of men `C` (`core/volley.py`), added to `hp` (the raw troop count) as it is: the
+        # lethality scale that converted a Size loss to troops is gone, the armour's effect lives in the felling chance per hit.
         # Scale engagement damage by contact fraction.
         # More cells in contact = more soldiers fighting = more damage dealt.
         # Bottom-up: the envelopment advantage EMERGES from having more cells engaged.
@@ -285,10 +280,10 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         # byte-identical to what it replaced. Melee and volley are separated by computing each
         # side's split from the same terms the assignment uses — no second derivation of either.
         _a_before, _b_before = unit_a.hp, unit_b.hp
-        _vol_a = volley_dmg_a * VOLLEY_LETHALITY_SCALE
-        _vol_b = volley_dmg_b * VOLLEY_LETHALITY_SCALE
-        unit_a.hp = max(0, unit_a.hp - result["dmg_a"] - volley_dmg_a * VOLLEY_LETHALITY_SCALE)
-        unit_b.hp = max(0, unit_b.hp - result["dmg_b"] - volley_dmg_b * VOLLEY_LETHALITY_SCALE)
+        _vol_a = volley_dmg_a
+        _vol_b = volley_dmg_b
+        unit_a.hp = max(0, unit_a.hp - result["dmg_a"] - volley_dmg_a)
+        unit_b.hp = max(0, unit_b.hp - result["dmg_b"] - volley_dmg_b)
         if tracing_on():
             # Split the clamped total across its two sources in proportion to their nominal share,
             # so the parts always sum to the whole even on a killing blow (where the clamp bites).
@@ -319,18 +314,18 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
             _cdb = result.get("cell_dmg_b") if MB_CELL_DAMAGE else None
             if _cda:
                 distribute_casualties_cellwise(unit_a, result["dmg_a"], _cda)
-                distribute_casualties(unit_a, (volley_dmg_a - _ord_a_tot) * VOLLEY_LETHALITY_SCALE, pairs)
+                distribute_casualties(unit_a, volley_dmg_a - _ord_a_tot, pairs)
             else:
-                distribute_casualties(unit_a, result["dmg_a"] + (volley_dmg_a - _ord_a_tot) * VOLLEY_LETHALITY_SCALE, pairs)
+                distribute_casualties(unit_a, result["dmg_a"] + (volley_dmg_a - _ord_a_tot), pairs)
             if _cdb:
                 distribute_casualties_cellwise(unit_b, result["dmg_b"], _cdb)
-                distribute_casualties(unit_b, (volley_dmg_b - _ord_b_tot) * VOLLEY_LETHALITY_SCALE, pairs)
+                distribute_casualties(unit_b, volley_dmg_b - _ord_b_tot, pairs)
             else:
-                distribute_casualties(unit_b, result["dmg_b"] + (volley_dmg_b - _ord_b_tot) * VOLLEY_LETHALITY_SCALE, pairs)
+                distribute_casualties(unit_b, result["dmg_b"] + (volley_dmg_b - _ord_b_tot), pairs)
             for _su, _d in _ord_a:
-                apply_to_subunit(unit_a, _su, _d * VOLLEY_LETHALITY_SCALE)
+                apply_to_subunit(unit_a, _su, _d)
             for _su, _d in _ord_b:
-                apply_to_subunit(unit_b, _su, _d * VOLLEY_LETHALITY_SCALE)
+                apply_to_subunit(unit_b, _su, _d)
             if MB_CLOSE_RANKS:
                 # [ED-MB-0028] Cell-level closing-ranks: AFTER both units' casualties are applied (so it
                 # stays simultaneous — neither side's reflow sees the other mid-tick), rear cells step up

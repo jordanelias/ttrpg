@@ -38,7 +38,7 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'deployment', 'formations', 'formation', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'deployment', 'formations', 'formation', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
@@ -501,6 +501,12 @@ def _missile_arm(troop_type) -> Optional[str]:
 def _volley_arm(troop_type) -> dict:
     """The arm row a `ranged` body of this type shoots as: its own missile arm, else `DEFAULT_MISSILE_ARM`'s."""
     return _data()['arms'][_missile_arm(troop_type) or DEFAULT_MISSILE_ARM]
+
+
+def volley_arm(troop_type) -> str:
+    """The key of the missile arm a `ranged` body of this type shoots as (B19.51): its own primary arm where that is a missile arm, else
+    `DEFAULT_MISSILE_ARM` -- the arm `volley_range` and `volleys_of` read, named, for the seeds `contact.missile` keys by arm."""
+    return _missile_arm(troop_type) or DEFAULT_MISSILE_ARM
 
 
 def volley_range(troop_type) -> tuple:

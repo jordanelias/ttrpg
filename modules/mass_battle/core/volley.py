@@ -1,14 +1,32 @@
-"""core/volley.py -- Phase 2 volley, moved out of `orchestration.py` unchanged (B19.10, ED-1043).
+"""core/volley.py -- Phase 2 volley: the range-band missile model (B19.51, MBA-05; MBA §3.1 steps 1-5).
 
-`_roll_volley_pool`, `_atom_distance` and `_volley_density_mult` are the helpers only `volley_phase` calls; they moved with it
-so this module imports nothing from `orchestration` (no cycle). `orchestration` re-imports the names its callers use, so they are
-unchanged. A flag read here is read from THIS module's namespace: a test that flips one patches it here."""
+`_atom_distance` and `_volley_density_mult` are the helpers only `volley_phase` calls; they moved here from `orchestration.py` with
+it (B19.10, ED-1043) so this module imports nothing from `orchestration` (no cycle). A flag read here is read from THIS module's
+namespace: a test that flips one patches it here.
+
+THE MODEL, for each shooting body `s` and the body `d` it picks, in tick `t`:
+  band      the shot's distance as a share of the arm's maximum range, against `contact.missile.bands` (close, effective, long): a RANGE BAND
+            is that share of the maximum, never a distance in cells of its own;
+  shots     `S = men x shots_per_tick[arm]` (the ammunition rule and the no-volley-in-contact rule unchanged);
+  hits      `Hh = S x hit[arm, band] x density_d x cover_d x profile_d` (`density_d` is `_volley_density_mult`, `cover_d` the army's `cover`
+            the contact draw reads, `profile_d` the target's size class, foot or mounted);
+  felling   `f[arm, armour_d]`; a mounted target's `1 - (1 - f_rider) x (1 - f_horse)`, the horse unarmoured (a hit on the horse puts the rider out);
+  the draw  `C = clip(mu + z x sqrt(var), 0, men_d)`, `mu = Hh x f`, `var = Hh x f x (1 - f)`, `z` keyed `(field, bout, tick, shooter, target,
+            "volley")` on the field's `Draw` (`volley_z`, A-30): it takes nothing from the field's stream. `C` is a count of men (A-29).
+Every shooter in range contributes, so the square law holds by construction. The values are `references/troops.yaml: contact.missile` (seeds,
+magnitudes uncalibrated), read through `contact_table.value`."""
+from engine.dice_engine import draw as _draw  # the one keyed draw (B06): the volley's `z`
 from engine.dice_engine import fmath
+from modules.mass_battle import rngsource
 from modules.mass_battle.config import *
-from modules.mass_battle.resolution import roll_pool, trace_event
-from modules.mass_battle.troop_types.table import volley_range
+from modules.mass_battle.core import contact_table
+from modules.mass_battle.core.contact_draw import fighter
+from modules.mass_battle.resolution import trace_event
+from modules.mass_battle.troop_types.table import DEFAULT_MISSILE_ARM, is_mounted, volley_arm, volley_range
 
-__all__ = ['volley_phase', '_roll_volley_pool', '_atom_distance', '_volley_density_mult']
+__all__ = ['volley_phase', 'volley_z', 'volley_mu_var', 'volley_casualties', '_atom_distance', '_volley_density_mult']
+
+MISSILE_BANDS = ('close', 'effective', 'long')   # the three names `contact.missile.hit.<arm>` is keyed by; the edges are `contact.missile.bands`
 
 
 # [canonical: mass_battle_v30.md §A.7 Phase 2 — Volley fires before Manoeuvre.
@@ -35,19 +53,59 @@ def _atom_distance(atom_a, atom_b):
     return best
 
 
-def _roll_volley_pool(power_dice):
-    """Roll power_dice d10s at TN 7, floored at 0. Returns net successes.
+def volley_z(bout, t, side, slot_s, slot_d):
+    """The standard normal of one body's volley in one tick (MBA §3.1 step 5): the field's `Draw` key re-mixed with
+    `volley|bout|tick|shooter|target` (`draw.H2`) and read by `Draw.normal` on its own key. One key per purpose (A-30): it takes nothing from
+    the field's stream, so a replay reproduces the tick and no other draw re-keys it. `bout` is the army's `run_battle` count, `side` the
+    shooting army's side ('A' or 'B': the first or second army `volley_phase` is handed), `slot_s`/`slot_d` the two bodies' places in their armies."""
+    key = _draw.H2(rngsource.get().key, f"volley|{bout}|{t}|{side}{slot_s}|{slot_d}")
+    return _draw.seeded(key).normal(0.0, 1.0)
 
-    [canonical: mass_battle_v30.md §A.1 dice engine — 1=-1, 7-9=+1, 10=+2]
-    [canonical: Jordan ruling 2026-08-25 "TN7 always. Never change TN anywhere ever." — ED-MB-0066]
 
-    Delegates to resolution.roll_pool: one die rule, one rngsource draw per die. The `power_dice <= 0`
-    guard is retained deliberately — roll_pool clamps to a 1-die minimum (PP-273), which is an
-    engagement-pool rule that volley must not inherit. The max(0, …) floor is likewise retained.
-    """
-    if power_dice <= 0:
-        return 0
-    return max(0, roll_pool(power_dice))
+def _band(distance, greatest):
+    """The range band of a shot `distance` cells off from an arm whose range ends at `greatest`: `contact.missile.bands` are the shares of the
+    arm's maximum that close and effective end at; the rest is long."""
+    close_edge, effective_edge = contact_table.value('missile.bands')
+    share = distance / greatest
+    return MISSILE_BANDS[0] if share <= close_edge else (MISSILE_BANDS[1] if share <= effective_edge else MISSILE_BANDS[2])
+
+
+def _rate_arm(arm):
+    """The arm whose seeds a body shoots by: its own where `contact.missile` carries a seed for it, else `DEFAULT_MISSILE_ARM`'s (the tree's
+    own precedent for a body with no arm of its own, `table.volley_arm`). [ASSUMPTION: the sling, javelin and siege arms carry no `hit`,
+    `shots_per_tick` or `felling_per_hit` seed yet (B19a.01) and shoot by the bow's -- basis: the troop file's own comment ("Only `bow` and
+    `crossbow` carry seeds"); `volley_range` still reads the arm's own range; reversible: a seed row per arm in `references/troops.yaml`.]"""
+    try:
+        contact_table.status(f'missile.hit.{arm}.close')
+        return arm
+    except ValueError:
+        return DEFAULT_MISSILE_ARM
+
+
+def _felling_per_hit(arm, armour, mounted):
+    """`f[arm, armour_d, mounted_d]` (MBA §3.1 step 4): the seed table's chance one hit fells a man of `armour`; a mounted target's hit on the
+    horse puts the rider out too, `1 - (1 - f_rider) x (1 - f_horse)`, the horse unarmoured [ASSUMPTION: no troop row carries horse armour]."""
+    f = contact_table.value(f'missile.felling_per_hit.{arm}.{armour}')
+    if mounted:
+        f = 1.0 - (1.0 - f) * (1.0 - contact_table.value(f'missile.felling_per_hit.{arm}.none'))
+    return f
+
+
+def volley_mu_var(men, arm, band, density, cover, mounted, armour):
+    """`(mu, var)` of the men one body of `men` of `arm` fells in one tick at a body of `armour` armour in `band` (MBA §3.1 steps 2-5):
+    `Hh = men x shots_per_tick x hit[arm, band] x density x cover x profile`, `f` from `_felling_per_hit`, `mu = Hh x f`, `var = Hh x f x (1 - f)`.
+    Pure: the missile seeds are the only table it reads."""
+    arm = _rate_arm(arm)
+    hits = (men * contact_table.value(f'missile.shots_per_tick.{arm}') * contact_table.value(f'missile.hit.{arm}.{band}') * density * cover
+            * contact_table.value('missile.profile.mounted' if mounted else 'missile.profile.foot'))
+    f = _felling_per_hit(arm, armour, mounted)
+    return hits * f, hits * f * (1.0 - f)
+
+
+def volley_casualties(mu, var, men_d, z):
+    """The men felled in one volley: `clip(mu + z x sqrt(var), 0, men_d)` (MBA §3.1 step 5), a continuous count (A-29). Pure: no RNG inside; `z` is
+    the standard normal the keyed draw owner hands in."""
+    return min(max(mu + z * fmath.sqrt(var), 0.0), max(men_d, 0.0))
 
 
 def _volley_density_mult(target_unit):
@@ -64,11 +122,11 @@ def _volley_density_mult(target_unit):
     mean_density = sum(b.density for b in grid) / len(grid)
     return max(MB_VOLLEY_DENSITY_FLOOR, min(MB_VOLLEY_DENSITY_CAP, mean_density / MB_VOLLEY_DENSITY_REF))
 
-def volley_phase(unit_a, unit_b):
+def volley_phase(unit_a, unit_b, tick=0):
     """Phase 2 Volley. Each ranged atom selects nearest in-range enemy atom and fires.
-    Returns dict of total Size-loss to each side (applied simultaneously at end of turn).
-    Pool = Power; TN 7 (ED-MB-0066); ranged DR subtracts from net successes.
-    [canonical: mass_battle_v30.md §A.7 Phase 2 Volley; params/mass_combat.md §Ranged DR Table]
+    Returns dict of the men felled on each side (applied simultaneously at end of turn): `loss_a`/`loss_b` are the sums of the bodies' drawn
+    casualties `C` (module docstring); `tick` is the tick the draws' keys carry (`battle_loop.run_battle` passes it; a lone call reads tick 0).
+    [canonical: mass_battle_v30.md §A.7 Phase 2 Volley fires before Manoeuvre; the casualty law is MBA §3.1]
     """
     if not VOLLEY_ENABLED:
         return {"loss_a": 0, "loss_b": 0, "shots": 0}
@@ -76,9 +134,11 @@ def volley_phase(unit_a, unit_b):
     loss_a = loss_b = 0
     shots = 0
 
-    def fire(shooter_atom, shooter_unit, target_unit):
-        """Pick nearest in-range target atom, roll Power vs TN, return Size loss inflicted.
-        Volley loss scales with the TARGET formation's density (_volley_density_mult)."""
+    bout = getattr(unit_a, '_bout', 0)
+
+    def fire(shooter_atom, shooter_unit, target_unit, side):
+        """Pick nearest in-range target atom and draw the men its volley fells there (the module docstring's model); `side` is the shooting
+        army's place in the call ('A' or 'B'), part of the draw's key."""
         if shooter_atom.unit_type != "ranged":
             return 0, None, False
         # [DG-2 §2.3/2.5, Jordan-ruled "build it now" 2026-07-08] "No volleying while yielding" --
@@ -131,47 +191,38 @@ def volley_phase(unit_a, unit_b):
                     best_target = t
         if best_target is None:
             return 0, None, False
-        # Pool = unit Power dice (PP-503). Discipline penalty applies (per §A.4).
-        _vdisc = shooter_atom.eff_discipline   # per-subunit volley pool (Jordan directive): shooter subunit's power + discipline
-        _vpen = 0 if _vdisc >= 5 else (1 if _vdisc >= 3 else (2 if _vdisc >= 1 else 99))  # [canonical: mass_battle_v30.md §A.4 — volley discipline penalty tiers]
-        pool = max(1, shooter_atom.eff_power - _vpen)
-        net = _roll_volley_pool(pool)
-        # DR subtracts from net successes (Ranged DR Table)
-        # [ED-MB-0041 FIX] Use the TARGET's OWN armour, not a global constant. This line previously read
-        # `max(0, net - RANGED_DR_DEFAULT)`, so a target's real `dr` never reduced incoming fire — armour
-        # had no protective effect at all in the volley phase. RANGED_DR_DEFAULT remains the fallback for
-        # a target with no own dr. [canonical: mass_battle_v30.md §A.4 Ranged DR table — DR subtracts from
-        # net successes; None 0 / Light 1 / Medium 2 / Heavy 3 vs Piercing.]
-        _tdr = getattr(best_target, 'eff_dr', None)
-        net_after_dr = max(0, net - (_tdr if _tdr is not None else RANGED_DR_DEFAULT))
-        if LANCHESTER_ENABLED:
-            # P-L Square Law: aimed fire lifts the frontage cap — every shooter engages the
-            # target area, so volley effectiveness scales with SHOOTER COUNT (toward N²-type
-            # concentration over the integral). Distinct from the frontage-capped melee linear
-            # term. [spec mb_lanchester_design.md §3b; Lanchester Square Law = ranged/aimed fire.]
-            net_after_dr = net_after_dr * K_SQUARE * shooter_atom.eff_size
+        # THE MODEL (B19.51, MBA §3.1): the band from the distance as a share of the arm's maximum, the hits from the body's men and its arm's
+        # seeds, the felling chance from the target's own armour tier and whether it is mounted (`contact_draw.fighter`, the one reading of
+        # a body's armour), and one draw on the volley's own key. The shooter's men are its live men (`cur_troops`), the clip the target's.
+        # Every shooter in range contributes (the square law by construction); no pool, no `dr`, no `K_SQUARE x eff_size`.
+        band = _band(best_dist, greatest)
         dens = _volley_density_mult(target_unit)
-        out = net_after_dr * dens
+        _arm, armour_d, _skill = fighter(best_target)
+        mu, var = volley_mu_var(shooter_atom.cur_troops, volley_arm(shooter_atom.troop_type), band, dens, getattr(target_unit, 'cover', 1.0),
+                                is_mounted(best_target.troop_type), armour_d)
+        slot_s = next(i for i, u in enumerate(shooter_unit.units) if u is shooter_atom)
+        slot_d = next(i for i, u in enumerate(target_atoms) if u is best_target)
+        z = volley_z(bout, tick, side, slot_s, slot_d)
+        out = volley_casualties(mu, var, best_target.cur_troops, z)
         # [A6] Decrement THIS shooter's own ammo on every tick it actually fires (a real target was
         # found and a shot resolved) -- not merely eligible to. drain_volleys floors at 0.
         if MB_AMMO_ENABLED:
             shooter_atom.drain_volleys(1)
-        trace_event('volley', shooter=getattr(shooter_unit, 'name', '?'), d=best_dist,
-                    pool=pool, net=net, net_dr=round(net_after_dr, 2),
-                    dens=round(dens, 3), loss=round(out, 2))
+        trace_event('volley', shooter=getattr(shooter_unit, 'name', '?'), d=best_dist, band=band, mu=round(mu, 3), var=round(var, 3),
+                    z=round(z, 3), dens=round(dens, 3), loss=round(out, 2))
         return out, best_target, was_ordered
 
     ordered_a = []
     ordered_b = []
     for atom in unit_a.units:
-        dmg, tgt, was_ordered = fire(atom, unit_a, unit_b)
+        dmg, tgt, was_ordered = fire(atom, unit_a, unit_b, 'A')
         if tgt is not None:
             loss_b += dmg
             shots += 1
             if was_ordered:
                 ordered_b.append((tgt, dmg))
     for atom in unit_b.units:
-        dmg, tgt, was_ordered = fire(atom, unit_b, unit_a)
+        dmg, tgt, was_ordered = fire(atom, unit_b, unit_a, 'B')
         if tgt is not None:
             loss_a += dmg
             shots += 1

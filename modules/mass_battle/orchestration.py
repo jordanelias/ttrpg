@@ -2,10 +2,8 @@
 #  §A.7 battle turn structure, §A.12 rout/pursuit; params/mass_combat.md;
 #  derived_stats architecture — TroopCount as granular health pool]
 #
-#   v12 note #4 — VOLLEY HP SCALING (superseded): v12 made one volley Size loss ceil(h_per_size/2) hp, an
-#   admitted band-fit that moved R1 from 69% to 35%, into 30-50% band. ED-MB-0041 replaced that per-target
-#   formula with the flat `config.VOLLEY_LETHALITY_SCALE` (3, its value at the gauge baseline); the Tier-3
-#   debt carries over. Cited by `config.py` VOLLEY_LETHALITY_SCALE and `battle_loop.py`'s volley note.
+#   v12 note #4 — VOLLEY HP SCALING (retired, B19.51): a volley's loss is the drawn count of men (`core/volley.py`), added to `hp` as it is;
+#   the flat Size-to-troops scale this note recorded, and the per-target formula before it, are gone.
 #
 #   G-3 CONTINUOUS EFFECTIVE SIZE — HP represents TroopCount at Company scale.
 #   effective_size = hp / h_per_size (FLOAT, not floored to integer).
@@ -63,7 +61,7 @@ from modules.mass_battle.core.state import *  # [Stage-1] morale/discipline/rout
 from modules.mass_battle.core.attrition import *  # [Stage-1] Lanchester attrition law extracted to core.attrition
 from modules.mass_battle.core.contact import *  # [Stage-1] targeting/contact extracted to core.contact
 from modules.mass_battle.core.contact_draw import resolve_melee_pair, pursuit_damage, REARGUARD_PENALTY, _momentum_speed  # B19.10 (ED-1043): the melee pair's resolution and the pursuit
-from modules.mass_battle.core.volley import volley_phase, _roll_volley_pool, _atom_distance  # B19.10 (ED-1043): Phase 2 volley
+from modules.mass_battle.core.volley import volley_phase, _atom_distance  # B19.10 (ED-1043): Phase 2 volley
 from modules.mass_battle.troop_types.registry import *  # [Stage-1] troop-type stats/roles extracted
 from modules.mass_battle.hierarchy.units import *  # [Stage-1] Unit/Army data model extracted
 from modules.mass_battle.resolution import *  # [Stage-1] sigma head (roll/degree/morale-sigma/trace) — restored: import rode into hierarchy with the class block
@@ -1027,4 +1025,4 @@ def discipline_check_cascade(unit):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'derive_command', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', '_roll_volley_pool', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'derive_command', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
