@@ -135,7 +135,8 @@ def _goals_doc() -> dict:
 def _together(base: dict, rows: list) -> tuple:
     """`goals.yaml`'s document with `rows` appended to its goals, through `data/goals.py::parse`: the `Goal`s of `rows` alone, in order."""
     out = goals_data.parse({**base, "goals": [*(base.get("goals") or []), *rows]})
-    return out[len(base.get("goals") or []):]
+    ids = {r.get("id") for r in rows if isinstance(r, dict)}
+    return tuple(g for g in out[len(base.get("goals") or []):] if g.id in ids)     # by id: `parse` also returns `switched_goals`' expanded rows (B21d.06)
 
 
 def _card(row, base: dict) -> Card:
