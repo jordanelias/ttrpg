@@ -151,7 +151,7 @@ deployment:
     tick_s: 6              # one cell at an ordinary marching pace, about a metre a second as the 4 m / 4 s cell had it (MV M3; snippet tier: a seed)
     bout_ticks: 18         # a bout is one clash, about two minutes (18 x 6 s). States `config.ROUTE_BUDGET_TICKS` (3 x TICKS_PER_PHASE); that constant is the head, nothing here reads it
     bout_minutes: 30       # a bout and the stand-off before the next, as the report tells it
-  max_bouts: 1
+  max_bouts: 6
 
 # The army's formation, one row per named formation (B19.18; `orderofbattle.place_posts` is the one reader: the season's `_place` and the harness's
 # `build_envelopment` / `build_refused_flank` both call it). An army's strategy names its formation (`line` unless the strategy is another row's name);

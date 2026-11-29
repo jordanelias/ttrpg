@@ -104,7 +104,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
  'deployment': {'cell_troops': 50,
                 'arm': 'grid',
                 'scale': {'cell_m': 6, 'tick_s': 6, 'bout_ticks': 18, 'bout_minutes': 30},
-                'max_bouts': 1},
+                'max_bouts': 6},
  'formations': {'line': {'opening_rows': 'auto',
                          'frontage': 'centre',
                          'posts': {'centre': {'rank_line': 0, 'across': 'centre'},
