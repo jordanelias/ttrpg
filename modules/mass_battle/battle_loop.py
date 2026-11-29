@@ -8,6 +8,68 @@ from engine.dice_engine import fmath
 from modules.mass_battle.hierarchy.units import unit_conceded
 
 
+def _clash_drain():
+    """One clash's stamina drain of a front column, the one name the chase reads (`fatigue.clash_drain`, B31's; until it lands, the config's
+    `MB_STAMINA_DRAIN`, "front-column stamina lost per clash it fights": the same quantity [ASSUMPTION: basis, that comment]). B31 re-points THIS line."""
+    from modules.mass_battle.orchestration import MB_STAMINA_DRAIN
+    return MB_STAMINA_DRAIN
+
+
+def chase_step(unit_a, unit_b, t, chasing):
+    """THE CHASE INSIDE A BOUT (B19.59, 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 3), once per tick before `assign_targets`, `stand.arm` on only.
+    A unit whose last target (`target_atom`) has routed while its army stands decides what it does about the runners:
+      - ordered `enemy_broken: pursue`, or no order and `may_pursue`: it pursues, no draw;
+      - no order and foot: it holds, no draw (its next target is the next tick's pick, the routed enemy being dropped from it);
+      - ordered `enemy_broken: hold`: one Discipline draw against obstacle 1 on the one sampler, graded by `degree_from_net`, keyed on the field's key,
+        bout, tick, army, unit slot and purpose `chase` (A-30), traced: Success or better holds and takes its next target, Partial holds but costs
+        it a tick (`target_delay_ticks`), Failure pursues.
+    A pursuing unit is in `chasing` (`id(atom)` -> `[atom, the broken unit, ticks chased, side, slot]`) for the rest of the bout: every tick it
+    inflicts `pursuit_damage` on that unit (`pursuit_damage(..., target=)`; the men come off its army's hp and its own cells and are counted in its
+    `pursuit_lost`), and `run_battle` keeps it out of every contact and takes its columns' stamina down by one clash's drain per tick it chased.
+    The magnitude is `pursuit_damage`'s, not tuned here."""
+    from modules.mass_battle.orchestration import (
+        STAND, Degree, _draw, rngsource, pool_of, roll_net_continuous, degree_from_net, degree_label, may_pursue, pursuit_damage,
+        chase_order, apply_to_subunit, attribute_hp_loss, trace_event)
+    if STAND['arm'] != 'on':
+        return
+    bout = getattr(unit_a, '_bout', 0)
+    for side, me, foe in (('A', unit_a, unit_b), ('B', unit_b, unit_a)):
+        for slot, atom in enumerate(me.units):
+            if atom.routed or atom.disordered:
+                continue
+            if id(atom) not in chasing:
+                broken = atom.target_atom
+                if broken is None or not broken.routed:
+                    continue
+                order = chase_order(atom)
+                if order is None:
+                    goes = may_pursue(atom)
+                elif order == 'pursue':
+                    goes = True
+                else:
+                    key = _draw.H2(rngsource.get().key, f"chase|{bout}|{t}|{me.faction}|{me.name}|{slot}")
+                    net = roll_net_continuous(pool_of(atom.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
+                    trace_event('draw', tick=t, side=me.faction, unit=getattr(atom, 'name', '?'), kind='chase', band=degree_label(net, 1))
+                    band = degree_from_net(net, 1)
+                    if band is Degree.PARTIAL:
+                        atom.target_delay_ticks = max(atom.target_delay_ticks, 1)
+                    goes = band is Degree.FAILURE
+                if not goes:
+                    continue
+                chasing[id(atom)] = [atom, broken, 0, side, slot]
+            entry = chasing[id(atom)]
+            entry[2] += 1
+            dmg = pursuit_damage(me, atom, foe, tick=t, target=entry[1])
+            if dmg <= 0:
+                continue
+            broken, hp_before, before = entry[1], foe.hp, entry[1].cur_troops
+            foe.hp = max(0, foe.hp - dmg)
+            attribute_hp_loss(foe, hp_before, foe.hp, 'pursuit', t=t)
+            apply_to_subunit(foe, broken, dmg)
+            foe.recalc_size()
+            broken.pursuit_lost += max(0.0, before - broken.cur_troops)
+
+
 def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
     """Run one engagement turn (up to 3 phases = 18 ticks).
     max_ticks=18 = one battle turn's engagement cap (3 phases).
@@ -69,6 +131,11 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
     trunc_troops = 0.0
     max_groups = 0
     broke, _named = [], set()
+    chasing = {}   # [B19.59] the units that left the fight to chase a broken unit, for the rest of this bout (`chase_step`)
+
+    def _in_fight(pairs):
+        """The contact pairs without any a chasing unit: it has left the fight (the list itself when none has)."""
+        return [p for p in pairs if id(p["atom_a"]) not in chasing and id(p["atom_b"]) not in chasing] if chasing else pairs
 
     def _note_breaks(side, army):
         """Name each unit of a STANDING army that is routed now and was not named before, in unit order."""
@@ -93,7 +160,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         volley_dmg_a = vol["loss_a"]
         volley_dmg_b = vol["loss_b"]
         # Pre-movement contacts -> halt
-        pre_pairs = find_contacts(unit_a, unit_b)
+        pre_pairs = _in_fight(find_contacts(unit_a, unit_b))
         for atom in unit_a.units + unit_b.units:
             atom.halted_cells = set()
         for p in pre_pairs:
@@ -121,7 +188,10 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         a_cells_set = set(c for sub in unit_a.units for c in sub.cells())
         check_orders(unit_a, t, b_cells_set)
         check_orders(unit_b, t, a_cells_set)
+        chase_step(unit_a, unit_b, t, chasing)   # [B19.59] hold or chase, once a tick, before the pick (`stand.arm` on only)
         assign_targets(unit_a, unit_b)
+        for _c in chasing.values():
+            _c[0].target_atom = None             # a chasing unit fights no one
         # SIMULTANEOUS RESOLUTION — cache all target centroids BEFORE any atom moves, so both sides see each
         # other's pre-move positions symmetrically (otherwise unit_b would advance toward unit_a's POST-move
         # centroid: a first-argument bias).
@@ -222,7 +292,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         # revert; static losers shift back 1 step ("end-of-phase displacement").
         # [canonical: Jordan design 2026-05-12 — same-cell contention rules]
         resolve_cross_side_contention(unit_a, unit_b)
-        pairs = find_contacts(unit_a, unit_b)
+        pairs = _in_fight(find_contacts(unit_a, unit_b))
         result = (resolve_engagements_cascading(unit_a, unit_b, pairs, t=t)
                   if CASCADING_ENABLED
                   else resolve_engagements(unit_a, unit_b, pairs, t=t))
@@ -410,6 +480,12 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         separate_all_bodies(unit_a, unit_b)
         if tracing_on():
             trace_event('positions', t=t, a=_unit_snapshot(unit_a), b=_unit_snapshot(unit_b))
+    for _atom, _broken, _n, _side, _slot in chasing.values():   # [B19.59] a chaser re-enters the next bout with one clash's drain off its columns per tick it chased
+        _army = unit_a if _side == 'A' else unit_b
+        _cols = {_c for _r, _c in _atom.cells()}
+        for _b in (getattr(_army, 'col_grid', None) or ()):
+            if _b.alive() and _b.col in _cols:
+                _b.stamina = max(0.0, _b.stamina - _n * _clash_drain())
     # [B19.58] THE ROUT'S TWO EXITS, once, after the tick loop and before `winner` is computed (`orchestration.rout_exits`): the routed side's rally
     # draw, then each pursuing unit of the other side's chase. A rallied side's `routed` is cleared and it is still the field's loser (it left the field).
     a_pursuit_loss, b_pursuit_loss = rout_exits(unit_a, unit_b, ticks)
@@ -431,6 +507,8 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
             # B17.03: the order the units broke in, `(side, unit index)` -- read by `massbattle` for `SideOutcome.broke_first`.
             "broke": broke,
             # B19.58: whether the routed side rallied, and the men each side lost to the other's pursuit (0 for the side that was not chased).
+            # B19.59: the units that left the fight to chase a broken unit inside the bout, `(side, unit index)` in the order they left.
+            "chased": [(c[3], c[4]) for c in chasing.values()],
             "a_rallied": unit_a.rallied, "b_rallied": unit_b.rallied,
             "a_pursuit_loss": a_pursuit_loss, "b_pursuit_loss": b_pursuit_loss}
 

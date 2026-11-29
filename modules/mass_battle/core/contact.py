@@ -17,7 +17,7 @@ from modules.mass_battle.resolution import trace_event   # the module's one trac
 from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, net_boost, pool_of, roll_net_continuous  # the one sampler, boost and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource
 
-__all__ = ['command_roll', 'check_orders', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
+__all__ = ['command_roll', 'check_orders', 'chase_order', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
 
 
 def _visible_enemy_cells(sub, enemy_cells):
@@ -76,7 +76,7 @@ def _holds(sub, key, value):
 def _order_kind(order, sub):
     """The kind of an order, the key of `ORDER_OBEY['step']` (26_MASS_BATTLE_maneuver_orders section 1): `keep` (the posture it sets is the
     one the unit holds: nothing is asked), `restrain` (a signalled halt: `stance: hold` on a signal), `signal` (any other change
-    on a signal) or `change`. The triggers `enemy_broken` and `in_lull`, and a `recall` order, do not exist here (B20), so
+    on a signal) or `change`. The trigger `in_lull` and a `recall` order do not exist here (B20), so
     `restrain` is reached by a signalled halt only."""
     posture = {k: v for k, v in order.behavior.items() if k not in _PSEUDO_FIELDS}
     if all(_holds(sub, k, v) for k, v in posture.items()):
@@ -186,6 +186,29 @@ def obey(order, roller, sub, army, t, link=0, enemy_cells=()):
     return _LATE if band is Degree.PARTIAL else _NOT_CARRIED_OUT
 
 
+def enemy_broken(sub):
+    """The trigger `enemy_broken` (B19.59, 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 3): the unit `sub` was fighting last tick (its
+    `target_atom`) has routed, and the field goes on. "Broken" is the rout's break, `routed`, not formation gone (`disordered`)
+    [ASSUMPTION: the glossary's *rout / break*]. Never true with `stand.arm` off: the trigger does not exist there."""
+    return STAND['arm'] == 'on' and sub.target_atom is not None and sub.target_atom.routed
+
+
+def chase_order(sub):
+    """What the unit's standing order for `enemy_broken` says to do about the runners: 'pursue' (its behaviour hands out the `pursue` instruction),
+    'hold' (it sets `stance: hold`), or None (no such order: the role decides, `battle_loop.chase_step`). Read as the standing order the unit
+    carries, not as a posture applied: the draw that follows decides which it does, so `check_orders` consumes such an order without applying it."""
+    return next((i for i in map(_chase_intent, getattr(sub, 'orders', ())) if i), None)
+
+
+def _chase_intent(order):
+    """'pursue' or 'hold' for an `enemy_broken` order that says one (see `chase_order`), else None."""
+    if order.trigger != 'enemy_broken':
+        return None
+    if 'pursue' in order.behavior.get('instructions', ()):
+        return 'pursue'
+    return 'hold' if order.behavior.get('stance') == 'hold' else None
+
+
 def _verdict(order, sub, army, t, enemy_cells):
     """`obey` over every link of the order; the first that does not obey stops it. `(verdict, that link's roller)`."""
     source = 'signal' if order.trigger.startswith('signal:') else 'standing'
@@ -225,7 +248,9 @@ def check_orders(unit, t, enemy_cells):
     Triggers: 'immediate' | 'tick:N' (t >= N) | 'enemy_range:D' (within D of the nearest OBSERVED
     enemy cell -- filtered per-sub-unit through _visible_enemy_cells, see A2) | 'ally_at:D' (within D
     of order.waypoint_ref's centroid -- the allied Unit to watch) | 'own_strength:FRAC' (this
-    subunit's own casualty fraction) | 'signal:NAME' (A4 -- NAME is in `unit.fired_signals`).
+    subunit's own casualty fraction) | 'signal:NAME' (A4 -- NAME is in `unit.fired_signals`) | 'enemy_broken' (B19.59 -- the unit it
+    was fighting last tick has routed and the field goes on; `stand.arm` on only; an order of `stance: hold` or the `pursue` instruction
+    is the unit's standing answer to it, read by `battle_loop.chase_step` -- see `chase_order` -- and consumed here unapplied).
     behavior may also set 'fire_signal': NAME (A4) -- a pseudo-field, not a real Unit attribute:
     once THIS order's own trigger condition fires, NAME is added to the issuing Army's
     fired_signals, the one real order-writable path to release a 'signal:NAME' trigger from inside
@@ -288,6 +313,11 @@ def check_orders(unit, t, enemy_cells):
                 # unreached own_strength threshold).
                 name = order.trigger.split(':', 1)[1]
                 fired = name in unit.fired_signals
+            elif order.trigger == 'enemy_broken':
+                fired = enemy_broken(sub)       # [B19.59] the unit it was fighting has routed and the field goes on (`stand.arm` on)
+                if fired and _chase_intent(order):
+                    sub._order_idx += 1         # a hold-or-chase order is the chase site's (`battle_loop.chase_step`): consumed, not applied, not obey-drawn
+                    continue
             if not fired:
                 break
             if not carried and ORDER_OBEY['arm'] == 'on':
@@ -376,6 +406,8 @@ def assign_targets(unit_a, unit_b):
     Conditions: 'nearest'(default) | 'weakest'(fewest remaining troops) | 'in_range:N'(hold until within N).
     Delay: target_delay_ticks=N holds the subunit N ticks before first activation (one-shot countdown)."""
     def _pick(atom, enemies):
+        if STAND['arm'] == 'on':
+            enemies = [e for e in enemies if not e.routed]       # [B19.59] a broken enemy is dropped before the pick: its victor takes its next target
         if not enemies: return None
         if atom.target_delay_ticks > 0:
             atom.target_delay_ticks -= 1

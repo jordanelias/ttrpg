@@ -249,7 +249,7 @@ _ORDER_SAFE_FIELDS = frozenset({
 # for the rest of the battle (the two failure modes -- "malformed trigger" and "condition legitimately
 # never met" -- are otherwise behaviourally indistinguishable to a caller; a condition that's correctly
 # never satisfied SHOULD stay pending forever, that's by design, but a typo should not get that far).
-_ORDER_TRIGGER_KINDS = ('immediate', 'tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')
+_ORDER_TRIGGER_KINDS = ('immediate', 'enemy_broken', 'tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')   # `enemy_broken` (B19.59) carries no payload
 
 
 @dataclass
@@ -276,7 +276,7 @@ class Order:
     waypoint_ref: Optional[object] = field(default=None, repr=False)  # only consulted for 'ally_at:D'
 
     def __post_init__(self):
-        if self.trigger != 'immediate' and not self.trigger.startswith(('tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')):
+        if self.trigger not in ('immediate', 'enemy_broken') and not self.trigger.startswith(('tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')):
             raise ValueError(f"Order.trigger {self.trigger!r} unrecognized; expected one of {_ORDER_TRIGGER_KINDS}")
         # [A4, ED-MB-0067 Part A] 'signal:NAME' carries a NAME, not a number -- validated separately,
         # outside the numeric-payload loop immediately below (which would otherwise try float(NAME)

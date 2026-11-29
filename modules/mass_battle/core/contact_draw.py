@@ -375,7 +375,7 @@ def pursuit_z(bout, tick, faction, slot):
     return _draw.seeded(_draw.H2(rngsource.get().key, f"pursuit|{bout}|{tick}|{faction}|{slot}")).normal(0.0, 1.0)
 
 
-def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False, tick=0):
+def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False, tick=0, target=None):
     """The men `pursuer_atom` of `pursuer_unit` fells in one chase of the routed `routing_unit`: the PLAIN CONTACT DRAW (`contact_casualties`) on a
     `ContactVector` built as the melee pair builds one (`contact_vector`), the pursuing body the attacker and the routing body the defender, every
     cell of the two in the contact, struck from the rear (`arc_d` = `OCTAGON_DMG_MULT['RED']`, the rear arc); the pursuer takes none ("cannot fight
@@ -386,13 +386,15 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
     multi-unit loop), since this module cannot import `orchestration` (the cycle `test_import_cycle_game_state_npe` counts). THE COST: a body that pursues and is not mounted (the `pursue` instruction on foot) fights at
     `REARGUARD_PENALTY` skill steps off, and so does a pursuit of a side that withdrew in order (`rearguard`); both stack
     [ASSUMPTION: UNDECIDED 4, two reads of one constant, each a level on the pursuer's felling chance].
-    Returns the men felled, 0 for a pursuer routed or disordered, or a routing army that is not routed. Nothing is applied: the caller lands them
-    (`distribute_casualties`)."""
+    `target` (B19.59, the chase inside a bout): ONE broken unit of a routing army that stands, the defender in place of the army's most numerous
+    unit, `men_d` its own men, and the routed test its own `routed` (the army's is not read). None: the army, as `rout_exits` calls it.
+    Returns the men felled, 0 for a pursuer routed or disordered, or a routing army (or `target`) that is not routed. Nothing is applied: the caller
+    lands them (`distribute_casualties`)."""
     if pursuer_unit.routed or pursuer_unit.disordered or pursuer_atom.routed or pursuer_atom.disordered:
         return 0.0
-    if not routing_unit.routed:
+    if not (routing_unit.routed if target is None else target.routed):
         return 0.0
-    live = [a for a in routing_unit.units if a.cur_troops > 0]
+    live = [a for a in (routing_unit.units if target is None else (target,)) if a.cur_troops > 0]
     men = sum(a.cur_troops for a in live)
     if not live or men <= 0:
         return 0.0
