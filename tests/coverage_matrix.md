@@ -4,6 +4,15 @@ Settled entries (dated 2026-07-25 and earlier) are in `tests/coverage_matrix_arc
 which was restored 2026-08-23 after the evacuation deleted it — see that file for why this
 one had drifted to 94% of a blocking cap with no working relief valve.
 
+## 2026-11-30 — B19 (field calibration): `gauge_mb.py` gains the `--results` T-rows and the `--arms` six-arm instrument
+
+`tests/sim/gauge_mb.py` gained two instruments in this batch, and no existing row moved. B19.01 added `run_results()` and its
+`RESULTS` table (the ten calibration-target T-rows, `--results`); B19.66 added the six-arm instrument (`ARMS`, `arms_table`,
+`flip_share`, `planted`, `--arms`, `--n`). Both write nothing tracked and gate no merge. The win-share block (`run`, `SCENARIOS`,
+`TESTS`) is untouched. **Re-run:** the T-rows' first reading at n=400, twice byte-identical (the B19.01 commit body); the six-arm
+table at n=40 only, twice identical (the B19.66 commit body, with its four planted defects). **Not re-run:** the full n=400 readings
+of the six-arm table (B19.67, B19.68 own them), and `T-3` in the six-arm table (`combined` costs 22.6 s a field).
+
 ## 2026-11-18 — B06 (keyed draw): `gauge_mb.py` is re-pointed at `Draw`, not re-run
 
 `tests/sim/gauge_mb.py` changed only in how it builds its streams: `random.Random(seed)` became

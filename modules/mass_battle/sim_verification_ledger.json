@@ -1,0 +1,131 @@
+{
+  "sim": "modules/mass_battle (B19-mb-field-calibration)",
+  "entries": [
+    {
+      "sim_variable": "float",
+      "value": 0.25,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "CELL_MORALE_PULL: the constant's own comment (config.py, `CELL_MORALE_PULL = DEFAULT.CELL_MORALE_PULL`); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is CELL_MORALE_PULL",
+      "quoted_text": "[CALIBRATED-DEBT: cohesion pull rate toward the subunit mean; mechanism is du Picq's \"men hold because their neighbours hold\", magnitude unfitted]"
+    },
+    {
+      "sim_variable": "float",
+      "value": 0.6,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "ROUT_CASCADE_FRAC: the constant's own comment (config.py, `ROUT_CASCADE_FRAC = DEFAULT.ROUT_CASCADE_FRAC`, ED-MB-0067 Part A / ED-MB-0071); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is ROUT_CASCADE_FRAC",
+      "quoted_text": "0.6 STRICTLY DOMINATES 0.5 on every measured dimension"
+    },
+    {
+      "sim_variable": "float",
+      "value": 4.0,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "CASUALTY_SCALE: the constant's own comment (config.py, `CASUALTY_SCALE = DEFAULT.CASUALTY_SCALE`); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is CASUALTY_SCALE",
+      "quoted_text": "D-B: per-tick lethality. Default 4 = even units take ~3 turns to resolve (playable). TUNING."
+    },
+    {
+      "sim_variable": "float",
+      "value": 80.0,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "MB_VOLLEY_DENSITY_REF: the constant's own comment (config.py, `MB_VOLLEY_DENSITY_REF = DEFAULT.MB_VOLLEY_DENSITY_REF`); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is MB_VOLLEY_DENSITY_REF",
+      "quoted_text": "[class-B sim-tunable] reference column density (a standard line) at which the multiplier is 1.0"
+    },
+    {
+      "sim_variable": "float",
+      "value": 0.75,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "YIELD_RALLY_MORALE_FRAC: the constant's own comment (config.py, `YIELD_RALLY_MORALE_FRAC = DEFAULT.YIELD_RALLY_MORALE_FRAC`); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is YIELD_RALLY_MORALE_FRAC",
+      "quoted_text": "[CALIBRATED-DEBT — rally when morale recovered to 3/4 of start; not independently derived, flagged per §5]"
+    },
+    {
+      "sim_variable": "float",
+      "value": 3.0,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "YIELD_POCKET_REACH: the constant's own comment (config.py, `YIELD_POCKET_REACH = DEFAULT.YIELD_POCKET_REACH`); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is YIELD_POCKET_REACH",
+      "quoted_text": "[CALIBRATED-DEBT — an enemy within 3 cells in the retreat direction counts as 'gotten behind'; not independently derived, flagged per §5]"
+    },
+    {
+      "sim_variable": "float",
+      "value": 1.1,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "MB_FRICTION_SIGMA: the comment block above `MB_FRICTION_SIGMA = DEFAULT.MB_FRICTION_SIGMA` (ED-MB-0016, DG-6); the comment states the calibration source, not the digits; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is MB_FRICTION_SIGMA",
+      "quoted_text": "per-side log-SD; CALIBRATED against the Dupuy DLEDB win-rate curve (see dg6_friction_resolution.md)"
+    },
+    {
+      "sim_variable": "float",
+      "value": 8.0,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "ENVELOP_STANDOFF: the constant's own comment (config.py, `ENVELOP_STANDOFF = DEFAULT.ENVELOP_STANDOFF`, ED-MB-0035); the comment defines the quantity and says to calibrate by measurement, it does not state the digits; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is ENVELOP_STANDOFF",
+      "quoted_text": "[ED-MB-0035, Jordan 2026-07-24] cavalry envelop WHEEL radius margin (field cells) beyond the enemy's half-extent"
+    },
+    {
+      "sim_variable": "float",
+      "value": 0.3,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "MB_ENVELOP_DEPTH_RESIST: the constant's own comment (config.py, `MB_ENVELOP_DEPTH_RESIST = DEFAULT.MB_ENVELOP_DEPTH_RESIST`); names the effect, not the digits; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is MB_ENVELOP_DEPTH_RESIST",
+      "quoted_text": "defender column depth resists the wrap (Clausewitz reserves)"
+    },
+    {
+      "sim_variable": "float",
+      "value": 3.0,
+      "canonical_source": "modules/mass_battle/config.py",
+      "section": "MB_VOLLEYS_RESUPPLY: the comment block above `MB_VOLLEYS_START` (config.py, A6 ammunition): START 10 / RESUPPLY 3; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is MB_VOLLEYS_RESUPPLY",
+      "quoted_text": "Halved to 10/3 (same ~30% resupply ratio)"
+    },
+    {
+      "sim_variable": "int",
+      "value": 3,
+      "canonical_source": "modules/mass_battle/core/exchange.py @ 8a1c6eab3^",
+      "section": "D_YIELD: the line B17.12 moved into `EngineConfig` (the value as `core/exchange.py` carried it, tagged CALIBRATED-DEBT); the file no longer holds the line; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is D_YIELD",
+      "quoted_text": "D_YIELD = int(_exch_os.environ.get('D_YIELD', '3'))  # [CALIBRATED-DEBT] reuses this file's OWN"
+    },
+    {
+      "sim_variable": "float",
+      "value": 60.0,
+      "canonical_source": "modules/mass_battle/hierarchy/units.py @ 8a1c6eab3^",
+      "section": "MB_FACING_SLEW_BASE: the line B17.12 moved into `EngineConfig` (the value as `hierarchy/units.py` carried it); the file no longer holds the line; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is MB_FACING_SLEW_BASE",
+      "quoted_text": "[CALIBRATED-DEBT, Stage-5: ungrounded placeholder pivot rate deg/tick; NOT ratified — do not enable]"
+    },
+    {
+      "sim_variable": "float",
+      "value": 0.4,
+      "canonical_source": "modules/mass_battle/orchestration.py @ 8a1c6eab3^",
+      "section": "MB_ROLLUP_PER_RANK: the line B17.12 moved into `EngineConfig` (the value as `orchestration.py` carried it); the file no longer holds the line; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is MB_ROLLUP_PER_RANK",
+      "quoted_text": "penalty per rank of depth excess past the margin"
+    },
+    {
+      "sim_variable": "float",
+      "value": 1.6,
+      "canonical_source": "modules/mass_battle/orchestration.py @ 8a1c6eab3^",
+      "section": "MB_ROLLUP_REACH: the line B17.12 moved into `EngineConfig` (the value as `orchestration.py` carried it); the file no longer holds the line; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is MB_ROLLUP_REACH",
+      "quoted_text": "contact distance (~adjacent incl. diagonal) to be rollable"
+    },
+    {
+      "sim_variable": "ORDER_OBEY.reach",
+      "value": 13,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.03 (the order-draw block's seeds), `obey.reach`",
+      "quoted_text": "reach: 13                # cells in one distance step. SEED: a quarter of the 51-cell field. [no source]"
+    },
+    {
+      "sim_variable": "_arc_of.flank_rear_edge",
+      "value": 1.5,
+      "canonical_source": "modules/mass_battle/orchestration.py",
+      "section": "`_arc_of`'s docstring: the modifier is 0 front, -1 flank, -2 rear, so a bin edge is the midpoint of two adjacent modifiers (-0.5, -1.5): a generic arithmetic constant of the expression, not a game magnitude",
+      "quoted_text": "The arc a mean octagon modifier (`_octagon_cell_mods`: 0 front, -1 flank, -2 rear) reads as: the zone bins `resolve_melee_pair` uses."
+    },
+    {
+      "sim_variable": "APPROACH_ROWS",
+      "value": 3,
+      "canonical_source": "modules/mass_battle/orderofbattle.py",
+      "section": "the comment block above `APPROACH_ROWS` (its own, tagged ASSUMPTION)",
+      "quoted_text": "[ASSUMPTION; medium; Jordan to correct: 3 rows is the smallest gap measured to join every melee type in one turn.]"
+    },
+    {
+      "sim_variable": "_UNIT_DISCIPLINE",
+      "value": 4,
+      "canonical_source": "modules/mass_battle/massbattle.py",
+      "section": "`_SEASON_FORCE_POWER`, the season adapter's own power the unit baseline duplicates (orderofbattle.py: `_UNIT_POWER, _UNIT_COMMAND, _UNIT_DISCIPLINE = 4, COMMAND_DEFAULT, 5`); the literal 4 is `_UNIT_POWER`, the checker binds it to the last name of the tuple assignment",
+      "quoted_text": "_SEASON_FORCE_POWER = 4  # [canonical: sim_mb_06_v9_historical_spec.md — P4 tier baseline default, eff_power's own fallback]"
+    }
+  ]
+}
