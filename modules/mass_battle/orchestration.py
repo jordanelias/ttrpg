@@ -670,7 +670,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
         # [B19.63, MBA-06 step 2] A contact's first tick: the charge is read once (its situation and matchup row); a row that makes the charger
         # draw its will check ends the tick here for a Failure (no contact, the charger halts), and the row's first-tick exposure and levels
         # enter the contact draw below.
-        reads = _pair_reads(p, unit_a, unit_b, t, _octagon_cell_mods)
+        reads = _pair_reads(p, unit_a, unit_b, t)
         charge = charge_of(reads, t)
         if charge is not None and not charge_closes(charge, p, t):
             continue
@@ -967,9 +967,39 @@ Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1)) 
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
 
-def _arc_of(mod):
-    """The arc a mean octagon modifier (`_octagon_cell_mods`: 0 front, -1 flank, -2 rear) reads as: the zone bins `resolve_melee_pair` uses."""
-    return 'front' if mod > -0.5 else ('flank' if mod > -1.5 else 'rear')
+_ARC_OF_ZONE = {'GREEN': 'front', 'YELLOW': 'flank', 'RED': 'rear'}
+
+
+def _live_mass(atom):
+    """`(centroid, front)` of a unit's cells that hold troops, read off live continuous positions (`cells_float`, no snap) and facing vectors
+    (`get_cell_facing`, each taken at unit length so a cell's distance to what it faces does not weigh it): the mean position, and the mean
+    facing, or the line of advance where the facings cancel. None for a unit with no troops left."""
+    ids = [(o_r, o_c) for o_r, o_c, _a, _b in _oriented(atom)]
+    pos, fr, fc = [], 0.0, 0.0
+    for cid, p in zip(ids, atom.cells_float()):
+        if atom.cell_troops.get(cid, 0.0) <= 0:
+            continue
+        pos.append(p)
+        vr, vc = atom.get_cell_facing(*cid)
+        mag = fmath.hypot(vr, vc)
+        if mag > 0:
+            fr, fc = fr + vr / mag, fc + vc / mag
+    if not pos:
+        return None
+    centroid = (sum(p[0] for p in pos) / len(pos), sum(p[1] for p in pos) / len(pos))
+    return centroid, ((fr / len(pos), fc / len(pos)) if fmath.hypot(fr, fc) > 1e-9 else (atom.advance_dir, 0.0))
+
+
+def _arc_of(dfd, atk):
+    """The arc `dfd` is struck on by `atk` ("the grid is nominal", Jordan): the octagon zone (`geometry.octagon_angle`, the one owner of the
+    45 and 90 degree bounds) of the bearing from the struck unit's live centroid to the attacker's, against the struck unit's front vector
+    (`_live_mass`). It reads one direction per unit, so a head-on line is not read off the two or three corner cells that touch first.
+    [ASSUMPTION, reversible: the attacker is its whole live body; the continuous centroid of its CONTACT cells needs contact detection to
+    report positions, which it reports only as snapped cells.]"""
+    struck, striker = _live_mass(dfd), _live_mass(atk)
+    if struck is None or striker is None:
+        return 'front'
+    return _ARC_OF_ZONE[octagon_angle(striker[0], struck[0], struck[1])[0]]
 
 
 def _pole_arm(atom):
@@ -1042,10 +1072,10 @@ _ZONE_OF_ARC = {'front': 'GREEN', 'flank': 'YELLOW', 'rear': 'RED'}   # `_arc_of
 Charge = namedtuple('Charge', 'side atk dfd unit_atk unit_dfd arc situation row')   # a charge on its first tick; `row` None where the table has none for the pair
 
 
-def _pair_reads(p, unit_a, unit_b, t, octagon_mods):
+def _pair_reads(p, unit_a, unit_b, t):
     """One read of the pair `p` for each unit of it as the struck one (a struck unit that routed already is not read): `(side, atk, dfd, unit_atk, unit_dfd,
-    arc, dfd_cells, atk_cells, charging)`, `side` 'a' | 'b' the attacker's, `arc` the struck unit's (`_arc_of` the mean of `octagon_mods`, `resolve_engagements`'
-    `_octagon_cell_mods`, the one owner of the arc) and `charging` whether the attacker's closing speed was above base pace with no charge latched on
+    arc, dfd_cells, atk_cells, charging)`, `side` 'a' | 'b' the attacker's, `arc` the struck unit's (`_arc_of`, the one owner of the unit's arc; the
+    per-cell arc of the damage is `_octagon_cell_mods`') and `charging` whether the attacker's closing speed was above base pace with no charge latched on
     the struck unit (the first tick of contact by a charger, once per charger and struck unit). Read BEFORE the pair's own resolution: the latch is set there."""
     atom_a, atom_b = p["atom_a"], p["atom_b"]
     out = []
@@ -1053,8 +1083,7 @@ def _pair_reads(p, unit_a, unit_b, t, octagon_mods):
                                                                        ('b', atom_b, atom_a, unit_b, unit_a, p["b_cells"], p["a_cells"])):
         if dfd.routed:
             continue
-        mods = octagon_mods(dfd, list(set(dfd_cells)), list(set(atk_cells)))
-        arc = _arc_of(sum(mods.values()) / len(mods)) if mods else 'front'
+        arc = _arc_of(dfd, atk)
         closing = _momentum_speed(atk, atk_cells) - _momentum_speed(dfd, dfd_cells)
         out.append((side, atk, dfd, unit_atk, unit_dfd, arc, dfd_cells, atk_cells,
                     closing > FOOT_PACE and id(dfd) not in getattr(atk, '_pressing', ())))

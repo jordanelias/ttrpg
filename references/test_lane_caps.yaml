@@ -146,6 +146,9 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 6
         behaviour: "an order of battle's opening: a left post starts left of the front, an envelopment row starts the harness builder's cells, opening_rows auto is the longest missile range with a floor, depth is a lever across 200 seeds; an army record's unit depth and width reach the battle row and a commander's post must name a unit of the record (test_mass_battle_order_of_battle.py, test_mass_battle_army_record.py)"
+      - batch: B19-mb-field-calibration
+        added: 2
+        behaviour: "the grid is nominal: a mirror order of battle deploys as one army and its reflection about the field's continuous centre, an odd-width line centred on it with its units the deploy gap apart; and the arc the stand draw reads is one bearing per unit, from the struck unit's live centroid to the attacker's against its front vector, so a unit turned to face a flanking body reads it as its front (test_mass_battle_order_of_battle.py, test_mass_battle_routes.py)"
   social_contest:
     base: 0
     warrants: []

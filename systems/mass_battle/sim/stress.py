@@ -71,8 +71,8 @@ def _load(arm_env: dict, grid) -> None:
              build_refused_flank=build_refused_flank, Recorder=walkthrough._Recorder, cfg=cfg)
     if grid:
         import modules.mass_battle.orderofbattle as ob
-        ob._A_FRONT_ROW = grid // 2 + 2        # the season path's fixed deployment rows, moved with the field
-        ob._ANCHOR_COL = grid // 2
+        ob._A_FRONT_ROW = (grid + ob.APPROACH_ROWS) // 2   # the season path's deployment, moved with the field (`orderofbattle`'s derivation)
+        ob._ANCHOR_COL = grid / 2
         ob._MAX_COL = grid - 2
 
 

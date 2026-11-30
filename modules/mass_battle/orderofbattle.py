@@ -76,9 +76,13 @@ def formation_of(strategy: str) -> str:
 #: The FLOOR of the opening distance (was `_APPROACH_ROWS`, 3): what `opening_rows: auto` falls to when no missile arm out-ranges it, so two armies
 #: with no missiles start three rows apart as they always did. The row (`formations.<name>.opening_rows`) is the head where it is a whole number.
 APPROACH_ROWS = 3
-_A_FRONT_ROW = BATTLEFIELD_SIZE // 2 + 2   # [canonical: ED-IN-0306 -- a deployment ASSUMPTION of this module, not canon; Jordan to correct] two rows past the centre row, so a 3-row opening is centred on it (27 on the 51 field; B19.23 derives it from the field, as `stress.py --grid` did)
+# [ED-IN-0306 -- a deployment ASSUMPTION of this module, not canon; Jordan to correct] The deployment is the field's continuous centre, BATTLEFIELD_SIZE / 2
+# on the axis where cell i spans [i, i + 1) ("the grid is nominal": a start row or column is a whole cell only because a footprint is laid on cells).
+# A's front face, the near edge of its front row, stands half the floor opening past the centre and B's face (`_place`) the same distance short of it,
+# so the two front rows are reflections (row i and row BATTLEFIELD_SIZE - 1 - i): 195 and 191 on the 387 field, exact for an odd opening on an odd field.
+_A_FRONT_ROW = (BATTLEFIELD_SIZE + APPROACH_ROWS) // 2
 _SIDE_DIR = {'A': -1, 'B': 1}
-_ANCHOR_COL = BATTLEFIELD_SIZE // 2        # [canonical: ED-MB-0017] the field's centre column (25 on the 51 field, `armies.build_army`'s harness default; B19.23 derives it)
+_ANCHOR_COL = BATTLEFIELD_SIZE / 2         # [canonical: ED-MB-0017] the field's centre on the column axis, the middle of its centre column (193 on the 387 field); `_centered_line_cols` centres a line on it
 _MIN_COL, _MAX_COL = 1, BATTLEFIELD_SIZE - 2    # keep a 1-cell margin, as `_centered_line_cols` does
 _MIN_ROW = 1                # and the same margin at the back of B's rearmost line: the cap of the `auto` opening distance
 
@@ -245,7 +249,7 @@ def _is_centre(post: dict) -> bool:
     return post['across'] == 'centre'
 
 
-def place_posts(specs: list, posts: list, formation: str, side: str, row: int, anchor_col: int = _ANCHOR_COL) -> dict:
+def place_posts(specs: list, posts: list, formation: str, side: str, row: int, anchor_col: float = _ANCHOR_COL) -> dict:
     """B19.18, THE ONE READER OF A FORMATION ROW (`references/troops.yaml: formations`): `{spec index: (row, col)}` for each spec that names no
     `starting_position`, where `posts[i]` is the name of the post spec `i` stands at and `row` is the row of the first line. THE SEASON'S
     `_place` AND THE HARNESS'S `build_envelopment` / `build_refused_flank` BOTH CALL IT: an army deploys by one rule wherever it is built.

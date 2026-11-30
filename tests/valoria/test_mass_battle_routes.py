@@ -408,6 +408,23 @@ def _classify(dfd, drawn, at_draw):
     return 'stood' if not dfd.gave_ground else 'stood_but_marked'
 
 
+def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
+    """CLASS game-state, lane mass_battle. The arc the stand draw reads (`orchestration._arc_of`) is one bearing per unit, from the struck unit's live
+    centroid to the attacker's, against the struck unit's front vector, binned by `octagon_angle`'s bounds: a body ahead of a unit's front is its
+    front, one beside and a little ahead (about 76 degrees off; 90 itself is `octagon_angle`'s rear) its flank, one behind it its rear. THE FALSIFIER
+    OF "FACING IS A VECTOR": the same unit turned to face the flanking body reads it as its front, and the body that was ahead as rear."""
+    def body(row, col, advance):
+        return Unit.of_type('levy', 'Line', 2, (row, col), troops=200, width=4, depth=2, advance_dir=advance)
+    struck = body(40, 40, 1)                                     # faces +row (its line of advance)
+    ahead, beside, behind = body(44, 40, -1), body(42, 48, -1), body(34, 40, -1)
+    got = {name: _orch._arc_of(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside), ('behind', behind))}
+    assert got == {'ahead': 'front', 'beside': 'flank', 'behind': 'rear'}, got
+    for cid in struck.cell_troops:
+        struck.cell_facing_vec[cid] = (0.0, 1.0)                 # wheeled to face +col, toward the flanking body
+    turned = {name: _orch._arc_of(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside))}
+    assert turned == {'ahead': 'rear', 'beside': 'front'}, turned
+
+
 def test_stand_draw_breaks_some_levy_below_the_floor(monkeypatch):
     """B19.54, gate 2: horse charging unbraced levy frontally, n 200 fields, arm `on`: some fields end with the levy routed at a loss below
     the casualty floor (0.15, `ROUT_ONSET_FRAC`), some with it giving ground, some with it standing (its draw cleared and it did not break below
