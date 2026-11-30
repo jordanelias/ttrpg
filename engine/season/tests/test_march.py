@@ -815,15 +815,16 @@ def test_the_part_that_broke_first_is_observed_on_both_sides():
     assert broke(_fold_planted(w, "Won", field_outcome(0.9, 0.5, defender_out=True), attackers, defenders)) == []
 
 
-def test_captured_persons_arrive_in_custody_with_body_unchanged():
-    """B19.60 gate 5, second half, WHAT IS WIRED: the season fold of a routed, chased field leaves the CAPTURED men of a part out of the casualty. A
-    defender's part ended with 0.40 of its men, having lost 0.30 in the fight and 0.30 to the chase, half of the chase's men captured: its body is cut
-    by the share it holds plus the captured 0.15, not by 0.40 (`captured` men are not hurt by the field); a part that lost 0.30 to the chase with none
-    captured is cut by its own 0.40; and the band Event carries each part's `field:rallied`, `field:pursuit_loss` and `field:captured` (the captured
-    count, on the body scale) only where the value is not the default. CONTROL, the same fold with `captured` 0 everywhere: every body is cut by its
-    share alone. Falsifier: a captive whose `body` was scaled by the field. NOT WIRED: the custody write for NAMED persons (`capture` under its `war`
-    context): `march`'s write row opens no `detain` edge, which is a verb-table and gate change, so no person arrives in custody here. Game state: the
-    `body` and `Event.observed` the real fold writes. Lane: season_loop. Runtime: seconds."""
+def test_captured_men_leave_the_losers_body_and_the_count_rides_the_event():
+    """B19.60 gate 5, second half, WHAT IS WIRED: the season fold of a routed, chased field cuts a loser's body by the share its part holds (its men after the
+    fight and the WHOLE chase), so the men the chase took ALIVE leave the body like the men it felled: no custody is wired, they are the loser's loss and
+    nobody's gain. A defender's part ended with 0.40 of its men, having lost 0.30 in the fight and 0.30 to the chase, half of the chase's men captured:
+    its body is cut by 0.40, the same as a part with the same share and no captives; and the band Event carries each part's `field:rallied`,
+    `field:pursuit_loss` and `field:captured` (the captured count, on the body scale) only where the value is not the default. CONTROL, the same fold
+    with `captured` 0 everywhere: every body is cut by its share alone, so being taken alive does not leave the loser better off than being killed.
+    Falsifier: a captive whose men were added back to the body. NOT WIRED (and not tested here): the custody write for NAMED persons (`capture` under its
+    `war` context): `march`'s write row opens no `detain` edge, so no person arrives in custody. Game state: the `body` and `Event.observed` the real
+    fold writes. Lane: season_loop. Runtime: seconds."""
     from dataclasses import replace
 
     from ..queries.inputs import PartOutcome
@@ -843,10 +844,9 @@ def test_captured_persons_arrive_in_custody_with_body_unchanged():
         return defenders, before, {pid: w.persons[pid].body for pid in defenders if pid in w.persons}, seen
 
     defenders, before, after, seen = fold(0.5)
-    kept = round(SCALE * 0.4) + round(SCALE * 0.3 * 0.5)
-    assert after[defenders[0]] == max(1, before[defenders[0]] * kept // SCALE), "the captured half of the chase is not cut"
+    assert after[defenders[0]] == max(1, before[defenders[0]] * round(SCALE * 0.4) // SCALE), "the captured half of the chase is cut as the share says"
     assert after[defenders[1]] == max(1, before[defenders[1]] * round(SCALE * 0.4) // SCALE), "an uncaptured chase is cut as the share says"
-    assert after[defenders[0]] > after[defenders[1]], "same share, same chase: the captured part keeps its captives' men"
+    assert after[defenders[0]] == after[defenders[1]], "same share, same chase: being taken alive does not leave a body better off than being killed"
     assert seen == {(defenders[0], "field:pursuit_loss"): round(SCALE * 0.3), (defenders[0], "field:captured"): round(SCALE * 0.15),
                     (defenders[1], "field:pursuit_loss"): round(SCALE * 0.3), (defenders[1], "field:rallied"): True}, seen
     _d, before0, after0, seen0 = fold(0.0)

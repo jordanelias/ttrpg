@@ -9,6 +9,10 @@ through `engine/substrate/battle_orders.py`, a leaf. This is the same shape as `
 `export_composition.py`: one owner, one exporter with a blocking `--check`, one artifact, one leaf reader. A role added to
 `ROLE_SPEC` reaches the season's choosers by re-running this exporter; a hand edit of the JSON fails `--check`.
 
+THE `obey` BLOCK (27A-2). Beside the two closed sets the artifact carries `obey`, the order-draw block, copied whole from
+`modules/mass_battle/config.py::ORDER_OBEY` (its one owner; `reach` and `signal_reach` derive from `BATTLEFIELD_SIZE`, so a change
+of the field's size re-runs this exporter). `engine/substrate/battle_orders.py::ORDER_OBEY` is its reader.
+
 Usage:
     python3 tools/export_battle_orders.py           # write engine/engine_params/battle_orders.json
     python3 tools/export_battle_orders.py --check   # re-derive and diff vs committed (exit 1 on drift)

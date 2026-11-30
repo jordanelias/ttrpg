@@ -7,7 +7,7 @@ WHAT IT RUNS. The doctrine's preset army (`modules/mass_battle/troop_types/prese
 field takes. Nothing here holds a game number: the weight is the probe's argument and the sizes are the module's.
 
 WHAT IT PRINTS. Per unit: its troop type, its troops, the cells its footprint covers and the ranks (rows) of that footprint, at the
-arm `references/troops.yaml: deployment.arm` names (`cap` today). At `cap` a body is packed as densely as its type allows, so a
+arm `references/troops.yaml: deployment.arm` names (`grid` today). At `cap` a body is packed as densely as its type allows, so a
 season army is a few cells deep in one rank; `grid` lays it as `deployment.cell_troops` men a cell in `depth` ranks. It prints a
 reading and asserts nothing.
 

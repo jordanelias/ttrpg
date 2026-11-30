@@ -189,6 +189,12 @@ def test_commander_post_naming_no_unit_is_refused():
     A.validate({k: v for k, v in a.items() if k != 'commander_post'})   # a record without the key validates as before
     with pytest.raises(ValueError, match="no unit"):
         A.validate({**a, 'commander_post': 'nobody'})
+    # disbanding the unit the commander rides with returns him to the rear centre: the record validates and a later `order` applies
+    posted = A.set_commander_post(a, 'wall')
+    gone = A.disband(posted, 'wall')
+    assert gone['commander_post'] is None and A.disband(posted, 'bows')['commander_post'] == 'wall'
+    A.validate(gone)
+    assert A.apply(_cmd(gone, 'order', commander_post='bows'))['commander_post'] == 'bows'
 
 
 # ----------------------------------------------------------------- the record reaches the battle

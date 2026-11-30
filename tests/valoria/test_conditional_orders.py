@@ -242,3 +242,27 @@ def test_distance_from_the_commanders_post_lowers_the_obeyed_share(monkeypatch):
         assert _outcome(build(2), seed, slot=1) == _outcome(build(30), seed, slot=1)
         checked += 1
     assert checked >= 100
+
+
+def test_a_late_order_held_at_a_late_tick_does_not_freeze_the_queue_across_a_lull(monkeypatch):
+    """A late order draws `due = t + 1 + steps` in the bout's own ticks; `t` restarts next bout, so a due tick carried over the lull would
+    never pass and `check_orders` would hold the unit's whole queue. The lull (`between_turn_recovery`) clears it: bout 2 draws the order afresh."""
+    from modules.mass_battle.orchestration import between_turn_recovery
+    _on(monkeypatch)
+    seed = next((s for s in range(400) if _outcome(_army_with(_hold_at_3()), s, t=40) == 'late'), None)
+    assert seed is not None
+    army = _army_with(_hold_at_3())
+    su = army.units[0]
+    with rngsource.using(draw.seeded(draw.H2("b19_05", seed))):
+        check_orders(army, 40, [])
+    assert su._order_idx == 0 and su._order_due > 40            # held, due next bout's tick scale
+    between_turn_recovery(army)
+    assert su._order_due == 0 and su._obey_block == 0
+    applied_at = None
+    with rngsource.using(draw.seeded(draw.H2("b19_05", seed + 1))):
+        for t in range(1, 41):                                   # bout 2: ticks restart
+            check_orders(army, t, [])
+            if su._order_idx == 1:
+                applied_at = t
+                break
+    assert applied_at is not None and su.stance == 'hold'

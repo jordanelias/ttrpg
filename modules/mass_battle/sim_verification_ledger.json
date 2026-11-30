@@ -100,13 +100,6 @@
       "quoted_text": "contact distance (~adjacent incl. diagonal) to be rollable"
     },
     {
-      "sim_variable": "ORDER_OBEY.reach",
-      "value": 13,
-      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
-      "section": "### B19.03 (the order-draw block's seeds), `obey.reach`",
-      "quoted_text": "reach: 13                # cells in one distance step. SEED: a quarter of the 51-cell field. [no source]"
-    },
-    {
       "sim_variable": "_arc_of.flank_rear_edge",
       "value": 1.5,
       "canonical_source": "modules/mass_battle/orchestration.py",

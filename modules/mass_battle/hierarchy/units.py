@@ -450,7 +450,8 @@ class Unit:
     orders: Tuple[Order, ...] = ()
     _order_idx: int = 0
     # [27A-3, B19.04] The tick a late-carried order falls due (`check_orders`, 27A-4); declared beside `_order_idx` with the same
-    # default and, like it, never reset: a Unit is built per engagement.
+    # default; unlike `_order_idx` (the queue's place, kept across bouts) it is a tick of one bout, so `orchestration.between_turn_recovery`
+    # (the lull) resets it, and `_obey_block` below.
     _order_due: int = 0
     # [27A-3, B19.04] The typed record of the officer who carries this unit's orders (`queries/inputs.py::CommandRecord`, built by
     # the host from the unit row's `officer` column); None -> the unit has none and its commander gives its orders.
@@ -2598,8 +2599,9 @@ class Army:
     def agg_morale(self):     return self._agg('eff_morale')
     def agg_dr(self):         return self._agg('eff_dr')
     def agg_stamina(self):
-        """Troop-weighted mean stamina of the army's live column blocks (`_ColBlock.stamina`, the one ledger),
-        on the 0..STAMINA_MAX scale; STAMINA_MAX when no block is alive. The share `_fatigue_sigma` forms."""
+        """Density-weighted mean stamina of EVERY live column block of the army (`_ColBlock.stamina`, the one ledger),
+        on the 0..STAMINA_MAX scale; STAMINA_MAX when no block is alive. NOT the number the contact draw uses: `percell.column_stamina_share`
+        averages the ENGAGED files only, so the two agree only when every column is engaged."""
         blocks = [b for b in (getattr(self, 'col_grid', None) or ()) if b.alive()]
         tot = sum(b.density for b in blocks)
         if tot <= 0: return STAMINA_MAX

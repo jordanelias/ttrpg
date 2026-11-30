@@ -60,7 +60,7 @@ def _capability_levels(fx: Any, operands: dict) -> tuple:
     return for_, against
 
 
-def site_edge_reads(w: Any, p: Any, site: str) -> tuple:
+def site_edge_reads(p: Any, site: str) -> tuple:
     """`((row, key, the value `p` holds at the key), ...)`: the `edge` rows of `site` that hold for `p` (`when_holds`), each at what he holds (`None`: not held, read
     at the mid-point). THE ONE SELECTION of a site's `edge` rows; `site_net_sigma` sums it, and a host that echoes which rows fed a record (`mass_battle.command_record`'s
     `fed_by`) reads the same tuple."""
@@ -72,4 +72,4 @@ def site_net_sigma(w: Any, p: Any, site: str) -> float:
     a Spirit or a Perception, `per: mid`) are selected as the social roll's are (`when_holds`) and each read at the value `p` holds, summed by the ONE `edge` reader
     (`_capability_levels`, which `sigma.ADVANTAGE_SOURCES["capability"]` is) into named levels for or against him, and turned into a sigma by `levels_to_net_sigma`. A person who
     holds no value reads the scale's mid-point: no step. `0.0` where the site has no `edge` row. One body for every site: the site NAME is the only thing a caller varies."""
-    return levels_to_net_sigma(*_capability_levels(w.fixtures, {EDGE: site_edge_reads(w, p, site)}))
+    return levels_to_net_sigma(*_capability_levels(w.fixtures, {EDGE: site_edge_reads(p, site)}))

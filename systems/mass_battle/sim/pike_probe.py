@@ -4,10 +4,11 @@ defender on the same seeds; the fields that read IDENTICAL are counted.
 
 WHAT IT RUNS. `n` seeds (default 200, seeds 0..n-1). Per seed, two fields on open ground, each a single 600-troop body against the
 same 600-troop heavy-infantry defender: the pike body, then the heavy-infantry body, built through the module's own builder
-(`massbattle._oob_unit`) and fought and graded through its own `_run_and_grade`, the call `resolve_field` makes. It runs twice:
+(`massbattle._oob_unit`) and fought and graded through its own `_run_and_grade`, the call `resolve_field` makes. It runs twice, or once
+when `deployment.arm` is `grid` (the shipped arm: the two are one run by construction, so the second is skipped):
 
   as laid     the bodies as `references/troops.yaml: deployment.arm` lays them (at `cap` the densest packing, one or two ranks: a
-              weapon's support reach past the contact rank has nothing behind it to reach);
+              weapon's support reach past the contact rank has nothing behind it to reach; at `grid`, the grid below);
   on the grid each body laid on its troop type's own `depth` (`orderofbattle.cells_for`: pike 4, heavy infantry 2).
 
 WHAT IT PRINTS. Per run, how many of the n field results are identical between the two lines, and the win counts of each line. It
@@ -54,7 +55,8 @@ def one_field(troop_type, seed, on_grid):
 def run(n=200):
     (a, b), _troops, _defender = _bodies()
     out = {}
-    for label, on_grid in (("as laid", False), ("on the grid", True)):
+    arms = (("as laid", False),) if table.deployment()['arm'] == 'grid' else (("as laid", False), ("on the grid", True))   # on `grid` the two rows are one by construction
+    for label, on_grid in arms:
         same = wins_a = wins_b = 0
         for seed in range(n):
             ra, rb = one_field(a, seed, on_grid), one_field(b, seed, on_grid)

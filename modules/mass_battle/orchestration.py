@@ -908,11 +908,16 @@ BETWEEN_TURN_MORALE_RECOVERY = 0    # morale does NOT recover between turns
 def between_turn_recovery(unit):
     """Apply between-turn state changes: THE LULL'S RECOVERY (B19.22), the one owner. `massbattle._run_and_grade` calls it on each army
     between two bouts of a field; `systems/mass_battle/sim/multi.py` (the workbench's multi-turn loop) re-exports it, so the oracle
-    and the game run one rule (it lived there until B19.22, which `modules/` cannot import). Rested columns regain
-    `fatigue.lull_recover` of stamina (`references/troops.yaml`); volleys are resupplied; morale recovers by
+    and the game run one rule (it lived there until B19.22, which `modules/` cannot import). Every
+    column block, rested or not, gains `fatigue.lull_recover` of stamina (`references/troops.yaml`), to the cap `STAMINA_MAX`; volleys are resupplied; morale recovers by
     `BETWEEN_TURN_MORALE_RECOVERY` (0 shipped); a yielding body that has rallied returns to the line. A routed or disordered body
-    recovers nothing. Troops are never restored (casualties are permanent within a battle).
+    recovers nothing else. Troops are never restored (casualties are permanent within a battle).
+    The obedience clocks (`Unit._order_due`, `Unit._obey_block`) are ticks of the bout that set them and `t` restarts each bout, so the lull
+    clears both on every atom (`_order_idx` keeps the queue's place: an order held over the lull is drawn afresh next bout).
     [canonical: params/mass_combat.md §PP-712 — discipline persists]"""
+    for atom in unit.units:
+        atom._order_due = 0
+        atom._obey_block = 0
     if unit.routed or unit.disordered:
         return
     for b in (unit.col_grid or ()):   # the one stamina ledger (`_ColBlock.stamina`); None on the PER_CELL-off arm
@@ -958,7 +963,7 @@ def between_turn_recovery(unit):
 # What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
 # sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
 FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
-Shock = namedtuple('Shock', 'kind tick arc horse size', defaults=(0.0,))   # `kind` charge | arc | fall; `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row)
+Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall; `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
 
@@ -1014,7 +1019,7 @@ def stand_draw(unit, atom, shock):
     if _reserve_behind(unit, atom):
         obstacle += terms['reserve_behind']
     slot = next(i for i, u in enumerate(unit.units) if u is atom)
-    key = _draw.H2(rngsource.get().key, f"stand|{getattr(unit, '_bout', 0)}|{shock.tick}|{unit.faction}|{unit.name}|{slot}|{shock.kind}")
+    key = _draw.H2(rngsource.get().key, f"stand|{getattr(unit, '_bout', 0)}|{shock.tick}|{unit.faction}|{unit.name}|{slot}|{shock.kind}|{shock.src}")
     net = roll_net_continuous(pool_of(atom.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
     trace_event('draw', tick=shock.tick, side=unit.faction, unit=getattr(atom, 'name', '?'), kind='stand', band=degree_label(net, obstacle))
     band = degree_from_net(net, obstacle)
@@ -1114,7 +1119,7 @@ def _charge_size(charge, dfd_cells, t):
     charge level made until B19.63). 0 for a charge with no matchup row: the plain contact draw has no impact to add."""
     if charge is None or charge.row is None or not MB_CHARGE_SIGMA:
         return 0.0
-    return _charge_shock_sigma(charge.dfd, dfd_cells, charge.row['stand'], charge.dfd, t) / MB_CHARGE_SIGMA * LEVEL_CHARGE_CAP
+    return _charge_shock_sigma(charge.unit_dfd, dfd_cells, charge.row['stand'], charge.dfd, t) / MB_CHARGE_SIGMA * LEVEL_CHARGE_CAP
 
 
 def stand_sites(reads, t, charge, bout):
@@ -1123,10 +1128,11 @@ def stand_sites(reads, t, charge, bout):
     and struck unit) draws with the arc it is struck on and the charge's moral shock (`_charge_size`, from the matchup row `charge` carries), else the first
     tick it is in contact on a FLANK or REAR arc in a bout draws once (`bout`: the pair's first army's). A unit that broke already, or is in no
     contact cell, draws nothing."""
-    for _side, atk, dfd, _unit_atk, unit_d, arc, dfd_cells, _atk_cells, charging in reads:
+    for _side, atk, dfd, unit_atk, unit_d, arc, dfd_cells, _atk_cells, charging in reads:
         if charging:
             size = _charge_size(charge if charge is not None and charge.dfd is dfd else None, dfd_cells, t)
-            stand_apply(dfd, stand_draw(unit_d, dfd, Shock('charge', t, arc, is_mounted(atk.troop_type), size)))
+            stand_apply(dfd, stand_draw(unit_d, dfd, Shock('charge', t, arc, is_mounted(atk.troop_type), size,
+                                                      next(i for i, u in enumerate(unit_atk.units) if u is atk))))
             if arc != 'front':
                 dfd._stand_arc_bout = bout
         elif arc != 'front' and getattr(dfd, '_stand_arc_bout', None) != bout:

@@ -14,7 +14,7 @@
 # row, so no read of any of them moved. Every `secondary` is null, so no field computes anything from a second weapon.
 # Read by nothing yet: `strength`, `upkeep`, `secondary` (a later stage). `depth` (was `ranks`) and `deployment` are read (B19.17). `charge`, `wheel`, `default_role`, `arms` and
 # `classes` are read (`troop_types/table.py`, `registry.py`: the four name tests and `reach_for`, B17.11). A missile arm carries its
-# volley's `range` (least and greatest cell distance), its `range_stated` (the sourced reach, the flip's value) and its `volleys` (the
+# volley's `range` (least and greatest cell distance, B19.24: the sourced reach), its `range_stated` (the same reach, an inert twin: read by the ammo test only) and its `volleys` (the
 # stock a body starts with): B19.21 moved them here from `VOLLEY_MIN_RANGE`, `VOLLEY_MAX_RANGE` and `MB_VOLLEYS_START` (`config.py`).
 #
 # CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade; every
@@ -75,10 +75,11 @@ arms:
 
 # A missile arm's volley (B19.21; `table.volley_range`, `table.volleys_of`, read by `core/volley.py`, `hierarchy/units.py`, `armies.py`):
 #   range         the least and the greatest distance, in cells, at which a body shoots (a body nearer than the least is in contact and does
-#                 not shoot). THE CONTROL: [2, 8] for every arm, the engine's `VOLLEY_MIN_RANGE` and `VOLLEY_MAX_RANGE` (a fitted pair, no source)
-#   range_stated  the sourced reach, beside `range` so the flip (B19.24) is one key: javelin [1, 6] (20-25 m for the heaviest javelins, ACOUP);
+#                 not shoot). B19.24 landed the flip: `range` EQUALS `range_stated` on all five arms. [2, 8] (the engine's former `VOLLEY_MIN_RANGE`
+#                 and `VOLLEY_MAX_RANGE`, a fitted pair, no source) is only the revert value
+#   range_stated  the sourced reach, an inert twin of `range` now: javelin [1, 6] (20-25 m for the heaviest javelins, ACOUP);
 #                 bow and crossbow [2, 40] (about 200 m, some say 300 for the longbow; W-CRE); sling and siege [2, 8], NOT ESTABLISHED, today's
-#                 value kept. Read by nothing until the flip
+#                 value kept. No resolver reads it; `tests/valoria/test_mass_battle_ammo.py` does
 #   volleys       the volleys a body of the arm starts with (today's `MB_VOLLEYS_START`, 10 for every arm until Jordan sets one)
 # A body whose primary arm is not a missile arm (a `ranged` body of the unmustered `infantry`) shoots as `table.DEFAULT_MISSILE_ARM`.
 # The ruled P-DEC-1 map (ED-MB-0014), authored once.
@@ -88,8 +89,7 @@ classes:
   pike:     {reach: 0.3, support_ranks: 3}
   missile:  {reach: 0.1, support_ranks: 1}      # a missile weapon used hand to hand: REACH_MELEE_DEFAULT
 
-# What a contact reads (A-100; B19a.01). READ BY NOTHING YET: the contact draw (B19) and the missile regime read it; no field
-# does today. Every value is `{value, status}`, `status` in seed | calibrated | derived (`table.STATUSES`); the loader refuses a
+# What a contact reads (A-100; B19a.01). Read by `core/contact_draw.py` and `core/volley.py`, through `contact_table.value`. Every value is `{value, status}`, `status` in seed | calibrated | derived (`table.STATUSES`); the loader refuses a
 # value with no status, and a null value anywhere but `exposure.base`. Every status below is `seed`: transcribed from today's
 # constants by the tree's own conversion (`SIGMA_PER_D` 0.2 sigma units per die, one die per point of skill), swept in B19.
 contact:
@@ -114,7 +114,7 @@ contact:
     hit:
       bow:      {close: {value: 0.30, status: seed}, effective: {value: 0.20, status: seed}, long: {value: 0.10, status: seed}}
       crossbow: {close: {value: 0.35, status: seed}, effective: {value: 0.25, status: seed}, long: {value: 0.15, status: seed}}
-    shots_per_tick:               # "up to ten arrows a minute" and "about twice a minute" over the 4 s field tick
+    shots_per_tick:               # "up to ten arrows a minute" and "about twice a minute" at a 4 s tick; `deployment.scale.tick_s` is 6, and the seeds are kept as they are on purpose
       bow: {value: 0.67, status: seed}
       crossbow: {value: 0.13, status: seed}
     felling_per_hit:
@@ -156,14 +156,14 @@ fatigue:
 #                 at least 1, unless the unit row names one. The field (`config.BATTLEFIELD_SIZE`) is sized so the widest season line fits at it
 #   arm           `cap`: the old packing (the densest a cell may be, `cell_cap`), the control arm; `grid`: the width x depth grid above
 #   scale         (B19.20) what the numbers stand for. Read by the report; by NO resolver. The 50 m tile and 5-minute turn are not adopted.
-#   max_bouts     (B19.20) the bouts a battle may run. 1 is today's field, the control; the seed for the flip is 6 (B19.22: read into `MassBattleInput.max_bouts`)
+#   max_bouts     (B19.20) the bouts a battle may run. 1 is today's field, the control; the shipped value is 6 (B19.22: read into `MassBattleInput.max_bouts`)
 deployment:
   cell_troops: 50
   arm: grid
   scale:
     cell_m: 6              # 50 men at about 3 ft of front and of depth each: some seven files by seven ranks, 6.4 m, rounded as the 16-man cell's 3.7 m was to 4 (MV F1)
     tick_s: 6              # one cell at an ordinary marching pace, about a metre a second as the 4 m / 4 s cell had it (MV M3; snippet tier: a seed)
-    bout_ticks: 18         # a bout is one clash, about two minutes (18 x 6 s). States `config.ROUTE_BUDGET_TICKS` (3 x TICKS_PER_PHASE); that constant is the head, nothing here reads it
+    bout_ticks: 18         # a bout is one clash, about two minutes (18 x 6 s). Restates `config.ROUTE_BUDGET_TICKS` (3 x TICKS_PER_PHASE): that constant is the head and is kept so; nothing here reads it
     bout_minutes: 30       # a bout and the stand-off before the next, as the report tells it
   max_bouts: 6
 
@@ -183,7 +183,7 @@ deployment:
 #   default_post  class (`melee`, `ranged`, `mounted`) -> a post, or a list of posts the units of that class take in turn
 formations:
   line:                       # today's rule, transcribed
-    opening_rows: auto        # [ASSUMPTION; medium; Jordan to correct] the smallest gap measured to join every melee type in one turn
+    opening_rows: auto        # the floor `auto` falls to is 3 (`orderofbattle.APPROACH_ROWS`) [ASSUMPTION; medium; Jordan to correct: 3 is the smallest gap measured to join every melee type in one turn]
     frontage: centre
     posts:
       centre:  {rank_line: 0, across: centre}

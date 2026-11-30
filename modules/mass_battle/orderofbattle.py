@@ -206,7 +206,7 @@ def _spec_for(sf: UnitRow, strategy: str) -> dict:
     # `build_army`'s (ED-1095, Jordan: mounted archers "shouldn't be closing in on the enemy"): a mounted_archers body
     # with no role stands off as Kite, and naming a shape here would opt it out of that.
     role = sf.role or default_role_for(sf.troop_type)   # [B17.11] the troop file's `default_role` (`Kite` for `mounted_archers`)
-    spec = dict(troop_type=sf.troop_type, troops=float(sf.troops),
+    spec = dict(name=sf.name, troop_type=sf.troop_type, troops=float(sf.troops),   # [27A-4] the row's name rides on the unit `commander_post` names
                 **cells_for(sf.troop_type, float(sf.troops), sf.depth, sf.width))
     # POSTURE PRECEDENCE: the unit's own, then the one its role's instructions set (ShieldWall and Hold hold,
     # Push presses -- `Unit.eff_stance` reads them only while the engine stance was never written on purpose), then
@@ -395,6 +395,4 @@ def build_unit(oob: OrderOfBattle, name: str, side: str, *, morale_start: int, f
     army = build_army(specs, name, side, power=_UNIT_POWER, command=_UNIT_COMMAND, discipline=_UNIT_DISCIPLINE,
                       morale=morale_start, morale_start=morale_start,
                       commander=oob.commander, commander_post=oob.commander_post)
-    for unit, sf in zip(army.units, oob.units):   # [27A-4, B19.05] the row's name rides on the unit `commander_post` names
-        unit.name = sf.name
     return army

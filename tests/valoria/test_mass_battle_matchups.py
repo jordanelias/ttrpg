@@ -248,10 +248,13 @@ def test_no_troop_name_in_the_charge():
         assert not hasattr(cfg, gone) and gone not in cfg.__all__, f'{gone} should have left config'
 
 
-def test_light_horse_does_not_charge_a_set_wall():
+def test_only_shock_horse_draws_the_will_check_into_a_set_wall():
     """Game-state, lane mass_battle, ~5 s. Light cavalry (mounted, `charge` 0) meets a braced pike wall frontally: the matchup table has no
-    row for the pair, so there is no will check to close (`close` draws) and no first-tick impact; the same wall met by the shock horse draws
-    its will check. Both arms are in melee with the wall in the same fields (a `melee` event), so the absence is the class's. n 100."""
+    row for the pair (no `horse_light` row), so it draws no will check to close (`close` draws) and has no first-tick impact; the same wall met
+    by the shock horse draws its will check. Both arms are in melee with the wall in the same fields (a `melee` event), so the absence is the
+    class's. n 100. THIS IS NOT A REFUSAL: light horse still CLOSES with the wall (no row, so the plain contact draw), and a premise run saw it
+    do so in 100 of 100 fields and rout the wall in 80 of 100. That light horse rides into a set wall is an OPEN GAP (no `horse_light` row),
+    which this test observes and does not assert away."""
     from modules.mass_battle.config import SIDE_B_START_ROW
     from modules.mass_battle.hierarchy.units import Army, Unit
     from modules.mass_battle.orchestration import run_battle

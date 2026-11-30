@@ -186,14 +186,15 @@ def release(record: dict, name: str, cohort: str, count) -> dict:
 
 def disband(record: dict, name: str) -> dict:
     """The record without unit `name`; every man in it returns to the trained, unassigned pool, so no one is
-    lost."""
+    lost. A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
     i = _sf_index(record, name)
     sf = record['units'][i]
     trained = record['trained']
     for cohort, n in sf['assigned']:
         trained = _merge(trained, (cohort, sf['troop_type']), n)
     sfs = tuple(s for j, s in enumerate(record['units']) if j != i)
-    return {**record, 'trained': trained, 'units': sfs}
+    post = record.get('commander_post')
+    return {**record, 'trained': trained, 'units': sfs, 'commander_post': None if post == name else post}
 
 
 def discharge(record: dict, cohort: str, troop_type: str, count) -> dict:

@@ -321,7 +321,7 @@ ci_checks:
     level: 5
     subject: game
     posture: harden
-    role: "Module -> typed-JSON: engine/engine_params/battle_orders.json must match modules/mass_battle/massbattle.py's ORDER_ROLES (config.ROLE_SPEC's names) and ORDER_RETREAT_AT, each member exported as {name, text} with its line of text from ORDER_ROLE_TEXT and ORDER_RETREAT_AT_TEXT (--check mode). It is the writer for engine/substrate/battle_orders.py, the sole runtime reader, which engine/season/rosters.yaml's order_roles and order_retreat_at point at (from_battle_orders) so the season spells no role."
+    role: "Module -> typed-JSON: engine/engine_params/battle_orders.json must match modules/mass_battle/massbattle.py's ORDER_ROLES (config.ROLE_SPEC's names) and ORDER_RETREAT_AT, each member exported as {name, text} with its line of text from ORDER_ROLE_TEXT and ORDER_RETREAT_AT_TEXT, and its `obey` block must equal config.ORDER_OBEY (the order-draw block, whose reach and signal_reach derive from BATTLEFIELD_SIZE) (--check mode). It is the writer for engine/substrate/battle_orders.py, the sole runtime reader, which engine/season/rosters.yaml's order_roles and order_retreat_at point at (from_battle_orders) so the season spells no role."
     ci_job: ""
     notes: "WIRED locally only (valoria_local.py --staged, blocking): engine/season/tests/test_cp_t04_02_marshal.py, which ran the --check in the season job, is retired, and NO CI step runs it; the CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/) and is NOT edited by CP-T04-02 -- add `v python3 tools/export_battle_orders.py --check` beside export_game_constants there."
 
@@ -329,7 +329,7 @@ ci_checks:
     level: 5
     subject: game
     posture: harden
-    role: "Authored file -> typed-JSON: engine/engine_params/troops.json must match references/troops.yaml (the troop file: every troop type's row, the arms, their classes and the role specs; --check mode). It is the writer for modules/mass_battle/troop_types/table.py, the sole runtime reader, and it runs the loader's own refusals (an unknown column, a name outside its closed set, a mass stated here and in personal combat's export, a secondary equal to the primary) plus one of its own: a site kind the season does not have."
+    role: "Authored file -> typed-JSON: engine/engine_params/troops.json must match references/troops.yaml (the troop file: every troop type's row, the arms, their classes and the role specs, and the header sections contact, matchups, fatigue, deployment, formations, stand, armour and captured; --check mode). It is the writer for modules/mass_battle/troop_types/table.py, the sole runtime reader, and it runs the loader's own refusals (an unknown column, a name outside its closed set, a mass stated here and in personal combat's export, a secondary equal to the primary) plus one of its own: a site kind the season does not have."
     ci_job: ""
     notes: "WIRED locally (valoria_local.py --staged, blocking) and by tests/valoria/test_export_troops.py::test_round_trip, NOT by a workflow line; the CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/) and is NOT edited by B17.10 -- add `python3 tools/export_troops.py --check` beside export_game_constants there. Falsifier: test_round_trip reds a hand-edited artifact and passes the untouched copy; test_unknown_arm_key_refused_by_name and test_mass_stated_twice_refused show each refusal against a one-key mutation of the real file."
 

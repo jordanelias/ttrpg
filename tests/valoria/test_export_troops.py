@@ -94,6 +94,13 @@ def test_the_other_refusals_are_named():
         ('a scale row that is not a whole number', lambda d: d['deployment']['scale'].update(tick_s=0.5), 'deployment.tick_s'),
         ('a scale row outside the set', lambda d: d['deployment']['scale'].update(tile_m=50), 'tile_m'),
         ('max_bouts below 1', lambda d: d['deployment'].update(max_bouts=0), 'deployment.max_bouts'),
+        ('a matchup stand that is not a number', lambda d: d['matchups'][0].update(stand='high'), 'matchups[0].stand'),
+        ('a negative matchup stand', lambda d: d['matchups'][0].update(stand=-0.1), 'matchups[0].stand'),
+        ('a first_tick value that is not a number', lambda d: d['matchups'][0]['first_tick'].update(exposure_d='2'), 'first_tick.exposure_d'),
+        ('a wildcard on one side of a pursuit row', lambda d: d['matchups'].append({**next(r for r in d['matchups'] if r['situation'] == 'pursuit'),
+                                                                                    'a': '*', 'd': 'foot_pole'}), 'both sides'),
+        ('a default_post with no post', lambda d: d['formations']['line']['default_post'].update(
+            {next(iter(d['formations']['line']['default_post'])): []}), 'empty list'),
     ]
     checked = 0
     for what, mutate, needle in cases:

@@ -668,12 +668,12 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     and the arrival. The treasuries are NOT re-derived here: they are what the provider bounded the troops
     by, and the debit must land on the store that was read. Empty while `field_provisioning` is off.
 
-    ⚠ B19.60 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 4, "what the season writes"): THE CAPTURED ARE NOT HURT BY THE FIELD. A loser's body is cut by
-    his part's `share` (its men after the chase) PLUS the men of it the chase took alive (`captured_back`: `pursuit_loss x captured` on the scale), so it
-    is cut by the fight's loss and the UNcaptured part of the chase's; the loser's Subject carries the part's `field:rallied`, `field:pursuit_loss` and
-    `field:captured` (`field_observed`: the cohort's captured count, all it has until SE has a place for prisoners). At `stand.arm: off` `captured` is 0 in
-    every part and the write is as it was. NOT WIRED: named persons' custody (`capture` under its `war` context): `march`'s write row (`verb_table.yaml`)
-    opens no `detain` edge and names no `person.captured`, so no person arrives in custody here; and `total`, the control arm, still zeroes every loser."""
+    ⚠ B19.60 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 4, "what the season writes"): a loser's body is cut by his part's `share` (its men after the
+    fight and the whole chase), so the men the chase TOOK ALIVE leave his body as the men it felled do: custody is NOT WIRED, and until it is they are lost to the
+    loser and gained by nobody. The loser's Subject carries the part's `field:rallied`, `field:pursuit_loss` and `field:captured` (`field_observed`: the cohort's
+    captured count, all it has until SE has a place for prisoners). At `stand.arm: off` `captured` is 0 in every part and the write is as it was. NOT WIRED: named
+    persons' custody (`capture` under its `war` context): `march`'s write row (`verb_table.yaml`) opens no `detain` edge and names no `person.captured`, so no
+    person arrives in custody here; and `total`, the control arm, still zeroes every loser."""
     if res is None or not isinstance(res.result, dict):
         raise Unspecified(
             f"`march` on {_operand(a, 'subject')!r} was folded with no result to read a "
@@ -738,12 +738,6 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     def part_of(side_ix: int, pid: str):
         """B19.60: the part of side `side_ix` that names `pid`, or None (the `side` arm names none)."""
         return next((part for part in sides[side_ix].parts if part.id == pid), None)
-
-    def captured_back(side_ix: int, pid: str) -> int:
-        """B19.60: the men of his part the chase felled and took ALIVE, an integer on `scale`: they are not hurt by the field, so they are not cut from his body
-        (`share` is the part's men after the chase, those taken among the felled). 0 where the part took none (every part at `stand.arm: off`), or none is named."""
-        part = part_of(side_ix, pid)
-        return 0 if part is None or not part.captured else round(scale * part.pursuit_loss * part.captured)
 
     # B17.03: the part that broke first on EACH side (`SideOutcome.broke_first`), whichever side lost: `broke_observed` rides it.
     side_broke = tuple(None if side is None else side.broke_first for side in sides)
@@ -835,9 +829,9 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                 p.body = 0
             elif model == "scaled_by_degree":
                 # B17.01: capped as the winner's is, a loss never raises; B17.03: exact integer arithmetic on the body scale
-                # B19.60: the part's own share and the men of it taken alive (`captured_back`), never above the scale: the body is cut by the fight's loss
-                # and the UNcaptured part of the chase's, the captured being persons and cohort members in the victor's custody
-                p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid)) + captured_back(loser_side, pid)) // scale)
+                # B19.60: the part's own share, its men after the fight and the WHOLE chase: the men taken alive leave the body like the men the chase
+                # felled (custody is not wired, so they are the loser's loss and nobody's gain; the count rides the Event as `field:captured`)
+                p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid))) // scale)
             # `none`: the control arm -- body is not written at all.
             rows = list(p.stance or [])
             if winner_faction:

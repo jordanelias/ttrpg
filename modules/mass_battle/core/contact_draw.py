@@ -6,7 +6,7 @@ of one contact per tick (B19.12, MBA-04 step 2: `contact_vector`, the builder) a
 head, the opposed degree and the degree-to-damage table left the melee pair here. Each draw's `z` is keyed `(field, bout, tick, pair, side,
 "contact")` on the field's `Draw` (`contact_z`, A-30), so it takes nothing from the field's stream and a change elsewhere never re-keys
 it. `pursuit_damage` is a pursuing body's attack on a routed army (B19.58: the plain contact draw from the rear, on its own key `pursuit_z`). `_momentum_speed`,
-`_cell_damage_weights` and `_accum_cell_damage` are the helpers only the pair's block calls: they moved with it so this module imports
+`_cell_damage_weights` and `_accum_cell_damage` are the helpers the pair's block calls (`_momentum_speed` is also called by `orchestration._pair_reads`): they moved with it so this module imports
 nothing from `orchestration` (no cycle). A flag or a value read here is read from THIS module's namespace: a test or an instrument that
 flips one (the planted `EXPOSURE_BASE = 0`, MBA §4.2) patches it here."""
 from dataclasses import dataclass, replace
@@ -355,11 +355,12 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
 REARGUARD_PENALTY = 2  # [canonical: §A.12 — "Fast may rearguard at −2D Off"] "−2D" is two skill steps (one die-equivalent a step, the tree's conversion, `resolve_melee_pair`) off the pursuer's felling chance, i.e. a level on the routing unit's draw; read twice below
 
 
-def pursuit_z(bout, tick, faction, slot):
+def pursuit_z(bout, tick, faction, slot, source='exit'):
     """The standard normal of one unit's chase (16_PESSIMIST_MB_rout_has_two_exits step 2): the field's `Draw` key re-mixed with
-    `pursuit|bout|tick|side|unit slot` (`draw.H2`), as `contact_z` keys a contact. One key per purpose (A-30): a rally, a contact or another
-    unit's chase never moves it."""
-    return _draw.seeded(_draw.H2(rngsource.get().key, f"pursuit|{bout}|{tick}|{faction}|{slot}")).normal(0.0, 1.0)
+    `pursuit|source|bout|tick|side|unit slot` (`draw.H2`), as `contact_z` keys a contact. One key per purpose (A-30): a rally, a contact or another
+    unit's chase never moves it. `source` is which chase: 'exit' (the rout's exit, `rout_exits`) or 'chase' (inside the bout, `battle_loop.chase_step`,
+    a `target`), so the two on one tick for one pursuer do not draw one z."""
+    return _draw.seeded(_draw.H2(rngsource.get().key, f"pursuit|{source}|{bout}|{tick}|{faction}|{slot}")).normal(0.0, 1.0)
 
 
 def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False, tick=0, target=None):
@@ -372,7 +373,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
     as in the pair). Its `exposure_a: 0.0` is the fleeing side's answer, none: the pursuer's own draw is not built, so a row that gave it a
     value would be read by nothing (the row is the declaration, as `rearguard` is the cost).
     The defender is the routing army's most numerous unit (its first on a tie) for the vector's arm, armour and skill; `men_d`, the draw's clip,
-    is every man the routing army has left. `z` is `pursuit_z`, keyed on the army's `_bout`, `tick`, side and the pursuer's slot.
+    is every man the routing army has left. `z` is `pursuit_z`, keyed on the army's `_bout`, `tick`, side, the pursuer's slot and which chase it is (exit or in-bout).
     WHO PURSUES is `orchestration.may_pursue`'s (mounted, or the `pursue` instruction), not `Army.speed`: the CALLER asks it (`rout_exits`, the
     multi-unit loop), since this module cannot import `orchestration` (the cycle `test_import_cycle_game_state_npe` counts). THE COST: a body that pursues and is not mounted (the `pursue` instruction on foot) fights at
     `REARGUARD_PENALTY` skill steps off, and so does a pursuit of a side that withdrew in order (`rearguard`); both stack
@@ -402,7 +403,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
     vec = replace(vec, men_d=float(men))
     bout = getattr(pursuer_unit, '_bout', 0)
     slot = next(i for i, u in enumerate(pursuer_unit.units) if u is pursuer_atom)
-    z = pursuit_z(bout, tick, pursuer_unit.faction, slot)
+    z = pursuit_z(bout, tick, pursuer_unit.faction, slot, 'exit' if target is None else 'chase')
     cas = contact_casualties(vec, contact_table, z)
     trace_event('draw', tick=tick, side=pursuer_unit.faction, unit=getattr(pursuer_atom, 'name', None) or f"{pursuer_unit.name}:{slot}", kind='pursuit', band=degree_label(z, 0))
     return cas

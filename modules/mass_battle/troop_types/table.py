@@ -39,7 +39,7 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'deployment', 'formations', 'formation', 'stand', 'armour', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'deployment', 'formations', 'formation', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
@@ -191,13 +191,17 @@ def _check_contact(contact: dict, arms: dict, tiers: set) -> None:
 
 def _check_matchups(rows: list) -> None:
     """Each matchup row names a class, a situation, a `closes` and a `status` of its closed set, and its first tick's four keys; (B19.62) the
-    wildcard class stands on a `pursuit` row only, a `draw` row carries a `close_ob` (a whole number of at least 1) and no other does, and no
+    wildcard class stands on a `pursuit` row only and on both sides of it or neither, `stand` and the four `first_tick` values are numbers (`stand` at
+    least 0), a `draw` row carries a `close_ob` (a whole number of at least 1) and no other does, and no
     `(a, d, situation)` is stated twice."""
     seen = set()
     for i, row in enumerate(rows):
         where = f"matchups[{i}]"
         _columns(where, row, MATCHUP_COLUMNS, MATCHUP_REQUIRED)
         wild = PURSUIT == row['situation']
+        if (row['a'] == WILDCARD) != (row['d'] == WILDCARD):
+            raise TroopFileError(f"{where}: `{WILDCARD}` stands on both sides of a row or on neither (`matchup_row` falls back to `({WILDCARD}, {WILDCARD})` only); "
+                                 f"got a={row['a']!r}, d={row['d']!r}")
         for side in ('a', 'd'):
             if not (wild and row[side] == WILDCARD):
                 _member(where, row[side], MATCHUP_CLASSES, f'class ({side}; `{WILDCARD}` only on a `{PURSUIT}` row)', nullable=False)
@@ -205,6 +209,9 @@ def _check_matchups(rows: list) -> None:
         _member(where, row['closes'], CLOSES, 'closes', nullable=False)
         _member(where, row['status'], STATUSES, 'status', nullable=False)
         _columns(f"{where}.first_tick", row['first_tick'], FIRST_TICK_COLUMNS, FIRST_TICK_COLUMNS)
+        for name, v in (('stand', row['stand']), *((f'first_tick.{k}', row['first_tick'][k]) for k in FIRST_TICK_COLUMNS)):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or (name == 'stand' and v < 0):
+                raise TroopFileError(f"{where}.{name}: a number{' of at least 0' if name == 'stand' else ''} is required; got {v!r}")
         if (row['closes'] == 'draw') != ('close_ob' in row):
             raise TroopFileError(f"{where}: `close_ob` is the obstacle of a `closes: draw` row and of no other (closes {row['closes']!r})")
         if 'close_ob' in row:
@@ -307,6 +314,8 @@ def _check_formations(rows: dict) -> None:
             raise TroopFileError(f"{where}.posts: no post across the centre on rank_line 0 (the first line has nothing to stand on)")
         _columns(f"{where}.default_post", row['default_post'], POST_CLASSES, POST_CLASSES)
         for cls, given in row['default_post'].items():
+            if isinstance(given, list) and not given:
+                raise TroopFileError(f"{where}.default_post.{cls}: an empty list names no post for the class (one post, or a list of at least one, is required)")
             for post in (given if isinstance(given, list) else [given]):
                 _member(f"{where}.default_post.{cls}", post, posts, 'post', nullable=False)
 
@@ -528,11 +537,6 @@ def captured() -> dict:
     block = dict(_data()['captured'])
     block['share'] = dict(block['share'])
     return block
-
-
-def armour() -> dict:
-    """(B19.57) The `armour` block as a deep copy, `{tier: {rally_step}, mounted_rally_step}`."""
-    return copy.deepcopy(_data()['armour'])
 
 
 def rally_step_of(troop_type) -> int:

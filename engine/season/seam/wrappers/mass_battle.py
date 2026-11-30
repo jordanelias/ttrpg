@@ -89,7 +89,7 @@ from . import pool
 from ._entry import entry_for, played_by
 from ._estimate import rng_of, samples_of
 from ..ladder import FIELD_FLAGS, field_degree, field_flags
-from .edge import EDGE, _edge_levels, site_edge_reads, site_net_sigma
+from .edge import EDGE, site_edge_reads, site_net_sigma
 from .sigma import ADVANTAGE_SOURCES, CAPABILITY, OFFICE
 
 _PROVIDER = "mass_battle"
@@ -204,7 +204,7 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
     score = pool.skill_score(w, p, COMMAND)
     seat = w.offices.get(via) if via is not None else None
     level = None if seat is None else seat.modifier
-    reads = site_edge_reads(w, p, FIELD_SITE)
+    reads = site_edge_reads(p, FIELD_SITE)
     office = [] if level is None else ADVANTAGE_SOURCES[OFFICE](fx, {OFFICE: level})[0]
     fed = [(FIELD_SITE, "dice", COMMAND, "each", (p.capability or {}).get(COMMAND), score)]
     fed += [(FIELD_SITE, "edge", key, "each", value, levels_to_net_sigma(*ADVANTAGE_SOURCES[CAPABILITY](fx, {EDGE: ((row, key, value),)})))

@@ -174,7 +174,7 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
 
     commander, commander_post: [27A-3, B19.04] Default None. The army's commander as a typed record and the name of the unit he
     rides with; stored on the Army and read by nothing here (the obedience draw, 27A-4, reads them). A spec's 'officer_record'
-    is forwarded to its Unit the same way."""
+    and 'name' (the unit the post names) are forwarded to its Unit the same way."""
     # [ED-1090] UNIT_CAP is module-level (see its definition above build_unit) so other callers
     # (Army Configuration Mode's UI) read the single source rather than duplicating the literal.
     # isinstance(o, Officer) would be the direct check, but several tests in this package reload
@@ -285,6 +285,7 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
                   'troops', 'concentration', 'orders',
                   'target_condition',  # [ED-IN-0306] was missing from this tuple, so a spec's targeting preference silently vanished (the 'volleys' omission above, again); a Unit field since class-B targeting
                   'width', 'depth', 'distribution',  # [ED-MB-0025/0026] explicit grid + density gradient
+                  'name',  # [27A-4, B19.05] the unit's row name, which `commander_post` names (the obedience draw measures the commander's distance from it)
                   'officer', 'officer_record'):  # [27A-3, B19.04: `officer_record`, the typed record of the officer; `officer` stays the NAME `officers=` counts] [A3, ED-MB-0067 Part A / ED-MB-0073] already validated above this loop;
                   # forwarded the same generic way as every other per-subunit override in this tuple.
             if k in sp:

@@ -1011,7 +1011,7 @@ class CommandRecord:
     `World` (A-25). Absent (`None` on `MassBattleInput.commanders`) is a side with no record, which reads no literal `command`
     integer (D-U1-11g: the 1..7 integer is retired).
       * `person`  -- the person id, for the report only; the module reads nothing by it;
-      * `score`   -- the skill score in `command`, or the untrained score (`pool.py::score`);
+      * `score`   -- the skill score in `command`, or the untrained score (`pool.py::skill_score`, which the builder calls);
       * `addends` -- whole dice from the registered pool addends (practice) (D-U1-01);
       * `levels`  -- signed sigma: the two attribute rows summed (`sigma.py::advantage_sigma`), and the `office` level of the
                      seat the march is made through (D-U1-01; the commander only);
@@ -1078,8 +1078,9 @@ class MassBattleInput:
                        is both sides with no record: the field as it was;
       * `pool_add`  -- B19.02: the obedience draw's pool addend; `0`, the default, is the field as it was;
       * `pool_floor` -- B19.02: the obedience draw's pool floor; `0`, the default, is the field as it was;
-      * `obey_task` -- B19.02: the obedience draw's task; `0.0`, the default, is the field as it was. (No reader yet: the draw
-                       lands with B19.05; the four fields are inert here);
+      * `obey_task` -- B19.02: the obedience draw's task; `0.0`, the default, is the field as it was. (Read: `massbattle` writes it to
+                       `Army.obey_task` (with `obey_pool_add`, `obey_pool_floor`) and `core/contact.py` reads them in `pool_terms`
+                       and the obstacle of the obedience draw, B19.05);
       * `entry_stamina` -- B19.28: `(attacker, defender)`, each side's share of full stamina at the start, in `[0, 1]`. A side's
                        entry is one number (the whole side), or a tuple of numbers, one per unit of that side's army in the order
                        the field builds them (the per-part form, so a later bout can start each unit at what the bout before left
@@ -1125,8 +1126,8 @@ class PartOutcome:
     survivors on the body scale, `round(condition_scale x hp_left / hp_start)`, `0..scale`; `routed` is whether its unit broke.
 
     B19.53 (D-U1-11e): the part's five loss fields, declared HERE and nowhere else (no `pursuit_loss` per side), each at a default
-    that is the field as it was until B19.58 to B19.60 fill it. `fight_loss` is the share of its men lost before it broke or the
-    field ended, `(scale - share) / scale`, written by `massbattle._grade`; `pursuit_loss` is the share lost after it broke;
+    that is the field as it was; B19.58 to B19.60 fill them (all five are filled now). `fight_loss` is the share of its men lost before it
+    broke or the field ended, `(scale - share) / scale - pursuit_loss` (never below 0), written by `massbattle._grade`; `pursuit_loss` is the share lost after it broke;
     `captured` is, of those lost, the share taken alive (the source's `taken`, S-2); `gave_ground` is whether the part gave
     ground; `rallied` is whether a routed part rallied."""
     id: str
