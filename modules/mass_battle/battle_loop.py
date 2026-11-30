@@ -5,6 +5,7 @@ ED-1043 (the mass-battle god-file split): CP-T04-03's stop test (`unit_conceded`
 every `orchestration.run_battle` name resolves there. Nothing imports this module directly: it needs
 `orchestration` loaded, which loads it."""
 from engine.dice_engine import fmath
+from modules.mass_battle.geometry import snap_cell
 from modules.mass_battle.hierarchy.units import unit_conceded
 
 
@@ -174,7 +175,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
                     for orig_r, orig_c, or_r, or_c in op:
                         if _fld:
                             _pr, _pc = _atom._node_pos.get((orig_r, orig_c), (0.0, 0.0))
-                            abs_r = int(round(_pr)); abs_c = int(round(_pc / COL_WIDTH))
+                            abs_r = snap_cell(_pr); abs_c = snap_cell(_pc / COL_WIDTH)
                         else:
                             abs_r = (_atom.starting_position[0] + or_r
                                      + _atom.cell_offsets.get((orig_r,orig_c), 0) * _atom.advance_dir)
@@ -370,11 +371,12 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
                                   phase=current_phase)
         if PER_CELL:
             # Increment 2: mirror the same total casualties onto the per-column grid (keeps sum==hp).
-            # E: ORDERED volley fire concentrates its portion on the target subunit (apply_to_subunit); the
-            # unordered remainder spreads as before. Same totals -> sum==hp preserved; with no ordered fire
-            # (the default) this is byte-exact-identical to the prior two distribute_casualties calls.
-            _ord_a = vol.get("ordered_a", [])
-            _ord_b = vol.get("ordered_b", [])
+            # [B19.51] EVERY volley draw is drawn on one target atom (`best_target`, the nearest in range, or the ordered one), so
+            # its men fall on THAT atom (apply_to_subunit) and nowhere else: the army-wide spread is gone, a screen takes the
+            # arrows it stands in front of. Same totals -> sum==hp preserved; `distribute_casualties` below carries the melee
+            # and whatever part of `loss` no draw landed (none: the two sums are the same floats).
+            _ord_a = vol.get("landed_a", [])
+            _ord_b = vol.get("landed_b", [])
             _ord_a_tot = sum(_d for _su, _d in _ord_a)
             _ord_b_tot = sum(_d for _su, _d in _ord_b)
             # [ED-MB-0040] MELEE casualties land CELLWISE (per-cell facing weights from the resolver) when

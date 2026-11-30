@@ -193,3 +193,31 @@ def test_heavier_armour_loses_fewer_men(monkeypatch):
     assert checked >= 4 * n
     assert means[0] > 0.0, f'the defender lost nobody without armour: no field was fought ({means})'
     assert means[0] > means[1] > means[2] > means[3], f'armour not monotone through resolve_field: {means}'
+
+
+def _seat_losses(n, key):
+    """Over `n` weight-1 mirror fields through `resolve_field` (the same two headcount sides, seed `s` shared): the men each seat lost on the
+    body scale, summed, and how often each seat routed. Seat A is `attacker`, seat B is `defender`."""
+    import dataclasses
+    from engine.dice_engine import draw
+    from modules.mass_battle.massbattle import resolve_field
+    inp = dataclasses.replace(_MIRROR, weights=((1.0,), (1.0,)))
+    scale, lost_a, lost_b, rout_a, rout_b = inp.condition_scale, 0, 0, 0, 0
+    for seed in range(n):
+        out = resolve_field(inp, draw.seeded(draw.H2(key, seed)))
+        lost_a += scale - out.attacker.share
+        lost_b += scale - out.defender.share
+        rout_a += out.attacker.routed
+        rout_b += out.defender.routed
+    return lost_a, lost_b, rout_a, rout_b
+
+
+def test_a_weight_one_mirror_costs_both_seats_alike():
+    """Game-state, lane mass_battle, ~10 s. Two equal sides through `resolve_field` fight a fair field: over 60 fields the second seat loses
+    within 10% of what the first does. The bug it excludes: the two lines sit on half-cell rows (BATTLEFIELD_SIZE 387), a bare `int(round(x))`
+    snaps them by the sign of float noise (the same sign on both sides), and the mirror's contact cells, engaged men and exposure stop being
+    mirror images; the second seat then lost ~20% more men and routed 2-4x as often. Falsifier: `geometry.SNAP_DECIMALS` raised to 12 (the
+    noise is back) puts the ratio at 1.2 and the test red. Control: routs are counted, so the fields were fought to a result."""
+    lost_a, lost_b, rout_a, rout_b = _seat_losses(60, 'test_mirror_seat_bias')
+    assert lost_a > 0 and rout_a + rout_b > 0, f'no field was fought to a loss ({lost_a}, {lost_b}, {rout_a}, {rout_b})'
+    assert 0.9 <= lost_b / lost_a <= 1.1, f'the second seat lost {lost_b} men to the first seat\'s {lost_a} (routed {rout_b} v {rout_a})'

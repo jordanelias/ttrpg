@@ -874,9 +874,9 @@ class Unit:
             for orig_r, orig_c, or_r, or_c in _oriented(self):
                 r, c = self._node_pos.get((orig_r, orig_c), (0.0, 0.0))
                 if FIELD_MOVEMENT:
-                    abs_r, abs_c = int(round(r)), int(round(c / COL_WIDTH))   # field-ON: rank-snapped row, file-binned column (== _node_cells)
+                    abs_r, abs_c = snap_cell(r), snap_cell(c / COL_WIDTH)   # field-ON: rank-snapped row, file-binned column (== _node_cells)
                 else:
-                    abs_r, abs_c = int(round(r)), int(round(c))               # node-cohesion, field-off: exact prior snap
+                    abs_r, abs_c = snap_cell(r), snap_cell(c)               # node-cohesion, field-off: exact prior snap
                 yield (orig_r, orig_c), (abs_r, abs_c), self.cell_troops.get((orig_r, orig_c), 0.0)
             return
         for orig_r, orig_c, or_r, or_c in _oriented(self):
@@ -1050,9 +1050,9 @@ inert today.
         for orig_r, orig_c, _o_r, _o_c in _oriented(self):
             r, c = self._node_pos.get((orig_r, orig_c), (0.0, 0.0))
             if FIELD_MOVEMENT:
-                out.append((int(round(r)), int(round(c / COL_WIDTH))))  # field-ON: rank-snapped row, file-binned column
+                out.append((snap_cell(r), snap_cell(c / COL_WIDTH)))  # field-ON: rank-snapped row, file-binned column
             else:
-                out.append((int(round(r)), int(round(c))))  # OFF: exact prior snap
+                out.append((snap_cell(r), snap_cell(c)))  # OFF: exact prior snap
         return out
 
     def _route_speed_budget(self):
@@ -1693,7 +1693,7 @@ inert today.
             if not toi_deferred and enemy_cells:
                 # [migration P, unchanged] OFF = verbatim int(round) grid-membership probe; ON (no float
                 # data supplied) = file-binned probe matching the file-indexed enemy cells() keys.
-                _probe = (int(round(nr)), int(round(nc / COL_WIDTH))) if FIELD_MOVEMENT else (int(round(nr)), int(round(nc)))
+                _probe = (snap_cell(nr), snap_cell(nc / COL_WIDTH)) if FIELD_MOVEMENT else (snap_cell(nr), snap_cell(nc))
                 if _probe in enemy_cells:
                     nr, nc = cr, cc   # blocked: an enemy holds this cell -> hold (no pass-through; front dents); cohesion retries next tick
             self.cell_last_speed[cid] = step

@@ -140,14 +140,14 @@ def volley_phase(unit_a, unit_b, tick=0):
         """Pick nearest in-range target atom and draw the men its volley fells there (the module docstring's model); `side` is the shooting
         army's place in the call ('A' or 'B'), part of the draw's key."""
         if shooter_atom.unit_type != "ranged":
-            return 0, None, False
+            return 0, None
         # [DG-2 §2.3/2.5, Jordan-ruled "build it now" 2026-07-08] "No volleying while yielding" --
         # a body actively repositioning doesn't also fire, matching the existing 'kite' precedent.
         # `yield_active` is already melee-only-gated, so this only ever fires for a ranged atom in
         # the (currently unreachable, by construction) case its unit_type somehow flips mid-battle;
         # kept for defence-in-depth, not because it's expected to trigger today.
         if shooter_atom.yield_active:
-            return 0, None, False
+            return 0, None
         # [A6, ED-MB-0067 Part A -- squad-engagement synthesis, "Missile ammunition and resupply"]
         # Ammunition: a subunit out of volleys stops contributing missile output entirely -- there
         # is no melee-fallback concept for a 'ranged' unit_type in this sim (confirmed by grep for a
@@ -157,7 +157,7 @@ def volley_phase(unit_a, unit_b, tick=0):
         # (MB_CLOSE_RANKS=1) or stop being metered (MB_CLOSE_RANKS=0) -- see percell._ColBlock's own note and
         # Unit.volleys' own note.
         if MB_AMMO_ENABLED and shooter_atom.eff_volleys <= 0:
-            return 0, None, False
+            return 0, None
         target_atoms = target_unit.units
         # [B19.21] The shooter's reach is its own arm's `range` (`references/troops.yaml: arms.<key>.range`), no longer one band for every arm.
         least, greatest = volley_range(shooter_atom.troop_type)
@@ -178,11 +178,9 @@ def volley_phase(unit_a, unit_b, tick=0):
                     _ordered = min(_cand, key=lambda t: sum(t.cell_troops.values()) if t.cell_troops else 0)
         best_target = None
         best_dist = float('inf')
-        was_ordered = False
         if _ordered is not None and least <= _atom_distance(shooter_atom, _ordered) <= greatest:
             best_target = _ordered
             best_dist = _atom_distance(shooter_atom, _ordered)
-            was_ordered = True
         else:
             for t in target_atoms:
                 d = _atom_distance(shooter_atom, t)
@@ -190,7 +188,7 @@ def volley_phase(unit_a, unit_b, tick=0):
                     best_dist = d
                     best_target = t
         if best_target is None:
-            return 0, None, False
+            return 0, None
         # THE MODEL (B19.51, MBA §3.1): the band from the distance as a share of the arm's maximum, the hits from the body's men and its arm's
         # seeds, the felling chance from the target's own armour tier and whether it is mounted (`contact_draw.fighter`, the one reading of
         # a body's armour), and one draw on the volley's own key. The shooter's men are its live men (`cur_troops`), the clip the target's.
@@ -210,24 +208,22 @@ def volley_phase(unit_a, unit_b, tick=0):
             shooter_atom.drain_volleys(1)
         trace_event('volley', shooter=getattr(shooter_unit, 'name', '?'), d=best_dist, band=band, mu=round(mu, 3), var=round(var, 3),
                     z=round(z, 3), dens=round(dens, 3), loss=round(out, 2))
-        return out, best_target, was_ordered
+        return out, best_target
 
-    ordered_a = []
-    ordered_b = []
+    landed_a = []   # (target atom, men felled): every draw lands on the atom it was drawn on (`best_target`), not on the army
+    landed_b = []
     for atom in unit_a.units:
-        dmg, tgt, was_ordered = fire(atom, unit_a, unit_b, 'A')
+        dmg, tgt = fire(atom, unit_a, unit_b, 'A')
         if tgt is not None:
             loss_b += dmg
             shots += 1
-            if was_ordered:
-                ordered_b.append((tgt, dmg))
+            landed_b.append((tgt, dmg))
     for atom in unit_b.units:
-        dmg, tgt, was_ordered = fire(atom, unit_b, unit_a, 'B')
+        dmg, tgt = fire(atom, unit_b, unit_a, 'B')
         if tgt is not None:
             loss_a += dmg
             shots += 1
-            if was_ordered:
-                ordered_a.append((tgt, dmg))
+            landed_a.append((tgt, dmg))
 
     return {"loss_a": loss_a, "loss_b": loss_b, "shots": shots,
-            "ordered_a": ordered_a, "ordered_b": ordered_b}
+            "landed_a": landed_a, "landed_b": landed_b}

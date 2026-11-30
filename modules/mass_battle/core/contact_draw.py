@@ -21,7 +21,7 @@ from modules.mass_battle.core import contact_table  # the measured felling chanc
 from modules.mass_battle.core.attrition import engaged_files
 from modules.mass_battle.core.exchange import _pair_troops
 from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_piercing
-from modules.mass_battle.geometry import _oriented, _oriented_abs_map
+from modules.mass_battle.geometry import _oriented, _oriented_abs_map, snap_cell
 from modules.mass_battle.hierarchy.units import COL_WIDTH
 from modules.mass_battle.percell import _defender_depth, column_stamina_share
 from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
@@ -68,7 +68,7 @@ def _momentum_speed(atom, contact_abs_cells):
                 _pr, _pc = atom._node_pos.get((orig_r, orig_c), (0.0, 0.0))
                 # [migration H] file-bin the column on ON so comp matches the file-binned cells()/contact
                 # cells; OFF = verbatim int(round). FIELD_MOVEMENT/COL_WIDTH via units star-import.
-                comp_r, comp_c = (int(round(_pr)), int(round(_pc / COL_WIDTH))) if FIELD_MOVEMENT else (int(round(_pr)), int(round(_pc)))
+                comp_r, comp_c = (snap_cell(_pr), snap_cell(_pc / COL_WIDTH)) if FIELD_MOVEMENT else (snap_cell(_pr), snap_cell(_pc))
             if (comp_r, comp_c) == (abs_r, abs_c):
                 speeds.append(atom.cell_last_speed.get((orig_r, orig_c), 0))
                 break

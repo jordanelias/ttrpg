@@ -483,7 +483,7 @@ def resolve_cross_side_contention(unit_a, unit_b):
                     # co-location on the SAME file-cell grid as cells()/find_contacts (the ratified
                     # 'contested grid cell = unit of contested ground' model), not raw-float equality
                     # (which almost never coincides). OFF = verbatim int(round). Toggles at call time.
-                    ar, ac = (int(round(_pr)), int(round(_pc / _u.COL_WIDTH))) if _u.FIELD_MOVEMENT else (int(round(_pr)), int(round(_pc)))
+                    ar, ac = (snap_cell(_pr), snap_cell(_pc / _u.COL_WIDTH)) if _u.FIELD_MOVEMENT else (snap_cell(_pr), snap_cell(_pc))
                 # Contention speed: only counts if cell moved this turn
                 speed = (su.cell_last_speed.get((orig_r, orig_c), 0)
                          if (orig_r, orig_c) in su._moved_this_turn
@@ -579,7 +579,7 @@ def _find_contacts_standoff(unit_a, unit_b):
     """[Stage A] FIELD_MOVEMENT ON: contact fires at the same standoff() radius the halt uses, on true
     floats (cells_float(), no snapping) -- so contact and halt never drift out of sync. Returned
     a_cells/b_cells are snapped to the same (rank, file) convention _node_advance/orchestration.py
-    already use for halted_cells matching (int(round(r)), int(round(c/COL_WIDTH))) -- only the contact
+    already use for halted_cells matching (snap_cell(r), snap_cell(c/COL_WIDTH)) -- only the contact
     PREDICATE is continuous; the reported cell identities stay on the existing snap convention."""
     pairs = []
     # Each cell is a circular body (CellBody) whose weapon reach extends its FRONT along its own heading; contact
@@ -615,9 +615,9 @@ def _find_contacts_standoff(unit_a, unit_b):
                     if (ar - br) * (ar - br) + (ac - bc) * (ac - bc) >= _lim * _lim:
                         continue
                     if reach_reaches(body_a, body_b):
-                        contact_cells_a.add((int(round(ar)), int(round(ac / _u.COL_WIDTH))))
-                        contact_cells_b.add((int(round(br)), int(round(bc / _u.COL_WIDTH))))
-                        contact_cols.add(round(((ac + bc) / 2.0) / _u.COL_WIDTH))
+                        contact_cells_a.add((snap_cell(ar), snap_cell(ac / _u.COL_WIDTH)))
+                        contact_cells_b.add((snap_cell(br), snap_cell(bc / _u.COL_WIDTH)))
+                        contact_cols.add(snap_cell(((ac + bc) / 2.0) / _u.COL_WIDTH))
                         if ia not in seen_a:
                             seen_a.add(ia); eng_bodies_a.append(body_a)
                         if ib not in seen_b:
@@ -637,7 +637,7 @@ def _find_contacts_standoff(unit_a, unit_b):
 
 
 def _find_contacts_field(unit_a, unit_b):
-    """FIELD_CONTACT ON: contact on the promoted floats. Each atom's cells_float() is snapped to int(round())
+    """FIELD_CONTACT ON: contact on the promoted floats. Each atom's cells_float() is snapped by snap_cell()
     here (NOT pre-snapped at cells()), then the SAME append-per-adjacent-pair Chebyshev<=1 loop runs on the
     snapped cells — so the contacting SET reconstruction is identical IN KIND to the OFF path. ca_snap/cb_snap
     are SETS (matching OFF's set(a.cells()) dedup) so round-colliding float cells do not multiply-count.
@@ -649,10 +649,10 @@ def _find_contacts_field(unit_a, unit_b):
     bf = {id(b): b.cells_float() for b in unit_b.units}
     for atom_a in unit_a.units:
         fa = af[id(atom_a)]
-        ca_snap = set((int(round(r)), int(round(c))) for (r, c) in fa)
+        ca_snap = set((snap_cell(r), snap_cell(c)) for (r, c) in fa)
         for atom_b in unit_b.units:
             fb = bf[id(atom_b)]
-            cb_snap = set((int(round(r)), int(round(c))) for (r, c) in fb)
+            cb_snap = set((snap_cell(r), snap_cell(c)) for (r, c) in fb)
             contact_cells_a, contact_cells_b, contact_cols = [], [], set()
             for (ra, c) in ca_snap:
                 for (rb, cb_) in cb_snap:
@@ -660,7 +660,7 @@ def _find_contacts_field(unit_a, unit_b):
                         contact_cells_a.append((ra, c))
                         contact_cells_b.append((rb, cb_))
                         if _u.FIELD_MOVEMENT:
-                            contact_cols.add(round(((c + cb_) / 2.0) / _u.COL_WIDTH))  # file index of the meeting column
+                            contact_cols.add(snap_cell(((c + cb_) / 2.0) / _u.COL_WIDTH))  # file index of the meeting column
                         else:
                             contact_cols.add((c + cb_) // 2)
             if contact_cols:
