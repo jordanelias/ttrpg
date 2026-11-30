@@ -135,8 +135,8 @@ lanes:
         added: 9
         behaviour: "the contact draw is a function of the contact vector alone: its mean equals mu wherever mu is 5 or more, the clip bias below 5 is never negative, each contact's draw is keyed on its own and takes nothing from the field's stream, depth enters only through support and endurance, heavier armour loses fewer men, a weight-one mirror costs both seats alike; the rear takes twice the front's damage with the body held fixed; at the shipped deployment the support-rank cap never binds a 3000-troop line (test_mass_battle_contact_draw.py, test_octagon_damage.py, test_mass_battle_support_rank_cap.py)"
       - batch: B19-mb-field-calibration
-        added: 6
-        behaviour: "volleys by the arm's range and the target's armour: bows shoot before contact and a body in contact does not volley, a javelin reaches six cells and a bow past seven, casualties per volley fall with the distance band and with the target's armour tier, and a horse takes more per hit than unarmoured foot (test_mass_battle_ammo.py)"
+        added: 7
+        behaviour: "volleys by the arm's range and the target's armour: bows shoot before contact and a body in contact does not volley, a javelin reaches six cells and a bow past seven, casualties per volley fall with the distance band and with the target's armour tier, and a horse takes more per hit than unarmoured foot (test_mass_battle_ammo.py), and a wiped target atom takes no further volley, which land on the next body in range"
       - batch: B19-mb-field-calibration
         added: 4
         behaviour: "the charge by matchup row: a horse wins more fields against unbraced foot than braced pole foot, a braced pike block beats a frontal charge more often than not and unbraced pike does not, a pike block under bows loses fewer men with a horse screen, and only shock horse draws the will check into a set wall (test_mass_battle_matchups.py)"

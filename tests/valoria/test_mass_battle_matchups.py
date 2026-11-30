@@ -226,6 +226,26 @@ def test_t6c_a_horse_screen_helps_a_pike_block_under_bows():
 
 
 
+def test_a_wiped_screen_no_longer_takes_the_arrows():
+    """Game-state, lane mass_battle, ~2 s. Archers shoot a small horse screen with a pike block behind it: once the screen is wiped its atom is
+    no target, so the volleys that follow land on the block (before the close fix a dead atom stayed the nearest target and the block lost
+    nothing for the rest of the field). Falsifier: the block loses none of its men over 18 ticks."""
+    from modules.mass_battle.hierarchy.units import Army, Unit
+    from modules.mass_battle.orchestration import run_battle
+    lost = []
+    for seed in range(3):
+        sh = Unit.of_type('archers', 'Line', 2, (60, 12), troops=300, width=6, depth=2, advance_dir=1, stance='hold', unit_type='ranged')
+        screen = Unit.of_type('cavalry', 'Line', 2, (72, 12), troops=30, width=3, depth=2, advance_dir=-1, stance='hold', unit_type='melee')
+        block = Unit.of_type('pike', 'Line', 2, (85, 12), troops=300, width=6, depth=2, advance_dir=-1, stance='hold', unit_type='melee')
+        ua = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[sh], dr=1)
+        ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[screen, block], dr=1)
+        with rngsource.using(_draw.seeded(_draw.H2('p5dead', seed))):
+            run_battle(ua, ub, max_ticks=18)
+        assert screen.cur_troops <= 0 or sum(a.cur_troops for a in screen.units) <= 0, 'the control: the screen was wiped'
+        lost.append(300 - block.cur_troops)
+    assert max(lost) > 1.0, f'the block lost {lost}: the dead screen still takes the volleys'
+
+
 def test_only_shock_horse_draws_the_will_check_into_a_set_wall():
     """Game-state, lane mass_battle, ~5 s. Light cavalry (mounted, `charge` 0) meets a braced pike wall frontally: the matchup table has no
     row for the pair (no `horse_light` row), so it draws no will check to close (`close` draws) and has no first-tick impact; the same wall met

@@ -1298,7 +1298,7 @@ def captured_exits(unit_a, unit_b, chasing, tick):
     since the last such draw (`pursuit_lost` above what it had seen), `captured_share` of those men are taken alive, and the unit's `captured_men` takes
     them (`massbattle` reads it into `PartOutcome.captured`). Per pursued unit, the pursuer being the one that chased it inside the bout (`chasing`'s entry for it) or,
     for the rout's chase, the army's first unit that `may_pursue` and stands; no such pursuer, no draw. Behind `STAND['arm']`: at `off` nothing runs and
-    nothing is captured. The men felled stay in `pursuit_lost`: the share of them captured is what `_eff_march` does not cut from a body."""
+    nothing is captured. The men felled stay in `pursuit_lost`; the captured among them still leave the loser's body (custody is not wired), and the count rides the band's Event."""
     if STAND['arm'] != 'on':
         return
     for routed, winner in ((unit_a, unit_b), (unit_b, unit_a)):

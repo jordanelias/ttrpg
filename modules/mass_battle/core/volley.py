@@ -172,17 +172,19 @@ def volley_phase(unit_a, unit_b, tick=0):
             if _oti is not None and _oti < len(target_atoms):
                 _ordered = target_atoms[_oti]
             elif getattr(shooter_atom, 'target_condition', None) == 'weakest':
-                _cand = [t for t in target_atoms
-                         if least <= _atom_distance(shooter_atom, t) <= greatest]
+                _cand = [t for t in target_atoms if t.cur_troops > 0
+                         and least <= _atom_distance(shooter_atom, t) <= greatest]
                 if _cand:
                     _ordered = min(_cand, key=lambda t: sum(t.cell_troops.values()) if t.cell_troops else 0)
         best_target = None
         best_dist = float('inf')
-        if _ordered is not None and least <= _atom_distance(shooter_atom, _ordered) <= greatest:
+        if _ordered is not None and _ordered.cur_troops > 0 and least <= _atom_distance(shooter_atom, _ordered) <= greatest:
             best_target = _ordered
             best_dist = _atom_distance(shooter_atom, _ordered)
         else:
             for t in target_atoms:
+                if t.cur_troops <= 0:
+                    continue   # a wiped atom is no target: the volley goes to the next in range (it lands on its atom, not the army)
                 d = _atom_distance(shooter_atom, t)
                 if least <= d <= greatest and d < best_dist:
                     best_dist = d
