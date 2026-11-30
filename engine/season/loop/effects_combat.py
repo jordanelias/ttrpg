@@ -315,6 +315,25 @@ def broke_observed(pid: str, broke: "str | None") -> tuple:
     return (Observation(pid, BROKE_STEM, True),) if pid == broke else ()
 
 
+RALLIED_STEM, PURSUIT_LOSS_STEM, CAPTURED_STEM = "field:rallied", "field:pursuit_loss", "field:captured"
+
+
+def field_observed(pid: str, part: "object | None", scale: int) -> tuple:
+    """B19.60 (`16_PESSIMIST_MB_rout_has_two_exits` step 5, D-U1-06): the values of the part `pid` is, as Observations on the field's band Event --
+    `(pid, "field:rallied", True)` where the part rallied, `(pid, "field:pursuit_loss", n)` where a chase felled men and `(pid, "field:captured", n)` where some of them were
+    taken alive, `n` a count of men on the body scale (`round(scale x pursuit_loss)`, and of that `x captured`) -- each only for a value that is not the default, `()` for a
+    part the side does not name (the `side` arm). Named predicates, NOT members of `rosters.yaml: observation_terms` (`epistemic.Seen`'s field list; `BROKE_STEM`'s precedent).
+    The count of the captured is all a cohort's captured has until SE has a place for prisoners. [ASSUMPTION; medium; Jordan to correct; basis: `27_MB_C`'s `draw:<kind>`
+    form for the same channel, and the names are the item's; revert: the three Observations]"""
+    if part is None:
+        return ()
+    felled = round(scale * part.pursuit_loss)
+    taken = round(scale * part.pursuit_loss * part.captured)
+    return ((Observation(pid, RALLIED_STEM, True),) if part.rallied else ()) \
+        + ((Observation(pid, PURSUIT_LOSS_STEM, felled),) if felled > 0 else ()) \
+        + ((Observation(pid, CAPTURED_STEM, taken),) if taken > 0 else ())
+
+
 FELL_TO_STEM = "fell_to"
 
 
@@ -647,7 +666,14 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     ⚠ v9 IN-52 (the levy-to-field feed, [ASSUMPTION LF-3]): on `Won` and `Lost` each side's treasury is
     debited by what its field ate (`_ration_debits`, the provider's `provision` key), after the casualties
     and the arrival. The treasuries are NOT re-derived here: they are what the provider bounded the troops
-    by, and the debit must land on the store that was read. Empty while `field_provisioning` is off."""
+    by, and the debit must land on the store that was read. Empty while `field_provisioning` is off.
+
+    ⚠ B19.60 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 4, "what the season writes"): a loser's body is cut by his part's `share` (its men after the
+    fight and the whole chase), so the men the chase TOOK ALIVE leave his body as the men it felled do: custody is NOT WIRED, and until it is they are lost to the
+    loser and gained by nobody. The loser's Subject carries the part's `field:rallied`, `field:pursuit_loss` and `field:captured` (`field_observed`: the cohort's
+    captured count, all it has until SE has a place for prisoners). At `stand.arm: off` `captured` is 0 in every part and the write is as it was. NOT WIRED: named
+    persons' custody (`capture` under its `war` context): `march`'s write row (`verb_table.yaml`) opens no `detain` edge and names no `person.captured`, so no
+    person arrives in custody here; and `total`, the control arm, still zeroes every loser."""
     if res is None or not isinstance(res.result, dict):
         raise Unspecified(
             f"`march` on {_operand(a, 'subject')!r} was folded with no result to read a "
@@ -708,6 +734,10 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         one share for everyone, as it was."""
         side = sides[side_ix]
         return next((part.share for part in side.parts if part.id == pid), side.share)
+
+    def part_of(side_ix: int, pid: str):
+        """B19.60: the part of side `side_ix` that names `pid`, or None (the `side` arm names none)."""
+        return next((part for part in sides[side_ix].parts if part.id == pid), None)
 
     # B17.03: the part that broke first on EACH side (`SideOutcome.broke_first`), whichever side lost: `broke_observed` rides it.
     side_broke = tuple(None if side is None else side.broke_first for side in sides)
@@ -799,6 +829,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                 p.body = 0
             elif model == "scaled_by_degree":
                 # B17.01: capped as the winner's is, a loss never raises; B17.03: exact integer arithmetic on the body scale
+                # B19.60: the part's own share, its men after the fight and the WHOLE chase: the men taken alive leave the body like the men the chase
+                # felled (custody is not wired, so they are the loser's loss and nobody's gain; the count rides the Event as `field:captured`)
                 p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid))) // scale)
             # `none`: the control arm -- body is not written at all.
             rows = list(p.stance or [])
@@ -831,7 +863,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         s for pid in touched
         for s in (death_subjects(w, pid, loser_earns, fields=fields) if dies
                   else (Subject.entity("persons", pid, earns=loser_earns, fields=fields,
-                                       observed=broke_observed(pid, side_broke[loser_side])),)))
+                                       observed=broke_observed(pid, side_broke[loser_side])
+                                       + (field_observed(pid, part_of(loser_side, pid), scale) if sides[loser_side] is not None else ())),)))
     # CR-24: a winner who also moves is ONE Subject -- the mover's, whole-entity -- so only a winner who stays is named
     # here, by `body` alone (the field he is written by); under `total` a dying winner is named by his death.
     movers_set = set(movers)

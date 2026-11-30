@@ -1,7 +1,7 @@
 """modules.mass_battle.hierarchy.units — Unit and Army dataclasses (the army/unit hierarchy).
 Stage-1 behaviour-frozen extract from orchestration.py. The DATA model + the per-object geometry/
 movement/state methods. Depends only on LOWER layers — config, geometry (_oriented/footprint_for/
-cell_speed/octagon), core.exchange (derive_command/_stamina_pool_penalty/subunit_combat_pool),
+cell_speed/octagon), core.exchange (clamp_command),
 troop_types.registry (stats_for), percell (build_column_grid) — and never imports orchestration
 (no cycle). Re-imported by orchestration via star-import so every Unit(...)/Army(...) call site
 is unchanged. [canonical: mass_battle_v30.md §A.3b/§A.4; derived_stats unit composition]"""
@@ -14,6 +14,7 @@ from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
 from modules.mass_battle.core.exchange import *
 from modules.mass_battle.troop_types.registry import *
+from modules.mass_battle.troop_types.table import volley_range, volleys_of   # [B19.21] a body's volley reach and stock are its arm's columns
 from modules.mass_battle.percell import *
 from modules.mass_battle.resolution import *
 
@@ -78,8 +79,8 @@ ROLE_INSTRUCTION_PRIMITIVES = {
                       "(reach_for < MB_KITE_STANDOFF): it would hover and never strike."),
     'screen':  (None, "the screening primitive is escort mode, which needs a named friendly to screen; "
                       "the keyword names none, and yield (the other candidate) flees from tick 0."),
-    'pursue':  (None, "pursuit is gated by speed, not instruction (orchestration.pursuit_damage: Fast "
-                      "victors always pursue, others never can, mass_battle_v30 §A.12); nothing to select."),
+    # B19.56 -- the PURSUIT primitive: who may chase the broken is read from the troop registry, or this keyword
+    'pursue':  ('pursuit', 'orchestration.may_pursue'),
     'volley':  (None, "redundant: volley fire is gated by unit_type == 'ranged' and ammunition; every "
                       "VolleyLine troop type is already ranged. VolleyLine carries no 'hold': that stance "
                       "freezes archers (STANCE_SPEED_MOD['hold'] = -99) and braces them against shock."),
@@ -99,7 +100,7 @@ def unit_lures(unit):
                                         for k in getattr(a, 'instructions', ()))
 
 
-__all__ = ['Unit', 'Army', 'Order', 'Officer', 'clamp_command', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'CONTACT_REACH', 'COL_WIDTH',
+__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'command_span', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'CONTACT_REACH', 'COL_WIDTH',
            'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT',
            'MB_ROLE_INSTRUCTIONS', 'ROLE_INSTRUCTION_PRIMITIVES', 'unit_lures',
            'CELL_RADIUS', 'standoff_from_reach', 'standoff', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
@@ -241,6 +242,8 @@ _ORDER_SAFE_FIELDS = frozenset({
     # PP-256's Feigned Retreat is an Army-wide tactic, per `Army.feigned`'s own declaration, not a
     # per-subunit one). Listed here for the same construction-time-validation reason as `fire_signal`.
     'feign_retreat',
+    # [B19.60] `captured` is a real unit attribute: `0` is the standing order "no prisoners" (the unit as a pursuer takes none alive). Only 0 is admitted (see `Order.__post_init__`).
+    'captured',
 })
 
 # Recognized trigger prefixes -- validated eagerly at construction so a
@@ -248,7 +251,7 @@ _ORDER_SAFE_FIELDS = frozenset({
 # for the rest of the battle (the two failure modes -- "malformed trigger" and "condition legitimately
 # never met" -- are otherwise behaviourally indistinguishable to a caller; a condition that's correctly
 # never satisfied SHOULD stay pending forever, that's by design, but a typo should not get that far).
-_ORDER_TRIGGER_KINDS = ('immediate', 'tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')
+_ORDER_TRIGGER_KINDS = ('immediate', 'enemy_broken', 'tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')   # `enemy_broken` (B19.59) carries no payload
 
 
 @dataclass
@@ -275,7 +278,7 @@ class Order:
     waypoint_ref: Optional[object] = field(default=None, repr=False)  # only consulted for 'ally_at:D'
 
     def __post_init__(self):
-        if self.trigger != 'immediate' and not self.trigger.startswith(('tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')):
+        if self.trigger not in ('immediate', 'enemy_broken') and not self.trigger.startswith(('tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')):
             raise ValueError(f"Order.trigger {self.trigger!r} unrecognized; expected one of {_ORDER_TRIGGER_KINDS}")
         # [A4, ED-MB-0067 Part A] 'signal:NAME' carries a NAME, not a number -- validated separately,
         # outside the numeric-payload loop immediately below (which would otherwise try float(NAME)
@@ -314,6 +317,9 @@ class Order:
             _fs = self.behavior['fire_signal']
             if not isinstance(_fs, str) or not _fs:
                 raise ValueError(f"Order.behavior['fire_signal'] must be a non-empty string name, got {_fs!r}")
+        # [B19.60] `captured`'s one value is 0 ("no prisoners"); any other is refused at construction, not read as a share.
+        if 'captured' in self.behavior and (isinstance(self.behavior['captured'], bool) or self.behavior['captured'] != 0):
+            raise ValueError(f"Order.behavior['captured'] must be 0 (no prisoners), got {self.behavior['captured']!r}")
         # `route`'s waypoints must each be a 2-tuple/2-list of numbers, validated eagerly for the same reason:
         # `{'route': (30, 20)}` (a single coordinate pair, not wrapped in an outer tuple) unpacks as two
         # waypoints `30` and `20` and would crash inside _clamp_route_to_budget on the tick the order fires
@@ -402,14 +408,8 @@ class Unit:
     morale: Optional[int] = None
     morale_start: Optional[int] = None
     dr: Optional[int] = None
-    # Per-subunit stamina (Jordan directive): a subunit drains and rests its OWN stamina; None INHERITS
-    # the parent Army (single-subunit / homogeneous units stay byte-exact via eff_stamina -> unit.stamina).
-    # An engaged subunit drains; a reserve subunit stays fresh -> line relief / depth-as-reserve becomes
-    # mechanically real (triplex-acies line relief; Clausewitz reserves).
-    stamina: Optional[float] = None
-    stamina_max: Optional[float] = None
-    # [A6, ED-MB-0067 Part A -- "Missile ammunition and resupply"] Per-subunit volley count, mirroring
-    # `stamina` immediately above EXACTLY: None INHERITS the parent Army's own pool (single-subunit units
+    # [A6, ED-MB-0067 Part A -- "Missile ammunition and resupply"] Per-subunit volley count:
+    # None INHERITS the parent Army's own pool (single-subunit units
     # stay byte-exact via eff_volleys -> unit.volleys), an explicit value gives a subunit its OWN
     # independent pool. Ammo belongs to the shooter, not to a column other units pass through (a column
     # position is shared across whatever units currently occupy it, so ammo tracked there could
@@ -435,6 +435,10 @@ class Unit:
     # entry -- ordering a too-disordered subunit to yield is simply a no-op, not a special case.
     yielding: bool = False
     conceded: bool = False    # CP-T04-03: set ONLY by a `retreat_at` order's behaviour dict (see `unit_conceded`, end of file)
+    gave_ground: bool = False   # [B19.54] set ONLY by `orchestration.stand_apply` on a `gives_ground` stand draw; read by `massbattle` into `PartOutcome.gave_ground`
+    pursuit_lost: float = 0.0   # [B19.58] the men this unit lost to a chase after its army routed; set ONLY by `orchestration.rout_exits`; read by `massbattle` into `PartOutcome.pursuit_loss`
+    captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive (the draw's share of them); set ONLY by `orchestration.captured_exits`; read by `massbattle` into `PartOutcome.captured`
+    captured: Optional[float] = None   # [B19.60] set ONLY by an order's `captured: 0` ("no prisoners"): this unit, as a pursuer, takes none alive (`captured_exits`); None is the troop file's share
     # [ED-MB-0024, DG-2 §2.4 pocket exit] Set live during the yield movement pass when rearward motion is
     # structurally blocked (map edge in the flee direction, or an enemy has gotten behind into the retreat
     # path). While pocketed, yielding converts to a HOLD with the combat malus REMOVED (Cannae's pinned-
@@ -445,6 +449,18 @@ class Unit:
     # never executes for any existing Unit (byte-exact).
     orders: Tuple[Order, ...] = ()
     _order_idx: int = 0
+    # [27A-3, B19.04] The tick a late-carried order falls due (`check_orders`, 27A-4); declared beside `_order_idx` with the same
+    # default; unlike `_order_idx` (the queue's place, kept across bouts) it is a tick of one bout, so `orchestration.between_turn_recovery`
+    # (the lull) resets it, and `_obey_block` below.
+    _order_due: int = 0
+    # [27A-3, B19.04] The typed record of the officer who carries this unit's orders (`queries/inputs.py::CommandRecord`, built by
+    # the host from the unit row's `officer` column); None -> the unit has none and its commander gives its orders.
+    officer_record: Optional[object] = field(default=None, repr=False)
+    # [27A-4, B19.05] The unit's row name (`UnitRow.name`), which `Army.commander_post` names: the obedience draw measures the commander's
+    # distance from the unit so named. None for a unit built without one. And the tick of the last draw that left an order not carried
+    # out (`check_orders`: that order is not drawn again in the same phase); 0 = none.
+    name: Optional[str] = field(default=None, repr=False)
+    _obey_block: int = 0
     # [MB-04] True once the stance was WRITTEN on purpose (an Order's `stance` behavior, or a build spec's
     # `stance` key), including 'balanced': eff_stance then never lets a role keyword override it.
     _stance_explicit: bool = field(default=False, repr=False)
@@ -552,7 +568,7 @@ class Unit:
     @classmethod
     def of_type(cls, troop_type, shape, tier, starting_position, **kw):
         """Construct a Unit of a canonical troop type (mass_battle_v30 §B.2). The type's
-        power / discipline / morale (and morale_start = morale) are filled from
+        skill (the Subunit's `power` field) / discipline / morale (and morale_start = morale) are filled from
         TROOP_TYPE_STATS unless the caller overrides them in **kw; an unknown type fills
         nothing (fields stay None -> inherit the parent Army). This is the taxonomy's
         'stat home'. It is purely additive: callers that build Unit(...) directly are
@@ -561,7 +577,7 @@ class Unit:
         a ranged type (archers / crossbow / sling) takes unit_type='ranged' via **kw."""
         preset = stats_for(troop_type)
         if preset:
-            kw.setdefault('power', preset['power'])
+            kw.setdefault('power', preset['skill'])
             kw.setdefault('discipline', preset['discipline'])
             kw.setdefault('morale', preset['morale'])
             kw.setdefault('morale_start', preset['morale'])
@@ -624,7 +640,7 @@ class Unit:
                 # [ED-MB-0042] A UNIFORM body returns its cells' value EXACTLY. The weighted mean of N equal values is
                 # mathematically that value, but in floats it is off by an ulp (15 cells at 6.0 ->
                 # 5.999999999999999), and `_morale_sigma` divides by morale_start, so a body at full morale would
-                # report a sigma of -1.8e-16 instead of 0 -- enough to cross a DAMAGE_BY_DEGREE boundary. This
+                # report a sigma of -1.8e-16 instead of 0 -- enough to cross a degree-ladder boundary. This
                 # returns the arithmetically correct answer where the float mean cannot.
                 #
                 # [ED-MB-0051 / plan-v2 A2] Relation to the consumer-side guard: THIS is an EXACTNESS fix. Where
@@ -690,49 +706,22 @@ class Unit:
     def eff_dr(self):
         return self.dr if self.dr is not None else (self._u().dr if self._u() else 1)
     @property
-    def eff_stamina(self):
-        if self.stamina is not None: return self.stamina
-        u = self._u()
-        return u.stamina if u is not None else STAMINA_MAX
-    @property
-    def eff_stamina_max(self):
-        if self.stamina_max is not None: return self.stamina_max
-        u = self._u()
-        return u.stamina_max if u is not None else STAMINA_MAX
-    def drain_stamina(self, amount):
-        # Reduce effective stamina (floor 0). Writes to own stamina if set, else routes to the inherited
-        # Army -> a single-subunit unit reproduces the old unit.stamina drain exactly (byte-exact).
-        new = max(0, self.eff_stamina - amount)
-        if self.stamina is not None: self.stamina = new
-        else:
-            u = self._u()
-            if u is not None: u.stamina = new
-    def recover_stamina(self, amount):
-        # Increase effective stamina, capped at eff_stamina_max; same own-else-inherited-Army write routing.
-        new = min(self.eff_stamina_max, self.eff_stamina + amount)
-        if self.stamina is not None: self.stamina = new
-        else:
-            u = self._u()
-            if u is not None: u.stamina = new
-    @property
     def eff_volleys(self):
-        """[A6, ED-MB-0067 Part A] Same own-else-inherited-Army pattern as eff_stamina immediately
-        above. No-parent fallback is MB_VOLLEYS_START (an unseeded lone Unit starts fresh),
-        mirroring eff_stamina's own fallback to STAMINA_MAX."""
+        """[A6, ED-MB-0067 Part A] Own-else-inherited-Army pool. No-parent fallback is
+        MB_VOLLEYS_START (an unseeded lone Unit starts fresh)."""
         if self.volleys is not None: return self.volleys
         u = self._u()
         return u.volleys if u is not None else MB_VOLLEYS_START
     def drain_volleys(self, amount):
-        # Reduce effective volleys (floor 0). Same own-else-inherited-Army write routing as drain_stamina.
+        # Reduce effective volleys (floor 0). Own-else-inherited-Army write routing, as eff_volleys.
         new = max(0.0, self.eff_volleys - amount)
         if self.volleys is not None: self.volleys = new
         else:
             u = self._u()
             if u is not None: u.volleys = new
     def resupply_volleys(self, amount):
-        # Increase effective volleys, capped at MB_VOLLEYS_START (there is no per-subunit "max" the
-        # way eff_stamina_max is separately configurable -- the cap IS the global starting count).
-        new = min(MB_VOLLEYS_START, self.eff_volleys + amount)
+        # Increase effective volleys, capped at the arm's own starting stock (B19.21: `volleys_of`, was the one global `MB_VOLLEYS_START`).
+        new = min(volleys_of(self.troop_type), self.eff_volleys + amount)
         if self.volleys is not None: self.volleys = new
         else:
             u = self._u()
@@ -885,9 +874,9 @@ class Unit:
             for orig_r, orig_c, or_r, or_c in _oriented(self):
                 r, c = self._node_pos.get((orig_r, orig_c), (0.0, 0.0))
                 if FIELD_MOVEMENT:
-                    abs_r, abs_c = int(round(r)), int(round(c / COL_WIDTH))   # field-ON: rank-snapped row, file-binned column (== _node_cells)
+                    abs_r, abs_c = snap_cell(r), snap_cell(c / COL_WIDTH)   # field-ON: rank-snapped row, file-binned column (== _node_cells)
                 else:
-                    abs_r, abs_c = int(round(r)), int(round(c))               # node-cohesion, field-off: exact prior snap
+                    abs_r, abs_c = snap_cell(r), snap_cell(c)               # node-cohesion, field-off: exact prior snap
                 yield (orig_r, orig_c), (abs_r, abs_c), self.cell_troops.get((orig_r, orig_c), 0.0)
             return
         for orig_r, orig_c, or_r, or_c in _oriented(self):
@@ -1061,9 +1050,9 @@ inert today.
         for orig_r, orig_c, _o_r, _o_c in _oriented(self):
             r, c = self._node_pos.get((orig_r, orig_c), (0.0, 0.0))
             if FIELD_MOVEMENT:
-                out.append((int(round(r)), int(round(c / COL_WIDTH))))  # field-ON: rank-snapped row, file-binned column
+                out.append((snap_cell(r), snap_cell(c / COL_WIDTH)))  # field-ON: rank-snapped row, file-binned column
             else:
-                out.append((int(round(r)), int(round(c))))  # OFF: exact prior snap
+                out.append((snap_cell(r), snap_cell(c)))  # OFF: exact prior snap
         return out
 
     def _route_speed_budget(self):
@@ -1420,7 +1409,7 @@ inert today.
 
         A kiter attacks then flees on countering (Jordan's gate-2 ruling, verbatim: 'Kite is a
         behaviour of attacking an opponent then fleeing upon countering'). Reuses MB_KITE_STANDOFF/
-        VOLLEY_MAX_RANGE/reach_for exactly as the legacy per-cell block does (advance_cells
+        the arm's greatest volley range/reach_for exactly as the legacy per-cell block does (advance_cells
         ~L903-910) -- no new magnitude.
 
         Matches the legacy 'toward'/'away'/in-band semantics precisely, not just approximately:
@@ -1445,7 +1434,7 @@ inert today.
         ar, ac = self._node_anchor
         nearest = min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)
         d = fmath.hypot(nearest[0] - ar, nearest[1] - ac)
-        far_bound = (VOLLEY_MAX_RANGE if self.unit_type == 'ranged' and self.eff_volleys > 0
+        far_bound = (volley_range(self.troop_type)[1] if self.unit_type == 'ranged' and self.eff_volleys > 0
                      else reach_for(self.troop_type))
         if d < MB_KITE_STANDOFF:
             return (2 * ar - nearest[0], 2 * ac - nearest[1])  # too close -> flee (reflect through anchor)
@@ -1468,7 +1457,8 @@ inert today.
         nearest = min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)
         flee = (2 * ar - nearest[0], 2 * ac - nearest[1])  # reflect through anchor -> flee vector
         # [ED-MB-0024, DG-2 §2.4] Pocket detection: rearward motion structurally blocked -> the body has
-        # nowhere left to give ground. Set live so subunit_combat_pool drops the yield malus this tick.
+        # nowhere left to give ground. Set live so the contact draw lifts the yield's `retreat` posture this tick
+        # (`core/contact_draw.py::commitment`, B19.12).
         if MB_YIELD_POCKET:
             self.pocketed = self._yield_pocketed(flee, enemy_cells)
         return flee
@@ -1703,7 +1693,7 @@ inert today.
             if not toi_deferred and enemy_cells:
                 # [migration P, unchanged] OFF = verbatim int(round) grid-membership probe; ON (no float
                 # data supplied) = file-binned probe matching the file-indexed enemy cells() keys.
-                _probe = (int(round(nr)), int(round(nc / COL_WIDTH))) if FIELD_MOVEMENT else (int(round(nr)), int(round(nc)))
+                _probe = (snap_cell(nr), snap_cell(nc / COL_WIDTH)) if FIELD_MOVEMENT else (snap_cell(nr), snap_cell(nc))
                 if _probe in enemy_cells:
                     nr, nc = cr, cc   # blocked: an enemy holds this cell -> hold (no pass-through; front dents); cohesion retries next tick
             self.cell_last_speed[cid] = step
@@ -1784,16 +1774,16 @@ inert today.
         # with ranged weapons like a bow but can still be executed by cavalry with spears/lances."]
         # No longer gated on unit_type=='ranged' -- kite is weapon-independent steering; ONLY
         # volley fire itself (a separate gate, orchestration.volley_phase) requires a ranged
-        # weapon. The "far" edge of the band still uses VOLLEY_MAX_RANGE for a ranged kiter
+        # weapon. The "far" edge of the band still uses the arm's greatest volley range for a ranged kiter
         # (unchanged, exact prior behaviour), but for a melee kiter (a lance/spear cavalry
-        # executing a hit-and-run) VOLLEY_MAX_RANGE would be meaningless -- reuses the already-
+        # executing a hit-and-run) a volley range would be meaningless -- reuses the already-
         # grounded PP-290 reach_for(troop_type) primitive instead (troop_types.registry) rather
         # than inventing a new melee-standoff magnitude: hover just past where its own weapon
         # can no longer threaten, not a volley-specific distance. NOTE: this block is unreachable on the default
         # node/field path (the early return above fires first); it runs only when MB_NODE_COHESION is off.
         kite_mode = None
         if MB_KITE_ENABLED and 'kite' in self.instructions and enemy_cells:
-            far_bound = VOLLEY_MAX_RANGE if self.unit_type == 'ranged' else reach_for(self.troop_type)
+            far_bound = volley_range(self.troop_type)[1] if self.unit_type == 'ranged' else reach_for(self.troop_type)
             mine = self.cells()
             if mine:
                 d = min((fmath.hypot(mr - er, mc - ec) if FIELD_MOVEMENT else max(abs(mr - er), abs(mc - ec))) for (mr, mc) in mine for (er, ec) in enemy_cells)  # [migration S2] Euclidean on the field (byte-exact OFF)
@@ -2446,11 +2436,25 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
 # [A3, ED-MB-0067 Part A / ED-MB-0073] ED-1090 (2026-07-02): "the ratified Command formula clamps to 1..7, so
 # reaching [more than Command] commanded sub-units implies a future Command-exceeding mechanism (e.g.
 # subordinate officers/lieutenancy)".
-# An Officer holds its own Command, derived the SAME way a general's is (`derive_command`, ED-899) --
-# no second formula for the same quantity one echelon down. C5 (ED-MB-0067 Part C, ruled 2026-09-25,
+# An Officer holds its own span value, read the SAME way a commander's is (`link_span`, 27_MB_A section 6) --
+# no second table for the same quantity one echelon down. C5 (ED-MB-0067 Part C, ruled 2026-09-25,
 # "one ladder... including the new officer post") is why: an officer's own span-of-control follows
 # the identical "max commanded = Command" rule as the general's, not the concept's separate
 # '3 + Cmd' ladder.
+
+
+def command_span(score):
+    """[27A-2] The number of units one leader can keep in hand, 1 to 7, from his `command` skill score by one table: the score through
+    `core.exchange.clamp_command` (the single owner of the 1-7 clamp); `None` is `COMMAND_DEFAULT`. SEED table: the score is the span. It lives
+    here, beside its one reader, because `config` is read by `exchange` and may not read it back."""
+    return clamp_command(COMMAND_DEFAULT if score is None else score)
+
+def link_span(record, fallback):
+    """The span value (an integer 1 to 7) of one command link: `command_span` of its `CommandRecord`'s score (27A-2's one
+    table), or, with no record, the integer the army was built with, clamped (`COMMAND_DEFAULT` in every field the season builds).
+    The one place a link's span is read: an `Officer`, an `Army` and `build_army`'s span check all ask it."""
+    return command_span(record.score) if record is not None else clamp_command(fallback)
+
 
 @dataclass
 class Officer:
@@ -2458,22 +2462,17 @@ class Officer:
     general's own span-of-control counts OFFICERS rather than every Unit directly (build_army's
     `officers=`/per-spec `'officer'` param does the counting; this class only holds the stat).
 
-    command defaults to 4 (tier-3 baseline) — the SAME default `build_army`'s own `command` parameter
+    command defaults to `COMMAND_DEFAULT` (the tier-3 baseline) -- the SAME default `build_army`'s own `command` parameter
     already uses for a general with no explicit stats; deliberately not a new "quality tier" table
-    invented for this one post (Part A's own text: "a default by quality tier" -- reusing the
-    existing tier-3 baseline everywhere else in this file, rather than fabricating tier-specific
-    numbers nothing has ruled)."""
+    invented for this one post. `record` is the officer's `CommandRecord`: with one, `command` is its span value
+    (`link_span`), whatever integer was given."""
     name: str
-    command: int = 4  # [canonical: sim_mb_06_v9_historical_spec.md — T3 baseline P4/C4/D5/M6, same as build_army/build_unit's own command=4 default]
-    charisma: Optional[int] = None
-    cognition: Optional[int] = None
+    command: int = COMMAND_DEFAULT
+    record: Optional[object] = field(default=None, repr=False)
 
     def __post_init__(self):
-        if COMMAND_SIGMA_ENABLED and self.charisma is not None and self.cognition is not None:
-            self.command = derive_command(self.charisma, self.cognition)
-        # SHARED clamp (core/exchange.clamp_command): one 1-7 clamp for Army's and Officer's `command` alike (see
-        # clamp_command's own docstring).
-        self.command = clamp_command(self.command)
+        # ONE clamp and one table (`link_span`): the record's span, else the given integer clamped.
+        self.command = link_span(self.record, self.command)
 
 
 # ─── UNIT ────────────────────────────────────────────────────────────────────
@@ -2496,6 +2495,7 @@ class Army:
     hp: int = 0
     hp_max: int = 0
     routed: bool = False
+    rallied: bool = False   # [B19.58] the field's routed side made its rally draw and rallied (`routed` cleared, `orchestration.rout_exits`); it is still the field's loser, and `massbattle` reads it
     disordered: bool = False
     # ED-MB-0022: Feigned Retreat (PP-256). `feigned` = this unit declared a Feigned Retreat and is
     # withdrawing to bait a pursuer (its "rout" is a ruse). `overextended` = a pursuer that failed the
@@ -2516,15 +2516,8 @@ class Army:
     # [ASSUMPTION: Cavalry/Knights Templar = Fast; Heavy Infantry = Slow; others = Standard
     #  — basis: L429 "Cavalry → Standard" in forest implies Fast default]
     speed: str = "Standard"  # "Slow" | "Standard" | "Fast"
-    # G-1: stamina (0–STAMINA_MAX). Drains per contact tick, recovers at phase boundary.
-    stamina: int = STAMINA_MAX
-    stamina_max: int = STAMINA_MAX
-    # [A6, ED-MB-0067 Part A] Army-level volley pool, mirroring `stamina` immediately above exactly
-    # -- the inherited-else-own target every unseeded (volleys=None) Unit's eff_volleys reads.
+    # [A6, ED-MB-0067 Part A] Army-level volley pool -- the inherited-else-own target every unseeded (volleys=None) Unit's eff_volleys reads.
     volleys: float = MB_VOLLEYS_START
-    # Jordan directive 2026-06-02: if both provided, Command is DERIVED (Cha primary + Cog secondary).
-    charisma: int = None
-    cognition: int = None
     # [A4, ED-MB-0067 Part A -- squad-engagement synthesis, "go-codes"] Names added here (e.g.
     # `unit.fired_signals.add('advance')`, or an order's own 'fire_signal' behavior key -- see
     # check_orders) make every pending order on any of this Army's units whose trigger is
@@ -2552,25 +2545,38 @@ class Army:
     # on the pool). Default 0 -> inert, byte-exact for every Army no terrain row touches.
     terrain_off_d: float = 0.0
     terrain_def_d: float = 0.0
+    # [B19.12, MBA §1.4] The army's cover: the factor on the duel rounds its front men fight a tick (`exposure_d`'s `cover_d`, read
+    # by the contact draw, `core/contact_draw.py::resolve_melee_pair`). Set by `massbattle._run_and_grade` on a WALLS field from
+    # `troops.yaml: contact.exposure.cover.walls`. 1.0 -> no cover.
+    cover: float = 1.0
+    # [27A-3, B19.04] The army's commander as a typed record (`queries/inputs.py::CommandRecord`) and the NAME of the unit he
+    # rides with (`commander_post`; None is the army's rear centre). Both None -> no record, which reads as it does today.
+    commander: Optional[object] = field(default=None, repr=False)
+    commander_post: Optional[str] = None
+    # [27A-4, B19.05] The obedience draw's three input scalars (`MassBattleInput.pool_add`, `.pool_floor`, `.obey_task`), which
+    # `massbattle.resolve_field` sets; 0 / 0 / 0.0 is the field as it was.
+    obey_pool_add: int = 0
+    obey_pool_floor: int = 0
+    obey_task: float = 0.0
+
+    def span(self, atom=None):
+        """The span value (1 to 7) of the link that covers `atom`: its officer's, else the commander's (27_MB_A section 6), read from the
+        record by `link_span`; with neither, the integer this army was built with. `atom` None is the commander's alone (an army-wide read)."""
+        officer = getattr(atom, 'officer_record', None)
+        return link_span(officer if officer is not None else self.commander, self.command)
 
     def __post_init__(self):
-        # [canonical: Jordan directive 2026-06-02] Command DERIVED from Charisma (primary) +
-        # Cognition (secondary) when both supplied; else the explicit command stat is used.
-        if COMMAND_SIGMA_ENABLED and self.charisma is not None and self.cognition is not None:
-            self.command = derive_command(self.charisma, self.cognition)
         total = sum(a.troop_count for a in self.units)
         self.size = max(1, total // TROOPS_PER_SIZE)
         self.size_max = self.size
-        self.h_per_size = max(1, min(self.discipline, self.command) + self.dr)
+        self.h_per_size = max(1, min(self.discipline, self.span()) + self.dr)
         # v19: HP = TroopCount = Size × BLOCK_SIZE. Bottom-up: damage = soldier casualties.
         # [canonical: derived_stats architecture — "TroopCount = Size × block_size"]
         self.hp_max = float(total)   # step 1: hp_max = actual troops = Sum(cell troops); emergent from cells
         self.hp = float(self.hp_max)
         self.ncells = sum(len(a.cells()) for a in self.units)  # step 3: cell count for all-fight per-cell density
         self.effective_size = float(self.size)  # v16: continuous, not floored
-        self.stamina = STAMINA_MAX
-        self.stamina_max = STAMINA_MAX
-        # [A6, ED-MB-0067 Part A] Mirrors the stamina reset immediately above exactly.
+        # [A6, ED-MB-0067 Part A] The army-level volley pool resets to the starting count.
         self.volleys = MB_VOLLEYS_START
         for a in self.units:
             if a.stance == "balanced": a.stance = self.stance
@@ -2599,7 +2605,14 @@ class Army:
     def agg_discipline(self): return self._agg('eff_discipline')
     def agg_morale(self):     return self._agg('eff_morale')
     def agg_dr(self):         return self._agg('eff_dr')
-    def agg_stamina(self):    return self._agg('eff_stamina')
+    def agg_stamina(self):
+        """Density-weighted mean stamina of EVERY live column block of the army (`_ColBlock.stamina`, the one ledger),
+        on the 0..STAMINA_MAX scale; STAMINA_MAX when no block is alive. NOT the number the contact draw uses: `percell.column_stamina_share`
+        averages the ENGAGED files only, so the two agree only when every column is engaged."""
+        blocks = [b for b in (getattr(self, 'col_grid', None) or ()) if b.alive()]
+        tot = sum(b.density for b in blocks)
+        if tot <= 0: return STAMINA_MAX
+        return sum(b.stamina * b.density for b in blocks) / tot
 
     def _broken_share(self):
         """[ED-MB-0041] Fraction of this unit's STARTING strength sitting in routed units.
@@ -2636,7 +2649,8 @@ class Army:
         # At threshold 1.0 specifically, `share >= 1.0` is exactly `all(a.routed ...)`, since the share can only
         # reach 1.0 when none are left unbroken -- `test_rout_contagion.py::test_threshold_1_0_is_inert` pins that
         # boundary directly.
-        if self.command <= 0 or self._broken_share() >= ROUT_CASCADE_FRAC or self.agg_morale() <= 0:
+        # [B19.54] With the stand draw on, a commander's removal is drawn unit by unit (`battle_loop.run_battle`), not an army-wide rout here.
+        if (self.command <= 0 and STAND['arm'] != 'on') or self._broken_share() >= ROUT_CASCADE_FRAC or self.agg_morale() <= 0:
             self.routed = True
             for a in self.units:
                 a.routed = True

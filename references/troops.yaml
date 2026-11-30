@@ -12,10 +12,10 @@
 # WHAT THIS FILE IS AT LANDING (B17.10): a TRANSCRIPTION of the tables it replaced -- `TROOP_TYPE_STATS`,
 # `MOUNTED_TYPES`, `TROOP_TYPE_DENSITY_CAP`, `TROOP_TYPE_ROLES`, `ROLE_SPEC`, `TROOP_LOADOUT`, `TRAINING_SITE` -- row for
 # row, so no read of any of them moved. Every `secondary` is null, so no field computes anything from a second weapon.
-# Read by nothing yet: `strength`, `ranks`, `upkeep`, `secondary` (a later stage). `charge`, `wheel`, `default_role`, `arms` and
-# `classes` are read (`troop_types/table.py`, `registry.py`: the four name tests and `reach_for`, B17.11). An arm carries no
-# `range` or `volleys`: the volley's reach and count are `VOLLEY_MIN_RANGE`, `VOLLEY_MAX_RANGE` and `MB_VOLLEYS_START`
-# in `config.py`, their one owner, until a reader of this file moves them here.
+# Read by nothing yet: `strength`, `upkeep`, `secondary` (a later stage). `depth` (was `ranks`) and `deployment` are read (B19.17). `charge`, `wheel`, `default_role`, `arms` and
+# `classes` are read (`troop_types/table.py`, `registry.py`: the four name tests and `reach_for`, B17.11). A missile arm carries its
+# volley's `range` (least and greatest cell distance, B19.24: the sourced reach), its `range_stated` (the same reach, an inert twin: read by the ammo test only) and its `volleys` (the
+# stock a body starts with): B19.21 moved them here from `VOLLEY_MIN_RANGE`, `VOLLEY_MAX_RANGE` and `MB_VOLLEYS_START` (`config.py`).
 #
 # CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade; every
 # `strength` is the smallest whole number at or above the carry demand of the row's own armour (personal combat's
@@ -44,7 +44,7 @@ role_specs:
   Push:       {shape: Line,       instructions: [push]}
   Skirmish:   {shape: GappedLine, instructions: []}          # open order is the shape's gaps: `loose` and `harass` have no primitive
   Screen:     {shape: Line,       instructions: []}          # `screen` has no primitive; on no menu
-  Pursue:     {shape: Line,       instructions: []}          # `pursue` has no primitive; on no menu
+  Pursue:     {shape: Line,       instructions: [pursue]}    # `pursue` is the primitive `orchestration.may_pursue` reads (B19.58); on no menu
   Shock:      {shape: Arrowhead,  instructions: [charge]}
   Flanker:    {shape: Line,       instructions: [envelop]}   # Column shape not yet defined; Line placeholder
   Feint:      {shape: Line,       instructions: [lure]}
@@ -67,12 +67,21 @@ arms:
   spear:       {class: pole,                   duel_key: spear,   duel_key_status: exact}   # mass from personal combat's export (its key `spear`)
   arming:      {class: non_pole,               duel_key: arming,  duel_key_status: exact}   # mass from personal combat's export (its key `arming`)
   pike:        {class: pike,     mass_kg: 3.5, duel_key: spear,   duel_key_status: proxy}
-  bow:         {class: missile,  mass_kg: 2.0, duel_key: null, duel_key_status: none, sidearm: dagger}
-  crossbow:    {class: missile,  mass_kg: 4.0, duel_key: null, duel_key_status: none, sidearm: dagger}
-  sling:       {class: missile,  mass_kg: 0.8, duel_key: null, duel_key_status: none, sidearm: dagger}
-  javelin:     {class: missile,  mass_kg: 2.5, duel_key: null, duel_key_status: none, sidearm: dagger}
-  siege:       {class: missile,  mass_kg: 0.0, duel_key: null, duel_key_status: none, sidearm: dagger}   # crew-served: not carried
+  bow:         {class: missile,  mass_kg: 2.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}
+  crossbow:    {class: missile,  mass_kg: 4.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}
+  sling:       {class: missile,  mass_kg: 0.8, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}
+  javelin:     {class: missile,  mass_kg: 2.5, duel_key: null, duel_key_status: none, sidearm: dagger, range: [1, 6], range_stated: [1, 6], volleys: 10}
+  siege:       {class: missile,  mass_kg: 0.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}   # crew-served: not carried
 
+# A missile arm's volley (B19.21; `table.volley_range`, `table.volleys_of`, read by `core/volley.py`, `hierarchy/units.py`, `armies.py`):
+#   range         the least and the greatest distance, in cells, at which a body shoots (a body nearer than the least is in contact and does
+#                 not shoot). B19.24 landed the flip: `range` EQUALS `range_stated` on all five arms. [2, 8] (the engine's former `VOLLEY_MIN_RANGE`
+#                 and `VOLLEY_MAX_RANGE`, a fitted pair, no source) is only the revert value
+#   range_stated  the sourced reach, an inert twin of `range` now: javelin [1, 6] (20-25 m for the heaviest javelins, ACOUP);
+#                 bow and crossbow [2, 40] (about 200 m, some say 300 for the longbow; W-CRE); sling and siege [2, 8], NOT ESTABLISHED, today's
+#                 value kept. No resolver reads it; `tests/valoria/test_mass_battle_ammo.py` does
+#   volleys       the volleys a body of the arm starts with (today's `MB_VOLLEYS_START`, 10 for every arm until Jordan sets one)
+# A body whose primary arm is not a missile arm (a `ranged` body of the unmustered `infantry`) shoots as `table.DEFAULT_MISSILE_ARM`.
 # The ruled P-DEC-1 map (ED-MB-0014), authored once.
 classes:
   non_pole: {reach: 0.1, support_ranks: 1}
@@ -80,8 +89,7 @@ classes:
   pike:     {reach: 0.3, support_ranks: 3}
   missile:  {reach: 0.1, support_ranks: 1}      # a missile weapon used hand to hand: REACH_MELEE_DEFAULT
 
-# What a contact reads (A-100; B19a.01). READ BY NOTHING YET: the contact draw (B19) and the missile regime read it; no field
-# does today. Every value is `{value, status}`, `status` in seed | calibrated | derived (`table.STATUSES`); the loader refuses a
+# What a contact reads (A-100; B19a.01). Read by `core/contact_draw.py` and `core/volley.py`, through `contact_table.value`. Every value is `{value, status}`, `status` in seed | calibrated | derived (`table.STATUSES`); the loader refuses a
 # value with no status, and a null value anywhere but `exposure.base`. Every status below is `seed`: transcribed from today's
 # constants by the tree's own conversion (`SIGMA_PER_D` 0.2 sigma units per die, one die per point of skill), swept in B19.
 contact:
@@ -106,7 +114,7 @@ contact:
     hit:
       bow:      {close: {value: 0.30, status: seed}, effective: {value: 0.20, status: seed}, long: {value: 0.10, status: seed}}
       crossbow: {close: {value: 0.35, status: seed}, effective: {value: 0.25, status: seed}, long: {value: 0.15, status: seed}}
-    shots_per_tick:               # "up to ten arrows a minute" and "about twice a minute" over the 4 s field tick
+    shots_per_tick:               # "up to ten arrows a minute" and "about twice a minute" at a 4 s tick; `deployment.scale.tick_s` is 6, and the seeds are kept as they are on purpose
       bow: {value: 0.67, status: seed}
       crossbow: {value: 0.13, status: seed}
     felling_per_hit:
@@ -116,22 +124,153 @@ contact:
       foot: {value: 1.0, status: seed}
       mounted: {value: 1.6, status: seed}
 
-# How one class of troops meets another in one situation (MBA §3.2). SHIPPED EMPTY: B19 writes the first rows and B31 the rest.
+# How one class of troops meets another in one situation (MBA §3.2). B19.62 writes the ten ★ rows, each a `seed` transcribed from today's
+# constants (`config.py`: `MB_SHOCK_*`; the deleted `MB_CHARGE_RECOIL`, 6; `resolution._charge_shock_sigma`) so landing them moved no ordering. B19.63 reads
+# them (`orchestration.charge_of`, `charge_closes`, `stand_sites`; `contact_draw.resolve_melee_pair`'s `first_tick`). B31 writes the rest. Every value is an [ASSUMPTION] for Jordan.
 # A row is {a, d, situation, closes, close_ob, first_tick: {exposure_a, exposure_d, levels_a, levels_d}, stand, status}: `a` and
-# `d` range over `table.MATCHUP_CLASSES`, `situation` over `table.SITUATIONS`, `closes` over `table.CLOSES`, `status` over `table.STATUSES`.
-matchups: []
+# `d` range over `table.MATCHUP_CLASSES` (and `'*'`, the wildcard, on a `pursuit` row only), `situation` over `table.SITUATIONS`, `closes` over
+# `table.CLOSES`, `status` over `table.STATUSES`; `close_ob` is the will check's obstacle on a `closes: draw` row and on no other.
+# `table.troop_class` names a troop type's class from its columns; `table.matchup_row` finds the row, or None (the plain contact draw).
+matchups:
+  - {a: horse_shock, d: foot_pike, situation: charge_front_braced, closes: draw, close_ob: 2, first_tick: {exposure_a: 2.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.05, status: seed}   # stand: MB_SHOCK_BRACE_FLOOR 0.05 (MB_SHOCK_FRONT x MB_SHOCK_HOLD_BRACE is 0.0525); exposure_a: MB_CHARGE_RECOIL as a first-tick factor (`_wall_prep` applies it, B19.63); close_ob 2: H1
+  - {a: horse_shock, d: foot_pike, situation: charge_front_unbraced, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}   # stand: MB_SHOCK_FRONT
+  - {a: horse_shock, d: foot_pike, situation: charge_flank_or_rear, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 1.0, status: seed}   # stand: the flank factor 1.0 (`_charge_shock_sigma`'s YELLOW); MB_SHOCK_REAR 1.6 is the rear's and is not carried: the lower of the two
+  - {a: horse_shock, d: foot_pole, situation: charge_front_braced, closes: draw, close_ob: 2, first_tick: {exposure_a: 2.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.05, status: seed}   # stand: MB_SHOCK_BRACE_FLOOR 0.05 (MB_SHOCK_FRONT x MB_SHOCK_HOLD_BRACE is 0.0525); exposure_a: MB_CHARGE_RECOIL as a first-tick factor (`_wall_prep` applies it, B19.63); close_ob 2: H1
+  - {a: horse_shock, d: foot_pole, situation: charge_front_unbraced, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}   # stand: MB_SHOCK_FRONT
+  - {a: horse_shock, d: foot_pole, situation: charge_flank_or_rear, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 1.0, status: seed}   # stand: the flank factor 1.0 (`_charge_shock_sigma`'s YELLOW); MB_SHOCK_REAR 1.6 is the rear's and is not carried: the lower of the two
+  - {a: horse_shock, d: foot_short, situation: charge_front_unbraced, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}   # stand: MB_SHOCK_FRONT
+  - {a: horse_shock, d: foot_short, situation: charge_flank_or_rear, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 1.0, status: seed}   # stand: the flank factor 1.0
+  - {a: horse_shock, d: foot_missile, situation: charge_front_unbraced, closes: closes, first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}   # stand: MB_SHOCK_FRONT
+  - {a: '*', d: '*', situation: pursuit, closes: closes, first_tick: {exposure_a: 0.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.0, status: seed}   # read every tick of a chase (MBA-04 step 5, B19.64): no answer from the fleeing side; stand 0.0: a chase has no charge shock
+
+# What tires a body (`fatigue`, a closed set of rows, each a bare number): `lull_recover` is the stamina a column block regains at
+# each between-turn lull, on the 0..STAMINA_MAX scale (B19.28: `BETWEEN_TURN_STAMINA_RECOVERY`, `orchestration.py`, deleted; its one reader
+# is `modules/mass_battle/orchestration.py::between_turn_recovery`, B19.22, which the lull between two bouts of a field calls). The other rows (`clash_drain`, `rest`, `fast_move_drain`, `entry`) are B31.06's.
+fatigue:
+  lull_recover: 30         # BETWEEN_TURN_STAMINA_RECOVERY (orchestration.py), per lull (today)
+
+# How a body of troops is laid into cells at deployment (B19.17; `orderofbattle.cells_for` is the one function, three callers: an order of
+# battle's units and the two headcount constructors). A cell is the ground fifty men stand in close order on, about six metres square.
+#   cell_troops   the troops a cell holds at deployment. B19.23 (user ruling: "It should be like 50"; "a cell can hold like 50-150"): 50, the
+#                 low end of that band (was 16, the tier table's density at 400 troops). `width` = the body's troops over (depth x cell_troops),
+#                 at least 1, unless the unit row names one. The field (`config.BATTLEFIELD_SIZE`) is sized so the widest season line fits at it
+#   arm           `cap`: the old packing (the densest a cell may be, `cell_cap`), the control arm; `grid`: the width x depth grid above
+#   scale         (B19.20) what the numbers stand for. Read by the report; by NO resolver. The 50 m tile and 5-minute turn are not adopted.
+#   max_bouts     (B19.20) the bouts a battle may run. 1 is today's field, the control; the shipped value is 6 (B19.22: read into `MassBattleInput.max_bouts`)
+deployment:
+  cell_troops: 50
+  arm: grid
+  scale:
+    cell_m: 6              # 50 men at about 3 ft of front and of depth each: some seven files by seven ranks, 6.4 m, rounded as the 16-man cell's 3.7 m was to 4 (MV F1)
+    tick_s: 6              # one cell at an ordinary marching pace, about a metre a second as the 4 m / 4 s cell had it (MV M3; snippet tier: a seed)
+    bout_ticks: 18         # a bout is one clash, about two minutes (18 x 6 s). Restates `config.ROUTE_BUDGET_TICKS` (3 x TICKS_PER_PHASE): that constant is the head and is kept so; nothing here reads it
+    bout_minutes: 30       # a bout and the stand-off before the next, as the report tells it
+  max_bouts: 6
+
+# The army's formation, one row per named formation (B19.18; `orderofbattle.place_posts` is the one reader: the season's `_place` and the harness's
+# `build_envelopment` / `build_refused_flank` both call it). An army's strategy names its formation (`line` unless the strategy is another row's name);
+# a unit stands at a POST of it, `post` on the unit row, else the one `default_post` gives its class.
+#   opening_rows  the clear rows between the two armies' foremost faces at the start (the MB "opening distance"; was `_APPROACH_ROWS`): a whole
+#                 number, or `auto` (B19.21): the longest `range[1]` among the missile arms on either side, capped so both lines fit the field,
+#                 floor 3 (`orderofbattle.APPROACH_ROWS`). Every row ships `auto` (B19.25; `3` is the control, and the revert)
+#   frontage      `centre`: the centre line is centred alone and the side posts stand outside it; `whole`: it is centred with the side posts
+#   posts         name -> where it stands:
+#     rank_line   which line behind the first (0 the first); a line stands one clear row behind the depth of the line in front of it
+#     across      `centre`: in the centre line; `left` / `right`: outside its edge, clear of it by the deploy gap; `wide_left` / `wide_right`:
+#                 outside it by the wing gap (`armies.ENVELOP_WING_GAP`)
+#     forward     optional, rows toward the enemy from the line (negative: back), default 0
+#     gap         optional, the empty columns between the post and what it stands beside, instead of the `across` term's own
+#   default_post  class (`melee`, `ranged`, `mounted`) -> a post, or a list of posts the units of that class take in turn
+formations:
+  line:                       # today's rule, transcribed
+    opening_rows: auto        # the floor `auto` falls to is 3 (`orderofbattle.APPROACH_ROWS`) [ASSUMPTION; medium; Jordan to correct: 3 is the smallest gap measured to join every melee type in one turn]
+    frontage: centre
+    posts:
+      centre:  {rank_line: 0, across: centre}
+      rear:    {rank_line: 1, across: centre}     # one clear row behind the centre's depth
+      left:    {rank_line: 0, across: left}
+      right:   {rank_line: 0, across: right}
+      reserve: {rank_line: 2, across: centre}
+    default_post: {melee: centre, ranged: rear, mounted: [left, right]}   # alternating, as now
+  envelopment:                # the harness's `build_envelopment` (the Cannae pattern): the centre bowed forward, the wings wide of it. The wings' hold-then-wheel is a standing order, not a row.
+    opening_rows: auto
+    frontage: centre
+    posts:
+      centre: {rank_line: 0, across: centre, forward: 2}   # the apex, two rows forward of the flank line
+      rear:   {rank_line: 1, across: centre}
+      left:   {rank_line: 0, across: wide_left}
+      right:  {rank_line: 0, across: wide_right}
+    default_post: {melee: centre, ranged: rear, mounted: [left, right]}
+  refused_flank:              # the harness's `build_refused_flank` (Leuctra): the strong wing at the front, the refused wing beside it and echeloned back
+    opening_rows: auto
+    frontage: whole
+    posts:
+      centre: {rank_line: 0, across: centre}
+      rear:   {rank_line: 1, across: centre}
+      right:  {rank_line: 0, across: right, gap: 0, forward: -6}   # abutting the strong wing, six rows back
+    default_post: {melee: centre, ranged: rear, mounted: right}
+
+# What breaks a body at once, whatever its losses (B19.54; `orchestration.stand_draw` is the one function, `26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 1):
+# a roll of the unit's Discipline pool against `base` plus the terms below that hold, on the one sampler and the one ladder (`degree_from_net`).
+# Success or better: it stands; Partial: it gives ground (`yielding`); Failure: it breaks. Called when a charge reaches it, when it is first struck on a
+# flank or rear arc in a bout, and when its army's commander is removed from command (once per unit).
+#   arm       `off` is the band-only reading, the control: the casualty breakpoint band is the only way a body breaks (and a commander's fall routs
+#             every unit, as `battle_loop` has it); `on` adds the draw. The loader refuses any other value
+#   obstacle  the closed set of terms (a term outside it is refused, naming the row). ALL SEEDS (B19.67 reads them):
+#     base                          every draw
+#     charged_by_horse_unbraced     charged by horse while not braced and not holding a pole or pike arm (MV H1-H3)
+#     struck_flank, struck_rear     the arc the struck body is hit on (CR D2)
+#     shaken                        morale below half its start
+#     reforming                     re-forming or switching weapons this tick (MV X2): no state of a body says so yet, so it reads false until one does (`getattr(atom, 'reforming', False)`)
+#     braced_against_front_charge   braced, or in a Hold role with a pole or pike arm, against a frontal charge (SQ 3 step 5)
+#     reserve_behind                a held reserve of its own side within reach behind it (CR D3; SQ 3 step 6, SQ 8)
+stand:
+  arm: 'on'                   # quoted: unquoted, YAML reads off and on as booleans and the loader refuses them
+  obstacle:
+    base: 1
+    charged_by_horse_unbraced: 1
+    struck_flank: 1
+    struck_rear: 2
+    shaken: 1
+    reforming: 1
+    braced_against_front_charge: -1
+    reserve_behind: -1
+
+# What an armour tier does to a routed side's rally (B19.57; 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 5). `armour.<tier>.rally_step` is
+# the step a side of that tier adds to the rally roll's obstacle (heavily armoured men are slow to turn and re-form; unarmoured men run light), a
+# row for each of `armour_tiers` and no other; `mounted_rally_step` is the step a mounted body adds besides. `orchestration.rally_roll` weights both by men.
+# [ASSUMPTION: the four tier seeds and `mounted_rally_step` -1 are the proposal's, uncalibrated; the key name `mounted_rally_step` is this file's]
+armour:
+  none:   {rally_step: -1}
+  light:  {rally_step: 0}
+  medium: {rally_step: 0}
+  heavy:  {rally_step: 1}
+  mounted_rally_step: -1
+
+# Of the men a chase fells, the share taken alive (B19.60; 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 4; the source's `taken`, glossary S-2).
+# `contact_draw.captured_share`: per pursued unit, the pursuer's Discipline pool against `ob` on the one sampler, graded on `degree_from_net`; the
+# `share` is the row of the band (`failure`, `partial`, `success`, `overwhelming`), a fraction of the men that unit lost to the chase. A standing order
+# `captured: 0` ("no prisoners") sets it to 0. Behind `stand.arm`: at `off` nothing is captured. Each value `status: seed`, uncalibrated: the only figures
+# read are single battles (Zama, Cynoscephalae, Pharsalus), which support "about half, widely varying" and nothing finer.
+# [ASSUMPTION: the key names and this file as their home -- basis: `stand` and `armour` above, the same file's form]
+captured:
+  ob: 2
+  share: {failure: 0.0, partial: 0.25, success: 0.5, overwhelming: 0.75}
+  status: seed
 
 # One row per troop type, in `TROOP_TYPE_STATS`' order, then the unmustered body.
 #   skill, discipline, morale   today's stat line (§B.2); a row with a null among the three has no preset (`stats_for` None).
 #                               `skill` was `power`, values unchanged: the men's martial skill on the duel's `faculty` scale (B19a.01).
-#                               The loader returns `power` as an alias of `skill` until the last pool reader goes (MBA-04)
+#                               The loader returns no `power` key (the alias was deleted, B19.15).
 #   strength                    the score the carry demand is charged against (seed rule above)
 #   mounted                     speed, deployment on the flanks (today's `MOUNTED_TYPES`)
 #   charge                      charge penetration: 3 for today's `cavalry`, 0 otherwise
 #   wheel                       the fast enveloping wheel: today's `cavalry` and `light_cavalry`
 #   default_role                the role a unit of the type takes when none is named: `Kite` for today's `mounted_archers`
 #   cell_cap                    the most troops a cell holds: 75 for the four horse types (P-DEC-3: a horse and rider take more ground, so fewer than `CELL_CAP`; Jordan, 2026-11-20, "Horse maximum 75", so the horse band is `CELL_FLOOR` 50 to 75 and both rulings hold), `CELL_CAP` (100) else
-#   ranks                       the unit's default depth: the tree has none today, so 1 (today's one-rank bodies)
+#   depth                       the unit formation's default depth, in cells (was `ranks`; the sourced depths): 2 for sword and spear foot and for
+#                               horse, 4 for pike, and 2 for missile troops [ASSUMPTION: missile depth not established in the sourced note --
+#                               basis: the lowest sourced foot depth]. A unit row's own `depth` and `width` (optional) win; read at `deployment.arm: grid`
 #   primary, secondary          an `arms` key, or null
 #   armour                      an `armour_tiers` member, or null
 #   roles                       the type's menu, or null for `default_roles`
@@ -141,59 +280,59 @@ matchups: []
 troops:
   levy:
     {skill: 1, discipline: 1, morale: 2, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: light_cut, secondary: null, armour: none, roles: null,
+     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: none, roles: null,
      training_site: null, min_site_condition: 0.0, upkeep: 0}
   light_infantry:
     {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: light_cut, secondary: null, armour: light, roles: [Skirmish],
+     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Skirmish],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   heavy_infantry:
     {skill: 4, discipline: 4, morale: 5, strength: 4, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: heavy_cut, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
+     cell_cap: 100, depth: 2, primary: heavy_cut, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   cavalry:
     {skill: 5, discipline: 5, morale: 5, strength: 5, mounted: true, charge: 3, wheel: true, default_role: null,
-     cell_cap: 75, ranks: 1, primary: heavy_cut, secondary: null, armour: heavy, roles: [Shock, Flanker],
+     cell_cap: 75, depth: 2, primary: heavy_cut, secondary: null, armour: heavy, roles: [Shock, Flanker],
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
   archers:
     {skill: 3, discipline: 3, morale: 3, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: bow, secondary: null, armour: light, roles: [VolleyLine],
+     cell_cap: 100, depth: 2, primary: bow, secondary: null, armour: light, roles: [VolleyLine],
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   crossbow:
     {skill: 3, discipline: 3, morale: 3, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: crossbow, secondary: null, armour: light, roles: null,
+     cell_cap: 100, depth: 2, primary: crossbow, secondary: null, armour: light, roles: null,
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   sling:
     {skill: 2, discipline: 2, morale: 3, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: sling, secondary: null, armour: light, roles: null,
+     cell_cap: 100, depth: 2, primary: sling, secondary: null, armour: light, roles: null,
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   artillery:
     {skill: 2, discipline: 2, morale: 3, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: siege, secondary: null, armour: none, roles: null,
+     cell_cap: 100, depth: 2, primary: siege, secondary: null, armour: none, roles: null,
      training_site: siege_workshop, min_site_condition: 0.5, upkeep: 0}
   knights_templar:
     {skill: 5, discipline: 6, morale: 6, strength: 5, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 75, ranks: 1, primary: heavy_blunt, secondary: null, armour: heavy, roles: null,
+     cell_cap: 75, depth: 2, primary: heavy_blunt, secondary: null, armour: heavy, roles: null,
      training_site: stable, min_site_condition: 0.5, upkeep: 0}
   pike:
     {skill: 4, discipline: 4, morale: 5, strength: 4, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: pike, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil],
+     cell_cap: 100, depth: 4, primary: pike, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   spearmen:
     {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: spear, secondary: null, armour: light, roles: [ShieldWall, Hold, Anvil],
+     cell_cap: 100, depth: 2, primary: spear, secondary: null, armour: light, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   skirmishers:
     {skill: 2, discipline: 2, morale: 3, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: javelin, secondary: null, armour: light, roles: [Skirmish],
+     cell_cap: 100, depth: 2, primary: javelin, secondary: null, armour: light, roles: [Skirmish],
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   mounted_archers:
     {skill: 3, discipline: 3, morale: 3, strength: 2, mounted: true, charge: 0, wheel: false, default_role: Kite,
-     cell_cap: 75, ranks: 1, primary: bow, secondary: null, armour: light, roles: [Kite],
+     cell_cap: 75, depth: 2, primary: bow, secondary: null, armour: light, roles: [Kite],
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
   light_cavalry:
     {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: true, charge: 0, wheel: true, default_role: null,
-     cell_cap: 75, ranks: 1, primary: light_cut, secondary: null, armour: light, roles: [Flanker],
+     cell_cap: 75, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Flanker],
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
   # The unmustered body of a side with no army Record, carrying the literals that side lends it today
   # (`massbattle._SEASON_FORCE_POWER` 4, `_MVP_UNIT_COMMAND['discipline']` 5). It has no `morale` (`_weighted_unit` sets
@@ -201,5 +340,5 @@ troops:
   # `loadout_for('infantry')` stays `(None, None)`.
   infantry:
     {skill: 4, discipline: 5, morale: null, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, ranks: 1, primary: null, secondary: null, armour: null, roles: [Hold, Push, ShieldWall],
+     cell_cap: 100, depth: 2, primary: null, secondary: null, armour: null, roles: [Hold, Push, ShieldWall],
      training_site: null, min_site_condition: 0.0, upkeep: 0}

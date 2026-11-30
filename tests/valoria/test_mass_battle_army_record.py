@@ -9,12 +9,10 @@ from engine.dice_engine import draw
 
 import pytest
 
-from engine.season.data.rosters import SITE_KINDS
 from engine.season.queries.inputs import FieldOutcome, MassBattleInput
 from modules.mass_battle import armyrecord as A
 from modules.mass_battle import massbattle
 from modules.mass_battle.troop_types import recruitment as R
-from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS
 
 FULL = 1000
 
@@ -71,16 +69,6 @@ def test_limits_refuse_nonsense_loudly():
         R.recruit_limit('levy', 12, {}, {}, 0)
 
 
-def test_every_trained_type_names_a_real_site_kind_and_a_real_troop_type():
-    for t, (kind, floor) in R.TRAINING_SITE.items():
-        assert t in TROOP_TYPE_STATS, t
-        assert kind in SITE_KINDS, f"{t}: {kind} is not a roster site kind"
-        assert 0.0 <= floor <= 1.0
-
-
-def test_every_stat_preset_type_is_trainable_or_a_levy():
-    assert set(TROOP_TYPE_STATS) - set(R.TRAINING_SITE) == {'levy'}, (
-        "a troop type with a stat line but no training rule could never be recruited")
 
 
 # ------------------------------------------------------------------------------------- the army record
@@ -141,6 +129,27 @@ def test_order_changes_only_what_it_names():
     assert c['units'][0]['posture'] is None and c['units'][0]['fall_back_at'] == 0.4
 
 
+def test_order_sets_a_units_formation_and_the_battle_row_carries_it():
+    """B19.17: the unit row's optional `depth` and `width` (cells) are set by `order`, dropped by None, refused when not a whole number
+    of at least 1, and reach the `UnitRow` the battle builds; a row that names neither reads as before (None, the troop file's)."""
+    a = A.assign(_army(), 'wall', 'c1', 60)
+    assert not {'depth', 'width'} & set(a['units'][0]) and A.to_order_of_battle(a).units[0].depth is None
+    b = A.order(a, 'wall', depth=3, width=5)
+    A.validate(b)
+    assert (b['units'][0]['depth'], b['units'][0]['width']) == (3, 5)
+    oob = A.to_order_of_battle(b)
+    assert (oob.units[0].depth, oob.units[0].width) == (3, 5)
+    assert not {'depth', 'width'} & set(A.order(b, 'wall', depth=None, width=None)['units'][0])
+    refused = 0
+    for bad in (0, -1, 2.5, True, '3'):
+        with pytest.raises(ValueError):
+            A.order(a, 'wall', depth=bad)
+        with pytest.raises(ValueError):
+            A.validate({**a, 'units': ({**a['units'][0], 'width': bad},)})
+        refused += 1
+    assert refused == 5
+
+
 def test_record_to_order_of_battle_scales_by_fitness_and_drops_the_empty():
     a = A.assign(A.assign(_army(), 'wall', 'c1', 60), 'wall', 'c2', 40)
     a = A.order(A.set_strategy(a, 'advance'), 'wall', fall_back_at=0.5)
@@ -159,6 +168,21 @@ def test_validate_rejects_a_malformed_record():
                 {**a, 'trained': (('c', 'levy', 0),)}):
         with pytest.raises(ValueError):
             A.validate(bad)
+
+
+def test_commander_post_naming_no_unit_is_refused():
+    """27A-3: the commander's post is a unit's name on the record, and a record carries the post or does not."""
+    a = _army()
+    A.validate({**a, 'commander_post': 'wall'})                 # control: a post that names a unit of the record
+    A.validate({k: v for k, v in a.items() if k != 'commander_post'})   # a record without the key validates as before
+    with pytest.raises(ValueError, match="no unit"):
+        A.validate({**a, 'commander_post': 'nobody'})
+    # disbanding the unit the commander rides with returns him to the rear centre: the record validates and a later `order` applies
+    posted = A.set_commander_post(a, 'wall')
+    gone = A.disband(posted, 'wall')
+    assert gone['commander_post'] is None and A.disband(posted, 'bows')['commander_post'] == 'wall'
+    A.validate(gone)
+    assert A.apply(_cmd(gone, 'order', commander_post='bows'))['commander_post'] == 'bows'
 
 
 # ----------------------------------------------------------------- the record reaches the battle

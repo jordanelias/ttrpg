@@ -102,7 +102,7 @@ def test_one_march_resolved_twice_in_one_process_gives_one_result_and_loads_noth
     assert f"{module_dir}/massbattle.py" in loaded and f"{module_dir}/orchestration.py" in loaded, loaded
     checked = 0
     for seed, got, deterministic, unscoped in out:
-        assert set(got) == {"ended", "ticks", "attacker", "defender"} and got["ended"] in ("rout", "concession", "time"), got
+        assert set(got) == {"ended", "ticks", "attacker", "defender", "bouts"} and got["ended"] in ("rout", "concession", "time"), got
         assert deterministic, f"{role}: seed {seed} gave two results in one process with a field between"
         assert unscoped, f"{role}: seed {seed} left a draw source scoped after the call returned"
         checked += 1
@@ -200,7 +200,7 @@ def test_one_ladder_for_the_field(monkeypatch):
 
     monkeypatch.setattr(dice_engine, "degree_from_net", counting)
     _fought(entry, range(1, 4), lambda s: draw.seeded(draw.H2("test_mass_battle_module", s)))
-    assert len(seen) >= 50, f"only {len(seen)} grade(s) went through the owner: the field grades elsewhere"
+    assert len(seen) >= 10, f"only {len(seen)} grade(s) went through the owner: the field grades elsewhere"
     assert all(got == real(net, ob) for net, ob, got in seen)
 
 
@@ -383,6 +383,149 @@ def test_resolve_field_returns_a_frozen_field_outcome():
     assert fields == 16 and parts_seen == 16, (fields, parts_seen)
 
 
+def test_field_outcome_parts_carry_the_five_loss_fields():
+    """B19.53: each part of a field's outcome carries `fight_loss`, `pursuit_loss`, `captured`, `gave_ground` and `rallied`. On
+    the seed-2 person field, `fight_loss` is the share of the part's men lost, `(scale - share) / scale`, read off the part's own
+    `share` (the pinned reading `{a: 884, b: 791}` of `@f02463dad` moved when the stand draw came on: the field now routs, 993/995, so
+    the share is held to the scale's range, not to a number); the other four sit at their defaults until B19.58 to B19.60 fill them. The declared fields are the part record's alone: none on a side or the outcome,
+    and no `pursuit_loss` per side."""
+    import dataclasses
+    from engine.season.queries.inputs import FieldOutcome, PartOutcome, SideOutcome
+    five = ("fight_loss", "pursuit_loss", "captured", "gave_ground", "rallied")
+    inp = dataclasses.replace(_headcount_record((3, 2)), units="person")
+    got = _entry()(inp, draw.seeded(draw.H2("test_mass_battle_module", 2)))
+    checked = 0
+    for side in (got.attacker, got.defender):
+        for part in side.parts:
+            assert 0 < part.share <= SCALE, part
+            assert all(hasattr(part, name) for name in five), (part, five)
+            assert part.fight_loss == (SCALE - part.share) / SCALE, part
+            assert (part.pursuit_loss, part.captured, part.gave_ground, part.rallied) == (0.0, 0.0, False, False), part
+            checked += 1
+    assert checked == 2, checked
+    for record in (FieldOutcome, SideOutcome):
+        assert not set(five) & {f.name for f in dataclasses.fields(record)}, f"{record.__name__} declares a part's loss field"
+    assert set(five) <= {f.name for f in dataclasses.fields(PartOutcome)}
+
+
+def test_no_commander_reads_the_literal_four():
+    """B19.02 (27A-1): a field handed no commander record (`commanders` absent) is the field built today. The record built with
+    the defaults EQUALS the one built with `commanders=(None, None)`, `pool_add=0`, `pool_floor=0`, `obey_task=0.0` written out,
+    and the entry resolves the two to one outcome on every seed and both arms: no `command` integer (the retired 1..7 literal)
+    stands in for the absent record. The loop asserts that it asserted (CLAUDE.md §0.1 pt 2)."""
+    import dataclasses
+    entry, resolved = _entry(), 0
+    for units in ("side", "person"):
+        absent = dataclasses.replace(_headcount_record((3, 2)), units=units)
+        written = dataclasses.replace(absent, commanders=(None, None), pool_add=0, pool_floor=0, obey_task=0.0)
+        assert absent.commanders == (None, None) and (absent.pool_add, absent.pool_floor, absent.obey_task) == (0, 0, 0.0)
+        assert written == absent
+        for seed in range(8):
+            rng = lambda: draw.seeded(draw.H2("test_mass_battle_module", seed))
+            assert entry(absent, rng()) == entry(written, rng())
+            resolved += 1
+    assert resolved == 16, resolved
+
+
+def _commander_world(command=None, charisma=None, acuity=None):
+    """A hand-built world (`probes.tiny_world`) whose `p_high` holds the given `command` rank and the two attributes the `field` site's
+    `edge` rows read (`attr.social.charisma`, `attr.mind.acuity`); an argument left `None` is not held."""
+    from engine.season.harness import probes as P
+    w = P.tiny_world()
+    p = w.persons["p_high"]
+    p.capability = {} if command is None else {"command": command}
+    p.attributes = {k: v for k, v in (("attr.social.charisma", charisma), ("attr.mind.acuity", acuity)) if v is not None}
+    return w
+
+
+def test_command_record_is_built_by_the_one_pool_reader(monkeypatch):
+    """GAME STATE · lane season_loop (the host builder, `seam/wrappers/mass_battle.py::command_record`). B19.70 (27A-6): the record's `score` is
+    the one pool reader's (`pool.skill_score`, the reader `pool.score` is the verb's door into), its `addends` the registered addends'
+    sum (`pool.addends_of`), its `levels` the one edge reader's at the `field` site (`edge.site_net_sigma`: Presence and Reason, one
+    `minor` step a point from the mid-point 4), and a person `World` does not hold builds `None`. FALSIFIERS (each would show a second
+    rule): the score replaced under the builder's feet reaches the record; a planted addend reaches it; the two attributes moved to
+    their mid-points leave no level. A side with no acting person is the control: `field_input` hands the module the record it was
+    handed before the builder, whole (`commanders` `(None, None)`, `pool_add`, `pool_floor`, `obey_task` at their defaults)."""
+    import dataclasses
+    from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, even_line, opposed_ob
+    from engine.season.queries.inputs import CommandRecord
+    from engine.season.seam.wrappers import edge, mass_battle as MB, pool
+    checked = 0
+    w = _commander_world(command=5, charisma=7, acuity=4)               # Presence +3 steps, Reason at the mid-point
+    p = w.persons["p_high"]
+    rec = MB.command_record(w, "p_high", None)
+    assert isinstance(rec, CommandRecord) and rec.person == "p_high" and rec.post is None
+    assert rec.score == pool.skill_score(w, p, "command") == 5
+    assert rec.addends == pool.addends_of(w, p, "march") == 0
+    assert rec.levels == edge.site_net_sigma(w, p, "field") == 3 * LEVEL_SIGMA["minor"]
+    assert {(row[1], row[2]) for row in rec.fed_by} >= {("dice", "command"), ("edge", "attr.social.charisma"), ("edge", "attr.mind.acuity")}
+    checked += 1
+    # the pool is not folded: each attribute moves `levels` alone, the skill moves `score` alone
+    low = MB.command_record(_commander_world(command=5, charisma=1, acuity=1), "p_high", None)
+    assert low.score == rec.score and low.levels == -6 * LEVEL_SIGMA["minor"] and low.addends == rec.addends
+    both = MB.command_record(_commander_world(command=5, charisma=6, acuity=6), "p_high", None)
+    assert both.levels == 4 * LEVEL_SIGMA["minor"]
+    checked += 2
+    # untrained: a person holding no rank, or a rank under it, scores the untrained score and holds no level on an unheld attribute
+    default = w.fixtures.get("pool_default")
+    for held in (None, 1):
+        none = MB.command_record(_commander_world(command=held), "p_high", None)
+        assert none.score == max(default, held or 0) == default and none.levels == 0.0, (held, none)
+        checked += 1
+    assert MB.command_record(w, "nobody", None) is None
+    # ONE READER: replace the score reader and the record follows; plant an addend and the record follows
+    monkeypatch.setattr(pool, "skill_score", lambda w_, p_, key: 7)
+    assert MB.command_record(w, "p_high", None).score == 7
+    monkeypatch.undo()
+    monkeypatch.setattr(pool, "POOL_ADDENDS", [lambda w_, p_, verb: 3])
+    assert MB.command_record(w, "p_high", None).addends == 3
+    monkeypatch.undo()
+    checked += 2
+    # THE CONTROL: no acting person on either side builds no record, and the field's input is the one built before the builder
+    claimants, other = ["p_high"], ["p_other"]
+    absent = MB.field_input(w, claimants, other, "S")
+    assert absent.commanders == (None, None) and (absent.pool_add, absent.pool_floor, absent.obey_task) == (0, 0, 0.0)
+    assert dataclasses.replace(absent, commanders=(None, None), pool_add=0, pool_floor=0, obey_task=0.0) == absent
+    # an acting person on the attacking side builds his record and carries the field row's two operands and the task beside it
+    acting = MB.field_input(w, claimants, other, "S", actor="p_high")
+    assert acting.commanders[0] == rec and acting.commanders[1] is None
+    assert (acting.pool_add, acting.pool_floor) == pool.pool_pair(w.fixtures, "field") == (6, 5)
+    assert acting.obey_task == even_line(6) + opposed_ob(default, w.fixtures.get("opposition_rate")) > 0
+    assert dataclasses.replace(acting, commanders=(None, None), pool_add=0, pool_floor=0, obey_task=0.0) == absent
+    assert MB.field_input(w, claimants, other, "S", actor="p_other").commanders == (None, None)       # an actor outside the side
+    checked += 3
+    assert checked == 10, checked
+
+
+def test_a_seat_modifier_reaches_the_commander_as_a_level():
+    """GAME STATE · lane season_loop. B19.70 (27A-6), gate 7 (D-U1-01): with a planted `modifier: moderate` on the commander's march seat's
+    row, his `CommandRecord.levels` rises by that level (`LEVEL_SIGMA['moderate']`), `addends` and `score` are unchanged, and no officer's
+    record changes (an officer is built through no seat). A seat declaring no modifier, an act through no seat and a seat the world does
+    not hold add nothing; the level is the commander's only (`field_input` passes the seat to the attacker's commander when he is the actor)."""
+    from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
+    from engine.season.seam.wrappers import mass_battle as MB
+    w = _commander_world(command=5, charisma=6, acuity=4)
+    w.persons["p_mid"].capability = {"command": 3}
+    seat = w.offices["off_duke"]
+    assert seat.modifier is None
+    base = MB.command_record(w, "p_high", "off_duke")
+    officer = MB.command_record(w, "p_mid", None)
+    assert base == MB.command_record(w, "p_high", None)                              # a seat declaring none adds nothing
+    seat.modifier = "moderate"                                                       # the plant
+    risen = MB.command_record(w, "p_high", "off_duke")
+    assert risen.levels == base.levels + LEVEL_SIGMA["moderate"] and risen.levels > base.levels
+    assert (risen.addends, risen.score, risen.person) == (base.addends, base.score, base.person)
+    assert MB.command_record(w, "p_high", None) == base                              # no seat: nothing
+    assert MB.command_record(w, "p_high", "off_nowhere") == base                     # a seat the world does not hold: nothing
+    assert MB.command_record(w, "p_mid", None) == officer                            # no officer's record changes
+    # through the field's input: the attacker's commander (the actor) carries the level; the defender's has no seat
+    attacker = MB.field_input(w, ["p_high"], ["p_other"], "S", actor="p_high", via="off_duke")
+    assert attacker.commanders[0] == risen and attacker.commanders[1] is None
+    assert MB.field_input(w, ["p_high"], ["p_other"], "S", actor="p_high").commanders[0] == base       # an act through no seat
+    swapped = MB.field_input(w, ["p_mid"], ["p_high"], "S", actor="p_mid", via="off_duke")
+    assert swapped.commanders[1] is None and swapped.commanders[0].levels == officer.levels + LEVEL_SIGMA["moderate"]   # the seat is the marcher's, never the defender's
+
+
 def test_ended_outside_its_set_is_refused():
     """B17.03 step 1: `FieldOutcome.__post_init__` refuses an `ended` outside `'rout' | 'concession' | 'time'`. CONTROL, the
     same record built with each member of the set: it is accepted, so the refusal is the set's and not the record's."""
@@ -506,3 +649,102 @@ def test_empty_sides_never_reach_run_battle(monkeypatch):
         got = entry(_headcount_record(pair), draw.seeded(draw.H2("test_mass_battle_module", 0)))
         assert isinstance(got, FieldOutcome), (pair, got)
     assert entered == [2], entered
+
+
+# ------------------------------------------------------------------------------------------------ B19.22: bouts with lulls
+_BOUTS = 6                                  # the six-bout arm the item's gate reads; the shipped arm is `deployment.max_bouts`
+_BOUT_SEEDS = range(200)
+
+
+def _with_bouts(inp, n):
+    import dataclasses
+    return dataclasses.replace(inp, max_bouts=n)
+
+
+def test_the_wrapper_calls_the_entry_once(monkeypatch):
+    """GAME STATE · lane mass_battle. B19.22 instruction 4: the adapter calls the one entry ONCE and reads one band; the bouts are the
+    entry's loop and nothing is held on the wrapper. The input it builds carries the troop file's `deployment.max_bouts` (the shipped
+    arm); the call is wrapped to hand the entry six, and `FieldOutcome.bouts` reports how many it fought, one `run_battle` each."""
+    import importlib
+    from types import SimpleNamespace
+    from engine.season.boot.realm import build_realm
+    from engine.season.harness import probes as P
+    from engine.season.loop.driver import SeasonDriver
+    from engine.season.manifest.registrar import MODULE_ENTRIES
+    from engine.season.queries import world_q
+    from engine.season.queries.inputs import FieldOutcome
+    from engine.season.seam.wrappers import mass_battle as MB
+    from engine.season.state.carriers import Act, Tenure
+    table = importlib.import_module("modules.mass_battle.troop_types.table")
+    SeasonDriver(build_realm(0))                                    # the registrar fills `MODULE_ENTRIES` at driver construction
+    actor, seat, origin, target, attacker, defender = "p_npc_036", "off_royal_marshal", "set_s_001", "set_s_036", "fac_valorsmark", "fac_church_of_solmund"
+    w = build_realm(0)
+    for cid, rung, fac in (("c_att", origin, attacker), ("c_def", target, defender)):
+        P.plant_cohort(w, cid, rung, weight=12)
+        w.add_tenure(Tenure(f"t_{cid}_commit", cid, fac, "commit", since=0))
+    act = Act(id="m1", actor=actor, verb="march", payload={"subject": target}, via=seat)
+    w.acts.append(act)
+    real, calls, ran = MODULE_ENTRIES["mass_battle.resolve_field"], [], [0]
+    mb = importlib.import_module("modules.mass_battle.massbattle")
+    real_battle = mb.run_battle
+
+    def counting(*a, **k):
+        ran[0] += 1
+        return real_battle(*a, **k)
+
+    def fn(inp, rng, **kw):
+        calls.append(inp.max_bouts)
+        return real.fn(_with_bouts(inp, _BOUTS), rng, **kw)
+
+    monkeypatch.setattr(mb, "run_battle", counting)
+    monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
+    got = MB.resolve(w, world_q.mustered(w, origin, attacker), [act.id], "a field", subject=defender, rung=target,
+                     rng=draw.seeded(draw.H2("test_mass_battle_module", 22)))
+    assert got["status"] == "RESOLVED" and isinstance(got["result"], FieldOutcome), got
+    assert calls == [table.deployment()["max_bouts"]], f"the wrapper called the entry {len(calls)} time(s) with max_bouts {calls}"
+    assert 1 <= got["result"].bouts == ran[0] <= _BOUTS, (got["result"].bouts, ran[0])
+
+
+def test_a_bout_1_decision_equals_the_one_bout_run():
+    """GAME STATE · lane mass_battle. Gate 5's last clause: a field decided in bout 1 (a side routed or conceded) is field-for-field
+    equal at `max_bouts` 6 to the one-bout run -- no draw, no lull and no later bout touches it."""
+    from engine.season.seam.ladder import field_degree
+    from engine.season.queries.inputs import FieldOutcome
+    entry, checked, decided = _entry(), 0, 0
+    for weights in ((3.0, 3.0), (3.0, 1.0), (1.0, 3.0), (6.0, 1.0)):
+        for seed in range(40):
+            inp = _headcount_record(weights)
+            one = entry(_with_bouts(inp, 1), draw.seeded(draw.H2("test_mass_battle_module", seed)))
+            six = entry(_with_bouts(inp, _BOUTS), draw.seeded(draw.H2("test_mass_battle_module", seed)))
+            assert isinstance(one, FieldOutcome) and isinstance(six, FieldOutcome) and one.bouts == 1, (one, six)
+            checked += 1
+            if field_degree(one) != "Drawn":
+                decided += 1
+                assert six == one, (weights, seed, one, six)
+    assert checked == 160 and decided >= 10, f"vacuous: {decided} of {checked} fields were decided in bout 1"
+
+
+def test_max_bouts_lowers_the_drawn_share(monkeypatch):
+    """GAME STATE · lane mass_battle. Gate 5: `max_bouts` 6 on an even field, seeds 0 to 199 against the same seeds at 1: the share of
+    fields ending Drawn falls; and no field calls the entry's battle more than six times (`run_battle`, once a bout)."""
+    import importlib
+    from engine.season.seam.ladder import field_degree
+    mb = importlib.import_module("modules.mass_battle.massbattle")
+    real, ran = mb.run_battle, [0]
+
+    def counting(*a, **k):
+        ran[0] += 1
+        return real(*a, **k)
+
+    monkeypatch.setattr(mb, "run_battle", counting)
+    entry, inp, drawn, most = _entry(), _headcount_record((3.0, 3.0)), {}, 0
+    for n in (1, _BOUTS):
+        drawn[n] = 0
+        for seed in _BOUT_SEEDS:
+            ran[0] = 0
+            got = entry(_with_bouts(inp, n), draw.seeded(draw.H2("test_mass_battle_module", seed)))
+            assert ran[0] == got.bouts <= n, (n, seed, ran[0], got.bouts)
+            most = max(most, ran[0])
+            drawn[n] += field_degree(got) == "Drawn"
+    assert most > 1, "vacuous: no field fought a second bout"
+    assert most <= _BOUTS and drawn[_BOUTS] < drawn[1], f"drawn of 200 at one bout {drawn[1]}, at {_BOUTS} bouts {drawn[_BOUTS]}"

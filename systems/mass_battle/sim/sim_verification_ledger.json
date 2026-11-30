@@ -1,0 +1,68 @@
+{
+  "sim": "systems/mass_battle/sim (B19-mb-field-calibration)",
+  "entries": [
+    {
+      "sim_variable": "morale_start",
+      "value": 5,
+      "canonical_source": "modules/mass_battle/massbattle.py",
+      "section": "`_MORALE_START_BASE`, the season adapter's flat morale-start that `cells_probe.readings` passes as the probe army's `morale_start`",
+      "quoted_text": "_MORALE_START_BASE = 5  # [canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since; see GAP above]"
+    },
+    {
+      "sim_variable": "float_tolerance_1e-9",
+      "value": 9,
+      "canonical_source": "systems/mass_battle/sim/lanchester_signature.py",
+      "section": "`frontage_control` loop tolerance: the literal `1e-9`, which the checker reads as the integer 9; a generic float-comparison epsilon, not a game magnitude (the file's own line)",
+      "quoted_text": "while b - wa > floor - 1e-9:"
+    },
+    {
+      "sim_variable": "power",
+      "value": 4,
+      "canonical_source": "systems/mass_battle/sim/engine.py",
+      "section": "`engine.py`'s Army defaults, which `lanchester_signature.army()` repeats (P4/C4/D5/M6)",
+      "quoted_text": "[canonical: sim_mb_06_v9_historical_spec.md — T3 baseline P4/C4/D5/M6 defaults]"
+    },
+    {
+      "sim_variable": "discipline",
+      "value": 5,
+      "canonical_source": "systems/mass_battle/sim/engine.py",
+      "section": "`engine.py`'s Army defaults, which `lanchester_signature.army()` repeats (P4/C4/D5/M6)",
+      "quoted_text": "[canonical: sim_mb_06_v9_historical_spec.md — T3 baseline P4/C4/D5/M6 defaults]"
+    },
+    {
+      "sim_variable": "morale",
+      "value": 6,
+      "canonical_source": "systems/mass_battle/sim/engine.py",
+      "section": "`engine.py`'s Army defaults, which `lanchester_signature.army()` repeats (P4/C4/D5/M6)",
+      "quoted_text": "[canonical: sim_mb_06_v9_historical_spec.md — T3 baseline P4/C4/D5/M6 defaults]"
+    },
+    {
+      "sim_variable": "partition_body_troops",
+      "value": 600,
+      "canonical_source": "systems/mass_battle/sim/lanchester_signature.py",
+      "section": "producer's scenario size, [ASSUMPTION], B19.12: the PARTITION row's block footprint (the docstring states it; the plan names the gate row and the footprint, not the headcount)",
+      "quoted_text": "600 men three files by two deep, as one body and as three one-file bodies, attacking"
+    },
+    {
+      "sim_variable": "partition_band_variance_floor",
+      "value": 0.25,
+      "canonical_source": "systems/mass_battle/sim/lanchester_signature.py",
+      "section": "producer's variance floor of the PARTITION row's sampling band, [ASSUMPTION], B19.12 (the docstring fixes the band as two standard errors; the floor keeps it nonzero at a share of 0 or 1)",
+      "quoted_text": "band = 2.0 * (max(p * (1 - p), 0.25 / N) * 2.0 / N) ** 0.5"
+    },
+    {
+      "sim_variable": "_POOL_SCALE",
+      "value": 0.8,
+      "canonical_source": "systems/mass_battle/sim/multi.py",
+      "section": "the comment above `_POOL_SCALE` naming the deleted constant it carries on (B19.14)",
+      "quoted_text": "the scale the pool carried as `POOL_QUALITY_SCALE` (0.8) until B19.14 deleted that constant"
+    },
+    {
+      "sim_variable": "condition_scale",
+      "value": 1000,
+      "canonical_source": "systems/mass_battle/sim/pike_probe.py",
+      "section": "producer's scenario size, [ASSUMPTION], B19.17: the body scale passed to `_run_and_grade` (`condition_scale`); the probe only counts identical results, so the scale is not a game magnitude",
+      "quoted_text": "draw.seeded(draw.H2(\"pike_probe\", seed)), 1000)"
+    }
+  ]
+}

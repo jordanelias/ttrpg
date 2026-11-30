@@ -93,11 +93,14 @@ def test_break_fires_when_casualties_cross():
 def _mean_loser_casualties(on, n=16, cells=False):
     """`cells` controls MB_CELL_MORALE, which must be pinned rather than inherited — see
     test_loser_breaks_near_historical_band and test_per_cell_break_subsumes_the_body_level_one."""
+    import modules.mass_battle.config as cfg
     import modules.mass_battle.hierarchy.units as U
     prev = S.MB_STOCHASTIC_ROUT
     prev_cells = U.MB_CELL_MORALE
+    prev_stand = cfg.STAND['arm']
     S.MB_STOCHASTIC_ROUT = on
     U.MB_CELL_MORALE = cells       # read by Unit.__post_init__ to decide whether to seed cells
+    cfg.STAND['arm'] = 'off'       # the stand draw (B19.54) breaks and yields units by its own coin; this measures the break-point draw alone
     try:
         loser = []
         for s in range(n):
@@ -114,6 +117,7 @@ def _mean_loser_casualties(on, n=16, cells=False):
     finally:
         S.MB_STOCHASTIC_ROUT = prev
         U.MB_CELL_MORALE = prev_cells
+        cfg.STAND['arm'] = prev_stand
 
 
 def test_loser_breaks_near_historical_band():

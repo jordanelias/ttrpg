@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 
 import pytest  # noqa: E402
 
+import engine.dice_engine  # noqa: E402,F401  (before `stress`, whose sys.path insert of the sim dir puts `sim/engine.py` ahead of the `engine` package)
 from systems.mass_battle.sim import stress  # noqa: E402
 
 SCENARIOS = ('S01_mirror_lines', 'S03_cannae_double_envelopment', 'S06_missile_against_foot', 'S07_season_path_mirror')
@@ -69,7 +70,8 @@ def test_no_two_bodies_interpenetrate_and_the_armies_fight(params, loaded):
             assert max(depth.values()) <= tol, (sid, seed, depth)
             # the armies moved and fought: freezing them would also leave no overlap
             assert row['first_contact_tick'] is not None, (sid, seed, 'never reached contact')
-            assert min(row['result']['a_hp_pct'], row['result']['b_hp_pct']) < 100.0, (sid, seed, 'no casualties')
+            # liveness: someone took a hit, or the fight was decided (a body broken at flank contact at 100.0 hp leaves both lines unhurt)
+            assert min(row['result']['a_hp_pct'], row['result']['b_hp_pct']) < 100.0 or row['result']['winner'] != 'draw', (sid, seed, 'no casualties')
             assert row['idle_subunit_ticks'] <= 0.25 * max(1, row['live_subunit_ticks']), (sid, seed, 'formations froze')
     assert battles == len(SCENARIOS) * len(SEEDS) and ticks >= 4 * battles
 

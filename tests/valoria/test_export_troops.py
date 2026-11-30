@@ -91,6 +91,16 @@ def test_the_other_refusals_are_named():
         ('a site kind outside the set', lambda d: d['troops']['pike'].update(training_site='forge'), 'forge'),
         ('a secondary equal to the primary', lambda d: d['troops']['pike'].update(secondary='pike'), 'equals the primary'),
         ('an arm of a class that is not one', lambda d: d['arms']['bow'].update(**{'class': 'whip'}), 'whip'),
+        ('a scale row that is not a whole number', lambda d: d['deployment']['scale'].update(tick_s=0.5), 'deployment.tick_s'),
+        ('a scale row outside the set', lambda d: d['deployment']['scale'].update(tile_m=50), 'tile_m'),
+        ('max_bouts below 1', lambda d: d['deployment'].update(max_bouts=0), 'deployment.max_bouts'),
+        ('a matchup stand that is not a number', lambda d: d['matchups'][0].update(stand='high'), 'matchups[0].stand'),
+        ('a negative matchup stand', lambda d: d['matchups'][0].update(stand=-0.1), 'matchups[0].stand'),
+        ('a first_tick value that is not a number', lambda d: d['matchups'][0]['first_tick'].update(exposure_d='2'), 'first_tick.exposure_d'),
+        ('a wildcard on one side of a pursuit row', lambda d: d['matchups'].append({**next(r for r in d['matchups'] if r['situation'] == 'pursuit'),
+                                                                                    'a': '*', 'd': 'foot_pole'}), 'both sides'),
+        ('a default_post with no post', lambda d: d['formations']['line']['default_post'].update(
+            {next(iter(d['formations']['line']['default_post'])): []}), 'empty list'),
     ]
     checked = 0
     for what, mutate, needle in cases:
@@ -148,7 +158,7 @@ def test_the_transcribed_rows_read_as_the_old_tables_did():
     assert recruitment.training_site_for('levy') is None
     assert recruitment.training_site_for('knights_templar') == ('stable', 0.5) == recruitment.TRAINING_SITE['knights_templar']
     assert registry.roles_for('levy') == ['Support', 'Reserve'] == registry.roles_for('no_such_type')
-    assert table.row_of('infantry')['skill'] == table.row_of('infantry')['power'] == 4      # `power` is the alias of `skill` (B19a.01)
+    assert table.row_of('infantry')['skill'] == 4
     assert table.row_of('infantry')['discipline'] == 5
     assert all(r['secondary'] is None for r in _artifact()['troops'].values())
 
@@ -161,7 +171,7 @@ def test_a_name_in_both_owners_is_refused():
     from dataclasses import fields
     from modules.mass_battle import config
     names = {f.name for f in fields(config.EngineConfig)}
-    assert len(names) >= 90 and 'PER_CELL' in names
+    assert len(names) >= 77 and 'PER_CELL' in names
     data = _artifact()
     table.check(data, config_names=names)                       # the control: no shared name
     schema = (table.HEADER_KEYS + table.ROLE_COLUMNS + table.ARM_COLUMNS + table.CLASS_COLUMNS + table.TROOP_COLUMNS)
@@ -172,3 +182,4 @@ def test_a_name_in_both_owners_is_refused():
         assert repr(column) in str(e.value) and 'EngineConfig' in str(e.value), column
         checked += 1
     assert checked == len(schema) >= 30
+

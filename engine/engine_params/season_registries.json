@@ -2639,7 +2639,8 @@
               "faction",
               "strategy",
               "trained",
-              "units"
+              "units",
+              "commander_post"
             ],
             "challenge": [
               "terms",
@@ -3668,7 +3669,8 @@
           "own_state_gate": "queries/person_q.py::OwnStateReader",
           "crisis": "loop/resolve.py::_crisis_net_sigma",
           "notice": "epistemic.py::notice",
-          "mortal": "seam/wrappers/combat.py::_mortal_operands"
+          "mortal": "seam/wrappers/combat.py::_mortal_operands",
+          "field": "seam/wrappers/mass_battle.py::command_record"
         },
         "capability_site_reads": {
           "social_roll": {
@@ -3694,6 +3696,12 @@
             "edge": {
               "key": "attr.mind.perception",
               "side": "actor"
+            }
+          },
+          "field": {
+            "dice": {
+              "key": "command",
+              "side": "each"
             }
           }
         },
@@ -6084,6 +6092,30 @@
               "side": "ally",
               "level": "minor",
               "per": "rank"
+            },
+            {
+              "use": "field",
+              "role": "dice",
+              "key": "command",
+              "side": "each",
+              "add": "pool_add",
+              "floor": "pool_floor"
+            },
+            {
+              "use": "field",
+              "role": "edge",
+              "key": "attr.social.charisma",
+              "side": "each",
+              "level": "minor",
+              "per": "mid"
+            },
+            {
+              "use": "field",
+              "role": "edge",
+              "key": "attr.mind.acuity",
+              "side": "each",
+              "level": "minor",
+              "per": "mid"
             }
           ]
         },

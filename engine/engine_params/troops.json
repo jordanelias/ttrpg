@@ -54,7 +54,9 @@
     },
     "Pursue": {
       "shape": "Line",
-      "instructions": []
+      "instructions": [
+        "pursue"
+      ]
     },
     "Shock": {
       "shape": "Arrowhead",
@@ -141,35 +143,80 @@
       "mass_kg": 2.0,
       "duel_key": null,
       "duel_key_status": "none",
-      "sidearm": "dagger"
+      "sidearm": "dagger",
+      "range": [
+        2,
+        40
+      ],
+      "range_stated": [
+        2,
+        40
+      ],
+      "volleys": 10
     },
     "crossbow": {
       "class": "missile",
       "mass_kg": 4.0,
       "duel_key": null,
       "duel_key_status": "none",
-      "sidearm": "dagger"
+      "sidearm": "dagger",
+      "range": [
+        2,
+        40
+      ],
+      "range_stated": [
+        2,
+        40
+      ],
+      "volleys": 10
     },
     "sling": {
       "class": "missile",
       "mass_kg": 0.8,
       "duel_key": null,
       "duel_key_status": "none",
-      "sidearm": "dagger"
+      "sidearm": "dagger",
+      "range": [
+        2,
+        8
+      ],
+      "range_stated": [
+        2,
+        8
+      ],
+      "volleys": 10
     },
     "javelin": {
       "class": "missile",
       "mass_kg": 2.5,
       "duel_key": null,
       "duel_key_status": "none",
-      "sidearm": "dagger"
+      "sidearm": "dagger",
+      "range": [
+        1,
+        6
+      ],
+      "range_stated": [
+        1,
+        6
+      ],
+      "volleys": 10
     },
     "siege": {
       "class": "missile",
       "mass_kg": 0.0,
       "duel_key": null,
       "duel_key_status": "none",
-      "sidearm": "dagger"
+      "sidearm": "dagger",
+      "range": [
+        2,
+        8
+      ],
+      "range_stated": [
+        2,
+        8
+      ],
+      "volleys": 10
     }
   },
   "classes": {
@@ -331,7 +378,294 @@
       }
     }
   },
-  "matchups": [],
+  "matchups": [
+    {
+      "a": "horse_shock",
+      "d": "foot_pike",
+      "situation": "charge_front_braced",
+      "closes": "draw",
+      "close_ob": 2,
+      "first_tick": {
+        "exposure_a": 2.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 0.05,
+      "status": "seed"
+    },
+    {
+      "a": "horse_shock",
+      "d": "foot_pike",
+      "situation": "charge_front_unbraced",
+      "closes": "closes",
+      "first_tick": {
+        "exposure_a": 1.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 0.15,
+      "status": "seed"
+    },
+    {
+      "a": "horse_shock",
+      "d": "foot_pike",
+      "situation": "charge_flank_or_rear",
+      "closes": "closes",
+      "first_tick": {
+        "exposure_a": 1.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 1.0,
+      "status": "seed"
+    },
+    {
+      "a": "horse_shock",
+      "d": "foot_pole",
+      "situation": "charge_front_braced",
+      "closes": "draw",
+      "close_ob": 2,
+      "first_tick": {
+        "exposure_a": 2.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 0.05,
+      "status": "seed"
+    },
+    {
+      "a": "horse_shock",
+      "d": "foot_pole",
+      "situation": "charge_front_unbraced",
+      "closes": "closes",
+      "first_tick": {
+        "exposure_a": 1.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 0.15,
+      "status": "seed"
+    },
+    {
+      "a": "horse_shock",
+      "d": "foot_pole",
+      "situation": "charge_flank_or_rear",
+      "closes": "closes",
+      "first_tick": {
+        "exposure_a": 1.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 1.0,
+      "status": "seed"
+    },
+    {
+      "a": "horse_shock",
+      "d": "foot_short",
+      "situation": "charge_front_unbraced",
+      "closes": "closes",
+      "first_tick": {
+        "exposure_a": 1.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 0.15,
+      "status": "seed"
+    },
+    {
+      "a": "horse_shock",
+      "d": "foot_short",
+      "situation": "charge_flank_or_rear",
+      "closes": "closes",
+      "first_tick": {
+        "exposure_a": 1.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 1.0,
+      "status": "seed"
+    },
+    {
+      "a": "horse_shock",
+      "d": "foot_missile",
+      "situation": "charge_front_unbraced",
+      "closes": "closes",
+      "first_tick": {
+        "exposure_a": 1.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 0.15,
+      "status": "seed"
+    },
+    {
+      "a": "*",
+      "d": "*",
+      "situation": "pursuit",
+      "closes": "closes",
+      "first_tick": {
+        "exposure_a": 0.0,
+        "exposure_d": 1.0,
+        "levels_a": 0,
+        "levels_d": 0
+      },
+      "stand": 0.0,
+      "status": "seed"
+    }
+  ],
+  "fatigue": {
+    "lull_recover": 30
+  },
+  "deployment": {
+    "cell_troops": 50,
+    "arm": "grid",
+    "scale": {
+      "cell_m": 6,
+      "tick_s": 6,
+      "bout_ticks": 18,
+      "bout_minutes": 30
+    },
+    "max_bouts": 6
+  },
+  "formations": {
+    "line": {
+      "opening_rows": "auto",
+      "frontage": "centre",
+      "posts": {
+        "centre": {
+          "rank_line": 0,
+          "across": "centre"
+        },
+        "rear": {
+          "rank_line": 1,
+          "across": "centre"
+        },
+        "left": {
+          "rank_line": 0,
+          "across": "left"
+        },
+        "right": {
+          "rank_line": 0,
+          "across": "right"
+        },
+        "reserve": {
+          "rank_line": 2,
+          "across": "centre"
+        }
+      },
+      "default_post": {
+        "melee": "centre",
+        "ranged": "rear",
+        "mounted": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    "envelopment": {
+      "opening_rows": "auto",
+      "frontage": "centre",
+      "posts": {
+        "centre": {
+          "rank_line": 0,
+          "across": "centre",
+          "forward": 2
+        },
+        "rear": {
+          "rank_line": 1,
+          "across": "centre"
+        },
+        "left": {
+          "rank_line": 0,
+          "across": "wide_left"
+        },
+        "right": {
+          "rank_line": 0,
+          "across": "wide_right"
+        }
+      },
+      "default_post": {
+        "melee": "centre",
+        "ranged": "rear",
+        "mounted": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    "refused_flank": {
+      "opening_rows": "auto",
+      "frontage": "whole",
+      "posts": {
+        "centre": {
+          "rank_line": 0,
+          "across": "centre"
+        },
+        "rear": {
+          "rank_line": 1,
+          "across": "centre"
+        },
+        "right": {
+          "rank_line": 0,
+          "across": "right",
+          "gap": 0,
+          "forward": -6
+        }
+      },
+      "default_post": {
+        "melee": "centre",
+        "ranged": "rear",
+        "mounted": "right"
+      }
+    }
+  },
+  "stand": {
+    "arm": "on",
+    "obstacle": {
+      "base": 1,
+      "charged_by_horse_unbraced": 1,
+      "struck_flank": 1,
+      "struck_rear": 2,
+      "shaken": 1,
+      "reforming": 1,
+      "braced_against_front_charge": -1,
+      "reserve_behind": -1
+    }
+  },
+  "armour": {
+    "none": {
+      "rally_step": -1
+    },
+    "light": {
+      "rally_step": 0
+    },
+    "medium": {
+      "rally_step": 0
+    },
+    "heavy": {
+      "rally_step": 1
+    },
+    "mounted_rally_step": -1
+  },
+  "captured": {
+    "ob": 2,
+    "share": {
+      "failure": 0.0,
+      "partial": 0.25,
+      "success": 0.5,
+      "overwhelming": 0.75
+    },
+    "status": "seed"
+  },
   "troops": {
     "levy": {
       "skill": 1,
@@ -343,7 +677,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "light_cut",
       "secondary": null,
       "armour": "none",
@@ -362,7 +696,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "light_cut",
       "secondary": null,
       "armour": "light",
@@ -383,7 +717,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "heavy_cut",
       "secondary": null,
       "armour": "medium",
@@ -407,7 +741,7 @@
       "wheel": true,
       "default_role": null,
       "cell_cap": 75,
-      "ranks": 1,
+      "depth": 2,
       "primary": "heavy_cut",
       "secondary": null,
       "armour": "heavy",
@@ -429,7 +763,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "bow",
       "secondary": null,
       "armour": "light",
@@ -450,7 +784,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "crossbow",
       "secondary": null,
       "armour": "light",
@@ -469,7 +803,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "sling",
       "secondary": null,
       "armour": "light",
@@ -488,7 +822,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "siege",
       "secondary": null,
       "armour": "none",
@@ -507,7 +841,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 75,
-      "ranks": 1,
+      "depth": 2,
       "primary": "heavy_blunt",
       "secondary": null,
       "armour": "heavy",
@@ -526,7 +860,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 4,
       "primary": "pike",
       "secondary": null,
       "armour": "medium",
@@ -549,7 +883,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "spear",
       "secondary": null,
       "armour": "light",
@@ -572,7 +906,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": "javelin",
       "secondary": null,
       "armour": "light",
@@ -593,7 +927,7 @@
       "wheel": false,
       "default_role": "Kite",
       "cell_cap": 75,
-      "ranks": 1,
+      "depth": 2,
       "primary": "bow",
       "secondary": null,
       "armour": "light",
@@ -614,7 +948,7 @@
       "wheel": true,
       "default_role": null,
       "cell_cap": 75,
-      "ranks": 1,
+      "depth": 2,
       "primary": "light_cut",
       "secondary": null,
       "armour": "light",
@@ -635,7 +969,7 @@
       "wheel": false,
       "default_role": null,
       "cell_cap": 100,
-      "ranks": 1,
+      "depth": 2,
       "primary": null,
       "secondary": null,
       "armour": null,

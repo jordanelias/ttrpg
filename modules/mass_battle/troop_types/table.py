@@ -14,7 +14,8 @@ THE TABLES IT REPLACED, each now a function of this loader (or a view of it) und
 B17.11 adds the four columns code used to read by a troop type's spelling -- `charge_of`, `wheels_fast`,
 `default_role_of` and (with `is_mounted`) `mounted` -- and derives reach and support depth from the arm in hand:
 `reach_of` and `support_ranks_of` read the `classes` row of the primary arm's class, so no per-type reach table is kept.
-The views (`stats_table`, `mounted_types`, `role_menus`, `role_spec_table`, `training_sites`) are built from the file
+B19.62 adds `troop_class` (one of `MATCHUP_CLASSES`, from the arm class, `mounted` and `charge`; no name) and `matchup_row` / `matchups`
+(the `matchups` rows; None where the file has none). The views (`stats_table`, `mounted_types`, `role_menus`, `role_spec_table`, `training_sites`) are built from the file
 for a reader that iterates a table; none is a second copy.
 
 IT REFUSES, by name (`TroopFileError`): an unknown or missing column; a troop row naming an arm, armour tier, role or
@@ -22,7 +23,7 @@ site kind that is not a member of its closed set; an arm whose mass is stated bo
 combat's export; a `secondary` equal to the `primary`; (B19a.01) an arm with neither a `duel_key` nor a `sidearm`, a `duel_key` or
 `sidearm` that is not a key of personal combat's weapon export, a `duel_key_status` outside its closed set, a `contact` value with
 no `status` (a null value is admitted only for `exposure.base`), a `matchups` row naming a class, a situation, a `closes` or a
-`status` outside its closed set; a column (or section) name that is also a field of `config.EngineConfig`
+`status` outside its closed set; (B19.28) a `fatigue` row that is not a number of at least 0, or a column outside `FATIGUE_COLUMNS`; (B19.17) a `deployment` column outside `DEPLOYMENT_COLUMNS`, a `cell_troops` that is not a whole number of at least 1, an `arm` outside `DEPLOYMENT_ARMS`, a troop row whose `depth` is not a whole number of at least 1; (B19.20) a `deployment.scale` row outside `SCALE_COLUMNS` or not a whole number of at least 1, a `deployment.max_bouts` that is not; (B19.54) a `stand` block with a column outside `STAND_COLUMNS`, an `arm` outside `STAND_ARMS`, an `obstacle` term outside `STAND_TERMS` (or missing) or not a number; (B19.57) an `armour` block with a tier of `armour_tiers` missing a row, a row with no `rally_step` (or a column besides it), a key that is neither a tier nor `mounted_rally_step`, or a step that is not a whole number; (B19.60) a `captured` block with a column outside `CAPTURED_COLUMNS`, an `ob` that is not above 0, a `share` band outside `CAPTURED_BANDS` or not a number in 0..1, a `status` outside `STATUSES`; (B19.21) a missile arm without `range`, `range_stated` (each `[least, greatest]`, whole, 1 <= least <= greatest) or `volleys` (above 0), any other arm with one of them, a `formations.<name>.opening_rows` that is neither a whole number of at least 1 nor `auto`; a column (or section) name that is also a field of `config.EngineConfig`
 (B17.12: a NAME is the troop file's or the config's, never both; a value copied under another name is not seen). The mass check reads
 `engine/engine_params/combat_engine_v1.json` (its `weapons` section) as DATA, never an import of `modules/combat/`.
 `check` is the one validator. It opens that export, so it runs where a file may be opened -- the exporter, on what it
@@ -30,6 +31,7 @@ derives from the YAML, before either artifact is written -- and never inside a f
 """
 from __future__ import annotations
 
+import copy
 import functools
 import json
 import os
@@ -37,16 +39,25 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'deployment', 'formations', 'formation', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
 
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
 META_KEYS = ('_generated', 'schema_version', 'source')
-HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'troops')
+HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'armour', 'captured', 'troops')
 ROLE_COLUMNS = ('shape', 'instructions')
-ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm')
+ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm', 'range', 'range_stated', 'volleys')
+#: (B19.21) The columns a MISSILE arm (an arm of the `classes` row `MISSILE_CLASS`) must carry, and no other arm may: its volley's `range` (the
+#: least and the greatest distance in cells a body shoots at), the sourced `range_stated` beside it, and the `volleys` a body starts with.
+MISSILE_CLASS = 'missile'
+VOLLEY_COLUMNS = ('range', 'range_stated', 'volleys')
+#: The arm a `ranged` body shoots as when its own primary arm is not a missile arm (the unmustered `infantry`, which has none): a closed-set member,
+#: no number of its own.
+DEFAULT_MISSILE_ARM = 'bow'
+#: `formations.<name>.opening_rows` is a whole number of rows or this: the rule `orderofbattle` reads (the longest missile `range[1]`, floor 3).
+OPENING_AUTO = 'auto'
 CLASS_COLUMNS = ('reach', 'support_ranks')
 #: What a `contact` value, a `matchups` row and its first tick may be named (MBA §1.3, §1.4, §3.1, §3.2).
 CONTACT_COLUMNS = ('exposure', 'levels', 'K', 'missile')
@@ -54,6 +65,19 @@ EXPOSURE_COLUMNS = ('base', 'posture_k', 'cover')
 LEVEL_COLUMNS = ('intent_offense', 'intent_defense', 'terrain_die', 'charge_cap', 'morale_near_rout')
 MISSILE_COLUMNS = ('bands', 'hit', 'shots_per_tick', 'felling_per_hit', 'profile')
 MATCHUP_COLUMNS = ('a', 'd', 'situation', 'closes', 'close_ob', 'first_tick', 'stand', 'status')
+#: (B19.62) `close_ob` is the obstacle of the will check a `closes: draw` row makes, and only such a row carries it.
+MATCHUP_REQUIRED = ('a', 'd', 'situation', 'closes', 'first_tick', 'stand', 'status')
+#: (B19.62) The class a `pursuit` row may name on either side to mean "any": the rout's chase is one law for every pair (MBA-06 step 1).
+#: Accepted on a `pursuit` row only; `matchup_row` falls back to the row keyed `(WILDCARD, WILDCARD)` for `pursuit` and for nothing else.
+#: [ASSUMPTION: the wildcard's spelling -- basis: §3.2's "any | any | ★ pursuit" and MBA-01 step 5's closed-set refusal]
+WILDCARD = '*'
+PURSUIT = 'pursuit'
+#: (B19.62) `troop_class`: the class of the arm in hand maps to the foot class; a row that carries no arm (the unmustered `infantry`) reads as
+#: `DEFAULT_ARM_CLASS`, the melee default `registry.reach_for` takes. An arm of the missile class that is not carried (`mass_kg` 0: crew-served) is `crew`.
+#: [ASSUMPTION: the crew test -- basis: §3.2 names `crew` from the artillery row but gives it no column of its own; the arm's `mass_kg` 0
+#: ("crew-served: not carried", the `siege` arm) is the one column that says so without a name; Jordan may add a column]
+FOOT_CLASS = {'non_pole': 'foot_short', 'pole': 'foot_pole', 'pike': 'foot_pike', 'missile': 'foot_missile'}
+DEFAULT_ARM_CLASS = 'non_pole'
 FIRST_TICK_COLUMNS = ('exposure_a', 'exposure_d', 'levels_a', 'levels_d')
 #: The closed sets (a single Python owner, not prose). `STATUSES` says how a value is known; `DUEL_KEY_STATUSES` how near an arm's
 #: duel weapon is; `MATCHUP_CLASSES` and `SITUATIONS` are §3.2's eight classes and seven situations; `MISSILE_BANDS` the range bands.
@@ -66,8 +90,38 @@ MISSILE_BANDS = ('close', 'effective', 'long')
 #: The one value that may be null: the exposure's absolute level, set in B19 (uncalibrated).
 NULLABLE_VALUE = 'contact.exposure.base'
 TROOP_COLUMNS = ('skill', 'discipline', 'morale', 'strength', 'mounted', 'charge', 'wheel', 'default_role', 'cell_cap',
-                 'ranks', 'primary', 'secondary', 'armour', 'roles', 'training_site', 'min_site_condition', 'upkeep')
+                 'depth', 'primary', 'secondary', 'armour', 'roles', 'training_site', 'min_site_condition', 'upkeep')
 STAT_COLUMNS = ('skill', 'discipline', 'morale')
+#: The `fatigue` rows (B19.28: `lull_recover` only; B31.06 adds the rest). Each is a bare number, never null.
+FATIGUE_COLUMNS = ('lull_recover',)
+#: The `deployment` rows (B19.17): `cell_troops`, the troops a cell holds at deployment (a whole number of at least 1), and `arm`, one of
+#: `DEPLOYMENT_ARMS` (`cap` is today's packing and the control; `grid` lays a body as a width x depth grid, `orderofbattle.cells_for`).
+DEPLOYMENT_COLUMNS = ('cell_troops', 'arm', 'scale', 'max_bouts')
+#: `deployment.scale` (B19.20): what the numbers stand for -- metres a cell is a side, seconds a tick, ticks a bout, minutes a bout and the
+#: stand-off after it. Each a whole number of at least 1. Read by the report; by no resolver. `deployment.max_bouts` (a whole number of at least 1) is
+#: the bouts a battle may run: 1 is today's field (the control). B19.22: `engine/substrate/troops.py` hands it to `MassBattleInput.max_bouts`.
+SCALE_COLUMNS = ('cell_m', 'tick_s', 'bout_ticks', 'bout_minutes')
+DEPLOYMENT_ARMS = ('cap', 'grid')
+#: The `formations` rows (B19.18): a formation's columns, its `frontage` (`centre`: the centre line is centred alone; `whole`: centred with the side posts), a post's columns,
+#: where a post stands `across` the field, and the unit classes `default_post` names (`orderofbattle.class_of`'s). `line` is the row an army with no other formation takes.
+FORMATION_COLUMNS = ('opening_rows', 'frontage', 'posts', 'default_post')
+FRONTAGES = ('centre', 'whole')
+POST_COLUMNS = ('rank_line', 'across', 'forward', 'gap')
+POST_REQUIRED = ('rank_line', 'across')
+ACROSS = ('centre', 'left', 'right', 'wide_left', 'wide_right')
+POST_CLASSES = ('melee', 'ranged', 'mounted')
+DEFAULT_FORMATION = 'line'
+#: The `stand` block (B19.54): `arm` is one of `STAND_ARMS` (`off` is the band-only reading, the control), `obstacle` a mapping over exactly `STAND_TERMS`, each a
+#: number (`base` at least 0; a term may be negative). `orchestration.stand_draw` reads the terms; `config.STAND` carries the block.
+STAND_COLUMNS = ('arm', 'obstacle')
+STAND_ARMS = ('off', 'on')
+ARMOUR_ROW = ('rally_step',)   # (B19.57) `armour.<tier>`: the step a tier adds to a routed side's rally obstacle; the block's one other key is `MOUNTED_RALLY`
+MOUNTED_RALLY = 'mounted_rally_step'
+#: The `captured` block (B19.60): `ob` the obstacle of the pursuer's Discipline draw (a number above 0), `share` the fraction of the men a chase fells that are taken
+#: alive, one number in 0..1 for each of the four bands, and the block's `status`. `contact_draw.captured_share` reads it; `config.CAPTURED` carries it.
+CAPTURED_COLUMNS = ('ob', 'share', 'status')
+CAPTURED_BANDS = ('failure', 'partial', 'success', 'overwhelming')
+STAND_TERMS = ('base', 'charged_by_horse_unbraced', 'struck_flank', 'struck_rear', 'shaken', 'reforming', 'braced_against_front_charge', 'reserve_behind')
 
 
 class TroopFileError(ValueError):
@@ -136,16 +190,134 @@ def _check_contact(contact: dict, arms: dict, tiers: set) -> None:
 
 
 def _check_matchups(rows: list) -> None:
-    """Each matchup row names a class, a situation, a `closes` and a `status` of its closed set, and its first tick's four keys."""
+    """Each matchup row names a class, a situation, a `closes` and a `status` of its closed set, and its first tick's four keys; (B19.62) the
+    wildcard class stands on a `pursuit` row only and on both sides of it or neither, `stand` and the four `first_tick` values are numbers (`stand` at
+    least 0), a `draw` row carries a `close_ob` (a whole number of at least 1) and no other does, and no
+    `(a, d, situation)` is stated twice."""
+    seen = set()
     for i, row in enumerate(rows):
         where = f"matchups[{i}]"
-        _columns(where, row, MATCHUP_COLUMNS, MATCHUP_COLUMNS)
-        _member(where, row['a'], MATCHUP_CLASSES, 'class (a)', nullable=False)
-        _member(where, row['d'], MATCHUP_CLASSES, 'class (d)', nullable=False)
+        _columns(where, row, MATCHUP_COLUMNS, MATCHUP_REQUIRED)
+        wild = PURSUIT == row['situation']
+        if (row['a'] == WILDCARD) != (row['d'] == WILDCARD):
+            raise TroopFileError(f"{where}: `{WILDCARD}` stands on both sides of a row or on neither (`matchup_row` falls back to `({WILDCARD}, {WILDCARD})` only); "
+                                 f"got a={row['a']!r}, d={row['d']!r}")
+        for side in ('a', 'd'):
+            if not (wild and row[side] == WILDCARD):
+                _member(where, row[side], MATCHUP_CLASSES, f'class ({side}; `{WILDCARD}` only on a `{PURSUIT}` row)', nullable=False)
         _member(where, row['situation'], SITUATIONS, 'situation', nullable=False)
         _member(where, row['closes'], CLOSES, 'closes', nullable=False)
         _member(where, row['status'], STATUSES, 'status', nullable=False)
         _columns(f"{where}.first_tick", row['first_tick'], FIRST_TICK_COLUMNS, FIRST_TICK_COLUMNS)
+        for name, v in (('stand', row['stand']), *((f'first_tick.{k}', row['first_tick'][k]) for k in FIRST_TICK_COLUMNS)):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or (name == 'stand' and v < 0):
+                raise TroopFileError(f"{where}.{name}: a number{' of at least 0' if name == 'stand' else ''} is required; got {v!r}")
+        if (row['closes'] == 'draw') != ('close_ob' in row):
+            raise TroopFileError(f"{where}: `close_ob` is the obstacle of a `closes: draw` row and of no other (closes {row['closes']!r})")
+        if 'close_ob' in row:
+            _whole(f"{where}.close_ob", row['close_ob'], 1)
+        key = (row['a'], row['d'], row['situation'])
+        if key in seen:
+            raise TroopFileError(f"{where}: the row {key} is stated twice")
+        seen.add(key)
+
+
+def _whole(where, v, least):
+    if isinstance(v, bool) or not isinstance(v, int) or v < least:
+        raise TroopFileError(f"{where}: a whole number of at least {least} is required; got {v!r}")
+
+
+def _check_volley(where: str, arm: dict) -> None:
+    """(B19.21) A missile arm carries `range`, `range_stated` (each `[least, greatest]`, whole numbers, 1 <= least <= greatest) and `volleys`
+    (a number above 0); an arm of any other class carries none of the three."""
+    if arm['class'] != MISSILE_CLASS:
+        for k in VOLLEY_COLUMNS:
+            if k in arm:
+                raise TroopFileError(f"{where}: `{k}` on an arm of class {arm['class']!r}; only a {MISSILE_CLASS} arm volleys")
+        return
+    for k in VOLLEY_COLUMNS:
+        if k not in arm:
+            raise TroopFileError(f"{where}: a {MISSILE_CLASS} arm needs `{k}`")
+    for k in ('range', 'range_stated'):
+        span = arm[k]
+        if not isinstance(span, (list, tuple)) or len(span) != 2:
+            raise TroopFileError(f"{where}.{k}: [least, greatest] is required; got {span!r}")
+        _whole(f"{where}.{k}[0]", span[0], 1)
+        _whole(f"{where}.{k}[1]", span[1], 1)
+        if span[0] > span[1]:
+            raise TroopFileError(f"{where}.{k}: the least {span[0]} is above the greatest {span[1]}")
+    if isinstance(arm['volleys'], bool) or not isinstance(arm['volleys'], (int, float)) or arm['volleys'] <= 0:
+        raise TroopFileError(f"{where}.volleys: a number above 0 is required; got {arm['volleys']!r}")
+
+
+def _check_armour(block: dict, tiers) -> None:
+    """(B19.57) The `armour` block: a row for every `armour_tiers` member, each carrying `rally_step`, and `mounted_rally_step`; every step a whole number
+    (negative allowed). A tier with no `rally_step` is refused here, so a body's armour never reads a step the file did not state."""
+    _columns('armour', block, tuple(tiers) + (MOUNTED_RALLY,), tuple(tiers) + (MOUNTED_RALLY,))
+    steps = [(MOUNTED_RALLY, block[MOUNTED_RALLY])]
+    for tier in tiers:
+        _columns(f"armour.{tier}", block[tier], ARMOUR_ROW, ARMOUR_ROW)
+        steps.append((f"{tier}.rally_step", block[tier]['rally_step']))
+    for where, value in steps:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise TroopFileError(f"armour.{where}: a whole number is required; got {value!r}")
+
+
+def _check_captured(block: dict) -> None:
+    """(B19.60) The `captured` block: its three columns, an `ob` above 0, a `share` over exactly `CAPTURED_BANDS` each a number in 0..1, and a `status` in `STATUSES`."""
+    _columns('captured', block, CAPTURED_COLUMNS, CAPTURED_COLUMNS)
+    _member('captured', block['status'], STATUSES, 'status', nullable=False)
+    if isinstance(block['ob'], bool) or not isinstance(block['ob'], (int, float)) or block['ob'] <= 0:
+        raise TroopFileError(f"captured.ob: a number above 0 is required; got {block['ob']!r}")
+    _columns('captured.share', block['share'], CAPTURED_BANDS, CAPTURED_BANDS)
+    for band, value in block['share'].items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+            raise TroopFileError(f"captured.share.{band}: a number in 0..1 is required; got {value!r}")
+
+
+def _check_stand(block: dict) -> None:
+    """(B19.54) The `stand` block: its two columns, an `arm` in `STAND_ARMS`, an `obstacle` over exactly `STAND_TERMS`, each term a number (`base` at least 0)."""
+    _columns('stand', block, STAND_COLUMNS, STAND_COLUMNS)
+    _member('stand', block['arm'], STAND_ARMS, 'arm', nullable=False)
+    _columns('stand.obstacle', block['obstacle'], STAND_TERMS, STAND_TERMS)
+    for key, value in block['obstacle'].items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TroopFileError(f"stand.obstacle.{key}: a number is required; got {value!r}")
+    if block['obstacle']['base'] < 0:
+        raise TroopFileError(f"stand.obstacle.base: a number of at least 0 is required; got {block['obstacle']['base']!r}")
+
+
+def _check_formations(rows: dict) -> None:
+    """Each formation names its columns, a `frontage` and posts of its closed sets, a first line with a post across the centre, and a
+    `default_post` that gives every class a post the formation has; and `line` is there."""
+    if DEFAULT_FORMATION not in rows:
+        raise TroopFileError(f"formations: the row {DEFAULT_FORMATION!r} is required (an army with no other formation takes it)")
+    for name, row in rows.items():
+        where = f"formations.{name}"
+        _columns(where, row, FORMATION_COLUMNS, FORMATION_COLUMNS)
+        if row['opening_rows'] != OPENING_AUTO:
+            _whole(f"{where}.opening_rows", row['opening_rows'], 1)
+        _member(where, row['frontage'], FRONTAGES, 'frontage', nullable=False)
+        posts = row['posts']
+        if not isinstance(posts, dict) or not posts:
+            raise TroopFileError(f"{where}.posts: a mapping of post name to its row is required; got {posts!r}")
+        for post, p in posts.items():
+            pw = f"{where}.posts.{post}"
+            _columns(pw, p, POST_COLUMNS, POST_REQUIRED)
+            _whole(f"{pw}.rank_line", p['rank_line'], 0)
+            _member(pw, p['across'], ACROSS, 'across', nullable=False)
+            if 'forward' in p and (isinstance(p['forward'], bool) or not isinstance(p['forward'], int)):
+                raise TroopFileError(f"{pw}.forward: a whole number of rows is required; got {p['forward']!r}")
+            if 'gap' in p:
+                _whole(f"{pw}.gap", p['gap'], 0)
+        if not any(p['rank_line'] == 0 and p['across'] == 'centre' for p in posts.values()):
+            raise TroopFileError(f"{where}.posts: no post across the centre on rank_line 0 (the first line has nothing to stand on)")
+        _columns(f"{where}.default_post", row['default_post'], POST_CLASSES, POST_CLASSES)
+        for cls, given in row['default_post'].items():
+            if isinstance(given, list) and not given:
+                raise TroopFileError(f"{where}.default_post.{cls}: an empty list names no post for the class (one post, or a list of at least one, is required)")
+            for post in (given if isinstance(given, list) else [given]):
+                _member(f"{where}.default_post.{cls}", post, posts, 'post', nullable=False)
 
 
 def check(data: dict, combat_weapons=None, config_names=()) -> None:
@@ -155,7 +327,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     if combat_weapons is None:
         combat_weapons = combat_weapon_keys()
     for column in (HEADER_KEYS + ROLE_COLUMNS + ARM_COLUMNS + CLASS_COLUMNS + CONTACT_COLUMNS + EXPOSURE_COLUMNS + LEVEL_COLUMNS
-                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + TROOP_COLUMNS):
+                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + TROOP_COLUMNS):
         if column.upper() in config_names:
             raise TroopFileError(f"troop file: the name {column!r} is a column here and a field of `EngineConfig` "
                                  f"(`config.py`); a value has one owner, never both")
@@ -188,11 +360,33 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
         if 'mass_kg' in arm and name in combat_weapons:
             raise TroopFileError(f"{where}: mass stated twice -- `mass_kg` here and the key {name!r} in personal "
                                  f"combat's export; keep it in one place")
+        _check_volley(where, arm)
+    if DEFAULT_MISSILE_ARM not in arms or arms[DEFAULT_MISSILE_ARM]['class'] != MISSILE_CLASS:
+        raise TroopFileError(f"arms: {DEFAULT_MISSILE_ARM!r} (the arm a ranged body of no missile arm shoots as) is not a missile arm of the file")
     _check_contact(data['contact'], arms, tiers)
     _check_matchups(data['matchups'])
+    _columns('fatigue', data['fatigue'], FATIGUE_COLUMNS, FATIGUE_COLUMNS)
+    for key, value in data['fatigue'].items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+            raise TroopFileError(f"fatigue.{key}: a number of at least 0 is required; got {value!r}")
+    dep = data['deployment']
+    _columns('deployment', dep, DEPLOYMENT_COLUMNS, DEPLOYMENT_COLUMNS)
+    if isinstance(dep['cell_troops'], bool) or not isinstance(dep['cell_troops'], int) or dep['cell_troops'] < 1:
+        raise TroopFileError(f"deployment.cell_troops: a whole number of at least 1 is required; got {dep['cell_troops']!r}")
+    _member('deployment', dep['arm'], DEPLOYMENT_ARMS, 'arm', nullable=False)
+    _columns('deployment.scale', dep['scale'], SCALE_COLUMNS, SCALE_COLUMNS)
+    for key, value in list(dep['scale'].items()) + [('max_bouts', dep['max_bouts'])]:
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {value!r}")
+    _check_formations(data['formations'])
+    _check_stand(data['stand'])
+    _check_captured(data['captured'])
+    _check_armour(data['armour'], data['armour_tiers'])
     for name, row in data['troops'].items():
         where = f"troops.{name}"
         _columns(where, row, TROOP_COLUMNS, TROOP_COLUMNS)
+        if isinstance(row['depth'], bool) or not isinstance(row['depth'], int) or row['depth'] < 1:
+            raise TroopFileError(f"{where}: depth must be a whole number of at least 1 (cells deep); got {row['depth']!r}")
         _member(where, row['primary'], arms, 'arm (primary)')
         _member(where, row['secondary'], arms, 'arm (secondary)')
         if row['secondary'] is not None and row['secondary'] == row['primary']:
@@ -221,17 +415,10 @@ def troop_types() -> tuple:
     return tuple(_rows())
 
 
-def _with_power(row: dict) -> dict:
-    """A copy of a stat-carrying dict that also reads `power`, the alias of `skill` kept until MBA-04 deletes the last pool reader."""
-    out = dict(row)
-    out['power'] = out['skill']
-    return out
-
-
 def row_of(troop_type) -> Optional[dict]:
-    """A copy of the troop's row (with `power`, the alias of `skill`), or None; the name matched exactly."""
+    """A copy of the troop's row, or None; the name matched exactly."""
     row = _rows().get(troop_type) if isinstance(troop_type, str) else None
-    return _with_power(row) if row is not None else None
+    return dict(row) if row is not None else None
 
 
 def _lower(troop_type) -> str:
@@ -259,9 +446,8 @@ def _sites() -> dict:
 
 
 def stats_table() -> dict:
-    """`{troop type: {skill, power, discipline, morale}}` for each row with a full stat line (today's `TROOP_TYPE_STATS`);
-    `power` is the alias of `skill` (one number, two names) until the last pool reader goes (MBA-04)."""
-    return {t: _with_power({k: r[k] for k in STAT_COLUMNS}) for t, r in _rows().items() if all(r[k] is not None for k in STAT_COLUMNS)}
+    """`{troop type: {skill, discipline, morale}}` for each row with a full stat line (today's `TROOP_TYPE_STATS`)."""
+    return {t: {k: r[k] for k in STAT_COLUMNS} for t, r in _rows().items() if all(r[k] is not None for k in STAT_COLUMNS)}
 
 
 def stats_for(troop_type) -> Optional[dict]:
@@ -327,6 +513,90 @@ def cell_cap_of(troop_type) -> Optional[int]:
     return row['cell_cap'] if row is not None else None
 
 
+def fatigue() -> dict:
+    """The `fatigue` block as a fresh dict, `{row: number}` (B19.28: `lull_recover`, the stamina a column block regains at a between-turn lull)."""
+    return dict(_data()['fatigue'])
+
+
+def deployment() -> dict:
+    """The `deployment` block as a fresh dict, `{cell_troops, arm, scale, max_bouts}` (B19.17; `scale` and `max_bouts` B19.20; `scale` is a copy)."""
+    block = dict(_data()['deployment'])
+    block['scale'] = dict(block['scale'])
+    return block
+
+
+def stand() -> dict:
+    """(B19.54) The `stand` block as a fresh dict, `{arm, obstacle: {term: number}}` (`obstacle` is a copy)."""
+    block = dict(_data()['stand'])
+    block['obstacle'] = dict(block['obstacle'])
+    return block
+
+
+def captured() -> dict:
+    """(B19.60) The `captured` block as a fresh dict, `{ob, share: {band: fraction}, status}` (`share` is a copy)."""
+    block = dict(_data()['captured'])
+    block['share'] = dict(block['share'])
+    return block
+
+
+def rally_step_of(troop_type) -> int:
+    """(B19.57) The step a body of `troop_type` adds to its side's rally obstacle: `armour.<tier>.rally_step` of its row's tier (a row with no armour, and a type
+    the file has no row of, is the `none` tier) plus `mounted_rally_step` when the row is mounted. The one reading `orchestration.rally_roll` weights by men."""
+    block = _data()['armour']
+    _arm, tier = loadout_for_names(troop_type)
+    return block[tier or 'none']['rally_step'] + (block[MOUNTED_RALLY] if troop_type in _mounted() else 0)
+
+
+def formations() -> tuple:
+    """Every formation's name, in the file's order (B19.18)."""
+    return tuple(_data()['formations'])
+
+
+def formation(name: str) -> dict:
+    """The formation row `name` as a deep copy (`opening_rows`, `frontage`, `posts`, `default_post`); KeyError for a name that is none (B19.18)."""
+    return copy.deepcopy(_data()['formations'][name])
+
+
+def troop_class(troop_type) -> str:
+    """(B19.62, MBA-06 step 1) The one of `MATCHUP_CLASSES` a troop type is, from its columns and no name: the class of its primary arm, `mounted`
+    and `charge`. Mounted: a missile arm is `horse_missile`, else `charge` above 0 is `horse_shock`, else `horse_light`. On foot: the arm's class
+    maps through `FOOT_CLASS`, and a missile arm that is not carried is `crew`. KeyError for a type the file has no row for (it has no columns)."""
+    row = _rows().get(troop_type) if isinstance(troop_type, str) else None
+    if row is None:
+        raise KeyError(f"troop_class: no troop row named {troop_type!r}")
+    arm = _data()['arms'][row['primary']] if row['primary'] is not None else None
+    arm_class = arm['class'] if arm is not None else DEFAULT_ARM_CLASS
+    if row['mounted']:
+        return 'horse_missile' if arm_class == MISSILE_CLASS else ('horse_shock' if row['charge'] > 0 else 'horse_light')
+    if arm_class == MISSILE_CLASS and arm.get('mass_kg') == 0:
+        return 'crew'
+    return FOOT_CLASS[arm_class]
+
+
+def matchups() -> tuple:
+    """(B19.62) Every matchup row as a deep copy, in the file's order."""
+    return tuple(copy.deepcopy(_data()['matchups']))
+
+
+def matchup_row(a_cls, d_cls, situation) -> Optional[dict]:
+    """(B19.62, MBA-06 step 1) The row for attacker class, defender class and situation as a deep copy, or None: a missing row means the plain
+    contact draw. For `situation == 'pursuit'` with no row of its own, the row keyed `(WILDCARD, WILDCARD)` answers; no other situation falls back."""
+    rows = _data()['matchups']
+    for key in ((a_cls, d_cls), (WILDCARD, WILDCARD) if situation == PURSUIT else None):
+        if key is None:
+            continue
+        for row in rows:
+            if (row['a'], row['d'], row['situation']) == (key[0], key[1], situation):
+                return copy.deepcopy(row)
+    return None
+
+
+def depth_of(troop_type) -> int:
+    """The row's default depth in cells (the unit formation's `depth`, B19.17); 1 for a type with no row. Exact match."""
+    row = _rows().get(troop_type) if isinstance(troop_type, str) else None
+    return row['depth'] if row is not None else 1
+
+
 def charge_of(troop_type) -> int:
     """The row's charge penetration (ranks punched through on impact); 0 for a type with no row. Exact match, as the
     `== 'cavalry'` it replaced. A recoil that needs "a charger" asks for `charge_of(t) > 0`."""
@@ -362,6 +632,43 @@ def reach_of(troop_type) -> Optional[float]:
     fallthrough to the melee default is `registry.reach_for`'s."""
     cls = _class_row(troop_type)
     return cls['reach'] if cls is not None else None
+
+
+def _missile_arm(troop_type) -> Optional[str]:
+    """The troop's primary arm where that is a missile arm, else None (an unknown type, a falsy one, a row with no arm)."""
+    row = _rows().get(_lower(troop_type)) if troop_type else None
+    arm = row['primary'] if row is not None else None
+    return arm if arm is not None and _data()['arms'][arm]['class'] == MISSILE_CLASS else None
+
+
+def _volley_arm(troop_type) -> dict:
+    """The arm row a `ranged` body of this type shoots as: its own missile arm, else `DEFAULT_MISSILE_ARM`'s."""
+    return _data()['arms'][_missile_arm(troop_type) or DEFAULT_MISSILE_ARM]
+
+
+def volley_arm(troop_type) -> str:
+    """The key of the missile arm a `ranged` body of this type shoots as (B19.51): its own primary arm where that is a missile arm, else
+    `DEFAULT_MISSILE_ARM` -- the arm `volley_range` and `volleys_of` read, named, for the seeds `contact.missile` keys by arm."""
+    return _missile_arm(troop_type) or DEFAULT_MISSILE_ARM
+
+
+def volley_range(troop_type) -> tuple:
+    """`(least, greatest)` cell distance at which a body of this type shoots (B19.21: the primary arm's `range`; the unmustered body and an
+    unknown type shoot as `DEFAULT_MISSILE_ARM`). Read at every shot, so a document swapped in-process is the one read."""
+    least, greatest = _volley_arm(troop_type)['range']
+    return (least, greatest)
+
+
+def volleys_of(troop_type) -> float:
+    """The volleys a body of this type starts with (B19.21: the primary arm's `volleys`; `DEFAULT_MISSILE_ARM`'s for any other)."""
+    return float(_volley_arm(troop_type)['volleys'])
+
+
+def missile_reach(troop_types) -> int:
+    """The longest `range[1]` among the missile arms the given troop types carry as their primary arm; 0 where none carries one
+    (the `auto` opening distance's input: a body that shoots only because its type is not a missile type adds none)."""
+    arms = _data()['arms']
+    return max([arms[a]['range'][1] for a in map(_missile_arm, troop_types) if a is not None], default=0)
 
 
 def support_ranks_of(troop_type) -> Optional[int]:

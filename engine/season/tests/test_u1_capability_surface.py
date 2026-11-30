@@ -34,10 +34,10 @@ def _plant(monkeypatch, edit) -> None:
     monkeypatch.setattr(ed.ci_common, "load_yaml", planted)
 
 
-def test_the_shipped_block_loads_the_six_skills():
-    """The control: the shipped `[skill]` roster exports, and the leaf reads its six rows (the four B04.02 moved, B04.18's `law` and B15.07's `healing`)."""
+def test_the_shipped_block_loads_the_seven_skills():
+    """The control: the shipped `[skill]` roster exports, and the leaf reads its seven rows (the four B04.02 moved, B04.18's `law`, B15.07's `healing` and B19.70's `command`)."""
     out = ed.build()["capabilities"]
-    assert len(out["rows"]) == 6 and {"arms", "inquiry", "healing"} <= set(out["rows"])
+    assert len(out["rows"]) == 7 and {"arms", "inquiry", "healing", "command"} <= set(out["rows"])
     assert out["kinds"] == ["skill"]
     assert set(descriptors.CAPABILITIES) == set(out["rows"])
     row = descriptors.capability("arms")

@@ -1,0 +1,281 @@
+"""The troop class and the matchup rows (MBA-06 steps 1 and 4; B19.62): a troop type has one class, read from its columns, and the ten
+★ rows of `references/troops.yaml: matchups` load through `table.matchup_row`. Nothing reads the rows yet (B19.63 does), so these are
+the loader's gate; the charge-ordering tests join this file in B19.63.
+
+Each test can observe the failure it excludes (CLAUDE.md §0.1 pt 3): the class test renames every troop type with its columns kept
+(a name test moves a class) and flips the columns of one with its name kept (a column read moves it); the rows test plants one row
+of each closed-set breach into a copy of the real file, which loads clean beforehand, so the refusal is that key.
+"""
+import copy
+
+import pytest
+
+from modules.mass_battle import config
+from modules.mass_battle.troop_types import table
+
+# The expected class of every troop type, written out by hand from the arm class, `mounted` and `charge` of its row (the columns).
+EXPECTED = {
+    'levy': 'foot_short', 'light_infantry': 'foot_short', 'infantry': 'foot_short',          # `infantry`: no arm in hand, the melee default
+    'heavy_infantry': 'foot_pole', 'spearmen': 'foot_pole', 'knights_templar': 'foot_pole',   # templar: `mounted` false, `charge` 0 (the file's contradiction)
+    'pike': 'foot_pike',
+    'archers': 'foot_missile', 'crossbow': 'foot_missile', 'sling': 'foot_missile', 'skirmishers': 'foot_missile',
+    'artillery': 'crew',
+    'cavalry': 'horse_shock', 'light_cavalry': 'horse_light', 'mounted_archers': 'horse_missile',
+}
+
+
+def _swap(monkeypatch, doc):
+    monkeypatch.setattr(table, '_data', lambda: doc)
+
+
+def test_every_troop_type_has_one_class_by_its_columns(monkeypatch):
+    """Game-state, lane mass_battle, under a second. One class per type, in the closed set, every class reached, and the class follows
+    the columns: the same columns under another name read the same class, and other columns under the same name read another."""
+    types = table.troop_types()
+    assert set(types) == set(EXPECTED), 'a troop type the test has no expectation for (or one it expects that the file lacks)'
+    got = {t: table.troop_class(t) for t in types}
+    assert got == EXPECTED
+    assert set(got.values()) == set(table.MATCHUP_CLASSES)          # all eight classes are some type's: no class is dead
+    doc = copy.deepcopy(table._data())
+    renamed = {f'x_{t}': row for t, row in doc['troops'].items()}
+    doc['troops'] = renamed
+    _swap(monkeypatch, doc)
+    checked = 0
+    for t in types:
+        assert table.troop_class(f'x_{t}') == EXPECTED[t]           # a name test would not know `x_cavalry`
+        checked += 1
+    assert checked >= len(EXPECTED)
+    row = doc['troops']['x_levy']                                    # same name, other columns: a horse that charges
+    row['mounted'], row['charge'] = True, 3
+    assert table.troop_class('x_levy') == 'horse_shock'
+    row['charge'] = 0
+    assert table.troop_class('x_levy') == 'horse_light'
+    row['primary'] = 'bow'
+    assert table.troop_class('x_levy') == 'horse_missile'
+    with pytest.raises(KeyError):
+        table.troop_class('no_such_troop')
+
+
+# The ten ★ rows' keys, and the source constant each `stand` is transcribed from (`config.py`; `resolution._charge_shock_sigma`).
+STARRED = [
+    ('horse_shock', 'foot_pike', 'charge_front_braced'), ('horse_shock', 'foot_pike', 'charge_front_unbraced'),
+    ('horse_shock', 'foot_pike', 'charge_flank_or_rear'), ('horse_shock', 'foot_pole', 'charge_front_braced'),
+    ('horse_shock', 'foot_pole', 'charge_front_unbraced'), ('horse_shock', 'foot_pole', 'charge_flank_or_rear'),
+    ('horse_shock', 'foot_short', 'charge_front_unbraced'), ('horse_shock', 'foot_short', 'charge_flank_or_rear'),
+    ('horse_shock', 'foot_missile', 'charge_front_unbraced'), ('*', '*', 'pursuit'),
+]
+
+
+def test_the_ten_starred_rows_load_and_a_missing_row_reads_none(monkeypatch):
+    """Game-state, lane mass_battle, under a second. The ten rows load, each a `seed`, each `stand` the factor `_charge_shock_sigma`
+    applies today for its arc and brace; a pair the table has no row for reads None (the plain contact draw), and the wildcard is
+    read only for `pursuit`."""
+    rows = table.matchups()
+    assert [(r['a'], r['d'], r['situation']) for r in rows] == STARRED
+    assert {r['status'] for r in rows} == {'seed'}
+    for a, d, s in STARRED:
+        assert table.matchup_row(a, d, s)['situation'] == s
+    braced, unbraced, flank = (table.matchup_row(*k) for k in STARRED[:3])
+    assert (braced['closes'], braced['close_ob']) == ('draw', 2) and braced['first_tick']['exposure_a'] == 2.0
+    assert braced['stand'] == config.MB_SHOCK_BRACE_FLOOR            # the source row's 0.05 (MB_SHOCK_FRONT x MB_SHOCK_HOLD_BRACE is 0.0525)
+    assert unbraced['stand'] == config.MB_SHOCK_FRONT and flank['stand'] == 1.0
+    for r in rows:
+        assert (r['situation'] == 'charge_front_braced') == (r['closes'] == 'draw') == ('close_ob' in r)
+        assert r['first_tick']['levels_a'] == r['first_tick']['levels_d'] == 0
+    pursuit = table.matchup_row('*', '*', 'pursuit')
+    assert pursuit['first_tick'] == {'exposure_a': 0.0, 'exposure_d': 1.0, 'levels_a': 0, 'levels_d': 0} and pursuit['stand'] == 0.0
+    # a missing row is None, never a default row and never an error
+    assert table.matchup_row('horse_light', 'foot_pole', 'charge_front_braced') is None
+    assert table.matchup_row('horse_shock', 'foot_missile', 'charge_front_braced') is None
+    assert table.matchup_row('horse_shock', 'horse_shock', 'charge_front_unbraced') is None
+    assert table.matchup_row('horse_shock', 'foot_pike', 'in_cover') is None
+    # the wildcard answers `pursuit` for any pair and answers nothing else
+    assert table.matchup_row('foot_pike', 'horse_shock', 'pursuit') == pursuit
+    assert table.matchup_row('foot_pike', 'horse_shock', 'marching') is None
+    assert table.matchup_row('*', '*', 'charge_front_unbraced') is None
+    # the closed sets: the real file loads clean, and each breach is refused by its own key
+    doc = copy.deepcopy(table._data())
+    table.check(doc, config_names=())
+    breaches = [('a', 'horse_heavy'), ('d', 'crew_of_none'), ('situation', 'on_a_whim'), ('closes', 'maybe'), ('status', 'guess'),
+                ('d', '*')]                                           # the wildcard on a row that is not `pursuit`
+    refused = 0
+    for key, value in breaches:
+        bad = copy.deepcopy(doc)
+        bad['matchups'][1][key] = value
+        with pytest.raises(table.TroopFileError):
+            table.check(bad, config_names=())
+        refused += 1
+    bad = copy.deepcopy(doc)
+    bad['matchups'][0].pop('close_ob')                                # a `draw` with no obstacle
+    with pytest.raises(table.TroopFileError):
+        table.check(bad, config_names=())
+    bad = copy.deepcopy(doc)
+    bad['matchups'][1]['close_ob'] = 2                                # an obstacle on a row that does not draw
+    with pytest.raises(table.TroopFileError):
+        table.check(bad, config_names=())
+    assert refused == len(breaches)
+
+
+# ─── B19.63: the charge on the contact draw (MBA-06 steps 2, 3) ────────────────────────────────────────────────────────────────────
+# T-6, T-6a and T-6c are read on the season's own field path (`massbattle.resolve_field`, the instrument `tests/sim/gauge_mb.py` uses for
+# its T-6 row): the attacker is the horse, a side is OUT when it routed or conceded (`field_degree`), the seeds are shared by every arm.
+import math
+
+import yaml
+
+from engine.dice_engine import draw as _draw
+from engine.season.data import files as _files
+from engine.season.data.fixtures import DEFAULT_FIXTURES
+from engine.season.data.rosters import LOST, WON
+from engine.season.queries.inputs import FieldOutcome, MassBattleInput
+from engine.season.seam.ladder import field_degree
+from modules.mass_battle import massbattle, rngsource
+from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow
+
+_N = 400
+_SCALE = DEFAULT_FIXTURES.get("condition_scale")
+with open(_files.GEOGRAPHY_YAML, encoding="utf-8") as _fh:
+    _GEO = yaml.safe_load(_fh)
+_EVEN, _SHAKEN = (0.0, 0.0), (0.0, -3.0)      # `gauge_mb._SHAKEN_STANCE`: the season's shaken, a side's morale start 5 + stance, clamped to 1..7
+
+
+def _oob(*rows):
+    """An order of battle of `(name, troops, role)` rows, each unit its own cohort so the field's parts read per unit."""
+    units = tuple(UnitRow(n, n, float(c), role=r) for n, c, r in rows)
+    return OrderOfBattle(units, drawn=tuple((u.name, u.name, u.troops) for u in units))
+
+
+def _field(a, b, stances, seed, key):
+    """One field of order `a` (the attacker) against `b`, drawn from `H2(key, seed)` so every arm of a test shares its seeds."""
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None,
+                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=_GEO, condition_scale=_SCALE, orders_of_battle=(a, b))
+    out = massbattle.resolve_field(inp, _draw.seeded(_draw.H2(key, seed)))
+    assert isinstance(out, FieldOutcome), f'the field was refused, not fought: {out!r}'
+    return out
+
+
+def _arm(a, b, stances=_EVEN, key='b1963', n=_N):
+    """`(horse wins, horse losses, [fields])` of `n` fields: a win is `field_degree` Won, a loss Lost, anything else a draw."""
+    fields = [_field(a, b, stances, s, key) for s in range(n)]
+    bands = [field_degree(f) for f in fields]
+    return sum(x == WON for x in bands), sum(x == LOST for x in bands), fields
+
+
+_HORSE = ('cavalry', 200, 'Shock')
+
+
+def _loss(side, scale=_SCALE):
+    return 1.0 - side.share / scale
+
+
+def test_t6_charge_ordering():
+    """Game-state, lane mass_battle, ~20 s. T-6 (calibration targets section 1): a horse charging frontally wins more fields against unbraced foot
+    than against braced pole foot, and against that more than never; shaken foot is charged down more often than the same foot unshaken. Control:
+    the horse against itself wins and loses alike, inside the sampling band. n 400 per arm. Falsifier: a braced pike block the charge beats more
+    often than it beats unbraced levy (T-6 inverted)."""
+    levy, _l, _f = _arm(_oob(_HORSE), _oob(('levy', 400, None)))
+    pike, _l, _f = _arm(_oob(_HORSE), _oob(('pike', 400, 'ShieldWall')))
+    shaken, _l, _f = _arm(_oob(_HORSE), _oob(('spearmen', 400, None)), _SHAKEN)
+    steady, _l, _f = _arm(_oob(_HORSE), _oob(('spearmen', 400, None)))
+    wins, losses, _f = _arm(_oob(_HORSE), _oob(_HORSE))
+    checked = 0
+    for arm in (levy, pike, shaken):
+        assert 0 <= arm <= _N
+        checked += _N
+    print(f'\nB19.63 T-6, n={_N}: horse wins v unbraced levy {levy}, v braced pike {pike}, v shaken spearmen {shaken} '
+          f'(unshaken {steady}); horse v horse won {wins} lost {losses}')
+    assert checked >= 1200
+    assert levy > pike > 0, f'T-6: unbraced {levy} > braced {pike} > 0'
+    assert shaken > steady, f'T-6: shaken foot ({shaken}) is charged down more often than the same foot steady ({steady})'
+    band = 2.0 * math.sqrt(max(wins + losses - (wins - losses) ** 2 / _N, 1.0))     # two standard errors of the difference of two shares
+    assert abs(wins - losses) <= band, f'the control: horse against itself won {wins}, lost {losses}'
+
+
+def test_t6a_braced_pike_beats_a_frontal_charge_more_often_than_not():
+    """Game-state, lane mass_battle, ~15 s. T-6a: against a braced pike block the horse wins fewer than half its fields, and the horse's loss
+    is larger than the block's. Control: the same charge into unbraced pike (no brace) wins more often, so the brace is what the reading sees.
+    n 400 per arm. Falsifier: a braced block the charge beats more often than not."""
+    braced, _l, fields = _arm(_oob(_HORSE), _oob(('pike', 400, 'ShieldWall')))
+    bare, _l, _f = _arm(_oob(_HORSE), _oob(('pike', 400, None)))
+    horse = sum(_loss(f.attacker) for f in fields) / len(fields)
+    block = sum(_loss(f.defender) for f in fields) / len(fields)
+    print(f'\nB19.63 T-6a, n={_N}: horse wins {braced} v braced pike, {bare} v unbraced pike; mean loss horse {horse:.3f}, block {block:.3f}')
+    assert braced < _N / 2, f'the horse beat the braced block in {braced} of {_N}'
+    assert horse > block, f'the horse lost {horse:.3f}, the block {block:.3f}'
+    assert braced < bare, f'the brace does nothing: {braced} braced v {bare} unbraced'
+
+
+def test_t6c_a_horse_screen_helps_a_pike_block_under_bows():
+    """Game-state, lane mass_battle, ~10 s. T-6c: a pike block under bow fire with no screen loses more of its men than one with a horse screen
+    that charges the archers. Control: the same two arms against levy (no bows) lose almost nothing, so the loss is the bows'. n 400 per arm.
+    Falsifier: the screen leaves the block no better off."""
+    block = ('pike', 400, 'ShieldWall')
+    def pike_loss(mine, foe):
+        _w, _l, fields = _arm(_oob(*mine), _oob(foe), key='b1963c')
+        shares = [next(p.fight_loss for p in f.attacker.parts if p.id == 'pike') for f in fields]
+        return sum(shares) / len(shares), len(shares)
+    bare, n1 = pike_loss([block], ('archers', 400, None))
+    screened, n2 = pike_loss([block, _HORSE], ('archers', 400, None))
+    bare_ctl, _n = pike_loss([block], ('levy', 400, None))
+    screened_ctl, _n = pike_loss([block, _HORSE], ('levy', 400, None))
+    print(f'\nB19.63 T-6c, n={_N}: pike block loss under bows {bare:.3f} bare, {screened:.3f} with a horse screen; v levy {bare_ctl:.3f}, {screened_ctl:.3f}')
+    assert n1 + n2 >= 2 * _N
+    assert bare > screened, f'the screen did not help the block: {bare:.3f} bare, {screened:.3f} screened'
+    assert bare - screened > abs(bare_ctl - screened_ctl), 'the control moves as much as the arm'
+
+
+
+
+def test_a_wiped_screen_no_longer_takes_the_arrows():
+    """Game-state, lane mass_battle, ~2 s. Archers shoot a small horse screen with a pike block behind it: once the screen is wiped its atom is
+    no target, so the volleys that follow land on the block (before the close fix a dead atom stayed the nearest target and the block lost
+    nothing for the rest of the field). Falsifier: the block loses none of its men over 18 ticks."""
+    from modules.mass_battle.hierarchy.units import Army, Unit
+    from modules.mass_battle.orchestration import run_battle
+    lost = []
+    for seed in range(3):
+        sh = Unit.of_type('archers', 'Line', 2, (60, 12), troops=300, width=6, depth=2, advance_dir=1, stance='hold', unit_type='ranged')
+        screen = Unit.of_type('cavalry', 'Line', 2, (72, 12), troops=30, width=3, depth=2, advance_dir=-1, stance='hold', unit_type='melee')
+        block = Unit.of_type('pike', 'Line', 2, (85, 12), troops=300, width=6, depth=2, advance_dir=-1, stance='hold', unit_type='melee')
+        ua = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[sh], dr=1)
+        ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[screen, block], dr=1)
+        with rngsource.using(_draw.seeded(_draw.H2('p5dead', seed))):
+            run_battle(ua, ub, max_ticks=18)
+        assert screen.cur_troops <= 0 or sum(a.cur_troops for a in screen.units) <= 0, 'the control: the screen was wiped'
+        lost.append(300 - block.cur_troops)
+    assert max(lost) > 1.0, f'the block lost {lost}: the dead screen still takes the volleys'
+
+
+def test_only_shock_horse_draws_the_will_check_into_a_set_wall():
+    """Game-state, lane mass_battle, ~5 s. Light cavalry (mounted, `charge` 0) meets a braced pike wall frontally: the matchup table has no
+    row for the pair (no `horse_light` row), so it draws no will check to close (`close` draws) and has no first-tick impact; the same wall met
+    by the shock horse draws its will check. Both arms are in melee with the wall in the same fields (a `melee` event), so the absence is the
+    class's. n 100. THIS IS NOT A REFUSAL: light horse still CLOSES with the wall (no row, so the plain contact draw), and a premise run saw it
+    do so in 100 of 100 fields and rout the wall in 80 of 100. That light horse rides into a set wall is an OPEN GAP (no `horse_light` row),
+    which this test observes and does not assert away."""
+    from modules.mass_battle.config import SIDE_B_START_ROW
+    from modules.mass_battle.hierarchy.units import Army, Unit
+    from modules.mass_battle.orchestration import run_battle
+    from modules.mass_battle.resolution import tracing
+
+    def contacts(horse, seed):
+        att = Unit.of_type(horse, 'Line', 2, (SIDE_B_START_ROW, 12), troops=200, width=4, depth=2, advance_dir=1)
+        wall = Unit.of_type('pike', 'Line', 2, (SIDE_B_START_ROW + 10, 12), troops=200, width=4, depth=2, advance_dir=-1,
+                            instructions=('brace', 'hold'))
+        ua = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[att], dr=1)
+        ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[wall], dr=1)
+        with rngsource.using(_draw.seeded(_draw.H2('b1963_light', seed))), tracing() as ev:
+            run_battle(ua, ub)
+        return sum(1 for e in ev if e.get('cat') == 'draw' and e.get('kind') == 'close'), sum(1 for e in ev if e.get('cat') == 'melee')
+    assert table.troop_class('light_cavalry') == 'horse_light' and table.matchup_row('horse_light', 'foot_pike', 'charge_front_braced') is None
+    n, closes_shock, closes_light, checked = 100, 0, 0, 0
+    for s in range(n):
+        c_shock, m_shock = contacts('cavalry', s)
+        c_light, m_light = contacts('light_cavalry', s)
+        closes_shock += c_shock
+        closes_light += c_light
+        checked += bool(m_shock) and bool(m_light)
+    print(f'\nB19.63 light horse v set wall, n={n}: close draws shock horse {closes_shock}, light horse {closes_light}; both fought the wall in {checked}')
+    assert checked >= n // 2, f'the horse met the wall in only {checked} of {n} fields'
+    assert closes_shock >= n // 2, 'the control: the shock horse draws its will check against the set wall'
+    assert closes_light == 0, f'the light horse drew {closes_light} will checks against a set wall'

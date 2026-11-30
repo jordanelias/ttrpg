@@ -208,13 +208,13 @@ rosters:
       # anchors on THAT PERSON and not on the cover's id (`state/attribution.py::cover_at_logging`); who acted is still the actor's.
       cover:        [terms, as]
       # (Jordan, 2026-10-28: a faction's army is an order-of-battle record, not only
-      # `PersonId[] at weight`): A FACTION'S ARMY. Its four keys are `modules/mass_battle/armyrecord.py::KEYS`
+      # `PersonId[] at weight`): A FACTION'S ARMY. Its five keys (`commander_post`, 27A-3, last) are `modules/mass_battle/armyrecord.py::KEYS`
       # (`test_mass_battle_army_record.py` pins the two equal); that module owns what each key says and every
       # operation on it, and the four army verbs (`recruit`, `form_unit`, `assign_troops`, `order_unit`) call it
       # through the `mass_battle.army` composition row. MINTED by `create_record` (`kind: army`); CHANGED by the
       # four verbs, the one kind whose `subject_matter` is written after the mint (the `(Record, subject_matter)`
       # matrix row). Not a `record_sourced_operands` kind: an army answers no operand.
-      army:         [faction, strategy, trained, units]
+      army:         [faction, strategy, trained, units, commander_post]
       # A STANDING CHALLENGE TO A DUEL (H-240 route (1)), minted by `challenge`
       # (`loop/effects_information.py::_eff_challenge`) into the challenger's hand. `terms` is whom it
       # challenges (`read_from`: the act's `subject`) and `to` the same person as its ADDRESSEE (so
@@ -1799,6 +1799,7 @@ rosters:
     crisis: loop/resolve.py::_crisis_net_sigma   # B10.15: the crisis of faith's roll, read only at `Fixtures.crisis_arm: drawn`
     notice: epistemic.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
     mortal: seam/wrappers/combat.py::_mortal_operands   # B15.07 (PHY_A A3): the mortal-wound draw's levels, carried on `PersonalCombatInput.mortal`
+    field: seam/wrappers/mass_battle.py::command_record   # B19.70 (27A-6): a commander's and an officer's record on `MassBattleInput.commanders` and `UnitRow.officer`; the dice row's pair rides the input raw
 
   # WHAT A SITE'S READER READS OF A ROW, where it reads the row by ROLE and not by the row's other columns (B04 Phase 3): a row
   # of that `role` at that site must carry exactly this `key` and `side`, and the site carries one row of the role. Any other
@@ -1813,6 +1814,8 @@ rosters:
     notice:
       dice: {key: inquiry, side: actor}
       edge: {key: attr.mind.perception, side: actor}
+    field:
+      dice: {key: command, side: each}      # the builder reads one skill row; its two `edge` rows are every attribute row of the site (`edge.site_net_sigma`)
 
   # `side`: whose sheet a row reads -- not who benefits (U1 §3 item 3). `per`: once when held, once per rank, or signed steps
   # of the held value from its scale's mid-point (U1 §3 item 2). `key` selectors: the skill the act's verb names (`verb`)
@@ -4805,6 +4808,16 @@ tables:
       # draw reads the body band alone.]
       - {use: mortal,            role: edge,      key: attr.body.endurance, side: actor, level: minor, per: mid}
       - {use: mortal,            role: edge,      key: healing,          side: ally,  level: minor, per: rank}
+      # B19.70 (`27_MB_A` §1, 27A-6): WHAT A COMMANDER BRINGS TO GETTING AN ORDER CARRIED OUT, read by `seam/wrappers/mass_battle.py::command_record` for the commander and for each unit's
+      # officer: the `dice` row keys the learned skill `command` (the pool is `pool_of(score, addends, pool_add, pool_floor)` on the field's own pair, carried raw on the input), the two `edge`
+      # rows key Presence and Reason, read by the one `edge` reader (`edge.site_net_sigma`) as the crisis row is. The source's `level: attribute_level` is not a `LEVEL_SIGMA` name the loader
+      # takes (the fixture is read by a planted row only), so both rows say `minor`, the fixture's live value: one cell each to move.
+      # [ASSUMPTION; medium; Jordan to correct: both attributes govern command at one `minor` step a point -- basis: `27_MB_A` §1 ladder step 4 (the level table has no step below `minor`, so the
+      # 2026-06-02 directive's 2 : 1 ratio is not reproduced; the Presence row at `moderate` restores it, and the calibration reads both); revert: delete the three rows, and the record reads the
+      # untrained score and no level.]
+      - {use: field,             role: dice,      key: command,              side: each, add: pool_add, floor: pool_floor}
+      - {use: field,             role: edge,      key: attr.social.charisma, side: each, level: minor, per: mid}
+      - {use: field,             role: edge,      key: attr.mind.acuity,     side: each, level: minor, per: mid}
 
   # B21.68 (`U5d_FA_owed_edits` §4, U1 ledger F-12): the political weight of a territory, `{territory id: weight}`, the geography file's ids
   # (`T1` ...). Read by `queries/faction_q.py::weight`, which scales each member's `Person.weight` by the weight of the territory he LIVES in

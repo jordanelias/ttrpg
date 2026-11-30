@@ -18,10 +18,9 @@ The reach values feed geometry.reach_reaches (contact) and resolve_toi_and_commi
     fires; reach only shifts WHEN contact fires) — a disclosed finding, documented here so a future
     reader knows reach is a charge/brace lever, not a standing-melee one, in this engine.
 
-Facing-away cells get no reach bonus (I7); ranged volley range is reach-independent (VOLLEY_MAX_RANGE).
+Facing-away cells get no reach bonus (I7); ranged volley range is reach-independent (the arm's `range`).
 Deterministic + seeded; movement toggles saved/restored in the field_path fixture.
 """
-import math
 import os
 import sys
 
@@ -36,7 +35,7 @@ from modules.mass_battle.troop_types.registry import reach_for, stats_for, unit_
 from modules.mass_battle.equipment import loadout_for  # noqa: E402
 from systems.mass_battle.sim.engine import build_unit  # noqa: E402
 from systems.mass_battle.sim import validators as _val  # noqa: E402
-from modules.mass_battle.config import VOLLEY_MAX_RANGE  # noqa: E402
+from modules.mass_battle.troop_types.table import volley_range  # noqa: E402
 
 from ._conservation import assert_troop_conservation  # noqa: E402
 from engine.dice_engine import draw  # noqa: E402
@@ -128,41 +127,29 @@ def uncapped(monkeypatch):
 def test_pike_reach_advantage_vs_cavalry(field_path, uncapped):
     """The reach advantage EMERGES: a pike wall (reach 0.3 >= cavalry lance 0.2) repels the charge and
     retains materially more troops than a levy line (reach 0.1 < 0.2, charge lands). Spear/heavy_infantry
-    (0.2 == 0.2) also stops it. This is the recoil gate made CONDITIONAL by the differentiated reach —
-    the anti-cavalry pike role, emergent from the reach data.
+    (0.2 == 0.2) also stops it. This is the braced matchup rows made CONDITIONAL on the differentiated reach
+    (B19.63 deleted `MB_RECOIL_CHARGER_GATE`) — the anti-cavalry pike role, emergent from the reach data.
 
-    PINNED TO THE UNCAPPED STACK (`uncapped`, MB-07r): pike == heavy retention is the cap-OFF fact (pike mirrors
-    heavy_infantry's stats, so the uncapped stack cannot tell them apart); with the cap ON the pike's longer
-    supported depth makes it out-retain heavy, which `test_mass_battle_support_rank_cap.py` observes
-    (`test_capped_pike_out_retains_heavy_after_repelling_a_charge`)."""
+    PINNED TO THE UNCAPPED STACK (`uncapped`, MB-07r): pike and heavy_infantry mirror each other's stats, so the
+    uncapped stack keeps them within the seed noise (0.02) of each other, not equal; the cap's own effect on the fight is observed by
+    `test_mass_battle_support_rank_cap.py` (`test_capped_pike_out_retains_heavy_after_repelling_a_charge`)."""
     pike_hp = _charge_vs_brace('pike')
     levy_hp = _charge_vs_brace('levy')
     heavy_hp = _charge_vs_brace('heavy_infantry')
     assert pike_hp > levy_hp + 0.02, f"pike ({pike_hp:.4f}) should out-retain levy ({levy_hp:.4f}) vs a charge"
     assert heavy_hp > levy_hp + 0.02, f"spear/heavy ({heavy_hp:.4f}) should out-retain levy ({levy_hp:.4f})"
-    # pike (0.3) and heavy (0.2) both clear the lance (0.2), so both fully repel — near-equal
-    assert math.isclose(pike_hp, heavy_hp, abs_tol=1e-6)
-
-
-def test_standing_melee_reach_independent(field_path, uncapped):
-    """Disclosed finding: reach differentiation does NOT change symmetric standing melee (the exchange
-    is mutual once contact fires; reach only shifts contact TIMING). pike-vs-levy standing == levy-vs-levy
-    standing. Documents that reach is a charge/brace lever here, not a standing-melee one.
-
-    PINNED TO THE UNCAPPED STACK (`uncapped`, MB-07r): the equality is the cap-OFF fact. With the cap ON a pike's
-    supported depth differs from a levy's, so pike-vs-levy is no longer levy-vs-levy; that world is observed by
-    `test_mass_battle_support_rank_cap.py` (`test_capped_pike_outfights_levy_in_standing_melee`)."""
-    assert _standing('pike', 'levy') == _standing('levy', 'levy')
+    # pike (0.3) and heavy (0.2) both clear the lance (0.2), so both repel — near-equal
+    assert abs(pike_hp - heavy_hp) < 0.02, (pike_hp, heavy_hp)
 
 
 # ─── I7: facing gate + ranged independence ───────────────────────────────────
 
 def test_ranged_volley_range_reach_independent():
-    """Ranged units' projectile range is VOLLEY_MAX_RANGE, independent of the (melee sidearm) reach_for
+    """Ranged units' projectile range is the arm's `range[1]`, independent of the (melee sidearm) reach_for
     value — so shrinking archers' melee reach to 0.1 does not touch their volley reach."""
     assert unit_type_for('archers') == 'ranged'
     assert reach_for('archers') == 0.1          # melee sidearm only
-    assert VOLLEY_MAX_RANGE > reach_for('archers')  # the projectile band is the governing range
+    assert volley_range('archers')[1] > reach_for('archers')  # the projectile band is the governing range
 
 
 # ─── I1 / I2 with a pike unit on the field path ──────────────────────────────

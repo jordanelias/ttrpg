@@ -96,6 +96,15 @@ lanes:
       - {batch: B21c-fa-seats, added: 8, behaviour: "a vacant elected seat is filled by its faction's bench through determine and refused for a non-faction candidate, a judge outside the faction, a held seat, a second-faction commit or a banned candidate; an uncommitted bench carries less often than a committed one; a contested succession seats a rival and declines once the heir has claimed"}
       - {batch: B21c-fa-seats, added: 7, behaviour: "a nominee is confirmed by a second seat only on a resolution a determine through another seat minted, a failed nomination mints nothing, a nominated vacancy is offered only to a holder of its resolution, and a petition naming no seat is not docked under a seat or Record row"}
       - {batch: B21c-fa-seats, added: 6, behaviour: "the throne is stripped by the Holy See's revoke only on a carried motion minted through another seat, resisted at Failure, refused for any other body, a former king or a planted single signer; the Confessor is reached by no route and the concurring seat does not command the king (seven tests, one offset by a retired tripwire the same close)"}
+      - batch: B19-mb-field-calibration
+        added: 3
+        behaviour: "the season's field wrapper calls the module entry once and reads one band (test_mass_battle_module.py): the bouts are the entry's loop and FieldOutcome.bouts reports how many it fought; max_bouts 6 on an even field ends Drawn in fewer fields than max_bouts 1 and calls the battle no more than six times; a field decided in bout 1 is field-for-field the one-bout run"
+      - batch: B19-mb-field-calibration
+        added: 3
+        behaviour: "a commander's CommandRecord is built by the one pool reader and the one edge reader (a replaced score, a planted addend and Presence and Reason off their mid-points each reach it, a person the world lacks builds None), a seat's declared modifier raises his levels by its level and no officer's, and a field handed no commander record is the field built before the builder (test_mass_battle_module.py)"
+      - batch: B19-mb-field-calibration
+        added: 2
+        behaviour: "a fought field's parts carry fight_loss as the share of the part's men lost and the other four loss fields at their defaults (test_mass_battle_module.py), and a march's captured men leave the loser's body while the count rides the event (test_march.py)"
   engine:
     base: 1043
     warrants:
@@ -118,7 +127,25 @@ lanes:
       - {batch: B18-pc-content, added: 1, behaviour: "a switch swaps the weapon and costs one ACT_THRESHOLD together at the round's first closed beat and a round that never closes changes nothing, the default rule fires on a closed measure only, and a decider answering engage plays the same fight as none"}
   mass_battle:
     base: 324
-    warrants: []
+    warrants:
+      - batch: B19-mb-field-calibration
+        added: 11
+        behaviour: "an order is obeyed through the draw: with the arm on, an order is obeyed late or not carried out across 400 fields, the obeyed share falls with distance from the commander's post and moves with the officer's command score and each attribute, a late order held at a late tick does not freeze the queue across a lull, with the arm off every order applies at its trigger; a standing order is rolled by the unit's officer and an improvised order twice, the erosion divisor reads the covering link's span; more units on one signal answer together less often and a unit on two signals can misread; the draw trace names each draw site that fired (test_conditional_orders.py, test_mass_battle_officers.py, test_mass_battle_signals.py, test_army_battle.py)"
+      - batch: B19-mb-field-calibration
+        added: 9
+        behaviour: "the contact draw is a function of the contact vector alone: its mean equals mu wherever mu is 5 or more, the clip bias below 5 is never negative, each contact's draw is keyed on its own and takes nothing from the field's stream, depth enters only through support and endurance, heavier armour loses fewer men, a weight-one mirror costs both seats alike; the rear takes twice the front's damage with the body held fixed; at the shipped deployment the support-rank cap never binds a 3000-troop line (test_mass_battle_contact_draw.py, test_octagon_damage.py, test_mass_battle_support_rank_cap.py)"
+      - batch: B19-mb-field-calibration
+        added: 7
+        behaviour: "volleys by the arm's range and the target's armour: bows shoot before contact and a body in contact does not volley, a javelin reaches six cells and a bow past seven, casualties per volley fall with the distance band and with the target's armour tier, and a horse takes more per hit than unarmoured foot (test_mass_battle_ammo.py), and a wiped target atom takes no further volley, which land on the next body in range"
+      - batch: B19-mb-field-calibration
+        added: 4
+        behaviour: "the charge by matchup row: a horse wins more fields against unbraced foot than braced pole foot, a braced pike block beats a frontal charge more often than not and unbraced pike does not, a pike block under bows loses fewer men with a horse screen, and only shock horse draws the will check into a set wall (test_mass_battle_matchups.py)"
+      - batch: B19-mb-field-calibration
+        added: 5
+        behaviour: "the stand draw and what follows: the stand draw breaks some unbraced levy below the casualty floor and gives ground in others, a general's fall breaks some units and not all, a chase's casualties are the contact draw under the pursuit row, a routed side of unarmoured foot rallies in more fields than heavy armour, and a hold order keeps horse in hand in some fields (test_mass_battle_routes.py, test_mass_battle_rout.py, test_mass_battle_yield.py, test_mass_battle_maneuvers.py)"
+      - batch: B19-mb-field-calibration
+        added: 6
+        behaviour: "an order of battle's opening: a left post starts left of the front, an envelopment row starts the harness builder's cells, opening_rows auto is the longest missile range with a floor, depth is a lever across 200 seeds; an army record's unit depth and width reach the battle row and a commander's post must name a unit of the record (test_mass_battle_order_of_battle.py, test_mass_battle_army_record.py)"
   social_contest:
     base: 0
     warrants: []

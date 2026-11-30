@@ -76,7 +76,7 @@ def _snap_unit(u, d: int) -> dict:
         bf = getattr(s, '_node_facing', None)
         subs.append({'type': s.troop_type, 'routed': bool(s.routed), 'broken': bool(s.disordered), 'stance': s.eff_stance,
                      'morale': round(s.eff_morale, d), 'discipline': s.eff_discipline,
-                     'stamina': round(s.eff_stamina, d),
+                     'stamina': round(u.agg_stamina(), d),   # the army's column ledger: stamina is held per column, not per unit
                      'body_facing': None if bf is None else [round(bf[0], d), round(bf[1], d)], 'nodes': nodes})
     return {'hp': round(u.hp, d), 'morale': round(u.morale, d), 'routed': bool(u.routed), 'subs': subs}
 
@@ -213,7 +213,7 @@ def build_page(run: dict, out: str, example: dict, seed: int, role=None) -> None
     armies = _summary(example)
     armies['seed'] = seed
     from modules.mass_battle import config as cfg
-    consts = {'volley_scale': cfg.VOLLEY_LETHALITY_SCALE, 'k_square': cfg.K_SQUARE, 'k_linear': cfg.K_LINEAR,
+    consts = {'volley_scale': cfg.VOLLEY_LETHALITY_SCALE, 'k_square': cfg.K_SQUARE,
               'ticks_per_phase': cfg.TICKS_PER_PHASE, 'rout_onset': cfg.ROUT_ONSET_FRAC, 'rout_cap': cfg.ROUT_CAP_FRAC,
               'rout_floor': cfg.UNIT_ROUT_FLOOR, 'cascade_frac': cfg.ROUT_CASCADE_FRAC}
     data = {'ticks': {str(k): v for k, v in run['ticks'].items()}, 'hpmax': run['hpmax'], 'grade': run['grade'],

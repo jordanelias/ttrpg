@@ -355,3 +355,144 @@ def test_route_rejects_a_bare_coordinate_pair_instead_of_a_tuple_of_waypoints():
 def test_route_rejects_a_non_numeric_waypoint():
     with pytest.raises(ValueError, match="waypoint"):
         Order(trigger='immediate', behavior={'route': (('a', 'b'),)})
+
+
+# ─── B19.54: the stand draw (26_MASS_BATTLE_rout_pursuit_and_giving_ground section 1) ───────────────────────────────────────────
+# Both tests read the shipped arm (`config.STAND`, the troop file's `stand` block, `on`); the control of each is the same seeds planted `off`.
+
+def _stand_events(events):
+    return [e for e in events if e.get('cat') == 'draw' and e.get('kind') == 'stand']
+
+
+def _charge_field(seed, def_type, instructions=(), reserve=True):
+    """One horse unit charging one foot unit frontally from eight rows; the foot unit's army holds a reserve four rows behind it when `reserve`
+    (the term `reserve_behind`, which the shipped seeds need for an unbraced levy ever to be drawn to stand). Returns (the struck unit, the field's
+    stand-draw events in the order they were made: the first is the struck unit's, and the share of it lost at the moment its draw was applied)."""
+    from engine.dice_engine import draw as _d
+    att = Unit.of_type('cavalry', 'Line', 2, (SIDE_B_START_ROW - 2 - 8 + 10, 12), troops=200, width=4, depth=2, advance_dir=1)
+    dfd = Unit.of_type(def_type, 'Line', 2, (SIDE_B_START_ROW + 10, 12), troops=200, width=4, depth=2, advance_dir=-1,
+                       instructions=tuple(instructions))
+    held = ([Unit.of_type(def_type, 'Line', 2, (SIDE_B_START_ROW + 14, 12), troops=200, width=4, depth=2, advance_dir=-1,
+                          instructions=('reserve',))] if reserve else [])
+    ua = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[att], dr=1)
+    ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[dfd] + held, dr=1)
+    applied, real = [], _orch.stand_apply
+
+    def record(atom, result):
+        applied.append((atom, _loss(atom)))
+        return real(atom, result)
+    _orch.stand_apply = record
+    try:
+        with rngsource.using(_d.seeded(_d.H2('b1954_charge', seed))), tracing() as recorded:
+            run_battle(ua, ub)
+    finally:
+        _orch.stand_apply = real
+    first = next((loss for atom, loss in applied if atom is dfd), None)
+    return dfd, _stand_events(recorded), first
+
+
+def _loss(dfd):
+    return 1.0 - dfd.cur_troops / dfd._start_troops
+
+
+def _classify(dfd, drawn, at_draw):
+    """What the field made of the struck unit: its stand draw's band, the share it had lost when the draw was applied, and whether it is
+    routed or marked `gave_ground` at the end."""
+    if not drawn:
+        return 'no_draw'
+    band = drawn[0]['band']
+    if band == 'Failure':
+        return 'broke_below_floor' if dfd.routed and at_draw < 0.15 else 'broke_at_or_above_floor'
+    if band == 'Partial':
+        return 'gave_ground' if dfd.gave_ground else 'gave_ground_unmarked'
+    return 'stood' if not dfd.gave_ground else 'stood_but_marked'
+
+
+def test_stand_draw_breaks_some_levy_below_the_floor(monkeypatch):
+    """B19.54, gate 2: horse charging unbraced levy frontally, n 200 fields, arm `on`: some fields end with the levy routed at a loss below
+    the casualty floor (0.15, `ROUT_ONSET_FRAC`), some with it giving ground, some with it standing (its draw cleared and it did not break below
+    the floor); the same charge on a braced pike unit breaks it in fewer fields than it breaks the levy (over 400). Control: the same 200 seeds
+    at `off` break no levy below the floor. Falsifier: a levy that never breaks below its floor with the draw on, a draw that returns one band
+    at every seed. Game state: the field's units after `run_battle`. Lane: mass_battle."""
+    from modules.mass_battle import config as _cfg
+    n = 200
+    with monkeypatch.context() as control:
+        control.setitem(_cfg.STAND, 'arm', 'off')
+        off = [_charge_field(s, 'levy') for s in range(n)]
+    assert not any(drawn for _d, drawn, _l in off), 'control: at `off` the stand draws nothing'
+    assert not any(d.routed and _loss(d) < 0.15 for d, _dr, _l in off), 'control: at `off` no levy breaks below its casualty floor'
+    assert _cfg.STAND['arm'] == 'on', 'the shipped arm'
+    tally, checked = {}, 0
+    for s in range(n):
+        dfd, drawn, at_draw = _charge_field(s, 'levy')
+        checked += bool(drawn)
+        k = _classify(dfd, drawn, at_draw)
+        tally[k] = tally.get(k, 0) + 1
+    print(f'\nB19.54 levy with a reserve, n={n}, arm on: {tally}')
+    assert checked >= 200, f'the charge drew the stand in only {checked} of {n} fields'
+    assert tally.get('broke_below_floor', 0) > 0 and tally.get('gave_ground', 0) > 0 and tally.get('stood', 0) > 0, tally
+    assert 'gave_ground_unmarked' not in tally, 'a Partial must mark the part `gave_ground`'
+    bare = {}
+    for s in range(n):
+        k = _classify(*_charge_field(s, 'levy', reserve=False))
+        bare[k] = bare.get(k, 0) + 1
+    print(f'B19.54 levy with no reserve, n={n}, arm on: {bare}')
+    m = 400
+    levy = pike = 0
+    for s in range(m):
+        levy += _classify(*_charge_field(s, 'levy')) == 'broke_below_floor'
+        pike += _classify(*_charge_field(s, 'pike', instructions=('brace', 'hold'))) == 'broke_below_floor'
+    print(f'B19.54 n={m}: levy broken below the floor in {levy} fields, braced pike in {pike}')
+    assert pike < levy
+
+
+
+def _fall_field(seed, units=10):
+    """A ten-unit army of levy and a distant enemy (no contact inside the field); its commander is removed at tick 3."""
+    from engine.dice_engine import draw as _d
+    ua = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, dr=1,
+              units=[Unit.of_type('levy', 'Line', 2, (SIDE_A_START_ROW, 4 + 6 * i), troops=100, width=2, depth=1, advance_dir=-1)
+                     for i in range(units)])
+    ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, dr=1,
+              units=[Unit.of_type('levy', 'Line', 2, (SIDE_B_START_ROW - 12, 4 + 6 * i), troops=100, width=2, depth=1, advance_dir=1)
+                     for i in range(units)])
+    real = _orch.check_orders
+
+    def fall_at_three(unit, t, enemy_cells):
+        if t == 3 and unit is ua:
+            unit.command = 0
+        return real(unit, t, enemy_cells)
+    _orch.check_orders = fall_at_three
+    try:
+        with rngsource.using(_d.seeded(_d.H2('b1954_fall', seed))), tracing() as recorded:
+            run_battle(ua, ub, max_ticks=6)
+    finally:
+        _orch.check_orders = real
+    return ua, [e for e in _stand_events(recorded) if e['side'] == 'A']
+
+
+def test_a_generals_fall_breaks_some_units_not_all(monkeypatch):
+    """B19.54, gate 3: the army's commander removed from command at tick 3 of a ten-unit army, n 200 fields, arm `on`: the count of units
+    whose stand draw breaks is neither 0 nor 10 in most fields (and some fields end with units standing). Control: the same seeds at `off`
+    rout every unit in every field (today's army-wide `set_morale(0.0)`). Falsifier: a fall that routs every unit in every field.
+    Game state: the field's units after `run_battle`. Lane: mass_battle."""
+    from modules.mass_battle import config as _cfg
+    n = 200
+    with monkeypatch.context() as control:
+        control.setitem(_cfg.STAND, 'arm', 'off')
+        assert all(sum(u.routed for u in _fall_field(s)[0].units) == 10 for s in range(n)), 'control: at `off` the fall routs all ten'
+    checked = mixed = standing = 0
+    counts = []
+    for s in range(n):
+        army, drawn = _fall_field(s)
+        if len(drawn) == 10:
+            checked += 1
+        k = sum(e['band'] == 'Failure' for e in drawn)
+        counts.append(k)
+        mixed += 0 < k < 10
+        standing += any(not u.routed for u in army.units)
+    print(f'\nB19.54 fall n={n}: units broken by the draw per field: min {min(counts)} max {max(counts)} mean {sum(counts) / n:.2f}; '
+          f'fields with 0<k<10: {mixed}; fields ending with a unit standing: {standing}')
+    assert checked >= 200, f'the fall drew ten units in only {checked} of {n} fields'
+    assert mixed > n // 2, f'the draw broke some-not-all in only {mixed} of {n} fields'
+    assert 0 < standing < n

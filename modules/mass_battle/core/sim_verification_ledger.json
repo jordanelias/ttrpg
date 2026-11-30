@@ -1,0 +1,19 @@
+{
+  "sim": "modules/mass_battle/core (B19-mb-field-calibration)",
+  "entries": [
+    {
+      "sim_variable": "EXPOSURE_BASE_SEED",
+      "value": 0.1,
+      "canonical_source": "modules/mass_battle/core/contact_draw.py",
+      "section": "`EXPOSURE_BASE_SEED`'s own comment (B19.12): a seed, the troop file's `contact.exposure.base` being null until MBA-08",
+      "quoted_text": "0.1 rounds a tick is the value at which the reference mirror field reads its pre-B19.12 casualties"
+    },
+    {
+      "sim_variable": "POSTURE_FLOOR",
+      "value": 0.25,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.12, INSTRUCTION 1 (MBA §1.4 exposure, copied): the posture factor's floor",
+      "quoted_text": "`posture = 1 + 0.5 x (cA + cB)`, floored at 0.25"
+    }
+  ]
+}

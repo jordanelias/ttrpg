@@ -5,10 +5,10 @@ per-subunit spec dicts (`build_army`), with the frontage-aware deployment geomet
 `mass_battle` row's note); a season-facing order-of-battle builder (`orderofbattle.py`) needs this constructor,
 and a module may not reach into `systems/` (the harness and workbench tree), so this module is its one owner
 (`systems/mass_battle/sim/engine.py` re-imports every name below)."""
-from modules.mass_battle.config import BATTLEFIELD_SIZE, MB_VOLLEYS_START, ROLE_SPEC, SIDE_A_START_ROW, SIDE_B_START_ROW
-from modules.mass_battle.core.exchange import clamp_command
+from modules.mass_battle.config import BATTLEFIELD_SIZE, ROLE_SPEC, SIDE_A_START_ROW, SIDE_B_START_ROW
+from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.registry import default_role_for, role_allowed, roles_for, unit_type_for
-from modules.mass_battle.hierarchy.units import Officer, Unit, Army
+from modules.mass_battle.hierarchy.units import Officer, Unit, Army, link_span
 from modules.mass_battle.geometry import CELL_PATTERN_FN, footprint_for
 
 __all__ = ['UNIT_CAP', 'DEPLOY_GAP', 'ENVELOP_WING_GAP', 'REFUSE_ECHELON', '_spec_span',
@@ -39,7 +39,7 @@ UNIT_CAP = 11  # [canonical: mass_battle_v30.md §A.5 Command — videogame cap 
 # anchor, symmetric wings for envelopment, and an echeloned-rear refused wing.
 DEPLOY_GAP = 1        # [canonical: pathing_deployment_diagnosis.md §3 — lateral gap (cols) between adjacent units; a coherent line (hoplite ~0) not the wide manipular quincunx]
 ENVELOP_WING_GAP = 3  # [canonical: pathing_deployment_diagnosis.md §3 / Cannae research §1 — wings sit WIDE of the centre's flanks (columns, refused slightly), clear of its frontage]
-REFUSE_ECHELON = 6    # [canonical: pathing_deployment_diagnosis.md §2 / Leuctra research §2 — refused wing echeloned back so it cannot reach contact when the strong wing does (depth-ratio-grounded offset in rows)]
+REFUSE_ECHELON = -_troops.formation('refused_flank')['posts']['right']['forward']   # B19.18: the troop file's row owns it (six rows back) [canonical: pathing_deployment_diagnosis.md §2 / Leuctra research §2 — refused wing echeloned back so it cannot reach contact when the strong wing does (depth-ratio-grounded offset in rows)]
 
 
 def _spec_span(sp):
@@ -81,7 +81,7 @@ def _centered_line_cols(specs, anchor_col, gap=DEPLOY_GAP):
             x += w + g
         return cols
 
-    lo_bound, hi_bound = 1, BATTLEFIELD_SIZE - 2          # keep a 1-cell margin inside [0, 49]
+    lo_bound, hi_bound = 1, BATTLEFIELD_SIZE - 2          # keep a 1-cell margin inside [0, BATTLEFIELD_SIZE - 1]
     cols = _place(gap)
     lo = min(c + s[0] for c, s in zip(cols, spans))
     hi = max(c + s[1] for c, s in zip(cols, spans))
@@ -106,7 +106,7 @@ def _centered_line_cols(specs, anchor_col, gap=DEPLOY_GAP):
 
 def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale=6,  # [canonical: sim_mb_06_v9_historical_spec.md — T3 baseline P4/C4/D5/M6 defaults, same as build_unit]
                morale_start=None, dr=1, stance='balanced', speed='Standard', anchor_col=25,
-               officers=()):
+               officers=(), commander=None, commander_post=None):
     """Faction→ARMY adapter: construct a MULTI-subunit Army from a list of per-subunit spec dicts.
     `gauge_mb.make_mixed_unit` already proves the data model supports independently-placed/typed/tasked
     units, but that constructor is gauge-harness-local; this is the public, workbench-facing
@@ -117,7 +117,8 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
     starting_position (default: staggered down the battlefield from this faction's start row — mirrors
     make_mixed_unit's own deployment-layout convenience default; CALIBRATED, not historically cited,
     see sim_verification_ledger.json), stance, instructions, troops, concentration, and per-subunit
-    power/discipline/morale/morale_start/dr/stamina/stamina_max overrides.
+    power/discipline/morale/morale_start/dr overrides. A per-unit `stamina` / `stamina_max` key is refused
+    (ValueError naming `entry_stamina`): the column ledger is the one stamina store.
 
     A canonical troop type (TROOP_TYPE_STATS) draws its §B.2 Power/Discipline/Morale presets via
     Unit.of_type unless the spec overrides them; a non-canonical type (e.g. bare 'infantry')
@@ -151,8 +152,8 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
 
     officers: [A3, ED-MB-0067 Part A / ED-MB-0073] Default () — a spec that omits 'officer' counts as a
     direct report, so `direct == len(specs)` below. When given, a list of Officer specs (dicts,
-    e.g. {'name': 'Aulus', 'command': 5}, or {'name':..., 'charisma':..., 'cognition':...} to derive
-    Command the ED-899 way) or Officer instances. A subunit spec may then carry an 'officer': NAME
+    e.g. {'name': 'Aulus', 'command': 5}, or {'name':..., 'record': <CommandRecord>} for the span value of
+    its score, `units.command_span`) or Officer instances. A subunit spec may then carry an 'officer': NAME
     key naming which officer commands it (omitted = a direct report to the general, same as today).
     This is ED-1090's own queued reconciliation: Command clamps 1..7, so fielding more than Command
     (up to the hard ceiling UNIT_CAP=11) "implies a future Command-exceeding mechanism (e.g.
@@ -169,7 +170,11 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
     says, in BOTH the empty- and non-empty-officers case), and against the general's own (clamped) Command ONLY
     when officers are actually used — enforcing the Command ladder unconditionally would raise on existing
     single-tier armies built with more direct units than their Command (several exist in this package's own
-    tests/gauges). An idle officer contributes to neither `counts` nor the general's Command check."""
+    tests/gauges). An idle officer contributes to neither `counts` nor the general's Command check.
+
+    commander, commander_post: [27A-3, B19.04] Default None. The army's commander as a typed record and the name of the unit he
+    rides with; stored on the Army and read by nothing here (the obedience draw, 27A-4, reads them). A spec's 'officer_record'
+    and 'name' (the unit the post names) are forwarded to its Unit the same way."""
     # [ED-1090] UNIT_CAP is module-level (see its definition above build_unit) so other callers
     # (Army Configuration Mode's UI) read the single source rather than duplicating the literal.
     # isinstance(o, Officer) would be the direct check, but several tests in this package reload
@@ -200,7 +205,7 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
                               f"(known: {sorted(by_name)})")
         counts[oname] = counts.get(oname, 0) + 1
     for oname, n in counts.items():
-        cap = by_name[oname].command
+        cap = by_name[oname].command   # the officer's span (`Officer.command`: `link_span` of its record)
         if n > cap:
             raise ValueError(f"build_army: officer {oname!r} commands {n} units, exceeding "
                               f"their own Command {cap} (C5, ED-MB-0067 Part C: max commanded "
@@ -213,7 +218,7 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
                           f"({len(counts)} officers + {direct} un-officered units) exceeds the "
                           f"videogame cap of {UNIT_CAP} (ED-1090; mass_battle_v30.md §A.5)")
     if officer_objs:
-        clamped_command = clamp_command(command)
+        clamped_command = link_span(commander, command)   # the commander's span (27A-5)
         if general_direct > clamped_command:
             raise ValueError(f"build_army: general commands {general_direct} direct reports "
                               f"({len(counts)} officers + {direct} un-officered units), exceeding "
@@ -269,14 +274,19 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
                   _stance_explicit='stance' in sp,   # [MB-04] evaluated before the pop on the next line
                   stance=sp.pop('stance', stance),
                   instructions=tuple(instructions), advance_dir=advance_dir, role=role)
-        for k in ('power', 'discipline', 'morale', 'morale_start', 'dr', 'stamina', 'stamina_max',
+        for k in ('stamina', 'stamina_max'):
+            if k in sp:
+                raise ValueError(f"build_army spec key {k!r} is refused: stamina is the column ledger "
+                                 f"(`_ColBlock.stamina`), one store; a field is entered tired by `entry_stamina`")
+        for k in ('power', 'discipline', 'morale', 'morale_start', 'dr',
                   'volleys',  # [A6, ED-MB-0067 Part A -- F4] was missing from this tuple entirely,
                   # so an explicit per-spec override silently vanished (sp.pop never ran, kw never
                   # got the key) -- see this loop's own note below for the seed-when-absent half.
                   'troops', 'concentration', 'orders',
                   'target_condition',  # [ED-IN-0306] was missing from this tuple, so a spec's targeting preference silently vanished (the 'volleys' omission above, again); a Unit field since class-B targeting
                   'width', 'depth', 'distribution',  # [ED-MB-0025/0026] explicit grid + density gradient
-                  'officer'):  # [A3, ED-MB-0067 Part A / ED-MB-0073] already validated above this loop;
+                  'name',  # [27A-4, B19.05] the unit's row name, which `commander_post` names (the obedience draw measures the commander's distance from it)
+                  'officer', 'officer_record'):  # [27A-3, B19.04: `officer_record`, the typed record of the officer; `officer` stays the NAME `officers=` counts] [A3, ED-MB-0067 Part A / ED-MB-0073] already validated above this loop;
                   # forwarded the same generic way as every other per-subunit override in this tuple.
             if k in sp:
                 kw[k] = sp.pop(k)
@@ -300,11 +310,12 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
         # the morale defaulting immediately above (DG-4); a melee subunit's ammo count is never read for combat, so
         # only the SHOOTER's own pool is isolated.
         if kw.get('volleys') is None and kw['unit_type'] == 'ranged':
-            kw['volleys'] = MB_VOLLEYS_START
+            kw['volleys'] = _troops.volleys_of(tt)   # [B19.21] the stock of the arm in hand
         subs.append(Unit.of_type(tt, shape, tier, pos, **kw))
     return Army(name=name, faction=faction, power=power, command=command,
                 discipline=discipline, discipline_start=discipline,
                 morale=morale, morale_start=(morale if morale_start is None else morale_start),
-                units=subs, dr=dr, stance=stance, speed=speed, officers=officer_objs)
+                units=subs, dr=dr, stance=stance, speed=speed, officers=officer_objs,
+                commander=commander, commander_post=commander_post)
 
 

@@ -20,8 +20,9 @@ import pytest  # noqa: E402
 
 import modules.mass_battle.hierarchy.units as _hu  # noqa: E402
 import modules.mass_battle.orchestration as _orch  # noqa: E402
-from modules.mass_battle.hierarchy.units import Unit, Army, Order, D_YIELD, YIELD_POOL_MULT  # noqa: E402
-from modules.mass_battle.core.exchange import subunit_combat_pool  # noqa: E402
+from modules.mass_battle.hierarchy.units import Unit, Army, Order, D_YIELD  # noqa: E402
+from modules.mass_battle.config import STANCE_COMMITMENT  # noqa: E402
+from modules.mass_battle.core.contact_draw import commitment  # noqa: E402
 from systems.mass_battle.sim.engine import run_battle  # noqa: E402
 from engine.dice_engine import draw  # noqa: E402
 from modules.mass_battle import rngsource  # noqa: E402
@@ -91,24 +92,23 @@ def test_yield_goal_inert_when_not_active():
 
 
 def test_yield_pool_malus_applied():
-    """A yielding, sufficiently-disciplined subunit fights at YIELD_POOL_MULT of its normal pool
-    (reduced but nonzero -- "traded ground at a cost", not "stopped fighting")."""
+    """A yielding, sufficiently-disciplined subunit fights in the posture `retreat` (B19.12, MBA-04 step 4: the retired pool malus is
+    a posture, `contact_draw.commitment`): it blunts what it suffers and what it inflicts, and still fights ("traded ground at a
+    cost", not "stopped fighting": the posture is floored in the exposure)."""
     su = _line('A', 20, -1, discipline=D_YIELD)
     u = _unit('A', 'A', su)
-    base = subunit_combat_pool(u, su)
+    base = commitment(su)
     su.yielding = True
-    yielding_pool = subunit_combat_pool(u, su)
-    assert yielding_pool < base
-    assert yielding_pool >= 1  # never zero -- still fighting
+    assert base == STANCE_COMMITMENT['balanced'] and commitment(su) == STANCE_COMMITMENT['retreat'] < base
 
 
 def test_yield_pool_malus_not_applied_below_discipline():
-    """The SAME subunit at insufficient discipline: the order is a no-op, pool unaffected."""
+    """The SAME subunit at insufficient discipline: the order is a no-op, its posture unaffected."""
     su = _line('A', 20, -1, discipline=D_YIELD - 1)
     u = _unit('A', 'A', su)
-    base = subunit_combat_pool(u, su)
+    base = commitment(su)
     su.yielding = True
-    assert subunit_combat_pool(u, su) == base
+    assert commitment(su) == base
 
 
 def test_yield_order_is_order_safe():
@@ -170,3 +170,25 @@ def test_yield_facing_stays_locked_toward_engaged_enemy():
             to_target = (tc[0] - my[0], tc[1] - my[1])
             dot = fv[0] * to_target[0] + fv[1] * to_target[1]
             assert dot >= 0, f"cell {(orig_r, orig_c)} facing {fv} points away from the target {to_target}"
+
+
+def test_unarmoured_rally_more_than_heavy():
+    """B19.58, `26_MASS_BATTLE_rout_pursuit_and_giving_ground` gate 6: a routed side of unarmoured foot (`levy`) rallies in more fields than the same
+    side in heavy armour (`knights_templar`), same 200 seeds, same commander (the default), through the field: `run_battle`'s end-of-field rally.
+    The two mirrors break the same side on the same tick under the same keys, so each pair of rallies shares its draw and differs in its obstacle
+    (the armour step). Falsifier: a rally that does not read the troops' armour (equal counts), or one that rallies every field. Game state: the
+    dict `run_battle` returns. Lane: mass_battle. Runtime: seconds."""
+    from tests.valoria.test_mass_battle_rout import _FIELDS, _mirror
+    counts, checked = {}, 0
+    for troop_type in ('levy', 'knights_templar'):
+        rallied = 0
+        for k in range(_FIELDS):
+            ran, loser, _winner = _mirror(k, troop_type)
+            side = 'a' if loser.faction == 'A' else 'b'
+            checked += bool(ran[f'{side}_rallied'] or loser.routed)
+            rallied += ran[f'{side}_rallied']
+        counts[troop_type] = rallied
+    print(f"\nB19.58 routed mirror fields of {_FIELDS} seeds: rallied unarmoured foot (levy) {counts['levy']}, heavy foot (knights_templar) {counts['knights_templar']}")
+    assert checked >= 2 * _FIELDS
+    assert counts['levy'] > counts['knights_templar'], counts
+    assert counts['levy'] < _FIELDS, 'the rally is not certain'

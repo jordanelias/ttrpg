@@ -9,57 +9,16 @@ moves them.
 
 Not moved: `pursuit_damage`, `recall_check`, `feigned_retreat_recognized`, `feigned_retreat_check` and
 `resolve_feigned_retreat` stay in `orchestration.py`, where the rout-exit and manoeuvre-order work edits them.
-`pursuit_damage` takes the pool function as an argument, so the module needs no import from this file:
-`run_multi_unit_battle` passes `base_combat_pool` below.
+`pursuit_damage` (B19.58) takes the pursuing army and one of its units and reads no pool: `run_multi_unit_battle` asks each unit of
+a victor that `orchestration.may_pursue` and sums their draws. Each `run_battle` it calls now also runs the module's end-of-field rout
+exits (`orchestration.rout_exits`) on its pair, so a routed unit here is rallied or chased once there before this loop's own pursuit
+phase continues it (the legacy harness is not converted to read them).
 """
 import math
 
 import modules.mass_battle.hierarchy.units as _hu
 import modules.mass_battle.orchestration as _orch
-
-
-def between_turn_recovery(unit):
-    """Apply between-turn state changes. Called after each engagement turn.
-    [canonical: params/mass_combat.md §PP-712 — discipline persists]"""
-    if unit.routed or unit.disordered:
-        return
-    for atom in unit.units:
-        atom.recover_stamina(_orch.BETWEEN_TURN_STAMINA_RECOVERY)
-        # [A6, ED-MB-0067 Part A] Resupply at the between-turn lull. Per-subunit (Unit.resupply_volleys,
-        # capped at MB_VOLLEYS_START), same loop as stamina immediately above and the SAME reasoning: not singled
-        # out by troop type (a melee atom's volleys count is simply never read -- see fire()'s own
-        # unit_type=='ranged' gate).
-        if _orch.MB_AMMO_ENABLED:
-            atom.resupply_volleys(_orch.MB_VOLLEYS_RESUPPLY)
-    # [ED-MB-0042 sweep] Deliberately a BARE write, not unit.set_morale. Recovery is a bounded INCREMENT,
-    # not an absolute statement about the body — and once cells own the state this pool is STALE (erosion
-    # goes to the cells and never updates it), so broadcasting it downward would RE-INFLATE damaged cells
-    # to the pool's old value. The pool is kept current here for the unseeded path, which still reads it.
-    unit.morale = min(unit.morale_start, unit.morale + _orch.BETWEEN_TURN_MORALE_RECOVERY)
-    for atom in unit.units:        # per-subunit Morale recovery (own-Morale units; inert at RECOVERY=0)
-        # [ED-MB-0058, resolving ED-MB-0046] ONE owner, both ownership kinds: `pull_morale`, the RELATIVE
-        # owner. Recovery is a bounded INCREMENT, so it must not go through `set_morale` (the ABSOLUTE writer,
-        # which sets EVERY cell to one value and would flatten per-cell morale divergence to the mean at every
-        # turn boundary). `pull_morale` caps against `eff_morale_start`, derives ONE shift from the aggregate
-        # and applies that same shift to every cell, so the body recovers by the right amount and the divergence
-        # between its cells survives. Unseeded it reduces to `min(eff_morale_start, eff_morale + R)` written to
-        # the scalar.
-        #
-        # The `or atom.cell_morale` keeps an inheriting-but-cellular body in scope; a body that is NEITHER stays
-        # out of it — the unit-pool line above is that body's recovery, and calling `pull_morale` for it would
-        # write the unit pool once per subunit and compound the increment.
-        if atom.morale is not None or atom.cell_morale:
-            atom.pull_morale(_orch.BETWEEN_TURN_MORALE_RECOVERY)
-    # [ED-MB-0024, DG-2 §2.4 RALLY exit] The between-turn boundary IS the lull (units have disengaged for
-    # the turn break -> no active engaged pair). A yielding subunit whose morale has recovered above
-    # YIELD_RALLY_MORALE_FRAC of its start reverts to normal combat/stance ("gave ground, pressure
-    # relieved, reformed"). Gated OFF -> inert. `pocketed` is cleared alongside (fresh next engagement).
-    if _orch.MB_YIELD_RALLY:
-        for atom in unit.units:
-            if atom.yielding and not atom.routed and not atom.disordered:
-                if atom.eff_morale >= _orch.YIELD_RALLY_MORALE_FRAC * atom.eff_morale_start:
-                    atom.yielding = False
-                    atom.pocketed = False
+from modules.mass_battle.orchestration import between_turn_recovery   # B19.22: the lull's one owner is the module's; the oracle calls it
 
 
 def reset_morale_between_battles(unit):
@@ -211,6 +170,10 @@ def unit_in_reserve(unit):
     return any('reserve' in getattr(a, 'instructions', ()) for a in unit.units)
 
 
+# damage a freed attacker's degree pays, by power (the table `config.DAMAGE_BY_DEGREE` held until B19.14; this is its one reader)
+_DEGREE_DAMAGE = {"Overwhelming": lambda p: 1 + p, "Success": lambda p: p, "Partial": lambda p: 1, "Failure": lambda p: 0}
+
+
 def freed_attacker_damage(freed_unit, target_unit):
     """Freed unit attacks target from the flank.
     The freed unit rolls its full pool. Target defends at -1D (flank).
@@ -229,7 +192,7 @@ def freed_attacker_damage(freed_unit, target_unit):
     b_net = _orch.roll_pool(b_pool)
     a_deg = _orch.degree_label(a_net, max(1, b_net))
     # [canonical: params/mass_combat.md PP-233 — Damage = successes × (1+Power)]
-    dmg = _orch.CASUALTY_SCALE * max(0, _orch.DAMAGE_BY_DEGREE[a_deg](freed_unit.power) - target_unit.dr)
+    dmg = _orch.CASUALTY_SCALE * max(0, _DEGREE_DAMAGE[a_deg](freed_unit.power) - target_unit.dr)
     return dmg
 
 
@@ -308,7 +271,7 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                 })
                 continue
             # Pursuit damage
-            dmg = _orch.pursuit_damage(pursuer, routing, base_combat_pool)
+            dmg = sum(_orch.pursuit_damage(pursuer, atom, routing) for atom in pursuer.units if _orch.may_pursue(atom))
             if dmg > 0:
                 _pursuit_before = routing.hp                       # [ED-MB-0052 / C1]
                 routing.hp = max(0, routing.hp - dmg)
@@ -382,7 +345,7 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                     # [canonical: designs/provincial/mass_battle_v30.md §A.4]
                     _disc = target.agg_discipline()   # per-subunit-aware resistance (== unit.discipline if homogeneous)
                     if _disc > 0 and target.command > 0:
-                        erosion = dmg / (_disc * target.command)
+                        erosion = dmg / (_disc * target.span())   # the commander's span: the hit is army-wide (27A-5)
                         target.cascade_morale_hit(erosion)
                     for atom in target.units:
                         if not atom.routed and atom.eff_morale <= 0:
@@ -464,9 +427,9 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                 victor_side = 'A'
 
             if victor:
-                if victor.speed == "Fast" and routing.hp > 0:
-                    # Fast unit pursues — track for ongoing pursuit
-                    # [canonical: §A.12 L513 — "Pursuit: Fast units only"]
+                if any(_orch.may_pursue(atom) for atom in victor.units) and routing.hp > 0:
+                    # A victor holding a unit that may pursue (mounted, or told to: `orchestration.may_pursue`, B19.58) pursues — track for ongoing pursuit
+                    # [canonical: §A.12 L513 — "Pursuit: Fast units only", replaced by the registry's predicate, 16_PESSIMIST_MB_rout_has_two_exits step 3]
                     # ED-MB-0022: if the "routing" unit is actually feigning (Feigned Retreat, PP-256),
                     # the pursuer may be deceived and overextend. Inert unless MB_FEIGNED_RETREAT is ON.
                     fr = _orch.resolve_feigned_retreat(victor, routing)
@@ -537,31 +500,18 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
     }
 
 
+# the scale the pool carried as `POOL_QUALITY_SCALE` (0.8) until B19.14 deleted that constant: a workbench value, read only below
+_POOL_SCALE = 0.8
+
+
 def base_combat_pool(army):
     if army.routed or army.disordered: return 0
     pen = army.discipline_penalty()
     if pen == -99: army.disordered = True; return 0  # [canonical: mass_battle_v30.md §A.4 — sentinel: -99 disordered-formation flag]
-    # Pool uses continuous effective_size (float), floored for dice count.
-    # [canonical: mass_battle_v30.md §A.4 Effective Combat Pool; live value =
-    #  Command*(1+cohesion) (2*Command at full strength -> Command at annihilation,
-    #  ED-899/ED-1013); legacy OFF-path min(Size,Command)+Command at COMMAND_SIGMA_ENABLED=0]
-    stam_pen = _hu._stamina_pool_penalty(army.agg_stamina())
-    if _hu.POOL_QUALITY_MODEL:
-        # [Jordan directive 2026-07-08, mirrors core.exchange.subunit_combat_pool's default
-        # branch for the UNIT-level pool this pursuit/rout path uses -- see config.py's
-        # POOL_QUALITY_MODEL comment.] No Command: troop-type quality (`power`) x numbers
-        # (`effective_size`, the continuously-degrading quantity).
-        raw = army.power * army.effective_size * _hu.POOL_QUALITY_SCALE + pen + stam_pen
-    elif _hu.COMMAND_SIGMA_ENABLED:
-        # SMOOTH POOLS (Jordan 2026-06-15): 2*command at FULL strength (size-decoupled per ED-899),
-        # degrading SMOOTHLY with own casualties to command at annihilation via cohesion=hp/hp_max.
-        # Cohesion is a FRACTION (not headcount) -> per-capita effectiveness size-independent -> Lanchester
-        # exponent stays ~1 (ED-899 preserved). The smooth own-casualty degradation dilutes the discipline
-        # term so it can no longer dominate and bias the mirror (the flat-2*command pool was the defect).
-        cohesion = army.hp / army.hp_max if army.hp_max else 0.0
-        raw = army.command * (1.0 + cohesion) + pen + stam_pen
-    else:
-        raw = min(army.effective_size, army.command) + army.command + pen + stam_pen
+    # The pursuit/rout path's pool: troop-type quality (`power`) x numbers (`effective_size`, continuously degrading), floored for
+    # the dice count. The module holds no pool (B19.12), so this is the workbench loop's own; the Command-driven branches, the
+    # exhausted-column die and the config switches that chose between them are gone (B19.14).
+    raw = army.power * army.effective_size * _POOL_SCALE + pen
     # ED-MB-0022: an OVEREXTENDED pursuer (failed the PP-256 Feigned Retreat Discipline check)
     # re-engages at a bounded pool penalty. Gated by MB_FEIGNED_RETREAT (default ON). `.overextended` is set
     # only via resolve_feigned_retreat, which requires the feigning unit's `.feigned` (the 'feign_retreat'

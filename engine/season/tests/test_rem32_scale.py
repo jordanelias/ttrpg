@@ -75,10 +75,11 @@ def test_a_side_with_an_order_of_battle_and_the_headcount_side_facing_it_are_siz
     called = []
     monkeypatch.setattr(_mb(), "_weighted_unit", lambda *a, **k: called.append((a, k)) or (_ for _ in ()).throw(
         AssertionError("the headcount path ran on an armied field")))
-    sized = []
+    sized, foes = [], []
 
-    def spy(oob, weight, side, morale_start):
+    def spy(oob, weight, side, morale_start, foe=None):
         sized.append((side, oob, weight))
+        foes.append((side, foe))
         size = float(under_arms_cap(weight)) if oob is None else 99.0
         return NS(total_troops=lambda: size, units=[NS(_start_troops=size)])     # `_refusal` (B17.04) reads each Army's units
 
@@ -87,4 +88,5 @@ def test_a_side_with_an_order_of_battle_and_the_headcount_side_facing_it_are_siz
     a, b, kw = _units(monkeypatch, inp)
     assert not called
     assert [(s, o is None, w) for s, o, w in sized] == [("A", False, 15.0), ("B", True, 6.0)]   # weights unscaled
+    assert [(s, f is None) for s, f in foes] == [("A", True), ("B", False)]   # each side is handed the OTHER side's order of battle
     assert b.total_troops() == float(under_arms_cap(6.0)), "the headcount side facing an army is under_arms_cap's"

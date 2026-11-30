@@ -69,28 +69,34 @@ from dataclasses import replace
 from typing import Any, Optional
 
 from engine.dice_engine.draw import Draw
+from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, opposed_ob
 
 # `providers` is imported by module, as combat.py and sigma.py do (see their notes on the manifest
 # import order); the entry lookup is `_entry.py`'s, which imports `registrar` and `registry` the same way.
 from ...manifest.providers import provider
 from ...data.geography import geography
-from ...data.rosters import SUBTREE_OCCUPATION_KINDS, territory_id_of
+from ...data.rosters import SUBTREE_OCCUPATION_KINDS, require_use_site, territory_id_of
 from ...data import rosters
 from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, STORM, UNOPPOSED, WON, require_member
 from ...loop.sides import sides_of
-from ...queries.inputs import ArmyMuster, FieldOrder, MassBattleInput, ProvisionInput
+from ...queries.inputs import ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput
 from ...queries.person_q import stance_toward
 from ...queries import world_q
-from engine.substrate import composition
+from engine.substrate import composition, troops as _troops
 from ...state.carriers import Act
 from ...state.gate import seat_faction
+import engine.season.seam.wrappers.pool as pool   # the module, not its names: a test replaces `pool.skill_score` under the builder (a `from . import pool` is a package edge, and a cycle)
 from ._entry import entry_for, played_by
 from ._estimate import rng_of, samples_of
 from ..ladder import FIELD_FLAGS, field_degree, field_flags
+from .edge import EDGE, site_edge_reads, site_net_sigma
+from .sigma import ADVANTAGE_SOURCES, CAPABILITY, OFFICE
 
 _PROVIDER = "mass_battle"
 _FIELD_ROLE = "mass_battle.resolve_field"        # the composition row whose entry `resolve` calls: the role a host names a decider for (`PlayHost.deciders`)
 _PRIZE = "a field"      # the prize row this provider deals (`rosters.yaml`), `march`'s
+FIELD_SITE = require_use_site("field")     # B19.70: `rosters.yaml: capability_use_sites`' site whose rows build a commander's and an officer's `CommandRecord`
+COMMAND = "command"                         # the skill the site's `dice` row keys (`descriptor_registry.yaml: capabilities.rows.command`)
 # CP-T04-08: the bands `field_estimate` shares out, in `sigma.odds_of`'s order -- the four `field_degree` grades a
 # fought or unopposed field into (`Declared` is the band RESOLVE writes before anything is fought, not an ending; `Invested`
 # fights no field).
@@ -179,7 +185,45 @@ def _origin_of(w: Any, pids: list) -> Optional[str]:
     return found.pop() if len(found) == 1 else None
 
 
-def _order_of_battle(w: Any, faction: Optional[str], side: list) -> Any:
+def command_record(w: Any, person: Optional[str], via: Optional[str] = None, post: Optional[str] = None) -> Optional[CommandRecord]:
+    """THE ONE HOST BUILDER OF A `CommandRecord` (B19.70, 27A-6; `27_MB_A` §2): what `person` brings to getting an order carried out, or `None` for a person `World`
+    does not hold. It CALLS the one pool reader and the one edge reader and HOLDS NOTHING, so a commander and each unit's officer are the same function of a person:
+      * `score`   -- `skill_score(w, p, "command")`, the held rank never below the untrained score (the `field` site's `dice` row keys the skill);
+      * `addends` -- `pool.addends_of`, the registered addends' sum (practice only; the seat is a level and never a die, D-U1-01). Read at the verb `march`, the act
+                     a commander's record is built for: a verb naming no skill has none to practise, so 0 until a verb names `command`;
+      * `levels`  -- the `field` site's `edge` rows (Presence, Reason; `edge.site_net_sigma`) plus, for the commander, the `office` source's level of the seat the march is
+                     made through (`via`: its `Office.modifier`, FOR him, `sigma.ADVANTAGE_SOURCES[OFFICE]`), summed as sigma. The module's `net_boost` caps the sum
+                     (`soft_cap`). A seat declaring no modifier, an act through no seat and a seat `World` does not hold add nothing. An officer is built with `via` `None`;
+      * `post`    -- the unit the commander rides with (the Record's `commander_post`), `None` for an officer and for the army's rear centre;
+      * `fed_by`  -- `((use, role, key, side, value, contributed), ...)`, `sigma.py::_fed_by`'s shape: the dice row, each `edge` row that held, the seat's level.
+    `pool_add`, `pool_floor` and the obedience task ride the INPUT raw (`field_input`), not the record. Reads `World`; writes nothing."""
+    p = w.persons.get(person) if person is not None else None
+    if p is None:
+        return None
+    fx = w.fixtures
+    score = pool.skill_score(w, p, COMMAND)
+    seat = w.offices.get(via) if via is not None else None
+    level = None if seat is None else seat.modifier
+    reads = site_edge_reads(p, FIELD_SITE)
+    office = [] if level is None else ADVANTAGE_SOURCES[OFFICE](fx, {OFFICE: level})[0]
+    fed = [(FIELD_SITE, "dice", COMMAND, "each", (p.capability or {}).get(COMMAND), score)]
+    fed += [(FIELD_SITE, "edge", key, "each", value, levels_to_net_sigma(*ADVANTAGE_SOURCES[CAPABILITY](fx, {EDGE: ((row, key, value),)})))
+            for row, key, value in reads]
+    if office:
+        fed.append((FIELD_SITE, OFFICE, via, "each", level, levels_to_net_sigma(office)))
+    return CommandRecord(person=person, score=score, addends=pool.addends_of(w, p, "march"),
+                         levels=site_net_sigma(w, p, FIELD_SITE) + levels_to_net_sigma(office), post=post, fed_by=tuple(fed))
+
+
+def _army_commander(w: Any, faction: Optional[str], side: list) -> tuple:
+    """`(army Record id, its commander's person id)` for `faction`'s army when its commander is among `side`, else `(None, None)`. AN ARMY IS WHERE ITS COMMANDER IS:
+    the Record's holder is its commander (`_order_of_battle`'s docstring); the one place that reads the pair."""
+    rid = world_q.army_of(w, faction) if faction is not None else None
+    held = world_q.hold_force(w, rid) if rid is not None else None
+    return (rid, held.subject) if held is not None and held.subject in side else (None, None)
+
+
+def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional[str] = None, via: Optional[str] = None) -> Any:
     """ED-IN-0306 phases 3 and 5. The order of battle `faction`'s army Record fights this field with, or `None` -- the
     side as it always fought, one headcount line. `None` for no faction, a faction with no army Record, an army whose
     commander is not here, and an army none of whose troops has a body left.
@@ -192,16 +236,31 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list) -> Any:
     the scale a person is built at (`Person.body`); that is the whole casualty loop -- `march` scales the bodies of the
     cohorts a losing army drew from by the engine's survivor fraction (`_eff_march`, `parties["fielded"]`), so the
     next field this army fights is that much smaller, and `tend` restores it. What the Record turns into is the
-    module's (`mass_battle.army_order`, by role string): this reads facts off the world and decides nothing."""
-    rid = world_q.army_of(w, faction) if faction is not None else None
+    module's (`mass_battle.army_order`, by role string): this reads facts off the world and decides nothing.
+
+    B19.70: the order the module hands back carries no person, so the host names them: `commander` is the holder's `command_record` (through the seat `via` when he is
+    the marching `actor`, the seat being his march's), each unit's `officer` the record of the person its Record row's `officer` column names (`None` for a row naming none or
+    a person `World` does not hold). The unit rows are matched by name."""
+    rid, commander = _army_commander(w, faction, side)
     if rid is None:
-        return None
-    commander = world_q.hold_force(w, rid)
-    if commander is None or commander.subject not in side:
         return None
     full = w.fixtures.get("condition_scale")
     fit = tuple((pid, max(0.0, min(1.0, p.body / full))) for pid, p in w.persons.items() if p.is_cohort)
-    return composition.require(world_q.ARMY_ORDER)(ArmyMuster(w.records[rid].subject_matter, fit))
+    record = w.records[rid].subject_matter
+    oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
+    if oob is None:
+        return None
+    named = {row["name"]: row.get("officer") for row in record["units"]}
+    return replace(oob, commander=command_record(w, commander, via if commander == actor else None, post=oob.commander_post),
+                   units=tuple(replace(u, officer=command_record(w, named.get(u.name))) for u in oob.units))
+
+
+def _side_commander(w: Any, oob: Any, side: list, actor: Optional[str], via: Optional[str]) -> Optional[CommandRecord]:
+    """The commander's record of one side: its order of battle's, else (a headcount side) the marching `actor`'s through the seat `via` when he stands among `side`; a headcount
+    side with no acting person has none (`None`, the control: the module reads the commander it read before the builder)."""
+    if oob is not None:
+        return oob.commander
+    return command_record(w, actor, via) if actor in side else None
 
 
 def _standing_order(w: Any, faction: Optional[str], place: Optional[str]) -> Optional[FieldOrder]:
@@ -213,7 +272,8 @@ def _standing_order(w: Any, faction: Optional[str], place: Optional[str]) -> Opt
 
 
 def field_input(w: Any, claimants: list, other: list, rung: str,
-                factions: tuple = (None, None), origin_place: Optional[str] = None) -> MassBattleInput:
+                factions: tuple = (None, None), origin_place: Optional[str] = None,
+                actor: Optional[str] = None, via: Optional[str] = None) -> MassBattleInput:
     """THE HOST INPUT BUILDER (plan position `31c`, A-25): `World` -> the frozen record the field reads.
 
     Reads `w.persons` (each side member's `weight`, and the stances `_side_stance` reads), the rung
@@ -234,17 +294,25 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     ED-IN-0306 phase 3: `factions` is `(attacker, defender)`, each side's faction Proposition id or `None`;
     each side whose faction holds an army Record fights as that Record's order of battle
     (`_order_of_battle`). Neither side having one leaves `orders_of_battle` `None`, the record exactly as it was.
+    B19.22: `max_bouts` is the troop file's `deployment.max_bouts` (`engine/substrate/troops.py`), the bouts the entry fights the field in.
     B17.03: `condition_scale` is the `condition_scale` fixture, the body scale the module quantises each survivor share onto.
     CP-T04-02 (`H-361`): `orders` is each side's STANDING ORDER (`_standing_order`): the attacker's about
     `origin_place` (the settlement it marched from, `world_q.march_origin`), the defender's about `rung` (the target). A
     side whose faction's seats hold no order about its place reads `None`; neither side having one leaves `orders` `None`,
-    the record exactly as it was."""
+    the record exactly as it was.
+    B19.70 (27A-6): `commanders` is each side's `command_record` (`(attacker, defender)`): an army's holder when he is among the side (his record also rides on the order
+    of battle, with each unit's officer), else the marching `actor` of a headcount ATTACKER, who rides through the seat `via` (`Act.via`; the seat is his march's, so the
+    defender's commander never has one). A side with neither has `None`. `pool_add` and `pool_floor` are the `field` site's `dice` row's pair (`pool.pool_pair`), carried raw,
+    and `obey_task` is the obstacle of a task nobody opposes, `even_line(pool_add) + opposed_ob(pool_default, opposition_rate)` (`27_MB_A` §4); all three are read only when a
+    side has a record and stay at their defaults (`0`, `0`, `0.0`) otherwise, so a field with no acting person is the field built before the builder, whole."""
     def members(side: list) -> tuple:
         return tuple(pid for pid in side if pid in w.persons)
 
     def weights(side: list) -> tuple:
         return tuple(w.persons[pid].weight for pid in members(side))    # the two align by construction
-    oobs = (_order_of_battle(w, factions[0], claimants), _order_of_battle(w, factions[1], other))
+    oobs = (_order_of_battle(w, factions[0], claimants, actor, via), _order_of_battle(w, factions[1], other))
+    commanders = (_side_commander(w, oobs[0], claimants, actor, via), _side_commander(w, oobs[1], other, None, None))
+    pool_add, pool_floor = pool.pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)
     orders = (_standing_order(w, factions[0], origin_place), _standing_order(w, factions[1], rung))
     fort = world_q.fortification_of(w, rung) if w.rungs[rung].kind in SUBTREE_OCCUPATION_KINDS else 0.0
     return MassBattleInput(
@@ -266,7 +334,10 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         orders_of_battle=None if oobs == (None, None) else oobs,
         members=(members(claimants), members(other)),
         units=w.fixtures.get("field_units"),
-        orders=None if orders == (None, None) else orders)
+        orders=None if orders == (None, None) else orders,
+        commanders=commanders, pool_add=pool_add, pool_floor=pool_floor,
+        obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
+        max_bouts=_troops.MAX_BOUTS)
 
 
 def _causing_act(w: Any, causes: list) -> Any:
@@ -426,7 +497,8 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # `loop/sides.py::sides_of` mustered `claimants` under), the defender's is `subject`.
     inp = field_input(w, claimants, other, rung,
                       factions=(seat_faction(w, act.via) if act is not None else None, subject),
-                      origin_place=world_q.march_origin(w, act.actor) if act is not None else None)
+                      origin_place=world_q.march_origin(w, act.actor) if act is not None else None,
+                      actor=act.actor if act is not None else None, via=act.via if act is not None else None)
     if inp.orders_of_battle is not None:
         # WHO FOUGHT, for `_eff_march` to write casualties to (ED-IN-0306): a side fought as an order of battle drew
         # its troops from the cohorts it names, and the fight is theirs alone; a side with none (None) fought as
@@ -494,7 +566,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     if entry is None:
         return refusal
     inp = field_input(w, claimants, other, rung, factions=(seat_faction(w, via), subject),
-                      origin_place=world_q.march_origin(w, actor))
+                      origin_place=world_q.march_origin(w, actor), actor=actor, via=via)
     if order is not None:
         inp = replace(inp, orders=(order, inp.orders[1] if inp.orders is not None else None))
     fed = _fed(w, inp, (_seat_treasury(w, via), _defender_treasury(w, rung)))

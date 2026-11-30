@@ -1,0 +1,124 @@
+{
+  "sim": "modules/mass_battle/troop_types (B19-mb-field-calibration)",
+  "entries": [
+    {
+      "sim_variable": "arms.bow_crossbow.range",
+      "value": 40,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; arms: bow and crossbow `range` / `range_stated`",
+      "quoted_text": "sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}"
+    },
+    {
+      "sim_variable": "arms.sling.mass_kg",
+      "value": 0.8,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; arms: sling `mass_kg`",
+      "quoted_text": "sling:       {class: missile,  mass_kg: 0.8,"
+    },
+    {
+      "sim_variable": "arms.sling_siege.range",
+      "value": 8,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; arms: sling and siege `range` / `range_stated`",
+      "quoted_text": "sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}"
+    },
+    {
+      "sim_variable": "arms.javelin.mass_kg",
+      "value": 2.5,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; arms: javelin `mass_kg`",
+      "quoted_text": "javelin:     {class: missile,  mass_kg: 2.5,"
+    },
+    {
+      "sim_variable": "arms.javelin.range",
+      "value": 6,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; arms: javelin `range` / `range_stated`",
+      "quoted_text": "sidearm: dagger, range: [1, 6], range_stated: [1, 6], volleys: 10}"
+    },
+    {
+      "sim_variable": "matchups.stand_brace_floor",
+      "value": 0.05,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; matchups: `stand` of the braced-front charge rows",
+      "quoted_text": "first_tick: {exposure_a: 2.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.05, status: seed}"
+    },
+    {
+      "sim_variable": "matchups.stand_front",
+      "value": 0.15,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; matchups: `stand` of the unbraced-front charge rows",
+      "quoted_text": "first_tick: {exposure_a: 1.0, exposure_d: 1.0, levels_a: 0, levels_d: 0}, stand: 0.15, status: seed}"
+    },
+    {
+      "sim_variable": "fatigue.lull_recover",
+      "value": 30,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; fatigue.lull_recover",
+      "quoted_text": "lull_recover: 30"
+    },
+    {
+      "sim_variable": "deployment.cell_troops",
+      "value": 50,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; deployment.cell_troops",
+      "quoted_text": "cell_troops: 50"
+    },
+    {
+      "sim_variable": "deployment.scale.cell_m",
+      "value": 6,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; deployment.scale.cell_m",
+      "quoted_text": "cell_m: 6"
+    },
+    {
+      "sim_variable": "deployment.scale.tick_s",
+      "value": 6,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; deployment.scale.tick_s",
+      "quoted_text": "tick_s: 6"
+    },
+    {
+      "sim_variable": "deployment.scale.bout_ticks",
+      "value": 18,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; deployment.scale.bout_ticks",
+      "quoted_text": "bout_ticks: 18"
+    },
+    {
+      "sim_variable": "deployment.scale.bout_minutes",
+      "value": 30,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; deployment.scale.bout_minutes",
+      "quoted_text": "bout_minutes: 30"
+    },
+    {
+      "sim_variable": "deployment.max_bouts",
+      "value": 6,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; deployment.max_bouts",
+      "quoted_text": "max_bouts: 6"
+    },
+    {
+      "sim_variable": "formations.post.forward",
+      "value": 6,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; formations: the right wing's post, `forward: -6` (six rows back)",
+      "quoted_text": "right:  {rank_line: 0, across: right, gap: 0, forward: -6}"
+    },
+    {
+      "sim_variable": "captured.share.partial",
+      "value": 0.25,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; captured.share",
+      "quoted_text": "share: {failure: 0.0, partial: 0.25, success: 0.5, overwhelming: 0.75}"
+    },
+    {
+      "sim_variable": "captured.share.overwhelming",
+      "value": 0.75,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; captured.share",
+      "quoted_text": "share: {failure: 0.0, partial: 0.25, success: 0.5, overwhelming: 0.75}"
+    }
+  ]
+}

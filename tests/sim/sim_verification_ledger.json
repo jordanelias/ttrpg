@@ -1,0 +1,145 @@
+{
+  "sim": "tests/sim (B19-mb-field-calibration)",
+  "entries": [
+    {
+      "sim_variable": "T-1.hi",
+      "value": 0.1,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.01, INSTRUCTION 2 (the rows, copied from 26_MASS_BATTLE_calibration_targets §1): T-1",
+      "quoted_text": "reported; flagged if its median exceeds 0.10"
+    },
+    {
+      "sim_variable": "T-2.lo",
+      "value": 1.7,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.01, INSTRUCTION 2: T-2",
+      "quoted_text": "**1.7 to 5.2**, centre near 3"
+    },
+    {
+      "sim_variable": "T-2.hi",
+      "value": 5.2,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.01, INSTRUCTION 2: T-2",
+      "quoted_text": "**1.7 to 5.2**, centre near 3"
+    },
+    {
+      "sim_variable": "T-10.hi",
+      "value": 0.8,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.01, INSTRUCTION 2: T-10",
+      "quoted_text": "between 0.2 and 0.8 as a mean, not constant across seeds"
+    },
+    {
+      "sim_variable": "_SPEAR_UNIT",
+      "value": 300,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.01, INSTRUCTION 3 (the scenarios): the numbers scenario",
+      "quoted_text": "numbers (spear 300, 600, 900 against 300 on a field wide enough for all"
+    },
+    {
+      "sim_variable": "_EVEN_FOOT_UNITS",
+      "value": 4,
+      "canonical_source": "tests/sim/gauge_mb.py",
+      "section": "producer's scenario size, [ASSUMPTION], B19.01: the plan says 'two equal spear armies' with no headcount; the producer chose 4 units of `_SPEAR_UNIT` so an army meets MIN_ARMY_TROOPS",
+      "quoted_text": "_EVEN_FOOT_UNITS = 4    # two equal spear armies of 4 x 300 = 1200 troops (an army is at least MIN_ARMY_TROOPS = 1000)"
+    },
+    {
+      "sim_variable": "_PRESET_WEIGHT",
+      "value": 20,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.01, INSTRUCTION 3 (the scenarios): even combined",
+      "quoted_text": "the preset army of a weight-20 faction against itself"
+    },
+    {
+      "sim_variable": "_CHARGE_FOOT",
+      "value": 200,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.01, INSTRUCTION 3 (the scenarios): charge; the literal 200 is `_CHARGE_HORSE` (the checker binds it to the last name of the tuple assignment `_CHARGE_HORSE, _CHARGE_FOOT = 200, 400`)",
+      "quoted_text": "charge (200 horse against 400 foot"
+    },
+    {
+      "sim_variable": "_CHARGE_FOOT_400",
+      "value": 400,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part26.md",
+      "section": "### B19.01, INSTRUCTION 3 (the scenarios): charge",
+      "quoted_text": "charge (200 horse against 400 foot"
+    },
+    {
+      "sim_variable": "seeds",
+      "value": 5,
+      "canonical_source": "tests/sim/gauge_mb.py",
+      "section": "producer's seed count, [ASSUMPTION], B19.01: `_pursuit_in_the_field(seeds=5)`, a presence probe of the T-3 mechanism (is `pursuit_damage` reached), not a reading",
+      "quoted_text": "def _pursuit_in_the_field(seeds=5):"
+    },
+    {
+      "sim_variable": "ARMS.MB_FRICTION_SIGMA.K_A",
+      "value": 1.1,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
+      "section": "### B19.66, INSTRUCTION 2 (the arms table): arms K and A",
+      "quoted_text": "| K | 1.1 | off | off | today, on the new pair rule: the control |"
+    },
+    {
+      "sim_variable": "ARMS.MB_FRICTION_SIGMA.L",
+      "value": 0.55,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
+      "section": "### B19.66, INSTRUCTION 2 (the arms table): arm L",
+      "quoted_text": "| L | 0.55 | on | off | lowered |"
+    },
+    {
+      "sim_variable": "ARMS.fortune_sigma",
+      "value": 0.25,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
+      "section": "### B19.66, INSTRUCTION 2 (the arms table): arm F",
+      "quoted_text": "| F | 0 | on | 0.25, and 0.5 | a small named level in place of the multiplier |"
+    },
+    {
+      "sim_variable": "ARM_NOTE.audit",
+      "value": 26,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
+      "section": "### B19.66, INSTRUCTION 2 (the arms table): arm A's note; 26 is the number of the audit document, a label not a magnitude",
+      "quoted_text": "| A | 1.1 | on | off | audit 26's option (a) |"
+    },
+    {
+      "sim_variable": "sigma",
+      "value": 1.1,
+      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
+      "section": "### B19.66, INSTRUCTION 4 (the planted defects): the multiplier left at 1.1 inside arm R",
+      "quoted_text": "the multiplier left at 1.1 inside arm R"
+    },
+    {
+      "sim_variable": "fall_back",
+      "value": 0.9,
+      "canonical_source": "tests/sim/gauge_mb.py",
+      "section": "producer's scenario size, [ASSUMPTION], B19.66: the retreat order's strength in the arm table's own scenarios (reading 4's commander and orders pairs); the plan names the pairs, not the strength",
+      "quoted_text": "three spear units with a retreat order at 0.9 strength and a horse unit"
+    },
+    {
+      "sim_variable": "volley_foot.archers",
+      "value": 300,
+      "canonical_source": "tests/sim/gauge_mb.py",
+      "section": "producer's scenario size, [ASSUMPTION], B19.66: the arm table's own `volley_foot` scenario (300 archers behind 600 spearmen); not in the plan",
+      "quoted_text": "'volley_foot':      lambda: (OrderOfBattle_([('archers', 300), ('spearmen', 600)])"
+    },
+    {
+      "sim_variable": "volley_foot.spearmen",
+      "value": 600,
+      "canonical_source": "tests/sim/gauge_mb.py",
+      "section": "producer's scenario size, [ASSUMPTION], B19.66: the arm table's own `volley_foot` scenario (300 archers behind 600 spearmen); not in the plan",
+      "quoted_text": "'volley_foot':      lambda: (OrderOfBattle_([('archers', 300), ('spearmen', 600)])"
+    },
+    {
+      "sim_variable": "signature_round_digits",
+      "value": 6,
+      "canonical_source": "tests/sim/gauge_mb.py",
+      "section": "generic arithmetic constant, B19.66: decimal places a draw-count mean is rounded to before two arms' signatures are compared; not a game magnitude",
+      "quoted_text": "sigs[name] = (tuple(sorted((k, round(v, 6)) for k, v in counts[name].items()))"
+    },
+    {
+      "sim_variable": "table_line_width",
+      "value": 330,
+      "canonical_source": "tests/sim/gauge_mb.py",
+      "section": "generic print constant, B19.66: the characters of a results line kept in the arm table's echo; not a game magnitude",
+      "quoted_text": "out('     ' + ln.strip()[:330])"
+    }
+  ]
+}

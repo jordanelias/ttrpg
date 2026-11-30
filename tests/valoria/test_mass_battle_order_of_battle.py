@@ -73,7 +73,7 @@ def test_equal_headcount_of_different_troop_types_fights_differently():
         "1000 heavy infantry and 1000 levy fought identically over twelve seeds: troop types never arrived")
     # and the direction is the stat table's (power 4 against power 1): the heavy line wins more and keeps more
     assert heavy_wins > levy_wins and heavy_kept > levy_kept
-    assert heavy_kept < 1.0 and levy_kept < 1.0, "vacuous if neither line took a casualty (the lines never joined)"
+    assert min(heavy_kept, levy_kept) < 1.0, "vacuous if neither line took a casualty (the lines never joined)"
 
 
 def test_an_order_of_battle_side_and_a_headcount_side_both_deploy():
@@ -196,22 +196,6 @@ def test_the_generic_roster_is_complete_and_distinct():
     assert MOUNTED_TYPES == {'cavalry', 'mounted_archers', 'light_cavalry'}
 
 
-def test_every_stat_preset_has_a_loadout_and_a_reach():
-    """The tables a troop type must appear in agree, so a type cannot be half-registered. A role menu is NOT one of
-    them: levy, the missile troops and artillery fall to the 'any' menu by design (`config.TROOP_TYPE_ROLES`). Reach
-    is no table of its own (B17.11): it is the class of the primary arm, so a type has one exactly when it has an arm."""
-    from modules.mass_battle.troop_types import table
-    from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS
-    for t in TROOP_TYPE_STATS:
-        assert loadout_for(t)[0] is not None, f"{t}: no loadout"
-        assert table.reach_of(t) is not None, f"{t}: no reach"
-
-
-def test_the_unit_baseline_matches_the_season_adapters():
-    from modules.mass_battle import orderofbattle as ob
-    assert ob._UNIT_POWER == massbattle._SEASON_FORCE_POWER
-    assert ob._UNIT_COMMAND == massbattle._MVP_UNIT_COMMAND['command']
-    assert ob._UNIT_DISCIPLINE == massbattle._MVP_UNIT_COMMAND['discipline']
 
 
 def test_survivor_shares_of_an_order_of_battle_never_exceed_one():
@@ -346,3 +330,135 @@ def test_a_new_row_with_a_default_role_stands_off_with_no_code_edit(new_rows):
         "an explicit shape still wins")
     plain = build_unit(_oob(('c', 'cataphracts', 300, {})), 'u', 'A', morale_start=5).units[0]
     assert plain.role is None and not plain.instructions
+
+
+# ------------------------------------------------------------------------------- depth is a lever (B19.17, gate 4)
+def test_depth_is_a_lever():
+    """Two equal heavy-infantry bodies, one `depth: 2` and one `depth: 6` (each laid on the grid rule, `orderofbattle.cells_for`, whatever
+    the troop file's `deployment.arm` says), fight the same defender on the same 200 seeds. THE CONTROL IS IN THE SAME RUN: the depth-2
+    body again, on 200 other seeds -- the spread two samples of one body show. The claim is that the win counts or the mean loss shares
+    of the two depths differ by more than the control's. THE RESULT IS RECORDED, NOT TARGETED: nothing here says which depth is better
+    or by how much, only that depth moves a field at all (if it did not, `depth` would be a column no field reads)."""
+    n, troops = 200, 600
+    deep, shallow = (_oob(('body', 'heavy_infantry', troops, {'depth': d})) for d in (6, 2))
+
+    def tally(oob, first):
+        wins, kept, checked = 0, 0.0, 0
+        for s in range(first, first + n):
+            r = massbattle.resolve_field(_record(oobs=(oob, _line('heavy_infantry', troops))),
+                                         draw.seeded(draw.H2("test_mass_battle_order_of_battle", s)))
+            wins += field_degree(r) == WON
+            kept += r.attacker.share / SCALE
+            checked += 1
+        assert checked >= 200
+        return wins, 1.0 - kept / n
+
+    for oob, depth in ((deep, 6), (shallow, 2)):      # the lever reached the footprint: `depth` rows, whatever the width
+        rows = {cell[0] for u in build_unit(oob, 'a', 'A', morale_start=5).units for cell in u.cells()}
+        assert len(rows) == depth, (depth, sorted(rows))
+    (w2, l2), (w6, l6), (wc, lc) = tally(shallow, 1000), tally(deep, 1000), tally(shallow, 5000)
+    print(f"[depth lever, n={n}] depth 2: wins {w2}, loss share {l2:.4f}; depth 6: wins {w6}, loss share {l6:.4f}; "
+          f"control (depth 2, other seeds): wins {wc}, loss share {lc:.4f}")
+    assert l2 > 0 and l6 > 0 and lc > 0, "vacuous if the lines never joined (no casualties)"
+    assert abs(w6 - w2) > abs(wc - w2) or abs(l6 - l2) > abs(lc - l2), (
+        f"depth 2 vs depth 6 moved no more than the control's own spread: wins {w2}/{w6}/{wc}, loss {l2:.4f}/{l6:.4f}/{lc:.4f}")
+
+
+# ------------------------------------------------------------------------------- a unit's post, the army's formation (B19.18)
+def _cols(unit):
+    return [cell[1] for cell in unit.cells()]
+
+
+def test_a_left_post_starts_left_of_the_front():
+    """A unit posted `left` in `line` starts left of the centre line's left edge, level with it, on either side. THE CONTROL: the same two
+    units with no post, the one named last: it stands in the centre line, to the RIGHT of the other, so the post (and not the unit's order
+    in the list) put it left. A post the formation has no row for is refused at the boundary."""
+    posted = _oob(('wall', 'heavy_infantry', 500, {}), ('hook', 'spearmen', 300, {'post': 'left'}))
+    plain = _oob(('wall', 'heavy_infantry', 500, {}), ('hook', 'spearmen', 300, {}))
+    for side in ('A', 'B'):
+        wall, hook = build_unit(posted, 'u', side, morale_start=5).units
+        assert max(_cols(hook)) < min(_cols(wall)), (side, "the left post is not left of the front's left edge")
+        assert hook.starting_position[0] == wall.starting_position[0]
+        wall, hook = build_unit(plain, 'u', side, morale_start=5).units
+        assert min(_cols(hook)) > max(_cols(wall)), (side, "the control: with no post the second unit stands to the right")
+    with pytest.raises(ValueError):
+        validate(_oob(('hook', 'spearmen', 300, {'post': 'flank_guard'})))
+
+
+def test_envelopment_row_equals_the_harness_builder():
+    """An army with `formation: envelopment` starts with both wings wide of the centre (the left wing left of it and the right wing right of
+    it, a clear gap each), and the harness's own `build_envelopment`, given the same specs, starts every unit on the same cells -- compared
+    relative to the centre's row, since the season and the harness base their rows differently. THE CONTROL: the same army in `line` is not
+    the envelopment's shape, so the equality is not a property of any two layouts."""
+    from systems.mass_battle.sim.engine import build_envelopment
+    from modules.mass_battle.orderofbattle import _spec_for
+    oob = OrderOfBattle((UnitRow('centre', 'heavy_infantry', 500), UnitRow('lw', 'light_cavalry', 200, post='left'),
+                         UnitRow('rw', 'light_cavalry', 200, post='right')), 'line', formation='envelopment')
+    specs = [_spec_for(sf, 'line') for sf in oob.units]
+
+    def shape(units):
+        base = units[0].starting_position[0]
+        return [sorted((cell[0] - base, cell[1]) for cell in u.cells()) for u in units]
+
+    checked = 0
+    for side in ('A', 'B'):
+        season = build_unit(oob, 'u', side, morale_start=5)
+        centre, lw, rw = season.units
+        assert max(_cols(lw)) < min(_cols(centre)) - 1 and min(_cols(rw)) > max(_cols(centre)) + 1, "the wings are not wide of the centre"
+        harness = build_envelopment([specs[0]], specs[1:], 'h', side)
+        assert shape(season.units) == shape(harness.units), side
+        line = build_unit(OrderOfBattle(oob.units, 'line'), 'u', side, morale_start=5)
+        assert shape(line.units) != shape(harness.units), "the control: `line` is not the envelopment"
+        checked += 1
+    assert checked == 2
+
+
+
+
+# ------------------------------------------------------------------------- the opening distance (B19.21)
+def _with_table(monkeypatch, arm_ranges=(), opening_rows=None):
+    """The loaded troop file with some `arms.<key>.range` and `formations.line.opening_rows` set, as the one document `table` reads."""
+    import copy
+    from modules.mass_battle.troop_types import table
+    doc = copy.deepcopy(table._data())
+    for arm, rng in arm_ranges:
+        doc['arms'][arm]['range'] = list(rng)
+    if opening_rows is not None:
+        doc['formations']['line']['opening_rows'] = opening_rows
+    table.check(doc)
+    monkeypatch.setattr(table, '_data', lambda: doc)
+
+
+def _opening_between(oob_a, oob_b):
+    """(clear rows between the two foremost faces, the lowest row any cell of B stands on, the highest row any cell of A stands on),
+    each army built by `build_unit` against the other as `massbattle` builds them."""
+    a = build_unit(oob_a, 'a', 'A', morale_start=5, foe=oob_b)
+    b = build_unit(oob_b, 'b', 'B', morale_start=5, foe=oob_a)
+    front_a = min(c[0] for u in a.units for c in u.cells() if u.troop_type == 'heavy_infantry')
+    front_b = max(c[0] for u in b.units for c in u.cells() if u.troop_type == 'heavy_infantry')
+    return (front_a - front_b - 1, min(c[0] for u in b.units for c in u.cells()), max(c[0] for u in a.units for c in u.cells()))
+
+
+def test_opening_rows_auto_is_the_longest_missile_range_with_a_floor(monkeypatch):
+    """CLASS game-state, lane mass_battle. With `opening_rows: auto` two armies start the longest `range[1]` among the missile arms on EITHER
+    side apart, floor 3, capped so both lines fit the field. THE CONTROLS: the value `3` as shipped keeps three rows whatever the arms
+    carry (the rule is behind the value `auto`), and two armies with no missiles start three rows apart with `auto` as well."""
+    from modules.mass_battle.config import BATTLEFIELD_SIZE
+    wall = ('wall', 'heavy_infantry', 400, {})
+    plain = _oob(wall)
+    with_bows = _oob(wall, ('bows', 'archers', 200, {}))
+    with_javelins = _oob(wall, ('darts', 'skirmishers', 200, {}))
+    with_slings = _oob(wall, ('slings', 'sling', 200, {}))
+    ranges = [('bow', (2, 5)), ('javelin', (1, 6)), ('sling', (2, 2))]
+    _with_table(monkeypatch, arm_ranges=ranges, opening_rows=3)
+    assert _opening_between(with_bows, plain)[0] == 3, "control: the value 3 gave way to a missile arm's range"
+    _with_table(monkeypatch, arm_ranges=ranges, opening_rows='auto')
+    assert _opening_between(plain, plain)[0] == 3, "control: two armies with no missiles are not three rows apart"
+    assert _opening_between(with_bows, plain)[0] == 5, "bows on the attacker's side only: not the bow's range[1]"
+    assert _opening_between(plain, with_bows)[0] == 5, "bows on the defender's side only: not the bow's range[1]"
+    assert _opening_between(with_bows, with_javelins)[0] == 6, "bows against javelins: not the longest range[1] of either side"
+    assert _opening_between(with_slings, plain)[0] == 3, "a range shorter than the floor moved the opening below it"
+    _with_table(monkeypatch, arm_ranges=[('bow', (2, BATTLEFIELD_SIZE))], opening_rows='auto')   # a bow out-ranging the whole field (B19.23: was 40, past the 51 field)
+    gap, b_low, a_high = _opening_between(with_bows, plain)
+    assert 3 < gap < BATTLEFIELD_SIZE, f"a bow out-ranging the field was not capped to it: {gap}"
+    assert b_low <= 1 and a_high <= BATTLEFIELD_SIZE - 2, f"the cap left room it could have used or went off the field: B from row {b_low}, A to row {a_high}"

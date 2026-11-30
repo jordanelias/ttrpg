@@ -9,6 +9,10 @@ through `engine/substrate/battle_orders.py`, a leaf. This is the same shape as `
 `export_composition.py`: one owner, one exporter with a blocking `--check`, one artifact, one leaf reader. A role added to
 `ROLE_SPEC` reaches the season's choosers by re-running this exporter; a hand edit of the JSON fails `--check`.
 
+THE `obey` BLOCK (27A-2). Beside the two closed sets the artifact carries `obey`, the order-draw block, copied whole from
+`modules/mass_battle/config.py::ORDER_OBEY` (its one owner; `reach` and `signal_reach` derive from `BATTLEFIELD_SIZE`, so a change
+of the field's size re-runs this exporter). `engine/substrate/battle_orders.py::ORDER_OBEY` is its reader.
+
 Usage:
     python3 tools/export_battle_orders.py           # write engine/engine_params/battle_orders.json
     python3 tools/export_battle_orders.py --check   # re-derive and diff vs committed (exit 1 on drift)
@@ -31,7 +35,7 @@ def build() -> dict:
     if REPO not in sys.path:
         sys.path.insert(0, REPO)
     from modules.mass_battle import massbattle
-    from modules.mass_battle.config import ROLE_SPEC
+    from modules.mass_battle.config import ORDER_OBEY, ROLE_SPEC
     roles, retreat_at = list(massbattle.ORDER_ROLES), list(massbattle.ORDER_RETREAT_AT)
     for name, values in (('roles', roles), ('retreat_at', retreat_at)):
         if not values or len(set(values)) != len(values):
@@ -40,11 +44,13 @@ def build() -> dict:
         raise SystemExit('[battle_orders] ORDER_ROLES is not config.ROLE_SPEC\'s names')
     return {
         '_generated': 'tools/export_battle_orders.py -- do not hand-edit; edit modules/mass_battle/massbattle.py '
-                      '(ORDER_ROLES from config.ROLE_SPEC, ORDER_RETREAT_AT, and their ORDER_*_TEXT lines)',
+                      '(ORDER_ROLES from config.ROLE_SPEC, ORDER_RETREAT_AT, and their ORDER_*_TEXT lines) and '
+                      'modules/mass_battle/config.py (ORDER_OBEY)',
         'schema_version': 2,   # v2 (B34.07): each member is {name, text}, not a bare name
         'source': 'modules/mass_battle/massbattle.py',
         'roles': _members('roles', roles, massbattle.ORDER_ROLE_TEXT),
         'retreat_at': _members('retreat_at', retreat_at, massbattle.ORDER_RETREAT_AT_TEXT),
+        'obey': ORDER_OBEY,   # 27A-2: the order-draw block, one dict, `config.ORDER_OBEY` its owner
     }
 
 

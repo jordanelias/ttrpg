@@ -1006,6 +1006,26 @@ class FieldOrder:
 
 
 @dataclass(frozen=True)
+class CommandRecord:
+    """B19.02 (27A-1): one commander's or one officer's typed record on the field's input; the module reads these fields and no
+    `World` (A-25). Absent (`None` on `MassBattleInput.commanders`) is a side with no record, which reads no literal `command`
+    integer (D-U1-11g: the 1..7 integer is retired).
+      * `person`  -- the person id, for the report only; the module reads nothing by it;
+      * `score`   -- the skill score in `command`, or the untrained score (`pool.py::skill_score`, which the builder calls);
+      * `addends` -- whole dice from the registered pool addends (practice) (D-U1-01);
+      * `levels`  -- signed sigma: the two attribute rows summed (`sigma.py::advantage_sigma`), and the `office` level of the
+                     seat the march is made through (D-U1-01; the commander only);
+      * `post`    -- the unit he rides with (the commander only); `None` is the army's rear centre;
+      * `fed_by`  -- U1 §8's reason trail rows, echoed on the report."""
+    person: str
+    score: int
+    addends: int
+    levels: float
+    post: Optional[str]
+    fed_by: tuple
+
+
+@dataclass(frozen=True)
 class MassBattleInput:
     """What the `mass_battle` module's field reads, and nothing else (plan position `31c`).
 
@@ -1053,7 +1073,23 @@ class MassBattleInput:
                        record, `modules/mass_battle/orderofbattle.py`, held here as an opaque value: `engine/`
                        imports no module code) or `None`. `None` on both sides -- the default -- is the field as
                        it was: one headcount line per side. A side with an order of battle fights as that order
-                       says; the record's headcounts are authoritative and `weights` is not read for that side."""
+                       says; the record's headcounts are authoritative and `weights` is not read for that side;
+      * `commanders` -- B19.02 (27A-1): `(attacker, defender)`, each a `CommandRecord` or `None`. `(None, None)`, the default,
+                       is both sides with no record: the field as it was;
+      * `pool_add`  -- B19.02: the obedience draw's pool addend; `0`, the default, is the field as it was;
+      * `pool_floor` -- B19.02: the obedience draw's pool floor; `0`, the default, is the field as it was;
+      * `obey_task` -- B19.02: the obedience draw's task; `0.0`, the default, is the field as it was. (Read: `massbattle` writes it to
+                       `Army.obey_task` (with `obey_pool_add`, `obey_pool_floor`) and `core/contact.py` reads them in `pool_terms`
+                       and the obstacle of the obedience draw, B19.05);
+      * `entry_stamina` -- B19.28: `(attacker, defender)`, each side's share of full stamina at the start, in `[0, 1]`. A side's
+                       entry is one number (the whole side), or a tuple of numbers, one per unit of that side's army in the order
+                       the field builds them (the per-part form, so a later bout can start each unit at what the bout before left
+                       it); a unit stands in columns, and a column two units stand in takes the lower entry. `(1.0, 1.0)`, the
+                       default, writes nothing: the field as it was. Refused, not ignored, where the engine keeps no column grid;
+      * `max_bouts` -- B19.22: the most bouts the field is fought in (`references/troops.yaml: deployment.max_bouts`, read by
+                       `field_input`; a whole number of at least 1). A bout is one run of the engine's battle (18 ticks); a later one is
+                       fought when the bout before ended with neither side out, after a lull that rests the columns
+                       (`orchestration.between_turn_recovery`). `1`, the default, is the field as it was: one bout, no lull."""
     weights: tuple
     territory: Optional[str]
     fort_level: float
@@ -1068,6 +1104,12 @@ class MassBattleInput:
     members: tuple = ((), ())
     units: str = "side"
     orders: Optional[tuple] = None
+    commanders: tuple = (None, None)
+    pool_add: int = 0
+    pool_floor: int = 0
+    obey_task: float = 0.0
+    entry_stamina: tuple = (1.0, 1.0)
+    max_bouts: int = 1
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter
@@ -1081,10 +1123,21 @@ FIELD_ENDED = ("rout", "concession", "time")
 @dataclass(frozen=True)
 class PartOutcome:
     """One part of a side: a member's person id (the headcount `person` arm) or a cohort's (the army path). `share` is its
-    survivors on the body scale, `round(condition_scale x hp_left / hp_start)`, `0..scale`; `routed` is whether its unit broke."""
+    survivors on the body scale, `round(condition_scale x hp_left / hp_start)`, `0..scale`; `routed` is whether its unit broke.
+
+    B19.53 (D-U1-11e): the part's five loss fields, declared HERE and nowhere else (no `pursuit_loss` per side), each at a default
+    that is the field as it was; B19.58 to B19.60 fill them (all five are filled now). `fight_loss` is the share of its men lost before it
+    broke or the field ended, `(scale - share) / scale - pursuit_loss` (never below 0), written by `massbattle._grade`; `pursuit_loss` is the share lost after it broke;
+    `captured` is, of those lost, the share taken alive (the source's `taken`, S-2); `gave_ground` is whether the part gave
+    ground; `rallied` is whether a routed part rallied."""
     id: str
     share: int
     routed: bool
+    fight_loss: float = 0.0
+    pursuit_loss: float = 0.0
+    captured: float = 0.0
+    gave_ground: bool = False
+    rallied: bool = False
 
 
 @dataclass(frozen=True)
@@ -1104,11 +1157,13 @@ class FieldOutcome:
     """What the mass-battle module's field returns (B17.03; A-3: no `verdict`, the host's `field_degree` reads the band off the two
     sides' flags). `ended` is `FIELD_ENDED`: `rout` when a side's army routed, `concession` when a side gave the field up,
     `time` when the ticks ran down; `ticks` is the field's ticks run. Shares are integers on the body scale, quantised at this seam
-    (A-29: the engine's floats are declared floats now; this is not an integer-state commitment)."""
+    (A-29: the engine's floats are declared floats now; this is not an integer-state commitment). `bouts` (B19.22, D-U1-11e) is how
+    many bouts the field was fought in, `1..max_bouts`; `ticks` is the sum over them. The end state is the last bout's."""
     ended: str
     ticks: int
     attacker: SideOutcome
     defender: SideOutcome
+    bouts: int = 1
 
     def __post_init__(self) -> None:
         if self.ended not in FIELD_ENDED:

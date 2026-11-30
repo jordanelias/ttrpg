@@ -11,17 +11,18 @@ each side and the part that broke first.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from engine.season.queries.inputs import FieldOutcome, PartOutcome, SideOutcome
 from modules.mass_battle import rngsource
 from modules.mass_battle import config as _config
-from modules.mass_battle.config import (CELL_CAP, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS, MIN_UNITS_PER_ARMY,
-                                        ROLE_SPEC)
+from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
+                                        MIN_UNITS_PER_ARMY, ROLE_SPEC)
 from modules.mass_battle.armies import UNIT_CAP
+from modules.mass_battle.core.contact_draw import COVER_WALLS
 from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
-from modules.mass_battle.orchestration import run_battle
-from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, class_of,
+from modules.mass_battle.orchestration import run_battle, between_turn_recovery
+from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
                                                build_unit as _build_oob_unit)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
 from modules.mass_battle.terrain import (FOREST_BROKEN, RIVER_CROSSING, RIVER_CROSSING_OFF_D,
@@ -118,7 +119,7 @@ _MVP_SUBUNIT_SHAPE = dict(
 #: SAME SHARING, FOR THE UNIT SIDE. `power`/`morale`/`morale_start` are NOT here: they are set by
 #: `_weighted_unit` itself (morale from `_morale_start`, since plan position `20-iv`).
 _MVP_UNIT_COMMAND = dict(
-    command=4,                       # [canonical: inherited default — see GAP above]
+    command=COMMAND_DEFAULT,         # [27A-2: config.COMMAND_DEFAULT, the one owner of the literal]
     discipline=5,                    # [canonical: inherited default — see GAP above]
     discipline_start=5,              # [canonical: inherited default — see GAP above]
 )
@@ -231,8 +232,9 @@ def _retreat_orders(retreat_at):
 
 def _line_spec(role, troops):
     """The one headcount line's spec, as `orderofbattle._place` reads it: the MVP shape with the standing order's
-    `role` fields, its troops and the densest packing (`config.CELL_CAP`), no position yet."""
-    return {**_MVP_SUBUNIT_SHAPE, **_role_fields(role), 'troops': troops, 'concentration': float(CELL_CAP)}
+    `role` fields, its troops and its cells (`orderofbattle.cells_for`, B19.17: at `deployment.arm: cap` the densest packing, `config.CELL_CAP`
+    for the `infantry` row, as before; at `grid` the troop file's grid), no position yet."""
+    return {**_MVP_SUBUNIT_SHAPE, **_role_fields(role), 'troops': troops, **cells_for(_MVP_SUBUNIT_SHAPE['troop_type'], troops)}
 
 
 def _unit_counts(troops):
@@ -268,7 +270,7 @@ def _weighted_unit(name, weight, side, morale_start=_MORALE_START_BASE, role=Non
 
     B17.01: `troops = max(under_arms_cap(weight), _MIN_TROOPS)`, the one weight -> troops owner (`_oob_unit`'s size
     too). It is built with `faction` `side` ('A' the attacker, 'B' the defender) and placed by `orderofbattle._place`
-    as an order of battle's line is, so a headcount field starts `_APPROACH_ROWS` apart as an army field does.
+    as an order of battle's line is, so a headcount field starts the `line` formation's `opening_rows` apart as an army field does.
 
     `_MVP_SUBUNIT_SHAPE`'s `tier=2` is still passed because `Unit.__post_init__` requires SOME
     tier even in continuous mode; it is inert here (troops overrides it). `concentration` is set
@@ -328,6 +330,32 @@ def _person_unit(name, weights, members, side, morale_start=_MORALE_START_BASE, 
     return _line_army(name, _cut(_person_troops(weights, fed))[0], side, morale_start, role, retreat_at)
 
 
+def _enter_tired(army, entry):
+    """B19.28: a side enters the field at `entry` of full stamina, written to the column ledger (`_ColBlock.stamina`, the one store).
+    `entry` is one share in `[0, 1]` for the whole side, or a tuple of them, one per unit of the army in `army.units` order (the
+    per-part form); a column that two units stand in takes the lower of their shares. `1.0` -- the default -- writes nothing, so the
+    field as it was is reproduced exactly. Refused, never ignored: a share outside `[0, 1]`, a tuple not one per unit, and any entry
+    below 1.0 where the army has no column grid (the `PER_CELL` off arm keeps no stamina)."""
+    shares = tuple(entry) if isinstance(entry, (tuple, list)) else (entry,) * len(army.units)
+    if len(shares) != len(army.units):
+        raise ValueError(f"entry_stamina: {len(shares)} shares for an army of {len(army.units)} units")
+    for share in shares:
+        if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0.0 <= share <= 1.0:
+            raise ValueError(f"entry_stamina: a share is a number in [0, 1]; got {share!r}")
+    if all(share == 1.0 for share in shares):
+        return
+    if not army.col_grid:
+        raise ValueError("entry_stamina below 1.0 where the engine keeps no column grid (PER_CELL off): the field has no stamina to enter tired")
+    lowest = {}
+    for unit, share in zip(army.units, shares):
+        for _pid, (_row, col), troops in unit.iter_cells():
+            if troops > 0:
+                lowest[col] = min(share, lowest.get(col, 1.0))
+    for block in army.col_grid:
+        if block.col in lowest:
+            block.stamina = STAMINA_MAX * lowest[block.col]
+
+
 def _share(left, start, scale):
     """B17.03: THE ONE QUANTISER, a survivor count as an integer on the body scale: `round(scale x left / start)`, `start` floored at
     1 as `_grade`'s ratio always was, clamped to `0..scale`. It is where the engine's floats meet the host's integers, so a side
@@ -344,6 +372,18 @@ def _cohort_share(drawn, left, cohort, scale):
     return _share(sum(troops * left[unit] for unit, troops in gave), sum(troops for _unit, troops in gave), scale)
 
 
+def _cohort_fraction(drawn, fraction, cohort):
+    """B19.58: the troops-weighted mean of `fraction` (a unit's name to a fraction of that unit's men) over the units a cohort fed, each by the
+    troops the cohort gave it (`OrderOfBattle.drawn`): the part's share of its own men a quantity of its units' covers, unquantised."""
+    gave = [(unit, troops) for unit, c, troops in drawn if c == cohort]
+    return sum(troops * fraction[unit] for unit, troops in gave) / max(1.0, sum(troops for _unit, troops in gave))
+
+
+def _captured_of(taken, chased):
+    """B19.60: a part's `captured`, the share of the men a chase felled that were taken alive, from the fraction of its men taken and the fraction felled; 0 where none was felled."""
+    return min(1.0, taken / chased) if chased > 0 else 0.0
+
+
 def _person_namer(members, owners):
     """B17.03: how the `person` arm names the parts of its side, for `_run_and_grade`. A part is one member and his unit or units
     (B17.16: `owners[i]` is the index into `members` of the person the unit at index `i` is), named by the cohort rule
@@ -354,8 +394,12 @@ def _person_namer(members, owners):
         parts = []
         for k, pid in enumerate(members):
             mine = [sub for sub, o in zip(army.units, owners) if o == k]
-            parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), sum(sub._start_troops for sub in mine), scale),
-                                     all(bool(sub.routed) for sub in mine)))
+            start = max(1.0, sum(sub._start_troops for sub in mine))
+            chased = sum(sub.pursuit_lost for sub in mine)
+            parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), start, scale),
+                                     all(bool(sub.routed) for sub in mine) or army.rallied, gave_ground=any(sub.gave_ground for sub in mine),
+                                     pursuit_loss=chased / start, rallied=army.rallied,
+                                     captured=_captured_of(sum(sub.captured_men for sub in mine), chased)))
         return tuple(parts), tuple(members[o] for o in owners)
     return name
 
@@ -368,8 +412,14 @@ def _cohort_namer(oob):
     def name(army, scale):
         left = {row.name: sub.cur_troops / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}
         out = {row.name: bool(sub.routed) for row, sub in zip(oob.units, army.units)}
+        gave = {row.name: bool(sub.gave_ground) for row, sub in zip(oob.units, army.units)}   # B19.54: a unit's stand draw gave ground
+        chased = {row.name: sub.pursuit_lost / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.58: the fraction a chase felled
+        taken = {row.name: sub.captured_men / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.60: the fraction of it taken alive
         parts = tuple(PartOutcome(c, _cohort_share(oob.drawn, left, c, scale),
-                                  all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c))
+                                  all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c) or army.rallied,
+                                  gave_ground=any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c),
+                                  pursuit_loss=_cohort_fraction(oob.drawn, chased, c), rallied=army.rallied,
+                                  captured=_captured_of(_cohort_fraction(oob.drawn, taken, c), _cohort_fraction(oob.drawn, chased, c)))
                       for c in oob.cohorts)
         credit = tuple(max((r for r in oob.drawn if r[0] == row.name), key=lambda r: r[2], default=(None, None, 0))[1]
                        for row in oob.units)
@@ -386,7 +436,7 @@ def _cohort_namer(oob):
 _HEADCOUNT_LINE_TYPE = 'light_infantry'
 
 
-def _oob_unit(oob, weight, side, morale_start):
+def _oob_unit(oob, weight, side, morale_start, foe=None):
     """The Army for a side when the field carries orders of battle (ED-IN-0306). `oob` None -> a single
     `_HEADCOUNT_LINE_TYPE` `UnitRow`, so both sides deploy by the same rule. Its size is the most the side's
     `weight` could put under arms, `under_arms_cap(weight)` (`troop_types/recruitment.py`), NOT the bare weight:
@@ -394,33 +444,33 @@ def _oob_unit(oob, weight, side, morale_start):
     so a side left at its weight would meet a hundred troops with twelve. [ASSUMPTION; medium; Jordan to correct;
     revert: `max(float(weight), _MIN_TROOPS)`, and a headcount side is a tenth the army it could muster.]
     Built with `faction` 'A'/'B', the engine's deployment convention, rather than `_weighted_unit`'s side names:
-    the sides must start on opposite rows, which the single-line path's shared (8, 12) never needed."""
+    the sides must start on opposite rows, which the single-line path's shared (8, 12) never needed. `foe` is the other side's order of battle
+    (None for a headcount side, which carries no missile arm), read by the approach rule of an `auto` formation."""
     if oob is None:
         # B17.16: the headcount line is cut into units as every headcount side is (`_cut`), named `line`, `line_2`, ...
         sizes, _owners = _cut([max(float(under_arms_cap(weight)), _MIN_TROOPS)])
         oob = OrderOfBattle(tuple(UnitRow('line' if i == 0 else f'line_{i + 1}', _HEADCOUNT_LINE_TYPE, t)
                                   for i, t in enumerate(sizes)))
-    return _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start)
+    return _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
 
 
-def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None)):
+def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1):
     """`run_battle` plus the finished field's typed outcome (`_grade`; `resolve_field` is its only caller).
 
-    `walls_dr` (plan position `20-v`, `H-150`): the defender DR the WALLS row adds. `None` -- the
-    default -- is A.9's own number, `terrain.WALLS_DEFENDER_DR`, read here and never copied; an int
-    overrides it for the one call (the season's `field_walls_dr` fixture, swept 3 / 0 / 1).
+    `walls_dr` (plan position `20-v`, `H-150`): the strength of the WALLS row, on A.9's DR scale. `None` -- the
+    default -- is A.9's own number, `terrain.WALLS_DEFENDER_DR`, read here and never copied, the full cover; an int
+    overrides it for the one call (the season's `field_walls_dr` fixture, swept 3 / 0 / 1: full cover, none, a third).
 
     ⚠ CAVEATS THAT BIND THIS PATH.
     DETERMINISM: `rng` is scoped over the battle by `rngsource.using`; the canon engine drew from the
     global `random` module at seven sites, so without that holder a seeded run is unpinnable.
     TERRAIN: UPHILL, RIVER_CROSSING and WALLS are applied (UPHILL's two A.9 clauses fully; NARROW_PASS
     is identified and applies nothing, see below); the attacker is `unit_a`, the defender `unit_b`.
-    FOREST_BROKEN's speed half is INERT -- `run_battle` never reads `.speed` (only
-    `orchestration.pursuit_damage` and the multi-unit loop of `systems/mass_battle/sim/multi.py` do, and neither is reachable from here).
-    WALLS (plan position `20-iv`, the garrisoned march target) adds `terrain.WALLS_DEFENDER_DR` to the
-    DEFENDER's `dr`, read live at every melee and rout hit (`eff_dr` falls through to the Army;
-    `h_per_size`, the one field derived from `dr` at construction, has no reader), so mutating it here is
-    the same in-place shape the speed half uses. WALLS' other clauses, "no flanking; Slow cannot
+    FOREST_BROKEN's speed half is INERT -- nothing on this path reads `.speed` (who pursues is `orchestration.may_pursue`'s, B19.56, from the
+    troop registry, not the speed tier; the multi-unit loop of `systems/mass_battle/sim/multi.py` is not reachable from here).
+    WALLS (plan position `20-iv`, the garrisoned march target) sets the DEFENDER's `cover` (B19.12, MBA §1.4: the factor on the
+    duel rounds its front men fight a tick, read by the contact draw), scaled by `walls_dr` against `terrain.WALLS_DEFENDER_DR`;
+    mutating it here is the same in-place shape the speed half uses. WALLS' other clauses, "no flanking; Slow cannot
     advance", are NOT applied: this engine's one-subunit season units have no flank or advance order to
     forbid. UPHILL and RIVER_CROSSING (MB-05) are dice rows: their A.9 dice go onto
     `Army.terrain_off_d`/`terrain_def_d` (`terrain.py`'s constants, which say how a die reaches the
@@ -445,7 +495,14 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         if unit_b.speed == 'Fast':
             unit_b.speed = 'Standard'
     elif terrain == WALLS:
-        unit_b.dr += WALLS_DEFENDER_DR if walls_dr is None else walls_dr
+        # [B19.12, MBA §1.4] Walls are the defender's COVER on the contact draw's exposure, not armour: "`WALLS_DEFENDER_DR = 3`
+        # becomes `cover: 0.5`" (`troops.yaml: contact.exposure.cover.walls`, `contact_draw.COVER_WALLS`). The season's `walls_dr`
+        # sweep keeps its arms by scaling the cover's deficit linearly: `walls_dr` 3 (A.9's, the default) is the full cover, 0 is the
+        # open field (cover 1), 1 a third of it. [ASSUMPTION: linear in the DR it replaces -- basis: the sweep's arms (3 / 0 / 1) must
+        # still read the walled field, the open field and a weaker wall; reversible: this line]. `dr` is no longer touched: the
+        # contact draw reads armour from the troop row, never a subtracted DR.
+        walls = WALLS_DEFENDER_DR if walls_dr is None else walls_dr
+        unit_b.cover = max(0.0, 1.0 - (1.0 - COVER_WALLS) * walls / WALLS_DEFENDER_DR)
     elif terrain == UPHILL:
         unit_a.terrain_off_d += UPHILL_ATTACKER_OFF_D
         unit_b.terrain_def_d += UPHILL_DEFENDER_DEF_D
@@ -453,17 +510,35 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         unit_a.terrain_off_d += RIVER_CROSSING_OFF_D
         unit_a.speed = SPEED_TIERS[max(0, SPEED_TIERS.index(unit_a.speed) - 1)]
 
+    ticks, broke, bouts = 0, [], 0
     with rngsource.using(rng):
-        # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6), the canon engine's own default]
-        ran = run_battle(unit_a, unit_b, max_ticks=18)
+        # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
+        # A bout is `run_battle`'s one engagement turn; its draws are keyed by the bout `run_battle` counts on both armies. What
+        # the loop carries from bout to bout is the armies' troops, stamina and morale, which are the two `Army`s held in this
+        # frame -- nothing is held by the host. A later bout is fought when the one before ended with neither side out (rout or
+        # concession: the field is still drawn) and `max_bouts` is not spent; the lull between two applies the standing orders only
+        # (the decider's `CommanderAction` is B20's) and rests the columns by the ledger's one lull rule. `max_bouts` 1 is one
+        # `run_battle` and no lull: the field as it was.
+        for bout in range(1, max_bouts + 1):
+            # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6), the canon engine's own default]
+            ran = run_battle(unit_a, unit_b, max_ticks=18)
+            bouts, ticks = bout, ticks + ran['turns']
+            broke += [b for b in ran['broke'] if b not in broke]
+            if (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied   # B19.58: a rallied side left the field and does not re-enter it
+                    or unit_conceded(unit_a) or unit_conceded(unit_b)):
+                break
+            if bout < max_bouts:
+                between_turn_recovery(unit_a)
+                between_turn_recovery(unit_b)
+    ran = dict(ran, broke=broke, turns=ticks)
 
     named = [((), ()) if namer is None else namer(army, scale) for namer, army in zip(namers, (unit_a, unit_b))]
     first = tuple(next((credit[i] for who, i in ran['broke'] if who == side and i < len(credit)), None)
                   for side, (_parts, credit) in zip('AB', named))
-    return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first)
+    return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts)
 
 
-def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None)):
+def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1):
     """A FINISHED battle's typed outcome (B17.03; B17.01's one reading, split out of `_run_and_grade` so it has one owner -- the walkthrough
     harness reads a run it has already fought through this, not a copy), and NO verdict. `unit_a` is the attacker. A side's share is its
     troops left over its troops at the start, `hp / hp_max`, quantised onto `scale` (`_share`: a side that took no casualty reads
@@ -471,15 +546,23 @@ def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None
     field up, else `time`. The band is the host's: `engine/season/seam/ladder.py::field_degree` reads `a_out = routed or conceded`
     (CP-T04-03: a side every one of whose units retreated or routed has given the field up, `unit_conceded`) and the same for the
     defender, and a side that is out with the other standing is lost; both out, or neither out when the ticks ran down, is
-    drawn. `parts` and `broke_first` are `(attacker's, defender's)`."""
-    ended = 'rout' if unit_a.routed or unit_b.routed else (
+    drawn. `parts` and `broke_first` are `(attacker's, defender's)`.
+
+    B19.53: each part's `fight_loss` is written here, the share of its men lost before it broke or the field ended: all it lost,
+    `(scale - share) / scale` from the share the part already carries, less `pursuit_loss`, the share a chase felled after it broke
+    (B19.58: the namers fill `pursuit_loss` and `rallied` off the units, `rout_exits` having written them; a part's `share` is its men after
+    the chase). B19.60: the namers fill `captured` too, of the men the chase felled the share taken alive (`orchestration.captured_exits`; 0 at `stand.arm: off`), so
+    it is read here beside the rest and not computed. A RALLIED side is still the field's loser (A-3): its `routed` is cleared in the
+    engine, and the outcome says it routed all the same (`rallied`, it left the field)."""
+    parts = tuple(tuple(replace(p, fight_loss=max(0.0, (scale - p.share) / scale - p.pursuit_loss)) for p in side) for side in parts)
+    ended ='rout' if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied else (
         'concession' if unit_conceded(unit_a) or unit_conceded(unit_b) else 'time')
     return FieldOutcome(ended=ended, ticks=int(ticks), attacker=_side_outcome(unit_a, scale, parts[0], broke_first[0]),
-                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]))
+                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts)
 
 
 def _side_outcome(unit, scale, parts, broke_first):
-    return SideOutcome(share=_share(unit.hp, unit.hp_max, scale), routed=bool(unit.routed),
+    return SideOutcome(share=_share(unit.hp, unit.hp_max, scale), routed=bool(unit.routed or unit.rallied),
                        conceded=bool(unit_conceded(unit)), parts=parts, broke_first=broke_first)
 
 
@@ -560,6 +643,10 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     here is not read. CP-T04-03: a side's `retreat_at` is each of its headcount line's units' `own_strength` retreat Order
     (`_retreat_orders`), on either `units` arm; `'none'`, or no order, is no Order. `_grade` reads the side's concession.
 
+    B19.22: THE FIELD IS BOUTS WITH LULLS. `inp.max_bouts` bounds the bouts; the loop is in `_run_and_grade` (one `run_battle` a bout, the
+    armies' troops, stamina and morale carried on the two `Army`s of this call, `orchestration.between_turn_recovery` the lull between
+    two). A later bout is fought when neither side is out after the one before. `FieldOutcome.bouts` is how many were fought.
+
     B17.03: returns a frozen `FieldOutcome` on every arm (`_run_and_grade`'s), each share an integer on `inp.condition_scale`.
     B17.04: or a refusal dict (`_refusal`: `SCALE-GAP` past `MAX_TROOPS_PER_UNIT`, `PARTY-GAP` for two sides of nobody) on which
     `run_battle` is never entered.
@@ -572,6 +659,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     if cfg is not None and asdict(cfg) != asdict(_config.DEFAULT):
         raise ValueError("resolve_field: cfg is not this engine's config; build the engine from it "
                          "(systems/mass_battle/sim/variant.py) and call that engine's resolve_field")
+    if isinstance(inp.max_bouts, bool) or not isinstance(inp.max_bouts, int) or inp.max_bouts < 1:
+        raise ValueError(f"max_bouts: a whole number of at least 1; got {inp.max_bouts!r}")
     weight_a, weight_b = (sum(side) for side in inp.weights)
     if troops_a is not None:
         weight_a = troops_a
@@ -606,17 +695,25 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
         # ED-IN-0306: a side with an order of battle fights as that order says. Its headcounts are authoritative,
         # so `troops_a`/`troops_b` (the provisioning feed) are not applied to it -- recruiting is what bounds an
         # order of battle's size (phase 2), and scaling it here would silently overrule that.
-        unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a)
-        unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b)
+        unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b)
+        unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b, oob_a)
         # B17.03: an army's parts are its cohorts; a headcount side facing one names none.
         namers = tuple(None if oob is None else _cohort_namer(oob) for oob in (oob_a, oob_b))
     refused = _refusal(unit_a, unit_b)
     if refused is not None:
         return refused
+    for army, entry in zip((unit_a, unit_b), inp.entry_stamina):
+        _enter_tired(army, entry)
+    # [27A-4, B19.05] The obedience draw's inputs ride on the armies: a side's commander record (a record the order of battle already
+    # gave is kept when the input has none) and the three scalars the draw reads. `(None, None)`, 0, 0, 0.0 is the field as it was.
+    for army, record in zip((unit_a, unit_b), inp.commanders):
+        if record is not None:
+            army.commander = record
+        army.obey_pool_add, army.obey_pool_floor, army.obey_task = inp.pool_add, inp.pool_floor, inp.obey_task
     # No territory: `river_crossed` answers False and the lookup OPEN_FLAT. WALLS outranks a crossing
     # (`terrain_row_for_territory`), so a fortified field does not derive one.
     crossing = inp.fort_level <= 0 and river_crossed(inp.origin, inp.territory, geography=inp.geography)
     return _run_and_grade(unit_a, unit_b,
                           terrain_row_for_territory(inp.territory, inp.fort_level, crossing,
                                                     geography=inp.geography),
-                          rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers)
+                          rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts)

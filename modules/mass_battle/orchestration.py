@@ -2,10 +2,8 @@
 #  §A.7 battle turn structure, §A.12 rout/pursuit; params/mass_combat.md;
 #  derived_stats architecture — TroopCount as granular health pool]
 #
-#   v12 note #4 — VOLLEY HP SCALING (superseded): v12 made one volley Size loss ceil(h_per_size/2) hp, an
-#   admitted band-fit that moved R1 from 69% to 35%, into 30-50% band. ED-MB-0041 replaced that per-target
-#   formula with the flat `config.VOLLEY_LETHALITY_SCALE` (3, its value at the gauge baseline); the Tier-3
-#   debt carries over. Cited by `config.py` VOLLEY_LETHALITY_SCALE and `battle_loop.py`'s volley note.
+#   v12 note #4 — VOLLEY HP SCALING (retired, B19.51): a volley's loss is the drawn count of men (`core/volley.py`), added to `hp` as it is;
+#   the flat Size-to-troops scale this note recorded, and the per-target formula before it, are gone.
 #
 #   G-3 CONTINUOUS EFFECTIVE SIZE — HP represents TroopCount at Company scale.
 #   effective_size = hp / h_per_size (FLOAT, not floored to integer).
@@ -51,9 +49,12 @@
 #   pre-existing cell_last_speed. Wiring requires power × facing inputs.
 
 import math
+from modules.mass_battle.troop_types import table as _troop_table   # `between_turn_recovery`'s `fatigue.lull_recover`
 from engine.dice_engine import fmath
-from engine.dice_engine.dice_engine import degree_label  # the one degree ladder (A-5); the field grades nothing of its own
-from engine.dice_engine.sigma_leverage import roll_net_continuous  # the one sampler; the mu-shift is `resolution._net_boost` (soft cap included, the pool as it is)
+from collections import namedtuple
+from engine.dice_engine import draw as _draw  # the one keyed draw (B06): `stand_draw`'s key
+from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label  # the one degree ladder (A-5); the field grades nothing of its own
+from engine.dice_engine.sigma_leverage import pool_of, roll_net_continuous  # the one sampler and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource  # single owner of engine randomness (see rngsource.py)
 
 # [canonical: designs/provincial/mass_battle_v30.md §map — 25×25 grid, 5-cell buffer per side]
@@ -62,9 +63,12 @@ from modules.mass_battle.core.exchange import *  # [Stage-1] pool primitives ext
 from modules.mass_battle.core.state import *  # [Stage-1] morale/discipline/rout transitions extracted to core.state
 from modules.mass_battle.core.attrition import *  # [Stage-1] Lanchester attrition law extracted to core.attrition
 from modules.mass_battle.core.contact import *  # [Stage-1] targeting/contact extracted to core.contact
+from modules.mass_battle.core.contact_draw import resolve_melee_pair, pursuit_damage, captured_share, REARGUARD_PENALTY, _momentum_speed, LEVEL_CHARGE_CAP  # B19.10 (ED-1043): the melee pair's resolution and the pursuit
+from modules.mass_battle.core.volley import volley_phase, _atom_distance  # B19.10 (ED-1043): Phase 2 volley
 from modules.mass_battle.troop_types.registry import *  # [Stage-1] troop-type stats/roles extracted
 from modules.mass_battle.hierarchy.units import *  # [Stage-1] Unit/Army data model extracted
 from modules.mass_battle.resolution import *  # [Stage-1] sigma head (roll/degree/morale-sigma/trace) — restored: import rode into hierarchy with the class block
+from modules.mass_battle.resolution import _subunit_braced  # the one brace reading `stand_draw` and the charge's situation share
 # [canonical: designs/provincial/mass_battle_v30.md §units — 15×15 cell unit grid fits T4 pattern]
 # [canonical: designs/provincial/mass_battle_v30.md §deployment]
 
@@ -109,23 +113,6 @@ from modules.mass_battle.resolution import *  # [Stage-1] sigma head (roll/degre
 # No morale floor — general's contribution is in the denominator.
 # [canonical: designs/provincial/mass_battle_v30.md §A.4 — "Generalship dominates"]
 
-# ─── STAMINA CONSTANTS (G-1) ────────────────────────────────────────────────
-# [ASSUMPTION: stamina constants are tuning parameters — basis: no canonical
-#  source specifies stamina values; audit G-1 identifies the mechanism gap
-#  without prescribing numbers. Validated against battery.]
-# Stamina drain proportional to cells in contact — emergent from formation.
-# Historical: front-rank rotation every 2-3 phases (12-18 ticks).
-# [ASSUMPTION: drain per contact cell is a tuning parameter]
-# Recovery at phase boundary: per reserve rank (rows behind front row).
-# Net drain/phase (6 contact ticks × 16 = 96):
-#   RF (6 reserve × 8 = 48): net −48/phase. Exhausts mid-phase 3.
-#   Line (4 reserve × 8 = 32): net −64/phase. Exhausts early phase 2.
-#   HS (3 reserve × 8 = 24): net −72/phase. Exhausts late phase 1.
-#   GL (2 reserve × 8 = 16): net −80/phase. Exhausts mid phase 1.
-# Pool penalty: only at exhaustion. The differentiation comes from WHEN each
-# formation exhausts, not how much worse they get. -1 die when exhausted =
-# small but persistent disadvantage that compounds across many ticks.
-# Deeper formations recover more → exhaust later → fight at full pool longer.
 # G-2 rout-at-threshold constants (phase-boundary morale check for exhausted units)
 # [canonical: mass_battle_v30.md §A.4 — morale floor = 1 while general present;
 #  G-2 overrides this for exhausted+damaged units at phase boundary]
@@ -142,34 +129,14 @@ from modules.mass_battle.resolution import *  # [Stage-1] sigma head (roll/degre
 
 # ─── PHASE-BOUNDARY HOOKS ───────────────────────────────────────────────────
 # Called once per phase boundary. Order is canonical:
-# stamina → morale → rout → rally → reform.
-# v15 populates stamina_check, morale_check_phase, rout_resolution.
+# discipline → morale → rout → rally → reform. (Stamina is the column ledger, `percell.update_stamina`, each tick.)
+# v15 populates morale_check_phase, rout_resolution.
 # rally_check and reform_check remain empty (future cycles).
 
 
-def _subunit_depth(atom):
-    # Rank count (rows) of ONE subunit's pattern = its internal reserve depth for stamina rotation.
-    # [canonical: audit_sim_mb_06_v14.md §G-1 — depth permits rotation]
-    pattern = CELL_PATTERN_FN[atom.shape](atom.tier)
-    return (max(r for r, c in pattern) + 1) if pattern else 1
-
-
-def stamina_check(unit_a, unit_b, phase_idx):  # noqa: ARG001
-    """G-1: at phase boundary, recover stamina proportional to formation depth.
-    Drain happens per-tick in run_battle; this hook handles rotation recovery.
-    [canonical: audit_sim_mb_06_v14.md §G-1 — depth permits front-rank rotation]"""
-    for u in [unit_a, unit_b]:
-        if u.routed or u.disordered:
-            continue
-        for atom in u.units:
-            depth = _subunit_depth(atom)
-            reserve_ranks = max(0, depth - 1)
-            recovery = STAMINA_RECOVERY_PER_RESERVE_RANK * reserve_ranks
-            atom.recover_stamina(recovery)
-
-
 def rally_check(unit_a, unit_b, phase_idx):  # noqa: ARG001
-    """Empty hook — rally lands in a future cycle (G-7)."""
+    """Empty phase-boundary hook, and it stays empty: a rally is the end-of-field draw (`rally_roll`), made once when the field's one side is
+    routed, never at a phase boundary. (16_PESSIMIST_MB_rout_has_two_exits step 1.)"""
     pass
 
 # G-8 reform flag: `REFORM_CHECK_ENABLED` (EngineConfig; default ON).
@@ -213,7 +180,6 @@ def reform_check(unit_a, unit_b, phase_idx):  # noqa: ARG001
 def phase_boundary(unit_a, unit_b, phase_idx):
     """Run the phase-boundary hook sequence in canonical order.
     Called every TICKS_PER_PHASE ticks within run_battle."""
-    stamina_check(unit_a, unit_b, phase_idx)
     discipline_check_phase(unit_a, unit_b, phase_idx)
     morale_check_phase(unit_a, unit_b, phase_idx)
     rout_resolution(unit_a, unit_b, phase_idx)
@@ -256,28 +222,6 @@ from modules.mass_battle.geometry import *  # P-A stage 2: geometry extracted
 
 # ─── ATOM ────────────────────────────────────────────────────────────────────
 
-def _momentum_speed(atom, contact_abs_cells):
-    """F-ii: mean cell_last_speed for contact cells.
-    [canonical: Jordan handoff §(2)]"""
-    if not contact_abs_cells: return 0.0
-    speeds = []
-    op = _oriented(atom)
-    for abs_r, abs_c in contact_abs_cells:
-        for orig_r, orig_c, or_r, or_c in op:
-            comp_r = (atom.starting_position[0] + or_r
-                      + atom.cell_offsets.get((orig_r, orig_c), 0) * atom.advance_dir)
-            comp_c = (atom.starting_position[1] + or_c
-                      + atom.cell_offsets_c.get((orig_r, orig_c), 0))
-            if MB_NODE_COHESION and hasattr(atom, '_node_pos'):
-                _pr, _pc = atom._node_pos.get((orig_r, orig_c), (0.0, 0.0))
-                # [migration H] file-bin the column on ON so comp matches the file-binned cells()/contact
-                # cells; OFF = verbatim int(round). FIELD_MOVEMENT/COL_WIDTH via units star-import.
-                comp_r, comp_c = (int(round(_pr)), int(round(_pc / COL_WIDTH))) if FIELD_MOVEMENT else (int(round(_pr)), int(round(_pc)))
-            if (comp_r, comp_c) == (abs_r, abs_c):
-                speeds.append(atom.cell_last_speed.get((orig_r, orig_c), 0))
-                break
-    return sum(speeds) / len(speeds) if speeds else 0.0
-
 def _cascade_depth_key(pair):
     """Sub-phase ordering: foremost attacker resolves first.
     [canonical: Jordan handoff §(3) — tip arrives first]"""
@@ -313,90 +257,31 @@ def _cascade_depth_key(pair):
 # again double-counts attrition. So the defender cell must retain real depth (>= floor) to be rollable.
 
 from modules.mass_battle.percell import *  # P-A stage 3: percell extracted
-# [partition-invariance fix, 2026-07-08, Jordan-ruled "genuine defect -- fix it"] renormalizes a
-# convergence group -- >=2 of ONE side's atoms simultaneously, independently fully engaging the
-# SAME single opposing atom (e.g. a pinning body plus wings all converging on one Line defender)
-# -- back down to what ONE merged atom of the group's combined troops would contribute. Toggle OFF
-# reproduces the pre-fix (multiplicative-per-attacker) behaviour byte-exact, for ablation/compare.
 
 
-def _convergence_scale(unit_a, unit_b, pairs):
-    """[partition-invariance fix] `subunit_combat_pool` is a per-atom COMBAT SCORE (Command + per-subunit
-    discipline/cohesion/stamina), not a per-troop rate (ED-899). `pair_pool_contribution` renormalizes when
-    ONE atom is split across MULTIPLE enemies; this is the mirror case: SEVERAL of one side's atoms each
-    independently, fully engaging the SAME single opposing atom, would each get their own near-full
-    base_pool, so splitting a fixed total force into more converging atoms would multiply total dice
-    against that one target purely from the split. Jordan ruled that a genuine defect (2026-07-08), not an
-    intended encirclement bonus.
-
-    For every group of >=2 atoms on one side sharing one target atom on the other, this computes the
-    group's combined base score (`merged_base`), own-troop count (`merged_troops`) and engaged troops
-    (`total_wt`), then derives what ONE merged atom of that combined size would contribute:
-    `(merged_base / merged_troops) * total_wt`. Dividing that by the naive (uncorrected) group sum gives a
-    single scale factor applied uniformly to every member's pair contribution, capping the group's total
-    at the merged-atom figure. A group of size 1 is a no-op (scale 1.0) and is skipped. Dead atoms
-    (routed/broken, base_pool==0 by `subunit_combat_pool`'s own gate) are excluded from a group's
-    aggregate, so counting their troops in `merged_troops` cannot dilute their live siblings' credit.
-
-    Returns (a_scale, b_scale): dicts keyed by (id(atom_a), id(atom_b)) -> float. Missing key means
-    1.0 (no convergence for that pair on that side). Only meaningful for POOL_VARIANT=="C-ii" (the
-    live variant) -- callers gate application accordingly; this function itself is pure dict/float
-    math, safe to compute unconditionally."""
-    def _dead(unit, atom):
-        return unit.routed or unit.disordered or atom.routed or atom.disordered
-
-    def _group_and_scale(key_of, attacker_of, attacker_unit, cells_of, out):
-        """attacker_of(p)/cells_of(p) select the CONVERGING side's atom/contact-cells for pair p;
-        key_of(p) selects the shared TARGET atom the group is defined by. attacker_unit is that
-        side's Army (fixed for the whole call -- unit_a for the a_scale pass, unit_b for b_scale)."""
-        groups = {}
-        for p in pairs:
-            groups.setdefault(id(key_of(p)), []).append(p)
-        for group in groups.values():
-            if len(group) < 2:
-                continue
-            infos = []
-            for p in group:
-                atk = attacker_of(p)
-                if _dead(attacker_unit, atk):
-                    continue
-                base = subunit_combat_pool(attacker_unit, atk)
-                wt = _pair_engaged_troops(atk, cells_of(p))
-                if base <= 0 or wt <= 0:
-                    continue
-                infos.append((p, atk, base, wt))
-            if len(infos) < 2:
-                continue
-            total_wt = sum(i[3] for i in infos)
-            merged_troops = sum(i[1].cur_troops for i in infos)
-            if total_wt <= 0 or merged_troops <= 0:
-                continue
-            # merged_base is EXTENSIVE (a sum), to match merged_troops (a sum): under the live
-            # POOL_QUALITY_MODEL base is eff_power*eff_size*SCALE, i.e. PROPORTIONAL to troops, so a merged
-            # atom of N*T troops has base ~N*B and the factor is 1.0 for N identical converging atoms.
-            merged_base = sum(i[2] for i in infos)
-            corrected_total = (merged_base / merged_troops) * total_wt
-            naive_total = sum((i[2] / i[1].cur_troops) * i[3] for i in infos)
-            if naive_total <= 0:
-                continue
-            factor = corrected_total / naive_total
-            for p, atk, base, wt in infos:
-                out[(id(p["atom_a"]), id(p["atom_b"]))] = factor
-
-    a_scale, b_scale = {}, {}
-    # Group by shared B-side target (>=2 atom_a's converging on one atom_b) -> corrects a_pool_raw
-    _group_and_scale(key_of=lambda p: p["atom_b"], attacker_of=lambda p: p["atom_a"],
-                      attacker_unit=unit_a, cells_of=lambda p: p["a_cells"], out=a_scale)
-    # Group by shared A-side target (>=2 atom_b's converging on one atom_a) -> corrects b_pool_raw
-    _group_and_scale(key_of=lambda p: p["atom_a"], attacker_of=lambda p: p["atom_b"],
-                      attacker_unit=unit_b, cells_of=lambda p: p["b_cells"], out=b_scale)
-    return a_scale, b_scale
+def _cell_shares(pairs):
+    """[the pair rule's edit 4, B19.12] One pass over a tick's pairs counting, per side, the pairs each contact cell is in; the count
+    rides on the pair as `a_share` / `b_share` (`{abs cell: m}`), and `core.attrition.engaged_files` counts the cell at `1 / m` in each.
+    So a cell adjacent to two enemy bodies lends half its men to each contact, and the same cells grouped into more bodies put the
+    same men in the front (`16_PESSIMIST_MB_partition_and_the_pair_rule`: a force's result does not depend on how many bodies its
+    cells are grouped into). It replaces the retired `_convergence_scale` and `pair_pool_contribution`'s share, and their "known
+    accepted residual" (a cell in two pairs counted in full in both). Computed on the FULL tick by `resolve_engagements_cascading`, for
+    the reason the face set is: a cascade sub-phase is not the tick."""
+    count_a, count_b = {}, {}
+    for p in pairs:
+        for c in set(p["a_cells"]):
+            k = (id(p["atom_a"]), c); count_a[k] = count_a.get(k, 0) + 1
+        for c in set(p["b_cells"]):
+            k = (id(p["atom_b"]), c); count_b[k] = count_b.get(k, 0) + 1
+    for p in pairs:
+        p["a_share"] = {c: count_a[(id(p["atom_a"]), c)] for c in set(p["a_cells"])}
+        p["b_share"] = {c: count_b[(id(p["atom_b"]), c)] for c in set(p["b_cells"])}
 
 
 def _compute_atom_sides(pairs):
     """The set of DISTINCT octagon FACES (F/B/L/R) each defender subunit is struck on this TICK, ONE face per
     contacting enemy body (its contact-cell centroid -> nearest defender face). Computed ONCE on the FULL
-    tick's pairs (like conv_scale) and threaded into every cascade sub-phase's resolve_engagements, so the
+    tick's pairs (like the cell shares) and threaded into every cascade sub-phase's resolve_engagements, so the
     graded MULTI-SIDE SHOCK (2 sides x1.5, 3 x2.0) sees every face an enveloped body is struck on."""
     def _mean_facing(_atom):
         _fv = getattr(_atom, 'cell_facing_vec', None)
@@ -431,44 +316,6 @@ def _compute_atom_sides(pairs):
             _face = _nearest_face(_dcells, _mean_facing(_datom), _acen)
             sides.setdefault(id(_datom), set()).add(_face)
     return sides
-
-
-def _cell_damage_weights(atom, cell_mods, red):
-    """[ED-MB-0040] Per-cell casualty-allocation weights for one defender in one contact pair.
-    weight(cell) = troops_in_cell x that cell's OWN facing multiplier (front 1.0 / flank 1.5 / rear 2.0,
-    interpolated from its own arc mod exactly as the subunit scalar is). Jordan: "the cell is the
-    primitive... each cell has its own octagon facing... its own capacity to receive damage" — so a rear
-    cell of a subunit dies ~2x faster than a front-facing sibling in the SAME subunit, and an enveloped
-    body is stripped shell-inward. Troops are read live (`cell_troops` via the identity map), so an
-    already-hollowed cell stops attracting casualties it no longer has."""
-    if not cell_mods:
-        return {}
-    amap = _oriented_abs_map(atom)
-    out = {}
-    for abs_cell, m in cell_mods.items():
-        orig = amap.get(abs_cell)
-        troops = atom.cell_troops.get(orig, 0.0) if orig else 0.0
-        if troops <= 0:
-            continue
-        out[abs_cell] = troops * min(red, 1.0 - m * (red - 1.0) / 2.0)
-    return out
-
-
-def _accum_cell_damage(store, atom, weights, dmg):
-    """[ED-MB-0040] Split `dmg` across `weights` (see _cell_damage_weights) into
-    store[id(atom)] = (atom, {abs_cell: dmg}). No weights (all cells empty) -> the caller's aggregate
-    total still stands and the residual is reconciled by the aggregate spread at apply time."""
-    if dmg <= 0 or not weights:
-        return
-    tot = sum(weights.values())
-    if tot <= 0:
-        return
-    slot = store.get(id(atom))
-    if slot is None:
-        slot = (atom, {}); store[id(atom)] = slot
-    acc = slot[1]
-    for cell, w in weights.items():
-        acc[cell] = acc.get(cell, 0.0) + dmg * (w / tot)
 
 
 def _merge_cell_damage(dst, src):
@@ -535,18 +382,23 @@ def _compute_front_fixers(pairs):
     return ff
 
 
-def resolve_engagements(unit_a, unit_b, pairs, t=None, conv_scale=None,
+def resolve_engagements(unit_a, unit_b, pairs, t=None,
                         eng_counts=None, atom_sides=None, front_fixers=None):
     """Resolve all contact pairs.
-    F-i: support_engage_frac replaces bare engage_frac.
+    F-i: support from ranks behind reaches the draw as `support_a` (`exchange._pair_troops`).
     F-ii: puncture bonus from momentum differential.
     F-iii: per-cell facing comes from the subunit's LIVE `cell_facing_vec` (via get_cell_facing),
     read inside _octagon_cell_mods.
     t: current battle tick (None -> old instantaneous-brace behaviour; see resolution._brace_setup_ok),
-    threaded to _charge_shock_sigma and the reciprocal-recoil _subunit_braced calls. [ED-1095]
+    threaded to the charge's `situation_of` and `_charge_shock_sigma` reads. [ED-1095]
     eng_counts/atom_sides: [B6] precomputed on the FULL tick by resolve_engagements_cascading and threaded
     in so the multi-side shock + encirclement penalty see the whole tick's engagement, not a cascade group;
-    None -> computed locally from `pairs` (direct callers / non-cascading path -> identical, same pairs)."""
+    None -> computed locally from `pairs` (direct callers / non-cascading path -> identical, same pairs).
+    B19.12 (MBA-04 step 2): each pair is resolved by the contact draw (`core/contact_draw.py::resolve_melee_pair`); there is no pool.
+    A pair without `a_share`/`b_share` (a direct caller's) gets them from `_cell_shares` over `pairs`, as the cascade gives the full
+    tick's."""
+    if any("a_share" not in p for p in pairs):
+        _cell_shares(pairs)
     dmg_a, dmg_b = 0, 0
     cell_dmg_a, cell_dmg_b = {}, {}   # [ED-MB-0040] {id(atom): (atom, {abs_cell: dmg})}, MB_CELL_DAMAGE only
     # [ED-MB-0075 option (2)] Army-level envelopment-shock flags, OR-accumulated over every pair this call
@@ -569,17 +421,6 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None, conv_scale=None,
         _atom_sides = _compute_atom_sides(pairs)
     else:
         _atom_sides = {}
-    # [partition-invariance fix] conv_scale is precomputed ONCE per TICK on the FULL tick's pairs
-    # by the caller (run_battle, before any CASCADING_ENABLED sub-phase split -- see
-    # resolve_engagements_cascading) so a convergence group spanning multiple cascade sub-phases is
-    # still corrected as one group. A direct caller that never precomputes it (tests, or the
-    # non-cascading path where `pairs` already IS the full tick) gets it computed here instead --
-    # identical math either way, since resolve_engagements_cascading passes the SAME `pairs` this
-    # function would otherwise recompute from.
-    if conv_scale is None:
-        a_conv_scale, b_conv_scale = _convergence_scale(unit_a, unit_b, pairs)
-    else:
-        a_conv_scale, b_conv_scale = conv_scale
     # A (atomized fixing-force, subunit-scale) -- see _compute_front_fixers for the mechanism and for
     # why it must be scoped to the FULL tick rather than a cascade sub-phase group. Threaded in by
     # resolve_engagements_cascading; a direct caller (tests / non-cascading path, where `pairs` already
@@ -587,68 +428,6 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None, conv_scale=None,
     _front_fixers = _compute_front_fixers(pairs) if front_fixers is None else front_fixers
     for p in pairs:
         atom_a, atom_b = p["atom_a"], p["atom_b"]
-        a_troops_frac = atom_a.troop_count / unit_a.total_troops()
-        b_troops_frac = atom_b.troop_count / unit_b.total_troops()
-        a_base = subunit_combat_pool(unit_a, atom_a)   # per-subunit pool (shared command; per-subunit discipline+cohesion)
-        b_base = subunit_combat_pool(unit_b, atom_b)
-
-        # F-i: support-stack-adjusted engage_frac -- only computed for the variants that actually
-        # use it (baseline/C-i). C-ii's bottom-up pair_pool_contribution() does its own abs->orig
-        # cell-coordinate conversion (cells_to_orig_coords) internally.
-        if POOL_VARIANT != "C-ii":
-            a_engage_frac = support_engage_frac(atom_a, p["a_cells"])
-            b_engage_frac = support_engage_frac(atom_b, p["b_cells"])
-
-        if POOL_VARIANT == "baseline":
-            a_pool_raw = a_base * a_troops_frac * a_engage_frac
-            b_pool_raw = b_base * b_troops_frac * b_engage_frac
-        elif POOL_VARIANT == "C-i":
-            a_pool_raw = a_base * a_engage_frac
-            b_pool_raw = b_base * b_engage_frac
-        elif POOL_VARIANT == "C-ii":
-            # [DG-3, ED-MB-0002, 2026-07-04 Jordan ruling: "Combat pool for a subunit is
-            # misleading. It should be based upon combat pool per cell as per troop type/quality/
-            # density, and the overall combat pool for a subunit is actually just a combat score
-            # for the subunit. This is bottom-up, and it solves issues with multiple engagements."]
-            # `a_base`/`b_base` (subunit_combat_pool) stay the subunit's aggregate COMBAT SCORE.
-            # `pair_pool_contribution` (core/exchange.py) is the bottom-up piece: it redistributes
-            # that score across THIS specific pair by actual troop density in the cells engaged with
-            # THIS enemy (`p["a_cells"]`/`p["b_cells"]`, already pair-scoped by find_contacts), plus
-            # depth-weighted support from ranks behind.
-            #
-            # [Jordan-ratified 2026-07-05: "Intensive (per-troop, partition-invariant)"]
-            # `pair_pool_contribution` already normalizes per-troop internally (`base_pool /
-            # atom.cur_troops`), so no outer `a_troops_frac`/`b_troops_frac` multiplier is applied: a
-            # subunit's combat score is partition-invariant (splitting one army into N units does
-            # not change its total output).
-            a_pool_raw = pair_pool_contribution(atom_a, p["a_cells"], a_base)
-            b_pool_raw = pair_pool_contribution(atom_b, p["b_cells"], b_base)
-            # [partition-invariance fix, 2026-07-08] The per-pair split above is exact for ONE atom
-            # split across several enemies; it does nothing when several of THIS side's atoms
-            # instead converge on the SAME single opposing atom (a_conv_scale/b_conv_scale key on
-            # (id(atom_a), id(atom_b)), 1.0 -- i.e. absent -- for every non-converging pair, so this
-            # is a no-op for the overwhelming majority of pairs, byte-exact).
-            if MB_CONVERGENCE_NORM:
-                a_pool_raw *= a_conv_scale.get((id(atom_a), id(atom_b)), 1.0)
-                b_pool_raw *= b_conv_scale.get((id(atom_a), id(atom_b)), 1.0)
-        else:
-            raise ValueError(f"Unknown POOL_VARIANT: {POOL_VARIANT}")
-
-        # [ED-MB-0002 §2 step 2] Guard against float accumulation error dropping a whole die when
-        # a pool value should land exactly on an integer boundary (e.g. a_pool_raw == 3.0 stored as
-        # 2.9999999999999996).
-        #
-        # The `max(1, ...)` floor guarantees a live atom rolls AT LEAST one die; a ROUTED/BROKEN atom
-        # (whose true a_pool_raw/b_pool_raw is exactly 0.0, from subunit_combat_pool's own gate) is forced
-        # to pool 0 (§A.12: routing, cannot fight back). On the whole-die path `roll_pool` re-floors
-        # its own `pool` argument to a minimum of 1 internally, so zeroing `a_pool` serves bookkeeping
-        # only (trace_event, the ranged//3 and encirclement adjustments below); the damage is zeroed by
-        # forcing `a_net`/`b_net` to 0 directly, downstream of those calls.
-        a_dead = unit_a.routed or unit_a.disordered or atom_a.routed or atom_a.disordered
-        b_dead = unit_b.routed or unit_b.disordered or atom_b.routed or atom_b.disordered
-        a_pool = 0 if a_dead else max(1, math.floor(a_pool_raw + 1e-9))  # [canonical: epsilon: float magnitude guard]
-        b_pool = 0 if b_dead else max(1, math.floor(b_pool_raw + 1e-9))  # [canonical: epsilon: float magnitude guard]
-
         # Per-cell octagon angle — per-cell raw vectors, not centroid-to-centroid
         # [canonical: Jordan design — octagon, GREEN<45°, YELLOW 45-90°, RED≥90°]
         # For each contact cell-pair, compute angle using defender's per-cell facing vector.
@@ -888,252 +667,22 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None, conv_scale=None,
                                            list(set(p["b_cells"])), atom_b, a_fixed_other)
         b_angle_mod = _per_cell_angle_mod(atom_b, list(set(p["b_cells"])),
                                            list(set(p["a_cells"])), atom_a, b_fixed_other)
-        # === SIGMA-LEVERAGE HEAD (prototype) ===
-        # Advantages (octagon angle, puncture, encirclement, ranged-in-melee) enter as a
-        # delta-sigma net-boost on the offensive net successes (uniform impact across pool
-        # size), NOT as pool modifiers (non-uniform impact). Bare pool above = pure capacity.
-        # Spine (degree -> DAMAGE_BY_DEGREE -> casualties) unchanged.
-        # [canonical resolution: mass_combat.md §A.4 net-success exchange; sigma math:
-        #  params/core.md continuous engine + modifier_system_spec.md §2.1/§3.1]
-        ns_a = ns_b = 0.0   # legacy-path default so the mechanical trace can read these uniformly
-        if SIGMA_HEAD_ENABLED:
-            # [ED-MB-0018] Under MB_OCTAGON_DMG the octagon is a DAMAGE-RECEIVED MULTIPLIER (applied to
-            # dmg_a/dmg_b below), NOT a net-successes penalty -- so it is REMOVED from the sigma head here
-            # to avoid double-counting. The zone is still read for charge-shock / brace gating below.
-            ns_a = 0.0 if MB_OCTAGON_DMG else a_angle_mod * SIGMA_PER_D     # a_angle_mod<=0 when A flanked
-            ns_b = 0.0 if MB_OCTAGON_DMG else b_angle_mod * SIGMA_PER_D
-            if PUNCTURE_ENABLED:
-                a_mom = _momentum_speed(atom_a, p["a_cells"])
-                b_mom = _momentum_speed(atom_b, p["b_cells"])
-                a_pen = (a_mom - b_mom) if a_mom > b_mom else 0.0
-                b_pen = (b_mom - a_mom) if b_mom > a_mom else 0.0
-                if PER_CELL:
-                    # Increment 5: intrinsic charge (cavalry) presses while out-momentuming; the
-                    # DEFENDER's engaged-column depth absorbs the charge — deep absorbs, thin is punched through.
-                    if a_pen > 0: a_pen += atom_a.charge_pen
-                    if b_pen > 0: b_pen += atom_b.charge_pen
-                    a_pen = max(0.0, a_pen - _defender_depth(unit_b, p["b_cells"]))
-                    b_pen = max(0.0, b_pen - _defender_depth(unit_a, p["a_cells"]))
-                if a_pen > 0: ns_a += min(PUNCTURE_CAP, int(a_pen)) * SIGMA_PER_D
-                if b_pen > 0: ns_b += min(PUNCTURE_CAP, int(b_pen)) * SIGMA_PER_D
-                # Phase 3: a landed charge also delivers a DEFENDER moral shock (du Picq), gated by the
-                # defender's preparedness (facing/brace/depth/shaken). Charger A out-momentums B -> B is
-                # shocked (applied to B's offence); and vice versa. Distinct from puncture: puncture is the
-                # charger's PHYSICAL penetration (depth-absorbed, boosts charger); shock is the defender's
-                # MORAL collapse (discipline/stance/facing-gated, lowers defender). Zone = defender's octagon
-                # facing-vs-charger (b_angle_mod for B: GREEN 0 / YELLOW -1 / RED -2 via ANGLE_DEF_MOD).
-                if PER_CELL:
-                    if a_pen > 0:
-                        _zb = "GREEN" if b_angle_mod > -0.5 else ("YELLOW" if b_angle_mod > -1.5 else "RED")  # [canonical: config.py:148 ANGLE_DEF_MOD GREEN 0/YELLOW -1/RED -2; -0.5, -1.5 are the zone-value midpoints re-binning the per-cell-averaged angle_mod to a zone: -0.5=mid(0,-1), -1.5=mid(-1,-2)]
-                        ns_b += _charge_shock_sigma(unit_b, p["b_cells"], _zb, atom_b, t)
-                    elif MB_ENVELOP_SHOCK and b_fixed_other and b_angle_mod <= -0.5:
-                        # B (envelopment shock): a subunit FIXED frontally by a separate body and struck on
-                        # its flank/rear cannot face the new threat -- the du Picq moral shock of envelopment
-                        # fires even WITHOUT a momentum charge (the charge path's gap). elif -> mutually
-                        # exclusive with the charge path (no double-count); b_fixed_other -> provably inert
-                        # single-subunit. [canonical: Cannae 216 BC; du Picq Battle Studies -- the
-                        # unfaceable attack on a pinned line.]
-                        # [ED-MB-0075 option (2)] Flag only, here: the rear/flank damage is a CONTRIBUTING CAUSE of morale
-                        # collapse, checked against Discipline (ED-MB-0067 Part C, C2/C3), not a second combat-effectiveness
-                        # penalty. The roll-gated erosion (discipline_check_cascade against dmg / (agg_discipline x command),
-                        # the same formula the multi-unit loop's freed_attacker path uses) applies once per UNIT per TICK in
-                        # run_battle's per-tick loop, after damage commits.
-                        shocked_b = True
-                    if b_pen > 0:
-                        _za = "GREEN" if a_angle_mod > -0.5 else ("YELLOW" if a_angle_mod > -1.5 else "RED")  # [canonical: config.py:148 ANGLE_DEF_MOD zone midpoints — see the _zb line above]
-                        ns_a += _charge_shock_sigma(unit_a, p["a_cells"], _za, atom_a, t)
-                    elif MB_ENVELOP_SHOCK and a_fixed_other and a_angle_mod <= -0.5:
-                        # A (envelopment shock), mirror of the B branch above — see its comment for the
-                        # [ED-MB-0075 option (2)] rationale: flag only, no pre-combat net-successes penalty.
-                        shocked_a = True
-                    # Reciprocal charge-recoil (the missing historical term): a charge driven home into a
-                    # BRACED + deep + disciplined wall shatters the charger (Courtrai/Swiss/Waterloo squares).
-                    # Charger = higher-momentum side; recoil scales with the wall's prep (discipline x depth).
-                    # Gated by the 'brace' INSTRUCTION -> instruction-less scenarios stay byte-exact. Emergent:
-                    # pikes break a cavalry charge, a loose/shallow line is still ridden down.
-                    # [ED-1091, Jordan-approved 2026-07-02] MB_RECOIL_FRONTAL zone-gates the recoil to the
-                    # wall's frontal (GREEN) octagon zone -- a brace cannot repel what it cannot face
-                    # (Burkholder 2007), so a flank/rear charge into a braced wall is not recoiled. Zone read: the defender's
-                    # per-cell-averaged angle_mod, same GREEN midpoint re-binning as the charge-shock above.
-                    # [canonical: config.py:148 ANGLE_DEF_MOD GREEN 0/YELLOW -1/RED -2; -0.5=mid(0,-1)]
-                    # [ED-1095, Jordan-ruled 2026-07-02] MB_RECOIL_CHARGER_GATE additionally requires the
-                    # CHARGING atom to actually be cavalry (mounted_archers -- who should never be closing
-                    # at all, see T4 -- explicitly excluded) AND the defender's reach >= the charger's reach
-                    # (a longer-reaching charger, e.g. a lance, can strike a wall whose weapons can't reach
-                    # reach_for is live: reach_for('infantry')=0.1 < reach_for('cavalry')=0.2, so a braced GENERIC-INFANTRY wall
-                    # fails `reach_for(defender) >= reach_for(charger)` and MB_CHARGE_RECOIL never fires; a brace IS a hedge of
-                    # set poles, so a braced defender should carry a pole-armed troop type (pike 0.3 >= 0.2 passes).
-                    # [ED-MB-0041 Tier-2] CHARGER-ROLE LATCH. `a_mom > b_mom` is how the engine identifies WHO is the charger;
-                    # it is not itself the cause of the recoil. The cause is a mounted body being pressed onto a hedge of set
-                    # poles, and a wall does not stop repelling after one tick. Momentum is an impulse (units.py: a halted cell
-                    # records 0), so the differential is true only on the tick of impact.
-                    #
-                    # So the ROLE is latched at impact and held while the pair stays in contact: the atom
-                    # remembers which opponents it charged. Everything else about the gate is unchanged —
-                    # brace, frontal zone, cavalry-only and the reach test all still have to pass every tick,
-                    # so the wall stops repelling the moment it is broken, flanked or out-reached. Cleared
-                    # when the pair leaves contact (below) and at the battle boundary.
-                    _a_press = getattr(atom_a, '_pressing', None)
-                    if _a_press is None: _a_press = atom_a._pressing = set()
-                    _b_press = getattr(atom_b, '_pressing', None)
-                    if _b_press is None: _b_press = atom_b._pressing = set()
-                    if a_mom > b_mom: _a_press.add(id(atom_b))
-                    if b_mom > a_mom: _b_press.add(id(atom_a))
-                    a_charging = (a_mom > b_mom) or (id(atom_b) in _a_press)
-                    b_charging = (b_mom > a_mom) or (id(atom_a) in _b_press)
-                    if MB_BRACE_ENABLED:
-                        if (a_charging and _subunit_braced(atom_b, t) and (not MB_RECOIL_FRONTAL or b_angle_mod > -0.5)
-                                and (not MB_RECOIL_CHARGER_GATE or (charge_for(atom_a.troop_type) > 0
-                                                                     and reach_for(atom_b.troop_type) >= reach_for(atom_a.troop_type)))):
-                            ns_a -= MB_CHARGE_RECOIL * _wall_prep(unit_b, p["b_cells"], atom_b) * SIGMA_PER_D
-                        elif (b_charging and _subunit_braced(atom_a, t) and (not MB_RECOIL_FRONTAL or a_angle_mod > -0.5)
-                                and (not MB_RECOIL_CHARGER_GATE or (charge_for(atom_b.troop_type) > 0
-                                                                     and reach_for(atom_a.troop_type) >= reach_for(atom_b.troop_type)))):
-                            ns_b -= MB_CHARGE_RECOIL * _wall_prep(unit_a, p["a_cells"], atom_a) * SIGMA_PER_D
-            # [ED-MB-0018] The legacy ENCIRCLEMENT_PENALTY fires on the SAME >=2 trigger as the multi-side damage
-            # shock, so under the octagon flag it is gated off: the octagon multi-side shock is the single owner of
-            # the multi-engagement effect.
-            if not MB_OCTAGON_DMG:
-                if eng_counts.get(id(atom_a), 0) >= 2: ns_a -= ENCIRCLEMENT_PENALTY * SIGMA_PER_D
-                if eng_counts.get(id(atom_b), 0) >= 2: ns_b -= ENCIRCLEMENT_PENALTY * SIGMA_PER_D
-            if atom_a.unit_type == 'ranged': ns_a += RANGED_MELEE_SIGMA
-            if atom_b.unit_type == 'ranged': ns_b += RANGED_MELEE_SIGMA
-            ns_a += _morale_sigma(unit_a, atom_a)    # graded morale effectiveness (du Picq): per-subunit morale
-            ns_b += _morale_sigma(unit_b, atom_b)
-            if PER_CELL:    # Increment 3: fatigue of the engaged front (depth-damped) as delta-sigma
-                ns_a += _fatigue_sigma(unit_a, set(c for r, c in p["a_cells"]))
-                ns_b += _fatigue_sigma(unit_b, set(c for r, c in p["b_cells"]))
-            # Overhang/flank pressure is delivered by the octagon flank multiplier + graded multi-side shock (B6) +
-            # the perimeter/orbital-wheel envelopment (ED-MB-0035); there is no separate envelopment sigma term.
-            if MB_INTENT_RESOLUTION:
-                # [ED-MB-0029] INTENT as an offence/defence commitment (mass_battle_v30 §A Offensive/
-                # Defensive axis). A subunit's own commitment cX (aggressive +1 / balanced 0 / hold,
-                # retreat -1) shifts its OWN offence (cX·INTENT_OFFENSE_D) and the ENEMY's offence against
-                # it (cX·INTENT_DEFENSE_D — aggressive EXPOSES, defensive BLUNTS). So A's offence net rises
-                # with A's aggression and with B's exposure, and falls when B holds: ns_a gains
-                # (cA·OFF + cB·DEF). Symmetric for B. A holding pin (cA=-1) vs a pressing foe (cB=+1) nets
-                # ~even at OFF≈DEF — the pin is NOT crushed, it survives to buy time (Cannae centre); two
-                # holders grind slowly; two aggressors trade fast and bloody. Delta-sigma (uniform-impact),
-                # like every other advantage above — NOT a raw damage multiplier. Gated; balanced=0 -> inert.
-                cA = STANCE_COMMITMENT.get(atom_a.eff_stance, 0)   # [MB-04] role keyword reads through eff_stance
-                cB = STANCE_COMMITMENT.get(atom_b.eff_stance, 0)
-                ns_a += (cA * INTENT_OFFENSE_D + cB * INTENT_DEFENSE_D) * SIGMA_PER_D
-                ns_b += (cB * INTENT_OFFENSE_D + cA * INTENT_DEFENSE_D) * SIGMA_PER_D
-            # [MB-05] A.9 terrain dice (`Army.terrain_off_d`/`terrain_def_d`, set by
-            # `massbattle._run_and_grade`): a side's own offence dice, less the enemy's defence dice --
-            # the same Off/Def reading as the INTENT term above. Guarded so an untouched pair adds nothing.
-            _ta = unit_a.terrain_off_d - unit_b.terrain_def_d
-            _tb = unit_b.terrain_off_d - unit_a.terrain_def_d
-            if _ta: ns_a += _ta * SIGMA_PER_D
-            if _tb: ns_b += _tb * SIGMA_PER_D
-            if MB_FRACTIONAL_POOL:
-                # [ED-MB-0032] roll the CONTINUOUS pool without flooring: the one sampler takes the pool as it is, and the
-                # one boost reads the same pool (a dead atom's net is forced to 0 below regardless, same as the integer path).
-                _apr = a_pool_raw if not a_dead else 0.0
-                _bpr = b_pool_raw if not b_dead else 0.0
-                a_net = roll_net_continuous(_apr, rng=rngsource.get()) + _net_boost(ns_a, _apr)
-                b_net = roll_net_continuous(_bpr, rng=rngsource.get()) + _net_boost(ns_b, _bpr)
-            else:
-                a_net = roll_pool(a_pool) + _net_boost(ns_a, a_pool)
-                b_net = roll_pool(b_pool) + _net_boost(ns_b, b_pool)
-        else:
-            # === LEGACY POOL-MODIFIER PATH (baseline; advantages modify the pool) ===
-            # [ED-MB-0018] octagon = damage multiplier under MB_OCTAGON_DMG -> not a pool penalty here
-            a_pool = max(1, a_pool + (0 if MB_OCTAGON_DMG else round(a_angle_mod)))
-            b_pool = max(1, b_pool + (0 if MB_OCTAGON_DMG else round(b_angle_mod)))
-            if PUNCTURE_ENABLED:
-                a_mom = _momentum_speed(atom_a, p["a_cells"])
-                b_mom = _momentum_speed(atom_b, p["b_cells"])
-                if a_mom > b_mom:   a_pool += min(PUNCTURE_CAP, int(a_mom - b_mom))
-                elif b_mom > a_mom: b_pool += min(PUNCTURE_CAP, int(b_mom - a_mom))
-            if not MB_OCTAGON_DMG:   # [ED-MB-0018] see the sigma-head gate above — no double-count
-                if eng_counts.get(id(atom_a), 0) >= 2: a_pool = max(1, a_pool - ENCIRCLEMENT_PENALTY)
-                if eng_counts.get(id(atom_b), 0) >= 2: b_pool = max(1, b_pool - ENCIRCLEMENT_PENALTY)
-            if atom_a.unit_type == 'ranged': a_pool = max(1, a_pool // 3)
-            if atom_b.unit_type == 'ranged': b_pool = max(1, b_pool // 3)
-            # [MB-05] A.9 terrain dice, whole dice on the pool (this path's currency) -- see the sigma head.
-            _ta = round(unit_a.terrain_off_d - unit_b.terrain_def_d)
-            _tb = round(unit_b.terrain_off_d - unit_a.terrain_def_d)
-            if _ta: a_pool = max(1, a_pool + _ta)
-            if _tb: b_pool = max(1, b_pool + _tb)
-            a_net = roll_pool(a_pool)
-            b_net = roll_pool(b_pool)
-        # `roll_pool` (the whole-die path) floors its own pool argument to a minimum of 1
-        # internally, so zeroing `a_pool`/`b_pool` above (for a routed/broken atom) has NO effect on `a_net`/
-        # `b_net`. Force the net directly here: a dead atom always resolves to the owner's `net<=0` ->
-        # "Failure" -> `DAMAGE_BY_DEGREE["Failure"]` = 0 damage.
-        if a_dead: a_net = 0
-        if b_dead: b_net = 0
-        a_deg = degree_label(a_net, max(1, b_net))
-        b_deg = degree_label(b_net, max(1, a_net))
-        # [ED-MB-0018] Octagon = DAMAGE-RECEIVED MULTIPLIER (Jordan): the arc the attacker strikes from
-        # multiplies the DEFENDER's casualties -- front 1.0x, flank 1.5x, rear 2.0x -- interpolated from the
-        # dedicated per-cell FACING-ARC (`_octagon_cell_mods`, 0..-2 -> mult = 1 - arc*(RED-1)/2, capped at
-        # RED). This is the pure octagon arc (local-centroid, reaction-gated), NOT the legacy
-        # `a_angle_mod`/`b_angle_mod` bundle (which also carries wrapper/pocket/roll-up pool penalties and
-        # spuriously reads a wide line's wings as flanked head-on). Under MB_OCTAGON_DMG the legacy pool
-        # angle-penalty is zeroed above, so this multiplier + MULTI-SIDE SHOCK are the single envelopment
-        # model. MULTI-SIDE SHOCK: a subunit engaged from >=2 sides has its rank-relief divided AND
-        # shock-compromised -> an extra COMPOUNDING factor (1+MULTI_SIDE_SHOCK), not a mere halving.
-        # `a_arc`/`b_arc` are each side's own exposure, scaling that side's incoming damage (dmg_a = A's).
-        _red = OCTAGON_DMG_MULT["RED"]
-        _a_cw = _b_cw = None
-        if MB_OCTAGON_DMG:
-            # [ED-MB-0040] One evaluation of the per-cell arcs; the subunit scalar is their MEAN
-            # (the retired `_octagon_dmg_mod` scalar, byte-exact), and under MB_CELL_DAMAGE the SAME map also
-            # yields the per-cell allocation weights. The pair TOTAL is unchanged either way; the flag only
-            # changes WHERE those casualties land (see _cell_damage_weights).
-            _a_cm = _octagon_cell_mods(atom_a, list(set(p["a_cells"])), list(set(p["b_cells"])))
-            _b_cm = _octagon_cell_mods(atom_b, list(set(p["b_cells"])), list(set(p["a_cells"])))
-            a_arc = sum(_a_cm.values()) / len(_a_cm) if _a_cm else 0.0
-            b_arc = sum(_b_cm.values()) / len(_b_cm) if _b_cm else 0.0
-            _a_dmg_mult = min(_red, 1.0 - a_arc * (_red - 1.0) / 2.0)
-            _b_dmg_mult = min(_red, 1.0 - b_arc * (_red - 1.0) / 2.0)
-            if MB_CELL_DAMAGE:
-                _a_cw = _cell_damage_weights(atom_a, _a_cm, _red)
-                _b_cw = _cell_damage_weights(atom_b, _b_cm, _red)
-            # MULTI-SIDE SHOCK, GRADED by the number of DISTINCT sides struck (`_atom_sides` above): the
-            # rotate-in/out relief system is progressively more compromised the more directions a body is
-            # engaged from -- 2 sides -> x1.5, 3 -> x2.0, 4 -> x2.5. Compounds on the arc AFTER the cap, so a rear pair on a 2-sided
-            # body reaches ~3.0x -- the annihilation-by-encirclement regime (du Picq / Cannae).
-            _na = len(_atom_sides.get(id(atom_a), ()))
-            _nb = len(_atom_sides.get(id(atom_b), ()))
-            if _na >= 2: _a_dmg_mult *= (1.0 + MULTI_SIDE_SHOCK * (_na - 1))
-            if _nb >= 2: _b_dmg_mult *= (1.0 + MULTI_SIDE_SHOCK * (_nb - 1))
-        else:
-            _a_dmg_mult = _b_dmg_mult = 1   # int 1 (not 1.0): `X * 1` preserves X's exact type -> the
-            #                                 legacy MB_OCTAGON_DMG=0 path stays byte-exact (a float 1.0
-            #                                 would coerce integer casualties to float and move the digest)
-        if LANCHESTER_ENABLED:
-            # P-L Linear Law: casualties to X scale with the ENEMY's engaged strength in
-            # contact (frontage-capped); DAMAGE_BY_DEGREE retained as per-soldier exchange
-            # quality. Numbers-in-contact lives ONLY here under Lanchester (the run_battle
-            # opp_frac post-scaler is skipped) — one variable, one role (role-conflation, Phase 3d).
-            # [v2 Stage D, ED-MB-0013] Pass the continuous engaged frontage width (OBB front-overlap)
-            # when the FIELD_MOVEMENT contact path recorded it; p.get(...) is None on the grid/OFF path
-            # (whose pairs carry no *_front key) -> _lanchester_strength falls back to the legacy integer
-            # column count, keeping the byte-exact grid oracle untouched (I4).
-            lin_b = _lanchester_strength(p["b_cells"], unit_b, p.get("b_front"))   # B's contacting strength -> casualties to A
-            lin_a = _lanchester_strength(p["a_cells"], unit_a, p.get("a_front"))   # A's contacting strength -> casualties to B
-            _pair_a = K_LINEAR * lin_b * max(0, DAMAGE_BY_DEGREE[b_deg](atom_b.eff_power) - atom_a.eff_dr) * _a_dmg_mult
-            _pair_b = K_LINEAR * lin_a * max(0, DAMAGE_BY_DEGREE[a_deg](atom_a.eff_power) - atom_b.eff_dr) * _b_dmg_mult
-            dmg_a += _pair_a
-            dmg_b += _pair_b
-        else:
-            _pair_a = CASUALTY_SCALE * max(0, DAMAGE_BY_DEGREE[b_deg](atom_b.eff_power) - atom_a.eff_dr) * _a_dmg_mult
-            _pair_b = CASUALTY_SCALE * max(0, DAMAGE_BY_DEGREE[a_deg](atom_a.eff_power) - atom_b.eff_dr) * _b_dmg_mult
-            dmg_a += _pair_a
-            dmg_b += _pair_b
-        if MB_CELL_DAMAGE:
-            # [ED-MB-0040] Land THIS pair's casualties on the defender's CONTACT CELLS, split by each cell's
-            # own exposure weight (troops x its own facing multiplier) — the cell is the primitive. Totals are
-            # identical to the aggregate path; only the placement differs.
-            _accum_cell_damage(cell_dmg_a, atom_a, _a_cw, _pair_a)
-            _accum_cell_damage(cell_dmg_b, atom_b, _b_cw, _pair_b)
-        trace_event('melee', a_pool=a_pool, b_pool=b_pool,
-                    ns_a=round(ns_a, 3), ns_b=round(ns_b, 3),
-                    a_net=round(a_net, 2), b_net=round(b_net, 2),
-                    a_deg=a_deg, b_deg=b_deg)
+        # [B19.63, MBA-06 step 2] A contact's first tick: the charge is read once (its situation and matchup row); a row that makes the charger
+        # draw its will check ends the tick here for a Failure (no contact, the charger halts), and the row's first-tick exposure and levels
+        # enter the contact draw below.
+        reads = _pair_reads(p, unit_a, unit_b, t, _octagon_cell_mods)
+        charge = charge_of(reads, t)
+        if charge is not None and not charge_closes(charge, p, t):
+            continue
+        if STAND['arm'] == 'on':   # [B19.54] the stand draw's charge and flank/rear sites; at `off` the pair reads as it did
+            stand_sites(reads, t, charge, getattr(unit_a, '_bout', 0))
+        _pair_a, _pair_b, _sh_a, _sh_b = resolve_melee_pair(
+            p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts, _atom_sides,
+            _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
+        dmg_a += _pair_a
+        dmg_b += _pair_b
+        if _sh_a: shocked_a = True
+        if _sh_b: shocked_b = True
     return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs),
             "cell_dmg_a": cell_dmg_a, "cell_dmg_b": cell_dmg_b,
             "shocked_a": shocked_a, "shocked_b": shocked_b}
@@ -1148,13 +697,11 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
     Effect requires tight formation (TIP_SUPPORT_GAP=1 or 2) so multiple
     Arrowhead rows are simultaneously adjacent to Line cells.
     t: current battle tick, threaded to resolve_engagements for the brace-setup-delay gate. [ED-1095]"""
-    # [partition-invariance fix] Compute the convergence scale ONCE on the FULL tick's pairs, before
-    # any cascading sub-phase split below -- a convergence group (e.g. a pinning body's pair resolves
-    # in an early sub-phase, a wing's pair in a later one) must be seen as a whole to be corrected
-    # correctly; splitting it across sub-phase calls would under-count each sub-phase's group size.
-    conv_scale = _convergence_scale(unit_a, unit_b, pairs)
+    # [the pair rule's edit 4, B19.12] Count, per side, the pairs each contact cell is in ONCE on the FULL tick's pairs, before any
+    # cascading sub-phase split below: a cell in a pair of an early sub-phase and a pair of a later one is in two pairs this tick.
+    _cell_shares(pairs)
     # Compute the multi-side face set AND the per-atom engagement count ONCE on the FULL tick's pairs (exactly
-    # as conv_scale is), then thread them into every sub-phase's resolve_engagements: a depth-group split
+    # as the cell shares are), then thread them into every sub-phase's resolve_engagements: a depth-group split
     # would feed each sub-call only its group's pairs, so an encircled body would show 1 face / 1 engagement
     # per call and the multi-side shock + encirclement penalty would never fire.
     full_sides = _compute_atom_sides(pairs) if MB_OCTAGON_DMG else {}
@@ -1162,7 +709,7 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
     full_fixers = _compute_front_fixers(pairs)   # [ED-MB-0041 Tier-2] full-tick scope, not per-group
     _expire_charger_latches(unit_a, unit_b, pairs)   # [ED-MB-0041 Tier-2] see the latch note in resolve_engagements
     if not CASCADING_ENABLED:
-        return resolve_engagements(unit_a, unit_b, pairs, t=t, conv_scale=conv_scale,
+        return resolve_engagements(unit_a, unit_b, pairs, t=t,
                                    eng_counts=full_eng, atom_sides=full_sides,
                                    front_fixers=full_fixers)
 
@@ -1223,7 +770,7 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
                   if (id(p["atom_a"]), id(p["atom_b"])) not in resolved_keys]
         if not active:
             continue
-        result = resolve_engagements(unit_a, unit_b, active, t=t, conv_scale=conv_scale,
+        result = resolve_engagements(unit_a, unit_b, active, t=t,
                                      eng_counts=full_eng, atom_sides=full_sides,
                                      front_fixers=full_fixers)
         total_dmg_a += result["dmg_a"]
@@ -1245,175 +792,7 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
             "truncated_troops": truncated_troops, "n_groups": n_groups,
             "shocked_a": shocked_a_any, "shocked_b": shocked_b_any}
 
-# ─── VOLLEY (Phase 2 — ranged fire at distance) ──────────────────────────────
-# [canonical: mass_battle_v30.md §A.7 Phase 2 — Volley fires before Manoeuvre.
-#  PP-503: Volley pool = Power dice. Net successes − ranged DR = Size loss.
-#  ⚠ PP-503's "vs TN 6" is SUPERSEDED — TN is 7 always (ED-MB-0066, under ED-IN-0196).
-#  Damage recorded in Phase 2 but APPLIED at Phase 6 Step 1 (simultaneous with engagement).]
-
-def _atom_distance(atom_a, atom_b):
-    """Nearest-cell distance between two atoms. Chebyshev (king-move) on the integer grid; EUCLIDEAN on the
-    coordinate field (FIELD_MOVEMENT) so a diagonal approach is not counted 'free' — circular range rings
-    (movement-substrate review 06, finding 1 / migration S2). Byte-exact OFF (the Chebyshev branch)."""
-    cells_a = atom_a.cells()
-    cells_b = atom_b.cells()
-    if not cells_a or not cells_b:
-        return float('inf')
-    best = float('inf')
-    for (ra, ca) in cells_a:
-        for (rb, cb) in cells_b:
-            d = fmath.hypot(ra - rb, ca - cb) if FIELD_MOVEMENT else max(abs(ra - rb), abs(ca - cb))
-            if d < best:
-                best = d
-                if best == 0:
-                    return 0
-    return best
-
-
-def _roll_volley_pool(power_dice):
-    """Roll power_dice d10s at TN 7, floored at 0. Returns net successes.
-
-    [canonical: mass_battle_v30.md §A.1 dice engine — 1=-1, 7-9=+1, 10=+2]
-    [canonical: Jordan ruling 2026-08-25 "TN7 always. Never change TN anywhere ever." — ED-MB-0066]
-
-    Delegates to resolution.roll_pool: one die rule, one rngsource draw per die. The `power_dice <= 0`
-    guard is retained deliberately — roll_pool clamps to a 1-die minimum (PP-273), which is an
-    engagement-pool rule that volley must not inherit. The max(0, …) floor is likewise retained.
-    """
-    if power_dice <= 0:
-        return 0
-    return max(0, roll_pool(power_dice))
-
-
-def _volley_density_mult(target_unit):
-    """Missile-vulnerability of the TARGET formation: packed/deep columns catch overshoot and
-    cannot disperse, so they bleed more under volley (Carrhae/Agincourt/Crecy); a dispersed or
-    shallow line takes far fewer hits. 1.0 at the reference line density. Ranged-only path ->
-    the melee gauge never reaches it (byte-exact).
-    [bottom-up: col_grid density = troops/cell x ranks. historical anchor: massed-formation missile losses.]"""
-    if not MB_VOLLEY_DENSITY_ENABLED:
-        return 1.0
-    grid = getattr(target_unit, 'col_grid', None)
-    if not grid:
-        return 1.0
-    mean_density = sum(b.density for b in grid) / len(grid)
-    return max(MB_VOLLEY_DENSITY_FLOOR, min(MB_VOLLEY_DENSITY_CAP, mean_density / MB_VOLLEY_DENSITY_REF))
-
-def volley_phase(unit_a, unit_b):
-    """Phase 2 Volley. Each ranged atom selects nearest in-range enemy atom and fires.
-    Returns dict of total Size-loss to each side (applied simultaneously at end of turn).
-    Pool = Power; TN 7 (ED-MB-0066); ranged DR subtracts from net successes.
-    [canonical: mass_battle_v30.md §A.7 Phase 2 Volley; params/mass_combat.md §Ranged DR Table]
-    """
-    if not VOLLEY_ENABLED:
-        return {"loss_a": 0, "loss_b": 0, "shots": 0}
-
-    loss_a = loss_b = 0
-    shots = 0
-
-    def fire(shooter_atom, shooter_unit, target_unit):
-        """Pick nearest in-range target atom, roll Power vs TN, return Size loss inflicted.
-        Volley loss scales with the TARGET formation's density (_volley_density_mult)."""
-        if shooter_atom.unit_type != "ranged":
-            return 0, None, False
-        # [DG-2 §2.3/2.5, Jordan-ruled "build it now" 2026-07-08] "No volleying while yielding" --
-        # a body actively repositioning doesn't also fire, matching the existing 'kite' precedent.
-        # `yield_active` is already melee-only-gated, so this only ever fires for a ranged atom in
-        # the (currently unreachable, by construction) case its unit_type somehow flips mid-battle;
-        # kept for defence-in-depth, not because it's expected to trigger today.
-        if shooter_atom.yield_active:
-            return 0, None, False
-        # [A6, ED-MB-0067 Part A -- squad-engagement synthesis, "Missile ammunition and resupply"]
-        # Ammunition: a subunit out of volleys stops contributing missile output entirely -- there
-        # is no melee-fallback concept for a 'ranged' unit_type in this sim (confirmed by grep for a
-        # stance/profile switch keyed on ammo), so "stops firing" is the whole effect.
-        # Unit.eff_volleys (own-else-inherited-Army, mirroring eff_stamina exactly) -- NOT a per-column-block
-        # ledger: ammo tracked on a column position other units could occupy would either regenerate for free
-        # (MB_CLOSE_RANKS=1) or stop being metered (MB_CLOSE_RANKS=0) -- see percell._ColBlock's own note and
-        # Unit.volleys' own note.
-        if MB_AMMO_ENABLED and shooter_atom.eff_volleys <= 0:
-            return 0, None, False
-        target_atoms = target_unit.units
-        # E (atomized archer targeting): an archer ORDERED to a specific or weakest target fires at IT when
-        # in range, else the nearest -- so archers can be directed at a flanker / priority unit. Gated by
-        # MB_VOLLEY_TARGETING + an explicit order; default (no order) = nearest (the exact prior logic) ->
-        # byte-exact. The ORDERED portion is concentrated on the target subunit downstream (apply_to_subunit);
-        # unordered fire stays faction-spread. [canonical: longbow fire discipline, Crecy/Agincourt; §A.7.]
-        _ordered = None
-        if MB_VOLLEY_TARGETING:
-            _oti = getattr(shooter_atom, 'order_target_idx', None)
-            if _oti is not None and _oti < len(target_atoms):
-                _ordered = target_atoms[_oti]
-            elif getattr(shooter_atom, 'target_condition', None) == 'weakest':
-                _cand = [t for t in target_atoms
-                         if VOLLEY_MIN_RANGE <= _atom_distance(shooter_atom, t) <= VOLLEY_MAX_RANGE]
-                if _cand:
-                    _ordered = min(_cand, key=lambda t: sum(t.cell_troops.values()) if t.cell_troops else 0)
-        best_target = None
-        best_dist = float('inf')
-        was_ordered = False
-        if _ordered is not None and VOLLEY_MIN_RANGE <= _atom_distance(shooter_atom, _ordered) <= VOLLEY_MAX_RANGE:
-            best_target = _ordered
-            best_dist = _atom_distance(shooter_atom, _ordered)
-            was_ordered = True
-        else:
-            for t in target_atoms:
-                d = _atom_distance(shooter_atom, t)
-                if VOLLEY_MIN_RANGE <= d <= VOLLEY_MAX_RANGE and d < best_dist:
-                    best_dist = d
-                    best_target = t
-        if best_target is None:
-            return 0, None, False
-        # Pool = unit Power dice (PP-503). Discipline penalty applies (per §A.4).
-        _vdisc = shooter_atom.eff_discipline   # per-subunit volley pool (Jordan directive): shooter subunit's power + discipline
-        _vpen = 0 if _vdisc >= 5 else (1 if _vdisc >= 3 else (2 if _vdisc >= 1 else 99))  # [canonical: mass_battle_v30.md §A.4 — volley discipline penalty tiers]
-        pool = max(1, shooter_atom.eff_power - _vpen)
-        net = _roll_volley_pool(pool)
-        # DR subtracts from net successes (Ranged DR Table)
-        # [ED-MB-0041 FIX] Use the TARGET's OWN armour, not a global constant. This line previously read
-        # `max(0, net - RANGED_DR_DEFAULT)`, so a target's real `dr` never reduced incoming fire — armour
-        # had no protective effect at all in the volley phase. RANGED_DR_DEFAULT remains the fallback for
-        # a target with no own dr. [canonical: mass_battle_v30.md §A.4 Ranged DR table — DR subtracts from
-        # net successes; None 0 / Light 1 / Medium 2 / Heavy 3 vs Piercing.]
-        _tdr = getattr(best_target, 'eff_dr', None)
-        net_after_dr = max(0, net - (_tdr if _tdr is not None else RANGED_DR_DEFAULT))
-        if LANCHESTER_ENABLED:
-            # P-L Square Law: aimed fire lifts the frontage cap — every shooter engages the
-            # target area, so volley effectiveness scales with SHOOTER COUNT (toward N²-type
-            # concentration over the integral). Distinct from the frontage-capped melee linear
-            # term. [spec mb_lanchester_design.md §3b; Lanchester Square Law = ranged/aimed fire.]
-            net_after_dr = net_after_dr * K_SQUARE * shooter_atom.eff_size
-        dens = _volley_density_mult(target_unit)
-        out = net_after_dr * dens
-        # [A6] Decrement THIS shooter's own ammo on every tick it actually fires (a real target was
-        # found and a shot resolved) -- not merely eligible to. drain_volleys floors at 0.
-        if MB_AMMO_ENABLED:
-            shooter_atom.drain_volleys(1)
-        trace_event('volley', shooter=getattr(shooter_unit, 'name', '?'), d=best_dist,
-                    pool=pool, net=net, net_dr=round(net_after_dr, 2),
-                    dens=round(dens, 3), loss=round(out, 2))
-        return out, best_target, was_ordered
-
-    ordered_a = []
-    ordered_b = []
-    for atom in unit_a.units:
-        dmg, tgt, was_ordered = fire(atom, unit_a, unit_b)
-        if tgt is not None:
-            loss_b += dmg
-            shots += 1
-            if was_ordered:
-                ordered_b.append((tgt, dmg))
-    for atom in unit_b.units:
-        dmg, tgt, was_ordered = fire(atom, unit_b, unit_a)
-        if tgt is not None:
-            loss_a += dmg
-            shots += 1
-            if was_ordered:
-                ordered_a.append((tgt, dmg))
-
-    return {"loss_a": loss_a, "loss_b": loss_b, "shots": shots,
-            "ordered_a": ordered_a, "ordered_b": ordered_b}
-
+# ─── VOLLEY (Phase 2 — ranged fire at distance): `core/volley.py`, imported above (B19.10) ──
 
 # ─── WORKBENCH TRACE SNAPSHOTS (read-only; gated by tracing_on(), zero cost when tracing is off) ──
 # [tick-by-tick visualizer, Jordan directive 2026-07-01] Extends the existing observe-only trace seam
@@ -1519,11 +898,255 @@ from modules.mass_battle.battle_loop import run_battle  # the name is re-exporte
 # [ASSUMPTION: between-turn recovery constants are tuning parameters —
 #  basis: no canonical source specifies inter-turn recovery rates]
 # [canonical: params/mass_combat.md §PP-712 — "Discipline persists between battles"]
-BETWEEN_TURN_STAMINA_RECOVERY = 30  # partial rest during disengagement
+# (the stamina a lull returns is `fatigue.lull_recover` in `references/troops.yaml`, read by `between_turn_recovery` below)
 BETWEEN_TURN_MORALE_RECOVERY = 0    # morale does NOT recover between turns
 # HP does NOT recover between turns (casualties are permanent within a battle)
 # Discipline persists (canonical PP-712)
 # [canonical: designs/provincial/mass_battle_v30.md §A.4 — "Morale reset between battles"]
+
+
+def between_turn_recovery(unit):
+    """Apply between-turn state changes: THE LULL'S RECOVERY (B19.22), the one owner. `massbattle._run_and_grade` calls it on each army
+    between two bouts of a field; `systems/mass_battle/sim/multi.py` (the workbench's multi-turn loop) re-exports it, so the oracle
+    and the game run one rule (it lived there until B19.22, which `modules/` cannot import). Every
+    column block, rested or not, gains `fatigue.lull_recover` of stamina (`references/troops.yaml`), to the cap `STAMINA_MAX`; volleys are resupplied; morale recovers by
+    `BETWEEN_TURN_MORALE_RECOVERY` (0 shipped); a yielding body that has rallied returns to the line. A routed or disordered body
+    recovers nothing else. Troops are never restored (casualties are permanent within a battle).
+    The obedience clocks (`Unit._order_due`, `Unit._obey_block`) are ticks of the bout that set them and `t` restarts each bout, so the lull
+    clears both on every atom (`_order_idx` keeps the queue's place: an order held over the lull is drawn afresh next bout).
+    [canonical: params/mass_combat.md §PP-712 — discipline persists]"""
+    for atom in unit.units:
+        atom._order_due = 0
+        atom._obey_block = 0
+    if unit.routed or unit.disordered:
+        return
+    for b in (unit.col_grid or ()):   # the one stamina ledger (`_ColBlock.stamina`); None on the PER_CELL-off arm
+        b.stamina = min(float(STAMINA_MAX), b.stamina + _troop_table.fatigue()['lull_recover'])
+    for atom in unit.units:
+        # [A6, ED-MB-0067 Part A] Resupply at the between-turn lull. Per-subunit (Unit.resupply_volleys,
+        # capped at MB_VOLLEYS_START): not singled out by troop type (a melee atom's volleys count is simply never read -- see fire()'s own
+        # unit_type=='ranged' gate).
+        if MB_AMMO_ENABLED:
+            atom.resupply_volleys(MB_VOLLEYS_RESUPPLY)
+    # [ED-MB-0042 sweep] Deliberately a BARE write, not unit.set_morale. Recovery is a bounded INCREMENT,
+    # not an absolute statement about the body — and once cells own the state this pool is STALE (erosion
+    # goes to the cells and never updates it), so broadcasting it downward would RE-INFLATE damaged cells
+    # to the pool's old value. The pool is kept current here for the unseeded path, which still reads it.
+    unit.morale = min(unit.morale_start, unit.morale + BETWEEN_TURN_MORALE_RECOVERY)
+    for atom in unit.units:        # per-subunit Morale recovery (own-Morale units; inert at RECOVERY=0)
+        # [ED-MB-0058, resolving ED-MB-0046] ONE owner, both ownership kinds: `pull_morale`, the RELATIVE
+        # owner. Recovery is a bounded INCREMENT, so it must not go through `set_morale` (the ABSOLUTE writer,
+        # which sets EVERY cell to one value and would flatten per-cell morale divergence to the mean at every
+        # turn boundary). `pull_morale` caps against `eff_morale_start`, derives ONE shift from the aggregate
+        # and applies that same shift to every cell, so the body recovers by the right amount and the divergence
+        # between its cells survives. Unseeded it reduces to `min(eff_morale_start, eff_morale + R)` written to
+        # the scalar.
+        #
+        # The `or atom.cell_morale` keeps an inheriting-but-cellular body in scope; a body that is NEITHER stays
+        # out of it — the unit-pool line above is that body's recovery, and calling `pull_morale` for it would
+        # write the unit pool once per subunit and compound the increment.
+        if atom.morale is not None or atom.cell_morale:
+            atom.pull_morale(BETWEEN_TURN_MORALE_RECOVERY)
+    # [ED-MB-0024, DG-2 §2.4 RALLY exit] The between-turn boundary IS the lull (units have disengaged for
+    # the turn break -> no active engaged pair). A yielding subunit whose morale has recovered above
+    # YIELD_RALLY_MORALE_FRAC of its start reverts to normal combat/stance ("gave ground, pressure
+    # relieved, reformed"). Gated OFF -> inert. `pocketed` is cleared alongside (fresh next engagement).
+    if MB_YIELD_RALLY:
+        for atom in unit.units:
+            if atom.yielding and not atom.routed and not atom.disordered:
+                if atom.eff_morale >= YIELD_RALLY_MORALE_FRAC * atom.eff_morale_start:
+                    atom.yielding = False
+                    atom.pocketed = False
+
+
+# ─── THE STAND (B19.54, 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 1) ─────────────────────────────────────────────────
+# What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
+# sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
+FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
+Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall; `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
+STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
+
+
+def _arc_of(mod):
+    """The arc a mean octagon modifier (`_octagon_cell_mods`: 0 front, -1 flank, -2 rear) reads as: the zone bins `resolve_melee_pair` uses."""
+    return 'front' if mod > -0.5 else ('flank' if mod > -1.5 else 'rear')
+
+
+def _pole_arm(atom):
+    """Whether the unit's troop row carries a pole or pike arm (the matchup class `troop_class`); a type with no row does not."""
+    try:
+        return _troop_table.troop_class(atom.troop_type) in ('foot_pole', 'foot_pike')
+    except KeyError:
+        return False
+
+
+def _reserve_behind(unit, atom):
+    """A held reserve of its own army (the `reserve` instruction), not yet broken, behind the unit along its line of advance and within one order's reach."""
+    row, col = atom.centroid()
+    for other in unit.units:
+        if other is atom or other.routed or 'reserve' not in other.instructions:
+            continue
+        r, c = other.centroid()
+        if (r - row) * atom.advance_dir < 0 and fmath.hypot(r - row, c - col) <= ORDER_OBEY['reach']:   # [ASSUMPTION: "within reach" is the reach of one order, `ORDER_OBEY['reach']`, the one reach the field has at the stated scale; reversible: this line]
+            return True
+    return False
+
+
+def stand_draw(unit, atom, shock):
+    """`stands`, `gives_ground` or `breaks` for `atom`, a unit of the army `unit`, struck as `shock` says (26_MASS_BATTLE section 1). A roll of its
+    Discipline pool against `base` plus the `STAND['obstacle']` terms that hold, graded on `degree_from_net`: Success or better stands, Partial gives
+    ground, Failure breaks. Keyed on (the field's key, bout, tick, army, unit, kind) and purpose `stand` (A-30), so no other draw moves it. It changes
+    nothing but the trace; `stand_apply` is what a result does."""
+    terms = STAND['obstacle']
+    braced = _subunit_braced(atom, shock.tick)
+    pole = _pole_arm(atom)
+    charge = shock.kind == 'charge'
+    obstacle = terms['base']
+    if charge:
+        obstacle += shock.size   # the charge's moral shock: the matchup row's `stand` over the wall's preparedness (`_charge_size`)
+    if charge and shock.horse and not braced and not pole:
+        obstacle += terms['charged_by_horse_unbraced']
+    if charge and shock.arc == 'front' and (braced or ('hold' in atom.instructions and pole)):
+        obstacle += terms['braced_against_front_charge']
+    if shock.arc == 'flank':
+        obstacle += terms['struck_flank']
+    elif shock.arc == 'rear':
+        obstacle += terms['struck_rear']
+    if atom.eff_morale_start and atom.eff_morale < 0.5 * atom.eff_morale_start:
+        obstacle += terms['shaken']
+    if getattr(atom, 'reforming', False):   # nothing sets it yet: no state of a body says it is re-forming (troops.yaml: stand)
+        obstacle += terms['reforming']
+    if _reserve_behind(unit, atom):
+        obstacle += terms['reserve_behind']
+    slot = next(i for i, u in enumerate(unit.units) if u is atom)
+    key = _draw.H2(rngsource.get().key, f"stand|{getattr(unit, '_bout', 0)}|{shock.tick}|{unit.faction}|{unit.name}|{slot}|{shock.kind}|{shock.src}")
+    net = roll_net_continuous(pool_of(atom.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
+    trace_event('draw', tick=shock.tick, side=unit.faction, unit=getattr(atom, 'name', '?'), kind='stand', band=degree_label(net, obstacle))
+    band = degree_from_net(net, obstacle)
+    if band in (Degree.OVERWHELMING, Degree.SUCCESS):
+        return STAND_STANDS
+    return STAND_GIVES_GROUND if band is Degree.PARTIAL else STAND_BREAKS
+
+
+def stand_apply(atom, result):
+    """What a `stand_draw` result does: `breaks` takes the unit's morale to zero (the tick's rout check routs it, as any unit at zero morale),
+    `gives_ground` enters the existing `yielding` switch and marks the unit `gave_ground` (read into `PartOutcome.gave_ground`), `stands` nothing."""
+    if result == STAND_BREAKS:
+        atom.set_morale(0.0)
+    elif result == STAND_GIVES_GROUND:
+        atom.yielding = True
+        atom.gave_ground = True
+
+
+_ZONE_OF_ARC = {'front': 'GREEN', 'flank': 'YELLOW', 'rear': 'RED'}   # `_arc_of`'s names read as the octagon zones `situation_of` takes
+Charge = namedtuple('Charge', 'side atk dfd unit_atk unit_dfd arc situation row')   # a charge on its first tick; `row` None where the table has none for the pair
+
+
+def _pair_reads(p, unit_a, unit_b, t, octagon_mods):
+    """One read of the pair `p` for each unit of it as the struck one (a struck unit that routed already is not read): `(side, atk, dfd, unit_atk, unit_dfd,
+    arc, dfd_cells, atk_cells, charging)`, `side` 'a' | 'b' the attacker's, `arc` the struck unit's (`_arc_of` the mean of `octagon_mods`, `resolve_engagements`'
+    `_octagon_cell_mods`, the one owner of the arc) and `charging` whether the attacker's closing speed was above base pace with no charge latched on
+    the struck unit (the first tick of contact by a charger, once per charger and struck unit). Read BEFORE the pair's own resolution: the latch is set there."""
+    atom_a, atom_b = p["atom_a"], p["atom_b"]
+    out = []
+    for side, atk, dfd, unit_atk, unit_dfd, atk_cells, dfd_cells in (('a', atom_a, atom_b, unit_a, unit_b, p["a_cells"], p["b_cells"]),
+                                                                       ('b', atom_b, atom_a, unit_b, unit_a, p["b_cells"], p["a_cells"])):
+        if dfd.routed:
+            continue
+        mods = octagon_mods(dfd, list(set(dfd_cells)), list(set(atk_cells)))
+        arc = _arc_of(sum(mods.values()) / len(mods)) if mods else 'front'
+        closing = _momentum_speed(atk, atk_cells) - _momentum_speed(dfd, dfd_cells)
+        out.append((side, atk, dfd, unit_atk, unit_dfd, arc, dfd_cells, atk_cells,
+                    closing > FOOT_PACE and id(dfd) not in getattr(atk, '_pressing', ())))
+    return out
+
+
+def _class_of(atom):
+    """The matchup class of a unit's troop type (`troop_class`), or None for a type the troop file has no row for (it meets no matchup row)."""
+    try:
+        return _troop_table.troop_class(atom.troop_type)
+    except KeyError:
+        return None
+
+
+def charge_of(reads, t):
+    """The first-tick charge of a pair, as `Charge`, or None where neither unit charges. Its `situation` is `resolution.situation_of`'s (the zone the
+    struck unit is hit in, its brace, the momentum, both formations) and its `row` the matchup table's for the two classes in that situation (None:
+    no row, the plain contact draw). No troop's name is read: the classes are the columns'. (B19.63, MBA-06 step 2.)"""
+    for side, atk, dfd, unit_atk, unit_dfd, arc, _dfd_cells, _atk_cells, charging in reads:
+        if charging:
+            situation = situation_of(atk, dfd, _ZONE_OF_ARC[arc], t, charging)
+            a_cls, d_cls = _class_of(atk), _class_of(dfd)
+            row = _troop_table.matchup_row(a_cls, d_cls, situation) if situation and a_cls and d_cls else None
+            return Charge(side, atk, dfd, unit_atk, unit_dfd, arc, situation, row)
+    return None
+
+
+def charge_closes(charge, p, t):
+    """Whether the charge forms its contact this tick, by its matchup row's `closes` (MBA-06 step 2): `closes` (or no row) always; `draw` a will check
+    of the charging unit, its Discipline pool against the row's `close_ob` on the one sampler, graded on `degree_from_net`, keyed on (the field's key, bout,
+    tick, the pair's two slots, the charger's side) and purpose `close` (A-30): a Failure is no contact this tick and the charger HALTS (its momentum
+    is spent: the H1 refusal, horses will not gallop into the dense mass); `evades` and `refused`: no contact (the kite of an evader is its own
+    movement, `MB_KITE_*`, unchanged). The caller skips the pair on False."""
+    row = charge.row
+    if row is None or row['closes'] == 'closes':
+        return True
+    if row['closes'] == 'draw':
+        unit_a, unit_b = (charge.unit_atk, charge.unit_dfd) if charge.side == 'a' else (charge.unit_dfd, charge.unit_atk)
+        slot_a = next(i for i, u in enumerate(unit_a.units) if u is p["atom_a"])
+        slot_b = next(i for i, u in enumerate(unit_b.units) if u is p["atom_b"])
+        key = _draw.H2(rngsource.get().key, f"close|{getattr(unit_a, '_bout', 0)}|{t}|{slot_a}|{slot_b}|{charge.side.upper()}")
+        net = roll_net_continuous(pool_of(charge.atk.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
+        trace_event('draw', tick=t, side=charge.unit_atk.faction, unit=getattr(charge.atk, 'name', '?'), kind='close', band=degree_label(net, row['close_ob']))
+        if degree_from_net(net, row['close_ob']) is not Degree.FAILURE:
+            return True
+    for cell in charge.atk.cell_last_speed:
+        charge.atk.cell_last_speed[cell] = 0   # halted: the next tick's closing speed is none, and the contact is an ordinary one
+    return False
+
+
+def _first_tick(charge, p):
+    """`resolve_melee_pair`'s `first_tick` for `charge`: `(side, the row's first_tick block, the struck wall's _wall_prep)`, or None with no row."""
+    if charge is None or charge.row is None:
+        return None
+    cells = p["b_cells"] if charge.side == 'a' else p["a_cells"]
+    return charge.side, charge.row['first_tick'], _wall_prep(charge.unit_dfd, cells, charge.dfd)
+
+
+def _charge_size(charge, dfd_cells, t):
+    """The charge's moral shock on the struck unit as an obstacle in skill steps (>= 0) for `stand_draw`: `_charge_shock_sigma` (the row's `stand` over the
+    wall's preparedness) on the one ladder's step, `LEVEL_CHARGE_CAP` steps at the shock's cap `MB_CHARGE_SIGMA` (the conversion the contact draw's
+    charge level made until B19.63). 0 for a charge with no matchup row: the plain contact draw has no impact to add."""
+    if charge is None or charge.row is None or not MB_CHARGE_SIGMA:
+        return 0.0
+    return _charge_shock_sigma(charge.unit_dfd, dfd_cells, charge.row['stand'], charge.dfd, t) / MB_CHARGE_SIGMA * LEVEL_CHARGE_CAP
+
+
+def stand_sites(reads, t, charge, bout):
+    """The two contact sites of the stand draw, for the pair's `reads` (`_pair_reads`, taken BEFORE the pair's own resolution: the charge latch is set there):
+    for each unit of the pair as the struck one, a CHARGE (the first tick of contact by an enemy whose closing speed was above base pace: once per charger
+    and struck unit) draws with the arc it is struck on and the charge's moral shock (`_charge_size`, from the matchup row `charge` carries), else the first
+    tick it is in contact on a FLANK or REAR arc in a bout draws once (`bout`: the pair's first army's). A unit that broke already, or is in no
+    contact cell, draws nothing."""
+    for _side, atk, dfd, unit_atk, unit_d, arc, dfd_cells, _atk_cells, charging in reads:
+        if charging:
+            size = _charge_size(charge if charge is not None and charge.dfd is dfd else None, dfd_cells, t)
+            stand_apply(dfd, stand_draw(unit_d, dfd, Shock('charge', t, arc, is_mounted(atk.troop_type), size,
+                                                      next(i for i, u in enumerate(unit_atk.units) if u is atk))))
+            if arc != 'front':
+                dfd._stand_arc_bout = bout
+        elif arc != 'front' and getattr(dfd, '_stand_arc_bout', None) != bout:
+            dfd._stand_arc_bout = bout
+            stand_apply(dfd, stand_draw(unit_d, dfd, Shock('arc', t, arc, False)))
+
+
+def stand_fall(unit, t):
+    """The third site: the army's commander is removed from command (`unit.command <= 0`), each unit of it not yet drawn and not routed draws its stand
+    once, in place of the army-wide `set_morale(0.0)`; a unit that breaks routs, the others stand."""
+    for atom in unit.units:
+        if not atom.routed and not getattr(atom, '_stand_fell', False):
+            atom._stand_fell = True
+            stand_apply(atom, stand_draw(unit, atom, Shock('fall', t, 'front', False)))
 
 
 # ─── PURSUIT (G-11) ─────────────────────────────────────────────────────
@@ -1531,62 +1154,62 @@ BETWEEN_TURN_MORALE_RECOVERY = 0    # morale does NOT recover between turns
 # "Pursuit: Fast units only. Routing unit loses Size equal to pursuer net
 #  Offence successes (no Defence) each turn. Recall: Command Ob 2."
 # "Routing: Slow/Standard cannot fight back. Fast may rearguard at −2D Off."
-REARGUARD_PENALTY = 2  # [canonical: §A.12 — "Fast may rearguard at −2D Off"]
+# (`pursuit_damage` and `REARGUARD_PENALTY` live in `core/contact_draw.py`, imported above, B19.10)
 RECALL_OB = 2  # [canonical: §A.12 — "Recall: Command Ob 2"]
 
 
-def pursuit_damage(pursuer, routing_unit, pool_of):
-    """Fast pursuer attacks routing unit. Routing unit has no defence
-    unless it is also Fast (rearguard at -2D Off).
-    Returns HP damage dealt. `pool_of(army)` is the caller's army pool function: the module holds none of its
-    own, so the one multi-unit loop (systems/mass_battle/sim/multi.py) passes its `base_combat_pool`.
-    [canonical: designs/provincial/mass_battle_v30.md §A.12]"""
-    if pursuer.speed != "Fast":
-        return 0  # Only Fast units can pursue
-    if pursuer.routed or pursuer.disordered:
-        return 0
-    if not routing_unit.routed:
-        return 0
-
-    # [canonical: params/mass_combat.md PP-233 — Pool = min(Size,Cmd)+Cmd]
-    a_pool = pool_of(pursuer)
-    a_net = roll_pool(a_pool)
-
-    # Fast routing unit may rearguard at -2D Off
-    # [canonical: §A.12 — "Fast may rearguard at −2D Off"]
-    if routing_unit.speed == "Fast":
-        rg_pool = max(1, pool_of(routing_unit) - REARGUARD_PENALTY)
-        rg_net = roll_pool(rg_pool)
-        # Rearguard acts as partial defence — reduce pursuer net
-        a_net = max(0, a_net - max(0, rg_net))
-
-    # No defence roll for Slow/Standard routing units
-    # [canonical: §A.12 — "Slow/Standard cannot fight back"]
-
-    # Damage = net successes × (1 + Power), minus DR
-    # [canonical: params/mass_combat.md PP-233]
-    if a_net <= 0:
-        return 0
-    raw_dmg = CASUALTY_SCALE * a_net * (1 + pursuer.power)
-    dmg = max(0, raw_dmg - routing_unit.dr)
-    return dmg
+def may_pursue(atom):
+    """Who may chase the broken: a unit whose troop type the troop file marks mounted (`registry.is_mounted`),
+    or one carrying the `pursue` instruction (the `Pursue` role; light foot told to pursue do, at foot pace).
+    The one owner of the predicate; `Army.speed` is not read. `hierarchy.units.ROLE_INSTRUCTION_PRIMITIVES` names it
+    for the `pursue` keyword. (16_PESSIMIST_MB_rout_has_two_exits step 3.)"""
+    return is_mounted(atom.troop_type) or 'pursue' in getattr(atom, 'instructions', ())
 
 
 def recall_check(pursuer):
-    """General attempts to recall pursuing unit. Command Ob 2.
-    Returns True if recalled (pursuit stops).
-    [canonical: designs/provincial/mass_battle_v30.md §A.12]"""
-    net = roll_pool(pursuer.command)
-    return net >= RECALL_OB
+    """The pursuing side's commander attempts to recall a pursuing unit: his pool (`contact.command_roll`, `obey`'s pool rule on his
+    record; `COMMAND_DEFAULT` with none) against `obey.task + RECALL_OB`, recalled on Success or better. Returns True if recalled
+    (pursuit stops). [27A-5; was a pool of the side's `command` integer against Ob 2; canonical: mass_battle_v30.md §A.12]"""
+    net, obstacle = command_roll(pursuer, RECALL_OB)
+    band = degree_from_net(net, obstacle)
+    trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='recall', band=degree_label(net, obstacle))
+    return band in (Degree.OVERWHELMING, Degree.SUCCESS)
+
+
+RALLY_OB = 2  # [ASSUMPTION: the stated step stays 2, the source's former "Ob 2" carried as a step over `obey.task` -- basis: 27_MB_A section 6 states its obstacles as steps over `obey.task`]
+
+
+def _rally_armour_step(army):
+    """`s`: the men-weighted armour step of the routed side's parts, `sum(men x rally_step_of(troop type)) / sum(men)` rounded to the nearest whole step,
+    halves up [ASSUMPTION: an obstacle is whole steps on the one ladder; the source says "a step ... weighted by men"]. 0 for a side with no men."""
+    men = sum(a.troop_count for a in army.units)
+    if men <= 0:
+        return 0
+    return math.floor(sum(a.troop_count * _troop_table.rally_step_of(a.troop_type) for a in army.units) / men + 0.5)
+
+
+def rally_roll(army, tick):
+    """The routed side's commander rolls to rally it at the field's end (16_PESSIMIST_MB_rout_has_two_exits step 1): his pool (`contact.command_roll`) against
+    `obey.task + RALLY_OB + s`, `s` the men-weighted armour step (`_rally_armour_step`: unarmoured foot rally more readily than heavy, mounted less),
+    on the keyed draw of the field, the tick and the side alone (A-30), so no other draw moves it. Returns the `Degree` band (`degree_from_net`) and traces
+    it, or None when the commander is out (`army.command <= 0`): that side does not roll. It applies nothing: Success or better is a rallied side, Partial
+    withdraws in order (pursued at `REARGUARD_PENALTY`), Failure runs; the end of `run_battle` applies it."""
+    if army.command <= 0:
+        return None
+    key = _draw.H2(rngsource.get().key, f"rally|{tick}|{army.faction}")
+    net, obstacle = command_roll(army, RALLY_OB + _rally_armour_step(army), rng=_draw.seeded(key))
+    trace_event('draw', tick=tick, side=army.faction, unit=getattr(army, 'name', '?'), kind='rally', band=degree_label(net, obstacle))
+    return degree_from_net(net, obstacle)
 
 
 def feigned_retreat_recognized(pursuer):
-    """Pursuing-side general rolls Command d10s vs Ob 2 to RECOGNISE a Feigned Retreat as a feint.
-    Returns True if recognised — the feint has no effect and pursuit proceeds normally.
-    [canonical: mass_battle_v30.md §A.12 Clarification — "d10s equal to the opposing general's
-     Command against Ob 2 to recognise the Feigned Retreat as a feint"]"""
-    net = roll_pool(pursuer.command)
-    return net >= FEIGNED_RECOGNIZE_OB
+    """The pursuing side's commander rolls to RECOGNISE a Feigned Retreat as a feint: his pool (`contact.command_roll`) against
+    `obey.task + FEIGNED_RECOGNIZE_OB`, recognised on Success or better. Returns True if recognised: the feint has no effect and
+    pursuit proceeds normally. [27A-5; was a pool of the side's `command` integer against Ob 2; canonical: mass_battle_v30.md §A.12 Clarification]"""
+    net, obstacle = command_roll(pursuer, FEIGNED_RECOGNIZE_OB)
+    band = degree_from_net(net, obstacle)
+    trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='feint', band=degree_label(net, obstacle))
+    return band in (Degree.OVERWHELMING, Degree.SUCCESS)
 
 
 def feigned_retreat_check(pursuer):
@@ -1595,6 +1218,7 @@ def feigned_retreat_check(pursuer):
     [canonical: PP-256 / mass_combat.md §PP-256 — pursuing-side Discipline check Ob 1; hold
      P~87% at Discipline 4, ~40% at Discipline 1]"""
     net = roll_pool(pursuer.discipline)
+    trace_event('draw', tick=None, side=getattr(pursuer, 'faction', '?'), unit=getattr(pursuer, 'name', '?'), kind='feint', band=degree_label(net, FEIGNED_RETREAT_OB))
     return net >= FEIGNED_RETREAT_OB
 
 
@@ -1616,6 +1240,77 @@ def resolve_feigned_retreat(pursuer, feigning_unit):
     if not held:
         pursuer.overextended = True
     return {'recognized': False, 'overextended': not held}
+
+
+RALLIED_MORALE = 1   # [ASSUMPTION: "one step above zero" is the smallest whole step of the morale scale, not the side's start -- basis: 16_PESSIMIST_MB_rout_has_two_exits step 1 ("not to its start"); reversible: this value]
+
+
+def rout_exits(unit_a, unit_b, tick):
+    """THE ROUT'S TWO EXITS, once, at the end of `run_battle`, when exactly one side is routed (16_PESSIMIST_MB_rout_has_two_exits). Neither routed, or
+    both, or a routed army with no men left (`size` 0, destroyed): nothing runs. Otherwise, in this order:
+      1. RALLY: the routed side's commander's draw (`rally_roll`). Success or better: the side is `rallied` -- its `routed` clears (army and units),
+         its morale is `RALLIED_MORALE`, and it is not pursued. Partial: it withdraws in order and is pursued at the rearguard penalty
+         (`rearguard=True`). Failure, or no commander to roll: it runs, and is pursued as it stands.
+      2. PURSUIT, unless rallied: the winning army's units in order, each that `may_pursue` and is neither routed nor disordered rolls
+         `pursuit_damage` on its own key; the men it fells come off the routed army's hp and cells (`distribute_casualties`), and off each unit's
+         `pursuit_lost`. A feint the routed side declared is resolved first (`resolve_feigned_retreat`, reached here for the first time); a
+         pursuer that fails it is `overextended`. No recall is rolled: no standing order says "do not pursue" (`recall_check` waits for one).
+    Returns `(men of A lost to pursuit, men of B lost to pursuit)`. `tick` is the tick the field ended on, in the draws' keys (A-30)."""
+    if unit_a.routed == unit_b.routed:
+        return 0.0, 0.0
+    routed, winner = (unit_a, unit_b) if unit_a.routed else (unit_b, unit_a)
+    if routed.size <= 0:
+        return 0.0, 0.0
+    band = rally_roll(routed, tick)
+    if band in (Degree.OVERWHELMING, Degree.SUCCESS):
+        routed.rallied = True
+        routed.routed = False
+        routed.set_morale(RALLIED_MORALE)
+        for atom in routed.units:
+            atom.routed = False
+            if atom.morale is not None:
+                atom.set_morale(RALLIED_MORALE)
+        return 0.0, 0.0
+    lost = 0.0
+    chasers = [a for a in winner.units if not a.routed and not a.disordered and may_pursue(a)]
+    if chasers and not winner.routed and not winner.disordered:
+        resolve_feigned_retreat(winner, routed)
+        for atom in chasers:
+            if routed.hp <= 0:
+                break
+            dmg = pursuit_damage(winner, atom, routed, rearguard=band is Degree.PARTIAL, tick=tick)
+            if dmg <= 0:
+                continue
+            before = {id(a): a.cur_troops for a in routed.units}
+            hp_before = routed.hp
+            routed.hp = max(0, routed.hp - dmg)
+            attribute_hp_loss(routed, hp_before, routed.hp, 'pursuit', t=tick)
+            distribute_casualties(routed, dmg, [])
+            routed.recalc_size()
+            for a in routed.units:
+                a.pursuit_lost += max(0.0, before[id(a)] - a.cur_troops)
+            lost += hp_before - routed.hp
+    return (lost, 0.0) if routed is unit_a else (0.0, lost)
+
+
+def captured_exits(unit_a, unit_b, chasing, tick):
+    """THE CAPTURED, once, at the end of `run_battle` after `rout_exits` (B19.60, 26_MASS_BATTLE section 4): for each unit of either army the other's chase felled men of
+    since the last such draw (`pursuit_lost` above what it had seen), `captured_share` of those men are taken alive, and the unit's `captured_men` takes
+    them (`massbattle` reads it into `PartOutcome.captured`). Per pursued unit, the pursuer being the one that chased it inside the bout (`chasing`'s entry for it) or,
+    for the rout's chase, the army's first unit that `may_pursue` and stands; no such pursuer, no draw. Behind `STAND['arm']`: at `off` nothing runs and
+    nothing is captured. The men felled stay in `pursuit_lost`; the captured among them still leave the loser's body (custody is not wired), and the count rides the band's Event."""
+    if STAND['arm'] != 'on':
+        return
+    for routed, winner in ((unit_a, unit_b), (unit_b, unit_a)):
+        for atom in routed.units:
+            fresh = atom.pursuit_lost - getattr(atom, '_captured_seen', 0.0)
+            if fresh <= 0:
+                continue
+            atom._captured_seen = atom.pursuit_lost
+            pursuers = [e[0] for e in chasing.values() if e[1] is atom] or [a for a in winner.units if may_pursue(a)]
+            lead = next((a for a in pursuers if not a.routed and not a.disordered), None)
+            if lead is not None:
+                atom.captured_men += fresh * captured_share(winner, lead, routed, atom, tick)
 
 
 # ─── MULTI-UNIT BATTLE ORCHESTRATOR (D-3, D-5) ──────────────────────────
@@ -1643,4 +1338,4 @@ def discipline_check_cascade(unit):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['_subunit_depth', '_stamina_pool_penalty', 'stamina_check', 'morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'derive_command', 'command_base_pool', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', '_lanchester_strength', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', '_roll_volley_pool', 'volley_phase', 'run_battle', 'BETWEEN_TURN_STAMINA_RECOVERY', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'recall_check', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_apply', 'recall_check', 'rally_roll', 'rout_exits', 'captured_exits', 'RALLIED_MORALE', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
