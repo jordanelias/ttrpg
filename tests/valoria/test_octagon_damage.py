@@ -43,6 +43,9 @@ def _load_mb(**overrides):
     cfg.update({k: v in (True, 1, '1') for k, v in overrides.items()})
     variant.install(dataclasses.replace(variant.DEFAULT, **cfg))
     import modules.mass_battle.config as C
+    # The stand draw makes a rear-struck unit give ground and posture 0.5 cancels the 2x: pinned off so the arms are one experiment.
+    # `STAND` is a fresh dict of the variant's own config (`troop_types.table.stand`), dropped by `variant.restore()`: nothing leaks.
+    C.STAND['arm'] = 'off'
     import modules.mass_battle.hierarchy.units as U
     U.FIELD_MOVEMENT = False
     import modules.mass_battle.orchestration as orch

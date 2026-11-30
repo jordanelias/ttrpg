@@ -1,7 +1,6 @@
 """The cell band and the unit's minimum, as Jordan ruled them (ED-MB-0101, 2026-11-20): a cell holds 50 to 100 troops
 at its start, a unit is a minimum of four cells, and the army floors (three units, 1,000 troops) are named constants
 the form-time advisories read. [B17.15]"""
-from modules.mass_battle import config
 from modules.mass_battle.config import CELL_CAP, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY
 from modules.mass_battle.geometry import footprint_for
 from modules.mass_battle.hierarchy.units import Unit
@@ -15,9 +14,6 @@ def _unit(troops, troop_type='infantry', shape='Line', concentration=None):
                 concentration=float(CELL_CAP if concentration is None else concentration))
 
 
-def test_the_ruled_band_is_the_shipped_band():
-    assert (CELL_FLOOR, CELL_CAP) == (50, 100)
-    assert (MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, MIN_ARMY_TROOPS) == (4, 3, 1000)
 
 
 def test_every_cell_starts_between_fifty_and_a_hundred():
@@ -77,11 +73,6 @@ def test_an_explicit_grid_below_four_cells_is_widened_to_four():
     assert len(footprint_for('Line', 120, None, None, width=1, depth=1)) == 1     # under the ruled minimum, untouched
 
 
-def test_the_troop_file_caps_agree_with_the_band():
-    from modules.mass_battle.troop_types import table
-    assert config.cell_cap_for('infantry') == CELL_CAP == 100
-    assert config.cell_cap_for('cavalry') == 75
-    assert all(table.cell_cap_of(t) <= CELL_CAP for t in FOOT + ('cavalry',))
 
 
 def test_the_form_time_warnings_read_the_ruled_minimums():

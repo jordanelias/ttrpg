@@ -70,26 +70,33 @@ def _band(p, n=N):
     return 2.0 * math.sqrt(max(p * (1.0 - p), 0.25 / n) * 2.0 / n)
 
 
-# (width, depth, men, parts, the block's width x depth): three files by two deep, one file each; three cells in one row, one cell each;
-# six files by one row, two cells each. The block facing it holds the same men, deeper.
-FOOTPRINTS = ((3, 2, 600, 3, (2, 3)), (3, 1, 300, 3, (1, 3)), (6, 1, 600, 3, (3, 2)))
+# (width, depth, men, parts): six files by two deep, two files each; twelve files in one row, four cells each; nine files by two deep, three
+# files each. The block facing it is the same footprint and men (a deeper block of the same cells beats a shallow line every field, which leaves
+# the one-body row at 0 and its band at the floor). EVERY footprint is 100 men a cell and every split body keeps at least `MIN_CELLS_PER_UNIT`
+# cells, so the split is the same cells at the same men grouped into more bodies: a body under four cells is deepened by `footprint_for` (3x2
+# of 600 men was one body of 6 cells; its thirds, 1x2 of 200, four cells of 50), and the two arms then fought on different cells.
+FOOTPRINTS = ((6, 2, 1200, 3), (12, 1, 1200, 3), (9, 2, 1800, 3))
 
 
 @pytest.mark.parametrize('role', ['attacker', 'defender'])
 def test_partition_same_cells_inside_sampling_band(role):
-    """Row 1: one body against a block, and the same cells as three bodies, on three footprints, as attacker and as defender: every
+    """Row 1: one body against a block of the same cells and men, and the same cells as three bodies, on three footprints, as attacker and as defender: every
     split row's share of wins within the sampling band of its one-body row. Falsifier: any split row outside its band ("row 1 on the
     block footprint ... rests on edit 4 alone")."""
     checked, rows = 0, []
-    for width, depth, men, parts, (bw, bd) in FOOTPRINTS:
-        col, bcol = 12, 12 + (width - bw) // 2
+    for width, depth, men, parts in FOOTPRINTS:
+        col = 12
         wins = {}
         for k in (1, parts):
             won = 0
+            cells = [(len(u.cell_troops), sum(u.cell_troops.values()) / len(u.cell_troops))
+                     for u in _split(A_ROW, col, 1, width, depth, men, k)]
+            assert sum(n for n, _ in cells) == width * depth and all(m == men / (width * depth) for _, m in cells), \
+                (width, depth, k, cells)     # the arms are the same cells at the same men a cell
             for seed in range(N):
                 ours = lambda k=k: _split(A_ROW if role == 'attacker' else B_ROW, col, 1 if role == 'attacker' else -1,
                                           width, depth, men, k)
-                block = lambda: [_body(B_ROW if role == 'attacker' else A_ROW, bcol, -1 if role == 'attacker' else 1, bw, bd, men)]
+                block = lambda: [_body(B_ROW if role == 'attacker' else A_ROW, col, -1 if role == 'attacker' else 1, width, depth, men)]
                 build_a, build_b = (ours, block) if role == 'attacker' else (block, ours)
                 winner, _ua, _ub = _fight(build_a, build_b, seed, f'p1|{role}|{width}x{depth}|{k}')
                 won += winner == ('A' if role == 'attacker' else 'B')

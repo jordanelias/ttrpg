@@ -52,7 +52,11 @@ def test_safe_fields_allow_stance_and_yielding():
     Order(trigger='enemy_range:5', behavior={'yielding': True})
 
 
-def test_conditional_withdraw_fires_when_enemy_closes():
+def test_conditional_withdraw_fires_when_enemy_closes(monkeypatch):
+    # The order fires (idx 1, stance retreat); the lull's rally (`between_turn_recovery`, MB_YIELD_RALLY) then clears `yielding`
+    # as it does any yielding unit above the rally fraction. The rally has its own tests (test_dg2_yield_residuals), so it is off here.
+    import modules.mass_battle.orchestration as orch
+    monkeypatch.setattr(orch, 'MB_YIELD_RALLY', False)
     ua = _adv_then_withdraw('A', 5)
     ub = _plain('B', 'aggressive')
     su = ua.units[0]

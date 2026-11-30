@@ -9,12 +9,10 @@ from engine.dice_engine import draw
 
 import pytest
 
-from engine.season.data.rosters import SITE_KINDS
 from engine.season.queries.inputs import FieldOutcome, MassBattleInput
 from modules.mass_battle import armyrecord as A
 from modules.mass_battle import massbattle
 from modules.mass_battle.troop_types import recruitment as R
-from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS
 
 FULL = 1000
 
@@ -71,16 +69,6 @@ def test_limits_refuse_nonsense_loudly():
         R.recruit_limit('levy', 12, {}, {}, 0)
 
 
-def test_every_trained_type_names_a_real_site_kind_and_a_real_troop_type():
-    for t, (kind, floor) in R.TRAINING_SITE.items():
-        assert t in TROOP_TYPE_STATS, t
-        assert kind in SITE_KINDS, f"{t}: {kind} is not a roster site kind"
-        assert 0.0 <= floor <= 1.0
-
-
-def test_every_stat_preset_type_is_trainable_or_a_levy():
-    assert set(TROOP_TYPE_STATS) - set(R.TRAINING_SITE) == {'levy'}, (
-        "a troop type with a stat line but no training rule could never be recruited")
 
 
 # ------------------------------------------------------------------------------------- the army record

@@ -110,7 +110,7 @@ def _new_rows(w, pid, before: dict) -> set:
     return set((after - Counter(tuple(r) for r in before[pid])).elements())
 
 
-def test_a_lost_field_writes_casualties_and_stance_on_the_attacker_only():
+def test_a_lost_field_writes_casualties_and_stance_on_the_attacker_only(monkeypatch):
     """`p_npc_033`/`p_npc_035` (Crown, 2) march on `set_s_036` (Church of Solmund, 6 defenders)
     and lose. The attacker's own army takes the casualties; the six defenders are untouched --
     the falsifying check for claim 2 above, on a real fight rather than a hand-built degree.
@@ -123,7 +123,10 @@ def test_a_lost_field_writes_casualties_and_stance_on_the_attacker_only():
     the two ternaries (`winner_faction = attacker_faction if attacker_lost else ...`, backwards),
     landing the grudge on the LOSER's own faction and the morale hit on the WINNER -- and this
     test, at the shared default, could not see it. Distinct weights make the two rows
-    distinguishable by VALUE, not merely by presence."""
+    distinguishable by VALUE, not merely by presence.
+
+    The lost field is PLANTED (`_patch_lost`): this observes the fold of a lost field, not the draw of a 3-v-10 one."""
+    _patch_lost(monkeypatch)
     w = _contested(build_realm(0))
     w.fixtures = w.fixtures.sweep("field_grudge_weight", 3)
     attackers = world_q.mustered(w, "set_s_014", "fac_valorsmark")
@@ -312,7 +315,7 @@ def test_declared_is_no_change_and_unopposed_changes_only_with_claimants_in_the_
     assert eff(w, home, with_claimants) is G.NO_CHANGE
 
 
-def test_the_total_casualty_model_zeroes_the_losing_side():
+def test_the_total_casualty_model_zeroes_the_losing_side(monkeypatch):
     """`field_casualty_model = "total"` -- the control, re-running "losing costs everything"
     deliberately (`wound_harm_model`'s own precedent).
 
@@ -320,6 +323,7 @@ def test_the_total_casualty_model_zeroes_the_losing_side():
     (`/code-review` finding): the first writing of `total` left a living person recorded at body
     0, a state `_eff_kill` never produces. The person is gone from `w.persons`, not merely
     zeroed."""
+    _patch_lost(monkeypatch)
     w = _contested(build_realm(0))
     w.fixtures = w.fixtures.sweep("field_casualty_model", "total")
     attackers = world_q.mustered(w, "set_s_014", "fac_valorsmark")
@@ -333,7 +337,7 @@ def test_the_total_casualty_model_zeroes_the_losing_side():
         assert pid not in w.persons, f"{pid} still recorded, at body 0, instead of removed"
 
 
-def test_the_none_casualty_model_writes_stance_only():
+def test_the_none_casualty_model_writes_stance_only(monkeypatch):
     """`field_casualty_model = "none"` -- the second control, isolating the write from the band:
     the stance rows still land (the band selected a write set that includes them), the body
     does not move at all.
@@ -344,6 +348,7 @@ def test_the_none_casualty_model_writes_stance_only():
     two SPECIFIC new rows against a before/after snapshot, on `wound_harm_model`'s own precedent
     for isolating "the write happened" from "the value moved", is the falsifying version
     (`/code-review` finding on the M4 diff)."""
+    _patch_lost(monkeypatch)
     w = _contested(build_realm(0))
     w.fixtures = w.fixtures.sweep("field_casualty_model", "none")
     attackers = world_q.mustered(w, "set_s_014", "fac_valorsmark")
@@ -366,7 +371,7 @@ def test_the_none_casualty_model_writes_stance_only():
         }, f"{pid} gained {after_new}, not exactly the grudge/morale pair, under the `none` model"
 
 
-def test_a_real_chooser_forms_and_folds_a_march_that_reaches_a_real_field_battle():
+def test_a_real_chooser_forms_and_folds_a_march_that_reaches_a_real_field_battle(monkeypatch):
     """PLAN POSITION `28-ii` (M6, SUCCESSOR GOLDENS) -- THE GATE THIS SESSION WAS BUILT TO CLOSE:
     *"a battle executing from a real, chooser-formed decision"* (the retirement plan's own §6,
     `CLAUDE.md` §0.1 pt 3 row 4 -- a claim that a mechanism works must show the run, not the code
@@ -387,7 +392,11 @@ def test_a_real_chooser_forms_and_folds_a_march_that_reaches_a_real_field_battle
     `places_named` / `larders_in_purview`), never on a plain referent. The constructed Question
     therefore carries the settlement as a `Rung` pair, `test_migrate_capacity.py`'s shape; the stamp
     itself is `test_referent_class_stamps.py::test_rem27_*`'s.
+
+    The field the act reaches is PLANTED lost (`_patch_lost`): the claim is that a chooser-formed act reaches the seam and folds a
+    field, which the planted outcome does not touch; the draw of a 3-v-10 field is not what this observes.
     """
+    _patch_lost(monkeypatch)
     w = _contested(build_realm(0))
     p = w.persons["p_npc_033"]
     q = Question("q:28ii_chooser_march", "need", ("set_s_036",), classes=(("set_s_036", "Rung"),))
@@ -476,6 +485,7 @@ def test_a_real_fold_reads_the_targets_fortification_on_the_battle_path(monkeypa
         return real(w_, rung_id)
 
     monkeypatch.setattr(world_q, "fortification_of", counting)
+    _patch_lost(monkeypatch)
     w = _contested(build_realm(0))
     events = _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"), contest_max_depth=2)
     assert ("field.lost", "Lost") in [(e.kind, e.degree) for e in events], "no field was fought"
@@ -502,6 +512,16 @@ def _patch_won(monkeypatch, defender_pct=0.5):
     # `**_`: since v9 IN-52 the adapter also hands the entry each side's fielded troops
     # (`troops_a`/`troops_b`, the levy-to-field feed); this patched field does not read them.
     entry = SimpleNamespace(fn=lambda inp, rng, **_: field_outcome(1.0, defender_pct, defender_out=True))
+    monkeypatch.setattr(MB, "entry_for", lambda prize, module: (entry, None))
+
+
+def _patch_lost(monkeypatch, attacker_pct=0.4):
+    """`_patch_won`'s twin: the mass-battle module entry patched to report the ATTACKER routed with `attacker_pct` of its men left and the
+    defender whole, so `field_degree` grades `Lost` and `_eff_march` reads a real band. A test that asks for a LOST field to fold observes
+    the fold of one, not the draw: at the shipped fixtures a 3-v-10 weight field is provisioned and fought (troops 6 v 8, nearly even),
+    and the stream decides between Drawn, Lost and a zero-casualty rout."""
+    from engine.season.seam.wrappers import mass_battle as MB
+    entry = SimpleNamespace(fn=lambda inp, rng, **_: field_outcome(attacker_pct, 1.0, attacker_out=True))
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (entry, None))
 
 
@@ -651,10 +671,11 @@ def test_in13_exit_i_a_won_never_moves_a_claimant_the_muster_basis_would_refuse(
     assert world_q.mustered(w, "set_s_036", CROWN) == attackers
 
 
-def test_in13_exit_i_lost_leaves_the_claimants_at_their_origin_r7():
+def test_in13_exit_i_lost_leaves_the_claimants_at_their_origin_r7(monkeypatch):
     """EXIT (i), the `Lost` arm, PINNING #453 R-7 [ASSUMPTION; medium; Jordan to correct; revert:
     Jordan states that a routed army arrives, and this arm is re-pinned]: a real `field.lost` at
     `set_s_036` leaves `mustered(w, set_s_014, fac_valorsmark)` equal to the claimants, and nobody arrives."""
+    _patch_lost(monkeypatch)
     w = _no_resident_crown(_contested(build_realm(0)))
     attackers = world_q.mustered(w, "set_s_014", CROWN)
     events = _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))
@@ -1172,6 +1193,7 @@ def test_in13_exit_vii_an_opposed_won_removes_no_defender_and_the_seizure_is_adm
     faction be mustered there. CONTROL, one change (a `Lost` instead, unpatched): the army stays home,
     and the same seizure is refused."""
     assert build_realm(0).fixtures.get("field_casualty_model") == "scaled_by_degree"
+    _patch_lost(monkeypatch)
     ctrl = _no_resident_crown(_contested(build_realm(0)))
     lost = [e.kind for e in _fold_one(ctrl, _march_act("p_npc_033", "set_s_036", "off_spymaster"))]
     assert "field.lost" in lost, lost
@@ -1275,6 +1297,8 @@ def _witnessed_field(monkeypatch, won):
     `epistemic._ch_co_located`)."""
     if won:
         _patch_won(monkeypatch)
+    else:
+        _patch_lost(monkeypatch)
     kind, where = ("field.won", "set_s_036") if won else ("field.lost", "b_s_014_barracks")
     w = _contested(build_realm(0))
     wid = _plant_witness(w, kind, where)

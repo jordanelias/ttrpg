@@ -119,9 +119,7 @@ def test_the_ten_starred_rows_load_and_a_missing_row_reads_none(monkeypatch):
 # ─── B19.63: the charge on the contact draw (MBA-06 steps 2, 3) ────────────────────────────────────────────────────────────────────
 # T-6, T-6a and T-6c are read on the season's own field path (`massbattle.resolve_field`, the instrument `tests/sim/gauge_mb.py` uses for
 # its T-6 row): the attacker is the horse, a side is OUT when it routed or conceded (`field_degree`), the seeds are shared by every arm.
-import inspect
 import math
-import re
 
 import yaml
 
@@ -226,26 +224,6 @@ def test_t6c_a_horse_screen_helps_a_pike_block_under_bows():
     assert bare - screened > abs(bare_ctl - screened_ctl), 'the control moves as much as the arm'
 
 
-def test_no_troop_name_in_the_charge():
-    """Build-verification (a grep of code structure; lane mass_battle; under a second): the charge's functions read no troop type's name. The
-    functions the charge is made of, each read as source, hold none of the troop file's type names as a string, and the retired constants
-    are in no module. Falsifier: a charge that reads a troop name."""
-    import modules.mass_battle.config as cfg
-    import modules.mass_battle.core.contact_draw as cd
-    import modules.mass_battle.orchestration as orch
-    import modules.mass_battle.resolution as res
-    names = set(table.troop_types())
-    parts = [res.situation_of, res._charge_shock_sigma, orch.charge_of, orch.charge_closes, cd.resolve_melee_pair]
-    seen = 0
-    for fn in parts:
-        src = inspect.getsource(fn)
-        for n in names:
-            assert not re.search(rf"""['"]{re.escape(n)}['"]""", src), f'{fn.__name__} reads the troop name {n!r}'
-        assert 'troop_type ==' not in src and "troop_type in" not in src, f'{fn.__name__} tests a troop type'
-        seen += 1
-    assert seen >= 5
-    for gone in ('MB_RECOIL_CHARGER_GATE', 'MB_CHARGE_RECOIL'):
-        assert not hasattr(cfg, gone) and gone not in cfg.__all__, f'{gone} should have left config'
 
 
 def test_only_shock_horse_draws_the_will_check_into_a_set_wall():

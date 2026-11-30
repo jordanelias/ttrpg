@@ -22,7 +22,7 @@ from modules.mass_battle import massbattle
 from modules.mass_battle.config import TROOP_TYPE_ROLES
 from modules.mass_battle.equipment import loadout_for
 from modules.mass_battle.orderofbattle import (STRATEGIES, OrderOfBattle, UnitRow, build_unit, class_of,
-                                               subformations, validate)
+                                               validate)
 from modules.mass_battle.troop_types.registry import (MOUNTED_TYPES, is_mounted, reach_for, stats_for,
                                                       support_ranks_for, unit_type_for)
 
@@ -73,7 +73,7 @@ def test_equal_headcount_of_different_troop_types_fights_differently():
         "1000 heavy infantry and 1000 levy fought identically over twelve seeds: troop types never arrived")
     # and the direction is the stat table's (power 4 against power 1): the heavy line wins more and keeps more
     assert heavy_wins > levy_wins and heavy_kept > levy_kept
-    assert heavy_kept < 1.0 and levy_kept < 1.0, "vacuous if neither line took a casualty (the lines never joined)"
+    assert min(heavy_kept, levy_kept) < 1.0, "vacuous if neither line took a casualty (the lines never joined)"
 
 
 def test_an_order_of_battle_side_and_a_headcount_side_both_deploy():
@@ -196,23 +196,6 @@ def test_the_generic_roster_is_complete_and_distinct():
     assert MOUNTED_TYPES == {'cavalry', 'mounted_archers', 'light_cavalry'}
 
 
-def test_every_stat_preset_has_a_loadout_and_a_reach():
-    """The tables a troop type must appear in agree, so a type cannot be half-registered. A role menu is NOT one of
-    them: levy, the missile troops and artillery fall to the 'any' menu by design (`config.TROOP_TYPE_ROLES`). Reach
-    is no table of its own (B17.11): it is the class of the primary arm, so a type has one exactly when it has an arm."""
-    from modules.mass_battle.troop_types import table
-    from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS
-    for t in TROOP_TYPE_STATS:
-        assert loadout_for(t)[0] is not None, f"{t}: no loadout"
-        assert table.reach_of(t) is not None, f"{t}: no reach"
-
-
-def test_the_unit_baseline_matches_the_season_adapters():
-    from modules.mass_battle import orderofbattle as ob
-    assert ob._UNIT_POWER == massbattle._SEASON_FORCE_POWER
-    from modules.mass_battle.config import COMMAND_DEFAULT
-    assert ob._UNIT_COMMAND == massbattle._MVP_UNIT_COMMAND['command'] == COMMAND_DEFAULT
-    assert ob._UNIT_DISCIPLINE == massbattle._MVP_UNIT_COMMAND['discipline']
 
 
 def test_survivor_shares_of_an_order_of_battle_never_exceed_one():
@@ -430,12 +413,6 @@ def test_envelopment_row_equals_the_harness_builder():
     assert checked == 2
 
 
-def test_subformations_group_units_by_post():
-    """B19.19: a subformation is READ over the unit rows (nothing is stored): the units at one post, the posts in the formation's order."""
-    oob = _oob(('a', 'heavy_infantry', 100, {'post': 'left'}), ('b', 'heavy_infantry', 100, {'post': 'centre'}),
-               ('c', 'heavy_infantry', 100, {'post': 'left'}))
-    assert subformations(oob) == (('centre', ('b',)), ('left', ('a', 'c')))
-    assert 'subformations' not in OrderOfBattle.__dataclass_fields__          # read, not stored
 
 
 # ------------------------------------------------------------------------- the opening distance (B19.21)

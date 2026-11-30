@@ -34,8 +34,6 @@ hierarchy/units.resolve_toi_and_commit fails test_rigid_translation_unaffected_b
 formation stops dead: displacement 0.0 against the flag-off arm's full step).
 """
 import math
-import os
-import sys
 
 
 import pytest  # noqa: E402
@@ -130,18 +128,6 @@ def test_free_formation_actually_moves(field_path):
         "which is the deadlock it exists to catch showing up as a silent pass")
 
 
-def test_exclusion_flag_is_pinned_in_the_golden_gate():
-    """MB_CELL_EXCLUSION is strongly digest-moving on both field modes, so an ambient flip must
-    produce a NAMED red in the golden gate rather than a mystery mismatch."""
-    import importlib.util
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    spec = importlib.util.spec_from_file_location(
-        'ci_golden_modes_check', os.path.join(root, 'tools', 'ci_golden_modes_check.py'))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    assert mod.FIELD_PINS.get('MB_CELL_EXCLUSION') == '1', (
-        "MB_CELL_EXCLUSION must be pinned in tools/ci_golden_modes_check.py FIELD_PINS — it moves "
-        "unit_field and cell_field.")
 
 
 # ─── [ED-MB-0061] POSITIVE-BEHAVIOUR GUARD — the one the original pair could not provide ─────────

@@ -88,8 +88,10 @@ def test_entry_stamina_half_loses_more(monkeypatch):
     thing that differs. `lost` is the attacker ending below the defender's share. The gap must clear twice the standard error of the
     difference of two shares of 100, and the loop asserts it fought every seed."""
     import dataclasses
+    import modules.mass_battle.config
     import modules.mass_battle.orchestration as orch
     monkeypatch.setattr(orch, "MB_FRICTION", False)
+    monkeypatch.setitem(modules.mass_battle.config.STAND, 'arm', 'off')   # the stand coin of a struck column would swamp the stamina signal
     n, tired, fresh, checked = 100, 0, 0, 0
     for seed in range(n):
         for entry, is_tired in (((0.5, 1.0), True), ((1.0, 1.0), False)):
@@ -157,13 +159,15 @@ def draw_seeded(seed):
     return draw.seeded(draw.H2("test_mass_battle_entry_stamina_b1913", seed))
 
 
-def test_a_flank_contact_drains_faster_than_a_frontal_one():
+def test_a_flank_contact_drains_faster_than_a_frontal_one(monkeypatch):
     """Two equal columns struck by the one attacker, one front (`arc_d` 1.0) and one on the flank (`arc_d` 1.5): after six ticks the
     flank column's stamina share is lower (the drain is scaled by `exposure_d / EXPOSURE_BASE`, MBA §1.4). Control, on the same runs:
     the frontal contact is at `exposure_d = EXPOSURE_BASE` (no posture, arc 1, no crowding, no cover) and drains exactly the
     `MB_STAMINA_DRAIN` it drained before the edit."""
+    import modules.mass_battle.config
     from modules.mass_battle.config import MB_DEPTH_ROTATE, MB_STAMINA_DRAIN
     from modules.mass_battle.core.contact_draw import EXPOSURE_BASE
+    monkeypatch.setitem(modules.mass_battle.config.STAND, 'arm', 'off')   # a flank-struck column gives ground; the coin flips would swamp the drain
     checked = 0
     for seed in range(100):
         front, e_front, ub_front = _tired_after_six_ticks((-1.0, 0.0), seed)

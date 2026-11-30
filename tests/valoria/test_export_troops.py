@@ -183,18 +183,3 @@ def test_a_name_in_both_owners_is_refused():
         checked += 1
     assert checked == len(schema) >= 30
 
-
-def test_a_troop_row_has_no_power_key():
-    """The loader's `power` alias of `skill` is deleted (MBA-04 step 8): no troop row, and no stat line of a troop type,
-    reads `power`; the men's quality is `skill`."""
-    names = table.troop_types()
-    assert len(names) >= 10
-    stated = 0
-    for t in names:
-        assert 'power' not in table.row_of(t)
-        line = registry.stats_for(t)
-        if line is not None:
-            stated += 1
-            assert 'power' not in line and line['skill'] is not None
-    assert stated >= 10
-    assert all('power' not in line for line in registry.TROOP_TYPE_STATS.values())

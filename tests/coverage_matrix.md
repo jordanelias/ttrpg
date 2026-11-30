@@ -541,5 +541,4 @@ only, 100 deterministic seeds, Python 3.11.17, numpy 2.4.6, run as
 (and with `MB_FRICTION_SIGMA=4`, and with neither): friction off reads 100.0 % and FAILS (the floor passed it);
 the shipped engine reads 77.0 % and passes; a planted collapse reads 57.0 % and fails. A true 2:1 pair
 (Tier 3 v Tier 2, 400 v 200, equal 5-cell frontage) reads 47.0 % shipped, 37.0 % friction off: it is not graded here.
-The `lanchester-signature` CI job stays report-only. The flag and its helpers are renamed `MB_FRICTION*`, and
-`test_friction_cev.py` is now `test_friction.py`.
+The `lanchester-signature` CI job stays report-only. The flag and its helpers are renamed `MB_FRICTION*`.
