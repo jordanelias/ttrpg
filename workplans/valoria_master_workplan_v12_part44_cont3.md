@@ -32,7 +32,7 @@ GATE: Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc
 GATE: Batch B11F1-flow-se
 GATE: Batch B11F2-flow-in
 GATE: Batch B12a-world-motion-and-ground @ee641cbdd
-GATE: Batch B12b-weather-arcs-population
+GATE: Batch B12b-weather-arcs-population @c5ccedcef5d39e5409998e2187dedfe1dab02865
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B14-pc-outcome @9f260ef5b6bd5cb98d4b996f66e93c5d386e18fa
 GATE: Batch B15-pc-calibration @3a1f7fdbdf5d2b893e9327f3c3b6c905b2edfe64
@@ -44,8 +44,8 @@ GATE: Batch B19-mb-field-calibration
 GATE: Batch B20-mb-orders
 GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
 GATE: Batch B21b-fa-war @03b3fd6e1
-GATE: Batch B21c-fa-seats
-GATE: Batch B21d-fa-arc
+GATE: Batch B21c-fa-seats @ce4117176cb7b66911af10aab921cd9b9f71d671
+GATE: Batch B21d-fa-arc @5d176712909d7d0abafdc6a9c1924ab3fa536034
 GATE: Batch B21s-strife-supply
 GATE: Batch B22-mb-armies
 GATE: Batch B23-land

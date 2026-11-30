@@ -1702,7 +1702,8 @@ def test_13d_i_the_revocation_basis_is_a_rostered_value_and_gates_the_rule():
         seen.append(_may_revoke(w, "c_king", "off_duke"))
         assert seen[-1] is expected, (basis, seen[-1])
     assert seen == [False, False, True], seen
-    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction"}, sorted(REVOCATION_BASES)   # B21b.25 added the third
+    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route)
+    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence"}, sorted(REVOCATION_BASES)
     with pytest.raises(Unspecified):
         Office("off_x", "Reeve", "S", [], faction="Crown", revocation="purview")
     assert Office("off_y", "Reeve", "S", [], faction="Crown", revocation=_RUNG_ABOVE).revocation
@@ -1723,15 +1724,18 @@ def test_13d_i_the_conferral_basis_is_roster_membership_not_a_nonempty_string():
     # RE-RECORDED AT v10 IN-61 (RS-27): every member still passes the MEMBERSHIP test, and `_req_confer`
     # now admits exactly the members `state/gate.py::FILLED_BY` opens by `conferral` -- `inheritance` is a
     # member `confer` refuses (a throne is claimed, never conferred). Was: every member admitted by both.
-    from ..state.gate import CONFERRAL, FILLED_BY
+    # RE-RECORDED AT v11 CR-36 (B21c.04): `nominated` is opened by `conferral` and still refused here -- its `confer` is a confirmation
+    # (`CONFIRMED_BASES`), and this act holds no resolution (`_req_confer`'s `nomination` clause; `test_cr36_nomination.py` runs the route).
+    from ..state.gate import CONFERRAL, CONFIRMED_BASES, FILLED_BY
     checked = refused = 0
     for basis in sorted(CONFERRAL_BASES):
         off.conferral = basis
+        admits = CONFERRAL in FILLED_BY[basis] and basis not in CONFIRMED_BASES
         assert _preds.has_conferral_basis(off), basis
-        assert bool(_preds._req_confer(w, conf)) is (CONFERRAL in FILLED_BY[basis]), basis
+        assert bool(_preds._req_confer(w, conf)) is admits, basis
         checked += 1
-        refused += CONFERRAL not in FILLED_BY[basis]
-    assert checked == len(CONFERRAL_BASES) >= 4 and refused == 1, (checked, refused)
+        refused += not admits
+    assert checked == len(CONFERRAL_BASES) >= 5 and refused == 2, (checked, refused)
     for basis in (None, "something-not-on-the-roster", "the duke's remit (harness fixture)", ""):
         off.conferral = basis
         assert not _preds.has_conferral_basis(off), f"{basis!r} passed the basis test"
@@ -3104,7 +3108,7 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     # ⚠⚠ B10.99 re-pin: (627, 626) -> (563, 561), THE B10 MOVERS (`_realm_goldens.py`'s B10.99 paragraph; `CENSUS[(0, 1)]` records the 563).
     # ⚠⚠ BA1.99 re-pin: (563, 561) -> (570, 568), THE BA1 MOVERS (`_realm_goldens.py`'s BA1.99 paragraph; `CENSUS[(0, 1)]` records the 570): the cast's
     # authored scores (BA1.01) and relation rows (BA1.08) move the act mix; the arms still part by two acts.
-    assert (out["acts"], cout["acts"]) == (434, 430), (      # B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
+    assert (out["acts"], cout["acts"]) == (380, 377), (      # merge of B21c, B12b and B21d re-record: (443, 440) -> (380, 377) (seed 0, one season, `PYTHONHASHSEED=0`; the three movers together, none alone read); earlier, B21d.05 re-record: the duty decline and the duty term move the act mix, (434, 430) -> (443, 440) (seed 0, one season, `PYTHONHASHSEED=0`; the pin names the unit that moved it); B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
         f"the two arms' act counts are {(out['acts'], cout['acts'])}: a move here is a move of the act mix -- "
         "re-record it with the unit that moved it")
     # B10.99: the counts above DIFFER (563 / 561), and that is the parting this test polices -- deleting 211 Sites moves what

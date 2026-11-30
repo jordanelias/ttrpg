@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from dataclasses import MISSING as _MISSING, dataclass as _dataclass, fields as _fields
 from fractions import Fraction
-from typing import Optional
+from typing import NamedTuple, Optional
 
 from . import files
 from ..gaps import Forbidden, Unspecified
@@ -227,6 +227,28 @@ def _load_offices() -> dict:
                     needs="a positive whole number of seasons, or `null`",
                     law="`Tenure.term` is `Term(tick + n, act)` and `n` is a whole number of seasons >= 1 (`_declared_term`); a seat row's "
                         "`term:` is the default that `n` takes, so a malformed one would fabricate a term nobody declared")
+    # v11 CR-32 (B21c.01): `ladders:` -- per ladder its `faction` (a `factions` member), `livery` (a bool) and `posts` (a non-empty list of distinct names, lowest
+    # first). The key must be PRESENT as a mapping; `{}` is lawful and is the control (no post is stamped, shown or ranked), an absent key is not.
+    ladders = doc.get("ladders")
+    if not isinstance(ladders, dict):
+        raise Unspecified(
+            "offices.yaml has no `ladders:` mapping", "offices.yaml -- ladders",
+            needs="give `ladders:` its rows, or `{}` for none",
+            law="CR-32 -- a declared-but-absent section is not read as an empty one")
+    for lid, row in ladders.items():
+        posts = row.get("posts") if isinstance(row, dict) else None
+        ok = (isinstance(posts, list) and posts and all(isinstance(p, str) and p for p in posts) and len(set(posts)) == len(posts)
+              and isinstance(row.get("livery"), bool))
+        if not ok:
+            raise Unspecified(
+                f"offices.yaml ladder {lid!r} is not `{{faction:, livery: <bool>, posts: [<distinct names>]}}`", "offices.yaml -- ladders",
+                needs="a faction, a boolean `livery:` and a non-empty list of distinct post names, lowest first",
+                law="CR-32 -- a ladder is names and order only (A-12)")
+        require_member(
+            row.get("faction"), roster("factions"),
+            f"offices.yaml ladder {lid!r} names `faction: {row.get('faction')!r}`, which is not a `rosters.yaml: factions` member",
+            "offices.yaml -- ladders", needs="a member of `rosters.yaml: factions`",
+            law="CR-32 -- a ladder serves a roster faction; a sub-office ladder names the member it serves")
     # WHAT A COMPUTED FOUNDING DECLARES (B04.23): `founding:` carries `keeps:` (acts of `remit_acts`), `conferral:` (a member
     # of `conferral_bases`) and `revocation:` (a member of `revocation_bases`). A missing block or key is refused, not
     # defaulted: a founding that defaulted would silently found a seat the data never described.
@@ -738,6 +760,18 @@ if set(RECORD_KIND_KEYS.get(ORDER_KIND, ())) != {ORDER_AT_KEY} | {ORDER_ROLE_KEY
             "`reserve` and `general` are not keys")
 ORDER_ROLES = roster("order_roles", ordered=True)
 ORDER_RETREAT_AT = roster("order_retreat_at", ordered=True)
+# v11 CR-36 (B21c.04): THE `record_kinds` MEMBER A BODY'S RESOLUTION IS -- `terms` the seat it names, the addressee key (`content.addressee`)
+# the person it names. Named once here, `ORDER_KIND`'s shape, for the mint (`loop/effects_information.py::_eff_determine`) and the read
+# (`loop/predicates.py::confirming_resolutions`). Refused at import if the roster stops carrying exactly those two keys: the mint would write a
+# key set the constructor refuses, and the confirmation would match nothing forever.
+RESOLUTION_KIND = "resolution"
+RESOLUTION_SEAT_KEY = "terms"
+if set(RECORD_KIND_KEYS.get(RESOLUTION_KIND, ())) != {RESOLUTION_SEAT_KEY, RECORD_CONTENT.get("addressee")}:
+    raise Unspecified(
+        f"record kind {RESOLUTION_KIND!r} does not carry exactly {RESOLUTION_SEAT_KEY!r} and the addressee key "
+        f"({RECORD_KIND_KEYS.get(RESOLUTION_KIND)!r})", "rosters.yaml -- record_kinds",
+        needs=f"a `{RESOLUTION_KIND}: [terms, to]` row, or the determination's Record disposal and `confer`'s confirmation retired",
+        law="v11 CR-36 -- a resolution names the seat and the nominee, and nothing else")
 # THE TWO ROSTERS OF WHO LEARNS A DOCUMENT'S CONTENT WITHOUT HOLDING IT, one shape: `{record_kinds member: verbs whose mint of
 # that kind the roster covers}`. `read_to_addressee` (B11 lane A) is "put to the addressee's face": the content reaches a witness
 # the document is ADDRESSED TO. `proclaimed` (B21.17, A-21) is "made public": the content reaches EVERYONE who learns of the
@@ -1602,7 +1636,8 @@ def _load_tally_axes(members: dict, about_classes) -> dict:
     return out
 
 
-#: B12b.13: `{axis: {counts, about, at}}`, the closed registry L3 clause 1 asks for; `{}` as shipped. Read by `queries/world_q.py::tally_reached`.
+#: B12b.13: `{axis: {counts, about, at}}`, the closed registry L3 clause 1 asks for; `{}` as B12b.13 shipped it, two members from B12b.15.
+#: Read by `queries/world_q.py::tally_reached`, and by `harness/exercises.py::resolve` for an `axis:<id>` overlay token.
 TALLY_AXES = _load_tally_axes(roster_map("tally_axes", "members"), roster_list("tally_axes", "about_classes"))
 for _c in roster_list("tally_axes", "about_classes"):
     require_member(_c, REFERENT_CLASSES, f"`tally_axes.about_classes` names {_c!r}, which is no referent class",
@@ -2102,6 +2137,14 @@ if set(FACTION_CREED) != {"mood", "predicate"} or not all(isinstance(v, str) and
         law="B21b.05 (IN-30) -- a creed Proposition is identified by its mood and predicate alone; any other key would be read by nothing")
 
 
+def is_faction_proposition(pid: str, prop=None) -> bool:
+    """IS `pid` A FACTION? (B21b.05, IN-30; the test moved here at B21c.02 so `state/gate.py`, which may not import `queries/`, asks the same
+    one.) A rostered faction id (`FACTION_BY_PROP`), or -- `prop` being the world's Proposition under `pid`, or `None` -- one of the creed
+    shape (`FACTION_CREED`): an EMERGED faction. `queries/world_q.py::faction_props` is this test over the world's Propositions."""
+    return pid in FACTION_BY_PROP or (prop is not None and prop.mood == FACTION_CREED["mood"]
+                                      and prop.predicate == FACTION_CREED["predicate"])
+
+
 def factions_compatible(a: str, b: str) -> bool:
     """MAY ONE PERSON BELONG TO BOTH `a` AND `b`? (B21.63, `16_PESSIMIST_FA_B` edit 3.) The two are FACTION NAMES, the roster's own
     (`FACTION_BY_PROP` turns a Proposition id into one). THE DEFAULT IS INCOMPATIBLE for two different rostered factions, and a
@@ -2112,6 +2155,14 @@ def factions_compatible(a: str, b: str) -> bool:
 
 BODY_FACTION = roster_map("office_bodies", "faction")
 BODY_FUNCTION = roster_map("office_bodies", "function")
+# v11 CR-37 (B21c.05): THE BODIES WHOSE SEAT MAY CONCUR IN A JOINT-CONCURRENCE REVOCATION (`rosters.yaml: concurring_bodies`), read by
+# `state/gate.py::REVOCATION_RULES`. Refused at import when a member is no `office_bodies` member: a body no seat can belong to would
+# make the basis strippable by nobody, silently.
+CONCURRING_BODIES = roster("concurring_bodies")
+for _body in CONCURRING_BODIES:
+    require_member(_body, BODY_FACTION, f"rosters.yaml `concurring_bodies` names {_body!r}, which is not an `office_bodies` member",
+                   "rosters.yaml -- concurring_bodies", law="v11 CR-37 -- a concurring body is a body a seat can belong to",
+                   needs="a member of `office_bodies.faction`")
 ROLE_TEMPLATE_OF = roster_map("role_templates", "by_faction")
 #: `{faction name: {territory: {code}, settlement: {code}}}` -- the factions whose persons and
 #: places exist only in a world built with `build_realm(foreign=True)` (v9 IN-36). A member of `FACTIONS` in
@@ -2540,8 +2591,197 @@ def check_capability_fixtures(fixtures: dict) -> None:
     _load_capability_uses((_TABLES.get("capability_uses") or {}).get("rows"), fixtures)
 
 
+# ---------------------------------------------------------------------------
+# v12 B21d.02 (CR-89 commit (1); ED-IN-0343): THE CLOCKS -- `rosters.yaml: tables.clocks`, a running total folded from the log's
+# Events of named kinds and never stored. This loader keeps the rows' shape and refuses a bad one; what a row MEANS is the fold's,
+# `queries/clock.py::clock_fold`, and the attribution an Event carries into it is `queries/world_q.py::clock_events`'.
+# ---------------------------------------------------------------------------
+_ANY_FACTION = "any"     # roster-exempt: this loader's own grammar, the token a feeder writes for "every faction" (no member is spelt here)
+
+
+@_dataclass(frozen=True)
+class ClockFeeder:
+    """One feeder: an Event of `kind` moves its clock by `sign * weight`. `actor_faction` and `against` are faction Proposition ids
+    (`faction_prop_id`), `None` for `any`."""
+    kind: str
+    sign: int
+    weight: float
+    actor_faction: Optional[str]
+    against: Optional[str]
+
+
+@_dataclass(frozen=True)
+class ClockBand:
+    """One band: `name`, and `at`, the `Fixtures` field holding its threshold (`check_clock_bands`)."""
+    name: str
+    at: str
+
+
+@_dataclass(frozen=True)
+class ClockRow:
+    """One clock as `clock_fold` reads it."""
+    name: str
+    lo: float
+    hi: float
+    start: float
+    season_cap: Optional[float]
+    feeders: tuple
+    bands: tuple
+
+
+def _load_clocks(rows, kinds, factions) -> dict:
+    """`rosters.yaml: tables.clocks.rows` -> `{name: ClockRow}`, refused at load naming the row (B21d.02 step 3): a feeder `kind` outside `kinds`
+    (`data/verbs.py::EMITTED_KINDS`), a `sign` outside {+1, -1}, a faction outside `factions` (`rosters: factions`) and not `any`, a `weight` that is
+    no number or is below 0, a `start` outside `range`, a `range` that is not two ascending numbers, a `season_cap` that is neither `null` nor a number
+    not below 0, a band with no `name` or `at`. A function so a test can plant a bad row and watch it refuse."""
+    bad, out = [], {}
+    if not isinstance(rows, dict) or not rows:
+        raise Unspecified("`rosters.yaml: tables.clocks.rows` is absent or empty", "rosters.yaml",
+                          needs="a mapping of clock name to its row", law="CR-89 (1) -- a clock is a roster row plus one fold")
+
+    def _faction(v, where):
+        if v == _ANY_FACTION:
+            return None
+        if v not in factions:
+            bad.append(f"{where}: {v!r} is neither `{_ANY_FACTION}` nor one of `rosters: factions` {sorted(factions)}")
+            return None
+        return faction_prop_id(v)
+
+    for name, row in rows.items():
+        if not isinstance(row, dict):
+            bad.append(f"clock {name!r}: {row!r} is not a mapping")
+            continue
+        rng, start, cap = row.get("range"), row.get("start"), row.get("season_cap")
+        if not (isinstance(rng, list) and len(rng) == 2 and all(is_number(x) for x in rng) and rng[0] < rng[1]):
+            bad.append(f"clock {name!r}: range {rng!r} is not two ascending numbers")
+            continue
+        if not is_number(start) or not rng[0] <= start <= rng[1]:
+            bad.append(f"clock {name!r}: start {start!r} is outside range {rng}")
+        if cap is not None and (not is_number(cap) or cap < 0):
+            bad.append(f"clock {name!r}: season_cap {cap!r} is neither null nor a number not below 0")
+        feeders = []
+        for i, f in enumerate(row.get("feeders") or ()):
+            where = f"clock {name!r} feeder {i}"
+            if not isinstance(f, dict) or set(f) != {"kind", "sign", "weight", "actor_faction", "against"}:
+                bad.append(f"{where}: {f!r} is not `{{kind, sign, weight, actor_faction, against}}`")
+                continue
+            if kinds is not None and f["kind"] not in kinds:
+                bad.append(f"{where}: kind {f['kind']!r} is no Event kind any verb row emits (`EMITTED_KINDS`)")
+            if isinstance(f["sign"], bool) or f["sign"] not in (1, -1):    # a feeder raises or lowers: the two directions are the shape
+                bad.append(f"{where}: sign {f['sign']!r} is not +1 or -1")
+            if not is_number(f["weight"]) or f["weight"] < 0:
+                bad.append(f"{where}: weight {f['weight']!r} is no number not below 0")
+            feeders.append(ClockFeeder(f["kind"], f["sign"], f["weight"], _faction(f["actor_faction"], where), _faction(f["against"], where)))
+        bands = []
+        for i, b in enumerate(row.get("bands") or ()):
+            if not isinstance(b, dict) or not (isinstance(b.get("name"), str) and b["name"]) or not (isinstance(b.get("at"), str) and b["at"]):
+                bad.append(f"clock {name!r} band {i}: {b!r} names no `name` and `at`")
+                continue
+            bands.append(ClockBand(b["name"], b["at"]))
+        out[name] = ClockRow(name, rng[0], rng[1], start, cap, tuple(feeders), tuple(bands))
+    if bad:
+        raise Unspecified("`rosters.yaml: tables.clocks` refused: " + "; ".join(bad), "rosters.yaml",
+                          needs="a row per clock: `range`, `start` inside it, `season_cap`, feeders of emitted kinds signed +1/-1, named bands",
+                          law="CR-89 (1) (B21d.02 step 3) -- a feeder of a kind nothing emits, or a start the range refuses, folds to a number nobody can reach")
+    return out
+
+
+_CLOCKS: Optional[dict] = None
+
+
+def clocks() -> dict:
+    """THE CLOCK ROWS, `{name: ClockRow}`, loaded and refused once. The one refusal that needs `data/verbs.py::EMITTED_KINDS` (a feeder naming a kind no verb
+    row emits) is `check_clock_kinds`, which `verbs` asks of itself at its own import: `verbs` imports this module, so this module names it nowhere."""
+    global _CLOCKS
+    if _CLOCKS is None:
+        _CLOCKS = _load_clocks((_TABLES.get("clocks") or {}).get("rows"), None, roster("factions"))
+    return _CLOCKS
+
+
+def check_clock_kinds(kinds) -> None:
+    """Refuse a clock feeder whose `kind` is outside `kinds` (`data/verbs.py::EMITTED_KINDS`): `verbs` calls it once its own table is derived."""
+    _load_clocks((_TABLES.get("clocks") or {}).get("rows"), kinds, roster("factions"))
+
+
+def _load_triggers(raw) -> tuple:
+    """v12 B21d.06 (CR-89 commit (3)): `rosters.yaml: tables.clocks.triggers` -> `(TRIGGER_BANDS, TRIGGER_VERBS)`: `{switch: ((clock, band), ...)}` and
+    `{switch: (verb, ...)}` (only the triggers naming `verbs:`). Refused at load: a row that is no mapping, a key beyond `bands`/`verbs`, `bands:` that is
+    not a non-empty list of `[clock, band]` pairs, `verbs:` that is not a non-empty list of names. Whether each band exists and each switch is registered
+    is `check_clock_bands`' (it needs the clock rows and the fixtures); whether each verb is a row, `decision/choose.py`'s. `{}` for no block."""
+    bands, verbs, bad = {}, {}, []
+    for switch, row in (raw or {}).items():
+        if not isinstance(row, dict) or set(row) - {"bands", "verbs"} or "bands" not in row:
+            bad.append(f"{switch!r}: {row!r} is not `{{bands: [...], verbs: [...]}}`")
+            continue
+        pairs = row["bands"]
+        if not (isinstance(pairs, list) and pairs and all(isinstance(b, list) and len(b) == 2 and all(isinstance(x, str) for x in b) for b in pairs)):
+            bad.append(f"{switch!r}: `bands:` {pairs!r} is not a list of [clock, band] pairs")
+            continue
+        bands[switch] = tuple(tuple(b) for b in pairs)
+        if "verbs" in row:
+            vs = row["verbs"]
+            if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
+                bad.append(f"{switch!r}: `verbs:` {vs!r} is not a list of verb names")
+                continue
+            verbs[switch] = tuple(vs)
+    if bad:
+        raise Unspecified("`rosters.yaml: tables.clocks.triggers` refused: " + "; ".join(bad), "rosters.yaml -- tables.clocks.triggers",
+                          needs="`<switch>: {bands: [[clock, band], ...], verbs: [verb, ...]}`",
+                          law="CR-89 (3) (B21d.06) -- a trigger names the bands it reads; one that names none reads nothing")
+    return bands, verbs
+
+
+#: v12 B21d.06: THE BANDS EACH BAND-READING TRIGGER READS, and the rows a trigger leans toward (`_load_triggers`): the one owner of which band a switch
+#: answers to. Read by `decision/choose.py` (the person-side terms, off the bands `world_q.believed_bands` stamps on his question), `seam/wrappers/sigma.py`
+#: (the roll) and `queries/world_q.py` (the theocratic occasion).
+TRIGGER_BANDS, TRIGGER_VERBS = _load_triggers((_TABLES.get("clocks") or {}).get("triggers"))
+#: The switches whose terms `decision/choose.py` reads through the person's own believed bands (`Question.bands`), which `world_q.questions_for` stamps only while one is on: the one list
+#: both read, so a fourth person-side trigger is named here once (`_in_bands` refuses a switch not in it).
+PERSON_SIDE_TRIGGERS = ("ci_pursuit_gain_on", "ci_church_decline_on", "turmoil_violence_relief_on")
+
+
+def church_faction() -> Optional[str]:
+    """THE CHURCH, structurally (v12 B21d.04's reading, moved here as its one owner at B21d.06): the faction Proposition id the `church_influence` row's
+    feeders name as an actor's faction, read from the row and named nowhere in code; `None` where they name none (or several)."""
+    named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None}
+    return next(iter(named)) if len(named) == 1 else None
+
+
+def band_reached(value: float, clock: str, band: str, fx) -> bool:
+    """Is a clock reading `value` at or above `clock`'s band `band` -- its threshold the `Fixtures` field the band's `at` names (`fx`)? A band no row carries
+    raises (`StopIteration`); `check_clock_bands` refuses one at load."""
+    at = next(b.at for b in clocks()[clock].bands if b.name == band)
+    return value >= fx.get(at)
+
+
+def check_clock_bands(fixtures: dict) -> None:
+    """Refuse, naming the row, a clock band whose `at` is no registered Fixture (`fixtures` is `{name: shipped value}`), whose threshold lies outside
+    its clock's range, or that is not above the band before it. Called by `fixtures.py::load`, where both modules are loaded
+    (`check_capability_fixtures`' reason)."""
+    bad = []
+    for row in clocks().values():
+        prev = None
+        for b in row.bands:
+            v = fixtures.get(b.at)
+            if b.at not in fixtures or not is_number(v) or not row.lo <= v <= row.hi:
+                bad.append(f"clock {row.name!r} band {b.name!r}: `Fixtures {b.at}` is {v!r}, not a registered number inside {row.lo}..{row.hi}")
+            elif prev is not None and v <= prev:
+                bad.append(f"clock {row.name!r} band {b.name!r}: {v!r} is not above the band before it ({prev!r})")
+            else:
+                prev = v
+    named = {(name, b.name) for name, row in clocks().items() for b in row.bands}
+    bad += [f"trigger {switch!r} reads the band {band!r}, which no clock row carries" for switch, bands in TRIGGER_BANDS.items()
+            for band in bands if band not in named]
+    bad += [f"trigger {switch!r} is no registered `Fixtures` switch" for switch in TRIGGER_BANDS if not isinstance(fixtures.get(switch), bool)]
+    if bad:
+        raise Unspecified("`rosters.yaml: tables.clocks` bands refused: " + "; ".join(bad), "data/fixtures.py",
+                          needs="each band's `at` a `Fixtures` number inside the clock's range, ascending",
+                          law="CR-89 (1) (B21d.02 step 3) -- a band is a fixture; one nothing registers is read by nothing")
+
+
 def load() -> tuple:
-    """`data.load_all()`'s hook: force the lazy uses table so a bad row refuses at driver construction."""
+    """`data.load_all()`'s hook: force the lazy uses table and the clock rows so a bad row refuses at driver construction."""
+    clocks()
     return capability_uses()
 
 
@@ -2745,6 +2985,50 @@ def title_domain(post: Optional[str]) -> Optional[str]:
     """The rung kind a title governs, from `offices.yaml: titles: domains:`. `None` for a post
     that is not a title -- a Dicastery is an office, not a rank."""
     return TITLE_DOMAINS.get(str(post or ""))
+
+
+# v11 CR-32 (B21c.01): THE RANK LADDERS, `offices.yaml: ladders:` -- a faction's posts, lowest first. The readers below answer from the module-level
+# `LADDERS` at call time (so `{}` is the control: no post is stamped on a `hold`, shown in `marks` or ranked), and are the ONE place the shapes
+# are read: `World._grant_remit` (the stamp), `epistemic._term_marks` (the show) and `queries/person_q.rank` (the order) ask these, never the dict.
+class Ladder(NamedTuple):
+    faction: str
+    livery: bool
+    posts: tuple
+
+
+LADDERS = {lid: Ladder(row["faction"], row["livery"], tuple(row["posts"])) for lid, row in _OFFICES_DOC["ladders"].items()}
+
+
+def ladder_stamp(post) -> Optional[str]:
+    """The `post` a seat's grant carries (`Tenure.post`): the seat's own `post` where it is a ladder post or a title, else `None` -- and `None` for
+    every seat while no ladder is declared, so a world without ladders carries the grant it always did."""
+    if not LADDERS or not isinstance(post, str):
+        return None
+    return post if title_domain(post) is not None or any(post in lad.posts for lad in LADDERS.values()) else None
+
+
+def shown_post(post) -> bool:
+    """Does a witness see `post` on its holder (`marks`)? A title, and a post on a ladder whose `livery` is true; never a post only an unmarked
+    ladder names (the Riskbreakers')."""
+    if not LADDERS or not isinstance(post, str):
+        return False
+    return title_domain(post) is not None or any(lad.livery and post in lad.posts for lad in LADDERS.values())
+
+
+def ladder_ordinals(posts) -> dict:
+    """`{ladder id: ordinal}` over the ladders `posts` stand on (rank 0 first; the highest where one holds two posts of a ladder)."""
+    out: dict = {}
+    for lid, lad in LADDERS.items():
+        at = [lad.posts.index(p) for p in posts if p in lad.posts]
+        if at:
+            out[lid] = max(at)
+    return out
+
+
+def title_ordinal(posts) -> Optional[int]:
+    """The highest `rung_kinds` ordinal among the titles in `posts` (a title governs a rung kind), or `None` where none is a title."""
+    at = [RUNG_KINDS.index(d) for d in (title_domain(p) for p in posts) if d is not None]
+    return max(at) if at else None
 
 
 def refuse_a_titled_post_off_its_rung(who: str, post, kind: str, rung_id: str) -> None:

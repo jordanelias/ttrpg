@@ -395,7 +395,9 @@ def test_the_levels_are_the_sources_the_leverage_sums():
     fx = DEFAULT_FIXTURES
     operands = {"proofs": 2.5, "reception": 1.4}
     levels = sigma.advantage_levels(fx, operands)
-    assert tuple(n for n, _, _ in levels) == roster("advantage_sources", ordered=True) and [n for n, _, _ in levels][-4:] == ["proofs", "favour", "office", "wounds"], levels
+    # B21d.06: `church_reach` is listed only where it brings a level (its switch ships off; the levels reach the content hash), so here it is not.
+    assert tuple(n for n, _, _ in levels) == tuple(m for m in roster("advantage_sources", ordered=True) if m != "church_reach") \
+        and [n for n, _, _ in levels][-4:] == ["proofs", "favour", "office", "wounds"], levels
     by = {n: (f, a) for n, f, a in levels}
     assert by["proofs"] == (["minor"] * 3, []) and by["favour"] == (["major"] * 1, []), by                  # 2.5 and 1.4 round half up
     assert sigma.advantage_sigma(fx, operands) == 3 * 0.25 + 1.0
@@ -512,8 +514,8 @@ def test_a_docketed_matter_before_a_bench_reads_its_rows_standard_and_the_shippe
     shows `standard` at that level's size (`difficulty_ob`); under a `plain` row, and with nothing docketed, no `standard` is listed. The
     nine shipped rows carry T2's first values (commit 2, B05.23; `test_sc_tuning_tables.T2_FIRST_VALUES`). FALSIFIER: a non-`plain` row whose
     term list lacks `standard`, or a `plain` one that lists it."""
-    from .test_sc_tuning_tables import T2_FIRST_VALUES
-    assert len(ARR.ARRANGEMENTS) == 13 and {k: r["standard"] for k, r in ARR.ARRANGEMENTS.items()} == {**{k: "plain" for k in ARR.ARRANGEMENTS}, **T2_FIRST_VALUES}   # B24p.03: four new rows, each `plain`
+    from .test_sc_tuning_tables import CR35_STANDARDS, T2_FIRST_VALUES
+    assert len(ARR.ARRANGEMENTS) == 15 and {k: r["standard"] for k, r in ARR.ARRANGEMENTS.items()} == {**{k: "plain" for k in ARR.ARRANGEMENTS}, **T2_FIRST_VALUES, **CR35_STANDARDS}   # B24p.03: four new rows, each `plain`; B21c.02: two `routine`
     sizes = DEFAULT_FIXTURES.get("difficulty_ob")
     assert "standard" not in _speak_terms(R._judging_world()[0])                                # nothing docketed
     row = "arbitration"

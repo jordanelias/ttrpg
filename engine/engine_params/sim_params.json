@@ -3,21 +3,21 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 538,
-    "uncited": 414,
+    "total": 559,
+    "uncited": 435,
     "of_which_assumption_grade": 7
   },
-  "count": 538,
+  "count": 559,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 47,
+    "engine.season": 48,
     "mass_battle": 158,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 258,
-    "engine.season.realm": 9
+    "engine.season.settings": 277,
+    "engine.season.realm": 10
   },
   "params": [
     {
@@ -216,6 +216,20 @@
       "module": "engine.season",
       "file": "engine/season/data/cast.py",
       "note": "[JUSTIFIED: B10.62 edit 2 -- \"valence is -1 or +1\": a relation's side, its size is the weight's; STANCE_VALENCE_SCALE bounds the row type, not this]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SUBSISTENCE_X1",
+      "name": "SUBSISTENCE_X1",
+      "value": {
+        "grain": 2,
+        "salt": 1
+      },
+      "kind": "table",
+      "module": "engine.season",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -53588,17 +53602,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.season_factor_draw",
-      "name": "season_factor_draw",
-      "value": [],
-      "kind": "vector",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-26`, swept () (control, SHIPPED) / a table of one entry per season (the drawn form on)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.season_spell_draw",
       "name": "season_spell_draw",
       "value": [],
@@ -53617,6 +53620,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-26`, swept 0 (SHIPPED) / 2 / 4",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.territory_yield_scale",
+      "name": "territory_yield_scale",
+      "value": [],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-26`, `()` (control, SHIPPED) / a card's `yield_scale` rows",
       "citation": null,
       "citation_grade": null
     },
@@ -54171,7 +54185,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-241`, swept False (control, SHIPPED) / True / True on empty treasuries",
+      "note": "`H-241`, swept False (control, the class default) / True (SHIPPED: `REALM_FIXTURES`, the uncapped `build_realm`) / True on empty treasuries",
       "citation": null,
       "citation_grade": null
     },
@@ -56118,6 +56132,215 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.ci_assertive",
+      "name": "ci_assertive",
+      "value": 40,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-633`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ci_reach",
+      "name": "ci_reach",
+      "value": 55,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-633`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ci_mass_seizure",
+      "name": "ci_mass_seizure",
+      "value": 60,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-633`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ci_dominant",
+      "name": "ci_dominant",
+      "value": 65,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-633`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ci_ascendant",
+      "name": "ci_ascendant",
+      "value": 80,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-633`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.turmoil_tension",
+      "name": "turmoil_tension",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-633`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.turmoil_crisis",
+      "name": "turmoil_crisis",
+      "value": 7,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-633`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.turmoil_collapse",
+      "name": "turmoil_collapse",
+      "value": 9,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-633`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.breakdown_sittings",
+      "name": "breakdown_sittings",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-634`, swept 1 / 2 (the source's, SHIPPED) / 3",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.breakdown_window",
+      "name": "breakdown_window",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-634`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.betrayal_band",
+      "name": "betrayal_band",
+      "value": 2.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.duty_weight",
+      "name": "duty_weight",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-635`, swept 0 (control, revert) / 0.5 / 1.0 (SHIPPED) / 2.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ci_pursuit_gain_on",
+      "name": "ci_pursuit_gain_on",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ci_mu_shift_on",
+      "name": "ci_mu_shift_on",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ci_theocratic_occasion_on",
+      "name": "ci_theocratic_occasion_on",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ci_church_decline_on",
+      "name": "ci_church_decline_on",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.turmoil_violence_relief_on",
+      "name": "turmoil_violence_relief_on",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.turmoil_vassal_war_on",
+      "name": "turmoil_vassal_war_on",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.nation_functions_on",
+      "name": "nation_functions_on",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.realm.seed",
       "name": "seed",
       "value": 0,
@@ -56208,6 +56431,17 @@
     {
       "key": "engine.season.realm.wound",
       "name": "wound",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.realm",
+      "file": "engine/season/boot/realm.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.realm.tensions",
+      "name": "tensions",
       "value": false,
       "kind": "scalar",
       "module": "engine.season.realm",

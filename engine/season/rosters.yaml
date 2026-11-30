@@ -235,6 +235,13 @@ rosters:
       # Not a `record_sourced_operands` kind: an order answers no operand. [ASSUMPTION; medium; Jordan to correct; revert:
       # add the omitted keys back with their home wiring.]
       standing_order: [at, role, retreat_at]
+      # A BODY'S WRITTEN DECISION, HELD AS A DOCUMENT, as a council's resolution is (v11 CR-36, B21c.04). Minted by
+      # `loop/effects_information.py::_eff_determine` through `_mint_document`, the one mint, under a `disposes: Record` row
+      # (`parliamentary_debate`, `council_of_state`) at Overwhelming or Success, into the DETERMINING actor's hand (ED-IN-0292 (1)):
+      # `terms` is the docketed petition's `terms` (the seat) and `to` the party (the nominee), stored as an id list (`content.addressee`).
+      # Read by `loop/predicates.py::confirming_resolutions` (`confer` on a `nominated` seat). Not a `record_sourced_operands` kind: no
+      # computed act forms on it (H-80, H-229). [ASSUMPTION; medium; Jordan to correct; revert: drop the kind and the mint site.]
+      resolution:   [terms, to]
     # HOW A MINTED DOCUMENT'S CONTENT IS READ OFF THE ACT, AND WHAT A HOLDER LEARNS FROM IT. One
     # owner for three facts the mint (`loop/effects.py::_mint_document`) and the deposit rule
     # (`loop/witness.py`) both read, so neither spells them.
@@ -2388,9 +2395,13 @@ rosters:
       timber, ore and coin are stored and not eaten. They are registered in `matter_kinds` and
       absent here, so a draw against them raises — which is the refusal above doing its job on
       the very first kind somebody adds to a larder by mistake.
+      ⚠ B12b.44 (CR-22): THE x5 ARM SHIPS, chosen by the reading rule on `H-11` (the arms, the rule
+      and its reading (a) are that row's `cite:`). x1 (grain 2, salt 1) is the control; tests whose
+      scenarios are sized at it plant it (`data/fixtures.py::SUBSISTENCE_X1`).
+      [ASSUMPTION; medium; Jordan to correct; revert: x1, grain 2, salt 1]
     weights:
-      grain: 2
-      salt:  1
+      grain: 10
+      salt:  5
   hunger_bands:
     source: "REM-50, as repaired by AM-A-04 (`workplans/valoria_master_workplan_v10_part13.md`, REM-50): a settlement's hunger, read by `world_q.hunger`"
     open: false
@@ -2441,11 +2452,12 @@ rosters:
       THE FACTOR EACH BAND OF THE SEASON'S DRAW MULTIPLIES THE YIELD BY, keyed by the ladder's four band names
       (`dice_engine.DEGREE_LABEL`'s values; `data/rosters.py::SEASON_BAND_FACTORS`, whose load refuses any other key set or a
       value that is no non-negative number). Read by `world_q.season_factor_of` ONLY when `season_factor_draw` is non-empty
-      (the switch of the drawn form); at the control `()` nothing here is read. SHIPPED AT 1.0 ON EVERY BAND, the control, so
-      a live table moves variance nowhere until the sweep sets the four (`[CALIBRATE]`, B12b.43: the long-run mean harvest
-      under the live arm read against the control's, the target a mean of one, `09_WR_B_weather` edit 2).
-      `[ASSUMPTION; medium; Jordan to correct]` for the shipped control.
-    values: {Overwhelming: 1.0, Success: 1.0, Partial: 1.0, Failure: 1.0}
+      (the switch of the drawn form); at the control `()` nothing here is read. SHIPPED AT (1.25, 1.0, 0.8, 0.4) (B12b.43), the
+      set whose long-run mean harvest factor is one at the shipped pool (`season_endurance` 0, hardship 0, no spell): the ladder lands
+      Overwhelming 0.380, Success 0.382, Partial 0.127, Failure 0.110 there, so the set sums to 1.003 (a forcing moves variance, not the
+      long-run mean), band order kept. A hardship or a spell moves the band mix and the mean with it (B98).
+      `[ASSUMPTION; medium; Jordan to correct; revert: 1.0 on every band, the control's value]`.
+    values: {Overwhelming: 1.25, Success: 1.0, Partial: 0.8, Failure: 0.4}
   factions:
     source: "`systems/world/reference/geography_v30.md` (`## Status: CANONICAL`) starting-control table; `systems/world/reference/worldbuilding_v30.md` §3, §4, §5, §8, §10."
     row: H-99
@@ -2773,6 +2785,18 @@ rosters:
       faction's goal made specific). `influences` -- they commit to both. The roster names the
       two relations and nothing else: which commits follow is IN-68's seeding rule, not a definition.
     values: [establishes, influences]
+
+  tension_effects:
+    source: "B12b.45 (CL-EVENTS commit (3), the Tensions receiver) -- what a card of `engine/season/tensions.yaml` may do at the world's making."
+    open: false
+    note: >-
+      A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts
+      on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later
+      and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which
+      refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it
+      binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A
+      third kind is a new reader, a design change and not a table edit.
+    values: [goal, yield_scale]
 
   thrust_axes:
     source: "CL-THRUST B2.1 (`proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` §2.1; B10-05) -- what a goal row's optional `axis:` may name: the lines a thrust runs along, each with its opposite pole where it has one."
@@ -3893,19 +3917,28 @@ rosters:
       `state/gate.py::has_conferral_basis` (moved from `loop/predicates.py` by G3, since the gate
       asks it and may not import the loop; `predicates.py` re-imports the name), the ONE basis test
       `_req_confer` and `_req_establish` share, and `state/gate.py::REVOCATION_DISPOSAL` (v9 IN-31: what a revocation costs, by this basis).
-      ⚠ NOTHING DISCRIMINATES BETWEEN THE THREE YET: `confer` admits a seat
-      declaring any of them. Which act fills an `elected` or an `annex` seat is not ruled, and no
-      election or annexation verb exists; narrowing `confer` to `appointed` would leave the other
-      two seats fillable by nothing.
+      v11 CR-35 (B21c.02, H-217 closed) ANSWERS WHICH ACT FILLS AN `elected` SEAT: `determine`, under the `election`
+      arrangement (`arrangements.yaml`), by a judging seat of the seat's own faction -- the gate's election arm,
+      `state/gate.py::may_elect`, which `FILLED_BY` names for `elected` (and for `inheritance`: the contested
+      succession, the `succession` row). `elected` KEEPS `conferral` beside it until CR-35 (8)'s measured narrowing
+      (B21c.03). `annex` is still filled by `confer` alone: no annexation act exists, and none is ruled.
       v10 IN-61 (RS-27, B10-09) ADDS A FOURTH, `inheritance`: Jordan 2026-10-14, *"designated heir is
       not a verb but a status or title. the heir still has to claim their throne"*. A seat declaring it
       is filled by the claim of the holder of its `successions` title (below), never by `confer`. WHICH
-      GATE BASIS MAY OPEN A HOLD ON A SEAT OF EACH CONFERRAL BASIS is `state/gate.py::FILLED_BY` (the first
-      narrowing: `inheritance` to the claim basis alone; the other three keep `conferral`), and what a
+      GATE BASIS MAY OPEN A HOLD ON A SEAT OF EACH CONFERRAL BASIS is `state/gate.py::FILLED_BY` (`inheritance`:
+      `claim` and `determination`; `elected`: `conferral` and `determination`; `nominated`, `appointed` and `annex`: `conferral`), and what a
       revocation of one costs is `REVOCATION_DISPOSAL["inheritance"]` (nothing); both are refused at import
       unless total over this list. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the two
       mappings' keys, `successions` and `off_king`'s basis (back to `null`).]
-    values: [appointed, elected, annex, inheritance]
+      v11 CR-36 (B21c.04) ADDS A FIFTH, `nominated` -- NAMED BY ONE BODY, THEN CONFIRMED BY ANOTHER SEAT. `open: false` admits
+      it because this is the design change that note requires (E3 Block 1 item 3's DECISION: "a `nominated` seat by `confer` on a
+      body's held `resolution`"). A seat declaring it is filled by `confer` (`FILLED_BY["nominated"]`, the conferral basis), and
+      `confer` on it is admitted only when the confirming actor HOLDS a live `resolution` (`record_kinds`, minted by a determination
+      under a `disposes: Record` row) naming the seat and the conferee, made through a seat other than the conferring one
+      (`loop/predicates.py::confirming_resolutions`). Revoked, a confirmed nominee is banned as an appointee is
+      (`REVOCATION_DISPOSAL["nominated"]`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, both mappings' keys,
+      and `off_parliamentary_clerk` back to `appointed`.]
+    values: [appointed, elected, annex, inheritance, nominated]
 
   successions:
     source: >-
@@ -3961,7 +3994,7 @@ rosters:
     source: "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`)."
     open: false
     note: >-
-      ⚠ THREE VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *"it's not ONLY based on hierarchy of rungs,
+      ⚠ FOUR VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *"it's not ONLY based on hierarchy of rungs,
       but also where it is placed in holdings"*): the seat's rung is one of the revoker's HOLDINGS and the
       revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its
       holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the
@@ -3974,7 +4007,23 @@ rosters:
       ⚠ THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule
       is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so
       the roster cannot grow a value the resolver silently treats as another.
-    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction]
+      v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The
+      revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the
+      revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the
+      revoking one (`loop/predicates.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record,
+      K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the
+      member, its rule and `concurring_bodies`, `off_king` back to null.]
+    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence]
+
+  concurring_bodies:
+    source: "v11 CR-37 (B21c.05; `FORK:ce4117176:workplans/valoria_master_workplan_v12_part25.md` B21c.05 step 2): canon's concurring body in a deposition, the Holy See."
+    open: false
+    note: >-
+      THE BODIES WHOSE SEAT MAY CONCUR IN A `joint_concurrence` REVOCATION -- the `revocation_bases` member's rule
+      (`state/gate.py::REVOCATION_RULES`) admits a revoking seat whose `Office.body` is a member here. Each member must be an
+      `office_bodies` member (`data/rosters.py::CONCURRING_BODIES`, refused at import otherwise). Data, not a by-name outcome: a
+      seat whose `revocation:` names `joint_concurrence` takes the same route, whichever seat it is.
+    values: ["Holy See"]
 
   binds_bases:
     source: "`ARCH §B.7`'s ratified `Seat :=` line, `remit(acts[], binds)`, and `ARCH F.17`'s own resolution of *how a person joins an establishment* -- *\"`oblige`'s `requires` reads the seat's `binds`\"*. r2 `05_LEDGER_AND_BUILD.md` §A.1.5 RULED (b). Plan position `17a`."
@@ -4237,6 +4286,7 @@ rosters:
       - {id: "tenure:oblige"}
       - {id: "tenure:detain"}
       - {id: "tenure:ban"}
+      - {id: "tenure:hold"}       # v11 CR-35 (B21c.02): the seat-`hold` an `election` or `succession` opens
       - {id: "office:contested"}
       - {id: "precedent"}
       - {id: "legitimacy+"}
@@ -4548,6 +4598,7 @@ rosters:
       second. A row stores nothing and is not an actor: reaching one emits no Event, halts nothing and
       writes nothing (`SeasonDriver.season` reports it). ⚠ NOT CARRIED, BY THE CUTS: no stored
       stability or legitimacy value, no threshold counter, no clock (#457 §5; `T-a`, `T-b`, `T-c`).
+    # ⚠ SINCE B21d.02 (CR-89 (1); ED-IN-0343): a clock exists, as a FOLD of the log and never stored -- `tables: clocks`, read by `queries/clock.py::clock_fold`.
     members:
       peninsular_sovereignty:
         victory: true
@@ -4625,7 +4676,13 @@ rosters:
       `body_ceiling`, and one FOR him per `wound_step` the person he acts on has lost, each side at most `wound_levels_max`
       (`sigma._wound_levels`); never an obstacle term and never a die. A person subject's body is read only by the true input: a believer's
       own body is his to know, another's is not (`believed_input`). A `wound_level` of None is the control: the source brings no level.
-    values: [effort, capability, proofs, favour, office, wounds]
+      `church_reach` (v12 B21d.06, CR-89 commit (3), CI >= reach; `Fixtures ci_mu_shift_on`, H-636, SHIPPED OFF): one level, the smallest
+      `LEVEL_SIGMA` name, FOR the roller where he is of the Church (`data/rosters.py::church_faction`) against a person who is not, AGAINST him
+      where the person is of the Church and he is not -- each only where that Church party's own BELIEVED CI is at the band
+      (`sigma._church_reach_of`); a believer's estimate counts only his own side. Off, it brings no level and is NOT LISTED among
+      the act's levels (they reach the content hash; `sigma._church_reach_levels` returns `None`), so the record is the one it was.
+      [ASSUMPTION; medium; Jordan to correct; revert: the switch off]
+    values: [effort, capability, proofs, favour, office, church_reach, wounds]
 
   # ── B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS ─────────────────────────────
   thread_operations:
@@ -4671,8 +4728,8 @@ rosters:
   tally_axes:
     source: "L3 clause 1; `queries/world_q.py::single_holder_counter` (which raises Unspecified without it)"
     note: >-
-      THE AXES A PERSON KEEPS A TALLY ON, shipped EMPTY (the control: `world_q.tally_reached` returns `()` and `questions_for` is
-      byte-identical). `members: {<axis id>: {counts: [<Event kind>, ...], about: <person | office | rung>, at: <int>}}`: an axis is
+      THE AXES A PERSON KEEPS A TALLY ON, shipped EMPTY at B12b.13 (the control: `world_q.tally_reached` returns `()` and
+      `questions_for` is byte-identical); B12b.15 authors two (below), content each, tagged. `members: {<axis id>: {counts: [<Event kind>, ...], about: <person | office | rung>, at: <int>}}`: an axis is
       reached, for a person, by the referent about which his OWN ledger holds at least `at` claims of the `counts` kinds, the referent
       one of the `about` class (`World.class_of`). A claim of the person's own ledger and nobody else's: the count is per
       (person, axis), never summed across holders (L3 clause 2). Reaching the count FORCES NO ACT (L5): `questions_for` stamps the
@@ -4680,9 +4737,30 @@ rosters:
       the referent's class form on it for the chooser's draw. Loaded by `data/rosters.py::_load_tally_axes` (`counts` non-empty, no
       kind twice; `about` one of the three; `at` a whole number above 0), `counts` held at import to `data/verbs.py::EVENT_KINDS`
       (`_check_tally_axes`). The members are CONTENT, authored design-first per arc, not a dial.
+      `at` counts CLAIMS, not distinct conditions (three claims of one kind reach it as three kinds would), and a person can be reached
+      about himself: `world_q.tally_reached` excludes no referent for being the holder, which is intended (a man's own ledger holds his
+      own failures, and the question it opens is his to answer).
       `about` is spelled lower-case and read as the `referent_classes` member of that name (`about_classes` lists the three it may be).
     about_classes: [Person, Office, Rung]
-    members: {}
+    # B12b.15 (`09_WR_provided_arcs` edit 4; H-546): the two axes the corpus overlay binds ARC-47's and NSC-08's private-counter rows
+    # to (`exercises:` token `axis:<id>`, `harness/exercises.py::classify`). Each counts kinds whose deposit is ABOUT THE ACTOR
+    # (`state/attribution.py::anchor_of`, tier 1: an act-caused Event anchors on who acted), so the referent is the ruler whose own
+    # acts these are, read off the holder's own ledger. `at: 3` is the cases' own "three conditions". A held claim decays and is
+    # evicted, so the tally is what the holder STILL holds, not a counter that never falls (`09_WR_audit.md` §13's restatement).
+    # `rung.ceded` is in neither member: it is the CONSENSUAL cession (`give` on a Rung, `loop/effects_information.py`'s `_eff_give`), which
+    # `world_q.sworn_holdings` forms as a REWARD to a sworn man, so it is no failure of the one who gave.
+    members:
+      # ARC-47 ("The Counter She Keeps"): what an officer holds against the leadership she serves -- his writ made and moving no one
+      # (`dispensation.ignored`, the standing that did not hold) and a town he yielded under arms (`place.surrendered`): territory
+      # lost without a field fought. The case's loyalty trigger has no kind here: a loyalty that falls is the follower's act, and its
+      # deposit is about the follower, not the leader.
+      # [ASSUMPTION; medium; Jordan to correct; revert: delete this member and ARC-47's two `axis:rule_failures` overlay rows]
+      rule_failures: {counts: [dispensation.ignored, place.surrendered], about: person, at: 3}
+      # NSC-08 ("Ehrenwall's Coup"): the military order's readiness against the ruling authority -- a field he marched to and lost
+      # (`field.lost`, `march`'s Lost band, anchored on the marcher) and a town he yielded under arms. At the count the question is
+      # mandatory (A-47) and its rows on a Person are the order's to choose among: the ultimatum is an act.
+      # [ASSUMPTION; medium; Jordan to correct; revert: delete this member and NSC-08's overlay file]
+      military_failures: {counts: [field.lost, place.surrendered], about: person, at: 3}
 
 tables:
 
@@ -5904,4 +5982,92 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null
+
+  # v12 B21d.02 (CR-89 commit (1); ED-IN-0339, ED-IN-0341, ED-IN-0343 to ED-IN-0345): THE CLOCKS, a running total folded from the log's Events of named kinds, read
+  # when asked and NEVER STORED: the store is `w.log`, so nothing is written twice and `write_matrix.yaml` has no row for a clock. Loaded and refused at load by
+  # `data/rosters.py::clocks` (`_load_clocks`): a feeder `kind` outside `data/verbs.py::EMITTED_KINDS`, a `sign` outside {+1, -1}, a `start` outside `range`, a
+  # faction outside `rosters: factions` (or `any`), a `weight` or `season_cap` that is no number not below 0; a band's `at` names a `Fixtures` field
+  # (`data/fixtures.py`), checked by `check_clock_bands` from `fixtures.py::load`. Folded by `queries/clock.py::clock_fold`; read world-side by
+  # `queries/world_q.py::clock` and person-side by `queries/person_q.py::believed_clock`. Nothing in the season loop reads a clock at B21d.02 (hash EQUAL).
+  clocks:
+    source: >-
+      `proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b) (the form, the two clocks, the feeder table, the band table); workplan v12 B21d.02
+      (Batch B21d-fa-arc's item B21d.02: `git log --grep 'Item: B21d.02'`; the plan block left the plan at the batch's expunge); the archived values, reference only: `ci_political_v30.md` §2.1, §2.3, §2.4 (CI 0-100, start 28,
+      +/-5 a season, the bands 40/55/65/80), `victory_v30.md:678` (60), `peninsular_strain_v30.md` §4.3 (Turmoil 0-10, the bands 3/7/9).
+    row: H-633
+    note: >-
+      A ROW is one clock: `range: [lo, hi]`, `start`, `season_cap` (the most one season's Events move it either way; `null` uncapped), `feeders` and `bands`. The
+      FOLD: from `start`, season by season (an Event's season is its `emitted_at`), add the signed weight of every feeder each Event matches, cap that season's
+      sum at `season_cap` either way, then clamp the total to `range`. A FEEDER is `{kind, sign, weight, actor_faction, against}`: the Event's kind; `+1` raises,
+      `-1` lowers; `weight` per Event; `actor_faction` the faction of the Event's causing act's actor AT THE EVENT'S TICK (his live membership `commit` then);
+      `against` a faction the Event acted ON -- the faction whose `commit` edge it changed (a commitment made or ended on that creed), or the faction, at the
+      tick, of a person other than the actor whose edge it changed (the holder of a hold it closed, the man arrested) [ASSUMPTION; medium; Jordan to correct: the
+      reading of `against` -- basis: the source names the key and no reading; `Event.changes` is the one channel naming what an Event touched (`anchor_of`'s
+      tier 2)]. `any` matches every Event of the kind. An Event no act caused is NOT COUNTED (nobody did it). No row names a person or seat.
+      THE FEEDERS are the source's table as this shape can carry it. The shape has no venue, seat, soil or 'not' clause, so these rows read WIDER than the
+      table [ASSUMPTION; medium; Jordan to correct]: CI's `office.established`, `remit.changed`, `case.opened`, `matter.determined` 'through a Church seat'
+      read as by a Church member; `commitment.made` 'by a non-member' as any commitment to the Church creed; `petition.carried` 'to a Church seat' and
+      `matter.determined` 'against a Church party at a secular venue' as acted on the Church; `proposition.uttered` 'of the Church creed' as uttered by a
+      Church member; `arrest.made` 'through a secular seat' as any arrest of a Church member; Turmoil's `field.won`/`field.lost` 'on realm soil', `person.died`
+      'of a seat-holder', and the sitting kinds 'at `parliamentary_debate`' as any. NOT CARRIED: the source's peace or alliance row (its kind is marked
+      UNVERIFIED there); a passive per-season increment; a stored phase or one-shot flag; the archived P = ((CI-60)/40)^3.3 (CR-90's reference only).
+      Weights 1 per Event, CI start 28 and season cap 5, Turmoil start 0 and uncapped: the archived values [ASSUMPTION; medium; Jordan to correct; revert:
+      per-kind weights from the archived tables]. BANDS name a `Fixtures` field each (the threshold), in ascending order; no band triggers anything at B21d.02.
+    rows:
+      church_influence:
+        range: [0, 100]
+        start: 28
+        season_cap: 5
+        feeders:
+          - {kind: rung.seized,         sign: +1, weight: 1, actor_faction: Church of Solmund, against: any}
+          - {kind: office.established,  sign: +1, weight: 1, actor_faction: Church of Solmund, against: any}
+          - {kind: remit.changed,       sign: +1, weight: 1, actor_faction: Church of Solmund, against: any}
+          - {kind: case.opened,         sign: +1, weight: 1, actor_faction: Church of Solmund, against: any}
+          - {kind: matter.determined,   sign: +1, weight: 1, actor_faction: Church of Solmund, against: any}
+          - {kind: commitment.made,     sign: +1, weight: 1, actor_faction: any,               against: Church of Solmund}
+          - {kind: petition.carried,    sign: +1, weight: 1, actor_faction: any,               against: Church of Solmund}
+          - {kind: proposition.uttered, sign: +1, weight: 1, actor_faction: Church of Solmund, against: any}
+          - {kind: rung.seized,         sign: -1, weight: 1, actor_faction: any,               against: Church of Solmund}
+          - {kind: arrest.made,         sign: -1, weight: 1, actor_faction: any,               against: Church of Solmund}
+          - {kind: matter.determined,   sign: -1, weight: 1, actor_faction: any,               against: Church of Solmund}
+          - {kind: commitment.ended,    sign: -1, weight: 1, actor_faction: any,               against: Church of Solmund}
+        bands:
+          - {name: assertive,     at: ci_assertive}
+          - {name: reach,         at: ci_reach}
+          - {name: mass_seizure,  at: ci_mass_seizure}
+          - {name: dominant,      at: ci_dominant}
+          - {name: ascendant,     at: ci_ascendant}
+      turmoil:
+        range: [0, 10]
+        start: 0
+        season_cap: null
+        feeders:
+          - {kind: rung.seized,         sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: field.won,           sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: field.lost,          sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: rung.razed,          sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: person.died,         sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: arrest.resisted,     sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: march.declared,      sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: matter.undetermined, sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: contest.undecided,   sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: convene.refused,     sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: matter.determined,   sign: -1, weight: 1, actor_faction: any, against: any}
+          - {kind: succession.claimed,  sign: -1, weight: 1, actor_faction: any, against: any}
+        bands:
+          - {name: tension,  at: turmoil_tension}
+          - {name: crisis,   at: turmoil_crisis}
+          - {name: collapse, at: turmoil_collapse}
+    # v12 B21d.06 (CR-89 commit (3); A-47, A-103): THE BANDS EACH TRIGGER THAT READS A BAND BY NAME READS, and the rows a trigger leans toward. A key is a
+    # `Fixtures` switch (shipped off, H-636); `bands:` its `[clock, band]` pairs, each a band of a row above; `verbs:` (optional) the verb rows it leans a
+    # person toward. Loaded by `data/rosters.py::_load_triggers`; a band no row carries and a switch `Fixtures` does not register are refused at
+    # `check_clock_bands`, a verb the verb table does not hold at `decision/choose.py`'s import. Two triggers are not here: `turmoil_vassal_war_on` reads
+    # breakdown (`person_q.believed_breakdown`), and `nation_functions_on` the goal row's `occasion:` (`goals.yaml`).
+    # [ASSUMPTION; medium; Jordan to correct: the band each reads is the plan reference's band table; revert: each switch off]
+    triggers:
+      ci_pursuit_gain_on:         {bands: [[church_influence, assertive]], verbs: [seize, establish, open_case]}
+      ci_mu_shift_on:             {bands: [[church_influence, reach]]}
+      ci_theocratic_occasion_on:  {bands: [[church_influence, mass_seizure]]}
+      ci_church_decline_on:       {bands: [[church_influence, dominant], [church_influence, ascendant]]}
+      turmoil_violence_relief_on: {bands: [[turmoil, tension], [turmoil, crisis], [turmoil, collapse]]}
 
