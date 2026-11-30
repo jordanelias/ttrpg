@@ -100,7 +100,7 @@ def unit_lures(unit):
                                         for k in getattr(a, 'instructions', ()))
 
 
-__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'CONTACT_REACH', 'COL_WIDTH',
+__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'command_span', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'CONTACT_REACH', 'COL_WIDTH',
            'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT',
            'MB_ROLE_INSTRUCTIONS', 'ROLE_INSTRUCTION_PRIMITIVES', 'unit_lures',
            'CELL_RADIUS', 'standoff_from_reach', 'standoff', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
@@ -2442,8 +2442,15 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
 # the identical "max commanded = Command" rule as the general's, not the concept's separate
 # '3 + Cmd' ladder.
 
+
+def command_span(score):
+    """[27A-2] The number of units one leader can keep in hand, 1 to 7, from his `command` skill score by one table: the score through
+    `core.exchange.clamp_command` (the single owner of the 1-7 clamp); `None` is `COMMAND_DEFAULT`. SEED table: the score is the span. It lives
+    here, beside its one reader, because `config` is read by `exchange` and may not read it back."""
+    return clamp_command(COMMAND_DEFAULT if score is None else score)
+
 def link_span(record, fallback):
-    """The span value (an integer 1 to 7) of one command link: `config.command_span` of its `CommandRecord`'s score (27A-2's one
+    """The span value (an integer 1 to 7) of one command link: `command_span` of its `CommandRecord`'s score (27A-2's one
     table), or, with no record, the integer the army was built with, clamped (`COMMAND_DEFAULT` in every field the season builds).
     The one place a link's span is read: an `Officer`, an `Army` and `build_army`'s span check all ask it."""
     return command_span(record.score) if record is not None else clamp_command(fallback)

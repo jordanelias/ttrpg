@@ -153,7 +153,7 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
     officers: [A3, ED-MB-0067 Part A / ED-MB-0073] Default () — a spec that omits 'officer' counts as a
     direct report, so `direct == len(specs)` below. When given, a list of Officer specs (dicts,
     e.g. {'name': 'Aulus', 'command': 5}, or {'name':..., 'record': <CommandRecord>} for the span value of
-    its score, `config.command_span`) or Officer instances. A subunit spec may then carry an 'officer': NAME
+    its score, `units.command_span`) or Officer instances. A subunit spec may then carry an 'officer': NAME
     key naming which officer commands it (omitted = a direct report to the general, same as today).
     This is ED-1090's own queued reconciliation: Command clamps 1..7, so fielding more than Command
     (up to the hard ceiling UNIT_CAP=11) "implies a future Command-exceeding mechanism (e.g.

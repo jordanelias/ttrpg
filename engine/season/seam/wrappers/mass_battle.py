@@ -85,7 +85,7 @@ from ...queries import world_q
 from engine.substrate import composition, troops as _troops
 from ...state.carriers import Act
 from ...state.gate import seat_faction
-from . import pool
+from .pool import addends_of, pool_pair, skill_score, untrained
 from ._entry import entry_for, played_by
 from ._estimate import rng_of, samples_of
 from ..ladder import FIELD_FLAGS, field_degree, field_flags
@@ -188,7 +188,7 @@ def _origin_of(w: Any, pids: list) -> Optional[str]:
 def command_record(w: Any, person: Optional[str], via: Optional[str] = None, post: Optional[str] = None) -> Optional[CommandRecord]:
     """THE ONE HOST BUILDER OF A `CommandRecord` (B19.70, 27A-6; `27_MB_A` §2): what `person` brings to getting an order carried out, or `None` for a person `World`
     does not hold. It CALLS the one pool reader and the one edge reader and HOLDS NOTHING, so a commander and each unit's officer are the same function of a person:
-      * `score`   -- `pool.skill_score(w, p, "command")`, the held rank never below the untrained score (the `field` site's `dice` row keys the skill);
+      * `score`   -- `skill_score(w, p, "command")`, the held rank never below the untrained score (the `field` site's `dice` row keys the skill);
       * `addends` -- `pool.addends_of`, the registered addends' sum (practice only; the seat is a level and never a die, D-U1-01). Read at the verb `march`, the act
                      a commander's record is built for: a verb naming no skill has none to practise, so 0 until a verb names `command`;
       * `levels`  -- the `field` site's `edge` rows (Presence, Reason; `edge.site_net_sigma`) plus, for the commander, the `office` source's level of the seat the march is
@@ -201,7 +201,7 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
     if p is None:
         return None
     fx = w.fixtures
-    score = pool.skill_score(w, p, COMMAND)
+    score = skill_score(w, p, COMMAND)
     seat = w.offices.get(via) if via is not None else None
     level = None if seat is None else seat.modifier
     reads = site_edge_reads(p, FIELD_SITE)
@@ -211,7 +211,7 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
             for row, key, value in reads]
     if office:
         fed.append((FIELD_SITE, OFFICE, via, "each", level, levels_to_net_sigma(office)))
-    return CommandRecord(person=person, score=score, addends=pool.addends_of(w, p, "march"),
+    return CommandRecord(person=person, score=score, addends=addends_of(w, p, "march"),
                          levels=site_net_sigma(w, p, FIELD_SITE) + levels_to_net_sigma(office), post=post, fed_by=tuple(fed))
 
 
@@ -312,7 +312,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         return tuple(w.persons[pid].weight for pid in members(side))    # the two align by construction
     oobs = (_order_of_battle(w, factions[0], claimants, actor, via), _order_of_battle(w, factions[1], other))
     commanders = (_side_commander(w, oobs[0], claimants, actor, via), _side_commander(w, oobs[1], other, None, None))
-    pool_add, pool_floor = pool.pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)
+    pool_add, pool_floor = pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)
     orders = (_standing_order(w, factions[0], origin_place), _standing_order(w, factions[1], rung))
     fort = world_q.fortification_of(w, rung) if w.rungs[rung].kind in SUBTREE_OCCUPATION_KINDS else 0.0
     return MassBattleInput(
@@ -336,7 +336,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         units=w.fixtures.get("field_units"),
         orders=None if orders == (None, None) else orders,
         commanders=commanders, pool_add=pool_add, pool_floor=pool_floor,
-        obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
+        obey_task=even_line(pool_add) + opposed_ob(untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
         max_bouts=_troops.MAX_BOUTS)
 
 

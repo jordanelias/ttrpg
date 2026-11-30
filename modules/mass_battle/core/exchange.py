@@ -6,7 +6,7 @@ B19.12 (MBA-04 step 4): the combat pool left the melee pair, and with it the per
 Command-only base pool and the yield malus: the contact draw (`core/contact_draw.py`) replaces them. Their
 routed/broken/disordered tests moved to the draw's vector builder (`contact_draw.fights`: a body with no fighting men contributes
 `m = 0`), and a yielding body's malus became the posture `retreat` (`contact_draw.commitment`). `clamp_command`
-stays for the span value (`config.command_span`) and whatever still reads Command (formation-hold speed, order-issuing, derive_rout).
+stays for the span value (`units.command_span`) and whatever still reads Command (formation-hold speed, order-issuing, derive_rout).
 `_pair_engaged_troops` stays the one owner of "which men of a body are engaged" and feeds the draw's `support_a`."""
 from modules.mass_battle.config import *
 from modules.mass_battle.troop_types.registry import support_weight
