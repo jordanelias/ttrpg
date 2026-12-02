@@ -103,13 +103,14 @@ def test_hold_order_keeps_horse_in_hand_in_some_fields():
     from modules.mass_battle.resolution import tracing
 
     def field(k, tt, order=None):
-        """The wing (A unit 0, Discipline 2) faces B's middle unit, which is broken from the first tick; B's army stands."""
+        """The wing (A unit 0, Discipline 2) faces B unit 0 square (two units a side, so the columns coincide: with three on one side the wing
+        straddled two of them once the deployment mirrored), which is broken from the first tick; B's army stands."""
         wing = {'troop_type': tt, 'shape': 'Line', 'tier': 3, 'discipline': 2}
         if order is not None:
             wing['orders'] = (_hu.Order('enemy_broken', order),)
         a = build_army([wing, {'troop_type': 'heavy_infantry', 'shape': 'Line', 'tier': 3}], 'A', 'A')
-        b = build_army([{'troop_type': 'heavy_infantry', 'shape': 'Line', 'tier': 3} for _ in range(3)], 'B', 'B')
-        b.units[1].set_morale(0.0)
+        b = build_army([{'troop_type': 'heavy_infantry', 'shape': 'Line', 'tier': 3} for _ in range(2)], 'B', 'B')
+        b.units[0].set_morale(0.0)
         with rngsource.using(draw.seeded(draw.H2('b19_59', k))), tracing() as tr:
             ran = _orch.run_battle(a, b, max_ticks=3)
         return ran, a, b, [e for e in tr if e.get('cat') == 'draw' and e.get('kind') == 'chase']
@@ -121,13 +122,13 @@ def test_hold_order_keeps_horse_in_hand_in_some_fields():
     foot = [field(k, 'heavy_infantry') for k in range(n)]
     left = lambda rows: sum(1 for ran, *_ in rows if ('A', 0) in ran['chased'])
     print(f"\nB19.59 wing left the fight, of {n} fields: hold {left(hold)}, pursue {left(pursue)}, horse no order {left(horse)}, foot no order {left(foot)}"
-          f"; pursuit_lost on the chased unit (pursue): {sum(1 for _r, _a, b, _d in pursue if b.units[1].pursuit_lost > 0)} fields above zero, "
-          f"mean {sum(b.units[1].pursuit_lost for _r, _a, b, _d in pursue) / n:.3f} men")
+          f"; pursuit_lost on the chased unit (pursue): {sum(1 for _r, _a, b, _d in pursue if b.units[0].pursuit_lost > 0)} fields above zero, "
+          f"mean {sum(b.units[0].pursuit_lost for _r, _a, b, _d in pursue) / n:.3f} men")
     assert sum(1 for ran, *_ in hold if ran['broke']) >= n, 'every field had the opposite unit break'
     assert 0 < left(hold) < n, 'hold: in hand in some fields, off after the runners in some'
     assert left(pursue) == n, 'pursue: gone in all'
-    assert any(b.units[1].pursuit_lost > 0 for _r, _a, b, _d in pursue), 'the unit it chased lost men to the chase (a draw: zero in some fields)'
-    assert all(b.units[0].pursuit_lost == b.units[2].pursuit_lost == 0 for _r, _a, b, _d in pursue), 'and only the unit it chased'
+    assert any(b.units[0].pursuit_lost > 0 for _r, _a, b, _d in pursue), 'the unit it chased lost men to the chase (a draw: zero in some fields)'
+    assert all(b.units[1].pursuit_lost == 0 for _r, _a, b, _d in pursue), 'and only the unit it chased'
     assert left(horse) == n and left(foot) == 0, 'no order: horse chases, foot holds'
     assert all(not d for *_x, d in pursue + horse + foot), 'a chase with no draw to take: order pursue, or no order'
     assert all(len(d) >= 1 for *_x, d in hold), 'an order of hold is drawn'

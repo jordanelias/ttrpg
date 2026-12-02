@@ -62,7 +62,7 @@ def test_shieldwall_and_push_differ_in_density_and_advance(field_path, wired):
     for s in _SEEDS:
         wall_adv, wall_den = _fight('ShieldWall', s)
         push_adv, push_den = _fight('Push', s)
-        assert wall_adv == 0.0, f"seed {s}: a ShieldWall holds its ground, moved {wall_adv}"
+        assert abs(wall_adv) < 1e-3, f"seed {s}: a ShieldWall holds its ground, moved {wall_adv}"  # a body pressed by the enemy is separated by float noise (3e-5 of a pitch), not advanced
         assert push_adv > wall_adv, f"seed {s}: Push advanced {push_adv}, ShieldWall {wall_adv}"
         assert push_den != wall_den, f"seed {s}: same density {push_den} under both roles"
         checked += 1

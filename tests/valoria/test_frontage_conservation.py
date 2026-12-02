@@ -120,11 +120,11 @@ def test_frontage_empty_sides():
 # ─── engaged_files: front_width replaces the integer, linearly (B19.12: `_lanchester_strength` re-stated as men) ────────
 
 def _front_row():
-    """One live body and the cells of its front row (one cell a file), the shape a contact's cell set takes."""
+    """One live body and the ids of the cells of its front row (one cell a file), the shape a contact's cell set takes."""
     su = build_unit('Line', 3, 'A', 'A', 9).units[0]
-    cells = sorted(set(su.cells()))
-    row = min(r for r, _c in cells) if su.advance_dir == -1 else max(r for r, _c in cells)
-    front = [c for c in cells if c[0] == row]
+    pos = su.cell_positions()
+    row = min(p[0] for p in pos.values()) if su.advance_dir == -1 else max(p[0] for p in pos.values())
+    front = sorted(c for c, p in pos.items() if p[0] == row)
     assert len(front) >= 3, front
     return su, front
 
@@ -145,7 +145,7 @@ def test_lanchester_grid_fallback_byte_exact():
     su, front = _front_row()
     legacy = engaged_files(front + front[:1], su)                       # None -> the distinct cells' men
     continuous = engaged_files(front, su, front_width=float(len(front)))
-    men = sum(su.cell_troops[o] for o in __import__('modules.mass_battle.geometry', fromlist=['x']).cells_to_orig_coords(su, front))
+    men = sum(su.cell_troops[o] for o in front)
     assert math.isclose(legacy, men) and math.isclose(legacy, continuous)
 
 

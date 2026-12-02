@@ -100,13 +100,6 @@
       "quoted_text": "contact distance (~adjacent incl. diagonal) to be rollable"
     },
     {
-      "sim_variable": "_arc_of.flank_rear_edge",
-      "value": 1.5,
-      "canonical_source": "modules/mass_battle/orchestration.py",
-      "section": "`_arc_of`'s docstring: the modifier is 0 front, -1 flank, -2 rear, so a bin edge is the midpoint of two adjacent modifiers (-0.5, -1.5): a generic arithmetic constant of the expression, not a game magnitude",
-      "quoted_text": "The arc a mean octagon modifier (`_octagon_cell_mods`: 0 front, -1 flank, -2 rear) reads as: the zone bins `resolve_melee_pair` uses."
-    },
-    {
       "sim_variable": "APPROACH_ROWS",
       "value": 3,
       "canonical_source": "modules/mass_battle/orderofbattle.py",

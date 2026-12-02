@@ -22,6 +22,7 @@ from modules.mass_battle.armies import UNIT_CAP
 from modules.mass_battle.core.contact_draw import COVER_WALLS
 from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
 from modules.mass_battle.orchestration import run_battle, between_turn_recovery
+from modules.mass_battle.percell import file_key
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
                                                build_unit as _build_oob_unit)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
@@ -333,7 +334,7 @@ def _person_unit(name, weights, members, side, morale_start=_MORALE_START_BASE, 
 def _enter_tired(army, entry):
     """B19.28: a side enters the field at `entry` of full stamina, written to the column ledger (`_ColBlock.stamina`, the one store).
     `entry` is one share in `[0, 1]` for the whole side, or a tuple of them, one per unit of the army in `army.units` order (the
-    per-part form); a column that two units stand in takes the lower of their shares. `1.0` -- the default -- writes nothing, so the
+    per-part form); each unit's files (`percell.file_key`) take its share. `1.0` -- the default -- writes nothing, so the
     field as it was is reproduced exactly. Refused, never ignored: a share outside `[0, 1]`, a tuple not one per unit, and any entry
     below 1.0 where the army has no column grid (the `PER_CELL` off arm keeps no stamina)."""
     shares = tuple(entry) if isinstance(entry, (tuple, list)) else (entry,) * len(army.units)
@@ -347,10 +348,10 @@ def _enter_tired(army, entry):
     if not army.col_grid:
         raise ValueError("entry_stamina below 1.0 where the engine keeps no column grid (PER_CELL off): the field has no stamina to enter tired")
     lowest = {}
-    for unit, share in zip(army.units, shares):
-        for _pid, (_row, col), troops in unit.iter_cells():
+    for slot, (unit, share) in enumerate(zip(army.units, shares)):
+        for pid, _pos, troops in unit.iter_cells():
             if troops > 0:
-                lowest[col] = min(share, lowest.get(col, 1.0))
+                lowest[file_key(slot, pid)] = share
     for block in army.col_grid:
         if block.col in lowest:
             block.stamina = STAMINA_MAX * lowest[block.col]

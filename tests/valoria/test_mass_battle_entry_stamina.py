@@ -26,18 +26,20 @@ def test_a_spent_column_tires_the_units_standing_in_it():
     a unit whose contact files include a spent one fights at a later duel round, and a unit standing in other columns does not."""
     from modules.mass_battle.config import SIDE_A_START_ROW
     from modules.mass_battle.core import contact_draw as cd
+    from modules.mass_battle.percell import file_keys
     army = build_army([_spec(starting_position=(SIDE_A_START_ROW, 10)),
                        _spec(starting_position=(SIDE_A_START_ROW, 30))], 'A', 'A')
     left, right = army.units
-    cells_l, cells_r = (sorted({c for _p, c, t in u.iter_cells() if t > 0}) for u in (left, right))
-    assert cells_l and cells_r and not ({c for _r, c in cells_l} & {c for _r, c in cells_r})
+    cells_l, cells_r = (sorted(p for p, _pos, t in u.iter_cells() if t > 0) for u in (left, right))   # a contact names its cells by id
+    files_l, files_r = file_keys(army, left, cells_l), file_keys(army, right, cells_r)
+    assert cells_l and cells_r and not (files_l & files_r)
 
     def rounds(sub, cells):
         other = right if sub is left else left
         return cd.contact_vector(sub, army, cells, None, other, army, cells, None, None, True, 0.1, ()).rounds_d
     fresh = (rounds(left, cells_l), rounds(right, cells_r))
     assert fresh == (1.0, 1.0)                         # a fresh front fights its first round
-    one = min(c for _r, c in cells_l)
+    one = min(files_l)
     for b in army.col_grid:
         if b.col == one:
             b.stamina = 0.0                            # one file of the left unit is spent

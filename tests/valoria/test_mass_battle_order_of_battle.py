@@ -15,7 +15,7 @@ from engine.dice_engine import draw
 
 import pytest
 
-from engine.season.data.rosters import WON
+from engine.season.data.rosters import LOST, WON
 from engine.season.queries.inputs import MassBattleInput
 from engine.season.seam.ladder import field_degree
 from modules.mass_battle import massbattle
@@ -61,18 +61,21 @@ def _fight(oob_a, seed):
 
 
 def _tally(troop_type):
+    """(fields the attacker did not lose, the share it kept) over SEEDS against a heavy infantry line. Not lost, not won: the heavy line
+    against its own mirror is head-on and draws, and its wins there came only from both lines misread as flanked (the arc before it was read
+    at the unit)."""
     rs = [_fight(_line(troop_type), s) for s in SEEDS]
     assert len(rs) == len(SEEDS)
-    return sum(field_degree(r) == WON for r in rs), sum(r.attacker.share for r in rs) / len(rs) / SCALE
+    return sum(field_degree(r) != LOST for r in rs), sum(r.attacker.share for r in rs) / len(rs) / SCALE
 
 
 def test_equal_headcount_of_different_troop_types_fights_differently():
-    heavy_wins, heavy_kept = _tally('heavy_infantry')
-    levy_wins, levy_kept = _tally('levy')
-    assert (heavy_wins, heavy_kept) != (levy_wins, levy_kept), (
+    heavy_held, heavy_kept = _tally('heavy_infantry')
+    levy_held, levy_kept = _tally('levy')
+    assert (heavy_held, heavy_kept) != (levy_held, levy_kept), (
         "1000 heavy infantry and 1000 levy fought identically over twelve seeds: troop types never arrived")
-    # and the direction is the stat table's (power 4 against power 1): the heavy line wins more and keeps more
-    assert heavy_wins > levy_wins and heavy_kept > levy_kept
+    # and the direction is the stat table's (power 4 against power 1): the heavy line loses fewer fields and keeps more
+    assert heavy_held > levy_held and heavy_kept > levy_kept
     assert min(heavy_kept, levy_kept) < 1.0, "vacuous if neither line took a casualty (the lines never joined)"
 
 
@@ -142,6 +145,34 @@ def test_the_two_sides_start_on_opposite_rows():
     a = build_unit(_line('heavy_infantry'), 'a', 'A', morale_start=5).units[0]
     b = build_unit(_line('heavy_infantry'), 'b', 'B', morale_start=5).units[0]
     assert a.starting_position[0] > b.starting_position[0] and a.advance_dir == -1 and b.advance_dir == 1
+
+
+def test_a_mirror_deploys_as_a_reflection_about_the_field_centre():
+    """CLASS game-state, lane mass_battle. The same order of battle on both seats deploys as one army and its reflection about the field's
+    continuous centre: B's cells are A's with row i read as row BATTLEFIELD_SIZE - 1 - i, a line of odd width is centred exactly on the
+    centre (an even width can only stand half a cell off it), and the units of a line stand the deploy gap apart. Two odd widths, the
+    cases that rounding each unit's start on a half cell moved: one unit nine files wide (it stood a whole cell left of the centre) and
+    two of ten with a one-file gap (the second stood two files from the first)."""
+    from modules.mass_battle.armies import DEPLOY_GAP
+    from modules.mass_battle.config import BATTLEFIELD_SIZE
+    centre = BATTLEFIELD_SIZE / 2                     # the continuous centre on the axis where cell i spans [i, i + 1)
+    checked = 0
+    for oob in (_oob(('wall', 'heavy_infantry', 900, {'width': 9, 'depth': 2})),
+                _oob(*((f'w{i}', 'heavy_infantry', 1000, {'width': 10, 'depth': 2}) for i in range(2)))):
+        a = build_unit(oob, 'a', 'A', morale_start=5, foe=oob)
+        b = build_unit(oob, 'b', 'B', morale_start=5, foe=oob)
+        cells_a = sorted(c for u in a.units for c in u.cells())
+        cells_b = sorted(c for u in b.units for c in u.cells())
+        assert sorted((BATTLEFIELD_SIZE - 1 - r, c) for r, c in cells_a) == cells_b, "B is not A reflected about the centre row"
+        for army in (a, b):
+            cols = [c for u in army.units for _r, c in u.cells()]
+            middle = (min(cols) + max(cols) + 1) / 2.0    # the line covers [min, max + 1)
+            assert (max(cols) - min(cols) + 1) % 2 == 1 and middle == centre, (
+                f"{army.faction}: the line's middle is {middle}, the field's centre {centre}")
+            spans = sorted((min(c for _r, c in u.cells()), max(c for _r, c in u.cells())) for u in army.units)
+            assert all(nxt[0] - prev[1] - 1 == DEPLOY_GAP for prev, nxt in zip(spans, spans[1:])), f"{army.faction}: gaps {spans}"
+            checked += 1
+    assert checked == 4, checked
 
 
 # ------------------------------------------------------------------------- strategy and tactic fields

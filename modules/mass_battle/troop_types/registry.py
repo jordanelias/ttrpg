@@ -111,7 +111,7 @@ def support_ranks_for(troop_type):
 
 def support_weight(depth, troop_type):
     """Pool weight of a cell `depth` ranks behind its contact rank, for one troop type. The single owner of
-    the support stack: core.exchange._pair_engaged_troops and geometry.support_engage_frac both read it.
+    the support stack: core.exchange._pair_engaged_troops reads it.
     The cap flag and the weight table are read from config at CALL time, so a test can set the control
     without reloading anything."""
     if _cfg.MB_SUPPORT_RANK_CAP and depth > support_ranks_for(troop_type):

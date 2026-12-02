@@ -21,6 +21,7 @@ from modules.mass_battle import rngsource
 from modules.mass_battle.config import *
 from modules.mass_battle.core import contact_table
 from modules.mass_battle.core.contact_draw import fighter
+from modules.mass_battle.percell import slot_of
 from modules.mass_battle.resolution import trace_event
 from modules.mass_battle.troop_types.table import DEFAULT_MISSILE_ARM, is_mounted, volley_arm, volley_range
 
@@ -200,8 +201,8 @@ def volley_phase(unit_a, unit_b, tick=0):
         _arm, armour_d, _skill = fighter(best_target)
         mu, var = volley_mu_var(shooter_atom.cur_troops, volley_arm(shooter_atom.troop_type), band, dens, getattr(target_unit, 'cover', 1.0),
                                 is_mounted(best_target.troop_type), armour_d)
-        slot_s = next(i for i, u in enumerate(shooter_unit.units) if u is shooter_atom)
-        slot_d = next(i for i, u in enumerate(target_atoms) if u is best_target)
+        slot_s = slot_of(shooter_unit, shooter_atom)
+        slot_d = slot_of(target_unit, best_target)
         z = volley_z(bout, tick, side, slot_s, slot_d)
         out = volley_casualties(mu, var, best_target.cur_troops, z)
         # [A6] Decrement THIS shooter's own ammo on every tick it actually fires (a real target was

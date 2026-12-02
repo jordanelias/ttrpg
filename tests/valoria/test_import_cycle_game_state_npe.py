@@ -106,9 +106,9 @@ def test_exactly_four_cycles_remain_and_they_are_the_expected_families():
     result this repository usually only claims in prose.
     """
     cycles = _real_cycles()
-    assert len(cycles) == 4, (
-        f"expected exactly 4 remaining cycles (the canon MB family + the declared "
-        f"battle_loop one + the two declared engine.season ones), got {len(cycles)}: {cycles}"
+    assert len(cycles) == 3, (
+        f"expected exactly 3 remaining cycles (the declared battle_loop one + the two declared "
+        f"engine.season ones), got {len(cycles)}: {cycles}"
     )
 
     def _matches(cyc, prefix):
@@ -154,7 +154,6 @@ def test_exactly_four_cycles_remain_and_they_are_the_expected_families():
 
     checked = 0
     for family_name, family in (
-        ('modules.mass_battle', mb_canon),
         ('modules.mass_battle battle_loop <-> orchestration', battle_loop),
         ('engine.season harness __main__ edge', harness_main),
         ('engine.season harness runner edge (B34.04)', harness_runner),
@@ -163,9 +162,12 @@ def test_exactly_four_cycles_remain_and_they_are_the_expected_families():
         assert len(family) == 1, f"{family_name}: expected exactly one cycle, found {family}"
     # assert-that-asserted (CLAUDE.md §0.1 point 2): confirm every named family was actually
     # looked up, not skipped by an early return.
-    assert checked == 4
+    assert checked == 3
+    # The canon MB family (geometry <-> units, through `_oriented_abs_map`'s function-local import) DIED when contact stopped snapping
+    # positions to cell ids (the grid is nominal: B19 close, PR #659): SHRINK-ONLY, so its entry is deleted here and its return is a failure.
+    assert not mb_canon, f"the canon MB import cycle is back: {mb_canon}"
 
     # No family is a partial/renamed match of another — the union covers every cycle found, so a
     # fourth cycle cannot hide behind a family that matched two.
-    accounted = mb_canon + battle_loop + harness_main + harness_runner
-    assert len(accounted) == len(cycles) == 4
+    accounted = battle_loop + harness_main + harness_runner
+    assert len(accounted) == len(cycles) == 3

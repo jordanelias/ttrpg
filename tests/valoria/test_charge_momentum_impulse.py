@@ -44,7 +44,7 @@ def test_a_closing_body_records_momentum():
     """Control: the quantity under test is non-zero to begin with, so the assertions below mean something."""
     su = _subunit()
     _close(su)
-    assert _momentum_speed(su, list(su.cells())) > 0
+    assert _momentum_speed(su, su.cell_ids()) > 0
 
 
 def test_hold_zeroes_pressing_speed_on_the_live_node_path():
@@ -54,7 +54,7 @@ def test_hold_zeroes_pressing_speed_on_the_live_node_path():
         pytest.skip("node/field path not active in this configuration")
     su.stance = 'hold'
     su.advance_cells(5, target)
-    assert _momentum_speed(su, list(su.cells())) == 0, \
+    assert _momentum_speed(su, su.cell_ids()) == 0, \
         "a body ordered to hold must stop registering as pressing"
 
 

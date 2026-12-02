@@ -216,8 +216,44 @@ def test_a_weight_one_mirror_costs_both_seats_alike():
     """Game-state, lane mass_battle, ~10 s. Two equal sides through `resolve_field` fight a fair field: over 60 fields the second seat loses
     within 10% of what the first does. The bug it excludes: the two lines sit on half-cell rows (BATTLEFIELD_SIZE 387), a bare `int(round(x))`
     snaps them by the sign of float noise (the same sign on both sides), and the mirror's contact cells, engaged men and exposure stop being
-    mirror images; the second seat then lost ~20% more men and routed 2-4x as often. Falsifier: `geometry.SNAP_DECIMALS` raised to 12 (the
-    noise is back) puts the ratio at 1.2 and the test red. Control: routs are counted, so the fields were fought to a result."""
+    mirror images; the second seat then lost ~20% more men and routed 2-4x as often. There is no snap now ("the grid is nominal": contact
+    reports cell ids and every reader takes live float positions); a lattice read reintroduced anywhere on the contact path is caught by
+    `test_a_field_shifted_by_a_fraction_of_a_pitch_fights_the_same` below. Control: routs are counted, so the fields were fought to a result."""
     lost_a, lost_b, rout_a, rout_b = _seat_losses(60, 'test_mirror_seat_bias')
     assert lost_a > 0 and rout_a + rout_b > 0, f'no field was fought to a loss ({lost_a}, {lost_b}, {rout_a}, {rout_b})'
     assert 0.9 <= lost_b / lost_a <= 1.1, f'the second seat lost {lost_b} men to the first seat\'s {lost_a} (routed {rout_b} v {rout_a})'
+
+
+def _shifted_field(dr, dc, seed):
+    """Two 600-man 6x2 spearmen lines head on (rows 30 and 36, column 12), both translated by (dr, dc) pitches; friction off. The two
+    armies' `hp` after 18 ticks."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import orchestration as orch, rngsource
+    from modules.mass_battle.battle_loop import run_battle
+    from modules.mass_battle.hierarchy.units import Army, Unit
+
+    def army(fac, row, adv):
+        body = Unit.of_type('spearmen', 'Line', 2, (row + dr, 12 + dc), troops=600.0, width=6, depth=2, advance_dir=adv)
+        return Army(name=fac, faction=fac, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[body], dr=1)
+    ua, ub = army('A', 30, 1), army('B', 36, -1)
+    with rngsource.using(draw.seeded(draw.H2('test_shift_invariance', seed))):
+        run_battle(ua, ub, max_ticks=18)
+    return ua.hp, ub.hp
+
+
+def test_a_field_shifted_by_a_fraction_of_a_pitch_fights_the_same(monkeypatch):
+    """Game-state, lane mass_battle. "The grid is nominal" (Jordan): no position is read through an integer after setup, so a field moved by
+    a quarter or a half of a pitch, along the rows or across the files, is the same field: every seed's two `hp` are equal to the unmoved
+    field's, exactly. The bug it excludes: contact cells binned to a lattice cell (`snap_cell`, deleted) made a quarter-pitch move across
+    the files cost both sides ~10% fewer men and a half-pitch move ~81% fewer (0 of 20 seeds equal). Control: the fields are fought (both
+    sides lose men at every seed)."""
+    from modules.mass_battle import orchestration as orch
+    monkeypatch.setattr(orch, 'MB_FRICTION', False)
+    checked = 0
+    for seed in range(20):
+        base = _shifted_field(0.0, 0.0, seed)
+        assert base[0] < 600.0 and base[1] < 600.0, f'seed {seed}: no contact, the field was not fought {base}'
+        for dr, dc in ((0.25, 0.0), (0.0, 0.25), (0.5, 0.0), (0.0, 0.5), (0.1, 0.1)):   # the last is not a binary fraction: drift decides what exactness hides
+            assert _shifted_field(dr, dc, seed) == base, f'seed {seed}: moved by ({dr}, {dc}) the field read {_shifted_field(dr, dc, seed)} not {base}'
+            checked += 1
+    assert checked == 100

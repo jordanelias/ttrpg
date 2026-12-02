@@ -5,6 +5,8 @@ per-subunit spec dicts (`build_army`), with the frontage-aware deployment geomet
 `mass_battle` row's note); a season-facing order-of-battle builder (`orderofbattle.py`) needs this constructor,
 and a module may not reach into `systems/` (the harness and workbench tree), so this module is its one owner
 (`systems/mass_battle/sim/engine.py` re-imports every name below)."""
+import math
+
 from modules.mass_battle.config import BATTLEFIELD_SIZE, ROLE_SPEC, SIDE_A_START_ROW, SIDE_B_START_ROW
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.registry import default_role_for, role_allowed, roles_for, unit_type_for
@@ -72,12 +74,16 @@ def _centered_line_cols(specs, anchor_col, gap=DEPLOY_GAP):
     spans = [_spec_span(s) for s in specs]
 
     def _place(g):
+        # `anchor_col` is a continuous position on the axis where cell i spans [i, i + 1): the field's centre is BATTLEFIELD_SIZE / 2 (the
+        # middle of cell 193 on the 387 field). The line covers [x, x + total), and its nominal first column is x rounded ONCE, half up, so
+        # an odd-width line is exactly centred, an even-width one sits half a cell to the same side every time, and the units keep the
+        # gap between them (rounding each unit's start on its own moved a unit one cell where `x` fell on a half and `w + g` was odd).
         widths = [cmax - cmin + 1 for cmin, cmax in spans]
         total = sum(widths) + g * (len(specs) - 1)
-        x = anchor_col - total / 2.0
+        x = math.floor(anchor_col - total / 2.0 + 0.5)
         cols = []
         for (cmin, _cmax), w in zip(spans, widths):
-            cols.append(int(round(x - cmin)))
+            cols.append(x - cmin)
             x += w + g
         return cols
 

@@ -6,6 +6,7 @@ An `OrderOfBattle` says what the army actually is: named UNITS (one `UnitRow` ea
 light cavalry, ...), one size, one role, and optionally a posture and a fall-back point; plus one STRATEGY for the
 whole army. `build_unit` constructs the Army through `armies.build_army`, the engine's one multi-subunit
 constructor, so troop-type stats, reach, density, the role -> shape/instruction menu and the UNIT_CAP all come
+import math
 from their existing owners: nothing is re-implemented here.
 
 WHAT IT DECIDES AND WHAT IT DOES NOT. It decides placement (where on the field each unit starts) and which
@@ -76,9 +77,13 @@ def formation_of(strategy: str) -> str:
 #: The FLOOR of the opening distance (was `_APPROACH_ROWS`, 3): what `opening_rows: auto` falls to when no missile arm out-ranges it, so two armies
 #: with no missiles start three rows apart as they always did. The row (`formations.<name>.opening_rows`) is the head where it is a whole number.
 APPROACH_ROWS = 3
-_A_FRONT_ROW = BATTLEFIELD_SIZE // 2 + 2   # [canonical: ED-IN-0306 -- a deployment ASSUMPTION of this module, not canon; Jordan to correct] two rows past the centre row, so a 3-row opening is centred on it (27 on the 51 field; B19.23 derives it from the field, as `stress.py --grid` did)
+# [ED-IN-0306 -- a deployment ASSUMPTION of this module, not canon; Jordan to correct] The deployment is the field's continuous centre, BATTLEFIELD_SIZE / 2
+# on the axis where cell i spans [i, i + 1) ("the grid is nominal": a start row or column is a whole cell only because a footprint is laid on cells).
+# A's front face, the near edge of its front row, stands half the floor opening past the centre and B's face (`_place`) the same distance short of it,
+# so the two front rows are reflections (row i and row BATTLEFIELD_SIZE - 1 - i): 195 and 191 on the 387 field. That holds for the floor opening (APPROACH_ROWS, 3), which a headcount line and foot with no missile arm read; `opening_rows: auto` reads the missile reach (archers 40), and then only B is moved back, so the two faces are NOT reflections about the centre (open: HANDOFF_MB.md).
+_A_FRONT_ROW = (BATTLEFIELD_SIZE + APPROACH_ROWS) // 2
 _SIDE_DIR = {'A': -1, 'B': 1}
-_ANCHOR_COL = BATTLEFIELD_SIZE // 2        # [canonical: ED-MB-0017] the field's centre column (25 on the 51 field, `armies.build_army`'s harness default; B19.23 derives it)
+_ANCHOR_COL = BATTLEFIELD_SIZE / 2         # [canonical: ED-MB-0017] the field's centre on the column axis, the middle of its centre column (193 on the 387 field); `_centered_line_cols` centres a line on it
 _MIN_COL, _MAX_COL = 1, BATTLEFIELD_SIZE - 2    # keep a 1-cell margin, as `_centered_line_cols` does
 _MIN_ROW = 1                # and the same margin at the back of B's rearmost line: the cap of the `auto` opening distance
 
@@ -245,7 +250,7 @@ def _is_centre(post: dict) -> bool:
     return post['across'] == 'centre'
 
 
-def place_posts(specs: list, posts: list, formation: str, side: str, row: int, anchor_col: int = _ANCHOR_COL) -> dict:
+def place_posts(specs: list, posts: list, formation: str, side: str, row: int, anchor_col: float = _ANCHOR_COL) -> dict:
     """B19.18, THE ONE READER OF A FORMATION ROW (`references/troops.yaml: formations`): `{spec index: (row, col)}` for each spec that names no
     `starting_position`, where `posts[i]` is the name of the post spec `i` stands at and `row` is the row of the first line. THE SEASON'S
     `_place` AND THE HARNESS'S `build_envelopment` / `build_refused_flank` BOTH CALL IT: an army deploys by one rule wherever it is built.
@@ -288,7 +293,7 @@ def place_posts(specs: list, posts: list, formation: str, side: str, row: int, a
         centred = [i for i in lines[k] if _is_centre(frame[posts[i]])]
         if centred:
             extent = (min(sited[i] + _spec_span(specs[i])[0] for i in centred), max(sited[i] + _spec_span(specs[i])[1] for i in centred))
-        lo, hi = extent if extent is not None else (anchor_col, anchor_col)
+        lo, hi = extent if extent is not None else (math.floor(anchor_col), math.floor(anchor_col))   # a whole column: setup puts integers on the nominal grid
         edge = {-1: lo, 1: hi}                        # the inner edge of each side's last unit: the next stands outside it
         for i in lines[k]:
             post = frame[posts[i]]

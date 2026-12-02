@@ -93,11 +93,10 @@ def _depth_prep(depth):
     ref = MB_SHOCK_DEPTH_REF if MB_SHOCK_DEPTH_REF > 1.0 else 2.0   # [class-B] depth-ref guard
     return max(0.0, min(1.0, (depth - 1.0) / (ref - 1.0)))
 
-def _wall_prep(unit, contact_cells, atom=None):
+def _wall_prep(unit, contact_cells, atom):
     """Conjunctive wall-preparedness for the reciprocal charge-recoil: high only when disciplined
-    AND deep. atom (Jordan directive): per-subunit discipline; None -> unit (byte-exact single-subunit)."""
-    disc = atom.eff_discipline if atom is not None else getattr(unit, 'discipline', 5)
-    return _disc_prep(disc) * _depth_prep(_defender_depth(unit, contact_cells))
+    AND deep. `atom` is the struck body: its discipline, and (with the column ledger) its own files' depth."""
+    return _disc_prep(atom.eff_discipline) * _depth_prep(_defender_depth(unit, contact_cells, atom))
 
 def situation_of(attacker, defender, zone, t, charging=True):
     """The matchup situation (`references/troops.yaml: matchups`) of `attacker`'s contact with `defender` on its first tick (MBA-06 step 2), read
@@ -111,7 +110,7 @@ def situation_of(attacker, defender, zone, t, charging=True):
         return 'charge_flank_or_rear'
     return 'charge_front_braced' if MB_BRACE_ENABLED and _subunit_braced(defender, t) else 'charge_front_unbraced'
 
-def _charge_shock_sigma(defender, def_cells, stand, atom=None, t=None):
+def _charge_shock_sigma(defender, def_cells, stand, atom, t=None):
     """Phase 3: the charge's MORAL shock on the DEFENDER (>= 0), in sigma, passed to the stand draw (`orchestration.stand_draw`), no longer a
     sigma on its offence net (B19.63, MBA-06 step 2; du Picq: the moral impulse is not in the casualty count). `stand` is the matchup row's factor
     for the arc and brace the charge meets (`matchups[].stand`: front 0.15, braced front 0.05, flank or rear 1.0), in place of the arc and brace
@@ -128,17 +127,17 @@ def _charge_shock_sigma(defender, def_cells, stand, atom=None, t=None):
         return 0.0
     # atom (Jordan directive): per-subunit defender stats; None -> unit. Single-subunit: atom.stance==unit.stance,
     # eff_discipline/eff_morale inherit -> byte-exact. The brace gate is multiplicative: discipline x depth (the brace itself is the row's `stand`).
-    _stance = atom.eff_stance if atom is not None else getattr(defender, 'stance', 'balanced')  # [MB-04] role keyword via eff_stance
-    _braced = _subunit_braced(atom, t) if atom is not None else _unit_braced(defender, t)
+    _stance = atom.eff_stance   # [MB-04] role keyword via eff_stance
+    _braced = _subunit_braced(atom, t)
     b_stance = MB_SHOCK_HOLD_BRACE if (_stance == 'hold' and not _braced) else 1.0
-    disc = atom.eff_discipline if atom is not None else getattr(defender, 'discipline', 5)
+    disc = atom.eff_discipline
     b_disc = 1.0 - _disc_prep(disc) * (1.0 - MB_SHOCK_DISC_FULL)        # independent disc retention (shared prep curve)
-    depth = _defender_depth(defender, def_cells)
+    depth = _defender_depth(defender, def_cells, atom)
     b_depth = 1.0 - _depth_prep(depth) * (1.0 - MB_SHOCK_DEPTH_FULL)    # independent depth retention (shared prep curve)
     g_brace = max(MB_SHOCK_BRACE_FLOOR, min(1.0, b_stance * b_disc * b_depth))
     # shaken amplifier: a wavering defender takes more
-    ms = (atom.eff_morale_start if atom is not None else getattr(defender, 'morale_start', 0)) or 0
-    _morale = atom.eff_morale if atom is not None else defender.morale
+    ms = atom.eff_morale_start or 0
+    _morale = atom.eff_morale
     frac = max(0.0, min(1.0, _morale / ms)) if ms else 1.0
     a_shaken = 1.0 + MB_SHOCK_SHAKEN_GAIN * (1.0 - frac)
     return MB_CHARGE_SIGMA * stand * g_brace * a_shaken
