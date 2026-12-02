@@ -311,10 +311,9 @@ def _compute_atom_sides(pairs):
         for _datom, _aatom, _atk_cells in ((_p["atom_b"], _p["atom_a"], _p["a_cells"]), (_p["atom_a"], _p["atom_b"], _p["b_cells"])):
             _dcells = list(_datom.cells())
             _apos = _aatom.cell_positions()
-            _ac = [_apos[c] for c in sorted(set(_atk_cells)) if c in _apos]
-            if not _dcells or not _ac:
+            _acen = _aatom.mean_position(sorted(set(_atk_cells)), _apos)
+            if not _dcells or _acen is None:
                 continue
-            _acen = (sum(r for r, c in _ac) / len(_ac), sum(c for r, c in _ac) / len(_ac))
             _face = _nearest_face(_dcells, _mean_facing(_datom), _acen)
             sides.setdefault(id(_datom), set()).add(_face)
     return sides
@@ -434,11 +433,11 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
         # [canonical: Jordan design — octagon, GREEN<45°, YELLOW 45-90°, RED≥90°]
         # For each contact cell-pair, compute angle using defender's per-cell facing vector.
         # Average the modifier across all contact cell-pairs per side.
-        def _per_cell_angle_mod(defender_subunit, defender_cells, attacker_cells, attacker_subunit=None, fixed_by_other=False):
+        def _per_cell_angle_mod(defender_subunit, defender_cells, attacker_cells, attacker_subunit, fixed_by_other=False):
             # The contact reports cell ids; every geometric read below is on their live float positions.
             _dpos = defender_subunit.cell_positions()
             defender_ids = [c for c in defender_cells if c in _dpos]
-            _apos = attacker_subunit.cell_positions() if attacker_subunit is not None else {}
+            _apos = attacker_subunit.cell_positions()
             attacker_cells = [_apos[c] for c in sorted(set(attacker_cells)) if c in _apos]
             if not defender_ids or not attacker_cells: return 0
             # Use attacker CENTROID rather than nearest-cell to avoid non-determinism
@@ -465,11 +464,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
                 # NO wrappers regardless of dynamic drift (mirror == refuse-off). SPAN not distinct-count, so
                 # a gapped formation (GappedLine) is correctly "wide" by its reach.
                 _dc = [t[3] for t in op]; _def_front = max(_dc) - min(_dc) + 1
-                if attacker_subunit is not None:
-                    _op_atk = _oriented(attacker_subunit)
-                    _ac = [t[3] for t in _op_atk]; _atk_front = max(_ac) - min(_ac) + 1
-                else:
-                    _atk_front = _def_front + 1
+                _ac = [t[3] for t in _oriented(attacker_subunit)]; _atk_front = max(_ac) - min(_ac) + 1
                 if _atk_front > _def_front:
                     _wrappers = [a for a in atk_sorted if a[1] < _dmin or a[1] > _dmax]
                 else:
@@ -722,7 +717,8 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
     resolved_keys = set()
 
     # Sort by attacker depth; group into sub-phases by proximity (1-row buckets)
-    sorted_pairs = sorted(pairs, key=_cascade_depth_key)
+    keyed = sorted(((_cascade_depth_key(p), p) for p in pairs), key=lambda kp: kp[0])
+    sorted_pairs = [p for _k, p in keyed]
     if not sorted_pairs:
         return {"dmg_a": 0, "dmg_b": 0, "engagements": 0, "cell_dmg_a": {}, "cell_dmg_b": {},
                 "truncated_groups": 0, "truncated_pairs": 0, "truncated_troops": 0.0,
@@ -730,9 +726,8 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
 
     groups = []
     cur_group = [sorted_pairs[0]]
-    cur_depth = _cascade_depth_key(sorted_pairs[0])
-    for p in sorted_pairs[1:]:
-        d = _cascade_depth_key(p)
+    cur_depth = keyed[0][0]
+    for d, p in keyed[1:]:
         if abs(d - cur_depth) <= 1:
             cur_group.append(p)
         else:
@@ -803,9 +798,8 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
 # the integer-grid and coordinate-field paths. Callers gate on tracing_on()
 # so this construction (and its cost) is skipped entirely for every normal battle run.
 def _cell_snapshot(atom):
-    ids = [(o_r, o_c) for o_r, o_c, _, _ in _oriented(atom)]
     cells = []
-    for cid, pos in zip(ids, atom.cells()):
+    for cid, pos in zip(atom.cell_ids(), atom.cells()):
         fr, fc = atom.get_cell_facing(*cid)
         cells.append({'id': list(cid), 'pos': [pos[0], pos[1]],
                        'troops': round(atom.cell_troops.get(cid, 0.0), 1),
@@ -967,16 +961,11 @@ Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1)) 
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
 
-_ARC_OF_ZONE = {'GREEN': 'front', 'YELLOW': 'flank', 'RED': 'rear'}
+_ZONE_OF_ARC = {'front': 'GREEN', 'flank': 'YELLOW', 'rear': 'RED'}   # `_arc_of`'s names read as the octagon zones `situation_of` takes
+_ARC_OF_ZONE = {z: a for a, z in _ZONE_OF_ARC.items()}
 
 
-def _mean_pos(atom, cells):
-    """The mean live float position of the cells `cells` (ids) of `atom`, or None when none of them is the atom's."""
-    pos = atom.cell_positions()
-    pts = [pos[c] for c in cells if c in pos]
-    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)) if pts else None
-
-
+_ABEAM_DEG = 90.0   # [canonical: geometry.octagon_angle: the rear hemisphere begins at 90 degrees, ED-MB-0018 octagon arc partition]
 _ARC_ABEAM_TOL_DEG = 0.01   # [JUSTIFIED: float drift of the contact means is ~5e-5 of a pitch (above units._BODY_TOL, 1e-9); at the contact distances of one to two pitches that is under 0.003 degrees]
 _ARC_COINCIDENT = 1e-6       # [JUSTIFIED: a thousand times units._BODY_TOL (1e-9), far below the 5e-5 drift: two means this close have no bearing]
 
@@ -988,11 +977,11 @@ def _arc_of(dfd, atk, dfd_cells, atk_cells):
     by its wheel). It reads one direction per contact, at the place the two bodies meet, so a corner met across the struck unit's front rank
     is struck in front though the bearing between the two whole bodies is oblique, and a flank or a rear is the end of its files or its back,
     wherever its men happen to be looking (the per-man arc of the damage is `_octagon_cell_mods`', on each cell's facing)."""
-    at, by = _mean_pos(dfd, dfd_cells), _mean_pos(atk, atk_cells)
-    if at is None or by is None or dfd.cur_troops <= 0 or math.hypot(by[0] - at[0], by[1] - at[1]) < _ARC_COINCIDENT:
+    at, by = dfd.mean_position(dfd_cells), atk.mean_position(atk_cells)
+    if at is None or by is None or dfd.cur_troops <= 0 or fmath.hypot(by[0] - at[0], by[1] - at[1]) < _ARC_COINCIDENT:
         return 'front'   # no bearing (the two contact means coincide): nothing is struck from a side
     zone, angle = octagon_angle(by, at, dfd.front())
-    if zone == 'RED' and angle < 90.0 + _ARC_ABEAM_TOL_DEG:
+    if zone == 'RED' and angle < _ABEAM_DEG + _ARC_ABEAM_TOL_DEG:
         return 'flank'   # exactly abeam is the end of its files, a flank: float drift of the means must not tip it into the rear hemisphere
     return _ARC_OF_ZONE[zone]
 
@@ -1043,7 +1032,7 @@ def stand_draw(unit, atom, shock):
         obstacle += terms['reforming']
     if _reserve_behind(unit, atom):
         obstacle += terms['reserve_behind']
-    slot = next(i for i, u in enumerate(unit.units) if u is atom)
+    slot = slot_of(unit, atom)
     key = _draw.H2(rngsource.get().key, f"stand|{getattr(unit, '_bout', 0)}|{shock.tick}|{unit.faction}|{unit.name}|{slot}|{shock.kind}|{shock.src}")
     net = roll_net_continuous(pool_of(atom.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
     trace_event('draw', tick=shock.tick, side=unit.faction, unit=getattr(atom, 'name', '?'), kind='stand', band=degree_label(net, obstacle))
@@ -1063,7 +1052,6 @@ def stand_apply(atom, result):
         atom.gave_ground = True
 
 
-_ZONE_OF_ARC = {'front': 'GREEN', 'flank': 'YELLOW', 'rear': 'RED'}   # `_arc_of`'s names read as the octagon zones `situation_of` takes
 Charge = namedtuple('Charge', 'side atk dfd unit_atk unit_dfd arc situation row')   # a charge on its first tick; `row` None where the table has none for the pair
 
 
@@ -1117,8 +1105,8 @@ def charge_closes(charge, p, t):
         return True
     if row['closes'] == 'draw':
         unit_a, unit_b = (charge.unit_atk, charge.unit_dfd) if charge.side == 'a' else (charge.unit_dfd, charge.unit_atk)
-        slot_a = next(i for i, u in enumerate(unit_a.units) if u is p["atom_a"])
-        slot_b = next(i for i, u in enumerate(unit_b.units) if u is p["atom_b"])
+        slot_a = slot_of(unit_a, p["atom_a"])
+        slot_b = slot_of(unit_b, p["atom_b"])
         key = _draw.H2(rngsource.get().key, f"close|{getattr(unit_a, '_bout', 0)}|{t}|{slot_a}|{slot_b}|{charge.side.upper()}")
         net = roll_net_continuous(pool_of(charge.atk.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
         trace_event('draw', tick=t, side=charge.unit_atk.faction, unit=getattr(charge.atk, 'name', '?'), kind='close', band=degree_label(net, row['close_ob']))
@@ -1156,7 +1144,7 @@ def stand_sites(reads, t, charge, bout):
         if charging:
             size = _charge_size(charge if charge is not None and charge.dfd is dfd else None, dfd_cells, t)
             stand_apply(dfd, stand_draw(unit_d, dfd, Shock('charge', t, arc, is_mounted(atk.troop_type), size,
-                                                      next(i for i, u in enumerate(unit_atk.units) if u is atk))))
+                                                      slot_of(unit_atk, atk))))
             if arc != 'front':
                 dfd._stand_arc_bout = bout
         elif arc != 'front' and getattr(dfd, '_stand_arc_bout', None) != bout:

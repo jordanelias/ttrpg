@@ -94,7 +94,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         CASCADING_ENABLED, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
         STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, rout_exits, captured_exits, stand_fall,
-        _engaged_cols, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
+        _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
         resolve_engagements, resolve_engagements_cascading, resolve_toi_and_commit, separate_all_bodies,
@@ -304,15 +304,8 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
                 # The OPPONENT's contact fraction scales their damage against us
                 # More of the opponent's troops fighting = more damage TO us
                 opp = unit_b if u is unit_a else unit_a
-                opp_cells_contact = set()
-                opp_total = 0
-                for slot, sub in enumerate(opp.units):
-                    opp_total += len(list(sub.cells()))
-                    for p in pairs:
-                        if p.get('atom_a') is sub:
-                            opp_cells_contact.update((slot, c) for c in p.get('a_cells', []))
-                        elif p.get('atom_b') is sub:
-                            opp_cells_contact.update((slot, c) for c in p.get('b_cells', []))
+                opp_cells_contact = sum(len(v) for v in _engaged_cells(opp, pairs).values())
+                opp_total = sum(len(list(sub.cells())) for sub in opp.units)
                 # Scale damage: opponent's contact fraction → damage to us
                 if PER_CELL and getattr(opp, 'col_grid', None):
                     # Increment 4: depth-aware BLEND. Frontage term (engaged cols / total cols) removes the
@@ -327,7 +320,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
                     width_term = min(1.0, n_eng / MB_FRONTAGE_REF)                  # more engaged columns = more men
                     opp_frac = MB_FRONTAGE_BLEND * frontage_term + (1.0 - MB_FRONTAGE_BLEND) * width_term
                 else:
-                    opp_frac = len(opp_cells_contact) / max(1, opp_total)
+                    opp_frac = opp_cells_contact / max(1, opp_total)
                 result[dmg_key] = result[dmg_key] * max(0.2, opp_frac)
         # SIMULTANEOUS HP — apply damage to both units, THEN recalc_size for both.
         # [canonical: params/mass_combat.md PP-233 — "Damage is simultaneous.

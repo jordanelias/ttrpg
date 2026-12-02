@@ -136,14 +136,15 @@ def _cell_heading(atom, cid):
     return atom.cell_facing_vec.get(cid, getattr(atom, '_node_facing', None) or (atom.advance_dir, 0))
 
 
-def cell_bodies_for(atom, reach_front):
+def cell_bodies_for(atom, reach_front, floats=None):
     """One CellBody per cell of `atom`, aligned index-for-index with atom.cells_float() (both iterate _oriented(atom)
     order, so zip() pairs each float centre with its own body). The body is the circle of radius CELL_RADIUS; heading =
     the cell's facing (_cell_heading); reach_front = the atom's melee reach, passed in by the caller (reach_for(troop_type))
-    so contact and collision feed the identical value. Pure/deterministic; no mutation of atom."""
+    so contact and collision feed the identical value. `floats` is `atom.cells_float()` when the caller holds it already.
+    Pure/deterministic; no mutation of atom."""
     bodies = []
-    for (orig_r, orig_c, _o_r, _o_c), (r, c) in zip(_oriented(atom), atom.cells_float()):
-        fv = _cell_heading(atom, (orig_r, orig_c))
+    for cid, (r, c) in zip(atom.cell_ids(), atom.cells_float() if floats is None else floats):
+        fv = _cell_heading(atom, cid)
         bodies.append(cellbody_from(float(r), float(c), (float(fv[0]), float(fv[1])), reach_front=reach_front))
     return bodies
 
@@ -829,39 +830,35 @@ class Unit:
         #  thin lines; absorbed by deep formations (pike/deep infantry). Class-B, Jordan-vetoable.]
         return charge_for(self.troop_type)   # [B17.11] the troop file's `charge` column (3 for today's `cavalry`)
 
+    def _lattice_cells(self):
+        """The grid path's positions in `_oriented` order: the spawn lattice plus the cell offsets (ints)."""
+        out = []
+        for orig_r, orig_c, or_r, or_c in _oriented(self):
+            abs_r = (self.starting_position[0] + or_r
+                     + self.cell_offsets.get((orig_r, orig_c), 0) * self.advance_dir)
+            abs_c = (self.starting_position[1] + or_c
+                     + self.cell_offsets_c.get((orig_r, orig_c), 0))
+            out.append((abs_r, abs_c))
+        return out
+
     def cells(self):
         """The cell positions in `_oriented` order. Node path: the live `_node_pos` floats, unsnapped ("the grid is nominal", Jordan: a
         position is never read through an integer after setup). Grid path (node cohesion off): the spawn lattice plus its offsets."""
         if MB_NODE_COHESION and hasattr(self, '_node_pos'):
             return self.cells_float()
-        op = _oriented(self)
-        result = []
-        for orig_r, orig_c, or_r, or_c in op:
-            abs_r = (self.starting_position[0] + or_r
-                     + self.cell_offsets.get((orig_r, orig_c), 0) * self.advance_dir)
-            abs_c = (self.starting_position[1] + or_c
-                     + self.cell_offsets_c.get((orig_r, orig_c), 0))
-            result.append((abs_r, abs_c))
-        return result
+        return self._lattice_cells()
 
-    def cells_float(self):
+    def cells_float(self, op=None):
         """Float analogue of cells() — same order/length. Node path returns the _node_pos floats (cells() returns the
-        same); legacy path returns integer positions widened to float. Used by the FIELD_CONTACT contact pipeline. [movement-substrate review 06 — contact cluster]"""
+        same); legacy path returns integer positions widened to float. Used by the FIELD_CONTACT contact pipeline. [movement-substrate review 06 — contact cluster]
+        `op` is `_oriented(self)` when the caller holds it already."""
         if MB_NODE_COHESION and hasattr(self, '_node_pos'):
             out = []
-            for orig_r, orig_c, _o_r, _o_c in _oriented(self):
+            for orig_r, orig_c, _o_r, _o_c in (_oriented(self) if op is None else op):
                 r, c = self._node_pos.get((orig_r, orig_c), (0.0, 0.0))
                 out.append((float(r), float(c)))
             return out
-        op = _oriented(self)
-        out = []
-        for orig_r, orig_c, or_r, or_c in op:
-            abs_r = (self.starting_position[0] + or_r
-                     + self.cell_offsets.get((orig_r, orig_c), 0) * self.advance_dir)
-            abs_c = (self.starting_position[1] + or_c
-                     + self.cell_offsets_c.get((orig_r, orig_c), 0))
-            out.append((float(abs_r), float(abs_c)))
-        return out
+        return [(float(r), float(c)) for r, c in self._lattice_cells()]
 
     def cell_ids(self):
         """The cell ids `(orig_r, orig_c)` in `_oriented` order (index-aligned with `cells()` / `cells_float()`). An id is a LABEL: it holds a
@@ -871,23 +868,15 @@ class Unit:
     def cell_positions(self):
         """`{cell id: (r, c)}`, the live float position of every cell (`cells_float()` keyed by its id): the one place a contact's cell
         ids are turned into positions."""
-        return dict(zip(self.cell_ids(), self.cells_float()))
+        op = _oriented(self)
+        return dict(zip(((o_r, o_c) for o_r, o_c, _a, _b in op), self.cells_float(op)))
 
     def iter_cells(self):
         """Cell-primary view (step 1): yield (cell_id, (r, c), troops) per cell in _oriented order. cell_id = (orig_r, orig_c), the
         cell's label (stable under movement). The position is the live one: `_node_pos` unsnapped on the node path, the spawn lattice
         plus offsets on the grid path (node cohesion off)."""
-        if MB_NODE_COHESION and hasattr(self, '_node_pos'):
-            for orig_r, orig_c, or_r, or_c in _oriented(self):
-                r, c = self._node_pos.get((orig_r, orig_c), (0.0, 0.0))
-                yield (orig_r, orig_c), (float(r), float(c)), self.cell_troops.get((orig_r, orig_c), 0.0)
-            return
-        for orig_r, orig_c, or_r, or_c in _oriented(self):
-            abs_r = (self.starting_position[0] + or_r
-                     + self.cell_offsets.get((orig_r, orig_c), 0) * self.advance_dir)
-            abs_c = (self.starting_position[1] + or_c
-                     + self.cell_offsets_c.get((orig_r, orig_c), 0))
-            yield (orig_r, orig_c), (abs_r, abs_c), self.cell_troops.get((orig_r, orig_c), 0.0)
+        for cid, pos in zip(self.cell_ids(), self.cells()):
+            yield cid, pos, self.cell_troops.get(cid, 0.0)
 
     def troop_total(self):
         return sum(self.cell_troops.values())
@@ -1747,6 +1736,13 @@ inert today.
         if not c: return self.starting_position
         return (sum(r for r, x in c) / len(c), sum(x for r, x in c) / len(c))
 
+    def mean_position(self, cids, pos=None):
+        """The mean live float position of the cells `cids` (ids) this atom holds, summed in the order given, or None when it holds none of
+        them. `pos` is `cell_positions()` when the caller has it already."""
+        pos = self.cell_positions() if pos is None else pos
+        pts = [pos[c] for c in cids if c in pos]
+        return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)) if pts else None
+
     def advance_cells(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None):
         """
         enemy_cells: set of abs (r,c) positions of all enemy cells.
@@ -2145,7 +2141,7 @@ def _apart(apart, i, j):
     one army's follower back behind its halted leader and the mirror army's follower forward through it (a seat bias)."""
     if apart is not None:
         dr, dc = apart[i][0] - apart[j][0], apart[i][1] - apart[j][1]
-        d = math.hypot(dr, dc)
+        d = fmath.hypot(dr, dc)
         if d > _BODY_TOL:
             return dr / d, dc / d
     return 1.0, 0.0
@@ -2187,10 +2183,7 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
             if d2 >= lo2:
                 continue
             dist = math.sqrt(d2)
-            if dist > _BODY_TOL:
-                ur, uc = dr / dist, dc / dist
-            else:
-                ur, uc = _apart(apart, i, j)
+            ur, uc = (dr / dist, dc / dist) if dist > _BODY_TOL else _apart(apart, i, j)
             gap = floor - dist
             share_j = 1.0 - share_i
             pi[0] += ur * gap * share_i; pi[1] += uc * gap * share_i

@@ -10,6 +10,7 @@ stays for the span value (`units.command_span`) and whatever still reads Command
 `_pair_engaged_troops` stays the one owner of "which men of a body are engaged" and feeds the draw's `support_a`."""
 import math
 
+from engine.dice_engine import fmath
 from modules.mass_battle.config import *
 from modules.mass_battle.troop_types.registry import support_weight
 
@@ -33,7 +34,7 @@ def _support_at(depth, troop_type):
     k = math.floor(depth)
     f = depth - k
     w = support_weight(k, troop_type)
-    return w if f == 0.0 else w + (support_weight(k + 1, troop_type) - w) * f
+    return w + (support_weight(k + 1, troop_type) - w) * f
 
 
 #: A cell counts as behind the contact line from half a pitch back: the next rank stands one pitch behind, a cell of the contact rank
@@ -45,17 +46,14 @@ def _contact_axis(atom, pos, contact, enemy, enemy_cells):
     """The unit vector from the enemy's contact cells to `atom`'s (the contact vector, pointing back into `atom`'s body), on live float
     positions; with no enemy cells (or the two masses on one point), `atom`'s own backward facing."""
     if enemy is not None and enemy_cells:
-        epos = enemy.cell_positions()
-        e = [epos[c] for c in enemy_cells if c in epos]
-        if e:
-            er, ec = sum(p[0] for p in e) / len(e), sum(p[1] for p in e) / len(e)
-            mr = sum(pos[c][0] for c in contact) / len(contact)
-            mc = sum(pos[c][1] for c in contact) / len(contact)
-            mag = math.hypot(mr - er, mc - ec)
+        e = enemy.mean_position(enemy_cells)
+        if e is not None:
+            m = atom.mean_position(contact, pos)
+            mag = fmath.hypot(m[0] - e[0], m[1] - e[1])
             if mag > 1e-9:   # [canonical: epsilon: float magnitude guard]
-                return ((mr - er) / mag, (mc - ec) / mag)
+                return ((m[0] - e[0]) / mag, (m[1] - e[1]) / mag)
     fr, fc = getattr(atom, '_node_facing', None) or (atom.advance_dir, 0)
-    mag = math.hypot(fr, fc) or 1.0
+    mag = fmath.hypot(fr, fc) or 1.0
     return (-fr / mag, -fc / mag)
 
 
@@ -70,11 +68,8 @@ def _pair_troops(atom, contact_cells, enemy=None, enemy_cells=()):
 
     Iterates the atom's ACTUAL `cell_troops` directly: today the only real per-cell signal (troop_type, discipline and power are still
     subunit-uniform)."""
-    contact = set(contact_cells)
-    if not contact:
-        return 0.0, 0.0
     pos = atom.cell_positions()
-    contact = {c for c in contact if c in pos}
+    contact = {c for c in set(contact_cells) if c in pos}
     if not contact:
         return 0.0, 0.0
     ar, ac = _contact_axis(atom, pos, contact, enemy, enemy_cells)
@@ -97,7 +92,8 @@ def _pair_troops(atom, contact_cells, enemy=None, enemy_cells=()):
             front += troops
             weighted += troops
         elif SUPPORT_STACK_ENABLED and pid in pos:
-            depth = pos[pid][0] * ar + pos[pid][1] * ac - t_front
+            p = pos[pid]
+            depth = p[0] * ar + p[1] * ac - t_front
             if depth >= BEHIND_LINE:
                 weighted += troops * _support_at(depth, troop_type)
     return front, weighted

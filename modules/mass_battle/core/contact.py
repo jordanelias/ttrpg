@@ -13,6 +13,7 @@ from modules.mass_battle.geometry import *
 from types import SimpleNamespace
 from engine.dice_engine import draw as _draw
 from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label      # the one degree ladder (A-5)
+from modules.mass_battle.percell import slot_of
 from modules.mass_battle.resolution import trace_event   # the module's one trace call: a no-op outside a `tracing()` block
 from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, net_boost, pool_of, roll_net_continuous  # the one sampler, boost and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource
@@ -84,10 +85,6 @@ def _order_kind(order, sub):
     if order.trigger.startswith('signal:'):
         return 'restrain' if posture.get('stance') == 'hold' else 'signal'
     return 'change'
-
-
-def _slot(army, sub):
-    return next(i for i, u in enumerate(army.units) if u is sub)
 
 
 def _post_cell(army, name):
@@ -178,7 +175,7 @@ def obey(order, roller, sub, army, t, link=0, enemy_cells=()):
     if terms is None:
         return _OBEYED
     pool, levels, obstacle = terms
-    key = _draw.H2(rngsource.get().key, f"obey|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{army.name}|{_slot(army, sub)}|{sub._order_idx}|{link}")
+    key = _draw.H2(rngsource.get().key, f"obey|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{army.name}|{slot_of(army, sub)}|{sub._order_idx}|{link}")
     net = roll_net_continuous(pool, rng=_draw.seeded(key)) + net_boost(levels, pool)
     band = degree_from_net(net, obstacle)
     trace_event('draw', tick=t, side=army.faction, unit=getattr(sub, 'name', '?'), kind='obey', band=degree_label(net, obstacle))
@@ -535,19 +532,18 @@ def find_contacts(unit_a, unit_b):
     if _u.FIELD_MOVEMENT:
         # [Stage A] The continuous-field halt (_node_advance) now stops cells at standoff() -- not at
         # Chebyshev<=1 -- so contact must fire at the SAME radius, or cells halt at 2-3 lattice units
-        # while contact still only fires at <=1 (out of sync). Takes priority over FIELD_CONTACT (the legacy arm's
-        # choice of float or lattice positions, `_find_contacts_adjacent`).
+        # while contact still only fires at <=1 (out of sync).
         return _find_contacts_standoff(unit_a, unit_b)
-    return _find_contacts_adjacent(unit_a, unit_b, use_float=_u.FIELD_CONTACT)
+    return _find_contacts_adjacent(unit_a, unit_b)
 
 
-def _find_contacts_adjacent(unit_a, unit_b, use_float):
-    """The legacy arms (FIELD_MOVEMENT off): two cells are in contact when their positions are within one pitch on each axis (Chebyshev
-    <= 1), on `cells()` (the grid lattice) or, with FIELD_CONTACT, on `cells_float()`. Reports the engaged cell IDS per side, sorted,
-    as `_find_contacts_standoff` does (one pair shape on every arm); no position is snapped."""
+def _find_contacts_adjacent(unit_a, unit_b):
+    """The legacy arms (FIELD_MOVEMENT off): two cells are in contact when their live positions (`cells()`) are within one pitch on each
+    axis (Chebyshev <= 1). Reports the engaged cell IDS per side, sorted, as `_find_contacts_standoff` does (one pair shape on every
+    arm); no position is snapped."""
     pairs = []
-    fa = {id(a): list(zip(a.cell_ids(), a.cells_float() if use_float else a.cells())) for a in unit_a.units}
-    fb = {id(b): list(zip(b.cell_ids(), b.cells_float() if use_float else b.cells())) for b in unit_b.units}
+    fa = {id(a): list(zip(a.cell_ids(), a.cells())) for a in unit_a.units}
+    fb = {id(b): list(zip(b.cell_ids(), b.cells())) for b in unit_b.units}
     for atom_a in unit_a.units:
         for atom_b in unit_b.units:
             ea, eb = set(), set()
@@ -583,8 +579,12 @@ def _find_contacts_standoff(unit_a, unit_b):
     # fires on reach_reaches (a's reach body meets b's body, or b's meets a's). The bodies are built by
     # _u.cell_bodies_for, index-aligned with cells_float() and heading/reach-identical to the bodies
     # resolve_toi_and_commit stops on, so contact and the collision stop share one touch surface exactly.
-    af = {id(a): (a.cell_ids(), a.cells_float(), _u.cell_bodies_for(a, _u.reach_for(a.troop_type))) for a in unit_a.units}
-    bf = {id(b): (b.cell_ids(), b.cells_float(), _u.cell_bodies_for(b, _u.reach_for(b.troop_type))) for b in unit_b.units}
+    def side(atom):
+        op = _oriented(atom)
+        floats = atom.cells_float(op)
+        return [(o_r, o_c) for o_r, o_c, _x, _y in op], floats, _u.cell_bodies_for(atom, _u.reach_for(atom.troop_type), floats)
+    af = {id(a): side(a) for a in unit_a.units}
+    bf = {id(b): side(b) for b in unit_b.units}
     for atom_a in unit_a.units:
         ids_a, fa, bodies_a = af[id(atom_a)]
         for atom_b in unit_b.units:

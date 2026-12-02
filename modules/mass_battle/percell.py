@@ -8,7 +8,7 @@ its men wherever they stand; no block is keyed by a position."""
 from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
 
-__all__ = ['_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
+__all__ = ['_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
 
 class _ColBlock:
     """One file of a unit's formation: a depleting troop density + stamina + depth (live rank count). `col` is the file's key
@@ -34,16 +34,17 @@ def file_key(slot, cid):
     return (slot, cid[1])
 
 
-def _slot(unit, atom):
+def slot_of(unit, atom):
+    """`atom`'s place in the army `unit`'s `units` (its slot); the one owner of that lookup."""
     for i, u in enumerate(unit.units):
         if u is atom:
             return i
-    raise ValueError("percell._slot: the unit is not one of the army's units")   # a bare next() would leak StopIteration into a caller's generator
+    raise ValueError("percell.slot_of: the unit is not one of the army's units")   # a bare next() would leak StopIteration into a caller's generator
 
 
 def file_keys(unit, atom, cids):
     """The ledger keys of the files the cells `cids` of `atom` (a unit of the army `unit`) stand in."""
-    slot = _slot(unit, atom)
+    slot = slot_of(unit, atom)
     return {file_key(slot, c) for c in cids}
 
 
@@ -143,7 +144,7 @@ def distribute_casualties(unit, dmg, pairs):
     [D4] The engaged files are PER SUBUNIT: a subunit's cells count as engaged only against THAT subunit's own contact cells."""
     if dmg <= 0:
         return
-    eng_by_slot = {i: {c[1] for c in cids} for i, cids in _engaged_cells(unit, pairs).items()}
+    eng_by_slot = {i: {file_key(i, c) for c in cids} for i, cids in _engaged_cells(unit, pairs).items()}
     # `any_engaged`: if NOTHING in the whole Army is in contact this tick (no pairs reference any of its
     # units at all), spread dmg over every living cell. Once ANYTHING is engaged, a subunit only
     # contributes cells if IT SPECIFICALLY has contact this tick.
@@ -152,7 +153,7 @@ def distribute_casualties(unit, dmg, pairs):
     for slot, a in enumerate(unit.units):
         eng = eng_by_slot.get(slot)
         for pid, _pos, troops in a.iter_cells():
-            if troops > 0 and (not any_engaged or (eng and pid[1] in eng)):
+            if troops > 0 and (not any_engaged or (eng and file_key(slot, pid) in eng)):
                 cells.append((a, pid, troops))
     if not cells:                                  # fallback: spread over all living cells
         for a in unit.units:
@@ -265,16 +266,12 @@ def column_exhausted(unit, atom=None):
         blocks = [b for b in grid if b.col in cols and b.alive()]
     return bool(blocks) and min(b.stamina for b in blocks) <= 0
 
-def _defender_depth(unit, contact_cells, atom=None):
+def _defender_depth(unit, contact_cells, atom):
     """Increment 5: representative depth (live ranks) of the defender's engaged files (charge absorption): `contact_cells` are cell
-    ids of `atom`, a unit of `unit` (None: the army's one unit). Deeper files absorb more of a charge's penetration."""
+    ids of `atom`, a unit of `unit`. Deeper files absorb more of a charge's penetration."""
     grid = getattr(unit, 'col_grid', None)
     if not grid:
         return 0.0
-    if atom is None:
-        if len(unit.units) != 1:
-            raise ValueError("_defender_depth: contact cells are ids of one unit; name the unit of a several-unit army")
-        atom = unit.units[0]
     cols = file_keys(unit, atom, contact_cells)
     blocks = [b for b in grid if b.col in cols and b.alive()]
     if not blocks:
@@ -308,20 +305,22 @@ def update_stamina(unit, pairs):
     grid = getattr(unit, 'col_grid', None)
     if not grid:
         return
-    eng = _engaged_cols(unit, pairs)
+    eng_cells = _engaged_cells(unit, pairs)
+    eng = {file_key(i, c) for i, cids in eng_cells.items() for c in cids}
     joined = len(eng) > 0
     scale = _drain_scale(unit, pairs)
-    # Live cross-line positions (the column axis) of every live cell, by file, and of the engaged cells, for the rest rule below.
+    # Live cross-line positions (the column axis) of every live cell, by file, and of the engaged cells, for the rest rule below
+    # (read only while battle is joined).
     lateral = {}
     eng_lateral = []
-    eng_cells = _engaged_cells(unit, pairs)
-    for slot, a in enumerate(unit.units):
-        mine = eng_cells.get(slot, ())
-        for pid, (_r, c), troops in a.iter_cells():
-            if troops > 0:
-                lateral.setdefault(file_key(slot, pid), []).append(c)
-            if pid in mine:
-                eng_lateral.append(c)
+    if joined:
+        for slot, a in enumerate(unit.units):
+            mine = eng_cells.get(slot, ())
+            for pid, (_r, c), troops in a.iter_cells():
+                if troops > 0:
+                    lateral.setdefault(file_key(slot, pid), []).append(c)
+                if pid in mine:
+                    eng_lateral.append(c)
     for b in grid:
         if not b.alive():
             continue
@@ -332,6 +331,5 @@ def update_stamina(unit, pairs):
             # Only GENUINE reserves recover: a file with no live cell beside an engaged cell across the line (truly behind the
             # fighting), and only while battle is joined. A front-line file momentarily out of this tick's contact set is NOT a
             # reserve and must not spuriously heal (which masked front fatigue). Beside = within ADJACENT_FILE pitches, on live floats.
-            adjacent_to_front = any(abs(c - ec) < ADJACENT_FILE for c in lateral.get(b.col, ()) for ec in eng_lateral)
-            if joined and not adjacent_to_front:
+            if joined and not any(abs(c - ec) < ADJACENT_FILE for c in lateral.get(b.col, ()) for ec in eng_lateral):
                 b.stamina = min(float(STAMINA_MAX), b.stamina + MB_STAMINA_REST)

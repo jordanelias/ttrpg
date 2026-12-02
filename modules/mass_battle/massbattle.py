@@ -351,8 +351,7 @@ def _enter_tired(army, entry):
     for slot, (unit, share) in enumerate(zip(army.units, shares)):
         for pid, _pos, troops in unit.iter_cells():
             if troops > 0:
-                col = file_key(slot, pid)
-                lowest[col] = min(share, lowest.get(col, 1.0))
+                lowest[file_key(slot, pid)] = share
     for block in army.col_grid:
         if block.col in lowest:
             block.stamina = STAMINA_MAX * lowest[block.col]

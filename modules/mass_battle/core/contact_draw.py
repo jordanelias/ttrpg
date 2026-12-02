@@ -21,7 +21,7 @@ from modules.mass_battle.core import contact_table  # the measured felling chanc
 from modules.mass_battle.core.attrition import engaged_files
 from modules.mass_battle.core.exchange import _pair_troops
 from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_piercing
-from modules.mass_battle.percell import _defender_depth, column_stamina_share, file_keys
+from modules.mass_battle.percell import _defender_depth, column_stamina_share, file_keys, slot_of
 from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
 from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, WILDCARD, PURSUIT
@@ -317,8 +317,8 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     vec_b = contact_vector(atom_b, unit_b, p["b_cells"], b_share, atom_a, unit_a, p["a_cells"], p.get("a_front"), a_share, fight_a,
                            exp_b, on_b)
     bout = getattr(unit_a, '_bout', 0)
-    slot_a = next(i for i, u in enumerate(unit_a.units) if u is atom_a)
-    slot_b = next(i for i, u in enumerate(unit_b.units) if u is atom_b)
+    slot_a = slot_of(unit_a, atom_a)
+    slot_b = slot_of(unit_b, atom_b)
     z_a = contact_z(bout, t, slot_a, slot_b, 'A')
     z_b = contact_z(bout, t, slot_a, slot_b, 'B')
     cas_a = contact_casualties(vec_a, contact_table, z_a)
@@ -383,7 +383,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
                          True, exposure, levels)
     vec = replace(vec, men_d=float(men))
     bout = getattr(pursuer_unit, '_bout', 0)
-    slot = next(i for i, u in enumerate(pursuer_unit.units) if u is pursuer_atom)
+    slot = slot_of(pursuer_unit, pursuer_atom)
     z = pursuit_z(bout, tick, pursuer_unit.faction, slot, 'exit' if target is None else 'chase')
     cas = contact_casualties(vec, contact_table, z)
     trace_event('draw', tick=tick, side=pursuer_unit.faction, unit=getattr(pursuer_atom, 'name', None) or f"{pursuer_unit.name}:{slot}", kind='pursuit', band=degree_label(z, 0))
@@ -400,7 +400,7 @@ def captured_share(pursuer_unit, pursuer_atom, routed_unit, routed_atom, tick=0)
     if pursuer_atom.captured == 0:
         return 0.0
     ob = CAPTURED['ob']
-    slot = next(i for i, u in enumerate(routed_unit.units) if u is routed_atom)
+    slot = slot_of(routed_unit, routed_atom)
     key = _draw.H2(rngsource.get().key, f"captured|{getattr(routed_unit, '_bout', 0)}|{routed_unit.faction}|{slot}")
     net = roll_net_continuous(pool_of(pursuer_atom.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
     trace_event('draw', tick=tick, side=pursuer_unit.faction, unit=getattr(routed_atom, 'name', None) or f"{routed_unit.name}:{slot}", kind='captured', band=degree_label(net, ob))
