@@ -296,7 +296,7 @@ def _drain_scale(unit, pairs):
 
 #: A file next to an engaged one stands one pitch off it across the line, the file beyond two: a lateral offset under 1.5 pitches is
 #: the next file whatever float drift the march left (the midpoint between the two).
-ADJACENT_FILE = 1.5
+ADJACENT_FILE = 1.5  # [JUSTIFIED: the midpoint between one pitch and two, the boundary of "the file next to an engaged one" on a unit-pitch lattice of bodies (CELL_RADIUS 0.5); it replaces the integer test abs(col - engaged_col) <= 1, which held only for files one apart exactly]
 
 def update_stamina(unit, pairs):
     """Increment 3: drain stamina of engaged files (damped by depth — deeper rotates fresh ranks forward, so it tires slower), rest
