@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 561,
-    "uncited": 437,
+    "total": 563,
+    "uncited": 439,
     "of_which_assumption_grade": 7
   },
-  "count": 561,
+  "count": 563,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
-    "mass_battle": 160,
+    "mass_battle": 162,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -50859,6 +50859,28 @@
       "note": "[canonical: designs/provincial/mass_battle_v30.md L167]",
       "citation": "designs/provincial/mass_battle_v30.md L167",
       "citation_grade": "source"
+    },
+    {
+      "key": "mass_battle._ARC_ABEAM_TOL_DEG",
+      "name": "_ARC_ABEAM_TOL_DEG",
+      "value": 0.01,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/orchestration.py",
+      "note": "[JUSTIFIED: float drift of the contact means is ~5e-5 of a pitch (above units._BODY_TOL, 1e-9); at the contact distances of one to two pitches that is under 0.003 degrees]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "mass_battle._ARC_COINCIDENT",
+      "name": "_ARC_COINCIDENT",
+      "value": 1e-06,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/orchestration.py",
+      "note": "[JUSTIFIED: a thousand times units._BODY_TOL (1e-9), far below the 5e-5 drift: two means this close have no bearing]",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "mass_battle.APPROACH_ROWS",

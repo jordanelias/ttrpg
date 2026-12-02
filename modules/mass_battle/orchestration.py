@@ -378,7 +378,7 @@ def _compute_front_fixers(pairs):
             _dc = _su_centroid(_d); _ec = _su_centroid(_e)
             if _dc is None or _ec is None:
                 continue
-            _fz0, _ = octagon_angle(_ec, _dc, (_d.advance_dir, 0))
+            _fz0, _ = octagon_angle(_ec, _dc, _d.front())
             if _fz0 == "GREEN":
                 ff.setdefault(id(_d), set()).add(id(_e))
     return ff
@@ -977,6 +977,10 @@ def _mean_pos(atom, cells):
     return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)) if pts else None
 
 
+_ARC_ABEAM_TOL_DEG = 0.01   # [JUSTIFIED: float drift of the contact means is ~5e-5 of a pitch (above units._BODY_TOL, 1e-9); at the contact distances of one to two pitches that is under 0.003 degrees]
+_ARC_COINCIDENT = 1e-6       # [JUSTIFIED: a thousand times units._BODY_TOL (1e-9), far below the 5e-5 drift: two means this close have no bearing]
+
+
 def _arc_of(dfd, atk, dfd_cells, atk_cells):
     """The arc `dfd` is struck on by `atk` ("the grid is nominal", Jordan): the octagon zone (`geometry.octagon_angle`, the one owner of the
     45 and 90 degree bounds) of the bearing from the struck unit's contact cells to the attacker's contact cells (the mean live float position
@@ -985,9 +989,12 @@ def _arc_of(dfd, atk, dfd_cells, atk_cells):
     is struck in front though the bearing between the two whole bodies is oblique, and a flank or a rear is the end of its files or its back,
     wherever its men happen to be looking (the per-man arc of the damage is `_octagon_cell_mods`', on each cell's facing)."""
     at, by = _mean_pos(dfd, dfd_cells), _mean_pos(atk, atk_cells)
-    if at is None or by is None or dfd.cur_troops <= 0:
-        return 'front'
-    return _ARC_OF_ZONE[octagon_angle(by, at, dfd.front())[0]]
+    if at is None or by is None or dfd.cur_troops <= 0 or math.hypot(by[0] - at[0], by[1] - at[1]) < _ARC_COINCIDENT:
+        return 'front'   # no bearing (the two contact means coincide): nothing is struck from a side
+    zone, angle = octagon_angle(by, at, dfd.front())
+    if zone == 'RED' and angle < 90.0 + _ARC_ABEAM_TOL_DEG:
+        return 'flank'   # exactly abeam is the end of its files, a flank: float drift of the means must not tip it into the rear hemisphere
+    return _ARC_OF_ZONE[zone]
 
 
 def _pole_arm(atom):

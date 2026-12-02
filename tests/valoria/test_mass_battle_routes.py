@@ -411,9 +411,9 @@ def _classify(dfd, drawn, at_draw):
 def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
     """CLASS game-state, lane mass_battle. The arc the stand draw reads (`orchestration._arc_of`) is one bearing per contact, from the struck unit's
     contact cells to the attacker's (their live float positions), against the struck unit's front as its block is laid out (`Unit.front`), binned
-    by `octagon_angle`'s bounds: a body ahead of a unit's front is its front, one beside and a little ahead (about 76 degrees off; 90 itself is
-    `octagon_angle`'s rear) its flank, one behind it its rear. THE FALSIFIER OF "THE FRONT IS A VECTOR": the same unit wheeled to face the flanking
-    body reads it as its front, and the body that was ahead as rear; its cells merely LOOKING at the flanker do not turn its block. THE FALSIFIER
+    by `octagon_angle`'s bounds: a body ahead of a unit's front is its front, one beside and a little ahead (about 76 degrees off; exactly abeam, 90, is the end of its files: a flank, not the
+    rear hemisphere) its flank, one behind it its rear. THE FALSIFIER OF "THE FRONT IS A VECTOR": the same unit wheeled to face the flanking
+    body reads it as its front, and the body that was ahead (abeam after the quarter turn) as its flank, not a rear decided by float noise at 90 degrees; its cells merely LOOKING at the flanker do not turn its block. THE FALSIFIER
     OF "THE CONTACT IS WHERE THE BODIES MEET": a body whose corner meets the struck line's corner head-on is struck in front, though the bearing
     between the two whole bodies is 56 degrees (a flank)."""
     def body(row, col, advance):
@@ -435,7 +435,7 @@ def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
     assert arc(struck, beside) == 'flank', "a block is not turned by where its men look"
     struck._node_facing0, struck._node_facing = (1.0, 0.0), (0.0, 1.0)   # the block wheeled a quarter turn to face +col
     turned = {name: arc(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside))}
-    assert turned == {'ahead': 'rear', 'beside': 'front'}, turned
+    assert turned == {'ahead': 'flank', 'beside': 'front'}, turned
 
 
 def test_stand_draw_breaks_some_levy_below_the_floor(monkeypatch):

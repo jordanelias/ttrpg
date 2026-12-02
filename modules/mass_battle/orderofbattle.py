@@ -79,7 +79,7 @@ APPROACH_ROWS = 3
 # [ED-IN-0306 -- a deployment ASSUMPTION of this module, not canon; Jordan to correct] The deployment is the field's continuous centre, BATTLEFIELD_SIZE / 2
 # on the axis where cell i spans [i, i + 1) ("the grid is nominal": a start row or column is a whole cell only because a footprint is laid on cells).
 # A's front face, the near edge of its front row, stands half the floor opening past the centre and B's face (`_place`) the same distance short of it,
-# so the two front rows are reflections (row i and row BATTLEFIELD_SIZE - 1 - i): 195 and 191 on the 387 field, exact for an odd opening on an odd field.
+# so the two front rows are reflections (row i and row BATTLEFIELD_SIZE - 1 - i): 195 and 191 on the 387 field. That holds for the floor opening (APPROACH_ROWS, 3), which a headcount line and foot with no missile arm read; `opening_rows: auto` reads the missile reach (archers 40), and then only B is moved back, so the two faces are NOT reflections about the centre (open: HANDOFF_MB.md).
 _A_FRONT_ROW = (BATTLEFIELD_SIZE + APPROACH_ROWS) // 2
 _SIDE_DIR = {'A': -1, 'B': 1}
 _ANCHOR_COL = BATTLEFIELD_SIZE / 2         # [canonical: ED-MB-0017] the field's centre on the column axis, the middle of its centre column (193 on the 387 field); `_centered_line_cols` centres a line on it
