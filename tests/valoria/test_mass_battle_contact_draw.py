@@ -253,7 +253,7 @@ def test_a_field_shifted_by_a_fraction_of_a_pitch_fights_the_same(monkeypatch):
     for seed in range(20):
         base = _shifted_field(0.0, 0.0, seed)
         assert base[0] < 600.0 and base[1] < 600.0, f'seed {seed}: no contact, the field was not fought {base}'
-        for dr, dc in ((0.25, 0.0), (0.0, 0.25), (0.5, 0.0), (0.0, 0.5)):
+        for dr, dc in ((0.25, 0.0), (0.0, 0.25), (0.5, 0.0), (0.0, 0.5), (0.1, 0.1)):   # the last is not a binary fraction: drift decides what exactness hides
             assert _shifted_field(dr, dc, seed) == base, f'seed {seed}: moved by ({dr}, {dc}) the field read {_shifted_field(dr, dc, seed)} not {base}'
             checked += 1
-    assert checked == 80
+    assert checked == 100

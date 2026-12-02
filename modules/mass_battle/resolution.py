@@ -93,7 +93,7 @@ def _depth_prep(depth):
     ref = MB_SHOCK_DEPTH_REF if MB_SHOCK_DEPTH_REF > 1.0 else 2.0   # [class-B] depth-ref guard
     return max(0.0, min(1.0, (depth - 1.0) / (ref - 1.0)))
 
-def _wall_prep(unit, contact_cells, atom=None):
+def _wall_prep(unit, contact_cells, atom):
     """Conjunctive wall-preparedness for the reciprocal charge-recoil: high only when disciplined
     AND deep. atom (Jordan directive): per-subunit discipline; None -> unit (byte-exact single-subunit)."""
     disc = atom.eff_discipline if atom is not None else getattr(unit, 'discipline', 5)
@@ -111,7 +111,7 @@ def situation_of(attacker, defender, zone, t, charging=True):
         return 'charge_flank_or_rear'
     return 'charge_front_braced' if MB_BRACE_ENABLED and _subunit_braced(defender, t) else 'charge_front_unbraced'
 
-def _charge_shock_sigma(defender, def_cells, stand, atom=None, t=None):
+def _charge_shock_sigma(defender, def_cells, stand, atom, t=None):
     """Phase 3: the charge's MORAL shock on the DEFENDER (>= 0), in sigma, passed to the stand draw (`orchestration.stand_draw`), no longer a
     sigma on its offence net (B19.63, MBA-06 step 2; du Picq: the moral impulse is not in the casualty count). `stand` is the matchup row's factor
     for the arc and brace the charge meets (`matchups[].stand`: front 0.15, braced front 0.05, flank or rear 1.0), in place of the arc and brace

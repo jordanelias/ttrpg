@@ -6,6 +6,7 @@ An `OrderOfBattle` says what the army actually is: named UNITS (one `UnitRow` ea
 light cavalry, ...), one size, one role, and optionally a posture and a fall-back point; plus one STRATEGY for the
 whole army. `build_unit` constructs the Army through `armies.build_army`, the engine's one multi-subunit
 constructor, so troop-type stats, reach, density, the role -> shape/instruction menu and the UNIT_CAP all come
+import math
 from their existing owners: nothing is re-implemented here.
 
 WHAT IT DECIDES AND WHAT IT DOES NOT. It decides placement (where on the field each unit starts) and which
@@ -292,7 +293,7 @@ def place_posts(specs: list, posts: list, formation: str, side: str, row: int, a
         centred = [i for i in lines[k] if _is_centre(frame[posts[i]])]
         if centred:
             extent = (min(sited[i] + _spec_span(specs[i])[0] for i in centred), max(sited[i] + _spec_span(specs[i])[1] for i in centred))
-        lo, hi = extent if extent is not None else (anchor_col, anchor_col)
+        lo, hi = extent if extent is not None else (math.floor(anchor_col), math.floor(anchor_col))   # a whole column: setup puts integers on the nominal grid
         edge = {-1: lo, 1: hi}                        # the inner edge of each side's last unit: the next stands outside it
         for i in lines[k]:
             post = frame[posts[i]]
