@@ -35,7 +35,10 @@ def file_key(slot, cid):
 
 
 def _slot(unit, atom):
-    return next(i for i, u in enumerate(unit.units) if u is atom)
+    for i, u in enumerate(unit.units):
+        if u is atom:
+            return i
+    raise ValueError("percell._slot: the unit is not one of the army's units")   # a bare next() would leak StopIteration into a caller's generator
 
 
 def file_keys(unit, atom, cids):
