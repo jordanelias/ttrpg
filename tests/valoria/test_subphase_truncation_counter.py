@@ -86,7 +86,7 @@ def _staircase(n_groups):
         a._unit = unit_a
         b._unit = unit_b
         pairs.append({'atom_a': a, 'atom_b': b,
-                      'a_cells': list(a.cells()), 'b_cells': list(b.cells())})
+                      'a_cells': a.cell_ids(), 'b_cells': b.cell_ids()})   # a contact names its cells by id
     return unit_a, unit_b, pairs
 
 

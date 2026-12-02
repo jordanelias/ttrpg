@@ -21,9 +21,7 @@ from modules.mass_battle.core import contact_table  # the measured felling chanc
 from modules.mass_battle.core.attrition import engaged_files
 from modules.mass_battle.core.exchange import _pair_troops
 from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_piercing
-from modules.mass_battle.geometry import _oriented, _oriented_abs_map, snap_cell
-from modules.mass_battle.hierarchy.units import COL_WIDTH
-from modules.mass_battle.percell import _defender_depth, column_stamina_share
+from modules.mass_battle.percell import _defender_depth, column_stamina_share, file_keys
 from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
 from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, WILDCARD, PURSUIT
@@ -52,27 +50,12 @@ FALLBACK_ARM = 'arming'   # [ASSUMPTION: a body whose troop row names no arm (th
 #                           the duel's reference weapon -- basis: the troop file's `arming` arm; reversible: this name]
 
 
-def _momentum_speed(atom, contact_abs_cells):
-    """F-ii: mean cell_last_speed for contact cells.
+def _momentum_speed(atom, contact_cells):
+    """F-ii: mean cell_last_speed over the contact cells (ids), read off each cell's own record.
     [canonical: Jordan handoff §(2)]"""
-    if not contact_abs_cells: return 0.0
-    speeds = []
-    op = _oriented(atom)
-    for abs_r, abs_c in contact_abs_cells:
-        for orig_r, orig_c, or_r, or_c in op:
-            comp_r = (atom.starting_position[0] + or_r
-                      + atom.cell_offsets.get((orig_r, orig_c), 0) * atom.advance_dir)
-            comp_c = (atom.starting_position[1] + or_c
-                      + atom.cell_offsets_c.get((orig_r, orig_c), 0))
-            if MB_NODE_COHESION and hasattr(atom, '_node_pos'):
-                _pr, _pc = atom._node_pos.get((orig_r, orig_c), (0.0, 0.0))
-                # [migration H] file-bin the column on ON so comp matches the file-binned cells()/contact
-                # cells; OFF = verbatim int(round). FIELD_MOVEMENT/COL_WIDTH via units star-import.
-                comp_r, comp_c = (snap_cell(_pr), snap_cell(_pc / COL_WIDTH)) if FIELD_MOVEMENT else (snap_cell(_pr), snap_cell(_pc))
-            if (comp_r, comp_c) == (abs_r, abs_c):
-                speeds.append(atom.cell_last_speed.get((orig_r, orig_c), 0))
-                break
-    return sum(speeds) / len(speeds) if speeds else 0.0
+    if not contact_cells: return 0.0
+    speeds = [atom.cell_last_speed.get(c, 0) for c in contact_cells]
+    return sum(speeds) / len(speeds)
 
 
 def _cell_damage_weights(atom, cell_mods, red):
@@ -81,24 +64,22 @@ def _cell_damage_weights(atom, cell_mods, red):
     interpolated from its own arc mod exactly as the subunit scalar is). Jordan: "the cell is the
     primitive... each cell has its own octagon facing... its own capacity to receive damage" — so a rear
     cell of a subunit dies ~2x faster than a front-facing sibling in the SAME subunit, and an enveloped
-    body is stripped shell-inward. Troops are read live (`cell_troops` via the identity map), so an
+    body is stripped shell-inward. Troops are read live (`cell_troops`, keyed by the cell id), so an
     already-hollowed cell stops attracting casualties it no longer has."""
     if not cell_mods:
         return {}
-    amap = _oriented_abs_map(atom)
     out = {}
-    for abs_cell, m in cell_mods.items():
-        orig = amap.get(abs_cell)
-        troops = atom.cell_troops.get(orig, 0.0) if orig else 0.0
+    for cid, m in cell_mods.items():
+        troops = atom.cell_troops.get(cid, 0.0)
         if troops <= 0:
             continue
-        out[abs_cell] = troops * min(red, 1.0 - m * (red - 1.0) / 2.0)
+        out[cid] = troops * min(red, 1.0 - m * (red - 1.0) / 2.0)
     return out
 
 
 def _accum_cell_damage(store, atom, weights, dmg):
     """[ED-MB-0040] Split `dmg` across `weights` (see _cell_damage_weights) into
-    store[id(atom)] = (atom, {abs_cell: dmg}). No weights (all cells empty) -> the caller's aggregate
+    store[id(atom)] = (atom, {cell id: dmg}). No weights (all cells empty) -> the caller's aggregate
     total still stands and the residual is reconciled by the aggregate spread at apply time."""
     if dmg <= 0 or not weights:
         return
@@ -185,8 +166,8 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
     arm_a, armour_a, skill_a = fighter(atom_a)
     arm_d, armour_d, skill_d = fighter(atom_d)
     k = contact_table.rounds_k()
-    s = column_stamina_share(unit_d, {c for _r, c in d_cells})
-    front_a, engaged_a = _pair_troops(atom_a, a_cells)
+    s = column_stamina_share(unit_d, file_keys(unit_d, atom_d, d_cells))
+    front_a, engaged_a = _pair_troops(atom_a, a_cells, atom_d, d_cells)
     support_a = engaged_a / front_a if fight_a and front_a > 0 else 0.0
     men_d = engaged_files(d_cells, atom_d, None, d_share)
     frontage = engaged_files(a_cells, atom_a, a_front, a_share)
@@ -248,8 +229,8 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
             # DEFENDER's engaged-column depth absorbs the charge — deep absorbs, thin is punched through.
             if a_pen > 0: a_pen += atom_a.charge_pen
             if b_pen > 0: b_pen += atom_b.charge_pen
-            a_pen = max(0.0, a_pen - _defender_depth(unit_b, p["b_cells"]))
-            b_pen = max(0.0, b_pen - _defender_depth(unit_a, p["a_cells"]))
+            a_pen = max(0.0, a_pen - _defender_depth(unit_b, p["b_cells"], atom_b))
+            b_pen = max(0.0, b_pen - _defender_depth(unit_a, p["a_cells"], atom_a))
         if a_pen > 0: on_b.append(min(PUNCTURE_CAP, int(a_pen)))
         if b_pen > 0: on_a.append(min(PUNCTURE_CAP, int(b_pen)))
         # Phase 3: a landed charge also delivers a DEFENDER moral shock (du Picq), gated by the defender's preparedness: the charger's PHYSICAL
@@ -296,8 +277,8 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     _a_cw = _b_cw = None
     arc_a = arc_b = crowd_a = crowd_b = 1.0
     if MB_OCTAGON_DMG:
-        _a_cm = _octagon_cell_mods(atom_a, list(set(p["a_cells"])), list(set(p["b_cells"])))
-        _b_cm = _octagon_cell_mods(atom_b, list(set(p["b_cells"])), list(set(p["a_cells"])))
+        _a_cm = _octagon_cell_mods(atom_a, sorted(set(p["a_cells"])), atom_b, p["b_cells"])
+        _b_cm = _octagon_cell_mods(atom_b, sorted(set(p["b_cells"])), atom_a, p["a_cells"])
         a_arc = sum(_a_cm.values()) / len(_a_cm) if _a_cm else 0.0
         b_arc = sum(_b_cm.values()) / len(_b_cm) if _b_cm else 0.0
         arc_a = min(_red, 1.0 - a_arc * (_red - 1.0) / 2.0)
@@ -398,7 +379,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
         exposure *= row['first_tick']['exposure_d']
         if row['first_tick']['levels_d']:
             levels.append(row['first_tick']['levels_d'])
-    vec = contact_vector(target, routing_unit, set(target.cells()), None, pursuer_atom, pursuer_unit, set(pursuer_atom.cells()), None, None,
+    vec = contact_vector(target, routing_unit, target.cell_ids(), None, pursuer_atom, pursuer_unit, pursuer_atom.cell_ids(), None, None,
                          True, exposure, levels)
     vec = replace(vec, men_d=float(men))
     bout = getattr(pursuer_unit, '_bout', 0)

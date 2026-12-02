@@ -5,7 +5,6 @@ ED-1043 (the mass-battle god-file split): CP-T04-03's stop test (`unit_conceded`
 every `orchestration.run_battle` name resolves there. Nothing imports this module directly: it needs
 `orchestration` loaded, which loads it."""
 from engine.dice_engine import fmath
-from modules.mass_battle.geometry import snap_cell
 from modules.mass_battle.hierarchy.units import unit_conceded
 
 
@@ -92,10 +91,10 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
     # while it lived there (a patch on `orchestration.<name>` is still seen), and so that this module need not
     # import `orchestration` at load (it imports this one).
     from modules.mass_battle.orchestration import (
-        CASCADING_ENABLED, COL_WIDTH, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
+        CASCADING_ENABLED, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
         STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, rout_exits, captured_exits, stand_fall,
-        _engaged_cols, _is_moving_atom, _oriented, _unit_snapshot, apply_to_subunit, assign_targets,
+        _engaged_cols, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
         resolve_engagements, resolve_engagements_cascading, resolve_toi_and_commit, separate_all_bodies,
@@ -165,24 +164,9 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         for atom in unit_a.units + unit_b.units:
             atom.halted_cells = set()
         for p in pre_pairs:
-            # [migration H] recompute abs from _node_pos (file-binned) on ON so it matches find_contacts'
-            # (file-binned) cells; OFF = verbatim cell_offsets build. Otherwise the == misses on the node
-            # path and halted_cells stays empty -> pre-contact halt silently disabled on the field path.
-            for _atom, _cells in ((p["atom_a"], p["a_cells"]), (p["atom_b"], p["b_cells"])):
-                _fld = FIELD_MOVEMENT and MB_NODE_COHESION and hasattr(_atom, '_node_pos')
-                op = _oriented(_atom)
-                for cell in _cells:
-                    for orig_r, orig_c, or_r, or_c in op:
-                        if _fld:
-                            _pr, _pc = _atom._node_pos.get((orig_r, orig_c), (0.0, 0.0))
-                            abs_r = snap_cell(_pr); abs_c = snap_cell(_pc / COL_WIDTH)
-                        else:
-                            abs_r = (_atom.starting_position[0] + or_r
-                                     + _atom.cell_offsets.get((orig_r,orig_c), 0) * _atom.advance_dir)
-                            abs_c = (_atom.starting_position[1] + or_c
-                                     + _atom.cell_offsets_c.get((orig_r,orig_c), 0))
-                        if (abs_r, abs_c) == cell:
-                            _atom.halted_cells.add((orig_r, orig_c)); break
+            # A cell in contact halts: the contact reports the engaged cell ids, so they are the halted set (no position scan).
+            p["atom_a"].halted_cells.update(p["a_cells"])
+            p["atom_b"].halted_cells.update(p["b_cells"])
         # [Stage C] check_orders BEFORE assign_targets -- a fired order's behavior dict may itself set
         # target_condition/target_delay_ticks/stance/instructions, so orders must land first.
         b_cells_set = set(c for sub in unit_b.units for c in sub.cells())
@@ -322,13 +306,13 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
                 opp = unit_b if u is unit_a else unit_a
                 opp_cells_contact = set()
                 opp_total = 0
-                for sub in opp.units:
+                for slot, sub in enumerate(opp.units):
                     opp_total += len(list(sub.cells()))
                     for p in pairs:
                         if p.get('atom_a') is sub:
-                            opp_cells_contact.update(p.get('a_cells', []))
+                            opp_cells_contact.update((slot, c) for c in p.get('a_cells', []))
                         elif p.get('atom_b') is sub:
-                            opp_cells_contact.update(p.get('b_cells', []))
+                            opp_cells_contact.update((slot, c) for c in p.get('b_cells', []))
                 # Scale damage: opponent's contact fraction → damage to us
                 if PER_CELL and getattr(opp, 'col_grid', None):
                     # Increment 4: depth-aware BLEND. Frontage term (engaged cols / total cols) removes the
@@ -484,7 +468,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
             trace_event('positions', t=t, a=_unit_snapshot(unit_a), b=_unit_snapshot(unit_b))
     for _atom, _broken, _n, _side, _slot in chasing.values():   # [B19.59] a chaser re-enters the next bout with one clash's drain off its columns per tick it chased
         _army = unit_a if _side == 'A' else unit_b
-        _cols = {_c for _r, _c in _atom.cells()}
+        _cols = file_keys(_army, _atom, _atom.cell_ids())
         for _b in (getattr(_army, 'col_grid', None) or ()):
             if _b.alive() and _b.col in _cols:
                 _b.stamina = max(0.0, _b.stamina - _n * _clash_drain())

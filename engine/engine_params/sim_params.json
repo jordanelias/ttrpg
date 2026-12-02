@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 560,
-    "uncited": 436,
+    "total": 561,
+    "uncited": 437,
     "of_which_assumption_grade": 7
   },
-  "count": 560,
+  "count": 561,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
-    "mass_battle": 159,
+    "mass_battle": 160,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -50630,6 +50630,17 @@
       "citation_grade": null
     },
     {
+      "key": "mass_battle.BEHIND_LINE",
+      "name": "BEHIND_LINE",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/core/exchange.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "mass_battle.CELL_RADIUS",
       "name": "CELL_RADIUS",
       "value": 0.5,
@@ -50637,17 +50648,6 @@
       "module": "mass_battle",
       "file": "modules/mass_battle/geometry.py",
       "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "mass_battle.SNAP_DECIMALS",
-      "name": "SNAP_DECIMALS",
-      "value": 3,
-      "kind": "scalar",
-      "module": "mass_battle",
-      "file": "modules/mass_battle/geometry.py",
-      "note": "a position within 10^-3 of a half cell is ON the half cell: float drift on the integer lattice (~5e-5) is not a position",
       "citation": null,
       "citation_grade": null
     },
@@ -50908,6 +50908,17 @@
       "kind": "table",
       "module": "mass_battle",
       "file": "modules/mass_battle/orderofbattle.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "mass_battle.ADJACENT_FILE",
+      "name": "ADJACENT_FILE",
+      "value": 1.5,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/percell.py",
       "note": "",
       "citation": null,
       "citation_grade": null

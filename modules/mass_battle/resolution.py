@@ -97,7 +97,7 @@ def _wall_prep(unit, contact_cells, atom=None):
     """Conjunctive wall-preparedness for the reciprocal charge-recoil: high only when disciplined
     AND deep. atom (Jordan directive): per-subunit discipline; None -> unit (byte-exact single-subunit)."""
     disc = atom.eff_discipline if atom is not None else getattr(unit, 'discipline', 5)
-    return _disc_prep(disc) * _depth_prep(_defender_depth(unit, contact_cells))
+    return _disc_prep(disc) * _depth_prep(_defender_depth(unit, contact_cells, atom))
 
 def situation_of(attacker, defender, zone, t, charging=True):
     """The matchup situation (`references/troops.yaml: matchups`) of `attacker`'s contact with `defender` on its first tick (MBA-06 step 2), read
@@ -133,7 +133,7 @@ def _charge_shock_sigma(defender, def_cells, stand, atom=None, t=None):
     b_stance = MB_SHOCK_HOLD_BRACE if (_stance == 'hold' and not _braced) else 1.0
     disc = atom.eff_discipline if atom is not None else getattr(defender, 'discipline', 5)
     b_disc = 1.0 - _disc_prep(disc) * (1.0 - MB_SHOCK_DISC_FULL)        # independent disc retention (shared prep curve)
-    depth = _defender_depth(defender, def_cells)
+    depth = _defender_depth(defender, def_cells, atom)
     b_depth = 1.0 - _depth_prep(depth) * (1.0 - MB_SHOCK_DEPTH_FULL)    # independent depth retention (shared prep curve)
     g_brace = max(MB_SHOCK_BRACE_FLOOR, min(1.0, b_stance * b_disc * b_depth))
     # shaken amplifier: a wavering defender takes more

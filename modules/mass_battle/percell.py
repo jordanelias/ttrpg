@@ -1,18 +1,21 @@
-"""modules.mass_battle.percell — per-column density/depth grid, casualty distribution, fatigue,
+"""modules.mass_battle.percell — per-file stamina/depth ledger, casualty distribution, fatigue,
 envelopment-sigma, defender depth, stamina. Behaviour-frozen P-A extract.
-Depends on config + geometry."""
+Depends on config + geometry.
+
+A FILE is nominal ("the grid is nominal", Jordan): the cells of one unit that share the label column `orig_c` of the starting formation.
+The ledger is keyed by `(slot, orig_c)` (`file_key`), the unit's place in its army and the file's label, so a file's stamina belongs to
+its men wherever they stand; no block is keyed by a position."""
 from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
 
-__all__ = ['_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit']
+__all__ = ['_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
 
 class _ColBlock:
-    """One file/column of a unit's formation: a depleting troop density + stamina + depth (rank count).
+    """One file of a unit's formation: a depleting troop density + stamina + depth (live rank count). `col` is the file's key
+    (`file_key`: the unit's slot in its army and the label column `orig_c`).
     Depth is the reserve queue (refill + fatigue rotation + flank-refusal in later increments).
 
-    [A6, ED-MB-0067 Part A] Ammunition is not held here: a column block is shared by whatever units currently
-    occupy that absolute column (see build_column_grid/sync_col_grid, keyed on column position, not identity),
-    so ammo lives on the shooter (`Unit.volleys`, hierarchy/units.py)."""
+    [A6, ED-MB-0067 Part A] Ammunition is not held here: it lives on the shooter (`Unit.volleys`, hierarchy/units.py)."""
     __slots__ = ('col', 'density', 'start_density', 'stamina', 'depth')
     def __init__(self, col, density, depth):
         self.col = col
@@ -25,67 +28,77 @@ class _ColBlock:
     def alive(self):
         return self.density > 0.5
 
+
+def file_key(slot, cid):
+    """The ledger key of the file cell `cid` stands in: `(slot, orig_c)`, `slot` its unit's place in the army's `units`."""
+    return (slot, cid[1])
+
+
+def _slot(unit, atom):
+    return next(i for i, u in enumerate(unit.units) if u is atom)
+
+
+def file_keys(unit, atom, cids):
+    """The ledger keys of the files the cells `cids` of `atom` (a unit of the army `unit`) stand in."""
+    slot = _slot(unit, atom)
+    return {file_key(slot, c) for c in cids}
+
+
+def _files(unit, live_only):
+    """{file key: [troops of each cell in it]}, over the army's cells in `units` then `_oriented` order."""
+    byfile = {}
+    for slot, a in enumerate(unit.units):
+        for pid, _pos, troops in a.iter_cells():
+            if live_only and troops <= 0:
+                continue   # an emptied cell is not a live rank: it must not pad the file's depth
+            byfile.setdefault(file_key(slot, pid), []).append(troops)
+    return byfile
+
+
 def build_column_grid(unit):
-    """Derive a per-column block grid from the unit's CURRENT cell footprint (continuous-sigma granularity).
-    frontage = distinct columns; per column: troops = (#cells in column) * troops/cell; depth = #ranks.
-    Returns list[_ColBlock] ordered left->right. State only — resolution wires in at Increment 2."""
-    bycol = {}
-    for a in unit.units:
-        for _pid, (r, c), troops in a.iter_cells():
-            bycol.setdefault(c, []).append(troops)
-    if not bycol:
-        return []
-    grid = []
-    for c in sorted(bycol):
-        col_troops = bycol[c]
-        grid.append(_ColBlock(col=c, density=sum(col_troops), depth=len(col_troops)))
-    return grid
+    """Derive the per-file block ledger from the unit's spawn cells: per file, troops = its cells' troops, depth = its cell count.
+    Returns list[_ColBlock] in key order."""
+    byfile = _files(unit, live_only=False)
+    return [_ColBlock(col=k, density=sum(v), depth=len(v)) for k, v in sorted(byfile.items())]
 
 def sync_col_grid(unit):
-    """Cell-primary: rebuild the column view from the LIVE cell state — membership, density AND depth
-    — carrying each surviving column's fatigue forward.
-    [arch: column = emergent view, rebuilt from cells after they change.]
+    """Cell-primary: rebuild the file view from the LIVE cell state — membership, density AND depth — carrying each surviving file's
+    fatigue forward. [arch: column = emergent view, rebuilt from cells after they change.]
 
-    [ED-MB-0041 Tier-2] `col_grid` is built once, in `Army.__post_init__`, from the spawn footprint; this
-    rebuilds its membership so a body that wheeled or drifted laterally reads live columns (an empty grid reads
-    `column_stamina_share` 1.0 and `_defender_depth` 0.0).
-
-    `depth` tracks live ranks: a column ground down from 5 ranks to 1 does not claim the
-    rotation/absorption of a deep file it no longer has. Stamina and start_density are carried over for
-    columns that persist (fatigue is a property of the men in that file, not of the grid object); a
-    newly-occupied column starts fresh at full stamina with its current density as its reference."""
+    `depth` tracks live ranks: a file ground down from 5 ranks to 1 does not claim the rotation/absorption of a deep file it no longer
+    has. Stamina and start_density are carried over for files that persist (fatigue is a property of the men in that file); a file
+    that reappears starts fresh at full stamina with its current density as its reference."""
     grid = getattr(unit, 'col_grid', None)
     if grid is None:
         return
-    bycol = {}
-    for a in unit.units:
-        for _pid, (r, c), troops in a.iter_cells():
-            if troops <= 0:
-                continue   # an emptied cell is not a live rank: it must not pad the column's depth
-            bycol.setdefault(c, []).append(troops)
+    byfile = _files(unit, live_only=True)
     prior = {b.col: b for b in grid}
     rebuilt = []
-    for c in sorted(bycol):
-        col_troops = bycol[c]
-        b = prior.get(c)
+    for k in sorted(byfile):
+        v = byfile[k]
+        b = prior.get(k)
         if b is None:
-            b = _ColBlock(col=c, density=sum(col_troops), depth=len(col_troops))
+            b = _ColBlock(col=k, density=sum(v), depth=len(v))
         else:
-            b.density = sum(col_troops)
-            b.depth = len(col_troops)
+            b.density = sum(v)
+            b.depth = len(v)
         rebuilt.append(b)
     unit.col_grid = rebuilt
 
-def _engaged_cols(unit, pairs):
-    """Absolute columns of `unit` that are in contact this tick (from find_contacts pairs)."""
-    cols = set()
-    sub_ids = {id(a) for a in unit.units}
+def _engaged_cells(unit, pairs):
+    """{slot: set of engaged cell ids} of `unit`'s units in this tick's contact pairs."""
+    slots = {id(a): i for i, a in enumerate(unit.units)}
+    out = {}
     for p in pairs:
-        if id(p.get("atom_a")) in sub_ids:
-            cols.update(c for (r, c) in p.get("a_cells", []))
-        if id(p.get("atom_b")) in sub_ids:
-            cols.update(c for (r, c) in p.get("b_cells", []))
-    return cols
+        for atom, cells in (("atom_a", "a_cells"), ("atom_b", "b_cells")):
+            i = slots.get(id(p.get(atom)))
+            if i is not None:
+                out.setdefault(i, set()).update(p.get(cells, []))
+    return out
+
+def _engaged_cols(unit, pairs):
+    """The file keys of `unit` in contact this tick (from find_contacts pairs)."""
+    return {file_key(i, c) for i, cids in _engaged_cells(unit, pairs).items() for c in cids}
 
 
 def _apply_with_spill(targets, dmg):
@@ -120,37 +133,27 @@ def _apply_with_spill(targets, dmg):
 
 
 def distribute_casualties(unit, dmg, pairs):
-    """Increment 2: apply `dmg` troop-casualties across the unit's ENGAGED front columns,
-    proportional to each engaged column's current density. Keeps sum(col densities) == hp:
-    the same total `dmg` run_battle subtracts from unit.hp is subtracted here across columns.
+    """Increment 2: apply `dmg` troop-casualties across the unit's ENGAGED files (every live cell of a file one of its cells is in
+    contact in), proportional to each cell's troops. Keeps sum(cells) == hp: the same total `dmg` run_battle subtracts from unit.hp is
+    subtracted here.
 
-    [D4] The engaged-column filter is computed PER SUBUNIT, not unioned across the whole Army: a subunit's
-    own cells count as engaged only against THAT subunit's own contact columns, so one subunit's engaged
-    column cannot reach an unengaged subunit's cells that share the same absolute column value."""
+    [D4] The engaged files are PER SUBUNIT: a subunit's cells count as engaged only against THAT subunit's own contact cells."""
     if dmg <= 0:
         return
-    eng_by_sub = {}
-    sub_ids = {id(a) for a in unit.units}
-    for p in pairs:
-        aid = id(p.get("atom_a"))
-        if aid in sub_ids:
-            eng_by_sub.setdefault(aid, set()).update(c for (_r, c) in p.get("a_cells", []))
-        bid = id(p.get("atom_b"))
-        if bid in sub_ids:
-            eng_by_sub.setdefault(bid, set()).update(c for (_r, c) in p.get("b_cells", []))
+    eng_by_slot = {i: {c[1] for c in cids} for i, cids in _engaged_cells(unit, pairs).items()}
     # `any_engaged`: if NOTHING in the whole Army is in contact this tick (no pairs reference any of its
     # units at all), spread dmg over every living cell. Once ANYTHING is engaged, a subunit only
     # contributes cells if IT SPECIFICALLY has contact this tick.
-    any_engaged = bool(eng_by_sub)
-    cells = []   # (subunit, cell_id, troops) over the ENGAGED front
-    for a in unit.units:
-        eng = eng_by_sub.get(id(a))
-        for pid, (r, c), troops in a.iter_cells():
-            if troops > 0 and (not any_engaged or (eng and c in eng)):
+    any_engaged = bool(eng_by_slot)
+    cells = []   # (subunit, cell_id, troops) over the ENGAGED files
+    for slot, a in enumerate(unit.units):
+        eng = eng_by_slot.get(slot)
+        for pid, _pos, troops in a.iter_cells():
+            if troops > 0 and (not any_engaged or (eng and pid[1] in eng)):
                 cells.append((a, pid, troops))
     if not cells:                                  # fallback: spread over all living cells
         for a in unit.units:
-            for pid, (r, c), troops in a.iter_cells():
+            for pid, _pos, troops in a.iter_cells():
                 if troops > 0:
                     cells.append((a, pid, troops))
     tot = sum(t for _a, _p, t in cells)
@@ -159,7 +162,7 @@ def distribute_casualties(unit, dmg, pairs):
     # [ED-MB-0041] Route through the shared spill primitive: damage beyond the engaged front's troops spills
     # onto living cells instead of vanishing while unit.hp takes it in full.
     _apply_with_spill([(a, pid, troops) for a, pid, troops in cells], dmg)
-    sync_col_grid(unit)                            # refresh emergent column densities from cells
+    sync_col_grid(unit)                            # refresh emergent file densities from cells
 
 def _erode_cell_morale_from_damage(atom, cid, killed, before):
     """[ED-MB-0041 phase 1] A cell that is being cut down loses heart LOCALLY.
@@ -181,7 +184,7 @@ def _erode_cell_morale_from_damage(atom, cid, killed, before):
 def distribute_casualties_cellwise(unit, dmg, cell_dmg):
     """[ED-MB-0040, Jordan directive: "the cell is the primitive ... damage is supposed to be done to
     cells ... flank/rear damage is supposed to be cellular"] Apply `dmg` to the unit's CONTACT CELLS using
-    the per-cell facing-weighted shares the resolver accumulated (`cell_dmg`: {id(atom): (atom, {abs_cell:
+    the per-cell facing-weighted shares the resolver accumulated (`cell_dmg`: {id(atom): (atom, {cell id:
     share})}), instead of `distribute_casualties`' uniform density-proportional spread over every engaged
     cell. The shares are used as RELATIVE WEIGHTS and renormalised to the caller's `dmg`, so the total is
     exactly the resolver's (post-scaled) figure and the cells==hp invariant holds regardless of any
@@ -195,17 +198,13 @@ def distribute_casualties_cellwise(unit, dmg, cell_dmg):
         tot += sum(cells.values())
     if tot <= 0:
         return
-    # Resolve to (atom, orig_cell, weight) once; `_apply_with_spill` fills in passes so a cell that cannot
+    # (atom, cell id, weight); `_apply_with_spill` fills in passes so a cell that cannot
     # absorb its full share spills the remainder onto the still-living cells (keeps cells == hp).
     targets = []
     for _k, (atom, cells) in cell_dmg.items():
-        amap = _oriented_abs_map(atom)
-        for abs_cell, share in cells.items():
-            orig = amap.get(abs_cell)
-            if orig is None or share <= 0:
-                continue
-            if atom.cell_troops.get(orig, 0.0) > 0:
-                targets.append((atom, orig, share))
+        for cid, share in cells.items():
+            if share > 0 and atom.cell_troops.get(cid, 0.0) > 0:
+                targets.append((atom, cid, share))
     _apply_with_spill(targets, dmg)   # [ED-MB-0041] shared primitive
     sync_col_grid(unit)
 
@@ -231,7 +230,8 @@ def apply_to_subunit(unit, subunit, dmg):
 
 def column_stamina_share(unit, engaged_cols):
     """The engaged front's stamina as a share `s` in [0, 1] (B19.12: the contact draw reads it as `rounds_d`, MBA §1.1): the
-    density-weighted mean of `stamina / STAMINA_MAX` over the live column blocks in `engaged_cols`, else over every live block.
+    density-weighted mean of `stamina / STAMINA_MAX` over the live file blocks whose keys are in `engaged_cols` (`file_keys`), else
+    over every live block.
     1.0 (fresh) with no grid (PER_CELL off) or no live block. It was `_fatigue_sigma`'s share, read as a delta-sigma malus until the
     pool left the melee pair (`MB_STAM_SIGMA` x (s - 1)); the share is the quantity, the malus is gone.
     [historical anchor: du Picq — a tiring front loses combat effectiveness; depth that can
@@ -258,47 +258,67 @@ def column_exhausted(unit, atom=None):
     if atom is None:
         blocks = [b for b in grid if b.alive()]
     else:
-        cols = {c for _pid, (_r, c), troops in atom.iter_cells() if troops > 0}
+        cols = file_keys(unit, atom, [pid for pid, _pos, troops in atom.iter_cells() if troops > 0])
         blocks = [b for b in grid if b.col in cols and b.alive()]
     return bool(blocks) and min(b.stamina for b in blocks) <= 0
 
-def _defender_depth(unit, contact_cells):
-    """Increment 5: representative depth of the defender's engaged columns (charge absorption).
-    Deeper columns absorb more of a charge's penetration."""
+def _defender_depth(unit, contact_cells, atom=None):
+    """Increment 5: representative depth (live ranks) of the defender's engaged files (charge absorption): `contact_cells` are cell
+    ids of `atom`, a unit of `unit` (None: the army's one unit). Deeper files absorb more of a charge's penetration."""
     grid = getattr(unit, 'col_grid', None)
     if not grid:
         return 0.0
-    cols = set(c for r, c in contact_cells)
+    if atom is None:
+        if len(unit.units) != 1:
+            raise ValueError("_defender_depth: contact cells are ids of one unit; name the unit of a several-unit army")
+        atom = unit.units[0]
+    cols = file_keys(unit, atom, contact_cells)
     blocks = [b for b in grid if b.col in cols and b.alive()]
     if not blocks:
         return 0.0
     return sum(b.depth for b in blocks) / len(blocks)
 
 def _drain_scale(unit, pairs):
-    """{absolute column: the tick's drain multiple} for `unit`'s engaged columns (B19.13, MBA §1.4): `exposure_d / EXPOSURE_BASE` of the
-    contact each column stands in, which `resolve_melee_pair` leaves on the pair (`stamina_scale_a` / `_b`); a column in several pairs
+    """{file key: the tick's drain multiple} for `unit`'s engaged files (B19.13, MBA §1.4): `exposure_d / EXPOSURE_BASE` of the
+    contact each file stands in, which `resolve_melee_pair` leaves on the pair (`stamina_scale_a` / `_b`); a file in several pairs
     (a flank and a front at once) takes the mean of them, and a pair not resolved this tick carries none and reads 1."""
     sums = {}
-    sub_ids = {id(a) for a in unit.units}
+    slots = {id(a): i for i, a in enumerate(unit.units)}
     for p in pairs:
         for atom, cells, key in (("atom_a", "a_cells", "stamina_scale_a"), ("atom_b", "b_cells", "stamina_scale_b")):
-            if id(p.get(atom)) in sub_ids:
+            i = slots.get(id(p.get(atom)))
+            if i is not None:
                 x = p.get(key, 1.0)
-                for c in {c for (_r, c) in p.get(cells, [])}:
-                    tot, n = sums.get(c, (0.0, 0))
-                    sums[c] = (tot + x, n + 1)
-    return {c: tot / n for c, (tot, n) in sums.items()}
+                for k in {file_key(i, c) for c in p.get(cells, [])}:
+                    tot, n = sums.get(k, (0.0, 0))
+                    sums[k] = (tot + x, n + 1)
+    return {k: tot / n for k, (tot, n) in sums.items()}
+
+#: A file next to an engaged one stands one pitch off it across the line, the file beyond two: a lateral offset under 1.5 pitches is
+#: the next file whatever float drift the march left (the midpoint between the two).
+ADJACENT_FILE = 1.5
 
 def update_stamina(unit, pairs):
-    """Increment 3: drain stamina of engaged columns (damped by depth — deeper rotates fresh
-    ranks forward, so it tires slower), rest non-engaged columns. Depth is the fatigue counter.
-    B19.13: the drain is scaled by the contact's `exposure_d / EXPOSURE_BASE` (`_drain_scale`)."""
+    """Increment 3: drain stamina of engaged files (damped by depth — deeper rotates fresh ranks forward, so it tires slower), rest
+    non-engaged files. Depth is the fatigue counter. B19.13: the drain is scaled by the contact's `exposure_d / EXPOSURE_BASE`
+    (`_drain_scale`)."""
     grid = getattr(unit, 'col_grid', None)
     if not grid:
         return
     eng = _engaged_cols(unit, pairs)
     joined = len(eng) > 0
     scale = _drain_scale(unit, pairs)
+    # Live cross-line positions (the column axis) of every live cell, by file, and of the engaged cells, for the rest rule below.
+    lateral = {}
+    eng_lateral = []
+    eng_cells = _engaged_cells(unit, pairs)
+    for slot, a in enumerate(unit.units):
+        mine = eng_cells.get(slot, ())
+        for pid, (_r, c), troops in a.iter_cells():
+            if troops > 0:
+                lateral.setdefault(file_key(slot, pid), []).append(c)
+            if pid in mine:
+                eng_lateral.append(c)
     for b in grid:
         if not b.alive():
             continue
@@ -306,9 +326,9 @@ def update_stamina(unit, pairs):
             drain = scale.get(b.col, 1.0) * MB_STAMINA_DRAIN / (1.0 + MB_DEPTH_ROTATE * (b.depth - 1))  # deeper -> slower drain
             b.stamina = max(0.0, b.stamina - drain)
         else:
-            # Only GENUINE reserves recover: a column not adjacent to any engaged column (truly behind the
-            # fighting), and only while battle is joined. A front-line column momentarily out of this tick's
-            # contact set is NOT a reserve and must not spuriously heal (which masked front fatigue).
-            adjacent_to_front = any(abs(b.col - ec) <= 1 for ec in eng)
+            # Only GENUINE reserves recover: a file with no live cell beside an engaged cell across the line (truly behind the
+            # fighting), and only while battle is joined. A front-line file momentarily out of this tick's contact set is NOT a
+            # reserve and must not spuriously heal (which masked front fatigue). Beside = within ADJACENT_FILE pitches, on live floats.
+            adjacent_to_front = any(abs(c - ec) < ADJACENT_FILE for c in lateral.get(b.col, ()) for ec in eng_lateral)
             if joined and not adjacent_to_front:
                 b.stamina = min(float(STAMINA_MAX), b.stamina + MB_STAMINA_REST)

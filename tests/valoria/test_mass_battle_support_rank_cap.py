@@ -20,7 +20,6 @@ import pytest
 import modules.mass_battle.config as C
 from modules.mass_battle.troop_types.registry import support_ranks_for, support_weight
 from modules.mass_battle.core.exchange import _pair_engaged_troops
-from modules.mass_battle.geometry import _oriented_abs_map
 from modules.mass_battle.hierarchy.units import Unit
 
 from .test_reach_weapon_class import _charge_vs_brace, _standing, field_path  # noqa: F401  (fixture re-export)
@@ -41,10 +40,9 @@ _UNCAPPED_BEYOND = {
 
 
 def _force(troop_type, shape):
-    """A fresh tier-4 subunit and its front-rank contact cells (absolute coords)."""
+    """A fresh tier-4 subunit and its front-rank contact cells (ids: the starting formation's rank 0)."""
     atom = Unit.of_type(troop_type, shape, 4, (10, 20))
-    amap = _oriented_abs_map(atom)
-    front = {ab for ab, orig in amap.items() if orig[0] == 0}
+    front = {cid for cid in atom.cell_ids() if cid[0] == 0}
     assert front, f"{troop_type}/{shape}: no front-rank contact cells resolved"
     return atom, front
 
@@ -209,10 +207,10 @@ def _engaged_by_resolve_field(monkeypatch, weight):
         loyalties=(0.0, 0.0), loyalty_gain=0, geography={}, condition_scale=SCALE), draw.seeded(draw.H2("test_mass_battle_support_rank_cap", 1)))
     assert len(seen) == 1
     atom = seen[0].units[0]
-    amap = _oriented_abs_map(atom)
-    front = {ab for ab, orig in amap.items() if orig[0] == 0}
+    ids = atom.cell_ids()
+    front = {cid for cid in ids if cid[0] == 0}
     assert front
-    return atom.cur_troops, _pair_engaged_troops(atom, front), len({orig[0] for orig in amap.values()})
+    return atom.cur_troops, _pair_engaged_troops(atom, front), len({cid[0] for cid in ids})
 
 
 def test_resolve_field_at_3000_troops_engages_every_trooper_the_cap_never_binds(monkeypatch):

@@ -5,21 +5,13 @@ import math
 from engine.dice_engine import fmath
 from dataclasses import dataclass
 from modules.mass_battle.config import *
-from modules.mass_battle.troop_types.registry import support_weight
 
-__all__ = ['snap_cell', 'SNAP_DECIMALS', 'arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', '_support_along_vector', 'atom_max_width', 'cells_to_orig_coords', '_oriented_abs_map', 'support_engage_frac', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'body_overlap', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
+__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', '_support_along_vector', 'atom_max_width', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'body_overlap', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
 
-SNAP_DECIMALS = 3   # a position within 10^-3 of a half cell is ON the half cell: float drift on the integer lattice (~5e-5) is not a position
-
-
-def snap_cell(x):
-    """THE ONE cell snap: a continuous position (a rank row, or a file index `c / COL_WIDTH`) -> its integer lattice cell.
-
-    A bare `int(round(x))` snaps a line that sits on a half-cell (BATTLEFIELD_SIZE 387 puts the two lines at x.5 cell rows) by the
-    SIGN of float noise (~5e-5), and that noise has the same sign on both sides, so the first seat's line lands one cell off the
-    mirror image of the second's (a weight-1 mirror then costs the second seat ~20% more men). Rounding to SNAP_DECIMALS first
-    puts every near-half position on the half cell exactly, where round-half-even is mirror-symmetric about the integer axis."""
-    return int(round(round(x, SNAP_DECIMALS)))
+# "The grid is nominal" (Jordan): the integer lattice lays out the starting formation and labels each cell `(orig_r, orig_c)`; after setup
+# no position, neighbour, contact, arc, exposure, range or speed is read through an integer. There is no cell snap: contact detection
+# reports the engaged cell IDS (`core.contact._find_contacts_standoff`) and every reader takes their live float positions
+# (`Unit.cell_positions`).
 
 
 def arrowhead_cells(tier):
@@ -230,89 +222,6 @@ def atom_max_width(shape, tier):
     for r, c in pattern:
         by_row.setdefault(r, []).append(c)
     return max(len(v) for v in by_row.values())
-
-# ─── F-i: CELL SUPPORT STACKING ──────────────────────────────────────────────
-
-def _oriented_abs_map(atom):
-    """{ (abs_r,abs_c): (orig_r,orig_c) } for an atom's live cells — the abs->orig (pattern-identity)
-    recovery, built ONCE, FIRST-wins in oriented_pattern order (exactly matching the historical
-    break-on-first reverse-lookup). Centralizes the identity round-trip that cells_to_orig_coords /
-    _rotate_defender_facing / _atom_avg_facing each open-coded as an O(n^2) scan. Byte-exact (same
-    first-match). [movement-substrate review 06 — findings 4/8: this abs->orig reverse-lookup is the hard
-    grid dependency; centralizing it is the step toward threading the cell identity from the source.]"""
-    # [movement-substrate review 06 — findings 4/8: G] On the coordinate field the atom's live cells come
-    # from _node_pos (floats), file-binned as cells()/_node_cells does: (snap_cell(r), snap_cell(c/COL_WIDTH)).
-    # The legacy cell_offsets lattice diverges from _node_pos under node cohesion, so amap MUST be keyed from
-    # _node_pos on ON or every consumer (cells_to_orig_coords / support_engage_frac / _rotate_defender_facing /
-    # _atom_avg_facing / octagon) would look up float cells against integer keys and silently drop them.
-    # Toggles read at call time from hierarchy.units (units imports geometry -> no top-level cycle). OFF branch
-    # is the verbatim prior cell_offsets build.
-    import modules.mass_battle.hierarchy.units as _u
-    amap = {}
-    if _u.FIELD_MOVEMENT and _u.MB_NODE_COHESION and hasattr(atom, '_node_pos'):
-        # Iterate the atom's LIVE continuous footprint (_oriented) and SKIP any id absent from _node_pos -- do NOT
-        # default a missing key to the origin (0,0): _node_pos is keyed by the continuous _build_shape_n/
-        # footprint_for ids, which for a density-built subunit diverge from the legacy CELL_PATTERN_FN tier ids
-        # (Arrowhead: only 1/6 ids matched), and a miss would collapse to abs (0,0). _oriented(atom) IS the
-        # footprint _node_pos was populated from, so the keys match.
-        for orig_r, orig_c, or_r, or_c in _oriented(atom):
-            if (orig_r, orig_c) not in atom._node_pos:
-                continue                                        # unseeded cell: skip, never default to origin
-            _pr, _pc = atom._node_pos[(orig_r, orig_c)]
-            abs_r = snap_cell(_pr)
-            abs_c = snap_cell(_pc / _u.COL_WIDTH)
-            amap.setdefault((abs_r, abs_c), (orig_r, orig_c))   # FIRST-wins: matches the file-binned cells() keys
-        return amap
-    # Grid path: iterate _oriented(atom) — the SAME footprint cell_offsets is keyed by (units.py:
-    # "_oriented(self) is the sole source of the (or_r,or_c) offset"), not oriented_pattern(shape,tier),
-    # which diverges from the footprint ids for density-built continuous units. Byte-identical for legacy
-    # troops=None units (_oriented falls back to oriented_pattern). This makes _oriented_abs_map the
-    # single identity map.
-    for orig_r, orig_c, or_r, or_c in _oriented(atom):
-        abs_r = (atom.starting_position[0] + or_r
-                 + atom.cell_offsets.get((orig_r, orig_c), 0) * atom.advance_dir)
-        abs_c = (atom.starting_position[1] + or_c
-                 + atom.cell_offsets_c.get((orig_r, orig_c), 0))
-        amap.setdefault((abs_r, abs_c), (orig_r, orig_c))   # FIRST-wins: matches the old break-on-first
-    return amap
-
-
-def cells_to_orig_coords(atom, abs_cells):
-    """orig (pattern-identity) coords for each of abs_cells that belongs to this atom, in abs_cells
-    order. Byte-exact refactor of the old per-cell reverse scan via the centralized abs->orig map."""
-    amap = _oriented_abs_map(atom)
-    return [amap[(r, c)] for (r, c) in abs_cells if (r, c) in amap]
-
-def support_engage_frac(atom, contact_abs_cells):
-    """F-i: support-stack-adjusted engage_frac.
-    Cells behind the contact zone contribute weighted support, up to the ranks the atom's weapon
-    reaches (registry.support_weight, MB-07).
-    [canonical: Jordan handoff §(1)]"""
-    max_w = atom_max_width(atom.shape, atom.tier)
-    if not SUPPORT_STACK_ENABLED:
-        return len(set(contact_abs_cells)) / max_w
-
-    pattern = CELL_PATTERN_FN[atom.shape](atom.tier)
-    contact_orig = cells_to_orig_coords(atom, set(contact_abs_cells))
-
-    if not contact_orig:
-        return len(set(contact_abs_cells)) / max_w
-
-    contact_orig_set = set(contact_orig)
-    front_r = min(r for r, c in contact_orig)
-
-    supporter_total = 0.0
-    for orig_r, orig_c in pattern:
-        if (orig_r, orig_c) in contact_orig_set:
-            continue
-        if orig_r <= front_r:
-            continue
-        depth = orig_r - front_r
-        w = support_weight(depth, getattr(atom, 'troop_type', None))
-        supporter_total += w
-
-    effective_engaged = len(contact_orig) + supporter_total
-    return min(1.0, effective_engaged / max_w)
 
 # ─── F-iii: FACING ───────────────────────────────────────────────────────────
 # An engaged defender's cells pivot to face their attacker via `Unit.cell_facing_vec`

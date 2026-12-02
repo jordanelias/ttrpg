@@ -1,5 +1,5 @@
 """modules.mass_battle.core.exchange — the Command clamp, and which men of a body are engaged.
-Pure: depends on config + the support falloff + the geometry's abs-to-orig map + duck-typed unit/atom attributes only; imports
+Pure: depends on config + the support falloff + duck-typed unit/atom attributes (`cell_positions`, `cell_troops`) only; imports
 nothing from orchestration (no cycle). Re-imported by orchestration via `from modules.mass_battle.core.exchange import *`.
 
 B19.12 (MBA-04 step 4): the combat pool left the melee pair, and with it the per-subunit pool, its per-pair share, the
@@ -8,9 +8,10 @@ routed/broken/disordered tests moved to the draw's vector builder (`contact_draw
 `m = 0`), and a yielding body's malus became the posture `retreat` (`contact_draw.commitment`). `clamp_command`
 stays for the span value (`units.command_span`) and whatever still reads Command (formation-hold speed, order-issuing, derive_rout).
 `_pair_engaged_troops` stays the one owner of "which men of a body are engaged" and feeds the draw's `support_a`."""
+import math
+
 from modules.mass_battle.config import *
 from modules.mass_battle.troop_types.registry import support_weight
-from modules.mass_battle.geometry import cells_to_orig_coords
 
 __all__ = ['clamp_command', '_pair_engaged_troops', '_pair_troops', 'D_YIELD']
 
@@ -23,21 +24,65 @@ def clamp_command(value):
     return max(1, min(7, int(value)))  # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — Command clamped 1-7]
 
 
-def _pair_troops(atom, contact_abs_cells):
-    """`(front, engaged)` for ONE atom in ONE pair: the troops in its contact cells, and those plus the depth-weighted troops of its
-    ranks behind the contact line (`registry.support_weight`, capped at the ranks the troop type's weapon reaches, MB-07), summed in
-    the walk's own order (so `_pair_engaged_troops` reads to the bit what it read before B19.12). The one walk of a body's
-    `cell_troops` against a contact; `_pair_engaged_troops` is `engaged`, and the contact draw's `support_a` is `engaged / front`.
+def _support_at(depth, troop_type):
+    """`registry.support_weight` read at a continuous depth behind the contact line, in pitches: the table's weight at a whole rank, the
+    straight line between two ranks' weights in between (so a cell a hair off its rank reads its rank's weight, not the next one's), and
+    the first rank's weight anywhere nearer than one rank."""
+    if depth <= 1.0:
+        return support_weight(1, troop_type)
+    k = math.floor(depth)
+    f = depth - k
+    w = support_weight(k, troop_type)
+    return w if f == 0.0 else w + (support_weight(k + 1, troop_type) - w) * f
 
-    Iterates the atom's ACTUAL `cell_troops` directly, not a freshly recomputed CELL_PATTERN_FN[shape](tier): today the only real
-    per-cell signal (troop_type, discipline and power are still subunit-uniform)."""
-    contact_orig = set(cells_to_orig_coords(atom, set(contact_abs_cells)))
-    if not contact_orig:
+
+#: A cell counts as behind the contact line from half a pitch back: the next rank stands one pitch behind, a cell of the contact rank
+#: none (the midpoint separates them whatever float drift the march left).
+BEHIND_LINE = 0.5
+
+
+def _contact_axis(atom, pos, contact, enemy, enemy_cells):
+    """The unit vector from the enemy's contact cells to `atom`'s (the contact vector, pointing back into `atom`'s body), on live float
+    positions; with no enemy cells (or the two masses on one point), `atom`'s own backward facing."""
+    if enemy is not None and enemy_cells:
+        epos = enemy.cell_positions()
+        e = [epos[c] for c in enemy_cells if c in epos]
+        if e:
+            er, ec = sum(p[0] for p in e) / len(e), sum(p[1] for p in e) / len(e)
+            mr = sum(pos[c][0] for c in contact) / len(contact)
+            mc = sum(pos[c][1] for c in contact) / len(contact)
+            mag = math.hypot(mr - er, mc - ec)
+            if mag > 1e-9:   # [canonical: epsilon: float magnitude guard]
+                return ((mr - er) / mag, (mc - ec) / mag)
+    fr, fc = getattr(atom, '_node_facing', None) or (atom.advance_dir, 0)
+    mag = math.hypot(fr, fc) or 1.0
+    return (-fr / mag, -fc / mag)
+
+
+def _pair_troops(atom, contact_cells, enemy=None, enemy_cells=()):
+    """`(front, engaged)` for ONE atom in ONE pair: the troops in its contact cells (ids), and those plus the depth-weighted troops of the
+    cells behind the contact line (`registry.support_weight`, capped at the ranks the troop type's weapon reaches, MB-07). The one walk of a
+    body's `cell_troops` against a contact; `_pair_engaged_troops` is `engaged`, and the contact draw's `support_a` is `engaged / front`.
+
+    DEPTH IS MEASURED ALONG THE CONTACT VECTOR ("the grid is nominal", Jordan): a cell's depth is how far behind the foremost contact cell
+    it stands along `_contact_axis` (from `enemy`'s contact cells to `atom`'s), on live float positions, read at that continuous depth
+    (`_support_at`). No rank label is read: a body struck on its flank is backed by the files beside the struck one, not by its ranks.
+
+    Iterates the atom's ACTUAL `cell_troops` directly: today the only real per-cell signal (troop_type, discipline and power are still
+    subunit-uniform)."""
+    contact = set(contact_cells)
+    if not contact:
         return 0.0, 0.0
-    front_r = min(r for r, c in contact_orig)
+    pos = atom.cell_positions()
+    contact = {c for c in contact if c in pos}
+    if not contact:
+        return 0.0, 0.0
+    ar, ac = _contact_axis(atom, pos, contact, enemy, enemy_cells)
+    t_front = min(pos[c][0] * ar + pos[c][1] * ac for c in contact)
     front = weighted = 0.0
     cell_troops = getattr(atom, 'cell_troops', None) or {}
     _broken = getattr(atom, 'cell_broken', None)
+    troop_type = getattr(atom, 'troop_type', None)
     for pid, troops in cell_troops.items():
         if troops <= 0:
             continue
@@ -48,17 +93,17 @@ def _pair_troops(atom, contact_abs_cells):
         # they have simply stopped being a fighting part of the line, which is what a local break IS.
         if _broken is not None and _broken(pid):
             continue
-        orig_r, orig_c = pid
-        if pid in contact_orig:
+        if pid in contact:
             front += troops
             weighted += troops
-        elif SUPPORT_STACK_ENABLED and orig_r > front_r:
-            depth = orig_r - front_r
-            weighted += troops * support_weight(depth, getattr(atom, 'troop_type', None))
+        elif SUPPORT_STACK_ENABLED and pid in pos:
+            depth = pos[pid][0] * ar + pos[pid][1] * ac - t_front
+            if depth >= BEHIND_LINE:
+                weighted += troops * _support_at(depth, troop_type)
     return front, weighted
 
 
-def _pair_engaged_troops(atom, contact_abs_cells):
+def _pair_engaged_troops(atom, contact_cells, enemy=None, enemy_cells=()):
     """Troop-weighted engagement magnitude for ONE atom in ONE pair: the actual troops in contact plus depth-weighted support from
-    ranks behind (`_pair_troops`' second value). Read by the cascade's truncation counter (`resolve_engagements_cascading`)."""
-    return _pair_troops(atom, contact_abs_cells)[1]
+    the cells behind (`_pair_troops`' second value). Read by the cascade's truncation counter (`resolve_engagements_cascading`)."""
+    return _pair_troops(atom, contact_cells, enemy, enemy_cells)[1]

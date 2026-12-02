@@ -409,19 +409,32 @@ def _classify(dfd, drawn, at_draw):
 
 
 def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
-    """CLASS game-state, lane mass_battle. The arc the stand draw reads (`orchestration._arc_of`) is one bearing per unit, from the struck unit's live
-    centroid to the attacker's, against the struck unit's front vector, binned by `octagon_angle`'s bounds: a body ahead of a unit's front is its
-    front, one beside and a little ahead (about 76 degrees off; 90 itself is `octagon_angle`'s rear) its flank, one behind it its rear. THE FALSIFIER
-    OF "FACING IS A VECTOR": the same unit turned to face the flanking body reads it as its front, and the body that was ahead as rear."""
+    """CLASS game-state, lane mass_battle. The arc the stand draw reads (`orchestration._arc_of`) is one bearing per contact, from the struck unit's
+    contact cells to the attacker's (their live float positions), against the struck unit's front as its block is laid out (`Unit.front`), binned
+    by `octagon_angle`'s bounds: a body ahead of a unit's front is its front, one beside and a little ahead (about 76 degrees off; 90 itself is
+    `octagon_angle`'s rear) its flank, one behind it its rear. THE FALSIFIER OF "THE FRONT IS A VECTOR": the same unit wheeled to face the flanking
+    body reads it as its front, and the body that was ahead as rear; its cells merely LOOKING at the flanker do not turn its block. THE FALSIFIER
+    OF "THE CONTACT IS WHERE THE BODIES MEET": a body whose corner meets the struck line's corner head-on is struck in front, though the bearing
+    between the two whole bodies is 56 degrees (a flank)."""
     def body(row, col, advance):
         return Unit.of_type('levy', 'Line', 2, (row, col), troops=200, width=4, depth=2, advance_dir=advance)
-    struck = body(40, 40, 1)                                     # faces +row (its line of advance)
+
+    def arc(struck, atk, at=None, by=None):
+        """`_arc_of` with the given contact cells (positions -> ids), or the whole bodies."""
+        pick = lambda u, p: [c for c, q in u.cell_positions().items() if p is None or q == p]
+        return _orch._arc_of(struck, atk, pick(struck, at), pick(atk, by))
+    struck = body(40, 40, 1)                                     # faces +row (its line of advance), cols 40-43, front rank row 41
     ahead, beside, behind = body(44, 40, -1), body(42, 48, -1), body(34, 40, -1)
-    got = {name: _orch._arc_of(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside), ('behind', behind))}
+    got = {name: arc(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside), ('behind', behind))}
     assert got == {'ahead': 'front', 'beside': 'flank', 'behind': 'rear'}, got
+    corner = body(42, 43, -1)                                    # cols 43-46, front rank row 42: its left corner on the struck line's right corner
+    assert arc(struck, corner) == 'flank', "control: the bearing between the two whole bodies is oblique"
+    assert arc(struck, corner, at=(41.0, 43.0), by=(42.0, 43.0)) == 'front', "a corner met head-on is struck in front"
     for cid in struck.cell_troops:
-        struck.cell_facing_vec[cid] = (0.0, 1.0)                 # wheeled to face +col, toward the flanking body
-    turned = {name: _orch._arc_of(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside))}
+        struck.cell_facing_vec[cid] = (0.0, 1.0)                 # its men look toward the flanking body; the block has not turned
+    assert arc(struck, beside) == 'flank', "a block is not turned by where its men look"
+    struck._node_facing0, struck._node_facing = (1.0, 0.0), (0.0, 1.0)   # the block wheeled a quarter turn to face +col
+    turned = {name: arc(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside))}
     assert turned == {'ahead': 'rear', 'beside': 'front'}, turned
 
 

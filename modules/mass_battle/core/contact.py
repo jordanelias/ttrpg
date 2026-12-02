@@ -114,9 +114,10 @@ def _distance_steps(roller, sub, army):
 
 
 def _in_contact(sub, enemy_cells):
-    """True when one of the unit's cells has an enemy cell on it or beside it."""
-    enemy = set(enemy_cells)
-    return any((r + dr, c + dc) in enemy for r, c in sub.cells() for dr in (-1, 0, 1) for dc in (-1, 0, 1))
+    """True when an enemy cell's body is within reach of one of the unit's cells: centres no farther apart than the two body radii plus
+    the unit's own weapon reach (`reach_for`), on the live float positions."""
+    lim = 2.0 * _u.CELL_RADIUS + _u.reach_for(sub.troop_type)
+    return any(fmath.hypot(r - er, c - ec) <= lim for r, c in sub.cells() for er, ec in enemy_cells)
 
 
 def _obey_terms(order, roller, sub, army, enemy_cells):
@@ -478,12 +479,9 @@ def resolve_cross_side_contention(unit_a, unit_b):
                 ac = (su.starting_position[1] + or_c
                       + su.cell_offsets_c.get((orig_r, orig_c), 0))
                 if MB_NODE_COHESION and hasattr(su, '_node_pos'):
-                    _pr, _pc = su._node_pos.get((orig_r, orig_c), (0.0, 0.0))
-                    # [migration H] file-bin the column on ON so the contested-set intersection tests
-                    # co-location on the SAME file-cell grid as cells()/find_contacts (the ratified
-                    # 'contested grid cell = unit of contested ground' model), not raw-float equality
-                    # (which almost never coincides). OFF = verbatim int(round). Toggles at call time.
-                    ar, ac = (snap_cell(_pr), snap_cell(_pc / _u.COL_WIDTH)) if _u.FIELD_MOVEMENT else (snap_cell(_pr), snap_cell(_pc))
+                    # Co-location is the two live positions being equal (this branch runs with FIELD_MOVEMENT off only: see the
+                    # early return above). No integer snap.
+                    ar, ac = su._node_pos.get((orig_r, orig_c), (0.0, 0.0))
                 # Contention speed: only counts if cell moved this turn
                 speed = (su.cell_last_speed.get((orig_r, orig_c), 0)
                          if (orig_r, orig_c) in su._moved_this_turn
@@ -537,30 +535,29 @@ def find_contacts(unit_a, unit_b):
     if _u.FIELD_MOVEMENT:
         # [Stage A] The continuous-field halt (_node_advance) now stops cells at standoff() -- not at
         # Chebyshev<=1 -- so contact must fire at the SAME radius, or cells halt at 2-3 lattice units
-        # while contact still only fires at <=1 (out of sync). Takes priority over FIELD_CONTACT (a
-        # narrower, separate int-round-snap refinement that predates this fix and is untouched here).
+        # while contact still only fires at <=1 (out of sync). Takes priority over FIELD_CONTACT (the legacy arm's
+        # choice of float or lattice positions, `_find_contacts_adjacent`).
         return _find_contacts_standoff(unit_a, unit_b)
-    if not _u.FIELD_CONTACT:
-        pairs = []
-        a_cells = {id(a): set(a.cells()) for a in unit_a.units}
-        b_cells = {id(b): set(b.cells()) for b in unit_b.units}
-        for atom_a in unit_a.units:
-            for atom_b in unit_b.units:
-                ca = a_cells[id(atom_a)]
-                cb = b_cells[id(atom_b)]
-                contact_cells_a, contact_cells_b, contact_cols = [], [], set()
-                for (ra, c) in ca:
-                    for (rb, cb_) in cb:
-                        if abs(ra-rb) <= 1 and abs(c-cb_) <= 1:
-                            contact_cells_a.append((ra, c))
-                            contact_cells_b.append((rb, cb_))
-                            contact_cols.add((c + cb_) // 2)
-                if contact_cols:
-                    pairs.append({"atom_a": atom_a, "atom_b": atom_b,
-                                   "a_cells": contact_cells_a, "b_cells": contact_cells_b,
-                                   "cols": list(contact_cols)})
-        return pairs
-    return _find_contacts_field(unit_a, unit_b)
+    return _find_contacts_adjacent(unit_a, unit_b, use_float=_u.FIELD_CONTACT)
+
+
+def _find_contacts_adjacent(unit_a, unit_b, use_float):
+    """The legacy arms (FIELD_MOVEMENT off): two cells are in contact when their positions are within one pitch on each axis (Chebyshev
+    <= 1), on `cells()` (the grid lattice) or, with FIELD_CONTACT, on `cells_float()`. Reports the engaged cell IDS per side, sorted,
+    as `_find_contacts_standoff` does (one pair shape on every arm); no position is snapped."""
+    pairs = []
+    fa = {id(a): list(zip(a.cell_ids(), a.cells_float() if use_float else a.cells())) for a in unit_a.units}
+    fb = {id(b): list(zip(b.cell_ids(), b.cells_float() if use_float else b.cells())) for b in unit_b.units}
+    for atom_a in unit_a.units:
+        for atom_b in unit_b.units:
+            ea, eb = set(), set()
+            for ia, (ra, ca) in fa[id(atom_a)]:
+                for ib, (rb, cb) in fb[id(atom_b)]:
+                    if abs(ra - rb) <= 1 and abs(ca - cb) <= 1:
+                        ea.add(ia); eb.add(ib)
+            if ea:
+                pairs.append({"atom_a": atom_a, "atom_b": atom_b, "a_cells": sorted(ea), "b_cells": sorted(eb)})
+    return pairs
 
 
 def _cell_radius(atom):
@@ -576,37 +573,25 @@ def _cell_radius(atom):
 
 
 def _find_contacts_standoff(unit_a, unit_b):
-    """[Stage A] FIELD_MOVEMENT ON: contact fires at the same standoff() radius the halt uses, on true
-    floats (cells_float(), no snapping) -- so contact and halt never drift out of sync. Returned
-    a_cells/b_cells are snapped to the same (rank, file) convention _node_advance/orchestration.py
-    already use for halted_cells matching (snap_cell(r), snap_cell(c/COL_WIDTH)) -- only the contact
-    PREDICATE is continuous; the reported cell identities stay on the existing snap convention."""
+    """[Stage A] FIELD_MOVEMENT ON: contact fires at the same standoff() radius the halt uses, on true floats (cells_float(), no
+    snapping) -- so contact and halt never drift out of sync. Each pair reports, per side, the engaged cell IDS (`a_cells` / `b_cells`,
+    sorted `(orig_r, orig_c)` labels): an id holds the cell's troops, facing, morale and stamina, and a reader that needs where the cell
+    is reads its live position (`Unit.cell_positions`). "The grid is nominal" (Jordan): no engaged cell is binned to a lattice cell, so
+    two cells never merge into one and a field translated by any fraction of a pitch is read identically."""
     pairs = []
     # Each cell is a circular body (CellBody) whose weapon reach extends its FRONT along its own heading; contact
     # fires on reach_reaches (a's reach body meets b's body, or b's meets a's). The bodies are built by
     # _u.cell_bodies_for, index-aligned with cells_float() and heading/reach-identical to the bodies
     # resolve_toi_and_commit stops on, so contact and the collision stop share one touch surface exactly.
-    af = {id(a): (a.cells_float(), _u.cell_bodies_for(a, _u.reach_for(a.troop_type))) for a in unit_a.units}
-    bf = {id(b): (b.cells_float(), _u.cell_bodies_for(b, _u.reach_for(b.troop_type))) for b in unit_b.units}
+    af = {id(a): (a.cell_ids(), a.cells_float(), _u.cell_bodies_for(a, _u.reach_for(a.troop_type))) for a in unit_a.units}
+    bf = {id(b): (b.cell_ids(), b.cells_float(), _u.cell_bodies_for(b, _u.reach_for(b.troop_type))) for b in unit_b.units}
     for atom_a in unit_a.units:
-        fa, bodies_a = af[id(atom_a)]
+        ids_a, fa, bodies_a = af[id(atom_a)]
         for atom_b in unit_b.units:
-            fb, bodies_b = bf[id(atom_b)]
-            # Sets, not lists: the engagement envelope is wide enough that one cell can meet several enemy cells at
-            # once, which would otherwise append the SAME snapped identity multiple times and over-count stamina drain
-            # downstream (orchestration.py sums len(a_cells) directly). Converted to sorted lists at the end for
-            # deterministic output.
-            contact_cells_a, contact_cells_b, contact_cols = set(), set(), set()
-            # [v2 Stage D, ED-MB-0013] Collect the ENGAGED cell boxes (index-deduped) alongside the
-            # snapped cell identities. The snapped (rank, file) identities stay -- they key the
-            # formation-lattice casualty/density/stamina substrate (distribute_casualties, col_grid,
-            # _defender_depth), a discrete troop-block identity, NOT a live-position integer (I3's
-            # defensible-quantization carve-out). What Stage D removes is the integer FRONTAGE MAGNITUDE:
-            # the engaged boxes below feed engaged_frontage() -> a CONTINUOUS front-overlap width that
-            # replaces len(set(int_col)) in the Lanchester term (the last integer on the live contact
-            # path, per backwards_analysis.md).
-            eng_bodies_a, eng_bodies_b = [], []
-            seen_a, seen_b = set(), set()
+            ids_b, fb, bodies_b = bf[id(atom_b)]
+            # [v2 Stage D, ED-MB-0013] The ENGAGED cell bodies (index-deduped) feed engaged_frontage(): a CONTINUOUS
+            # front-overlap width per side, the contact's frontage magnitude.
+            eng_a, eng_b = {}, {}
             for ia, ((ar, ac), body_a) in enumerate(zip(fa, bodies_a)):
                 for ib, ((br, bc), body_b) in enumerate(zip(fb, bodies_b)):
                     # Cheap reject: a's reach body reaches b's body only if their centres are within the two radii plus
@@ -615,59 +600,20 @@ def _find_contacts_standoff(unit_a, unit_b):
                     if (ar - br) * (ar - br) + (ac - bc) * (ac - bc) >= _lim * _lim:
                         continue
                     if reach_reaches(body_a, body_b):
-                        contact_cells_a.add((snap_cell(ar), snap_cell(ac / _u.COL_WIDTH)))
-                        contact_cells_b.add((snap_cell(br), snap_cell(bc / _u.COL_WIDTH)))
-                        contact_cols.add(snap_cell(((ac + bc) / 2.0) / _u.COL_WIDTH))
-                        if ia not in seen_a:
-                            seen_a.add(ia); eng_bodies_a.append(body_a)
-                        if ib not in seen_b:
-                            seen_b.add(ib); eng_bodies_b.append(body_b)
-            if contact_cols:
+                        eng_a.setdefault(ia, body_a)
+                        eng_b.setdefault(ib, body_b)
+            if eng_a:
                 # Representative frontage axis per side = perpendicular to the atom's live facing
                 # (matches _cell_heading's fallback chain: node facing, else advance_dir).
                 head_a = getattr(atom_a, '_node_facing', None) or (atom_a.advance_dir, 0)
                 head_b = getattr(atom_b, '_node_facing', None) or (atom_b.advance_dir, 0)
-                a_front = engaged_frontage(eng_bodies_a, eng_bodies_b, head_a)
-                b_front = engaged_frontage(eng_bodies_b, eng_bodies_a, head_b)
+                bodies_ea, bodies_eb = list(eng_a.values()), list(eng_b.values())
                 pairs.append({"atom_a": atom_a, "atom_b": atom_b,
-                               "a_cells": sorted(contact_cells_a), "b_cells": sorted(contact_cells_b),
-                               "cols": sorted(contact_cols),
-                               "a_front": a_front, "b_front": b_front})
+                               "a_cells": sorted(ids_a[i] for i in eng_a), "b_cells": sorted(ids_b[i] for i in eng_b),
+                               "a_front": engaged_frontage(bodies_ea, bodies_eb, head_a),
+                               "b_front": engaged_frontage(bodies_eb, bodies_ea, head_b)})
     return pairs
 
-
-def _find_contacts_field(unit_a, unit_b):
-    """FIELD_CONTACT ON: contact on the promoted floats. Each atom's cells_float() is snapped by snap_cell()
-    here (NOT pre-snapped at cells()), then the SAME append-per-adjacent-pair Chebyshev<=1 loop runs on the
-    snapped cells — so the contacting SET reconstruction is identical IN KIND to the OFF path. ca_snap/cb_snap
-    are SETS (matching OFF's set(a.cells()) dedup) so round-colliding float cells do not multiply-count.
-    At CONTACT_REACH=0.0 this reduces exactly to OFF adjacency. [movement-substrate review 06 — contact cluster]
-    NOTE: reach>0 widening of the SET predicate is UNSPECIFIED and pending Jordan; ships reach=0.0 only."""
-    _reach = _u.CONTACT_REACH  # exercised only when a ratified non-zero reach lands; 0.0 => OFF adjacency
-    pairs = []
-    af = {id(a): a.cells_float() for a in unit_a.units}
-    bf = {id(b): b.cells_float() for b in unit_b.units}
-    for atom_a in unit_a.units:
-        fa = af[id(atom_a)]
-        ca_snap = set((snap_cell(r), snap_cell(c)) for (r, c) in fa)
-        for atom_b in unit_b.units:
-            fb = bf[id(atom_b)]
-            cb_snap = set((snap_cell(r), snap_cell(c)) for (r, c) in fb)
-            contact_cells_a, contact_cells_b, contact_cols = [], [], set()
-            for (ra, c) in ca_snap:
-                for (rb, cb_) in cb_snap:
-                    if abs(ra-rb) <= 1 and abs(c-cb_) <= 1:
-                        contact_cells_a.append((ra, c))
-                        contact_cells_b.append((rb, cb_))
-                        if _u.FIELD_MOVEMENT:
-                            contact_cols.add(snap_cell(((c + cb_) / 2.0) / _u.COL_WIDTH))  # file index of the meeting column
-                        else:
-                            contact_cols.add((c + cb_) // 2)
-            if contact_cols:
-                pairs.append({"atom_a": atom_a, "atom_b": atom_b,
-                               "a_cells": contact_cells_a, "b_cells": contact_cells_b,
-                               "cols": list(contact_cols)})
-    return pairs
 
 def count_engagements_per_atom(pairs):
     counts = {}

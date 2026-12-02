@@ -32,7 +32,7 @@ def _sub(faction, row, col, advance_dir):
 
 def _pair(a, b):
     return {'atom_a': a, 'atom_b': b,
-            'a_cells': list(a.cells()), 'b_cells': list(b.cells())}
+            'a_cells': a.cell_ids(), 'b_cells': b.cell_ids()}   # a contact names its cells by id
 
 
 def _scenario():

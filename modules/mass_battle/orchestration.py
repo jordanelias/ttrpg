@@ -226,11 +226,12 @@ def _cascade_depth_key(pair):
     """Sub-phase ordering: foremost attacker resolves first.
     [canonical: Jordan handoff §(3) — tip arrives first]"""
     atom_a = pair["atom_a"]
-    a_cells = pair["a_cells"]
-    if not a_cells: return 999  # [canonical: sentinel: 999 = no-cells max distance]
+    pos = atom_a.cell_positions()
+    rows = [pos[c][0] for c in pair["a_cells"] if c in pos]   # the contact cells' live rows (floats)
+    if not rows: return 999  # [canonical: sentinel: 999 = no-cells max distance]
     if atom_a.advance_dir == -1:
-        return min(r for r, c in a_cells)
-    return -max(r for r, c in a_cells)
+        return min(rows)
+    return -max(rows)
 
 # === SIGMA-LEVERAGE HEAD constants + helpers (prototype, sim-tunable) ===
 # === GRADED MORALE / DAMPED ROUT (Jordan directive 2026-05-31: damp rout, more attrition; morale = inspiration not fact) ===
@@ -261,7 +262,7 @@ from modules.mass_battle.percell import *  # P-A stage 3: percell extracted
 
 def _cell_shares(pairs):
     """[the pair rule's edit 4, B19.12] One pass over a tick's pairs counting, per side, the pairs each contact cell is in; the count
-    rides on the pair as `a_share` / `b_share` (`{abs cell: m}`), and `core.attrition.engaged_files` counts the cell at `1 / m` in each.
+    rides on the pair as `a_share` / `b_share` (`{cell id: m}`), and `core.attrition.engaged_files` counts the cell at `1 / m` in each.
     So a cell adjacent to two enemy bodies lends half its men to each contact, and the same cells grouped into more bodies put the
     same men in the front (`16_PESSIMIST_MB_partition_and_the_pair_rule`: a force's result does not depend on how many bodies its
     cells are grouped into). It replaces the retired `_convergence_scale` and `pair_pool_contribution`'s share, and their "known
@@ -307,9 +308,10 @@ def _compute_atom_sides(pairs):
         return min(_faces, key=lambda k: (_faces[k][0] - _acen[0]) ** 2 + (_faces[k][1] - _acen[1]) ** 2)
     sides = {}
     for _p in pairs:
-        for _datom, _atk_cells in ((_p["atom_b"], _p["a_cells"]), (_p["atom_a"], _p["b_cells"])):
+        for _datom, _aatom, _atk_cells in ((_p["atom_b"], _p["atom_a"], _p["a_cells"]), (_p["atom_a"], _p["atom_b"], _p["b_cells"])):
             _dcells = list(_datom.cells())
-            _ac = list(set(_atk_cells))
+            _apos = _aatom.cell_positions()
+            _ac = [_apos[c] for c in sorted(set(_atk_cells)) if c in _apos]
             if not _dcells or not _ac:
                 continue
             _acen = (sum(r for r, c in _ac) / len(_ac), sum(c for r, c in _ac) / len(_ac))
@@ -433,7 +435,12 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
         # For each contact cell-pair, compute angle using defender's per-cell facing vector.
         # Average the modifier across all contact cell-pairs per side.
         def _per_cell_angle_mod(defender_subunit, defender_cells, attacker_cells, attacker_subunit=None, fixed_by_other=False):
-            if not defender_cells or not attacker_cells: return 0
+            # The contact reports cell ids; every geometric read below is on their live float positions.
+            _dpos = defender_subunit.cell_positions()
+            defender_ids = [c for c in defender_cells if c in _dpos]
+            _apos = attacker_subunit.cell_positions() if attacker_subunit is not None else {}
+            attacker_cells = [_apos[c] for c in sorted(set(attacker_cells)) if c in _apos]
+            if not defender_ids or not attacker_cells: return 0
             # Use attacker CENTROID rather than nearest-cell to avoid non-determinism
             # when a defender cell is equidistant between attacker cells (e.g. Arrowhead tip
             # embedded between two Line rows). [canonical: Jordan design]
@@ -441,15 +448,12 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
             atk_cc = sum(c for r,c in attacker_cells) / len(attacker_cells)
             atk_centroid = (atk_cr, atk_cc)
             mods = []
-            op = _oriented(defender_subunit)   # kept: frontage SPAN (_dc below) reads the static oriented pattern
-            # abs->orig from the single live identity map (see _octagon_cell_mods): live _node_pos on the
-            # field path; starting_position+cell_offsets on the grid path.
-            abs_to_orig = _oriented_abs_map(defender_subunit)
+            op = _oriented(defender_subunit)   # kept: the NOMINAL frontage span (_dc below) reads the starting formation's labels
             seen = set()
             _pc_refuse = PER_CELL and MB_REFUSE
             atk_sorted = sorted(set(attacker_cells)) if _pc_refuse else None
             if _pc_refuse:
-                _dcols = [c for (_r, c) in defender_cells]
+                _dcols = [_dpos[cid][1] for cid in defender_ids]
                 _dmin, _dmax = min(_dcols), max(_dcols)
                 # F1 structural: envelopers = attacker cells wrapped BEYOND the defender's frontage span
                 # (past either flank). Mirror-stable BY CONSTRUCTION — equal-width formations produce NO
@@ -475,12 +479,11 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
                 # Jordan's geometric correction). Captured once per call.
                 _def_cells = list(defender_subunit.cells())
                 _atk_full = list(attacker_subunit.cells())   # full attacker footprint, for roll-up push-depth
-            for d_pos in defender_cells:
-                if d_pos in seen: continue
-                seen.add(d_pos)
-                orig = abs_to_orig.get(d_pos)
-                facing = (defender_subunit.get_cell_facing(*orig)
-                          if orig else (defender_subunit.advance_dir, 0))
+            for cid in defender_ids:
+                if cid in seen: continue
+                seen.add(cid)
+                d_pos = _dpos[cid]
+                facing = defender_subunit.get_cell_facing(*cid)
                 if _pc_refuse:
                     # Envelopment + refusal (fixing-force doctrine). A cell PINNED in front (attacker
                     # engaged adjacent in the front arc) cannot reorient; a flanker outside the cell's
@@ -582,34 +585,32 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
         # reading the whole enemy line's centre as an oblique (flank) bearing -- verified front->1.00x,
         # rear->2.00x exactly. [canonical: Jordan design -- octagon damage multiplier; du Picq flank/rear
         # lethality + reaction time under surprise]
-        def _octagon_cell_mods(defender_subunit, defender_cells, attacker_cells):
+        def _octagon_cell_mods(defender_subunit, defender_cells, attacker_subunit, attacker_cells):
             """[ED-MB-0040] THE single owner of the per-cell octagon arc (Jordan: "each cell has its own
-            octagon facing"). Returns {abs_cell: arc_mod} — 0 (GREEN/front) .. -2 (RED/rear) per ANGLE_DEF_MOD,
+            octagon facing"). `defender_cells` / `attacker_cells` are the two sides' contact cell ids, read at their live float
+            positions. Returns {cell id: arc_mod} — 0 (GREEN/front) .. -2 (RED/rear) per ANGLE_DEF_MOD,
             each cell judged against ITS OWN facing, its own local attacker centroid, its own pin/FOV state and
             its own reaction clock. The subunit scalar (`a_arc`/`b_arc` at the call site) is the troop-blind
             MEAN of this map; MB_CELL_DAMAGE reads the map itself so casualties land on the cells that are actually
             exposed instead of being averaged into one subunit scalar and smeared back uniformly."""
             if not defender_cells or not attacker_cells:
                 return {}
-            atk = list(set(attacker_cells))
-            # abs->orig from the single live identity map. On the field/node path movement lives in
-            # _node_pos (cell_offsets is not updated there), so the spawn lattice would not overlap the
-            # unit's live cells and every cell would fall back to nominal (advance_dir,0) facing.
-            # _oriented_abs_map keys off _node_pos on the field path and off the starting_position+
-            # cell_offsets build on the grid path.
-            abs_to_orig = _oriented_abs_map(defender_subunit)
+            _apos = attacker_subunit.cell_positions()
+            atk = [_apos[c] for c in sorted(set(attacker_cells)) if c in _apos]
+            _dpos = defender_subunit.cell_positions()
+            if not atk:
+                return {}
             _rs = getattr(defender_subunit, '_react_since', None)
             if _rs is None:
                 _rs = {}; defender_subunit._react_since = _rs
             mods = {}
             seen = set()
-            for d_pos in defender_cells:
-                if d_pos in seen:
+            for cid in defender_cells:
+                if cid in seen or cid not in _dpos:
                     continue
-                seen.add(d_pos)
-                orig = abs_to_orig.get(d_pos)
-                facing = (defender_subunit.get_cell_facing(*orig)
-                          if orig else (defender_subunit.advance_dir, 0))
+                seen.add(cid)
+                d_pos = _dpos[cid]
+                facing = defender_subunit.get_cell_facing(*cid)
                 near = [a for a in atk
                         if (a[0]-d_pos[0])**2 + (a[1]-d_pos[1])**2 <= OCTAGON_LOCAL_REACH ** 2]
                 if not near:
@@ -617,7 +618,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
                 lc = (sum(r for r, c in near) / len(near), sum(c for r, c in near) / len(near))
                 zone, ang = octagon_angle(lc, d_pos, facing)
                 m = ANGLE_DEF_MOD[zone]
-                _rk = orig if orig else d_pos
+                _rk = cid
                 _clear = True   # clear this cell's reaction clock unless it is actively counting toward a wheel
                 if m < 0:
                     # frontally pinned? an attacker in the front arc within reach holds the cell so it
@@ -658,7 +659,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
                     # else (rear/blind or pinned): never wheels -> full penalty persists; clock cleared below
                 if _clear:
                     _rs.pop(_rk, None)   # faced/green, rear/blind/pinned, or no-tick -> not counting -> reset clock
-                mods[d_pos] = m
+                mods[cid] = m
             return mods
 
         a_fixed_other = bool(_front_fixers.get(id(atom_a), set()) - {id(atom_b)})
@@ -763,8 +764,8 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
                     if (id(_p["atom_a"]), id(_p["atom_b"])) in resolved_keys:
                         continue
                     truncated_pairs += 1
-                    truncated_troops += (_pair_engaged_troops(_p["atom_a"], _p["a_cells"])
-                                         + _pair_engaged_troops(_p["atom_b"], _p["b_cells"]))
+                    truncated_troops += (_pair_engaged_troops(_p["atom_a"], _p["a_cells"], _p["atom_b"], _p["b_cells"])
+                                         + _pair_engaged_troops(_p["atom_b"], _p["b_cells"], _p["atom_a"], _p["a_cells"]))
             break
         active = [p for p in group
                   if (id(p["atom_a"]), id(p["atom_b"])) not in resolved_keys]
@@ -797,10 +798,9 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
 # ─── WORKBENCH TRACE SNAPSHOTS (read-only; gated by tracing_on(), zero cost when tracing is off) ──
 # [tick-by-tick visualizer, Jordan directive 2026-07-01] Extends the existing observe-only trace seam
 # (resolution.tracing()/trace_event, a scoped buffer) with a spatial 'positions' event per tick. Uses
-# atom.cells() (NOT iter_cells(), which reads legacy cell_offsets unconditionally and is NOT
-# field-aware) zipped against _oriented(atom)'s stable (orig_r,orig_c) ids — both iterate in the
-# SAME order (cells()/_node_cells() are themselves built by iterating _oriented(self)), so this is a
-# correct pairing on BOTH the integer-grid and coordinate-field paths. Callers gate on tracing_on()
+# atom.cells() zipped against _oriented(atom)'s stable (orig_r,orig_c) ids — both iterate in the
+# SAME order (cells() is itself built by iterating _oriented(self)), so this is a correct pairing on BOTH
+# the integer-grid and coordinate-field paths. Callers gate on tracing_on()
 # so this construction (and its cost) is skipped entirely for every normal battle run.
 def _cell_snapshot(atom):
     ids = [(o_r, o_c) for o_r, o_c, _, _ in _oriented(atom)]
@@ -970,36 +970,24 @@ STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'brea
 _ARC_OF_ZONE = {'GREEN': 'front', 'YELLOW': 'flank', 'RED': 'rear'}
 
 
-def _live_mass(atom):
-    """`(centroid, front)` of a unit's cells that hold troops, read off live continuous positions (`cells_float`, no snap) and facing vectors
-    (`get_cell_facing`, each taken at unit length so a cell's distance to what it faces does not weigh it): the mean position, and the mean
-    facing, or the line of advance where the facings cancel. None for a unit with no troops left."""
-    ids = [(o_r, o_c) for o_r, o_c, _a, _b in _oriented(atom)]
-    pos, fr, fc = [], 0.0, 0.0
-    for cid, p in zip(ids, atom.cells_float()):
-        if atom.cell_troops.get(cid, 0.0) <= 0:
-            continue
-        pos.append(p)
-        vr, vc = atom.get_cell_facing(*cid)
-        mag = fmath.hypot(vr, vc)
-        if mag > 0:
-            fr, fc = fr + vr / mag, fc + vc / mag
-    if not pos:
-        return None
-    centroid = (sum(p[0] for p in pos) / len(pos), sum(p[1] for p in pos) / len(pos))
-    return centroid, ((fr / len(pos), fc / len(pos)) if fmath.hypot(fr, fc) > 1e-9 else (atom.advance_dir, 0.0))
+def _mean_pos(atom, cells):
+    """The mean live float position of the cells `cells` (ids) of `atom`, or None when none of them is the atom's."""
+    pos = atom.cell_positions()
+    pts = [pos[c] for c in cells if c in pos]
+    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)) if pts else None
 
 
-def _arc_of(dfd, atk):
+def _arc_of(dfd, atk, dfd_cells, atk_cells):
     """The arc `dfd` is struck on by `atk` ("the grid is nominal", Jordan): the octagon zone (`geometry.octagon_angle`, the one owner of the
-    45 and 90 degree bounds) of the bearing from the struck unit's live centroid to the attacker's, against the struck unit's front vector
-    (`_live_mass`). It reads one direction per unit, so a head-on line is not read off the two or three corner cells that touch first.
-    [ASSUMPTION, reversible: the attacker is its whole live body; the continuous centroid of its CONTACT cells needs contact detection to
-    report positions, which it reports only as snapped cells.]"""
-    struck, striker = _live_mass(dfd), _live_mass(atk)
-    if struck is None or striker is None:
+    45 and 90 degree bounds) of the bearing from the struck unit's contact cells to the attacker's contact cells (the mean live float position
+    of each side's cells in this contact), against the struck unit's front as its block is laid out (`Unit.front`: its starting front turned
+    by its wheel). It reads one direction per contact, at the place the two bodies meet, so a corner met across the struck unit's front rank
+    is struck in front though the bearing between the two whole bodies is oblique, and a flank or a rear is the end of its files or its back,
+    wherever its men happen to be looking (the per-man arc of the damage is `_octagon_cell_mods`', on each cell's facing)."""
+    at, by = _mean_pos(dfd, dfd_cells), _mean_pos(atk, atk_cells)
+    if at is None or by is None or dfd.cur_troops <= 0:
         return 'front'
-    return _ARC_OF_ZONE[octagon_angle(striker[0], struck[0], struck[1])[0]]
+    return _ARC_OF_ZONE[octagon_angle(by, at, dfd.front())[0]]
 
 
 def _pole_arm(atom):
@@ -1083,7 +1071,7 @@ def _pair_reads(p, unit_a, unit_b, t):
                                                                        ('b', atom_b, atom_a, unit_b, unit_a, p["b_cells"], p["a_cells"])):
         if dfd.routed:
             continue
-        arc = _arc_of(dfd, atk)
+        arc = _arc_of(dfd, atk, dfd_cells, atk_cells)
         closing = _momentum_speed(atk, atk_cells) - _momentum_speed(dfd, dfd_cells)
         out.append((side, atk, dfd, unit_atk, unit_dfd, arc, dfd_cells, atk_cells,
                     closing > FOOT_PACE and id(dfd) not in getattr(atk, '_pressing', ())))

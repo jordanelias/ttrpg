@@ -830,8 +830,10 @@ class Unit:
         return charge_for(self.troop_type)   # [B17.11] the troop file's `charge` column (3 for today's `cavalry`)
 
     def cells(self):
+        """The cell positions in `_oriented` order. Node path: the live `_node_pos` floats, unsnapped ("the grid is nominal", Jordan: a
+        position is never read through an integer after setup). Grid path (node cohesion off): the spawn lattice plus its offsets."""
         if MB_NODE_COHESION and hasattr(self, '_node_pos'):
-            return self._node_cells()
+            return self.cells_float()
         op = _oriented(self)
         result = []
         for orig_r, orig_c, or_r, or_c in op:
@@ -843,9 +845,8 @@ class Unit:
         return result
 
     def cells_float(self):
-        """Float analogue of cells() — same order/length. Node path returns the UNSNAPPED _node_pos floats
-        (the true floats cells() snaps at _node_cells); legacy path returns integer positions widened to
-        float. Used by the FIELD_CONTACT contact pipeline. [movement-substrate review 06 — contact cluster]"""
+        """Float analogue of cells() — same order/length. Node path returns the _node_pos floats (cells() returns the
+        same); legacy path returns integer positions widened to float. Used by the FIELD_CONTACT contact pipeline. [movement-substrate review 06 — contact cluster]"""
         if MB_NODE_COHESION and hasattr(self, '_node_pos'):
             out = []
             for orig_r, orig_c, _o_r, _o_c in _oriented(self):
@@ -862,22 +863,24 @@ class Unit:
             out.append((float(abs_r), float(abs_c)))
         return out
 
-    def iter_cells(self):
-        """Cell-primary view (step 1): yield (cell_id, (abs_r,abs_c), troops) per cell in _oriented
-        order. cell_id = (orig_r, orig_c) pattern identity (stable under movement).
+    def cell_ids(self):
+        """The cell ids `(orig_r, orig_c)` in `_oriented` order (index-aligned with `cells()` / `cells_float()`). An id is a LABEL: it holds a
+        cell's nominal troops, morale, facing and stamina and built the starting formation; it is never read as a position."""
+        return [(o_r, o_c) for o_r, o_c, _a, _b in _oriented(self)]
 
-        On the field/node path the abs position is the LIVE _node_pos (file-binned EXACTLY as _node_cells()/
-        cells() do), not the starting_position+cell_offsets spawn lattice (cell_offsets is not updated under node
-        cohesion), so column identity is consistent end-to-end with the contact layer (_fatigue_sigma/update_stamina/
-        distribute_casualties are fed by iter_cells). Grid path (node cohesion off): the spawn lattice."""
+    def cell_positions(self):
+        """`{cell id: (r, c)}`, the live float position of every cell (`cells_float()` keyed by its id): the one place a contact's cell
+        ids are turned into positions."""
+        return dict(zip(self.cell_ids(), self.cells_float()))
+
+    def iter_cells(self):
+        """Cell-primary view (step 1): yield (cell_id, (r, c), troops) per cell in _oriented order. cell_id = (orig_r, orig_c), the
+        cell's label (stable under movement). The position is the live one: `_node_pos` unsnapped on the node path, the spawn lattice
+        plus offsets on the grid path (node cohesion off)."""
         if MB_NODE_COHESION and hasattr(self, '_node_pos'):
             for orig_r, orig_c, or_r, or_c in _oriented(self):
                 r, c = self._node_pos.get((orig_r, orig_c), (0.0, 0.0))
-                if FIELD_MOVEMENT:
-                    abs_r, abs_c = snap_cell(r), snap_cell(c / COL_WIDTH)   # field-ON: rank-snapped row, file-binned column (== _node_cells)
-                else:
-                    abs_r, abs_c = snap_cell(r), snap_cell(c)               # node-cohesion, field-off: exact prior snap
-                yield (orig_r, orig_c), (abs_r, abs_c), self.cell_troops.get((orig_r, orig_c), 0.0)
+                yield (orig_r, orig_c), (float(r), float(c)), self.cell_troops.get((orig_r, orig_c), 0.0)
             return
         for orig_r, orig_c, or_r, or_c in _oriented(self):
             abs_r = (self.starting_position[0] + or_r
@@ -1039,21 +1042,6 @@ inert today.
         self._node_rel = {cid: (o[0] - mr, o[1] - mc) for cid, o in offs.items()}
         self._node_pos = {cid: (ar + rel[0], ac + rel[1]) for cid, rel in self._node_rel.items()}
         self._node_prev_pos = dict(self._node_pos)
-
-    def _node_cells(self):
-        """Node-path cells(): live positions in _oriented order. FIELD_MOVEMENT OFF -> snapped to the integer
-        grid (byte-exact prior behaviour). FIELD_MOVEMENT ON -> the COORDINATE FIELD: row stays rank-snapped
-        (ranks are integer bins) and column is binned to its FILE (frontage=distinct files, depth=rank count)
-        via round(c/COL_WIDTH); the raw int(round(c)) grid-snap is deleted on the ON branch only. This is the
-        coordinated flip that makes cells() emit file-binned floats end-to-end."""
-        out = []
-        for orig_r, orig_c, _o_r, _o_c in _oriented(self):
-            r, c = self._node_pos.get((orig_r, orig_c), (0.0, 0.0))
-            if FIELD_MOVEMENT:
-                out.append((snap_cell(r), snap_cell(c / COL_WIDTH)))  # field-ON: rank-snapped row, file-binned column
-            else:
-                out.append((snap_cell(r), snap_cell(c)))  # OFF: exact prior snap
-        return out
 
     def _route_speed_budget(self):
         """[A1, ED-MB-0067 Part A] Jordan's ruled path-length budget for a route: 0.5*speed*
@@ -1271,7 +1259,7 @@ inert today.
         if MB_WHEEL:
             _e_cols = [ec for (_er, ec) in enemy_cells]
             _emin, _emax = min(_e_cols), max(_e_cols)
-            _my = [mc for (_mr, mc) in self._node_cells()] if hasattr(self, '_node_pos') else []
+            _my = [mc for (_mr, mc) in self.cells()] if hasattr(self, '_node_pos') else []
             if _my and (max(_my) < _emin or min(_my) > _emax):
                 _ar, _ac = self._node_anchor
                 return min(enemy_cells, key=lambda e: (e[0] - _ar) ** 2 + (e[1] - _ac) ** 2)
@@ -1612,7 +1600,7 @@ inert today.
                 # [migration S2, unchanged] legacy anchor pre-cap -- FIELD_MOVEMENT off (MB_NODE_COHESION
                 # on) or no float data supplied; no per-cell TOI counterpart exists for this path, so it
                 # keeps its own dmin-1 cap exactly as before.
-                mine = self._node_cells()
+                mine = self.cells()
                 if mine:
                     dmin = min((fmath.hypot(mr - er, mc - ec) if FIELD_MOVEMENT else max(abs(mr - er), abs(mc - ec)))
                                for (mr, mc) in mine for (er, ec) in enemy_cells)  # [migration S2] Euclidean on the field; Chebyshev on the grid (byte-exact OFF)
@@ -1659,9 +1647,7 @@ inert today.
                         delta = math.pi  # deterministic tie-break: exact/near-exact reversal always turns the same way
                     theta_new = theta_cur + kw * delta
                     self._node_facing = (fmath.cos(theta_new), fmath.sin(theta_new))
-                f0r, f0c = self._node_facing0; fr, fc = self._node_facing
-                rc_w = f0r * fr + f0c * fc          # cos of rotation f0 -> f
-                rs_w = f0r * fc - f0c * fr          # sin of rotation f0 -> f
+                rc_w, rs_w = self._wheel()          # (cos, sin) of rotation f0 -> f
         k = disc_mult   # cohesion factor reuses the discipline multiplier: disciplined formations hold tight, ragged ones deform
         proposal = {}
         for orig_r, orig_c, _o_r, _o_c in op:
@@ -1691,10 +1677,9 @@ inert today.
             nr = min(BATTLEFIELD_SIZE - 1, max(0, cr + k * (des_r - cr)))
             nc = min(BATTLEFIELD_SIZE - 1, max(0, cc + k * (des_c - cc)))
             if not toi_deferred and enemy_cells:
-                # [migration P, unchanged] OFF = verbatim int(round) grid-membership probe; ON (no float
-                # data supplied) = file-binned probe matching the file-indexed enemy cells() keys.
-                _probe = (snap_cell(nr), snap_cell(nc / COL_WIDTH)) if FIELD_MOVEMENT else (snap_cell(nr), snap_cell(nc))
-                if _probe in enemy_cells:
+                # The step is blocked when the cell's body would overlap an enemy body (centres closer than one pitch, 2 x CELL_RADIUS):
+                # a distance between live positions, no integer cell membership ("the grid is nominal").
+                if any(fmath.hypot(nr - er, nc - ec) < 2.0 * CELL_RADIUS for (er, ec) in enemy_cells):
                     nr, nc = cr, cc   # blocked: an enemy holds this cell -> hold (no pass-through; front dents); cohesion retries next tick
             self.cell_last_speed[cid] = step
             if toi_deferred:
@@ -1742,6 +1727,20 @@ inert today.
             self.cell_facing_vec[cid] = (target_centroid[0] - nr, target_centroid[1] - nc)
         self._node_pos[cid] = (nr, nc)
         self._moved_this_turn.add(cid)
+
+    def _wheel(self):
+        """(cos, sin) of the rotation the body has wheeled through, from its first facing `_node_facing0` to its live one `_node_facing`
+        (identity before it has faced anything): the rotation `_node_advance` lays the relational slots out by."""
+        f0, f = getattr(self, '_node_facing0', None), getattr(self, '_node_facing', None)
+        if f0 is None or f is None:
+            return 1.0, 0.0
+        return f0[0] * f[0] + f0[1] * f[1], f0[0] * f[1] - f0[1] * f[0]
+
+    def front(self):
+        """The way the block faces as it is laid out: its starting front `(advance_dir, 0)` turned by its wheel (`_wheel`), so the ends of its
+        files are its flanks wherever its cells happen to be looking."""
+        rc, rs = self._wheel()
+        return (rc * self.advance_dir, rs * self.advance_dir)
 
     def centroid(self):
         c = self.cells()
@@ -2140,7 +2139,19 @@ def _pairs_within(pos, radius):
     return out
 
 
-def _relax_bodies(pos, near, moving, passes, depth=None):
+def _apart(apart, i, j):
+    """The direction to push i from j when their centres coincide: from j's position in `apart` to i's (where the two stood before
+    the move that put them on one point, so each goes back to its own side of the other), else +row. A fixed direction alone sends
+    one army's follower back behind its halted leader and the mirror army's follower forward through it (a seat bias)."""
+    if apart is not None:
+        dr, dc = apart[i][0] - apart[j][0], apart[i][1] - apart[j][1]
+        d = math.hypot(dr, dc)
+        if d > _BODY_TOL:
+            return dr / d, dc / d
+    return 1.0, 0.0
+
+
+def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
     """Push interpenetrating body pairs apart along the line of their centres, in place, Gauss-Seidel. `near` is a
     list of (i, j, floor): the smallest centre distance allowed for that pair. The whole push goes to the cell that is
     moving if the other is static, half each if both move. Returns True once no pair is closer than its floor (less
@@ -2150,7 +2161,10 @@ def _relax_bodies(pos, near, moving, passes, depth=None):
     `depth`, if given, is each cell's number of contacts away from a fixed body. Pairs are then examined nearest the
     fixed bodies first, and in a pair of two moving cells the one nearer the fixed bodies holds while the one behind it
     gives way, so a compression wave crosses a block in one pass instead of being passed back and forth. Without it
-    the order is the order of `near` and a pair of two moving cells shares the push equally."""
+    the order is the order of `near` and a pair of two moving cells shares the push equally.
+
+    `apart`, if given, is each cell's position before the move (`_apart`): two cells on one point are pushed back to the sides
+    they came from."""
     if depth is not None:
         near = sorted(near, key=lambda t: (min(depth[t[0]], depth[t[1]]), max(depth[t[0]], depth[t[1]]), t[0], t[1]))
 
@@ -2173,7 +2187,10 @@ def _relax_bodies(pos, near, moving, passes, depth=None):
             if d2 >= lo2:
                 continue
             dist = math.sqrt(d2)
-            ur, uc = (dr / dist, dc / dist) if dist > _BODY_TOL else (1.0, 0.0)
+            if dist > _BODY_TOL:
+                ur, uc = dr / dist, dc / dist
+            else:
+                ur, uc = _apart(apart, i, j)
             gap = floor - dist
             share_j = 1.0 - share_i
             pi[0] += ur * gap * share_i; pi[1] += uc * gap * share_i
@@ -2233,7 +2250,7 @@ def _separate_bodies(cells_a, cells_b, same_side):
                     step.append(m)
         frontier = step
     pos = [list(c) for c in capped]
-    _relax_bodies(pos, near, mv, _MOVE_PASSES, depth)
+    _relax_bodies(pos, near, mv, _MOVE_PASSES, depth, apart=start)
     return {id(e): (pos[k][0], pos[k][1]) for k, e in enumerate(cells) if mv[k]}
 
 
@@ -2257,6 +2274,7 @@ def separate_all_bodies(unit_a, unit_b):
                 items.append((atom, cid, [float(r), float(c)]))
     pos = [it[2] for it in items]
     before = [list(p) for p in pos]
+    came_from = [atom._node_prev_pos.get(cid, p) for (atom, cid, _p), p in zip(items, before)]   # `_apart`: where each stood before this tick's move
     D = 2.0 * CELL_RADIUS
     mv = [True] * len(pos)
     clear = False
@@ -2267,7 +2285,7 @@ def separate_all_bodies(unit_a, unit_b):
         if not any(fmath.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]) < f - _BODY_TOL for i, j, f in near):
             clear = True
             break
-        _relax_bodies(pos, near, mv, _SEPARATE_PASSES)
+        _relax_bodies(pos, near, mv, _SEPARATE_PASSES, apart=came_from)
     moved = 0
     for (atom, cid, p), b in zip(items, before):
         if p[0] != b[0] or p[1] != b[1]:
@@ -2717,7 +2735,7 @@ class Army:
                 per = total / len(new_ids) if new_ids else 0.0
                 a.cell_troops = {pid: per for pid in new_ids}
                 # [movement audit finding 1.5, ED-1096] The node-path position state (_node_pos/_node_rel, keyed by pattern
-                # id) is re-keyed too: left holding the OLD shape's ids, _node_cells()/_node_advance's per-cell lookups
+                # id) is re-keyed too: left holding the OLD shape's ids, cells()/_node_advance's per-cell lookups
                 # (keyed by the NEW ids) would fall through to their (0.0,0.0)/anchor setdefaults and cells would teleport
                 # to the battlefield corner or collapse onto the anchor. Only reachable when node state exists at all
                 # (MB_NODE_COHESION); the legacy grid path has no _node_pos.

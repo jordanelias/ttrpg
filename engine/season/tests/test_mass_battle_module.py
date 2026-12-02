@@ -387,7 +387,9 @@ def test_field_outcome_parts_carry_the_five_loss_fields():
     """B19.53: each part of a field's outcome carries `fight_loss`, `pursuit_loss`, `captured`, `gave_ground` and `rallied`. On
     the seed-2 person field, `fight_loss` is the share of the part's men lost, `(scale - share) / scale`, read off the part's own
     `share` (the pinned reading `{a: 884, b: 791}` of `@f02463dad` moved when the stand draw came on: the field now routs, 993/995, so
-    the share is held to the scale's range, not to a number); the other four sit at their defaults until B19.58 to B19.60 fill them. The declared fields are the part record's alone: none on a side or the outcome,
+    the share is held to the scale's range, not to a number), less its `pursuit_loss` (never below 0); B19.54 and B19.58 to B19.60 fill
+    the other four, so each is held to its type and range (two shares in [0, 1], two flags), not to its default: the stand draw makes a
+    struck part give ground on this seed. The declared fields are the part record's alone: none on a side or the outcome,
     and no `pursuit_loss` per side."""
     import dataclasses
     from engine.season.queries.inputs import FieldOutcome, PartOutcome, SideOutcome
@@ -399,8 +401,9 @@ def test_field_outcome_parts_carry_the_five_loss_fields():
         for part in side.parts:
             assert 0 < part.share <= SCALE, part
             assert all(hasattr(part, name) for name in five), (part, five)
-            assert part.fight_loss == (SCALE - part.share) / SCALE, part
-            assert (part.pursuit_loss, part.captured, part.gave_ground, part.rallied) == (0.0, 0.0, False, False), part
+            assert 0.0 <= part.pursuit_loss <= 1.0 and 0.0 <= part.captured <= 1.0, part
+            assert part.fight_loss == max(0.0, (SCALE - part.share) / SCALE - part.pursuit_loss), part
+            assert isinstance(part.gave_ground, bool) and isinstance(part.rallied, bool), part
             checked += 1
     assert checked == 2, checked
     for record in (FieldOutcome, SideOutcome):
