@@ -1,0 +1,144 @@
+# Workplan v13 — part 1: Batch B47-plan-repair (lane IN)
+
+## Status: PROPOSED (not ratified by merging the PR that lands it; `00_V13_HEAD.md` §9). Reference; resolves nothing at runtime (CLAUDE.md §0.05). Author: the v13 orchestrator, one round; every claim was observed on the tree at `9dd9455b7` (2026-12-05) by the command it names.
+
+What this batch is: the five repairs that are **data, ledger rows and plan text** — no game behaviour moves. It builds almost nothing: four of its six positions edit a row, a pointer or a file's existence; one ships one value at its control (`rival_precedence`), which is a no-op in the realm. It has no gate and no dependent, so it opens at W0 beside every other batch and merges first in its step.
+
+---
+
+## Batch B47-plan-repair · lane IN · wave W? · step S? · HASH EQUAL
+
+GATE: none (record only); closes on the boundary row
+SERIAL EDGES: B47.01 edits eight rows of `engine/season/hole_register.yaml` that no other open batch edits (B43 owns H-92, H-101, H-10, H-70, H-330; B44 owns H-171's limit 1, H-191, H-198, H-224, H-492, H-494, H-497, H-498; B42 and B45 own none of B47.01's rows); the two edits to `references/restructure_ledger.md` (B47.06) and `CURRENT.md` (B47.05) are the only ones either file takes from this batch.
+PARALLEL ITEMS: B47.01 ‖ B47.03 ‖ B47.04; B47.02, B47.05 and B47.06 are built alone (each edits one file the others do not: held table in `…_part2_cont2.md`; `CURRENT.md`; `…_part10.md` + `restructure_ledger.md`)
+REQUIREMENT: none (record, ledger and plan text; no conjunct of THE NINE reads this batch)
+DIALS AT CONTROL: B47.04 ships `rival_precedence` at `hash`, the value a no-op in the realm, with its swept arm `draw` (the value the plan took); who sets it: this item; target reading: the realm hash equal at seeds 0, 1, 2 over two seasons
+UNDECIDED: (1) B47.04 takes `hash` over amending Layer 1 for the thing keys (the ladder's step 5, and CLAUDE.md §0.05: "a spec that binds code is not edited to match the code that violates it"); `draw` was the ratified plan's pick (B08 UNDECIDED (3)); the text takes `hash`, the reading that changes nothing observable and edits no Layer 1 file, `[ASSUMPTION; medium; Jordan to correct; revert: rival_precedence draw]`. (2) ED-IN-0405's second call (keep, revert 715f5f5 and the `hangs_on` pieces of 44cdf60, or restore SEQ edit 4's subject-only rule) is NOT taken: it survives the ladder (a live mechanism with no game-reachable writer against a deletion; the realm is unchanged either way) and stays `needs_jordan` (B47.03).
+COST: 6 positions; est. 3 h (Sonnet for B47.01, .02, .03, .06; Opus for B47.05's disposition and B47.04's reading)
+IDS: no id minted (B47.03 appends rows under existing ids; the last row of an id is its current state)
+IN-FLIGHT ROW: `registers/handoffs/HANDOFF_IN.md`, Open table
+C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hole_register.yaml`; `registers/editorial_ledger_in.jsonl`, `…_se.jsonl`, `…_pc.jsonl`; `CURRENT.md`; `architecture/PLAN.md`; `workplans/valoria_master_workplan_v12_part2_cont2.md` §8; `workplans/valoria_master_workplan_v12_part10.md`
+
+| pos | item | source | state | hash | gates on |
+|---|---|---|---|---|---|
+| B47.01 | register rows whose text the code has outrun | review A, B | BUILD | EQUAL | none |
+| B47.02 | the held table: triggers that fired, rows whose waiting item left | review D (c) | BUILD | EQUAL | none |
+| B47.03 | ledger rows answerable without Jordan; the two that are not | review D (d) | BUILD | EQUAL | none |
+| B47.04 | `rival_precedence` ships `hash` | ED-IN-0405 (1) | CONTENT | EQUAL | B47.03 |
+| B47.05 | `CURRENT.md`'s dangling pointer; `architecture/PLAN.md`'s disposition | review D (e) | READING, then BUILD | EQUAL | none |
+| B47.06 | `…_part10.md` holds no batch | review D (f2); head §2 rule 2 | BUILD | EQUAL | none |
+| B47.99 | close readings | — | BUILD | EQUAL | B47.01–.06 |
+| STOP. Batch B47-plan-repair closes here | | | | | |
+
+---
+
+### B47.01 — the register rows whose text the code has outrun · review A, B · BUILD · HASH EQUAL
+- SOURCE: reviewers A and B opened each row's `hole:`/`cite:` against the call site (table below; each `file:line` is the observation). No row's grade, default or sweep changes; each gains one closing sentence in the form the register already uses ("CLOSED IN CODE BY <batch> (`<file:line>`)", as H-138's and H-141's cites do) or has a stale clause corrected.
+- ADVANCES: nothing of THE NINE; the register stops reporting closed work as open (R-rules of `register --check` read the shape, not the prose).
+- INSTRUCTION — one edit per row, text only (`hole_register.yaml`, key `rows`, by `id`):
+
+  | row | what the text says | what the tree shows | edit |
+  |---|---|---|---|
+  | H-314 | a partial find closes the trail to a later, better one | `engine/season/epistemic.py:270-295` `holds_trail` is True only when the finder holds the hand (B11.61); `engine/season/tests/test_fi03_trail.py:321` `test_a_partial_find_leaves_the_hand_to_a_later_better_one` pins the fix; the test the row names no longer exists | append "CLOSED IN CODE BY B11.61"; strike "[INTENT UNDETERMINED]" |
+  | H-132 | "UNRULED … Left for Jordan" | `engine/season/loop/predicates.py:496-506` refuses a reduction as a revocation (B21.69, A-105) | append CLOSED IN CODE BY B21.69 |
+  | H-140 | open | `engine/season/loop/effects_migration.py:64-71` "A MOVE TO WHERE THE MOVER STANDS IS NO JOURNEY … return NO_CHANGE" (B12a.15) | append CLOSED IN CODE BY B12a.15 |
+  | H-164 | the capability-rate identity (no f(degree)) | `engine/season/loop/effects_economy.py:120-134` multiplies by `task_share(res.degree)` (B07.02) | narrow: the f(degree) half is closed; what stays is the unbuilt `share` sweep |
+  | H-119 | typed outcome open | `engine/season/seam/wrappers/combat.py:9` "No winner crosses … (B14.01)" | append CLOSED IN CODE BY B14.01 |
+  | H-124 | recipe `sweep('scenes_per_round', 5)` | `engine/season/data/fixtures.py:620` `scenes_per_lap=1`; the old key raises `Ungraded` | the recipe reads `scenes_per_lap` |
+  | H-217 | head "NOT SEEDED" | its own cite: closed by B21c.02 (re-recorded at B21c.02, retired at the batch's close) | rewrite the head to the closed state |
+  | H-171 | "Limits (1), (2) and (4) stand" | `Rung.envelope` was deleted by A-115 (`architecture/meta/04_CODE_ARCHITECTURE.md:258-259`); `state/carriers.py` has no `envelope` | "Limits (1) and (4) stand; (2) is gone with `Rung.envelope` (A-115)". Limit (1)'s disposition is B44's |
+  | H-56 | "re-opens at B30-mb-nested" | `grep -n 'H-56' workplans/valoria_master_workplan_v12_part37_cont.md` finds nothing; B30.02 nests a module entry under `contest_max_depth` and re-runs no DELIBERATE | "dormant until a contest re-runs DELIBERATE; no batch carries it" |
+- LEAST CODE: option (3), edit the owner in place: ten strings in one file; no code, no new row. The alternative (a script that closes rows from commit subjects) is rejected: a tool that reads prose to decide a fact is the §0.05 inversion, and the ten edits are the whole job.
+- LAYER: Layer 0 data surface (`hole_register.yaml` is read by the corpus grader, not the loop; CLAUDE.md §3); no `04` row binds a register's prose; no seam, import or Key substrate.
+- PARALLEL: with B47.03 and B47.04 (disjoint files); with every other batch (no other open batch edits these ten rows, SERIAL EDGES above).
+- WHERE: `engine/season/hole_register.yaml` (the ten `id:` rows above).
+- TESTS: none new. `python -m engine.season.harness.register --check` before and after: each rule's violation count equal or lower (the register's own check; recorded in the commit body).
+- FALSIFIER and CONTROL: the after-count of `register --check` is not higher on any rule; and `git diff --stat` shows `hole_register.yaml` only. Control: the same command run on the parent commit. A grade, `default:` or `sweep:` cell changing is a defect and reverts the item (P8).
+- GATE: `python -m engine.season.harness.register --check` → violations ≤ the parent's per rule; `python tools/validate_ed_citations.py` → exit 0.
+- HASH MOVERS: none (EQUAL; the register is not an input to the realm hash).
+- DEPENDS ON: none.
+- COST and TIER: 0.5 h, Sonnet.
+- LANDS IT: `[editorial] B47.01: ten register rows say what the tree says`.
+
+### B47.02 — the held table: triggers that fired, rows whose waiting item left · review D (c) · BUILD · HASH EQUAL
+- SOURCE: `workplans/valoria_master_workplan_v12_part2_cont2.md` §8's own rule: "a trigger that fires makes an item of the batch that fired it, or `STOPPED` if that batch has closed". Reviewer D checked each against the tree; the evidence column is its command or commit.
+- INSTRUCTION — each row's `could fire at` cell is rewritten as below; no row's *trigger* text changes (it stays the record of what was waited for).
+
+  | row | id | evidence the trigger fired / the waiting item left | disposition |
+  |---|---|---|---|
+  | 46 | PC-22 | B16 (`96f90bbc8`, `8c4741c59`) and B18 (`5daf448d7`) landed; `grep -l PC-22 workplans/valoria_master_workplan_v12_part*.md` → nothing | `STOPPED (B16 and B18 closed without it)` |
+  | 70 | CR-93's build | B10.51 landed (`8161c473d`); BA1, B08, B21b and B24 edited `decision/` since; only B10.28's premise piece of CR-93 is in `decision/choose.py:66,812` | `STOPPED (the next batches editing decision/ closed without it)` |
+  | 71 | CR-95's build | B10.52 (`574a6ff6a`), B15/B16 (combat half) and B24 (social half) landed | `STOPPED` |
+  | 72 | CL-PERSON risk/horizon terms | B10.53 (`b227e3457`) landed; later `decision/` batches closed | `STOPPED` |
+  | 79 | CR-38's build | B21c landed (`441d779c8`); the first FA batch opened after it was B21d, closed (`ad84aab31`) without it; B23 holds A-76's interim bench `parliament_sits` | `STOPPED (B21d closed without it)`; B43 writes the one-paragraph disposition |
+  | 80 | CR-39 | waits on row 79 | `waits on a STOPPED row` |
+  | 55, 56, 57, 58, 64, 65, 67 | carriers whose waiting item was in B16, B04, B24, B09, B11, B21b, B21b | each of those batches has closed and left the plan; the row still lists it as "could fire at" | `STOPPED (<batch> closed without carrying it)` — or re-homed to the one open batch whose items name the carrier, if `git grep -n <carrier>` finds one |
+  | 4, 6 | DEF-10, REM-30 | marked closed in their own rows | delete (spent) |
+  | 2, 44 | IN-18, G-03 | "could fire at B11"; B11 landed and no reading was recorded | IN-18 `STOPPED (B11 closed with no M0e reading recorded)`; G-03 stays (B26.11 cites it) |
+- LEAST CODE: option (2): the plan's own rule applied; no code. A `STOPPED` row is not a drop: the trigger text and the design it points at remain, and `STOPPED` is the state the head already defines.
+- LAYER: Layer 0 (the plan). Nothing here is read by the game.
+- PARALLEL: alone (the one file); beside every other batch.
+- WHERE: `workplans/valoria_master_workplan_v12_part2_cont2.md` §8 (rows named).
+- TESTS: none.
+- FALSIFIER and CONTROL: for each row marked `STOPPED`, `git grep -n '<id>' -- workplans/` finds no remaining item that names it as built (a row that does keeps its trigger and is not stopped); control: the three rows the reviewer found NOT fired (B19.16, B33.30, B27.17) are untouched.
+- GATE: the grep above → no contradicting hit; `git diff --stat` → one file.
+- HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 0.4 h, Sonnet. LANDS IT: `[editorial] B47.02: held-table rows read STOPPED where the rule says so`.
+
+### B47.03 — ledger rows answerable without Jordan; the two that are not · review D (d) · BUILD · HASH EQUAL
+- SOURCE: `registers/editorial_ledger*.jsonl`, last row per id, `needs_jordan: true`: five. Three close by the ladder.
+- INSTRUCTION — append, never edit (the ledger is append-only; the last row of an id is its state):
+  1. **ED-IN-0351** (2) "is one number, trained skill with the attribute folded in by `max`, the right input?": SUPERSEDED (ladder step 1) — `engine/season/seam/wrappers/pool.py:128-147` `faculty` is `pool_of(governing_score + rank, addends, …)` (A-6, D-U1-08, B05.25) and combat reads `score` and `addends` as two numbers (`combat_input`, B05.57); neither `max` nor one folded number. Row: `status: closed`, `needs_jordan: false`, citing B05.25 and B05.57.
+  2. **ED-IN-0403**: the only open ruling, (4)'s slope and spread targets, cites B05.24's ledger row as precedent for an `[ASSUMPTION]` target and head §9's D-19 (a drafted pick ships and is ratified by its batch's merge). Clear the flag (ladder step 4).
+  3. **ED-SE-0065**: call (4) is spent — `engine/season/requirements.yaml` R-09.a records "floor `GATE1_VERBS_FLOOR` 9, Jordan ruled 2026-11-20"; call (5) (a guard listing host-side files) is the architecture's (ladder step 5; and it is a guard, which CLAUDE.md §0.1 pt 5 forbids unless load-bearing on the game: it is not); calls (1) and (3) are content under D-19. **Call (2) stays `needs_jordan`** (a design). The row is re-stated with one call, not five.
+  4. **ED-IN-0405** (1): answered by B47.04. (2): stays `needs_jordan: true`, re-stated alone with its three options and what the plan assumes meanwhile (keep).
+  5. **ED-PC-0064** (A-31's shape window read to a felling vs the shipped yield fight): no ruling found that decides it; left escalated and carried (B42 reads it).
+- LEAST CODE: option (2): five ledger rows; no code. Nothing is deleted.
+- LAYER: Layer 0 process surface (CLAUDE.md §0.05 clause 4 names the ledgers as surfaces a program legitimately reads); `tools/validate_ed_citations.py` is the check.
+- PARALLEL: with B47.01 (disjoint files).
+- WHERE: `registers/editorial_ledger_in.jsonl`, `registers/editorial_ledger_se.jsonl`.
+- TESTS: none new; `python tools/validate_ed_citations.py`; `python tools/currency_consistency_check.py`.
+- FALSIFIER and CONTROL: after the append, the last-row-wins read of `needs_jordan:true` yields exactly ED-IN-0405, ED-SE-0065 and ED-PC-0064 (three, down from five); control: the same read on the parent commit yields five.
+- GATE: the two tools above → exit 0.
+- HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 0.6 h, Sonnet. LANDS IT: `[editorial] B47.03: three needs_jordan rows closed by the ladder, two re-stated`.
+
+### B47.04 — `rival_precedence` ships `hash` · ED-IN-0405 (1) · CONTENT · HASH EQUAL
+- SOURCE: ED-IN-0405 (1): `engine/season/data/fixtures.py:600` ships `rival_precedence="draw"`; Layer 1 allows a keyed precedence draw only where several scenes claim one person's round (`04` PART D row 36 `:1065`; L1-A64), says the hash decides who eats when two reach one larder (F.26 `:1227`) and names the order (stratum, actor-hash) at §C.4 `:662`. The ratified plan took `draw` for seats, Records and larders and Layer 1 was not amended for those keys. The row records the realm forms no rivalry group at seeds 0, 1, 2 over two seasons (0, 0, 0).
+- ADVANCES: Layer 1 conformance (CLAUDE.md §0.05: change the code, not the spec).
+- INSTRUCTION: `rival_precedence="hash"` at `fixtures.py:600`; the comment keeps the line `[ASSUMPTION; medium; Jordan to correct; revert: rival_precedence draw]` and its `[JUSTIFIED: …H-30…]` tag; `draw` stays the swept arm.
+- LEAST CODE: option (3), one value in the owner. Rejected: amending Layer 1 to match the code (a spec edited to match its implementation checks nothing; also not this batch's to do: only Jordan amends Layer 1, head §11.2); a new branch (the arm exists).
+- LAYER: Layer 2 data (`data/fixtures.py`); `04` §C.4 `:662`, PART D row 36 `:1065`, F.26 `:1227` read; Layer 1 untouched.
+- PARALLEL: with B47.01/.03 (distinct file: `fixtures.py` is shared with many batches, one key each: the census's rule is by symbol, `rival_precedence` is B08's alone).
+- WHERE: `engine/season/data/fixtures.py` (`rival_precedence`).
+- TESTS: the existing `engine/season/tests/test_b08_*` rivalry tests (find with `grep -l rival_precedence engine/season/tests`) run at the shipped value.
+- FALSIFIER and CONTROL: `PYTHONHASHSEED=0` `build_realm(s)` then `populated.run(2, s, w=w)` `content_hash()` at s = 0, 1, 2 equal to the parent's (the row's own measurement: no rivalry group forms); the planted-rivalry test (hand-built, from the existing file) passes at both arms. Control: the same hashes with `rival_precedence="draw"`.
+- GATE: the three hashes equal; `python tools/export_engine_params.py --check` (or the exporter whose `--check` reads fixtures; `git grep -l fixtures tools/export_*.py`) → exit 0; `python tools/freshness_gate.py` → exit 0.
+- HASH MOVERS: none (EQUAL by the row's measurement). If the three hashes differ, the item stops (`STOPS IF`: a rivalry group forms in the realm), is reported, and the value stays `draw`.
+- DEPENDS ON: B47.03 (the ledger row is re-stated first so the value's reason is on record). COST and TIER: 0.5 h, Opus (a Layer 1 reading). LANDS IT: `[fix] B47.04: rival_precedence ships hash, the value Layer 1 states`.
+
+### B47.05 — `CURRENT.md`'s dangling pointer; `architecture/PLAN.md`'s disposition · review D (e) · READING, then BUILD · HASH EQUAL
+- SOURCE: (a) `CURRENT.md:41` "Decision policy — `decision_policy_v1.md` — DRAFT FOR RULING · ED-IN-0113": the document is quarantined (`.designs/systems/_architecture/reference/decision_policy_v1.md:1` `ARCHIVED-NOT-CANON`); ED-IN-0113 is `closed` in `registers/editorial_ledger_in_archive.jsonl`; its stated purpose (the 94-item `needs_jordan` queue that cannot drain) is answered by CLAUDE.md §0's RULED ladder. (b) `architecture/PLAN.md` (2,097 lines; RATIFIED Layer 1; work items W0–W32): `grep -l 'architecture/PLAN.md' workplans/*.md` → nothing: v12 neither carries nor retires it, alongside "one active plan per lane" (CLAUDE.md §2).
+- INSTRUCTION: (1) READING: list the W-items (`grep -n '^#\+ W[0-9]' architecture/PLAN.md`) and for each name its artifact (the file, test or register row it calls for) and whether it exists at HEAD, by `ls`/`git grep`; quote the table. (2) BUILD from the reading, by the ladder: if every W-item is built, superseded or retired, the file's work-list role is spent — delete it with an exact-file `FORK:` row (CLAUDE.md §1), keeping any content `architecture/` still cites (`git grep -n 'PLAN.md' -- architecture CURRENT.md engine`); if an item is open, it is carried by its register row or batch (name it), and the file stays with a one-line pointer in `CURRENT.md`'s Layer-1 row. (3) Delete `CURRENT.md`'s Decision-policy row; bump `Last reconciled`.
+- LEAST CODE: options (1)/(2): the reading is the whole decision; the edit deletes a row and, if the reading allows, a file. No code.
+- LAYER: `CURRENT.md` is Layer 0 (the agent's pointer index; CLAUDE.md §1 forbids counts and narrative in it); `architecture/PLAN.md` is Layer 1: **deleting a Layer 1 file is Jordan's** (head §11.2 holds Layer 1 edits back). The item therefore stops at the reading if any W-item is open or if `architecture/` cites the file, and files a `needs_jordan` row only if neither the ladder nor precedent answers it.
+- PARALLEL: alone (edits `CURRENT.md`, which no other open batch edits); beside every other batch.
+- WHERE: `CURRENT.md`; `architecture/PLAN.md` (if deleted); `references/restructure_ledger.md` (the `FORK:` row).
+- TESTS: `python tools/currency_consistency_check.py`; `python tools/freshness_gate.py` (a `canonical_sha__*` pin on PLAN.md would show here).
+- FALSIFIER and CONTROL: after the edit, `git grep -n 'decision_policy_v1\|PLAN.md' -- CURRENT.md references/canonical_sources.yaml registers/mechanics_index.yaml` names no deleted target; control: the parent's output.
+- GATE: both tools → exit 0. HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 1.0 h, Opus (the reading). LANDS IT: `[cleanup] B47.05: the decision-policy pointer goes; architecture/PLAN.md is read and disposed`.
+
+### B47.06 — `…_part10.md` holds no batch · review D (f2); head §2 rule 2 · BUILD · HASH EQUAL
+- SOURCE: `workplans/valoria_master_workplan_v12_part10.md:7`: "No batch block is in this file" (B07 expunged); nothing remaining reads it (`git grep -n 'part10\.md' -- workplans` finds only `part10_cont2` cited through `FORK:`); head §2 rule 2: a part left with no batch is deleted in the commit with an exact-file `FORK:` row, and §14 loses its line.
+- INSTRUCTION: `git rm workplans/valoria_master_workplan_v12_part10.md`; the `FORK:` row in `references/restructure_ledger.md` (form of the neighbouring rows); head §14 and §"Parts, in reading order" lose the file; before deleting, `git grep -n 'part10\.md'` over the repository and re-point or strike each remaining hit.
+- LEAST CODE: option (1), a cut: one file, one ledger row.
+- LAYER: Layer 0 plan surface; `references/restructure_ledger.md` is the one parser's input (`tools/pathres.py`, CLAUDE.md §8).
+- PARALLEL: alone (`restructure_ledger.md` append).
+- WHERE: `workplans/valoria_master_workplan_v12_part10.md`; `references/restructure_ledger.md`; `workplans/valoria_master_workplan_v12.md` (§14).
+- TESTS: `python tools/pathres.py workplans/valoria_master_workplan_v12_part10.md` → FORKED (an exact-row lookup via `load_alias_map()`, not the prefix match, CLAUDE.md §8); `python tools/broken_dependency_checker.py` → exit 0.
+- FALSIFIER and CONTROL: no file under `workplans/` names `part10.md` after the commit; control: before the commit, the grep finds the head's index line.
+- GATE: the two tools → exit 0. HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 0.2 h, Sonnet. LANDS IT: `[cleanup] B47.06: an empty plan part leaves with a FORK row`.
+
+### B47.99 — close readings · BUILD · HASH EQUAL
+- INSTRUCTION: record the EQUAL reading (the three realm hashes of B47.04) in the commit body; no pin is re-recorded (P15). Delete the batch's block, its position table and boundary row, rewrite each remaining `GATE: Batch B47-plan-repair` (none exists) and expunge the in-flight row (head §2).
+- GATE: `python -m pytest tests/valoria -k "ledger or currency or freshness" -q -n auto` → pass (the test files that read what this batch touched, CLAUDE.md §0.4 pt 1: `grep -rl 'hole_register\|editorial_ledger\|CURRENT.md' tests/` names them); `register --check` ≤ parent.
+
+| STOP. Batch B47-plan-repair closes here | | | | | |
