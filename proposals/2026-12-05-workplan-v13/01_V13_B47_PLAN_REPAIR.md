@@ -2,19 +2,19 @@
 
 ## Status: PROPOSED (not ratified by merging the PR that lands it; `00_V13_HEAD.md` §9). Reference; resolves nothing at runtime (CLAUDE.md §0.05). Author: the v13 orchestrator, one round; every claim was observed on the tree at `9dd9455b7` (2026-12-05) by the command it names.
 
-What this batch is: the five repairs that are **data, ledger rows and plan text** — no game behaviour moves. It builds almost nothing: four of its six positions edit a row, a pointer or a file's existence; one ships one value at its control (`rival_precedence`), which is a no-op in the realm. It has no gate and no dependent, so it opens at W0 beside every other batch and merges first in its step.
+What this batch is: the five repairs that are **data, ledger rows and plan text** — no game behaviour moves. It builds almost nothing: four of its six positions edit a row, a pointer or a file's existence; one ships one value at its control (`rival_precedence`), which is a no-op in the realm. It has no gate. B43 and B44w read B47.07's table, so each carries `GATE: Batch B47-plan-repair`; every other batch is beside it. It merges first in its step.
 
 ---
 
 ## Batch B47-plan-repair · lane IN · wave W? · step S? · HASH EQUAL
 
 GATE: none (record only); closes on the boundary row
-SERIAL EDGES: B47.01 edits eight rows of `engine/season/hole_register.yaml` that no other open batch edits (B43 owns H-92, H-101, H-10, H-70, H-330; B44 owns H-171's limit 1, H-191, H-198, H-224, H-492, H-494, H-497, H-498; B42 and B45 own none of B47.01's rows); the two edits to `references/restructure_ledger.md` (B47.06) and `CURRENT.md` (B47.05) are the only ones either file takes from this batch.
+SERIAL EDGES: B47.01 edits eight rows (H-314, H-132, H-140, H-164, H-119, H-124, H-217, H-56) of `engine/season/hole_register.yaml` that no other open batch edits (B43 owns H-92, H-101, H-10, H-70, H-330; B44 owns H-171 (whole), H-191, H-198, H-224, H-492, H-494, H-497, H-498; B42 and B45 own none of B47.01's rows); the two edits to `references/restructure_ledger.md` (B47.06) and `CURRENT.md` (B47.05) are the only ones either file takes from this batch.
 PARALLEL ITEMS: B47.01 ‖ B47.03 ‖ B47.04; B47.02, B47.05, B47.06 and B47.07 are built alone (each edits one file the others do not: held table in `…_part2_cont2.md`; `CURRENT.md`; `…_part10.md` + `restructure_ledger.md`)
 REQUIREMENT: none (record, ledger and plan text; no conjunct of THE NINE reads this batch)
 DIALS AT CONTROL: B47.04 ships `rival_precedence` at `hash`, the value a no-op in the realm, with its swept arm `draw` (the value the plan took); who sets it: this item; target reading: the realm hash equal at seeds 0, 1, 2 over two seasons
 UNDECIDED: (1) B47.04 takes `hash` over amending Layer 1 for the thing keys (the ladder's step 5, and CLAUDE.md §0.05: "a spec that binds code is not edited to match the code that violates it"); `draw` was the ratified plan's pick (B08 UNDECIDED (3)); the text takes `hash`, the reading that changes nothing observable and edits no Layer 1 file, `[ASSUMPTION; medium; Jordan to correct; revert: rival_precedence draw]`. (2) ED-IN-0405's second call (keep, revert 715f5f5 and the `hangs_on` pieces of 44cdf60, or restore SEQ edit 4's subject-only rule) is NOT taken: it survives the ladder (a live mechanism with no game-reachable writer against a deletion; the realm is unchanged either way) and stays `needs_jordan` (B47.03).
-COST: 7 positions; est. 6.1 h by v12's formula (0.4 h × 9 positions + 2.5 h; the items are small, so it is an upper bound) (Sonnet for B47.01, .02, .03, .06; Opus for B47.05's disposition and B47.04's reading)
+COST: 7 positions and `.99`; est. 5.7 h by v12's formula (0.4 h × 8 positions + 2.5 h; the items are small, so it is an upper bound) (Sonnet for B47.01, .02, .03, .06; Opus for B47.05's disposition and B47.04's reading)
 IDS: no id minted (B47.03 appends rows under existing ids; the last row of an id is its current state)
 IN-FLIGHT ROW: `registers/handoffs/HANDOFF_IN.md`, Open table
 C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hole_register.yaml`; `registers/editorial_ledger_in.jsonl`, `…_se.jsonl`, `…_pc.jsonl`; `CURRENT.md`; `architecture/PLAN.md`; `workplans/valoria_master_workplan_v12_part2_cont2.md` §8; `workplans/valoria_master_workplan_v12_part10.md`
@@ -33,7 +33,7 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
 
 ---
 
-### B47.01 — the register rows whose text the code has outrun · review A, B · BUILD · HASH EQUAL
+### B47.01 — the register rows whose text the code has outrun (eight) · review A, B · BUILD · HASH EQUAL
 - SOURCE: reviewers A and B opened each row's `hole:`/`cite:` against the call site (table below; each `file:line` is the observation). No row's grade, default or sweep changes; each gains one closing sentence in the form the register already uses ("CLOSED IN CODE BY <batch> (`<file:line>`)", as H-138's and H-141's cites do) or has a stale clause corrected.
 - ADVANCES: nothing of THE NINE; the register stops reporting closed work as open (R-rules of `register --check` read the shape, not the prose).
 - INSTRUCTION — one edit per row, text only (`hole_register.yaml`, key `rows`, by `id`):
@@ -47,19 +47,18 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
   | H-119 | typed outcome open | `engine/season/seam/wrappers/combat.py:9` "No winner crosses … (B14.01)" | append CLOSED IN CODE BY B14.01 |
   | H-124 | recipe `sweep('scenes_per_round', 5)` | `engine/season/data/fixtures.py:620` `scenes_per_lap=1`; the old key raises `Ungraded` | the recipe reads `scenes_per_lap` |
   | H-217 | head "NOT SEEDED" | its own cite: closed by B21c.02 (re-recorded at B21c.02, retired at the batch's close) | rewrite the head to the closed state |
-  | H-171 | "Limits (1), (2) and (4) stand" | `Rung.envelope` was deleted by A-115 (`architecture/meta/04_CODE_ARCHITECTURE.md:258-259`); `state/carriers.py` has no `envelope` | "Limits (1) and (4) stand; (2) is gone with `Rung.envelope` (A-115)". Limit (1)'s disposition is B44's |
   | H-56 | "re-opens at B30-mb-nested" | `grep -n 'H-56' workplans/valoria_master_workplan_v12_part37_cont.md` finds nothing; B30.02 nests a module entry under `contest_max_depth` and re-runs no DELIBERATE | "dormant until a contest re-runs DELIBERATE; no batch carries it" |
-- LEAST CODE: option (3), edit the owner in place: ten strings in one file; no code, no new row. The alternative (a script that closes rows from commit subjects) is rejected: a tool that reads prose to decide a fact is the §0.05 inversion, and the ten edits are the whole job.
+- LEAST CODE: option (3), edit the owner in place: eight strings in one file; no code, no new row. The alternative (a script that closes rows from commit subjects) is rejected: a tool that reads prose to decide a fact is the §0.05 inversion, and the ten edits are the whole job.
 - LAYER: Layer 0 data surface (`hole_register.yaml` is read by the corpus grader, not the loop; CLAUDE.md §3); no `04` row binds a register's prose; no seam, import or Key substrate.
-- PARALLEL: with B47.03 and B47.04 (disjoint files); with every other batch (no other open batch edits these ten rows, SERIAL EDGES above).
-- WHERE: `engine/season/hole_register.yaml` (the ten `id:` rows above).
+- PARALLEL: with B47.03 and B47.04 (disjoint files); with every other batch (no other open batch edits these eight rows, SERIAL EDGES above).
+- WHERE: `engine/season/hole_register.yaml` (the eight `id:` rows above).
 - TESTS: none new. `python -m engine.season.harness.register --check` before and after: each rule's violation count equal or lower (the register's own check; recorded in the commit body).
 - FALSIFIER and CONTROL: the after-count of `register --check` is not higher on any rule; and `git diff --stat` shows `hole_register.yaml` only. Control: the same command run on the parent commit. A grade, `default:` or `sweep:` cell changing is a defect and reverts the item (P8).
 - GATE: `python -m engine.season.harness.register --check` → violations ≤ the parent's per rule; `python tools/validate_ed_citations.py` → exit 0.
 - HASH MOVERS: none (EQUAL; the register is not an input to the realm hash).
 - DEPENDS ON: none.
 - COST and TIER: 0.5 h, Sonnet.
-- LANDS IT: `[editorial] B47.01: ten register rows say what the tree says`.
+- LANDS IT: `[editorial] B47.01: eight register rows say what the tree says`.
 
 ### B47.02 — the held table: triggers that fired, rows whose waiting item left · review D (c) · BUILD · HASH EQUAL
 - SOURCE: `workplans/valoria_master_workplan_v12_part2_cont2.md` §8's own rule: "a trigger that fires makes an item of the batch that fired it, or `STOPPED` if that batch has closed". Reviewer D checked each against the tree; the evidence column is its command or commit.
@@ -118,14 +117,14 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
 
 ### B47.05 — `CURRENT.md`'s dangling pointer; `architecture/PLAN.md`'s disposition · review D (e) · READING, then BUILD · HASH EQUAL
 - SOURCE: (a) `CURRENT.md:41` "Decision policy — `decision_policy_v1.md` — DRAFT FOR RULING · ED-IN-0113": the document is quarantined (`.designs/systems/_architecture/reference/decision_policy_v1.md:1` `ARCHIVED-NOT-CANON`); ED-IN-0113 is `closed` in `registers/editorial_ledger_in_archive.jsonl`; its stated purpose (the 94-item `needs_jordan` queue that cannot drain) is answered by CLAUDE.md §0's RULED ladder. (b) `architecture/PLAN.md` (2,097 lines; RATIFIED Layer 1; work items W0–W32): `grep -l 'architecture/PLAN.md' workplans/*.md` → nothing: v12 neither carries nor retires it, alongside "one active plan per lane" (CLAUDE.md §2).
-- INSTRUCTION: (1) READING: list the W-items (`grep -n '^#\+ W[0-9]' architecture/PLAN.md`) and for each name its artifact (the file, test or register row it calls for) and whether it exists at HEAD, by `ls`/`git grep`; quote the table. (2) BUILD from the reading, by the ladder: if every W-item is built, superseded or retired, the file's work-list role is spent — delete it with an exact-file `FORK:` row (CLAUDE.md §1), keeping any content `architecture/` still cites (`git grep -n 'PLAN.md' -- architecture CURRENT.md engine`); if an item is open, it is carried by its register row or batch (name it), and the file stays with a one-line pointer in `CURRENT.md`'s Layer-1 row. (3) Delete `CURRENT.md`'s Decision-policy row; bump `Last reconciled`.
-- LEAST CODE: options (1)/(2): the reading is the whole decision; the edit deletes a row and, if the reading allows, a file. No code.
-- LAYER: `CURRENT.md` is Layer 0 (the agent's pointer index; CLAUDE.md §1 forbids counts and narrative in it); `architecture/PLAN.md` is Layer 1: **deleting a Layer 1 file is Jordan's** (head §11.2 holds Layer 1 edits back). The item therefore stops at the reading if any W-item is open or if `architecture/` cites the file, and files a `needs_jordan` row only if neither the ladder nor precedent answers it.
+- INSTRUCTION: (1) READING: list the W-items (`grep -n '^#\+ W[0-9]' architecture/PLAN.md`) and for each name its artifact (the file, test or register row it calls for) and whether it exists at HEAD, by `ls`/`git grep`; quote the table. (2) From the reading, by the ladder: **this item never deletes `architecture/PLAN.md`** (RATIFIED Layer 1; a Layer 1 edit is Jordan's, head §11.2). If every W-item is built, superseded or retired and nothing in `architecture/`, `CURRENT.md` or the engine cites the file, the item appends ONE `needs_jordan` ledger row (`ED-IN-0406` `[allocation: references/id_reservations.yaml IN next_free at the item's open]`) proposing the deletion with the reading's table attached, and the plan assumes the file stays meanwhile; if an item is open, it is carried by its register row or batch (name it) and `CURRENT.md`'s Layer-1 row gains a one-line pointer. (3) Delete `CURRENT.md`'s Decision-policy row; bump `Last reconciled`.
+- LEAST CODE: options (1)/(2): the reading is the whole decision; the edit deletes a `CURRENT.md` row and files at most one ledger row. No code, no Layer 1 edit.
+- LAYER: `CURRENT.md` is Layer 0 (the agent's pointer index; CLAUDE.md §1 forbids counts and narrative in it); `architecture/PLAN.md` is Layer 1: **deleting a Layer 1 file is Jordan's** (head §11.2 holds Layer 1 edits back), so the item reads, files the row, and stops.
 - PARALLEL: alone (edits `CURRENT.md`, which no other open batch edits); beside every other batch.
-- WHERE: `CURRENT.md`; `architecture/PLAN.md` (if deleted); `references/restructure_ledger.md` (the `FORK:` row).
+- WHERE: `CURRENT.md`; `registers/editorial_ledger_in.jsonl` (the one row, if the reading allows).
 - TESTS: `python tools/currency_consistency_check.py`; `python tools/freshness_gate.py` (a `canonical_sha__*` pin on PLAN.md would show here).
-- FALSIFIER and CONTROL: after the edit, `git grep -n 'decision_policy_v1\|PLAN.md' -- CURRENT.md references/canonical_sources.yaml registers/mechanics_index.yaml` names no deleted target; control: the parent's output.
-- GATE: both tools → exit 0. HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 1.0 h, Opus (the reading). LANDS IT: `[cleanup] B47.05: the decision-policy pointer goes; architecture/PLAN.md is read and disposed`.
+- FALSIFIER and CONTROL: after the edit, `git grep -n 'decision_policy_v1' -- CURRENT.md references/canonical_sources.yaml registers/mechanics_index.yaml` names nothing, and `architecture/PLAN.md` still exists; control: the parent's output.
+- GATE: both tools → exit 0. HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 1.0 h, Opus (the reading). LANDS IT: `[cleanup] B47.05: the decision-policy pointer goes; architecture/PLAN.md is read and a ledger row filed`.
 
 ### B47.06 — `…_part10.md` holds no batch · review D (f2); head §2 rule 2 · BUILD · HASH EQUAL
 - SOURCE: `workplans/valoria_master_workplan_v12_part10.md:7`: "No batch block is in this file" (B07 expunged); nothing remaining reads it (`git grep -n 'part10\.md' -- workplans` finds only `part10_cont2` cited through `FORK:`); head §2 rule 2: a part left with no batch is deleted in the commit with an exact-file `FORK:` row, and §14 loses its line.
@@ -144,14 +143,14 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
 - INSTRUCTION: one scratch wrapper (run once, **not kept**: no file in the tree) on `engine/season/decision/choose.py::score_order` and `::_sample_order`, over `build_realm(s)` for s = 0, 1, 2, two seasons, recording for every verb with `formed > 0` and `attempted = 0`: its Candidate count, score median and max, its rank median in the person's order, the share of deliberations in which its score ties the top, and the persons' `n_scenes`. Classify each verb as (A) no term of `score_terms` gives it a positive value, (B) scored positive and ranked beyond the person's scene budget, or (C) refused before scoring or by something else. Quote the one table in the commit body.
 - LEAST CODE: options (2) and (4): a reading with no code, over `aperture` and the two functions that already exist. **Rejected: a standing "funnel instrument"** (a tool whose subject is the chooser): load-bearing on this process, not on the game or a Jordan decision (CLAUDE.md §0.1 pt 5 forbids the guard; the reading is the whole deliverable).
 - LAYER: no edit; `decision/` is read only (`04` §A.2's `decision/` row: it reads `PersonInterior` and the table's declarations, never `World`; the wrapper reads, it does not write).
-- PARALLEL: first in the IN lane at W0; B43.04 and B44.04 take its table as their input instead of re-deriving it, so B43 and B44w carry `GATE: Batch B47-plan-repair` (the one edge this reading adds; B47 is 6.1 h by v12's formula, the readings and edits small). Beside every other batch.
+- PARALLEL: first in the IN lane at W0; B43.04 and B44.04 take its table as their input instead of re-deriving it, so B43 and B44w carry `GATE: Batch B47-plan-repair` (the one edge this reading adds; B47 is 5.7 h by v12's formula, the readings and edits small). Beside every other batch.
 - WHERE: none (a reading). TESTS: none.
 - FALSIFIER and CONTROL: for each verb, the table's `formed` and `attempted` equal `aperture`'s columns for the same seed and seasons (control: `aperture 2 0`'s `move` row reads formed 26, attempted 0, B44.04's figure); a verb with `attempted > 0` appears in no class.
 - GATE: the table is quoted; the control row matches. If every verb falls in class (A) on one missing slot, the commit body says B44.04's design serves all, and B43.04's edit (if any) is named from it, not designed again; if the classes differ, B43.04, B44.04 and B46's `march` note each proceed on their own verbs.
 - HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 1.0 h, Opus (a number nobody else reproduces; CLAUDE.md §10). LANDS IT: a `READING` position: its text is copied into the batch's `## Readings` block and no commit of its own (v12 §1).
 
 ### B47.99 — close readings · BUILD · HASH EQUAL
-- INSTRUCTION: record the EQUAL reading (the three realm hashes of B47.04) in the commit body; no pin is re-recorded (P15). Delete the batch's block, its position table and boundary row, rewrite each remaining `GATE: Batch B47-plan-repair` (none exists) and expunge the in-flight row (head §2).
+- INSTRUCTION: record the EQUAL reading (the three realm hashes of B47.04) in the commit body; no pin is re-recorded (P15). Delete the batch's block, its position table and boundary row, rewrite each remaining `GATE: Batch B47-plan-repair` (B43 and B44w, once they exist) and expunge the in-flight row (head §2).
 - GATE: `python -m pytest tests/valoria -k "ledger or currency or freshness" -q -n auto` → pass (the test files that read what this batch touched, CLAUDE.md §0.4 pt 1: `grep -rl 'hole_register\|editorial_ledger\|CURRENT.md' tests/` names them); `register --check` ≤ parent.
 
 | STOP. Batch B47-plan-repair closes here | | | | | |

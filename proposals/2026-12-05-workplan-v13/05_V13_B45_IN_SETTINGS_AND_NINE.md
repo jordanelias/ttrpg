@@ -214,7 +214,7 @@ In B98's own short form (`valoria_master_workplan_v12_part44.md:94-100`: `HASH(s
 
 **B98.05** (`part44.md:283-294`) — the flip is already shipped. Replace the heading's state `BUILD (flip) · HASH MOVER(behaviour)` with `POINTER (set by B11.12) · HASH EQUAL`, and the body with:
 - SOURCE: part 2 §4 row 5; `engine/season/data/fixtures.py:1510-1513` ("`finding_none_deposit="actor"` … SHIPS since B11.12: no null scene; … B11.61 widened what it deposits"); `FIX(finding_none_deposit)` @9dd9455b7 → `'actor'`; H-111 `default:` "ships `actor` (B11.12, reshaped by B11.61)".
-- INSTRUCTION: none; U5's form for a row its owner set: record `set by B11.12 @8e30e94629ea3a9f6f28b8542021226283bcaadc (B11's close)` in R1. The control arm the old text named (`HASH(0, 2; finding_none_deposit = none)` as "B98.04's after-reading") reads a state the tree left at B11 and is not taken; the next flip's control arm reads against B98.04's after-reading.
+- INSTRUCTION: none; U5's form for a row its owner set: record `set by B11.12 @8142371d0 (B11's close)` in R1. The control arm the old text named (`HASH(0, 2; finding_none_deposit = none)` as "B98.04's after-reading") reads a state the tree left at B11 and is not taken; the next flip's control arm reads against B98.04's after-reading.
 - GATE: `FIX(finding_none_deposit)` → `'actor'`. B99 QUOTES: the value.
 - DEPENDS ON: V12 Batch B11 (B11.12, B11.61). COST and TIER: reading; `sonnet`, `low`. LANDS IT: no commit; R1.
 - And in the position table: row B98.05's state → `POINTER (set by B11.12)`, hash → `EQUAL`.
@@ -282,7 +282,7 @@ Unmet conjuncts at 9dd9455b7 (`requirements.yaml`, `holds` ≠ `yes`), the batch
 | R-04.a | no | B12c (`requisition`), B25 (`open_case`), B32 (`determine`, `convene`; `confer` B32.13, `revoke` B32.14 built but not in its REQUIREMENT line) | partly: **`establish` — catch-all only** (no remaining item makes it execute with `via`; review D (a)) |
 | R-04.c1 | unread | B22 (`train`), B36 (the chronicle) | yes |
 | R-04.c2 | no | — | **catch-all only** (carriers B21, B23 landed; no item targets writs answered in the realm) |
-| R-04.c4 | unread | B19, B20 | yes (the decider) |
+| R-04.c4 | unread | B22 (moved from B20 by `06` §1; B19 and B20 carry the decider) | yes (the decider) |
 | R-04.c5 | unread | B19, B20 ((ii), (iii)); B30 (the grid) | (i) the duel in computed play at seeds 0–2: **catch-all only**; B28.06/.07 move the challenge chain but no REQUIREMENT line names (i) |
 | R-04.c6 | unread | B12c | yes |
 | R-04.c7 | unread | — | **catch-all only** (H-497: the inquiry ending; carriers B11, B24 landed) |
@@ -290,7 +290,7 @@ Unmet conjuncts at 9dd9455b7 (`requirements.yaml`, `holds` ≠ `yes`), the batch
 | R-06.a | no | **B45.01** (the cells), B99 | yes for the five; U2: `forgive`, `covenant` may join the EXCLUDES line once B28 builds them out |
 | R-06.b | unread | B99 (B45.02 removes the false "neither holds nor blocks") | yes (the cast tests pass) |
 | R-06.c | unread | **deleted by B45.02** | n/a |
-| R-07.c | unread | B19, B20 | yes |
+| R-07.c | unread | B22 (as R-04.c4) | yes |
 | R-07.d | unread | B99 (passes: `1 passed`, reading @9962cb7) | yes; nothing owed (A-114: only B99 writes `holds`) |
 | R-08.a | unread | **B45.01**, B99 | yes, as R-06.a; the tie reading itself is B99's |
 | R-09.b | unread | B39.34 | yes |

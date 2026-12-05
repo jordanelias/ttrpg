@@ -26,7 +26,7 @@
 
 Each author then re-ran its own gaps at HEAD before writing an item; the ones that no longer reproduced were dropped with a line (§3.4), and three reviewers' calls were **corrected by the authors**: R-04.c5 clause (i) already holds (B42.07: `challenge` executed 5/3/3 at seeds 0/1/2); R-04.c7 reads green only because three observers were retired at `70b3b617b` (B44.02 restores a green one); and the budget repair is a cut, not the "count only office holds" form I first expected (B43.01: Layer 1 refuses the term by name, `04` §A.3 row 15).
 
-**What v13 is not.** It re-opens nothing that landed and adds no feature. Its six new batches are residue of landed batches (a measured defect nothing carried, a ruling nothing recorded, a row of data nobody authored); the three that touch code each cut or edit one owner.
+**What v13 is not.** It re-opens nothing that landed and adds no feature. Its five new batches (and one block folded into B19) are residue of landed batches (a measured defect nothing carried, a ruling nothing recorded, a row of data nobody authored); the four that touch code each cut or edit one owner.
 
 ---
 
@@ -41,27 +41,29 @@ v12 §1 stands (one invocation per batch, `/methodology-execute Batch <handle>`;
 | **V13-3 · a `PARALLEL:` line, and a gate only for a true edge** | A batch gate is a shared symbol or a read-after-write, never "merges first". Merge order is the coordinator's (v12 §7.3). Parallelism is across lanes (§4). | v12's 244 gate lines are partly merge-order edges (MB author's §6) |
 | **V13-4 · a measured defect is minted with its carrier** | A row graded `measured` names, in its `cite:`, the batch item or the ledger row that owns the fix, or says `ACCEPTED, NOT BUILT` with the reopen condition (H-130 and H-139 are the model). | 19 of the 29 `measured` rows minted since 2026-11-12 had none (review C): B15's premise-check minted five, all orphans |
 | **V13-5 · a revert reopens what it superseded** | A commit that supersedes a register row says so in its body (`Supersedes: H-n`); the revert of such a commit (P8's `git revert`) reopens the row in the same commit. | H-92, H-10, H-70, H-330: SUPERSEDED by B03.86's repair, which P8 reverted; four rows stayed SUPERSEDED |
-| **V13-6 · a gate's SHA is the commit that deleted the boundary row** | `git log --format=%H -S"STOP. Batch <h> closes here" -- workplans`, the newest that is not the adopting commit. Written at the expunge (v12 §2 rule 1). Deterministic; survives a squash. | 97 gate lines unmeetable (E-01) |
+| **V13-6 · a gate's SHA is the commit that deleted the boundary row** | `git log --format=%H -S"STOP. Batch <h> closes here" -- workplans` lists the commits that added or removed the row; the newest, and only when there are two or more (the oldest introduced it). Written at the expunge (v12 §2 rule 1). Deterministic; survives a squash; names no adopting commit, so it holds for v13's adoption too. | 97 gate lines unmeetable (E-01) |
 | **V13-7 · a control setting has its position at the mint** | A setting shipped at control is in its batch's `DIALS AT CONTROL` AND in a B98 position in the same commit, or is set by its own batch (v12 D-22). | `ceiling_form`, `sworn_bond`, `self_told_floor`, `road_hazard` and eight rows promising "B98's sweep" (B45.03, B98.91 to .96) |
 
 ---
 
-## 2. What v13 adds: six batches and the inserts into v12's
+## 2. What v13 adds: five batches, one folded block, and the inserts into v12's
 
 ### 2.1 The new batches
+
+Five batches, and one block folded into an existing batch: B46's four positions become B19.72 to B19.75 (B46.03 and B46.04 gate B19.67, an item of B19, and one MB batch may be open: as a batch of its own B46 would hold B19 back by its whole overhead; folded, the simulation reads +0.9 h on the calendar, §4).
 
 Hash class and counts are the authors' receipts; "net code" counts source lines excluding tests, estimated (marked ≈).
 
 | batch | lane | positions | what it holds | hash | net code |
 |---|---|---|---|---|---|
-| **B47-plan-repair** (`01`) | IN | 7 + `.99` | ten register rows say what the tree says; the held table's STOPPED rows; three ledger rows closed by the ladder and two re-stated; `rival_precedence` ships `hash`; the dangling `CURRENT.md` row and `architecture/PLAN.md` read; an empty part deleted; **B47.07, the funnel reading (§3.2)** | EQUAL | ≈ 0 (one fixture value; deletes a file) |
+| **B47-plan-repair** (`01`) | IN | 7 + `.99` | eight register rows say what the tree says; the held table's STOPPED rows; three ledger rows closed by the ladder and two re-stated; `rival_precedence` ships `hash`; the dangling `CURRENT.md` row; `architecture/PLAN.md` read and one `needs_jordan` row filed (never deleted by this plan); an empty part deleted; **B47.07, the funnel reading (§3.2)** | EQUAL | ≈ 0 (one fixture value; deletes a file) |
 | **B42-pc-residue** (`02`) | PC | 7 + `.99` | the fight's record carries spared / left-for-dead / shaken / rallied and who prevailed (H-576, H-577); the mortal draw's helper is named for what it is (H-578); the default switch reads reach (H-590); round-choice text exported (H-759); the Perception slope held inside A-31's bound (H-575); H-576, H-579, H-581 settled by the ladder; R-04.c5 (i) read | 2 movers (behaviour) | ≈ +36 |
 | **B43-fa-governance-residue** (`03`) | FA | 6 + `.99` | `budget` drops the office-bonus term (H-92, H-10, H-70, H-330); a puppet ruler, executed (H-108 residue); `faction_q.purview` cut (H-101); the governance loop's break read, then one edit or STOP (H-615, R-04.a, R-04.c2); H-353 and H-101 closed; CR-38 and CR-39 read STOPPED | 1 mover (+1 if B43.04 edits) | ≈ −35 to −50 (+35 test) |
 | **B44-fi-wr-se-residue** (`04`) | FI + WR; **split at adoption** (§2.3) | 8 + 2 readings + `.99` | a confidence told and broken in computed play (H-494, H-204); the inquiry can end by a predicate (H-497, H-176, R-04.c7); a silent death keeps its classed rows (H-492); a journey's motive, designed then built (H-545, H-168); a tension's goal rows per world (H-550); an unopposed inquiry's obstacle (H-429); five rows answered by the ladder (H-546, 547, 171, 191, 198) | 1 mover + conditional | ≈ +40 (+90 test) |
 | **B45-settings-and-nine** (`05`) | IN | 4 + `.99` + 6 B98 positions | alignment cells for `conceal`, `interview`, `sabotage`, `tend`, `train` (R-06.a, R-08.a); R-06.c deleted and R-06.b's false sentence corrected; eight register rows stop promising "B98's sweep"; J-10 raised as one `needs_jordan` row; B98.91 to .96; the B28 row inserts (§2.2) | 1 mover (the cells) | 0 (YAML ≈ +20 −22) |
-| **B46-mb-grid-residue** (`06`) | MB | 4 + `.99` | the ruled nominal grid gets its ledger row (ED-MB-0102); four dead grid names cut; two label reads become live-position reads | 2 conditional movers | ≈ −13 |
+| **B46-mb-grid-residue** (`06`), folded into B19 as B19.72 to B19.75 | MB | 4 + a reading | the ruled nominal grid gets its ledger row (ED-MB-0102); four dead grid names cut; two label reads become live-position reads | 2 conditional movers | ≈ −13 |
 
-**Net.** The batches add about **+76 to +86 source lines** (B42 +36, B44 +40, B43.04's edit 0 to +10) and cut about **48 to 63** (B43 −35 to −50, B46 −13), a net of **roughly +13 to +38 source lines**, against about +125 test lines (B43 +35, B44 +90). B43 and B46 are net cuts; B45 and B47 add none. No new module, registry, roster or guard. `[ASSUMPTION: the authors' line estimates; none was built, none measured]`.
+**Net.** The batches add about **+76 to +86 source lines** (B42 +36, B44 +40, B43.04's edit 0 to +10) and cut about **48 to 63** (B43 −35 to −50, B46 −13); B43's figure counts about 30 lines of tests removed with `faction_q.purview`, which this paragraph otherwise excludes, so the honest range for the net is **about +15 to +55 source lines**, against about +125 test lines (B43 +35, B44 +90). B43 and B46 are net cuts; B45 and B47 add none. No new module, registry, roster or guard. `[ASSUMPTION: the authors' line estimates; none was built, none measured]`.
 
 ### 2.2 Inserts into v12's remaining batches (applied at adoption, in place)
 
@@ -70,7 +72,7 @@ Exact texts are in the file named; none adds a batch.
 | v12 site | change | text in | why |
 |---|---|---|---|
 | B19 | **B19.71 (new position):** re-run `calibrate_mb_contact.py run` in 20 chunks, `merge --complete`, `export_mb_contact.py`, `export_sim_params --build`; precedes B19.67; gate `export_mb_contact.py --check` exits 0 | `06` §1 | B19's own gate fails today; B19.67/.68 would calibrate against a stale table |
-| B19.67 | DEPENDS ON gains B19.71, B46.03, B46.04 | `06` §1 | read-after-write |
+| B19.67 | DEPENDS ON gains B19.71 and the folded positions B19.72 to B19.75 (B46.01 to .04: ledger row, four dead names cut, two label reads made live) | `06` §1, §2 | read-after-write; one MB batch at a time |
 | B20, B22 `REQUIREMENT:` | R-04.c4 / R-07.c's "above 0" reading moves from B20's close to B22's (read after B22.34) | `06` §1 | the author un-withheld `marshal` and `surrender` through `Fixtures.sweep`: realm hashes identical, fields 0 at every seed; `march` is formed and offered (6, 6, 3) and never attempted. That it holds at B22 is `[UNVERIFIED]` (`armies_at_build` does not exist yet) |
 | B30.01 | clause (5): squad places are labels; the nominal grid (ED-MB-0102) applies; B30.05 gains one falsifier line | `06` §1 | Jordan's 2026-12-02 ruling (#659) post-dates every remaining block; no conflict of substance found |
 | B31.20 | its GATE gains the re-measure precondition | `06` §1 | B30.09 and B39.23 edit fingerprinted files after B31.20: the duel table goes stale a third time. v12 schedules no re-measure after B31 (see §6, item 6) |
@@ -108,12 +110,12 @@ B44 holds FI and WR, so while it is open every WR batch (B35, B36, B37p, B38, B3
 | `move` / `migrate` never attempted (H-545, H-168) | C | **B47.07** → **B44.04** (design) → **B44.05** (build); `[UNDECIDED]` whether the same design serves §3.2's other verbs |
 | the alignment cells (R-06.a, R-08.a); R-06.b, R-06.c | D | **B45.01**, **B45.02** |
 | J-10, the five own-state verbs | D, B45 | **B45.04** (`ED-SC-0055`), the B28 inserts (§2.2) |
-| stale calibration (B19's gate); the nominal grid; the R-04.c4 ordering | D, MB | **B19.71**, **B30.01** clause (5), **B46**, the B20/B22 `REQUIREMENT:` move |
+| stale calibration (B19's gate); the nominal grid; the R-04.c4 ordering | D, MB | **B19.71**, **B30.01** clause (5), **B19.72 to .75** (ex-B46), the B20/B22 `REQUIREMENT:` move |
 | 97 unmeetable gate lines | D | `07` E-01 (applied at adoption by one rule: V13-6) |
-| register rows whose text the code outran (H-314, 132, 140, 164, 119, 124, 217, 171 (2), 56) | A, B | **B47.01** |
+| register rows whose text the code outran (H-314, 132, 140, 164, 119, 124, 217, 56; H-171's limit text is B44.08's) | A, B | **B47.01** |
 | `rival_precedence` against Layer 1 (ED-IN-0405 (1)) | D | **B47.04** (a value; no Layer 1 edit) |
 | `needs_jordan` rows answerable by the ladder (ED-IN-0351, 0403; ED-SE-0065 (4), (5)) | D | **B47.03** |
-| `CURRENT.md:41`; `architecture/PLAN.md` (not in v12); `…_part10.md` | D | **B47.05**, **B47.06** |
+| `CURRENT.md:41`; `architecture/PLAN.md` (not in v12; Layer 1: read and a ledger row filed, not deleted); `…_part10.md` | D | **B47.05**, **B47.06** |
 | stale premises in remaining items (B12c.04, B22.06/.08, B24a.06, B28.33, B35.10, B41, B23, B38, B98.05, B98.21) and head counts | A, B, D | `07` E-02 to E-12, E-20 to E-26 |
 
 ### 3.2 The one cross-lane finding: a verb offered and never attempted
@@ -141,27 +143,28 @@ Dropped after re-measurement (each has its line in its part): H-615 parts (3), (
 
 ## 4. The schedule: what runs beside what
 
-**The binding constraint is v12's own: parallelism is across lanes, never inside one** (v12 §7: the skill allows one open batch per lane's in-flight row). So the lever for parallel work is where batches sit, not how few gates they carry. Three facts follow, each measured below.
+**The binding constraint is v12's own: parallelism is across lanes, never inside one** (v12 §7: the skill allows one open batch per lane's in-flight row). So the lever for parallel work is where batches sit, not how few gates they carry. Four facts follow.
 
-1. **Every new batch has no gate on an open batch except where a symbol is shared**, so all six open at W0 beside v12's four W0 batches, in lanes the plan was leaving idle: PC (nothing remained in it), IN, FA before B32, MB.
-2. **The new edges are four, all read-after-write or same-function**: B42 → B31 (B42 edits four files the contact calibration fingerprints, `calibrate_mb_contact.py:95-110`; B31.20 is the re-measure); B43 → B35 (`decision/budget.py::budget`, B35.16) and B43 → B28 (`queries/faction_q.py`, B28.08); B45 → B28 (J-10's ledger row precedes B28); B47 → B43 and B47 → B44w (B47.07's table; B47 is 6.1 h by v12's formula). B44f gates on B25 and B26 (one FI batch at a time). Every new batch gates **B98 and B99**.
-3. **A merge-order edge is not a gate** (V13-3). The MB author found that v12's `B20 → B19` batch gate reduces to one item edge (`B19.68 → B20.23`) and `B22 → B19`, `B30 → B22` are merge-order only (`06` §6). Under the one-open-batch-per-lane rule this buys **nothing today** (B20 cannot open while B19 holds the MB lane), so v13 **records the finding and does not change the gates**; it matters the day the lane rule is relaxed (§6, item 5).
+1. **Where the new batches sit.** PC has nothing left in v12, so B42 opens at hour 0. FA's B43 opens before B32, B23, B33 and B40 (same lane, so before, not beside). B47 and B45 are IN, so they run one after the other with B11F2, B21s, B37 and B98/B99 (IN is not idle). WR's B44w runs before B35. MB gains no batch: B46's four positions are folded into B19 (§2.1), because B19.67 reads what they change and one MB batch may be open.
+2. **The new edges.** B47 → B43 and B47 → B44w (B47.07's table); B44f → B25 and B26 (one FI batch; B44.03 and B25.03 edit one splice); B42 → B31 (B42 edits four files the contact calibration fingerprints, `calibrate_mb_contact.py:95-110`, and B31.20 is the re-measure); B43 → B35 (`decision/budget.py::budget`, B35.16) and B43 → B28 (`queries/faction_q.py`, B28.08, a neighbouring function: the hot-file rule, not a symbol edge, so this one is a lane-order convenience and may be dropped); B45 → B28 (J-10's ledger row must exist before B28 opens). Every new batch gates B98 and B99. Inside B19: B19.71, B19.72 to B19.75 → B19.67.
+3. **A merge-order edge is not a gate** (V13-3). The MB author found v12's `B20 → B19` batch gate reduces to one item edge (`B19.68 → B20.23`) and `B22 → B19`, `B30 → B22` are merge-order only (`06` §6). Under the one-open-batch rule this buys nothing today (B20 cannot open while B19 holds the MB lane), so v13 **records the finding and changes no MB gate**; it matters only if the lane rule is relaxed (§6, item 5).
+4. **The critic's catch, kept honest:** an earlier draft claimed the new batches landed "beside the chain, not on it". Folding B46 into B19 puts four positions on the MB chain that B32 reads (`B20 → B32`), and the simulation shows it.
 
-**Simulation** (a list scheduler over the gates and v12's own per-batch hour estimates, `EST:` lines, the new batches at v12's formula 0.4 h × positions + 2.5 h, E-15; lane rule; concurrency cap 6; `sim.py`, scratch, not kept): 
+**Simulation** (a list scheduler over the gates and v12's own per-batch `EST:` hours, the new batches at v12's formula 0.4 h × positions + 2.5 h (E-15), the lane rule, a concurrency cap of 6; scratch `sim.py`, not kept):
 
 | | batches | build hours (serial sum) | makespan | critical chain |
 |---|---|---|---|---|
 | v12, remaining | 27 | 333.2 h | **163.6 h** | B12c → B25 → B32 → B35 → B36 → B38 → B39 → B40 → B98 → B99 |
-| v13 | 34 (B44 split in two) | 372.3 h | **163.6 h** | the same |
-| v13 + the B98 split (§6, item 4) | 35 | 374.8 h | **150.5 h** | the same, shorter tail |
+| v13 | 33 (B44 split in two; B46 folded) | 365.8 h | **164.5 h** | the same |
+| v13 + the B98 split (§6, item 4) | 34 | 368.3 h | **151.4 h** | the same, shorter tail |
 
-**Reading.** v13 adds **39.1 build hours and no calendar time**: every new batch lands beside the chain, not on it. Width: six batches open at hour 0 (B12c, B19, B24a, B47, B42; B43 follows B47 at hour 6.1). The chain is the WR/FA content line and is unchanged by this plan; shortening it is §6's decision, not this head's. `[ASSUMPTION: v12's hours estimate build time per commit; compute-bound runs (B19a's table took 8.9 h summed wall time; B19.71 repeats it) are not in either figure]`.
+**Reading.** v13 adds **32.6 build hours and 0.9 h of calendar**: the WR/FA content chain is unchanged and the new batches sit beside it, except B19's four folded positions. Five batches open at hour 0 (B12c, B19, B24a, B47, B42); B43, B45 follow B47. The chain is the WR/FA content line; shortening it is §6's decision, not this head's. `[ASSUMPTION: v12's hours estimate build time per commit; compute-bound runs (B19a's table took 8.9 h summed wall time; B19.71 repeats it) are in neither figure]`.
 
 ---
 
 ## 5. Layer conformance and code architecture
 
-- **Layers (CLAUDE.md §0.05 table).** All six batches edit **Layer 2** (the game code, its registries, its register) or **Layer 0** process surfaces (this plan, `CURRENT.md`, ledgers, the register). **None edits Layer 1.** Where a plan decision and Layer 1 disagreed (ED-IN-0405 (1)), the code moves (B47.04), not the spec; where a Layer 1 edit would be the honest repair (the two `REF` rows, B41.03 step 4, `architecture/PLAN.md`'s deletion), it stays Jordan's (§8).
+- **Layers (CLAUDE.md §0.05 table).** All five batches and the folded block edit **Layer 2** (the game code, its registries, its register) or **Layer 0** process surfaces (this plan, `CURRENT.md`, ledgers, the register). **None edits Layer 1** (B47.05 files a ledger row about a Layer 1 file and leaves the file). Where a plan decision and Layer 1 disagreed (ED-IN-0405 (1)), the code moves (B47.04), not the spec; where a Layer 1 edit would be the honest repair (the two `REF` rows, B41.03 step 4, `architecture/PLAN.md`'s deletion), it stays Jordan's (§8).
 - **Single owners.** B43.01 edits `decision/budget.py` (one owner of the scene budget; `04` §A.3 row 15 names the term). B42's seam edits stay in `seam/wrappers/combat.py` and `effects_combat.py` (`04` §A.2, §C.12); the export reuses the existing battle-orders pattern. B44.02 edits one roster symbol (`harness/scenarios.py::CUT_A_VERBS`). B44.05 edits an existing `score_terms` slot reader, "no seventh term" (C3-L10). B46.03/.04 read `cell_positions()` instead of a label. Nothing re-implements a rule that lives once (CLAUDE.md §8).
 - **Cuts** (the user's "as little code as possible"): the office-bonus term and its fixture and comment (B43.01); `faction_q.purview` and its two tests (B43.03); `CONTACT_REACH`, `COL_WIDTH`, `atom_max_width`, `role_at_contact` (B46.02, each read by nothing, verified by grep); R-06.c (B45.02); an empty plan part (B47.06); the `graded_amount` function v12's B12c.04 would have added (E-02).
 - **Data over branches.** B45.01 is thirteen cells in the existing `tables.alignment`; B44.01 is two cells; B47.04 is one value; B44.07 re-derives the tension's rows per world, so no new `World` field.
@@ -173,13 +176,13 @@ Dropped after re-measurement (each has its line in its part): H-615 parts (3), (
 ## 6. What v13 does not decide (the questions that survive the ladder)
 
 1. **J-03** (`release`'s class: stays owed a contest) and **J-07** (B41.03 step 4 adds a Layer 1 rule; B03.71's re-wording of Layer 1): Jordan's. The plan runs on its stated assumptions.
-2. **J-10 / `ED-SC-0055`** (do `commit`, `forgive`, `give`, `challenge`, `covenant` roll?). ED-IN-0379 (ratified 2026-11-18) said no; B21.14 (merged 2026-11-25) points the other way; the tree is brute. B28's inserts ship the plan's assumption (they roll); if Jordan rules "no roll" first, B28's draw steps drop. **B28 does not open until the row exists** (B45.04).
+2. **J-10 / `ED-SC-0055`** (do `commit`, `forgive`, `give`, `challenge`, `covenant` roll?). The tree marks them brute; the plan assumed they roll; ED-IN-0379 (ratified 2026-11-18) lists them in its `INTERIM CELLS` as brute; B21.14 (merged 2026-11-25) flipped `confer` the other way. The critic pass read the interim cells as a ruling and objected that B28's inserts build against it; v13 reads them as the interim they are labelled, ships the plan's assumption (the rows roll, so B28 keeps its draws), names the one-line revert in each insert, and **asks Jordan to overrule here if he reads ED-IN-0379 as final**. B28 does not open until the row exists (B45.04).
 3. **ED-IN-0405 (2)** (keep, revert `715f5f5` plus the `hangs_on` pieces of `44cdf60`, or restore SEQ edit 4), **ED-SE-0065 (2)**, **ED-PC-0064**, and every authored value (`02` B42.04/.05, `04` B44.01, `05` B45.01, `01` B47.04: D-19, ratified by each batch's merge unless its PR body holds it back).
 4. **Splitting B98.** 41 of its 91 positions have owners that have landed; 31 of them are flips ready today. v12 D-22 keeps B98 whole and last so readings are taken on the full tree. Splitting off those 41 as `B98a` (gate: B45) cuts the makespan from 163.6 to 150.5 h in the simulation. It is a change to a ratified decision, so v13 states it and does not apply it.
 5. **Relaxing the one-open-batch-per-lane rule** for a batch waiting on compute (B19.71's re-run is hours of wall time): a change to the skill and v12 §7 (Jordan permitted skill edits on 2026-11-23 for a stated purpose; this is not that purpose). With it, the MB gate relaxations of §4 (3) become real.
 6. **After B31 the duel table is stale again** (B30.09 and B39.23 edit fingerprinted files): v12 has no re-measure after B31. B19.71 and B31.20's amended gate cover the first two; whether a third is a B99 item or a rule ("an edit to a fingerprinted file is a mover and the re-measure is B99's", consistent with P15) is for Jordan.
 7. **The chain B12c → B25** is a gate in v12 (`B25` lists `GATE: Batch B12c`); no reviewer examined whether it is more than merge order. Unexamined, not endorsed.
-8. **Layer 1 deletions**: `architecture/PLAN.md` (B47.05 stops at a reading if any W-item is open or `architecture/` cites it).
+8. **`architecture/PLAN.md`** (RATIFIED Layer 1, 2,097 lines, work items W0 to W32, named by no plan): B47.05 reads its W-items and files ONE `needs_jordan` row (`ED-IN-0406`) proposing disposal; it never deletes the file.
 
 ## 7. The open questions, after the ladder
 
@@ -197,7 +200,7 @@ Dropped after re-measurement (each has its line in its part): H-615 parts (3), (
 
 ## 8. Held back from ratification by adoption (v12 §11.2, restated)
 
-Unchanged from v12: canon lines and the Coup Counter wording (A-17); five sentences of the strife master (A-84); A-60's unlocated directive; `CLAUDE.md`'s preamble sentence on the engine version; GO-09's and B41.06's workflow lines; the Layer 1 `REF` rows; B03.71 and B41.03 step 4 (J-07); the 54 held entries. **Removed (spent):** the `pc_engine` seam row (B13 landed; `CLAUDE.md` §3 reads "no `sys.path` seam into a code root remains"). **Corrected:** B98's blocked count is the figure `07` E-20 prints, not 47. **Added (v13's):** every CONTENT value of §6.3; J-10 / `ED-SC-0055`; ED-IN-0405 (2); the deletion of `architecture/PLAN.md` if B47.05 reaches it; the choice of §6.4 to §6.7.
+Unchanged from v12: canon lines and the Coup Counter wording (A-17); five sentences of the strife master (A-84); A-60's unlocated directive; `CLAUDE.md`'s preamble sentence on the engine version; GO-09's and B41.06's workflow lines; the Layer 1 `REF` rows; B03.71 and B41.03 step 4 (J-07); the 54 held entries. **Removed (spent):** the `pc_engine` seam row (B13 landed; `CLAUDE.md` §3 reads "no `sys.path` seam into a code root remains"). **Corrected:** B98's blocked count is the figure `07` E-20 prints, not 47. **Added (v13's):** every CONTENT value of §6.3; J-10 / `ED-SC-0055`; ED-IN-0405 (2); the disposal of `architecture/PLAN.md` (B47.05's one ledger row); the choice of §6.4 to §6.7.
 
 ## 9. Adoption (its own commit, on Jordan's word; not performed by this PR)
 
@@ -205,12 +208,12 @@ Unchanged from v12: canon lines and the Coup Counter wording (A-17); five senten
 2. **Errata.** Apply `07` §2 to §3 in place.
 3. **Inserts.** Apply §2.2's rows; apply §2.3's B44 split; add the new batches to the head's §14 index and to part 2's batch, serial-edge and id-block tables.
 4. **Files.** `git mv workplans/valoria_master_workplan_v12.md workplans/valoria_master_workplan_v13.md`, folding §1, §2, §4 to §9 of this head into it; copy `01` to `06` into `workplans/valoria_master_workplan_v13_part1.md` to `_part6.md` (the v12 part files keep their names, as v12 §14 did for its `_cont` files); repoint the four citations (`CURRENT.md:19`, `references/lane_assignments.yaml:19`, `registers/handoffs/HANDOFF_IN.md:10`, the comment at `references/id_reservations.yaml:106`) and the 64 `…_v12.md` citations inside `workplans/` (`git grep -n 'valoria_master_workplan_v12\.md'`); write the `MOVED` row in `references/restructure_ledger.md`.
-5. **Ids.** One `ED-IN-` allocation for the adoption (`references/id_reservations.yaml` `next_free`, bump, co-commit); the reserved blocks (PC 72–79, FA 57–64, FI 16–23, WR 24–31, SC 55–62, SE 66–73, IN 406–420, MB 102–109; H-941 onward) are used only as the authors' receipts say (B45.04 uses `ED-SC-0055`; B46.01 uses `ED-MB-0102`) and the rest are returned.
+5. **Ids.** One `ED-IN-` allocation for the adoption (`references/id_reservations.yaml` `next_free`, bump, co-commit); the reserved blocks (PC 72–79, FA 57–64, FI 16–23, WR 24–31, SC 55–62, SE 66–73, IN 406–420, MB 102–109; H-941 onward) are used only as the authors' receipts say (B45.04 uses `ED-SC-0055`; B46.01, as B19.72, uses `ED-MB-0102`; B47.05 uses `ED-IN-0406` only if its reading reaches the row) and the rest are returned.
 6. **CURRENT.md** "The plan" row names v13; `Last reconciled` is bumped.
 7. **Verification:** `python tools/freshness_gate.py`; `python tools/currency_consistency_check.py`; `python tools/validate_ed_citations.py`; `python -m engine.season.harness.register --check` and `--requirements` (the nine rows' counts must not change: no `status:` is edited here); the census one-liner of step 1.
 
 ## 10. What was checked, by whom, and what was not
 
 - **Reproduced by me** (§0's table): seven reviewer claims. **Reproduced by the authors** at HEAD with seeded probes: `aperture` rows for `move`, `migrate`, `march`, `challenge`; the loader's refusal of every B28 row as written and its acceptance with the inserts; the budget cut on a `git archive` extract (3 failed, 40 passed, in 1101 s: the three that assert the bonus; no control run on HEAD); `export_mb_contact --check`; the inquiry's 20-seed endings (0 as shipped, 4 with `determine`).
-- **Independent critic pass** (one round, CLAUDE.md §0): run after this head was written; its findings are fixed in the files or recorded in §6, never a second wave.
+- **Independent critic pass** (one round, CLAUDE.md §0; Opus, read-only, ~32 claims opened). Fixed in the files: B44.08's H-171 text (limit (3) was closed by REM-44); the `_fall` half of B12c.04 step 3 (`effects_economy.py:137` still takes no `res`); E-06's third `unproduced:` line (`write_matrix.yaml:223`); B47.05 no longer deletes a Layer 1 file; B44.07's silent-loss site (it now STOPS); B44's B98.28 gate handle (`B44w-wr-motive`); the new batches' own stale gate SHAs (B21, B21b, B21c, B21d, B11); V13-6's rule; the double edit of H-171 (B44.08 alone owns it); B43 and B44w gain their gate on B47; B43 opens before B32/B23, not beside them; the idle-lane claim; B46 folded into B19; counts. **Not taken as a finding:** that B28's inserts build against a ratified ruling (§6.2 explains, and hands Jordan the overrule); the B44.07 alternative of keying `_SCENARIO_ROWS` by seed (the executor weighs it at the item's open). Nits left: B43's cited `choose.py` lines are corrected; the census of `queries/faction_q.py` also lists B11F1.01 and B11F2.02 (the hot-file rule covers it).
 - **Not checked.** No test file was run on a code edit (no code was edited). Nothing here moves a row of THE NINE; `register --requirements` was read, not changed. The reviewers' unopened ~70 SUPERSEDED rows (B's range) and 6 DONE-IN-CODE rows stay as v12's evaluation left them. PR bodies were not read (CLAUDE.md §2). The line estimates in §2.1 are estimates. B44's probe `B44.03` at seeds 1 and 2; H-429's obstacle values (no instrument prints them); H-198's "no deposit holds a deed false" (read in `loop/witness.py` only); the R-04.c4 hold at B22; `corpus_run` after B45.01's cells; B46.02's `FIELD_PINS` route (the item tells the executor to read it first).

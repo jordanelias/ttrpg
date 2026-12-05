@@ -20,7 +20,7 @@
 | B22 REQUIREMENT (amend) | gains the R-04.c4 / R-07.c reading, read after B22.34 | same | — | — | B22.34 |
 | B30.01 (amend) | clause (5): the squad's places are labels, the nominal grid applies | review D DESIGN-FIRST note; ruling row | — | — | ED-MB-0102 (B46.01) |
 | B31.20 (amend) | its GATE gains the same re-measure precondition (B30.09 edits a fingerprinted file first) | §1.1 below | — | — | — |
-| B19.67 (amend) | DEPENDS ON gains B46.03 and B46.04 (the calibration reads the engine they change) | §2 | — | — | B46.03, B46.04 |
+| B19 (amend) | `GATE: Batch B46-mb-grid-residue` (B46.03 and B46.04 change the engine B19.67 calibrates; one open batch per MB lane, so a batch gate, not an item edge) | §2 | — | — | B46 |
 
 ### 1.1 B19.71 — re-measure the duel table on the current duel engine · review D f3 · BUILD (instrument run) · HASH EQUAL (MOVER(conditional): only if a re-measured cell differs)
 - SOURCE: `python tools/export_mb_contact.py --check` at HEAD → `[mb_contact] REFUSED -- STALE CALIBRATION: the duel engine's fingerprint 675c61858ef0 is not the table's e3394cacb70c ...` rc=1. B19's BATCH GATE (`_part26.md:38`) and B19.67's own GATE and step 5 (`_part27_cont.md:17,:21`) need that command to exit 0; no remaining B19 item runs `calibrate_mb_contact.py run` (`grep -n calibrate_mb_contact workplans/*.md` → `_part2_cont.md:313` and `_part39_cont.md:24,:40,:55,:397,:400`, all B31). What moved the fingerprint: `git log 28044a573..HEAD -- engine/engine_params/combat_engine_v1.json modules/combat/ engine/dice_engine/` → one commit, `5daf448d7` (B18-pc-content: `modules/combat/attributes.py`, `combat_systems.py`, `combatant.py`, `config.py`, `fight.py`, `weapons.py`, `wrapper.py`). The fingerprint is a sha256 over every `modules/combat/*.py`, every `engine/dice_engine/*.py` and `combat_engine_v1.json` (`tools/calibrate_mb_contact.py::engine_fingerprint`, its one owner). HANDOFF_MB Open row 1 lists `test_export_mb_contact.py` as a carried red. **Measured at HEAD:** `python tools/calibrate_mb_contact.py --cell KEY N` at each cell's stored duel count re-derived 8 of 1,842 cells, one per arm pair and armour spread (`arming/none/1` mirror 3,500; `arming/medium/5,falchion/light/1` 2,500; `falchion/medium/5,spear/heavy/5` 3,000; `falchion/heavy/5` mirror 2,000; `spear/heavy/5` mirror 3,000; `dagger/light/1,dagger/medium/1` 4,500; `arming/medium/1,dagger/none/5` 4,000; `mace/light/1,dagger/none/3` 5,000): each printed `# vs the stored row: reproduces it byte for byte`. `run --dry` → `1842 cells match`, equal to the stored table's 1,842. So B18 very likely moved the fingerprint and not the felling chances; only the whole run can show it.
@@ -60,11 +60,12 @@
 ---
 
 ## 2. Batch B46-mb-grid-residue · lane MB · wave W? · step S? · HASH MOVER, one re-pin (inside B19's, deferred to B99 under P15)
+<!-- v13 critic pass, finding 15: B46.03 and B46.04 gate B19.67, an item of B19, and v12 §7 allows one open batch per lane, so as a batch B46 would delay B19 by its whole overhead. At adoption (00_V13_HEAD.md §2.1) this block is folded into B19 as positions B19.72 to B19.75 (B46.01 to B46.04, in that order, text unchanged); the batch heading, the GATE line and the boundary row go, and B46.99 becomes a reading in B19's close. -->
 INVOCATION: /methodology-execute Batch B46-mb-grid-residue
 IN-FLIGHT ROW: registers/handoffs/HANDOFF_MB.md, Open table (the "THE GRID IS NOMINAL" row)
 GATE: none among the remaining batches (its files are shared with B19.68 and B20/B31 by symbol only; census below).
 REQUIREMENT: none of the nine moves. It executes the RULED nominal grid (ED-MB-0102) where code still reads a label as a position.
-SERIAL EDGES: B46.01 first (the ledger row the others cite). B46.03 and B46.04 → B19.67 (the calibration sweeps the engine these two change: read-after-write on behaviour). B46.02 has no edge.
+SERIAL EDGES: B46.01 first (the ledger row the others cite). B46.03 and B46.04 → B19.67 (the calibration sweeps the engine these two change: read-after-write on behaviour). **B46 is an MB batch and B19.67 is an item of B19, also MB; v12 §7 allows one open batch per lane, so the edge is a batch edge: B19 gains `GATE: Batch B46-mb-grid-residue` and B46 runs first (about 4.5 h by v12's formula) while B19's remainder waits. [v13 critic pass, finding 15]** B46.02 has no edge.
 PARALLEL ITEMS: B46.02 ‖ B46.03 ‖ B46.04 (distinct symbols: B46.02 dead names in `units.py`, `geometry.py`, `config.py`; B46.03 `Unit.propagate_cell_breaks`; B46.04 `Unit.close_ranks`; `units.py` is shared, the symbols are not).
 DIALS AT CONTROL: none (no setting is added or shipped at a control value).
 UNDECIDED: (1) The legacy `FIELD_MOVEMENT`-off arm (the grid path, `Unit._lattice_cells`) is named by HANDOFF_MB as a defect. It ships off (`config.py:77` `FIELD_MOVEMENT: bool = True`) and is the oracle three golden modes pin (`tools/ci_golden_modes_check.py`); cutting it retires those modes and their digests, a §7 re-pin decision larger than this batch. Taken: leave it (the reading that changes less); the ruling binds the shipped path. (2) The fill order of B46.04 after a wheel: depth along the unit's advance axis (taken; the axis `_pair_troops` already projects on) or along each cell's facing. Taken: the advance axis, one projection for both readers.
@@ -113,7 +114,7 @@ IDS: ED-MB-0102 (one row, `needs_jordan: false`). H: none (H-1021..H-1030 unused
 - FALSIFIER and CONTROL: as the test; the control proves the move is conditional (byte-equal on an undeformed lattice).
 - GATE: `python -m pytest tests/valoria/test_stochastic_rout.py -q`; `python tools/ci_golden_modes_check.py` → digests read (the three golden modes pin `MB_CELL_MORALE` `'0'` in four modes, `config.py:205`, so most stay equal; any that moves is listed and re-pinned at B99 under P15).
 - HASH MOVERS: fought fields where a broken cell's live neighbours differ from its label neighbours (behaviour, conditional); inside B19's re-pin (B99).
-- DEPENDS ON: B46.01. Edge: → B19.67.
+- DEPENDS ON: B46.01. Edge: B19 gates on this batch (lane rule).
 - LEAST CODE: (1) CUT contagion: removes a ratified mechanism (ED-MB-0041 phase 2), no. (3) Edit the owner in place on the existing position owner `cell_positions()` and the existing `ADJACENT_FILE`, chosen. Net about +4 lines.
 - LAYER: Layer 2; `04` §A.2 module row; §C.8–§C.10 (`Vector2` float positions; one constant, one file); owner `Unit.propagate_cell_breaks`; no seam, import across modules, Key substrate or `.designs` read.
 - PARALLEL: ‖ B46.02, B46.04; ‖ every B20 item (B20.09/B20.20 edit `_ORDER_TRIGGER_KINDS`, `_ORDER_SAFE_FIELDS`, `Order` in `units.py`); ‖ B31 (`_node_advance`, `reform`, `check_drift`, `eff_power`, `in_hand`).
@@ -127,7 +128,7 @@ IDS: ED-MB-0102 (one row, `needs_jordan: false`). H: none (H-1021..H-1030 unused
 - FALSIFIER and CONTROL: as the tests.
 - GATE: `python -m pytest tests/valoria/test_close_ranks.py -q`; `python tools/ci_golden_modes_check.py` (FIELD_PINS pins `MB_CLOSE_RANKS` off for its modes, `config.py:426`, so the digests are expected equal; any that moves is listed).
 - HASH MOVERS: fought fields where a unit's live depth order differs from its label rank order (behaviour, conditional); inside B19's re-pin (B99).
-- DEPENDS ON: B46.01. Edge: → B19.67.
+- DEPENDS ON: B46.01. Edge: B19 gates on this batch (lane rule).
 - LEAST CODE: (1) CUT: removes Jordan's directive (ED-MB-0028), no. (3) Edit the owner's sort key, chosen. Net about +3 lines.
 - LAYER: as B46.03; owner `Unit.close_ranks`.
 - PARALLEL: as B46.03.
@@ -168,6 +169,6 @@ Read from each batch's `GATE:`/`SERIAL EDGES:` lines and the items' `WHERE:` lin
 | B31 → B20 | **kept** | `hierarchy/units.py`: B31.02's `WHERE:` names `_ORDER_TRIGGER_KINDS` and `_ORDER_SAFE_FIELDS`, the same two symbols B20.09 edits. |
 | B31 → B22 | **kept** | B31.07 writes the entry stamina that B22.03 returns in `FieldOutcome` (A-69); `armyrecord.py` (B31.10–B31.12 vs B22's unit row). |
 | B41 → B20 | **kept** | read-after-write: B41.08 `module_scenes` keys `scenarios.SCENARIOS` rows B20.11 registers; B41.05 reads `harness/play_surface.py` after B20.21. |
-| B46 (new) | **no batch GATE; two item edges B46.03, B46.04 → B19.67** | `units.py` shared with B20 (`_ORDER_TRIGGER_KINDS`, `_ORDER_SAFE_FIELDS`, `Order`) and B31 (`_node_advance`, `reform`, `check_drift`, `eff_power`, `in_hand`) by different symbols; `config.py::__all__` and `ci_golden_modes_check.py::FIELD_PINS` with B19.68 (merge-order). |
+| B46 (new) | **no batch GATE of its own; B19 gains `GATE: Batch B46` (the MB lane holds one open batch, so the item edge becomes a batch edge)** | `units.py` shared with B20 (`_ORDER_TRIGGER_KINDS`, `_ORDER_SAFE_FIELDS`, `Order`) and B31 (`_node_advance`, `reform`, `check_drift`, `eff_power`, `in_hand`) by different symbols; `config.py::__all__` and `ci_golden_modes_check.py::FIELD_PINS` with B19.68 (merge-order). |
 
 **Minimal edge set:** B19.71 → B19.67; B46.03, B46.04 → B19.67; B19.68 → B20.23; B20 → B22; B20 → B30; B20 → B31; B22 → B31; B19 → B31; B20 → B41. With B20's batch gate on B19 relaxed to the one item edge, B20 can open now beside B19's remainder and B46; B41's wait shortens with it. Everything else in the table is merge-order on a shared file, which the coordinator handles at merge (v12 §7.3).
