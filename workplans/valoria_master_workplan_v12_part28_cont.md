@@ -33,7 +33,7 @@ Words, paths and the batch block's head lines are the part's own; nothing here r
 - FALSIFIER and CONTROL: the source's falsifier above. "Control. `planned_works: []` reproduces the no-works realm hash."
 - GATE: `python -m pytest engine/season/tests/test_vm_mat_c_works.py engine/season/tests/test_works_founding.py engine/season/tests/test_in45_planned_works.py -q` → pass; the seed-0 one-season hash (`HASH READING`) recorded (moved: wrong-kind formations stop).
 - HASH MOVERS: every realm world (formation). Declared; B12c.99.
-- DEPENDS ON: V12 B12c.04; EXISTS-IN-TREE `world_q.py::records_held_for_holding_rows`, `::questions_for`, `effects_founding.py::_made_by`, `::_works_named`, `decision/options.py::opening_set`, `held_record_claims` `[grep at the open]`, `venues.yaml: planned_works`, `harness/populated.py::mint_planned_works` (moved to `boot/realm.py` by B03c, `NAMES`); V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef; V12 Batch B11 (`08_FI_04`).
+- DEPENDS ON: V12 B12c.04; EXISTS-IN-TREE `world_q.py::records_held_for_holding_rows`, `::questions_for`, `effects_founding.py::_made_by`, `::_works_named`, `decision/options.py::opening_set`, `held_record_claims` `[grep at the open]`, `venues.yaml: planned_works`, `harness/populated.py::mint_planned_works` (moved to `boot/realm.py` by B03c, `NAMES`); V12 Batch B03c @51f3afe00; V12 Batch B11 (`08_FI_04`).
 - GLOSSARY: none.
 - NAMES: `harness/populated.py::mint_planned_works` → `boot/realm.py` (B03c).
 - COST and TIER: small build; `sonnet`, `high`.
@@ -160,7 +160,7 @@ Words, paths and the batch block's head lines are the part's own; nothing here r
 - FALSIFIER and CONTROL: "If `hoard` and `relieve` produce one content hash, a player's choice changes nothing and the settlement layer does not play … That reading is the finding, and it is reported, not tuned away … Control. `--policy auto` twice at one seed gives one hash." The weather control arm is `lattice_coupling` at its control value (HELD for B98), passed as a settings overlay (`IS-B3-SE-01` (5), B12c.29).
 - GATE: `python -m pytest engine/season/tests/test_valley.py -q` → pass; `python -m engine.season.harness.valley --seasons 2 --seed S --policy X` for the three policies at S = 0–2 → nine content hashes, quoted, with "(i) `hoard` and `relieve` end differently at every seed … (ii) `auto` matches neither exactly at some seed; (iii) every season's sheet names, for each act the steward took, the Observation it was formed from" each read and quoted (a failed (i) is the reported finding); the realm hash (`HASH READING`) at seed 0, one season → equal (nothing shipped reads the new files).
 - HASH MOVERS: none ("No hash moves: nothing shipped reads the new files").
-- DEPENDS ON: V12 B12c.27 (the order); V12 Batch B12a (`field`, B12a.51); V12 Batch B12b (`07_SE_population_census`: `empty`); EXISTS-IN-TREE `harness/scarce.py::governed`, `harness/play_surface.py::dispatching_chooser`, `harness/governance_spine.py` (the precedent), `data/files.py` (`GOVERNANCE_SPINE_YAML`'s anchor, `engine/season/data/files.py:111`; R2c, K6 F18), `harness/populated.py::mint_planned_works` (moved to `boot/realm.py` by B03c, `NAMES`), `world_q.py::hunger`; V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef.
+- DEPENDS ON: V12 B12c.27 (the order); V12 Batch B12a (`field`, B12a.51); V12 Batch B12b (`07_SE_population_census`: `empty`); EXISTS-IN-TREE `harness/scarce.py::governed`, `harness/play_surface.py::dispatching_chooser`, `harness/governance_spine.py` (the precedent), `data/files.py` (`GOVERNANCE_SPINE_YAML`'s anchor, `engine/season/data/files.py:111`; R2c, K6 F18), `harness/populated.py::mint_planned_works` (moved to `boot/realm.py` by B03c, `NAMES`), `world_q.py::hunger`; V12 Batch B03c @51f3afe00.
 - GLOSSARY: *scenario* row: the valley named as a member ("a small authored world that plays one subsystem alone"); no new word.
 - NAMES: `populated.mint_planned_works` → `boot/realm.py` (B03c); `round` none.
 - COST and TIER: small build; `sonnet`, `high` (R3 7b-0).
@@ -195,7 +195,7 @@ Reconciled: 2026-11-12, A-115/A-116 lane: B12c.30 was BLOCKED (SE design: which 
 - FALSIFIER and CONTROL: a row carrying `larder_reach: residnce` loads silently. Control: no row authors the key and nothing reads `larder_reach_of` yet: realm hash at seed 0, one season, equal to B12c.29's reading.
 - GATE: `python -m pytest engine/season/tests/test_larder_reach.py -q` → pass; `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 1 0` → hash equal to B12c.29's.
 - HASH MOVERS: none.
-- DEPENDS ON: EXISTS-IN-TREE `data/rosters.py::_load_offices`, `::SEAT_ROW_BY_ID`, `rosters.yaml: stock_reports` (the shape); V12 B12c.13 (`larders_in_purview`'s `Larder` stamp, which B12c.32 and .33 compose on); V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`).
+- DEPENDS ON: EXISTS-IN-TREE `data/rosters.py::_load_offices`, `::SEAT_ROW_BY_ID`, `rosters.yaml: stock_reports` (the shape); V12 B12c.13 (`larders_in_purview`'s `Larder` stamp, which B12c.32 and .33 compose on); V12 Batch B03c @51f3afe00 (`boot/realm.py`).
 - GLOSSARY: new row *larder reach* (`larder_reach`): "how a seat-holder learns what a larder under him holds: by the report sent up to his seat, or, where his seat is set so, by holding the place above it"; owner `rosters.yaml: larder_reaches`.
 - COST and TIER: small build; `sonnet`, `high`.
 - LANDS IT: B12c's producer; `Item: B12c.30`, `[skip ci]`.
@@ -288,9 +288,9 @@ Reconciled: 2026-11-12, A-115/A-116 lane: B12c.30 was BLOCKED (SE design: which 
 ## Batch B24a-sc-outside-the-room · lane SC · wave W15 · step S15 · HASH MOVER, one re-pin
 INVOCATION: /methodology-execute Batch B24a-sc-outside-the-room
 IN-FLIGHT ROW: registers/handoffs/HANDOFF_SC.md, Open table
-GATE: Batch B21c-fa-seats @ce4117176cb7b66911af10aab921cd9b9f71d671
-GATE: Batch B24p-sc-proceeding @ba108d1
-GATE: Batch B24-sc-hearing @d04348d6e
+GATE: Batch B21c-fa-seats @441d779c8
+GATE: Batch B24p-sc-proceeding @5497f488b
+GATE: Batch B24-sc-hearing @fdfd350b6
 GATE: Batch B01a-attributes-generated @cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py social`: the plea's dominance test and every even-match reading this batch takes are read as a curve over generated pairs, never one even-matchup number; `valoria_master_workplan_v12.md` §3.B, "generated attributes, and curves not centres")
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
 REQUIREMENT: none of its own — carried v11 positions (CR-58 to CR-64: "R R-04 (contributor)"; CR-63 also R-05); the close re-reads R-04.c3 (`python -m engine.season.harness.headless --world hearing --seed 0 --auto` twice → one content hash) and R-04.a's `determine`, `convene` lines of the `BUILT OUT` block, and records them; no `status:` is edited (A-114). B27 follows this batch (`05_SC_arrangement_rows_that_bind` edit 5 gates on its close).

@@ -22,17 +22,17 @@ GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
 GATE: Batch B09-memory @2e95f6736718140bb817f325ec3ae5c2b90e5a23
 GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640
-GATE: Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc
+GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B11F1-flow-se
 GATE: Batch B11F2-flow-in
 GATE: Batch B12c-material-verbs-and-valley
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
+GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B22-mb-armies
 GATE: Batch B23-land
 GATE: Batch B27-sc-proceedings
 GATE: Batch B28-social-verbs
 GATE: Batch B32-inst-kit
-GATE: Batch B34-go-surface @3d9f96ec3581dd042899b1f9d9586481608a970a
+GATE: Batch B34-go-surface @dd2333bd8
 GATE: Batch B36-wr-story-instruments
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
 REQUIREMENT: re-read R-05 (`riot`, if `U5d_SE_cohort_heavy_moves_and_caste`'s row lands in the second half) → `built out n of n` at 69 (`IS_A_NINE_part2.md` §12.2, row B38); `NULL SCENES` asserted 0 (clause C9 of `30_WR_E`, the second half; `IS-A-07`'s line); no `status:` edited (A-114). Otherwise none of the nine: the batch serves A-80 to A-91 (momentum and entrenchment, no still scene, regimes and their opinions, the pull of one's own, the houses' cores and the cast on the opinion axes) and A-24, A-32, A-33, A-46, A-64 (`IS_A_NINE_part2.md` §12, M5)
@@ -251,7 +251,7 @@ Items B38.19 to B38.25 are in this part's continuation file. The second half (fr
 - FALSIFIER and CONTROL: "The build hash moving with `seed_holders=False`: the switch is not a control." Control: `build_realm(0, seed_holders=False).content_hash()` equal to `build_realm(0)` on B38.03's tree, both read in this run.
 - GATE: `python -m pytest engine/season/tests/test_held_by.py -q` → pass; on `build_realm(s)`, s = 0, 1, 2: "the share of persons holding a `held_by` claim at build, by seed, is above 5 % (expected: every person under a held seat)" — H-195's own trigger, printed per seed; the build hash (`HASH READING`) at seed 0 → moved (declared).
 - HASH MOVERS: "A build-hash mover (a ledger is state)": every build and season hash. Declared; B38's one re-pin at B38.99.
-- DEPENDS ON: EXISTS-IN-TREE `state/gate.py::purview_reaches`, `queries/world_q.py::governing_hold`, `queries/person_q.py::known_persons`; V12 Batch B03c-boot @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`); V12 Batch B21-fa-governance and B23-land (the seats and holds the seeding reads; `06_FA_seat_terms_and_turnover`, `06_FA_seat_terms_by_body_B`, `06_FA_war_lives_in_seats_B`).
+- DEPENDS ON: EXISTS-IN-TREE `state/gate.py::purview_reaches`, `queries/world_q.py::governing_hold`, `queries/person_q.py::known_persons`; V12 Batch B03c-boot @51f3afe00 (`boot/realm.py`); V12 Batch B21-fa-governance and B23-land (the seats and holds the seeding reads; `06_FA_seat_terms_and_turnover`, `06_FA_seat_terms_by_body_B`, `06_FA_war_lives_in_seats_B`).
 - GLOSSARY: *believed holder* — row added if absent: "the person someone believes holds a seat or a rung, from his own newest `held_by` claim; it can be stale"; owner `person_q.believed_holder`.
 - NAMES: `harness/populated.py::build_realm` → `boot/realm.py::build_realm` (B03c); `(when, round)` → `(when, lap)` (B04, PCR-4).
 - COST and TIER: small build; `sonnet`, `high`.

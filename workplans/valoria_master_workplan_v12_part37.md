@@ -20,11 +20,11 @@ GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
 GATE: Batch B12c-material-verbs-and-valley
-GATE: Batch B17-mb-scale @5377bd99c0ab3823d2ed9870bddf6f3e37999c0e
+GATE: Batch B17-mb-scale @8a1c6eab3
 GATE: Batch B19-mb-field-calibration
 GATE: Batch B20-mb-orders
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
-GATE: Batch B21b-fa-war @03b3fd6e1
+GATE: Batch B21-fa-governance @52f923a4a
+GATE: Batch B21b-fa-war @fa040e476
 GATE: Batch B22-mb-armies
 GATE: Batch B26-fi-inquiry
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
@@ -72,11 +72,11 @@ EST: 10.5 h [estimate: `V12_STRUCTURE.md` §2.4's formula over this block's 20 p
 | B23.09 | which end state passes the land; the order of the `Won` fold; one end state per battle | AGG "Exact edits", "Tests" | BUILD | EQUAL | B23.04 |
 | B23.10 | who defends reads leave; the covenant arm and the seized-town `raze` gates | RES-V §2 edit 1 (the leave arm), §2 and §3 gates | BUILD | EQUAL | B23.05, B23.04 |
 | B23.11 | the field's rulings placed on their lines | UMR §2 | POINTER | — | B23.09 |
-| B23.12 | the acts that give a march its occasion | `IS-B3-FA-04` (A-74, A-103) | BUILD | EQUAL at control (MOVER if a claim is held, `UNDECIDED` 5) | B23.02; Batch B21b @03b3fd6e1 (B21b.13) |
+| B23.12 | the acts that give a march its occasion | `IS-B3-FA-04` (A-74, A-103) | BUILD | EQUAL at control (MOVER if a claim is held, `UNDECIDED` 5) | B23.02; Batch B21b @fa040e476 (B21b.13) |
 | B23.13 | `marshal` forms on a front | BIND-E commit E1 | BUILD | MOVER(behaviour) | Batch B22 |
 | B23.14 | `surrender` forms on a besieged place and is drawn; it leaves `contest_owed` | BIND-E commit E2; B07's `contest_owed` rule | BUILD | MOVER(behaviour) | B23.13; Batch B21 (`_provisional_term`) |
 | B23.15 | the two war seats' acts leave the withheld list | BIND-E commit E3 | POINTER | — | Batch B22 (B22.34) |
-| B23.16 | a treaty binds its signer; a successor re-seals | A2-23 (intake `:292`) | BUILD | EQUAL | Batch B21b @03b3fd6e1 (B21b.14) |
+| B23.16 | a treaty binds its signer; a successor re-seals | A2-23 (intake `:292`) | BUILD | EQUAL | Batch B21b @fa040e476 (B21b.14) |
 | B23.17 | `give` of a place a person holds forms | H-229 (intake `:293`) | BUILD | MOVER(behaviour) | B23.02 |
 | B23.18 | the loser's grudge names the victor | H-342 (intake `:525`) | BUILD | MOVER(behaviour) | B23.09 |
 | B23.R1 | the integrated reading of the mass battle, after B23 | `IS-MB-05` | READING | — | B23.18 |
@@ -85,7 +85,7 @@ EST: 10.5 h [estimate: `V12_STRUCTURE.md` §2.4's formula over this block's 20 p
 Not in this batch, and where each is: WAR-B edits 1–3 (B21), edit 5 (B21b.11); WAR-B edit 7 (a) and (b) and RES-V §2 edit 4 (follow-ons, unbuilt: `UNDECIDED` 7); RES-V §2 edits 1–3's first build and §3's `may_ruin` (B22.29, B22.30); MAT-D §2–§5 and §6's Record half (B26); the `Drawn` end state and its re-homing (B17, `04_MB_headcount_grade_and_scale`); AGG §3's rescuer row ("unreachable until allied relief exists, and nothing is built for it here"); D6's era level (B38: `30_WR_A_the_era_is_a_named_period`, "the level reads nothing until it lands"); `seize` leaving `contest_owed` (B26, MAT-D §6's Record row declares `contests: "a task"`).
 
 ### B23.19 — the spine's situations and the realm as rows of the scenario registry · `IS-B3-FA-01` (was `B21.76`) · BUILD · HASH EQUAL
-- SOURCE: IS-B3 `IS-B3-FA-01` (`:95-104`), §3.2 "One ordering point" ("If B21 merges first, `IS-B3-FA-01` lands as the first item of B23 instead"); `IS-B2-CORE-01`, `IS-B2-CORE-02` (B11); `IS-B3-GO-01` (B11; part 2 §6); B21's UNDECIDED (U6) (`FORK:8aa171f30:workplans/valoria_master_workplan_v12_part15.md`). Written as `B21.76`; its `STOPS IF` held at B21's close (B21.99's commit body: `engine/season/harness/scenarios.py` absent, B11 not landed), so it is this batch's first item.
+- SOURCE: IS-B3 `IS-B3-FA-01` (`:95-104`), §3.2 "One ordering point" ("If B21 merges first, `IS-B3-FA-01` lands as the first item of B23 instead"); `IS-B2-CORE-01`, `IS-B2-CORE-02` (B11); `IS-B3-GO-01` (B11; part 2 §6); B21's UNDECIDED (U6) (`FORK:52f923a4a:workplans/valoria_master_workplan_v12_part15.md`). Written as `B21.76`; its `STOPS IF` held at B21's close (B21.99's commit body: `engine/season/harness/scenarios.py` absent, B11 not landed), so it is this batch's first item.
 - ADVANCES: FA standalone S2, S4, S5, S6; R-04.
 - STOPS IF: `git merge-base --is-ancestor <B11's closing sha> HEAD` fails at the item's turn, or `engine/season/harness/scenarios.py::SCENARIOS` is absent from the tree: the item is `STOPPED` (the head's `STOPS IF` rule). `governance_spine play` runs either way.
 - INSTRUCTION: "(1) In `engine/season/harness/scenarios.py::SCENARIOS` (`IS-B2-CORE-01`) register five rows: `spine.vacancy`, `spine.order`, `spine.succession`, `spine.recall`, each with `build = lambda seed: governance_spine.situated(seed, <name>)`, a new function that calls `governance_spine.build(seed)` and then `situation(w, <name>, player)`, so the acts that make the situation are folded inside the builder and a situation the fold refuses stops the build with the refusing Event …; `verbs = None`; `seat` as each proposal names its player (the Duke of chain `a` for `vacancy`, the Count of chain `a` for `recall`, the row's declared default for `order` and `succession`); `role = None` (governance is the loop's own verbs, A-10). And `realm`: `build = populated.build_realm`, `seat` the caller's `--person` (none: unseated), `ending = scenarios.season_ending` (`IS-B2-CORE-02`), `unreached` empty. **`realm` is registered here, once** … (2) `governance_spine.play` keeps its command line and calls `scenarios.run` (`IS-B2-CORE-01` (4)); its own season loop is deleted. Its three endings move, unchanged in what they read, into one reader `governance_spine.ending(...) -> Optional[str]`, in the registry's form. (3) The names it returns and their `kinds` (`IS-B3-GO-01`), from the seated person's side: `unseated` (`w.seat_holds(seat)` is empty), `lost`; `conferred` (`vacancy`: a `hold` on the vacated seat was opened by an act whose actor is the seat, read through `state/attribution.py::actor_of`), `won`; `succeeded` (`succession`: the seat's live `hold` is his), `won`; `withstood` (`order`, `recall`: at the season count he holds his seat and the log holds a `revoke` attempt on him that did not carry), `won`; `time` (the season count otherwise), `drawn`. `realm`'s endings and kinds are `season_ending`'s (`IS-B2-CORE-02`, amended by `IS-B3-GO-02`), and `play ... --world realm` prints `loop_closed` after the run (a print, not an ending). (4) `unreached` (`IS-B3-GO-01`): at landing, read the per-role entry counts `run` returns for each spine row at seeds 0, 1, 2 over three seasons and declare exactly the roles that read 0 at all three" — at two seasons (three in IS-B3; A-114).

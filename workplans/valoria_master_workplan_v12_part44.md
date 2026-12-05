@@ -2,7 +2,7 @@
 
 ## Status: RATIFIED, ED-IN-0362 (the last body part of workplan v12, drafted under `master/workplan_v12/`; adopted 2026-11-15 as the one active plan; resolves nothing at runtime, CLAUDE.md §0.05; not canon)
 
-## Written against: the working tree at `f4eb906` (branch `ccr-62958c70-0kjhsw`, read 2026-11-13, a shallow clone); author lane A44 of `master/workplan_v12/V12_STRUCTURE_part2.md` §4.2 (second pass), one round. Input: `valoria_master_workplan_v12_part2.md` §4, "The settings at control" (105 rows, and rows 106 to 108 added 2026-11-14 for Batch B24p-sc-proceeding @ba108d1), each row's `DIALS AT CONTROL` line and the item that ships the setting, opened in its part, and the source the item cites. Every item is written against the tree as B00 to B41 will leave it; a symbol that does not exist at `f4eb906` names the batch and item that make it.
+## Written against: the working tree at `f4eb906` (branch `ccr-62958c70-0kjhsw`, read 2026-11-13, a shallow clone); author lane A44 of `master/workplan_v12/V12_STRUCTURE_part2.md` §4.2 (second pass), one round. Input: `valoria_master_workplan_v12_part2.md` §4, "The settings at control" (105 rows, and rows 106 to 108 added 2026-11-14 for Batch B24p-sc-proceeding @5497f488b), each row's `DIALS AT CONTROL` line and the item that ships the setting, opened in its part, and the source the item cites. Every item is written against the tree as B00 to B41 will leave it; a symbol that does not exist at `f4eb906` names the batch and item that make it.
 
 **What this part holds.** Two batches of the IN lane, the plan's last two. **`B98-dials`** (W23, S23): one position per setting that an earlier batch shipped at its control value and did not set itself (D-22; `valoria_master_workplan_v12.md` §6), in the order of part 2 §4's table (the order the mechanisms landed), with the few moves the dependencies force (UNDECIDED U2). A TARGETED row is a flip item: the owner's file and symbol, the control value and the new value, the source's reading rule (a sweep run as a probe where the source gives one), the control arm, the revert and a gate read on a command. A BLOCKED row is a short item that flips nothing and records why, who must supply the target and what B99 quotes. An IN-BATCH row is a flip item that runs only if its owner batch's close did not set it. Since the decision pass of lanes D1 to D3 (U10, U11), every design-blocked row the ladder could answer is a flip item: by script over the position table (2026-11-13), 67 of the 86 positions are flips (B98.31, B98.66 and B98.67 each keep a row BLOCKED inside) and 19 are BLOCKED (content 8, carrier 4, A-114 3, CR-103 1, design 3: B98.26 for Jordan's ruling, B98.37, B98.41). Then `## Readings`, `B98.99` (the one re-pin) and the boundary row. **`B99-nine-retake`** (W24, S24): `IS-A-13`, the one longer re-take of all nine on B98's closing tree, the only item of the plan that may edit a row's `status:`; `B99.99` (an EQUAL close) and the boundary row. Files: this file (the head of B98, its position table, `B98.01` to `B98.22`) → `valoria_master_workplan_v12_part44_cont.md` (`B98.23` to `B98.60`) → `valoria_master_workplan_v12_part44_cont2.md` (`B98.61` to `B98.87`, `## Readings`, `B98.99`, the boundary row, SERIAL EDGES and FILE CENSUS) → `valoria_master_workplan_v12_part44_cont3.md` (B99).
 
@@ -19,9 +19,9 @@ GATE: Batch B00-ids @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01a-attributes-generated @cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: every flip whose target reading is a contest between persons is read as a curve over generated pairs with `harness/pairs.py`, never one even-matchup number; `valoria_master_workplan_v12.md` §3.B, "generated attributes, and curves not centres")
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
-GATE: Batch B03-hygiene @61b37b8dc8a68a5434d423f0ed0695102e89fc9f
-GATE: Batch B03g-go-early-landings @048724cd545117255e71d04a583d99c6cb5fe3a9
-GATE: Batch B03c-boot @544cf5719c620331b70aeda93c1672977b44e9ef
+GATE: Batch B03-hygiene @a2ca6df04
+GATE: Batch B03g-go-early-landings @51f3afe00
+GATE: Batch B03c-boot @51f3afe00
 GATE: Batch B16L-mb-words @ae7955b7ad09ccd08df79409bed53ac0cfafc05e
 GATE: Batch B03a-prose @ae7955b7ad09ccd08df79409bed53ac0cfafc05e
 GATE: Batch B13-pc-package @acab52098d2a8ae6b145d84331e152a1cfd59daf
@@ -30,33 +30,33 @@ GATE: Batch B04-capability-home @74910ca78a3ed2afb8898679a8142031c974223b
 GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B06-keyed-draw @bcbe3ed5e595ff465e12dbe246c29f1216d14f3a
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
-GATE: Batch B08-scene-order @3cf56673c
+GATE: Batch B08-scene-order @842026ea3
 GATE: Batch B09-memory @2e95f6736718140bb817f325ec3ae5c2b90e5a23
 GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640
 GATE: Batch BA1-cast-content @ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45
-GATE: Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc
+GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B11F1-flow-se
 GATE: Batch B11F2-flow-in
-GATE: Batch B12a-world-motion-and-ground @ee641cbdd
-GATE: Batch B12b-weather-arcs-population @c5ccedcef5d39e5409998e2187dedfe1dab02865
+GATE: Batch B12a-world-motion-and-ground @602d737a2
+GATE: Batch B12b-weather-arcs-population @19ba197c9
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B14-pc-outcome @9f260ef5b6bd5cb98d4b996f66e93c5d386e18fa
-GATE: Batch B15-pc-calibration @3a1f7fdbdf5d2b893e9327f3c3b6c905b2edfe64
+GATE: Batch B15-pc-calibration @9be2363f6
 GATE: Batch B16-pc-round @96f90bbc8
-GATE: Batch B17-mb-scale @5377bd99c0ab3823d2ed9870bddf6f3e37999c0e
-GATE: Batch B18-pc-content @518528882 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
-GATE: Batch B19a-mb-contact-instrument @32b6dd0ea
+GATE: Batch B17-mb-scale @8a1c6eab3
+GATE: Batch B18-pc-content @5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
+GATE: Batch B19a-mb-contact-instrument @28044a573
 GATE: Batch B19-mb-field-calibration
 GATE: Batch B20-mb-orders
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
-GATE: Batch B21b-fa-war @03b3fd6e1
-GATE: Batch B21c-fa-seats @ce4117176cb7b66911af10aab921cd9b9f71d671
-GATE: Batch B21d-fa-arc @5d176712909d7d0abafdc6a9c1924ab3fa536034
+GATE: Batch B21-fa-governance @52f923a4a
+GATE: Batch B21b-fa-war @fa040e476
+GATE: Batch B21c-fa-seats @441d779c8
+GATE: Batch B21d-fa-arc @ad84aab31
 GATE: Batch B21s-strife-supply
 GATE: Batch B22-mb-armies
 GATE: Batch B23-land
-GATE: Batch B24p-sc-proceeding @ba108d1
-GATE: Batch B24-sc-hearing @d04348d6e
+GATE: Batch B24p-sc-proceeding @5497f488b
+GATE: Batch B24-sc-hearing @fdfd350b6
 GATE: Batch B24a-sc-outside-the-room
 GATE: Batch B25-fi-questioning
 GATE: Batch B26-fi-inquiry
@@ -67,7 +67,7 @@ GATE: Batch B30-mb-nested
 GATE: Batch B31-mb-loadout-economy
 GATE: Batch B32-inst-kit
 GATE: Batch B33-inst-economy-hands
-GATE: Batch B34-go-surface @3d9f96ec3581dd042899b1f9d9586481608a970a
+GATE: Batch B34-go-surface @dd2333bd8
 GATE: Batch B35-wr-thread
 GATE: Batch B36-wr-story-instruments
 GATE: Batch B37-happenings
@@ -117,7 +117,7 @@ C(B98-dials): this batch's entries; the plan's head parts (`valoria_master_workp
 PARALLEL: S23, alone in the plan (`V12_STRUCTURE.md` §2.3). No sibling; no merge position.
 BACKGROUND RUN: each probe over many fights or seeds (rows 4, 32, 47, 55, 61: 200 to 6,000 fights; rows 30, 96: 200 planted seeds or eight draw seeds; row 66: 50 planted seeds; row 81: B31.11's 200-seed field and gate 3 at n 200 per `ob`; row 102: PG-5 (d) over seeds 0–19 from the cache) is sized on two small runs at the batch's open, launched in the background (`exec python -u … > log 2>&1`, the skill's "Running a slow instrument"), and read at its item's gate; each item's commit body records the wall time and worker count. No run passes two seasons.
 COST: calibration (one value per commit, read against its target); producer `valoria-author` on `sonnet`, `high`; the probe asserts each numeric target and `opus` reads, before the commit, only a target with no numeric bar (U8); BLOCKED positions are reading on `sonnet`, `low`.
-EST: 40.1 h [estimate: `valoria_master_workplan_v12.md` §5's formula over 89 positions (87, B98.87, Batch B24p-sc-proceeding @ba108d1, and B98.90, Batch B24-sc-hearing): 0.4 h × 89 + 2.5 h for the close + 2 h for the probes; the structure's 8 h predates the member list]
+EST: 40.1 h [estimate: `valoria_master_workplan_v12.md` §5's formula over 89 positions (87, B98.87, Batch B24p-sc-proceeding @5497f488b, and B98.90, Batch B24-sc-hearing): 0.4 h × 89 + 2.5 h for the close + 2 h for the probes; the structure's 8 h predates the member list]
 
 The position table, in landing order (the handles follow part 2 §4's rows, UNDECIDED U1; landing order is the table's except B98.76 before B98.75, U2). Every flip also gates on the last committed flip before it (the control arm's chain); that edge is not repeated per row. The SERIAL EDGES and FILE CENSUS lines are at the batch's end, in `valoria_master_workplan_v12_part44_cont2.md` (E-11).
 
@@ -149,11 +149,11 @@ The position table, in landing order (the handles follow part 2 §4's rows, UNDE
 | B98.24 | endings are reached by a draw: its two rows swept on the planted world | row 30; B12a.12; `09_WR_B_draws_not_thresholds` edit 3, gate (3) | BUILD (flip) | EQUAL | Batch B12a; Batch B05 |
 | B98.25 | arriving teaches the traveller the place | row 31; B12a.16; `07_SE_kernel_repairs` D | BUILD (flip) | MOVER(behaviour) | Batch B12a |
 | B98.26 | `APPROACH_SIGMA_K` stays 0: a ruling on the coefficient is owed | row 32; B16.08; PB §7 step 3c, §11 | RETIRED (B16.08 was not built, the menu was ruled not shipped: no coefficient exists, `engine/season/hole_register.yaml` H-580) | EQUAL | Batch B16 |
-| B98.27 | a journey is priced by its route | row 33; B12b.02, B12b.04; CP-T10-01 | BUILD (flip) | MOVER(behaviour) | Batch B12b @c5ccedcef5d39e5409998e2187dedfe1dab02865 |
-| B98.28 | a world is made with one tension drawn | row 34; B12b.45, B12b.46; CL-EVENTS (3), (4) | BUILD (flip) | MOVER(behaviour, the build) | Batch B12b @c5ccedcef5d39e5409998e2187dedfe1dab02865 |
-| B98.29 | the year's spell is drawn | row 35; B12b.03; `09_WR_B_weather_with_memory_and_the_year` edit 1, gate (4), edit 2 | BUILD (flip) | MOVER(behaviour) | Batch B12b @c5ccedcef5d39e5409998e2187dedfe1dab02865 |
-| B98.30 | the season's terms stay at 1.0 | row 36; B12b.01; CP-T10-03 | BLOCKED (content: the winter values are Jordan's) | EQUAL | Batch B12b @c5ccedcef5d39e5409998e2187dedfe1dab02865 |
-| B98.31 | a hungry cohort loses per head and thins before it dies; shares and regrowth stay at control | rows 37 to 39; B12b.19, B12b.35, B12b.36, B12b.38 | BUILD (flip, row 38); row 37 BLOCKED (carrier: CP-T08-06 held); row 39 BLOCKED (A-114: target past two seasons) | MOVER(behaviour) | Batch B12b @c5ccedcef5d39e5409998e2187dedfe1dab02865 |
+| B98.27 | a journey is priced by its route | row 33; B12b.02, B12b.04; CP-T10-01 | BUILD (flip) | MOVER(behaviour) | Batch B12b @19ba197c9 |
+| B98.28 | a world is made with one tension drawn | row 34; B12b.45, B12b.46; CL-EVENTS (3), (4) | BUILD (flip) | MOVER(behaviour, the build) | Batch B12b @19ba197c9 |
+| B98.29 | the year's spell is drawn | row 35; B12b.03; `09_WR_B_weather_with_memory_and_the_year` edit 1, gate (4), edit 2 | BUILD (flip) | MOVER(behaviour) | Batch B12b @19ba197c9 |
+| B98.30 | the season's terms stay at 1.0 | row 36; B12b.01; CP-T10-03 | BLOCKED (content: the winter values are Jordan's) | EQUAL | Batch B12b @19ba197c9 |
+| B98.31 | a hungry cohort loses per head and thins before it dies; shares and regrowth stay at control | rows 37 to 39; B12b.19, B12b.35, B12b.36, B12b.38 | BUILD (flip, row 38); row 37 BLOCKED (carrier: CP-T08-06 held); row 39 BLOCKED (A-114: target past two seasons) | MOVER(behaviour) | Batch B12b @19ba197c9 |
 | B98.32 | `management_orders` stays empty | row 40; B34.10; `IS-B3-GO-07` | BLOCKED (content: CL-MGMT's list, held) | EQUAL | Batch B34 |
 | B98.33 | hands make the yield; grain spoils in store | rows 41, 42; B12c.02, B12c.03; CP-T08-01, CP-T08-03 | BUILD (flip) | MOVER(behaviour) | Batch B12c |
 | B98.34 | prices stay at par: no computed `offer` | row 43; B12c.16, B12c.17 (HELD); CP-T08-05 | BLOCKED (carrier: no computed producer of `offer`) | EQUAL | Batch B12c |
@@ -209,9 +209,9 @@ The position table, in landing order (the handles follow part 2 §4's rows, UNDE
 | B98.84 | a marriage may bear a child | row 103; B39.24, B39.26; `STORY_B` gate 2 | BUILD (flip) | MOVER(behaviour) | Batch B39; Batch B37 |
 | B98.85 | the age of majority, if B39 did not set it | row 104; B39.27, B39.28; `STORY_B` gate 4; A-15 | BUILD (flip, conditional) | MOVER(behaviour) | Batch B39 |
 | B98.86 | an empty founded place may be abandoned | row 105; B39.30; `STORY_C` gates 2, 3; A-55 | BUILD (flip) | MOVER(behaviour) | Batch B39 |
-| B98.87 | the six roles' fifty-five settings are re-read on the finished realm | row 106; B24p.23; V2 p2 §K | READING | EQUAL | Batch B24p-sc-proceeding @ba108d1 |
+| B98.87 | the six roles' fifty-five settings are re-read on the finished realm | row 106; B24p.23; V2 p2 §K | READING | EQUAL | Batch B24p-sc-proceeding @5497f488b |
 | B98.88 | a man will not do what he holds wrong, and gives way by a draw: `refusal_axis` and `scruple_temperature` leave control | no row of §4; B10.32 (the reading only); B10.22 gate 2; `U5a_CHAR_owed_amendments` §8 item 2; `16_PESSIMIST_CHAR_C` | BUILD (flip, two settings) | MOVER(behaviour) | Batch B10; Batch BA1 |
-| B98.89 | the telling ships `unshared_first` and `seen_since_move`, if the two-hop gate reads | no row of §4; B11.85 (not made); `U5c_FI_residue` §6 and §2 row 3; `08_FI_02` edits 4 and 5 | BUILD (flip, two settings, conditional) | MOVER(behaviour) | Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc |
+| B98.89 | the telling ships `unshared_first` and `seen_since_move`, if the two-hop gate reads | no row of §4; B11.85 (not made); `U5c_FI_residue` §6 and §2 row 3; `08_FI_02` edits 4 and 5 | BUILD (flip, two settings, conditional) | MOVER(behaviour) | Batch B11-fi-readers @8142371d0 |
 | B98.90 | the hearing's two settings stay at control: `fault_step`, and the hearing's decider role | B24 DIALS AT CONTROL; B24.07 (H-661..H-664 block), B24.13; H-482 | BLOCKED (design: no target reading; content: no hearing choice cell) | EQUAL | Batch B24-sc-hearing; Batch B16-pc-round (B16.09 step 6) |
 | B98.99 | re-pin and close readings | `V12_STRUCTURE_part4.md` E-1 | BUILD | MOVER (the re-pin) | B98.01 to B98.90 |
 
@@ -487,7 +487,7 @@ The position table, in landing order (the handles follow part 2 §4's rows, UNDE
 - LANDS IT: B98's producer; `Item: B98.19`, `[skip ci]`.
 
 ### B98.20 — three governance obstacle steps leave 0; the provisional term stays as B21.73 set it · rows 23 to 26; B21.09, B21.12, B21.73, B21.61, B21.69 · BUILD (flip, three settings; row 24 a POINTER) · HASH MOVER(behaviour)
-- SOURCE: part 2 §4 rows 23 to 26; `FORK:8aa171f30:workplans/valoria_master_workplan_v12_part14.md` and `FORK:8aa171f30:workplans/valoria_master_workplan_v12_part15.md` B21's `DIALS AT CONTROL` lines; rulings A-105 (Jordan: "it should be uncommon for a foreign faction seat holder in a territory, but in the event that it DOES happen … the king's appointee stays in place unless king convinced otherwise", `unified/DECISIONS_ANSWERED.md`). Decided by the ladder (lane D1): all three steps are members of the one obstacle composer (OBS), so they take B98.46's form (one step moved at a time against its control, the smallest passing value, one commit; step 4). Row 23: the sweep is its own (`unified/work/R4_READ.md:315`: "0.25 [A] sweep {0, 0.25, 0.5}"). Rows 25, 26: no sweep is stated ("proposed 2"; B21.69's test arm 1), so the sibling OBS step's `{0.5, 1.0, 2.0}` is taken (U9's precedent for `regard_step`), and A-105 is the reading (step 1: a ruling). Row 24: step 1, superseded: B21.73 sets `provisional_term` to the source's proposed 2 on C3's gate, and SYN_A names it BIND_C's one fixture (`unified/work/R4_READ.md:314`); the later "re-centring" has no stated value or reading and is not a setting at control.
+- SOURCE: part 2 §4 rows 23 to 26; `FORK:6b7abf31c:workplans/valoria_master_workplan_v12_part14.md` and `FORK:6b7abf31c:workplans/valoria_master_workplan_v12_part15.md` B21's `DIALS AT CONTROL` lines; rulings A-105 (Jordan: "it should be uncommon for a foreign faction seat holder in a territory, but in the event that it DOES happen … the king's appointee stays in place unless king convinced otherwise", `unified/DECISIONS_ANSWERED.md`). Decided by the ladder (lane D1): all three steps are members of the one obstacle composer (OBS), so they take B98.46's form (one step moved at a time against its control, the smallest passing value, one commit; step 4). Row 23: the sweep is its own (`unified/work/R4_READ.md:315`: "0.25 [A] sweep {0, 0.25, 0.5}"). Rows 25, 26: no sweep is stated ("proposed 2"; B21.69's test arm 1), so the sibling OBS step's `{0.5, 1.0, 2.0}` is taken (U9's precedent for `regard_step`), and A-105 is the reading (step 1: a ruling). Row 24: step 1, superseded: B21.73 sets `provisional_term` to the source's proposed 2 on C3's gate, and SYN_A names it BIND_C's one fixture (`unified/work/R4_READ.md:314`); the later "re-centring" has no stated value or reading and is not a setting at control.
 - SETTINGS: `engine/season/data/fixtures.py`: (23) `rank_step` 0 → the smaller of `{0.25, 0.5}` that passes `[ASSUMPTION: R4's 0.25 [A]; Jordan to correct; revert: 0]`; (25) `cross_chain_step` 0 → the smallest of `{0.5, 1.0, 2.0}` that passes `[ASSUMPTION: the sibling sweep — basis: U9; Jordan to correct; revert: 0]`; (26) `faction_power_step` 0 → the same, `[ASSUMPTION: as (25)]`; (24) `provisional_term`: no edit.
 - INSTRUCTION:
   1. Row 24: open B21.73's commit (`git log --grep='Item: B21.73'`) and record `set by B21.73 @<sha>` with `FIX(provisional_term)` (expected 2). No commit for this row.

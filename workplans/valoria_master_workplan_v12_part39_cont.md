@@ -11,8 +11,8 @@ GATE: Batch B00-ids @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
 GATE: Batch B16L-mb-words @ae7955b7ad09ccd08df79409bed53ac0cfafc05e
-GATE: Batch B17-mb-scale @5377bd99c0ab3823d2ed9870bddf6f3e37999c0e
-GATE: Batch B18-pc-content @518528882 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
+GATE: Batch B17-mb-scale @8a1c6eab3
+GATE: Batch B18-pc-content @5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
 GATE: Batch B19-mb-field-calibration
 GATE: Batch B20-mb-orders
 GATE: Batch B22-mb-armies
@@ -333,7 +333,7 @@ Not in this batch, and where each is: `04_MB_unit_loadout_and_weapon_in_hand_B` 
 - FALSIFIER and CONTROL: "A function returning one number for an army's strength." Control: no resolution caller (`git grep -n "readout(" modules/mass_battle` → the definition and tests only).
 - GATE: `python -m pytest tests/valoria/test_mass_battle_order_of_battle.py -q` → pass; digests equal.
 - HASH MOVERS: none ("no caller in resolution").
-- DEPENDS ON: V12 B31.14, B31.03 (carry factors), B31.04 (pace); V12 Batch B19a @32b6dd0ea (`contact_table.py::felling_chance`, `mb_contact.json`; at `systems/mass_battle/sim/` until B19.10 moves it to `modules/mass_battle/core/`); V12 Batch B17 (`table.py`).
+- DEPENDS ON: V12 B31.14, B31.03 (carry factors), B31.04 (pace); V12 Batch B19a @28044a573 (`contact_table.py::felling_chance`, `mb_contact.json`; at `systems/mass_battle/sim/` until B19.10 moves it to `modules/mass_battle/core/`); V12 Batch B17 (`table.py`).
 - GLOSSARY: *felling chance* (row exists, MBA §8.3): unchanged.
 - COST and TIER: edit; `sonnet`, `high`.
 - LANDS IT: B31's producer; `Item: B31.15`, `[skip ci]`.

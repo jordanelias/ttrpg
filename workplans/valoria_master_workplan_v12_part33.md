@@ -23,11 +23,11 @@ GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
 GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640
 GATE: Batch B12c-material-verbs-and-valley
-GATE: Batch B17-mb-scale @5377bd99c0ab3823d2ed9870bddf6f3e37999c0e
+GATE: Batch B17-mb-scale @8a1c6eab3
 GATE: Batch B19-mb-field-calibration
 GATE: Batch B20-mb-orders
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
-GATE: Batch B21b-fa-war @03b3fd6e1
+GATE: Batch B21-fa-governance @52f923a4a
+GATE: Batch B21b-fa-war @fa040e476
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
 REQUIREMENT: R-04.c1 (`train`); `BUILT OUT`: `train`, `recruit`, `discharge_troops`, `form_unit`, `assign_troops`, `disband_unit`, `order_unit`, `raze`, and `march` with posture `besiege` (`IS-MB-02`, read through `IS-A-09`); `ENGINES`: `mass_battle.army` and `mass_battle.army_order` → each built out; both `ENGINES` rows above 0 (IS-A §12.2 row B22). Milestones: M3 (every verb), M4 (every scale).
 BATCH GATE (read once, on the closing tree; every seeded command under `PYTHONHASHSEED=0`; two seasons at most, A-114):
@@ -536,7 +536,7 @@ EST: 6 h [estimate: the structure's §2.4 formula; nothing timed]
 - FALSIFIER and CONTROL: a `barracks` minted under `uniform`; a second Site minted where a venue already names one. Control: `uniform` reproduces the shipped hashes.
 - GATE: `python -m pytest engine/season/tests/test_standing_ration.py engine/season/tests/test_endowment.py -q` → green; under `ground`, `armyrecord.options` on that realm offers a trained kind beside levy (`U5b_MB_residue` §3's gate), quoted in the commit body.
 - HASH MOVERS: none at `endowment_mode: uniform` ("Movers. Declared, at SE's landing": the `ground` flip is `07_SE_ground_and_granaries`', not this batch's).
-- DEPENDS ON: V12 B22.16; V12 `07_SE_ground_and_granaries` (Batch B12c: `endowment_mode`, `site_endowment` and its loader); V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`); EXISTS-IN-TREE `engine/season/queries/world_q.py::training_sites`, `engine/season/npcs.yaml` venue `b_s_014_barracks` (`:114`).
+- DEPENDS ON: V12 B22.16; V12 `07_SE_ground_and_granaries` (Batch B12c: `endowment_mode`, `site_endowment` and its loader); V12 Batch B03c @51f3afe00 (`boot/realm.py`); EXISTS-IN-TREE `engine/season/queries/world_q.py::training_sites`, `engine/season/npcs.yaml` venue `b_s_014_barracks` (`:114`).
 - GLOSSARY: none.
 - NAMES: `harness/populated.py::build_realm` → `boot/realm.py` (B03c).
 - COST and TIER: small build (data); `sonnet`, `high`. The two-row table is authored content listed in the PR body.
@@ -683,7 +683,7 @@ EST: 6 h [estimate: the structure's §2.4 formula; nothing timed]
 - FALSIFIER and CONTROL: an army Record at `off`. Control: `armies_at_build: off`: realm hash at seed 0, one season, equal to B22.20's recorded reading (`reading @<sha>`; B22.21 and B22.22 are EQUAL, P17 (3)).
 - GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_vm_mil_c_muster.py -q` → green; and the source's arm, moved here: `aperture 2 s`, s = 0 to 2, `armies_at_build: empty` → `army.recruited` emitted by an act that passed through DELIBERATE (the act store names a chooser lap, not a hand-built id) at every seed; `recruit`'s refusals on `room` not repeated by the same actor the next season. (Source "chooser round" → "chooser lap", A-101.)
 - HASH MOVERS: none at `off`.
-- DEPENDS ON: V12 B22.22; V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`); V12 Batch B21 (`may_wage`); EXISTS-IN-TREE `engine/season/data/fixtures.py: withheld_verbs` (shipped `("destroy_record", *ARMY_VERBS, "marshal", "surrender")`, H-156), `engine/season/harness/army_presets.py::install`.
+- DEPENDS ON: V12 B22.22; V12 Batch B03c @51f3afe00 (`boot/realm.py`); V12 Batch B21 (`may_wage`); EXISTS-IN-TREE `engine/season/data/fixtures.py: withheld_verbs` (shipped `("destroy_record", *ARMY_VERBS, "marshal", "surrender")`, H-156), `engine/season/harness/army_presets.py::install`.
 - GLOSSARY: none.
 - NAMES: `harness/populated.py` → `boot/realm.py` (B03c).
 - COST and TIER: small build; `sonnet`, `high`.

@@ -24,14 +24,14 @@ GATE: Batch B04-capability-home @74910ca78a3ed2afb8898679a8142031c974223b
 GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
 GATE: Batch B12c-material-verbs-and-valley
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
-GATE: Batch B24-sc-hearing @d04348d6e
+GATE: Batch B21-fa-governance @52f923a4a
+GATE: Batch B24-sc-hearing @fdfd350b6
 GATE: Batch B25-fi-questioning
 GATE: Batch B26-fi-inquiry
 GATE: Batch B27-sc-proceedings
 GATE: Batch B28-social-verbs
 GATE: Batch B32-inst-kit
-GATE: Batch B21d-fa-arc @5d176712909d7d0abafdc6a9c1924ab3fa536034
+GATE: Batch B21d-fa-arc @ad84aab31
 GATE: Batch B21s-strife-supply
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
 REQUIREMENT: none — A-12, A-13, A-14 (`V12_STRUCTURE.md` §2.2's B33 row): the seat facts and the economy of the institutions kit (upkeep by grade, the hands an order passes, the audit at a term's end, the debt, the obligation that moves odds, the Church's sentence by other people's answers). No conjunct of R-01 to R-09 is moved; the close re-reads the nine and prints their held counts (`IS-A-12`).
@@ -308,7 +308,7 @@ Not in this batch, and where each is: `BYZ_A`, `BYZ_E`, `COL_A`, `PAP_A`, `PAP_B
 - FALSIFIER and CONTROL: the control arm's hash moves (the centre leaked into `foreign=False`). Control: gate 1, "`build_realm(0, foreign=False)`: `content_hash` unchanged".
 - GATE: `python -m pytest engine/season/tests/test_inst_byz_d.py -q` → pass; `python tools/validate_ed_citations.py` → exit 0 (the registry row cites nothing new); the foreign-arm build hash (`HASH READING`) at seed 0 → moved, recorded for B33.99.
 - HASH MOVERS: "the foreign-arm build hash" (BYZ_D "Cost class"): one Person, one Rung. Declared; B33.99.
-- DEPENDS ON: EXISTS-IN-TREE `S/rosters.yaml: foreign_cast.by_faction."Altonia"` (`territory: {code: "ALT"}`, `settlement: {code: "ALT-1"}`), `faction_leaders`, `S/data/rosters.py::FOREIGN_CAST`, `references/npc_registry.yaml` (last row NPC-090); V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`); V12 B33.08.
+- DEPENDS ON: EXISTS-IN-TREE `S/rosters.yaml: foreign_cast.by_faction."Altonia"` (`territory: {code: "ALT"}`, `settlement: {code: "ALT-1"}`), `faction_leaders`, `S/data/rosters.py::FOREIGN_CAST`, `references/npc_registry.yaml` (last row NPC-090); V12 Batch B03c @51f3afe00 (`boot/realm.py`); V12 B33.08.
 - GLOSSARY: none (`[PLACEHOLDER]` posts are not words; the place has a code and no name, as the `foreign_cast` note states).
 - NAMES: `harness/populated.py::build_realm` → `S/boot/realm.py::build_realm` (§5.10, B03c).
 - IDS: NPC 1 (UNDECIDED 3).

@@ -104,7 +104,7 @@ The batch block's head (the GATE lines, BATCH GATE, RE-PIN, IDS, UNDECIDED U1 to
 - COST and TIER: calibration; `sonnet`, high; `opus` reads (a) and (b) (U8). LANDS IT: B98's producer; `Item: B98.31`, `[skip ci]`.
 
 ### B98.32 — `management_orders` stays empty · row 40; B34.10; `IS-B3-GO-07` · BLOCKED (content: CL-MGMT's list, held) · HASH EQUAL
-- SOURCE: part 2 §4 row 40; B34's `DIALS AT CONTROL` line (part 25_cont, expunged at `3d9f96ec3`): "set by: none in v12 (the list is CL-MGMT's content, held …); target: none stated (A-104 names examples, not a list)"; part 2 §8 (CL-MGMT held).
+- SOURCE: part 2 §4 row 40; B34's `DIALS AT CONTROL` line (part 25_cont, expunged at `dd2333bd8`): "set by: none in v12 (the list is CL-MGMT's content, held …); target: none stated (A-104 names examples, not a list)"; part 2 §8 (CL-MGMT held).
 - SETTING: `engine/season/rosters.yaml` (`management_orders`) = `[]` (B34.10).
 - INSTRUCTION: none. OWNER: Jordan's list, through CL-MGMT when its trigger fires (part 2 §8); listed in the PR body.
 - GATE: `ROW(engine/season/rosters.yaml, management_orders)` on the closing tree → `[]` (R2). B99 QUOTES: no management order is offered; R-04's management conjunct reads at this.
@@ -194,7 +194,7 @@ The batch block's head (the GATE lines, BATCH GATE, RE-PIN, IDS, UNDECIDED U1 to
 - COST and TIER: calibration; `sonnet`, high; `opus` reads (a) and (b) (U8). LANDS IT: B98's producer; `Item: B98.40`, `[skip ci]` (if it runs).
 
 ### B98.41 — an elected seat keeps its conferral fallback · row 50; B21c.03; CR-35 (8); H-80 · BLOCKED (design: no computed route; H-80) · HASH EQUAL
-- SOURCE: part 2 §4 row 50; part 25's `DIALS AT CONTROL` line (part 25, expunged at `ce4117176cb7b66911af10aab921cd9b9f71d671`; B21c.03 stopped, `Item: B21c.03` at `f5eabee`): "`FILLED_BY["elected"]` keeps `CONFERRAL` if B21c.03 STOPS …; target: 'the elected narrowing waits until an election executes' (CR-35 (8)), which H-80 keeps unreachable".
+- SOURCE: part 2 §4 row 50; part 25's `DIALS AT CONTROL` line (part 25, expunged at `441d779c8`; B21c.03 stopped, `Item: B21c.03` at `f5eabee`): "`FILLED_BY["elected"]` keeps `CONFERRAL` if B21c.03 STOPS …; target: 'the elected narrowing waits until an election executes' (CR-35 (8)), which H-80 keeps unreachable".
 - SETTING: `FILLED_BY["elected"]` (B21c.03's owner), only if B21c.03 stopped.
 - INSTRUCTION: read B21c.03's commit or its STOPPED record: if it did not stop, this position records "not a member" and closes; else flip nothing.
 - OWNER OF THE TARGET: an election that executes in computed play (H-80).
