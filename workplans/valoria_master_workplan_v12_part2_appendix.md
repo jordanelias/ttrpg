@@ -17,7 +17,7 @@
 | 9 | `tests_tbl.py` | U3 §6.1 and §6.2 matched to items; NEW test files and their creators (`tests.json`) |
 | 10 | `t6.py` | the §6 tables |
 | 11 | `xref.py` | cited handles that exist in no position table; `STOPS IF` and `gates on` cells naming a later batch (§2, §11) |
-| 12 | `ids.py` | the id and row blocks, with the control that reproduces `valoria_master_workplan_v12.md` §12 (§9) |
+| 12 | `ids.py` | the id and row blocks, with the control that reproduces `valoria_master_workplan_v13.md` §12 (§9) |
 | 13 | `req.py` | the requirement map and the milestones (§10) |
 | 14 | `held_extract.py` | the intake's held entries and the trigger lines of their carry-forward blocks (§8, hand-read after) |
 | 15 | `dials.py` | the dump of every block-level `DIALS AT CONTROL` line (§4, hand-made from it) |
@@ -708,14 +708,14 @@ for x in out: print('  ', x)
 ## `ids.py`
 
 ```python
-"""Table 9: id and row blocks. Reproduces valoria_master_workplan_v12.md §12's table from its own declared counts and readings
+"""Table 9: id and row blocks. Reproduces valoria_master_workplan_v13.md §12's table from its own declared counts and readings
 (control), then re-derives it with IN next_free = 363 (ED-IN-0362 is the adoption's) and the parts' final IDS counts."""
 import json, re
 G = json.load(open('graph.json')); nodes = G['nodes']; lane = G['lane']; name = G['name']
 D = '/home/user/ttrpg/proposals/2026-11-12-subsystem-audit-suite/master/workplan_v12'
 # H1's table, parsed
 h1 = {}
-for l in open(f'{D}/valoria_master_workplan_v12.md', encoding='utf-8'):
+for l in open(f'{D}/valoria_master_workplan_v13.md', encoding='utf-8'):
     m = re.match(r'^\| (B\S+) \| ([A-Z+]+) \| (.*?) \| H-(\d+)\.\.H-(\d+) \((\d+)\+5\) \|$', l)
     if m:
         b = re.match(r'(BA1|B\d\d(?:[a-z]|F\d|L|M)?)', m.group(1)).group(1)

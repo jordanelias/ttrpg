@@ -66,7 +66,7 @@ The batch block's head (the GATE lines, BATCH GATE, RE-PIN, IDS, UNDECIDED U1 to
 - GATE: `python -m pytest engine/season/tests/test_tensions.py -q` → pass; (a) and (b) per seed quoted; `build_realm(0).content_hash()` and `HASH(0, 2)` recorded.
 - HASH MOVERS: every seeded world, at build (goal rows and, for the Feldmark card, a territory's yield scale). EXPECTED RED UNTIL B98.99: `BUILD[0]` and the `_realm_goldens` readers.
 - REVERT: `build_realm`'s `tensions` default → `False`.
-- DEPENDS ON: V12 Batch B12b, B12b.45, B12b.46.
+- DEPENDS ON: V12 Batch B12b, B12b.45, B12b.46; V13 B44.07 (H-550: per-world tension rows; without it the second in-process `build_realm(tensions=True)` overwrites the first's goal row under the same id; Batch B44w-wr-motive).
 - COST and TIER: calibration; `sonnet`, high; `opus` reads (a), (b) (U8). LANDS IT: B98's producer; `Item: B98.28`, `[skip ci]`; the PR body lists the six cards as Jordan's to correct (D-19).
 
 ### B98.29 — the year's spell is drawn · row 35; B12b.03; `09_WR_B_weather_with_memory_and_the_year` edit 1, gate (4), edit 2 · BUILD (flip) · HASH MOVER(behaviour)
@@ -204,7 +204,7 @@ The batch block's head (the GATE lines, BATCH GATE, RE-PIN, IDS, UNDECIDED U1 to
 ### B98.42 — the Church Influence bands and the untested triggers stay off: their reading is past two seasons · rows 51, 52; B21d.06 to B21d.09; CR-89, CR-90 · BLOCKED (A-114: target past two seasons) · HASH EQUAL
 - SOURCE: part 2 §4 rows 51, 52 (HD-26; row 52 decided there); part 29's `DIALS AT CONTROL` lines: the CI band triggers' target "each flip kept only if CR-90's arm moves the reading in the ruled direction and the strife guard closes no terminal route" (CR-89's CONTROL); "CI starts at 28 with a season cap of ±5, so it reads at most 38 after two seasons and no CI band can be crossed in any seeded realm before season 3 (arithmetic on the shipped `[ASSUMPTION]` values, not a run)"; row 52: each Turmoil and goal-row trigger of B21d.07 to B21d.09 "whose flip CR-90's two-season arm does not support (equal arms)".
 - SETTINGS: B21d.06's four Church Influence band switches (CI ≥ 40, 55, 60, 65 and 80) = off; the B21d.07 to B21d.09 switches each B21d's close left off (read their commit bodies).
-- INSTRUCTION: none; flip nothing (`valoria_master_workplan_v12.md` §6).
+- INSTRUCTION: none; flip nothing (`valoria_master_workplan_v13.md` §6).
 - GATE: on the closing tree, `FIX(<switch>)` for each of B21d.06's switches (the names its commit body records) and `FIX(turmoil_violence_relief_on)`, `FIX(turmoil_vassal_war_on)`, `FIX(nation_functions_on)` (B21d.07 to B21d.09's WHERE) → each off (R2).
 - B99 QUOTES: CR-90's arm at B99's horizon (B99.01 step 6): the Church Influence reading per seed and whether any band is crossed, and each untested trigger's two arms; whether to flip on it is Jordan's.
 - DEPENDS ON: V12 Batch B21d, B21d.06 to B21d.09. COST and TIER: reading; `sonnet`, low. LANDS IT: no commit; B98.99's body.
