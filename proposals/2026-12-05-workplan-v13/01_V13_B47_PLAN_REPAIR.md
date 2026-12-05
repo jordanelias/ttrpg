@@ -10,11 +10,11 @@ What this batch is: the five repairs that are **data, ledger rows and plan text*
 
 GATE: none (record only); closes on the boundary row
 SERIAL EDGES: B47.01 edits eight rows of `engine/season/hole_register.yaml` that no other open batch edits (B43 owns H-92, H-101, H-10, H-70, H-330; B44 owns H-171's limit 1, H-191, H-198, H-224, H-492, H-494, H-497, H-498; B42 and B45 own none of B47.01's rows); the two edits to `references/restructure_ledger.md` (B47.06) and `CURRENT.md` (B47.05) are the only ones either file takes from this batch.
-PARALLEL ITEMS: B47.01 ‖ B47.03 ‖ B47.04; B47.02, B47.05 and B47.06 are built alone (each edits one file the others do not: held table in `…_part2_cont2.md`; `CURRENT.md`; `…_part10.md` + `restructure_ledger.md`)
+PARALLEL ITEMS: B47.01 ‖ B47.03 ‖ B47.04; B47.02, B47.05, B47.06 and B47.07 are built alone (each edits one file the others do not: held table in `…_part2_cont2.md`; `CURRENT.md`; `…_part10.md` + `restructure_ledger.md`)
 REQUIREMENT: none (record, ledger and plan text; no conjunct of THE NINE reads this batch)
 DIALS AT CONTROL: B47.04 ships `rival_precedence` at `hash`, the value a no-op in the realm, with its swept arm `draw` (the value the plan took); who sets it: this item; target reading: the realm hash equal at seeds 0, 1, 2 over two seasons
 UNDECIDED: (1) B47.04 takes `hash` over amending Layer 1 for the thing keys (the ladder's step 5, and CLAUDE.md §0.05: "a spec that binds code is not edited to match the code that violates it"); `draw` was the ratified plan's pick (B08 UNDECIDED (3)); the text takes `hash`, the reading that changes nothing observable and edits no Layer 1 file, `[ASSUMPTION; medium; Jordan to correct; revert: rival_precedence draw]`. (2) ED-IN-0405's second call (keep, revert 715f5f5 and the `hangs_on` pieces of 44cdf60, or restore SEQ edit 4's subject-only rule) is NOT taken: it survives the ladder (a live mechanism with no game-reachable writer against a deletion; the realm is unchanged either way) and stays `needs_jordan` (B47.03).
-COST: 6 positions; est. 3 h (Sonnet for B47.01, .02, .03, .06; Opus for B47.05's disposition and B47.04's reading)
+COST: 7 positions; est. 6.1 h by v12's formula (0.4 h × 9 positions + 2.5 h; the items are small, so it is an upper bound) (Sonnet for B47.01, .02, .03, .06; Opus for B47.05's disposition and B47.04's reading)
 IDS: no id minted (B47.03 appends rows under existing ids; the last row of an id is its current state)
 IN-FLIGHT ROW: `registers/handoffs/HANDOFF_IN.md`, Open table
 C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hole_register.yaml`; `registers/editorial_ledger_in.jsonl`, `…_se.jsonl`, `…_pc.jsonl`; `CURRENT.md`; `architecture/PLAN.md`; `workplans/valoria_master_workplan_v12_part2_cont2.md` §8; `workplans/valoria_master_workplan_v12_part10.md`
@@ -27,7 +27,8 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
 | B47.04 | `rival_precedence` ships `hash` | ED-IN-0405 (1) | CONTENT | EQUAL | B47.03 |
 | B47.05 | `CURRENT.md`'s dangling pointer; `architecture/PLAN.md`'s disposition | review D (e) | READING, then BUILD | EQUAL | none |
 | B47.06 | `…_part10.md` holds no batch | review D (f2); head §2 rule 2 | BUILD | EQUAL | none |
-| B47.99 | close readings | — | BUILD | EQUAL | B47.01–.06 |
+| B47.07 | the funnel: formed, offered and never attempted — one reading for every lane | reviews C, D; B42.07, B43.04, B44.04 | READING | EQUAL | none |
+| B47.99 | close readings | — | BUILD | EQUAL | B47.01–.07 |
 | STOP. Batch B47-plan-repair closes here | | | | | |
 
 ---
@@ -136,6 +137,18 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
 - TESTS: `python tools/pathres.py workplans/valoria_master_workplan_v12_part10.md` → FORKED (an exact-row lookup via `load_alias_map()`, not the prefix match, CLAUDE.md §8); `python tools/broken_dependency_checker.py` → exit 0.
 - FALSIFIER and CONTROL: no file under `workplans/` names `part10.md` after the commit; control: before the commit, the grep finds the head's index line.
 - GATE: the two tools → exit 0. HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 0.2 h, Sonnet. LANDS IT: `[cleanup] B47.06: an empty plan part leaves with a FORK row`.
+
+### B47.07 — the funnel: which verbs are formed, offered and never attempted, and why · reviews C, D; B42.07, B43.04, B44.04, B46 · READING · HASH EQUAL
+- SOURCE: one signature seen independently in four lanes at `9dd9455b7` (`PYTHONHASHSEED=0 python -m engine.season.harness.aperture <seasons> <seed>`): `move` formed 21, offered 21, attempted 0 and `migrate` 26/26/0 (B44.04's re-measure; `travel.moved` never emitted); `establish`, `confer`, `revoke`, `requisition`, `dispatch`, `convene` and the three writ answers formed, offered, attempted 0 at seeds 0 to 2 (B43's `aperture 2 s` and `governance_spine play`); `march` offered 6, 6, 3 and attempted 0 at seeds 0, 1, 2, with `marshal` un-withheld through `Fixtures.sweep` changing no realm hash (B46's probe); `accept` formed and offered 3 times at seed 1 and never chosen (B42.07). One cause is **measured for `move` and `migrate` only**: B44.04 found their score median −0.044 (max 0.187; `migrate` −0.126) against a top of order of 8.0, ties at 0.0 broken by `_sample_order`'s Gumbel draw at `choice_temperature` 0.05 never put them among the first three, and the persons' `n_scenes` is 1 to 3 for 239 of 387 releases. For the other verbs it is a hypothesis, `[UNVERIFIED]`: three lanes would otherwise each re-derive it, and a repair per lane would be three owners of one fact.
+- ADVANCES: R-04.a and R-04.c2 (B43.04's subject), R-05 (`move`, `migrate`), R-04.c4 / R-07.c (`march`), and what H-615 part (2), H-545 and H-168 name.
+- INSTRUCTION: one scratch wrapper (run once, **not kept**: no file in the tree) on `engine/season/decision/choose.py::score_order` and `::_sample_order`, over `build_realm(s)` for s = 0, 1, 2, two seasons, recording for every verb with `formed > 0` and `attempted = 0`: its Candidate count, score median and max, its rank median in the person's order, the share of deliberations in which its score ties the top, and the persons' `n_scenes`. Classify each verb as (A) no term of `score_terms` gives it a positive value, (B) scored positive and ranked beyond the person's scene budget, or (C) refused before scoring or by something else. Quote the one table in the commit body.
+- LEAST CODE: options (2) and (4): a reading with no code, over `aperture` and the two functions that already exist. **Rejected: a standing "funnel instrument"** (a tool whose subject is the chooser): load-bearing on this process, not on the game or a Jordan decision (CLAUDE.md §0.1 pt 5 forbids the guard; the reading is the whole deliverable).
+- LAYER: no edit; `decision/` is read only (`04` §A.2's `decision/` row: it reads `PersonInterior` and the table's declarations, never `World`; the wrapper reads, it does not write).
+- PARALLEL: first in the IN lane at W0; B43.04 and B44.04 take its table as their input instead of re-deriving it, so B43 and B44w carry `GATE: Batch B47-plan-repair` (the one edge this reading adds; B47 is 6.1 h by v12's formula, the readings and edits small). Beside every other batch.
+- WHERE: none (a reading). TESTS: none.
+- FALSIFIER and CONTROL: for each verb, the table's `formed` and `attempted` equal `aperture`'s columns for the same seed and seasons (control: `aperture 2 0`'s `move` row reads formed 26, attempted 0, B44.04's figure); a verb with `attempted > 0` appears in no class.
+- GATE: the table is quoted; the control row matches. If every verb falls in class (A) on one missing slot, the commit body says B44.04's design serves all, and B43.04's edit (if any) is named from it, not designed again; if the classes differ, B43.04, B44.04 and B46's `march` note each proceed on their own verbs.
+- HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 1.0 h, Opus (a number nobody else reproduces; CLAUDE.md §10). LANDS IT: a `READING` position: its text is copied into the batch's `## Readings` block and no commit of its own (v12 §1).
 
 ### B47.99 — close readings · BUILD · HASH EQUAL
 - INSTRUCTION: record the EQUAL reading (the three realm hashes of B47.04) in the commit body; no pin is re-recorded (P15). Delete the batch's block, its position table and boundary row, rewrite each remaining `GATE: Batch B47-plan-repair` (none exists) and expunge the in-flight row (head §2).
