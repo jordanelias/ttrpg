@@ -227,7 +227,7 @@ INVOCATION: /methodology-execute Batch B37p-wr-kin-and-life
 IN-FLIGHT ROW: registers/handoffs/HANDOFF_WR.md, Open table
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B37-happenings
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
 REQUIREMENT: none — carried v11 positions (the intake `:363`, CP-T10-04, -06, -07, -09; `V12_STRUCTURE.md` §2.2: "carried v11 positions"); they serve A-15 (natural death makes estates), A-75 (kin for births and `marry`) and the world's no-player half (holdings follow kin; the wounded mend)
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0`):
   `python -m pytest engine/season/tests/test_kin.py engine/season/tests/test_deeds_to_me.py engine/season/tests/test_estate.py engine/season/tests/test_recovery.py engine/season/tests/test_season_shape.py -k "kin or estate or recovery or tend or wounded or bond" -q` → pass;
@@ -258,7 +258,7 @@ EST: 5 h [estimate: 0.4 h × 6 positions + 2.5 h, E-15; §2.2's 4 h]
 | B37p.02 | harm to a man's kin weighs on him as harm to himself | CP-T10-09 (AM-F-03) | BUILD | MOVER(behaviour) | B37p.01 |
 | B37p.03 | an estate passes by its heir's claim | CP-T10-07 (AM-F-02, AM-F-20) | BUILD | MOVER(encoding) | B37p.01; Batch B21 (BIND_C `succeed`) |
 | B37p.04 | `tend` heals a share of the headroom; its refusal names its clause | CP-T10-04 items 3, 4 | BUILD | MOVER(behaviour) | Batch B12a (B12a.69) |
-| B37p.05 | the wounded mend over seasons, and the mend is seen | CP-T10-04 items 0–2 (AM-F-06); `U5d_WR_owed_edits` §3 (the recovery half) | BUILD | MOVER(behaviour) | B37p.04; Batch B12b @c5ccedcef5d39e5409998e2187dedfe1dab02865 (B12b.14, B12b.01) |
+| B37p.05 | the wounded mend over seasons, and the mend is seen | CP-T10-04 items 0–2 (AM-F-06); `U5d_WR_owed_edits` §3 (the recovery half) | BUILD | MOVER(behaviour) | B37p.04; Batch B12b @19ba197c9 (B12b.14, B12b.01) |
 | B37p.99 | re-pin and close readings | `V12_STRUCTURE_part4.md` E-1 | BUILD | MOVER (the re-pin) | B37p.01 to B37p.05 |
 
 Placement (§5.6): no member names these ids (the batch has no proposal members); each entry's own text orders it ("after CP-T10-06" for -07 and -09); the rest at the tail in the intake's order (-06, -07, -09, -04), -09 moved before -07 because it is one clause and -07 adds the batch's encoding mover, which goes last among the movers it does not depend on (`V12_STRUCTURE_part2.md` §5.9: EQUAL and smaller movers first where the source's order allows).
@@ -277,7 +277,7 @@ Placement (§5.6): no member names these ids (the batch has no proposal members)
 - GATE: `python -m pytest engine/season/tests/test_kin.py -q` → pass; `python -c` loading `RELEASABLE_KINDS` → contains `kin`; seed 0 build hash moved (two edges), recorded.
 - HASH MOVERS: "mover once rows are authored" (two edges at build). Re-pinned at B37p.99.
 - EXPECTED RED UNTIL B37p.99: the realm pins.
-- DEPENDS ON: EXISTS-IN-TREE `data/verbs.py` (the release-domain check), `data/rosters.py` (`RELEASABLE_KINDS`'s derivation), `data/cast.py`, `loop/effects_governance.py::_eff_release`; V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`); V12 Batch B37 (`22_HAPPENINGS_A`: births and ages, A-15).
+- DEPENDS ON: EXISTS-IN-TREE `data/verbs.py` (the release-domain check), `data/rosters.py` (`RELEASABLE_KINDS`'s derivation), `data/cast.py`, `loop/effects_governance.py::_eff_release`; V12 Batch B03c @51f3afe00 (`boot/realm.py`); V12 Batch B37 (`22_HAPPENINGS_A`: births and ages, A-15).
 - GLOSSARY: *kin* (step 4).
 - NAMES: `harness/populated.py` → `boot/realm.py` (B03c).
 - COST and TIER: small build (Size M); `sonnet`, `high`.

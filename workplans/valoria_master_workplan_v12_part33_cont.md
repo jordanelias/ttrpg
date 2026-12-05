@@ -346,11 +346,11 @@ GATE: Batch B00-ids @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
 GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640
-GATE: Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc
+GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B12c-material-verbs-and-valley
-GATE: Batch B24-sc-hearing @d04348d6e
+GATE: Batch B24-sc-hearing @fdfd350b6
 GATE: Batch B25-fi-questioning
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
 REQUIREMENT: `BUILT OUT`: `destroy_record`, `examine`, `seize` (a Record) → each built out (IS-A §12.2 row B26). Milestone: M3 (every verb).
 BATCH GATE (read once, on the closing tree; every seeded command under `PYTHONHASHSEED=0`; two seasons at most, A-114):
   1. `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); `python -m engine.season.harness.register --requirements` → nine lines, recorded.
@@ -528,7 +528,7 @@ EST: 5 h [estimate: the structure's §2.4 formula; nothing timed]
 - FALSIFIER and CONTROL: an account whose receiver holds nothing new. Planted failure: pin the degree at `Success`: no drifted account; the spread test goes red. Control: the witness edit off.
 - GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_vm_mat_d_paper.py -q` → the three pass; `test_information_cluster.py` → green. The spread read once by `opus`.
 - HASH MOVERS: every seeded world (`create_record` is 231 of 1,529 resolved acts at seed 0); declared; B26's one re-pin.
-- DEPENDS ON: V12 B26.06; V12 `14_VERBS_MATERIAL_A_mending` §2 (Batch B12c: `graded_amount`, the shapes); V12 `18_DETERMINISM_task_draw_for_uncontested_verbs` items 1, 2, 4 and `U5c_VERBS_residue_and_governance_owner` §1 (Batch B07); V12 `08_FI_01_claim-sourced-referents` edit 1, `08_FI_02_rumour-that-travels` (Batch B11); V12 `02_CHAR_offer_what_can_be_done` item 5 (Batch B10: the `individual` conjunct); EXISTS-IN-TREE `engine/season/queries/person_q.py::said_of`, `engine/season/loop/witness.py::_told_value`, `engine/season/loop/effects_information.py::_eff_create_record`.
+- DEPENDS ON: V12 B26.06; V12 `14_VERBS_MATERIAL_A_mending` §2 (Batch B12c: `_scaled`, the shapes); V12 `18_DETERMINISM_task_draw_for_uncontested_verbs` items 1, 2, 4 and `U5c_VERBS_residue_and_governance_owner` §1 (Batch B07); V12 `08_FI_01_claim-sourced-referents` edit 1, `08_FI_02_rumour-that-travels` (Batch B11); V12 `02_CHAR_offer_what_can_be_done` item 5 (Batch B10: the `individual` conjunct); EXISTS-IN-TREE `engine/season/queries/person_q.py::said_of`, `engine/season/loop/witness.py::_told_value`, `engine/season/loop/effects_information.py::_eff_create_record`.
 - GLOSSARY: row *account* (new): "a paper that says what its writer held about something"; owner `rosters.yaml: record_kinds.values.account`.
 - COST and TIER: small build; `sonnet`, high; the told deposit (step 5) `opus`.
 - LANDS IT: B26's producer; `Item: B26.07`, `[skip ci]`.

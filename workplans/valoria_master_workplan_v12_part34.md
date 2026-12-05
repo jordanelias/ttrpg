@@ -22,14 +22,14 @@ GATE: Batch B04-capability-home @74910ca78a3ed2afb8898679a8142031c974223b
 GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
 GATE: Batch B20-mb-orders
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
-GATE: Batch B21b-fa-war @03b3fd6e1
-GATE: Batch B21c-fa-seats @ce4117176cb7b66911af10aab921cd9b9f71d671
-GATE: Batch B24-sc-hearing @d04348d6e
+GATE: Batch B21-fa-governance @52f923a4a
+GATE: Batch B21b-fa-war @fa040e476
+GATE: Batch B21c-fa-seats @441d779c8
+GATE: Batch B24-sc-hearing @fdfd350b6
 GATE: Batch B24a-sc-outside-the-room
 GATE: Batch B25-fi-questioning
 GATE: Batch B27-sc-proceedings
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
 REQUIREMENT: R-04.a (`determine`, `convene` executed with `Act.via` set) → each reads at least 1 in the `BUILT OUT` block's `via` column of `aperture 2 0` (four seasons in `IS_A_NINE.md` §5; A-114); `BUILT OUT`: `determine`, `pardon` → each built out (`IS-A-08`: a verb not built out at the close is a failed gate). No `status:` is edited (A-114).
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded command):
   `python -m pytest engine/season/tests/test_instruments.py engine/season/tests/test_inst_syn_a_kit.py engine/season/tests/test_inst_syn_b_deed_ledger.py engine/season/tests/test_inst_byz_a.py engine/season/tests/test_inst_byz_e.py engine/season/tests/test_inst_pap_a.py engine/season/tests/test_inst_pap_b.py engine/season/tests/test_vb_b_sittings.py engine/season/tests/test_inst_ven_c.py engine/season/tests/test_convening_condition.py engine/season/tests/test_fa_eligibility.py engine/season/tests/test_faction_q.py engine/season/tests/test_in61_heir_hears_vacancy.py engine/season/tests/test_in61_succession.py -q` → all pass;
@@ -299,7 +299,7 @@ Not in this batch, and where each is: COL_A's grounding row changes (`15_INSTITU
 - GATE: `python -m pytest engine/season/tests/test_inst_syn_b_deed_ledger.py engine/season/tests/test_instruments.py -q` → pass; COL_A's realm reading: "`build_realm(0)` with SYNTHESIS-B §3's two seeded `homage` instruments …, two seasons, seeds 0–2: the count of `dues` referents stamped, and of acts whose `occasioned_by` is one, printed" (quoted in the commit body; a zero is reported, not asserted against).
 - HASH MOVERS: the build hash (four Records minted; "A declared build-hash mover", SYN_B). Re-pinned at B32.99.
 - EXPECTED RED UNTIL B32.99: the realm pins.
-- DEPENDS ON: V12 B32.03 (`resolution` with `recites`), B32.06; V12 Batch B21c (CR-36: `off_parliamentary_clerk`, `resolution`); V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`); EXISTS-IN-TREE the Record mint `boot/realm.py` uses for `works`.
+- DEPENDS ON: V12 B32.03 (`resolution` with `recites`), B32.06; V12 Batch B21c (CR-36: `off_parliamentary_clerk`, `resolution`); V12 Batch B03c @51f3afe00 (`boot/realm.py`); EXISTS-IN-TREE the Record mint `boot/realm.py` uses for `works`.
 - GLOSSARY: none.
 - NAMES: `harness/populated.py::build_realm` → `boot/realm.py::build_realm` (§5.10, B03c).
 - COST and TIER: small build; `sonnet`, `high`.
@@ -342,7 +342,7 @@ Not in this batch, and where each is: COL_A's grounding row changes (`15_INSTITU
 - FALSIFIER and CONTROL: "Delete the vacant-row edit: the build raises." Control: no shipped row has `holder: null`; realm hash equal to the previous commit's recorded reading (`reading @<sha>`, P14/P17 (3)); under the set, B32.08's after-reading.
 - GATE: `python -m pytest engine/season/tests/test_inst_byz_a.py -q` → pass.
 - HASH MOVERS: none.
-- DEPENDS ON: V12 B32.06; V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`); EXISTS-IN-TREE `data/rosters.py::OFFICES_BY_HOLDER`.
+- DEPENDS ON: V12 B32.06; V12 Batch B03c @51f3afe00 (`boot/realm.py`); EXISTS-IN-TREE `data/rosters.py::OFFICES_BY_HOLDER`.
 - GLOSSARY: none.
 - NAMES: `harness/populated.py` → `boot/realm.py` (B03c).
 - COST and TIER: edit; `sonnet`, `high`.

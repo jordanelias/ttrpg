@@ -13,9 +13,9 @@ GATE: Batch B00-ids @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01a-attributes-generated @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
-GATE: Batch B03-hygiene @61b37b8dc8a68a5434d423f0ed0695102e89fc9f
-GATE: Batch B03g-go-early-landings @048724cd545117255e71d04a583d99c6cb5fe3a9
-GATE: Batch B03c-boot @544cf5719c620331b70aeda93c1672977b44e9ef
+GATE: Batch B03-hygiene @a2ca6df04
+GATE: Batch B03g-go-early-landings @51f3afe00
+GATE: Batch B03c-boot @51f3afe00
 GATE: Batch B16L-mb-words @ae7955b7ad09ccd08df79409bed53ac0cfafc05e
 GATE: Batch B03a-prose @ae7955b7ad09ccd08df79409bed53ac0cfafc05e
 GATE: Batch B13-pc-package @acab52098d2a8ae6b145d84331e152a1cfd59daf
@@ -24,33 +24,33 @@ GATE: Batch B04-capability-home @74910ca78a3ed2afb8898679a8142031c974223b
 GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B06-keyed-draw @bcbe3ed5e595ff465e12dbe246c29f1216d14f3a
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
-GATE: Batch B08-scene-order @3cf56673c
+GATE: Batch B08-scene-order @842026ea3
 GATE: Batch B09-memory @2e95f6736718140bb817f325ec3ae5c2b90e5a23
 GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640
 GATE: Batch BA1-cast-content @ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45
-GATE: Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc
+GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B11F1-flow-se
 GATE: Batch B11F2-flow-in
-GATE: Batch B12a-world-motion-and-ground @ee641cbdd
-GATE: Batch B12b-weather-arcs-population @c5ccedcef5d39e5409998e2187dedfe1dab02865
+GATE: Batch B12a-world-motion-and-ground @602d737a2
+GATE: Batch B12b-weather-arcs-population @19ba197c9
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B14-pc-outcome @9f260ef5b6bd5cb98d4b996f66e93c5d386e18fa
-GATE: Batch B15-pc-calibration @3a1f7fdbdf5d2b893e9327f3c3b6c905b2edfe64
+GATE: Batch B15-pc-calibration @9be2363f6
 GATE: Batch B16-pc-round @96f90bbc8
-GATE: Batch B17-mb-scale @5377bd99c0ab3823d2ed9870bddf6f3e37999c0e
-GATE: Batch B18-pc-content @518528882 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
-GATE: Batch B19a-mb-contact-instrument @32b6dd0ea
+GATE: Batch B17-mb-scale @8a1c6eab3
+GATE: Batch B18-pc-content @5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
+GATE: Batch B19a-mb-contact-instrument @28044a573
 GATE: Batch B19-mb-field-calibration
 GATE: Batch B20-mb-orders
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
-GATE: Batch B21b-fa-war @03b3fd6e1
-GATE: Batch B21c-fa-seats @ce4117176cb7b66911af10aab921cd9b9f71d671
-GATE: Batch B21d-fa-arc @5d176712909d7d0abafdc6a9c1924ab3fa536034
+GATE: Batch B21-fa-governance @52f923a4a
+GATE: Batch B21b-fa-war @fa040e476
+GATE: Batch B21c-fa-seats @441d779c8
+GATE: Batch B21d-fa-arc @ad84aab31
 GATE: Batch B21s-strife-supply
 GATE: Batch B22-mb-armies
 GATE: Batch B23-land
-GATE: Batch B24p-sc-proceeding @ba108d1
-GATE: Batch B24-sc-hearing @d04348d6e
+GATE: Batch B24p-sc-proceeding @5497f488b
+GATE: Batch B24-sc-hearing @fdfd350b6
 GATE: Batch B24a-sc-outside-the-room
 GATE: Batch B25-fi-questioning
 GATE: Batch B26-fi-inquiry
@@ -61,7 +61,7 @@ GATE: Batch B30-mb-nested
 GATE: Batch B31-mb-loadout-economy
 GATE: Batch B32-inst-kit
 GATE: Batch B33-inst-economy-hands
-GATE: Batch B34-go-surface @3d9f96ec3581dd042899b1f9d9586481608a970a
+GATE: Batch B34-go-surface @dd2333bd8
 GATE: Batch B35-wr-thread
 GATE: Batch B36-wr-story-instruments
 GATE: Batch B37-happenings
@@ -70,8 +70,14 @@ GATE: Batch B38-narrative-regimes
 GATE: Batch B39-procgen-and-cases
 GATE: Batch B40-inst-scenarios
 GATE: Batch B41-go-port-gate
+GATE: Batch B42-pc-residue
+GATE: Batch B43-fa-governance-residue
+GATE: Batch B44f-fi-reach
+GATE: Batch B44w-wr-motive
+GATE: Batch B45-settings-and-nine (R-06.a, R-08.a read B45.01's cells; R-06 reads `of 4` after B45.02)
+GATE: Batch B47-plan-repair
 GATE: Batch B98-dials
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
 REQUIREMENT: R-01 to R-09, every conjunct, re-taken once on B98's closing tree (A-114; `V12_STRUCTURE.md` §3, row "the settings, then the re-take": "all nine, on B98's closing tree (the settings as set)" → "`m1_acceptance --summary` row 3 reads what the readings say"). Expected, as `IS_A_NINE_part2.md` §12.1 states it for the last milestone before this one (M5: "all nine hold") and for each row's own milestone: R-01, R-02, R-03 hold (M0); R-03 with R-03.c, and R-09.a, .c, .d, .e (M1); R-06, R-08, R-09 `met`, R-07 `met` or one conjunct short (M2); R-05 `met`, `built out n of n` (M3); R-04 `met`, "`m1_acceptance` row 3 reads 9 of 9" (M4). These are expectations to be read, not results: a row moves only on its readings.
 BATCH GATE (read once, on the closing tree; `PYTHONHASHSEED=0` on every seeded command):
   `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); `python -m engine.season.harness.register --requirements` → nine lines in `IS-A-01`'s form (`R-0n  <status>  <held> of <m> conjuncts  tree <oldest reading.tree>`), every row at the status B99.01 wrote, every `reading.tree` equal to B98's closing SHA, exit 0 (`IS-A-01`'s refusals: no `met` with a conjunct `unread` or without `reading.line`);
@@ -112,7 +118,7 @@ THE NINE, AS `IS_A_NINE.md` §2 TO §10 STATE THEIR CONJUNCTS (reference for B99
 | B99.99 | close readings: the EQUAL reading recorded, nothing re-pinned | `V12_STRUCTURE_part4.md` E-1 | BUILD | EQUAL | B99.01 |
 
 ### B99.01 — the re-take: every conjunct of the nine read once, longer, on B98's closing tree · `IS-A-13` · BUILD · HASH EQUAL
-- SOURCE: `master/instructions/IS_A_NINE_part2.md` §11, "Item: IS-A-13 — the re-take: the one item that may move a row" (PLACEMENT, INSTRUCTION, WHERE, FALSIFIER, GATE, Hash movers, Depends on, Lane, Cost and tier); §12.1; `IS_A_NINE.md` §1.2 item 3 ("A row moves only at a re-take"), §2 to §10 (the conjuncts); rulings A-114 ("the longer re-take of the nine runs once, as the plan's very last item, not at each milestone"); D-17; `valoria_master_workplan_v12.md` §6; H2's HD-26.
+- SOURCE: `master/instructions/IS_A_NINE_part2.md` §11, "Item: IS-A-13 — the re-take: the one item that may move a row" (PLACEMENT, INSTRUCTION, WHERE, FALSIFIER, GATE, Hash movers, Depends on, Lane, Cost and tier); §12.1; `IS_A_NINE.md` §1.2 item 3 ("A row moves only at a re-take"), §2 to §10 (the conjuncts); rulings A-114 ("the longer re-take of the nine runs once, as the plan's very last item, not at each milestone"); D-17; `valoria_master_workplan_v13.md` §6; H2's HD-26.
 - ADVANCES: R-01 to R-09 (the row each reading names).
 - INSTRUCTION (`IS-A-13`, copied: "on the batch's closing tree, `PYTHONHASHSEED=0`: run every conjunct `argv` of the row (the long ones launched in the background at batch open on the base and re-run only if `git diff <base>..HEAD` touches what they reach); write each `reading:`; set `holds`; set `status:` to `met` only where every conjunct holds, to `partial` where some do, and leave it where none moved. State in the commit body what the readings do not show. Where a held row (R-01, R-02, R-03) fails a conjunct: stop, report, do not edit the conjunct and do not re-pin a golden to pass it."), in steps:
   0. **Re-point every capped `argv` to its source horizon** (repair lane V1, `V12_VERDICT.md` defect 3: before this step every corpus and `aperture` conjunct `argv` reads at two seasons, so the re-take would re-read B40's horizon). The list, built by script from the `[v12: …]` notes of parts 3 to 44 (`grep -n '\[v12:'` with a conjunct id on the line; every hit is in B02.38's tables, `valoria_master_workplan_v12_part3_cont.md`, and the R-09.c re-read of `valoria_master_workplan_v12_part9.md`, which quotes the same argv):
@@ -129,7 +135,7 @@ THE NINE, AS `IS_A_NINE.md` §2 TO §10 STATE THEIR CONJUNCTS (reference for B99
      | R-08.a | `python -m engine.season.harness.corpus_run --seasons 2` (and `decision_spread --decisions`, unchanged) | `python -m engine.season.harness.corpus_run` |
      | R-09.b | `python -m engine.season.harness.aperture 2 0` | `python -m engine.season.harness.aperture 4 0` |
      | R-09.c | `python -m engine.season.harness.corpus_run --seasons 2` | `python -m engine.season.harness.corpus_run` |
-     | R-04.c2 | written `governance_spine play 0 8` by B02.38 (B21 reads it at `play <s> 2`) | `play 0 8`, as written: re-pointed only if a later item wrote it at two `[ASSUMPTION: 8 is a season count — basis: B21's REQUIREMENT line, `FORK:8aa171f30:workplans/valoria_master_workplan_v12_part14.md`]` |
+     | R-04.c2 | written `governance_spine play 0 8` by B02.38 (B21 reads it at `play <s> 2`) | `play 0 8`, as written: re-pointed only if a later item wrote it at two `[ASSUMPTION: 8 is a season count — basis: B21's REQUIREMENT line, `FORK:6b7abf31c:workplans/valoria_master_workplan_v12_part14.md`]` |
 
      Done by a scratch script (not committed) over `engine/season/requirements.yaml`: for each conjunct of the table whose `argv` equals the capped form, write the source form; a conjunct whose `argv` equals neither (a later item re-pointed it) is left and named in the commit body; `assert replaced + left == 11` (CLAUDE.md §0.1 pt 2). R-05's `measure:` string (`corpus_run --seasons 2`, B02.34) is not a conjunct and is left (step 5: `measure:` untouched). Every other `argv` already reads at its source's horizon (`aperture 1 s` of R-04.c4 and R-07.c, `aperture 2 s` of R-04.c5 (i), the pytest `argv`s) and is not edited.
   1. **The base.** B98's closing SHA, `git rev-parse HEAD`, recorded. The before-readings: `register --requirements` and `m1_acceptance --summary` as B98.99's body quotes them (`reading @<B98 sha>`), not re-taken.

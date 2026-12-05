@@ -20,14 +20,15 @@ IN-FLIGHT ROW: registers/handoffs/HANDOFF_WR.md, Open table
 GATE: Batch B00-ids @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
-GATE: Batch B03-hygiene @61b37b8dc8a68a5434d423f0ed0695102e89fc9f
+GATE: Batch B03-hygiene @a2ca6df04
 GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B09-memory @2e95f6736718140bb817f325ec3ae5c2b90e5a23
-GATE: Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc
+GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B32-inst-kit
-GATE: Batch B34-go-surface @3d9f96ec3581dd042899b1f9d9586481608a970a
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
+GATE: Batch B34-go-surface @dd2333bd8
+GATE: Batch B43-fa-governance-residue (B43.01 edits `decision/budget.py::budget`, the function B35.16 edits; one function, so B43 lands first; v13 head chapter 15 V13 §4)
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
 REQUIREMENT: R-05 (re-take at B35, `IS_A_NINE_part2.md` §12.2 row B35; M3 closes here, `V12_STRUCTURE.md` §3) → `BUILT OUT` for `thread_read`, `weave`, `lock`, `mend`, `ward` and `knot` on the closing tree, and R-05's `built out n of n` at B35's `n` (the table gains four rows here, `IS-A-08`) (R-05.b, R-05.c: `NULL SCENES` 0); R-05.a (added by repair lane V1, `V12_VERDICT.md` question 3: read off its own instrument, the BATCH GATE's `corpus_run --seasons 2` seed-0 run) → `WHERE THE <n> GO: 0 have no predicate/effect · 0 foldable but never even attempted · 0 attempted and always refused`, or R-05.b for every verb in the last two classes; R-09 (a working is drawn on the one sampler, `IS-B3-WR-01` "Advances") and R-07, R-08 (`IS-B3-WR-04`) re-read with their held counts. `knot`: see `UNDECIDED` (4): no source of this batch writes `knot`'s effect, so its `BUILT OUT` line is expected to read not built out unless B35.28 is released. No `status:` is edited (A-114).
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded command, two seasons at most, D-17):
   `python -m pytest tests/valoria/test_threadwork_resilience.py tests/valoria/test_threadwork_mending_parity.py tests/valoria/test_coherence_elastic_plastic.py engine/tests/test_thread_mending_ed871.py -q` → pass on unchanged expected numbers (the parity gate of the move, `09_WR_B…` "The gate");
@@ -155,7 +156,7 @@ Not in this batch, and where each is: `09_WR_threadwork_module` edit 3 and the `
 - FALSIFIER and CONTROL: a Leap Partial or Failure that nets −1. Control: "a Weaving at the same degrees keeps the blanket penalty. Hash EQUAL: `build_realm(0)` hashes equal to the base commit. No test pins the Leap's current charge."
 - GATE: `python -m pytest engine/season/tests/test_thread_leap_charge.py engine/tests/test_thread_mending_ed871.py tests/valoria/test_threadwork_mending_parity.py tests/valoria/test_threadwork_resilience.py tests/valoria/test_coherence_elastic_plastic.py -q` → pass; `python tools/export_engine_params.py --check` → exit 0; the realm hash (`HASH READING`) at seed 0, one season → equal to B34's close (`reading @<sha>`) ("season-unreachable until CP-T07-02").
 - HASH MOVERS: none ("season-unreachable until CP-T07-02").
-- DEPENDS ON: EXISTS-IN-TREE `systems/threadwork/sim/operations.py::_resolve_operation`, `::attempt_leap`, `::resist_coherence_cost`; V12 B03.68 @61b37b8dc8a68a5434d423f0ed0695102e89fc9f (`params.py`), B03.74 @61b37b8dc8a68a5434d423f0ed0695102e89fc9f (`DEPTH_TS_MINIMUM` kept).
+- DEPENDS ON: EXISTS-IN-TREE `systems/threadwork/sim/operations.py::_resolve_operation`, `::attempt_leap`, `::resist_coherence_cost`; V12 B03.68 @a2ca6df04 (`params.py`), B03.74 @a2ca6df04 (`DEPTH_TS_MINIMUM` kept).
 - GLOSSARY: none.
 - COST and TIER: edit; `sonnet`, `high` (ER-GF10's own tier `haiku`, folded).
 - LANDS IT: B35's producer; `Item: B35.03`, `[skip ci]`.
@@ -208,7 +209,7 @@ Not in this batch, and where each is: `09_WR_threadwork_module` edit 3 and the `
 - FALSIFIER and CONTROL: "A `WorkingInput` field or parameter row that changes nothing when varied (`prior_ops` not read)" is read at B35.05's gate (the module reads them there). Control: the realm hash at seed 0, one season, equal to B35.03's reading (no caller).
 - GATE: `python -m pytest engine/season/tests/test_threadwork_session.py -q` → pass; `python tools/export_engine_params.py --check` → exit 0; `python tools/ci_sim_fabrication_check.py` → exit 0.
 - HASH MOVERS: none (`queries/inputs.py`'s records are not world carriers; nothing calls them yet).
-- DEPENDS ON: EXISTS-IN-TREE `queries/inputs.py::SubsistInput`, `dice_engine.degree_from_net`; V12 B03.68 @61b37b8dc8a68a5434d423f0ed0695102e89fc9f (`params.py`, `threadwork_params.json`, `thread_operations`); V12 Batch B04 (the `thread` site's home, `capability_uses`), Batch B06 (`ids.draw_factory`'s keyed draw).
+- DEPENDS ON: EXISTS-IN-TREE `queries/inputs.py::SubsistInput`, `dice_engine.degree_from_net`; V12 B03.68 @a2ca6df04 (`params.py`, `threadwork_params.json`, `thread_operations`); V12 Batch B04 (the `thread` site's home, `capability_uses`), Batch B06 (`ids.draw_factory`'s keyed draw).
 - GLOSSARY: new rows. *working*: "one attempt by a practitioner to act on the Thread, as a working in craft is one piece of work done"; *contact*: "the span in which a practitioner holds the Thread open and may make several operations, as one keeps contact with something until it is lost or let go". Each row's owner `queries/inputs.py::WorkingInput`.
 - COST and TIER: small build; `opus`, `high` ("edits 1–2 `opus` (the session shape …)", `09_WR_B…` "Cost class").
 - LANDS IT: B35's producer; `Item: B35.04`, `[skip ci]`.
@@ -228,7 +229,7 @@ Not in this batch, and where each is: `09_WR_threadwork_module` edit 3 and the `
 - FALSIFIER and CONTROL: the sources': "a consequential outcome (contact held or lost, the Coherence cost, the breach) that is the same for every draw at a given state"; "a second resolver anywhere for the played working". Control: the four oracle files' expected numbers; the realm hash at seed 0, one season, equal to B35.04's (the season reaches no threadwork code until B35.10).
 - GATE: `python -m pytest tests/valoria/test_threadwork_resilience.py tests/valoria/test_threadwork_mending_parity.py tests/valoria/test_coherence_elastic_plastic.py engine/tests/test_thread_mending_ed871.py engine/season/tests/test_threadwork_session.py engine/season/tests/test_thread_leap_charge.py -q` → pass; `python -m pytest tests/valoria/test_engine_does_not_import_systems.py -q` → pass; `python tools/export_engine_params.py --check` → exit 0; `python tools/export_sim_params.py --check` → exit 0; `git ls-files systems/threadwork` → nothing.
 - HASH MOVERS: none.
-- DEPENDS ON: V12 B35.04; V12 B03.68 @61b37b8dc8a68a5434d423f0ed0695102e89fc9f (`params.py`, the exporter's second output), B35.03; V12 Batch B03 (`17_CENSUS_C1B_01` D3); EXISTS-IN-TREE `systems/threadwork/sim/coherence.py::_displacement_band`, `operations.py::_resolve_operation`, `tools/export_engine_params.py::_module_constants`.
+- DEPENDS ON: V12 B35.04; V12 B03.68 @a2ca6df04 (`params.py`, the exporter's second output), B35.03; V12 Batch B03 (`17_CENSUS_C1B_01` D3); EXISTS-IN-TREE `systems/threadwork/sim/coherence.py::_displacement_band`, `operations.py::_resolve_operation`, `tools/export_engine_params.py::_module_constants`.
 - GLOSSARY: none (*thread operation* is B03.68's row; its owner pointer moves to `modules/threadwork/params.py` in this commit).
 - NAMES: `systems/threadwork/sim/*` → `modules/threadwork/*`; `systems/threadwork/sim/params.py` → `modules/threadwork/params.py`.
 - COST and TIER: small build (a move and a signature change); `opus`, `high` (the entry declarations' judgment, `09_WR_B…` "Cost class"); critic `opus`.

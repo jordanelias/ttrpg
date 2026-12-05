@@ -373,7 +373,7 @@ Placed here by `V12_STRUCTURE_part2.md` §5.6's first rule: PAP_E, the next memb
 - FALSIFIER and CONTROL: "Mutation: anchor a head seat on a settlement; clients' upkeep then draws on the town's stores and the conservation reading names the wrong rung" (read at B33.40). Control: no shipped row uses the form; the build hash equals the previous commit's recorded reading (`reading @<sha>`, P14/P17 (3)).
 - GATE: `python -m pytest engine/season/tests/test_inst_ven_d.py -q` → pass.
 - HASH MOVERS: none ("Items 1 and 3 with no row or charter using them: hash EQUAL").
-- DEPENDS ON: V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py::resolve_anchor`); EXISTS-IN-TREE `S/venues.yaml` (the hearth rungs it builds); V12 Batch B32 (`SYN_A` §3).
+- DEPENDS ON: V12 Batch B03c @51f3afe00 (`boot/realm.py::resolve_anchor`); EXISTS-IN-TREE `S/venues.yaml` (the hearth rungs it builds); V12 Batch B32 (`SYN_A` §3).
 - GLOSSARY: none.
 - NAMES: `harness/populated.py::resolve_anchor` → `S/boot/realm.py::resolve_anchor` (§5.10, B03c).
 - COST and TIER: small build; `sonnet`, `medium` (VEN_D's tier line for the anchor form).
@@ -596,7 +596,7 @@ VEN_D §5 is the scenario "The Counting-House" on the spine fixture: a case file
 - GATE: `python -m pytest engine/season/tests/test_sc_legitimacy_and_strife.py -q` → pass; `python -m engine.season.harness.register --check` → counts not risen; the seed-0 hash (`HASH READING`) → moved (declared) at the shipped coefficients and equal to B33.50's with them at 0, both quoted.
 - HASH MOVERS: every world in which a ruling, a rigged forum or a carried disposal on a strife's matter resolves. Declared; B33.99.
 - EXPECTED RED UNTIL: B33.99.
-- DEPENDS ON: V12 Batch B24p-sc-proceeding @ba108d1 (B24p.03, .04, .14, .22); V12 Batch B27-sc-proceedings (B27.28: `bounded`, the fade); V12 Batch B21s-strife-supply (the strife lane's moves); EXISTS-IN-TREE `person_q.legitimacy`, `decision/options.py::standing_of`, `rosters.yaml: strife_kinds`, `world_q.open_era`.
+- DEPENDS ON: V12 Batch B24p-sc-proceeding @5497f488b (B24p.03, .04, .14, .22); V12 Batch B27-sc-proceedings (B27.28: `bounded`, the fade); V12 Batch B21s-strife-supply (the strife lane's moves); EXISTS-IN-TREE `person_q.legitimacy`, `decision/options.py::standing_of`, `rosters.yaml: strife_kinds`, `world_q.open_era`.
 - GLOSSARY: row *legitimacy* gains: "a ruling and a rigged forum reach it as deeds its witnesses heard".
 - COST and TIER: small build; `sonnet`, `high`.
 - LANDS IT: B33's producer; `Item: B33.51`, `[skip ci]`.

@@ -128,7 +128,7 @@ Short names, words and paths are the first file's head. The B28 block's head, it
 - FALSIFIER and CONTROL: the instrument prints 0 kept-waiting on the planted world that holds one. Control: a run of the instrument leaves the world's content hash and log length unchanged.
 - GATE: `python -m pytest engine/season/tests/test_scene_access_engagement.py -q -k test_the_access_instrument_counts_a_planted_kept_waiting` → pass; `PYTHONHASHSEED=0 python -m engine.season.harness.access 0 1` → exit 0, its lines printed (quoted in the commit body with its wall time).
 - HASH MOVERS: none (an instrument).
-- DEPENDS ON: V12 B28.18 to B28.21; V12 B02.20 @895dc07319e40f9723a5ad857e068c7bdbde145d (`null_scenes`, its `scope`); V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py::build_realm`).
+- DEPENDS ON: V12 B28.18 to B28.21; V12 B02.20 @895dc07319e40f9723a5ad857e068c7bdbde145d (`null_scenes`, its `scope`); V12 Batch B03c @51f3afe00 (`boot/realm.py::build_realm`).
 - GLOSSARY: none.
 - NAMES: `harness/populated.py` (the scratch probes' builder) → `boot/realm.py` (B03c, CI-07).
 - COST and TIER: small build; `sonnet`, `high`.
@@ -307,7 +307,7 @@ Short names, words and paths are the first file's head. The B28 block's head, it
 - GATE: `python -m pytest engine/season/tests/test_sc_case_file.py -q` → pass; `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 s`, s = 0, 1, 2 → citations served and lapsed counted, quoted (a zero is reported, not asserted away).
 - HASH MOVERS: worlds with a docketed case whose party is summoned. Declared; B28's one re-pin.
 - DEPENDS ON: V12 B28.02 (`give`); V12 Batch B24a (B24a.05, the `case` kind); EXISTS-IN-TREE CR-55's lapse (landed `eb76f57f`), `loop/effects_information.py::_mint_document`, `::_eff_open_case`.
-- IDS: H-80, H-210, H-229 are CR-61's holes; B24a.05 closed them less the citation: this item records the citation's closure against the same rows (no new id).
+- IDS: H-80, H-210 are CR-61's holes; B24a.05 closed them less the citation (H-210 narrowed): this item records the citation's closure against those two rows (no new id). H-229 is not CR-61's (B23.17 closes it).
 - GLOSSARY: none (*citation* in its ordinary legal sense, a summons to appear).
 - COST and TIER: small build; `sonnet`, `high`; CR-61's builder tier "third tier (judgment)" for the SITE reading, `opus`.
 - LANDS IT: B28's producer; `Item: B28.33`, `[skip ci]`.
@@ -390,10 +390,10 @@ Reading 1 (B28.31, G-14): the pooled census's `covenant` and `determine` execute
 INVOCATION: /methodology-execute Batch B21s-strife-supply
 IN-FLIGHT ROW: registers/handoffs/HANDOFF_IN.md, Open table
 GATE: Batch B12c-material-verbs-and-valley
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
+GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B24a-sc-outside-the-room
 GATE: Batch B29-pc-custody @474a84dc9d12e20dafa0d9edbca341d2e5f7a649
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
 REQUIREMENT: none — two readings of the strife instrument (`harness/strife.py`, which "reads the Event log and writes nothing, so it moves no hash"); they serve the strife design `CURRENT.md` names (ED-IN-0316) and v11's strife fold (CR-73, CR-74), no conjunct of the nine
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0`):
   `python -m pytest engine/season/tests/test_strife_instrument.py engine/season/tests/test_strife_kinds.py engine/season/tests/test_strife_credit.py engine/season/tests/test_strife_execution.py engine/season/tests/test_strife_flows.py engine/season/tests/test_season_weather.py -q` → all pass;

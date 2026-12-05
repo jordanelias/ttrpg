@@ -19,19 +19,19 @@ INVOCATION: /methodology-execute Batch B39-procgen-and-cases
 IN-FLIGHT ROW: registers/handoffs/HANDOFF_WR.md, Open table
 GATE: Batch B00-ids @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
-GATE: Batch B01a-attributes-generated @cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py duel`: the 5,000-duel reading and the birth and abandonment draws this batch sets against persons are read as curves over generated pairs; a procgen person is minted through `state/carriers.py::generated_attributes` under any authored value; `valoria_master_workplan_v12.md` §3.B, "generated attributes, and curves not centres")
+GATE: Batch B01a-attributes-generated @cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py duel`: the 5,000-duel reading and the birth and abandonment draws this batch sets against persons are read as curves over generated pairs; a procgen person is minted through `state/carriers.py::generated_attributes` under any authored value; `valoria_master_workplan_v13.md` §3.B, "generated attributes, and curves not centres")
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
 GATE: Batch B04-capability-home @74910ca78a3ed2afb8898679a8142031c974223b
 GATE: Batch B06-keyed-draw @bcbe3ed5e595ff465e12dbe246c29f1216d14f3a
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
 GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640
-GATE: Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc
+GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B11F1-flow-se
 GATE: Batch B12c-material-verbs-and-valley
-GATE: Batch B15-pc-calibration @3a1f7fdbdf5d2b893e9327f3c3b6c905b2edfe64
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
+GATE: Batch B15-pc-calibration @9be2363f6
+GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B22-mb-armies
-GATE: Batch B24-sc-hearing @d04348d6e
+GATE: Batch B24-sc-hearing @fdfd350b6
 GATE: Batch B25-fi-questioning
 GATE: Batch B26-fi-inquiry
 GATE: Batch B27-sc-proceedings
@@ -41,7 +41,7 @@ GATE: Batch B36-wr-story-instruments
 GATE: Batch B37-happenings
 GATE: Batch B37p-wr-kin-and-life
 GATE: Batch B38-narrative-regimes
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
 REQUIREMENT: re-read R-06.e and R-09.b on the generated cast (IS-A §12.2's B39 row) → every acting person vectored; pools differ; no `status:` edited (A-114). The batch otherwise serves rulings, not a row: A-15, A-16, A-19, A-33, A-40, A-44, A-47, A-50 to A-55, A-75 (`IS_A_NINE_part2.md` §12, M5 row: "A-44, A-50 to A-53 (B39)").
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded command; no command past two seasons, D-17):
   `python -m pytest engine/season/tests/test_worldgen_switch.py engine/season/tests/test_census_generated_arrival.py engine/season/tests/test_worldgen_names.py engine/season/tests/test_prologue.py engine/season/tests/test_case_setup_and_beats.py engine/season/tests/test_case_on_the_realm.py engine/season/tests/test_world_cards.py engine/season/tests/test_births.py engine/season/tests/test_abandonment.py engine/season/tests/test_lean_year.py engine/season/tests/test_inst_syn_b_deed_ledger.py engine/season/tests/test_endowment.py engine/season/tests/test_narrative_dues.py engine/season/tests/test_strife_flows.py engine/season/tests/test_storybar.py engine/season/tests/test_scenarios_runner.py -q` → all pass;
@@ -164,7 +164,7 @@ Not in this batch, and where each is: `SYN_B` edits 1, 3, 4 (B32); `COL_D` edit 
 - FALSIFIER and CONTROL: "If two `variable=True` seeds build equal sites and stores, the planner is not reading the seed. If a table edit on one territory moves a draw in another, the draws are not keyed." Control: `variable=False` reproduces the pinned realm hash at seeds 0, 1, 2 (B38's close, `reading @<sha>`).
 - GATE: `python -m pytest engine/season/tests/test_worldgen_switch.py -q` → five pass; `python -m engine.season.harness.worldgen --seed 0 --sheet` → "the shipped realm with every drawn column empty (the off arm is legible)"; the realm hash (`HASH READING`) at seed 0, one season → equal to B38's close.
 - HASH MOVERS: none (`variable=False` ships).
-- DEPENDS ON: EXISTS-IN-TREE `engine/season/state/ids.py::H`, `harness/populated.py::seat_cohorts` (moved by B03c), `data/cast.py`; V12 Batch B03c-boot @544cf5719c620331b70aeda93c1672977b44e9ef (`build_realm` in `boot/realm.py`, B03c.01); V12 Batch B12a (`site_endowment`, `endowment_for`, B12a.51).
+- DEPENDS ON: EXISTS-IN-TREE `engine/season/state/ids.py::H`, `harness/populated.py::seat_cohorts` (moved by B03c), `data/cast.py`; V12 Batch B03c-boot @51f3afe00 (`build_realm` in `boot/realm.py`, B03c.01); V12 Batch B12a (`site_endowment`, `endowment_for`, B12a.51).
 - GLOSSARY: none.
 - NAMES: `harness/populated.py::build_realm` → `boot/realm.py::build_realm` (B03c, §5.10).
 - COST and TIER: small build; `sonnet`, `high` (`PROC_A` "Tier").
@@ -377,7 +377,7 @@ Not in this batch, and where each is: `SYN_B` edits 1, 3, 4 (B32); `COL_D` edit 
 - FALSIFIER and CONTROL: the prologue writes any Event a season would not (its hash after N must equal `run(N, seed)`'s). Control: `prologue=0` reproduces the pinned hash at seeds 0 to 2.
 - GATE: `python -m pytest engine/season/tests/test_prologue.py -q` → four pass; seeds 0–19 at `prologue=2` (twenty seasons in the source; A-114), from the cache: `python -m engine.season.harness.worldgen --range 20 --prologue 2` → "every world's story inventory (chain count and kinds histogram …) is non-empty; mean pairwise similarity of chain signatures between worlds is lower than between dice-only arms of one world; same seed twice gives an equal hash; at least one local seat is filled by an act in every world" (the last is B39.05's moved arm: "each filled seat's `tenure.opened` cites a `confer` or an election Event"); the same reading by hand at one seed: `python -m engine.season.harness.chronicle --seed 0 --seasons 2 --chains --min-depth 3`. The wall time of the twenty-seed run is measured and written in the commit body (the source's estimate, "about 4.7 minutes a world" at twenty seasons, is not quoted as a reading).
 - HASH MOVERS: none (`prologue=0` ships).
-- DEPENDS ON: V12 B39.05; V12 Batch B12a (B12a.02, `SEASONS_OF_YEAR`); V12 Batch B06 (`U5d_GO_owed_edits` §1, the save form); EXISTS-IN-TREE `harness/populated.py::run`, `harness/storybar.py::chains`, `harness/chronicle.py` (`--chains`, `--min-depth`); V12 Batch B03c @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/chooser.py`).
+- DEPENDS ON: V12 B39.05; V12 Batch B12a (B12a.02, `SEASONS_OF_YEAR`); V12 Batch B06 (`U5d_GO_owed_edits` §1, the save form); EXISTS-IN-TREE `harness/populated.py::run`, `harness/storybar.py::chains`, `harness/chronicle.py` (`--chains`, `--min-depth`); V12 Batch B03c @51f3afe00 (`boot/chooser.py`).
 - GLOSSARY: *prologue* (new or edited: "the seasons a world runs by its ordinary loop before play begins, as a play's prologue comes before its first act").
 - NAMES: `harness/probes.py::chooser` (`P.chooser`) → `boot/chooser.py::chooser`; `build_realm` as B39.01.
 - COST and TIER: small build; `sonnet`, `high`; the instrument run sized on two small runs and launched in the background (`STAGES.md` practice 5).

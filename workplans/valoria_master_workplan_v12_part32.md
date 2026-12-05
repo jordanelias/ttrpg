@@ -20,13 +20,13 @@ GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
 GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640
-GATE: Batch B11-fi-readers @8e30e94629ea3a9f6f28b8542021226283bcaadc
+GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B12c-material-verbs-and-valley
-GATE: Batch B15-pc-calibration @3a1f7fdbdf5d2b893e9327f3c3b6c905b2edfe64
+GATE: Batch B15-pc-calibration @9be2363f6
 GATE: Batch B16-pc-round @96f90bbc8
-GATE: Batch B21-fa-governance @8aa171f30738e1b6b645157d5e437a0b9c375849
+GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B29-pc-custody @474a84dc9d12e20dafa0d9edbca341d2e5f7a649
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v12.md` §3.B, "the hash reading").
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
 REQUIREMENT: none — rulings A-15 (natural death on, behind the 46 authored ages and a rate), A-16 (a person may try to kill another of his own motive, rarely), A-96 (an access-draw Failure always forms the guard's `capture`), D-41 after A-16 (the opener's edge); `IS-PC-03`'s reading at this close (B37.18). The close reads the nine lines on the closing tree and names no conjunct, so no `reading:` record is written and `status:` is not edited (`IS-A-12`).
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded command):
   `python -m pytest engine/season/tests/test_in34_bodies_clock.py engine/season/tests/test_cr87_violence_contexts.py engine/season/tests/test_u7_remit.py engine/season/tests/test_seat_holders_live_on_their_ground.py engine/season/tests/test_season_opener_edge.py -q` → all pass (the last two created in this batch);
@@ -228,7 +228,7 @@ Not in this batch, and where each is: `HAP_A` edit 3's `mortal_terms` body, `mor
 - FALSIFIER and CONTROL: the year read from a literal 4 (the test plants a five-season `seasons_of_year` in a scratch roster and the age follows it); two writers of `born` (`git grep -n "born=" engine/season -- '*.py'` lists the builder's conversion and `loop/census.py` only). Control: with both rates 0, the act and Event tallies of seeds 0 to 2 at one season equal the tree this item opens on (B37.06's commit; B37.07 is a POINTER) (`born` is read only by `age_of` and `body_hazard`: `world_q.py:1244`); the content hash moves.
 - GATE: `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q -k age_years` → pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); seed-0 realm hash (`HASH READING`) after one season → moved (every person's `born` is now −140), tallies equal.
 - HASH MOVERS: every world hash: `born` is in the content hash (`HAP_A`: "[GROUNDED, 25 G-07]"); every person's `born` moves from 0 to −140. Declared; B37's one re-pin (B37.99).
-- DEPENDS ON: EXISTS-IN-TREE `state/carriers.py::Person.born`, `data/fixtures.py` `age_at_build`, `world_q.age_of`; V12 Batch B03c-boot @544cf5719c620331b70aeda93c1672977b44e9ef (`boot/realm.py`); V12 Batch B12c (`seasons_of_year`, `SEASONS_OF_YEAR`); V12 B37.04.
+- DEPENDS ON: EXISTS-IN-TREE `state/carriers.py::Person.born`, `data/fixtures.py` `age_at_build`, `world_q.age_of`; V12 Batch B03c-boot @51f3afe00 (`boot/realm.py`); V12 Batch B12c (`seasons_of_year`, `SEASONS_OF_YEAR`); V12 B37.04.
 - GLOSSARY: *age* (step 4).
 - NAMES: `harness/populated.py::build_realm` and its roster reader → `boot/realm.py` (B03c).
 - COST and TIER: small build; `sonnet`, `high`.
