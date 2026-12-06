@@ -17,7 +17,7 @@ GATE: Batch B19-mb-field-calibration
 GATE: Batch B20-mb-orders
 GATE: Batch B22-mb-armies
 GATE: Batch B42-pc-residue (B42 edits `modules/combat/*.py` and `combat_engine_v1.json`, which `engine_fingerprint` hashes (`tools/calibrate_mb_contact.py:95-110`); B31.20's re-measure must read the engine B42 leaves; a read-after-write edge, v13 head chapter 15 V13 §4)
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
 REQUIREMENT: none — rulings A-69 (armies carry fatigue back), A-78, A-113 (stated matchup rows), A-59 (2) (a unit's prowess from its own row), A-2 (a unit is a row); `IS_A_NINE_part2.md` §12's M5 lists B31 (none moves; all nine re-read at B40)
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded command; no command past two seasons, A-114):
   `python tools/export_troops.py --check` → exit 0; `python tools/export_mb_contact.py --check` → exit 0 (B19a); `python tools/export_sim_params.py --check` → exit 0 (the four stamina and speed constants leave `sim_params.json`);
@@ -29,7 +29,7 @@ BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded c
   `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); `--requirements` → nine lines; `python tools/m1_acceptance.py --summary` → its verdict line quoted; the suites `python tools/tests_for_diff.py --base <batch-start-sha>` names (engine core and registries are touched: the full gates);
   the glossary rows each item names, read against the code it landed;
   the close's commit body records `register --requirements` (nine lines), `m1_acceptance --summary`'s verdict line, the `BUILT OUT`, `ENGINES` and `NULL SCENES` lines before (`reading @<sha>`) and after, every seed value the batch landed (for Jordan, D-19), and the batch's measured wall time; no conjunct is named, so no `reading:` record is written; `status:` is not edited (`IS-A-12`).
-RE-PIN: once, in B31.99: `tools/ci_golden_modes_check.py`'s digests, `tests/valoria/test_field_golden_pins.py`'s pins, every `engine/tests/` golden with a field, and the realm pins in `engine/season/tests/_realm_goldens.py`, read against the S19 base, B35's after-reading (`reading @<sha>`; B35 is the last of S18's movers, B23, B30, B35, and B31 the first of S19's, part 2 §3; lane H3: every baseline this batch named as "B30's close" now reads B35's after-reading, which holds B30's merge); the commit says "re-pin: the three movement flips (B31.17 terrain pace, B31.18 fast-move drain, B31.19 entry shares) and the stated matchup rows (B31.20); every other item at its control, read equal".
+RE-PIN: once, in B31.99: `tools/ci_golden_modes_check.py`'s digests, `tests/valoria/test_field_golden_pins.py`'s pins, every `engine/tests/` golden with a field, and the realm pins in `engine/season/tests/_realm_goldens.py`, read against the S19 base, B35's after-reading (`reading @<sha>`; B35 is the last of S18's movers, B23, B30, B35, and B31 the first of S19's, part 2 §3; lane H3: every baseline this batch named as "B30's close" now reads B35's after-reading, which holds B30's merge); the commit says "re-pin: the three movement flips (B31.17 terrain pace, B31.18 fast-move drain, B31.19 entry shares) and the stated matchup rows (B31.20); every other item at its control, read equal" (v14: and B31.13, only if the shipped realm read `field_provisioning` True at its open).
 EXPECTED RED UNTIL B31.99 (under `[skip ci]`, E-1; one batch line, repair lane R1): the realm and corpus pins any mover item of this batch moves read red from its first mover (B31.08) to the re-pin; the files that pin them (`git grep -lE '"[0-9a-f]{32}"'` over the test trees and the golden files, those this batch names): `engine/season/tests/_realm_goldens.py` (B02's one pin file); `engine/season/tests/test_go07_canonical_digest.py` (its asserting test, `SHIPPED`/`CENSUS`); `tests/valoria/test_field_golden_pins.py`; `tools/ci_golden_modes_check.py`.
 IDS: ED-MB 0; H 0
 DIALS AT CONTROL:
@@ -74,7 +74,7 @@ EST: 13 h [estimate: §2.4's formula over 21 positions, 0.4 h × 21 + 2.5 h + 2 
 | B31.08 | changing formation out of contact, for a price | `26_MASS_BATTLE_movement_and_fatigue_as_data` §4 | BUILD | MOVER(behaviour) (declared, UNDECIDED (6)) | B31.02 |
 | B31.09 | the stamina a unit ended with is recorded on its row | `16_PESSIMIST_MB_one_stamina_ledger` (the A-69 write) | BUILD | EQUAL | B31.07; Batch B22 |
 | B31.10 | veterancy and upkeep as columns; read where a unit is built | `04_MB_campaign_party_economy` steps (1)–(3) | BUILD | EQUAL | B31.06; Batch B22 |
-| B31.13 | an unfed side starts one morale lower | `04_MB_campaign_party_economy` step (6) | BUILD | EQUAL | B31.07 |
+| B31.13 | an unfed side starts one morale lower | `04_MB_campaign_party_economy` step (6) | BUILD | EQUAL (MOVER(behaviour) if `field_provisioning` is on in the shipped realm at the open, v14) | B31.07 |
 | B31.11 | a unit that stood may learn: the veterancy draw | `04_MB_campaign_party_economy` step (4); `U5b_MB_rulings_in_the_field` §5 | BUILD | EQUAL | B31.10 |
 | B31.12 | recruits dilute experience | `04_MB_campaign_party_economy` step (5) | BUILD | EQUAL | B31.10 |
 | B31.14 | the unmustered body is a troop row; no stat lent by the side | `27_MB_B` 27B-3 | BUILD | EQUAL | B31.10 |
@@ -173,7 +173,7 @@ Not in this batch, and where each is: `04_MB_unit_loadout_and_weapon_in_hand_B` 
 - LANDS IT: B31's producer; `Item: B31.05`, `[skip ci]`.
 
 ### B31.06 — the fatigue rows; the fast-move term at 0 · `26_MASS_BATTLE_movement_and_fatigue_as_data` §3 (rows) · BUILD · HASH EQUAL
-- SOURCE: the same file, §3, "Exact edits" (`config.py`, `percell.py`), "Gate" 1, 3; `16_PESSIMIST_MB_one_stamina_ledger` `Folded:` (audit 26) amendment (3); D-U1-11c ("the four constants deleted from `config.py` in the same commit that adds their rows"); A-69 (the head's `Folded:` (1)).
+- SOURCE: the same file, §3, "Exact edits" (`config.py`, `percell.py`), "Gate" 1, 3; `16_PESSIMIST_MB_one_stamina_ledger` `Folded:` (audit 26) amendment (3); D-U1-11c ("the four constants deleted from `config.py` in the same commit that adds their rows"); A-69 (the head's `Folded:` (1)). v14 (`evidence/2026-12-06-v13-review/f5.md` D-30, written "f5 D-n" in this part, that file's rows; WAR-058, verified by v3's read): `entry_stamina` has no host writer, so a march tires nobody and an army arrives fresh (`queries/inputs.py`'s default `(1.0, 1.0)`; `seam/wrappers/mass_battle.py::field_input` passes none); its carriers are this item's `entry` rows and B31.17 to B31.19's flips (the "hard march" and "short ration" entry rows), not B22.03 or B98.54.
 - ADVANCES: none of the nine.
 - INSTRUCTION:
   1. Open `references/troops.yaml` and record whether a `fatigue:` block exists (B22.03 wrote `fatigue: {carry: off, carry_laps: 0}`) and whether it holds `lull_recover` (B22.03 reads it; UNDECIDED (2)). Add only the missing keys; never a second block.
@@ -292,15 +292,15 @@ Not in this batch, and where each is: `04_MB_unit_loadout_and_weapon_in_hand_B` 
 - COST and TIER: edit; `sonnet`, `high`.
 - LANDS IT: B31's producer; `Item: B31.12`, `[skip ci]`.
 
-### B31.13 — an unfed side starts one morale lower · `04_MB_campaign_party_economy` step (6) · BUILD · HASH EQUAL
-- SOURCE: the same file, §2 (the supply bullet), "Gate" 6, "Tests" gate 6; `field_provisioning` (`H-241`).
+### B31.13 — an unfed side starts one morale lower · `04_MB_campaign_party_economy` step (6) · BUILD · HASH EQUAL (conditional: see INSTRUCTION)
+- SOURCE: the same file, §2 (the supply bullet), "Gate" 6, "Tests" gate 6; `field_provisioning` (`H-241`); v14 (f5 D-19; PLAN-108, verified by v1's read: "B31.13 text 'ships off, changes nothing' is stale: `REALM_SWEEP` sets `field_provisioning` True in the shipped realm", `data/fixtures.py:2094`, applied `boot/realm.py:1471`).
 - ADVANCES: none of the nine.
-- INSTRUCTION (copied): "Supply stays SE's: when `field_provisioning` is on and the stores bound a side's fielded troops, that side's morale-start drops by one (the stance row that already feeds it), so 'unfed' has its consequence without a second supply model. One line in `seam/wrappers/mass_battle.py::field_input`." `field_provisioning` ships off (`H-241`), so the line changes nothing at landing.
+- INSTRUCTION (copied): "Supply stays SE's: when `field_provisioning` is on and the stores bound a side's fielded troops, that side's morale-start drops by one (the stance row that already feeds it), so 'unfed' has its consequence without a second supply model. One line in `seam/wrappers/mass_battle.py::field_input`." **Corrected (v14, f5 D-19):** the `Fixtures` class default of `field_provisioning` is False (every hand-built, test and case world), but the shipped realm builds under `REALM_FIXTURES` with it True (B12b.47's flip, H-241); v12's "ships off, so the line changes nothing at landing" was stale. B22.36 reverts `REALM_SWEEP` as a drafted content value before this batch opens (B31 gates on B22). At the item's open read the shipped arm (`python -c "from engine.season.boot.realm import build_realm; print(build_realm(0).fixtures.get('field_provisioning'))"`): **False** → the line changes nothing in the realm at landing (HASH EQUAL, as v12 wrote); **True** (B22.36's draft overruled) → the item is MOVER(behaviour) for every fought field with a bounded side, declared in its commit and re-pinned in B31.99.
 - WHERE: `engine/season/seam/wrappers/mass_battle.py` (`field_input`); `engine/season/tests/test_march.py`.
 - TESTS: `engine/season/tests/test_march.py::test_unfed_side_starts_one_morale_lower` (named), with `field_provisioning` on in the test; written first, read red.
 - FALSIFIER and CONTROL: a bounded side whose morale-start is unchanged with provisioning on. Control: provisioning off → the realm hash unchanged.
-- GATE: gate 6, copied: "With `field_provisioning` on and stores bounding one side, that side's morale-start is one lower than in the same field with full stores." `python -m pytest engine/season/tests/test_march.py -q` → pass.
-- HASH MOVERS: none (the fixture ships off).
+- GATE: gate 6, copied: "With `field_provisioning` on and stores bounding one side, that side's morale-start is one lower than in the same field with full stores." `python -m pytest engine/season/tests/test_march.py -q` → pass; the shipped arm read at the open quoted in the commit body (v14).
+- HASH MOVERS: none while the shipped realm reads `field_provisioning` False (after B22.36); if it reads True, every fought field with a bounded side (declared; B31.99).
 - DEPENDS ON: EXISTS-IN-TREE `seam/wrappers/mass_battle.py::field_input`, `::_fed`, `::provision_input`; V12 B31.07.
 - GLOSSARY: none.
 - COST and TIER: edit; `sonnet`, `high`.
@@ -343,7 +343,7 @@ Not in this batch, and where each is: `04_MB_unit_loadout_and_weapon_in_hand_B` 
 - What the pointed items do: `IS-PC-P2` (`master/instructions/IS_B1_PC_MB_DICE.md` "Pointers") closes `03_PC_loadout_and_carry` items 4 and 6 ("design-first in MB") by naming `04_MB_unit_loadout_and_weapon_in_hand_B` stages 3–4: B31.02 (the weapon in hand and its switch) and B31.03 (the carry factors from `combat_kit.carry_demand_of`). Files: `hierarchy/units.py`, `percell.py`, `seam/wrappers/mass_battle.py`. Gate: B31.03's `test_the_factor_handed_in_equals_carry_demand_of`. No work of its own; no commit.
 
 ### B31.17 — flip: ground slows horse · `26_MASS_BATTLE_movement_and_fatigue_as_data` §2 (the seeds) · BUILD · HASH MOVER(behaviour)
-- SOURCE: the same file, §2's table, "Hash movers" ("three flips, each its own commit"), "Gate" 2; D-19 (seeds landed, ratified at the merge, listed for Jordan).
+- SOURCE: the same file, §2's table, "Hash movers" ("three flips, each its own commit"), "Gate" 2; D-19 (seeds landed, ratified at the merge, listed for Jordan). v14: named among WAR-058's carriers (f5 D-30, with B31.06, B31.18, B31.19; see B31.06's SOURCE).
 - ADVANCES: none of the nine; "horse loses most of its speed advantage in broken ground and uphill".
 - INSTRUCTION (copied): the terrain `pace` column's mounted cells: `forest_broken` **0.6** ("Kriegsspiel 1824: cavalry 250 of 400 paces in light forest (WG K1); Lost Battles: rough ground costs horse double (WG L4)"), `uphill` **0.25** ("Kriegsspiel: 100 of 400 paces up inclines (WG K1)"); every foot cell and `open_flat`, `narrow_pass`, `river_crossing`, `walls` stay 1.0 ("**not established**; no multiplier invented"). Each value carries `status: seed` and its source in a comment.
 - WHERE: `references/troops.yaml` (`terrain.forest_broken.pace`, `terrain.uphill.pace`, mounted); `engine/engine_params/troops.json` (re-derived).
@@ -359,7 +359,7 @@ Not in this batch, and where each is: `04_MB_unit_loadout_and_weapon_in_hand_B` 
 - LANDS IT: B31's producer; `Item: B31.17`, `[skip ci]`.
 
 ### B31.18 — flip: moving fast tires · `26_MASS_BATTLE_movement_and_fatigue_as_data` §3 (`fast_move_drain`) · BUILD · HASH MOVER(behaviour)
-- SOURCE: the same file, §3 ("`fast_move_drain` is M-3's rule … The seed is a sixth of a clash, chosen so that an envelopment at double pace over a whole bout costs about as much as three clashes; it is Jordan's to set"), "Gate" 3; D-19.
+- SOURCE: the same file, §3 ("`fast_move_drain` is M-3's rule … The seed is a sixth of a clash, chosen so that an envelopment at double pace over a whole bout costs about as much as three clashes; it is Jordan's to set"), "Gate" 3; D-19. v14: named among WAR-058's carriers (f5 D-30, with B31.06, B31.17, B31.19; see B31.06's SOURCE).
 - ADVANCES: none of the nine.
 - INSTRUCTION: `references/troops.yaml: fatigue.fast_move_drain: 0` → `2` ("Seed for the flip: 2"), `status: seed`, its source in a comment.
 - WHERE: `references/troops.yaml`; `engine/engine_params/troops.json` (re-derived).
@@ -374,7 +374,7 @@ Not in this batch, and where each is: `04_MB_unit_loadout_and_weapon_in_hand_B` 
 - LANDS IT: B31's producer; `Item: B31.18`, `[skip ci]`.
 
 ### B31.19 — flip: a hard march, a second field and a short ration tire a side · `26_MASS_BATTLE_movement_and_fatigue_as_data` §3 (`entry`) · BUILD · HASH MOVER(behaviour)
-- SOURCE: the same file, §3 (`entry`: `march_partial: 0.7`, `second_field: 0.7`, `unfed: 0.7`; "Every magnitude here but the three transcribed ones is a seed with no historical figure behind it"), its head's `Folded:` (1) (`second_field` is the fallback where a part has no record, A-69), "Gate" 4; D-19.
+- SOURCE: the same file, §3 (`entry`: `march_partial: 0.7`, `second_field: 0.7`, `unfed: 0.7`; "Every magnitude here but the three transcribed ones is a seed with no historical figure behind it"), its head's `Folded:` (1) (`second_field` is the fallback where a part has no record, A-69), "Gate" 4; D-19. v14: WAR-058's carrier for the march half (a hard march and a short ration tire a side; f5 D-30, with B31.06, B31.17, B31.18; see B31.06's SOURCE).
 - ADVANCES: none of the nine; A-69 (a march's result reaches the field).
 - INSTRUCTION: `references/troops.yaml: fatigue.entry`: `march_partial`, `second_field`, `unfed` → `0.7` each, `status: seed`; the product floored at 0.3 (B31.07).
 - WHERE: `references/troops.yaml`; `engine/engine_params/troops.json` (re-derived).
