@@ -22,3 +22,9 @@ s5 t=163s died 9 person.died 9 tenure.closed 0 body.changed 23 short 28 vacant o
    DEAD cohort_set_s_025 cohort=True weight=2 home=set_s_025 holder_faction_before=fac_hafenmark after=fac_hafenmark tenures_at_death=[('contain', 'set_s_025'), ('reside', 'set_s_025')] cause_chain=['body.changed', 'stores.changed', 'stores.changed', 'stores.changed']
    DEAD cohort_set_s_027 cohort=True weight=2 home=set_s_027 holder_faction_before=fac_varfell after=fac_varfell tenures_at_death=[('contain', 'set_s_027'), ('reside', 'set_s_027')] cause_chain=['body.changed', 'stores.changed', 'stores.changed', 'stores.changed']
    DEAD cohort_set_s_036 cohort=True weight=2 home=set_s_036 holder_faction_before=fac_church_of_solmund after=fac_church_of_solmund tenures_at_death=[('contain', 'set_s_036'), ('reside', 'set_s_036')] cause_chain=['body.changed', 'stores.changed', 'stores.changed', 'stores.changed']
+   legitimacy pairs 2409 sum 21.498 below0 21 | person.died claims held 0 by 0 persons, with a doer 0
+s6 t=185s died 3 person.died 3 tenure.closed 0 body.changed 12 short 19 vacant offices 0 cohorts 28
+   DEAD cohort_set_s_021 cohort=True weight=2 home=set_s_021 holder_faction_before=fac_hafenmark after=fac_hafenmark tenures_at_death=[('contain', 'set_s_021'), ('reside', 'set_s_021')] cause_chain=['body.changed', 'stores.changed', 'stores.changed', 'stores.changed']
+   DEAD cohort_set_s_024 cohort=True weight=2 home=set_s_024 holder_faction_before=fac_hafenmark after=fac_hafenmark tenures_at_death=[('contain', 'set_s_024'), ('reside', 'set_s_024')] cause_chain=['body.changed', 'stores.changed', 'stores.changed', 'stores.changed']
+   DEAD cohort_set_s_026 cohort=True weight=2 home=set_s_026 holder_faction_before=fac_varfell after=fac_varfell tenures_at_death=[('contain', 'set_s_026'), ('reside', 'set_s_026')] cause_chain=['body.changed', 'stores.changed', 'stores.changed', 'stores.changed']
+hash 2d954531325a5680 wall 186

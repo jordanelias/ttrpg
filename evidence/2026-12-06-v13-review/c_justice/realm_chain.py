@@ -30,8 +30,8 @@ for e in w.log:
         knowers_hand = sorted({p.id for p in w.persons.values() for cl in p.ledger
                                if cl.predicate == e.kind and getattr(cl, "doer", None) == doer and doer and p.id != doer})
         knowers_any = sorted({p.id for p in w.persons.values() for cl in p.ledger if cl.predicate == e.kind and p.id != doer
-                              and cl.when == e.tick})
-        deeds.append({"kind": e.kind, "tick": e.tick, "doer": doer, "verb": verb, "knowers_hand": len(knowers_hand),
+                              and cl.when == e.emitted_at})
+        deeds.append({"kind": e.kind, "tick": e.emitted_at, "doer": doer, "verb": verb, "knowers_hand": len(knowers_hand),
                       "knowers_kind_same_tick": len(knowers_any)})
 out["deeds"] = deeds
 doers = {d["doer"] for d in deeds if d["doer"]}

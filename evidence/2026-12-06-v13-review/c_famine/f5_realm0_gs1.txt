@@ -1,1 +1,8 @@
 built 17 s
+s0 t=182s short-before 0 short-after 0 died 0 cohorts 40 petition.filed 3 transfer.made 1 requisition.taken 0 residence.changed 1 travel.moved 0
+   petitions by (actor, fed?, addressee, subject): {('named', 'fed', 'to_other', 'subject==to'): 3}
+   transfers/gives resolved 27; to a short settlement 0: []
+   short cohorts' migrate/move resolved: []
+   requisitions resolved: []
+   short cohorts' legitimacy toward own governors: n 0 sum 0 below0 0
+   offered to short cohorts (candidate counts): {}

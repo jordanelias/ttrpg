@@ -5,7 +5,7 @@ Method: premise-check SKILL (STEP 0 → 7). O below is written BEFORE opening no
 (caveat, as C-SUCC: the caller's prompt already named code facts — H-337 grudge polarity, learned regard 25-65x smaller, challenge
 accepted twice, stakes all 'blood', 0/66 accept scorings with risk, mirror 52/48, wound 8 claims / yield 1 witness, reverse dispute,
 0 stance rows move — so O is not perfectly blind; it is written from the words, and those facts are treated as claims to RE-RUN, not as O).
-Status: IN PROGRESS — written incrementally.
+Status: COMPLETE (R5 arm P appended last).
 
 ## STEP 0 — FRAME
 PREMISE (verbatim, the caller's sentence): *"When one person insults, wrongs or humiliates another, the wronged remembers; he may
@@ -135,7 +135,7 @@ PLANTED PAST L2 (labelled PROXY): B holds `(A, fight.declared, True)` firsthand 
   payload with no `stakes`, as every computed challenge: o5's 11/11 realm Records, theirs). `challenge.issued` claims anchor on the challenger
   (writes the Record, so `claim_subjects` keeps the actor): held by B, A and C. The Record reaches A (`challenges_heard(A) = ('rec:ch0',)`)
   with no `give`: `challenge.writes_note`'s "no `accept` forms on it" is STALE (accept forms below; p1_A3/o5 saw it fire).
-- L6 ACCEPT FORMS but is not chosen: A's `accept` scores -0.81 (stance -0.90, pursuit 0.09), rank 76 of ~77 candidates (A's top: `utter` 0.51).
+- L6 ACCEPT FORMS but is not chosen: A's `accept` scores -0.81 (pursuit -0.90, stance +0.09), rank 76 of ~77 candidates (A's top: `utter` 0.51).
   **Identical in all four arms: even, A End 1 vs B End 6, A End 6 vs B End 1, A at body 200/1000** (risk 0.0, fit/aim/duty 0.0): the danger
   to the acceptor and the shame of refusing are both absent from the choice (o5 DEC-01 re-confirmed on tiny_world). Refusing costs nothing:
   no event, no claim, no regard move (nothing reads an unanswered Record; B28.06 plans "reads as declined").
@@ -163,3 +163,198 @@ Arms: k0 control (no bond); k1 C (present) and D (absent, settlement) each hold 
 - L9 sides (from R3 + R4): only the judged half of a present witness's regard moves (R3 3/10 yield duels; R4 9/9 deaths, -0.18); no stance row,
   no standing, no regard toward the VICTOR as victor (the yield is valued 0 on all seven axes: `align_kind('duel.yielded', ax)` = 0.0 for every
   axis, printed in this run's alignment dump; o5 PC-20 known).
+
+### R6 — PROTOTYPE of BS-1/BS-2 (`c_feud/r6_proto.py 20`; runtime monkeypatch, labelled PROXY, NO repo edit), R1b's 20 act ids
+| arm | both alive | B->A | A->B | C->A | C->B | B's `attackers_of` names A (defence) |
+|---|---|---|---|---|---|---|
+| ship (= R1b) | 11 | 1 | 11 | 1 | 11 | 1 |
+| BS-1 (a write-nothing Declared-band deed is deposited about its ACTOR) | 11 | **11** | **0** | **11** | **0** | 1 |
+| BS-1 + BS-2 (`seen_subject` prefers the witness himself when he is a changed subject) | 11 | 11 | 0 | 11 | 0 | **11** |
+BS-1 alone restores "the wronged remembers" and removes the victim-blame; BS-2 adds the victim's sight of who struck him (the `defence`
+context, so violence becomes an available answer, and the paired-deed half of his grievance). The prototype's Declared set, derived from
+`verb_table.yaml` `emits.Declared`, is {accept, capture, determine, fight, march}.declared: the build narrows it (BS-1 below).
+Determinism: R5 control arm re-run, `World.content_hash()` cbe39891a0bf36f3060378482fc9dc40 both runs.
+
+## STEP 5 — LINK TABLE (season scale; module scale noted on L7)
+| # | link | ordinary reading (O) | notes (N) | code owner file:line (call site) | RUN (command, seed, seasons, control, observed) | verdict · cause | genre surprise |
+|---|---|---|---|---|---|---|---|
+| L1 | the wrong (insult / wrong / humiliation) | one authored act, three nameable kinds | no insult/slight/humiliate/betray verb; a wrong = any condemned deed claim | `verb_table.yaml` (70 rows, none named so); `person_q.is_deed`:785, `deed_steps`:380 | name grep 0 code hits; R1: `fight` used as the wrong (EXECUTES) | violence: EXECUTES · insult/humiliation: ASSERTED (no act owns them) | Y (no way to insult or shame anyone) |
+| L2 | what the wrong writes (grievance in the wronged, witnesses know) | the wronged's regard of the wrongdoer falls; witnesses hold who did it | `attributed_deeds`: unpaired subject = doer (H-192 a); paired via `seen.who` | `epistemic.claim_subjects` :219-220 (write-nothing -> referent); `witness.py` :1093-1098 + `epistemic.seen_subject` :1092 (one seen, first change); `person_q.attributed_deeds` :342, `deed_doer` :488 | R1 15 arms + R1b n=20, tiny_world, 1 act, control no-act: victim disputes attacker 0/13 and 0/10; **attacker disputes victim 10/10, bystander disputes victim 10/10**; R6 prototype flips all to correct 11/11 | **INVERTED** · BEHAVIOUR/COMPOSITION (two owners read a claim's subject two ways); H-192 (a) known in general | Y (the beaten man is the one everyone blames) |
+| L3 | memory (persists, fades slowly, proportional) | grudge persists; a grave wrong lasts | no fade by ruling (#453 R-9(a)); grievance reads stored confidence | `person_q._deed_grievance` :207 | R1 +40 seasons: identical readings (0.314 -> 0.314) | FOLLOWS (persistence) · DELIBERATE no-fade; proportion: learned half 9x smaller than one stored row here (o4: 25-65x realm, theirs) — DEPARTS on scale, WORD/[GENRE] | N (persistence) / Y (a lived wrong weighs a tenth of a birth grudge) |
+| L4 | the choice to answer (words / challenge / plot / violence) | all four offered; chosen by temperament and relative strength | challenge on `Disputant`; stance term dominates; fight context-gated; plot = seat-holder only | `decision/options.py::opening_set`; `choose.score_terms` :576, `stance_term` :85, `risk_term` :514; `world_q.disputes_held` :5735, `plot_targets` :5803 | R2 (planted past L2): challenge rank 1 (0.99 = pursuit 0.09 + stance 0.90), speak rank 2 (0.90); weak-vs-strong identical (8.99); conspire 0 Candidates even with A seated; fight 0 (no context); after a REAL attack B forms only `speak` 7/7, A forms challenge on his victim 7/7 | NARROWED at FORMS: 2 of 4 answers offered; strength not an input (E4); `speak` needs a docket ("a live occasion ... whose docket names the subject"), so the words answer is court speech · BEHAVIOUR (risk) / DELIBERATE (fight, ED-IN-0337) / [GENRE] (plot) | Y (a clerk challenges a champion as readily as an equal) |
+| L5 | the challenge (one act, stakes) | challenger picks stakes | Record {terms,to,stakes,challenger}; computed challenge has no stakes -> `blood` | `loop/effects_information.py::_eff_challenge` :354 | R3: Record stakes None for a subject-only payload; `death` payload honoured (R4: B died 9/10) | EXECUTES; stakes chosen by nobody (o5 PC-10, carried B28.06) · BEHAVIOUR | Y (every duel to first blood, by nobody's choice) |
+| L6 | accept / refuse (weighs own risk, shame of refusal) | weaker refuses more; refusal costs | `risk_gain` 0; nothing reads an unanswered challenge | `choose.risk_term` :514 (0.0 at gain 0); `world_q.challenges_heard` :4951 (no spent filter) | R3: accept -0.81 rank 76/77 in 4 arms (even / weak / strong / body 200): identical; refusal emits nothing. R8: the stance half reads A's regard of the challenge RECORD (`attributed_deeds(A, rec:ch0)` = its own `challenge.issued`), and a -5 row toward the challenger moves accept by 0.00 | FORMS, not chosen here; decided by temperament (pursuit -0.90) and the regard of a paper · BEHAVIOUR (risk dark, refusal free, the opponent unread: H-255 names the branch never reaching accept) | Y |
+| L7 | the duel | better fighter wins more; mirror ~50/50 | module `combat.fight` under the Record's terms | `modules/combat/fight.py:313` via `seam/wrappers/combat.py` | module: p1_A3 mirror 52/48 n=300, monotone (theirs); season R3 n=10 equal: 4/2 wins, 4 undecided | FOLLOWS (module, theirs) / FOLLOWS at EXECUTES (season) | N |
+| L8 | the outcome (yield or fall; who knew) | stakes bound it; the crowd learns wound AND yield | yield earned by yielder; `event_reach` lacks duel.yielded; ending orphaned | `loop/effects_combat.py::_eff_kill` :68-243, `fight_ending` :407; `rosters.yaml: event_reach` :421 | R3: body.changed held by all 4 incl. D 10/10; duel.yielded by the room only (6/6); 4/10 blood duels end `undecided` for both despite a wound | DEPARTS · BEHAVIOUR (yield untold; first-blood win unrecorded, H-577 shape) | Y |
+| L9 | the witnesses take sides | regard/standing of victor up, loser down | yield valued 0 (no deed cell); scar reads the verb | `person_q.deed_steps` (align_kind 0.0 x7 for duel.yielded); `loop/resolve.py::_scar_witnesses` :995 | R3: C's regard moved 3/10, D 0/10, stance rows 0 new; R4: deaths move C's judged -0.18 | INERT for a yield / thin for a death · BEHAVIOUR (no cell) | Y |
+| L10 | settlement (duel settles; forgive; pardon) | a duel fought to its stakes closes the quarrel | ED-IN-0336 intent; B28.07 spent, B28.05 mark (plans) | `person_q.holds_dispute` :190; `world_q.challenges_heard` :4951; `_eff_forgive` | R3: dispute B->A True after 10/10 whoever won; same Record re-accepted and re-fought 10/10; B re-challenges 10/10; forgive -8.9 near last; `pardon` ends detention/ban only | **FAILS** · BEHAVIOUR (missing hand-off; O = N, C differs: code is wrong) | Y (a feud that cannot end) |
+| L11 | passes to kin and friends | kin take up the grievance | `bond:<ground>` read by nothing as a rule; `sworn_bond` 0; A-33: death reaches only those present/told | `person_q._bond` :761 (stored stance only); `boot/realm.py::seed_relations` :944 | R4: kin k1 = stranger k0 exactly (9/9 disputes, -0.18); love row +20%; absent kin holds no death claim 9/9 | FAILS for kin (INERT: the kin claim is dead) · BEHAVIOUR; absent-kin ignorance DELIBERATE (A-33, route: tell) | Y |
+| L12 | it comes back (revenge) | inheritors answer in turn | (follows L4) | as L4 | R4: the present witness forms challenge on the killer 9/9 in every arm | FOLLOWS at FORMS for witnesses; UNREACHED for kin (L11) | N for witnesses / Y that kin never avenge |
+| L13 | the record tells the story | log names each step with causes[] | causes[] per act; chronicle reads deaths/wounds | `state/carriers.py` Event; `harness/chronicle.py` | R5 (below) | see R5 | — |
+Re-marked dependencies (STEP 3): L4 depends on L2 (a dispute is the only occasion of a challenge); L6-L10 depend on L5 only (tested with L2
+planted past); L11 is an independent branch (tested by planting kin claims); L12 depends on L4 and L11.
+
+## BUILD SPECS (ordered by dependency; Layer 2 throughout unless said; none needs a Layer-1 amendment)
+**BS-1 · L2 INVERTED — a violent act's declared deed names its doer.** (unblocks L4 from a real wrong, and removes the victim-blame)
+- Change: for an Event whose kind is the `Declared`-band kind of a violent row (`fight.declared`, `accept.declared`, `capture.declared`) and
+  which wrote nothing, deposit the claim about the ACTOR (the anchor), not the act's referent. The write-nothing replacement stays for every
+  other kind (its stated reason, "a claim minted from a telling is about what was told", does not apply to a blow).
+- Owner: `engine/season/epistemic.py::claim_subjects` (the one owner of "what a deposit is about"); the kind set derived beside
+  `VIOLENT_VERBS` in `engine/season/data/verbs.py` (`frozenset(k for v in VIOLENT_VERBS for k in VERB_TABLE[v].emits.get("Declared", ()))`).
+- Layer 2; 04 §C.6 (witness deposit) row. Form: lean new code at the owner (data cannot express it; no reuse covers it). ~5 lines
+  (comparable: `VIOLENT_OPPONENT_VERBS`' one-line derivation, options.py:723; the 2-line branch at epistemic.py:219).
+- Alternative rejected: re-reading the doer in `person_q.attributed_deeds` from a same-lap `seen` (a second pairing rule; the deposit
+  would keep meaning two things). Narrower than the prototype: `determine.declared`/`march.declared` are left alone (governance/field news).
+- Carrier: none (workplans grep `fight.declared`/`claim_subjects` write-nothing: none; H-192 (a) records the general limit only).
+- Walk test: `r1b`/`r6` shape as a season-lane test: tiny_world, A `fight`s B, {justice: 3} on A, B, C, act ids bl0..bl19; observable:
+  among trials with both alive, `holds_dispute(B, A)` and `(C, A)` True in all, `(A, B)` and `(C, B)` False in all (prototype: 11/11, 0/11);
+  control: the shipped deposit gives B->A 1/11, A->B 11/11. Hash mover: every world with a fight/accept/capture (declare it).
+**BS-2 · L2/L4 — the struck man sees who struck him.**
+- Change: `seen_subject` returns the witness himself when he is among the Event's changed subjects (before the "first held object" rule),
+  so the victim's `body.changed` pairs with `who` = attacker (`deed_doer`), and the `defence` context (`options._defence_context`) opens.
+- Owner: `engine/season/epistemic.py::seen_subject` (:1092; already per-witness by its own docstring: "the one THIS WITNESS holds").
+  Layer 2, 04 §C.6. Form: edit at the owner, ~2 lines. Still one `seen` per (witness, event) (R8.1 kept).
+- Residue not covered: a BYSTANDER still pairs no doer to the victim's wound when both are hit (his seen anchors on the first change):
+  B15.14 Stage 1/2 (`proposals/2026-11-24-b15-14-survivors-grudge.md`, PROPOSED; HANDOFF_PC row "CP-T03-06") is the carrier for that half.
+- Carrier: B15.14 (PROPOSED design; its plan row's file `..._v12_part18.md` is not in `workplans/` now) — partial.
+- Walk test: r6 arm bs1+bs2: B's `attackers_of(B.ledger, B, _OPPONENT_DEED_KINDS)` names A in 11/11 (ship 1/11); B forms `fight` on A
+  (defence) in the same world; control: shipped `seen_subject`.
+**BS-3 · L4/L6 — the choice weighs one's own danger, and refusing costs.**
+- Change: (a) `risk_gain` above 0 (B98.15 flip, data); (b) `risk_term` reads the believer's OWN band odds from `fight_estimate`'s sample
+  (o5 DEC-01/PC-12), not P(subject hurt) (its docstring's "[ASSUMPTION; low]: not that chance"); (c) `challenge` counted as exposed (it
+  licenses a bodily contest): a roster line beside `bodily_prizes` read by `risk_term`'s `exposed`; (d) refusal cost = B28.06 ("reads as
+  declined", `deed:challenge.declined` cells).
+- Owner: `engine/season/decision/choose.py::risk_term` (:514); `rosters.yaml` (exposure row; `bodily_prizes` is keyed on `contests:`,
+  which `challenge` lacks until B28.06 gives it `a standing`). Layer 2, 04 §C.3. Form: data flip + reuse of the existing sixth slot (no new
+  term needed; the brief's licence is not used) + ~6 (b) + ~3 (c) lines; (d) per B28.06.
+- Carriers: B98.15 (`..._v12_part44.md` :423); B28.06 (`..._v12_part35.md` :260); (b) and (c) none.
+- Walk test: r2 arm 3 / r3 accept arms: B End 1 vs A End 6 must score `challenge` below the even arm, and A at body 200 must score `accept`
+  below A at 1000 (today identical: 8.99/8.99, -0.81 x4); control `risk_gain` 0 reproduces today's scores exactly.
+**BS-4 · L6/L10 — a fought challenge is spent.** B28.07 as planned (`_eff_kill` writes the Record's `spent` stage; `challenges_heard` skips
+  it). Owner `loop/effects_combat.py::_eff_kill` + `queries/world_q.py::challenges_heard` (:4951). ~12 lines (o5's estimate). Carrier
+  B28.07 (`..._v12_part35.md` :286). Walk test: r3: after the duel `challenges_heard(A)` is () and no second `accept` forms (today 10/10).
+**BS-5 · L10 FAILS — the duel settles the dispute.** (depends on B28.05's mark)
+- Change: on the duel's Wounded/Felled bands the fold appends B28.05's forgiveness mark for BOTH parties toward each other (factor 0), so the
+  one grievance reader closes the dispute both ways; `forgive` then forms on `holds_dispute` (B28.05 step 1). Design call left to Jordan
+  only for an `undecided` duel (o5 PC-23's wording); ED-IN-0336 settles the rest (intent: "a martial means to resolve a dispute").
+- Owner: `queries/person_q.py::holds_dispute`/`_deed_grievance` (reader, via B28.05's `forgiven_since`); `loop/effects_combat.py::_eff_kill`
+  (the write; accept's `writes` gains `Person.stance`). Layer 2, 04 §A.2 person_q row. Reuse, ~6-8 lines + the verb-table cell.
+- Carrier: B28.05 (forgiveness, `..._v12_part35.md` :235); the duel's use of it: none (o5 PC-23 "UNCARRIED").
+- Walk test: r3: `holds_dispute(B, A)` False after a Wounded/Felled duel in all trials (today True 10/10); a planted later deed makes it
+  True again; control: B28.05's `grievance_step` 0 / no mark -> True.
+**BS-6 · L8/L9 — the yield is told and judged.** `rosters.yaml: event_reach` gains `duel.yielded: settlement` (the wound already travels);
+  `deed:duel.yielded` cells authored (Jordan's content, BA1) with the doer rule checked (o5 PC-20: whose deed a yield is); B42.01 records
+  "prevailed" over a first-blood wound with no yield (4/10 `undecided` in R3; H-577). Owners: `rosters.yaml` (event_reach :421; tables.
+  alignment cells), `loop/effects_combat.py::fight_ending` (:407). Data ~4 + doer ~8 lines. Carriers: B42.01 (v13_part2); the reach row and
+  cells: none. Walk test: r3: D holds `duel.yielded` in every yield trial (today 0/6) and C's/D's regard of the yielder moves in every yield
+  trial (today 3/10, 0/10); control: no cell -> 0.
+**BS-7 · L11 — kin and friends take up the quarrel.** (independent branch)
+- Change: `_bond` adds a kin allegiance where the judge holds a `bond:kin` claim of the patient, exactly as the `sworn_bond` arm adds an
+  oath's (`a += kin_bond` before the clamp), so a kinsman condemns a deed done to his kin harder than a stranger does; value Jordan's
+  (NUMBER row, control 0.0).
+- Owner: `engine/season/queries/person_q.py::_bond` (:761) + `data/fixtures.py` (`kin_bond`, beside `sworn_bond` :1545) + the pass-through
+  where `sworn_bond` is passed. Layer 2. Reuse of the `sworn_bond` arm's shape; ~12-15 lines (sworn_to_holder + its plumbing is the comparable).
+  Absent kin learning of a death stays A-33 (deliberate; a `tell` carries it).
+- Carrier: none (B10.62 seeded the grounds and states "nothing reads a ground as a rule").
+- Walk test: r4: arm k1 (C kin) must hold a larger grievance/regard against the killer than arm k0 (stranger) at the same seed (today
+  identical, -0.18/-0.18); `kin_bond` 0.0 reproduces today exactly.
+**Not specced (no defect, or not this premise's to build):** L3 no fade (DELIBERATE, #453 R-9(a)); plot as political-only (conspire's occasion
+  is a seat-holder, [GENRE] for a private feud); `fight` gated by contexts (ED-IN-0337); "answer with words" as a retort or a demand for
+  apology has no verb (ASSERTED; a design call before any build — `speak` is court speech needing a docket); insult/humiliation acts
+  (ASSERTED: the premise's entry act; Jordan's design call whether an insult is a verb or a band of an existing one).
+
+## END-TO-END WALK TEST (after BS-1..BS-7 land; one season-lane test per link, then one chain run)
+World: `probes.tiny_world`, A p_mid, B p_low, C p_other (hearth), D p_high (settlement), all {justice: 3}; C and D hold `bond:kin` of B
+in the kin arm; act ids fixed (wrong `wr0`, then the chooser), `w.world_seed` 1; `World.content_hash()` twice per arm (E12).
+1. WRONG: A `fight`s B. Observe `holds_dispute(B, A)` True and `(A, B)`, `(C, B)` False (BS-1); B's `attackers_of` names A (BS-2).
+2. ANSWER: B's opening set holds `challenge` and `fight` (defence) on A; with B End 1 vs A End 6, `challenge` scores below the even arm (BS-3).
+3. CHALLENGE + ACCEPT: Record carries a non-None `stakes` (B28.06); A's `accept` score falls as B's believed odds rise and as A's body falls (BS-3).
+4. DUEL: hand-built `accept`; n=40 equal arm inside 50% +- 16%; swap flips (module mirror stays p1_A3's 52/48).
+5. OUTCOME: D holds `duel.yielded` on every yield; a first-blood wound records a `prevailed` party (BS-6, B42.01).
+6. SIDES: C's and D's regard of the yielder moves in every yield trial (BS-6).
+7. SETTLED: after a Wounded/Felled duel `holds_dispute` False both ways, `challenges_heard(A)` = (), no second `accept` or `challenge`
+   forms (BS-4, BS-5); an `undecided` duel per Jordan's call.
+8. INHERITED: in a `death`-stakes duel B falls; C (kin) holds a larger grievance against A than C (stranger) at the same seed (BS-7) and
+   forms `challenge` on A; D (absent kin) learns only through a `tell` (A-33).
+9. FIRES (accumulates; chain-wide run): `r5_story.py` arms 0 / W over 3 seasons on the fixture, then `build_realm` seeds 0-2 x 4 seasons:
+   count wrongs -> challenges by the WRONGED (not by the wrongdoer) -> accepts -> spent Records -> closed disputes; control arm 0 shows none.
+
+### R7 — L13: what the record links (`c_feud/r7_causes.py`, one chain: real wrong `wrong0`, planted grievance, `challenge` ch0, `accept` acc0)
+- Every Event's `causes` holds only its own act id: `fight.declared`/`body.changed` -> ['wrong0']; `challenge.issued` -> ['ch0'] (not the
+  wrong); `accept.declared`/`body.changed` -> ['acc0'] (not the challenge; the link survives only as the act's payload `subject: rec:ch0`).
+  The Record's content carries no grounds: `{'terms','to','stakes': None,'challenger'}`. Both fights (the wrong, and the duel) here ended
+  `(('p_mid','undecided'),('p_low','undecided'))` with a `body.changed`: the log names no winner of either.
+- Verdict L13: NARROWED · each step is an Event, the thread between steps is not in `causes[]` (E10); a reader cannot tell from the log that
+  the challenge answered the wrong or that the duel answered the challenge.
+**BS-8 (lowest, after BS-1..BS-7) · L13 — the challenge names its grounds.** `_eff_challenge` (effects_information.py:354) writes the
+  dispute's deed-claim ids (the distinct triples `_deed_grievance` counted) under a `grounds` content key (`rosters.yaml: record_kinds.
+  challenge`), so chronicle/play surface trace wrong -> challenge -> accept (the accept's subject is the Record). ~8 lines + one roster key.
+  Carrier: none. Walk test: r7: the Record's content names `c_feud_deed`; control: today's content has no such key.
+
+### R8 — L6: what accept's score reads (`c_feud/r8_accept_stance.py`; CORRECTION to R3's term order: accept is pursuit -0.90, stance +0.09)
+- `regard(A, rec:ch0)` = judged +0.045 and `attributed_deeds(A.ledger, 'rec:ch0')` = [('rec:ch0', 'challenge.issued')]: the Record is read as
+  the DOER of its own challenge (the same subject-as-doer rule, H-192 (a)). accept's stance term is that regard x2 = +0.09.
+- Control: a stored row (B, -5, 1) in A (A hates his challenger): accept's terms unchanged (-0.90, +0.09; total -0.81). The man who issued the
+  challenge is not read by the decision to accept it. H-255 records that the hostile-stance branch never reaches `accept` ("its opponent is
+  `to`"); the reading of a Record as the subject is this run's.
+- BS-3 gains (e): `choose.stance_term` reads the row's counterparty operand (`to`) where the subject is a Record and the row declares
+  `counterparty: to` (accept), and the CR-87 hostile gain then reaches it (`VIOLENT_OPPONENT_VERBS` excludes accept today). Owner
+  `decision/choose.py::stance_term`/`_stance_arm` (:85, :207); ~4-6 lines; carrier none (H-255 the row). Walk test: r8's control arm must move
+  accept's stance term by the row (today 0.00).
+
+### R5 — FIRES on the fixture (`c_feud/r5_story.py <arm> 3`: tiny_world, all five at {justice: 3}, the game's chooser `probes.chooser`
+(resolvable_verbs), 3 seasons; NOT canon, NOT the realm)
+- Arm 0 (control, no wrong): 25 acts, no challenge/accept/fight/forgive, no dispute held; hash cbe39891... twice (deterministic).
+- Arm W (real wrong: A `fight`s B before season 0): 98 acts. **The two challenges of the run are the BYSTANDER C challenging the VICTIM B,
+  and the ATTACKER A challenging the VICTIM B.** Nobody challenges A. No `accept` (no duel). A then `tend`s B twice (the attacker nurses the
+  man he beat, while challenging him). Disputes at the end: B<->A both ways, C->B, C->A. Hash 7ceb14fd...
+
+## STEP 6 — PLAY IT BACK
+Premise: *one man wrongs another; the wronged remembers; he answers; they duel; one yields or falls; the crowd takes sides; it is settled, or it
+passes to kin and comes back.*
+- As it runs, no hand after the wrong (R5 arm W): *The clerk attacks the copyist in the hall; both are cut. Afterwards the stranger who watched,
+  and the clerk himself, each call the copyist out; the copyist calls out no one. The clerk then twice dresses the copyist's wounds. Nobody
+  accepts, nobody fights, and at the end everyone in the hall holds a grievance against everyone else.* Every "wait, what?" traces to L2
+  (the victim recorded as the one who declared the fight) and L6 (accepting runs on temperament and on a regard of the paper).
+- With L2 planted past (R3/R7, the hand-built "P" chain): *The copyist, wronged, calls the clerk out. The clerk would rather not (accepting
+  ranks near last for him, whatever their strengths). Made to accept, he fights; one man yields, or both are cut and the record names no
+  winner. The town hears of the wounds, never of the yield. The copyist still holds his grievance; the same challenge can be fought again
+  next season, and is; if the copyist dies, the stranger who watched takes up the quarrel exactly as his kinsman would, and the kinsman in the
+  next street never hears of the death.*
+- Sentences I could not write without repo words: "the challenge Record is regarded as the one who issued the challenge" (R8) — an E10 finding.
+
+## STEP 7 — VERDICT
+**The premise holds at the module (the duel resolves well: p1_A3's mirror 52/48, theirs) and does not hold at season scale: it breaks at L2
+(INVERTED at EXECUTES — a beaten man is recorded as having declared the fight; his attacker and the bystander hold the grievance against
+him, 10/10), and, planted past that, breaks again at L6 (accept decided by temperament and a regard of the challenge document; danger and
+the challenger both unread), at L8/L9 (the yield untold and valued 0), at L10 (FAILS: no duel settles anything, the same challenge is
+fought again 10/10), and at L11 (kinship read by nothing: kin = stranger exactly).** L1's insult/humiliation is ASSERTED (no act). Depths:
+L2 EXECUTES; L4-L6 FORMS; L7-L10 EXECUTES; L11-L12 FORMS; R5 FIRES on the fixture only (realm not run: load).
+Cannot be tested until another fix lands: L4 from a REAL wrong (needs BS-1), the victim's violent answer (needs BS-2), L10's forgiveness
+route (needs B28.05), L12 for kin (needs BS-7). Tested by hand-building the missing precondition: L4-L10 with a correctly attributed planted
+deed (R2, R3, R7, R8); L11-L12 with planted `bond:kin` claims and love rows (R4); BS-1/BS-2 by a runtime monkeypatch prototype (R6).
+
+## ADVERSARIAL PASS (one round, on my own claims)
+- "Victim blamed 10/10" could be a hand-built-fold artifact: the deposit goes through the same `d.witness` a season calls, and R5 arm W
+  (the real chooser, 3 seasons) shows its consequence unprompted (attacker and bystander challenge the victim). Reach in the REALM is small
+  today because `fight` forms 0 (H-264) and `capture` is rare; the defect fires wherever violence does. Non-violent wrongs whose Event writes
+  something (`challenge.issued` R3, a forged Record) ARE attributed to the actor: L2's inversion is the write-nothing violent declarations only.
+- Scope residue even after BS-1 (R6 bs1): the bystander's grievance equals the victim's (C->A 11/11 = B->A 11/11): a grievance is
+  disapproval of a deed, not having been wronged, for every unpaired kind (H-474's `person_subject` arm is the swept route; it does not reach
+  `fight`, whose row has no `referent_class: Person`). Reported, not specced (a design call).
+- o5's "duel creates the reverse dispute" was NOT reproduced at {justice: 3} (temperament-dependent): not claimed.
+- R3's term order was misread once and corrected (R8). n=10 duels is an instance, not a balance claim.
+
+## RECEIPT (<=12 lines)
+1. Premise: breaks at L2 (INVERTED, EXECUTES): a beaten man holds no grievance (0/13 temperaments, 0/10 trials); his attacker and the bystander hold one against HIM (10/10).
+2. Cause: `epistemic.claim_subjects` deposits a write-nothing `fight.declared` about the target; `person_q.attributed_deeds` reads it as the doer (H-192 a); `seen_subject` anchors the wound's sighting on the attacker.
+3. Prototype (runtime patch, no edit): BS-1 flips it to B->A 11/11, A->B 0/11; BS-2 adds the victim's defence context 11/11 (from 1/11).
+4. L4 (planted past): challenge rank 1 and words (court `speak`) rank 2, split by a 0.09 pursuit term; strength unread (8.99 = 8.99); plot 0, fight 0.
+5. L6: accept identical in 4 arms (weak/strong/wounded); it reads the regard of the challenge Record, not the challenger (-5 row moves it 0.00).
+6. L7: duel resolves (season 4/2/4 undecided n=10; module 52/48 p1_A3's); L8: wound reaches the town 10/10, yield only the room 6/6.
+7. L10 FAILS: dispute survives 10/10 whoever won; same Record re-accepted and re-fought 10/10; challenger re-challenges 10/10.
+8. L11: `bond:kin` changes nothing (kin = stranger, -0.18/-0.18); the witness, not the kin, avenges (9/9); absent kin never hears (A-33, deliberate).
+9. FIRES on fixture (3 seasons): after the wrong, bystander and attacker challenge the victim; nobody challenges the attacker; control arm none.
+10. Build order: BS-1 claim_subjects (~5) -> BS-2 seen_subject (~2) -> BS-3 risk/opponent in choice (B98.15 + ~15) -> BS-4 B28.07 -> BS-5 duel mark on B28.05 (~8) -> BS-6 yield reach+cells -> BS-7 kin_bond (~15) -> BS-8 grounds (~8).
+11. Carried: B28.05/.06/.07, B98.15, B42.01, B15.14 (PROPOSED, partial). Uncarried: BS-1, BS-2 (victim half), BS-3 (b,c,e), BS-5 duel use, BS-6 reach/cells, BS-7, BS-8.
+12. No repo edits; realm not run (load avg ~50-60 on 4 cores); realm figures cited are p1_A3/o5's, labelled.

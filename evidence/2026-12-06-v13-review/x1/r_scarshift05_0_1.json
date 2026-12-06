@@ -1,0 +1,361 @@
+{
+"arm": "scarshift05",
+"seed": 0,
+"seasons": 1,
+"ok": true,
+"overrides": {
+"scar_weight_shift": "0.5"
+},
+"build_hash": "f371230d1729be553c66e05e2702a99b",
+"season_hash": [
+"f482140dddc74795161d84a108e908a6"
+],
+"season_acts": [
+680
+],
+"endings": [
+[]
+],
+"attempted": {
+"train": 15,
+"forge": 14,
+"oblige": 179,
+"transfer": 14,
+"surveil": 4,
+"conceal": 6,
+"create_record": 32,
+"reconstruct": 38,
+"raze": 1,
+"tend": 26,
+"lie": 15,
+"exchange": 10,
+"tell": 10,
+"petition": 7,
+"argue": 141,
+"release": 1,
+"conspire": 36,
+"utter": 45,
+"survey": 6,
+"covenant": 15,
+"speak": 22,
+"pardon": 2,
+"interview": 9,
+"examine": 3,
+"open_case": 2,
+"challenge": 1,
+"determine": 3,
+"research": 5,
+"commit": 16,
+"carry": 1,
+"issue": 1
+},
+"made": {
+"oblige": 178,
+"create_record": 32,
+"reconstruct": 37,
+"forge": 7,
+"transfer": 6,
+"petition": 7,
+"release": 1,
+"argue": 28,
+"conspire": 36,
+"utter": 44,
+"survey": 2,
+"conceal": 1,
+"covenant": 15,
+"examine": 3,
+"open_case": 1,
+"lie": 6,
+"challenge": 1,
+"tell": 8,
+"interview": 6,
+"research": 5,
+"commit": 16,
+"issue": 1
+},
+"refused": {
+"train": 14,
+"transfer": 8,
+"surveil": 4,
+"tend": 18,
+"lie": 9,
+"exchange": 10,
+"tell": 2,
+"argue": 113,
+"reconstruct": 1,
+"forge": 2,
+"conspire": 28,
+"oblige": 1,
+"speak": 22,
+"pardon": 2,
+"interview": 3,
+"open_case": 1,
+"determine": 3,
+"utter": 1,
+"carry": 1
+},
+"kinds": {
+"stores.changed": 67,
+"yield.taken": 37,
+"condition.worn": 43,
+"scar.taken": 304,
+"train.refused": 14,
+"forge.failed": 5,
+"duty.taken": 178,
+"transfer.refused": 8,
+"inquiry.refused": 8,
+"conceal.failed": 5,
+"record.created": 32,
+"finding.none": 27,
+"raze.failed": 1,
+"conclusion.reached": 15,
+"tend.refused": 18,
+"tell.refused": 11,
+"record.forged": 7,
+"exchange.refused": 10,
+"transfer.made": 6,
+"petition.filed": 7,
+"argument.refused": 113,
+"forge.refused": 2,
+"tenure.closed": 1,
+"commitment.ended": 1,
+"argument.lost": 17,
+"plot.refused": 28,
+"plot.laid": 5,
+"duty.own_seat": 1,
+"proposition.uttered": 44,
+"faction.surveyed": 2,
+"cover.assumed": 1,
+"argument.won": 11,
+"pursuit.moved": 8,
+"covenant.offered": 15,
+"survey.failed": 4,
+"speech.unheard": 22,
+"claim.deposited": 7753,
+"pardon.refused": 2,
+"finding.made": 9,
+"case.opened": 1,
+"case.refused": 1,
+"tend.failed": 8,
+"news.untold": 9,
+"plot.joined": 3,
+"challenge.issued": 1,
+"news.told": 5,
+"determine.refused": 3,
+"commitment.made": 16,
+"utter.refused": 1,
+"carry.refused": 1,
+"train.failed": 1,
+"dispensation.ignored": 1
+},
+"n_events": 8893,
+"resolved": 495,
+"deaths": 0,
+"turnover": {
+"duty.taken": 178,
+"tenure.closed": 1,
+"duty.own_seat": 1
+},
+"persons_end": 86,
+"strife": {
+"SH": [
+"GAP",
+0
+],
+"DR": [
+"KIND-ONLY",
+0
+],
+"IN": [
+"UNOBSERVED",
+0
+],
+"IM": [
+"KIND-ONLY",
+178
+],
+"BR": [
+"KIND-ONLY",
+1
+],
+"OW": [
+"UNOBSERVED",
+0
+],
+"PT": [
+"OBSERVED",
+7
+],
+"MO": [
+"KIND-ONLY",
+0
+],
+"OP": [
+"KIND-ONLY",
+0
+],
+"RF": [
+"KIND-ONLY",
+0
+],
+"VI": [
+"KIND-ONLY",
+0
+],
+"SZ": [
+"UNOBSERVED",
+0
+],
+"RG": [
+"KIND-ONLY",
+0
+],
+"CL": [
+"KIND-ONLY",
+0
+],
+"SP": [
+"KIND-ONLY",
+16
+],
+"FR": [
+"UNOBSERVED",
+0
+],
+"NG": [
+"KIND-ONLY",
+43
+],
+"CO": [
+"KIND-ONLY",
+6
+],
+"CP": [
+"KIND-ONLY",
+6
+],
+"RU": [
+"KIND-ONLY",
+0
+],
+"RV": [
+"KIND-ONLY",
+1
+],
+"CH": [
+"GAP",
+0
+],
+"WN": [
+"UNOBSERVED",
+0
+],
+"WA": [
+"UNOBSERVED",
+0
+],
+"WR": [
+"UNOBSERVED",
+0
+],
+"FA": [
+"KIND-ONLY",
+0
+],
+"RT": [
+"KIND-ONLY",
+0
+],
+"SB": [
+"KIND-ONLY",
+0
+],
+"DA": [
+"KIND-ONLY",
+1
+],
+"KL": [
+"UNOBSERVED",
+0
+],
+"CA": [
+"KIND-ONLY",
+0
+],
+"XA": [
+"KIND-ONLY",
+5
+],
+"AM": [
+"UNOBSERVED",
+0
+],
+"DN": [
+"UNOBSERVED",
+0
+],
+"XS": [
+"KIND-ONLY",
+15
+],
+"XN": [
+"KIND-ONLY",
+0
+],
+"XE": [
+"UNOBSERVED",
+0
+],
+"PU": [
+"KIND-ONLY",
+0
+],
+"PC": [
+"KIND-ONLY",
+0
+],
+"XP": [
+"GAP",
+0
+]
+},
+"strife_nonzero": [
+"BR",
+"CO",
+"CP",
+"DA",
+"IM",
+"NG",
+"PT",
+"RV",
+"SP",
+"XA",
+"XS"
+],
+"invariants": [],
+"census": {
+"tenures": 1025,
+"events": 8893,
+"claims": 13999,
+"persons": 86,
+"stance_rows": 85,
+"offices": 34,
+"propositions": 119
+},
+"deciders": {
+"draw:tie": 177,
+"pursuit": 59,
+"stance": 1,
+"draw:outvoted": 116,
+"pursuit+stance": 39
+},
+"term_nonzero": {
+"pursuit": 27941,
+"stance": 10097,
+"duty": 49
+},
+"n_delib": 392,
+"n_cand": 40497,
+"tied_top": 197,
+"secs": 569.8
+}

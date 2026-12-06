@@ -1,0 +1,163 @@
+{
+ "seed": 2,
+ "seasons": 1,
+ "run_s": 226.7,
+ "acts": 487,
+ "hash": "a479693b3b2d7167b1404261e5cc54d0",
+ "covert_kinds": [
+  "body.changed",
+  "cover.assumed",
+  "person.captured",
+  "person.died",
+  "record.forged",
+  "site.damaged"
+ ],
+ "deeds": [
+  {
+   "kind": "cover.assumed",
+   "tick": 0,
+   "doer": "p_npc_083",
+   "verb": "conceal",
+   "knowers_hand": 0,
+   "knowers_kind_same_tick": 14
+  },
+  {
+   "kind": "record.forged",
+   "tick": 0,
+   "doer": "p_npc_009",
+   "verb": "forge",
+   "knowers_hand": 0,
+   "knowers_kind_same_tick": 11
+  },
+  {
+   "kind": "record.forged",
+   "tick": 0,
+   "doer": "p_npc_007",
+   "verb": "forge",
+   "knowers_hand": 0,
+   "knowers_kind_same_tick": 12
+  },
+  {
+   "kind": "record.forged",
+   "tick": 0,
+   "doer": "p_npc_012",
+   "verb": "forge",
+   "knowers_hand": 0,
+   "knowers_kind_same_tick": 11
+  },
+  {
+   "kind": "cover.assumed",
+   "tick": 0,
+   "doer": "p_npc_006",
+   "verb": "conceal",
+   "knowers_hand": 0,
+   "knowers_kind_same_tick": 14
+  },
+  {
+   "kind": "cover.assumed",
+   "tick": 0,
+   "doer": "p_npc_003",
+   "verb": "conceal",
+   "knowers_hand": 0,
+   "knowers_kind_same_tick": 14
+  },
+  {
+   "kind": "person.died",
+   "tick": 0,
+   "doer": "p_npc_010",
+   "verb": "accept",
+   "knowers_hand": 0,
+   "knowers_kind_same_tick": 1
+  },
+  {
+   "kind": "cover.assumed",
+   "tick": 0,
+   "doer": "p_npc_081",
+   "verb": "conceal",
+   "knowers_hand": 0,
+   "knowers_kind_same_tick": 14
+  }
+ ],
+ "justice_acts": {
+  "determine|no": 2,
+  "examine|ex": 2,
+  "interview|ex": 6,
+  "issue|ex": 1,
+  "petition|ex": 8,
+  "reconstruct|no": 5,
+  "reconstruct|ex": 38,
+  "research|ex": 6,
+  "speak|no": 25,
+  "surveil|no": 4,
+  "tell|no": 1
+ },
+ "justice_acts_on_a_doer": {
+  "determine|no": 2,
+  "reconstruct|no": 1,
+  "reconstruct|ex": 1,
+  "speak|no": 3
+ },
+ "detail_on_doer": [
+  {
+   "verb": "determine",
+   "actor": "p_npc_038",
+   "subject": "p_npc_003",
+   "to": "p_npc_003",
+   "made": false,
+   "no": [
+    "determine.refused"
+   ]
+  },
+  {
+   "verb": "speak",
+   "actor": "p_npc_038",
+   "subject": "p_npc_003",
+   "to": "p_npc_003",
+   "made": false,
+   "no": [
+    "speech.unheard"
+   ]
+  },
+  {
+   "verb": "speak",
+   "actor": "p_npc_086",
+   "subject": "p_npc_010",
+   "to": "p_npc_010",
+   "made": false,
+   "no": [
+    "speech.unheard"
+   ]
+  },
+  {
+   "verb": "speak",
+   "actor": "p_npc_086",
+   "subject": "p_npc_010",
+   "to": "p_npc_010",
+   "made": false,
+   "no": [
+    "speech.unheard"
+   ]
+  },
+  {
+   "verb": "determine",
+   "actor": "p_npc_004",
+   "subject": "p_npc_003",
+   "to": "p_npc_003",
+   "made": false,
+   "no": [
+    "determine.refused"
+   ]
+  }
+ ],
+ "kinds": {
+  "conclusion.reached": 21,
+  "finding.made": 9,
+  "finding.none": 22,
+  "news.told": 4,
+  "person.died": 1,
+  "petition.filed": 8,
+  "record.forged": 3,
+  "speech.unheard": 25
+ },
+ "docket": []
+}

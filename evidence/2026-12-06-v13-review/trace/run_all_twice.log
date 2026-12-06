@@ -27,3 +27,17 @@ edges 865: A=685, B=27, C=75, D=26, E=52; status {'LIVE': 857, 'ONE-WAY': 1, 'DE
   D: {'LIVE': 25, 'LINK-UNVERIFIED': 1}
   E: {'LIVE': 51, 'LINK-UNVERIFIED': 1}
 summary.md: 149 lines
+event kinds 241, probe kinds 2, verbs 70, matrix rows 44, kind constants 107, effects 58, predicates 10, resolvable 69, composition roles 26, import errors 0
+defs 3577, edges 6491 (synthetic 252), unresolved calls 17935, defs reachable from a step/boot root 1728
+event kinds 243 (roster 241, probe 2); claim families 54; refs 7253; unrostered kind-shaped literals in kind contexts 4; claim/observation sites 69
+  emitted_never_folded: event 6, claim 0
+  folded_never_emitted: event 0, claim 1
+  read_never_emitted: event 0, claim 1
+  emitter_unreachable: event 1, claim 0
+  log_only: event 5, claim 0
+  log_only_unread: event 3, claim 0
+  field_written_never_read: event 126, claim 20
+  field_read_never_written: event 1, claim 1
+  test_only_reader: event 98, claim 8
+  harness_only_emitter: event 2, claim 5
+  never_in_run: event 168, claim 24
