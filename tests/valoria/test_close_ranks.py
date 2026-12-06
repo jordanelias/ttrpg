@@ -89,6 +89,24 @@ def test_front_refilled_from_rear(close_ranks_on):
     assert rear_total < 3 * 100.0, "the rear rank must have given up troops to the front"
 
 
+def test_the_front_refilled_is_the_live_front(close_ranks_on):
+    """B19.75: the fill order is the cells' live depth along the advance axis, not their label rank. The label-rear rank is moved
+    AHEAD of the label-front rank; the cells now in front are hit and refilled first, the label-front cells (now behind) give up the loss."""
+    su = _deep_subunit(width=3, depth=5)
+    last = max(pid[0] for pid in su.cell_troops)
+    for c in range(3):
+        a, b = (0, c), (last, c)
+        su._node_pos[a], su._node_pos[b] = su._node_pos[b], su._node_pos[a]
+    for pid in [p for p in su.cell_troops if p[0] == last]:      # the live front takes the casualties
+        su.cell_troops[pid] -= 250 / 3
+    su.close_ranks()
+    for pid, t in su.cell_troops.items():
+        if pid[0] == last:
+            assert t == pytest.approx(100.0), "the cells now in front must be refilled to spawn density"
+    assert sum(t for pid, t in su.cell_troops.items() if pid[0] == 0) < 3 * 100.0, \
+        "the label-front rank, now the live rear, must have given up the loss"
+
+
 def test_depth_spent_before_frontage(close_ranks_on):
     su = _deep_subunit(width=3, depth=5)
     _front_hit(su, 500)  # lose a third of the block
