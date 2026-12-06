@@ -346,7 +346,8 @@ def seat_hold(w: "World", actor: Optional[str], via: Optional[str]) -> Optional[
     (`seated_on_the_same_rung`). No relation other than a `hold` makes a person a seat's regent (`oblige`,
     `04 §B.7` call 2's council membership, seats nobody; ⚠ SINCE v9 IN-40 a live, non-imposed `oblige` to a
     seat IS read, by `purview_reaches`' oblige clause, as vassalage, not as a seat). The "puppet ruler"
-    (a title seat whose remit was conferred elsewhere) is NOT met on this route: `H-108`'s cite names it.
+    (a title seat whose remit was conferred elsewhere) is the same route composed: a partial `revoke` (`keeps: []`)
+    then a `confer` -- `test_in48_delegation.py::test_a_puppet_duke_keeps_his_title_seat_while_a_governor_holds_its_remit`.
     Returned as the Tenure, not the Office, because `_eligible`'s remit branch reads the GRANT the
     holder has (`Tenure.granted_acts`, the `13e` snapshot), not the office's live remit."""
     if not actor or not via or via not in w.offices:

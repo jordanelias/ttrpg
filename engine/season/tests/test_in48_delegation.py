@@ -239,6 +239,26 @@ def test_an_outside_seat_installs_a_governor_through_a_sworn_holder():
     assert not may_revoke(w, "p_other", "off_duke2", w.offices["off_dgov"]), "the installer has a lever over the governor"
 
 
+def test_a_puppet_duke_keeps_his_title_seat_while_a_governor_holds_its_remit():
+    """B43.02 (H-108 residue (1); `01_AXIOMS` §E.2, "regency and puppet rulers MUST be possible"), the second case EXECUTED: the title-holder keeps his
+    seat and the remit is conferred elsewhere, by composition -- a partial `revoke` (`keeps: []`, B21.69) by the seat his basis names, then `confer` of
+    a seat carrying the remit. FALSIFIER: step 2 unseats `p_high` (`keeps` read as absent), or step 4's `p_high` `confer` is admitted (grant not
+    emptied). CONTROL: step 1, the same `confer` through `off_duke` admitted before the revoke."""
+    w, d = _gov_world()
+    assert _act_via(w, d, "pz_before", "p_high", "off_duke", "off_reeve")[0] == ["tenure.opened"], "control: the duke's own `confer`"
+    duke_hold = _hold(w, "off_duke")
+    assert "confer" in duke_hold.granted_acts and duke_hold.post == "Duke"
+    kinds, _ = _fold(w, d, Act(id="pz_revoke", actor=KING, verb="revoke", payload={"subject": "off_duke", "office": "off_duke", "keeps": []}, via=VIA))
+    assert _hold(w, "off_duke") is duke_hold and duke_hold.live, "the partial revocation unseated the duke"
+    assert duke_hold.granted_acts == () and duke_hold.post == "Duke", (kinds, duke_hold.granted_acts)
+    w.offices["off_dgov"] = Office("off_dgov", "Governor", "D", ["confer"], faction=w.offices["off_duke"].faction,
+                                   conferral="appointed", revocation=None)
+    assert _confer(w, d, oid="off_dgov", to=REGENT)[0] == ["tenure.opened"], "the King confers the remit's seat"
+    assert _act_via(w, d, "pz_gov", REGENT, "off_dgov", "off_reeve2")[0] == ["tenure.opened"], "the governor holds the remit"
+    kinds, _ = _act_via(w, d, "pz_duke", "p_high", "off_duke", "off_reeve3")
+    assert kinds != ["tenure.opened"] and _hold(w, "off_reeve3") is None, (kinds, "the puppet's `confer` was admitted")
+
+
 # ======================================================================================
 # 6 -- THE EXIT, IN A SEEDED SEASON
 # ======================================================================================
