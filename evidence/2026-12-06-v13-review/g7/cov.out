@@ -2,3 +2,7 @@ defs 479 lines-in-defs 8604
 ARM import: 23 defs reached (4s) info=import+build_realm(0)+driver
 ARM march_shipped: 250 defs reached (2s) info=['march.declared', 'field.drawn']
 ARM march_person_rich: 256 defs reached (55s) info=['march.declared', 'field.won', 'army.arrived']
+ARM army_sites_advance: 338 defs reached (20s) info=('Won', [('heavy_infantry', 'heavy_infantry', 2700.0), ('crossbow', 'crossbow', 1500.0), ('cavalry', 'cavalry', 960.0), ('levy', 'levy', 240.0)])
+ARM army_levy_only: 278 defs reached (4s) info=('Lost', [('levy', 'levy', 3600.0)])
+ARM army_sites_envelop_roles: 328 defs reached (17s) info=('Lost', [('heavy_infantry', 'heavy_infantry', 2700.0), ('crossbow', 'crossbow', 1500.0), ('cavalry', 'cavalry', 960.0), ('levy', 'levy', 240.0)])
+ARM army_sites_refused_shock: 313 defs reached (37s) info=('Drawn', [('heavy_infantry', 'heavy_infantry', 2700.0), ('crossbow', 'crossbow', 1500.0), ('cavalry', 'cavalry', 960.0), ('levy', 'levy', 240.0)])

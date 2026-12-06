@@ -1,3 +1,7 @@
 under_arms_cap: TROOPS_PER_WEIGHT 10000 MUSTER_FRACTION 0.1 cap(1) 1000 cap(8) 8000
 BASE shipped                           wa=6 wd=2 sumW=[30, 12] treas=('terr_T1', 'terr_T9') grain=[80, 80] -> troops_fed=(8, 8) ration={'grain': 10} | ['field.drawn'] ('rout', 992, 998)
 BASE shipped, weights swapped          wa=2 wd=6 sumW=[10, 36] treas=('terr_T1', 'terr_T9') grain=[80, 80] -> troops_fed=(8, 8) ration={'grain': 10} | ['field.drawn'] ('rout', 992, 998)
+A1 attacker treasury x10 only          wa=6 wd=2 sumW=[30, 12] treas=('terr_T1', 'terr_T9') grain=[800, 80] -> troops_fed=(30, 8) ration={'grain': 10} | ['field.won', 'army.arrived'] ('rout', 1000, 1000)
+A2 defender treasury x10 only          wa=6 wd=2 sumW=[30, 12] treas=('terr_T1', 'terr_T9') grain=[80, 800] -> troops_fed=(8, 12) ration={'grain': 10} | ['field.lost'] ('rout', 989, 992)
+A3 both treasuries x0.5                wa=6 wd=2 sumW=[30, 12] treas=('terr_T1', 'terr_T9') grain=[40, 40] -> troops_fed=(4, 4) ration={'grain': 10} | ['field.lost'] ('rout', 963, 983)
+A4 ration grain 5 (half)               wa=6 wd=2 sumW=[30, 12] treas=('terr_T1', 'terr_T9') grain=[80, 80] -> troops_fed=(16, 12) ration={'grain': 5} | ['field.lost'] ('rout', 992, 994)

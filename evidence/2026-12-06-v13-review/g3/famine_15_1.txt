@@ -7,3 +7,7 @@ kinds only/more in control {}
 acts 511 511 differing act keys 0 0
 hash equal? False
 wall 98.1 s
+
+real	1m41.048s
+user	0m44.023s
+sys	0m0.316s

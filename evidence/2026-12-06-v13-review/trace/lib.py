@@ -270,7 +270,8 @@ def _assigned_in(defnode, name: str) -> bool:
 # --------------------------------------------------------------------------------------------
 # context classification of a reference to a KIND (literal or constant)
 # --------------------------------------------------------------------------------------------
-EMIT_CALLS = {"Event": "EMIT:Event()", "_act_events": "EMIT:act", "refuse": "EMIT:act", "ev": "EMIT:act"}
+EMIT_CALLS = {"Event": "EMIT:Event()", "_act_events": "EMIT:act", "refuse": "EMIT:act", "ev": "EMIT:act",
+              "Ev": "EMIT:Event()"}   # `Ev`: harness/probes.py's Event builder
 EARN_CALLS = {"entity": "EARN:Subject", "Subject": "EARN:Subject", "death_subjects": "EARN:Subject", "edge": "EARN:Subject"}
 
 
@@ -299,25 +300,30 @@ def classify_kind_ref(fi: FileIndex, node) -> tuple[str, str]:
       OTHER          -- anything else (read the snippet)
     """
     stmt = fi.stmt_of(node)
+    # PASS 1 -- an emitting construct ANYWHERE between the reference and its statement wins (a kind used inside
+    # the id hash `H(... f"{KIND}:...")` of an `Event(...)` is part of that emission, not a separate read).
     prev = node
     for anc in fi.chain(node):
         if isinstance(anc, ast.keyword):
-            if anc.arg == "emits":
-                call = fi.parent.get(anc)
-                if isinstance(call, ast.Call) and call_name(call) == "write":
-                    return "EMIT:write", fi.snippet(call)
+            call = fi.parent.get(anc)
+            if anc.arg == "emits" and isinstance(call, ast.Call) and call_name(call) == "write":
+                return "EMIT:write", fi.snippet(call)
             if anc.arg == "earns":
-                return "EARN:Subject", fi.snippet(fi.parent.get(anc))
-            if anc.arg == "kind":
-                call = fi.parent.get(anc)
-                if isinstance(call, ast.Call) and call_name(call) == "Event":
-                    return "EMIT:Event()", fi.snippet(call)
+                return "EARN:Subject", fi.snippet(call)
+        if isinstance(anc, ast.Call) and prev is not anc.func:
+            cn = call_name(anc)
+            if cn in EMIT_CALLS:
+                return EMIT_CALLS[cn], fi.snippet(anc)
+            if cn in EARN_CALLS:
+                return EARN_CALLS[cn], fi.snippet(anc)
+        if isinstance(anc, ast.stmt):
+            break
+        prev = anc
+    # PASS 2 -- the nearest enclosing construct
+    prev = node
+    for anc in fi.chain(node):
         if isinstance(anc, ast.Call):
             cn = call_name(anc)
-            if cn in EMIT_CALLS and prev is not anc.func:
-                return EMIT_CALLS[cn], fi.snippet(anc)
-            if cn in EARN_CALLS and prev is not anc.func:
-                return EARN_CALLS[cn], fi.snippet(anc)
             if cn == "last_emission_of" and anc.args and (prev is anc.args[0] or _contains(anc.args[0], node)):
                 return "READ:index", fi.snippet(anc)
             if cn == "startswith" and prev is not anc.func:

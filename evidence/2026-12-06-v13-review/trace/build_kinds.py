@@ -154,6 +154,39 @@ def write_pairs_in(fi, defnode):
     return sorted(set(out))
 
 
+def gate_emits_in(fi, defnode) -> bool:
+    """Does `defnode`'s OUTERMOST enclosing def contain a `.write(...)` carrying `emits=`?"""
+    top = defnode
+    while True:
+        up = fi.enclosing_def(top)
+        if up is None:
+            break
+        top = up
+    for n in ast.walk(top):
+        if isinstance(n, ast.Call) and lib.call_name(n) == "write" and any(k.arg == "emits" for k in n.keywords):
+            return True
+    return False
+
+
+def _in_effect(rf, effect_quals) -> bool:
+    for rel, q in effect_quals:
+        if rf["rel"] == rel and (rf["qual"] == q or rf["qual"].startswith(q + ".")):
+            return True
+    return False
+
+
+def reader_tier(rf) -> str:
+    """runtime | loader | derive | boot -- where a non-emitting reference sits."""
+    if rf["qual"] == "<module>":
+        return "derive"
+    r = rf["rel"]
+    if r.startswith(("engine/season/data/", "engine/season/manifest/")):
+        return "loader"
+    if r.startswith("engine/season/boot/"):
+        return "boot"
+    return "runtime"
+
+
 def lit(fi, node):
     if isinstance(node, ast.Constant):
         return str(node.value)
@@ -221,6 +254,7 @@ def main():
     resolvable = set(ros["resolvable"])
     cg, reach, _ = graph.build()
     by_id, by_val = build_const_map(ros)
+    effect_quals = sorted({(src.split(":")[0], src.split(" ", 1)[1]) for src in ros["effects"].values() if " " in src})
     const_size = {(c["definer"], c["name"]): c["size"] for c in ros["kind_constants"]}
 
     refs = []          # every reference
@@ -274,12 +308,14 @@ def main():
                                  steps=steps, generic=generic, snippet=snip,
                                  writes=write_pairs_in(fi, d) if d is not None else [],
                                  ledger=ledger_append_in(d) if d is not None else False,
-                                 fate=emitted_event_fate(fi, node) if ctx == "EMIT:Event()" else ""))
+                                 fate=emitted_event_fate(fi, node) if ctx == "EMIT:Event()" else "",
+                                 gate_emits=gate_emits_in(fi, d) if d is not None else False))
 
     # ---- emitters per kind
     act_line = _act_events_line()
     emitters = defaultdict(list)
     fanned = defaultdict(set)      # kind -> {"yes","log-only"}
+    earns = defaultdict(list)
     for v, r in sorted(ros["verbs"].items()):
         cols = [("emits", r["emits"])] + [(f"emits[{d}]", ks) for d, ks in r["emits_by_degree"].items()] + \
                [("emits_on_refusal", r["emits_on_refusal"])] + [(f"refusal[{c}]", ks) for c, ks in r["refusals_by_clause"].items()] + \
@@ -302,8 +338,16 @@ def main():
             elif rf["ctx"] == "EMIT:Event()":
                 fate = "yes" if rf["fate"] == "RETURNED" else ("log-only" if rf["fate"] == "LOG-ONLY" else "unknown")
             elif rf["ctx"] == "EARN:Subject":
-                # an earn inside an effect narrows the verb's own emission (act path); at MATTER it is a gate emission
-                fate = "yes" if any(s in ("MATTER", "CALENDAR", "RESOLVE", "ENCOUNTER") for s in steps) else "unknown"
+                # An `earns=` is NOT an emission by itself. Inside an `@effect_for` body it narrows the verb row's own
+                # act-path emission (the verb row is already listed as the emitter); inside a def whose gate write
+                # carries `emits=`, it is an extra kind the GATE emits (World.write's `extra` loop); otherwise it
+                # emits nothing (a `.write(change=...)` with no `emits=` -- e.g. resolve.py `_scar_witnesses`).
+                if _in_effect(rf, effect_quals):
+                    fate = "earn-on-act-path"
+                elif rf.get("gate_emits"):
+                    fate = "yes" if any(s in ("MATTER", "CALENDAR") for s in steps) else ("log-only" if steps else "unreached")
+                else:
+                    fate = "earn-without-emission"
             else:   # EMIT:write -- the gate's emission
                 if any(s in ("CALENDAR", "MATTER") for s in steps):
                     fate = "yes"
@@ -313,6 +357,9 @@ def main():
                     fate = "unreached"
             if rf["cls"] == "harness":
                 fate = "harness"
+            if fate in ("earn-on-act-path", "earn-without-emission"):
+                earns[rf["kind"]].append(f"{rf['rel']}:{rf['line']} {rf['qual']} [{fate}]")
+                continue
             emitters[rf["kind"]].append(f"{rf['rel']}:{rf['line']} [{rf['ctx']}] {rf['qual']} steps={'/'.join(steps) or '-'} fanned={fate}"
                                         + (" (via " + rf["via"] + ")" if rf["via"] != "literal" else ""))
             fanned[rf["kind"]].add(fate)
