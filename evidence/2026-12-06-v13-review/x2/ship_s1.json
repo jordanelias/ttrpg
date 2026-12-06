@@ -1,0 +1,375 @@
+{
+ "seed": 1,
+ "seasons": 2,
+ "sets": [
+  [
+   "illness_rate",
+   "0.02"
+  ],
+  [
+   "ci_pursuit_gain_on",
+   "True"
+  ],
+  [
+   "ci_mu_shift_on",
+   "True"
+  ],
+  [
+   "ci_theocratic_occasion_on",
+   "True"
+  ],
+  [
+   "ci_church_decline_on",
+   "True"
+  ],
+  [
+   "turmoil_violence_relief_on",
+   "True"
+  ],
+  [
+   "turmoil_vassal_war_on",
+   "True"
+  ],
+  [
+   "nation_functions_on",
+   "True"
+  ]
+ ],
+ "tensions": true,
+ "plants": [],
+ "build_hash": "586e7f94449f358a724d5f3a4a47285e",
+ "per_season": [
+  {
+   "tick": 0,
+   "events": 8936,
+   "alive_end": 46,
+   "deaths": 0,
+   "deaths_by_act": 0,
+   "deaths_matter": 0,
+   "tenure.closed": 1,
+   "tenure.opened": 0,
+   "succession.claimed": 0,
+   "succession.refused": 0,
+   "seats_held_end": 34,
+   "seats_vacated(held->empty)": 0,
+   "seats_turned(held->other)": 0,
+   "seats_refilled(empty->held)": 0,
+   "clock_true": {
+    "church_influence": 30,
+    "turmoil": 0
+   },
+   "digest_beh_act": [
+    "9357a09eafd75618",
+    "d4ba57bcfacf6436"
+   ],
+   "hash": "c64969d2dbbce609",
+   "acts_store": 644,
+   "folded_cum": 487
+  },
+  {
+   "tick": 1,
+   "events": 11156,
+   "alive_end": 45,
+   "deaths": 1,
+   "deaths_by_act": 0,
+   "deaths_matter": 1,
+   "tenure.closed": 4,
+   "tenure.opened": 0,
+   "succession.claimed": 0,
+   "succession.refused": 0,
+   "seats_held_end": 33,
+   "seats_vacated(held->empty)": 1,
+   "seats_turned(held->other)": 0,
+   "seats_refilled(empty->held)": 0,
+   "clock_true": {
+    "church_influence": 31,
+    "turmoil": 0
+   },
+   "digest_beh_act": [
+    "695290dc9e6f6446",
+    "6c55b8a4c69c95c7"
+   ],
+   "hash": "93c16d028cf2188a",
+   "acts_store": 1367,
+   "folded_cum": 985
+  }
+ ],
+ "born_at_build": {
+  "0": 46
+ },
+ "offices": 34,
+ "held_at_build": 34,
+ "alive_at_build": 46,
+ "events": 20092,
+ "acts_folded": 985,
+ "verbs_folded": {
+  "oblige": 311,
+  "covenant": 100,
+  "conspire": 96,
+  "reconstruct": 75,
+  "create_record": 65,
+  "utter": 49,
+  "transfer": 43,
+  "argue": 42,
+  "exchange": 34,
+  "petition": 28,
+  "commit": 23,
+  "forge": 20,
+  "survey": 18,
+  "research": 15,
+  "lie": 15,
+  "conceal": 12,
+  "interview": 8,
+  "train": 6,
+  "release": 4,
+  "challenge": 4,
+  "issue": 3,
+  "examine": 3,
+  "raze": 3,
+  "open_case": 2,
+  "move": 2,
+  "tell": 1,
+  "seize": 1,
+  "tend": 1,
+  "surveil": 1
+ },
+ "acts_attempted": 1367,
+ "verbs_attempted": [
+  "argue",
+  "carry",
+  "challenge",
+  "commit",
+  "conceal",
+  "conspire",
+  "covenant",
+  "create_record",
+  "determine",
+  "examine",
+  "exchange",
+  "forge",
+  "found",
+  "interview",
+  "issue",
+  "lie",
+  "migrate",
+  "move",
+  "oblige",
+  "open_case",
+  "petition",
+  "raze",
+  "reconstruct",
+  "release",
+  "research",
+  "seize",
+  "speak",
+  "surveil",
+  "survey",
+  "tell",
+  "tend",
+  "train",
+  "transfer",
+  "utter"
+ ],
+ "never_attempted": [
+  "accept",
+  "arrest",
+  "assign_troops",
+  "build",
+  "capture",
+  "comply",
+  "confer",
+  "construe",
+  "convene",
+  "declare",
+  "destroy_record",
+  "disband_unit",
+  "discharge_troops",
+  "dispatch",
+  "establish",
+  "evade / defy",
+  "fight",
+  "forgive",
+  "form_unit",
+  "give",
+  "interrogate",
+  "march",
+  "marshal",
+  "order_unit",
+  "pardon",
+  "recruit",
+  "requisition",
+  "restore",
+  "retain",
+  "revoke",
+  "sabotage",
+  "succeed",
+  "surrender",
+  "thread_read",
+  "work"
+ ],
+ "event_kinds": {
+  "argument.lost": 30,
+  "argument.refused": 227,
+  "argument.won": 12,
+  "capability.raised": 4,
+  "carry.refused": 1,
+  "case.opened": 1,
+  "case.refused": 1,
+  "challenge.issued": 4,
+  "claim.deposited": 17808,
+  "commitment.ended": 1,
+  "commitment.made": 12,
+  "commitment.refused": 11,
+  "conceal.failed": 9,
+  "conclusion.reached": 42,
+  "condition.worn": 86,
+  "covenant.offered": 99,
+  "covenant.refused": 1,
+  "cover.assumed": 3,
+  "determine.refused": 2,
+  "dispensation.ignored": 3,
+  "duty.already": 21,
+  "duty.taken": 290,
+  "exchange.refused": 34,
+  "faction.surveyed": 9,
+  "finding.made": 17,
+  "finding.none": 41,
+  "forge.failed": 7,
+  "forge.refused": 6,
+  "found.refused": 1,
+  "inquiry.refused": 9,
+  "issue.refused": 14,
+  "migrate.refused": 2,
+  "news.told": 5,
+  "news.untold": 11,
+  "person.died": 1,
+  "petition.filed": 28,
+  "plot.joined": 12,
+  "plot.laid": 10,
+  "plot.refused": 87,
+  "proposition.uttered": 49,
+  "pursuit.moved": 8,
+  "raze.failed": 2,
+  "raze.refused": 1,
+  "record.created": 65,
+  "record.forged": 8,
+  "scar.taken": 503,
+  "seize.unauthorized": 1,
+  "speech.unheard": 18,
+  "stores.changed": 134,
+  "survey.failed": 5,
+  "survey.refused": 4,
+  "tell.refused": 51,
+  "tend.failed": 1,
+  "tend.refused": 15,
+  "tenure.closed": 5,
+  "term.matured": 109,
+  "train.refused": 32,
+  "transfer.made": 7,
+  "transfer.refused": 36,
+  "travel.blocked": 1,
+  "travel.moved": 1,
+  "yield.taken": 74
+ },
+ "strife_codes": {
+  "BR": 5,
+  "CO": 7,
+  "CP": 7,
+  "DA": 1,
+  "DN": 1,
+  "FA": 1,
+  "IM": 290,
+  "NG": 141,
+  "PT": 28,
+  "RT": 1,
+  "RV": 5,
+  "SP": 12,
+  "XA": 5,
+  "XS": 99
+ },
+ "believed_clocks": {
+  "church_influence": {
+   "max": 30,
+   "persons_at_band": {
+    "assertive": 0,
+    "reach": 0,
+    "mass_seizure": 0,
+    "dominant": 0,
+    "ascendant": 0
+   }
+  },
+  "turmoil": {
+   "max": 0,
+   "persons_at_band": {
+    "tension": 0,
+    "crisis": 0,
+    "collapse": 0
+   }
+  }
+ },
+ "invariant_violations": [],
+ "carrier_census": {
+  "tenures": 1302,
+  "events": 20092,
+  "claims": 23721,
+  "persons": 85,
+  "stance_rows": 79,
+  "offices": 34,
+  "propositions": 137
+ },
+ "behaviour_digest": "695290dc9e6f6446",
+ "act_digest": "6c55b8a4c69c95c7",
+ "persons_new": [],
+ "persons_gone": 1,
+ "gov_acts": [
+  [
+   "determine",
+   "p_npc_038",
+   "p_npc_003",
+   "p_npc_003",
+   [],
+   [
+    "determine.refused"
+   ]
+  ],
+  [
+   "determine",
+   "p_npc_004",
+   "p_npc_003",
+   "p_npc_003",
+   [],
+   [
+    "determine.refused"
+   ]
+  ],
+  [
+   "seize",
+   "p_npc_036",
+   "fac_valorsmark",
+   "fac_valorsmark",
+   [],
+   [
+    "seize.unauthorized"
+   ]
+  ]
+ ],
+ "deaths_detail": [
+  [
+   1,
+   [
+    "p_npc_005"
+   ],
+   []
+  ]
+ ],
+ "vacant_end": [
+  "off_riskbreaker_covert"
+ ],
+ "rival_groups": {
+  "calls": 10,
+  "groups": 0,
+  "keys": {}
+ },
+ "hash": "93c16d028cf2188aeb86bc8dda452430",
+ "secs": 1850.9
+}

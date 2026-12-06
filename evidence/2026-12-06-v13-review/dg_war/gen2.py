@@ -91,10 +91,11 @@ R("A standing order's role moves the field against its orderer: a Pursue order t
 
 R("Season reach of mass_battle: C2 says 20 of 479 defs, A3 278 (201 unreached), g7 23 / 250-263 / 366 by entry","CONFLICT","massbattle",["subsystem"],["MB-reach","O6-10"],None,"RAN",
  ["g7.md:COVERAGE TRACE (sys.monitoring PY_START per code object: import + build_realm(0) + SeasonDriver 23; one march fold shipped 250 / person arm 256, union 263; army-record battles 278-338; 8-arm union 366 of 479, 113 unreached = 1,338 def-lines)",
+  "p2_C2.md:C2-16 (20 of 479 called; one seed, weak instrument per C5)",
   "p1_A3.md:MB-reach (sys.setprofile over one march fold on build_realm(1): 278 reached, 201 not)"],"0",1,True,
- ["g7.md:COVERAGE TRACE","p1_A3.md:MB-reach","p2_C2.md:C2 (20/479)"],[],"OPEN","modules/mass_battle/massbattle.py","2","NONE",
+ ["g7.md:COVERAGE TRACE","p1_A3.md:MB-reach","p2_C2.md:C2-16"],[],"OPEN","modules/mass_battle/massbattle.py","2","NONE",
  "g7 reconciles it: C2's 20 reproduced by the same instrument class (no field fought); A3's 278/201 is one march fold. 'The right figure depends on the entry.' Left unadjudicated here.",None,True,[],["@army_stack"],"n/a",False,"g7 verified C2's own called.json. Same facts, different entries; not a disagreement about the code.",
- conflicts=[{"source":"p2_C2.md:C2","claim":"20 of 479 mass_battle defs reached","evidence":"headless 2 seasons + populated 1 season seed 0; no field fought (g7 reproduced: 23)"},
+ conflicts=[{"source":"p2_C2.md:C2-16","claim":"modules/mass_battle 20 of 479 functions called; seam/wrappers/mass_battle.py 21 functions, 0 called","evidence":"sys.setprofile, headless.run(2 seasons, seed 0) + populated.run(1 season); no field fought (g7 reproduced: 23)"},
   {"source":"p1_A3.md:MB-reach","claim":"278 reached by one march fold, 201 unreached; C2's 20/479 NOT reproduced","evidence":"sys.setprofile over a real march fold on build_realm(1)"},
   {"source":"g7.md:COVERAGE TRACE","claim":"23 (no field) / 250-263 (one march fold) / 366 (hand-built army arms); both earlier figures right for their entry","evidence":"8 arms, per code object, 479 defs"}])
 key('reach')

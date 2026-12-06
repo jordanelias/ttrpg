@@ -2,3 +2,4 @@
 {"season": 2, "wall_s": 401.6, "cpu_s": 44.0, "hash": "fab1b4f3039253541749f9168e825d4d", "chash": "fab1b4f3039253541749f9168e825d4d", "log_len": 23444, "persons": 86}
 {"season": 3, "wall_s": 577.2, "cpu_s": 65.9, "hash": "e0ce121c6952433278f6ddb57a3cbb23", "chash": "e0ce121c6952433278f6ddb57a3cbb23", "log_len": 37555, "persons": 86}
 {"season": 4, "wall_s": 588.1, "cpu_s": 81.9, "hash": "33e50ac8fa5da06e66509321996f5458", "chash": "33e50ac8fa5da06e66509321996f5458", "log_len": 51601, "persons": 86}
+{"season": 5, "wall_s": 771.7, "cpu_s": 146.3, "hash": "85852edb44e2a9c793e885ec55200ee0", "chash": "85852edb44e2a9c793e885ec55200ee0", "log_len": 106213, "persons": 86}

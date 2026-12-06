@@ -69,6 +69,10 @@ if 'creed' in mods:
                 added+=1
     wt={pid: world_q.war_targets(w,w.persons[pid],world_q.propositions_heard(w,w.persons[pid])) for pid,_ in holders}
     notes.append(('creed_seed', added, 'holders with war_targets', sum(1 for v in wt.values() if v), {k:v for k,v in wt.items() if v}))
+import os as _os, hashlib as _hl
+if _os.environ.get('X3DIAG'):
+    from engine.season.state.world import _entity_digest as _ed
+    PRE={pid: _hl.md5(_ed(w.persons[pid])).hexdigest()[:12] for pid,_ in holders}
 war_set={}
 if 'war' in mods:
     from engine.season.state.carriers import Act
@@ -138,4 +142,9 @@ if os.environ.get('X3DIAG'):
     diag['tenures']=[(t.id, hashlib.md5(_entity_digest(t)).hexdigest()[:12]) for t in sorted(w.tenures, key=lambda t: t.id)]
     diag['log']=[(e.id, e.kind) for e in w.log]
     diag['docket']=list(getattr(w,'docket',[]))
+    diag['pre']=PRE
+    diag['ledger020']=[(c.id,c.subject,c.predicate,str(c.value)[:60],c.when,c.source,c.confidence,c.lap,c.doer) for c in w.persons['p_npc_020'].ledger]
+    diag['tenures020']=[(t.id,t.kind,t.object,t.since,t.until) for t in w.persons['p_npc_020'].tenures]
+    diag['stance020']=list(w.persons['p_npc_020'].stance or [])
+    diag['fields020']={f: repr(getattr(w.persons['p_npc_020'],f))[:300] for f in w.persons['p_npc_020'].__dataclass_fields__}
     pickle.dump(diag, open(os.environ['X3DIAG'],'wb'))

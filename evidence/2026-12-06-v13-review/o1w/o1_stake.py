@@ -33,6 +33,9 @@ def install(CH, w, arm):
     from engine.season.data.requires import SHORTFALL_PREDICATE
     parts = arm.split(':')
     K = float(parts[1]); noodds = 'noodds' in parts; needfree = 'needfree' in parts
+    if 'nogriev' in parts:      # grievance occasions are already valued on the stance ladder (regard_sign -1): do not value them twice
+        for g in ('disputes_held', 'plot_targets', 'wounded_with'):
+            ANSWERS.pop(g, None)
     for name in list(ANSWERS) + list(NEED_GATED):
         orig = getattr(WQ, name)
         def wrap(*a, _orig=orig, _name=name, **k):

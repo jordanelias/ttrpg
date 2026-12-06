@@ -652,6 +652,27 @@ TT=json.load(open('/tmp/claude-0/s/820534643000/scratchpad/dg_combat/titles.json
 for i,t in TT.items(): rows[int(i)-1]['title']=t
 BAD2=[(r['id'],len(r['title'])) for r in rows if len(r['title'])>120]
 print('BAD2',BAD2)
+rows[34]["evidence"]["cites"][0]+=" (reopened: docstring :277-281, plans=({}, {}) at :365)"
+rows[35]["evidence"]["cites"][0]+=" (reopened)"
+rows[36]["evidence"]["cites"][0]+=" (reopened: trace-is-read-by-none comment confirmed; the absence of readers is o5's rg)"
+
+k=row("KILLED: 'every mortal draw degree reads partial (284/284)' was a probe artifact of one constant mortal key, not a finding",
+ "DEFECT","combat",["subsystem"],["PC-11"],None,
+ ev("RAN",["o5.md:R5 (cmd: python o5/mortal3.py, cause-keyed mortal draws: mortal degrees fail 162 / partial 49 / success 46 / overwhelming 26 of 283 fellings; the predecessor module.py (b) with ONE constant key gave 284/284 partial)"],"0",None,True),
+ ["o5.md:R5 (self-correction)"],["O5:self-corrected (R5 supersedes module.py (b))"],None,"2",fx("NONE"),[],[],"n/a",False,
+ "killed_by: o5's own re-run with cause-keyed draws. Noted so nobody re-reads the fixed-key figure as a finding.",status="KILLED",killed_by="O5:R5")
+k=row("KILLED: 'season pools are 2-6, threadwork 15-21 dice' (A3's ladder claim): measured season pools are 7-16.5",
+ "DEFECT","characters",["engine"],["SG-A.2","TW-1"],["S"],
+ ev("RAN",["p1_A5.md:32 (K1's measurement: season pools 7-16.5; argue 10.0, forge 7.5-13.5, survey 8.0-16.5, lie 8.6-15.8 = pool_add 6 + attribute, H-420/H-421)",
+  "k1.md:NARROWED ('A3 season pool 2-6 wrong, measured 7-16.5')","t3.md:line 19 (the ladders OVERLAP at the oracle's low end)"],"0",None,False),
+ ["p1_A3.md:TW-1 line 136","k1.md:NARROWED","t3.md:line 19","s3.md:line 14"],["K1:KILLED (the 2-6 range)","KS-C:TW-1 confirmed deferred (the sampler/Ob-scale defect remains: COMBAT-051/054)"],None,"2",fx("NONE"),[],[],"n/a",False,
+ "killed_by: K1. What survives is the sampler type and the Ob scale, not the pool-size gap.",status="KILLED",killed_by="K1")
+k=row("KILLED: 'a yield is held by 0 non-party witnesses' was a classification artifact: the in-room witness was himself a challenger",
+ "DEFECT","combat",["subsystem"],["PC-3","FEUD.L8"],None,
+ ev("RAN",["o5.md:PC-20 ('p1_A3's \"0 non-party duel.yielded claims\" was a classification artifact: the in-room witness p_npc_086 is himself a challenger and was counted as a party')","o5.md:R3 (duel.yielded held firsthand by the 2 parties + 1 non-party in the room)"],"0",1,False),
+ ["p1_A3.md:PC-3 addendum (line 123)","o5.md:PC-20","s6.md:line 134 (carries the A3 figure forward)"],["O5:CORRECTED p1_A3's count"],None,"2",fx("NONE"),[],[],"n/a",False,
+ "killed_by: o5. The gap itself stands (the yield reaches the room only, COMBAT-027); s6.md:134's 'bystander deposit unobserved (A3: 0 ...)' repeats the corrected figure.",status="KILLED",killed_by="O5:PC-20")
+
 with open(OUT,"w",encoding="utf-8") as f:
     for r in rows: f.write(json.dumps(r,ensure_ascii=False)+"\n")
 print(len(rows)); print(BAD)
