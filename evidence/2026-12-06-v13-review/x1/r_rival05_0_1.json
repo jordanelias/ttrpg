@@ -1,0 +1,363 @@
+{
+"arm": "rival05",
+"seed": 0,
+"seasons": 1,
+"ok": true,
+"overrides": {
+"rival_gain": "0.5"
+},
+"build_hash": "f371230d1729be553c66e05e2702a99b",
+"season_hash": [
+"07563b7938c77f16938c9bb4f0bc6723"
+],
+"season_acts": [
+653
+],
+"endings": [
+[]
+],
+"attempted": {
+"train": 11,
+"forge": 8,
+"oblige": 166,
+"transfer": 30,
+"surveil": 6,
+"conceal": 8,
+"create_record": 29,
+"reconstruct": 25,
+"raze": 3,
+"tend": 7,
+"lie": 13,
+"exchange": 18,
+"tell": 10,
+"petition": 8,
+"argue": 172,
+"release": 3,
+"conspire": 38,
+"utter": 20,
+"survey": 8,
+"covenant": 18,
+"speak": 22,
+"examine": 3,
+"challenge": 4,
+"interview": 8,
+"pardon": 2,
+"accept": 1,
+"research": 2,
+"issue": 2,
+"determine": 1,
+"commit": 7
+},
+"made": {
+"oblige": 164,
+"create_record": 29,
+"reconstruct": 24,
+"forge": 3,
+"transfer": 2,
+"petition": 8,
+"release": 3,
+"argue": 41,
+"conspire": 38,
+"utter": 20,
+"survey": 3,
+"conceal": 3,
+"covenant": 18,
+"examine": 3,
+"challenge": 4,
+"interview": 5,
+"lie": 5,
+"tell": 6,
+"accept": 1,
+"research": 2,
+"issue": 2,
+"commit": 5
+},
+"refused": {
+"train": 11,
+"transfer": 28,
+"surveil": 6,
+"tend": 6,
+"lie": 8,
+"exchange": 18,
+"tell": 4,
+"argue": 131,
+"reconstruct": 1,
+"forge": 2,
+"conspire": 30,
+"oblige": 2,
+"speak": 22,
+"interview": 3,
+"survey": 1,
+"pardon": 2,
+"raze": 2,
+"determine": 1,
+"commit": 2
+},
+"kinds": {
+"stores.changed": 67,
+"yield.taken": 37,
+"condition.worn": 43,
+"scar.taken": 252,
+"train.refused": 11,
+"forge.failed": 3,
+"duty.taken": 164,
+"transfer.refused": 28,
+"inquiry.refused": 10,
+"conceal.failed": 5,
+"record.created": 29,
+"finding.none": 18,
+"raze.failed": 1,
+"conclusion.reached": 9,
+"tend.refused": 6,
+"tell.refused": 12,
+"record.forged": 3,
+"exchange.refused": 18,
+"transfer.made": 2,
+"petition.filed": 8,
+"argument.refused": 131,
+"forge.refused": 2,
+"tenure.closed": 3,
+"commitment.ended": 2,
+"argument.lost": 25,
+"plot.refused": 30,
+"plot.laid": 6,
+"duty.own_seat": 2,
+"proposition.uttered": 20,
+"faction.surveyed": 3,
+"cover.assumed": 3,
+"argument.won": 16,
+"pursuit.moved": 11,
+"covenant.offered": 18,
+"survey.failed": 4,
+"speech.unheard": 22,
+"claim.deposited": 10320,
+"challenge.issued": 4,
+"finding.made": 7,
+"survey.refused": 1,
+"tend.failed": 1,
+"plot.joined": 2,
+"news.told": 6,
+"news.untold": 5,
+"pardon.refused": 2,
+"accept.declared": 1,
+"raze.refused": 2,
+"body.changed": 1,
+"duel.yielded": 1,
+"capability.raised": 1,
+"dispensation.ignored": 2,
+"determine.refused": 1,
+"commitment.made": 5,
+"commitment.refused": 2
+},
+"n_events": 11388,
+"resolved": 457,
+"deaths": 0,
+"turnover": {
+"duty.taken": 164,
+"tenure.closed": 3,
+"duty.own_seat": 2
+},
+"persons_end": 86,
+"strife": {
+"SH": [
+"GAP",
+0
+],
+"DR": [
+"KIND-ONLY",
+0
+],
+"IN": [
+"UNOBSERVED",
+0
+],
+"IM": [
+"KIND-ONLY",
+164
+],
+"BR": [
+"KIND-ONLY",
+3
+],
+"OW": [
+"UNOBSERVED",
+0
+],
+"PT": [
+"OBSERVED",
+8
+],
+"MO": [
+"KIND-ONLY",
+0
+],
+"OP": [
+"KIND-ONLY",
+0
+],
+"RF": [
+"KIND-ONLY",
+0
+],
+"VI": [
+"KIND-ONLY",
+0
+],
+"SZ": [
+"UNOBSERVED",
+0
+],
+"RG": [
+"KIND-ONLY",
+0
+],
+"CL": [
+"KIND-ONLY",
+0
+],
+"SP": [
+"KIND-ONLY",
+5
+],
+"FR": [
+"UNOBSERVED",
+0
+],
+"NG": [
+"KIND-ONLY",
+59
+],
+"CO": [
+"KIND-ONLY",
+2
+],
+"CP": [
+"KIND-ONLY",
+2
+],
+"RU": [
+"KIND-ONLY",
+0
+],
+"RV": [
+"KIND-ONLY",
+3
+],
+"CH": [
+"GAP",
+0
+],
+"WN": [
+"UNOBSERVED",
+0
+],
+"WA": [
+"UNOBSERVED",
+0
+],
+"WR": [
+"UNOBSERVED",
+0
+],
+"FA": [
+"KIND-ONLY",
+0
+],
+"RT": [
+"KIND-ONLY",
+0
+],
+"SB": [
+"KIND-ONLY",
+0
+],
+"DA": [
+"KIND-ONLY",
+2
+],
+"KL": [
+"UNOBSERVED",
+0
+],
+"CA": [
+"KIND-ONLY",
+0
+],
+"XA": [
+"KIND-ONLY",
+6
+],
+"AM": [
+"UNOBSERVED",
+0
+],
+"DN": [
+"UNOBSERVED",
+0
+],
+"XS": [
+"KIND-ONLY",
+18
+],
+"XN": [
+"KIND-ONLY",
+0
+],
+"XE": [
+"UNOBSERVED",
+0
+],
+"PU": [
+"KIND-ONLY",
+0
+],
+"PC": [
+"KIND-ONLY",
+0
+],
+"XP": [
+"GAP",
+0
+]
+},
+"strife_nonzero": [
+"BR",
+"CO",
+"CP",
+"DA",
+"IM",
+"NG",
+"PT",
+"RV",
+"SP",
+"XA",
+"XS"
+],
+"invariants": [],
+"census": {
+"tenures": 980,
+"events": 11388,
+"claims": 16566,
+"persons": 86,
+"stance_rows": 85,
+"offices": 34,
+"propositions": 96
+},
+"deciders": {
+"draw:tie": 187,
+"pursuit": 39,
+"stance": 2,
+"draw:outvoted": 142,
+"pursuit+stance": 16,
+"overdetermined": 1
+},
+"term_nonzero": {
+"pursuit": 28686,
+"stance": 10935,
+"duty": 12
+},
+"n_delib": 387,
+"n_cand": 42321,
+"tied_top": 240,
+"secs": 84.3
+}

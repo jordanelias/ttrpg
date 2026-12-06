@@ -1,0 +1,18 @@
+chronicle seed=2 seasons=6 acts=4696 depth=4 consequence_acts=1415 PYTHONHASHSEED=0
+1. season 1 | Almud Almqvist issue | emitted dispensation.ignored (rolled: obstacle 6.4 = even 2.4 + difficulty 0.8 + opposition 3.2 + reception 0 + capability 0, pool 11, net 0.101, margin -6.3; leverage +0: none) (decided by: draw) | opens the chain
+2. season 1 | Gerik Strand transfer | emitted transfer.made (decided by: pursuit+stance) | answers 1. Almud Almqvist issue
+3. season 1 | Almud Almqvist open_case | emitted case.opened (decided by: pursuit) | answers 2. Gerik Strand transfer
+4. season 2 | Lisbeth Ehrenwall create_record | emitted record.created (decided by: draw) | answers 3. Almud Almqvist open_case
+8b5b6a33b3efc9ce | for: claim_landed c_acq_p_npc_020_p_npc_050
+9d3671429cfd9c64 | for: claim_landed 2b544db7ea70d629
+80478c636404278d | for: claim_landed d493dc05f16184f9
+c0b8b0dabe3ec1c2 | for: claim_landed 1097bdc2bf6f08d0
+chains seed=2 min_depth=2 consequence_acts=1415 chain_ends=143
+kinds on the ends' consequence Events: cover.assumed=3, duty.taken=13, faction.surveyed=10, petition.filed=51, plot.joined=1, record.created=50, record.forged=8, tenure.closed=1, transfer.made=6
+chains seed=2 min_depth=3 consequence_acts=1415 chain_ends=4
+kinds on the ends' consequence Events: petition.filed=1, record.created=3
+chains seed=2 min_depth=4 consequence_acts=1415 chain_ends=2
+kinds on the ends' consequence Events: petition.filed=1, record.created=1
+storybar ALL acts: {"acts": 4696, "classes": {"cross": 1028, "own": 735, "world": 297, "none": 2636}, "cross_share": 0.21890971039182283, "depth": {"1": 3668, "2": 486, "3": 140, "4": 106, "5": 73, "6": 51, "7": 43, "8": 41, "9": 20, "10": 9, "11": 18, "12": 16, "13": 13, "14": 7, "15": 5}, "max_depth": 15}
+storybar CONSEQUENCE-executed acts (cls approximated cross/none): {"acts": 1415, "classes": {"cross": 146, "own": 0, "world": 0, "none": 1269}, "cross_share": 0.10318021201413427, "depth": {"1": 1269, "2": 141, "3": 3, "4": 2}, "max_depth": 4}
+all-acts depth by season: {"0:1": 619, "0:2": 47, "0:3": 16, "0:4": 5, "0:5": 2, "1:1": 549, "1:2": 130, "1:3": 23, "1:4": 18, "1:5": 10, "1:6": 1, "2:1": 582, "2:2": 108, "2:3": 6, "2:4": 16, "2:5": 19, "2:6": 21, "2:7": 14, "2:8": 12, "2:9": 2, "3:1": 625, "3:2": 102, "3:3": 21, "3:4": 16, "3:5": 6, "3:6": 7, "3:7": 13, "3:8": 18, "3:9": 9, "3:10": 5, "3:11": 1, "4:1": 684, "4:2": 74, "4:3": 38, "4:4": 6, "4:5": 16, "4:6": 4, "4:7": 3, "4:8": 9, "4:9": 9, "4:10": 4, "4:11": 8, "4:12": 9, "4:13": 4, "5:1": 609, "5:2": 25, "5:3": 36, "5:4": 45, "5:5": 20, "5:6": 18, "5:7": 13, "5:8": 2, "5:11": 9, "5:12": 7, "5:13": 9, "5:14": 7, "5:15": 5}
