@@ -135,7 +135,7 @@ Every file items of two or more batches edit, the permanent surface left out (§
 | `references/npc_registry.yaml` | B10.62, B10.64, BA1.01, BA1.02, BA1.08, BA1.09, BA1.12, B21b.26, B37p.01, B33.09, B38.20, B39.25, B39.32 | B10 → BA1 → B21b → B37p → B33 → B38 → B39 |  | listed |
 | `decision/sheet.py` | B01a.01, B09.07, B09.15, B09.17, B10.27, B10.64, B10.65, B38.75 | B01a → B09 → B10 → B38 |  | listed |
 | `harness/governance_spine.py` | B21.71, B21.72, B21.74, B24.15, B24.32, B24.38, B23.19, B40.01, B40.03, B40.04, B40.06, B40.07, B40.08, B40.29 | B21 → B24 → B23 → B40 |  | listed |
-| `instruments.yaml` | B32.01, B32.02, B32.03, B32.08, B33.27, B39.24, B40.14, B40.15, B40.17, B40.18, B40.22, B40.23, B40.24, B40.25 | B32 → B33 → B39 → B40 |  | listed |
+| `instruments.yaml` | B32.01, B32.02, B32.03, B32.08, B33.27, B39.24, B40.14, B40.15, B40.17, B40.18, B40.22, B40.23, B40.24, B40.25 | B32 → B33 → B40 → B39 (v13: B39 gates on B40) |  | listed |
 | `data/arrangements.py` | B05.21, B10.67, B24p.03, B24.09, B24.36, B24a.03, B24a.04, B27.01, B27.02, B27.11, B27.13, B27.16, B28.04, B32.20 | B10 → B24p → B24 → B24a → B27 → B28 → B32 |  | listed |
 | `data/cast.py` | B09.15, B10.58, B10.62, B10.64, B10.68, B37p.01, B39.25 | B09 → B10 → B37p → B39 |  | listed |
 | `loop/effects_economy.py` | B12a.13, B12a.65, B12c.04, B12c.07, B12c.08, B12c.12, B12c.14, B12c.16, B12c.22, B12c.25, B33.02, B33.37, B39.20 | B12a → B12c → B33 → B39 |  | listed |
@@ -152,7 +152,7 @@ Every file items of two or more batches edit, the permanent surface left out (§
 | `tests/test_strife_flows.py` | B12a.04, B12a.05, B12a.06, B11F2.07, B38.57, B38.58, B38.59, B38.60, B38.61, B38.62, B39.27 | B12a → B11F2 → B38 → B39 |  | **not listed** |
 | `modules/social_contest/roll.py` | B01.02, B05.02, B05.14, B05.17, B05.51, B05.54, B05.56, B05.59, B24.20, B33.15, B33.34 | B01 → B24 → B33 |  | listed |
 | `engine/engine_params/descriptors.json` | B15.07, B11F1.05, B35.10, B35.20, B38.19, B38.20, B38.81 | B15 → B11F1 → B35 → B38 |  | **not listed** |
-| `harness/corpus_run.py` | B01a.03, B28.11, B38.68, B39.11, B39.12, B40.01 | B01a → B28 → B38 → B39 → B40 |  | listed |
+| `harness/corpus_run.py` | B01a.03, B28.11, B38.68, B39.11, B39.12, B40.01 | B01a → B28 → B39a → B38 and B40 in merge order (v13: B39.11, B39.12 are B39a's; B38 and B40 may be open together) |  | listed |
 | `harness/play_surface.py` | B11.77, B20.21, B41.05, B38.77, B39.17 | B11 → B20 → B41 → B38 → B39 |  | listed |
 | `tests/test_go07_canonical_digest.py` | B09.99, B11.99, B21b.99, B25.99, B41.04 | B09 → B11 → B21b → B25 → B41 |  | listed |
 | `tests/valoria/test_mass_battle_order_of_battle.py` | B19.03, B19.17, B19.18, B19.19, B31.03, B31.10, B31.14, B31.15 | B19 → B31 |  | **not listed** |
@@ -206,7 +206,7 @@ Every file items of two or more batches edit, the permanent surface left out (§
 | `engine/` | B10.51, B10.53, B31.01, B38.51 | B10 → B31 → B38 |  | **not listed** |
 | `cohorts.yaml` | B11F1.03, B11F1.04, B38.56 | B11F1 → B38 |  | **not listed** |
 | `data/instruments.py` | B32.01, B40.18, B40.22, B40.25 | B32 → B40 |  | listed |
-| `harness/arc.py` | B36.04, B36.16, B39.11, B39.12 | B36 → B39 |  | listed |
+| `harness/arc.py` | B36.04, B36.16, B39.11, B39.12 | B36 → B39a (v13) |  | listed |
 | `harness/loops.py` | B11F2.05, B38.23, B38.70, B38.73 | B11F2 → B38 |  | **not listed** |
 | `harness/scene.py` | B20.21, B30.06 | B20 → B30 |  | **not listed** |
 | `npcs.yaml` | B37.08, B37.09, B37.16, B32.16 | B37 → B32 |  | listed |
@@ -276,7 +276,7 @@ Every file items of two or more batches edit, the permanent surface left out (§
 | `queries/cache.py` | B11.66 | B11 |  | **not listed** |
 | `state/log.py` | B09.09 | B09 |  | **not listed** |
 | `tests/test_b11a_scores_and_obstacle.py` | B01.02, B05.14 | B01 |  | **not listed** |
-| `tests/test_case_on_the_realm.py` | B39.12, B40.01 | B39 → B40 |  | **not listed** |
+| `tests/test_case_on_the_realm.py` | B39.12, B40.01 | B39a → B40 (v13) |  | **not listed** |
 | `tests/test_cr17_odds_weighting.py` | B11F2.11 | B11F2 |  | **not listed** |
 | `tests/test_cr85_faculty_replaces_history.py` | B05.58, B15.03 | B15 |  | **not listed** |
 | `tests/test_finding_what_is_hidden.py` | B11.68, B12c.10 | B11 → B12c |  | **not listed** |
@@ -290,7 +290,7 @@ Every file items of two or more batches edit, the permanent surface left out (§
 | `tests/test_rem30_character_sheet.py` | B38.75 | B38 |  | **not listed** |
 | `tests/test_resv_field_defender.py` | B22.29, B23.10 | B22 → B23 |  | **not listed** |
 | `tests/test_sc_hearing_negotiation.py` | B24.30, B28.13 | B24 → B28 |  | **not listed** |
-| `tests/test_staged_goals.py` | B10.71, B39.37 | B10 → B39 |  | **not listed** |
+| `tests/test_staged_goals.py` | B10.71, B39.37 | B10 → B39a (v13) |  | **not listed** |
 | `tests/test_territorial_subsistence.py` | B12a.54, B38.56 | B12a → B38 |  | **not listed** |
 | `tests/test_u7_remit.py` | B27.01, B37.12 | B27 → B37 |  | **not listed** |
 | `tests/test_v14_raze_after_occupation.py` | B22.31, B23.10 | B22 → B23 |  | **not listed** |

@@ -23,7 +23,7 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
 |---|---|---|---|---|---|
 | B47.01 | register rows whose text the code has outrun | review A, B | BUILD | EQUAL | none |
 | B47.02 | the held table: triggers that fired, rows whose waiting item left | review D (c) | BUILD | EQUAL | none |
-| B47.03 | ledger rows answerable without Jordan; the two that are not | review D (d) | BUILD | EQUAL | none |
+| B47.03 | ledger rows answerable without Jordan; the one that is not | review D (d) | BUILD | EQUAL | none |
 | B47.04 | `rival_precedence` ships `hash` | ED-IN-0405 (1) | CONTENT | EQUAL | B47.03 |
 | B47.05 | `CURRENT.md`'s dangling pointer; `architecture/PLAN.md`'s disposition | review D (e) | READING, then BUILD | EQUAL | none |
 | B47.06 | `…_part10.md` holds no batch | review D (f2); head §2 rule 2 | BUILD | EQUAL | none |
@@ -84,22 +84,22 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
 - GATE: the grep above → no contradicting hit; `git diff --stat` → one file.
 - HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 0.4 h, Sonnet. LANDS IT: `[editorial] B47.02: held-table rows read STOPPED where the rule says so`.
 
-### B47.03 — ledger rows answerable without Jordan; the two that are not · review D (d) · BUILD · HASH EQUAL
-- SOURCE: `registers/editorial_ledger*.jsonl`, last row per id, `needs_jordan: true`: five. Three close by the ladder.
+### B47.03 — ledger rows answerable without Jordan; the one that is not · review D (d) · BUILD · HASH EQUAL
+- SOURCE: `registers/editorial_ledger*.jsonl`, last row per id, `needs_jordan: true`: five. Four close by the ladder; ED-IN-0405 (2) stays.
 - INSTRUCTION — append, never edit (the ledger is append-only; the last row of an id is its state):
   1. **ED-IN-0351** (2) "is one number, trained skill with the attribute folded in by `max`, the right input?": SUPERSEDED (ladder step 1) — `engine/season/seam/wrappers/pool.py:128-147` `faculty` is `pool_of(governing_score + rank, addends, …)` (A-6, D-U1-08, B05.25) and combat reads `score` and `addends` as two numbers (`combat_input`, B05.57); neither `max` nor one folded number. Row: `status: closed`, `needs_jordan: false`, citing B05.25 and B05.57.
   2. **ED-IN-0403**: the only open ruling, (4)'s slope and spread targets, cites B05.24's ledger row as precedent for an `[ASSUMPTION]` target and head §9's D-19 (a drafted pick ships and is ratified by its batch's merge). Clear the flag (ladder step 4).
-  3. **ED-SE-0065**: call (4) is spent — `engine/season/requirements.yaml` R-09.a records "floor `GATE1_VERBS_FLOOR` 9, Jordan ruled 2026-11-20"; call (5) (a guard listing host-side files) is the architecture's (ladder step 5; and it is a guard, which CLAUDE.md §0.1 pt 5 forbids unless load-bearing on the game: it is not); calls (1) and (3) are content under D-19. **Call (2) stays `needs_jordan`** (a design). The row is re-stated with one call, not five.
+  3. **ED-SE-0065**: call (4) is spent — `engine/season/requirements.yaml` R-09.a records "floor `GATE1_VERBS_FLOOR` 9, Jordan ruled 2026-11-20"; call (5) (a guard listing host-side files) is the architecture's (ladder step 5; and it is a guard, which CLAUDE.md §0.1 pt 5 forbids unless load-bearing on the game: it is not); calls (1) and (3) are content under D-19. Call (2) is answered: its feeding-order half is superseded by B12b.39 (shares and a drawn remainder, `world_q._larder_order`); its seed-against-walk half is two shipped settings with their own rows and reverts, `granary_seasons` (H-527) and `larder_walk` (H-528), content under D-19, listed in the PR body; what is left is a measurement, B99's four-season reading (`aperture 4 0`'s larder lines). The row is re-stated closed, `needs_jordan: false`. REOPEN: at B99 a settlement reads `empty` while a seated rung above it holds stock, or the duchy's pool is short at season 4.
   4. **ED-IN-0405** (1): answered by B47.04. (2): stays `needs_jordan: true`, re-stated alone with its three options and what the plan assumes meanwhile (keep).
-  5. **ED-PC-0064** (A-31's shape window read to a felling vs the shipped yield fight): no ruling found that decides it; left escalated and carried (B42 reads it).
+  5. **ED-PC-0064**: ANSWERED (ladder steps 3, 4). (i) The window is read on the fight it was set on, to a felling: the row says so and both in-tree readers do it (`test_combat_opposed_rule_shape.py`; `scale_census.py`, `HOLD_YIELD`); a second population would be a second ladder for one quantity (CLAUDE.md §0.06 S). (ii) How often a death-terms duel stops short is `YIELD_OB['death']`, an authored value already Jordan's to correct (`modules/combat/config.py`, IS-PC-B2): listed in the PR body with the live reading (3.39 rounds live, 4.14 held), D-19. (iii) Cell (7,5) reads 0.7169 and 0.7110 on seed blocks 0–999 and 1000–1999 against a floor of 0.72: the nearer block misses by 0.003 and the blocks differ by 0.006, so the reading does not separate a miss from the floor (CLAUDE.md §0.1 pt 4); no window or threshold is moved; B42.05's control reads the window as shipped. Row: `needs_jordan: false`. REOPEN: Jordan corrects `YIELD_OB['death']`, or a later read puts the cell outside the window by more than the two blocks' spread.
 - LEAST CODE: option (2): five ledger rows; no code. Nothing is deleted.
 - LAYER: Layer 0 process surface (CLAUDE.md §0.05 clause 4 names the ledgers as surfaces a program legitimately reads); `tools/validate_ed_citations.py` is the check.
 - PARALLEL: with B47.01 (disjoint files).
-- WHERE: `registers/editorial_ledger_in.jsonl`, `registers/editorial_ledger_se.jsonl`.
+- WHERE: `registers/editorial_ledger_in.jsonl`, `registers/editorial_ledger_se.jsonl`, `registers/editorial_ledger_pc.jsonl`.
 - TESTS: none new; `python tools/validate_ed_citations.py`; `python tools/currency_consistency_check.py`.
-- FALSIFIER and CONTROL: after the append, the last-row-wins read of `needs_jordan:true` yields exactly ED-IN-0405, ED-SE-0065 and ED-PC-0064 (three, down from five); control: the same read on the parent commit yields five.
+- FALSIFIER and CONTROL: after the append, the last-row-wins read of `needs_jordan:true` yields exactly ED-IN-0405 (one, down from five); control: the same read on the parent commit yields five.
 - GATE: the two tools above → exit 0.
-- HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 0.6 h, Sonnet. LANDS IT: `[editorial] B47.03: three needs_jordan rows closed by the ladder, two re-stated`.
+- HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 0.6 h, Sonnet. LANDS IT: `[editorial] B47.03: four needs_jordan rows closed by the ladder, one re-stated`.
 
 ### B47.04 — `rival_precedence` ships `hash` · ED-IN-0405 (1) · CONTENT · HASH EQUAL
 - SOURCE: ED-IN-0405 (1): `engine/season/data/fixtures.py:600` ships `rival_precedence="draw"`; Layer 1 allows a keyed precedence draw only where several scenes claim one person's round (`04` PART D row 36 `:1065`; L1-A64), says the hash decides who eats when two reach one larder (F.26 `:1227`) and names the order (stratum, actor-hash) at §C.4 `:662`. The ratified plan took `draw` for seats, Records and larders and Layer 1 was not amended for those keys. The row records the realm forms no rivalry group at seeds 0, 1, 2 over two seasons (0, 0, 0).
@@ -146,7 +146,7 @@ C(B47): `references/id_reservations.yaml` (read, not edited); `engine/season/hol
 - PARALLEL: first in the IN lane at W0; B43.04 and B44.04 take its table as their input instead of re-deriving it, so B43 and B44w carry `GATE: Batch B47-plan-repair` (the one edge this reading adds; B47 is 5.7 h by v12's formula, the readings and edits small). Beside every other batch.
 - WHERE: none (a reading). TESTS: none.
 - FALSIFIER and CONTROL: for each verb, the table's `formed` and `attempted` equal `aperture`'s columns for the same seed and seasons (control: `aperture 2 0`'s `move` row reads formed 26, attempted 0, B44.04's figure); a verb with `attempted > 0` appears in no class.
-- GATE: the table is quoted; the control row matches. If every verb falls in class (A) on one missing slot, the commit body says B44.04's design serves all, and B43.04's edit (if any) is named from it, not designed again; if the classes differ, B43.04, B44.04 and B46's `march` note each proceed on their own verbs.
+- GATE: the table is quoted; the control row matches. The classes are inputs, not a design. B43.04 reads the governance verbs' class on its own lane (class (A) → its step 2 (b), a cell or row, content; class (B) → its step 2 (d), STOP); B44.04 reads the travel verbs'. Neither waits on the other. `declare`, `march` and `retain` are content and dials (ED-FA-0056 (B)): for them the table is a reading and names no edit. `revoke` is closed by H-207 (A) (`hole_register.yaml` H-207 `cite:`: a computed `revoke` is not driven).
 - HASH MOVERS: none. DEPENDS ON: none. COST and TIER: 1.0 h, Opus (a number nobody else reproduces; CLAUDE.md §10). LANDS IT: a `READING` position: its text is copied into the batch's `## Readings` block and no commit of its own (v12 §1).
 
 ### B47.99 — close readings · BUILD · HASH EQUAL

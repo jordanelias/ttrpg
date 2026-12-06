@@ -252,10 +252,10 @@
 - SOURCE: `proposals/04_MB_playable_field_scenario.md` §E ("shipped `off`; the flip is its own commit"); "Hash movers: the `armies_at_build` flip and the `withheld_verbs` flip, each its own commit with the aperture reading"; gate 4.
 - ADVANCES: R-04, R-05 (a seeded realm raises armies by persons' own acts); `ENGINES`: `mass_battle.army`, `mass_battle.army_order`.
 - INSTRUCTION: `data/fixtures.py`: `armies_at_build` `"off"` → `"mustered"` `[ASSUMPTION: the flip's value — basis: §E's bullet installs the presets "when `Fixtures armies_at_build` is `mustered`", and the head line maps this file's `army_presets: on` to `mustered`]`. The commit carries the aperture reading.
-- WHERE: `engine/season/data/fixtures.py` (`armies_at_build`).
+- WHERE: `engine/season/data/fixtures.py` (`armies_at_build`); `seam/wrappers/mass_battle.py` (only on reading (i)).
 - TESTS: none new.
 - FALSIFIER and CONTROL: a realm with presets on that still fights no field in two seasons at three seeds ("then the missing piece is the march candidate"). Control: `armies_at_build: off` (the previous item's hash).
-- GATE: `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 s`, s = 0, 1, 2 → `army.recruited`, `army.formed`, `army.assigned` out of the never-emitted list; quoted in the commit body with the before-reading (`reading @<B22.32's sha>`).
+- GATE: `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 s`, s = 0, 1, 2 → `army.recruited`, `army.formed`, `army.assigned` out of the never-emitted list; quoted in the commit body with the before-reading (`reading @<B22.32's sha>`). Two readings in the same commit body. (i) The count of fielded sides with no army Record at seeds 0–2, two seasons. If above 0: `weights()` in `seam/wrappers/mass_battle.py` scales each weight by the expression `_order_of_battle` already uses for `fit` (one helper, both callers), a declared mover inside B22's re-pin, with one hand-built test (a cohort at half body fields half its weight on both paths). If 0: nothing is edited. (ii) `field_estimate` (read-only) for one planted march at a full and a halved treasury: the troops fielded per side. If the two read equal, the commit body names which of `settlements.provision`, `_fed`'s treasury or `resolve_field`'s floor (A16) holds them equal; no edit in this item.
 - HASH MOVERS: every seeded realm, spine and corpus pin (an army Record at build; declared; B22's one re-pin).
 - DEPENDS ON: V12 B22.32.
 - GLOSSARY: none.

@@ -107,8 +107,9 @@ Columns: the wave and step as the structure had them, and now (a change in bold)
 | B37-happenings | IN | W16 | S16 | 3 | 32 | 19 (B14 P1 R2 C2) | MOVER (behaviour 4) | 10.1 | B00, B01, B02, B05, B10, B11, B12c, B15, B16, B21, B29 +R |
 | B37p-wr-kin-and-life | WR | W17 | S17 | 3 | 34_cont | 6 (B6) | MOVER (behaviour 4, encoding 1) | 4.9 | B12c, B37 |
 | B38-narrative-regimes | WR | W20 | S20 | 0 | 40, 40_cont, 41, 41_cont | 65 (B56 P4 R1 C3 DF1) | MOVER (behaviour 13) | 28.5 | B00, B01, B02, B05, B07, B09, B10, B11, B11F1, B11F2, B12c, B21, B22, B23, B27, B28, B32, B34, B36 |
-| B39-procgen-and-cases | WR | W21 | S21 | 0 | 42, 42_cont | 38 (B27 P2 R2 H2 C4 DF1; H3: B39.18 "HELD (… reading …)" read as HELD) | MOVER (behaviour 9) | 17.7 | B00, B01, B01a (B01a.05), B02, B04, B06, B07, B10, B11, B11F1, B12c, B15, B21, B22, B24, B25, B26, B27, B32, B33, B36, B37, B37p, B38 |
-| B40-inst-scenarios | FA | W22 | S22 | 0 | 43, 43_cont | 30 (B27 R2 BL1) | **MOVER (behaviour 12)** (§2.2: EQUAL) | 14.5 | B00, B01, B02, B12c, B21, B21b, B21c, B21d +R, B32, B33, B39 |
+| B39-procgen-and-cases | WR | W21 | S21 | 0 | 42, 42_cont | 32 (B23 P2 R2 H2 C2 DF1; v13's six POINTER rows not counted; H3: B39.18 "HELD (… reading …)" read as HELD) | MOVER (behaviour 8; B39.23 moved to B42.08) | 15.3 | B00, B01, B01a (B01a.05), B02, B04, B06, B07, B10, B11, B11F1, B12c, B15, B21, B22, B24, B25, B26, B27, B32, B33, B36, B37, B37p, B38, B39a +R, B40 +R (V13 §4 (6)) |
+| B39a-case-runner | WR | — | — | — | 42 | 6 (B4 C2; B39.11 to B39.14, B39.37 and B39a.99; v13) | EQUAL | 4.5 | B10, B12a, B36 (V13 §4 (6)) |
+| B40-inst-scenarios | FA | W22 | S22 | 0 | 43, 43_cont | 30 (B27 R2 BL1) | **MOVER (behaviour 12)** (§2.2: EQUAL) | 14.5 | B00, B01, B02, B12c, B21, B21b, B21c, B21d +R, B32, B33, B39a (V13 §4 (6)) |
 | B41-go-port-gate | GO | W15 → **W17** | S15 → **S18** | 5 | 29, 29_cont | 15 (B12 P1 R1 C1) | EQUAL | 8.5 | B00, B01, B02, B03g, B06, B17 +R, B20 +R, B34 |
 | B98-dials | IN | W23 | S23 | 0 | 44, 44_cont, 44_cont2 | 95 (B40 R1 BL47; +B98.87 R, 2026-11-14; +B98.90 BL; +B98.91 to B98.96, v13) | MOVER (behaviour 38; its 48 BLOCKED positions leave 68 of §4's 108 rows at control) | 42.5 | every batch but B99 |
 | B99-nine-retake | IN | W24 | S24 | 0 | 44_cont3 | 2 (B2) | EQUAL (a reading batch) | 5.3 | every batch |
@@ -189,7 +190,7 @@ One row per batch in schedule order: the position handles (the part after the do
 | S19 | B33 | 02, 03, 04, 08, 11, 12, 14, 15, 16, 19, 25, 26, 47 | 01, 05 (R2d: `Office.passes_through`, `Office.hand_term`, CHK_K9 #2), 09, 10, 17, 21, 31, 40 | — | `B33.99` | 2 of 3 movers |
 | S19 | B36 | 10 | — | — | `B36.99` | 3 of 3 movers |
 | S20 | B38 | 03, 04, 05, 11, 13, 20, 25, 60, 63, 67, 78, 84, 88 | — | — | `B38.99` | 1 of 1 movers |
-| S21 | B39 | 04, 19, 20, 21, 22, 23, 25, 28, 32 | — | — | `B39.99` | 1 of 1 movers |
+| S21 | B39 | 04, 19, 20, 21, 22, 25, 28, 32 | — | — | `B39.99` | 1 of 1 movers |
 | S22 | B40 | 12, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25 | — | — | `B40.99` | 1 of 1 movers |
 | S23 | B98 | 02, 04, 05, 06, 09, 10, 12, 14, 15, 18, 21, 27, 29, 36, 39, 46, 47, 48, 50, 51, 54, 59, 60, 61, 62, 70, 71, 72, 73, 74, 76, 75, 77, 80, 82, 84, 85, 86, 88 | — | — | `B98.99` (part 44) | alone |
 | S24 | B99 | — | — | — | `B99.99` records the EQUAL reading (part 44) | alone |
@@ -320,11 +321,11 @@ The tables above are generated from the v12 parts and are not regenerated; v13's
 | batch | lane | file | positions | est. h | hash | gates on (open batches) | read by / gates |
 |---|---|---|---|---|---|---|---|
 | B47-plan-repair | IN | `valoria_master_workplan_v13_part1.md` | 7 + `.99` | 5.7 | EQUAL | none | B43, B44w (B47.07's table) |
-| B42-pc-residue | PC | `…_v13_part2.md` | 7 + `.99` | 5.7 | MOVER (behaviour, 2) | none | B31 gates on it (fingerprinted files) |
+| B42-pc-residue | PC | `…_v13_part2.md` | 8 + `.99` | 6.1 | MOVER (behaviour, 3) | none | B31 gates on it (fingerprinted files) |
 | B43-fa-governance-residue | FA | `…_v13_part3.md` | 6 + `.99` | 4.9 | MOVER (behaviour) | B47 | B35 and B28 gate on it |
 | B44f-fi-reach | FI | `…_v13_part4.md` | 7 + `.99` | 5.7 | MOVER (behaviour) | B25, B26 | — |
 | B44w-wr-motive | WR | `…_v13_part4.md` | 3 + `.99` | 3.3 | MOVER (behaviour) | B47 | B98.28 |
 | B45-settings-and-nine | IN | `…_v13_part5.md` | 4 + `.99` | 4.5 | MOVER (behaviour, B45.01) | none | B28 gates on it (J-10's ledger row) |
 | (B46, folded into B19) | MB | `valoria_master_workplan_v12_part27.md`, `_part27_cont.md` | B19.72 to B19.75 | +1.6 on B19 | MOVER (conditional) | inside B19: before B19.67 | — |
 
-**Serial edges added:** B47 → B43; B47 → B44w; B44f → B25, B26; B42 → B31; B43 → B35; B43 → B28; B45 → B28; each of B42, B43, B44f, B44w, B45, B47 → B98 and B99. Inside B19: B19.71 and B19.72 to B19.75 → B19.67. **Id blocks:** none reserved; the batches mint from `references/id_reservations.yaml` `next_free` at their open (head §12, "v13's ids").
+**Serial edges added:** B47 → B43; B47 → B44w; B25, B26 → B44f; B42 → B31; B43 → B35; B43 → B28; B45 → B28; each of B42, B43, B44f, B44w, B45, B47 → B98 and B99. Inside B19: B19.71 and B19.72 to B19.75 → B19.67. **Id blocks:** none reserved; the batches mint from `references/id_reservations.yaml` `next_free` at their open (head §12, "v13's ids").

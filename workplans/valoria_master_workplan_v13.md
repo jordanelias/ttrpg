@@ -269,10 +269,10 @@ For a step with one batch the two texts below agree. For a step with several, th
 | **M2 · persons** | BA1 | — (BA1 landed at `ce61cbf30`) | R-06, R-08, R-09; R-07 if R-07.c reads with its receipt | R-06, R-08, R-09 hold; R-07 holds or is one conjunct short |
 | **M3 · every verb** | B35 | B12a (landed at `602d737a2`), B12b (landed at `19ba197c9`), B12c, B21b (landed at `fa040e476`), B21c, B22, B23, B24a, B25, B26, B27, B28, B29, B32, B35 | R-05; R-07 if still open | `built out n of n` at B35's `n` |
 | **M4 · every scale** | B36 | B16, B19, B20, B24 (landed at `fdfd350b6`), B30, B34 (landed at `dd2333bd8`), B36 | R-04 | every R-04 conjunct holds |
-| **M5 · the rulings beyond the nine, and the carried positions** | B40 | B18, B31, B33, B37, B38, B39, B40, B41, B11F1, B11F2, B21d, B21s, B37p | none new; R-05 re-read at B38, R-06.e and R-09.b at B39, all nine at B40 | all nine hold |
+| **M5 · the rulings beyond the nine, and the carried positions** | B39 | B18, B31, B33, B37, B38, B39a, B39, B40, B41, B11F1, B11F2, B21d, B21s, B37p | none new; R-05 re-read at B38, R-06.e and R-09.b at B39, all nine at B39 | all nine hold |
 | **the settings, then the re-take** | B99 | B98, B99 | all nine, on B98's closing tree (the settings as set) | `m1_acceptance --summary` row 3 reads what the readings say |
 
-One risk the authors named against M3: B35's author found no source that writes `knot`'s effect, so R-05 may read `n − 1 of n` at B35's close and `IS-A-08` would then fail that batch's gate; whether a WR design item precedes B35 or the residue is accepted is part 2's to settle (H2 notes, A36), and until settled B35.28 is `BLOCKED (v12: a carrier is owed)`.
+One risk the authors named against M3: B35's author found no source that writes `knot`'s effect, so R-05 may read `n − 1 of n` at B35's close and `IS-A-08` would then fail that batch's gate; whether a WR design item precedes B35 or the residue is accepted is part 2's to settle (H2 notes, A36), and until settled B35.28 is `BLOCKED (v12: a carrier is owed)`. A second: `declare`, `march` and `retain` reach their dials only in B98, after B35, so M3 may read `n − 3` (`n − 4` with `knot`) at B35's close; B35.99 names the three with their owners (B45.01, B22.29, B23.12, B98.07, B98.14) and M3 is read complete at B99.
 
 ---
 
@@ -341,7 +341,7 @@ Merging ratifies everything PROPOSED in v12 except what this list holds back (ED
 | the CI cadence of a parallel step | two texts differ (§7.9); presented at the first parallel step | §7.9 |
 | who wrote the design and instruction documents | Fable, by Jordan's direction of this session, a departure from CLAUDE.md §10 ("not artifact authorship") that `STAGES.md` records | `STAGES.md`, "Model assignment per stage" |
 | every v13 CONTENT value; ED-IN-0405 (2); the disposal of `architecture/PLAN.md` | Jordan's: the alignment cells (B45.01), the telling cells (B44.01), the Perception and round-text values (B42.04, B42.05), `rival_precedence: hash` (B47.04); ED-IN-0405's second call (keep, revert `715f5f5` plus the `hangs_on` pieces of `44cdf60`, or restore the subject-only rule); one ledger row about `architecture/PLAN.md` (B47.05), a Layer 1 file the plan does not edit | chapter 15, V13 §6; v13 parts 1 to 5 |
-| the choices of chapter 15 V13 §6.4 to §6.8 | splitting B98 by owner readiness; relaxing the one-open-batch-per-lane rule for a batch waiting on compute; a re-measure after B31; the `B12c → B25` gate; `architecture/PLAN.md` | chapter 15, V13 §6 |
+| the choices of chapter 15 V13 §6.4, §6.5 and §6.8 | splitting B98 by owner readiness; relaxing the one-open-batch-per-lane rule for a batch waiting on compute; `architecture/PLAN.md` (§6.6 and §6.7 are closed by v13's amendment: listed in the PR body for overrule, not held) | chapter 15, V13 §6 |
 
 No engine version is asserted anywhere in v12 (ED-GO-0002 is the owner).
 
@@ -507,20 +507,22 @@ v12 §1 stands (one invocation per batch, `/methodology-execute Batch <handle>`;
 | **V13-6 · a gate's SHA is the commit that deleted the boundary row** | `git log --format=%H -S"STOP. Batch <h> closes here" -- workplans` lists the commits that added or removed the row; the newest, and only when there are two or more (the oldest introduced it). Written at the expunge (v12 §2 rule 1). Deterministic; survives a squash; names no adopting commit, so it holds for v13's adoption too. | 97 gate lines unmeetable (E-01) |
 | **V13-7 · a control setting has its position at the mint** | A setting shipped at control is in its batch's `DIALS AT CONTROL` AND in a B98 position in the same commit, or is set by its own batch (v12 D-22). | `ceiling_form`, `sworn_bond`, `self_told_floor`, `road_hazard` and eight rows promising "B98's sweep" (B45.03, B98.91 to .96) |
 
+**V13-1 at entry, for a carried item.** A v12 item written before this rule carries no `LEAST CODE:` line. Its producer writes one before the first edit, in the `Item:` commit body (not back into the plan part), after two greps: (i) the symbol or file the item would create, across `engine/`, `modules/`, `tools/` (is it already there, or one edit from a sibling?); (ii) the same symbol across `workplans/` (which later position, gate or B98 row reads it?). Rung (1) is taken only when grep (ii) names no reader, or only a B98 position whose state is `BLOCKED`; the item is then marked `HELD (<that position's trigger>)` in the batch's position table, named in the close body, and moved to part 2 §8 at the expunge (v12 §2.1 (a)). Nothing is deleted. A lower rung than the item's text is taken where it serves and named in the close body. A reader's discipline: no guard, and no pre-pass over the remaining items.
+
 ---
 
 ### V13 §2. What v13 adds: five batches, one folded block, and the inserts into v12's
 
 #### V13 §2.1 The new batches
 
-Five batches, and one block folded into an existing batch: B46's four positions become B19.72 to B19.75 (B46.03 and B46.04 gate B19.67, an item of B19, and one MB batch may be open: as a batch of its own B46 would hold B19 back by its whole overhead; folded, the simulation reads +0.9 h on the calendar, §4).
+Five batches, and one block folded into an existing batch: B46's four positions become B19.72 to B19.75 (B46.03 and B46.04 gate B19.67, an item of B19, and one MB batch may be open: as a batch of its own B46 would hold B19 back by its whole overhead).
 
 Hash class and counts are the authors' receipts; "net code" counts source lines excluding tests, estimated (marked ≈).
 
 | batch | lane | positions | what it holds | hash | net code |
 |---|---|---|---|---|---|
 | **B47-plan-repair** (`v13 part 1`) | IN | 7 + `.99` | eight register rows say what the tree says; the held table's STOPPED rows; three ledger rows closed by the ladder and two re-stated; `rival_precedence` ships `hash`; the dangling `CURRENT.md` row; `architecture/PLAN.md` read and one `needs_jordan` row filed (never deleted by this plan); an empty part deleted; **B47.07, the funnel reading (§3.2)** | EQUAL | ≈ 0 (one fixture value; deletes a file) |
-| **B42-pc-residue** (`v13 part 2`) | PC | 7 + `.99` | the fight's record carries spared / left-for-dead / shaken / rallied and who prevailed (H-576, H-577); the mortal draw's helper is named for what it is (H-578); the default switch reads reach (H-590); round-choice text exported (H-759); the Perception slope held inside A-31's bound (H-575); H-576, H-579, H-581 settled by the ladder; R-04.c5 (i) read | 2 movers (behaviour) | ≈ +36 |
+| **B42-pc-residue** (`v13 part 2`) | PC | 8 + `.99` | the fight's record carries spared / left-for-dead / shaken / rallied and who prevailed (H-576, H-577); the mortal draw's helper is named for what it is (H-578); the default switch reads reach (H-590); round-choice text exported (H-759); the Perception slope held inside A-31's bound (H-575); H-576, H-579, H-581 settled by the ladder; R-04.c5 (i) read | 3 movers (behaviour) | ≈ +36 |
 | **B43-fa-governance-residue** (`v13 part 3`) | FA | 6 + `.99` | `budget` drops the office-bonus term (H-92, H-10, H-70, H-330); a puppet ruler, executed (H-108 residue); `faction_q.purview` cut (H-101); the governance loop's break read, then one edit or STOP (H-615, R-04.a, R-04.c2); H-353 and H-101 closed; CR-38 and CR-39 read STOPPED | 1 mover (+1 if B43.04 edits) | ≈ −35 to −50 (+35 test) |
 | **B44-fi-wr-se-residue** (`v13 part 4`) | FI + WR; **split at adoption** (§2.3) | 8 + 2 readings + `.99` | a confidence told and broken in computed play (H-494, H-204); the inquiry can end by a predicate (H-497, H-176, R-04.c7); a silent death keeps its classed rows (H-492); a journey's motive, designed then built (H-545, H-168); a tension's goal rows per world (H-550); an unopposed inquiry's obstacle (H-429); five rows answered by the ladder (H-546, 547, 171, 191, 198) | 1 mover + conditional | ≈ +40 (+90 test) |
 | **B45-settings-and-nine** (`v13 part 5`) | IN | 4 + `.99` + 6 B98 positions | alignment cells for `conceal`, `interview`, `sabotage`, `tend`, `train` (R-06.a, R-08.a); R-06.c deleted and R-06.b's false sentence corrected; eight register rows stop promising "B98's sweep"; J-10 raised as one `needs_jordan` row; B98.91 to .96; the B28 row inserts (§2.2) | 1 mover (the cells) | 0 (YAML ≈ +20 −22) |
@@ -538,7 +540,7 @@ Exact texts are in the file named; none adds a batch.
 | B19.67 | DEPENDS ON gains B19.71 and the folded positions B19.72 to B19.75 (B46.01 to .04: ledger row, four dead names cut, two label reads made live) | `v13 part 6` §1, §2 | read-after-write; one MB batch at a time |
 | B20, B22 `REQUIREMENT:` | R-04.c4 / R-07.c's "above 0" reading moves from B20's close to B22's (read after B22.34) | `v13 part 6` §1 | the author un-withheld `marshal` and `surrender` through `Fixtures.sweep`: realm hashes identical, fields 0 at every seed; `march` is formed and offered (6, 6, 3) and never attempted. That it holds at B22 is `[UNVERIFIED]` (`armies_at_build` does not exist yet) |
 | B30.01 | clause (5): squad places are labels; the nominal grid (ED-MB-0102) applies; B30.05 gains one falsifier line | `v13 part 6` §1 | Jordan's 2026-12-02 ruling (#659) post-dates every remaining block; no conflict of substance found |
-| B31.20 | its GATE gains the re-measure precondition | `v13 part 6` §1 | B30.09 and B39.23 edit fingerprinted files after B31.20: the duel table goes stale a third time. v12 schedules no re-measure after B31 (see §6, item 6) |
+| B31.20 | its GATE gains the re-measure precondition | `v13 part 6` §1 | the fingerprint movers that may have merged since B19.71 are B42 (with B42.08), B37.15 and, only if its step 0 finds the rate unread, B30.09 (see §6, item 6) |
 | B28.02, .03, .04, .05, .06, .08, .09, and B28's `CONTEST_OWED` line | step 0: `brute:` → `governing:`, the roster deletions, `contests:` corrected; B28.33's `IDS:` | `v13 part 5` §"Inserts into v12 batches"; `the errata` E-05, E-13 | the loader refuses every one as written (B45's probe) |
 | B98 | B98.05 → POINTER; B98.21's stop rule replaced; B98.90's heading; positions B98.91 to .96 | `v13 part 5` §"B98 insertions and corrections" | `the errata` E-10, E-11 |
 | B98.28 | GATE and DEPENDS ON name B44.07 (per-world goal rows) | `v13 part 4` §"Inserts" | H-550 |
@@ -548,6 +550,28 @@ Exact texts are in the file named; none adds a batch.
 #### V13 §2.3 B44 is two batches
 
 B44 holds FI and WR, so while it is open every WR batch (B35, B36, B37p, B38, B39) waits (v12 §7 point 1: one open batch per lane). Its author offered the split with every item's text unchanged (`v13 part 4` UNDECIDED (1)); v13 took it. **At adoption (done):** `B44f-fi-reach` (lane FI) = B44.01, .02, .03, .06, .08, .R1, .R2 and a `.99`, gated on B25 and B26; `B44w-wr-motive` (lane WR) = B44.04, .05, .07 and a `.99`, gated on B47 only (it reads B47.07's table; `data/goals.py` meets B38 by symbol, and B38 is WR so already serial). Position handles do not change; the two `.99` rows split the one's pins.
+
+#### V13 §2.4 Least-code candidates to test at entry (not rulings)
+
+Each is a candidate for a lower rung of V13-1, unverified; its producer tests it at the item's open by the two greps of "V13-1 at entry" (§1): (i) the symbol or file the item would create, across `engine/`, `modules/`, `tools/`; (ii) the same symbol across `workplans/`. Nothing here is held, cut or lowered until those greps say so.
+
+| batch | entry candidate (unverified; test at open) |
+|---|---|
+| B12c | .15 (fold into .14), .04 step 4 |
+| B24a | .06, .07 |
+| B20 | .15, .16, .17, .19 (consumer B98.44) |
+| B37 | .06 |
+| B22 | `_fed` docstring line inside B22.03 (stale: `mass_battle.py:396-397` says provisioning off; the shipped realm has it on, `fixtures.py:960`, `:2094`) |
+| B25 | .01 (the new test), .02 (code half said to be at `options.py:409-424`, `data/verbs.py:307-318`) |
+| B27 | .26 (scratch), .28 |
+| B28 | .32 |
+| B35 | .16, .20, .25 (.16 is the B43 → B35 edge, §4) |
+| B33 | .22, .46 |
+| B36 | .03 (merge into .06), .05, .07, .08, .11 |
+| B23 / B30 / B31 | B23.05 steps 2–3, .07, .08; B31.05, .09, .11, .12, .13, .15, .17, .18, .19 |
+| B38 | .18, .65, .66, .68, .73, .80, .85 |
+| B39 | .08, .14 span overlays, .19, .20, .31; .37's wording (`ARC-47.yaml` exists → EDIT) |
+| B40 | .02, .07, .10, .17, .20, .21, .22, .27 |
 
 ---
 
@@ -577,13 +601,15 @@ B44 holds FI and WR, so while it is open every WR batch (B35, B36, B37p, B38, B3
 | 97 unmeetable gate lines | D | `the errata` E-01 (applied at adoption by one rule: V13-6) |
 | register rows whose text the code outran (H-314, 132, 140, 164, 119, 124, 217, 56; H-171's limit text is B44.08's) | A, B | **B47.01** |
 | `rival_precedence` against Layer 1 (ED-IN-0405 (1)) | D | **B47.04** (a value; no Layer 1 edit) |
-| `needs_jordan` rows answerable by the ladder (ED-IN-0351, 0403; ED-SE-0065 (4), (5)) | D | **B47.03** |
+| `needs_jordan` rows answerable by the ladder (ED-IN-0351, 0403; ED-SE-0065 (2), (4), (5); ED-PC-0064) | D | **B47.03** |
 | `CURRENT.md:41`; `architecture/PLAN.md` (not in v12; Layer 1: read and a ledger row filed, not deleted); `…_part10.md` | D | **B47.05**, **B47.06** |
 | stale premises in remaining items (B12c.04, B22.06/.08, B24a.06, B28.33, B35.10, B41, B23, B38, B98.05, B98.21) and head counts | A, B, D | `the errata` E-02 to E-12, E-20 to E-26 |
 
 #### V13 §3.2 The one cross-lane finding: a verb offered and never attempted
 
-Four lanes met one signature independently and no reviewer joined them: **`move`/`migrate` (formed 21 to 26, attempted 0), the governance verbs `establish`, `confer`, `revoke`, `requisition`, `dispatch`, `convene` (formed, offered, attempted 0 at seeds 0 to 2), `march` (offered 6, 6, 3; attempted 0) and `accept` (offered, never chosen).** It is **measured** for `move`/`migrate` only (B44.04: scores around zero against a top of order of 8.0; the Gumbel draw never lifts a tied zero into the person's first three; `n_scenes` is 1 to 3 for 239 of 387 releases) and **a hypothesis** for the rest. Three lanes re-deriving it, and a repair per lane, would put three owners on one fact. v13's response is the smallest one: **B47.07, one reading with no code** (a scratch wrapper on the two existing chooser functions, quoted once), classifying every such verb as (A) no term gives it value, (B) positive but beyond the scene budget, (C) refused earlier. B43.04, B44.04 and B46's `march` note then proceed from one table. If every verb is class (A) on one missing slot, one design (B44.04's) serves all and B43.04's edit is named from it. A standing "funnel instrument" is rejected (CLAUDE.md §0.1 pt 5).
+Four lanes met one signature independently and no reviewer joined them: **`move`/`migrate` (formed 21 to 26, attempted 0), the governance verbs `establish`, `confer`, `revoke`, `requisition`, `dispatch`, `convene` (formed, offered, attempted 0 at seeds 0 to 2), `march` (offered 6, 6, 3; attempted 0) and `accept` (offered, never chosen).** It is **measured** for `move`/`migrate` only (B44.04: scores around zero against a top of order of 8.0; the Gumbel draw never lifts a tied zero into the person's first three; `n_scenes` is 1 to 3 for 239 of 387 releases) and **a hypothesis** for the rest. Three lanes re-deriving it, and a repair per lane, would put three owners on one fact. v13's response is the smallest one: **B47.07, one reading with no code** (a scratch wrapper on the two existing chooser functions, quoted once), classifying every such verb as (A) no term gives it value, (B) positive but beyond the scene budget, (C) refused earlier. B43.04, B44.04 and B46's `march` note then proceed from one table. Each lane then proceeds on its own verbs: B43.04 (governance), B44.04 (travel), B45.01 with B98.07 and B98.14 (war, ED-FA-0056). `establish`, `confer`, `requisition`, `dispatch` and `convene` are closed by no ruling: B43.04 is their one carrier. `revoke` is closed by H-207 (A) (`hole_register.yaml` H-207 `cite:`, Jordan 2026-10-12: a computed `revoke` is not driven). A standing "funnel instrument" is rejected (CLAUDE.md §0.1 pt 5).
+
+**What v13 does not fix.** No score term is added (C3-L10; ED-FA-0056 (B)), so a verb that is formed, scores above zero and is outranked stays unattempted if B43.04 ends at (d) and B44.05 stops on supply. How often wars start is content (B45.01's cells, held back). A seat emptied by a natural death may stay empty. Two-season gates (P10) cannot see four-season drift before B99, and no campaign-level balance instrument exists (CLAUDE.md §7). Each is a ruled limit or Jordan's content; B99 reads all nine with the cause named.
 
 #### V13 §3.3 THE NINE after v13 (`python -m engine.season.harness.register --requirements`: 3 met, 5 partial, 1 not met today; 16 conjuncts unmet)
 
@@ -596,7 +622,8 @@ Four lanes met one signature independently and no reviewer joined them: **`move`
 | R-04.c4, R-07.c | B19, B20 | read at B22's close (§2.2) |
 | R-06.a, R-08.a | none (held-table row 74: "Jordan or the CHAR content pass") | B45.01: 13 drafted values, `[ASSUMPTION; Jordan to correct]` |
 | R-06.b, R-06.c | none | B45.02: R-06.b's sentence is false (`register.py:792-797` requires every conjunct `yes` before `met`, so an unread one blocks for ever); R-06.c always passes (`conviction_spread`'s `main` returns 0): deleted, `[ASSUMPTION]` |
-| R-04.c1, c6; R-05; R-07.d; R-09.b | named batches | unchanged |
+| R-05.b: `declare`, `march`, `retain` (ED-FA-0056 (i)) | B22.29, B23.12 (march's occasions); B98.07, B98.14 (dials); the content pass: none | **B45.01** (cells re-read; D-19; held back); B98.07 and B98.14 quote the three rows; read at B99 |
+| R-04.c1, c6; R-05 (the rest); R-07.d; R-09.b | named batches | unchanged |
 
 #### V13 §3.4 What was taken and then dropped, and what was not taken
 
@@ -606,22 +633,26 @@ Dropped after re-measurement (each has its line in its part): H-615 parts (3), (
 
 ### V13 §4. The schedule: what runs beside what
 
-**The binding constraint is v12's own: parallelism is across lanes, never inside one** (v12 §7: the skill allows one open batch per lane's in-flight row). So the lever for parallel work is where batches sit, not how few gates they carry. Four facts follow.
+**The binding constraint is v12's own: parallelism is across lanes, never inside one** (v12 §7: the skill allows one open batch per lane's in-flight row). So the lever for parallel work is where batches sit, not how few gates they carry. Six facts follow.
 
-1. **Where the new batches sit.** PC has nothing left in v12, so B42 opens at hour 0. FA's B43 opens before B32, B23, B33 and B40 (same lane, so before, not beside). B47 and B45 are IN, so they run one after the other with B11F2, B21s, B37 and B98/B99 (IN is not idle). WR's B44w runs before B35. MB gains no batch: B46's four positions are folded into B19 (§2.1), because B19.67 reads what they change and one MB batch may be open.
-2. **The new edges.** B47 → B43 and B47 → B44w (B47.07's table); B44f → B25 and B26 (one FI batch; B44.03 and B25.03 edit one splice); B42 → B31 (B42 edits four files the contact calibration fingerprints, `calibrate_mb_contact.py:95-110`, and B31.20 is the re-measure); B43 → B35 (`decision/budget.py::budget`, B35.16) and B43 → B28 (`queries/faction_q.py`, B28.08, a neighbouring function: the hot-file rule, not a symbol edge, so this one is a lane-order convenience and may be dropped); B45 → B28 (J-10's ledger row must exist before B28 opens). Every new batch gates B98 and B99. Inside B19: B19.71, B19.72 to B19.75 → B19.67.
+1. **Where the new batches sit.** PC has nothing left in v12, so B42 opens at hour 0. FA's B43 opens before B32, B23, B33 and B40 (same lane, so before, not beside). B47 and B45 are IN, so they run one after the other with B11F2, B21s, B37 and B98/B99 (IN is not idle). WR's B44w runs before B35. MB gains no batch: B46's four positions are folded into B19 (§2.1), because B19.67 reads what they change and one MB batch may be open. WR's lane order ends B36, B39a, B38, B39 (V13 §4 (6)).
+2. **The new edges.** B47 → B43 and B47 → B44w (B47.07's table); B25 and B26 → B44f (one FI batch at a time; B44.03 and B25.03 edit one splice); B42 → B31 (B42 edits four files the contact calibration fingerprints, `calibrate_mb_contact.py:95-110`, and B31.20 is the re-measure); B43 → B35 (`decision/budget.py::budget`, B35.16) and B43 → B28 (`queries/faction_q.py`, B28.08, a neighbouring function: the hot-file rule, not a symbol edge, so this one is a lane-order convenience and may be dropped); B45 → B28 (J-10's ledger row must exist before B28 opens). Every new batch gates B98 and B99. Inside B19: B19.71, B19.72 to B19.75 → B19.67.
 3. **A merge-order edge is not a gate** (V13-3). The MB author found v12's `B20 → B19` batch gate reduces to one item edge (`B19.68 → B20.23`) and `B22 → B19`, `B30 → B22` are merge-order only (`v13 part 6` §6). Under the one-open-batch rule this buys nothing today (B20 cannot open while B19 holds the MB lane), so v13 **records the finding and changes no MB gate**; it matters only if the lane rule is relaxed (§6, item 5).
 4. **The critic's catch, kept honest:** an earlier draft claimed the new batches landed "beside the chain, not on it". Folding B46 into B19 puts four positions on the MB chain that B32 reads (`B20 → B32`), and the simulation shows it.
+5. **Hot files: order, not gates; no file is split (a split is new code).** (a) `queries/world_q.py::questions_for`: one unmerged splice at a time. A batch rebases onto `main` immediately before its first commit that touches the function, and that `Item:` commit reaches `main` before another open batch commits there. Each splice goes at the end of its family's block; ties follow part 2's listed order. (b) `rosters.yaml` keys `graded_tasks`, `referent_classes`, `contest_owed`, `record_kinds`, `choice_sourced`: append at the end of the key's list; two open batches never both hold an unmerged commit on one key (an item-level wait, not a batch gate). `referent_classes` is B25's until B25.15 merges; a row added after it declares `Record.<kind>`. (c) `hole_register.yaml`: tail appends; on a conflict keep both rows, never regenerate. (d) `data/fixtures.py::withheld_verbs` (B22, B26): each batch removes only its own verbs. (e) B38 and B40 may be open together (V13 §4 (6)); beyond (a) to (c) they share `harness/corpus_run.py` (B38.68, B40.01) and `verb_table.yaml`, `queries/person_q.py` (part 42's B39 head, "with other batches"), each at its own symbols; the second to merge rebases onto `main` before its first commit there.
+6. **B39a: the case runner and its cases leave B39 so B40 (FA) runs beside B38 (WR).** `B39a-case-runner` (WR) takes B39.11 to B39.14 and B39.37 and sits after B36 and before B38; B40 gates on B39a instead of B39; B39 gates on B39a and on B40 and takes the all-nine re-read (M5 closes at B39, §8).
 
-**Simulation** (a list scheduler over the gates and v12's own per-batch `EST:` hours, the new batches at v12's formula 0.4 h × positions + 2.5 h (E-15), the lane rule, a concurrency cap of 6; scratch `sim.py`, not kept):
+**Simulation** (a list scheduler over the gates and v12's own per-batch `EST:` hours, the new batches at v12's formula 0.4 h × positions + 2.5 h (E-15), the lane rule, a concurrency cap of 6; scratch `sim.py`, not kept). The simulator was not kept; its makespan figures are withdrawn.
 
 | | batches | build hours (serial sum) | makespan | critical chain |
 |---|---|---|---|---|
-| v12, remaining | 27 | 333.2 h | **163.6 h** | B12c → B25 → B32 → B35 → B36 → B38 → B39 → B40 → B98 → B99 |
-| v13 | 33 (B44 split in two; B46 folded) | 365.8 h | **164.5 h** | the same |
-| v13 + the B98 split (§6, item 4) | 34 | 368.3 h | **151.4 h** | the same, shorter tail |
+| v12, remaining | 27 | 333.2 h | — | B12c → B25 → B32 → B35 → B36 → B38 → B39 → B40 → B98 → B99 |
+| v13 | 33 (B44 split in two; B46 folded) | 365.8 h | — | the same |
+| v13 + the B98 split (§6, item 4) | 34 | 368.3 h | — | the same, shorter tail |
 
-**Reading.** v13 adds **32.6 build hours and 0.9 h of calendar**: the WR/FA content chain is unchanged and the new batches sit beside it, except B19's four folded positions. Five batches open at hour 0 (B12c, B19, B24a, B47, B42); B43, B45 follow B47. The chain is the WR/FA content line; shortening it is §6's decision, not this head's. `[ASSUMPTION: v12's hours estimate build time per commit; compute-bound runs (B19a's table took 8.9 h summed wall time; B19.71 repeats it) are in neither figure]`.
+Critical chain on part 2 §1.3's hours: B12c 16.9 + B25 11.3 + B32 15.7 + B35 14.9 + B36 9.7 + B38 28.5 + B39 17.7 + B40 14.5 + B98 42.5 + B99 5.3 = 177.0 h; its tail from B38 is 108.5 h. After V13 §4 (6): B36 → B39a 4.5 → B38 28.5 → B39 15.3 → B98 → B99 = 164.6 h, tail 91.6 h, if FA's B40 closes before B38 does (not simulated: the FA lane's B23 and B33 hours decide it). An estimate from E-15, not a measurement; compute-bound runs are in none of it.
+
+**Reading.** v13 adds **32.6 build hours**: the WR/FA content chain is unchanged and the new batches sit beside it, except B19's four folded positions. Five batches open at hour 0 (B12c, B19, B24a, B47, B42); B43, B45 follow B47. The chain is the WR/FA content line; shortening it is §6's decision, not this head's. `[ASSUMPTION: v12's hours estimate build time per commit; compute-bound runs (B19a's table took 8.9 h summed wall time; B19.71 repeats it) are in neither figure]`.
 
 ---
 
@@ -640,12 +671,12 @@ Dropped after re-measurement (each has its line in its part): H-615 parts (3), (
 
 1. **J-03** (`release`'s class: stays owed a contest) and **J-07** (B41.03 step 4 adds a Layer 1 rule; B03.71's re-wording of Layer 1): Jordan's. The plan runs on its stated assumptions.
 2. **J-10 / `ED-SC-0055`** (do `commit`, `forgive`, `give`, `challenge`, `covenant` roll?). The tree marks them brute; the plan assumed they roll; ED-IN-0379 (ratified 2026-11-18) lists them in its `INTERIM CELLS` as brute; B21.14 (merged 2026-11-25) flipped `confer` the other way. The critic pass read the interim cells as a ruling and objected that B28's inserts build against it; v13 reads them as the interim they are labelled, ships the plan's assumption (the rows roll, so B28 keeps its draws), names the one-line revert in each insert, and **asks Jordan to overrule here if he reads ED-IN-0379 as final**. B28 does not open until the row exists (B45.04).
-3. **ED-IN-0405 (2)** (keep, revert `715f5f5` plus the `hangs_on` pieces of `44cdf60`, or restore SEQ edit 4), **ED-SE-0065 (2)**, **ED-PC-0064**, and every authored value (`v13 part 2` B42.04/.05, `v13 part 4` B44.01, `v13 part 5` B45.01, `v13 part 1` B47.04: D-19, ratified by each batch's merge unless its PR body holds it back).
-4. **Splitting B98.** 41 of its 91 positions have owners that have landed; 31 of them are flips ready today. v12 D-22 keeps B98 whole and last so readings are taken on the full tree. Splitting off those 41 as `B98a` (gate: B45) cuts the makespan from 163.6 to 150.5 h in the simulation. It is a change to a ratified decision, so v13 states it and does not apply it.
+3. **ED-IN-0405 (2)** (keep, revert `715f5f5` plus the `hangs_on` pieces of `44cdf60`, or restore SEQ edit 4), and every authored value (`v13 part 2` B42.04/.05, `v13 part 4` B44.01, `v13 part 5` B45.01, `v13 part 1` B47.04: D-19, ratified by each batch's merge unless its PR body holds it back).
+4. **Splitting B98.** 41 of its 91 positions have owners that have landed; 31 of them are flips ready today. v12 D-22 keeps B98 whole and last so readings are taken on the full tree. Splitting off those 41 as `B98a` (gate: B45) takes those positions (0.4 h each by E-15) off the tail. It is a change to a ratified decision, so v13 states it and does not apply it.
 5. **Relaxing the one-open-batch-per-lane rule** for a batch waiting on compute (B19.71's re-run is hours of wall time): a change to the skill and v12 §7 (Jordan permitted skill edits on 2026-11-23 for a stated purpose; this is not that purpose). With it, the MB gate relaxations of §4 (3) become real.
-6. **After B31 the duel table is stale again** (B30.09 and B39.23 edit fingerprinted files): v12 has no re-measure after B31. B19.71 and B31.20's amended gate cover the first two; whether a third is a B99 item or a rule ("an edit to a fingerprinted file is a mover and the re-measure is B99's", consistent with P15) is for Jordan.
-7. **The chain B12c → B25** is a gate in v12 (`B25` lists `GATE: Batch B12c`); no reviewer examined whether it is more than merge order. Unexamined, not endorsed.
-8. **`architecture/PLAN.md`** (RATIFIED Layer 1, 2,097 lines, work items W0 to W32, named by no plan): B47.05 reads its W-items and files ONE `needs_jordan` row (`ED-IN-0406`) proposing disposal; it never deletes the file.
+6. **A third stale table** is closed by placement: B39.23 is B42.08 (PC, before B19.71's launch), B37.15 carries B19.71's re-run rule, and B30.09's `fight.py` edit is conditional on a rate the tree already reads. B99 reads `export_mb_contact.py --check` exit 0.
+7. **The chain B12c → B25** is a true edge: B25.15 replaces B12c's interim works stamp with `Record.works` (`_part30_cont.md` B25.15 step 4 and DEPENDS ON). Examined; the gate stands.
+8. **`architecture/PLAN.md`** (RATIFIED Layer 1, 2,097 lines, work items W0 to W32, named by no plan): B47.05 reads its W-items and files ONE `needs_jordan` row (the IN lane's `next_free` at the item's open, `references/id_reservations.yaml`; `ED-IN-0406` is this plan's adoption row) proposing disposal; it never deletes the file.
 
 ### V13 §7. The open questions, after the ladder
 
