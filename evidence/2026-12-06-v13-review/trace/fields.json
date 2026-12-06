@@ -4694,7 +4694,7 @@
   "run_gate_writes": 3,
   "subsystem": "personal combat",
   "test_files_mentioning": 49,
-  "ungated_runtime_writes": 1,
+  "ungated_runtime_writes": 0,
   "verb_writers": [
    "accept",
    "capture",
@@ -4703,7 +4703,7 @@
    "tend"
   ],
   "writer_sites": [
-   "engine/season/loop/effects_combat.py:185 [WRITE:assign|UNGATED|TYPED] _eff_kill._wound",
+   "engine/season/loop/effects_combat.py:185 [WRITE:assign|GATED-VIA-CALLER(1)|TYPED] _eff_kill._wound",
    "engine/season/loop/effects_combat.py:994 [WRITE:assign|GATED|HINT] _eff_tend.perform row=effect:tend",
    "engine/season/loop/effects_combat.py:852 [WRITE:assign|GATED-VIA-CALLER(1)|TYPED] _eff_march._casualties",
    "engine/season/loop/effects_combat.py:829 [WRITE:assign|GATED-VIA-CALLER(1)|TYPED] _eff_march._casualties",

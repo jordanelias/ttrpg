@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/820534643000/scratchpad/c_succ/build.py", line 3, in <module>
+    from engine.season.boot.realm import build_realm
+ModuleNotFoundError: No module named 'engine'

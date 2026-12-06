@@ -54,8 +54,9 @@ def hc(wa, wb, terr="T1", fort=0.0, units='person', orders=None, commanders=(Non
     return replace(base, weights=((wa,), (wb,)), members=(("pa",), ("pb",)), territory=terr, fort_level=fort,
                    walls_dr=dr, units=units, orders=orders, commanders=commanders)
 
+SC = float(os.environ.get('SC', '1'))
 def oob(spec, strategy='line'):
-    return OrderOfBattle(tuple(UnitRow(n if i == 0 else f"{n}_{i}", t, float(k), role=r) for i, (n, t, k, r) in enumerate(spec)), strategy=strategy,
+    return OrderOfBattle(tuple(UnitRow(n if i == 0 else f"{n}_{i}", t, float(k) * SC, role=r) for i, (n, t, k, r) in enumerate(spec)), strategy=strategy,
                          formation=strategy if strategy in ('line', 'envelopment', 'refused_flank') else 'line')
 def arm_inp(oa, ob, terr="T1"):
     return replace(base, weights=((6,), (6,)), members=(("pa",), ("pb",)), territory=terr, fort_level=0.0, walls_dr=0,

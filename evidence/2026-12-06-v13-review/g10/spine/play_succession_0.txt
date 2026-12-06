@@ -1,0 +1,313 @@
+succession, seed 0, playing lp_duchy_a: opening act(s) ['scn:succession:lo_realm_throne']
+  t0 tenure.closed: Sovereign of realm (lp_realm): hold on Throne (lo_realm_throne) closed; by release of Sovereign of realm (lp_realm) through Throne (lo_realm_throne)
+season 1:
+  t0 pardon.refused: subject=lp_realm, to=lp_realm; by pardon of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a)
+  t0 confer.unauthorized: subject=lo_realm_throne, to=lp_community_a; by confer of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  t0 confer.unauthorized: subject=lo_realm_throne, to=lp_duchy_b; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x3)
+  t0 revoke.refused: subject=lo_realm_throne; by revoke of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  t0 confer.unauthorized: subject=lo_realm_throne, to=lp_territory_b; by confer of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b) (x2)
+  t0 duty.taken: Lord of territory_a (lp_territory_a): oblige on Throne (lo_realm_throne) opened; by oblige of Lord of territory_a (lp_territory_a)
+  t0 pardon.refused: subject=lp_realm, to=lp_realm; by pardon of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  t0 pardon.refused: subject=lr_community_a, to=lr_community_a; by pardon of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  t0 pardon.refused: subject=lr_hearth_a, to=lr_hearth_a; by pardon of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  t0 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b) (x2)
+  t0 revoke.unauthorized: subject=lo_realm_throne; by revoke of Count of province_a (lp_province_a) through Count (lo_province_a) (x3)
+  t0 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x2)
+  t0 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_b; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x2)
+  t0 pardon.refused: subject=lr_duchy_a, to=lr_duchy_a; by pardon of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a)
+  t0 revoke.unauthorized: subject=lo_realm_throne; by revoke of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  t0 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Count of province_b (lp_province_b) through Count (lo_province_b) (x2)
+  t0 duty.taken: Community Leader of community_b (lp_community_b): oblige on Throne (lo_realm_throne) opened; by oblige of Community Leader of community_b (lp_community_b)
+  t0 pardon.refused: subject=rec:5faab4122e2abc95, to=rec:5faab4122e2abc95; by pardon of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a)
+  t0 duty.taken: Hearth Head of hearth_a (lp_hearth_a): oblige on Throne (lo_realm_throne) opened; by oblige of Hearth Head of hearth_a (lp_hearth_a)
+  t0 revoke.unauthorized: subject=lo_realm_throne; by revoke of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  t0 confer.refused: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  t0 revoke.unauthorized: subject=lo_realm_throne; by revoke of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t0 confer.refused: subject=lo_realm_throne, to=lp_realm; by confer of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t0 confer.unauthorized: subject=lo_realm_throne, to=lp_settlement_a; by confer of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 2:
+  t1 pardon.refused: subject=lr_community_b, to=lr_community_b; by pardon of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b)
+  t1 duty.taken: Sovereign of realm (lp_realm): oblige on Throne (lo_realm_throne) opened; by oblige of Sovereign of realm (lp_realm)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Sovereign of realm (lp_realm) through Sovereign (lo_realm) (x3)
+  t1 duty.taken: Mayor of settlement_b (lp_settlement_b): oblige on Throne (lo_realm_throne) opened; by oblige of Mayor of settlement_b (lp_settlement_b)
+  t1 pardon.refused: subject=lr_province_a, to=lr_province_a; by pardon of Count of province_a (lp_province_a) through Count (lo_province_a)
+  t1 revoke.unauthorized: subject=lo_realm_throne; by revoke of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a) (x4)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a) (x4)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_community_a; by confer of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a) (x3)
+  t1 duty.taken: Count of province_b (lp_province_b): oblige on Throne (lo_realm_throne) opened; by oblige of Count of province_b (lp_province_b)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x4)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x3)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_a; by confer of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x2)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a) (x3)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_b; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x2)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_province_a; by confer of Count of province_a (lp_province_a) through Count (lo_province_a)
+  t1 pardon.refused: subject=lo_realm_throne, to=lo_realm_throne; by pardon of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  t1 duty.already: subject=lo_realm_throne; by oblige of Community Leader of community_b (lp_community_b)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  t1 confer.unauthorized: subject=lo_realm_throne, to=lp_settlement_b; by confer of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 3:
+  t2 revoke.unauthorized: subject=lo_realm_throne; by revoke of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a) (x3)
+  t2 confer.unauthorized: subject=lo_realm_throne, to=lp_duchy_b; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x4)
+  t2 revoke.unauthorized: subject=lo_realm_throne; by revoke of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b) (x5)
+  t2 duty.taken: Lord of territory_b (lp_territory_b): oblige on Throne (lo_realm_throne) opened; by oblige of Lord of territory_b (lp_territory_b)
+  t2 duty.already: subject=lo_realm_throne; by oblige of Hearth Head of hearth_a (lp_hearth_a)
+  t2 tenure.closed: Hearth Head of hearth_a (lp_hearth_a): oblige on Throne (lo_realm_throne) closed; by release of Hearth Head of hearth_a (lp_hearth_a)
+  t2 pardon.refused: subject=lr_territory_b, to=lr_territory_b; by pardon of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b)
+  t2 pardon.refused: subject=lr_hearth_b, to=lr_hearth_b; by pardon of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b)
+  t2 pardon.refused: subject=prop:cf5e80bf8ea1224b, to=prop:cf5e80bf8ea1224b; by pardon of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  t2 duty.already: subject=lo_realm_throne; by oblige of Count of province_b (lp_province_b) (x2)
+  t2 revoke.unauthorized: subject=lo_realm_throne; by revoke of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b) (x3)
+  t2 confer.refused: subject=lo_realm_throne, to=lp_community_b; by confer of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b) (x2)
+  t2 duty.taken: Hearth Head of hearth_a (lp_hearth_a): oblige on Throne (lo_realm_throne) opened; by oblige of Hearth Head of hearth_a (lp_hearth_a)
+  t2 duty.taken: Community Leader of community_a (lp_community_a): oblige on Throne (lo_realm_throne) opened; by oblige of Community Leader of community_a (lp_community_a)
+  t2 pardon.refused: subject=lp_hearth_a, to=lp_hearth_a; by pardon of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  t2 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b)
+  t2 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Count of province_b (lp_province_b) through Count (lo_province_b)
+  t2 succession.contested [Failure]: subject=lo_realm_throne; by succeed of Duke of duchy_a (lp_duchy_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 4:
+  t3 revoke.unauthorized: subject=lo_realm_throne; by revoke of Sovereign of realm (lp_realm) through Sovereign (lo_realm) (x3)
+  t3 revoke.unauthorized: subject=lo_realm_throne; by revoke of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a) (x4)
+  t3 revoke.unauthorized: subject=lo_realm_throne; by revoke of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x4)
+  t3 confer.refused: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x2)
+  t3 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_a; by confer of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  t3 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  t3 duty.already: subject=lo_realm_throne; by oblige of Mayor of settlement_b (lp_settlement_b) (x5)
+  t3 pardon.refused: subject=rec:adfee19e3ce655c8, to=rec:adfee19e3ce655c8; by pardon of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  t3 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b)
+  t3 confer.unauthorized: subject=lo_realm_throne, to=lp_province_a; by confer of Count of province_a (lp_province_a) through Count (lo_province_a) (x4)
+  t3 revoke.unauthorized: subject=lo_realm_throne; by revoke of Count of province_b (lp_province_b) through Count (lo_province_b) (x5)
+  t3 pardon.refused: subject=rec:b80181021407c27d, to=rec:b80181021407c27d; by pardon of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b)
+  t3 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x2)
+  t3 pardon.refused: subject=lo_realm_throne, to=lo_realm_throne; by pardon of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  t3 duty.refused: subject=lo_realm_throne; by oblige of Community Leader of community_a (lp_community_a) (x3)
+  t3 revoke.unauthorized: subject=lo_realm_throne; by revoke of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b) (x3)
+  t3 duty.taken: Duke of duchy_b (lp_duchy_b): oblige on Throne (lo_realm_throne) opened; by oblige of Duke of duchy_b (lp_duchy_b)
+  t3 revoke.unauthorized: subject=lo_realm_throne; by revoke of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a) (x4)
+  t3 succession.contested [Failure]: subject=lo_realm_throne; by succeed of Duke of duchy_b (lp_duchy_b)
+  t3 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x2)
+  t3 confer.unauthorized: subject=lo_realm_throne, to=lp_community_b; by confer of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a) (x2)
+  t3 confer.unauthorized: subject=lo_realm_throne, to=lp_province_a; by confer of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a) (x2)
+  t3 revoke.unauthorized: subject=lo_realm_throne; by revoke of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  t3 pardon.refused: subject=lo_realm_throne, to=lo_realm_throne; by pardon of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  t3 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b) (x2)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 5:
+  t4 revoke.unauthorized: subject=lo_realm_throne; by revoke of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a) (x5)
+  t4 succession.contested [Failure]: subject=lo_realm_throne; by succeed of Duke of duchy_b (lp_duchy_b)
+  t4 revoke.unauthorized: subject=lo_realm_throne; by revoke of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x5)
+  t4 pardon.refused: subject=lo_realm_throne, to=lo_realm_throne; by pardon of Count of province_b (lp_province_b) through Count (lo_province_b)
+  t4 duty.already: subject=lo_realm_throne; by oblige of Community Leader of community_a (lp_community_a) (x4)
+  t4 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a) (x4)
+  t4 confer.unauthorized: subject=lo_realm_throne, to=lp_community_a; by confer of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a) (x4)
+  t4 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x4)
+  t4 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_b; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x4)
+  t4 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t4 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  t4 confer.unauthorized: subject=lo_realm_throne, to=lp_duchy_b; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x3)
+  t4 pardon.refused: subject=lp_settlement_a, to=lp_settlement_a; by pardon of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t4 duty.already: subject=lo_realm_throne; by oblige of Mayor of settlement_b (lp_settlement_b)
+  t4 revoke.unauthorized: subject=lo_realm_throne; by revoke of Count of province_b (lp_province_b) through Count (lo_province_b)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 6:
+  t5 revoke.unauthorized: subject=lo_realm_throne; by revoke of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x5)
+  t5 revoke.unauthorized: subject=lo_realm_throne; by revoke of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x5)
+  t5 confer.unauthorized: subject=lo_realm_throne, to=lp_province_a; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x2)
+  t5 confer.unauthorized: subject=lo_realm_throne, to=lp_duchy_b; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  t5 pardon.refused: subject=lp_territory_a, to=lp_territory_a; by pardon of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  t5 revoke.unauthorized: subject=lo_realm_throne; by revoke of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b) (x5)
+  t5 duty.taken: Mayor of settlement_a (lp_settlement_a): oblige on Throne (lo_realm_throne) opened; by oblige of Mayor of settlement_a (lp_settlement_a)
+  t5 pardon.refused: subject=rec:c7c9253249c769f7, to=rec:c7c9253249c769f7; by pardon of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t5 duty.taken: Mayor of settlement_b (lp_settlement_b): oblige on Throne (lo_realm_throne) opened; by oblige of Mayor of settlement_b (lp_settlement_b)
+  t5 confer.unauthorized: subject=lo_realm_throne, to=lp_community_a; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x4)
+  t5 duty.already: subject=lo_realm_throne; by oblige of Lord of territory_b (lp_territory_b) (x2)
+  t5 confer.unauthorized: subject=lo_realm_throne, to=lp_duchy_a; by confer of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b) (x4)
+  t5 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 7:
+  t6 revoke.unauthorized: subject=lo_realm_throne; by revoke of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x5)
+  t6 confer.refused: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x4)
+  t6 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_b; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x4)
+  t6 succession.contested [Failure]: subject=lo_realm_throne; by succeed of Duke of duchy_b (lp_duchy_b)
+  t6 duty.refused: subject=lo_realm_throne; by oblige of Duke of duchy_b (lp_duchy_b)
+  t6 duty.taken: Community Leader of community_a (lp_community_a): oblige on Throne (lo_realm_throne) opened; by oblige of Community Leader of community_a (lp_community_a)
+  t6 duty.already: subject=lo_realm_throne; by oblige of Mayor of settlement_b (lp_settlement_b)
+  t6 duty.already: subject=lo_realm_throne; by oblige of Duke of duchy_b (lp_duchy_b) (x4)
+  t6 revoke.unauthorized: subject=lo_realm_throne; by revoke of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  t6 tenure.closed: Mayor of settlement_b (lp_settlement_b): oblige on Throne (lo_realm_throne) closed; by release of Mayor of settlement_b (lp_settlement_b)
+  t6 duty.taken: Mayor of settlement_b (lp_settlement_b): oblige on Throne (lo_realm_throne) opened; by oblige of Mayor of settlement_b (lp_settlement_b)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 8:
+  t7 issue.refused: subject=prop:c7f8a2a10ba03131, to=lp_community_a; by issue of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x4)
+  t7 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x5)
+  t7 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_b; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x5)
+  t7 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x3)
+  t7 duty.already: subject=lo_realm_throne; by oblige of Mayor of settlement_b (lp_settlement_b) (x5)
+  t7 duty.taken: Lord of territory_a (lp_territory_a): oblige on Throne (lo_realm_throne) opened; by oblige of Lord of territory_a (lp_territory_a)
+  t7 duty.taken: Sovereign of realm (lp_realm): oblige on Throne (lo_realm_throne) opened; by oblige of Sovereign of realm (lp_realm)
+  t7 duty.taken: Duke of duchy_a (lp_duchy_a): oblige on Throne (lo_realm_throne) opened; by oblige of Duke of duchy_a (lp_duchy_a)
+  t7 issue.refused: subject=prop:125493f86a9800a0, to=lp_duchy_a; by issue of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b) (x4)
+  t7 issue.refused: subject=prop:c7f8a2a10ba03131, to=lp_realm; by issue of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x3)
+  t7 issue.refused: subject=prop:cf5e80bf8ea1224b, to=lp_realm; by issue of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a) (x3)
+  t7 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a) (x4)
+  t7 confer.unauthorized: subject=lo_realm_throne, to=lp_settlement_a; by confer of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t7 revoke.refused: subject=lo_realm_throne; by revoke of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x3)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 9:
+  t8 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x5)
+  t8 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_b; by confer of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x5)
+  t8 revoke.unauthorized: subject=lo_realm_throne; by revoke of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b) (x5)
+  t8 requisition.refused: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  t8 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 10:
+  t9 revoke.unauthorized: subject=lo_realm_throne; by revoke of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a) (x5)
+  t9 issue.refused: subject=prop:cf5e80bf8ea1224b, to=lp_community_a; by issue of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x5)
+  t9 duty.taken: Mayor of settlement_a (lp_settlement_a): oblige on Throne (lo_realm_throne) opened; by oblige of Mayor of settlement_a (lp_settlement_a)
+  t9 confer.unauthorized: subject=lo_realm_throne, to=lp_duchy_a; by confer of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b) (x5)
+  t9 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b)
+  t9 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  t9 succession.contested [Failure]: subject=lo_realm_throne; by succeed of Duke of duchy_a (lp_duchy_a)
+  t9 issue.refused: subject=prop:cf5e80bf8ea1224b, to=lp_realm; by issue of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x4)
+  t9 pardon.refused: subject=lp_hearth_b, to=lp_hearth_b; by pardon of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b)
+  t9 issue.refused: subject=prop:c69ab52142821541, to=lp_community_a; by issue of Count of province_a (lp_province_a) through Count (lo_province_a) (x4)
+  t9 issue.refused: subject=prop:c69ab52142821541, to=lp_realm; by issue of Count of province_a (lp_province_a) through Count (lo_province_a) (x4)
+  t9 revoke.unauthorized: subject=lo_realm_throne; by revoke of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 11:
+  t10 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Count of province_b (lp_province_b) through Count (lo_province_b) (x4)
+  t10 confer.unauthorized: subject=lo_realm_throne, to=lp_province_b; by confer of Count of province_b (lp_province_b) through Count (lo_province_b) (x2)
+  t10 confer.unauthorized: subject=lo_realm_throne, to=lp_community_a; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x4)
+  t10 confer.unauthorized: subject=lo_realm_throne, to=lp_province_a; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x4)
+  t10 confer.unauthorized: subject=lo_realm_throne, to=lp_realm; by confer of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a) (x3)
+  t10 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_b; by confer of Count of province_b (lp_province_b) through Count (lo_province_b) (x2)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 12:
+  t11 revoke.unauthorized: subject=lo_realm_throne; by revoke of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b) (x5)
+  t11 issue.refused: subject=prop:7d5e7b394146966c, to=lp_community_a; by issue of Count of province_a (lp_province_a) through Count (lo_province_a) (x5)
+  t11 issue.refused: subject=prop:7d5e7b394146966c, to=lp_realm; by issue of Count of province_a (lp_province_a) through Count (lo_province_a) (x5)
+  t11 duty.taken: Lord of territory_a (lp_territory_a): oblige on Throne (lo_realm_throne) opened; by oblige of Lord of territory_a (lp_territory_a)
+  t11 issue.refused: subject=prop:125493f86a9800a0, to=lp_duchy_a; by issue of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b) (x5)
+  t11 duty.taken: Count of province_b (lp_province_b): oblige on Throne (lo_realm_throne) opened; by oblige of Count of province_b (lp_province_b)
+  t11 confer.unauthorized: subject=lo_realm_throne, to=lp_hearth_a; by confer of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a) (x4)
+  t11 pardon.refused: subject=rec:d58bd54d7e953356, to=rec:d58bd54d7e953356; by pardon of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t11 dispatch.refused: subject=lp_realm; by dispatch of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  t11 pardon.refused: subject=lp_settlement_b, to=lp_settlement_b; by pardon of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  t11 issue.refused: subject=prop:df62ec017700e495, to=lp_community_a; by issue of Sovereign of realm (lp_realm) through Sovereign (lo_realm) (x3)
+  t11 confer.unauthorized: subject=lo_realm_throne, to=lp_community_a; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b) (x2)
+  t11 confer.unauthorized: subject=lo_realm_throne, to=lp_community_a; by confer of Sovereign of realm (lp_realm) through Sovereign (lo_realm) (x2)
+  t11 confer.unauthorized: subject=lo_realm_throne, to=lp_province_a; by confer of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+ended after 12 season(s): the season count was reached
+loop: ordered 0, answered 0, responded 0, vacated 1 (release x1), filled 0; persons 1; closed False
+rc=0 wall=156s

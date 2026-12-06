@@ -32,22 +32,27 @@ from engine.season.queries import world_q
 
 
 def build(seed):
-    p = f'{HERE}/b_{base}_{seed}.pkl'
-    if os.path.exists(p):
-        return pickle.load(open(p, 'rb'))
+    p = f'{HERE}/b_{base}_{seed}.snap'
+    if os.path.exists(p) and not os.environ.get('X4_FRESH'):
+        from engine.season.state.world import decode
+        fx = REALM_FIXTURES.sweep('granary_seasons', 0) if base == 'gs0' else (REALM_FIXTURES.sweep('granary_seasons', 8) if base == 'gs8' else REALM_FIXTURES)
+        got = decode(open(p, 'rb').read(), fx)
+        assert not hasattr(got, 'reason'), got
+        return got.world
     if base == 'ship':
         w = build_realm(seed)
     elif base == 'gs0':
         w = build_realm(seed, fixtures=REALM_FIXTURES.sweep('granary_seasons', 0))
     elif base == 'gs8':
         w = build_realm(seed, fixtures=REALM_FIXTURES.sweep('granary_seasons', 8))
+    elif base == 'gs1':
+        w = build_realm(seed, fixtures=REALM_FIXTURES.sweep('granary_seasons', 1))
     elif base == 'tens':
         w = build_realm(seed, tensions=True)
     elif base == 'wound':
         w = build_realm(seed, wound=True)
     else:
         raise SystemExit('bad base')
-    pickle.dump(w, open(p, 'wb'))
     return w
 
 

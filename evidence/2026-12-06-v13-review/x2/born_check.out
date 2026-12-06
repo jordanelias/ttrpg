@@ -1,0 +1,4 @@
+swept world fixtures age_at_build = 200
+Person.born values over individuals: Counter({0: 46})
+after patching FX.DEFAULT_FIXTURES (module attr): Counter({0: 46})
+EXIT 0

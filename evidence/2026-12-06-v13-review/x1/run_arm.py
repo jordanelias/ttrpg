@@ -73,6 +73,28 @@ try:
     res['invariants'] = INV.violations(w)
     res['census'] = INV.carrier_census(w)
     res['deciders'] = dict(deciders); res['term_nonzero'] = dict(nz); res['n_delib'] = ndelib; res['n_cand'] = ncand; res['tied_top'] = tied
+    import os
+    if os.environ.get('X1_REGARD'):
+        # B98.09's reading + O4's ratio: over (holder, person he holds a claim about) pairs, the addends of regard under THIS arm's fx
+        from engine.season.queries.person_q import regard_parts
+        import statistics as stt
+        comp, st_, jd, tl = [], [], [], []
+        for p in w.persons.values():
+            subs = {c.subject for c in p.ledger if c.subject in w.persons and c.subject != p.id}
+            for s in subs:
+                rp = regard_parts(p, s, w.fixtures)
+                if rp.judged or rp.told: comp.append(abs(rp.judged + rp.told))
+                if rp.stored: st_.append(abs(rp.stored))
+                if rp.judged: jd.append(abs(rp.judged))
+                if rp.told: tl.append(abs(rp.told))
+        f = lambda xs: dict(n=len(xs), mean=round(sum(xs) / len(xs), 4) if xs else 0, median=round(stt.median(xs), 4) if xs else 0, max=round(max(xs), 3) if xs else 0)
+        res['regard_reading'] = dict(computed=f(comp), stored=f(st_), judged=f(jd), told=f(tl))
+    if os.environ.get('X1_SCARS'):
+        sc = Counter()
+        for p in w.persons.values():
+            m = max((v for v in (getattr(p, 'scar', {}) or {}).values()), default=0)
+            sc['>=3' if m >= 3 else str(m)] += 1
+        res['scar_max_dist'] = dict(sc)
 except Exception as e:
     res['ok'] = False; res['error'] = repr(e); res['tb'] = traceback.format_exc()[-3000:]
 res['secs'] = round(time.time() - t0, 1)

@@ -301,7 +301,23 @@ def gated_via_callers(fi, node, idx, depth=0) -> str:
                     cn = lib.call_name(n)
                     if cn:
                         CALL_INDEX[cn].append((f2, n))
-    calls = [(f2, n) for f2, n in CALL_INDEX.get(name, ()) if not (f2 is fi and fi.enclosing_def(n) is d)]
+    parent = fi.enclosing_def(d)
+
+    def same_target(f2, n):
+        if f2 is fi and fi.enclosing_def(n) is d:
+            return False                       # recursion inside D itself
+        if parent is not None:                 # a nested def is callable only inside its parent
+            return f2 is fi and any(x is parent for x in fi.chain(n))
+        if f2 is fi:
+            return True
+        fn = n.func
+        if isinstance(fn, ast.Name):
+            return f2.imports.get(name, (None, None))[0] == fi.mod
+        if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name):
+            imp = f2.imports.get(fn.value.id)
+            return imp is not None and (imp[0] if imp[1] is None else f"{imp[0]}.{imp[1]}") == fi.mod
+        return False
+    calls = [(f2, n) for f2, n in CALL_INDEX.get(name, ()) if same_target(f2, n)]
     if not calls:
         return ""
     ok = True

@@ -1,0 +1,1 @@
+withheld: ('destroy_record',) ARMY_VERBS: frozenset({'disband_unit', 'order_unit', 'form_unit', 'recruit', 'discharge_troops', 'assign_troops'})

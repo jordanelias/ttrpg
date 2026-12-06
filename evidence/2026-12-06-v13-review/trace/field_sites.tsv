@@ -3298,7 +3298,7 @@ Person	body	engine/season/harness/probes.py:1086	WRITE	assign	TYPED		HARNESS	run
 Person	body	engine/season/harness/probes.py:2886	WRITE	assign	TYPED		HARNESS	runtime	harness	p42				p.body = floors[-1] - 1
 Person	body	engine/season/harness/probes.py:2888	WRITE	assign	TYPED		HARNESS	runtime	harness	p42				p.body = 1000
 Person	body	engine/season/harness/soak.py:214	READ	load	HINT			runtime	harness	_person_row				return {'id': p.id, 'name': p.name, 'weight': p.weight, 'is_cohort': p.is_cohort, 'body': p.body, 'travel_leg': list(p.…
-Person	body	engine/season/loop/effects_combat.py:185	WRITE	assign	TYPED		UNGATED	runtime	game	_eff_kill._wound				w.persons[pid].body = body
+Person	body	engine/season/loop/effects_combat.py:185	WRITE	assign	TYPED		GATED-VIA-CALLER(1)	runtime	game	_eff_kill._wound				w.persons[pid].body = body
 Person	body	engine/season/loop/effects_combat.py:596	READ	load	TYPED			runtime	game	_harm	RESOLVE/ENCOUNTER			return max(1, p.body * max(0, left) // full)
 Person	body	engine/season/loop/effects_combat.py:829	WRITE	assign	TYPED		GATED-VIA-CALLER(1)	runtime	game	_eff_march._casualties				p.body = 0
 Person	body	engine/season/loop/effects_combat.py:834	READ	load	TYPED			runtime	game	_eff_march._casualties				p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid))) // scale)

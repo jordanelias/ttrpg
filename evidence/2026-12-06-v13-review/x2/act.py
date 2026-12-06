@@ -28,11 +28,34 @@ from engine.season.harness import probes as P, invariants as INV, strife as ST
 from engine.season.harness.corpus_run import attempts
 from engine.season.queries import world_q, person_q
 
+import engine.season.loop.resolve as RS
+RIVALS = {'calls': 0, 'groups': 0, 'keys': Counter()}
+_orig_rg = RS._rival_groups
+def _rg(w_, scenes):
+    out = _orig_rg(w_, scenes)
+    RIVALS['calls'] += 1; RIVALS['groups'] += len(out)
+    for keys, _idx in out:
+        for k in keys:
+            RIVALS['keys'][str(k[0])] += 1
+    return out
+RS._rival_groups = _rg
 F = FX.DEFAULT_FIXTURES.sweep(*FX.REALM_SWEEP)          # == REALM_FIXTURES, rebuilt at call time as build_realm does
 for k, v in sets:
     F = F.sweep(k, v)
+if 'force_none' in plants:
+    import engine.season.loop.effects_information as EI
+    _orig = EI._mint_dispensation
+    EI._mint_dispensation = lambda w_, a_, force: _orig(w_, a_, None)
+for pl in plants:
+    if pl.startswith('age_build='):
+        # Person.born's default reads carriers.DEFAULT_FIXTURES (state/carriers.py:30,872), NOT the world's fixtures:
+        # a swept age_at_build never reaches the build, so the scratch arm patches the module binding as well.
+        import engine.season.state.carriers as _C
+        _C.DEFAULT_FIXTURES = _C.DEFAULT_FIXTURES.sweep('age_at_build', int(pl.split('=')[1]))
 w = build_realm(seed, fixtures=F, tensions=tensions)
+rec_born = dict(Counter(p.born for p in w.persons.values() if not p.is_cohort))
 build_hash = w.content_hash()
+build_pids = set(w.persons)
 
 def office_snapshot(w):
     snap = {o: None for o in w.offices}
@@ -41,12 +64,19 @@ def office_snapshot(w):
             snap[t.object] = t.subject
     return snap
 
+import hashlib
+def digests(w):
+    beh = hashlib.sha256(repr([(e.kind, e.emitted_at, e.degree) for e in w.log]).encode()).hexdigest()[:16]
+    actd = hashlib.sha256(repr([(a.verb, a.actor, str((a.payload or {}).get('subject') if isinstance(a.payload, dict) else None)) for a in w.acts]).encode()).hexdigest()[:16]
+    return beh, actd
+
 def alive(w):
     return sum(1 for p in w.persons.values() if not p.is_cohort)
 
 rec = {'seed': seed, 'seasons': seasons, 'sets': [[k, repr(v)] for k, v in sets], 'tensions': tensions,
        'plants': plants, 'build_hash': build_hash, 'per_season': []}
 snap0 = office_snapshot(w)
+rec['born_at_build'] = {str(k): v for k, v in rec_born.items()}
 rec['offices'] = len(snap0); rec['held_at_build'] = sum(1 for v in snap0.values() if v)
 rec['alive_at_build'] = alive(w)
 d = SeasonDriver(w)
@@ -72,6 +102,8 @@ for s in range(seasons):
         'seats_held_end': sum(1 for v in snap.values() if v), 'seats_vacated(held->empty)': vacated,
         'seats_turned(held->other)': turned, 'seats_refilled(empty->held)': refilled,
         'clock_true': {n: world_q.clock(w, n) for n in ('church_influence', 'turmoil')},
+        'digest_beh_act': digests(w), 'hash': w.content_hash()[:16], 'acts_store': len(w.acts),
+        'folded_cum': len(d.resolved),
     })
     prev = snap
 
@@ -109,6 +141,10 @@ except Exception as ex:
 viol = INV.violations(w)
 rec['invariant_violations'] = [str(v)[:200] for v in viol]
 rec['carrier_census'] = INV.carrier_census(w)
+rec['behaviour_digest'], rec['act_digest'] = digests(w)
+rec['persons_new'] = sorted(set(w.persons) - build_pids)
+rec['persons_gone'] = len(build_pids - set(w.persons))
+rec['rival_groups'] = {'calls': RIVALS['calls'], 'groups': RIVALS['groups'], 'keys': dict(RIVALS['keys'])}
 rec['hash'] = w.content_hash()
 rec['secs'] = round(time.time() - t0, 1)
 json.dump(rec, open(out, 'w'), indent=1, default=str)

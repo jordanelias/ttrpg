@@ -1,0 +1,10 @@
+BASE s0 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={}
+BASE s1 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={}
+BASE s2 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={}
+BASE s3 died=0 cohorts=40 short_bodies=3 bands=0 proxy_moved={}
+BASE s4 died=0 cohorts=40 short_bodies=22 bands=20 proxy_moved={}
+BASE s5 died=9 cohorts=31 short_bodies=18 bands=14 proxy_moved={}
+BASE s6 died=3 cohorts=28 short_bodies=16 bands=8 proxy_moved={}
+BASE dead cohorts 12 their settlements produce: Counter({('garrison', 'seam'): 12})
+BASE living cohorts 28 their settlements produce: Counter({('garrison', 'harbour'): 18, ('field', 'garrison'): 10})
+BASE total stores conserved check: settlement {'grain': 4910, 'salt': 2142} hash 2d954531325a5680 wall 171

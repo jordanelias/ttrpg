@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/820534643000/scratchpad/x4/scarce_need.py", line 42, in <module>
+    for a, m, n in rows if dict(a.payload or {}).get('to') == S.HUNGRY or a.subject == S.HUNGRY]
+                                                                          ^^^^^^^^^
+AttributeError: 'Act' object has no attribute 'subject'

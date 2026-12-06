@@ -1,0 +1,9 @@
+clamp
+rank025
+cross1
+fpow1
+regard_stance
+scale08
+scruple
+temper05
+scarshift05

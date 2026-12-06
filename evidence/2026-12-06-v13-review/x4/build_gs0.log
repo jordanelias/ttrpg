@@ -1,5 +1,2 @@
-Traceback (most recent call last):
-  File "/tmp/claude-0/s/820534643000/scratchpad/x4/build.py", line 13, in <module>
-    pickle.dump(w, open(f'b_{base}_{seed}.pkl', 'wb'))
-    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AttributeError: Can't get local object 'World.__init__.<locals>.<lambda>'
+gs0 0 built 12 s hash 74982c5cc7cb persons 86
+gs0 1 built 8 s hash 3496cda7048c persons 86

@@ -1,1 +1,4 @@
 T6 forest 2v2                                n=12 {'Lost': 7, 'Drawn': 2, 'Won': 3} ended={'rout': 12} meanshare A=819 B=837 taps={} hash=3957ef116a (61s)
+T1 open 2v2                                  n=12 {'Lost': 7, 'Drawn': 2, 'Won': 3} ended={'rout': 12} meanshare A=819 B=837 taps={} hash=3957ef116a (59s)
+T13 forest 2v2                               n=12 {'Lost': 7, 'Drawn': 2, 'Won': 3} ended={'rout': 12} meanshare A=819 B=837 taps={} hash=3957ef116a (57s)
+wall 177 s

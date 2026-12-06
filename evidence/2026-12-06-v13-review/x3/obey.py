@@ -9,6 +9,16 @@ from modules.mass_battle import config as CFG
 import modules.mass_battle.core.contact as CT
 import modules.mass_battle.orchestration as OR
 from modules.mass_battle.massbattle import resolve_field
+import modules.mass_battle.massbattle as MB
+from modules.mass_battle.hierarchy.units import Order
+_ro=MB._retreat_orders
+# SCRATCH DOCTRINE (not in the repo): 'X' = every unit carries "press the attack (stance aggressive) once the enemy is within 8 cells";
+# 'F' = a feigned retreat at tick 3. Stands in for the B20 standing orders no season field carries today.
+def ro_w(r):
+    if r=='X': return (Order('enemy_range:8', {'stance':'aggressive'}),)
+    if r=='F': return (Order('tick:3', {'feign_retreat': True}),)
+    return _ro(r)
+MB._retreat_orders=ro_w
 geo=geography()
 # season values (build0.out): pool_pair(field)=(6,5), untrained 2, opposition_rate 0.4
 POOL_ADD, POOL_FLOOR = 6, 5
@@ -26,7 +36,8 @@ def rec(name, score, addends, levels): return CommandRecord(person=name, score=s
 CMD={'none':None,
      'strongR':rec('a',2,0,1.25),    # realm best: edge +1.0 sigma + seat 'minor' level (King via off_king), score 2 untrained (46/46 persons)
      'weakR':rec('b',2,0,-1.25),     # realm worst edge (p_npc_034)
-     'extreme':rec('a',12,3,2.0)}    # O6 M2's strong (a trained general the realm does not hold)
+     'extreme':rec('a',12,3,2.0),    # O6 M2's strong (a trained general the realm does not hold)
+     'defrec':rec('a',4,0,0.0)}      # the module's _DEFAULT_ROLLER as a record: isolates skill from the pool_add/obey_task context    # O6 M2's strong (a trained general the realm does not hold)
 N=int(sys.argv[1]); NA=int(sys.argv[2]); arms=sys.argv[3].split(',')
 def one(i, ca, cb, orders, task):
     inp=MassBattleInput(weights=((1,)*NA,(1,)*NA), territory="T1", fort_level=0.0, stances=(0.0,0.0), walls_dr=None, origin=None,
@@ -45,7 +56,7 @@ for arm in arms:
     parts=arm.split('/'); ob,ordk,ca,cb=parts[:4]; tk=float(parts[4]) if len(parts)>4 else 0.0
     CFG.ORDER_OBEY['arm']='on' if ob.startswith('on') else 'off'
     CFG.ORDER_OBEY['in_contact']=1 if ob=='onC' else 0
-    orders=None if ordk=='none' else (FieldOrder(None,'0.5' if ordk=='r50' else '0.25'),)*2
+    orders=None if ordk=='none' else (FieldOrder(None,{'r50':'0.5','r25':'0.25','X':'X','F':'F'}[ordk]),)*2 if ordk in ('r50','r25','X') else (FieldOrder(None,'F'),None)
     cnt.clear(); c=collections.Counter(); ended=collections.Counter(); sh=[0,0]; bf=collections.Counter(); bouts=0; outs=[]; t=time.time()
     for i in range(N):
         o=one(i,ca,cb,orders,OBEY_TASK+tk)
@@ -55,7 +66,7 @@ for arm in arms:
         outs.append((o.ended,o.attacker.share,o.defender.share,o.bouts,band(o)))
     key=(ordk,)
     same='-'
-    if ob=='off' and (ca,cb)==('none','none'): base[ordk]=outs
+    if ob=='off' and (ca,cb)==('defrec','none'): base[ordk]=outs
     elif ordk in base: same=sum(1 for x,y in zip(outs,base[ordk]) if x==y)
-    print(f"{arm:28s} {dict(c)} ended={dict(ended)} meanshare A={sh[0]/N:.0f} B={sh[1]/N:.0f} bouts={bouts/N:.2f} broke={dict(bf)} draws={dict(cnt)} identical_to_off/none/none({ordk})={same} {time.time()-t:.0f}s"); sys.stdout.flush()
+    print(f"{arm:28s} {dict(c)} ended={dict(ended)} meanshare A={sh[0]/N:.0f} B={sh[1]/N:.0f} bouts={bouts/N:.2f} broke={dict(bf)} draws={dict(cnt)} identical_to_off/defrec/none({ordk})={same} {time.time()-t:.0f}s"); sys.stdout.flush()
 CFG.ORDER_OBEY['arm']='off'; CFG.ORDER_OBEY['in_contact']=0

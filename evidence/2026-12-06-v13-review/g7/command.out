@@ -1,0 +1,4 @@
+no commander (control)                       n=12 {'Won': 9, 'Drawn': 2, 'Lost': 1} ended={'rout': 12} meanshare A=808 B=819 taps={} hash=d750937ab8 (66s)
+A commander score 1, levels -1               n=12 {'Lost': 6, 'Won': 6} ended={'rout': 12} meanshare A=847 B=856 taps={} hash=bbca3524e7 (53s)
+A commander score 7, addends 3, levels +2    n=12 {'Won': 9, 'Drawn': 2, 'Lost': 1} ended={'rout': 12} meanshare A=808 B=816 taps={} hash=06e67de306 (71s)
+wall 190 s

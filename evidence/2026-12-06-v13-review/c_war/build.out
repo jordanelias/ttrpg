@@ -1,0 +1,7 @@
+built 7s
+hash f371230d1729be553c66e05e2702a99b
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/820534643000/scratchpad/c_war/build.py", line 7, in <module>
+    pickle.dump(w, open('/tmp/claude-0/s/820534643000/scratchpad/c_war/realm0.pkl','wb'))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: Can't get local object 'World.__init__.<locals>.<lambda>'

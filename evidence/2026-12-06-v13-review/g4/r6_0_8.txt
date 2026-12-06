@@ -1,0 +1,10 @@
+build {'duchy': (880, 840), 'territory': (160, 40), 'settlement': (1120, 450)} salt-holding settlements 15
+s0 t=23s duchy(g,s)=(660,630) terr=(120,30) sett=(1704,710) salt-holding setts=15 shortfall={} bands=0 body.changed=0 died=0 cohorts=40 cohort_bodies<1000=0
+s1 t=31s duchy(g,s)=(440,420) terr=(56,20) sett=(2278,955) salt-holding setts=15 shortfall={} bands=0 body.changed=0 died=0 cohorts=40 cohort_bodies<1000=0
+s2 t=39s duchy(g,s)=(220,209) terr=(25,10) sett=(2821,1201) salt-holding setts=15 shortfall={} bands=0 body.changed=0 died=0 cohorts=40 cohort_bodies<1000=0
+s3 t=46s duchy(g,s)=(0,0) terr=(0,0) sett=(3318,1447) salt-holding setts=15 shortfall={'shortfall:salt': 2, 'shortfall:grain': 2} bands=0 body.changed=3 died=0 cohorts=40 cohort_bodies<1000=3
+s4 t=55s duchy(g,s)=(0,0) terr=(0,0) sett=(3865,1678) salt-holding setts=15 shortfall={'shortfall:grain': 7, 'shortfall:salt': 5} bands=20 body.changed=21 died=0 cohorts=40 cohort_bodies<1000=22
+s5 t=65s duchy(g,s)=(0,0) terr=(0,0) sett=(4450,1910) salt-holding setts=15 shortfall={'shortfall:grain': 3, 'shortfall:salt': 1} bands=14 body.changed=23 died=9 cohorts=31 cohort_bodies<1000=18
+s6 t=76s duchy(g,s)=(0,0) terr=(0,0) sett=(4910,2142) salt-holding setts=15 shortfall={'shortfall:grain': 3, 'shortfall:salt': 1} bands=8 body.changed=12 died=3 cohorts=28 cohort_bodies<1000=16
+s7 t=86s duchy(g,s)=(0,0) terr=(0,0) sett=(5271,2359) salt-holding setts=15 shortfall={'shortfall:grain': 3, 'shortfall:salt': 1} bands=4 body.changed=9 died=0 cohorts=28 cohort_bodies<1000=16
+hash 82218ebf952048ca wall 86
