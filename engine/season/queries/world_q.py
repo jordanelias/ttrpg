@@ -46,7 +46,7 @@ from ..data.rosters import (
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
     remove_distance, require_member, require_mortal_cause,
-    roster_map,
+    roster_map, OCCASION_ANSWERS,
 )
 from ..data.rosters import clocks as clock_rows          # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
@@ -5833,6 +5833,11 @@ OCCASION_TERMS = (
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally",
     "detainee", "dispute", "plot_target", "founder", "enemy")
+# v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
+if set(OCCASION_ANSWERS) - set(OCCASION_TERMS):
+    raise Unspecified(f"`rosters.occasion_answers` names {sorted(set(OCCASION_ANSWERS) - set(OCCASION_TERMS))!r}, which no term of `OCCASION_TERMS` writes",
+                      "rosters.yaml -- rosters.occasion_answers", needs=f"one of {OCCASION_TERMS!r}",
+                      law="v14 B48.02 (D-5) -- an occasion row answers a name some producer writes")
 
 
 def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tuple = ()) -> Question:

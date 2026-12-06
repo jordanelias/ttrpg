@@ -52,7 +52,7 @@ from ..queries.person_q import (
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
 )
-from ..data.rosters import FACTION_BY_PROP, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
+from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.geography import leg_price
@@ -145,6 +145,11 @@ CI_GAIN_VERBS = TRIGGER_VERBS.get("ci_pursuit_gain_on", ())
 if set(CI_GAIN_VERBS) - set(VERB_TABLE):
     raise Unspecified(f"`tables.clocks.triggers.ci_pursuit_gain_on.verbs` names {sorted(set(CI_GAIN_VERBS) - set(VERB_TABLE))!r}, which the verb table does not hold",
                       "rosters.yaml -- tables.clocks.triggers", needs="verb rows of `verb_table.yaml`", law="B21d.06 -- a trigger leans a person toward rows that exist")
+#: v14 B48.02: THE VERBS `rosters.yaml: rosters.occasion_answers` NAMES, refused at import against the verb table (B48.03's `occasion_of` reads the roster).
+_OCCASION_VERBS = {v for row in OCCASION_ANSWERS.values() for v in row["answered_by"]}
+if _OCCASION_VERBS - set(VERB_TABLE):
+    raise Unspecified(f"`rosters.occasion_answers` names {sorted(_OCCASION_VERBS - set(VERB_TABLE))!r}, which the verb table does not hold",
+                      "rosters.yaml -- rosters.occasion_answers", needs="verb rows of `verb_table.yaml`", law="v14 B48.02 (D-5) -- an occasion is answered by verbs that exist")
 #: v12 B21d.06: ONE VALENCE STEP, the unit a band's weight is read in -- the stance row's step (`data/cast.py::MEMBER_BAND`, its one owner, as
 #: `person_q.grievance_against` reads it).
 VALENCE_STEP = 0.0 - MEMBER_BAND

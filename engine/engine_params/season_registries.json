@@ -5989,6 +5989,29 @@
               "at": 3
             }
           }
+        },
+        "occasion_answers": {
+          "vacancy": {
+            "answered_by": [
+              "confer"
+            ]
+          },
+          "writ": {
+            "answered_by": [
+              "comply",
+              "evade / defy"
+            ]
+          },
+          "crossed": {
+            "answered_by": [
+              "restore"
+            ]
+          },
+          "holding": {
+            "answered_by": [
+              "establish"
+            ]
+          }
         }
       },
       "tables": {
