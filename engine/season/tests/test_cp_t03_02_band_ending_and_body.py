@@ -32,10 +32,11 @@ _BAND_STATE = {FELLED: dict(felled=True, wounds=2, left=0),
                UNTOUCHED: dict()}
 
 
-def _fight(actor_band, subject_band, yielder=None, fan=None, aid="cp302", beat=None):
+def _fight(actor_band, subject_band, yielder=None, fan=None, aid="cp302", beat=None, mortal=None):
     """`ACTOR` fights `SUBJECT` through the real fold and gate at RESOLVE, the band minted by `degree_of`
     as `resolve()`'s seam branch mints it; then WITNESS at the given `fan_out_mode` (the shipped one when
-    `None`). `beat` is the scene's `DecisiveBeat` as the seam lifts it (a dict), or `None` (B14.03)."""
+    `None`). `beat` is the scene's `DecisiveBeat` as the seam lifts it (a dict), or `None` (B14.03); `mortal` is the
+    seam's `{pid: band}` lift of the mortal draw's band, or `None` (B42.01)."""
     w = P.tiny_world()
     if fan is not None:
         w.fixtures = w.fixtures.sweep("fan_out_mode", fan)
@@ -49,6 +50,8 @@ def _fight(actor_band, subject_band, yielder=None, fan=None, aid="cp302", beat=N
         raw["surrender"] = {"by": yielder, "turn": 1, "accepted": True}
     if beat is not None:
         raw["beat"] = beat
+    if mortal is not None:
+        raw["mortal"] = mortal
     res = Resolution(degree_of(raw, SUBJECT, w.fixtures), raw)
     act = Act(id=aid, actor=ACTOR, verb="fight", payload={"subject": SUBJECT})
     out = d._fold(w, mint_token(w, WriteClass.ACTS), act, res)
@@ -121,6 +124,27 @@ def test_the_ending_per_party_on_every_band_event():
             assert [pid for pid, _ in e.ending] == [ACTOR, SUBJECT], e.ending
             checked += 1
     assert checked >= 4
+
+
+def test_a_felled_party_the_draw_spares_reads_spared_and_his_opponent_prevailed():
+    """B42.01 (H-577): the seam has overwritten the spared man's `wound_state` with the draw (`felled=False`), so the band
+    he stood up at, lifted as `result["mortal"]`, is what says he was felled and spared."""
+    checked = 0
+    for band in ("success", "overwhelming"):
+        _w, out, _b = _fight(WOUNDED, WOUNDED, mortal={SUBJECT: band})
+        assert out
+        for e in out:
+            assert dict(e.ending) == {ACTOR: "prevailed", SUBJECT: "spared"}, (band, e.kind, e.ending)
+            checked += 1
+    assert checked >= 2
+    # CONTROL: a draw at Failure still reads felled (`felled` is read first)
+    _w, out, _b = _fight(WOUNDED, FELLED, mortal={SUBJECT: "failure"})
+    assert out and all(dict(e.ending) == {ACTOR: "prevailed", SUBJECT: "felled"} for e in out)
+
+
+def test_a_felled_party_left_for_dead_reads_left_for_dead():
+    _w, out, _b = _fight(WOUNDED, WOUNDED, mortal={SUBJECT: "partial"})
+    assert out and all(dict(e.ending) == {ACTOR: "prevailed", SUBJECT: "left_for_dead"} for e in out), [e.ending for e in out]
 
 
 def test_an_untouched_fight_carries_no_ending_and_no_body():

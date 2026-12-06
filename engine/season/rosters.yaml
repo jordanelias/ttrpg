@@ -952,10 +952,12 @@ rosters:
       ONE VALUE PER PARTY, read off the scene by `loop/effects_combat.py::fight_ending`: `felled` (his own band is
       `Felled`, `seam/ladder.py::party_degree` off the lifted `wound_state`), `yielded` (the scene's `surrender` names
       him), `prevailed` (B14.02, D-U1-11a: he is neither felled nor the yielder while the other party is -- the one left
-      standing), `undecided` (neither party is felled or yielded). The ORDER is the tuple's: felled, yielded, undecided,
-      prevailed.
+      standing), `undecided` (neither party is felled or yielded). B42.01 (H-577) adds the two the mortal draw's band
+      writes, read off the result's `mortal` (the band the seam lifted): `left_for_dead` (a felled man the draw left at
+      Partial) and `spared` (one it let stand up at Success or Overwhelming); each counts as down for the other party,
+      who reads `prevailed`. The ORDER is the tuple's: felled, yielded, undecided, prevailed, left_for_dead, spared.
       [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
-    values: [felled, yielded, undecided, prevailed]
+    values: [felled, yielded, undecided, prevailed, left_for_dead, spared]
 
   margin_endings:
     source: "SC-P1 (H-284): what a margin provider's contest leaves on its Events"

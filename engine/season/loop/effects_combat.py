@@ -20,7 +20,7 @@ from engine.dice_engine.sigma_leverage import levels_to_net_sigma, pool_of
 from engine.substrate import composition, descriptors
 
 from ..data.rosters import (
-    DECLARED, DRAWN, ENDING_FELLED, ENDING_PREVAILED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
+    DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
     WOUND_HARM_MODELS, BODY_MARK_MODELS, require_member,
 )
 from ..data.matrix import matrix_row
@@ -365,12 +365,13 @@ def hand_observed(pid: str, actor: str, ending: tuple) -> tuple:
 
 # B14.15's four scene predicates, spelt once here (the writer) and read by `harness/chronicle.py`; none is an `observation_terms` member.
 BLOWS_LANDED, FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES = "blows_landed", "fight_rounds", "first_blood", "lead_changes"
+SHAKEN, RALLIED = "shaken", "rallied"       # B42.01: the yield roll's counts, per party (`SceneShape.shaken`, `.rallied`)
 
 
 def scene_observed(parties: tuple, shape: "dict | None") -> tuple:
     """B14.15 (D-U1-06; `16_PESSIMIST_PC_C` 1): the Observations a fight's success Events carry of the scene's course, read off
     the `shape` the seam lifted onto the result (`SceneShape` as a dict), or `()` where the result carries none. For each party
-    `p`, `(p, "blows_landed", n)`; once per scene, `(actor, "fight_rounds", n)`, `(first_blood, "first_blood", True)` where a
+    `p`, `(p, "blows_landed", n)`, and `(p, "shaken", n)` / `(p, "rallied", n)` where the yield roll shook or rallied him (B42.01); once per scene, `(actor, "fight_rounds", n)`, `(first_blood, "first_blood", True)` where a
     blow landed, and `(actor, "lead_changes", n)` -- `parties[0]` the actor. Numbers and one name, never a doer of a killing:
     `first_blood` names who struck first, which is not who prevailed. They ride `Event.observed` as `fell_to` does (the
     predicates are not `observation_terms` members, B14.03's reading). [ASSUMPTION; medium; Jordan to correct; revert: drop
@@ -380,6 +381,8 @@ def scene_observed(parties: tuple, shape: "dict | None") -> tuple:
     blows = shape.get("blows") or {}
     actor = parties[0]
     out = [Observation(p, BLOWS_LANDED, blows[p]) for p in parties if p in blows]
+    for predicate in (SHAKEN, RALLIED):       # B42.01: a party the yield roll never touched is absent from the map, so no Observation
+        out += [Observation(p, predicate, shape[predicate][p]) for p in parties if p in (shape.get(predicate) or {})]
     out.append(Observation(actor, FIGHT_ROUNDS, shape["rounds"]))
     if shape.get("first_blood") is not None:
         out.append(Observation(shape["first_blood"], FIRST_BLOOD, True))
@@ -417,13 +420,20 @@ def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
     yielder = _yielder(res)
     held = tuple(dict.fromkeys(parties))
     felled = {pid: party_degree(states.get(pid), above) == FELLED for pid in held}
-    down = {pid: felled[pid] or pid == yielder for pid in held}
+    # B42.01 (H-577): the seam has written the mortal draw over `wound_state`, so a felled man the draw let stand reads neither felled
+    # nor yielded there; the band it left him at (`result["mortal"]`, lifted) says he was felled and lives: Partial left for dead,
+    # Success and Overwhelming spared. `felled` and `yielded` are read first.
+    mortal = res.result.get("mortal") or {}
+    lived = {pid: ENDING_LEFT_FOR_DEAD if mortal[pid] == Degree.PARTIAL.value else ENDING_SPARED
+             for pid in held if pid in mortal and mortal[pid] in (Degree.PARTIAL.value, Degree.SUCCESS.value, Degree.OVERWHELMING.value)}
+    down = {pid: felled[pid] or pid == yielder or pid in lived for pid in held}
     out = []
     for pid in held:
         if pid not in w.persons:
             continue
         out.append((pid, ENDING_FELLED if felled[pid]
                     else ENDING_YIELDED if pid == yielder
+                    else lived[pid] if pid in lived
                     else ENDING_PREVAILED if any(down[o] for o in held if o != pid) else ENDING_UNDECIDED))
     return tuple(out)
 

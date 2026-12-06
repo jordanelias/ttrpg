@@ -626,13 +626,15 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
                 # ⚠ An undecided fight is a RULED outcome (Jordan, 2026-06-02: *"an undecided fight is a legitimate
                 # outcome."*), and nothing here retries it into a decision.
                 wound_state=_wounds,
+                # B42.01 (H-577): each felled party's mortal-draw BAND, lifted from the module's field (`MortalResult.degree`), computed
+                # nowhere here: `_wounds` above has overwritten `felled` with the draw, so this is where a spared man stays readable.
+                mortal={pid: got.mortal[pid].degree for pid in got.mortal},
                 # §11.4: `None` unless a yield ended the scene (nobody felled, the yielder standing).
                 surrender=None if got.surrender is None else dataclasses.asdict(got.surrender),
                 # THE WOUND THAT ENDED IT: `None` when nobody was felled.
                 beat=None if got.beat is None else dataclasses.asdict(got.beat),
                 # THE SCENE'S COURSE, folded from its trace by the module entry (B14.15): `_eff_kill` puts it on the act's Events.
                 shape=dataclasses.asdict(got.shape),
-                rounds=got.rounds,
                 # PC-06 M-1: THE SCENE'S OWN TRACE, AS THE MODULE ENTRY CAPTURED IT, returned for a grid display or
                 # B-3's per-event measure. Nothing here or downstream folds it into `World`: `contest()` hands this
                 # dict to `_fold` as `Resolution.result`, whose effects read `wound_state`, `surrender`, `beat` and `shape`

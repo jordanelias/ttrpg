@@ -123,8 +123,8 @@ def _beat(trace: list) -> Optional[DecisiveBeat]:
 
 
 def scene_shape(trace, claimants: tuple, health_full: Mapping[str, int]) -> SceneShape:
-    """The scene's `SceneShape` (B14.15), a PURE FOLD over the trace's `wound` and `round_start` events (and nothing else: a
-    `yield` declares an ending the shape does not count, and no new engine event is emitted for it). `claimants` is the
+    """The scene's `SceneShape` (B14.15), a PURE FOLD over the trace's `wound` and `round_start` events and the yield roll's `shaken` and `rallied` (B42.01), and nothing else: a
+    `yield` declares an ending the shape does not count, and no new engine event is emitted for it. `claimants` is the
     record's `(A, B)`; `health_full` is `{id: full Health}` for each party whose Combatant carries a tracker (a `wound` event
     carries the victim's `cumulative` damage, and Health full is the one number the trace does not hold).
 
@@ -156,7 +156,12 @@ def scene_shape(trace, claimants: tuple, health_full: Mapping[str, int]) -> Scen
                         changes += 1
                     ahead = lead
     nearest = {pid: max(0, health_full[pid] - cumulative[pid]) for pid in claimants if pid in health_full}
-    return SceneShape(rounds=rounds, blows=blows, first_blood=first_blood, lead_changes=changes, nearest=nearest)
+    yield_roll = {"shaken": {}, "rallied": {}}      # B42.01: the yield roll's two events, counted by the party they befell
+    for e in trace:
+        if e.get("kind") in yield_roll:
+            yield_roll[e["kind"]][e["by"]] = yield_roll[e["kind"]].get(e["by"], 0) + 1
+    return SceneShape(rounds=rounds, blows=blows, first_blood=first_blood, lead_changes=changes, nearest=nearest,
+                      shaken=yield_roll["shaken"], rallied=yield_roll["rallied"])
 
 
 def mortal_wound(outcome: PartyWounds, rng: Draw, terms: tuple) -> MortalResult:

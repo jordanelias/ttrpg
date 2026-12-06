@@ -1900,7 +1900,7 @@ WOUND_QUANTITIES = roster("wound_quantities", ordered=True)
 # CP-T03-05 (`H-251`): the four endings `seam/wrappers/combat.py::fight_estimate` shares out, in `odds_of`'s order.
 ESTIMATE_OUTCOMES = roster("estimate_outcomes", ordered=True)
 # CP-T03-02: how each party's fight ended, as `Event.ending` carries it (`loop/effects_combat.py::fight_ending`).
-ENDING_FELLED, ENDING_YIELDED, ENDING_UNDECIDED, ENDING_PREVAILED = roster("fight_endings", ordered=True)
+ENDING_FELLED, ENDING_YIELDED, ENDING_UNDECIDED, ENDING_PREVAILED, ENDING_LEFT_FOR_DEAD, ENDING_SPARED = roster("fight_endings", ordered=True)
 # B15.06 (`HAP_A` edit 3): the causes `queries/world_q.py::mortal_terms` answers for; a cause outside it is refused here, once.
 MORTAL_CAUSES = roster("mortal_causes", ordered=True)
 

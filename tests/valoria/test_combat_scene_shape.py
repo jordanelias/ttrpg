@@ -32,12 +32,24 @@ from modules.combat import fight as entry
 pytestmark = pytest.mark.combat
 
 _QS = ("felled", "wounds", "max_wounds", "health_remaining", "health_full")
-SHAPE_PREDICATES = ("blows_landed", "fight_rounds", "first_blood", "lead_changes")
+SHAPE_PREDICATES = ("blows_landed", "fight_rounds", "first_blood", "lead_changes", "shaken", "rallied")
 
 
 def _wound(by, victim, cumulative, damage=1, felled=False):
     return dict(kind="wound", by=by, victim=victim, damage=damage, source="exchange", wounds=0,
                 cumulative=cumulative, felled=felled)
+
+
+def test_shape_counts_shaken_and_rallied_per_party():
+    """B42.01 (H-577): the yield roll's `shaken` and `rallied` events, counted by `by`; a party with none is absent, so a scene
+    with neither folds to the shape it always had (the control: the equality tests below are unchanged)."""
+    a, b = "p_a", "p_b"
+    trace = [dict(kind="round_start", round=1, first=a),
+             dict(kind="shaken", round=1, by=a), dict(kind="shaken", round=2, by=a), dict(kind="rallied", round=2, by=b)]
+    got = entry.scene_shape(trace, (a, b), {a: 40, b: 30})
+    assert got.shaken == {a: 2} and got.rallied == {b: 1}, got
+    quiet = entry.scene_shape(trace[:1], (a, b), {a: 40, b: 30})
+    assert quiet.shaken == {} and quiet.rallied == {}, quiet
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -167,7 +179,8 @@ def test_a_seed_1003_fight_carries_its_shape():
     assert [(e["by"], e["cumulative"]) for e in out.trace if e["kind"] == "wound"] == [
         ("p_low", 9), ("p_mid", 14), ("p_low", 29), ("p_low", 46)]
     want = {("p_low", "blows_landed"): 3, ("p_mid", "blows_landed"): 1, ("p_low", "fight_rounds"): 4,
-            ("p_low", "first_blood"): True, ("p_low", "lead_changes"): 2}
+            ("p_low", "first_blood"): True, ("p_low", "lead_changes"): 2,
+            ("p_low", "rallied"): 1, ("p_mid", "rallied"): 1}      # B42.01: the yield roll rallied each of them once (read at this tree)
     assert _shape_obs(declared) == {"fight.declared": []}
     checked = 0
     for e in fought:
@@ -179,7 +192,7 @@ def test_a_seed_1003_fight_carries_its_shape():
     assert sum(v for (pid, p), v in want.items() if p == "blows_landed") == 4
     # the seam's returned shape is the same numbers, as a dict (the way `beat` and `surrender` ride the result)
     assert out.shape == SceneShape(rounds=4, blows={"p_low": 3, "p_mid": 1}, first_blood="p_low", lead_changes=2,
-                                   nearest={"p_low": 26, "p_mid": 0})
+                                   nearest={"p_low": 26, "p_mid": 0}, rallied={"p_low": 1, "p_mid": 1})
     # CONTROL, a scene that took no blow of one party and no lead change: the shorter scene `x34` (1 round, 3 blows by p_low;
     # B16.03 re-pick, was `x4` (B15.99), `x17` at 1 round and 2 blows, and `s1` before the keyed stream (B06))
     _w, _d, _dec, fought_s1, out_s1 = _fought("x34")
@@ -240,11 +253,12 @@ def test_bystanders_hold_no_scene_shape_under_the_shipped_deposit_mode():
     bystanders = witnesses - {"p_low", "p_mid"}
     assert bystanders, "no bystander witnessed the death: the exclusion above is vacuous"
     for pid in bystanders:
-        assert not [c for c in w.persons[pid].ledger if c.predicate in ("first_blood", "blows_landed", "fight_rounds", "lead_changes")], pid
+        assert not [c for c in w.persons[pid].ledger if c.predicate in SHAPE_PREDICATES], pid
     # and the actor holds the whole shape: the counts and the name
     mine = {(c.subject, c.predicate): c.value for c in w.persons["p_low"].ledger if c.predicate in SHAPE_PREDICATES}
     assert mine == {("p_low", "blows_landed"): 3, ("p_mid", "blows_landed"): 1, ("p_low", "fight_rounds"): 4,
-                    ("p_low", "first_blood"): True, ("p_low", "lead_changes"): 2}, mine
+                    ("p_low", "first_blood"): True, ("p_low", "lead_changes"): 2,
+                    ("p_low", "rallied"): 1, ("p_mid", "rallied"): 1}, mine
 
 
 def test_the_chronicle_line_of_a_fight_names_its_shape():

@@ -906,7 +906,9 @@ class SceneShape:
       * `blows`       -- wounding blows LANDED, by claimant id (a `wound` event is emitted only for a blow that took Health);
       * `first_blood` -- who landed the first wounding blow, `None` where none landed;
       * `lead_changes`-- times the party ahead on Health fraction changed (a tie is no lead and no change);
-      * `nearest`     -- each party's lowest Health remaining during the scene, in points (his Health when no blow reached him).
+      * `nearest`     -- each party's lowest Health remaining during the scene, in points (his Health when no blow reached him);
+      * `shaken`, `rallied` -- the yield roll's `shaken` and `rallied` events, counted by the party they befell (B42.01); a party with
+        none is absent, so a scene with neither is the shape it was.
     A party whose Combatant carries no tracker has no full Health to read a fraction against: it is absent from `nearest`
     and the scene's `lead_changes` is `0`."""
     rounds: int
@@ -914,6 +916,8 @@ class SceneShape:
     first_blood: Optional[str]
     lead_changes: int
     nearest: Mapping[str, int]
+    shaken: Mapping[str, int] = field(default_factory=dict)
+    rallied: Mapping[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
