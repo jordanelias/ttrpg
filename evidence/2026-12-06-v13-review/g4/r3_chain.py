@@ -39,3 +39,14 @@ run("(A) s empty, t 15, r 100, through", {"t": {"grain": 15}, "r": {"grain": 100
 run("(B) control walk=first", {"t": {"grain": 15}, "r": {"grain": 100}}, F.sweep("larder_walk", "first"))
 run("(C) all empty", {})
 run("(D) s holds all", {"s": {"grain": 50, "salt": 50}, "t": {"grain": 15}, "r": {"grain": 100}})
+
+print("\n== (C') all empty, 4 seasons; (A') salt absent everywhere, grain plentiful at r, 4 seasons; (E) control: grain+salt plentiful at r")
+for label, stocks in (("C'", {}), ("A'", {"r": {"grain": 1000}}), ("E", {"r": {"grain": 1000, "salt": 1000}})):
+    w = mk(stocks); d = SeasonDriver(w); trail = []
+    for i in range(4):
+        n0 = len(w.log)
+        d.season(P.NOCHOOSE, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        p = w.persons.get("pop")
+        trail.append((p.body if p else 'DEAD', dict(Counter(e.kind for e in w.log[n0:]))))
+    print(label, trail)
+    print("   lord ledger:", sorted({str(getattr(c, 'predicate', '?')) for c in w.persons['lord'].ledger})[:12])

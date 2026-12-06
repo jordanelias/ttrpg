@@ -24,7 +24,14 @@ def wrapped_admits(self, w_, a, row):
             obs = [(str(o)[:120]) for o in (r[2].observed or ())]
         except Exception:
             obs = []
-        adm[a.id] = (bool(r[0]), tuple(r[1]) if r[1] else (), obs)
+        extra = ''
+        if a.verb == 'tend' and isinstance(a.payload, dict):
+            sj = a.payload.get('subject')
+            try:
+                extra = f"actor@{world_q.place_of(w_, a.actor)} subj@{world_q.place_of(w_, sj) if sj in w_.persons else 'NOT-PERSON'} subj_body={getattr(w_.persons.get(sj),'body',None)} subj_cohort={getattr(w_.persons.get(sj),'is_cohort',None)} season={w_.tick}"
+            except Exception as ex:
+                extra = 'ERR ' + str(ex)[:60]
+        adm[a.id] = (bool(r[0]), tuple(r[1]) if r[1] else (), obs, extra)
     return r
 SeasonDriver._admits = wrapped_admits
 for v in list(ECON):
@@ -51,16 +58,19 @@ for i in range(n):
     print('season', i, 'done', round(time.time() - t0, 1), 's', flush=True)
 # classify
 kinds_of = defaultdict(list)
-for e in w.log:
-    aid = getattr(e, 'act', None) or getattr(e, 'act_id', None)
-    if aid: kinds_of[aid].append(e.kind)
+for eid, act in d.act_of.items():
+    pass
+ev_by_id = {e.id: e for e in w.log}
+for eid, act in d.act_of.items():
+    e = ev_by_id.get(eid)
+    if e is not None: kinds_of[act.id].append(e.kind)
 place = lambda pid: world_q.place_of(w, pid)
 rows = []
 cls = defaultdict(Counter)
 for a in d.resolved:
     if a.verb not in ECON: continue
     pl = a.payload if isinstance(a.payload, dict) else {}
-    ok, rk, obs = adm.get(a.id, (None, (), []))
+    ok, rk, obs, extra = adm.get(a.id, (None, (), [], ''))
     ef = eff.get(a.id)
     ks = kinds_of.get(a.id, [])
     refused = any(k.endswith(('.refused', '.unauthorized', '.unavailable')) for k in ks)
@@ -96,6 +106,7 @@ for a in d.resolved:
         else:
             c = 'OTHER:' + ','.join(ks)
         cls['tend'][c] += 1
+        cls['tend#where'][('ADM-OK ' if ok else 'ADM-NO ') + ' '.join(x.split('=')[0] + '=' + ('same' if False else x.split('=')[1][:14]) for x in extra.split()[2:4]) + (' SAMEPLACE' if extra and extra.split()[0][6:]==extra.split()[1][5:] else ' ELSEWHERE')] += 1
         cls['tend#shape'][f"self={subj==a.actor} subj_is_person={subj in w.persons} same_place_at_end={same} actor_cohort={w.persons[a.actor].is_cohort if a.actor in w.persons else '?'}"] += 1
     else:
         if ok is False: c = 'ADMISSION:' + ','.join(rk)
@@ -104,7 +115,7 @@ for a in d.resolved:
         elif made: c = 'MADE'
         else: c = 'OTHER:' + ','.join(ks)
         cls[a.verb][c] += 1
-    rows.append((a.id, a.actor, a.verb, a.via, {k: pl.get(k) for k in ('subject', 'from', 'to', 'kind', 'amount', 'return_kind', 'return_amount')}, ok, rk, ef, ks, obs[:4]))
+    rows.append((a.id, a.actor, a.verb, a.via, {k: pl.get(k) for k in ('subject', 'from', 'to', 'kind', 'amount', 'return_kind', 'return_amount')}, ok, rk, ef, ks, obs[:4], extra))
 print('ATTEMPTED per verb', dict(Counter(r[2] for r in rows)))
 for v in sorted(cls):
     print(v, dict(cls[v].most_common()))

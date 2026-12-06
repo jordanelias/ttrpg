@@ -39,6 +39,13 @@ import lib  # noqa: E402
 import graph  # noqa: E402
 
 GENERIC_SIZE = 90
+FLAGS = ("emitted_never_folded", "folded_never_emitted", "read_never_emitted", "emitter_unreachable", "log_only",
+         "log_only_unread", "field_written_never_read", "field_read_never_written", "test_only_reader",
+         "harness_only_emitter", "never_in_run")
+FLAG_HEADER = ["class", "kind", "subsystem", "roster_provenance", "n_emitters", "emitter_sites", "earn_sites",
+               "fanned_to_witness", "fold_sites", "fold_fields", "n_readers", "reader_sites", "claim_predicate_readers",
+               "generic_reader_refs", "loader_derive_refs", "harness_reader_sites", "n_test_files", "test_files",
+               "n_yaml_mentions", "yaml_mentions", "run_emitted", "run_witnessed", "run_claims"] + list(FLAGS)
 T = lib.TRACE
 
 
@@ -367,7 +374,8 @@ def main():
     # ---- folds and readers
     folds = defaultdict(list)
     fold_fields = defaultdict(set)
-    readers = defaultdict(list)
+    readers = defaultdict(list)          # runtime tier only
+    loader_refs = defaultdict(list)      # data/, manifest/, module-level derivations, boot/
     harness_readers = defaultdict(list)
     generic_readers = defaultdict(int)
     claim_readers = defaultdict(list)
@@ -382,10 +390,14 @@ def main():
         if rf["cls"] == "harness":
             harness_readers[rf["kind"]].append(loc)
             continue
-        fold_steps = [s for s in rf["steps"] if s in ("CALENDAR", "MATTER", "RESOLVE", "ENCOUNTER", "WITNESS", "CENSUS")]
-        is_fold = bool(fold_steps) and (bool(rf["writes"]) or rf["ledger"]) and rf["ctx"].startswith(("READ", "ARG", "OTHER", "ASSIGN"))
-        tag = "claim" if ".predicate" in rf["snippet"] or "predicate" in rf["snippet"] else ("log" if ".kind" in rf["snippet"] or "last_emission_of" in rf["snippet"] or "w.log" in rf["snippet"] else "?")
+        tier = reader_tier(rf)
+        tag = "claim" if "predicate" in rf["snippet"] else ("log" if ".kind" in rf["snippet"] or "last_emission_of" in rf["snippet"] or "w.log" in rf["snippet"] else "?")
         entry = f"{loc} {rf['qual']} [{rf['ctx']}|{tag}]" + (f" (via {rf['via']})" if rf["via"] != "literal" else "")
+        if tier != "runtime":
+            loader_refs[rf["kind"]].append(f"{entry} <{tier}>")
+            continue
+        fold_steps = [s for s in rf["steps"] if s in ("CALENDAR", "MATTER", "RESOLVE", "ENCOUNTER", "WITNESS", "CENSUS")]
+        is_fold = bool(fold_steps) and (bool(rf["writes"]) or rf["ledger"])
         if is_fold:
             folds[rf["kind"]].append(entry + f" writes={','.join(rf['writes']) or ('Person.ledger(append)' if rf['ledger'] else '-')} steps={'/'.join(fold_steps)}")
             for wp in rf["writes"]:
@@ -440,27 +452,29 @@ def main():
         fold_list = (["engine/season/loop/witness.py:912 witness [generic event-kind deposit: Claim(predicate=e.kind)] writes=Person.claim_ledger"]
                      if deposited else []) + folds.get(k, [])
         rd = readers.get(k, [])
+        th = test_hits(k)
         rows.append(dict(
             **{"class": "event", "kind": k},
             subsystem=_kind_subsystem(k, ros),
             roster_provenance=ros["event_kinds"].get(k, ["harness:PROBE_KINDS"]),
-            emitter_sites=em, n_emitters=len(em),
+            emitter_sites=em, n_emitters=len(em), earn_sites=earns.get(k, []),
             fanned_to_witness=",".join(sorted(fan)) or "-",
             fold_sites=fold_list,
             fold_fields=sorted((["Person.claim_ledger"] if deposited else []) + sorted(fold_fields.get(k, ()))),
             reader_sites=rd, n_readers=len(rd), claim_predicate_readers=claim_readers.get(k, []),
-            generic_reader_refs=generic_readers.get(k, 0),
+            generic_reader_refs=generic_readers.get(k, 0), loader_derive_refs=loader_refs.get(k, []),
             harness_reader_sites=harness_readers.get(k, []),
-            test_files=test_hits(k), yaml_mentions=ymentions.get(k, [])[:12], n_yaml_mentions=len(ymentions.get(k, [])),
+            test_files=th, n_test_files=len(th), yaml_mentions=ymentions.get(k, [])[:12], n_yaml_mentions=len(ymentions.get(k, [])),
             run_emitted=run_emitted.get(k, 0), run_witnessed=run_witnessed.get(k, 0), run_claims=run_pred.get(k, 0),
             emitted_never_folded="Y" if prod_em and not fold_list else "",
             folded_never_emitted="Y" if folds.get(k) and not prod_em else "",
             read_never_emitted="Y" if rd and not prod_em else "",
             emitter_unreachable="Y" if prod_em and fan <= {"unreachable", "unknown", "unreached", "harness"} else "",
-            log_only="Y" if prod_em and not is_fanned and fan & {"log-only"} else "",
-            field_written_never_read="Y" if deposited and not claim_readers.get(k) and not folds.get(k) else "",
+            log_only="Y" if prod_em and not is_fanned and "log-only" in fan else "",
+            log_only_unread="Y" if prod_em and not is_fanned and "log-only" in fan and not rd else "",
+            field_written_never_read="Y" if deposited and not rd and not folds.get(k) else "",
             field_read_never_written="Y" if claim_readers.get(k) and not deposited else "",
-            test_only_reader="Y" if not rd and test_hits(k) else "",
+            test_only_reader="Y" if not rd and th else "",
             harness_only_emitter="Y" if em and not prod_em else "",
             never_in_run="Y" if run and prod_em and not run_emitted.get(k) else "",
         ))
@@ -469,12 +483,7 @@ def main():
     claim_rows, claim_sites = claim_kinds(ros, run, KINDS, by_id, by_val, tests_src)
     rows.extend(claim_rows)
 
-    header = ["class", "kind", "subsystem", "roster_provenance", "n_emitters", "emitter_sites", "fanned_to_witness",
-              "fold_sites", "fold_fields", "n_readers", "reader_sites", "claim_predicate_readers", "generic_reader_refs",
-              "harness_reader_sites", "test_files", "n_yaml_mentions", "yaml_mentions", "run_emitted", "run_witnessed",
-              "run_claims", "emitted_never_folded", "folded_never_emitted", "read_never_emitted", "emitter_unreachable",
-              "log_only", "field_written_never_read", "field_read_never_written", "test_only_reader",
-              "harness_only_emitter", "never_in_run"]
+    header = FLAG_HEADER
     lib.write_tsv(T / "kinds.tsv", header, rows)
     lib.write_tsv(T / "kind_refs.tsv", ["kind", "site", "qual", "cls", "ctx", "via", "steps", "generic", "fate", "writes", "snippet"],
                   [dict(r, site=f"{r['rel']}:{r['line']}") for r in sorted(refs, key=lambda r: (r["kind"], r["rel"], r["line"], r["ctx"]))])
@@ -485,8 +494,7 @@ def main():
     ev = [r for r in rows if r["class"] == "event"]
     print(f"event kinds {len(ev)} (roster {len(kinds_roster)}, probe {len(probe)}); claim families {len(claim_rows)}; "
           f"refs {len(refs)}; unrostered kind-shaped literals in kind contexts {len(unrostered)}; claim/observation sites {len(claim_sites)}")
-    for flag in ("emitted_never_folded", "folded_never_emitted", "read_never_emitted", "emitter_unreachable", "log_only",
-                 "field_written_never_read", "field_read_never_written", "test_only_reader", "harness_only_emitter", "never_in_run"):
+    for flag in FLAGS:
         print(f"  {flag}: event {sum(1 for r in ev if r[flag])}, claim {sum(1 for r in claim_rows if r.get(flag))}")
 
 
@@ -553,6 +561,7 @@ def claim_kinds(ros, run, KINDS, by_id, by_val, tests_src):
     # readers: literal/stem references in game code in a read context
     fam_readers = defaultdict(list)
     fam_harness = defaultdict(list)
+    fam_loader = defaultdict(list)
     stems = {f[:-1] for f in fam_sites if f.endswith("*")}
     plain = {f for f in fam_sites if not f.endswith("*") and not f.startswith(("EVENT-KIND", "DYNAMIC", "OBSERVATION"))}
     stem_consts = {}
@@ -588,9 +597,15 @@ def claim_kinds(ros, run, KINDS, by_id, by_val, tests_src):
                 pp = fi.parent.get(par)
                 if isinstance(pp, ast.Call) and lib.call_name(pp) in ("Claim", "Observation"):
                     continue
+            tier = reader_tier(dict(rel=fi.rel, qual=fi.qual_of(node)))
             for m in matched:
                 loc = f"{fi.rel}:{node.lineno} {fi.qual_of(node)} [{ctx}]" + ("" if via == "literal" else f" (via {via})")
-                (fam_readers if fi.cls == "game" else fam_harness)[m].append(loc)
+                if fi.cls != "game":
+                    fam_harness[m].append(loc)
+                elif tier != "runtime":
+                    fam_loader[m].append(f"{loc} <{tier}>")
+                else:
+                    fam_readers[m].append(loc)
     run_stems = defaultdict(int)
     run_pred = defaultdict(int)
     for r in run:
@@ -612,15 +627,16 @@ def claim_kinds(ros, run, KINDS, by_id, by_val, tests_src):
         pats = [f'"{f.rstrip("*")}', f"'{f.rstrip('*')}"]
         tf = [t for t, s in tests_src.items() if any(p in s for p in pats)] if not f.startswith(("EVENT-KIND", "DYNAMIC", "OBSERVATION")) else []
         rows.append(dict(**{"class": "claim", "kind": f}, subsystem="epistemics", roster_provenance=sorted(fam_carriers[f]),
-                         emitter_sites=em, n_emitters=len(em), fanned_to_witness="n/a",
+                         emitter_sites=em, n_emitters=len(em), earn_sites=[], fanned_to_witness="n/a",
                          fold_sites=[e for e in em if "WITNESS" in e or "BOOT" in e],
                          fold_fields=["Person.ledger"] if any("Claim|" in e for e in em) else ["Event.observed -> (witness W-B deposit) Person.ledger"],
                          reader_sites=rd, n_readers=len(rd), claim_predicate_readers=rd, generic_reader_refs=0,
-                         harness_reader_sites=fam_harness.get(f, []), test_files=tf, yaml_mentions=[], n_yaml_mentions=0,
+                         loader_derive_refs=fam_loader.get(f, []),
+                         harness_reader_sites=fam_harness.get(f, []), test_files=tf, n_test_files=len(tf), yaml_mentions=[], n_yaml_mentions=0,
                          run_emitted="", run_witnessed="", run_claims=nrun,
                          emitted_never_folded="", folded_never_emitted="Y" if rd and not prod else "",
                          read_never_emitted="Y" if rd and not prod else "", emitter_unreachable="",
-                         log_only="", field_written_never_read="Y" if prod and not rd and not f.startswith(("EVENT-KIND", "DYNAMIC", "OBSERVATION")) else "",
+                         log_only="", log_only_unread="", field_written_never_read="Y" if prod and not rd and not f.startswith(("EVENT-KIND", "DYNAMIC", "OBSERVATION")) else "",
                          field_read_never_written="Y" if rd and not prod else "",
                          test_only_reader="Y" if not rd and tf else "", harness_only_emitter="Y" if em and not prod else "",
                          never_in_run="Y" if run and prod and not nrun and not f.startswith("DYNAMIC") else ""))
