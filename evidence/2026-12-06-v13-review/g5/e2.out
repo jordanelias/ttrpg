@@ -2,3 +2,12 @@
 {"case": "march R on set_s_001, 6 act ids", "outcomes": {"('field.lost', 'march.declared')": 5, "('army.arrived', 'field.won', 'march.declared')": 1}, "holder_changed": 0}
 {"case": "march R (Varfell duke) on set_s_003 [fac_valorsmark, defenders 0]", "kinds": ["march.declared", "march.refused"], "degrees": ["Declared", "Unopposed"], "codes": ["WN-R"], "extra": "holder after fac_valorsmark"}
 {"case": "march R on set_s_003, 6 act ids", "outcomes": {"('march.declared', 'march.refused')": 6}, "holder_changed": 0}
+{"case": "march O (Altonian katepano) on set_s_001", "kinds": ["march.declared", "field.lost"], "degrees": ["Declared", "Lost"], "codes": ["OW-O", "OW-O"], "extra": "holder after fac_valorsmark"}
+{"case": "march A (King) on set_s_026 [Varfell]", "kinds": ["march.declared", "field.unopposed", "army.arrived"], "degrees": ["Declared", "Unopposed"], "codes": ["WN-R"], "extra": "holder after fac_varfell"}
+{"case": "seize by Varfell duke on set_s_003 after occupying it", "kinds": ["seize.unauthorized"], "degrees": ["None"], "codes": [], "extra": "holder fac_valorsmark"}
+{"case": "raze by Varfell duke on set_s_003 after occupying it", "kinds": ["rung.razed"], "degrees": ["Partial"], "codes": [], "extra": "holder None"}
+{"case": "requisition by Varfell duke on set_s_003 after occupying it", "kinds": ["requisition.unauthorized"], "degrees": ["None"], "codes": [], "extra": "holder None"}
+{"case": "raze by Varfell duke on his own set_s_026", "kinds": ["raze.refused"], "degrees": ["None"], "codes": [], "extra": ""}
+{"case": "PROXY march R posture=besiege on set_s_001", "kinds": ["march.declared", "siege.pressed"], "degrees": ["Declared", "Invested"], "codes": ["WN-R"], "extra": ""}
+{"case": "PROXY surrender by King of set_s_001", "kinds": ["place.surrendered"], "degrees": ["None"], "codes": [], "extra": "holder after fac_varfell"}
+{"case": "surrender by King of set_s_001, no siege (shipped)", "kinds": ["surrender.refused"], "degrees": ["None"], "codes": [], "extra": ""}

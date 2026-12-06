@@ -44,3 +44,20 @@ if __name__ == "__main__":
         for pid, vs in out.items():
             print(f"  {pid:8} (formed, attempted, executed): {vs}")
         print("  kinds:", kinds)
+
+def detail(mk, extra=None):
+    from engine.season.harness.corpus_run import attempts
+    from engine.season.state.carriers import subject_of
+    w, d = mk()
+    if extra:
+        extra(w)
+    A.PIN["on"] = False
+    instrumented_season(w, 1)
+    A.PIN["on"] = True
+    evs = {}
+    for e in w.log:
+        for c in (e.causes or ()):
+            evs.setdefault(c, []).append(e.kind)
+    for a, made, no in attempts(w, 1):
+        if a.verb in ("pardon", "interrogate", "convene", "arrest", "open_case", "determine", "capture", "fight", "carry"):
+            print(f"   {a.verb:11} actor={a.actor:7} via={a.via} subject={subject_of(a)} made={bool(made)} -> {evs.get(a.id, [])[:4]}")
