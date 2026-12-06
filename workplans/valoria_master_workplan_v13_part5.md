@@ -147,7 +147,7 @@ The row's figures counted B98.05 as BUILD and omitted B98.91 to B98.96; recount 
 
 ## Requirement carriers
 
-Unmet conjuncts at 9dd9455b7 (`requirements.yaml`, `holds` ≠ `yes`), the batch that reads each before the catch-alls (B36 "each holds", B40 "all nine", B99 "all nine"), after this part. "v13 sibling lanes" are the other gap batches of this directory, not written when this part was; a conjunct marked **catch-all only** has no reader in v12 or this part, and is named so the head can check the siblings.
+Unmet conjuncts at 9dd9455b7 (`requirements.yaml`, `holds` ≠ `yes`), the batch that reads each before the catch-alls (B36 "each holds", B39 "all nine" (V13 §4 (6)), B99 "all nine"), after this part. "v13 sibling lanes" are the other gap batches of this directory, not written when this part was; a conjunct marked **catch-all only** has no reader in v12 or this part, and is named so the head can check the siblings.
 
 | conjunct | today | reader (v12 / this part) | can that reader make it true? |
 |---|---|---|---|
