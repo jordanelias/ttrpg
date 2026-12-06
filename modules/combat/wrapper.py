@@ -658,6 +658,14 @@ def _yield_roll(c, terms, sigma, cfg, draw):
 # `rng` and mutates nothing, so equal choices produce the identical draw sequence: AUTOMATED and PLAYABLE replay equal.
 ENGAGE, WITHDRAW, SWITCH = 'engage', 'withdraw', 'switch'
 ROUND_CHOICES = (ENGAGE, WITHDRAW, SWITCH)   # closed set, this module's: the host's decider is checked against this tuple
+#: One line of text per member of `ROUND_CHOICES`, for the client to show a named choice (`tools/export_engine_params.py::derive` exports them as
+#: `round_choices` and refuses a member with none). Read by nothing in the fight.
+#: [ASSUMPTION; medium; Jordan to correct (B42.04, H-759): drafted wording; revert: drop the table.]
+ROUND_CHOICE_TEXT = {
+    ENGAGE: "Fight the round: attack and defend as the exchange runs.",
+    WITHDRAW: "Break off the fight at this round, with neither side beaten.",
+    SWITCH: "Change the weapon in hand for a secondary, at the cost of readiness, and fight the round.",
+}
 
 def check_choice(choice, A, B):
     """The engine's refusal of a decider's answer, the one owner (`_fight` and `fight.py::fight` call it): one outside `ROUND_CHOICES`, or `switch` where
