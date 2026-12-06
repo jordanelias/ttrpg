@@ -2528,9 +2528,10 @@ def ledger_range(claims, key: str) -> tuple:
 DUTY_TAKEN, = _verbs.VERB_TABLE["oblige"].emits
 
 
-def commanded_read(p: Person) -> frozenset:
+def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
     """WHOM `p` CAN READ AS COMMANDED -- the persons a seat of his may order, as his OWN state names them (B21.55, A-22; the
     formation half of `queries/world_q.py::commands`, which decides at the fold). Person-side, `p.tenures` and `p.ledger` only (AX-2).
+    `via` (B43.04, H-615 part (1)): the seat the order is formed through (`operand_bags`' `seat`); `None` reads every seat of his.
 
     Empty for a person who holds no live `hold` (no seat, no one to order). Otherwise two readings, each over a claim he holds that
     was not told him (`chain` empty: a retelling is a rumour, not what he saw):
@@ -2544,17 +2545,31 @@ def commanded_read(p: Person) -> frozenset:
     sworn here. (2) *Beneath his* is the rung's containment, the World's (`may_revoke`'s rule), so every other seat's named holder is
     read, and an order up the chain is refused at the fold (`commands` is False for it) and not declined here. Neither widens the
     fold: it narrows who is OFFERED an order. [ASSUMPTION; medium; Jordan to correct; revert: drop this reader and
-    `rosters.yaml: command_declines`, and `operand_bags` fans over every known person again.] A person is never his own man."""
+    `rosters.yaml: command_declines`, and `operand_bags` fans over every known person again.] A person is never his own man.
+
+    ONE NARROWING OF (2), BY `via` (B43.04): the holder of a rostered seat `S` is not read through `via` where ANOTHER seat of his stands
+    strictly between the two by `seat_rank` (the static rows' rung kinds, no World): the seat on the rung above `S` is the one that may
+    dismiss its holder (`state/gate.py::seated_on_the_rung_above`), and his nearer seat stands between. So a King who is also the Duke writes
+    to a territory's officer through the duchy, where the fold admits it, and not through the realm, where `clause:authority` refuses it. A
+    holder of one seat reads as before. Limits: a rank is not containment (a nearer seat of his on ANOTHER chain hides the one above `S`, an
+    under-inclusion the fold cannot correct); an unrostered `S` is never narrowed. [ASSUMPTION; medium; Jordan to correct; revert: drop `via`]"""
     seats = {t.object for t in p.tenures if t.kind == "hold" and t.live}
     if not seats:
         return frozenset()
+
+    def through_via(s: str) -> bool:
+        if via is None or s not in SEAT_ROW_BY_ID:
+            return True
+        lo, hi = seat_rank(s), seat_rank(via)
+        return not any(lo < seat_rank(o) < hi for o in seats if o != via)
+
     out = set()
     for c in p.ledger:
         if c.chain:
             continue
         if c.predicate == DUTY_TAKEN and c.value is True:
             out.add(c.subject)
-        elif c.predicate == "hold" and c.subject not in seats and isinstance(c.value, str):
+        elif c.predicate == "hold" and c.subject not in seats and isinstance(c.value, str) and through_via(c.subject):
             out.add(c.value)
     out.discard(p.id)
     return frozenset(out)

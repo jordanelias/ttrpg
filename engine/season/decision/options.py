@@ -1676,9 +1676,11 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     # B21.55 (`14_VERBS_BINDING_D` commit D2, A-22): A ROW THAT ORDERS A PERSON (`VerbRow.commanded_operand`: `issue`'s `to`, `dispatch`'s
     # `subject`) FORMS ONLY ON THE ONES `p` CAN READ AS COMMANDED (`person_q.commanded_read`), so a seat's writ or order is not offered to a
     # stranger the fold would refuse (`world_q.commands`, which still decides) and nobody orders himself. NARROWS and widens nothing.
+    # B43.04 (H-615 part (1)): read THROUGH the seat the bag is formed for, so a holder of several seats offers a seated man only through
+    # the one nearer him (`commanded_read`'s `via`); one seat, or none, reads as before.
     ordered = row.commanded_operand()
     if ordered is not None and bags:
-        commanded = commanded_read(p)
+        commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
     return _amount_of_share(p, row, _fanned_choices(row, bags), fx, tick)
 
