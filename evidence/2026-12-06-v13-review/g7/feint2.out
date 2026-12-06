@@ -1,0 +1,4 @@
+A none, B Pursue (control for the feint)     n=20 {'Won': 14, 'Lost': 4, 'Drawn': 2} ended={'rout': 20} meanshare A=772 B=810 taps={'pursuit_damage': 214, 'captured_share': 15, 'resolve_feigned_retreat': 3, 'lure:None': 3} hash=a171edc184 (74s)
+A Feint, B Pursue (repeat)                   n=20 {'Won': 14, 'Lost': 4, 'Drawn': 2} ended={'rout': 20} meanshare A=772 B=810 taps={'pursuit_damage': 214, 'captured_share': 15, 'feigned_retreat_recognized': 3, 'resolve_feigned_retreat': 3, "lure:{'recognized': False, 'overextended': Tr": 1, "lure:{'recognized': False, 'overextended': Fa": 1, "lure:{'recognized': True, 'overextended': Fal": 1} hash=a171edc184 (62s)
+A Hold, B Pursue                             n=20 {'Won': 14, 'Lost': 6} ended={'rout': 20} meanshare A=954 B=942 taps={'pursuit_damage': 140, 'captured_share': 22, 'resolve_feigned_retreat': 4, 'lure:None': 4} hash=ecdb28b14b (27s)
+wall 163 s

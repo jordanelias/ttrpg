@@ -1,0 +1,13 @@
+(4) plot_targets(B) () | legitimacy(B,A) -4.9
+    challenge p_mid (0.09, 8.9, 0.0, 0.0, 0.0, 0.0) 8.99 q:claim:c_feud_deed
+    speak p_mid (0.0, 8.9, 0.0, 0.0, 0.0, 0.0) 8.9 q:claim:c_feud_deed
+    speak p_mid (0.0, 8.9, 0.0, 0.0, 0.0, 0.0) 8.9 q:claim:c_feud_deed
+    oblige off_dicastery (0.36, 0.0, 0.0, 0.0, 0.0, 0.0) 0.36 q:claim:c_feud_deed
+    utter p_mid (0.42, -8.9, 0.0, 0.0, 0.0, 0.0) -8.48 q:claim:c_feud_deed
+    surveil p_mid (0.36, -8.9, 0.0, 0.0, 0.0, 0.0) -8.54 q:claim:c_feud_deed
+    tie / knot p_mid (0.27, -8.9, 0.0, 0.0, 0.0, 0.0) -8.63 q:claim:c_feud_deed
+    conceal p_mid (0.0, -8.9, 0.0, 0.0, 0.0, 0.0) -8.9 q:claim:c_feud_deed
+   conspire formed: []
+('A_hit', 'A (attacker) forms on B', ('challenge', 'speak')) 7
+('A_hit', 'B attackers_of', (), 'B forms on A', ('speak',)) 7
+someone died 5

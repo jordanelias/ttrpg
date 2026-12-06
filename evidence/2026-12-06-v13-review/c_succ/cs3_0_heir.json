@@ -1,0 +1,86 @@
+{
+ "seed": 0,
+ "arm": "heir",
+ "king": "p_npc_020",
+ "new": "p_npc_031",
+ "n_enemies_old_king": 1,
+ "claim_landed_at_try": [
+  0,
+  [
+   "succession.claimed",
+   "tenure.closed"
+  ]
+ ],
+ "contested_before_landing": 0,
+ "new_seats": [
+  "off_duke_valorsmark",
+  "off_king"
+ ],
+ "vacant_after": [
+  "off_heir"
+ ],
+ "new_holder_acts": [
+  [
+   "argue",
+   2
+  ],
+  [
+   "succeed",
+   1
+  ]
+ ],
+ "new_holder_acts_via_throne": [],
+ "newking_confer_formed": 4118,
+ "newking_confer_on_off_heir": [
+  [
+   "off_heir",
+   390,
+   880
+  ],
+  [
+   "off_heir",
+   391,
+   880
+  ],
+  [
+   "off_heir",
+   392,
+   880
+  ],
+  [
+   "off_heir",
+   393,
+   880
+  ],
+  [
+   "off_heir",
+   394,
+   880
+  ]
+ ],
+ "off_heir_holder_end": null,
+ "conspire_vs_new_formed": 118,
+ "conspire_vs_new_resolved": 5,
+ "conspire_vs_new_by_rival_claimants": 0,
+ "acts_by_others_on_new": [],
+ "regard_delta_season": {
+  "p_npc_032": 0.0,
+  "p_npc_030": 0.0,
+  "p_npc_050": -0.003,
+  "p_npc_052": -0.0
+ },
+ "enemies_now_negative_to_new": 0,
+ "succeed_formed_end": 20,
+ "kinds": {
+  "succession.claimed": 1,
+  "succession.contested": 0,
+  "tenure.opened": 0,
+  "tenure.closed": 3,
+  "plot.laid": 5,
+  "dispensation.issued": 0,
+  "confer.refused": 0,
+  "person.died": 1
+ },
+ "secs": 205,
+ "hash": "248b143036f43981e6622f74aafd4149"
+}

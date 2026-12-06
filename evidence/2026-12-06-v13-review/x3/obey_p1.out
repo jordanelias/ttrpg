@@ -1,2 +1,5 @@
 off/none/defrec/none         {'Lost': 11, 'Drawn': 9, 'Won': 10} ended={'rout': 30} meanshare A=842 B=853 bouts=1.57 broke={'A_broke_first': 28, 'B_broke_first': 2} draws={'command_roll': 21} identical_to_off/defrec/none(none)=- 236s
 off/none/strongR/none        {'Lost': 15, 'Drawn': 7, 'Won': 8} ended={'rout': 30} meanshare A=847 B=856 bouts=1.37 broke={'A_broke_first': 28, 'B_broke_first': 2} draws={'command_roll': 23} identical_to_off/defrec/none(none)=19 247s
+off/none/weakR/none          {'Lost': 15, 'Drawn': 7, 'Won': 8} ended={'rout': 30} meanshare A=847 B=856 bouts=1.37 broke={'A_broke_first': 28, 'B_broke_first': 2} draws={'command_roll': 23} identical_to_off/defrec/none(none)=19 242s
+off/none/extreme/none        {'Lost': 10, 'Drawn': 6, 'Won': 14} ended={'rout': 30} meanshare A=842 B=852 bouts=1.57 broke={'A_broke_first': 28, 'B_broke_first': 2} draws={'command_roll': 24} identical_to_off/defrec/none(none)=23 230s
+on/none/strongR/none         {'Lost': 15, 'Drawn': 7, 'Won': 8} ended={'rout': 30} meanshare A=847 B=856 bouts=1.37 broke={'A_broke_first': 28, 'B_broke_first': 2} draws={'command_roll': 23} identical_to_off/defrec/none(none)=19 221s

@@ -121,7 +121,8 @@ def acts_vs_regard(r, label):
 
 def distinctness(r):
     acts = r['acts']; S = len(acts)
-    if S < 4: return
+    if S < 2: return
+    k = max(1, min(3, S // 2))
     def mixes(rng):
         m = defaultdict(Counter)
         for s in rng:
@@ -150,8 +151,8 @@ def distinctness(r):
         a, b = rk(xs), rk(ys); n = len(a); ma = sum(a) / n; mb = sum(b) / n
         num = sum((x - ma) * (y - mb) for x, y in zip(a, b)); den = math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
         return num / den if den else 0
-    print("== distinctness of persons' act mixes (windows of 3 seasons)")
-    for name, rng in (('early', range(0, 3)), ('late', range(S - 3, S))):
+    print(f"== distinctness of persons' act mixes (windows of {k} seasons)")
+    for name, rng in (('early', range(0, k)), ('late', range(S - k, S))):
         m = mixes(rng); ids = [p for p in m if sum(m[p].values()) >= 3]
         top = Counter(); allv = Counter()
         for p in ids: top[m[p].most_common(1)[0][0]] += 1; allv.update(m[p])

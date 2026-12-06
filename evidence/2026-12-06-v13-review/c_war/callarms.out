@@ -1,0 +1,15 @@
+control: king's army at set_s_002 ['p_npc_020', 'cohort_guard_off_king'] vassal at b_s_003_inn sworn to off_king True
+declare: ['war.declared'] at_war True
+(a) dispatch: ['order.given']
+   order record ['rec:cw_d1'] vassal learned it True writs_addressed ('rec:cw_d1',)
+   comply: ['compliance.given', 'travel.ordered'] vassal now at set_s_002
+   king's army now ['p_npc_020', 'cohort_guard_off_king', 'p_npc_052']
+(b) covenant WAR to vassal: ['covenant.offered']
+   covenant record ['rec:cw_cov'] holder ['p_npc_020']
+   'with' at set_s_002? b_s_002_cottage set_s_002
+   PLANT: vassal stands in the King's house b_s_002_cottage
+   give it to the vassal: ['record.given']
+   side_in(vassal) fac_valorsmark war_fields(vassal) before commit ()
+   vassal commits to the WAR: ['commitment.made'] war_fields(vassal) ()
+   vassal's own army at his origin set_s_002 [('off_duke_varfell', ['p_npc_002', 'p_npc_052'])]
+events {'stores.changed': 67, 'yield.taken': 37, 'condition.worn': 43, 'scar.taken': 5, 'war.declared': 1, 'claim.deposited': 708, 'order.given': 1, 'compliance.given': 1, 'travel.ordered': 1, 'covenant.offered': 1, 'record.given': 1, 'commitment.made': 1}

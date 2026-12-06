@@ -13700,7 +13700,9 @@
   "field": "id",
   "gate_write_sites": [],
   "harness_sites": 3,
-  "init_sites": [],
+  "init_sites": [
+   "engine/season/loop/effects_governance.py:529 [INIT:dict-literal||HEURISTIC] _eff_convene.perform"
+  ],
   "kind": "dict-key",
   "loader_boot_readers": [
    "engine/season/boot/realm.py:2140 [READ:item||HEURISTIC] build_realm",
@@ -13741,7 +13743,7 @@
   "matrix_row": "",
   "matrix_row_unwritten": "",
   "matrix_steps": "",
-  "n_init": 0,
+  "n_init": 1,
   "n_readers": 0,
   "n_writers": 0,
   "only_default": "",
@@ -13754,7 +13756,7 @@
   "verb_writers": [],
   "writer_sites": [],
   "writer_without_row": "",
-  "written_never_read": ""
+  "written_never_read": "Y?"
  },
  {
   "ambiguous_candidates": [],
@@ -13762,7 +13764,7 @@
   "cls": "Date",
   "field": "due_at",
   "gate_write_sites": [],
-  "harness_sites": 0,
+  "harness_sites": 3,
   "init_sites": [],
   "kind": "dict-key",
   "loader_boot_readers": [],
@@ -13802,7 +13804,7 @@
   "gate_write_sites": [
    "engine/season/loop/calendar.py:60 calendar [game] emits=date.fired"
   ],
-  "harness_sites": 2,
+  "harness_sites": 5,
   "init_sites": [],
   "kind": "dict-key",
   "loader_boot_readers": [],
@@ -13834,8 +13836,10 @@
   "cls": "Date",
   "field": "venue",
   "gate_write_sites": [],
-  "harness_sites": 0,
-  "init_sites": [],
+  "harness_sites": 2,
+  "init_sites": [
+   "engine/season/loop/effects_governance.py:529 [INIT:dict-literal||HEURISTIC] _eff_convene.perform"
+  ],
   "kind": "dict-key",
   "loader_boot_readers": [],
   "matrix_emits": "",
@@ -13843,11 +13847,11 @@
   "matrix_row": "",
   "matrix_row_unwritten": "",
   "matrix_steps": "",
-  "n_init": 0,
+  "n_init": 1,
   "n_readers": 7,
   "n_writers": 0,
   "only_default": "",
-  "read_never_written": "Y",
+  "read_never_written": "",
   "reader_sites": [
    "engine/season/loop/calendar.py:59 [READ:get||HEURISTIC] calendar",
    "engine/season/loop/calendar.py:62 [READ:get||HEURISTIC] calendar",
@@ -13874,8 +13878,10 @@
   "cls": "Date",
   "field": "holder",
   "gate_write_sites": [],
-  "harness_sites": 0,
-  "init_sites": [],
+  "harness_sites": 3,
+  "init_sites": [
+   "engine/season/loop/effects_governance.py:529 [INIT:dict-literal||HEURISTIC] _eff_convene.perform"
+  ],
   "kind": "dict-key",
   "loader_boot_readers": [
    "engine/season/boot/realm.py:2116 [READ:item||HEURISTIC] build_realm",
@@ -13891,11 +13897,11 @@
   "matrix_row": "",
   "matrix_row_unwritten": "",
   "matrix_steps": "",
-  "n_init": 0,
+  "n_init": 1,
   "n_readers": 1,
   "n_writers": 0,
   "only_default": "",
-  "read_never_written": "Y",
+  "read_never_written": "",
   "reader_sites": [
    "engine/season/loop/calendar.py:47 [READ:get||HEURISTIC] calendar"
   ],
@@ -13915,7 +13921,11 @@
   "field": "date",
   "gate_write_sites": [],
   "harness_sites": 0,
-  "init_sites": [],
+  "init_sites": [
+   "engine/season/loop/calendar.py:29 [INIT:dict-literal||HEURISTIC] _reslot",
+   "engine/season/loop/calendar.py:70 [INIT:dict-literal||HEURISTIC] calendar",
+   "engine/season/loop/effects_information.py:221 [INIT:dict-literal||HEURISTIC] _docket_item"
+  ],
   "kind": "dict-key",
   "loader_boot_readers": [],
   "matrix_emits": "",
@@ -13923,11 +13933,11 @@
   "matrix_row": "",
   "matrix_row_unwritten": "",
   "matrix_steps": "",
-  "n_init": 0,
+  "n_init": 3,
   "n_readers": 8,
   "n_writers": 0,
   "only_default": "",
-  "read_never_written": "Y",
+  "read_never_written": "",
   "reader_sites": [
    "engine/season/loop/calendar.py:29 [READ:item||HEURISTIC] _reslot",
    "engine/season/loop/effects_information.py:500 [READ:get||HEURISTIC] _eff_open_case.perform",
@@ -13958,7 +13968,10 @@
    "engine/season/loop/matter.py:576 matter [game] emits=matter.lapsed"
   ],
   "harness_sites": 0,
-  "init_sites": [],
+  "init_sites": [
+   "engine/season/loop/calendar.py:70 [INIT:dict-literal||HEURISTIC] calendar",
+   "engine/season/loop/effects_information.py:221 [INIT:dict-literal||HEURISTIC] _docket_item"
+  ],
   "kind": "dict-key",
   "loader_boot_readers": [],
   "matrix_emits": "docket.formed,matter.lapsed",
@@ -13966,11 +13979,11 @@
   "matrix_row": "DocketItem.matter",
   "matrix_row_unwritten": "",
   "matrix_steps": "CALENDAR,ENCOUNTER,MATTER,RESOLVE",
-  "n_init": 0,
+  "n_init": 2,
   "n_readers": 15,
   "n_writers": 0,
   "only_default": "",
-  "read_never_written": "Y",
+  "read_never_written": "",
   "reader_sites": [
    "engine/season/loop/calendar.py:95 [READ:item||HEURISTIC] calendar",
    "engine/season/loop/matter.py:575 [READ:get||HEURISTIC] matter",
@@ -14008,7 +14021,9 @@
   "field": "arrangement",
   "gate_write_sites": [],
   "harness_sites": 0,
-  "init_sites": [],
+  "init_sites": [
+   "engine/season/loop/effects_information.py:221 [INIT:dict-literal||HEURISTIC] _docket_item"
+  ],
   "kind": "dict-key",
   "loader_boot_readers": [],
   "matrix_emits": "",
@@ -14016,12 +14031,17 @@
   "matrix_row": "DocketItem.arrangement",
   "matrix_row_unwritten": "",
   "matrix_steps": "RESOLVE",
-  "n_init": 0,
-  "n_readers": 0,
+  "n_init": 1,
+  "n_readers": 4,
   "n_writers": 0,
   "only_default": "",
   "read_never_written": "",
-  "reader_sites": [],
+  "reader_sites": [
+   "engine/season/loop/effects_information.py:468 [READ:get||HEURISTIC] _eff_open_case",
+   "engine/season/queries/world_q.py:721 [READ:get||HEURISTIC] docketed_under",
+   "engine/season/queries/world_q.py:734 [READ:get||HEURISTIC] petitioned_seat",
+   "engine/season/queries/world_q.py:770 [READ:get||HEURISTIC] proceeding_row"
+  ],
   "run_gate_writes": 2,
   "subsystem": "world clock/occasions",
   "test_files_mentioning": 2,
@@ -14040,8 +14060,10 @@
   "cls": "DocketItem",
   "field": "petition",
   "gate_write_sites": [],
-  "harness_sites": 1,
-  "init_sites": [],
+  "harness_sites": 2,
+  "init_sites": [
+   "engine/season/loop/effects_information.py:221 [INIT:dict-literal||HEURISTIC] _docket_item"
+  ],
   "kind": "dict-key",
   "loader_boot_readers": [],
   "matrix_emits": "",
@@ -14049,12 +14071,20 @@
   "matrix_row": "DocketItem.petition",
   "matrix_row_unwritten": "",
   "matrix_steps": "RESOLVE",
-  "n_init": 0,
-  "n_readers": 0,
+  "n_init": 1,
+  "n_readers": 7,
   "n_writers": 0,
   "only_default": "",
   "read_never_written": "",
-  "reader_sites": [],
+  "reader_sites": [
+   "engine/season/loop/effects_information.py:468 [READ:get||HEURISTIC] _eff_open_case",
+   "engine/season/loop/matter.py:575 [READ:get||HEURISTIC] matter",
+   "engine/season/loop/predicates.py:653 [READ:get||HEURISTIC] _req_interrogate",
+   "engine/season/queries/world_q.py:298 [READ:get||HEURISTIC] case_file_of",
+   "engine/season/queries/world_q.py:627 [READ:get||HEURISTIC] docketed_by",
+   "engine/season/queries/world_q.py:706 [READ:get||HEURISTIC] lapsing_items",
+   "engine/season/queries/world_q.py:737 [READ:get||HEURISTIC] petitioned_seat"
+  ],
   "run_gate_writes": 2,
   "subsystem": "world clock/occasions",
   "test_files_mentioning": 28,
@@ -14074,7 +14104,9 @@
   "field": "case",
   "gate_write_sites": [],
   "harness_sites": 0,
-  "init_sites": [],
+  "init_sites": [
+   "engine/season/loop/effects_information.py:221 [INIT:dict-literal||HEURISTIC] _docket_item"
+  ],
   "kind": "dict-key",
   "loader_boot_readers": [],
   "matrix_emits": "",
@@ -14082,12 +14114,14 @@
   "matrix_row": "DocketItem.case",
   "matrix_row_unwritten": "",
   "matrix_steps": "RESOLVE",
-  "n_init": 0,
-  "n_readers": 0,
+  "n_init": 1,
+  "n_readers": 1,
   "n_writers": 0,
   "only_default": "",
   "read_never_written": "",
-  "reader_sites": [],
+  "reader_sites": [
+   "engine/season/queries/world_q.py:298 [READ:get||HEURISTIC] case_file_of"
+  ],
   "run_gate_writes": 2,
   "subsystem": "world clock/occasions",
   "test_files_mentioning": 9,
@@ -14095,6 +14129,81 @@
   "verb_writers": [
    "open_case"
   ],
+  "writer_sites": [],
+  "writer_without_row": "",
+  "written_never_read": ""
+ },
+ {
+  "ambiguous_candidates": [],
+  "ambiguous_name_sites": 0,
+  "cls": "DocketItem",
+  "field": "arranger",
+  "gate_write_sites": [],
+  "harness_sites": 0,
+  "init_sites": [
+   "engine/season/loop/effects_information.py:221 [INIT:dict-literal||HEURISTIC] _docket_item",
+   "engine/season/seam/contest.py:272 [INIT:dict(kw)||HEURISTIC] contest"
+  ],
+  "kind": "dict-key",
+  "loader_boot_readers": [],
+  "matrix_emits": "",
+  "matrix_line": "",
+  "matrix_row": "",
+  "matrix_row_unwritten": "",
+  "matrix_steps": "",
+  "n_init": 2,
+  "n_readers": 2,
+  "n_writers": 0,
+  "only_default": "",
+  "read_never_written": "",
+  "reader_sites": [
+   "engine/season/loop/effects_information.py:502 [READ:get||HEURISTIC] _eff_open_case.perform",
+   "engine/season/seam/wrappers/sigma.py:2397 [READ:get||HEURISTIC] arranged_by"
+  ],
+  "run_gate_writes": "",
+  "subsystem": "world clock/occasions",
+  "test_files_mentioning": 1,
+  "ungated_runtime_writes": 0,
+  "verb_writers": [],
+  "writer_sites": [],
+  "writer_without_row": "",
+  "written_never_read": ""
+ },
+ {
+  "ambiguous_candidates": [],
+  "ambiguous_name_sites": 0,
+  "cls": "DocketItem",
+  "field": "rig",
+  "gate_write_sites": [],
+  "harness_sites": 0,
+  "init_sites": [
+   "engine/season/loop/effects_information.py:221 [INIT:dict-literal||HEURISTIC] _docket_item",
+   "engine/season/seam/contest.py:272 [INIT:dict(kw)||HEURISTIC] contest"
+  ],
+  "kind": "dict-key",
+  "loader_boot_readers": [],
+  "matrix_emits": "",
+  "matrix_line": "",
+  "matrix_row": "",
+  "matrix_row_unwritten": "",
+  "matrix_steps": "",
+  "n_init": 2,
+  "n_readers": 5,
+  "n_writers": 0,
+  "only_default": "",
+  "read_never_written": "",
+  "reader_sites": [
+   "engine/season/loop/effects_governance.py:521 [READ:get||HEURISTIC] _eff_convene",
+   "engine/season/loop/effects_information.py:469 [READ:get||HEURISTIC] _eff_open_case",
+   "engine/season/loop/effects_information.py:501 [READ:get||HEURISTIC] _eff_open_case.perform",
+   "engine/season/loop/effects_information.py:502 [READ:item||HEURISTIC] _eff_open_case.perform",
+   "engine/season/seam/wrappers/sigma.py:2396 [READ:get||HEURISTIC] arranged_by"
+  ],
+  "run_gate_writes": "",
+  "subsystem": "world clock/occasions",
+  "test_files_mentioning": 1,
+  "ungated_runtime_writes": 0,
+  "verb_writers": [],
   "writer_sites": [],
   "writer_without_row": "",
   "written_never_read": ""

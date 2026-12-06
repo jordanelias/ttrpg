@@ -4296,7 +4296,6 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/resolve.py:1297 [EMIT:Event()] _drawn_crisis steps=RESOLVE/ENCOUNTER fanned=yes (via CONVICTION_MOVED(1)@data/rosters.py)",
    "engine/season/loop/resolve.py:1297 [EMIT:Event()] _drawn_crisis steps=RESOLVE/ENCOUNTER fanned=yes (via CONVICTION_MOVED(1)@data/rosters.py)"
   ],
   "emitter_unreachable": "",
@@ -4317,7 +4316,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 1,
   "n_test_files": 2,
   "n_yaml_mentions": 1,
@@ -12663,7 +12662,6 @@
   ],
   "emitted_never_folded": "Y",
   "emitter_sites": [
-   "engine/season/loop/resolve.py:1117 [EMIT:Event()] _scar_witnesses steps=RESOLVE/ENCOUNTER fanned=log-only (via SCAR_HEALED(1))",
    "engine/season/loop/resolve.py:1117 [EMIT:Event()] _scar_witnesses steps=RESOLVE/ENCOUNTER fanned=log-only (via SCAR_HEALED(1))"
   ],
   "emitter_unreachable": "",
@@ -12680,7 +12678,7 @@
   "loader_derive_refs": [],
   "log_only": "Y",
   "log_only_unread": "Y",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 1,
   "n_yaml_mentions": 4,
@@ -12713,7 +12711,6 @@
   ],
   "emitted_never_folded": "Y",
   "emitter_sites": [
-   "engine/season/loop/resolve.py:1151 [EMIT:Event()] _scar_witnesses steps=RESOLVE/ENCOUNTER fanned=log-only (via SCAR_TAKEN(1))",
    "engine/season/loop/resolve.py:1151 [EMIT:Event()] _scar_witnesses steps=RESOLVE/ENCOUNTER fanned=log-only (via SCAR_TAKEN(1))"
   ],
   "emitter_unreachable": "",
@@ -12730,7 +12727,7 @@
   "loader_derive_refs": [],
   "log_only": "Y",
   "log_only_unread": "Y",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 1,
   "n_yaml_mentions": 2,
@@ -15296,7 +15293,6 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/matter.py:994 [EMIT:Event()] matter steps=MATTER fanned=yes",
    "engine/season/loop/matter.py:994 [EMIT:Event()] matter steps=MATTER fanned=yes"
   ],
   "emitter_unreachable": "",
@@ -15317,7 +15313,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 1,
   "n_yaml_mentions": 2,
@@ -16021,54 +16017,6 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:1125 [Claim|game] witness steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:936 [Claim|game] witness steps=WITNESS/SEASON_END",
-   "engine/season/queries/world_q.py:6553 [Observation|game] WorldReader.look steps=-"
-  ],
-  "emitter_unreachable": "",
-  "fanned_to_witness": "n/a",
-  "field_read_never_written": "",
-  "field_written_never_read": "Y",
-  "fold_fields": [
-   "Person.ledger"
-  ],
-  "fold_sites": [
-   "engine/season/loop/witness.py:1125 [Claim|game] witness steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:936 [Claim|game] witness steps=WITNESS/SEASON_END"
-  ],
-  "folded_never_emitted": "",
-  "generic_reader_refs": 0,
-  "harness_only_emitter": "",
-  "harness_reader_sites": [],
-  "kind": "<f>*",
-  "loader_derive_refs": [],
-  "log_only": "",
-  "log_only_unread": "",
-  "n_emitters": 3,
-  "n_readers": 0,
-  "n_test_files": 0,
-  "n_yaml_mentions": 0,
-  "never_in_run": "Y",
-  "read_never_emitted": "",
-  "reader_sites": [],
-  "roster_provenance": [
-   "Claim",
-   "Observation"
-  ],
-  "run_claims": 0,
-  "run_emitted": "",
-  "run_witnessed": "",
-  "subsystem": "epistemics",
-  "test_files": [],
-  "test_only_reader": "",
-  "yaml_mentions": []
- },
- {
-  "claim_predicate_readers": [],
-  "class": "claim",
-  "earn_sites": [],
-  "emitted_never_folded": "",
-  "emitter_sites": [
    "engine/season/loop/witness.py:444 [Claim|game] _found_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
@@ -16362,12 +16310,17 @@
    "engine/season/harness/aperture.py:1249 seed_row [RETURN]",
    "engine/season/harness/aperture.py:1270 pooled_report [ASSIGN]",
    "engine/season/harness/aperture.py:1249 seed_row [RETURN]",
+   "engine/season/harness/aperture.py:434 wrong_kind [READ:iterate] (via WRONG_KIND_CLASSES)",
+   "engine/season/harness/aperture.py:1147 pool_worlds [READ:iterate] (via WRONG_KIND_CLASSES)",
    "engine/season/harness/aperture.py:1177 _wrong_kind_blocks [ASSIGN]",
    "engine/season/harness/aperture.py:1185 _wrong_kind_blocks [ASSIGN]",
    "engine/season/harness/aperture.py:415 wrong_kind [ASSIGN]",
    "engine/season/harness/aperture.py:418 wrong_kind [ASSIGN]",
+   "engine/season/harness/aperture.py:1189 _wrong_kind_blocks [READ:iterate] (via WRONG_KIND_CLASSES)",
    "engine/season/harness/exercises.py:282 resolve [READ:compare]",
    "engine/season/harness/register.py:263 rule_G12 [OTHER]",
+   "engine/season/harness/register.py:208 rule_R1 [RETURN] (via GRADES)",
+   "engine/season/harness/register.py:209 rule_R1 [READ:compare] (via GRADES)",
    "engine/season/harness/register.py:237 rule_R3 [READ:compare]",
    "engine/season/harness/register.py:244 rule_G6 [READ:compare]",
    "engine/season/harness/register.py:396 counts [READ:compare]",
@@ -16474,6 +16427,7 @@
    "engine/season/loop/effects_combat.py:995 _eff_tend [EARN:Subject]",
    "engine/season/loop/effects_combat.py:873 _eff_march [EARN:Subject]",
    "engine/season/loop/effects_combat.py:874 _eff_march [EARN:Subject]",
+   "engine/season/loop/effects_founding.py:229 _eff_build [READ:compare] (via SITE_KINDS)",
    "engine/season/loop/matter.py:174 _write_body [ARG:write]",
    "engine/season/loop/matter.py:644 matter [ARG:get]",
    "engine/season/loop/matter.py:176 _write_body [ARG:write]",
@@ -16483,7 +16437,9 @@
    "engine/season/loop/matter.py:1005 matter [ARG:write]",
    "engine/season/loop/matter.py:1004 matter [ARG:setattr]",
    "engine/season/loop/predicates.py:323 office_described_by [ARG:get]",
+   "engine/season/queries/person_q.py:3507 explain [READ:compare] (via VALUE_KINDS)",
    "engine/season/queries/person_q.py:3509 explain [READ:compare]",
+   "engine/season/queries/person_q.py:3508 explain [ARG:ValueError] (via VALUE_KINDS)",
    "engine/season/queries/person_q.py:3526 explain [READ:compare]",
    "engine/season/queries/person_q.py:3527 explain [ASSIGN]",
    "engine/season/queries/world_q.py:5718 wounded_with [READ:compare] (via BODY_STEM)",
@@ -16514,6 +16470,7 @@
    "engine/season/harness/arc.py:137 <module> [ARG:frozenset]",
    "engine/season/harness/carin.py:35 build_world [ARG:Site]",
    "engine/season/harness/corpus_run.py:435 _seat_office [ARG:get]",
+   "engine/season/harness/corpus_run.py:335 _check_world [READ:compare] (via SITE_KINDS)",
    "engine/season/harness/probes.py:1082 p32 [ARG:sorted]",
    "engine/season/harness/probes.py:2885 p42 [ARG:sorted]",
    "engine/season/harness/soak.py:214 _person_row [RETURN]",
@@ -16528,6 +16485,7 @@
    "engine/season/boot/realm.py:2137 build_realm [ARG:get] <boot>",
    "engine/season/boot/realm.py:1182 goals_missing [READ:compare] <boot>",
    "engine/season/data/arrangements.py:72 <module> [ARG:frozenset] <derive>",
+   "engine/season/data/arrangements.py:404 _load_arrangement [READ:compare] (via _DISPOSAL_REACH_FORMS) <loader>",
    "engine/season/data/goals.py:320 org_faction [READ:compare] <loader>",
    "engine/season/data/goals.py:353 _ancestors [READ:compare] <loader>",
    "engine/season/data/goals.py:358 _ancestors [ARG:get] <loader>",
@@ -16536,12 +16494,15 @@
    "engine/season/data/goals.py:325 org_faction [ARG:get] <loader>",
    "engine/season/data/goals.py:359 _ancestors [ARG:add] <loader>",
    "engine/season/data/goals.py:354 _ancestors [ARG:org_faction] <loader>",
-   "engine/season/data/goals.py:359 _ancestors [ARG:add] <loader>"
+   "engine/season/data/goals.py:359 _ancestors [ARG:add] <loader>",
+   "engine/season/data/rosters.py:2827 _load_endings [ASSIGN] (via SITE_KINDS) <loader>",
+   "engine/season/queries/world_q.py:2425 <module> [READ:compare] (via SITE_KINDS) <derive>",
+   "engine/season/queries/world_q.py:2427 <module> [ARG:sorted] (via SITE_KINDS) <derive>"
   ],
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 1,
-  "n_readers": 26,
+  "n_readers": 29,
   "n_test_files": 56,
   "n_yaml_mentions": 0,
   "never_in_run": "",
@@ -16556,6 +16517,7 @@
    "engine/season/loop/effects_combat.py:995 _eff_tend [EARN:Subject]",
    "engine/season/loop/effects_combat.py:873 _eff_march [EARN:Subject]",
    "engine/season/loop/effects_combat.py:874 _eff_march [EARN:Subject]",
+   "engine/season/loop/effects_founding.py:229 _eff_build [READ:compare] (via SITE_KINDS)",
    "engine/season/loop/matter.py:174 _write_body [ARG:write]",
    "engine/season/loop/matter.py:644 matter [ARG:get]",
    "engine/season/loop/matter.py:176 _write_body [ARG:write]",
@@ -16565,7 +16527,9 @@
    "engine/season/loop/matter.py:1005 matter [ARG:write]",
    "engine/season/loop/matter.py:1004 matter [ARG:setattr]",
    "engine/season/loop/predicates.py:323 office_described_by [ARG:get]",
+   "engine/season/queries/person_q.py:3507 explain [READ:compare] (via VALUE_KINDS)",
    "engine/season/queries/person_q.py:3509 explain [READ:compare]",
+   "engine/season/queries/person_q.py:3508 explain [ARG:ValueError] (via VALUE_KINDS)",
    "engine/season/queries/person_q.py:3526 explain [READ:compare]",
    "engine/season/queries/person_q.py:3527 explain [ASSIGN]",
    "engine/season/queries/world_q.py:5718 wounded_with [READ:compare] (via BODY_STEM)",
@@ -16894,6 +16858,8 @@
    "engine/season/loop/resolve.py:1824 resolve [READ:compare]",
    "engine/season/loop/resolve.py:1844 resolve [ARG:write]",
    "engine/season/loop/resolve.py:1845 resolve [ARG:write]",
+   "engine/season/loop/witness.py:269 _told_value [READ:compare] (via QUANTITY_STEMS)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
    "engine/season/queries/world_q.py:6531 WorldReader.look [READ:compare]",
    "engine/season/queries/world_q.py:6602 WorldReader.read [READ:compare]"
   ],
@@ -16921,12 +16887,17 @@
   "kind": "condition",
   "loader_derive_refs": [
    "engine/season/boot/realm.py:1664 build_realm [ARG:Site] <boot>",
-   "engine/season/data/requires.py:859 <module> [ARG:frozenset] <derive>"
+   "engine/season/data/requires.py:859 <module> [ARG:frozenset] <derive>",
+   "engine/season/data/rosters.py:1757 <module> [ARG:_load_finding_terms] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:2321 <module> [ARG:_check_ledger_ranges] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:1640 _quantity_stems [RETURN] (via CELL_STEMS) <loader>",
+   "engine/season/data/verbs.py:837 _build_looks [READ:compare] (via LOOK_READS) <loader>",
+   "engine/season/data/verbs.py:838 _build_looks [ARG:sorted] (via LOOK_READS) <loader>"
   ],
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 1,
-  "n_readers": 17,
+  "n_readers": 19,
   "n_test_files": 34,
   "n_yaml_mentions": 0,
   "never_in_run": "",
@@ -16947,6 +16918,8 @@
    "engine/season/loop/resolve.py:1824 resolve [READ:compare]",
    "engine/season/loop/resolve.py:1844 resolve [ARG:write]",
    "engine/season/loop/resolve.py:1845 resolve [ARG:write]",
+   "engine/season/loop/witness.py:269 _told_value [READ:compare] (via QUANTITY_STEMS)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
    "engine/season/queries/world_q.py:6531 WorldReader.look [READ:compare]",
    "engine/season/queries/world_q.py:6602 WorldReader.read [READ:compare]"
   ],
@@ -16992,6 +16965,82 @@
    "tests/valoria/test_army_verbs.py",
    "tests/valoria/test_mass_battle_matchups.py",
    "tests/valoria/test_season_invariant_sweep.py"
+  ],
+  "test_only_reader": "",
+  "yaml_mentions": []
+ },
+ {
+  "claim_predicate_readers": [
+   "engine/season/loop/witness.py:1125 witness [ARG:H] (via f-string)",
+   "engine/season/loop/witness.py:1125 witness [ARG:H]",
+   "engine/season/queries/world_q.py:6550 WorldReader.look [READ:compare]"
+  ],
+  "class": "claim",
+  "earn_sites": [],
+  "emitted_never_folded": "",
+  "emitter_sites": [
+   "engine/season/loop/witness.py:1125 [Claim|game] witness steps=WITNESS/SEASON_END",
+   "engine/season/queries/world_q.py:6553 [Observation|game] WorldReader.look steps=-"
+  ],
+  "emitter_unreachable": "",
+  "fanned_to_witness": "n/a",
+  "field_read_never_written": "",
+  "field_written_never_read": "",
+  "fold_fields": [
+   "Person.ledger"
+  ],
+  "fold_sites": [
+   "engine/season/loop/witness.py:1125 [Claim|game] witness steps=WITNESS/SEASON_END"
+  ],
+  "folded_never_emitted": "",
+  "generic_reader_refs": 0,
+  "harness_only_emitter": "",
+  "harness_reader_sites": [],
+  "kind": "content:*",
+  "loader_derive_refs": [
+   "engine/season/data/rosters.py:709 <module> [ARG:roster_map] <derive>",
+   "engine/season/data/rosters.py:1757 <module> [ARG:_load_finding_terms] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:2321 <module> [ARG:_check_ledger_ranges] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:837 _build_looks [READ:compare] (via LOOK_READS) <loader>",
+   "engine/season/data/verbs.py:838 _build_looks [ARG:sorted] (via LOOK_READS) <loader>"
+  ],
+  "log_only": "",
+  "log_only_unread": "",
+  "n_emitters": 2,
+  "n_readers": 3,
+  "n_test_files": 15,
+  "n_yaml_mentions": 0,
+  "never_in_run": "",
+  "read_never_emitted": "",
+  "reader_sites": [
+   "engine/season/loop/witness.py:1125 witness [ARG:H] (via f-string)",
+   "engine/season/loop/witness.py:1125 witness [ARG:H]",
+   "engine/season/queries/world_q.py:6550 WorldReader.look [READ:compare]"
+  ],
+  "roster_provenance": [
+   "Claim",
+   "Observation"
+  ],
+  "run_claims": 1095,
+  "run_emitted": "",
+  "run_witnessed": "",
+  "subsystem": "epistemics",
+  "test_files": [
+   "engine/season/tests/test_arcs_possession_found.py",
+   "engine/season/tests/test_b11a_duel_reach.py",
+   "engine/season/tests/test_cr87_violence_contexts.py",
+   "engine/season/tests/test_dispatch_sends.py",
+   "engine/season/tests/test_fi_evidence_interface.py",
+   "engine/season/tests/test_in10a_oblige_formable.py",
+   "engine/season/tests/test_in12_conceal.py",
+   "engine/season/tests/test_in61_succession.py",
+   "engine/season/tests/test_migrate_capacity.py",
+   "engine/season/tests/test_playable_inquiry.py",
+   "engine/season/tests/test_sc_hearing_evidence.py",
+   "engine/season/tests/test_season_shape.py",
+   "engine/season/tests/test_shortest_case.py",
+   "engine/season/tests/test_vb_d_orders.py",
+   "engine/season/tests/test_works_founding.py"
   ],
   "test_only_reader": "",
   "yaml_mentions": []
@@ -17067,6 +17116,7 @@
    "engine/season/loop/witness.py:931 witness [ASSIGN] (via f-string)",
    "engine/season/loop/witness.py:931 witness [ASSIGN]",
    "engine/season/loop/witness.py:352 _ended_entities [READ:compare]",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
    "engine/season/queries/world_q.py:6574 WorldReader.read [READ:compare]",
    "engine/season/state/carriers.py:1409 matrix_rows_without_a_field [READ:compare]"
   ],
@@ -17075,7 +17125,6 @@
   "emitted_never_folded": "",
   "emitter_sites": [
    "engine/season/harness/scenarios.py:260 [Claim|harness] hear steps=-",
-   "engine/season/loop/witness.py:1125 [Claim|game] witness steps=WITNESS/SEASON_END",
    "engine/season/loop/witness.py:936 [Claim|game] witness steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
@@ -17086,7 +17135,6 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:1125 [Claim|game] witness steps=WITNESS/SEASON_END",
    "engine/season/loop/witness.py:936 [Claim|game] witness steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
@@ -17117,13 +17165,14 @@
    "engine/season/data/requires.py:859 <module> [ARG:frozenset] <derive>",
    "engine/season/data/requires.py:310 Existence.check [ARG:_observe] (via f-string) <loader>",
    "engine/season/data/requires.py:310 Existence.check [ARG:_observe] <loader>",
+   "engine/season/data/verbs.py:1640 _quantity_stems [RETURN] (via CELL_STEMS) <loader>",
    "engine/season/data/verbs.py:2307 _check_ledger_ranges [READ:startswith] <loader>",
    "engine/season/data/verbs.py:2307 _check_ledger_ranges [ARG:len] <loader>"
   ],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 3,
-  "n_readers": 11,
+  "n_emitters": 2,
+  "n_readers": 12,
   "n_test_files": 31,
   "n_yaml_mentions": 0,
   "never_in_run": "",
@@ -17138,6 +17187,7 @@
    "engine/season/loop/witness.py:931 witness [ASSIGN] (via f-string)",
    "engine/season/loop/witness.py:931 witness [ASSIGN]",
    "engine/season/loop/witness.py:352 _ended_entities [READ:compare]",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
    "engine/season/queries/world_q.py:6574 WorldReader.read [READ:compare]",
    "engine/season/state/carriers.py:1409 matrix_rows_without_a_field [READ:compare]"
   ],
@@ -17185,7 +17235,20 @@
   "yaml_mentions": []
  },
  {
-  "claim_predicate_readers": [],
+  "claim_predicate_readers": [
+   "engine/season/loop/census.py:89 census [ARG:write] (via stem exists:*)",
+   "engine/season/loop/census.py:91 census [ARG:write] (via stem exists:*)",
+   "engine/season/loop/matter.py:420 _die [ARG:write] (via stem exists:*)",
+   "engine/season/loop/matter.py:421 _die [ARG:write] (via stem exists:*)",
+   "engine/season/loop/witness.py:828 witness [ASSIGN] (via f-string) (via stem exists:*)",
+   "engine/season/loop/witness.py:828 witness [ASSIGN] (via stem exists:*)",
+   "engine/season/loop/witness.py:931 witness [ASSIGN] (via f-string) (via stem exists:*)",
+   "engine/season/loop/witness.py:931 witness [ASSIGN] (via stem exists:*)",
+   "engine/season/loop/witness.py:352 _ended_entities [READ:compare] (via stem exists:*)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS) (via stem exists:*)",
+   "engine/season/queries/world_q.py:6574 WorldReader.read [READ:compare] (via stem exists:*)",
+   "engine/season/state/carriers.py:1409 matrix_rows_without_a_field [READ:compare] (via stem exists:*)"
+  ],
   "class": "claim",
   "earn_sites": [],
   "emitted_never_folded": "",
@@ -17195,7 +17258,7 @@
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
   "field_read_never_written": "",
-  "field_written_never_read": "Y",
+  "field_written_never_read": "",
   "fold_fields": [
    "Person.ledger"
   ],
@@ -17211,12 +17274,25 @@
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 1,
-  "n_readers": 0,
+  "n_readers": 12,
   "n_test_files": 28,
   "n_yaml_mentions": 0,
   "never_in_run": "",
   "read_never_emitted": "",
-  "reader_sites": [],
+  "reader_sites": [
+   "engine/season/loop/census.py:89 census [ARG:write] (via stem exists:*)",
+   "engine/season/loop/census.py:91 census [ARG:write] (via stem exists:*)",
+   "engine/season/loop/matter.py:420 _die [ARG:write] (via stem exists:*)",
+   "engine/season/loop/matter.py:421 _die [ARG:write] (via stem exists:*)",
+   "engine/season/loop/witness.py:828 witness [ASSIGN] (via f-string) (via stem exists:*)",
+   "engine/season/loop/witness.py:828 witness [ASSIGN] (via stem exists:*)",
+   "engine/season/loop/witness.py:931 witness [ASSIGN] (via f-string) (via stem exists:*)",
+   "engine/season/loop/witness.py:931 witness [ASSIGN] (via stem exists:*)",
+   "engine/season/loop/witness.py:352 _ended_entities [READ:compare] (via stem exists:*)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS) (via stem exists:*)",
+   "engine/season/queries/world_q.py:6574 WorldReader.read [READ:compare] (via stem exists:*)",
+   "engine/season/state/carriers.py:1409 matrix_rows_without_a_field [READ:compare] (via stem exists:*)"
+  ],
   "roster_provenance": [
    "Claim"
   ],
@@ -17254,7 +17330,7 @@
    "engine/season/tests/test_vres_task_and_prize.py",
    "engine/season/tests/test_wants_end.py"
   ],
-  "test_only_reader": "Y",
+  "test_only_reader": "",
   "yaml_mentions": []
  },
  {
@@ -17584,7 +17660,10 @@
   "yaml_mentions": []
  },
  {
-  "claim_predicate_readers": [],
+  "claim_predicate_readers": [
+   "engine/season/queries/person_q.py:2830 agreement [ARG:_pair] (via PERSON_PREDICATES)",
+   "engine/season/queries/person_q.py:3002 dissents [READ:compare] (via PERSON_PREDICATES)"
+  ],
   "class": "claim",
   "earn_sites": [],
   "emitted_never_folded": "",
@@ -17595,22 +17674,24 @@
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
-  "field_read_never_written": "",
+  "field_read_never_written": "Y",
   "field_written_never_read": "",
   "fold_fields": [
    "Person.ledger"
   ],
   "fold_sites": [],
-  "folded_never_emitted": "",
+  "folded_never_emitted": "Y",
   "generic_reader_refs": 0,
   "harness_only_emitter": "Y",
   "harness_reader_sites": [
    "engine/season/harness/exercises.py:268 resolve [ARG:get]",
    "engine/season/harness/register.py:215 rule_R2 [ARG:get]",
    "engine/season/harness/register.py:389 counts [ARG:get]",
+   "engine/season/harness/register.py:194 rule_R0 [ARG:set] (via FIELDS)",
    "engine/season/harness/register.py:208 rule_R1 [ARG:get]",
    "engine/season/harness/register.py:209 rule_R1 [ARG:get]",
    "engine/season/harness/register.py:264 rule_G12 [ARG:get]",
+   "engine/season/harness/register.py:193 rule_R0 [ARG:set] (via FIELDS)",
    "engine/season/harness/register.py:237 rule_R3 [ARG:get]",
    "engine/season/harness/register.py:244 rule_G6 [ARG:get]",
    "engine/season/harness/register.py:274 rule_G12 [ARG:get]",
@@ -17634,12 +17715,15 @@
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 3,
-  "n_readers": 0,
+  "n_readers": 2,
   "n_test_files": 5,
   "n_yaml_mentions": 0,
   "never_in_run": "",
-  "read_never_emitted": "",
-  "reader_sites": [],
+  "read_never_emitted": "Y",
+  "reader_sites": [
+   "engine/season/queries/person_q.py:2830 agreement [ARG:_pair] (via PERSON_PREDICATES)",
+   "engine/season/queries/person_q.py:3002 dissents [READ:compare] (via PERSON_PREDICATES)"
+  ],
   "roster_provenance": [
    "Claim"
   ],
@@ -17654,11 +17738,15 @@
    "engine/season/tests/test_task_draw.py",
    "tests/valoria/test_combat_lever_sign_safety.py"
   ],
-  "test_only_reader": "Y",
+  "test_only_reader": "",
   "yaml_mentions": []
  },
  {
   "claim_predicate_readers": [
+   "engine/season/decision/options.py:80 own_state_unmet [ARG:sorted] (via OWN_STATE_STEMS)",
+   "engine/season/decision/options.py:87 own_state_unmet [ARG:sorted] (via OWN_STATE_STEMS)",
+   "engine/season/decision/options.py:206 _opening_set [ARG:bool] (via OWN_STATE_STEMS)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
    "engine/season/queries/person_q.py:2033 OwnStateReader.read [READ:compare]",
    "engine/season/queries/world_q.py:6538 WorldReader.look [READ:compare]",
    "engine/season/queries/world_q.py:6652 WorldReader.read [READ:compare]"
@@ -17687,18 +17775,29 @@
   "loader_derive_refs": [
    "engine/season/data/requires.py:802 <module> [ARG:frozenset] <derive>",
    "engine/season/data/requires.py:859 <module> [ARG:frozenset] <derive>",
+   "engine/season/data/rosters.py:1757 <module> [ARG:_load_finding_terms] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:2321 <module> [ARG:_check_ledger_ranges] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:1640 _quantity_stems [RETURN] (via CELL_STEMS) <loader>",
+   "engine/season/data/verbs.py:837 _build_looks [READ:compare] (via LOOK_READS) <loader>",
    "engine/season/data/verbs.py:2146 _asks_subject_held [READ:compare] <loader>",
-   "engine/season/queries/person_q.py:2055 <module> [READ:compare] <derive>"
+   "engine/season/data/verbs.py:838 _build_looks [ARG:sorted] (via LOOK_READS) <loader>",
+   "engine/season/queries/person_q.py:2055 <module> [READ:compare] (via OWN_STATE_STEMS) <derive>",
+   "engine/season/queries/person_q.py:2055 <module> [READ:compare] <derive>",
+   "engine/season/queries/person_q.py:2056 <module> [ARG:sorted] (via OWN_STATE_STEMS) <derive>"
   ],
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 1,
-  "n_readers": 3,
+  "n_readers": 7,
   "n_test_files": 13,
   "n_yaml_mentions": 0,
   "never_in_run": "Y",
   "read_never_emitted": "",
   "reader_sites": [
+   "engine/season/decision/options.py:80 own_state_unmet [ARG:sorted] (via OWN_STATE_STEMS)",
+   "engine/season/decision/options.py:87 own_state_unmet [ARG:sorted] (via OWN_STATE_STEMS)",
+   "engine/season/decision/options.py:206 _opening_set [ARG:bool] (via OWN_STATE_STEMS)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
    "engine/season/queries/person_q.py:2033 OwnStateReader.read [READ:compare]",
    "engine/season/queries/world_q.py:6538 WorldReader.look [READ:compare]",
    "engine/season/queries/world_q.py:6652 WorldReader.read [READ:compare]"
@@ -17730,6 +17829,10 @@
  },
  {
   "claim_predicate_readers": [
+   "engine/season/decision/options.py:80 own_state_unmet [ARG:sorted] (via OWN_STATE_STEMS)",
+   "engine/season/decision/options.py:87 own_state_unmet [ARG:sorted] (via OWN_STATE_STEMS)",
+   "engine/season/decision/options.py:206 _opening_set [ARG:bool] (via OWN_STATE_STEMS)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
    "engine/season/queries/person_q.py:2033 OwnStateReader.read [READ:compare]",
    "engine/season/queries/world_q.py:6538 WorldReader.look [READ:compare]",
    "engine/season/queries/world_q.py:6652 WorldReader.read [READ:compare]"
@@ -17758,18 +17861,29 @@
   "loader_derive_refs": [
    "engine/season/data/requires.py:802 <module> [ARG:frozenset] <derive>",
    "engine/season/data/requires.py:859 <module> [ARG:frozenset] <derive>",
+   "engine/season/data/rosters.py:1757 <module> [ARG:_load_finding_terms] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:2321 <module> [ARG:_check_ledger_ranges] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:1640 _quantity_stems [RETURN] (via CELL_STEMS) <loader>",
+   "engine/season/data/verbs.py:837 _build_looks [READ:compare] (via LOOK_READS) <loader>",
    "engine/season/data/verbs.py:2146 _asks_subject_held [READ:compare] <loader>",
-   "engine/season/queries/person_q.py:2055 <module> [READ:compare] <derive>"
+   "engine/season/data/verbs.py:838 _build_looks [ARG:sorted] (via LOOK_READS) <loader>",
+   "engine/season/queries/person_q.py:2055 <module> [READ:compare] (via OWN_STATE_STEMS) <derive>",
+   "engine/season/queries/person_q.py:2055 <module> [READ:compare] <derive>",
+   "engine/season/queries/person_q.py:2056 <module> [ARG:sorted] (via OWN_STATE_STEMS) <derive>"
   ],
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 1,
-  "n_readers": 3,
+  "n_readers": 7,
   "n_test_files": 8,
   "n_yaml_mentions": 0,
   "never_in_run": "",
   "read_never_emitted": "",
   "reader_sites": [
+   "engine/season/decision/options.py:80 own_state_unmet [ARG:sorted] (via OWN_STATE_STEMS)",
+   "engine/season/decision/options.py:87 own_state_unmet [ARG:sorted] (via OWN_STATE_STEMS)",
+   "engine/season/decision/options.py:206 _opening_set [ARG:bool] (via OWN_STATE_STEMS)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
    "engine/season/queries/person_q.py:2033 OwnStateReader.read [READ:compare]",
    "engine/season/queries/world_q.py:6538 WorldReader.look [READ:compare]",
    "engine/season/queries/world_q.py:6652 WorldReader.read [READ:compare]"
@@ -17822,8 +17936,12 @@
   ],
   "kind": "holds",
   "loader_derive_refs": [
+   "engine/season/data/rosters.py:1757 <module> [ARG:_load_finding_terms] (via LOOK_READS) <derive>",
    "engine/season/data/rosters.py:2846 _load_endings [ARG:get] <loader>",
-   "engine/season/data/rosters.py:869 _load_lifepaths [ARG:get] <loader>"
+   "engine/season/data/rosters.py:869 _load_lifepaths [ARG:get] <loader>",
+   "engine/season/data/verbs.py:2321 <module> [ARG:_check_ledger_ranges] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:837 _build_looks [READ:compare] (via LOOK_READS) <loader>",
+   "engine/season/data/verbs.py:838 _build_looks [ARG:sorted] (via LOOK_READS) <loader>"
   ],
   "log_only": "",
   "log_only_unread": "",
@@ -18143,7 +18261,10 @@
   "yaml_mentions": []
  },
  {
-  "claim_predicate_readers": [],
+  "claim_predicate_readers": [
+   "engine/season/loop/witness.py:1023 witness [READ:compare] (via WORLD_ONLY_STEMS)",
+   "engine/season/queries/person_q.py:1885 LedgerReader.read [READ:compare] (via WORLD_ONLY_STEMS)"
+  ],
   "class": "claim",
   "earn_sites": [],
   "emitted_never_folded": "",
@@ -18153,7 +18274,7 @@
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
   "field_read_never_written": "",
-  "field_written_never_read": "Y",
+  "field_written_never_read": "",
   "fold_fields": [
    "Event.observed -> (witness W-B deposit) Person.ledger"
   ],
@@ -18161,7 +18282,9 @@
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
   "harness_only_emitter": "",
-  "harness_reader_sites": [],
+  "harness_reader_sites": [
+   "engine/season/harness/decision_spread.py:722 refusal_class [READ:compare] (via WORLD_ONLY_STEMS)"
+  ],
   "kind": "precedence",
   "loader_derive_refs": [
    "engine/season/data/requires.py:907 <module> [ARG:frozenset] (via PRECEDENCE_STEM) <derive>"
@@ -18169,12 +18292,15 @@
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 1,
-  "n_readers": 0,
+  "n_readers": 2,
   "n_test_files": 1,
   "n_yaml_mentions": 0,
   "never_in_run": "Y",
   "read_never_emitted": "",
-  "reader_sites": [],
+  "reader_sites": [
+   "engine/season/loop/witness.py:1023 witness [READ:compare] (via WORLD_ONLY_STEMS)",
+   "engine/season/queries/person_q.py:1885 LedgerReader.read [READ:compare] (via WORLD_ONLY_STEMS)"
+  ],
   "roster_provenance": [
    "Observation"
   ],
@@ -18185,7 +18311,7 @@
   "test_files": [
    "engine/season/tests/test_rival_precedence.py"
   ],
-  "test_only_reader": "Y",
+  "test_only_reader": "",
   "yaml_mentions": []
  },
  {
@@ -18300,7 +18426,11 @@
   "yaml_mentions": []
  },
  {
-  "claim_predicate_readers": [],
+  "claim_predicate_readers": [
+   "engine/season/queries/person_q.py:1952 _firsthand_self [READ:iterate] (via _SELF_STEMS)",
+   "engine/season/queries/person_q.py:1980 knows_self [READ:iterate] (via _SELF_STEMS)",
+   "engine/season/queries/person_q.py:2164 said_of [READ:startswith] (via _SELF_STEMS)"
+  ],
   "class": "claim",
   "earn_sites": [],
   "emitted_never_folded": "",
@@ -18310,7 +18440,7 @@
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
   "field_read_never_written": "",
-  "field_written_never_read": "Y",
+  "field_written_never_read": "",
   "fold_fields": [
    "Person.ledger"
   ],
@@ -18338,12 +18468,16 @@
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 1,
-  "n_readers": 0,
+  "n_readers": 3,
   "n_test_files": 1,
   "n_yaml_mentions": 0,
   "never_in_run": "",
   "read_never_emitted": "",
-  "reader_sites": [],
+  "reader_sites": [
+   "engine/season/queries/person_q.py:1952 _firsthand_self [READ:iterate] (via _SELF_STEMS)",
+   "engine/season/queries/person_q.py:1980 knows_self [READ:iterate] (via _SELF_STEMS)",
+   "engine/season/queries/person_q.py:2164 said_of [READ:startswith] (via _SELF_STEMS)"
+  ],
   "roster_provenance": [
    "Claim"
   ],
@@ -18354,7 +18488,7 @@
   "test_files": [
    "engine/season/tests/test_rem30_character_sheet.py"
   ],
-  "test_only_reader": "Y",
+  "test_only_reader": "",
   "yaml_mentions": []
  },
  {
@@ -18425,8 +18559,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18436,8 +18569,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18447,7 +18579,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18471,8 +18603,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18482,8 +18613,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18493,7 +18623,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18517,8 +18647,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18528,8 +18657,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18539,7 +18667,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18563,8 +18691,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18574,8 +18701,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18585,7 +18711,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18609,8 +18735,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18620,8 +18745,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18631,7 +18755,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18701,8 +18825,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18712,8 +18835,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18723,7 +18845,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18747,8 +18869,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18758,8 +18879,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18769,7 +18889,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18793,8 +18913,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18804,8 +18923,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18815,7 +18933,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 1,
   "n_yaml_mentions": 0,
@@ -18841,8 +18959,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18852,8 +18969,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18863,7 +18979,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18887,8 +19003,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18898,8 +19013,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18909,7 +19023,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18933,8 +19047,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18944,8 +19057,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -18955,7 +19067,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -18979,8 +19091,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "n/a",
@@ -18990,8 +19101,7 @@
    "Person.ledger"
   ],
   "fold_sites": [
-   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END",
-   "engine/season/loop/witness.py:541 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
+   "engine/season/loop/witness.py:535 [Claim|game] _sitting_claims steps=WITNESS/SEASON_END"
   ],
   "folded_never_emitted": "",
   "generic_reader_refs": 0,
@@ -19001,7 +19111,7 @@
   "loader_derive_refs": [],
   "log_only": "",
   "log_only_unread": "",
-  "n_emitters": 2,
+  "n_emitters": 1,
   "n_readers": 0,
   "n_test_files": 0,
   "n_yaml_mentions": 0,
@@ -19021,7 +19131,10 @@
  },
  {
   "claim_predicate_readers": [
-   "engine/season/queries/person_q.py:1965 skill_shown_observed [ARG:Observation] (via SKILL_SHOWN_STEM)"
+   "engine/season/queries/person_q.py:1965 skill_shown_observed [ARG:Observation] (via SKILL_SHOWN_STEM)",
+   "engine/season/queries/person_q.py:1952 _firsthand_self [READ:iterate] (via _SELF_STEMS)",
+   "engine/season/queries/person_q.py:1980 knows_self [READ:iterate] (via _SELF_STEMS)",
+   "engine/season/queries/person_q.py:2164 said_of [READ:startswith] (via _SELF_STEMS)"
   ],
   "class": "claim",
   "earn_sites": [],
@@ -19046,13 +19159,16 @@
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 1,
-  "n_readers": 1,
+  "n_readers": 4,
   "n_test_files": 1,
   "n_yaml_mentions": 0,
   "never_in_run": "Y",
   "read_never_emitted": "",
   "reader_sites": [
-   "engine/season/queries/person_q.py:1965 skill_shown_observed [ARG:Observation] (via SKILL_SHOWN_STEM)"
+   "engine/season/queries/person_q.py:1965 skill_shown_observed [ARG:Observation] (via SKILL_SHOWN_STEM)",
+   "engine/season/queries/person_q.py:1952 _firsthand_self [READ:iterate] (via _SELF_STEMS)",
+   "engine/season/queries/person_q.py:1980 knows_self [READ:iterate] (via _SELF_STEMS)",
+   "engine/season/queries/person_q.py:2164 said_of [READ:startswith] (via _SELF_STEMS)"
   ],
   "roster_provenance": [
    "Observation"
@@ -19082,6 +19198,10 @@
    "engine/season/loop/resolve.py:167 rival_key [ASSIGN]",
    "engine/season/loop/resolve.py:130 _stores_debit [READ:compare]",
    "engine/season/loop/resolve.py:195 _rival_groups [READ:compare]",
+   "engine/season/loop/witness.py:269 _told_value [READ:compare] (via QUANTITY_STEMS)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
+   "engine/season/queries/person_q.py:3507 explain [READ:compare] (via VALUE_KINDS)",
+   "engine/season/queries/person_q.py:3508 explain [ARG:ValueError] (via VALUE_KINDS)",
    "engine/season/queries/person_q.py:3527 explain [ASSIGN]",
    "engine/season/queries/world_q.py:6534 WorldReader.look [READ:compare]",
    "engine/season/queries/world_q.py:6599 WorldReader.read [READ:compare]",
@@ -19109,10 +19229,14 @@
    "engine/season/harness/aperture.py:194 read_label [READ:compare]",
    "engine/season/harness/arc.py:134 <module> [ARG:frozenset]",
    "engine/season/harness/chronicle.py:408 _projection [RETURN]",
+   "engine/season/harness/chronicle.py:451 moved_by_persons [READ:iterate] (via COMPONENTS)",
    "engine/season/harness/corpus_run.py:321 _check_world [READ:compare]",
    "engine/season/harness/corpus_run.py:647 build_at [READ:compare]",
    "engine/season/harness/corpus_run.py:322 _check_world [ASSIGN]",
+   "engine/season/harness/corpus_run.py:313 _check_world [ARG:set] (via WORLD_KEYS)",
    "engine/season/harness/corpus_run.py:648 build_at [ARG:dict]",
+   "engine/season/harness/corpus_run.py:312 _check_world [ARG:list] (via WORLD_KEYS)",
+   "engine/season/harness/corpus_run.py:315 _check_world [ARG:list] (via WORLD_KEYS)",
    "engine/season/harness/populated.py:100 settlement_motion [READ:compare]",
    "engine/season/harness/probes.py:1616 f16 [ARG:write]",
    "engine/season/harness/probes.py:1619 f16 [ARG:write]",
@@ -19125,17 +19249,22 @@
    "engine/season/boot/realm.py:1571 build_realm [ARG:get] <boot>",
    "engine/season/boot/realm.py:1572 build_realm [ARG:dict] <boot>",
    "engine/season/data/requires.py:859 <module> [ARG:frozenset] <derive>",
+   "engine/season/data/rosters.py:1757 <module> [ARG:_load_finding_terms] (via LOOK_READS) <derive>",
    "engine/season/data/rosters.py:2190 <module> [OTHER] <derive>",
    "engine/season/data/rosters.py:2190 <module> [READ:compare] <derive>",
    "engine/season/data/rosters.py:2191 <module> [OTHER] <derive>",
    "engine/season/data/rosters.py:2191 <module> [ARG:isinstance] <derive>",
    "engine/season/data/rosters.py:2193 <module> [READ:iterate] <derive>",
+   "engine/season/data/verbs.py:2321 <module> [ARG:_check_ledger_ranges] (via LOOK_READS) <derive>",
+   "engine/season/data/verbs.py:1640 _quantity_stems [RETURN] (via CELL_STEMS) <loader>",
+   "engine/season/data/verbs.py:837 _build_looks [READ:compare] (via LOOK_READS) <loader>",
+   "engine/season/data/verbs.py:838 _build_looks [ARG:sorted] (via LOOK_READS) <loader>",
    "engine/season/state/carriers.py:1358 <module> [ASSIGN] <derive>"
   ],
   "log_only": "",
   "log_only_unread": "",
   "n_emitters": 2,
-  "n_readers": 17,
+  "n_readers": 21,
   "n_test_files": 29,
   "n_yaml_mentions": 0,
   "never_in_run": "",
@@ -19154,6 +19283,10 @@
    "engine/season/loop/resolve.py:167 rival_key [ASSIGN]",
    "engine/season/loop/resolve.py:130 _stores_debit [READ:compare]",
    "engine/season/loop/resolve.py:195 _rival_groups [READ:compare]",
+   "engine/season/loop/witness.py:269 _told_value [READ:compare] (via QUANTITY_STEMS)",
+   "engine/season/queries/person_q.py:2257 is_cell [READ:compare] (via CELL_STEMS)",
+   "engine/season/queries/person_q.py:3507 explain [READ:compare] (via VALUE_KINDS)",
+   "engine/season/queries/person_q.py:3508 explain [ARG:ValueError] (via VALUE_KINDS)",
    "engine/season/queries/person_q.py:3527 explain [ASSIGN]",
    "engine/season/queries/world_q.py:6534 WorldReader.look [READ:compare]",
    "engine/season/queries/world_q.py:6599 WorldReader.read [READ:compare]",
@@ -19196,112 +19329,6 @@
    "engine/season/tests/test_u1_capability_surface.py",
    "engine/season/tests/test_u7_remit.py",
    "engine/season/tests/test_vres_task_and_prize.py"
-  ],
-  "test_only_reader": "",
-  "yaml_mentions": []
- },
- {
-  "claim_predicate_readers": [
-   "engine/season/epistemic.py:312 holds_trail [ARG:getattr]",
-   "engine/season/loop/witness.py:289 _told_pairing [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:442 _found_claims [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:896 witness [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:441 _found_claims [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:1078 witness [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:703 witness [ARG:frozenset] (via HAND_TERM)",
-   "engine/season/queries/person_q.py:539 _named_hand [ARG:getattr]",
-   "engine/season/queries/person_q.py:972 room_as_held [ARG:getattr]",
-   "engine/season/queries/person_q.py:3490 names_a_doer [ARG:getattr]",
-   "engine/season/queries/person_q.py:1147 heritage_regard [ARG:getattr]",
-   "engine/season/queries/person_q.py:481 _seen_index [ARG:getattr]",
-   "engine/season/queries/person_q.py:1028 has_seen [ARG:getattr]",
-   "engine/season/queries/person_q.py:3139 rank [ARG:getattr]",
-   "engine/season/queries/person_q.py:3491 names_a_doer [ARG:getattr]",
-   "engine/season/queries/person_q.py:558 paired_sighting [ARG:getattr]",
-   "engine/season/queries/person_q.py:434 attackers_of [ARG:getattr]"
-  ],
-  "class": "claim",
-  "earn_sites": [],
-  "emitted_never_folded": "",
-  "emitter_sites": [
-   "engine/season/boot/realm.py:790 [Claim|game] seed_acquaintances steps=BOOT"
-  ],
-  "emitter_unreachable": "",
-  "fanned_to_witness": "n/a",
-  "field_read_never_written": "",
-  "field_written_never_read": "",
-  "fold_fields": [
-   "Person.ledger"
-  ],
-  "fold_sites": [
-   "engine/season/boot/realm.py:790 [Claim|game] seed_acquaintances steps=BOOT"
-  ],
-  "folded_never_emitted": "",
-  "generic_reader_refs": 0,
-  "harness_only_emitter": "",
-  "harness_reader_sites": [
-   "engine/season/harness/corpus_run.py:266 _check_cast [ARG:str]",
-   "engine/season/harness/corpus_run.py:504 build_at [ARG:str]",
-   "engine/season/harness/corpus_run.py:1094 run_case [ARG:str]",
-   "engine/season/harness/corpus_run.py:568 build_at [ARG:Forbidden]",
-   "engine/season/harness/corpus_run.py:218 _referent [ARG:str]",
-   "engine/season/harness/corpus_run.py:259 _check_cast [ARG:get]",
-   "engine/season/harness/corpus_run.py:506 build_at [ARG:generated_attributes]",
-   "engine/season/harness/scenarios.py:466 seen_at_inquiries [ARG:getattr]",
-   "engine/season/harness/storybar.py:737 removal_report [ASSIGN]",
-   "engine/season/harness/storybar.py:753 _print_removal [ASSIGN]",
-   "engine/season/harness/storybar.py:753 _print_removal [ASSIGN]"
-  ],
-  "kind": "who",
-  "loader_derive_refs": [
-   "engine/season/loop/witness.py:388 <module> [ARG:require_member] (via HAND_TERM) <derive>",
-   "engine/season/loop/witness.py:389 <module> [ARG:require_member] (via HAND_TERM) <derive>"
-  ],
-  "log_only": "",
-  "log_only_unread": "",
-  "n_emitters": 1,
-  "n_readers": 17,
-  "n_test_files": 10,
-  "n_yaml_mentions": 0,
-  "never_in_run": "Y",
-  "read_never_emitted": "",
-  "reader_sites": [
-   "engine/season/epistemic.py:312 holds_trail [ARG:getattr]",
-   "engine/season/loop/witness.py:289 _told_pairing [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:442 _found_claims [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:896 witness [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:441 _found_claims [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:1078 witness [READ:compare] (via HAND_TERM)",
-   "engine/season/loop/witness.py:703 witness [ARG:frozenset] (via HAND_TERM)",
-   "engine/season/queries/person_q.py:539 _named_hand [ARG:getattr]",
-   "engine/season/queries/person_q.py:972 room_as_held [ARG:getattr]",
-   "engine/season/queries/person_q.py:3490 names_a_doer [ARG:getattr]",
-   "engine/season/queries/person_q.py:1147 heritage_regard [ARG:getattr]",
-   "engine/season/queries/person_q.py:481 _seen_index [ARG:getattr]",
-   "engine/season/queries/person_q.py:1028 has_seen [ARG:getattr]",
-   "engine/season/queries/person_q.py:3139 rank [ARG:getattr]",
-   "engine/season/queries/person_q.py:3491 names_a_doer [ARG:getattr]",
-   "engine/season/queries/person_q.py:558 paired_sighting [ARG:getattr]",
-   "engine/season/queries/person_q.py:434 attackers_of [ARG:getattr]"
-  ],
-  "roster_provenance": [
-   "Claim"
-  ],
-  "run_claims": 0,
-  "run_emitted": "",
-  "run_witnessed": "",
-  "subsystem": "epistemics",
-  "test_files": [
-   "engine/season/tests/test_fi01_graded_inquiries.py",
-   "engine/season/tests/test_fi03_trail.py",
-   "engine/season/tests/test_g1b_attribution.py",
-   "engine/season/tests/test_governance_build.py",
-   "engine/season/tests/test_in68_goal_seeding.py",
-   "engine/season/tests/test_season_shape.py",
-   "engine/season/tests/test_u1_capability_surface.py",
-   "engine/season/tests/test_u8_ambitions.py",
-   "engine/season/tests/test_u8_cast_fields.py",
-   "tests/sim/gauge_mb.py"
   ],
   "test_only_reader": "",
   "yaml_mentions": []

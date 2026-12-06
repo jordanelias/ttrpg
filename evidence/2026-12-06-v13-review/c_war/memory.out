@@ -1,0 +1,23 @@
+king wins declare: ['war.declared']
+  march 1 ['march.declared', 'field.lost']
+  march 2 ['march.declared', 'field.won', 'army.arrived']
+  seize ['rung.seized'] holder fac_valorsmark
+  release ['tenure.closed', 'commitment.ended'] at_war False
+  defender p_npc_004: stance->fac_valorsmark -1.0 opinion 0.75 | declare-on-victor score before ([-0.185, -0.0, 0.0, 0.0, 0.0, 0.0], -0.185) after ([-0.185, 2.0, 0.0, 0.0, 0.0, 0.0], 1.815) | war_targets(+heard) ()
+  defender p_npc_013: stance->fac_valorsmark -1.0 opinion 0.184 | declare-on-victor score before ([-0.173, -0.0, 0.0, 0.0, 0.0, 0.0], -0.173) after ([-0.173, 2.0, 0.0, 0.0, 0.0, 0.0], 1.827) | war_targets(+heard) ()
+  defender p_npc_034: stance->fac_valorsmark -1.0 opinion 0.746 | declare-on-victor score before ([-0.152, -0.0, 0.0, 0.0, 0.0, 0.0], -0.152) after ([-0.152, 2.0, 0.0, 0.0, 0.0, 0.0], 1.848) | war_targets(+heard) ()
+  defender p_npc_038: stance->fac_valorsmark -1.0 opinion 0.683 | declare-on-victor score before ([-0.203, -0.0, 0.0, 0.0, 0.0, 0.0], -0.203) after ([-0.203, 2.0, 0.0, 0.0, 0.0, 0.0], 1.797) | war_targets(+heard) ()
+  defender p_npc_039: stance->fac_valorsmark -1.0 opinion 0.265 | declare-on-victor score before ([-0.107, -0.0, 0.0, 0.0, 0.0, 0.0], -0.107) after ([-0.107, 2.0, 0.0, 0.0, 0.0, 0.0], 1.893) | war_targets(+heard) ()
+  defender p_npc_040: stance->fac_valorsmark -1.0 opinion 0.873 | declare-on-victor score before ([-0.147, -0.0, 0.0, 0.0, 0.0, 0.0], -0.147) after ([-0.147, 2.0, 0.0, 0.0, 0.0, 0.0], 1.853) | war_targets(+heard) ()
+  KING: stance->fac_church_of_solmund -1.0 opinion -0.075 | declare score before ([-0.115, -0.0, 0.0, 0.0, 0.0, 0.0], -0.115) after ([-0.115, 2.0, 0.0, 0.0, 0.0, 0.0], 1.885) | war_targets ('fac_church_of_solmund',)
+king loses declare: ['war.declared']
+  march 1 ['march.declared', 'field.lost']
+  march 2 ['march.declared', 'field.lost']
+  release ['tenure.closed', 'commitment.ended'] at_war False
+  defender p_npc_004: stance->fac_valorsmark 0.0 opinion 0.75 | declare-on-victor score before ([-0.185, -0.0, 0.0, 0.0, 0.0, 0.0], -0.185) after ([-0.185, -0.0, 0.0, 0.0, 0.0, 0.0], -0.185) | war_targets(+heard) ()
+  defender p_npc_013: stance->fac_valorsmark 0.0 opinion 0.184 | declare-on-victor score before ([-0.173, -0.0, 0.0, 0.0, 0.0, 0.0], -0.173) after ([-0.173, -0.0, 0.0, 0.0, 0.0, 0.0], -0.173) | war_targets(+heard) ()
+  defender p_npc_034: stance->fac_valorsmark 0.0 opinion 0.746 | declare-on-victor score before ([-0.152, -0.0, 0.0, 0.0, 0.0, 0.0], -0.152) after ([-0.152, -0.0, 0.0, 0.0, 0.0, 0.0], -0.152) | war_targets(+heard) ()
+  defender p_npc_038: stance->fac_valorsmark 0.0 opinion 0.683 | declare-on-victor score before ([-0.203, -0.0, 0.0, 0.0, 0.0, 0.0], -0.203) after ([-0.203, -0.0, 0.0, 0.0, 0.0, 0.0], -0.203) | war_targets(+heard) ()
+  defender p_npc_039: stance->fac_valorsmark 0.0 opinion 0.265 | declare-on-victor score before ([-0.107, -0.0, 0.0, 0.0, 0.0, 0.0], -0.107) after ([-0.107, -0.0, 0.0, 0.0, 0.0, 0.0], -0.107) | war_targets(+heard) ()
+  defender p_npc_040: stance->fac_valorsmark 0.0 opinion 0.873 | declare-on-victor score before ([-0.147, -0.0, 0.0, 0.0, 0.0, 0.0], -0.147) after ([-0.147, -0.0, 0.0, 0.0, 0.0, 0.0], -0.147) | war_targets(+heard) ()
+  KING: stance->fac_church_of_solmund -2.0 opinion -0.075 | declare score before ([-0.115, -0.0, 0.0, 0.0, 0.0, 0.0], -0.115) after ([-0.115, 4.0, 0.0, 0.0, 0.0, 0.0], 3.885) | war_targets ('fac_church_of_solmund',)

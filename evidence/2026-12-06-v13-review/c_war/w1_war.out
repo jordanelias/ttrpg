@@ -1,2 +1,30 @@
 planted: opinion_of -0.075 war_targets ('fac_church_of_solmund',)
 declared ['war.declared'] at_war True
+season 453s
+  KING declare on the Church creed: FORMS 10 persons ['p_npc_020'] best -0.115 terms [-0.115, -0.0, 0.0, 0.0, 0.0, 0.0] rank 1557/1583 top 10.0 (argue fac_valorsmark) rank0 0
+  KING declare (any subject): FORMS 18 persons ['p_npc_020'] best 0.13 terms [-0.115, 0.245, 0.0, 0.0, 0.0, 0.0] rank 1103/1544 top 10.24 (create_record fac_valorsmark) rank0 0
+  anyone declare on a faction creed: FORMS 22 persons ['p_npc_005', 'p_npc_020', 'p_npc_052', 'p_npc_070', 'p_npc_072'] best -0.023 terms [-0.023, -0.0, 0.0, 0.0, 0.0, 0.0] rank 135/159 top 8.157 (create_record p_npc_031) rank0 0
+  KING march on set_s_036 (the war's target): FORMS 10 persons ['p_npc_020'] best -0.114 terms [-0.114, -0.0, 0.0, 0.0, 0.0, 0.0] rank 1543/1583 top 10.0 (argue fac_valorsmark) rank0 0
+  Church declare back on Valorsmark: FORMS 0
+  Church march (any): FORMS 17 persons ['p_npc_004', 'p_npc_038'] best -0.061 terms [-0.178, 0.117, 0.0, 0.0, 0.0, 0.0] rank 103/136 top 8.0 (argue fac_church_of_solmund) rank0 0
+  commit to the WAR (answer the call): FORMS 0
+  covenant on the WAR (invite an ally): FORMS 0
+  release the WAR commit (peace): FORMS 5 persons ['p_npc_020'] best -0.126 terms [-0.126, 0.0, 0.0, 0.0, 0.0, 0.0] rank 1560/1583 top 10.0 (argue fac_valorsmark) rank0 0
+  argue the WAR: FORMS 0
+  Valorsmark requisition: FORMS 74 persons ['p_npc_020', 'p_npc_033', 'p_npc_037'] best 0.06 terms [-0.032, 0.091, 0.0, 0.0, 0.0, 0.0] rank 111/236 top 6.284 (create_record p_npc_020) rank0 0
+  Valorsmark dispatch: FORMS 3 persons ['p_npc_020', 'p_npc_035'] best 0.24 terms [0.074, 0.166, 0.0, 0.0, 0.0, 0.0] rank 66/1583 top 10.0 (argue fac_valorsmark) rank0 0
+  Valorsmark convene: FORMS 70 persons ['p_npc_020'] best 0.059 terms [0.059, 0.0, 0.0, 0.0, 0.0, 0.0] rank 1186/1583 top 10.0 (argue fac_valorsmark) rank0 0
+  Valorsmark retain: FORMS 2 persons ['p_npc_020'] best 0.158 terms [-0.008, 0.166, 0.0, 0.0, 0.0, 0.0] rank 1068/1583 top 10.0 (argue fac_valorsmark) rank0 0
+  Valorsmark recruit: FORMS 0
+  Valorsmark form_unit: FORMS 0
+  Valorsmark assign_troops: FORMS 0
+  Valorsmark marshal: FORMS 0
+  Valorsmark seize: FORMS 0
+  Valorsmark raze: FORMS 32 persons ['p_npc_020', 'p_npc_035', 'p_npc_036'] best 10.0 terms [0.0, 10.0, 0.0, 0.0, 0.0, 0.0] rank 69/1544 top 10.24 (create_record fac_valorsmark) rank0 0
+  Valorsmark surrender: FORMS 0
+  Valorsmark forgive: FORMS 5 persons ['p_npc_033'] best -2.0 terms [0.0, -2.0, 0.0, 0.0, 0.0, 0.0] rank 134/145 top 1.981 (speak fac_valorsmark) rank0 0
+RESOLVED {'oblige': 166, 'raze': 3, 'release': 3, 'argue': 41, 'covenant': 18, 'issue': 2, 'commit': 7}
+RESOLVED on war/target [('p_npc_034', 'argue', 'fac_church_of_solmund'), ('p_npc_034', 'argue', 'fac_church_of_solmund'), ('p_npc_038', 'covenant', 'fac_church_of_solmund'), ('p_npc_038', 'covenant', 'fac_church_of_solmund'), ('p_npc_038', 'covenant', 'fac_church_of_solmund'), ('p_npc_039', 'argue', 'fac_church_of_solmund'), ('p_npc_039', 'argue', 'fac_church_of_solmund'), ('p_npc_040', 'argue', 'fac_church_of_solmund'), ('p_npc_040', 'argue', 'fac_church_of_solmund'), ('p_npc_013', 'argue', 'fac_church_of_solmund'), ('p_npc_013', 'argue', 'fac_church_of_solmund'), ('p_npc_004', 'argue', 'fac_church_of_solmund'), ('p_npc_004', 'argue', 'fac_church_of_solmund'), ('p_npc_020', 'argue', 'fac_valorsmark'), ('p_npc_038', 'covenant', 'fac_church_of_solmund'), ('p_npc_038', 'covenant', 'fac_church_of_solmund'), ('p_npc_038', 'covenant', 'fac_church_of_solmund'), ('p_npc_083', 'argue', 'fac_valorsmark'), ('p_npc_083', 'argue', 'fac_valorsmark'), ('p_npc_037', 'argue', 'fac_valorsmark'), ('p_npc_009', 'argue', 'fac_valorsmark'), ('p_npc_009', 'argue', 'fac_valorsmark'), ('p_npc_038', 'covenant', 'fac_church_of_solmund'), ('p_npc_038', 'covenant', 'fac_church_of_solmund'), ('p_npc_038', 'argue', 'fac_church_of_solmund'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('p_npc_031', 'argue', 'fac_valorsmark'), ('p_npc_031', 'argue', 'fac_valorsmark'), ('p_npc_009', 'issue', 'fac_valorsmark'), ('p_npc_009', 'issue', 'fac_valorsmark'), ('p_npc_020', 'create_record', 'fac_valorsmark'), ('p_npc_020', 'interview', 'fac_valorsmark'), ('p_npc_020', 'pardon', 'fac_valorsmark'), ('p_npc_034', 'create_record', 'fac_church_of_solmund'), ('p_npc_034', 'interview', 'fac_church_of_solmund'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('p_npc_030', 'argue', 'fac_valorsmark'), ('p_npc_030', 'argue', 'fac_valorsmark'), ('p_npc_021', 'utter', 'fac_church_of_solmund'), ('p_npc_038', 'argue', 'fac_church_of_solmund'), ('p_npc_038', 'argue', 'fac_church_of_solmund'), ('p_npc_013', 'reconstruct', 'fac_church_of_solmund'), ('p_npc_083', 'transfer', 'fac_valorsmark'), ('p_npc_040', 'create_record', 'fac_church_of_solmund'), ('p_npc_035', 'argue', 'fac_valorsmark'), ('p_npc_036', 'argue', 'fac_valorsmark'), ('p_npc_036', 'argue', 'fac_valorsmark'), ('p_npc_039', 'conceal', 'fac_church_of_solmund'), ('p_npc_032', 'utter', 'fac_valorsmark'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('p_npc_008', 'covenant', 'fac_valorsmark'), ('cohort_set_s_028', 'commit', 'fac_valorsmark'), ('cohort_set_s_029', 'commit', 'fac_valorsmark')]
+events {'war.declared': 1, 'raze.failed': 1, 'commitment.ended': 2, 'covenant.offered': 18, 'raze.refused': 2, 'commitment.made': 5, 'commitment.refused': 2}
+at_war end of season True commits to war ['p_npc_020']
+hash f4c5ac11b62bfe84a00cd1824f3de1a7

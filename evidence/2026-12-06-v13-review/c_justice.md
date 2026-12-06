@@ -51,3 +51,40 @@ that owns justice; no module owns a trial (checked at STEP 3).
 | J12 | E4: accuser's regard for the convicted stays low / satisfied; if acquitted/pardoned the accuser's grievance remains and regard for the judge/pardoner may fall |
 | J13 | E3: "the community" = those who know of the trial (witnesses, the settlement, the faction). E4: the convict's standing/regard falls among them; a just verdict raises the court's standing, an unjust one lowers it; a pardon is known. Some regard/standing row MOVES for third parties [GENRE: CK "known murderer" opinion malus]. E10: traceable |
 | J14 | E10: each step is an Event with causes[] linking it to the previous; a player can read the case as a story: "X forged the seal; Y saw; Y accused X before the Duke; the Duke's man found the forged writ; X was convicted and imprisoned; X hates Y; the town thinks less of X" |
+
+## STEP 2b — THE NOTES IN AGGREGATE (N), one reader, read AFTER O and BEFORE the runs below
+Sources opened: `verb_table.yaml` rows forge / fight / sabotage / seize / evade-defy / petition / carry / open_case / determine (their
+`*_note` cells); `rosters.yaml: covert_kinds` note; hole rows H-52, H-162, H-163, H-173, H-226, H-232, H-254, H-277, H-280, H-299,
+H-301, H-302, H-310, H-313, H-317, H-337, H-356, H-667; `harness/scenarios.py` inquiry row docstrings (B11.70-B11.76, 08_FI_03/08_FI_07);
+`loop/effects_information.py::_eff_speak` docstring; G1's N (g1.md STEP 2b) reused for custody/pardon/forgive. HANDOFF "Rulings — do not
+re-raise": the archive holds no justice ruling (grep crime/accus/verdict/court/judge/trial: 0 relevant).
+N, in plain words:
+- J1 CRIME. Four deeds exist as verbs: `forge` (own; mints a false sheet into the forger's hand; "a forgery is a private act, neither
+  broadcast channel reads it; witnesses learn THAT a document was made; that it is false, nobody learns from the Event"); killing = `fight`
+  at Felled (`person.died`); `sabotage` (`site.damaged`); breach of a decree = `evade / defy` (`compliance.withheld`, writes []).
+  THEFT HAS NO VERB (`seize` is a seat's act, remit:issue; grep steal/theft: 0). Covert kinds (trail-leaving) = record.forged,
+  site.damaged, cover.assumed, person.died, body.changed, person.captured (membership rule: no broadcast row, no remit, writes an inquirable thing).
+- J2 KNOWLEDGE. Only those a witness channel admits learn of a covert deed (co-location; `notice_arm` ships off so every co-located
+  person sees perfectly; a Partial notice "keeps the deed and not the hand"). A deed claim carries `doer`. Hearsay arrives mostly by the
+  anonymous `reach` channel (O4/p1_A2: 9,088 of 9,108 told claims name no teller).
+- J3 ACCUSING. No `accuse` verb. The only case-opener is `open_case`, gated on `remit:determine` (H-52: a swept ASSUMPTION; "`own` is a
+  different game (anyone may open a case)"); it needs only purview, mints its own case file, needs no accusation, witness or petition
+  (G1 J10). A commoner's route is `petition` (whose terms are its addressee, H-280) + his own `carry` to a docket (H-299: the addressee
+  learns nothing). H-277: a seat-holder opens a case on himself.
+- J4 INQUIRY. research/examine/surveil/reconstruct (graded), interview (ungraded, finds nothing); trail via `find_trail`; Overwhelming ==
+  Success by ruling (H-326, do not re-raise); H-317 a finding raises its question for one window only. The inquiry scenario (B11.70) gives
+  the investigator a GOAL whose referents are the doers his own ledger names of any covert deed ("the case is a goal", R-44).
+- J5 ARREST/CUSTODY: as G1 (warrant -> arrest -> one detain edge; suspends seats; no term; pardon the only exit).
+- J6 INTERROGATION: needs custody + a docketed petition naming the prisoner; writes [] (K-56); confession onto the case file is B25.10,
+  unbuilt; H-310 graded by dice, never by whether there is anything to confess.
+- J7 TRIAL. `determine` contests `a verdict` through the proceeding; a computed case (no arrangement) is heard under `arbitration`,
+  default rite, `disposes: oblige`. `evidence_from: case_file` ships (H-667, ASSUMPTION): the proofs a docketed matter brings are the
+  exhibits FILED on its case file, and the only filer is a citing `speak` — whose docstring says it declines "where the act cites and
+  answers nothing -- every computed `speak` today". H-301: default judge pool vs fixed obstacle; SC-07 (O3): era/regime/strife constants.
+- J8 VERDICT: Failure = `matter.undetermined`, item stays, NO ACQUITTAL (H-162/H-301; B27.01 carries it). The scenario's own developer
+  read (`named_and_actor`) asks "is the person named the Event's actor?" — so the designers meant proof to track truth.
+- J9 SENTENCE: `oblige` term 4 (H-173: a sentence and a job are the same edge to every reader); detain/ban only under a seeded arrangement.
+- J10 PARDON: closes detain/ban on the issuing seat (G1); H-232 forms on every referent.
+- J11-J13 MEMORY: `determine` moves the DETERMINER's own pursuits (`consequence_pursuits`); regard is built from deeds judged by alignment
+  cells (`person_q.deeds_judged`); arrest/capture/pardon/interrogate uncelled (G1 J8); H-337: a grudge makes most hostile acts LESS likely.
+- J14 RECORD: every Event carries causes[]; a deposit chains to the witnessed Event (W4).

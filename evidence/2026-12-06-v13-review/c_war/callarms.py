@@ -27,6 +27,10 @@ if rid:
 print("(b) covenant WAR to vassal:", res(Act(id="cw_cov", actor=KING, verb="covenant", via="off_king", payload={"subject":W, "to":VASSAL})))
 crid=[r for r in w.records if r.endswith("cw_cov")]
 print("   covenant record", crid, "holder", [ (t.subject) for t in w.tenures if t.kind=="hold" and t.live and t.object in crid])
+print("   'with' at set_s_002?", world_q.place_of(w,KING), world_q.place_of(w,VASSAL))
+for t in w.persons[VASSAL].tenures:
+    if t.live and t.kind in ("contain",): t.object=world_q.place_of(w,KING)
+print("   PLANT: vassal stands in the King's house", world_q.place_of(w,VASSAL))
 print("   give it to the vassal:", res(Act(id="cw_give", actor=KING, verb="give", payload={"subject":crid[0], "to":VASSAL})) if crid else None)
 print("   side_in(vassal)", world_q.side_in(w,w.persons[VASSAL],W), "war_fields(vassal) before commit", world_q.war_fields(w,w.persons[VASSAL]))
 print("   vassal commits to the WAR:", res(Act(id="cw_vc", actor=VASSAL, verb="commit", payload={"subject":W})), "war_fields(vassal)", world_q.war_fields(w,w.persons[VASSAL]))

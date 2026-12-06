@@ -2236,10 +2236,16 @@ Claim	when	engine/season/queries/world_q.py:6174	READ	load	TYPED			runtime	game	
 Claim	when	engine/season/seam/wrappers/sigma.py:1846	READ	load	HINT			runtime	game	_items_of	RESOLVE/ENCOUNTER			out.append(Item(c.id, kind, _clip01(present_confidence(c.confidence, c.when, w.tick, decay) / full), source=p.id, about…
 Claim	when	engine/season/state/ledgers.py:39	READ	load	HINT			runtime	game	evict_over_cap				ledger.sort(key=lambda c: eviction_key(present_confidence(c.confidence, c.when, tick, decay), c.when))
 Claim	when	engine/season/state/ledgers.py:39	READ	load	HINT			runtime	game	evict_over_cap				ledger.sort(key=lambda c: eviction_key(present_confidence(c.confidence, c.when, tick, decay), c.when))
+Date	due_at	engine/season/harness/probes.py:1345	INIT	dict(kw)	HEURISTIC			runtime	harness	f7				w.dates['d_sitting'] = dict(due_at=99, holder='D', fired=False)
+Date	due_at	engine/season/harness/probes.py:1567	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_conf'] = dict(due_at=0, holder='D', fired=False, venue='D')
+Date	due_at	engine/season/harness/probes.py:1568	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_vacant'] = dict(due_at=0, holder=None, fired=False, venue='D')
 Date	due_at	engine/season/loop/calendar.py:45	READ	get	HEURISTIC			runtime	game	calendar	CALENDAR			if d.get('due_at') != w.tick: continue
 Date	due_at	engine/season/loop/effects_governance.py:530	WRITE	item	HEURISTIC		GATED	runtime	game	_eff_convene.perform		effect:convene		date['due_at'] = when
 Date	due_at	engine/season/queries/world_q.py:566	READ	get	HEURISTIC			runtime	game	sittings_before				venue, due = (w.dates[did]['venue'], w.dates[did].get('due_at'))
 Date	due_at	engine/season/queries/world_q.py:708	READ	get	HEURISTIC			runtime	game	lapsing_items	CALENDAR/MATTER			since = ev.emitted_at if ev is not None else date.get('due_at')
+Date	fired	engine/season/harness/probes.py:1345	INIT	dict(kw)	HEURISTIC			runtime	harness	f7				w.dates['d_sitting'] = dict(due_at=99, holder='D', fired=False)
+Date	fired	engine/season/harness/probes.py:1567	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_conf'] = dict(due_at=0, holder='D', fired=False, venue='D')
+Date	fired	engine/season/harness/probes.py:1568	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_vacant'] = dict(due_at=0, holder=None, fired=False, venue='D')
 Date	fired	engine/season/harness/probes.py:1570	READ	item	HEURISTIC			runtime	harness	f13				assert w.dates['d_conf']['fired'] and w.dates['d_vacant']['fired']
 Date	fired	engine/season/harness/probes.py:1570	READ	item	HEURISTIC			runtime	harness	f13				assert w.dates['d_conf']['fired'] and w.dates['d_vacant']['fired']
 Date	fired	engine/season/loop/calendar.py:60	WRITE	setitem	HEURISTIC		GATED	runtime	game	calendar	CALENDAR	Date.fired		w.write('Date', token, lambda d=d: d.__setitem__('fired', True), record_kind='Date', fieldname='fired', driver='Event',…
@@ -2250,7 +2256,11 @@ Date	holder	engine/season/boot/realm.py:2119	READ	item	HEURISTIC			boot	game	bui
 Date	holder	engine/season/boot/realm.py:2144	READ	item	HEURISTIC			boot	game	build_realm	BOOT			proposed.append(row['holder'])
 Date	holder	engine/season/boot/realm.py:2152	READ	item	HEURISTIC			boot	game	build_realm	BOOT			holder_pid = f"p_{_slug(row['holder'])}"
 Date	holder	engine/season/boot/realm.py:2159	READ	item	HEURISTIC			boot	game	build_realm	BOOT			raise Forbidden(f"{row['id']} lists its own holder {row['holder']!r} among its obligees", 'offices.yaml -- seats', need…
+Date	holder	engine/season/harness/probes.py:1345	INIT	dict(kw)	HEURISTIC			runtime	harness	f7				w.dates['d_sitting'] = dict(due_at=99, holder='D', fired=False)
+Date	holder	engine/season/harness/probes.py:1567	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_conf'] = dict(due_at=0, holder='D', fired=False, venue='D')
+Date	holder	engine/season/harness/probes.py:1568	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_vacant'] = dict(due_at=0, holder=None, fired=False, venue='D')
 Date	holder	engine/season/loop/calendar.py:47	READ	get	HEURISTIC			runtime	game	calendar	CALENDAR			vacant = not d.get('holder')
+Date	holder	engine/season/loop/effects_governance.py:529	INIT	dict-literal	HEURISTIC			runtime	game	_eff_convene.perform				date = w.dates.setdefault(did, {'id': did, 'venue': venue, 'holder': a.via})
 Date	id	engine/season/boot/realm.py:1692	READ	get	HEURISTIC			boot	game	build_realm	BOOT			cid = str(case.get('id'))
 Date	id	engine/season/boot/realm.py:1775	READ	get	HEURISTIC			boot	game	build_realm	BOOT			seed_relations(w, [(f'p_{_slug(cid)}', f'p_{_slug(to)}', ground, valence, weight) for cid in (str(c.get('id')) for c in…
 Date	id	engine/season/boot/realm.py:1826	READ	get	HEURISTIC			boot	game	build_realm	BOOT			cid = str(case.get('id'))
@@ -2286,14 +2296,32 @@ Date	id	engine/season/data/cast.py:401	READ	get	HEURISTIC			loader	game	heritage
 Date	id	engine/season/harness/corpus_run.py:1236	READ	item	HEURISTIC			runtime	harness	main				_waits = {r['id']: r['waits_on_player'] for r in live if r.get('waits_on_player')}
 Date	id	engine/season/harness/corpus_run.py:1276	READ	item	HEURISTIC			runtime	harness	main				failing = [r['id'] for r in live if r['checks'].get(c) is not True]
 Date	id	engine/season/harness/interactions.py:426	READ	get	HEURISTIC			runtime	harness	print_audit				print(f" question {q.get('id')} ({q.get('source')}), position {r['question_position']}, claim {(q.get('claim') or {}).g…
+Date	id	engine/season/loop/effects_governance.py:529	INIT	dict-literal	HEURISTIC			runtime	game	_eff_convene.perform				date = w.dates.setdefault(did, {'id': did, 'venue': venue, 'holder': a.via})
+Date	venue	engine/season/harness/probes.py:1567	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_conf'] = dict(due_at=0, holder='D', fired=False, venue='D')
+Date	venue	engine/season/harness/probes.py:1568	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_vacant'] = dict(due_at=0, holder=None, fired=False, venue='D')
 Date	venue	engine/season/loop/calendar.py:59	READ	get	HEURISTIC			runtime	game	calendar	CALENDAR			prior = w.last_emission_of(FIRED_KIND, d.get('venue'))
 Date	venue	engine/season/loop/calendar.py:62	READ	get	HEURISTIC			runtime	game	calendar	CALENDAR			w.write('Date', token, lambda d=d: d.__setitem__('fired', True), record_kind='Date', fieldname='fired', driver='Event',…
 Date	venue	engine/season/loop/calendar.py:68	READ	get	HEURISTIC			runtime	game	calendar	CALENDAR			fired = w.last_emission_of(FIRED_KIND, d.get('venue'))
 Date	venue	engine/season/loop/calendar.py:72	READ	get	HEURISTIC			runtime	game	calendar	CALENDAR			w.write('DocketItem', token, lambda did=did: w.docket.append({'date': did, 'matter': None}), record_kind='DocketItem', …
+Date	venue	engine/season/loop/effects_governance.py:529	INIT	dict-literal	HEURISTIC			runtime	game	_eff_convene.perform				date = w.dates.setdefault(did, {'id': did, 'venue': venue, 'holder': a.via})
 Date	venue	engine/season/queries/world_q.py:1332	READ	get	HEURISTIC			runtime	game	place_of	CALENDAR/MATTER/RESOLVE/ENCOUNTER/WITNESS/CENSUS			return w.dates[x].get('venue')
 Date	venue	engine/season/queries/world_q.py:477	READ	get	HEURISTIC			runtime	game	slot_venue	CALENDAR/MATTER			return (w.dates.get(item.get('date')) or {}).get('venue')
 Date	venue	engine/season/queries/world_q.py:566	READ	item	HEURISTIC			runtime	game	sittings_before				venue, due = (w.dates[did]['venue'], w.dates[did].get('due_at'))
+DocketItem	arrangement	engine/season/loop/effects_information.py:221	INIT	dict-literal	HEURISTIC			runtime	game	_docket_item	RESOLVE/ENCOUNTER			return {'date': date, 'matter': matter, DOCKET_ARRANGEMENT: arrangement, DOCKET_PETITION: petition, DOCKET_ARRANGER: ar…
+DocketItem	arrangement	engine/season/loop/effects_information.py:468	READ	get	HEURISTIC			runtime	game	_eff_open_case	RESOLVE/ENCOUNTER			arrangement, petition = (d.get(DOCKET_ARRANGEMENT), d.get(DOCKET_PETITION))
+DocketItem	arrangement	engine/season/queries/world_q.py:721	READ	get	HEURISTIC			runtime	game	docketed_under	RESOLVE/ENCOUNTER			return {d.get(DOCKET_ARRANGEMENT) for d in docketed(w, matter)}
+DocketItem	arrangement	engine/season/queries/world_q.py:734	READ	get	HEURISTIC			runtime	game	petitioned_seat	RESOLVE/ENCOUNTER			row = ARRANGEMENTS.get(item.get(DOCKET_ARRANGEMENT))
+DocketItem	arrangement	engine/season/queries/world_q.py:770	READ	get	HEURISTIC			runtime	game	proceeding_row				rid = items[0].get(DOCKET_ARRANGEMENT)
+DocketItem	arranger	engine/season/loop/effects_information.py:221	INIT	dict-literal	HEURISTIC			runtime	game	_docket_item	RESOLVE/ENCOUNTER			return {'date': date, 'matter': matter, DOCKET_ARRANGEMENT: arrangement, DOCKET_PETITION: petition, DOCKET_ARRANGER: ar…
+DocketItem	arranger	engine/season/loop/effects_information.py:502	READ	get	HEURISTIC			runtime	game	_eff_open_case.perform				arranger, level = (convened.get(DOCKET_ARRANGER), float(convened[RIG_KEY]))
+DocketItem	arranger	engine/season/seam/contest.py:272	INIT	dict(kw)	HEURISTIC			runtime	game	contest				proceeds = dict(proceeds=row, topic=topic, arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_o…
+DocketItem	arranger	engine/season/seam/wrappers/sigma.py:2397	READ	get	HEURISTIC			runtime	game	arranged_by	RESOLVE/ENCOUNTER			return (items[0].get(_world_q.DOCKET_ARRANGER) if rig > 0 else None, rig)
+DocketItem	case	engine/season/loop/effects_information.py:221	INIT	dict-literal	HEURISTIC			runtime	game	_docket_item	RESOLVE/ENCOUNTER			return {'date': date, 'matter': matter, DOCKET_ARRANGEMENT: arrangement, DOCKET_PETITION: petition, DOCKET_ARRANGER: ar…
+DocketItem	case	engine/season/queries/world_q.py:298	READ	get	HEURISTIC			runtime	game	case_file_of	RESOLVE/ENCOUNTER			return item.get(DOCKET_CASE) or item.get(DOCKET_PETITION)
+DocketItem	date	engine/season/loop/calendar.py:29	INIT	dict-literal	HEURISTIC			runtime	game	_reslot	CALENDAR			w.docket[:] = [{**item, 'date': slot['date']} if d is slot else d for d in w.docket if d is not item]
 DocketItem	date	engine/season/loop/calendar.py:29	READ	item	HEURISTIC			runtime	game	_reslot	CALENDAR			w.docket[:] = [{**item, 'date': slot['date']} if d is slot else d for d in w.docket if d is not item]
+DocketItem	date	engine/season/loop/calendar.py:70	INIT	dict-literal	HEURISTIC			runtime	game	calendar	CALENDAR			w.write('DocketItem', token, lambda did=did: w.docket.append({'date': did, 'matter': None}), record_kind='DocketItem', …
+DocketItem	date	engine/season/loop/effects_information.py:221	INIT	dict-literal	HEURISTIC			runtime	game	_docket_item	RESOLVE/ENCOUNTER			return {'date': date, 'matter': matter, DOCKET_ARRANGEMENT: arrangement, DOCKET_PETITION: petition, DOCKET_ARRANGER: ar…
 DocketItem	date	engine/season/loop/effects_information.py:500	READ	get	HEURISTIC			runtime	game	_eff_open_case.perform				convened = w.dates.get(slot.get('date')) or {}
 DocketItem	date	engine/season/loop/effects_information.py:503	READ	get	HEURISTIC			runtime	game	_eff_open_case.perform				slot.update(_docket_item(matter, arrangement, petition, slot.get('date'), arranger, level, case))
 DocketItem	date	engine/season/loop/matter.py:575	READ	get	HEURISTIC			runtime	game	matter	MATTER			subject = venue or item.get('matter') or item.get(world_q.DOCKET_PETITION) or item.get('date')
@@ -2301,7 +2329,9 @@ DocketItem	date	engine/season/queries/world_q.py:477	READ	get	HEURISTIC			runtim
 DocketItem	date	engine/season/queries/world_q.py:535	READ	get	HEURISTIC			runtime	game	undated_matters	CALENDAR			return [d for d in w.docket if d.get('date') is None and _is_person_id(w, d.get('matter'))]
 DocketItem	date	engine/season/queries/world_q.py:563	READ	item	HEURISTIC			runtime	game	sittings_before				by_date.setdefault(item['date'], []).append(matter)
 DocketItem	date	engine/season/queries/world_q.py:701	READ	get	HEURISTIC			runtime	game	lapsing_items	CALENDAR/MATTER			date = w.dates.get(item.get('date')) or {}
+DocketItem	matter	engine/season/loop/calendar.py:70	INIT	dict-literal	HEURISTIC			runtime	game	calendar	CALENDAR			w.write('DocketItem', token, lambda did=did: w.docket.append({'date': did, 'matter': None}), record_kind='DocketItem', …
 DocketItem	matter	engine/season/loop/calendar.py:95	READ	item	HEURISTIC			runtime	game	calendar	CALENDAR			slot = world_q.slot_for(w, item['matter'])
+DocketItem	matter	engine/season/loop/effects_information.py:221	INIT	dict-literal	HEURISTIC			runtime	game	_docket_item	RESOLVE/ENCOUNTER			return {'date': date, 'matter': matter, DOCKET_ARRANGEMENT: arrangement, DOCKET_PETITION: petition, DOCKET_ARRANGER: ar…
 DocketItem	matter	engine/season/loop/matter.py:575	READ	get	HEURISTIC			runtime	game	matter	MATTER			subject = venue or item.get('matter') or item.get(world_q.DOCKET_PETITION) or item.get('date')
 DocketItem	matter	engine/season/queries/world_q.py:273	READ	get	HEURISTIC			runtime	game	docketed	RESOLVE/ENCOUNTER			return [d for d in w.docket if d.get('matter') == matter]
 DocketItem	matter	engine/season/queries/world_q.py:500	READ	get	HEURISTIC			runtime	game	open_slots	CALENDAR			return [d for d in w.docket if d.get('matter') is None and slot_venue(w, d) == venue]
@@ -2317,6 +2347,22 @@ DocketItem	matter	engine/season/queries/world_q.py:664	READ	get	HEURISTIC			runt
 DocketItem	matter	engine/season/queries/world_q.py:703	READ	get	HEURISTIC			runtime	game	lapsing_items	CALENDAR/MATTER			if item.get('matter') is not None: cands = [by_ref[r] for r in (item['matter'], item.get(DOCKET_PETITION)) if r is not …
 DocketItem	matter	engine/season/queries/world_q.py:706	READ	item	HEURISTIC			runtime	game	lapsing_items	CALENDAR/MATTER			cands = [by_ref[r] for r in (item['matter'], item.get(DOCKET_PETITION)) if r is not None and r in by_ref]
 DocketItem	petition	engine/season/harness/probes.py:1343	READ	item	HEURISTIC			runtime	harness	f7				w.write('exists', mint_token(w, WriteClass.ACTS), None, record_kind='Record', fieldname='exists', driver='Act', actor=f…
+DocketItem	petition	engine/season/harness/probes.py:1367	READ	item	HEURISTIC			runtime	harness	f7				assert item[world_q.DOCKET_PETITION] == 'pet1', item
+DocketItem	petition	engine/season/loop/effects_information.py:221	INIT	dict-literal	HEURISTIC			runtime	game	_docket_item	RESOLVE/ENCOUNTER			return {'date': date, 'matter': matter, DOCKET_ARRANGEMENT: arrangement, DOCKET_PETITION: petition, DOCKET_ARRANGER: ar…
+DocketItem	petition	engine/season/loop/effects_information.py:468	READ	get	HEURISTIC			runtime	game	_eff_open_case	RESOLVE/ENCOUNTER			arrangement, petition = (d.get(DOCKET_ARRANGEMENT), d.get(DOCKET_PETITION))
+DocketItem	petition	engine/season/loop/matter.py:575	READ	get	HEURISTIC			runtime	game	matter	MATTER			subject = venue or item.get('matter') or item.get(world_q.DOCKET_PETITION) or item.get('date')
+DocketItem	petition	engine/season/loop/predicates.py:653	READ	get	HEURISTIC			runtime	game	_req_interrogate	RESOLVE/ENCOUNTER			rec = w.records.get(item.get(DOCKET_PETITION))
+DocketItem	petition	engine/season/queries/world_q.py:298	READ	get	HEURISTIC			runtime	game	case_file_of	RESOLVE/ENCOUNTER			return item.get(DOCKET_CASE) or item.get(DOCKET_PETITION)
+DocketItem	petition	engine/season/queries/world_q.py:627	READ	get	HEURISTIC			runtime	game	docketed_by				out.update(((d['matter'], None) for d in w.docket if d.get('matter') is not None and ref in (d['matter'], d.get(DOCKET_…
+DocketItem	petition	engine/season/queries/world_q.py:706	READ	get	HEURISTIC			runtime	game	lapsing_items	CALENDAR/MATTER			cands = [by_ref[r] for r in (item['matter'], item.get(DOCKET_PETITION)) if r is not None and r in by_ref]
+DocketItem	petition	engine/season/queries/world_q.py:737	READ	get	HEURISTIC			runtime	game	petitioned_seat	RESOLVE/ENCOUNTER			return petition_seat(w, item.get(DOCKET_PETITION))
+DocketItem	rig	engine/season/loop/effects_governance.py:521	READ	get	HEURISTIC			runtime	game	_eff_convene	RESOLVE/ENCOUNTER			rig = d.get(RIG_KEY, 0)
+DocketItem	rig	engine/season/loop/effects_information.py:221	INIT	dict-literal	HEURISTIC			runtime	game	_docket_item	RESOLVE/ENCOUNTER			return {'date': date, 'matter': matter, DOCKET_ARRANGEMENT: arrangement, DOCKET_PETITION: petition, DOCKET_ARRANGER: ar…
+DocketItem	rig	engine/season/loop/effects_information.py:469	READ	get	HEURISTIC			runtime	game	_eff_open_case	RESOLVE/ENCOUNTER			rig = d.get(RIG_KEY, 0)
+DocketItem	rig	engine/season/loop/effects_information.py:501	READ	get	HEURISTIC			runtime	game	_eff_open_case.perform				if level == 0 and convened.get(RIG_KEY): arranger, level = (convened.get(DOCKET_ARRANGER), float(convened[RIG_KEY]))
+DocketItem	rig	engine/season/loop/effects_information.py:502	READ	item	HEURISTIC			runtime	game	_eff_open_case.perform				arranger, level = (convened.get(DOCKET_ARRANGER), float(convened[RIG_KEY]))
+DocketItem	rig	engine/season/seam/contest.py:272	INIT	dict(kw)	HEURISTIC			runtime	game	contest				proceeds = dict(proceeds=row, topic=topic, arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_o…
+DocketItem	rig	engine/season/seam/wrappers/sigma.py:2396	READ	get	HEURISTIC			runtime	game	arranged_by	RESOLVE/ENCOUNTER			rig = float(items[0].get(_world_q.DOCKET_RIG) or 0.0)
 Event	causes	engine/season/boot/realm.py:882	INIT	Event()	TYPED			boot	game	seed_seat_news	BOOT			e = Event(f'e_seat_{seat}', 'tenure.opened', [StateChange(t.id, 'set', 'Event'), StateChange(seat, 'set', 'Event')], [R…
 Event	causes	engine/season/epistemic.py:1007	READ	load	TYPED			runtime	game	_antecedent_claim				for cid in e.causes: if cid == ROOT or cid in w.acts or cid not in index: continue if held is None: held = {c.id for c …
 Event	causes	engine/season/harness/arc.py:217	READ	load	UNIQUE			runtime	harness	shuffled_causes				lists = [list(e.causes) for e in events]

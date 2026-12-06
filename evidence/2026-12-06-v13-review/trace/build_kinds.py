@@ -249,7 +249,22 @@ def emitted_event_fate(fi, node) -> str:
                     log_only = False
         if isinstance(n, ast.Return) and n.value is not None and any(isinstance(x, ast.Name) and x.id == var for x in ast.walk(n.value)):
             log_only = False
-    return "LOG-ONLY" if log_only else "RETURNED"
+    if log_only:
+        return "LOG-ONLY"
+    # RETURNED one level up is not enough: if every call site of this def discards its return value (a bare
+    # expression statement, e.g. matter.py `_standing_crossings(w)`), the Event never reaches a list WITNESS reads.
+    name = getattr(d, "name", None)
+    if name and fi.enclosing_def(d) is None:
+        sites = []
+        for f2 in lib.all_indexes():
+            if f2.cls == "harness":
+                continue
+            for n in ast.walk(f2.tree):
+                if isinstance(n, ast.Call) and lib.call_name(n) == name and (f2 is fi or f2.imports.get(name, (None,))[0] == fi.mod):
+                    sites.append(isinstance(f2.parent.get(n), ast.Expr))
+        if sites and all(sites):
+            return "LOG-ONLY(return discarded by every caller)"
+    return "RETURNED"
 
 
 def main():
@@ -343,7 +358,7 @@ def main():
             if rf["ctx"] in ("EMIT:act",):
                 fate = "yes"
             elif rf["ctx"] == "EMIT:Event()":
-                fate = "yes" if rf["fate"] == "RETURNED" else ("log-only" if rf["fate"] == "LOG-ONLY" else "unknown")
+                fate = "yes" if rf["fate"] == "RETURNED" else ("log-only" if rf["fate"].startswith("LOG-ONLY") else "unknown")
             elif rf["ctx"] == "EARN:Subject":
                 # An `earns=` is NOT an emission by itself. Inside an `@effect_for` body it narrows the verb row's own
                 # act-path emission (the verb row is already listed as the emitter); inside a def whose gate write
@@ -368,6 +383,7 @@ def main():
                 earns[rf["kind"]].append(f"{rf['rel']}:{rf['line']} {rf['qual']} [{fate}]")
                 continue
             emitters[rf["kind"]].append(f"{rf['rel']}:{rf['line']} [{rf['ctx']}] {rf['qual']} steps={'/'.join(steps) or '-'} fanned={fate}"
+                                        + (f" ({rf['fate']})" if rf["fate"] and rf["fate"] != "RETURNED" else "")
                                         + (" (via " + rf["via"] + ")" if rf["via"] != "literal" else ""))
             fanned[rf["kind"]].add(fate)
 

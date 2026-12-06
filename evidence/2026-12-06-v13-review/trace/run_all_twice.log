@@ -1,0 +1,2 @@
+event kinds 241, probe kinds 2, verbs 70, matrix rows 44, kind constants 107, effects 58, predicates 10, resolvable 69, composition roles 26, import errors 0
+defs 3577, edges 6491 (synthetic 252), unresolved calls 17935, defs reachable from a step/boot root 1728

@@ -17,15 +17,17 @@ seed=int(sys.argv[1]); arm=sys.argv[2]
 T=['off_heir','off_widow_regent','off_princess','off_duchess_hafenmark','off_duke_varfell']
 w=build_realm(seed,None)
 king=holder(w,'off_king'); cl={s:holder(w,s) for s in T}
-who=cl['off_heir'] if arm=='heir' else cl['off_duke_varfell']
+who={'heir':cl['off_heir'],'rival':cl['off_duke_varfell'],'control':king}[arm]
 others=[v for v in cl.values() if v and v!=who]
 enemies=[p for p in w.persons if p!=king and person_q.regard(w.persons[p],king,w.fixtures)<0]
 out={'seed':seed,'arm':arm,'king':king,'new':who,'n_enemies_old_king':len(enemies)}
-n0=len(w.log); w.step=Step.MATTER; w.frozen=False
-M._die(w, mint_token(w,WriteClass.MATTER), king); ev=list(w.log[n0:])
-d=SeasonDriver(w); w.step=Step.RESOLVE; d.witness(mint_token(w,WriteClass.INTERIOR),ev)
+d=SeasonDriver(w)
+if arm!='control':
+    n0=len(w.log); w.step=Step.MATTER; w.frozen=False
+    M._die(w, mint_token(w,WriteClass.MATTER), king); ev=list(w.log[n0:])
+    w.step=Step.RESOLVE; d.witness(mint_token(w,WriteClass.INTERIOR),ev)
 landed=None
-for i in range(80):
+for i in (range(80) if arm!='control' else []):
     import copy
     # the claim is a draw: try act ids in order on the same world until one lands; a refused/contested one writes nothing but its Event
     n1=len(w.log); w.step=Step.RESOLVE; w.frozen=False
@@ -52,6 +54,7 @@ out['new_holder_acts_via_throne']=collections.Counter(a.verb for a in res if a.a
 out['newking_confer_formed']=len(rows['newking_confer']); out['newking_confer_on_off_heir']=[r for r in rows['newking_confer'] if r[0]=='off_heir'][:5]
 out['off_heir_holder_end']=holder(w,'off_heir')
 out['conspire_vs_new_formed']=len(rows['conspire_vs_new']); out['conspire_vs_new_resolved']=sum(1 for a in res if a.verb=='conspire' and (a.payload or {}).get('subject')==who)
+out['conspirators_vs_new']=sorted({a.actor for a in res if a.verb=='conspire' and (a.payload or {}).get('subject')==who})
 out['conspire_vs_new_by_rival_claimants']=sum(1 for a in res if a.verb=='conspire' and (a.payload or {}).get('subject')==who and a.actor in others)
 out['acts_by_others_on_new']=collections.Counter(a.verb for a in res if a.actor in others and (a.payload or {}).get('subject')==who).most_common()
 out['regard_delta_season']={p:round(person_q.regard(w.persons[p],who,w.fixtures)-pre_reg[p],3) for p in pre_reg if p in w.persons and p in others}

@@ -1,0 +1,185 @@
+order, seed 1, playing lp_duchy_a: opening act(s) ['scn:order:terms', 'scn:order:writ']
+  t0 dispensation.ignored [Failure]: subject=prop:scn:order:terms, to=lp_duchy_a; by issue of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+season 1:
+  t0 pardon.refused: subject=rec:scn:order:writ, to=rec:scn:order:writ; by pardon of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  t0 compliance.withheld: subject=rec:scn:order:writ, to=rec:scn:order:writ; by evade / defy of Duke of duchy_a (lp_duchy_a)
+  t0 pardon.refused: subject=lp_realm, to=lp_realm; by pardon of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  t0 pardon.refused: subject=lr_duchy_a, to=lr_duchy_a; by pardon of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 2:
+  t1 pardon.refused: subject=lp_hearth_a, to=lp_hearth_a; by pardon of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  t1 pardon.refused: subject=lp_duchy_a, to=lp_duchy_a; by pardon of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  t1 pardon.refused: subject=lr_province_a, to=lr_province_a; by pardon of Count of province_a (lp_province_a) through Count (lo_province_a) (x2)
+  t1 pardon.refused: subject=rec:1a348ce4077e6237, to=rec:1a348ce4077e6237; by pardon of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 3:
+  t2 pardon.refused: subject=lr_settlement_b, to=lr_settlement_b; by pardon of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  t2 pardon.refused: subject=lr_community_a, to=lr_community_a; by pardon of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  t2 pardon.refused: subject=lp_hearth_b, to=lp_hearth_b; by pardon of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b) (x2)
+  t2 pardon.refused: subject=rec:66e906e13c148171, to=rec:66e906e13c148171; by pardon of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t2 pardon.refused: subject=lr_realm, to=lr_realm; by pardon of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 4:
+  t3 pardon.refused: subject=rec:0c2092a64a5ef522, to=rec:0c2092a64a5ef522; by pardon of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  t3 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Count of province_a (lp_province_a) through Count (lo_province_a)
+  t3 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 5:
+  t4 pardon.refused: subject=rec:bf8ba83c238c923b, to=rec:bf8ba83c238c923b; by pardon of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  t4 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 6:
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 7:
+  t6 pardon.refused: subject=rec:40e4cac350f6276c, to=rec:40e4cac350f6276c; by pardon of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t6 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t6 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b)
+  t6 pardon.refused: subject=prop:4cbc01c851b3dd7a, to=prop:4cbc01c851b3dd7a; by pardon of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  t6 pardon.refused: subject=rec:de970192ce6efd3d, to=rec:de970192ce6efd3d; by pardon of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 8:
+  t7 requisition.unauthorized: amount=1, kind=grain, subject=lr_province_a, to=lr_province_a; by requisition of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  t7 pardon.refused: subject=prop:scn:order:terms, to=prop:scn:order:terms; by pardon of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b)
+  t7 requisition.unauthorized: amount=1, kind=grain, subject=lr_hearth_b, to=lr_hearth_b; by requisition of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a)
+  t7 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b)
+  t7 arrest.refused: subject=prop:ca893594fd110ba7, to=prop:ca893594fd110ba7; by arrest of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 9:
+  t8 arrest.refused: subject=prop:scn:order:terms, to=prop:scn:order:terms; by arrest of Sovereign of realm (lp_realm) through Sovereign (lo_realm)
+  t8 pardon.refused: subject=lr_hearth_a, to=lr_hearth_a; by pardon of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  t8 requisition.refused: amount=1, kind=grain, subject=lr_hearth_a, to=lr_hearth_a; by requisition of Lord of territory_a (lp_territory_a) through Lord (lo_territory_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 10:
+  t9 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b)
+  t9 pardon.refused: subject=lr_province_a, to=lr_province_a; by pardon of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  t9 pardon.refused: subject=rec:2b15dfc31866b627, to=rec:2b15dfc31866b627; by pardon of Mayor of settlement_b (lp_settlement_b) through Mayor (lo_settlement_b)
+  t9 requisition.unauthorized: amount=1, kind=grain, subject=lr_community_b, to=lr_community_b; by requisition of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  t9 pardon.refused: subject=lp_community_a, to=lp_community_a; by pardon of Community Leader of community_b (lp_community_b) through Community Leader (lo_community_b)
+  t9 arrest.refused: subject=prop:2bd8e82dbcd3424d, to=prop:2bd8e82dbcd3424d; by arrest of Count of province_b (lp_province_b) through Count (lo_province_b)
+  t9 pardon.refused: subject=rec:2855617f5923b681, to=rec:2855617f5923b681; by pardon of Count of province_a (lp_province_a) through Count (lo_province_a)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 11:
+  t10 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_b, to=lr_duchy_b; by requisition of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  t10 pardon.refused: subject=lp_realm, to=lp_realm; by pardon of Mayor of settlement_a (lp_settlement_a) through Mayor (lo_settlement_a)
+  t10 pardon.refused: subject=lp_realm, to=lp_realm; by pardon of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b)
+  t10 arrest.refused: subject=prop:scn:order:terms, to=prop:scn:order:terms; by arrest of Hearth Head of hearth_a (lp_hearth_a) through Hearth Head (lo_hearth_a)
+  t10 pardon.refused: subject=lr_duchy_a, to=lr_duchy_a; by pardon of Hearth Head of hearth_b (lp_hearth_b) through Hearth Head (lo_hearth_b)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+season 12:
+  t11 requisition.unauthorized: amount=1, kind=grain, subject=lr_hearth_b, to=lr_hearth_b; by requisition of Community Leader of community_a (lp_community_a) through Community Leader (lo_community_a)
+  t11 pardon.refused: subject=lp_settlement_b, to=lp_settlement_b; by pardon of Duke of duchy_a (lp_duchy_a) through Duke (lo_duchy_a) (x5)
+  t11 requisition.unauthorized: amount=1, kind=grain, subject=lr_duchy_a, to=lr_duchy_a; by requisition of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  t11 pardon.refused: subject=rec:8001965f79ce09f7, to=rec:8001965f79ce09f7; by pardon of Duke of duchy_b (lp_duchy_b) through Duke (lo_duchy_b)
+  t11 arrest.refused: subject=prop:ca893594fd110ba7, to=prop:ca893594fd110ba7; by arrest of Lord of territory_b (lp_territory_b) through Lord (lo_territory_b)
+  faction Schoenland: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Guilds: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Restoration Movement: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Valorsmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Altonia: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Varfell: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Löwenritter: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Hafenmark: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction Church of Solmund: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+  faction faction x: footprint 0 rungs, 0 of 13 present, largest holder's share 0.00, 0 provinces, weight 0
+ended after 12 season(s): the season count was reached
+loop: ordered 1, answered 1, responded 0, vacated 0, filled 0; persons 2; closed False
+rc=0 wall=227s

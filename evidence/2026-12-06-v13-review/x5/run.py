@@ -31,10 +31,14 @@ try:
         fx = fx.sweep(k, v)
     res['overrides'] = {k: repr(v) for k, v in ov.items()}
     # --- fire counters (observers: call through, count, return the same value) ---
+    from engine.season.data.rosters import COVERT_KINDS as COVERT
     _notice = WT.notice
     def notice_w(w_, pid, e, ch, trail=None):
         b = _notice(w_, pid, e, ch, trail)
         C['notice_band'][str(b)] += 1; C['notice_ch'][ch] += 1
+        if b is not None:
+            C['notice_ch_band'][f"{ch}:{b}"] += 1
+            C['notice_kind_band'][f"{'covert' if e.kind in COVERT else 'open'}:{b}"] += 1
         return b
     WT.notice = notice_w
     _rp = SG._resolve_proceeding
@@ -50,6 +54,13 @@ try:
             C['sit_arr'][str(r.get('arrangement'))] += 1
         return r
     SG._resolve_proceeding = rp_w
+    _co = WT._circle_of
+    def co_w(w_, act, rate):
+        pay = getattr(act, 'payload', None)
+        own = pay.get('in_confidence') if isinstance(pay, dict) else None
+        C['circle_calls'][f"{getattr(act,'verb',None)}:own={own}"] += 1
+        return _co(w_, act, rate)
+    WT._circle_of = co_w
     _nd = SG._npc_decider
     def nd_w(w_, inp):
         d = _nd(w_, inp)
@@ -80,8 +91,17 @@ try:
         _cc(w_, token, a, broken_of, events)
         C['crisis']['asked'] += 1
         for pid in broken_of:
-            if dict(w_.persons[pid].conviction or {}) != before[pid]:
+            aft = dict(w_.persons[pid].conviction or {})
+            if aft != before[pid]:
                 C['crisis']['moved_person_acts'] += 1; C['crisis_who'][pid] += 1
+                b = before[pid]; held_b = {k: v for k, v in b.items() if v > 0}; held_a = {k: v for k, v in aft.items() if v > 0}
+                top_b = max(sorted(held_b), key=lambda k: held_b[k]) if held_b else None
+                top_a = max(sorted(held_a), key=lambda k: held_a[k]) if held_a else None
+                if top_a != top_b:
+                    low = top_a is not None and top_b is not None and b.get(top_a, 0) < 0.5 * held_b[top_b]
+                    C['crisis']['top_changed'] += 1; C['crisis']['top_to_none'] += (top_a is None); C['crisis']['gate3_lowheld_heir'] += bool(low)
+        for e in events[n0:]:
+            C['crisis_band'][str(getattr(e, 'degree', None))] += 1
         C['crisis']['events_appended'] += len(events) - n0
     R._conviction_crisis = cc_w
     w = build_realm(seed, fixtures=fx)
@@ -147,6 +167,7 @@ try:
             if c.chain and pr.startswith('concluded:'): conc_told += 1
             if isinstance(getattr(c, 'visibility', None), tuple): circ += 1
     lsz.sort()
+    res['named_by_person'] = {pid: sum(1 for c in (p.ledger or ()) if c.chain) for pid, p in w.persons.items()}
     res['told_chain'] = dict(chain); res['sources'] = dict(src); res['ledger_median'] = lsz[len(lsz)//2] if lsz else 0
     res['ledger_total'] = sum(lsz); res['self_told'] = self_told; res['concluded_told'] = conc_told; res['circle_claims'] = circ
     conv_changed = sum(1 for pid, p in w.persons.items() if pid in conv0 and dict(p.conviction or {}) != conv0[pid])

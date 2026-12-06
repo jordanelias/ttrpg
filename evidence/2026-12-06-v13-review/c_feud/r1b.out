@@ -1,0 +1,23 @@
+CONTROL no act: {('p_mid', 'p_low'): False, ('p_low', 'p_mid'): False, ('p_other', 'p_mid'): False, ('p_other', 'p_low'): False}
+('B fight.declared subject', ('p_low',)) 11
+('B fight.declared subject', ()) 6
+('B seen (subject,who)', (('Hh', 'p_mid'), ('p_low', 'p_mid'), ('p_mid', 'p_mid'))) 1
+('B seen (subject,who)', (('Hh', 'p_mid'), ('p_mid', 'p_mid'), ('p_mid', 'p_mid'))) 10
+('B seen (subject,who)', (('p_mid', 'p_mid'),)) 6
+('C fight.declared subject', ('p_low',)) 14
+('C fight.declared subject', ()) 6
+('alive', False, True) 6
+('alive', True, False) 3
+('alive', True, True) 11
+('p_low', 'disputes', 'p_mid', 'A_clean', True) 1
+('p_low', 'disputes', 'p_mid', 'A_hit', False) 10
+('p_mid', 'disputes', 'p_low', 'A_clean', True) 1
+('p_mid', 'disputes', 'p_low', 'A_hit', True) 10
+('p_other', 'disputes', 'p_low', 'A_clean', False) 6
+('p_other', 'disputes', 'p_low', 'A_clean', True) 1
+('p_other', 'disputes', 'p_low', 'A_hit', True) 10
+('p_other', 'disputes', 'p_mid', 'A_clean', True) 2
+('p_other', 'disputes', 'p_mid', 'A_hit', False) 10
+('p_other', 'disputes', 'p_mid', 'A_hit', True) 2
+A_also_wounded 12
+A_untouched 8

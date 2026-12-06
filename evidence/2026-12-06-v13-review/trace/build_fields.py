@@ -39,8 +39,8 @@ T = lib.TRACE
 CARRIER_MOD = "engine.season.state.carriers"
 CARRIERS = ["Term", "Tenure", "StateChange", "Receipt", "Event", "Claim", "Said", "Question", "Candidate", "Scene",
             "Act", "Person", "PersonInterior", "Site", "Record", "Proposition", "Office", "Rung"]
-DICT_KINDS = {"Date": ["id", "due_at", "fired", "venue", "holder"],
-              "DocketItem": ["date", "matter", "arrangement", "petition", "case"],
+DICT_KINDS = {"Date": ["id", "due_at", "fired", "venue", "holder", "convening_attached"],
+              "DocketItem": ["date", "matter", "arrangement", "petition", "case", "arranger", "rig"],
               "ConveningCondition": ["attached"]}
 MUTATORS = {"append", "extend", "insert", "remove", "pop", "clear", "update", "setdefault", "add", "discard", "sort",
             "reverse", "popitem", "__setitem__", "__delitem__"}
@@ -409,21 +409,30 @@ def main():
                     pass
                 key = None
                 mode = None
-                if isinstance(n, ast.Subscript) and isinstance(n.slice, ast.Constant) and isinstance(n.slice.value, str):
-                    key = n.slice.value
-                    mode = ("WRITE", "item") if isinstance(n.ctx, (ast.Store, ast.Del)) else ("READ", "item")
-                elif isinstance(n, ast.Call) and lib.call_name(n) in ("get", "__setitem__") and n.args and isinstance(n.args[0], ast.Constant) \
-                        and isinstance(n.args[0].value, str):
-                    key = n.args[0].value
-                    mode = ("WRITE", "setitem") if lib.call_name(n) == "__setitem__" else ("READ", "get")
-                if key is None:
-                    continue
-                for dk, keys in DICT_KINDS.items():
-                    if key in keys and (("dates" in src and dk == "Date") or ("docket" in src and dk == "DocketItem")
-                                        or (dk == "ConveningCondition" and "attached" in src)):
-                        if fi.enclosing_def(n) is not d:
-                            continue
-                        sites.append(make_site(fi, n, key, dk, "HEURISTIC", mode, owners, effect_quals, eff_verbs, reach))
+                keys_found = []
+
+                def strkey(x):
+                    if isinstance(x, ast.Constant) and isinstance(x.value, str):
+                        return x.value
+                    if isinstance(x, (ast.Name, ast.Attribute)):     # a constant naming the key (`DOCKET_ARRANGEMENT`)
+                        v = lib.resolve_name(fi, x)
+                        return v if isinstance(v, str) else None
+                    return None
+                if isinstance(n, ast.Subscript) and strkey(n.slice) is not None:
+                    keys_found = [(strkey(n.slice), ("WRITE", "item") if isinstance(n.ctx, (ast.Store, ast.Del)) else ("READ", "item"))]
+                elif isinstance(n, ast.Call) and lib.call_name(n) in ("get", "__setitem__") and n.args and strkey(n.args[0]) is not None:
+                    keys_found = [(strkey(n.args[0]), ("WRITE", "setitem") if lib.call_name(n) == "__setitem__" else ("READ", "get"))]
+                elif isinstance(n, ast.Dict):
+                    keys_found = [(strkey(k), ("INIT", "dict-literal")) for k in n.keys if k is not None and strkey(k) is not None]
+                elif isinstance(n, ast.Call) and lib.call_name(n) == "dict":
+                    keys_found = [(k.arg, ("INIT", "dict(kw)")) for k in n.keywords if k.arg]
+                for key, mode in keys_found:
+                  for dk, keys in DICT_KINDS.items():
+                      if key in keys and (("dates" in src and dk == "Date") or ("docket" in src and dk == "DocketItem")
+                                          or (dk == "ConveningCondition" and "attached" in src)):
+                          if fi.enclosing_def(n) is not d:
+                              continue
+                          sites.append(make_site(fi, n, key, dk, "HEURISTIC", mode, owners, effect_quals, eff_verbs, reach))
 
     # ---- aggregate
     run_writes = defaultdict(int)

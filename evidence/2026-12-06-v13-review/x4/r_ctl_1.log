@@ -1,0 +1,6 @@
+ctl 1 wall 1167 hash e64518a15d8e det None viol 0 deaths 0
+  s 0 {'events': 8936, 'short_obs': 0, 'cohort_w': 82, 'min_cbody': 1000, 'low_cbody': 0, 'grain': 2574, 'salt': 1370, 'treas_grain': 777, 'site_mean': 998.5}
+  s 1 {'events': 11744, 'short_obs': 0, 'cohort_w': 82, 'min_cbody': 1000, 'low_cbody': 0, 'grain': 3106, 'salt': 1395, 'treas_grain': 516, 'site_mean': 997.0}
+  attempted {'argue': 262, 'carry': 1, 'challenge': 3, 'commit': 23, 'conceal': 13, 'conspire': 116, 'covenant': 98, 'create_record': 67, 'determine': 2, 'examine': 3, 'exchange': 37, 'forge': 21, 'found': 1, 'interview': 8, 'issue': 17, 'lie': 35, 'migrate': 2, 'move': 2, 'oblige': 311, 'open_case': 2, 'petition': 29, 'raze': 3, 'reconstruct': 74, 'release': 3, 'research': 15, 'seize': 1, 'speak': 14, 'surveil': 9, 'survey': 18, 'tell': 30, 'tend': 17, 'train': 36, 'transfer': 43, 'utter': 48}
+  executed {'argue': 49, 'challenge': 3, 'commit': 12, 'conceal': 3, 'conspire': 116, 'covenant': 98, 'create_record': 67, 'examine': 3, 'forge': 9, 'interview': 6, 'issue': 3, 'lie': 14, 'move': 1, 'oblige': 291, 'open_case': 1, 'petition': 29, 'reconstruct': 74, 'release': 3, 'research': 15, 'surveil': 1, 'survey': 9, 'tell': 1, 'train': 4, 'transfer': 8, 'utter': 48}
+  reads {}

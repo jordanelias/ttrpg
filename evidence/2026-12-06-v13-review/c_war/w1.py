@@ -11,15 +11,20 @@ from engine.season.state.carriers import Act, Claim
 from engine.season.tests.test_march import _fold_one
 arm=sys.argv[1]; TF="fac_church_of_solmund"; OWN="fac_valorsmark"; KING="p_npc_020"
 w=build_realm(0)
-if arm in ("plant","war"):
+if arm in ("plant","war","warw"):
     head=faction_q.head(w,TF)
     w.persons[KING].stance=list(w.persons[KING].stance or [])+[(head,-10.0,1.0)]
     w.persons[KING].ledger.append(Claim("cw_k1",KING,TF,"creed",TF,0,"told",100,"own",doer="p_npc_004"))
     print("planted: opinion_of", round(world_q.opinion_of(w,w.persons[KING],TF),3), "war_targets", world_q.war_targets(w,w.persons[KING],world_q.propositions_heard(w,w.persons[KING])), flush=True)
 WARID=None
-if arm=="war":
+if arm in ("war","warw"):
     ev=_fold_one(w, Act(id="cw_decl", actor=KING, verb="declare", payload={"subject":TF}, via="off_king"))
     for e in ev: w.log.append(e)
+    if arm=="warw":
+        from engine.season.data.matrix import WriteClass
+        from engine.season.loop.driver import mint_token
+        SeasonDriver(w).witness(mint_token(w, WriteClass.INTERIOR), ev)
+        print("witnessed: persons holding a claim on the WAR prop", sum(1 for P in w.persons.values() if any(c.subject=="prop:cw_decl" for c in P.ledger)), flush=True)
     WARID="prop:cw_decl"; print("declared", [e.kind for e in ev], "at_war", faction_q.at_war(w,OWN,TF), flush=True)
 V=set(faction_q.members(w,OWN)); C=set(faction_q.members(w,TF))
 WATCH=("declare","march","seize","raze","surrender","covenant","commit","release","requisition","dispatch","convene","retain","recruit","form_unit","assign_troops","marshal","oblige","forgive","argue","issue")

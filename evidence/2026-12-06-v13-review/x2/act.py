@@ -144,6 +144,20 @@ rec['carrier_census'] = INV.carrier_census(w)
 rec['behaviour_digest'], rec['act_digest'] = digests(w)
 rec['persons_new'] = sorted(set(w.persons) - build_pids)
 rec['persons_gone'] = len(build_pids - set(w.persons))
+GOV = ('confer', 'succeed', 'revoke', 'establish', 'declare', 'convene', 'comply', 'evade / defy', 'construe', 'seize', 'usurp', 'determine')
+gov = []
+for a, made, refused in att:
+    if a.verb in GOV:
+        pl = a.payload if isinstance(a.payload, dict) else {}
+        gov.append([a.verb, a.actor, str(pl.get('subject')), str(pl.get('seat') or pl.get('office') or pl.get('to') or ''), list(made), list(refused)])
+rec['gov_acts'] = gov
+rec['deaths_detail'] = []
+for e in w.log:
+    if e.kind == 'person.died':
+        subj = [c.subject for c in e.changes] if e.changes else []
+        rec['deaths_detail'].append([e.emitted_at, subj[:3], [c for c in (e.causes or []) if w.acts.get(c) is not None][:1]])
+end = office_snapshot(w)
+rec['vacant_end'] = sorted(o for o, h in end.items() if not h)
 rec['rival_groups'] = {'calls': RIVALS['calls'], 'groups': RIVALS['groups'], 'keys': dict(RIVALS['keys'])}
 rec['hash'] = w.content_hash()
 rec['secs'] = round(time.time() - t0, 1)

@@ -1,2 +1,2 @@
-mode=lite seed=2 max=12 PYTHONHASHSEED=0 pid=25098
-build 6.9s persons=86 offices=34 log=0
+mode=lite seed=2 max=10 PYTHONHASHSEED=0 pid=5321
+build 5.0s persons=86 offices=34 log=0
