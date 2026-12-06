@@ -79,24 +79,9 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     released_scenes: dict = {}
     k_view = w.fixtures.get("view_k")
     # ⚠⚠ `scene_budget` HAS TWO READERS AND THEY READ IT AS TWO DIFFERENT QUANTITIES. Here it is the
-    # BASE a person's own budget starts from, before `H-70`'s office/condition/leg modifiers --
+    # BASE a person's own budget starts from, before `H-70`'s condition/leg modifiers --
     # `H-10`'s declared `site:`. In `driver.py::season` it is the COUNT OF LAPS. The register row
     # names both; a session changing one must decide whether it means the other.
-    # ⚠ **AND THE PAIR IMPOSES A CEILING THE DESIGN DOES NOT: a person can hold more budget than
-    # the season has slots to release.** Releasable = `laps x scenes_per_lap` =
-    # `scene_budget x scenes_per_lap` (5 x 1 = 5 at the shipped fixtures), while `budget()`
-    # returns `scene_budget + budget_office_bonus x live holds - penalties`: one live `hold` gives
-    # 6 against a ceiling of 5, so an office-holder's sixth scene is UNSPENDABLE. S26.3 says the
-    # budget varies BY OFFICE, so this silently denies what the design grants.
-    # ⚠⚠ IT IS LIVE (`ED-IN-0260`): the `office:` blocks live in the `cases/exercises/` OVERLAY and
-    # reach a world through `apply_rescale` (`harness/corpus_run.py`), `build_at` seats `p_a` on a
-    # live `hold`, `harness/probes.py` seats `p_high` on `off_duke`, and the built realm seats one
-    # hold per office.
-    # ⚠ AND THE COUNT IS WIDER THAN OFFICES: `budget()` counts every live `hold`, and
-    # `_eff_create_record` mints one per Record, so `headless`'s Carin is over the ceiling from her
-    # first record. That is `H-92`, and it is a PREREQUISITE of any repair that derives the lap
-    # count from the budget -- otherwise a season lengthens on records. The repair's shape is still
-    # a design call.
     k_budget = w.fixtures.get("scene_budget")
     q_rule = w.fixtures.get("question_aggregation_rule")
     per_lap = w.fixtures.get("scenes_per_lap")

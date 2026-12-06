@@ -930,10 +930,18 @@ def test_r3_choose_asks_its_own_budget():
     the engine and handed the number down — the half of retraction 5 that never landed."""
     src = _code_only(inspect.getsource(SeasonDriver.deliberate))
     assert "ask_budget" in src
-    asked = []
+    asked = {}
     w = _w()
+    # ⚠ B43.01: THE FALSIFIER IS A PLANTED ONE-VARIABLE DIFFERENCE. A seat no longer buys a scene
+    # (`04` §A.3 row 15), so with no plant every budget is the flat base and `any(n != base)` could
+    # not tell a person-side budget from a flat one. One person is given a body band below the top
+    # before the season (a one-leg travel plant does not survive MATTER, `loop/matter.py:1016`
+    # advances it, so it never reaches DELIBERATE); if `budget` ignored `p`, he would be asked the
+    # same number as everyone else.
+    legged = "p_mid"
+    w.persons[legged].body = max(w.fixtures.get("band_floors")["body"].values()) - 1
     def choose(p, v, s, ask_budget):
-        asked.append(ask_budget())
+        asked.setdefault(p.id, ask_budget())
         return []
     SeasonDriver(w).season(choose, None)
     assert asked, "no person was asked for a budget at all"
@@ -943,18 +951,23 @@ def test_r3_choose_asks_its_own_budget():
     # what broke it, and a test that goes red when the specification is finally met was testing
     # the implementation. C11's claim is that the person is ASKED; that is what stays.
     base = w.fixtures.get("scene_budget")
-    assert all(n >= 1 for n in asked), "a budget of 0 deletes a person from the season silently"
-    assert any(n != base for n in asked), (
-        f"every budget came back at the flat base {base} ({asked}) — `budget` is ignoring `p` "
-        "again, which is #353 :912-913's 'a wounded duke gets fewer acts than a healthy one' "
-        "unmet. This assertion is the falsifier for W5's person-side budget.")
+    assert all(n >= 1 for n in asked.values()), (
+        "a budget of 0 deletes a person from the season silently")
+    assert legged in asked and asked[legged] < base, (
+        f"the person with a lowered body was asked {asked.get(legged)!r} against the base {base} "
+        f"({asked}) — `budget` is ignoring `p` again, which is #353 :912-913's 'a wounded duke "
+        "gets fewer acts than a healthy one' unmet. This assertion is the falsifier for W5's "
+        "person-side budget.")
+    assert any(n == base for pid, n in asked.items() if pid != legged), (
+        "nobody else was asked the base, so the one-variable plant is not the only difference")
 
 
 def test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions():
-    """`H-28` / §F3. #353 `:912-913` rules the DIRECTION of all three modifier terms and no
-    magnitude, so this tests directions and never a number.
+    """`H-28` / §F3. #353 `:912-913` rules the DIRECTION of the condition and distance terms and
+    no magnitude, so this tests directions and never a number; the office term is refused
+    (`04` §A.3 row 15, B43.01) and its arm asserts no movement.
 
-    Three separate one-variable comparisons against the same person, because a single world with
+    Separate one-variable comparisons against the same person, because a single world with
     three differing people cannot tell you WHICH term moved the total — that is §0.1 point 4's
     control, applied to a formula rather than to a measurement."""
     w = _w()
@@ -964,11 +977,18 @@ def test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions():
     k = fx.get("scene_budget")
     base = decision.budget(p, v, k, fx)
 
-    # office: a live `hold` Tenure the person OWNS. Routed through add_tenure, so the store is
-    # the person's own — which is the whole reason budget can read it with no World.
-    w.add_tenure(Tenure("t_b1", p.id, "off_x", "hold", since=0))
-    assert decision.budget(p, v, k, fx) > base, "holding an office did not raise the budget"
-    p.tenures = [t for t in p.tenures if t.id != "t_b1"]
+    # no seat buys a scene (`04` §A.3 row 15: "a seat's capacity is its establishment"). Three
+    # one-variable plants on the same person, each a live `hold` on one KIND of object -- an
+    # office, a rung and a Record -- routed through add_tenure so the store is the person's own.
+    # Each leaves the budget at `base`: the direction is "no change", not "up", and a planted hold
+    # that changed it is the refused office bonus back.
+    w.records["r_b1"] = Record("r_b1", p.id, "text", ())
+    for tid, obj in (("t_b1", "off_dicastery"), ("t_b2", "S"), ("t_b3", "r_b1")):
+        w.add_tenure(Tenure(tid, p.id, obj, "hold", since=0))
+        assert any(t.id == tid and t.live for t in p.tenures), (
+            f"the plant on {obj!r} did not land as a live hold, so the arm below observes nothing")
+        assert decision.budget(p, v, k, fx) == base, f"a live hold on {obj!r} changed the budget"
+        p.tenures = [t for t in p.tenures if t.id != tid]
 
     # body: falling a band. `band_floors["body"]` is the table the SITE gate already uses.
     floors = sorted(fx.get("band_floors")["body"].values(), reverse=True)
@@ -2704,7 +2724,9 @@ def test_w5_a_tenure_added_before_its_subject_still_reaches_its_owner():
     `p.tenures` DIRECTLY and `deliberate` never touches the aggregate — so a Tenure added before
     its subject existed was invisible to exactly the three readers the docstring listed, unless
     some unrelated code happened to read `w.tenures` first. It passed only because the fixture
-    creates persons before tenures. This plants the reverse order, which is §0.1 point 2."""
+    creates persons before tenures. This plants the reverse order, which is §0.1 point 2.
+    (B43.01: `budget` no longer reads a Tenure -- `04` §A.3 row 15 -- so the rehoming is observed
+    on the two readers that remain.)"""
     # [JUSTIFIED: an arbitrary world seed for a structural test that never reads a draw]
     w = World(7)
     w.add_tenure(Tenure("t_early", "p_late", "off_x", "hold", since=0))   # subject first…
@@ -2712,21 +2734,10 @@ def test_w5_a_tenure_added_before_its_subject_still_reaches_its_owner():
     w.persons["p_late"] = Person("p_late", "Late")                     # …person second
     p = w.persons["p_late"]
     assert not p.tenures, "the fixture is not reproducing the defect; nothing to rehome"
-    fx = w.fixtures
-    # The same View length 12 appears on both sides of the `>` below, so it cancels and the
-    # comparison measures rehoming alone. Pre-existing; surfaced by step 7's rename.
-    # [JUSTIFIED: control-matched instrument parameter, identical on both sides of the comparison]
-    base = decision.budget(Person("p_ctl", "Ctl"), View("p_ctl", [], 12),
-                          fx.get("scene_budget"), fx)
     w._rehome()
     assert [t.id for t in p.tenures] == ["t_early"], (
-        "the Tenure never reached its owner — `budget` would read zero offices for a person the "
-        "world agrees holds one")
-    # The matched half of the control above: same View length, so the two budgets differ only by
-    # the rehoming under test. Pre-existing; surfaced by step 7's rename.
-    # [JUSTIFIED: matched half of the control pair immediately above]
-    assert decision.budget(p, View(p.id, [], 12), fx.get("scene_budget"), fx) > base, (
-        "rehoming did not change what `budget` reads, so the office is still invisible to it")
+        "the Tenure never reached its owner — `person_side_eligible` and `questions_for` would read "
+        "no seat for a person the world agrees holds one")
     # and the barrier does it, so no caller has to remember. ⚠ G2 MOVED THE BARRIER: this read
     # `"_rehome" in getsource(SeasonDriver.deliberate)`, pinning the repair inside a step that owns
     # no store and holds no token (`ED-IN-0206`). It is MATTER's now, and asserted by RUNNING MATTER

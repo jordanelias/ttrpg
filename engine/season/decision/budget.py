@@ -20,17 +20,17 @@ def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
     ACTIONS, per Jordan's 2026-09-02 ruling.
 
     ⚠ IT READS ITS OWN ARGUMENTS, NOT AN INJECTED FIXTURE (a returned fixture is the FIELD S26.3
-    forbids). S26 types it with no `World`, and S26.3 says it varies by office, condition and
-    distance; none of those is resolver-side. #353 `:730` gives
-    Person "every Tenure whose subject they are", so office-holding is the person's own state;
-    `(Person, body)` and `(Person, travel_leg)` are Part D rows on Person, and the tenure store
-    sits on its subject (see `_TenureView`). That is PLAN §3.3's SMALLER AMENDMENT, and taking it
-    is what lets `:634`'s "the ONE non-decision function permitted a `World`" stay true --
-    V2 §F3 took the larger one and made `budget` a second such function.
+    forbids). S26 types it with no `World`, and S26.3 says it varies by condition and distance
+    (its "office" clause is superseded by `04` §A.3 row 15, below); none of those is
+    resolver-side. `(Person, body)` and `(Person, travel_leg)` are Part D rows on Person, and the
+    tenure store sits on its subject (see `_TenureView`). That is PLAN §3.3's SMALLER AMENDMENT,
+    and taking it is what lets `:634`'s "the ONE non-decision function permitted a `World`" stay
+    true -- V2 §F3 took the larger one and made `budget` a second such function.
 
-        budget = base + office_bonus x (own live `hold` Tenures)
-                      - condition_penalty(own body band)
+        budget = base - condition_penalty(own body band)
                       - distance_penalty(own travel legs)
+
+    No seat buys a scene (`04` §A.3 row 15): a seat's capacity is its establishment.
 
     `condition_penalty` COUNTS BANDS on the `band_floors["body"]` table the site gate already
     uses -- `H-38` closed with "`Site.condition` is the model", so this spends that closure
@@ -49,8 +49,7 @@ def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
     that rather than widening it. The AST proof below tests for a `World` ANNOTATION, so it
     would catch a real regression here and correctly passes this."""
     TRACE.query("budget", "person")
-    offices = sum(1 for t in p.tenures if t.kind == "hold" and t.live)
-    b = k + offices * fx.get("budget_office_bonus")
+    b = k
     b -= body_band_penalty(p, fx)
     b -= len(p.travel_leg) * fx.get("budget_leg_penalty")
     return max(1, b)
