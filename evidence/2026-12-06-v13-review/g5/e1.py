@@ -78,9 +78,18 @@ elif arm != "control": raise SystemExit("arm?")
 
 rec = defaultdict(lambda: {"formed": 0, "delibs": 0, "actors": set(), "ranks": [], "scores": [], "top": 0, "terms": [0.0]*6, "subj": Counter()})
 tops = []
+FOCUS = {KING, VARF, HAFN, REST, KATE}
+dump = []
 def watch(p, q, ranked, terms, sampled):
     if not ranked: return
     top = score_total(terms[0]); tops.append(top)
+    if p.id in FOCUS:
+        pos = {v: next((i for i, c in enumerate(ranked) if c.verb == v), None) for v in ("march","declare","raze","conspire","fight","arrest","capture","seize","recruit","surrender","succeed","establish")}
+        dump.append({"p": p.id, "tick": w.tick, "src": getattr(q, "source", None), "n": len(ranked),
+                     "top6": [(c.verb, str(c.subject)[:20], round(score_total(t), 2), [round(x, 2) for x in t[:6]]) for c, t in list(zip(ranked, terms))[:6]],
+                     "chosen": (sampled[0].verb, str(sampled[0].subject)[:20]) if sampled else None,
+                     "pos": {k: v for k, v in pos.items() if v is not None},
+                     "scores": {k: round(score_total(terms[v]), 3) for k, v in pos.items() if v is not None}})
     seen = set()
     for i, (c, t) in enumerate(zip(ranked, terms)):
         if c.verb not in WATCH: continue
@@ -106,7 +115,7 @@ out = {"arm": arm, "seed": seed, "secs": round(time.time() - t0), "notes": notes
        "strife_kinds": {k: kinds[k] for k in strife_kinds if kinds[k]},
        "refusals": {k: n for k, n in kinds.items() if (k.endswith(".refused") or k.endswith(".unauthorized")) and k.split(".")[0] in {v.split()[0] for v in WATCH} | {"kill","travel","plot","compliance"}},
        "signature_codes": dict(codes),
-       "formed": {v: {"formed": r["formed"], "delibs": r["delibs"], "actors": len(r["actors"]),
+       "focus": dump, "formed": {v: {"formed": r["formed"], "delibs": r["delibs"], "actors": len(r["actors"]),
                       "med_rank": round(st.median(r["ranks"]), 2), "max_score": round(max(r["scores"]), 3),
                       "med_score": round(st.median(r["scores"]), 3), "top": r["top"],
                       "mean_terms": [round(x / r["formed"], 3) for x in r["terms"]], "subj": r["subj"].most_common(3)}

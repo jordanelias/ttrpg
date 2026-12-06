@@ -24,6 +24,14 @@ def edges(w, who):
     return sorted((t.kind, t.object, t.since, t.until, getattr(t, "degree", None), getattr(getattr(t, "term", None), "matures_at", None))
                   for t in w.tenures if t.subject == who and t.kind in ("oblige", "detain", "ban"))
 
+def fold_enc(w, d, a):
+    md = w.fixtures.get("contest_max_depth")
+    out1 = d.resolve(mint_token(w, WriteClass.ACTS), [a], md)
+    w.log.extend(out1)
+    out2 = d.encounter(mint_token(w, WriteClass.ACTS), out1, md)
+    w.log.extend(out2)
+    return [e.kind for e in out1] + [e.kind for e in out2]
+
 def fold_at(w, d, band, a):
     out = R._fold(d, w, mint_token(w, WriteClass.ACTS), a, Resolution(band, {}))
     w.log.extend(out)
@@ -53,7 +61,7 @@ if __name__ == "__main__":
     for i in range(60):
         w, d = A.world()
         A.fold(w, d, A.act(f"oc{i}", "open_case", A.KING, "off_king", subject=A.CLERK))
-        k = A.fold(w, d, A.act(f"dt{i}", "determine", A.KING, "off_king", subject=A.CLERK))
+        k = fold_enc(w, d, A.act(f"dt{i}", "determine", A.KING, "off_king", subject=A.CLERK))
         c[tuple(k)] += 1
     A.PIN["on"] = True
     print("  ", dict(c))
@@ -70,7 +78,7 @@ if __name__ == "__main__":
                 band = arm.split("@")[1]
                 kk = fold_at(w, d, band, A.act(f"iq{i}", "interrogate", A.KING, "off_king", subject=A.DUKE))
             A.PIN["on"] = False
-            k = A.fold(w, d, A.act(f"dt{i}", "determine", A.KING, "off_king", subject=A.DUKE))
+            k = fold_enc(w, d, A.act(f"dt{i}", "determine", A.KING, "off_king", subject=A.DUKE))
             A.PIN["on"] = True
             bands[tuple(k)] += 1
             if i == 0:
