@@ -1,0 +1,18 @@
+chronicle seed=1 seasons=10 acts=7820 depth=4 consequence_acts=1957 PYTHONHASHSEED=0
+1. season 7 | Zoe Palaiologina create_record | emitted record.created (decided by: pursuit) | opens the chain
+2. season 7 | Stephanos Doukas survey | emitted faction.surveyed (rolled: obstacle 3.2 = even 2.4 + difficulty 0 + opposition 0.8 + reception 0 + capability 0, pool 15, net 5.34, margin 2.14; leverage +0: none) (decided by: draw) | answers 1. Zoe Palaiologina create_record
+3. season 7 | Zoe Palaiologina petition | emitted petition.filed (decided by: pursuit) | answers 2. Stephanos Doukas survey
+4. season 8 | Stephanos Doukas create_record | emitted record.created (decided by: pursuit+stance) | answers 3. Zoe Palaiologina petition
+efbc36eea4963fdf | for: claim_landed 0e679df51d353312
+cc401f94059605a9 | for: claim_landed f6769d1f05d685a5
+935a53d79bfc87d1 | for: claim_landed 07a969f403e45358
+b2a343161591304f | for: claim_landed 0b11e728f27350df
+chains seed=1 min_depth=2 consequence_acts=1957 chain_ends=115
+kinds on the ends' consequence Events: capability.raised=3, challenge.issued=3, cover.assumed=5, faction.surveyed=10, petition.filed=36, plot.joined=3, record.created=43, record.forged=7, transfer.made=5
+chains seed=1 min_depth=3 consequence_acts=1957 chain_ends=12
+kinds on the ends' consequence Events: capability.raised=3, petition.filed=5, plot.joined=1, record.created=3
+chains seed=1 min_depth=4 consequence_acts=1957 chain_ends=2
+kinds on the ends' consequence Events: petition.filed=1, record.created=1
+storybar ALL acts: {"acts": 7820, "classes": {"cross": 1661, "own": 1107, "world": 597, "none": 4455}, "cross_share": 0.21240409207161126, "depth": {"1": 6159, "2": 656, "3": 349, "4": 130, "5": 105, "6": 85, "7": 74, "8": 73, "9": 52, "10": 39, "11": 27, "12": 9, "13": 18, "14": 9, "15": 10, "16": 9, "17": 8, "18": 2, "19": 3, "20": 3}, "max_depth": 20}
+storybar CONSEQUENCE-executed acts (cls approximated cross/none): {"acts": 1957, "classes": {"cross": 121, "own": 0, "world": 0, "none": 1836}, "cross_share": 0.06182933060807358, "depth": {"1": 1836, "2": 108, "3": 11, "4": 2}, "max_depth": 4}
+all-acts depth by season: {"0:1": 533, "0:2": 81, "0:3": 26, "0:4": 2, "0:5": 2, "1:1": 570, "1:2": 99, "1:3": 34, "1:4": 11, "1:5": 5, "1:6": 1, "2:1": 638, "2:2": 119, "2:3": 42, "2:4": 11, "2:5": 2, "2:6": 2, "2:7": 4, "2:8": 2, "3:1": 630, "3:2": 83, "3:3": 31, "3:4": 25, "3:5": 23, "3:6": 13, "3:7": 8, "3:8": 2, "3:9": 2, "3:10": 1, "3:11": 3, "4:1": 703, "4:2": 42, "4:3": 36, "4:4": 12, "4:5": 13, "4:6": 8, "4:7": 9, "4:8": 13, "4:9": 14, "4:10": 6, "4:11": 6, "4:12": 4, "5:1": 632, "5:2": 47, "5:3": 27, "5:4": 6, "5:5": 4, "5:6": 12, "5:7": 14, "5:8": 16, "5:9": 10, "5:10": 12, "5:11": 13, "5:12": 1, "5:13": 6, "5:14": 4, "5:15": 4, "5:16": 4, "6:1": 598, "6:2": 66, "6:3": 43, "6:4": 12, "6:5": 9, "6:6": 1, "6:7": 1, "6:8": 3, "6:9": 3, "6:10": 1, "6:11": 3, "6:12": 3, "6:13": 9, "6:14": 5, "6:15": 3, "6:16": 3, "6:17": 3, "7:1": 630, "7:2": 34, "7:3": 38, "7:4": 21, "7:5": 18, "7:6": 20, "7:7": 15, "7:8": 5, "7:12": 1, "7:13": 3, "7:15": 3, "7:16": 2, "7:17": 5, "7:18": 2, "7:19": 3, "8:1": 616, "8:2": 36, "8:3": 39, "8:4": 20, "8:5": 20, "8:6": 18, "8:7": 16, "8:8": 14, "8:9": 6, "8:10": 5, "8:20": 3, "9:1": 609, "9:2": 49, "9:3": 33, "9:4": 10, "9:5": 9, "9:6": 10, "9:7": 7, "9:8": 18, "9:9": 17, "9:10": 14, "9:11": 2}

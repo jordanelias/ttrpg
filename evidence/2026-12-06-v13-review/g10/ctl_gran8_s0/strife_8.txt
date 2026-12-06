@@ -1,0 +1,103 @@
+strife moves: 40 codes, 8 seasons, seeds [0]
+
+OBSERVED 2  UNOBSERVED 10  KIND-ONLY 25  DARK 0  GAP 3
+
+code move                     status           n     A    R  ends  route
+SH   Natural shock            GAP              0     0    0     0  NONE
+DR   Ruler dies               KIND-ONLY        1     0    0     0  fight
+IN   Successor installed      UNOBSERVED       0     0    0     3  succeed, confer
+IM   New burden               KIND-ONLY      463     0    0     4  issue, requisition, oblige
+BR   Breach of right          KIND-ONLY      387     0    0     0  revoke, arrest, seize
+OW   Outside war              UNOBSERVED       0     0    0     3  march
+PT   Petition or demand       OBSERVED       403     0    0     1  petition, carry
+MO   Mobilization             KIND-ONLY        0     0    0     0  recruit, form_unit, assign_troops, convene
+OP   Rising begins            KIND-ONLY        0     0    0     0  march, raze, seize
+RF   Refusal or mutiny        KIND-ONLY        3     0    0     1  evade / defy
+VI   Violence or plunder      KIND-ONLY        0     0    0     0  raze, sabotage, requisition
+SZ   Seizure                  UNOBSERVED       0     0    0     0  seize, march
+RG   Rival government         KIND-ONLY        0     0    0     0  establish, found
+CL   Claim or deposition      KIND-ONLY        0     0    0     1  succeed
+SP   Spread or joining        KIND-ONLY       41     0    0     0  recruit, commit
+FR   Force sent               UNOBSERVED       0     0    0     2  march, dispatch
+NG   Talks                    KIND-ONLY      527     0    0     2  argue, covenant, determine
+CO   Concession               KIND-ONLY       19     0    0    10  issue, give, transfer
+CP   Co-option                KIND-ONLY        9     0    0     1  transfer, give, confer
+RU   Refusal or inaction      KIND-ONLY        3     0    0     0  evade / defy
+RV   Grant revoked            KIND-ONLY      387     0    0     5  revoke, destroy_record
+CH   Religious sanction       GAP              0     0    0     0  NONE
+WN   Siege or battle          UNOBSERVED       0     0    0     1  march
+WA   Authority wins           UNOBSERVED       0     0    0     7  march
+WR   Rising wins              UNOBSERVED       0     0    0     0  march
+FA   Authority flees          KIND-ONLY        0     0    0     2  move, migrate
+RT   Rising retreats          KIND-ONLY        0     0    0     0  move, migrate
+SB   Surrender                KIND-ONLY        0     0    0     3  give
+DA   Defection or split       KIND-ONLY       10     0    0     0  release, forgive
+KL   Leader killed            OBSERVED         1     0    0     5  fight, march, accept
+CA   Leader captured          KIND-ONLY        0     0    0     1  arrest
+XA   Outside power            KIND-ONLY       42     0    0     1  march, tell
+AM   Pardon or amnesty        UNOBSERVED       0     0    0     0  pardon
+DN   Leader dies              UNOBSERVED       0     0    0     1  NONE
+XS   Settlement               KIND-ONLY      322     0    0     4  covenant, determine, issue
+XN   Regime or border         KIND-ONLY        0     0    0     4  seize, give, succeed
+XE   Leader executed          UNOBSERVED       0     0    0     5  fight
+PU   Punishment               KIND-ONLY        0     0    0     3  arrest, raze, determine
+PC   Penalty on place         KIND-ONLY       10     0    0    12  requisition, issue, raze
+XP   Trouble persists         GAP              0     0    0     0  NONE
+
+No verb route (a condition of possibility is missing):
+  SH  Natural shock          season_factor_draw ships () and calamity bands are unbuilt (CP-T10-02); no Event is emitted for a shock
+  CH  Religious sanction     no verb or Event kind names a church sanction; ban/detain tenures exist but no church seat issues them
+  DN  Leader dies            age_step and illness_rate ship 0.0
+  XP  Trouble persists       defined by later risings the dossier links; a reading over the log, not a verb
+
+Terminal codes with no static route (1 of 24): DN
+
+Residue: Events of a kind some signature names that matched NO signature, by (kind, cause verb, side):
+  none
+
+STRANDS (seed 0): 2 strands, 1 era(s)
+  per rung kind: settlement 1, None 1
+  concluded 0 of 2
+  era 18edc6e5c3e74136: 847 moves, 1 strands, OPEN; opening kinds beneath: petition.filed
+    18edc6e5c3e7 None       -                    moves 848 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-CO/CP-PT-PT-PT-PT-PT-CO/CP-
+    01aa6c36c430 settlement set_alt_1            moves  16 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-BR/RV-BR/RV-BR/RV-PT-PT-PT-PT-PT-PT-PT-PT
+  open referents over the strands, by arm (an arm at 0 is vacuous in this world): detain 0, ban 0, at_war 0, docketed 3
+  presented: 1 in 1 rung(s); grouped 0
+  adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+    PT->PT  observed 370  control 369.07
+    PT->KL  observed   1  control   0.96
+  the study's 16 drawn links, windowed (3 coded moves): strands showing each, of 2 with a coded move, against the shuffled-order control; every count is an UPPER BOUND where an end code needs side, office or context (a side-suffixed link is read at its base code):
+    WA>CA-R    robust observed   0  control   0.00  study 22 of 66 cases  no strand shows a then b, in its order or any shuffle
+    CA-R>XE-R  robust observed   0  control   0.00  study 19 of 35 cases  no strand shows a then b, in its order or any shuffle
+    NG>RU      robust observed   1  control   0.47  study 14 of 41 cases
+    WR>KL-A    robust observed   0  control   0.00  study 11 of 37 cases  no strand shows a then b, in its order or any shuffle
+    OP>MO      robust observed   0  control   0.00  study 10 of 36 cases  no strand shows a then b, in its order or any shuffle
+    DR>IN      robust observed   0  control   0.00  study 10 of 21 cases  UNREACHABLE: DR reach(es) no strand move, so no order can show this link
+    SP>WA      stable observed   0  control   0.00  study 24 of 50 cases  no strand shows a then b, in its order or any shuffle
+    SP>FR      stable observed   0  control   0.00  no strand shows a then b, in its order or any shuffle
+    DA>WA      stable observed   0  control   0.00  UNREACHABLE: DA reach(es) no strand move, so no order can show this link
+    OP>VI      stable observed   0  control   0.00  no strand shows a then b, in its order or any shuffle
+    WN>FA      stable observed   0  control   0.00  UNREACHABLE: FA reach(es) no strand move, so no order can show this link
+    WA>SB      stable observed   0  control   0.00  no strand shows a then b, in its order or any shuffle
+    XE-R>PU    stable observed   0  control   0.00  no strand shows a then b, in its order or any shuffle
+    MO>WR      stable observed   0  control   0.00  no strand shows a then b, in its order or any shuffle
+    WN>DA      stable observed   0  control   0.00  UNREACHABLE: DA reach(es) no strand move, so no order can show this link
+    FR>KL-A    stable observed   0  control   0.00  no strand shows a then b, in its order or any shuffle
+  leave-and-rejoin (this realm; the rule is simpler than the study's, so the study's figures are a reference):
+    strands that leave and rejoin the flow: 1 of 2 (leave at all 1); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+    departures from, by code: NG 1, RU 1; rejoins at, by code: RU 1
+    the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+  route check: 13 of 312 (opening kind, terminal code) pairs have no act route
+    NO ROUTE  arrest.made          -> DN
+    NO ROUTE  compliance.withheld  -> DN
+    NO ROUTE  field.lost           -> DN
+    NO ROUTE  field.won            -> DN
+    NO ROUTE  march.declared       -> DN
+    NO ROUTE  person.died          -> DN
+    NO ROUTE  petition.filed       -> DN
+    NO ROUTE  record.seized        -> DN
+    NO ROUTE  requisition.taken    -> DN
+    NO ROUTE  rung.razed           -> DN
+    NO ROUTE  rung.seized          -> DN
+    NO ROUTE  site.damaged         -> DN
+    NO ROUTE  succession.claimed   -> DN

@@ -1,0 +1,61 @@
+from lib import *
+CM="engine/season/decision/choose.py"
+# ---------------- FAMINE ----------------
+row("FAMINE chain holds to L3 (stores run out on a fixed date amid plenty; right people learn of it), then every answering link breaks",
+ "DEFECT","settlements",["cross"],["c_famine.L2","c_famine.L3","K1-1"],["R","S"],"RAN",
+ ["c_famine.md STEP 5 VERDICT (L2 DEPARTS: treasuries empty by s3 while realm grain more than doubles; L3 FOLLOWS at FIRES: shortfall claim held by steward, populace, reeve, none by far reeve control)","c_famine.md STEP 3/4 R (seeds 0,1 nobody acting 7 seasons: short eaters 0,0,0,3,26,28,19 and 0,0,0,2,24,28,18; 12 of 40 cohorts dead by s6 (9+3; 6+6); hashes 2d954531325a5680, f0966307713ff21e)","g10.md SEASON 5-6 (real chooser, 3 seeds: eaters_short 27/25/27 s5; deaths s6 9/6/4)"],
+ ["c_famine.md:VERDICT","c_famine.md:L2/L3","g4.md:HEADLINE","o7.md:E1"],"engine/season/boot/realm.py","2","DATA",
+ "Break order: L4 petition, L5a flight, L6 the lord's answer, L8a/L8b deaths known to no one; BS-1..BS-9 in dependency order. The premise's first half (harvest fails) is NARROWED: winter == summer is Jordan's content (B98.30).",
+ ["ECONOMY-001","ECONOMY-005","ECONOMY-029","CHOOSER-033","CHOOSER-034","GOVERN-011","GOVERN-012"],"IMPROVE",
+ carrier=["B98.31","B12c.12","B44.04","B44.05"],seeds="0-1",seasons=7,control=True,
+ notes="HEAD 2d205a843. ECONOMY digest cites c_famine.md header only (chain run not landed then): L4-L9 atomic rows below are not in ECONOMY/CHOOSER yet; re-run those digesters.")
+row("FAMINE next breaks: petition INERT (0 offered in 28 deliberations), flight INVERTED (the fed travel INTO famine), the reeve is offered transfer 22 of 29, 0 of 9 reach the town",
+ "DEFECT","settlements",["cross"],["c_famine.L4","c_famine.L5a","c_famine.L6","c_famine.L6a"],["R","S"],"RAN",
+ ["c_famine.md L4 (F f1 seed 0: starving cohort offered petition 0 of 28; realm RC: 4 offered 2 filed, both away from own governor, subject == to; hand-built petition: holders p_populace, p_far_reeve, NOT addressee p_reeve; no act answers it in 3 seasons)","c_famine.md L5a (hand-built migrate with room: cohort eats at granary, body 1000 vs 850 control; fed steward and reeve are offered move/migrate INTO set_hungry and travel.moved there)","c_famine.md L6 (reeve offered transfer 22/29; 9 transfers in 6 seasons, 0 to set_hungry; never offered requisition)","c_famine.md L6a (relief from the lord's own treasury is a no-op under larder_walk through; from granary buys one season 855 vs 850; the relieved hold no claim)"],
+ ["c_famine.md:L4","c_famine.md:L5a","c_famine.md:L6","c_famine.md:L6a"],CM,"2; 04 §A.2 decision/","NEW",
+ "BS-3 need term (~40) reading the actor's own shortfall claim; BS-2 typed transfer to/from; BS-5 flight via the same term plus destination knowledge; BS-6 petition delivery and answer. Hunger switches alone relieve nobody.",
+ ["CHOOSER-033","CHOOSER-034","ECONOMY-029","ECONOMY-035","ECONOMY-036","ECONOMY-037","GOVERN-011","GOVERN-012","ECONOMY-025"],"IMPROVE",
+ carrier=["B12c.12","B12c.30","B44.04","B44.05"],seeds="0",seasons=6,control=True,est=100,
+ notes="F f1/f2 are hand-built scarce.governed worlds (labelled proxy; cohort weight 2, per_head). Realm RC row below is the FIRES reading.")
+row("FAMINE at realm scale with the real chooser (granary_seasons 1, seed 0): 8 cohorts die in s2, 0 relief by anyone, 11 self-gift transfers all refused",
+ "DEFECT","settlements",["cross"],["c_famine.RC","K1-1","HZ-1"],["R"],"RAN",
+ ["c_famine.md RC row (f5_realm_chooser.py 0 3 1: 28 cohorts short s1; s2 8 cohorts died (40 -> 32); 76 short-cohort deliberations offered transfer 71, tend 70, exchange 57, move 44, migrate 39, evade/defy 18, petition 4, give 3; resolved 2 petitions both away from governor, 1 move, 0 migrate, 11 transfers from=to all refused, 0 requisitions; hash b462998c6e380cbc, 795 s wall)"],
+ ["c_famine.md:RC"],CM,"2; 04 §A.2 decision/","NEW",
+ "Extends L4/L5a/L6/L7 at FIRES: at realm scale the starving ARE offered flight and petition (narrowing F f1's FORMS 0) but choose neither; the only relief they attempt is a gift to themselves.",
+ ["CHOOSER-033","CHOOSER-034","ECONOMY-035","ECONOMY-031","ECONOMY-001"],"IMPROVE",seeds="0",seasons=3,control=False,
+ notes="H-527's own swept arm (granary_seasons 1); does not measure L8b (no baseline).")
+row("FAMINE: deaths are known to nobody: 24 realm famine deaths, 0 person.died claims held by any governor; no seat or regard changes",
+ "DEFECT","epistemics",["cross"],["c_famine.L8a","c_famine.L8b","c_famine.L9"],["R","S"],"RAN",
+ ["c_famine.md L8a (R seeds 0/1: 12 deaths each: tenure.closed 0, vacant offices 0 -> 0, holder faction of every dead cohort's settlement unchanged)","c_famine.md L8b (a) DEATH: person.died claims held by anyone 0; legitimacy sum over 2805 pairs 21.498 before and after; F per_cohort weight 10: nobody holds a claim of the cohort, chooser or not)","c_famine.md L9 (causes[] chain death <- body.changed <- stores.changed exists; no Event for an unanswered petition, a refused relief, or blame)"],
+ ["c_famine.md:L8a","c_famine.md:L8b","c_famine.md:L9"],"engine/season/loop/witness.py","2; 04 §C.6 witness","REUSE",
+ "BS-7: deposit a cohort's person.died (and body band crossings) to governors_of its settlement, the route the shortfall Observation already rides (v9 IN-22), ~5 lines.",
+ ["EPISTEMIC-017","EPISTEMIC-018","GOVERN-022","ECONOMY-033","SEAMS-022"],"EDIT",seeds="0-1",seasons=7,control=True,est=5,
+ notes="Lords never eat (RULED ED-IN-0255, H-548): cohorts only; a population's death changes no seat by design. The gap is that the political layer reads no population state. Not in any other digest (ECONOMY read the header only).")
+row("FAMINE: tax RAISES the taxed man's regard of the taxer and relief mostly LOWERS it; neglect leaves no trace (H-57: must be an Event)",
+ "DEFECT","epistemics",["cross"],["c_famine.L8b","c_famine.L6d","H-338","H-474"],["R","S"],"RAN",
+ ["c_famine.md L8b (c) RELIEF: transfer.made judged NEGATIVE by 3 of 5 territory temperaments (-0.21..-0.03), positive by 2; (d) TAX: FP f2 requisition.taken judged POSITIVE by all 5 (+0.089..+0.112); taxed steward's legitimacy of the reeve 0.253 -> 1.529 over 3 seasons; labelled proxy: realm pursuits copied onto fixture persons)","c_famine.md L6d (none arm: populace/steward regard and legitimacy toward the reeve read 0.0 every season)"],
+ ["c_famine.md:L8b","c_famine.md:L6d"],"engine/season/queries/person_q.py","2; 04 §A.2 person_q row","REUSE",
+ "BS-8: a rung_subject arm on deed_counterparty (weight a rung-subject deed by the judge's own tie to that rung), ~25 lines + fixture arm; BS-6's petition.ignored Event makes neglect a remembered deed without a fade (H-57).",
+ ["EPISTEMIC-009","CHOOSER-039","CHOOSER-038","ECONOMY-043"],"IMPROVE",seeds="0",seasons=3,control=True,est=25,
+ notes="H-338 and H-474 are uncarried for this. 'Done to my town' has no factor: deed_counterparty reaches Person-subject kinds only. Proxy pursuits labelled.")
+row("FAMINE: theft and rising are ASSERTED: no theft verb, stability -2 -> -4 read by nothing in the loop, no rising act open to a cohort",
+ "GAP","settlements",["cross"],["c_famine.L5b","c_famine.L5c","H-186","H-234"],["R"],"RAN",
+ ["c_famine.md L5b (70 verb rows, none theft/raid/loot/steal; populace seize set_granary -> seize.unauthorized)","c_famine.md L5c (stability(set_hungry) -2 -> -4; its one reader harness/storybar.py:422; evade/defy -> compliance.impossible; cohort offered none of seize/march/conspire/challenge)"],
+ ["c_famine.md:L5b","c_famine.md:L5c"],"engine/season/queries/world_q.py","2; 04 §A.2 queries/","NEW",
+ "BS-9: feed person_q.stability into questions_for as a rung stamp (CR-78 precedent, ~10) so notables at a starving town are asked about its governor; a `take` verb row (~40) only if theft is wanted; a cohort's own rising is the strife study's OP/WR reading, not escalated.",
+ ["ECONOMY-033","GOVERN-022","GOVERN-044","ECONOMY-043"],"IMPROVE",seeds="0",seasons=6,est=50,
+ notes="Design call (Jordan): is theft in the slice? Premise's intent says people steal or rise; guard 'a population plots nothing' (plot_targets) cites no ruling.",nj=True)
+row("FAMINE chain walk-test spec: shortfall -> petition held by the reeve -> requisition + transfer -> regard moves, or flight; neglect arm -> blame -> conspire",
+ "GAP","plan",["cross"],["c_famine.walk","HZ-1"],["R"],"RAN",
+ ["c_famine.md END-TO-END WALK TEST (scarce.governed + one producing settlement in the reeve's purview + 3 dwellings at the granary + one named notable at set_hungry; hunger_loss per_head, famine_loss 250; seeds 0,1,2; 8 seasons; real chooser; Arm A need_weight on: petition.filed to p_reeve held by p_reeve <= s1 -> requisition.taken + transfer.made to set_hungry <= s2 -> regard > 0 or residence.changed; Arm B need_weight 0: petition.ignored -> deaths by s5 -> person.died held by p_reeve and the notable -> conspire forms; Control C far reeve holds nothing; then FIRES at realm scale)"],
+ ["c_famine.md:END-TO-END"],"engine/season/harness/scenarios.py","2 (instrument)","NEW",
+ "Sized by horizon: needs 8 seasons (the realm clock turns at s3-s5, g10). Same seed twice -> equal content_hash.",
+ ["ECONOMY-001","ECONOMY-029","PLAN-070"],"n/a",seeds="0-2",seasons=8,control=True,
+ notes="Spec only; BS-1..BS-9 must land first. Hand-built worlds are not canon.")
+row("FAMINE build specs BS-1..BS-9 -> digests: ECONOMY (data flip, transfer typing, requisition), CHOOSER (need term), GOVERN (petition), EPISTEMIC (deposit, regard)",
+ "GAP","settlements",["cross"],["c_famine.BS-1","c_famine.BS-9"],["R"],"FULL",
+ ["c_famine.md BUILD SPECS (BS-1 data hunger_loss per_head + famine_loss 250; BS-2 verb_table transfer typed to/from; BS-3 choose.py need term + person_q.believed_shortfall ~40; BS-4 requisition amount ~15; BS-5 flight reuse ~10; BS-6 _eff_petition + operand ~45; BS-7 witness ~5; BS-8 deed_term ~25; BS-9 stability stamp + take ~50)"],
+ ["c_famine.md:BUILD SPECS","c_famine.md:RECEIPT"],"engine/season/data/fixtures.py","2","NEW",
+ "BS-1 -> ECONOMY-005/010 (B98.31, Jordan's value); BS-2 -> ECONOMY-035/036/037 (none); BS-3 -> CHOOSER-033 + ECONOMY-029 (B12c.12, B44.04/.05); BS-4 -> ECONOMY-041 (B12c.30-.34, B43.04); BS-5 -> CHOOSER-034/ECONOMY-025; BS-6 -> GOVERN-011/012 (none); BS-7/8/9 -> the FAMINE rows above (none)",
+ ["ECONOMY-005","ECONOMY-035","CHOOSER-033","ECONOMY-041","CHOOSER-034","GOVERN-011","ECONOMY-033"],"n/a",carrier=["B98.31","B12c.12","B12c.30","B44.04","B44.05","B43.04"],
+ nj=True,notes="Layer 2 throughout; no Layer-1 amendment (every decision read goes through person_q over the actor's own ledger). Petition/regard/rising are uncarried; the lateral-flow proxy (G4 R7) is the ceiling: 0 deaths.",est=200)

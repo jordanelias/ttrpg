@@ -1,0 +1,600 @@
+COMBAT-001 HOLD OPEN HOLDS: the personal-combat module resolves well: mirror 52/48 at n=300, monotone in endura
+COMBAT-002 HOLD OPEN HOLDS: season-scale fights have graded outcomes, ~10% lethality at equal stats, a yield ex
+COMBAT-003 HOLD OPEN HOLDS: the combat seam adapter, mortal draw, stakes branch and display estimators are soun
+COMBAT-004 HOLD OPEN HOLDS: a fight's body, capability, capture, tending, scar and trail outputs are written an
+COMBAT-005 HOLD OPEN HOLDS: the one dice sampler equals its closed form within 0.006, shifts the mean not the o
+COMBAT-006 HOLD OPEN HOLDS: 'pool 3 vs Ob 3 fails 90.3%' is the engine's calibrated scale, not a legibility def
+COMBAT-007 HOLD OPEN HOLDS: the live scar and crisis loop carries the conviction premise; the conviction oracle
+COMBAT-008 HOLD OPEN HOLDS: the threadwork oracle is right on scale order and cost; premise ruled in scope (ED-
+COMBAT-009 HOLD OPEN HOLDS: deliberate departures: no grievance fade, absent kin told only by tell, fight conte
+COMBAT-010 HOLD OPEN HOLDS: the duel chain forms and executes from authored disputes (challenge 28 formed/9 att
+COMBAT-011 HOLD OPEN HOLDS: the duel-chain plan carriers exist and carry what they claim: B28.05/.06/.07, B42.0
+COMBAT-012 HOLD OPEN HOLDS: H-349 (none vs light armour do not differ) still true at HEAD; row already carries 
+COMBAT-013 DEFE OPEN Kit choice is unbalanced: heavy armour and reach weapons dominate (heavy 96% vs none; spea
+COMBAT-014 STAL OPEN hole row H-263 says a beaten fighter has no exit but death (200/200); at HEAD lethality is
+COMBAT-015 STAL OPEN hole row H-350 says everyone fights with the same weapon and armour; the realm now seeds k
+COMBAT-016 DEFE OPEN L2 INVERTED: a beaten man is recorded as having declared the fight; attacker and bystander
+COMBAT-017 DEFE OPEN L2/L4: the struck man does not see who struck him, so the defence violence context never o
+COMBAT-018 GAP OPEN The premise's entry act is absent: no verb insults or humiliates, and 'answer with words' 
+COMBAT-019 DEFE OPEN Relative strength is not an input to challenging: a clerk (End 1) challenges a champion (E
+COMBAT-020 DEFE OPEN accept ranks 76 of ~77 on temperament and regard of the challenge PAPER: a -5 row toward t
+COMBAT-021 DEFE OPEN Refusing a challenge costs nothing: no event, no claim, no regard move; nothing reads an u
+COMBAT-022 DEFE OPEN A challenge Record is not spent by the duel it licensed: the same challenge is accepted an
+COMBAT-023 DEFE OPEN A duel settles no dispute: holds_dispute stays True 10/10 whoever won; ED-IN-0336 ('a mart
+COMBAT-024 CONF OPEN CONFLICT: does a duel CREATE the reverse dispute? realm run says yes; tiny_world at justic
+COMBAT-025 DEFE OPEN forgive cannot end a duel feud: it removes stance rows, a duel grievance is deed-made, and
+COMBAT-026 PLAN OPEN B28.05's gate 'forgive attempted above 0' cannot pass unless a motive build values forgive
+COMBAT-027 DEFE OPEN duel.yielded is told only to the room: no event_reach row, so neighbours learn the wound a
+COMBAT-028 DEFE OPEN A yield is valued 0 on all seven axes as a deed, so no regard, standing or grievance reade
+COMBAT-029 DEAD OPEN Event.ending (who prevailed) has no game consumer: harnesses, the content hash and a witne
+COMBAT-030 DEFE OPEN A spared felling reads `undecided` for BOTH parties: 121 of 121 at death terms; 4 of 10 se
+COMBAT-031 DEFE OPEN Kin and friends take up no quarrel: bond:kin is read by nothing; a stranger in the room av
+COMBAT-032 DEFE OPEN The log does not link the story: every Event's causes holds only its own act id, so challe
+COMBAT-033 GAP OPEN The survivor's-grudge design (B15.14) is held for 'a later batch' that no workplan positio
+COMBAT-034 UNRE OPEN Fighting identity never reaches a season fight: traditions, techniques, axes, dispositions
+COMBAT-035 DEAD OPEN DuelRoundInput.plans and fight_round `deciders` are declared and read by no round
+COMBAT-036 DEFE OPEN A played person cannot concede a duel: ROUND_CHOICES is engage/withdraw/switch only; the d
+COMBAT-037 DEAD OPEN combat resolve provider outputs `rounds` and `trace`, read by nobody (rounds duplicates sh
+COMBAT-038 UNRE OPEN combat.resolve as a host-called role is unreached at shipped dials (body_mark_model deepes
+COMBAT-039 UNRE OPEN fight forms 0 times in every computed season: violence is licensed only by war, a warrant-
+COMBAT-040 DEFE OPEN Belief-odds for accept sample 3,960 module fights for 2 duels (12% of run time), recompute
+COMBAT-041 GAP OPEN A person's kit is fixed at build: no site yield produces any arms_* or harness_* kind, so 
+COMBAT-042 DEFE OPEN No score term reads an actor's Thread creed: 4 sensitive persons offered thread_read 4/4, 
+COMBAT-043 DEFE OPEN thread_read carries no Thread content and ignores sensitivity above the gate: TS 30, 50, 7
+COMBAT-044 GAP OPEN Thread use, cost, knots and ruin are ASSERTED in the season: no Person.coherence carrier, 
+COMBAT-045 DEFE OPEN Oracle: DEPTH_TS_MINIMUM is read by nothing and a Leap Partial/Failure is charged -1 again
+COMBAT-046 DEFE OPEN The whole elastic range returns each season (ELASTIC_RETURN_PER_SEASON = ELASTIC_RANGE = 6
+COMBAT-047 GAP OPEN check_coherence_failure_transition reports the Coherence-0 crossing and nothing reads it: 
+COMBAT-048 GAP OPEN B35 as written has no temporal-dimension effect (P-01/P-11/P-14): Temporal Disjunction has
+COMBAT-049 PLAN OPEN B35.03 swaps a uniform Leap charge for a uniform zero: the Leap stays uniformly risky what
+COMBAT-050 PLAN OPEN B35 ships P-10/P-15(1) failing: legibility_curve and coherence_band_floors are `()`, so R-
+COMBAT-051 DEFE OPEN The d10 integer sampler and the one continuous sampler deal different odds at the same (po
+COMBAT-052 STAL OPEN continuous_engine_sample's docstring says 'statistically equivalent to discrete'; it holds
+COMBAT-053 PLAN OPEN B35.10 says 'parity holds' across moving the oracle onto a different sampler; the move is 
+COMBAT-054 DEFE OPEN Threadwork and knots run three pool rules and two obstacle scales beside the season's one 
+COMBAT-055 PLAN OPEN B35's BATCH GATE names three parity test files deleted at 43da21c37; only test_threadwork_
+COMBAT-056 STAL OPEN hole row H-332 edge (1) says a self-knot formed 216 of 300; form_knot refuses oneself at H
+COMBAT-057 DEAD OPEN knots.py COHERENCE_BAND_STRAIN_PACING is keyed on the retired `Severed` band and read by n
+COMBAT-058 DEFE OPEN knots.py gate and pool read Attunement-less retired `bonds` (silent getattr default); stra
+COMBAT-059 CONF OPEN CONFLICT: B25.01 makes knots.py's conviction import load-bearing vs delete both lateral wr
+COMBAT-060 DEAD OPEN Five Ob-shift display functions (eff_ob, effective_ob, sigma_space_ob_shift, eff_sigma, p_
+COMBAT-061 DEAD OPEN dice_engine.BandExtension (the ED-SC-0032 injection seam) has no production injector: test
+COMBAT-062 DEFE OPEN Live scars are near-uniform across persons: three duellists carry identical scar counts (a
+COMBAT-063 HOLD OPEN HOLDS: oracle reach: a whole season makes 0 calls into systems/threadwork, systems/charact
+COMBAT-064 HOLD OPEN HOLDS: module <-> season is one typed record each way, and a duel pauses and resumes insid
+COMBAT-065 DEFE KILL KILLED: 'every mortal draw degree reads partial (284/284)' was a probe artifact of one con
+COMBAT-066 DEFE KILL KILLED: 'season pools are 2-6, threadwork 15-21 dice' (A3's ladder claim): measured season
+COMBAT-067 DEFE KILL KILLED: 'a yield is held by 0 non-party witnesses' was a classification artifact: the in-r
+SOCIAL-001 HOLD OPEN HOLDS: the one social roll (social_contest.roll) is monotone in rank, swap-symmetric and r
+SOCIAL-002 UNRE OPEN Every advantage source of the social roll is zero: 0 of 307 resolutions (0 of 224 roll-pat
+SOCIAL-003 DEFE OPEN 11 of 15 obstacle terms are zero in every one of 307 social resolutions
+SOCIAL-004 HOLD OPEN HOLDS: believed odds (social_contest.obstacle) are consumed by the chooser through odds_we
+SOCIAL-005 UNRE OPEN The proof_levels role is unreached: exhibits are non-empty only on a filed case file, whic
+SOCIAL-006 HOLD OPEN HOLDS: the proceeding works for conversation and rally (argue, tell, lie); shipped setting
+SOCIAL-007 UNRE OPEN The proceeding's hearing half is never reached: speak, determine, interrogate resolve 0 ti
+SOCIAL-008 DEFE OPEN speak forms on dockets that are not live: all 34 attempts are speech.unheard, and the tell
+SOCIAL-009 ARBI OPEN The proceeding's era, regime and strife are constants (plain/crown/peace): war and famine 
+SOCIAL-010 DEAD OPEN arrangements.yaml context rows are read by nothing but one row each: 2 eras, 2 regimes and
+SOCIAL-011 DEFE NARR bears = {} zeroes how a matter bears on each listener's wants and holds: a want-framed spe
+SOCIAL-012 DEFE OPEN _argued's topic is read by nobody: a won argument moves ALL the hearer's held pursuits wha
+SOCIAL-013 DEFE OPEN A sitting's 13 witnessed claim kinds (hypocrite, contumacy, rigged, overruled, leans ...) 
+SOCIAL-014 UNRE OPEN npc_decider_roles ships empty; switched on, NPCs concede by lot because no hearing_move/ar
+SOCIAL-015 MISO OPEN Four host names (start_step, presume_step, strain_fade, recuse_at) ride in PROCEEDING_SETT
+SOCIAL-016 UNRE OPEN fault_step ships None and the realm's rites list no fault: a fault costs nothing and none 
+SOCIAL-017 DEFE OPEN Partial argument.won moves nothing and argument.lost writes nothing: a 'won' label with no
+SOCIAL-018 ARBI OPEN A won argument does not change what the hearer does: 3 of 8 moved hearers changed course v
+SOCIAL-019 DEFE OPEN A won argument writes no commit or vote, so talk cannot change a vote (declared_votes_by_m
+SOCIAL-020 DEFE OPEN An argument's pursuit.moved reaches persons who were not in the room (H-333)
+SOCIAL-021 DEAD OPEN The 'a holding' prize row has no verb that contests it
+SOCIAL-022 DEAD OPEN lie's proceeds cells move: argue and item: false are read by no caller
+SOCIAL-023 HOLD OPEN HOLDS as built: covenant is the realm's commonest seat act and has no draw (contest owed)
+SOCIAL-024 STAL OPEN The sigma.resolve docstring says fed_by is read by no caller yet; loop/resolve.py reads it
+SOCIAL-025 HOLD OPEN HOLDS: the inquiry roll is the social contest's roll on the one ladder; bands order Failur
+SOCIAL-026 ARBI OPEN Investigation is aimed at nothing: 82 graded inquiries in two seasons uncovered 1 trail it
+SOCIAL-027 UNRE OPEN notice_arm ships off, so the main source of leads (a bystander noticing a deed) is dark
+SOCIAL-028 MISO NARR The fieldwork module, wrapper, find_trail and inquiry_modules row are a 34-line lookup wit
+SOCIAL-029 MISO OPEN The band -> shown-terms rule (finding_terms) is applied at three sites: module (trails), w
+SOCIAL-030 MISO OPEN Three recorded Layer-1 deviations of the fieldwork seam (Findings not Margin, driver store
+SOCIAL-031 DEAD OPEN interview emits an ungraded finding.made that can never find: every interview is logged as
+SOCIAL-032 DEFE KILL Overwhelming == Success in finding_terms: the top degree of an inquiry learns nothing more
+SOCIAL-033 UNRE OPEN A found lead raises its question for one window only and the chain finding -> exhibit -> a
+SOCIAL-034 STAL OPEN epistemic.trail_of's docstring says the one covert kind today is record.forged; the roster
+SOCIAL-035 HOLD OPEN HOLDS: arrest opens one detain edge on the issuing seat; custody suspends the prisoner's s
+SOCIAL-036 STAL OPEN H-293's text that a held man rules from his cell is stale for seat acts: custody suspends 
+SOCIAL-037 HOLD OPEN HOLDS: capture under a yield makes one detain to the issuing seat, no death; non-dispatch,
+SOCIAL-038 DEFE OPEN capture's crime context offers capture on a Detainee that _eff_capture then declines (rest
+SOCIAL-039 UNRE OPEN No prisoner is supplied: arrest formed 2 attempted 0, capture formed 0; a warrant to the e
+SOCIAL-040 DEFE OPEN A held man is still offered convene and pardon with via=None: scenes are spent on certain 
+SOCIAL-041 HOLD OPEN HOLDS: pardon by the issuing seat's bench frees a held man and ends a ban; wrong seats and
+SOCIAL-042 HOLD OPEN HOLDS: a detain or ban has no term and pardon is the one exit: deliberate
+SOCIAL-043 UNRE OPEN interrogate has no prisoner to question: formed 0 and FIRES 0; hand-built it forms and exe
+SOCIAL-044 DEFE OPEN A confession changes no verdict: 18 of 30 determined with none, after Success and after Ov
+SOCIAL-045 DEFE OPEN H-313 reconfirmed: any seat that can determine may interrogate another seat's prisoner
+SOCIAL-046 PLAN OPEN B25.10's 'interrogate built out' cannot be met by a seeded run: it needs a prisoner and it
+SOCIAL-047 DEFE OPEN open_case forms on the actor himself (class stamped on the first question only): a witness
+SOCIAL-048 DEFE OPEN FIRST BREAK of crime-to-justice: knowing of a crime makes a case on the doer rarer (3/6 vs
+SOCIAL-049 DEFE OPEN Suspicion makes investigating or accusing a suspect LESS likely: reconstruct, surveil, int
+SOCIAL-050 GAP OPEN A witness without a seat cannot bring a charge: no accuse act, and a petition about the do
+SOCIAL-051 ARBI OPEN open_case needs only purview: a case rests on a seat, not on an accusation, a witness or a
+SOCIAL-052 DEFE OPEN Judges form determine on men nobody docketed and the fold refuses it
+SOCIAL-053 DEFE OPEN The verdict ignores whether he did it: forger determined 33 of 60, equal to the clerk with
+SOCIAL-054 DEFE OPEN No acquittal: a Failure leaves the man docketed; Partial, Success and Overwhelming bind id
+SOCIAL-055 ARBI OPEN open_case derives no arrangement: every computed verdict is one oblige, four seasons' serv
+SOCIAL-056 HOLD OPEN HOLDS: a seeded verdict opens its restraint (trial detains, tribunal bans); destroying the
+SOCIAL-057 CONF OPEN pardon cannot lift a computed sentence: the imposed oblige is outside its domain, recorded
+SOCIAL-058 DEFE OPEN The convicted regards his judge MORE after conviction (+0.1125 -> +0.2575), guilty or inno
+SOCIAL-059 DEFE OPEN The community remembers THAT the judge ruled, not WHOM: no witness's ledger names the conv
+SOCIAL-060 UNRE OPEN No accuser exists in computed play, so the accuser's memory of the outcome is unreachable;
+SOCIAL-061 DEFE OPEN The log cannot tell the crime-to-verdict story: case.opened and matter.determined cite onl
+SOCIAL-062 HOLD OPEN HOLDS: forgery, killing, breach execute as covert deeds; co-present witnesses hold them fi
+SOCIAL-063 GAP OPEN Theft has no verb: seize is a seat's act (remit:issue) and grep for steal/theft finds noth
+SOCIAL-064 GAP OPEN Ransom, captive exchange and amnesty have no owner: exchange is a rung-to-rung stores trad
+SOCIAL-065 GAP OPEN Four of five punishing verbs (arrest, capture, pardon, interrogate) are uncelled: a witnes
+SOCIAL-066 HOLD OPEN HOLDS at EXECUTES: forgive removes the actor's negative stance rows and keeps the positive
+SOCIAL-067 STAL OPEN Carrier claims in g1/c_justice/o3 are stale for five justice defects: B27.09, B32.24, B32.
+SOCIAL-068 HOLD OPEN HOLDS: open_case then determine executes at pinned bands; non-magistrate, empty docket and
+SOCIAL-069 DEFE OPEN A docketed accused is no occasion for the bench to seize him: no warrant (issue) or arrest
+SOCIAL-070 DEFE OPEN A case-borne charge cannot be interrogated: interrogate reads a docketed petition and open
+EPISTEMIC-001 DEFE OPEN 99.8% of hearsay has no named teller: the reach channel deposits told_by claims with an em
+EPISTEMIC-002 DEFE OPEN A lie and a truthful tell log as the same Event kind news.told at the same band: the log c
+EPISTEMIC-003 UNRE OPEN Retelling is dead in computed play: 0 two-hop chains in 9,108 told claims (H-272); the two
+EPISTEMIC-004 UNRE OPEN teller_weight (rank, regard, record, rival, tie terms) acts on 17-20 named-teller claims p
+EPISTEMIC-005 UNRE OPEN The caught-liar route (contradicted_tellers) cannot fire for the 99.8% anonymous hearsay: 
+EPISTEMIC-006 UNRE OPEN No confidence is made or broken in computed play: shipped arm shows 0 broken confidences a
+EPISTEMIC-007 DEAD OPEN The notice draw ships off: every co-located person sees every deed perfectly, so covert ac
+EPISTEMIC-008 UNRE OPEN Forgetting is never reached: ledger_cap 3200 evicts nothing in six seasons, and an evictio
+EPISTEMIC-009 DEFE OPEN The stance term's lead over pursuit GROWS with seasons (32x to 77x over six) as deed regar
+EPISTEMIC-010 DEFE OPEN Feuds are authored at build, not formed in play: 87% of acts on a disliked subject are car
+EPISTEMIC-011 DEFE OPEN heritage_regard is near-dead: nonzero on 2 of 365 known pairs (then 10.0), moves 0 of 86 t
+EPISTEMIC-012 DEFE OPEN Scars saturate: 82 of 86 persons hold 5+ scars on some element after two seasons, uncapped
+EPISTEMIC-013 DEFE OPEN The shipped crisis arm writes Person.conviction from the scar count with no Event: no conv
+EPISTEMIC-014 DEAD OPEN scar.taken and scar.healed Events are log-only and read by nothing: 992 emitted (2 seeds x
+EPISTEMIC-015 DEAD OPEN person.individuated is emitted after the last WITNESS and read by nothing: unwitnessed and
+EPISTEMIC-016 DEFE OPEN The standing gap has no production input: standing_of is a constant and standing.band_cros
+EPISTEMIC-017 DEAD OPEN 126 of 241 rostered event kinds are deposited into ledgers but named by no runtime reader
+EPISTEMIC-018 DEAD OPEN 20 claim predicate families are deposited with no runtime reader, incl. sitting:* (sitting
+EPISTEMIC-019 DEFE OPEN Told-of seat news makes everyone offer duty to ~31 seats: hearsay supplies 2,348 of 2,364 
+EPISTEMIC-020 DEFE OPEN A found lead raises its question only in the window right after it lands and lapses unmark
+EPISTEMIC-021 DEFE OPEN Overwhelming inquiry findings return exactly what Success returns: the top degree is dead 
+EPISTEMIC-022 DEFE OPEN Persuasion is content-free: argue's topic is read by nobody, so a won argument moves ALL h
+EPISTEMIC-023 DEFE OPEN Nothing deposits a belief about another's skill, arms or wounds: believed_capability, kit 
+EPISTEMIC-024 CONF OPEN How many known (holder, person) pairs exist at seed 1 after two seasons, and how many carr
+EPISTEMIC-025 HOLD OPEN HOLDS: what a person knows decides what he can attempt and think about (formation, occasio
+EPISTEMIC-026 HOLD OPEN HOLDS: witness producers work: the five-channel fan-out, seat-purview larder reads, and th
+EPISTEMIC-027 HOLD OPEN HOLDS: a belief about a seat-holder (own legitimacy estimate) reaches an act: plot_targets
+EPISTEMIC-028 HOLD OPEN HOLDS: claim fade is computed at read by one owner (present_confidence); the claim half of
+EPISTEMIC-029 HOLD OPEN HOLDS: temperaments stay distinct across six seasons; regard accumulation is monotone; the
+ECONOMY-001 DEFE OPEN The realm economy is a countdown: treasuries seeded once, never refilled, empty at season 
+ECONOMY-002 STAL SUPE A4 S9 / A5 G3 'scarcity does not arise in the realm' (3 seasons, grain +42%, 0 short) is a
+ECONOMY-003 PLAN OPEN D-34 closes ED-SE-0065(2) (granary seed vs larder walk) as content plus a four-season read
+ECONOMY-004 DEFE OPEN H-527's own control arm (granary_seasons 0) cannot run on the shipped realm: SeasonDriver 
+ECONOMY-005 DEFE OPEN hunger_loss per_cohort inverts scale: a weight-40 town dies in 1 season, weight 2 in 2-4 (
+ECONOMY-006 PLAN OPEN B98.31's rule (summed hunger loss differs at some seed, 2 seasons) cannot fire: no cohort 
+ECONOMY-007 PLAN OPEN B98.29 gate (4) (a territory short two consecutive seasons) cannot fire inside two seasons
+ECONOMY-008 PLAN OPEN B98.25 (arrival_report on) needs an arrival Observation in two seasons; the realm complete
+ECONOMY-009 PLAN OPEN B98.27 (route_pricing on) rule needs executed moves to FALL; the realm executes none, so 0
+ECONOMY-010 DEAD OPEN famine_loss ships 0: a starving cohort dies whole at one stroke; at 250 it thins to what i
+ECONOMY-011 DEAD OPEN body_mend ships False: hunger is a one-way ratchet; 6 of 12 micro towns sit at body 100 fo
+ECONOMY-012 DEAD OPEN regrow_seasons ships 0: no births, population only falls and nothing recovers from any los
+ECONOMY-013 DEFE OPEN regrow at 1 or 2 is runaway at realm scale (+38% population in one season) and overshoots 
+ECONOMY-014 CONF OPEN regrow sweep: the fixture comment and H-49 say 0/1/2; B98.31 row 39 quotes the source's 0/
+ECONOMY-015 DEAD OPEN season_terms ship 1.0 on every multiplier: winter == summer (200 seeds x 4 seasons); the y
+ECONOMY-016 DEAD OPEN season_terms 'illness' is a required key read by nobody: no season_term( caller passes it
+ECONOMY-017 DEAD OPEN season_spell_draw ships (): no regional multi-season drought, the one weather mechanism wi
+ECONOMY-018 DEAD OPEN Natural death is off: age_step and illness_rate ship 0, named people are immortal, no no-a
+ECONOMY-019 DEAD OPEN wear_draw ships False: fabric decline is a fixed rate with no variance; x4 turns it on at 
+ECONOMY-020 DEAD OPEN lattice_coupling 0 and wound False: calamity pull/rupture code returns before reading a Si
+ECONOMY-021 DEAD OPEN Dwelling and garrison wear ship 0: houses and walls last forever; nothing reads a dwelling
+ECONOMY-022 DEFE OPEN Housing capacity counts dwellings, not their condition (H-307): condition 0 and 1000 both 
+ECONOMY-023 UNRE OPEN road_hazard and exposure.py are unreachable: no journey completes in computed play, so the
+ECONOMY-024 DEAD OPEN arrival_report ships off: a traveller learns nothing of where he arrives (the pull side of
+ECONOMY-025 DEFE OPEN Cohorts never learn of a stocked place: migrate needs a destination the cohort was told of
+ECONOMY-026 PLAN OPEN B98 flips one value at a time on two-season rules, but the hunger dials interact (winter a
+ECONOMY-027 HOLD OPEN Ship set measured at micro scale (per_head, famine 250, mend, spell, wear_draw, arrival_re
+ECONOMY-028 HOLD OPEN KEEP verdicts: larder_walk through, weather draw, granary_seasons 4, season_endurance 0, t
+ECONOMY-029 DEFE OPEN Hunger switches alone relieve nobody (0 of 11 transfers reach the hungry town); with a nee
+ECONOMY-030 DEFE OPEN A claim-sourced transfer carries the grain claim kind first, so a salt shortfall is not re
+ECONOMY-031 DEFE OPEN A cohort that dies within two seasons cannot be saved by any decision: the claim lands one
+ECONOMY-032 DEAD OPEN world_q.hunger and Fixtures hunger_band_floors are read by harness only: the game never re
+ECONOMY-033 DEAD OPEN person_q.stability (hunger to unrest) has one caller, harness/storybar.py: famine reaches 
+ECONOMY-034 DEFE OPEN Under scarcity the realm attempts FEWER economic acts: a body-band penalty cuts scenes, no
+ECONOMY-035 ARBI OPEN transfer formation offers a settlement its own store: 40 of 53 realm transfers and 22 of 3
+ECONOMY-036 DEFE OPEN transfer `from` binds the actor's hearth, which holds nothing (H-160): most realm transfer
+ECONOMY-037 DEFE OPEN transfer `to` binds a Proposition id or non-rung referent and is refused at the effect: th
+ECONOMY-038 DEFE OPEN exchange never pairs two places: 0 of 33 realm attempts are between two settlements; 52 of
+ECONOMY-039 DEFE OPEN A computed exchange offers grain for salt 1:1; a seam town holds neither as asked, so it i
+ECONOMY-040 GAP OPEN No price exists: exchange is 1:1 at every stock level (grain 1/8/1000 x salt 1/5/1000); pr
+ECONOMY-041 DEFE OPEN requisition moves default_transfer_amount = 1 grain against granaries of thousands, and is
+ECONOMY-042 PLAN OPEN B12c.34's gate quotes requisition.taken with no threshold, so the only planned treasury re
+ECONOMY-043 GAP OPEN Tax, tribute and the taxed's resistance have no owner: no verb row, no clock; requisition 
+ECONOMY-044 DEFE OPEN transfer.refused and exchange.refused are flat keys: self-trade, empty purse and stockless
+ECONOMY-045 UNRE OPEN Upkeep payment by transfer (renewing oblige terms) never fires: term.renewed 0 in 4 season
+ECONOMY-046 UNRE OPEN found and build never form from a computed act: found 20 formed attempted 0, build 20 form
+ECONOMY-047 UNRE OPEN Nobody keeps up the fabric: restore, work, sabotage formed 1, attempted 0; a worn harbour 
+ECONOMY-048 DEFE OPEN `work` raises a works' fabric toward its ceiling and yields no goods: the yield has no lab
+ECONOMY-049 DEFE OPEN tend is refused at the gate: a hungry cohort's self-tend meets the `fed` clause, a starvin
+ECONOMY-050 DEAD NARR Labour_mode, store_spoil, upkeep_lead and effect_rate_gain are named by B98.33/.36 but hav
+ECONOMY-051 GAP NARR The prologue (history before tick 0) is absent: B39.10 unbuilt, B98.81 keeps it off (targe
+ECONOMY-052 DEFE OPEN The Feldmark famine card (yield_scale x0.75 for the world's life) has no end and moves 0 o
+ECONOMY-053 DEFE OPEN A realm settlement's whole population is two heads (weights 2 x39 + 4 = 82 for 38 settleme
+ECONOMY-054 DEFE OPEN A kind held by no rung on the ladder is reported only when a body falls: three silent seas
+ECONOMY-055 CONF OPEN module_contracts.yaml `settlement_layer` row: stale design pointer or false 'zero code'? S
+ECONOMY-056 STAL SUPE A4 S4 'field_walls_dr=None collapses fortification to a switch' is stale: field_walls_dr s
+ECONOMY-057 HOLD OPEN Famine is deliberately no Turmoil-clock feeder: an Event no act caused is not counted (rul
+ECONOMY-058 HOLD OPEN The season clock holds: one writer, 9 seasons spring..spring, same seed same hash, differe
+ECONOMY-059 HOLD OPEN Larder draw and subsistence hold at micro scale: draw-before-yield conservation, dearth re
+ECONOMY-060 HOLD OPEN The weather draw holds as the only shipped source of settlement scarcity: control draw=() 
+ECONOMY-061 HOLD OPEN Every store move conserves and every refusal names a real unmet condition (transfer, excha
+ECONOMY-062 HOLD OPEN The larder walk relieves a short town from the treasury above; a shortfall becomes a claim
+ECONOMY-063 HOLD OPEN Works, upkeep and fabric hold at EXECUTES; fortification and housing modules are monotone 
+ECONOMY-064 HOLD OPEN modules/settlements conform to Layer 1 (typed in, typed out, no token, no World read); cen
+ECONOMY-065 HOLD OPEN A stand-in lateral flow prevents every death: ~270 units a season gives 0 deaths over 7 se
+SEAMS-001 GAP OPEN The scale ladder is wired one way: 15 premise-required companion cells are unreached, miss
+SEAMS-002 UNRE OPEN Eight composition roles are never entered in a realm season because the verb that reaches 
+SEAMS-003 UNRE OPEN Four composition roles are never entered because a shipped-off dial gates them: p_carried,
+SEAMS-004 MISO OPEN Three game functions live only in instruments: NPC armies, NPC hearing deciders and the re
+SEAMS-005 DEFE OPEN A closure-path write skips the no-op check that 04 §C.2 puts on every write
+SEAMS-006 GAP NARR A proceeding's verdict writes no standing, legitimacy, strife or regard: the 23 fold_* coe
+SEAMS-007 MISO OPEN The year's length has two owners: the seasons_of_year roster (live) and the port's SEASONS
+SEAMS-008 MISO OPEN gaps.py and trace_log.py sit at the package root and are named by no 04 §A.2 row
+SEAMS-009 DEAD OPEN 04 §A.2 names ConveningCondition as calendar state; the code has no such carrier and the m
+SEAMS-010 DEFE OPEN standing_of has no production input: every person's standing gap is the maximum, so standi
+SEAMS-011 CONF OPEN Callers of standing_of: trace audit says one (MATTER); O2 and the code show two (MATTER an
+SEAMS-012 DEFE NARR The shipped crisis arm writes Person.conviction and emits nothing, though its matrix row d
+SEAMS-013 MISO OPEN A gated scar write rides under the Person.conviction row and the Site.condition accumulato
+SEAMS-014 DEFE KILL scar.taken/healed are log-only and unread, so the moral layer is never witnessed (framed a
+SEAMS-015 DEFE OPEN person.individuated is logged at CENSUS after the last WITNESS and read by nothing: nobody
+SEAMS-016 DEAD OPEN bond.formed is emitted only by the verb `tie / knot`, which is outside resolvable_verbs():
+SEAMS-017 DEFE NARR finding.none is in PAIRED_KINDS yet never deposited as a claim: a derived-roster membershi
+SEAMS-018 DEAD OPEN Six carrier fields are written and read only by harness or chronicle: Rung.yield, Date.fir
+SEAMS-019 DEAD OPEN Office.upkeep and Office.binds are read but never authored: all 34 seats hold the default,
+SEAMS-020 DEAD OPEN Act.stratum, Act.contests, Act.changes and Act.reads are read but never set by any game co
+SEAMS-021 MISO OPEN Write-matrix drift: row Person.claim_ledger names no field (it is Person.ledger); Proposit
+SEAMS-022 DEAD OPEN About 123 of 241 event kinds are deposited into ledgers but named by no runtime reader (12
+SEAMS-023 DEAD OPEN 20 claim predicates are deposited and named by no runtime reader: sitting:*, field:*, blow
+SEAMS-024 STAL OPEN The trace's edge tables rate 17 edges LIVE that are not live, and its 'scariest' list rank
+SEAMS-025 DEFE KILL PersonInterior.manner_offset and Said.confidence were flagged written-never-read; both are
+SEAMS-026 GAP OPEN Five run-observed claim families (hold, present_at, purview, room, contain.path) have no v
+SEAMS-027 DEAD OPEN Four kinds are declared only in the write matrix, with no emitter or reader: record.staged
+SEAMS-028 UNRE OPEN The scarcity -> shortfall claim -> decision chain (E0013-E0018) is live by code; no realm 
+SEAMS-029 MISO NARR Battle losses shrink the next field for army-Record sides (body), not headcount sides; spo
+SEAMS-030 GAP OPEN endings_near and endings_reached are read only by the season report and instruments: no NP
+SEAMS-031 HOLD OPEN HOLDS: the write gate is the one path, the driver mints tokens in 04 §C.1 order, the matri
+SEAMS-032 HOLD OPEN HOLDS: the four seam providers write only through the gate and 10 of 26 composition roles 
+SEAMS-033 HOLD OPEN HOLDS: log-only kinds are by design (claim.deposited, scar.*, standing.band_crossed); the 
+SEAMS-034 HOLD OPEN HOLDS: the fold-and-edge trace rebuilds identically, 19 hand-checked rows agree with sourc
+SEAMS-035 HOLD OPEN HOLDS: 211 of 213 rosters have a code reference, 11 of 12 exports have runtime readers; un
+PLAN-001 PLAN SUPE D-5: B45 batch block was duplicated (two headings, four STOP rows); second copy deleted in
+PLAN-002 PLAN SUPE D-6: reversed arrow "B44f -> B25 and B26" in V13 §4.2 and v12 part2; gate sits on B44f
+PLAN-003 PLAN SUPE D-7: ED-IN-0406 named as B47.05 future row id but it is the v13 adoption row
+PLAN-004 PLAN SUPE D-8: B19.68 deleted tests/valoria/test_friction.py, already retired by a FORK row
+PLAN-005 PLAN SUPE D-9: B12c.01 omitted `export_season_registries.py --build` re-derive and named a nonexiste
+PLAN-006 PLAN SUPE D-10: makespan figures came from an unkept simulator on mixed bases; replaced by E-15 chai
+PLAN-007 CONF OPEN Makespan estimates disagree across instruments: 166.0 h (p3b list schedule) vs 177.0/164.6
+PLAN-008 PLAN SUPE B12c -> B25 gate: examined and TRUE (B25.15 replaces B12c interim works stamp); batch gate
+PLAN-009 PLAN SUPE B19.71 launch order vs B42: B19.71 re-runs the 8.9 h calibration if launched before B42 me
+PLAN-010 STAL OPEN Stale remnants after D-4/D-12: B42 head says "only re-measure is B31.20"; B42.04 "one re-m
+PLAN-011 PLAN SUPE B37.15 edits fingerprinted wrapper.py/fight.py with no re-run clause (F3 wrote B37.13; the
+PLAN-012 PLAN SUPE D-12: B39.23 (both blows before felling) moved to PC lane as B42.08; no cycle; only gate B
+PLAN-013 PLAN SUPE D-16: B39a-case-runner split so B40 (FA) runs beside B38 (WR); five positions moved; B39 g
+PLAN-014 STAL OPEN B40 still carries B39 labels and merge order after the split: file census "B39 -> B40", bu
+PLAN-015 PLAN SUPE D-19 (e): "(a) to (c) are the whole of their coupling" was false: B38/B40 share corpus_run
+PLAN-016 PLAN SUPE D-19 (a): "Item: commit reaches main before another batch commits" serialises whole batche
+PLAN-017 PLAN SUPE V13-1 LEAST CODE rule unapplied to carried v12 items (42 hits in 7 files, none on carried 
+PLAN-018 HOLD SUPE Least-code candidates table (V13 §2.4) lists entry candidates, not rulings; F4 accepted 3 
+PLAN-019 PLAN SUPE B37.04 inline roll vs new modules/bodies package: decided at open by one Layer-1 read (A-2
+PLAN-020 PLAN SUPE K1 (4)/(5): casualties write body only, headcount path weights() reads bare weight; levy->
+PLAN-021 PLAN SUPE B12c.28 wrote a season loop that B12c.29 deletes; now writes run() once as scenarios.run c
+PLAN-022 PLAN OPEN B12c.28 GATE (iii) needs a sheet for every season; run now returns only the end state -- s
+PLAN-023 PLAN SUPE B25.04/.05 kept the old behaviour as a fixture arm plus a kept control test; arms dropped 
+PLAN-024 MISO SUPE B22.20 filter and B25.15 qualified class are two owners of one fact (a row forms only on a
+PLAN-025 PLAN SUPE D-28: last_field written under recuperation:on (BLOCKED) but read under fatigue.carry; wri
+PLAN-026 PLAN OPEN fatigue.carry_laps has no named reader: B98.54 sweeps it over 1..scene_budget but T-17 is 
+PLAN-027 PLAN SUPE D-1: ED-FA-0056 (i) "content pass for the cells" had no carrier; B45.01 widened to declare
+PLAN-028 PLAN OPEN B45.01 carrier defects: WHERE omits the declare/march/retain cells it may re-value; GATE o
+PLAN-029 GAP OPEN B45.01 widening cannot move R-05.b (whole-table "built out n of n", 21/19/21 of 70); it su
+PLAN-030 PLAN SUPE B43.04 / B44.04 sentence "B43.04's edit is named from B44.04's design" had no edge and no 
+PLAN-031 CONF OPEN B43.04 (d): STOP replaced by an edit at the existing slot reader (rung 3); F3 producer fix
+PLAN-032 PLAN SUPE B98.07/.14 read loyal acts and a score-top share only; R-05.b could end unread -- reading 
+PLAN-033 PLAN OPEN B98.07 rule "smallest passing stance_scale of {0.2,0.4,0.8}" has no collapse bound; smalle
+PLAN-034 CONF OPEN K1-3 gate B37.10 (natural death ON) on the motive build: sources split on the remedy; plan
+PLAN-035 PLAN SUPE B37.10 reading and "What v13 does not fix" paragraph added (vacated/filled before/after; s
+PLAN-036 PLAN SUPE M3/M4 expected readings did not state that built out n-of-n and R-04.a/R-04.c2 read no at 
+PLAN-037 PLAN SUPE D-33: ED-PC-0064 (which fight A-31 window is read on) closed by ladder as OPTION A; YIELD_
+PLAN-038 PLAN SUPE D-34: ED-SE-0065 (2) closed: feeding-order half superseded by B12b.39; seed/walk half = tw
+PLAN-039 HOLD OPEN ED-IN-0405 (2) (rival_precedence ships draw; two calls) stays needs_jordan: survives all f
+PLAN-040 HOLD SUPE PR #661 held-back list (ED-1094): ED-IN-0405 (2), cell VALUES of declare/march/retain, J-0
+PLAN-041 PLAN SUPE Named teller on hearsay (H-271, H-272) has no carrier: now stated as a non-carry
+PLAN-042 GAP OPEN R-05.b whole-table "built out n of n" cannot plausibly reach yes by the named batches; pla
+PLAN-043 GAP OPEN R-04.a and R-04.c2 have one carrier (B43.04); branch (d)/STOP or an edit that does not cle
+PLAN-044 GAP OPEN R-04.c7 not met by B44.02 on its own figure: only 4 of 20 runs end with `determine` in CUT
+PLAN-045 GAP OPEN R-04.c6 (valley + found/build/work built out): B12c own gate probably reads red; works rou
+PLAN-046 GAP OPEN R-04.c4 / R-04.c5(ii) / R-07.c: no batch moves them; B19/B20/B22 only read field.won+lost;
+PLAN-047 GAP OPEN R-06.a/R-08.a gate narrower than the claim: corpus_run reads each case p_a first question 
+PLAN-048 CONF OPEN R-06.d reads yes at 0.506 per referent; Part 1 RUN L reads 85% of tops decided by the draw
+PLAN-049 HOLD OPEN R-03.c and R-09.a stale pins (holds: yes but pin tests red at HEAD) are carried by the fir
+PLAN-050 PLAN KILL S6 runner-up: R-03.c red pin collides with B28 gate requiring test_scene_sequence.py green
+PLAN-051 GAP OPEN `succeed` has no response-side carrier: B43.04 candidate list omits it; the heir does not 
+PLAN-052 PLAN OPEN Four B98 occasion flips gate on formation (the link Part 1 measured HOLDING): B98.28, B98.
+PLAN-053 GAP OPEN B47.07 classifies formed-never-attempted verbs but routes an edit only for governance and 
+PLAN-054 PLAN OPEN Teller-weighting apparatus (B25.20 tie term, B38.22, B98.16 row 17, B98.47, B98.72) grows 
+PLAN-055 STAL OPEN B31.13 premise "field_provisioning ships off (H-241), line changes nothing" is false for t
+PLAN-056 CONF OPEN Grudge polarity (H-337): carrier disputed -- S6/KS-C find 0 plan hits; P3a3 lists B98.16 s
+PLAN-057 PLAN NARR Formation churn: argue to an absent hearer refused 536/665 (H-270) and oblige re-formed wh
+PLAN-058 STAL OPEN H-263 and H-350 hole-register text stale (K1 KEPT small) but absent from B47.01 stale-row 
+PLAN-059 GAP OPEN Graded-walls leftover: terrain.py:190 WALLS row for any fort_level > 0 vs field_walls_dr; 
+PLAN-060 HOLD OPEN Duel -> regard and dispute closure (H-338/H-577) and yield told: carried by B42.01 (yield 
+PLAN-061 HOLD OPEN K1 conclusions 1-6 carriers after amendment: response side per verb class; regard-or-draw 
+PLAN-062 GAP OPEN P2 legitimacy (lawful heir over usurper), `revoke`, and G9 court-never-resumes premises mi
+PLAN-063 HOLD OPEN S6 cull table: tension deck, aim/fit/risk, strife strands, Overwhelming row, housing/expos
+PLAN-064 MISO OPEN Fieldwork-indirection cull dies at B35: B35.17 adds a second tenant to the seam (inquiry_m
+PLAN-065 HOLD NARR conviction.py cull dropped: B25.01 deletes the try/except around knots.py:351-381 so the i
+PLAN-066 HOLD OPEN All 394 GATE edge lines: the 253 with a CLOSED source name real SHAs that are ancestors of
+PLAN-067 HOLD OPEN 141 open-open edge pairs, 91 implied by a longer path, 50 remain: TRUE 23, TRUE-NARROW 13,
+PLAN-068 PLAN OPEN 13 TRUE-NARROW edges are batch-wide gates where 1-3 items need the source: candidates for 
+PLAN-069 PLAN OPEN 3 UNSUPPORTED edges (B20->B32, B26->B33, B37p->B39) and 4 MERGE-ORDER edges (B43->B28, B43
+PLAN-070 PLAN NARR Critical-path tail is width 1 for the last ~90 h (B38->B39->B40->B98->B99); B98 alone 42.5
+PLAN-071 PLAN OPEN B98 EST 42.5 h applies 0.4 h to every row including 22 BLOCKED and POINTER/READING/RETIRED
+PLAN-072 HOLD OPEN B98: collapse of 23 no-work BLOCKED/RETIRED/POINTER blocks into one table (T5, p3a2) rejec
+PLAN-073 HOLD OPEN `GATE: Batch B43` on B44w (K1-1) and `GATE: Batch B47` on B23/B30/B31 and B43 on B23 rejec
+PLAN-074 HOLD NARR K1-2: B98.07 (stance_scale) follows B44.05 at batch level (B98 GATE B44w) but only "after 
+PLAN-075 HOLD OPEN B30 vs B31 unordered and B30.09 premise "neither is in the tree today" is false (fight.py:
+PLAN-076 HOLD SUPE Hot files: rosters.yaml (25 batches, 5 contested keys), world_q.py::questions_for (10 edit
+PLAN-077 STAL OPEN tests/_realm_goldens.py is named in 20 batches but P15 voids re-records until B99; "HASH M
+PLAN-078 HOLD OPEN Lane declarations: every one of 33 open batches names exactly one lane and one IN-FLIGHT r
+PLAN-079 HOLD OPEN Startable at hour 0 by gates: B19, B12c, B24a, B42, B47, B45 (B45 and B47 share IN, so 5 b
+PLAN-080 PLAN OPEN B44.02 (one roster symbol, serves open R-04.c7) waits behind B25 (22 items) and B26 (18) v
+PLAN-081 PLAN OPEN B44.06 (H-429 design) serves no conjunct and no Part 1 premise; may conclude "no further f
+PLAN-082 PLAN OPEN B47.07 table duplicates B44.04 re-measure for move/migrate (same wrapper, seeds, HEAD 9dd9
+PLAN-083 HOLD OPEN T1 triage of B12c, B19, B24a, B41, B11F1, B20, B11F2 (72 BUILD): KEEP 50, LOWER 4, HOLD-DE
+PLAN-084 HOLD OPEN T2 triage of B25, B27, B37, B37p, B22, B26 (77 BUILD): KEEP 61, LOWER 4, HOLD-DEFER 10, DR
+PLAN-085 HOLD OPEN T3 triage of B32, B28, B21s, B35 (94 BUILD): KEEP 72, LOWER 2, HOLD-DEFER 20; ~700-900 lin
+PLAN-086 HOLD OPEN T4 triage of B23, B30, B33, B36, B31 (102 BUILD rated): KEEP 56, LOWER 13, HOLD-DEFER 33, 
+PLAN-087 HOLD OPEN T5 triage of B38, B39, B40, B98: B38 KEEP 51/LOWER 4/HOLD 4; B39 22/4/5; B40 20/3/5; B98 7
+PLAN-088 CONF OPEN B41 behaviour-pin family (.05-.10, .14, .99; .06 slice blocks; port_oracle): sources split
+PLAN-089 PLAN OPEN B41/B99/P15 mismatch: defer-pins moved `oracle_pins --build` to B99 but B99 has no such st
+PLAN-090 DEAD NARR B37p.01-.03 (kin_roles, heir_of, estates_named, World.estates): no symbol reader outside B
+PLAN-091 HOLD OPEN B32 form kit (.01-.05, .08-.10; dignities .12/.13) has real readers (B39.24-.26, B33.19/.2
+PLAN-092 DEAD NARR B32.27-.31 (list/lot/audit/warrant/eligibility): .27 and .31 have readers (B33.18/.19, B40
+PLAN-093 HOLD OPEN B32.20 conclave/quorum_share/matter.undetermined: T3 LOWER to generic election row rejecte
+PLAN-094 HOLD OPEN B33 23-row HOLD set: position level CONFIRMED-REJECT where a reader is named (B40.29/.13/.
+PLAN-095 DEAD OPEN B33 cluster {B33.28, B33.38} + B98.68 settings (85-87) has only the B98.68 flip as reader;
+PLAN-096 STAL OPEN B40.29 DEPENDS ON lists B33.41 and B33.42 but its scenario text (building seat, list seat,
+PLAN-097 HOLD OPEN B36.13-.15 (overlaps, story count, switches): readers are B38 gate (storybar --overlaps), 
+PLAN-098 DEAD OPEN B22.02/.04/.05 recuperation cluster: structure and last_field have readers (B22.14/.18/.22
+PLAN-099 HOLD OPEN B22.17 training_endowment (~60-70 lines, authored [ASSUMPTION] table): no dial setter, no 
+PLAN-100 DEAD NARR B38.71 cascade census: fork_lift, CASCADES, --cascade, C7 and the L15 reading have no read
+PLAN-101 MISO OPEN B39.15 builds a second card owner (world_cards.yaml, data/world_cards.py, tension family) 
+PLAN-102 DEAD OPEN B39.15 variety.py + test_variety_of_one_world_twice have no reader except B98.82, which ST
+PLAN-103 HOLD OPEN B39.10 (prologue, cache, history page) and B39.17 (c)(d) `generated_case`: CONFIRMED-REJEC
+PLAN-104 MISO OPEN B40.02 new harness/institution.py (second season-loop runner + CLI + three arm options) be
+PLAN-105 HOLD OPEN B12c.16 (price_of) and B12c.25 (craft verb): deferral rejected because B24a.02 design name
+PLAN-106 DEAD OPEN Entry candidates (V13 §2.4) with an observed lower rung but unverified yield: B12c.04 step
+PLAN-107 HOLD OPEN Rejected lowerings with a named reader: B20.05/.06 (B20.11 reads FieldOutcome.report), B20
+PLAN-108 DEAD OPEN B31 LOWER set and B23 LOWER set (merge flips into parents, fold test-only positions): .05+
+PLAN-109 HOLD OPEN Saliency S1 (B12c, B19, B24a, B41, B11F1, B20, B11F2; 114 rows): SALIENT 27, weak 10, MAIN
+PLAN-110 HOLD OPEN Saliency S2 (B25, B27, B37, B37p, B22, B26; 134 rows): SALIENT 54 (34 reach PARTIAL/NO), M
+PLAN-111 HOLD OPEN Saliency S3 (B32, B28, B21s, B35; 104 rows): SALIENT 34, MAINT 46, UNANCHORED 21; 55 reach
+PLAN-112 HOLD OPEN Saliency S4 (B23, B30, B33, B36, B31; 122 rows): SALIENT 20, MAINT 59, UNANCHORED 42, HELD
+PLAN-113 HOLD OPEN Saliency S5 (B38, B39(+a), B40, B98, B99, B42-B47; 274 ids): SALIENT 80, MAINT 181, UNANCH
+PLAN-114 HOLD OPEN Saliency S6 premise index: confirmed rows list; about 80% of cited lines hold; index omits
+PLAN-115 CONF OPEN Saliency tallies of s1, s4, s5 use incompatible conventions: whether a position must touch
+PLAN-116 GAP OPEN KS-A observation: v13.md:17 carries Jordan "v11 items survive if nothing supersedes them";
+PLAN-117 CONF OPEN Already-met grounds: s2/s3 call examine/train/surveil/thread_read/oblige/open_case "BUILT 
+PLAN-118 STAL OPEN False or misnamed ruling anchors in saliency rows (~22): ED-MB-0102 (B19.73-.75, B30.01; a
+PLAN-119 DEAD NARR s5 F2: creed-stack score route dark -- confliction_weight ships 0 and no B98 row flips it;
+PLAN-120 PLAN KILL s5 F7 "B40 touches the no-player half in no position" is overbroad: B40.12-.25 are behavio
+PLAN-121 PLAN OPEN UNANCHORED (no premise break, open conjunct, ruling or Layer-1 row): B12c.09, .25; B24a.02
+PLAN-122 PLAN OPEN UNANCHORED in s2 (18): B25.08/.12/.18, B22.10 pointers; B27.14/.19/.20/.22, B26.16 design-
+PLAN-123 MISO OPEN B37.16 and B32.16 both set NPC-021 home to b_s_036_cathedral (duplicate edit in two batche
+PLAN-124 PLAN OPEN UNANCHORED in s3 (21): B32 (16: kit .01-.05,.09-.13,.15-.17,.28-.30,.19), B28.32/.33, B35.
+PLAN-125 PLAN OPEN UNANCHORED in s4 (42): B33 (29), B36 (7), B31 (5), B23.15; each cites no ruling stating wh
+PLAN-126 PLAN OPEN B23.15 is a POINTER whose own UNDECIDED (2) says E3 has no target; plan counts it as an op
+PLAN-127 HOLD OPEN F3 producer fixes overturned and kept overturned: delete 7 DESIGN-FIRST rows; B12c->B25 me
+PLAN-128 PLAN OPEN IN-lane order of B11F2 vs B21s is not fixed while B11F2.10 trigger needs B21s closed
+PLAN-129 PLAN OPEN B22.05 adds world_q.army_strength, a name B19.68 gate 5 greps to nothing in engine/season 
+PLAN-130 STAL OPEN B19.16, .27, .52, .65 and 20 other HELD/POINTER/READING rows carry no work but sit in posi
+PLAN-131 PLAN OPEN B19.67 extends permanent instrument tests/sim/gauge_mb.py (1480 lines) with rows used by o
+PLAN-132 PLAN OPEN B25.01 adds test_the_oracle_raises_on_a_failed_lateral_import (monkeypatches an import; ob
+PLAN-133 PLAN KILL K2-N1: cut of systems/overview (~110 lines) is not free: SEASONS_PER_YEAR exports through 
+PLAN-134 HOLD OPEN K2-N2: engine/reference/degree-sweep is not a clean cut: 8 proposals scripts path-seam int
+PLAN-135 HOLD OPEN B99 gate names test_check_requirements and test_register_reading "at the plan text" but de
+PLAN-136 HOLD OPEN p3a3 gap-fold: plan carries hole rows by setting/verb/design-doc key, not by id (0 of 359 
+PLAN-137 STAL OPEN v13 §9 "~70 SUPERSEDED rows" is not reproducible: SUPERSEDED token finds 5 rows; 67 rows h
+PLAN-138 HOLD OPEN 24 fold_* Fixtures rows (H-915..H-938): 14 have no read site by name; readers are B27.28 a
+PLAN-139 HOLD OPEN v13 §6/§7 checks with new evidence: J-09 arrest governing attrs and J-SC-2 proceeding.py:5
+PLAN-140 HOLD OPEN Every v13 position (B42, B43, B44f, B44w, B45, B47) cites symbols that exist at the cited 
+PLAN-141 HOLD OPEN p3a1 cross-batch checks: none of ~140 symbols the plan says it will create already exists;
+PLAN-142 HOLD OPEN Plan does not mandate a standing funnel instrument: B47.07 is a reading with no commit; B4
+PLAN-143 PLAN OPEN B33.31 builds three seats VACANT and B23.04 adds a verb row while the loop executes confer
+PLAN-144 GAP OPEN B35.10 pool-range mismatch is unmeasured: oracle integer pool and Ob 1-8 ship unchanged be
+PLAN-145 MISO OPEN B26.15 steps 4-5 add a sixth witness channel against the five channels of architecture/met
+PLAN-146 PLAN OPEN B28.13 is labelled MOVER "at sitting_exchanges above 0 only" but the shipped value is 1: i
+PLAN-147 HOLD OPEN R-04.c1 chain: B36.03/.04/.06 are the only live-observable conjunct anchor in B23/B30/B33/
+PLAN-148 PLAN OPEN NERS attributions in saliency rows: of 20 checked 15 hold; E named as the break for B12c.0
+PLAN-149 STAL OPEN B30.01 anchor ED-MB-0102 does not resolve in any ledger yet (B19.72 creates it); B19.73-.7
+PLAN-150 STAL OPEN B25.02 code half is already in the tree: the opening_set edit for relation:with subjects l
+SWITCHES-001 UNRE OPEN regard_unit [SWITCH-ON stance]: the one dial that moves the choice off the draw; learned r
+SWITCHES-002 UNRE OPEN stance_clamp [SWITCH-ON True]: hash EQUAL, no shipped row stacks regard past the 25 bound
+SWITCHES-003 UNRE OPEN scar_season_cap element, scar_lean_floor 0.2, scar_vindication on [SWITCH-ON]: scars bound
+SWITCHES-004 UNRE OPEN scar_weight_shift 0.5 [SWITCH-ON-AFTER a scar bound]: moves 82/86 persons together at coun
+SWITCHES-005 UNRE OPEN refusal_axis + scruple_temperature 0.2 [SWITCH-ON-AFTER BA1 cells]: at shipped cells it ba
+SWITCHES-006 UNRE OPEN rank_step 0.25 [SWITCH-ON]: prices acts on/for a person above your rank; listed in 63 of 6
+SWITCHES-007 UNRE OPEN cross_chain_step 1.0 and faction_power_step 1.0 [SWITCH-ON-AFTER stakes term]: price acts 
+SWITCHES-008 UNRE OPEN temper_gain -0.5 [SWITCH-ON]: a focused man strays less; the sign is negative, B98.13 plan
+SWITCHES-009 UNRE OPEN confliction_weight 0.2 [SWITCH-ON]: religious strain damps the pursuit pull for persons ho
+SWITCHES-010 UNRE OPEN intent_disclosure 0.5 [SWITCH-ON]: a teller may tell an act he has chosen before doing it;
+SWITCHES-011 UNRE OPEN connection_chance 0.6 [SWITCH-ON]: content only, nothing decides on the 'why' a witness at
+SWITCHES-012 UNRE OPEN competence_gain 0.5 [SWITCH-ON-AFTER CR-83's separator]: scales confidence by attunement w
+SWITCHES-013 UNRE OPEN sworn_bond 0.5 [SWITCH-ON, inert until a killing]: a judge sworn to the victim's seat rega
+SWITCHES-014 UNRE OPEN rival_gain 0.5 [SWITCH-ON, inert until rumour has named mouths]: a rival's report is disco
+SWITCHES-015 UNRE OPEN risk_gain 0.5 [SWITCH-ON]: an act that may cost the body weighs less; the season's one due
+SWITCHES-016 DEAD OPEN nerve_gain -0.25 [DEAD]: no reader exists, judgement_rows(CHOICE_EXPOSURE) is empty
+SWITCHES-017 UNRE OPEN aim_gain 1.0 [SWITCH-ON-AFTER stakes term]: fires on 12 candidates, decides none; needs a 
+SWITCHES-018 UNRE OPEN confer_fit_weight 0.5 [SWITCH-ON-AFTER stakes term]: fit computed on 3.8-9.1k confer candi
+SWITCHES-019 HOLD OPEN stance_scale 0.8 [KEEP-OFF until the stakes term]: undoes regard_unit, floods oblige, reac
+SWITCHES-020 HOLD OPEN duty_weight 1.0 [KEEP ON]: shipped, reaches 1 act in 457; raising it reaches nothing more
+SWITCHES-021 HOLD OPEN refusal_memory 0.5 [KEEP ON]: raising to 1.0 fires weakly because the factor scales only t
+SWITCHES-022 HOLD OPEN choice_temperature 0.05 [KEEP ON]: hotter (0.1) decides more by draw and does less; at 0 t
+SWITCHES-023 PLAN OPEN B98.07 (stance_scale) lands before B98.09 (regard_unit) and B98.11 (clamp); measured order
+SWITCHES-024 GAP OPEN No dial of the chooser group reads an operand except fit: the leftover ties are operand ti
+SWITCHES-025 HOLD OPEN Chooser ship-now set REC2 measured: draw-decided 84.1->82.8% (s0), 80.7->69.1% (s1); 0 of 
+SWITCHES-026 HOLD OPEN Chooser ship-set A (B98's values + scar cap + scruple pair): draw 84.1->83.1% (s0), 80.7->
+SWITCHES-027 HOLD OPEN Chooser ship-set REC (REC2 + scar_weight_shift 0.5): 82 of 86 persons at scar count 2 by s
+SWITCHES-028 UNRE OPEN Chooser ship-set C (+ stance_scale 0.8): the only set reaching dark verbs reaches them as 
+SWITCHES-029 PLAN OPEN B98.13 plans temper_gain 0.5, else 1.0; the code raises ValueError for any positive gain, 
+SWITCHES-030 PLAN OPEN B98.09's gate (median computed regard half >= 0.5) fails at every seed under every set: 0.
+SWITCHES-031 PLAN OPEN B98's own rules would ship only 3 of the chooser group's recommended flips (B98.11, B98.06
+SWITCHES-032 STAL OPEN O8 F-01 'computed and multiplied by 0' is wrong for fit/aim/risk (early return 0.0); nerve
+SWITCHES-033 UNRE OPEN illness_rate 0.02 [SWITCH-ON-AFTER refill and entry routes]: deaths follow the keyed sched
+SWITCHES-034 UNRE OPEN age_step 0.00025 [SWITCH-ON-AFTER the age_at_build fix]: every shipped person is age 0, so
+SWITCHES-035 UNRE OPEN age_at_build [SWITCH-ON-AFTER a one-line fix]: a swept value never reaches Person.born on 
+SWITCHES-036 DEAD OPEN season_terms.illness (rosters.yaml season_terms, 1.0 x4) has no reader: body_hazard reads 
+SWITCHES-037 UNRE OPEN tensions=True [SWITCH-ON-AFTER B44.07]: the dealt card barely acts (+1 raze in 972 acts); 
+SWITCHES-038 DEAD OPEN 24 fold_* coefficients: 23 have no reader, fold_rig_price alone is live; sweeping them mov
+SWITCHES-039 DEAD OPEN person_q.stability has no core caller (storybar.py:422 only) and reads 0 for every person:
+SWITCHES-040 HOLD OPEN person_q.legitimacy is live: one core caller (world_q plot_targets -> conspire)
+SWITCHES-041 UNRE OPEN recall_suspicion 3 [SWITCH-ON-AFTER the addressee answers a writ]: the recall's input (com
+SWITCHES-042 DEAD OPEN Writ force is written at issue and read by nothing: forcing every writ's force to None cha
+SWITCHES-043 UNRE OPEN Four Church Influence switches [harmless to ship ON]: all 46 persons believe every band, n
+SWITCHES-044 UNRE OPEN turmoil_violence_relief_on, turmoil_vassal_war_on, nation_functions_on: Turmoil never rise
+SWITCHES-045 HOLD OPEN ci_* / turmoil_* / breakdown_* band thresholds (40/55/60/65/80, 3/7/9, 2 of 3): content, n
+SWITCHES-046 DEAD OPEN rival_precedence 'draw': no rivalry group forms in 91 draw calls over 10 runs, so draw vs 
+SWITCHES-047 MISO OPEN budget_office_bonus 1 -> 0 (B43.01's cut): -24% of acts, commit/determine/issue vanish, SP
+SWITCHES-048 UNRE OPEN stamp_flow_stakes True [ON, vacuous]: flipping it off changes no digest, flow_stakes is em
+SWITCHES-049 HOLD OPEN provisional_term 2 and standing_occasion_cause True [ON already]: inert until a seat is fi
+SWITCHES-050 PLAN OPEN B98.60/.77/.84/.85 flip settings absent from the tree: presumption_gain, era_mandatory_vac
+SWITCHES-051 HOLD OPEN Governance ship-set (tensions, illness 0.02, 7 band switches): no break, almost no new pla
+SWITCHES-052 UNRE OPEN ORDER_OBEY arm on [SWITCH-ON-AFTER B20]: 0 obedience draws in 60 season-shaped fields; liv
+SWITCHES-053 UNRE OPEN ORDER_OBEY.in_contact 1 [SWITCH-ON-AFTER B98.39's arm]: raises refusals 174->197 at the dr
+SWITCHES-054 DEAD OPEN Standing order retreat_at 0.5/0.25 never fires: sides rout at 15-30% losses, before any un
+SWITCHES-055 HOLD OPEN withheld_verbs marshal [KEEP withheld]: released, hash identical to ship, 4,995-5,175 unch
+SWITCHES-056 HOLD OPEN withheld_verbs surrender [KEEP withheld]: forms 111-115 candidates at best 0.000; needs a 
+SWITCHES-057 HOLD OPEN Six army verbs [KEEP withheld]: release forms 13-21 persons x 33-50 candidates, every atte
+SWITCHES-058 UNRE OPEN Army presets [SWITCH-ON-AFTER B22]: install gives 4 armies and 0 marches; nothing moves th
+SWITCHES-059 DEFE OPEN field_provisioning True via REALM_SWEEP [revert]: the levy stops setting force size; harmf
+SWITCHES-060 HOLD OPEN field_walls_dr 3 + garrison grading [SWITCH-ON, keep 3]: halves attacker wins at even forc
+SWITCHES-061 HOLD OPEN field_morale_loyalty_gain 0.4/1 [KEEP-OFF]: double-counts the stance row while loyalty_tow
+SWITCHES-062 UNRE OPEN The march decision gates every field switch: a +20 scratch term gives 6 executed marches, 
+SWITCHES-063 UNRE OPEN Rival-creed seed opens declare's formation (81->282) and one war at seed 1; declare never 
+SWITCHES-064 PLAN OPEN B98.53-.56/.61 flip keys that do not exist: fatigue.carry, recuperation, standing_ration, 
+SWITCHES-065 DEAD OPEN entry_stamina (1.0, 1.0): reader exists (massbattle.py:706 _enter_tired), no host writer; 
+SWITCHES-066 DEAD OPEN npc_decider_roles for the field (decide=): resolve_field never reads it; the wrapper never
+SWITCHES-067 UNRE OPEN EngineConfig tactical switches (volley, feint, reserve, envelopment, yield) ship ON but ar
+SWITCHES-068 UNRE OPEN field_casualty_model scaled_by_degree: not judged at season scale, read by nothing in 0 fi
+SWITCHES-069 UNRE OPEN Duel stakes [SWITCH-ON-AFTER B28.06 + choices.stakes cells]: 5/5 challenge Records carry s
+SWITCHES-070 HOLD OPEN config.rebind, STAND arm 'on', kit/armour options: no season switch to flip
+SWITCHES-071 UNRE OPEN No season run fights a field: 0 resolve_field calls in 21 runs over seeds 0-2, even with a
+SWITCHES-072 HOLD OPEN Military ship-set measured: revert REALM_SWEEP, keep the rest; 'everything on' gives one w
+SWITCHES-073 UNRE OPEN season_terms winter yield .25, want 1.5, illness 2.0 [Jordan's; ship with hunger set]: alo
+SWITCHES-074 UNRE OPEN hunger_loss per_head [SWITCH-ON]: slows hunger deaths, gives relief time; B98.31's two-sea
+SWITCHES-075 UNRE OPEN famine_loss 250 [SWITCH-ON with body_mend]: a starving town thins to what its harbour feed
+SWITCHES-076 UNRE OPEN body_mend True [SWITCH-ON]: hunger is a one-way ratchet while off; 6 of 12 micro towns sit
+SWITCHES-077 UNRE OPEN regrow_seasons [SWITCH-ON only at realm-scale 4 or 8]: 1 or 2 add +38% realm population in
+SWITCHES-078 UNRE OPEN Dwelling and garrison wear 10 [SWITCH-ON-AFTER a repair motive]: nothing reads a dwelling'
+SWITCHES-079 UNRE OPEN wear_draw True, pool 6, step 0.12 [SWITCH-ON]: wear drawn not fixed, mean kept (820/845 vs
+SWITCHES-080 UNRE OPEN lattice_coupling 250 + wound=True [NOT TESTED]: needs a broken Site for the pull; the real
+SWITCHES-081 UNRE OPEN road_hazard on [SWITCH-ON-AFTER journeys exist]: the travel pass reads only travellers; re
+SWITCHES-082 UNRE OPEN route_pricing on [SWITCH-ON-AFTER journeys]: B98.27's rule needs executed moves to fall, 0
+SWITCHES-083 UNRE OPEN arrival_report on [SWITCH-ON, free]: B98.25's rule needs an arrival in two seasons, so shi
+SWITCHES-084 HOLD OPEN granary_seasons 4 [KEEP]: sets the famine date (cliff at seasons 3-5); H-527's control arm
+SWITCHES-085 HOLD OPEN season_factor_draw (ON) and larder_walk (through): the only shipped scarcity source and th
+SWITCHES-086 UNRE OPEN season_spell_draw (-1,0,+1) [SWITCH-ON]: a regional year-long pressure; B98.29's gate (4) 
+SWITCHES-087 HOLD OPEN season_endurance 2 and territory_yield_scale [KEEP 0 / ()]: endurance moves the ruled mean
+SWITCHES-088 DEAD OPEN price_of, labour_mode, store_spoil, upkeep_lead, effect_rate_gain, craft, prologue, world 
+SWITCHES-089 HOLD OPEN default_transfer_amount, store_kind, return_kind, stock_report [KEEP]: a claim-sourced tra
+SWITCHES-090 UNRE OPEN Hunger switches alone relieve nobody (0 of 11 transfers reach the hungry town); with a per
+SWITCHES-091 HOLD OPEN Economy ship-set (per_head, famine 250, mend, spell, wear_draw, arrival_report): 0 of 12 m
+SWITCHES-092 GAP OPEN Economy combined set at realm scale NOT MEASURED: every realm run killed (load 56-75); one
+SWITCHES-093 PLAN OPEN B98.25/.27/.29/.31 judge at two seasons but the realm has no shortage before season 3, so 
+SWITCHES-094 UNRE OPEN telling_hearers seen_since_move [SWITCH-ON]: argue refusals -85%/-78%, resolved acts +24% 
+SWITCHES-095 HOLD OPEN said_slant unshared_first [KEEP-OFF]: moves no traffic, two-hop chains read 0 at seeds 0 a
+SWITCHES-096 PLAN OPEN B98.89 bundles telling_hearers with said_slant behind a two-hop gate that reads 0 at seeds
+SWITCHES-097 UNRE OPEN notice_arm on at notice_ob plain [SWITCH-ON; magnitude Jordan's]: bystanders miss 56-60% o
+SWITCHES-098 UNRE OPEN crisis_arm drawn at crisis_obstacle plain [SWITCH-ON]: the silent rule arm moved 6 convict
+SWITCHES-099 UNRE OPEN npc_decider_roles += social_contest.proceeding [KEEP-OFF]: NPCs concede by lot until cells
+SWITCHES-100 HOLD OPEN sitting_exchanges 1 [ON already, realm-inert]: read only for bench/declared closes; the re
+SWITCHES-101 UNRE OPEN fault_step and HEARING_SETTINGS (6) [SWITCH-ON-AFTER hearings are reached]: no realm rite 
+SWITCHES-102 HOLD OPEN PROCEEDING_SETTINGS (54) [KEEP ON]: live; they make a realm argument harder to win (arguer
+SWITCHES-103 UNRE OPEN Argument-topic reader bears = {} [SWITCH-ON-AFTER world_q.matter_bears]: consumer live, bo
+SWITCHES-104 UNRE OPEN Teller weighting (told_weight, rank/regard/record_gain 0.5) [ON, reach ~0]: acts on 14-55 
+SWITCHES-105 DEAD OPEN tie_gain 0.5 [DEAD: no Fixtures key, no tied()]: B98.47 flips a setting B25.20 has not bui
+SWITCHES-106 DEAD OPEN window_responses: no table, no loader, no reader; the setting is a docstring (decision/dec
+SWITCHES-107 UNRE OPEN telling_privacy 0, self_told_floor 0, record_concluders 0 [inert: their inputs never exist
+SWITCHES-108 HOLD OPEN ledger_cap 3200, scar_excludes_actor False, Overwhelming == Success finding row [KEEP]: ea
+SWITCHES-109 HOLD OPEN interrogate/pardon formation and explain surfaces are not switches: no prisoner supplier, 
+SWITCHES-110 GAP OPEN said_choices (B98.17) was not run by x5: tellings are 6-18 a season
+SWITCHES-111 HOLD OPEN Social ship-set B (telling_hearers + crisis drawn/plain): resolved +24% at both seeds, ref
+SWITCHES-112 HOLD OPEN Social ship-set A (B + notice_arm plain): knowledge halves; seed 0 loses the duel loop and
+SWITCHES-113 UNRE OPEN combat_wounded_above None [uncharacterised]: shipped = the engine's own edge (any wound); 
+SWITCHES-114 UNRE OPEN ending_draw False, pool_step/ob None [uncharacterised]: the arm refuses with Unspecified w
+SWITCHES-115 CONF OPEN 12 of 71 B98 BUILD flips target settings absent at HEAD; the plan calls them one-value edi
+SWITCHES-116 GAP OPEN 34 of the 72 B98 BUILD ids are named by no x1-x5 activation row: nothing shows their rules
+SWITCHES-117 GAP OPEN No run combines the five groups' ship-sets: cross-group interactions (chooser, social, eco
+SWITCHES-118 HOLD OPEN io_sites Part B ships-0/off (59 K8f keys): every key maps to a verdict row; 4 keys were ch
+HYGIENE-001 DEAD OPEN files.py holds five path constants with zero readers (DEGREE_SWEEP_DIR, DRIVER_PY, TEST_PY
+HYGIENE-002 DEAD KILL ENDINGS_CLASSIFIED.yaml and its constant: the cut is KILLED (named input of Layer-1 checks
+HYGIENE-003 DEAD KILL foreign_kinds (harness/corpus_run.py:821) has no caller, but open B36.17 wires it into ape
+HYGIENE-004 DEAD KILL engine/substrate/battle_orders.RETREAT_AT looks unread but is read by getattr in rosters.p
+HYGIENE-005 DEAD NARR engine/substrate/descriptors.py holds six constants with no reader plus a test-only ATTRIB
+HYGIENE-006 DEAD KILL engine/reference/degree-sweep (~1305 lines) is NOT a clean cut: 8 proposals scripts path-s
+HYGIENE-007 DEAD KILL systems/overview ms_track.py cut (~110 lines) is KILLED: its SEASONS_PER_YEAR feeds the Go
+HYGIENE-008 DEAD OPEN world_q.answers_first, cited_kinds and answered_over have no caller; hearing_terms is the 
+HYGIENE-009 DEAD OPEN data/matrix.py assume_partition_row / PARTITION_ASSUMED / ASSUMPTIONS_USED have no caller;
+HYGIENE-010 DEAD OPEN Three imports are unused: random (loop/resolve.py:17), ne as _ne and NoProducer (state/wor
+HYGIENE-011 MISO OPEN MISSILE_BANDS is spelled twice (volley.py:30 and troop_types/table.py:89)
+HYGIENE-012 DEAD OPEN Five functions have only test callers: run_shape, commitment_kept, skills_without_a_verb, 
+HYGIENE-013 DEAD KILL C2-05's other test-only functions are NOT cuttable: explain, score_parts, read_arcs/ambiti
+HYGIENE-014 DEAD OPEN harness/obligee_report.py (184 lines) has no importer and no test; it is a named G5 trigge
+HYGIENE-015 DEAD KILL harness/loops.py (539 lines) looks unused but open plan positions extend it: that half of 
+HYGIENE-016 DEAD OPEN weapon_physics.armour_defeat_mode and four ADEF_MODE_* labels are diagnostic-only; the onl
+HYGIENE-017 UNRE OPEN The Yield path in combat/wrapper.py is never supplied in play; superseded by the B15.10 yi
+HYGIENE-018 HOLD KILL test_check_requirements.py and test_register_reading.py (271 lines) are kept: load-bearing
+HYGIENE-019 STAL OPEN module_contracts rows scene_slate, game_director, scene_timer, audit have no doc, no code 
+HYGIENE-020 STAL OPEN module_contracts: peninsular_strain, faction_politics and clock_registry misuse the file's
+HYGIENE-021 STAL OPEN module_contracts.yaml carries a retired-substrate DISCIPLINE block, Key-era gap_notes, a K
+HYGIENE-022 STAL OPEN module_contracts foundation_gaps measures artifacts that no longer exist (echo_transport, 
+HYGIENE-023 CONF OPEN module_contracts settlement_layer row: K2 says it correctly reads design/zero code, K1 and
+HYGIENE-024 STAL OPEN Five more modules: rows (faction_state, npc_behavior, npc_memory, ci_political, victory) s
+HYGIENE-025 STAL OPEN module_contracts doc: comments say the census reads `doc:`, but tools/build_identifier_cen
+HYGIENE-026 UNRE KILL composition role combat.round has no production caller (test-only) but its row is held by 
+HYGIENE-027 STAL OPEN requirements.yaml header claims 'THIS FILE IS MECHANISM' though check_requirements execute
+HYGIENE-028 STAL OPEN requirements.yaml R-03.c reads 'holds: yes' but its pin test is red at HEAD (test_scene_se
+HYGIENE-029 STAL OPEN requirements.yaml R-09.a reads 'holds: yes' but test_task_draw's arm-off pin is red at HEA
+HYGIENE-030 STAL OPEN requirements.yaml reading trees on other 'yes' conjuncts predate HEAD: no edit proposed (a
+HYGIENE-031 STAL OPEN data/__init__.py and state/__init__.py docstrings claim seven modules import `files` for p
+HYGIENE-032 STAL OPEN decision/__init__.py member list omits decider.py and score_parts.py
+HYGIENE-033 STAL NARR sigma.py PROCEEDING_SETTINGS docstring counts are stale and the 60 setting names are spell
+HYGIENE-034 STAL OPEN seam/wrappers/mass_battle.py _fed docstring says field_provisioning is off (shipped); REAL
+HYGIENE-035 STAL OPEN tools/export_mb_contact.py --check is REFUSED: the contact table's calibration fingerprint
+HYGIENE-036 STAL OPEN tools/ci_golden_modes_check.py fails at HEAD~1 and so is red at HEAD: unit_field_mor0, cel
+HYGIENE-037 STAL OPEN hole row H-263 says a beaten fighter has no exit but death (200/200 lethal); at HEAD the y
+HYGIENE-038 STAL OPEN hole row H-350 says every person fights with the same weapon and armour; the realm now see
+HYGIENE-039 STAL OPEN strife_moves.yaml's SH (natural shock) row carries gap text that A5 X3 says is stale
+HYGIENE-040 DEAD OPEN 23 fold_* Fixtures coefficients are registered with no reader (H-915 is shorthand for the 
+HYGIENE-041 DEAD OPEN speech_kind_terminal_fault, denial_detail_outperforms, displayed_anger_extracts_concession
+HYGIENE-042 DEAD OPEN Fixtures.attribute_level is flagged zero-reader by io_sites but no one characterised it
+HYGIENE-043 MISO OPEN rosters.yaml witness_channel_predicates has no reader: prose definitions of channels whose
+HYGIENE-044 DEAD OPEN rosters.yaml knowledge_kinds has no reader (open: true); B35's W3 reader lands it
+HYGIENE-045 DEAD OPEN Person.coherence write-matrix row and gate clause own a field no carrier has (Thread coher
+HYGIENE-046 DEAD OPEN Rung.dates, Rung.sites and Rung.records have no readers or writers; 04 B.3 still declares 
+HYGIENE-047 MISO OPEN 04 B.2 still spells Person.axis_count[axis], which write_matrix retired (IN-08 H3) with no
+HYGIENE-048 DEAD OPEN The Sensation channel (loop/deliberate.sense -> Sensation(standing)) is computed every del
+HYGIENE-049 DEAD NARR conviction.py cull is NARROWED, not free: knots.py's try/except import makes it silently l
+HYGIENE-050 DEAD OPEN The five Ob-shift display functions (eff_ob, effective_ob, sigma_space_ob_shift, eff_sigma
+HYGIENE-051 MISO KILL seam/wrappers/pool.py and loop/sides.py live where 04 does not place them (up-imports hidd
+HYGIENE-052 MISO KILL modules/mass_battle/config.rebind() rewrites module constants for a sim-only caller: KILLE
+HYGIENE-053 DEAD NARR One-hit names CAPABILITY_ROLES, DAMAGE_TYPES, WEIGHT_CLASSES (C1-02) were dropped from K2'
+HYGIENE-054 DEAD KILL test_season_shape.py WALK_EXCLUDES literal roster (C2-11) and the 7083-line contact_table_
+HYGIENE-055 HOLD OPEN C2 null scans: no exact-duplicate bodies worth an edit, no test clones, no scripting drift
+HYGIENE-056 HOLD OPEN C1 Layer conformance held for decision/, boot/, driver tokens, module boundaries and the t
+HYGIENE-057 HOLD OPEN C3 claims held: all 26 composition role targets resolve, every needed_by path exists, QUER
+HYGIENE-058 HOLD OPEN Part B flags: the 130 zero-reader sites are mostly name-census artefacts or carried, not 1
+HYGIENE-059 DEAD OPEN 35 table-emitted event kinds (K2e, mostly refusal/failure outcomes) and 7 roster-only kind
+HYGIENE-060 HOLD OPEN 34 oracle files under systems/ are flagged zero-reader (combat workbench 17, mass_battle s
+HYGIENE-061 HOLD OPEN Decorator- and getattr-registered functions show as zero-reader in name census (K7.24/.25/
+HYGIENE-062 HOLD OPEN Engine-params exports flagged zero-reader (sim_params.json, game_constants.json, season_re
+HYGIENE-063 DEAD OPEN K9f/K9m: atom_max_width, body_overlap, units.standoff and orderofbattle.subformations are 
+HYGIENE-064 DEAD OPEN Carrier-field and operand zero-reader/zero-writer flags (StateChange.spec/.field/.delta, O
+HYGIENE-065 HOLD OPEN Of 23 zero-writer sites, 8 write_matrix rows are mostly build-seated and WORK (O8 G-05/G-0
+HYGIENE-066 HOLD OPEN The 59 ships-0/off flags are all Fixtures rows; O8 groups 45 into F-01..F-07 (SWITCHES own
