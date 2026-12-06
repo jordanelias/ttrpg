@@ -29,7 +29,7 @@ R("fw_mod","The fieldwork module, wrapper, find_trail and inquiry_modules row ar
              "k1.md NARROWED (fieldwork indirection cull needs a Layer-1 amendment; Jordan)","ks_c.md:34,153 (B35.17 adds an inquiry_modules.findings 'thread.read' row: a second tenant, find.py itself still one caller)"],None,None,False),
   ["p1_A2.md:S2a TAG","k1.md:NARROWED","ks_c.md:A2 S2","o3.md:FW-03","s6.md:§5"],["K1:NARROWED (needs Layer-1 amendment)","KS-C:CONFIRMED (B35.17 second tenant)"],
   "NARROWED",FWM,"2; 04 §A.2 row (A-25)",fx("NONE","Do not cut: the seam gains a second tenant at B35.17 and the cull needs a Layer-1 amendment (Jordan ratifies).",0,False),
-  [C["B35.17"]],["PLAN-064"],"RETAIN",True,"Same fact as PLAN-064 (plan side); this row keeps the code-side claim and K1's narrowing."),
+  [C["B35.17"]],["PLAN-064"],"RETAIN",False,"Same fact as PLAN-064 (plan side); this row keeps the code-side claim and K1's narrowing."),
 R("fw_apply","The band -> shown-terms rule (finding_terms) is applied at three sites: the module for trails, witness for conclusions and looks",
   "MISOWNED","fieldwork",["subsystem"],["O3.FW-03","NERS:S","NERS:E"],["S","E"],
   ev("FULL",["engine/season/loop/witness.py:1078 (reopened: _said = _hand if HAND_TERM in FINDING_TERMS[e.degree] else True)","engine/season/seam/wrappers/fieldwork.py:62 (find applies FINDING_TERMS for trails)",
