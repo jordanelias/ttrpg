@@ -1,3 +1,4 @@
 mode=lite seed=0 max=16 PYTHONHASHSEED=0 pid=5320
 build 5.7s persons=86 offices=34 log=0
 ckpt 2: strife 0s cpu, chronicle 0s cpu
+ckpt 4: strife 0s cpu, chronicle 0s cpu

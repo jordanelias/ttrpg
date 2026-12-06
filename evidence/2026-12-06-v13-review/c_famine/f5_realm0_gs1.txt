@@ -13,3 +13,11 @@ s1 t=448s short-before 0 short-after 28 died 0 cohorts 40 petition.filed 17 tran
    requisitions resolved: []
    short cohorts' legitimacy toward own governors: n 0 sum 0 below0 0
    offered to short cohorts (candidate counts): {}
+s2 t=792s short-before 28 short-after 24 died 8 cohorts 32 petition.filed 4 transfer.made 1 requisition.taken 0 residence.changed 0 travel.moved 2
+   petitions by (actor, fed?, addressee, subject): {('cohort', 'short', 'to_other', 'subject==to'): 2, ('named', 'fed', 'to_other', 'subject==to'): 2}
+   transfers/gives resolved 24; to a short settlement 11: [('cohort_set_s_003', 'set_s_003', 'transfer.refused'), ('cohort_set_s_013', 'set_s_013', 'transfer.refused'), ('cohort_set_s_012', 'set_s_012', 'transfer.refused'), ('cohort_set_s_012', 'set_s_012', 'transfer.refused'), ('cohort_set_s_013', 'set_s_013', 'transfer.refused'), ('cohort_set_s_001', 'set_s_001', 'transfer.refused')]
+   short cohorts' migrate/move resolved: [('cohort_set_s_001', 'move', 'b_s_001_court', 'scar.taken')]
+   requisitions resolved: []
+   short cohorts' legitimacy toward own governors: n 156 sum 1.03 below0 13
+   offered to short cohorts (candidate counts): {'_deliberations': 76, 'transfer': 71, 'tend': 70, 'exchange': 57, 'move': 44, 'migrate': 39, 'evade / defy': 18, 'petition': 4, 'give': 3}
+hash b462998c6e380cbc wall 795

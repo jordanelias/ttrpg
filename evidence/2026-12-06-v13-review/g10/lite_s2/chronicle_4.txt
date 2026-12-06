@@ -1,0 +1,18 @@
+chronicle seed=2 seasons=4 acts=3023 depth=4 consequence_acts=1062 PYTHONHASHSEED=0
+1. season 1 | Almud Almqvist issue | emitted dispensation.ignored (rolled: obstacle 6.4 = even 2.4 + difficulty 0.8 + opposition 3.2 + reception 0 + capability 0, pool 11, net 0.101, margin -6.3; leverage +0: none) (decided by: draw) | opens the chain
+2. season 1 | Gerik Strand transfer | emitted transfer.made (decided by: pursuit+stance) | answers 1. Almud Almqvist issue
+3. season 1 | Almud Almqvist open_case | emitted case.opened (decided by: pursuit) | answers 2. Gerik Strand transfer
+4. season 2 | Lisbeth Ehrenwall create_record | emitted record.created (decided by: draw) | answers 3. Almud Almqvist open_case
+8b5b6a33b3efc9ce | for: claim_landed c_acq_p_npc_020_p_npc_050
+9d3671429cfd9c64 | for: claim_landed 2b544db7ea70d629
+80478c636404278d | for: claim_landed d493dc05f16184f9
+c0b8b0dabe3ec1c2 | for: claim_landed 1097bdc2bf6f08d0
+chains seed=2 min_depth=2 consequence_acts=1062 chain_ends=108
+kinds on the ends' consequence Events: cover.assumed=2, duty.taken=12, faction.surveyed=5, petition.filed=39, plot.joined=1, record.created=36, record.forged=6, tenure.closed=1, transfer.made=6
+chains seed=2 min_depth=3 consequence_acts=1062 chain_ends=4
+kinds on the ends' consequence Events: petition.filed=1, record.created=3
+chains seed=2 min_depth=4 consequence_acts=1062 chain_ends=2
+kinds on the ends' consequence Events: petition.filed=1, record.created=1
+storybar ALL acts: {"acts": 3023, "classes": {"cross": 648, "own": 525, "world": 103, "none": 1747}, "cross_share": 0.214356599404565, "depth": {"1": 2375, "2": 387, "3": 66, "4": 55, "5": 37, "6": 29, "7": 27, "8": 30, "9": 11, "10": 5, "11": 1}, "max_depth": 11}
+storybar CONSEQUENCE-executed acts (cls approximated cross/none): {"acts": 1062, "classes": {"cross": 111, "own": 0, "world": 0, "none": 951}, "cross_share": 0.10451977401129943, "depth": {"1": 951, "2": 106, "3": 3, "4": 2}, "max_depth": 4}
+all-acts depth by season: {"0:1": 619, "0:2": 47, "0:3": 16, "0:4": 5, "0:5": 2, "1:1": 549, "1:2": 130, "1:3": 23, "1:4": 18, "1:5": 10, "1:6": 1, "2:1": 582, "2:2": 108, "2:3": 6, "2:4": 16, "2:5": 19, "2:6": 21, "2:7": 14, "2:8": 12, "2:9": 2, "3:1": 625, "3:2": 102, "3:3": 21, "3:4": 16, "3:5": 6, "3:6": 7, "3:7": 13, "3:8": 18, "3:9": 9, "3:10": 5, "3:11": 1}

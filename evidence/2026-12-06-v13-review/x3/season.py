@@ -128,3 +128,14 @@ out=dict(arm=arm, seed=seed, seasons=seasons, build_s=round(t1-t0,1), season_s=r
          deaths=kinds.get('person.died',0), tenure_closed=kinds.get('tenure.closed',0), persons_lost=len(persons0-set(w.persons)),
          strife_codes=codes, n_strife=len(codes), invariant_violations=len(viol), viol_sample=[str(v)[:160] for v in viol[:3]])
 print(json.dumps(out, default=str))
+import os, pickle
+if os.environ.get('X3DIAG'):
+    from engine.season.state.world import _entity_digest
+    import hashlib
+    diag={}
+    for coll in ('persons','rungs','offices','sites','records','propositions','dates'):
+        diag[coll]={k: hashlib.md5(_entity_digest(v)).hexdigest()[:12] for k,v in getattr(w,coll).items()}
+    diag['tenures']=[(t.id, hashlib.md5(_entity_digest(t)).hexdigest()[:12]) for t in sorted(w.tenures, key=lambda t: t.id)]
+    diag['log']=[(e.id, e.kind) for e in w.log]
+    diag['docket']=list(getattr(w,'docket',[]))
+    pickle.dump(diag, open(os.environ['X3DIAG'],'wb'))

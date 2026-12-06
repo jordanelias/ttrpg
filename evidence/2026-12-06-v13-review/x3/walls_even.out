@@ -1,1 +1,4 @@
 fort=0.0 walls_dr=0 {'Won': 13, 'Lost': 8, 'Drawn': 3} meanshare A=843 D=853 58s
+fort=1.0 walls_dr=3 {'Lost': 13, 'Won': 7, 'Drawn': 4} meanshare A=833 D=941 65s
+fort=1.0 walls_dr=6 {'Lost': 13, 'Won': 7, 'Drawn': 4} meanshare A=833 D=1000 60s
+fort=1.0 walls_dr=12 {'Lost': 13, 'Won': 7, 'Drawn': 4} meanshare A=833 D=1000 58s
