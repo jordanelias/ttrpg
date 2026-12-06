@@ -1,0 +1,192 @@
+===== verified_1.jsonl PLAN-108 CORRECTED
+claim_as_stated : "B31 LOWER set (.05+.17,.09,.13,.17-.19) and B23.05: merge flips into parents, fold test-only positions; est -80 ungrounded."
+corrected_claim : "Candidate list matches V13 s2.4 but cannot be taken as cuts. B31.11/.10 have a live BUILD reader (B98.67 row 81, STOPS IF fought fields 0) so V13-1 rung 1 does not apply; merging B31.17-.19 into parents drops the control-arm-then-flip structure each states ('each its own commit'). Only B31.09 (test-only, depends B22.03/.04/B31.07) is a clean fold. B31.13 text 'ships off, changes nothing' is stale: REALM_SWEEP sets field_provisioning True in the shipped realm."
+read : ["workplans/valoria_master_workplan_v12_part39_cont.md:160-175,238-252,267-312,345-395", "workplans/valoria_master_workplan_v12_part44_cont2.md:82-91", "engine/season/data/fixtures.py:960,2090-2095"]
+rederived : "grep REALM_SWEEP fixtures.py:2094 = ('field_provisioning', True), applied boot/realm.py:1471; B98.67 row 81 is BUILD (flip) with STOPS IF fields 0"
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "-80 cannot be grounded without the entry greps; treat as ceiling. B31.13 'HASH EQUAL' is wrong for the shipped realm (a mover), independent of whether it is cut."
+===== verified_1.jsonl PLAN-121 CORRECTED
+claim_as_stated : "UNANCHORED: B12c.09,.25; B24a.02,.07; B11F1.06; B20.15-.17(+); fix CUT per-row; B11F1.06 per ED-IN-0352 (7) 'caps out of scope; No build follows in v12'."
+corrected_claim : "B11F1.06 is the clean case and a real inconsistency: ED-IN-0352 (7) (editorial_ledger_in.jsonl:132) says territory caps are 'out of scope (no position; the plan's Out of scope names the owner)', yet B11F1.06 stands as an opus DESIGN-FIRST position (part29_cont:296-312) and itself says 'No build follows in v12'. The 'No build follows' quote is the position's own, not the ED's. B24a.02/.07 cite CR-67/H-163, CR-64/H-80 and R-04 contributor, so 'no ruling' is overstated. B20.15-.17 see rank 1."
+read : ["workplans/valoria_master_workplan_v12_part29_cont.md:296-312", "registers/editorial_ledger_in.jsonl:132", "workplans/valoria_master_workplan_v12_part28.md:292", "part28_cont.md:96,350,423"]
+rederived : "ED-IN-0352 (7) text: 'territory caps on developments and their sizes are out of scope (no position...)'"
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "B11F1.06 may be dropped by the ladder (step 1/3: superseded by ED-IN-0352 (7)); the others should stay entry-time candidates only."
+===== verified_1.jsonl PLAN-143 CORRECTED
+claim_as_stated : "B33.31 builds three seats vacant and B23.04 adds a verb row while the loop executes confer/succeed 0 times; fix: order B33.31, B23.04 (and B38.84) after B44.05, text only, 1 line."
+corrected_claim : "Facts hold: confer 4/4/0/0/0, revoke, establish att 0 at seeds 0-2 (B43.04's own re-measure, v13_part3:55-58; aperture scratch confer/succeed att 0); B23.04 adds `seize_place` (n=len(VERB_TABLE) 70->71) gated by IS-A-08 though fields are 0; B33.31 adds offices, not a verb. The fix is wrong: the carrier for confer/establish/revoke executing is B43.04 (reading then one edit), not B44.05 (move/migrate motive, WR lane); ordering FA-lane B33/B23 after a WR-lane position is a merge-order gate that V13-3 disallows (the row's own notes say it was rejected as a gate edge)."
+read : ["workplans/valoria_master_workplan_v12_part38_cont.md:183-200", "workplans/valoria_master_workplan_v12_part37.md:141-155", "workplans/valoria_master_workplan_v13_part3.md:53-62", "engine/season/requirements.yaml:655-668", "scratch x_aperture_4_0.txt:60-120"]
+rederived : "verb_table.yaml verbs = 70 (python yaml); aperture rows confer/succeed/revoke/establish att 0 in the review's scratch run and in B43.04's text"
+fix_owner_ok : false
+fix_size : "grounded"
+notes : "If anything, B23.04's gate wording should expect seize_place 'formed, not built out' (P9) rather than gain an ordering edge; needs plan-owner judgment."
+===== verified_1.jsonl PLAN-062 CORRECTED
+claim_as_stated : "P2 legitimacy (lawful heir over usurper), `revoke` and G9 court-never-resumes premises are missing from the S6 premise index; owner v13_part3.md."
+corrected_claim : "'S6 premise index' is the review's own table, not a plan artifact, so the plan owes nothing to it. What is real: (1) B43.04's reading list (v13_part3:61, :37) omits `succeed` though its source H-615 lists it (:54; grep succeed in the part: 2 hits, neither in the read list) - a one-line plan fix; (2) `revoke` is already ruled undriven (hole_register.yaml H-207 (A), Jordan 2026-10-12) and v13:275 says R-04.a holds only if revoke is chosen unaided; (3) lawful-heir-over-usurper has carriers (B32.07/B98.60 presumption gain, B27.19) that do not reach the choice (ks_c) - not re-derivable here."
+read : ["workplans/valoria_master_workplan_v13_part3.md:37,53-62,139", "workplans/valoria_master_workplan_v13.md:275", "engine/season/hole_register.yaml:4575-4595 (H-207)", "scratch ks_c.md:18-22"]
+rederived : "grep -c succeed in v13_part3.md = 2 (lines 54, 139); lines 37 and 61 = 0"
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "Only the succeed omission should drive a plan edit."
+===== verified_2.jsonl WAR-053 CORRECTED
+claim_as_stated : "No owner for tribute, ransom, indemnity or treaty terms; a war ends with no terms (0 code hits); owner effects_information.py; carrier B23.16"
+corrected_claim : "No tribute/ransom/indemnity code (2 prose-only hits: effects_information.py:319, verb_table.yaml:376 'readers deferred'). But the plan owns tribute+capitulation: B32.02 forms (covenant), B32.04 readers (dues/owed/in_force). Ransom, indemnity have no form. B23.16 is signer-binding, not terms."
+read : ["engine/season/loop/effects_information.py:290-330", "workplans/valoria_master_workplan_v12_part34.md:150-232", "workplans/valoria_master_workplan_v12_part37.md:300-335"]
+rederived : "grep -rniwE tribute|ransom|indemnity|reparations? over engine modules references (.py/.yaml, excl hole_register): 2 hits, both prose; 0 in engine/season/tests"
+fix_owner_ok : false
+fix_size : "ungrounded"
+notes : "Right owner: engine/season/instruments.yaml forms (B32.02) + world_q readers (B32.04), not effects_information.py. Carrier should be B32.02/.04/.08. Remaining gap: ransom/indemnity forms, and war-end not wired to a capitulation covenant: Jordan content."
+===== verified_2.jsonl PLAN-132 CORRECTED
+claim_as_stated : "B25.01 adds test_the_oracle_raises_on_a_failed_lateral_import (monkeypatches an import; observes no game state); fix: drop the new test, keep the cut (-25 lines)"
+corrected_claim : "The new test is a kept falsifier (CLAUDE.md 0.1 pt 3) in a non-lane (oracle unplugged from season). But the plan's control is vacuous: engine/tests/test_knots_ed912.py is 21 lines, 2 tests, neither reaches break/rupture, so it observes no lateral call. -25 is ungrounded."
+read : ["workplans/valoria_master_workplan_v12_part30_cont.md:88-110", "systems/fieldwork/sim/knots.py:330-385", "engine/tests/test_knots_ed912.py:1-21"]
+rederived : "knots.py try at 351,377; except (ImportError, AttributeError) at 368,381 (plan cites 348/374/365/378 at 9700714: drifted 3, cited by symbol); apply_conviction_scar (conviction.py:165) and apply_coherence_delta (coherence.py:298) both exist; engine/season/tests/test_knots* absent"
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "Cut = delete 2 try/except wrappers (~ -6 lines, systems/fieldwork/sim/knots.py). Dropping the test leaves the cut unobserved; a game-state test would be a break-mode Close Knot asserting the scar landed, in engine/tests (the oracle's lane)."
+===== verified_2.jsonl PLAN-128 CORRECTED
+claim_as_stated : "IN-lane order of B11F2 vs B21s is not fixed while B11F2.10 trigger needs B21s closed; fix: state which opens first (1 line)"
+corrected_claim : "Order is already fixed: schedule table (part2:73-74) puts B11F2 at S17, B21s at S18, and B11F2.10 is HELD with a trigger that makes it a B21s item (part32_cont:220). Residue: wave column reads reversed (B11F2 W17, B21s W16; part2:87,93); V12_STRUCTURE s7.9 is cited but absent."
+read : ["workplans/valoria_master_workplan_v12_part32_cont.md:55-70,218-235", "workplans/valoria_master_workplan_v12_part35_cont.md:385-420", "workplans/valoria_master_workplan_v12_part2.md:60-75,86-93"]
+rederived : "find . -name V12_STRUCTURE_part3.md -> none in tree (cited in the TRIGGER line); B11F2 S17/W17; B21s S18/W16"
+fix_owner_ok : true
+fix_size : "grounded"
+notes : "A one-line note at B11F2.10 ('B21s closes after B11F2 by the S17/S18 schedule; this position then moves into B21s') suffices; not a defect needing a ruling. DIALS text already covers B98 opening with B11F2.10 still HELD (BLOCKED)."
+===== verified_2.jsonl COMBAT-050 CORRECTED
+claim_as_stated : "B35 ships P-10/P-15(1) failing: legibility_curve and coherence_band_floors are (), so R-07/R-08 'ADVANCES' cannot hold; state at B35 close that they do not ADVANCE"
+corrected_claim : "Only B35.25 (:269) lists ADVANCES R-07, R-08 over a curve shipped (); B35.16 says 'WR standalone', B35.24 R-07 at control. B35.99 writes reading: records only (status not edited); B98.64 already records the curve BLOCKED (Jordan's). Edit B35.25's ADVANCES line, not B35.16."
+read : ["workplans/valoria_master_workplan_v12_part36_cont.md:135-150,255-290,340-365", "workplans/valoria_master_workplan_v12_part44_cont2.md:47-50", "canon/philosophy/10_constraints.md:34,39"]
+rederived : "grep legibility_curve workplans: part2:282 (row 77 BLOCKED), part36:53, part36_cont:271,276,278, part44:195, part44_cont2:47-49. P-15 test 'Coherence 0 with no consequence -> FAIL' reads true of the shipped () arm (legibility 1.0 for all)."
+fix_owner_ok : true
+fix_size : "grounded"
+notes : "Fix is one ADVANCES edit plus a B35.99 line; KS-A's B35.20 'R-14 does not exist' (requirements.yaml) not re-checked here. No run closes it either way."
+===== verified_2.jsonl ECONOMY-043 CORRECTED
+claim_as_stated : "Tax, tribute and the taxed's resistance have no owner: no verb row, no clock; requisition is the only upward move; planned and held B33.04 and B33.30"
+corrected_claim : "At HEAD no verb row exists (70 verbs, none tax/tribute). But the plan owns more than the row names: B32.02 adds tribute and tithe forms, B32.04 gives them a period clock (every:, dues, owed); B33.04 (requisition.resisted) and B33.30 (tax edict, HELD on B12c.34; at part38_cont.md:178) sit beside."
+read : ["workplans/valoria_master_workplan_v12_part38.md:92-104,185-200", "workplans/valoria_master_workplan_v12_part38_cont.md:178-182", "workplans/valoria_master_workplan_v12_part34.md:150-166,195-232", "engine/season/verb_table.yaml (verb list)"]
+rederived : "verb_table verbs: 70; none named tax/tribute/tithe/trade/buy/sell ('exchange' and 'transfer' exist). instruments.yaml forms (B32.02, unbuilt): tribute, tithe among the sixteen."
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "Carrier list should add B32.02/.04. B33.30 stays HELD so tax is reachable only once B12c.34 lands and requisition is chosen (CHOOSER-001). Same carrier correction as WAR-053."
+===== verified_3.jsonl PLAN-082 CORRECTED
+claim_as_stated : "B47.07 table duplicates B44.04 re-measure for move/migrate (same wrapper, seeds, HEAD 9dd9455b7 median -0.044 vs 8.0)"
+corrected_claim : "B47.07 is a spec for a one-shot reading (seeds 0-2, 2 seasons, all verbs); B44.04 measured seed 0, 1 season, move/migrate. Same wrapper, and B47.07's control deliberately cites B44.04's figure. Real defect: B44.04 never names B47.07 (0 hits in part4); only the batch GATE (part4:173) does."
+read : ["workplans/valoria_master_workplan_v13_part1.md:125-160", "workplans/valoria_master_workplan_v13_part4.md:165-210"]
+rederived : "grep 'B47.07' part4 -> 0 hits; part4:173 GATE: Batch B47-plan-repair (B47.07 supplies the table B44.04 reads)"
+fix_owner_ok : true
+fix_size : "grounded"
+notes : "Fix text-only but keep B44.04's aperture lines (B47.07's control cites them); replace only the duplicated score-median prose with 'read B47.07's table row for move/migrate'."
+===== verified_3.jsonl ECONOMY-003 CONFIRMED
+claim_as_stated : "D-34 closes ED-SE-0065(2) as content plus a four-season reading; deaths fall in season 5"
+corrected_claim : null
+read : ["workplans/valoria_master_workplan_v13.md:598-613", "workplans/valoria_master_workplan_v13_part1.md:87-101", "engine/season/data/fixtures.py:796-815", "evidence/2026-12-06-v13-review/o7/realm_famine_0.txt (all 6 lines)"]
+rederived : "realm_famine_0.txt: short 0,0,0,3,27,28 and died 0,0,0,0,0,9 for seasons 0-5; duchy_hafenmark treasury grain 420,280,140,0,0,0. granary_seasons=4 SHIPPED (fixtures.py:803), larder_walk=through. A four-season reading (aperture 4 0 = seasons 0-3) ends at short 3, before short 27 (s4) and deaths (s5)."
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "B47.03 step 3 REOPEN trigger 'duchy pool short at season 4' is outside a 4-season run's index range 0-3. Single seed (0), one run; whether D-34 stands is Fable/Jordan (D-19 conflict row)."
+===== verified_3.jsonl PLAN-144 CONFIRMED
+claim_as_stated : "B35.10 pool-range mismatch is unmeasured: oracle integer pool and Ob 1-8 ship unchanged beside continuous season pools"
+corrected_claim : null
+read : ["workplans/valoria_master_workplan_v12_part36_cont.md:5-40 (B35.10 whole)", "workplans/valoria_master_workplan_v12_part36.md:70-90", "systems/threadwork/sim/operations.py:127-139,260-299", "evidence/2026-12-06-v13-review/x_aperture_4_0.txt:160-182"]
+rederived : "Oracle _actor_pool=2*spirit+3+ts//10 (range up to 27); season pools rolled 7.0-16.5 in aperture 4 0. B35.10 GATE lists tests, register --check, export_descriptors, hash moved, tallies equal: no pool-range reading."
+fix_owner_ok : true
+fix_size : "grounded"
+notes : "Plan-text edit to B35.10 GATE; B98.65 reads only seed values/crossing_step, so no later row owns pool range."
+===== verified_3.jsonl WAR-014 CORRECTED
+claim_as_stated : "The ration is a whole weight's per 1,000 men: a field eats ten times its soldiers' share and empties a granary at once"
+corrected_claim : "Arithmetic confirmed: provision debits r*troops in weight units; under_arms_cap then makes 1,000 men per weight, so they eat a full weight's ration (10x). 'Empties a granary' not shown. Fix is not 1 line: provision.py may not import MUSTER_FRACTION; it must ride ProvisionInput and moves hashes."
+read : ["modules/settlements/provision.py:1-40", "engine/season/seam/wrappers/mass_battle.py:367-413", "engine/season/queries/inputs.py:1536-1550", "modules/mass_battle/troop_types/recruitment.py:1-60", "modules/mass_battle/massbattle.py:626-640", "engine/season/hole_register.yaml:5155-5160", "workplans/valoria_master_workplan_v12_part33_cont.md:251-262"]
+rederived : "TROOPS_PER_WEIGHT=10000, MUSTER_FRACTION=0.10 -> 1000 men per weight; consumed uses weight-unit troops."
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "B22.33 does not carry this (it is the armies_at_build flip; its reading (ii) only names which of provision/_fed/floor holds equal). INTENT UNDETERMINED per g7 (LF-1 delegated ruling 'a field eats as the people it is made of eat' predates B17.01 rescale) -> design call before edit."
+===== verified_3.jsonl COMBAT-026 CONFIRMED
+claim_as_stated : "B28.05's gate 'forgive attempted above 0' cannot pass unless a motive build values forgive (formed 13, attempted 0)"
+corrected_claim : null
+read : ["workplans/valoria_master_workplan_v12_part35.md:235-262 (B28.05 whole)", "evidence/2026-12-06-v13-review/x_aperture_4_0.txt:120", "engine/season/rosters.yaml:5470-5480", "engine/season/verb_table.yaml:731-760", "engine/season/decision/options.py:265-275"]
+rederived : "aperture 4 0 seed 0: forgive formed 13 offered 13 att 0. rosters.yaml alignment: forgive 'NOT CELLED ... scores 0.0 on every axis'; B28.05 steps 1-7 widen formation (own_stance_declines) and add a draw/mark/witness cells (deed:stance.moved), none authors an actor-side alignment/choices cell, so no score term gives forgive a positive value. Not run (B28.05 unbuilt); conclusion is code-read, strongly supported."
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "Same funnel signature B47.07 will table (class A). D-07 stays OPEN until B47.07/B43.04 classes it; edit is plan text in B28.05 GATE (move the 'attempted>0' clause to where a cell lands, or drop it)."
+===== verified_3.jsonl COMBAT-053 CORRECTED
+claim_as_stated : "B35.10 says 'parity holds' across moving the oracle onto a different sampler; the move is an undeclared behaviour mover"
+corrected_claim : "Numbers re-run (0.026-0.058 per band at pools 15-21, up to 0.085 at 7-10). But 'parity holds' (part36:78 (9)(ii)) is about pool arithmetic; the sampler move is step 4 and clashes with WorkingInput.draws being pre-drawn integers (part36:189). Plan is ambiguous; B35.10 declares only MOVER(encoding)."
+read : ["workplans/valoria_master_workplan_v12_part36_cont.md:5-40 (B35.10 whole)", "workplans/valoria_master_workplan_v12_part36.md:70-90,176-200", "systems/threadwork/sim/operations.py:127-139,199", "engine/dice_engine/dice_engine.py:199-225", "evidence/2026-12-06-v13-review/g6/r2_engine.py"]
+rederived : "Ran g6/r2_engine.py (0.2 s): max abs band diff 0.085; pool 15-21 rows 0.026-0.058; pool 7/10 rows 0.059-0.085. roll_pool is integer face rule; continuous_engine_sample is Normal(mu*N, sigma*sqrt N)."
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "Fix has two sites (part36_cont B35.10 step 4/HASH MOVERS and part36 (9)(ii)); first decide which reading is intended (integer draws kept = parity, no mover; one sampler = mover with R2 table). Not a Layer-1 change."
+===== verified_3.jsonl PLAN-022 CONFIRMED
+claim_as_stated : "B12c.28 GATE (iii) needs a sheet for every season; run now returns only the end state; source of per-season sheets not named"
+corrected_claim : null
+read : ["workplans/valoria_master_workplan_v12_part28_cont.md:150-185 (B12c.28, B12c.29)", "engine/season/harness/scenarios.py:142-182"]
+rederived : "scenarios.run returns {ending, kind, tick, hash, entries, seasons, seat_deliberations, premise, seat, passed, world}: end state only (docstring :154-160). GATE (iii) (:161) wants 'every season's sheet'. A hook exists but is unnamed: pick(sheet) is called per season the seat is asked and on_build(w) hands the world, so the policy callbacks could print valley.sheet(w) each season (only in seasons where the seat is asked)."
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "Small: name pick/on_build as the per-season source in B12c.28 INSTRUCTION 3 (a few lines in valley.py main); no scenarios.py edit needed."
+===== verified_3.jsonl PLAN-131 CORRECTED
+claim_as_stated : "B19.67 extends permanent instrument tests/sim/gauge_mb.py (1480 lines) with rows used by one calibration run"
+corrected_claim : "Permanent and already holds the T-row table (T-1..T-8). B19.67 adds T-2a,T-6a,T-6b,T-6c,T-19; T-6a and T-6c already exist as pytest (test_mass_battle_matchups.py:194,208). Extending gauge_mb is MBA-08's copied instruction, so 'cut to scratch' conflicts with the source."
+read : ["workplans/valoria_master_workplan_v12_part27_cont.md:82-122", "tests/sim/gauge_mb.py:582-610", "tests/valoria/test_mass_battle_matchups.py:112-215"]
+rederived : "wc -l = 1480; git grep T-6b|T-2a|T-19 in tests/modules: 0 hits (new rows); T-6a, T-6c: present in test_mass_battle_matchups.py."
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "Judgment call (instrument vs scratch) left to the plan author; the verified duplicate (T-6a/T-6c) is the concrete finding."
+===== verified_3.jsonl HYGIENE-063 CORRECTED
+claim_as_stated : "K9f/K9m: atom_max_width, body_overlap, units.standoff and orderofbattle.subformations are zero-reader mass-battle functions; fix owner geometry.py est 20"
+corrected_claim : "Zero readers re-derived for all four. The three uncarried live in three files, not geometry.py: body_overlap (6 lines), units.standoff (7), orderofbattle.subformations (10) = 23 def lines plus __all__ entries; est ~26, not 20. units.standoff docstring claims a find_contacts caller that does not e..."
+read : ["modules/mass_battle/geometry.py:219-224,339-361", "modules/mass_battle/hierarchy/units.py:100-127", "modules/mass_battle/orderofbattle.py:41,339-348", "workplans/valoria_master_workplan_v12_part27_cont.md:37-50"]
+rederived : "ast line counts: atom_max_width 6, body_overlap 6, standoff 7, subformations 10. git grep -w body_overlap/subformations/atom_max_width: only def/__all__/docstring; standoff( : only def and comments."
+fix_owner_ok : false
+fix_size : "ungrounded"
+notes : "Layer-2 modules/mass_battle; no hash movement (no reader). Same shape as B19.73 so it could ride that item's commit."
+===== verified_3.jsonl WAR-058 CORRECTED
+claim_as_stated : "entry_stamina has no host writer: a march's journey tires nobody and an army arrives fresh (default (1.0,1.0)); carriers B22.03, B98.54"
+corrected_claim : "No host writer confirmed (inputs.py default only; field_input:274 passes none). But the march half is not carried by B22.03 (second-field carry) or B98.54 (flips carry): march/ration entry rows are B31.05/.06 with flips B31.17-.19, which B98.54 depends on. B22.03 has an unresolved back-edge to B31."
+read : ["engine/season/queries/inputs.py:1075-1112", "modules/mass_battle/massbattle.py:340-350,700-710", "engine/season/seam/wrappers/mass_battle.py:274 (field_input)", "workplans/valoria_master_workplan_v12_part33.md:165-176", "workplans/valoria_master_workplan_v12_part44_cont.md:315-323", "workplans/valoria_master_workplan_v12_part39_cont.md:40-72", "references/troops.yaml:146-152"]
+rederived : "git grep -n entry_stamina -- engine modules: inputs.py (2 lines doc/default), modules/mass_battle (armies.py, massbattle.py); no writer in engine/season."
+fix_owner_ok : true
+fix_size : "grounded"
+notes : "Carrier list should add B31.06 and B31.17-.19 (the 'hard march' / 'short ration' entry rows)."
+===== verified_4.jsonl SOCIAL-026 CONFIRMED
+claim_as_stated : "Investigation is aimed at nothing: 82 graded inquiries in two seasons uncovered 1 trail item against 12 covert deeds; fix NEW ~30 lines (person-side leads reader stamped as standing occasion like vac…"
+corrected_claim : null
+read : ["evidence/2026-12-06-v13-review/o3.md:69 (FW-02 whole row)", "engine/season/epistemic.py:300-360 (trail_of: finds only Events written to/anchored/at the inquiry's subject)", "engine/season/rosters.yaml:4463-4490 (covert_kinds)", "engine/season/queries/person_q.py:603-668 (deed_doers/_named_deeds)", "engine/season/queries/world_q.py:4671-4760 (vacancies, recalls: the occasion shape), 3795-3830", "engine/season/goals.yaml:120-145", "x_aperture_4_0.txt:110-155"]
+rederived : "Counts are from existing runs, not mine (82 = find_trail on 34+48 inquiry Events at seeds 0 and 1, ONE season each: i.e. two season-runs, not one two-season run; executed research/examine/reconstruct/surveil sum 74, the rest are other graded inquiries). Mechanism re-read: trail_of can only uncover deeds written to/at the drawn subject; formation reads no lead; deed_doers names doers the holder already knows (its complement is the missing 'lead'). Absence of any leads/suspicion reader: grep 'def leads|def suspect' engine/season: 0."
+fix_owner_ok : true
+fix_size : "grounded"
+notes : "Plausible size: vacancies+recalls (the stamp shape) are ~40 and ~30 lines incl. docstrings (80 non-comment lines for both); the reader would reuse _named_deeds' is_deed filtering, so not a second owner of 'a deed claim'. Cause (formation aims at the draw) is inferred, not ablated; seeds 0-1 one …(full text in detail)"
+===== verified_4.jsonl EPISTEMIC-020 CORRECTED
+claim_as_stated : "A found lead raises its question only in the window right after it lands and lapses unmarked (H-317: 2 of 20 seasons); fix CLOSE: a found lead stays an occasion until acted on or marked cold (owner w…"
+corrected_claim : "Mechanism confirmed by read: questions_for Q2 is 'a claim LANDING in the holder's ledger' bounded by `since` (world_q.py:6072-6135), so a landed lead is a question only in the window after landing; nothing in the standing-occasion list (vacancies, seats_named, writs_addressed, places_named, …(full text in detail)"
+read : ["engine/season/queries/world_q.py:6072-6135 (questions_for head, Q2 and `since`)", "engine/season/hole_register.yaml:6056-6066 (H-317 whole)", "engine/season/epistemic.py:300-360"]
+rederived : "grep -l H-317 workplans/*.md: 0 files; the 2/20 rate needs a 20-seed planted-trail run (not run: CPU budget)."
+fix_owner_ok : false
+fix_size : "ungrounded"
+notes : "'No Event marks a lead gone cold' is a design add (a new Event kind), not a data edit - est None is right. Same occasion reader as SOCIAL-026's fix (merge_note) - one build, not two. 04 §A.2: decision/ may read Question[]; a World read of held leads must stay in world_q (AX-2)."
+===== verified_4.jsonl COMBAT-033 CONFIRMED
+claim_as_stated : "The survivor's-grudge design (B15.14) is held for 'a later batch' that no workplan position names"
+corrected_claim : null
+read : ["registers/handoffs/HANDOFF_PC.md:10-20 (CP-T03-06 row)", "proposals/2026-11-24-b15-14-survivors-grudge.md:1-60 (status, reading, cause, edit stages)", "workplans/valoria_master_workplan_v12_part2_cont2.md:418 (PC-22 pointer row)", "grep over workplans/*.md"]
+rederived : "grep -rln 'CP-T03-06|B15\\.14|survivors-grudge|survivors_grudge' workplans registers/handoffs CURRENT.md HANDOFF.md: workplans/valoria_master_workplan_v12_part2_cont2.md (one pointer row naming 'the PC batch after B15.14's design merges (B16 or B18)') and HANDOFF_PC.md only; the proposal's own plan-row file valoria_master_workplan_v12_part18.md is absent from workplans/ (53 files, no part18). 'grudge' in other workplans = B20.14 (field aftermath), B23.18 (loser names victor): different items. B16/B18 are named batches already built/closed (HANDOFF_PC cites B18's goldens)."
+fix_owner_ok : true
+fix_size : "n/a"
+notes : "Choice is Jordan-free: either add a position (Stage 1 is touch points 1-2 on effects_combat.hand_observed per the proposal) to a lane plan or retire the proposal with a FORK row (CLAUDE.md §2). Merging a PR ratifies PROPOSED by default (§2 ED-1094) - the proposal is PROPOSED, unmerged-as-plan."
+===== verified_5.jsonl COMBAT-037 CORRECTED
+claim_as_stated : "combat resolve provider outputs `rounds` and `trace`, read by nobody (rounds duplicates shape.rounds)."
+corrected_claim : "`rounds` has no engine reader (dup of shape.rounds) but test_combat_module.py:134 pins it. `trace` is NOT read-by-nobody: tests/valoria/test_combat_finalblow_riposte.py:122 reads raw['trace'] and harness/scene.py:230 strips it. Safe cut is `rounds` only."
+read : ["engine/season/seam/wrappers/combat.py:590-640", "engine/season/tests/test_combat_module.py:55-96,118-150", "tests/valoria/test_combat_finalblow_riposte.py:100-130", "engine/season/loop/effects_combat.py:370-390", "engine/season/harness/scene.py:225-232", "modules/combat/fight.py:139-160,315-390"]
+rederived : "grep of ['rounds']/['trace']/get(...) over engine modules tools tests: provider-dict readers = test_combat_finalblow_riposte.py:122 (trace), test_combat_module.py:134 (key presence of both); rec['rounds'] in test_combat_module.py:87,93 is the module record, not the provider dict; effects_combat reads only shape. | FULL CORRECTION: `rounds` is read by no engine code (dup of shape.rounds: fight.py:388 rounds=shape.rounds; effects_combat.py:383 reads shape['rounds']) but is pinned by test_combat_module.py:134's key-set assertion. `trace` is NOT read-by-nobody: tests/valoria/test_combat_finalblow_riposte.py:122 reads raw['trace'] to observe game state, and harness/scene.py:230 strips it from printed output. Cutting trace would delete that test's observation."
+fix_owner_ok : true
+fix_size : "ungrounded"
+notes : "Safe cut is `rounds` only: -1 wrapper line, edit test_combat_module.py:134 set and its B14.01 docstring (net about -1). `trace` stays (test-observed). The module CombatOutcome.rounds field is the same duplicate (fight.py:388) but is a typed A.2 outcome field; leave."
+===== verified_5.jsonl PLAN-130 CORRECTED
+claim_as_stated : "B19.16/.27/.52/.65 and 20 other HELD/POINTER/READING rows carry no work but sit in position tables the batch counts."
+corrected_claim : "All 24 exist as HELD/POINTER (none READING) in 16 files, not one. But B27.17, B11F2.10, B11F2.11 carry a full conditional build (INSTRUCTION/TESTS/GATE) and B35.28 WHERE+GATE: move to the held table, do not strike. No tool counts positions."
+read : ["workplans/valoria_master_workplan_v12_part26.md:60-80 (B19.16 full)", "valoria_master_workplan_v12_part27.md:81-90", "v12_part27_cont.md:70-95", "v12_part31.md:380-392 (B27.17 full)", "v12_part29_cont.md:310-316 (B11F1.07 full)", "v12_part30.md:63,85,103 (B19.52 -> B20.08)", "p3a1.md:124 (C2)"]
+rederived : "script: heading state + presence of INSTRUCTION/GATE/TESTS/WHERE per section, 24 positions: states HELD x8, POINTER x16; INSTRUCTION present only in B27.17, B11F2.10, B11F2.11. grep tools for HELD/POINTER position counters: none. grep -c '^### B19\\.' over part26..27_cont = 13. | FULL CORRECTION: All 24 named positions exist at HEAD as HELD/POINTER headings (none is READING) in 16 plan files, not one owner file. But 3 of them carry a full conditional build (INSTRUCTION+TESTS+GATE+WHERE): B27.17 (held on a missing B25->B27 edge), B11F2.10, B11F2.11 (held on their triggers); B35.28 has WHERE+GATE; 5 POINTERs (B41.01, B20.18, B25.08/.12/.18) carry a GATE. So 'no work' holds for ~16-20 of 24; do not strike B27.17/B11F2.10/B11F2.11 from the plan, move them to the held table with their trigger. No tool counts positions; the only count is prose (B19 EST '27 positions', part26:62), now stale since only 13 B19 headings remain."
+fix_owner_ok : false
+fix_size : "ungrounded"
+notes : "Plan hygiene only (CLAUDE.md 2 'finished positions leave the plan'); B19.52 and B19.27 are genuine duplicates of B20.08/B20.23 and safe to retire."
