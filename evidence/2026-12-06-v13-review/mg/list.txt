@@ -1,0 +1,937 @@
+CHOOSER-001 DEFEC OPE RA [es/decision/choose.py] No score term values what an act achieves: 18 turnover verbs are formed and offered and attempted 0 times
+CHOOSER-002 CONFL OPE FU [wp/valoria_master_workplan_v13.md] Is a new score term licensed? Plan text says no seventh term; the evaluation briefs say Jordan overrode C3-L10
+CHOOSER-003 CONFL OPE PA [architecture/meta/04_CODE_ARCHITECTURE.md] Does a new score term need a Layer-1 amendment? o2/o4/o7 say no; g4 says it would be a Layer-1 question
+CHOOSER-004 DEFEC OPE RA [es/decision/choose.py] Two scales in one sum: stance (regard x2, 4-10) against pursuit (<= 2.04 by bound, ~0.3 median top)
+CHOOSER-005 DEFEC OPE RA [es/decision/choose.py] Acts on a seat, place or record start 6-8 points behind any act on a person: stance reads 0 for non-person subjects <<CHOOSER-001>>
+CHOOSER-006 ARBIT OPE RA [es/decision/choose.py] The draw decides the top in 85% of deliberations: exact ties at the top in 47-51%, outvoted a further 28-37% <<CHOOSER-001>>
+CHOOSER-007 ARBIT OPE RA [es/decision/choose.py] The counterparty of an act is chosen by sorted person id: the draw key omits it and ties fall to formation order
+CHOOSER-008 ARBIT OPE RA [es/decision/choose.py] A tie is won per distinct (verb, subject), so the verb with the most subjects wins indifference (oblige ~28 tickets) <<CHOOSER-001,CHOOSER-009>>
+CHOOSER-009 ARBIT OPE RA [es/decision/choose.py] oblige binds a person to a seat chosen by noise: stance reads regard of the seat id (0), 36% of executed acts
+CHOOSER-010 DEFEC OPE RA [es/decision/options.py] oblige is re-formed on a seat already bound: 101 of 477 attempts refused duty.already
+CHOOSER-011 DEFEC OPE RA [es/queries/world_q.py] The Office class floods formation: confer fans ~9,000 candidates a season over held seats the fold refuses <<CHOOSER-031>>
+CHOOSER-012 DEFEC OPE RA [es/decision/options.py] argue (and tell, lie) form on hearers who are not present: 536 of 665 argue attempts refused at admission
+CHOOSER-013 DEFEC OPE RA [es/decision/options.py] Formation offers acts on the wrong referent class: declare, raze, pardon, give
+CHOOSER-014 DEAD OPE RA [es/verb_table.yaml] forgive is priced against by construction: formed only on a grudge, scored stance = +1 x regard < 0
+CHOOSER-015 ARBIT OPE RA [es/decision/choose.py] march and declare are scored on no input the war supplies: all march targets tie at one score
+CHOOSER-016 DEFEC OPE RA [es/decision/choose.py] aim, duty and goal_lean are shaped like pursuit, not the goal's object: aim_gain 1/10 moved 0 turnover acts <<CHOOSER-001>>
+CHOOSER-017 DEFEC KIL RA [es/decision/choose.py] Cull the dark terms (aim, fit, risk, confer_fit_weight, aim_gain, risk_gain) now <<CHOOSER-016>>
+CHOOSER-018 ARBIT OPE RA [es/decision/choose.py] confer's fit term is dark and its inputs have no supplier: all conferees of one seat tie
+CHOOSER-019 DEFEC OPE RA [es/decision/choose.py] risk is dark and accept's self-preservation is not an input: the figure used is P(opponent hurt), not P(self hurt)
+CHOOSER-020 DEFEC OPE RA [es/decision/choose.py] Remembered refusal (admission_weight) discounts the pursuit term only: stance-led and zero-cell acts escape it
+CHOOSER-021 DEFEC OPE PA [es/queries/person_q.py] The refusal-memory claim is wiped by ANY newer claim about the refused subject
+CHOOSER-022 DEFEC OPE RA [es/decision/choose.py] Believed chance (odds_weight) prices the pursuit term only: a grudge-driven act is taken at any odds
+CHOOSER-023 DEAD OPE RA [es/data/fixtures.py] Scruple gate is dark: refusal_axis None means Scene.forgone is always () and scruple.overridden never fires
+CHOOSER-024 DEAD OPE RA [es/data/fixtures.py] intent_disclosure ships 0: declared intents never reach hearsay
+CHOOSER-025 DEAD OPE RA [es/decision/choose.py] confliction_weight ships 0: conviction strain never damps a choice, and its all-axes damp may be the wrong form
+CHOOSER-026 DEAD OPE RA [es/data/fixtures.py] npc_decider_roles ships (): NPC choices inside a duel or hearing use each module's interim policy, not the person
+CHOOSER-027 DEAD OPE GR [es/data/fixtures.py] temper_gain and nerve_gain ship 0 with no rows: the person's Focus never steadies a choice
+CHOOSER-028 DEAD OPE GR [es/loop/deliberate.py] The Sensation channel computes standing every deliberation and no term reads it
+CHOOSER-029 DEAD OPE GR [es/decision/questions.py] View.claim_ids (view_ids) is written for every question and read by no term or formation
+CHOOSER-030 DEAD OPE GR [es/data/fixtures.py] Question.bands and the three believed-clock triggers ship off: realm mood never reaches a choice
+CHOOSER-031 DEFEC OPE FU [es/queries/world_q.py] The occasion stamp loses its name: Question.classes keeps (id, class), so formation and score cannot tell a stake
+CHOOSER-032 ARBIT OPE RA [es/queries/world_q.py] A fallback need question is labelled by sort order: 60 of 96 need questions are 'about' off_archbishops_rep
+CHOOSER-033 DEFEC OPE RA [es/decision/choose.py] A held shortfall claim orders attention first but no score term reads it: a hungry steward chats about it
+CHOOSER-034 DEFEC OPE RA [es/queries/world_q.py] Migration formation is inverted: a fed outsider is offered migration INTO the famine, the starving cohort none
+CHOOSER-035 ARBIT OPE RA [es/decision/choose.py] A settlement cohort (46% of deliberations) decides by 0.03-0.05 near-ties: petition wins by a 0.045 verb cell <<CHOOSER-001>>
+CHOOSER-036 ARBIT OPE RA [es/boot/realm.py] Guard cohorts carry an empty pursuit vector, so every candidate scores 0.0 and writ answers are a zero-score draw
+CHOOSER-037 DEFEC OPE RA [es/queries/person_q.py] Learned regard is 25-65x smaller than build-time stance, and stance rows never change in play
+CHOOSER-038 MISOW OPE RA [es/queries/person_q.py] regard counts every copy of a deed and ignores confidence, teller and age; grievance_against counts distinct origins
+CHOOSER-039 DEFEC OPE RA [es/verb_table.yaml] A grudge LOWERS 12 of 13 verbs offered on its object and raises only speak (H-337 polarity inverted)
+CHOOSER-040 CONFL OPE FU [wp/valoria_master_workplan_v12_part44.md] Does B98.16 carry H-337's polarity inversion? p3a3 says yes; s5 and s6 say it is a different arm
+CHOOSER-041 ARBIT OPE RA [es/rosters.yaml] Choice-sourced operands with no alignment cells tie: every NPC duel is fought at accept: blood, stakes None
+CHOOSER-042 MISOW OPE FU [es/decision/budget.py] budget keeps an office-bonus term that 04 §A.3 row 15 refuses; the King's budget is 14 against 5 releasable laps
+CHOOSER-043 DEFEC OPE RA [es/queries/person_q.py] explain(stance) accounts for ~2% of the value that decides: stored stance rows are not claims <<CHOOSER-046>>
+CHOOSER-044 STALE OPE FU [es/decision/__init__.py] decision/__init__ names five members and omits decider.py and score_parts.py <<CHOOSER-064>>
+CHOOSER-045 MISOW OPE PA [es/decision/choose.py] choose.py restates stance_scale's lowest swept value as _STANCE_SCALE_LOW = 0.2
+CHOOSER-046 DEAD KIL GR [es/decision/score_parts.py] Cut explain, score_parts and other callers-only-in-tests helpers (C2-05) <<CHOOSER-043>>
+CHOOSER-047 PLAN- OPE FU [wp/valoria_master_workplan_v12_part44.md] B98.07 ships the smallest passing stance_scale with no bound on a verb's share, so it can select the oblige flood
+CHOOSER-048 PLAN- OPE FU [wp/valoria_master_workplan_v12_part44.md] B98 opens after the motive build's attempt, not its success: B44.05 can STOP and B98 still opens
+CHOOSER-049 PLAN- OPE FU [wp/valoria_master_workplan_v13_part3.md] B43.04 (d) and B44.05 edit the same slot reader (goal_lean/duty_term) in two lanes with no edge between them
+CHOOSER-050 PLAN- OPE FU [es/decision/choose.py] B43.04 (d) is a new branch beside goal_lean, not a value edit: goal_lean is need-gated, vacancies are classed referents
+CHOOSER-051 GAP OPE RA [wp/valoria_master_workplan_v13_part3.md] succeed has no response-side carrier: B43.04 omits it and (d)'s 'seat the holder fills' means held seats
+CHOOSER-052 DEFEC KIL FU [es/decision/choose.py] Feeding the outcome term from world_q.vacancies (A5 LP-A; s6 gap 1 REUSE) breaches AX-2: decision/ imports no world_q <<CHOOSER-031>>
+CHOOSER-053 PLAN- OPE FU [wp/valoria_master_workplan_v13_part1.md] B47.07 routes an edit only for governance and travel: eight other formed-never-attempted verbs get no carrier
+CHOOSER-054 STALE OPE FU [wp/valoria_master_workplan_v13_part4.md] B44.04 names 'world_q.hunger's Event, already deposited' as its reading: no such Event, and hunger() has no game caller
+CHOOSER-055 PLAN- OPE FU [wp/valoria_master_workplan_v12_part44.md] Four B98 occasion flips (B98.28, .50, .61, .14) gate on formed counts or a score-top share, not attempts
+CHOOSER-056 PLAN- OPE PA [wp/valoria_master_workplan_v12_part44.md] B98.01's rule needs an executed contested confer, confer is attempted 0, so it ships nothing unless B43.04 lifts it
+CHOOSER-057 PLAN- NAR FU [wp/valoria_master_workplan_v13_part5.md] ED-FA-0056 (i) had no carrier; B45.01 now re-reads declare/march/retain, which adds a reading and cannot move R-05.b
+CHOOSER-058 PLAN- KIL FU [wp/valoria_master_workplan_v13_part4.md] Merge B44.04 into B44.05 (the design is only the first paragraph of the build's commit)
+CHOOSER-059 CONFL OPE FU [wp/valoria_master_workplan_v13.md] Occasion dials vacate seats with nothing to refill them: does B37.10 gate on the motive build? Sources disagree
+CHOOSER-060 GAP OPE PA [wp/valoria_master_workplan_v13_part4.md] The travel motive's supply is ~0 in the realm: B44.05 STOPS IF supply ~0 and move/migrate may stay dark
+CHOOSER-061 HOLDS OPE RA [-] HOLDS: temperament x witnessed deed -> regard -> choice is one computed path that responds symmetrically to personality <<CHOOSER-004,CHOOSER-039>>
+CHOOSER-062 HOLDS OPE RA [-] HOLDS: hearsay -> question -> decision is the most exercised joint (1,509 of 1,610); need-first is not the lever
+CHOOSER-063 HOLDS OPE FU [-] HOLDS: the keyed Gumbel draw is sound as a mechanism: per-candidate noise, no alphabetical tie-break for verbs (H-96) <<CHOOSER-001,CHOOSER-007>>
+CHOOSER-064 HOLDS OPE FU [-] HOLDS: decision/ is an AX-2 island: it imports no World, world_q or loop; the by-path scan has a floor
+CHOOSER-065 HOLDS OPE RA [-] HOLDS: formation clauses, operand machinery and standing-occasion supply work for 13 of the 18 verbs
+CHOOSER-066 HOLDS OPE RA [-] HOLDS: pack_scenes/release, the body-band budget, the player's sheet and effort/confidence settlement work
+CHOOSER-067 HOLDS OPE FU [-] HOLDS: deciding_term / score_parts / heard report truthfully; the observer is not the defect <<CHOOSER-006>>
+CHOOSER-068 HOLDS OPE RA [-] HOLDS: the stance term is a true N-line: cutting it floods the realm with oblige (51-65%) <<CHOOSER-004>>
+CHOOSER-069 HOLDS OPE RA [-] HOLDS: grievance -> challenge is the one closed loop 'wronged -> acts against'; _opening_set has no removable lines
+COMBAT-001 HOLDS OPE RA [-] HOLDS: the personal-combat module resolves well: mirror 52/48 at n=300, monotone in endurance, skill and kit, swap flips <<COMBAT-013>>
+COMBAT-002 HOLDS OPE RA [-] HOLDS: season-scale fights have graded outcomes, ~10% lethality at equal stats, a yield exit, lasting wounds <<COMBAT-014,COMBAT-022>>
+COMBAT-003 HOLDS OPE RA [-] HOLDS: the combat seam adapter, mortal draw, stakes branch and display estimators are sound (o5 WORKS sites, grouped) <<CHOOSER-041,COMBAT-034,COMBAT-040>>
+COMBAT-004 HOLDS OPE RA [-] HOLDS: a fight's body, capability, capture, tending, scar and trail outputs are written and read by real consumers
+COMBAT-005 HOLDS OPE RA [-] HOLDS: the one dice sampler equals its closed form within 0.006, shifts the mean not the obstacle, is monotone <<COMBAT-051>>
+COMBAT-006 HOLDS OPE RA [-] HOLDS: 'pool 3 vs Ob 3 fails 90.3%' is the engine's calibrated scale, not a legibility defect (do not re-raise)
+COMBAT-007 HOLDS OPE RA [-] HOLDS: the live scar and crisis loop carries the conviction premise; the conviction oracle is not reached by any season <<COMBAT-059,COMBAT-062,HYGIENE-049>>
+COMBAT-008 HOLDS OPE RA [-] HOLDS: the threadwork oracle is right on scale order and cost; premise ruled in scope (ED-WR-0010); no false N-line <<COMBAT-042,COMBAT-044>>
+COMBAT-009 HOLDS OPE RA [-] HOLDS: deliberate departures: no grievance fade, absent kin told only by tell, fight context-gated, plot seat-only <<GOVERN-042>>
+COMBAT-010 HOLDS OPE RA [-] HOLDS: the duel chain forms and executes from authored disputes (challenge 28 formed/9 attempted/9 executed, 0 refused) <<CHOOSER-069,COMBAT-022>>
+COMBAT-011 HOLDS OPE FU [-] HOLDS: the duel-chain plan carriers exist and carry what they claim: B28.05/.06/.07, B42.01/.07/.08, B98.15 <<COMBAT-016,PLAN-060>>
+COMBAT-012 HOLDS OPE RA [-] HOLDS: H-349 (none vs light armour do not differ) still true at HEAD; row already carries the record; tuning is Jordan's <<COMBAT-013>>
+COMBAT-013 DEFEC OPE RA [engine/substrate/combat_kit.py] Kit choice is unbalanced: heavy armour and reach weapons dominate (heavy 96% vs none; spear .84 vs arming .42) <<COMBAT-012>>
+COMBAT-014 STALE OPE RA [es/hole_register.yaml] hole row H-263 says a beaten fighter has no exit but death (200/200); at HEAD lethality is 4/40 with a yield exit <<HYGIENE-037>>
+COMBAT-015 STALE OPE RA [es/hole_register.yaml] hole row H-350 says everyone fights with the same weapon and armour; the realm now seeds kits (Endurance 1..6) <<HYGIENE-038>>
+COMBAT-016 DEFEC OPE RA [es/epistemic.py] L2 INVERTED: a beaten man is recorded as having declared the fight; attacker and bystander hold the grievance vs him <<COMBAT-039>>
+COMBAT-017 DEFEC OPE RA [es/epistemic.py] L2/L4: the struck man does not see who struck him, so the defence violence context never opens for the victim (7/7) <<COMBAT-033>>
+COMBAT-018 GAP OPE PA [es/verb_table.yaml] The premise's entry act is absent: no verb insults or humiliates, and 'answer with words' is court speech
+COMBAT-019 DEFEC OPE RA [es/decision/choose.py] Relative strength is not an input to challenging: a clerk (End 1) challenges a champion (End 6) as readily as an equal <<CHOOSER-019>>
+COMBAT-020 DEFEC OPE RA [es/decision/choose.py] accept ranks 76 of ~77 on temperament and regard of the challenge PAPER: a -5 row toward the challenger moves it 0.00
+COMBAT-021 DEFEC OPE RA [es/loop/effects_information.py] Refusing a challenge costs nothing: no event, no claim, no regard move; nothing reads an unanswered Record
+COMBAT-022 DEFEC OPE RA [es/loop/effects_combat.py] A challenge Record is not spent by the duel it licensed: the same challenge is accepted and fought again
+COMBAT-023 DEFEC OPE RA [es/queries/person_q.py] A duel settles no dispute: holds_dispute stays True 10/10 whoever won; ED-IN-0336 ('a martial means to resolve') unbuilt
+COMBAT-024 CONFL OPE RA [es/queries/person_q.py] CONFLICT: does a duel CREATE the reverse dispute? realm run says yes; tiny_world at justice 3 does not reproduce it <<COMBAT-016,COMBAT-023>>
+COMBAT-025 DEFEC OPE RA [es/loop/effects_combat.py] forgive cannot end a duel feud: it removes stance rows, a duel grievance is deed-made, and no duel writes a stance row <<CHOOSER-014>>
+COMBAT-026 PLAN- OPE PA [wp/valoria_master_workplan_v12_part35.md] B28.05's gate 'forgive attempted above 0' cannot pass unless a motive build values forgive (formed 13, attempted 0) <<CHOOSER-014>>
+COMBAT-027 DEFEC OPE RA [es/rosters.yaml] duel.yielded is told only to the room: no event_reach row, so neighbours learn the wound and not the yield
+COMBAT-028 DEFEC OPE RA [es/rosters.yaml] A yield is valued 0 on all seven axes as a deed, so no regard, standing or grievance reader values a man giving way
+COMBAT-029 DEAD OPE RA [es/loop/effects_combat.py] Event.ending (who prevailed) has no game consumer: harnesses, the content hash and a witness path returning [] only <<COMBAT-023,COMBAT-028>>
+COMBAT-030 DEFEC OPE RA [es/loop/effects_combat.py] A spared felling reads `undecided` for BOTH parties: 121 of 121 at death terms; 4 of 10 season blood duels with a wound
+COMBAT-031 DEFEC OPE RA [es/queries/person_q.py] Kin and friends take up no quarrel: bond:kin is read by nothing; a stranger in the room avenges exactly as a kinsman <<COMBAT-009>>
+COMBAT-032 DEFEC OPE RA [es/loop/effects_information.py] The log does not link the story: every Event's causes holds only its own act id, so challenge-accept-fight is no chain
+COMBAT-033 GAP OPE GR [proposals/2026-11-24-b15-14-survivors-grudge.md] The survivor's-grudge design (B15.14) is held for 'a later batch' that no workplan position names
+COMBAT-034 UNREA OPE RA [es/seam/wrappers/combat.py] Fighting identity never reaches a season fight: traditions, techniques, axes, dispositions are empty in 20 of 20 records
+COMBAT-035 DEAD OPE FU [modules/combat/fight.py] DuelRoundInput.plans and fight_round `deciders` are declared and read by no round <<HYGIENE-026>>
+COMBAT-036 DEFEC OPE FU [modules/combat/wrapper.py] A played person cannot concede a duel: ROUND_CHOICES is engage/withdraw/switch only; the declared-Yield path is dead <<HYGIENE-017>>
+COMBAT-037 DEAD OPE GR [es/seam/wrappers/combat.py] combat resolve provider outputs `rounds` and `trace`, read by nobody (rounds duplicates shape.rounds)
+COMBAT-038 UNREA OPE PA [modules/combat/core.py] combat.resolve as a host-called role is unreached at shipped dials (body_mark_model deepest_gate, crisis_arm rule)
+COMBAT-039 UNREA OPE RA [es/decision/options.py] fight forms 0 times in every computed season: violence is licensed only by war, a warrant-addressed crime or defence <<COMBAT-017,GOVERN-042>>
+COMBAT-040 DEFEC OPE RA [es/seam/wrappers/combat.py] Belief-odds for accept sample 3,960 module fights for 2 duels (12% of run time), recomputed in identical triples <<CHOOSER-019>>
+COMBAT-041 GAP OPE GR [es/rosters.yaml] A person's kit is fixed at build: no site yield produces any arms_* or harness_* kind, so nothing in play re-arms anyone
+COMBAT-042 DEFEC OPE RA [es/decision/choose.py] No score term reads an actor's Thread creed: 4 sensitive persons offered thread_read 4/4, chose it 0 of 8 person-seasons <<CHOOSER-002>>
+COMBAT-043 DEFEC OPE RA [es/verb_table.yaml] thread_read carries no Thread content and ignores sensitivity above the gate: TS 30, 50, 75, 100 give the same result
+COMBAT-044 GAP OPE RA [systems/threadwork/sim/operations.py] Thread use, cost, knots and ruin are ASSERTED in the season: no Person.coherence carrier, no thread operation verb <<HYGIENE-045>>
+COMBAT-045 DEFEC OPE RA [systems/threadwork/sim/operations.py] Oracle: DEPTH_TS_MINIMUM is read by nothing and a Leap Partial/Failure is charged -1 against the Leap's own docstring
+COMBAT-046 DEFEC OPE RA [systems/threadwork/sim/coherence.py] The whole elastic range returns each season (ELASTIC_RETURN_PER_SEASON = ELASTIC_RANGE = 6): cost bites only in-season
+COMBAT-047 GAP OPE RA [systems/threadwork/sim/coherence.py] check_coherence_failure_transition reports the Coherence-0 crossing and nothing reads it: ruin has no consequence
+COMBAT-048 GAP OPE PA [wp/valoria_master_workplan_v12_part36.md] B35 as written has no temporal-dimension effect (P-01/P-11/P-14): Temporal Disjunction has no carrier and no schedule
+COMBAT-049 PLAN- OPE PA [wp/valoria_master_workplan_v12_part36.md] B35.03 swaps a uniform Leap charge for a uniform zero: the Leap stays uniformly risky whatever environment/type (P-15)
+COMBAT-050 PLAN- OPE PA [wp/valoria_master_workplan_v12_part36_cont.md] B35 ships P-10/P-15(1) failing: legibility_curve and coherence_band_floors are `()`, so R-07/R-08 'ADVANCES' cannot hold <<PLAN-124>>
+COMBAT-051 DEFEC OPE RA [engine/dice_engine/dice_engine.py] The d10 integer sampler and the one continuous sampler deal different odds at the same (pool, Ob): up to 0.085 in a band
+COMBAT-052 STALE OPE RA [engine/dice_engine/dice_engine.py] continuous_engine_sample's docstring says 'statistically equivalent to discrete'; it holds for mean and variance only
+COMBAT-053 PLAN- OPE PA [wp/valoria_master_workplan_v12_part36_cont.md] B35.10 says 'parity holds' across moving the oracle onto a different sampler; the move is an undeclared behaviour mover <<PLAN-144>>
+COMBAT-054 DEFEC OPE RA [systems/threadwork/sim/operations.py] Threadwork and knots run three pool rules and two obstacle scales beside the season's one rule and one scale
+COMBAT-055 PLAN- OPE RA [wp/valoria_master_workplan_v12_part36.md] B35's BATCH GATE names three parity test files deleted at 43da21c37; only test_threadwork_mending_parity.py exists
+COMBAT-056 STALE OPE RA [es/hole_register.yaml] hole row H-332 edge (1) says a self-knot formed 216 of 300; form_knot refuses oneself at HEAD (0 of 300)
+COMBAT-057 DEAD OPE RA [systems/fieldwork/sim/knots.py] knots.py COHERENCE_BAND_STRAIN_PACING is keyed on the retired `Severed` band and read by no code
+COMBAT-058 DEFEC OPE RA [systems/fieldwork/sim/knots.py] knots.py gate and pool read Attunement-less retired `bonds` (silent getattr default); strain is one scalar gauge
+COMBAT-059 CONFL OPE RA [wp/valoria_master_workplan_v12_part30_cont.md] CONFLICT: B25.01 makes knots.py's conviction import load-bearing vs delete both lateral writes and cut conviction.py <<HYGIENE-049,PLAN-065,PLAN-132>>
+COMBAT-060 DEAD OPE FU [engine/dice_engine/sigma_leverage.py] Five Ob-shift display functions (eff_ob, effective_ob, sigma_space_ob_shift, eff_sigma, p_success) have no game caller <<HYGIENE-050>>
+COMBAT-061 DEAD OPE PA [engine/dice_engine/dice_engine.py] dice_engine.BandExtension (the ED-SC-0032 injection seam) has no production injector: tests and a proposals script only
+COMBAT-062 DEFEC OPE RA [es/loop/resolve.py] Live scars are near-uniform across persons: three duellists carry identical scar counts (acts everyone witnessed)
+COMBAT-063 HOLDS OPE RA [-] HOLDS: oracle reach: a whole season makes 0 calls into systems/threadwork, systems/characters or fieldwork knots <<COMBAT-059,HYGIENE-060>>
+COMBAT-064 HOLDS OPE RA [-] HOLDS: module <-> season is one typed record each way, and a duel pauses and resumes inside RESOLVE <<COMBAT-029>>
+COMBAT-065 DEFEC KIL RA [-] KILLED: 'every mortal draw degree reads partial (284/284)' was a probe artifact of one constant mortal key, not a finding
+COMBAT-066 DEFEC KIL RA [-] KILLED: 'season pools are 2-6, threadwork 15-21 dice' (A3's ladder claim): measured season pools are 7-16.5
+COMBAT-067 DEFEC KIL RA [-] KILLED: 'a yield is held by 0 non-party witnesses' was a classification artifact: the in-room witness was himself a challenger <<COMBAT-027>>
+ECONOMY-001 DEFEC OPE RA [es/loop/effects_governance.py] The realm economy is a countdown: treasuries seeded once, never refilled, empty at season 3, 9 cohorts dead at season 5 <<CHOOSER-001,CHOOSER-033>>
+ECONOMY-002 STALE SUP RA [wp/valoria_master_workplan_v13_part4.md] A4 S9 / A5 G3 'scarcity does not arise in the realm' (3 seasons, grain +42%, 0 short) is a horizon artefact <<CHOOSER-060>>
+ECONOMY-003 PLAN- OPE PA [wp/valoria_master_workplan_v13.md] D-34 closes ED-SE-0065(2) (granary seed vs larder walk) as content plus a four-season reading; deaths fall in season 5
+ECONOMY-004 DEFEC OPE RA [es/loop/driver.py] H-527's own control arm (granary_seasons 0) cannot run on the shipped realm: SeasonDriver raises Unspecified (H-241)
+ECONOMY-005 DEFEC OPE RA [es/data/fixtures.py] hunger_loss per_cohort inverts scale: a weight-40 town dies in 1 season, weight 2 in 2-4 (per_head: 4-6 at every weight) <<ECONOMY-031>>
+ECONOMY-006 PLAN- OPE PA [wp/valoria_master_workplan_v12_part44_cont.md] B98.31's rule (summed hunger loss differs at some seed, 2 seasons) cannot fire: no cohort is short before season 3
+ECONOMY-007 PLAN- OPE PA [wp/valoria_master_workplan_v12_part44_cont.md] B98.29 gate (4) (a territory short two consecutive seasons) cannot fire inside two seasons on the shipped realm
+ECONOMY-008 PLAN- OPE PA [wp/valoria_master_workplan_v12_part44_cont.md] B98.25 (arrival_report on) needs an arrival Observation in two seasons; the realm completes no journey: ships nothing <<ECONOMY-025>>
+ECONOMY-009 PLAN- OPE PA [wp/valoria_master_workplan_v12_part44_cont.md] B98.27 (route_pricing on) rule needs executed moves to FALL; the realm executes none, so 0 vs 0 cannot fall
+ECONOMY-010 DEAD OPE RA [es/data/fixtures.py] famine_loss ships 0: a starving cohort dies whole at one stroke; at 250 it thins to what its harbour feeds
+ECONOMY-011 DEAD OPE RA [es/data/fixtures.py] body_mend ships False: hunger is a one-way ratchet; 6 of 12 micro towns sit at body 100 for 15 seasons, larder full
+ECONOMY-012 DEAD OPE RA [es/data/fixtures.py] regrow_seasons ships 0: no births, population only falls and nothing recovers from any loss <<ECONOMY-013>>
+ECONOMY-013 DEFEC OPE PA [es/loop/matter.py] regrow at 1 or 2 is runaway at realm scale (+38% population in one season) and overshoots the harbour at micro scale
+ECONOMY-014 CONFL OPE FU [wp/valoria_master_workplan_v12_part44_cont.md] regrow sweep: the fixture comment and H-49 say 0/1/2; B98.31 row 39 quotes the source's 0/4/8
+ECONOMY-015 DEAD OPE RA [es/rosters.yaml] season_terms ship 1.0 on every multiplier: winter == summer (200 seeds x 4 seasons); the year is a label
+ECONOMY-016 DEAD OPE GR [es/queries/world_q.py] season_terms 'illness' is a required key read by nobody: no season_term( caller passes it
+ECONOMY-017 DEAD OPE RA [es/data/fixtures.py] season_spell_draw ships (): no regional multi-season drought, the one weather mechanism with memory
+ECONOMY-018 DEAD OPE RA [es/data/fixtures.py] Natural death is off: age_step and illness_rate ship 0, named people are immortal, no no-act vacancy source <<CHOOSER-059>>
+ECONOMY-019 DEAD OPE RA [es/data/fixtures.py] wear_draw ships False: fabric decline is a fixed rate with no variance; x4 turns it on at (pool 6, step 0.12)
+ECONOMY-020 DEAD OPE GR [es/data/fixtures.py] lattice_coupling 0 and wound False: calamity pull/rupture code returns before reading a Site; not measured in any run
+ECONOMY-021 DEAD OPE RA [es/rosters.yaml] Dwelling and garrison wear ship 0: houses and walls last forever; nothing reads a dwelling's condition <<ECONOMY-022,ECONOMY-047>>
+ECONOMY-022 DEFEC OPE RA [modules/settlements/housing.py] Housing capacity counts dwellings, not their condition (H-307): condition 0 and 1000 both give capacity 3
+ECONOMY-023 UNREA OPE PA [modules/settlements/exposure.py] road_hazard and exposure.py are unreachable: no journey completes in computed play, so the road draw is never reached
+ECONOMY-024 DEAD OPE PA [es/data/fixtures.py] arrival_report ships off: a traveller learns nothing of where he arrives (the pull side of migration)
+ECONOMY-025 DEFEC OPE RA [es/queries/world_q.py] Cohorts never learn of a stocked place: migrate needs a destination the cohort was told of, so the starving get none <<CHOOSER-034,CHOOSER-060>>
+ECONOMY-026 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44_cont.md] B98 flips one value at a time on two-season rules, but the hunger dials interact (winter alone kills 9/12)
+ECONOMY-027 HOLDS OPE PA [-] Ship set measured at micro scale (per_head, famine 250, mend, spell, wear_draw, arrival_report): 0 of 12 dead <<ECONOMY-028>>
+ECONOMY-028 HOLDS OPE RA [-] KEEP verdicts: larder_walk through, weather draw, granary_seasons 4, season_endurance 0, territory_yield_scale ()
+ECONOMY-029 DEFEC OPE RA [es/decision/choose.py] Hunger switches alone relieve nobody (0 of 11 transfers reach the hungry town); with a need term 16 are made <<CHOOSER-033,ECONOMY-025>>
+ECONOMY-030 DEFEC OPE RA [es/decision/options.py] A claim-sourced transfer carries the grain claim kind first, so a salt shortfall is not relieved
+ECONOMY-031 DEFEC OPE RA [es/loop/matter.py] A cohort that dies within two seasons cannot be saved by any decision: the claim lands one MATTER behind the drain <<ECONOMY-005>>
+ECONOMY-032 DEAD OPE FU [es/queries/world_q.py] world_q.hunger and Fixtures hunger_band_floors are read by harness only: the game never reads a settlement's hunger band <<CHOOSER-054>>
+ECONOMY-033 DEAD OPE FU [es/queries/person_q.py] person_q.stability (hunger to unrest) has one caller, harness/storybar.py: famine reaches no unrest or revolt reader
+ECONOMY-034 DEFEC OPE RA [es/decision/budget.py] Under scarcity the realm attempts FEWER economic acts: a body-band penalty cuts scenes, nothing pulls them to need <<CHOOSER-033,ECONOMY-049>>
+ECONOMY-035 ARBIT OPE RA [es/decision/options.py] transfer formation offers a settlement its own store: 40 of 53 realm transfers and 22 of 33 exchanges (H-136)
+ECONOMY-036 DEFEC OPE RA [es/decision/options.py] transfer `from` binds the actor's hearth, which holds nothing (H-160): most realm transfer refusals are an empty store
+ECONOMY-037 DEFEC OPE RA [es/verb_table.yaml] transfer `to` binds a Proposition id or non-rung referent and is refused at the effect: the row has no Rung conjunct
+ECONOMY-038 DEFEC OPE RA [es/decision/options.py] exchange never pairs two places: 0 of 33 realm attempts are between two settlements; 52 of 52 aperture exchanges refused
+ECONOMY-039 DEFEC OPE RA [es/decision/options.py] A computed exchange offers grain for salt 1:1; a seam town holds neither as asked, so it is refused at admission
+ECONOMY-040 GAP OPE GR [es/queries/world_q.py] No price exists: exchange is 1:1 at every stock level (grain 1/8/1000 x salt 1/5/1000); price_of has no code
+ECONOMY-041 DEFEC OPE RA [es/loop/effects_governance.py] requisition moves default_transfer_amount = 1 grain against granaries of thousands, and is formed 14 attempted 0 <<CHOOSER-001>>
+ECONOMY-042 PLAN- OPE FU [wp/valoria_master_workplan_v12_part28_cont.md] B12c.34's gate quotes requisition.taken with no threshold, so the only planned treasury refill can pass with 0 taken <<CHOOSER-001,ECONOMY-041>>
+ECONOMY-043 GAP OPE GR [wp/valoria_master_workplan_v12_part38.md] Tax, tribute and the taxed's resistance have no owner: no verb row, no clock; requisition is the only upward move <<CHOOSER-001>>
+ECONOMY-044 DEFEC OPE RA [es/verb_table.yaml] transfer.refused and exchange.refused are flat keys: self-trade, empty purse and stockless partner read alike <<CHOOSER-020>>
+ECONOMY-045 UNREA OPE RA [es/loop/effects_economy.py] Upkeep payment by transfer (renewing oblige terms) never fires: term.renewed 0 in 4 seasons while oblige executes 374 <<ECONOMY-063>>
+ECONOMY-046 UNREA OPE RA [es/loop/effects_founding.py] found and build never form from a computed act: found 20 formed attempted 0, build 20 formed attempted 2 refused
+ECONOMY-047 UNREA OPE RA [es/decision/choose.py] Nobody keeps up the fabric: restore, work, sabotage formed 1, attempted 0; a worn harbour falls 300 to 220 in 8 seasons
+ECONOMY-048 DEFEC OPE GR [modules/settlements/produce.py] `work` raises a works' fabric toward its ceiling and yields no goods: the yield has no labour term
+ECONOMY-049 DEFEC OPE PA [es/queries/world_q.py] tend is refused at the gate: a hungry cohort's self-tend meets the `fed` clause, a starving cohort has no human remedy <<ECONOMY-034>>
+ECONOMY-050 DEAD NAR GR [wp/valoria_master_workplan_v12_part44_cont.md] Labour_mode, store_spoil, upkeep_lead and effect_rate_gain are named by B98.33/.36 but have no code at HEAD
+ECONOMY-051 GAP NAR GR [wp/valoria_master_workplan_v12_part44_cont2.md] The prologue (history before tick 0) is absent: B39.10 unbuilt, B98.81 keeps it off (target twenty seasons)
+ECONOMY-052 DEFEC OPE RA [es/tensions.yaml] The Feldmark famine card (yield_scale x0.75 for the world's life) has no end and moves 0 of 511 acts in one season
+ECONOMY-053 DEFEC OPE RA [es/cohorts.yaml] A realm settlement's whole population is two heads (weights 2 x39 + 4 = 82 for 38 settlements): a famine kills '2'
+ECONOMY-054 DEFEC OPE RA [es/loop/matter.py] A kind held by no rung on the ladder is reported only when a body falls: three silent seasons of no salt
+ECONOMY-055 CONFL OPE FU [references/module_contracts.yaml] module_contracts.yaml `settlement_layer` row: stale design pointer or false 'zero code'? Sources disagree
+ECONOMY-056 STALE SUP FU [modules/settlements/fortification.py] A4 S4 'field_walls_dr=None collapses fortification to a switch' is stale: field_walls_dr ships 3 and grades by condition <<ECONOMY-063>>
+ECONOMY-057 HOLDS OPE FU [-] Famine is deliberately no Turmoil-clock feeder: an Event no act caused is not counted (ruled discipline) <<ECONOMY-033>>
+ECONOMY-058 HOLDS OPE RA [-] The season clock holds: one writer, 9 seasons spring..spring, same seed same hash, different seed differs <<ECONOMY-015>>
+ECONOMY-059 HOLDS OPE RA [-] Larder draw and subsistence hold at micro scale: draw-before-yield conservation, dearth reported once, fall then death
+ECONOMY-060 HOLDS OPE RA [-] The weather draw holds as the only shipped source of settlement scarcity: control draw=() gives 0 dead, 0 reports <<ECONOMY-015>>
+ECONOMY-061 HOLDS OPE RA [-] Every store move conserves and every refusal names a real unmet condition (transfer, exchange, requisition) <<ECONOMY-035>>
+ECONOMY-062 HOLDS OPE RA [-] The larder walk relieves a short town from the treasury above; a shortfall becomes a claim at the rung and its governors <<ECONOMY-001>>
+ECONOMY-063 HOLDS OPE RA [-] Works, upkeep and fabric hold at EXECUTES; fortification and housing modules are monotone and bounded <<ECONOMY-045>>
+ECONOMY-064 HOLDS OPE FU [-] modules/settlements conform to Layer 1 (typed in, typed out, no token, no World read); census generates no population
+ECONOMY-065 HOLDS OPE RA [-] A stand-in lateral flow prevents every death: ~270 units a season gives 0 deaths over 7 seasons (base: 12 of 40 die) <<ECONOMY-001>>
+EMERGENCE-001 DEFEC OPE RA [es/decision/choose.py] G1 'politics move without me' fails at goals->action: 18 turnover verbs formed, 0 attempted, 34/34 seats held <<CHOOSER-002>>
+EMERGENCE-002 HOLDS OPE RA [-] G2 upward hand-offs HOLD: a duel writes body, ceiling, capability and Event.ending; a death closes seats with causes
+EMERGENCE-003 DEFEC OPE RA [es/loop/effects_combat.py] G2 downward/lateral consequence writes are missing: duel->regard, field->levy, argue->drive, comply, Partial won
+EMERGENCE-004 STALE SUP RA [es/data/fixtures.py] G3 occasion side: 'no scarcity' (realm grain +42%, 0 eaters short) is true at 3 seasons and false from season 4
+EMERGENCE-005 DEFEC OPE RA [es/decision/choose.py] G3 response side: a starving cohort dies in place; migrate, restore, work, requisition never chosen from hunger
+EMERGENCE-006 DEFEC OPE RA [es/decision/choose.py] G4 war and conquest never travelled unattended: march formed 11 offered 11 attempted 0, fields 0, GD-1 endings absent
+EMERGENCE-007 HOLDS OPE RA [-] G5 per-person ledgers, five witness channels and hearsay->decision HOLD: 1,509 of 1,610 deliberations answer a claim
+EMERGENCE-008 DEFEC NAR RA [es/epistemic.py] G5 narrowed: a named teller on 20 of 9,108 hearsay claims, retell 0; thread-sensitive asymmetry is asserted <<PLAN-054>>
+EMERGENCE-009 HOLDS OPE RA [-] G6 individuals HOLD at EXECUTES: temperament x witnessed deed -> regard -> choice flips on 30/30 sign tests, 8 top verbs
+EMERGENCE-010 DEFEC OPE RA [es/decision/choose.py] G6 FIRES narrowed: temperament is too small to separate candidates; stance leads pursuit 32x -> 81x over 8 seasons <<CHOOSER-047,PLAN-033>>
+EMERGENCE-011 DEFEC OPE RA [es/data/fixtures.py] G7 mortality: no natural death (age_step/illness_rate 0.0) and a vacated seat is never refilled
+EMERGENCE-012 UNREA OPE RA [systems/threadwork/sim/operations.py] G8 threadwork is asserted: oracle unreached, no coherence carrier (H-47), thread_operations roster empty <<COMBAT-048>>
+EMERGENCE-013 HOLDS OPE RA [-] G9 dice substrate HOLDS: closed form equals sampler within .006, mu-shift, bounded and monotone <<COMBAT-051>>
+EMERGENCE-014 DEFEC OPE RA [es/decision/choose.py] G9 'one engine across scales': two scales in one score sum, walls graded->binary, flat season_terms, court never resumes
+EMERGENCE-015 DEFEC OPE RA [es/decision/choose.py] G10 emergent narrative unattended is a stream of acts: one consequence-free feud, unpaid hooks, modal chain length 1
+EMERGENCE-016 DEFEC OPE FU [es/decision/choose.py] K1-1 response side: no score term values what an act WRITES or how much; pursuit reads believed odds only <<CHOOSER-002>>
+EMERGENCE-017 ARBIT OPE RA [es/decision/choose.py] K1-2 NPC choice is regard-or-draw: 85.0% of tops decided by the keyed draw (329 of 387, seed 0, 1 season) <<PLAN-048>>
+EMERGENCE-018 DEFEC OPE RA [es/decision/choose.py] K1-3 occasion dials would vacate seats with nothing to refill them: a death opens a seat and nobody claims it <<CHOOSER-059>>
+EMERGENCE-019 DEFEC OPE RA [es/seam/wrappers/mass_battle.py] K1-4a casualties write body only; the field reads weight: a lost field does not shrink the next headcount side
+EMERGENCE-020 DEFEC OPE RA [es/loop/effects_combat.py] K1-4b challenge Record is spent by nothing and a yield is told to nobody: the same duel replays and no regard moves <<PLAN-060>>
+EMERGENCE-021 DEFEC OPE RA [es/seam/wrappers/mass_battle.py] K1-5 levy->field: the 8 v 8 cap is each side's own rung store over the ration (80//10), not a shared treasury <<WAR-010>>
+EMERGENCE-022 DEFEC OPE RA [es/decision/choose.py] K1-6 no-player half fails over 4 seasons: one consequence-free feud, modal chain 1, 0 turnover, 18 verbs unattempted
+EMERGENCE-023 STALE OPE RA [es/harness/strife.py] Correction: '142 of 146 strand moves are petition.filed' misreads the table: 142 is the realm strand's move count <<GOVERN-014>>
+EMERGENCE-024 STALE OPE RA [es/harness/aperture.py] Correction: 'built out 25 of 70' counts ALL 70 verb-table rows (25 BUILT OUT lines), not only the seat-gated remit verbs
+EMERGENCE-025 UNREA OPE RA [es/harness/strife_moves.yaml] Strife ladder: 1 of 40 codes observed (PT 112), 11 unobserved, 25 kind-only, 3 gap; 28 of 40 at zero over 4 seasons
+EMERGENCE-026 HOLDS OPE RA [-] G9-P1 'no GM, the engine resolves everything' HOLDS as adjudication: 1,352 acts in 2 seasons all resolved by rule
+EMERGENCE-027 DEFEC OPE RA [es/queries/world_q.py] G9-P2 framing decides what EXISTS, never what MATTERS: chosen share equals candidate share; seats under-chosen 41 vs 54% <<CHOOSER-042,GOVERN-057>>
+EMERGENCE-028 DEFEC OPE RA [es/decision/choose.py] G9-P3 novelty decays: new Event kinds per season 54 -> 8 -> 4 -> 5; a person's repeated (verb, subject) 27 -> 36 -> 60%
+EMERGENCE-029 DEFEC OPE RA [es/queries/world_q.py] G9-P4 the situation is drowned by the seat list: ~27 stamped Offices per ranking, `mandatory` fires in 0 of 787
+EMERGENCE-030 DEFEC OPE RA [es/harness/chronicle.py] G9-P5 the record is shallow: 1,148 of 1,352 acts at cause-depth 1; consequence chains reach depth >=2 in 26 of 504
+EMERGENCE-031 DEFEC OPE RA [es/decision/choose.py] G9-P7 consequence fails: after 2 seasons the played world equals the nobody-acts world on persons, seats, rungs, stance
+EMERGENCE-032 DEFEC OPE RA [es/data/fixtures.py] G9-P7 escalation fails: 0 of 17 recurring hostile pairs rose a tier in 4 seasons; Turmoil fed by 0 of 12 feeder kinds <<ECONOMY-057>>
+EMERGENCE-033 ARBIT OPE RA [es/decision/choose.py] G9-P6 settlement and garrison seats are offered 27 identical tied `oblige` rows (one per seat); the pick is the draw
+EMERGENCE-034 DEFEC OPE RA [es/decision/options.py] G9-P6 faction and realm seats are offered 535-844 and 1,325-1,509 rows (King: 930 confer) topped by `argue` own faction
+EMERGENCE-035 HOLDS OPE RA [-] G9-P6 the interface SHAPE holds: budget, body, holdings, questions and a ranked offer from the person's own arithmetic
+EMERGENCE-036 HOLDS OPE FU [-] A director / pacing layer is a FALSE N-line (do not build): framing, forcing and authoring strain have carriers
+EMERGENCE-037 GAP OPE PA [es/harness/soak.py] Horizon verdicts for Part 1 are PARTLY verified: g10.md (3 seeds, 10 seasons) is interim, R5 control reading unwritten
+EMERGENCE-038 DEFEC OPE RA [es/boot/realm.py] Horizon: hunger arrives at s3-4 in every seed, kills cohorts s6-s8 (13-14 dead by s10) beside x2.7-3.0 grain; unanswered
+EMERGENCE-039 DEFEC OPE RA [es/data/fixtures.py] Horizon: a lock-step duty wave at s5 (164 duty.taken -> 165 tenure.closed) makes events x3.8, CPU x1.8; no renewal
+EMERGENCE-040 DEFEC OPE RA [es/epistemic.py] Horizon: per-season CPU rises x7-12 (24 -> 198/246/162 s by s10), RSS to 358-377 MB; soak grade_cost FAILS 2.96-3.29
+EMERGENCE-041 STALE NAR RA [es/loop/effects_combat.py] Horizon: Part 1's 'feud is consequence-free' holds at 4 seasons (seed 0) and fails at s8 (seed 0), s1 and s3 (seed 2) <<COMBAT-022,EPISTEMIC-010>>
+EMERGENCE-042 DEFEC OPE RA [es/decision/choose.py] Horizon: a seat vacated by a duel stays vacant 10 seasons (seed 2) and s8-s10 (seed 0); 0 refills in 30 seed-seasons
+EMERGENCE-043 STALE OPE RA [es/harness/strife_moves.yaml] Horizon: strife at s10 grades OBSERVED 2-3 of 40 (PT, DN, KL); DN over-reads cohort famine deaths as leaders dying
+EMERGENCE-044 STALE NAR RA [es/decision/choose.py] Horizon: 15 of 18 turnover verbs attempted 0 in 30 seed-seasons; move 4-12, evade/defy 2-4, found 0-1 per seed
+EMERGENCE-045 HOLDS OPE RA [-] Horizon determinism HOLDS: same seed, same hash across process, PYTHONHASHSEED and instrument at 8 of 8 seasons (seed 0)
+EMERGENCE-046 CONFL OPE RA [es/boot/realm.py] CONFLICT: eaters short at s4 seed 1: c_famine 2 (nobody acting) vs g10 14 (real chooser); do acts move stores?
+EMERGENCE-047 GAP OPE RA [es/requirements.yaml] THE NINE read 3 of 9 met, 20 of 37 conjuncts held, DOC-DERIVED from status strings, not an execution reading
+EMERGENCE-048 GAP OPE FU [es/loop/effects_governance.py] R-04.a and R-04.c2 have ONE carrier (B43.04); (d) may close as a reading, revoke is undriven: neither likely reads yes <<PLAN-036>>
+EMERGENCE-049 GAP OPE FU [es/requirements.yaml] R-04.c1/c4/c5/c6/c7: each gate sees its conjunct; c4/c5(ii) need a chosen march, c6 gate reads red, c7 ends 4 of 20 runs
+EMERGENCE-050 GAP OPE FU [es/requirements.yaml] R-05.a/b/c: b is the whole table (21/19/21 of 70); B45.01 adds a reading, cannot move it; corpus_run did not finish
+EMERGENCE-051 GAP OPE FU [es/harness/corpus_run.py] R-06.a/R-08.a: corpus_run reads one first question per case world: the rank line can clear while 85% of tops stay drawn
+EMERGENCE-052 GAP OPE FU [es/requirements.yaml] R-07.c/d, R-09.a/b: gates observe (aperture 1 s, B99 readings); R-09.b control unrun; R-07.c needs a fought field
+EMERGENCE-053 DEFEC OPE RA [es/queries/world_q.py] WAR chain first break L1: all 14 muster-holders dislike some rival, but 0 of 28 such pairs can reach a rival town
+EMERGENCE-054 DEFEC OPE RA [es/decision/choose.py] WAR chain after planting: no creed known, declare ranks 1550/1574, nobody summoned, King fields 0, no defender exit
+EMERGENCE-055 HOLDS OPE RA [-] WAR chain: the spine EXECUTES by hand through the real fold (declare, march, battle, seize, release, summons, peace)
+EMERGENCE-056 GAP OPE RA [es/harness/aperture.py] WAR walk-test spec: no gate observes declaration, call to arms, fed field, levy shrink, ending and memory end to end
+EMERGENCE-057 GAP OPE FU [es/boot/realm.py] WAR build specs BS-1..BS-7 -> digests: WAR (creed, opinion_of, treasury, casualties, peace), CHOOSER (war term), Jordan <<CHOOSER-001,WAR-001,WAR-002,WAR-004,WAR-010,WAR-016,WAR-050,WAR-054>>
+EMERGENCE-058 DEFEC OPE RA [es/decision/choose.py] SUCCESSION chain: vacancy is heard (81 of 86 ledgers) then breaks at L3: all 5 claimants form succeed, none chooses it
+EMERGENCE-059 DEFEC OPE RA [es/seam/wrappers/sigma.py] SUCCESSION after planting: legitimacy and sides read by nothing (heir 10/20 vs Varfell 5/20; vassal stance +25/-25 same)
+EMERGENCE-060 DEFEC OPE RA [es/loop/effects_governance.py] SUCCESSION: enmity does not pass with the seat; beaten claimants and the old King's enemy (+0.05) do not resent <<CHOOSER-009>>
+EMERGENCE-061 UNREA OPE RA [es/loop/effects_information.py] SUCCESSION: election, contested succession and the throne's deposal are UNREACHED by code (H-80)
+EMERGENCE-062 GAP OPE RA [es/harness/governance_spine.py] SUCCESSION walk-test spec: death -> claim -> two claimants -> one holder -> act through the seat -> loser hostile
+EMERGENCE-063 GAP OPE FU [es/decision/choose.py] SUCCESSION build specs BS-1..BS-6 -> digests: stake term (CHOOSER), B38.61, B37.10 data, B32.07/.14, H-80, grudge <<CHOOSER-009,CHOOSER-051,ECONOMY-018,GOVERN-016,GOVERN-019,GOVERN-021,GOVERN-041,SOCIAL-055>>
+EMERGENCE-064 DEFEC OPE RA [es/boot/realm.py] FAMINE chain holds to L3 (stores run out on a fixed date amid plenty; the right people learn), then each answer breaks
+EMERGENCE-065 DEFEC OPE RA [es/decision/choose.py] FAMINE after L3: petition INERT (0 of 28 offered), flight INVERTED (fed go INTO famine), 0 of 9 transfers reach the town
+EMERGENCE-066 DEFEC OPE RA [es/decision/choose.py] FAMINE at realm scale, real chooser (granary_seasons 1): 8 cohorts die in s2, 0 relief by anyone, 11 self-gifts refused
+EMERGENCE-067 DEFEC OPE RA [es/loop/witness.py] FAMINE: deaths are known to nobody (24 realm deaths, 0 person.died claims held by a governor); no seat or regard moves
+EMERGENCE-068 DEFEC OPE RA [es/queries/person_q.py] FAMINE: tax RAISES the taxed man's regard of the taxer, relief mostly LOWERS it; neglect leaves no trace (H-57)
+EMERGENCE-069 GAP OPE RA [es/queries/world_q.py] FAMINE: theft and rising are ASSERTED: no theft verb, stability read by nothing in the loop, no rising act for a cohort
+EMERGENCE-070 GAP OPE RA [es/harness/scenarios.py] FAMINE walk-test spec: shortfall -> petition to reeve -> requisition + transfer -> regard or flight; neglect -> plot
+EMERGENCE-071 GAP OPE FU [es/data/fixtures.py] FAMINE build specs BS-1..BS-9 -> digests: ECONOMY (data, transfer, requisition), CHOOSER (need), GOVERN, EPISTEMIC <<CHOOSER-033,CHOOSER-034,ECONOMY-005,ECONOMY-025,ECONOMY-029,ECONOMY-035,ECONOMY-041,GOVERN-011>>
+EMERGENCE-072 DEFEC OPE RA [es/epistemic.py] FEUD chain: the duel module holds (52/48) but season scale breaks at L2: the beaten man is recorded as the declarer <<COMBAT-039>>
+EMERGENCE-073 DEFEC OPE RA [es/decision/choose.py] FEUD after planting: accept ranks 76/77 ignoring challenger and strength; refusal is free; the challenge replays 10/10
+EMERGENCE-074 DEFEC OPE RA [es/queries/person_q.py] FEUD: the quarrel is not inherited: bond:kin changes nothing (kin = stranger); the witness avenges, absent kin never
+EMERGENCE-075 DEFEC OPE RA [es/epistemic.py] FEUD FIRES on the fixture: after a real wrong bystander and attacker challenge the VICTIM, nobody the attacker; no duel
+EMERGENCE-076 GAP OPE RA [es/harness/scenarios.py] FEUD walk-test spec: wrong -> grievance -> challenge -> weighed accept -> duel -> yield told -> dispute closed -> kin
+EMERGENCE-077 GAP OPE FU [es/epistemic.py] FEUD build specs BS-1..BS-8 -> digests: COMBAT (deposit, seen, risk, spent, settle, yield, kin, grounds); insult: Jordan <<COMBAT-016,COMBAT-018,COMBAT-019,COMBAT-022,COMBAT-023,COMBAT-027,COMBAT-031,COMBAT-032>>
+EMERGENCE-078 DEFEC OPE RA [es/queries/world_q.py] JUSTICE first break J3: knowing of a crime makes a case on the doer RARER (3 of 6 vs 5 of 6) and every witness duels <<SOCIAL-067>>
+EMERGENCE-079 DEFEC OPE RA [es/loop/effects_information.py] JUSTICE after planting the case: no warrant, no interrogation, verdict ignores guilt (33/60 = 33/60), no pardon
+EMERGENCE-080 HOLDS OPE RA [-] JUSTICE chain: forgery, killing and breach execute as covert deeds; co-present witnesses hold them naming the doer <<EPISTEMIC-001,SOCIAL-063>>
+EMERGENCE-081 GAP OPE RA [es/harness/scenarios.py] JUSTICE walk-test spec: witness-judge opens case, filed evidence, warrant, guilty convicted more, pardon, regard falls
+EMERGENCE-082 GAP OPE FU [es/queries/world_q.py] JUSTICE build specs BS-1..BS-9 -> digests: SOCIAL (formation, accuse, warrant, interrogate, evidence, pardon, memory) <<SOCIAL-047,SOCIAL-050,SOCIAL-053,SOCIAL-055,SOCIAL-057,SOCIAL-058,SOCIAL-061,SOCIAL-069,SOCIAL-070>>
+EMERGENCE-083 GAP OPE PA [es/decision/choose.py] Emergence grade, governance: reachable chain 2-3 links (death -> vacancy -> claim only via confer); nothing observes 4+
+EMERGENCE-084 GAP OPE PA [es/decision/choose.py] Emergence grade, war: chain 0 -> 0-1 (build-time musters); every field code stays dark unless march is chosen
+EMERGENCE-085 GAP OPE PA [es/decision/choose.py] Emergence grade, violence/duel: chain stays 4-5 links but shorter and cleaner once the same challenge stops replaying
+EMERGENCE-086 GAP OPE PA [es/decision/choose.py] Emergence grade, social/epistemics: +1 link on argue; inquiry ends in 4 of 20 scenario runs; hearsay stays anonymous
+EMERGENCE-087 GAP OPE PA [es/decision/choose.py] Emergence grade, settlements: famine 5-6 links at micro scale (4 seasons); the realm turns physical at s5, unflipped <<ECONOMY-006>>
+EMERGENCE-088 GAP OPE PA [es/decision/choose.py] Emergence grade, whole game: modal chain 1, 0.4% at depth 6+, 1 of 40 strife codes; no plan gate measures chain length
+EMERGENCE-089 HOLDS OPE RA [-] NERS A1 governance: N-lines succeed, confer/establish/revoke, comply/defy, strife tool; false: goal terms, dark knobs
+EMERGENCE-090 HOLDS OPE RA [-] NERS A2 social/fieldwork: argue->pursuit.moved and trail->ledger are N; fieldwork indirection and teller weighting culls
+EMERGENCE-091 HOLDS OPE RA [-] NERS A3 combat/MB/dice: yield chain, dice substrate, threadwork oracle are N; Ob-shift fns and conviction oracle cull <<COMBAT-059>>
+EMERGENCE-092 HOLDS OPE RA [-] NERS A4 settlements: larder/subsist/produce is the one N chain that FIRES; season_terms and migrate false as shipped
+EMERGENCE-093 HOLDS OPE RA [-] NERS A5 whole game: N-lines stance, witness fan-out, duel chain, larder, clock, seams; E fails as a ratio (25/70 built)
+EMERGENCE-094 HOLDS OPE RA [-] NERS g1 justice/custody: no cull earns its lines; EXECUTES holds, FIRES has zero detain/ban/arrest/pardon/forgive
+EMERGENCE-095 HOLDS OPE RA [-] NERS g2 memory: stance rows, heritage, cap, refusal memory are N; regard never fades (M1 FAILS) and feuds are authored
+EMERGENCE-096 HOLDS OPE RA [-] NERS g3 world generation: creed loyalty row, readers, institutions-as-seats, case runner N; cards and prologue plan-only
+EMERGENCE-097 HOLDS OPE RA [-] NERS g4 economy above the larder: exchange N and load-bearing, requisition the only treasury refill; no CULL recommended
+EMERGENCE-098 HOLDS OPE RA [-] NERS g5 strife ladder: no mechanism cut is free; two false N-lines (raze-a-person, duplicated seize conjunct)
+EMERGENCE-099 HOLDS OPE RA [-] NERS g6 threadwork: premise N (ED-WR-0010) but the Thread holds only to 'some can read it'; conviction cull conditional <<COMBAT-059>>
+EMERGENCE-100 HOLDS OPE RA [-] NERS g7 mass battle: CARRY the army-command stack (ED-IN-0306) behind two gates; EDIT walls, rations, write-back
+EMERGENCE-101 HOLDS OPE RA [-] NERS g8 religion and endings: Church, CI/Turmoil, excommunication, scars, endings are N on paper; none moves an act
+EMERGENCE-102 HOLDS OPE RA [-] NERS g9 no-GM: a director/pacing layer is a false N-line; the stakes term and L5 escalators are the surviving N-lines
+EMERGENCE-103 HOLDS OPE RA [-] HOLDS: personal combat resolves well: mirror 52/48 at n=300, monotone in endurance, skill, kit; ~10% lethal when equal <<COMBAT-013>>
+EMERGENCE-104 HOLDS OPE RA [-] HOLDS: the duel chain forms and executes from authored disputes: challenge -> accept -> yield -> wound, a 3-5 person web <<EPISTEMIC-010>>
+EMERGENCE-105 HOLDS OPE RA [-] HOLDS: larder -> hunger -> death at micro scale: draw-before-yield, shortfall claims, weather famine 1/12 vs 0/12 <<ECONOMY-001>>
+EMERGENCE-106 HOLDS OPE RA [-] HOLDS: the social roll is monotone in rank, swap-symmetric, parity kept below .5 (arguer win .30 -> .61, rank 0 to 8) <<SOCIAL-002>>
+EMERGENCE-107 HOLDS OPE RA [-] HOLDS: fieldwork links 1-4 and 6: hidden matter, chosen inquiry, graded draw, finding in HIS ledger, ordered bands
+EMERGENCE-108 HOLDS OPE RA [-] HOLDS: decree reach and answer: issue -> proclamation -> comply/defy/construe chosen by the real chooser, no scripting <<GOVERN-005>>
+EMERGENCE-109 HOLDS OPE RA [-] HOLDS: the season clock (one writer, 9 seasons, same seed same hash) and the creed row (stripped: 81 -> 1 creed acts)
+EMERGENCE-110 HOLDS OPE RA [-] HOLDS: governance structure: one write gate, seat/office layer, arrangements loader and the proceeding are sound <<GOVERN-033,SEAMS-006>>
+EMERGENCE-111 GAP OPE FU [wp/valoria_master_workplan_v13.md] Plan will not fix: 'no score term is added': a formed, outranked verb stays unattempted if B43.04 (d)/B44.05 fail
+EMERGENCE-112 GAP OPE FU [wp/valoria_master_workplan_v13.md] Plan will not fix: how often wars start is content (B45.01 cells held, B98 dials); declare/march/retain may stay att 0
+EMERGENCE-113 GAP OPE FU [wp/valoria_master_workplan_v13.md] Plan will not fix: a seat emptied by a natural death may stay empty; at 10 seasons a vacated seat is still vacant
+EMERGENCE-114 GAP OPE FU [wp/valoria_master_workplan_v13.md] Plan will not fix: two-season gates (P10) cannot see four-season drift; no campaign-level balance instrument exists
+EMERGENCE-115 GAP OPE FU [wp/valoria_master_workplan_v13.md] Plan will not fix: a named teller on hearsay (H-271, H-272) has no carrier, yet B25.20/B38.22/B98.16 weight that path
+EMERGENCE-116 GAP OPE FU [wp/valoria_master_workplan_v13.md] Plan will not fix: R-05.b n of n and R-04.a/c2 may read att 0 / no at M3-M4 (B43.04 (d), B44.05 supply, revoke H-207 A) <<PLAN-036>>
+EMERGENCE-117 GAP OPE FU [wp/valoria_master_workplan_v13.md] Plan neither fixes nor states: oblige re-formed in force (101 duty.already), argue to absent hearer (536/665)
+EMERGENCE-118 HOLDS OPE RA [-] Horizon-stable Part 1 verdicts (6 of 12): petition strands, no war/rising/succession, vacancies unfilled, chain 1, hash
+EMERGENCE-119 STALE NAR RA [es/decision/choose.py] Horizon: A5's 'oblige = 24% of executions' is a year-one transient (34-36% of s1 folds, 4-8% by s6-s10); conspire tops
+EMERGENCE-120 DEFEC OPE RA [es/loop/effects_economy.py] Horizon: settlement stores have no sink: ore +675-750 a season unused (x10.5), grain x2.7-3.0 beside starving neighbours
+EMERGENCE-121 DEFEC OPE RA [es/data/fixtures.py] Horizon: the population collapses to a floor (-29% to -34%, 12-13 of 38 settlements emptied, never repopulated) <<ECONOMY-012,ECONOMY-013>>
+EMERGENCE-122 UNREA OPE RA [es/decision/choose.py] Horizon: the political layer is in stasis: 0 confer/succeed/establish/march/requisition in 30 seed-seasons
+EMERGENCE-123 CONFL OPE RA [es/harness/governance_spine.py] CONFLICT: spine plays' raw 'filled 1' lines (vacancy, succession seed 2) vs g10.md HZ-3 #3 (succession 0 of 3 filled)
+EMERGENCE-124 HOLDS OPE RA [-] NERS g10 horizon: granary clock RETAIN; natural mortality EDIT-gated behind the response side; duty lapse an S defect
+EMERGENCE-125 GAP OPE RA [es/decision/choose.py] Stake-term emulation (o1 X1): K=8 without grievance occasions makes governance turn over unattended (0 -> 2/6/3 opened) <<CHOOSER-001>>
+EMERGENCE-126 HOLDS OPE RA [-] NERS o1 chooser I/O (44 rows): stance and occasion producers are N; score values WHOM, never WHAT; 5 arbitrary, 10 dead
+EMERGENCE-127 HOLDS OPE RA [-] NERS o2 governance and factions (~96 sites): seat/place verbs are dominated by construction; legitimacy has one reader
+EMERGENCE-128 HOLDS OPE RA [-] NERS o3 social and fieldwork (27 rows): the roll and trail->ledger hold; a contest never depends on what it is about
+EMERGENCE-129 HOLDS OPE RA [-] NERS o4 epistemics (34 sites): knowledge decides what a person can attempt, barely what he prefers; hearsay unnamed
+EMERGENCE-130 HOLDS OPE RA [-] NERS o5 personal combat (42 sites): module and seam are N and sound; hand-offs OUT of a fight (settle, yield) missing
+EMERGENCE-131 HOLDS OPE RA [-] NERS o6 mass battle and war (32 verdicts): resolve_field and the war spine are N; no march score comes from the war
+EMERGENCE-132 HOLDS OPE RA [-] NERS o7 settlements and clock (41 rows): larder and season clock are N; the economy is a countdown with no flow
+EMERGENCE-133 HOLDS OPE RA [-] NERS o8 cross-cutting ownership (52 rows): write gate and typed seams N; the scale ladder is wired one way; 10 MISOWNED
+EPISTEMIC-001 DEFEC OPE RA [es/epistemic.py] 99.8% of hearsay has no named teller: the reach channel deposits told_by claims with an empty chain (9,088 of 9,108) <<PLAN-041,PLAN-054>>
+EPISTEMIC-002 DEFEC OPE RA [es/verb_table.yaml] A lie and a truthful tell log as the same Event kind news.told at the same band: the log cannot tell them apart
+EPISTEMIC-003 UNREA OPE RA [es/queries/person_q.py] Retelling is dead in computed play: 0 two-hop chains in 9,108 told claims (H-272); the two-hop gate reads 0 <<CHOOSER-012,EPISTEMIC-001>>
+EPISTEMIC-004 UNREA OPE RA [es/queries/person_q.py] teller_weight (rank, regard, record, rival, tie terms) acts on 17-20 named-teller claims per 86 ledgers <<EPISTEMIC-001,PLAN-054>>
+EPISTEMIC-005 UNREA OPE GR [es/queries/world_q.py] The caught-liar route (contradicted_tellers) cannot fire for the 99.8% anonymous hearsay: it needs a named teller <<EPISTEMIC-001>>
+EPISTEMIC-006 UNREA OPE FU [es/rosters.yaml] No confidence is made or broken in computed play: shipped arm shows 0 broken confidences and 0 circle claims <<PLAN-054>>
+EPISTEMIC-007 DEAD OPE FU [es/data/fixtures.py] The notice draw ships off: every co-located person sees every deed perfectly, so covert acts depend only on presence
+EPISTEMIC-008 UNREA OPE RA [es/state/ledgers.py] Forgetting is never reached: ledger_cap 3200 evicts nothing in six seasons, and an eviction has no witnessable Event <<EPISTEMIC-028>>
+EPISTEMIC-009 DEFEC OPE RA [es/queries/person_q.py] The stance term's lead over pursuit GROWS with seasons (32x to 77x over six) as deed regard accumulates without fade <<CHOOSER-004,CHOOSER-038>>
+EPISTEMIC-010 DEFEC OPE RA [es/queries/person_q.py] Feuds are authored at build, not formed in play: 87% of acts on a disliked subject are carried by build-time stance rows <<COMBAT-022>>
+EPISTEMIC-011 DEFEC OPE RA [es/queries/person_q.py] heritage_regard is near-dead: nonzero on 2 of 365 known pairs (then 10.0), moves 0 of 86 tops; 2 of 5 heritages mapped
+EPISTEMIC-012 DEFEC OPE RA [es/loop/resolve.py] Scars saturate: 82 of 86 persons hold 5+ scars on some element after two seasons, uncapped (scar_season_cap None) <<COMBAT-007,COMBAT-062>>
+EPISTEMIC-013 DEFEC OPE FU [es/loop/resolve.py] The shipped crisis arm writes Person.conviction from the scar count with no Event: no conviction change can be witnessed
+EPISTEMIC-014 DEAD OPE RA [es/loop/resolve.py] scar.taken and scar.healed Events are log-only and read by nothing: 992 emitted (2 seeds x 2 seasons), 0 witnessed <<EPISTEMIC-013,EPISTEMIC-015>>
+EPISTEMIC-015 DEAD OPE FU [es/loop/census.py] person.individuated is emitted after the last WITNESS and read by nothing: unwitnessed and unread
+EPISTEMIC-016 DEFEC OPE PA [es/loop/witness.py] The standing gap has no production input: standing_of is a constant and standing.band_crossed never fires
+EPISTEMIC-017 DEAD OPE RA [es/rosters.yaml] 126 of 241 rostered event kinds are deposited into ledgers but named by no runtime reader <<HYGIENE-059>>
+EPISTEMIC-018 DEAD OPE RA [es/epistemic.py] 20 claim predicate families are deposited with no runtime reader, incl. sitting:* (sitting:shown 103 claims in the run)
+EPISTEMIC-019 DEFEC OPE RA [es/queries/world_q.py] Told-of seat news makes everyone offer duty to ~31 seats: hearsay supplies 2,348 of 2,364 oblige candidates (H-493) <<CHOOSER-008,CHOOSER-011>>
+EPISTEMIC-020 DEFEC OPE GR [es/queries/world_q.py] A found lead raises its question only in the window right after it lands and lapses unmarked (H-317: 2 of 20 seasons) <<EPISTEMIC-025>>
+EPISTEMIC-021 DEFEC OPE RA [es/rosters.yaml] Overwhelming inquiry findings return exactly what Success returns: the top degree is dead (same finding_terms)
+EPISTEMIC-022 DEFEC OPE FU [es/queries/person_q.py] Persuasion is content-free: argue's topic is read by nobody, so a won argument moves ALL held pursuits toward the arguer
+EPISTEMIC-023 DEFEC OPE FU [es/loop/witness.py] Nothing deposits a belief about another's skill, arms or wounds: believed_capability, kit and body are None for all <<CHOOSER-018,CHOOSER-022>>
+EPISTEMIC-024 CONFL OPE RA [es/queries/person_q.py] How many known (holder, person) pairs exist at seed 1 after two seasons, and how many carry deed regard: 2,917 or 365?
+EPISTEMIC-025 HOLDS OPE RA [-] HOLDS: what a person knows decides what he can attempt and think about (formation, occasion); the control arm reproduces <<CHOOSER-037,CHOOSER-062,EPISTEMIC-009>>
+EPISTEMIC-026 HOLDS OPE RA [-] HOLDS: witness producers work: the five-channel fan-out, seat-purview larder reads, and the told deposit at EXECUTES <<EPISTEMIC-001>>
+EPISTEMIC-027 HOLDS OPE RA [-] HOLDS: a belief about a seat-holder (own legitimacy estimate) reaches an act: plot_targets -> conspire executes in play <<CHOOSER-020>>
+EPISTEMIC-028 HOLDS OPE RA [-] HOLDS: claim fade is computed at read by one owner (present_confidence); the claim half of forgetting executes <<CHOOSER-038,EPISTEMIC-009>>
+EPISTEMIC-029 HOLDS OPE RA [-] HOLDS: temperaments stay distinct across six seasons; regard accumulation is monotone; the act mix does not collapse
+GOVERN-001 DEFEC OPE RA [es/verb_table.yaml] A decree orders nothing: 15 of 17 resolved writs carry the issuer's own faction Proposition as their terms <<GOVERN-040>>
+GOVERN-002 DEFEC NAR FU [es/loop/effects_migration.py] comply on an issue writ writes nothing: obeying a decree changes no state (ruling A-24, lawful no-op) <<GOVERN-001>>
+GOVERN-003 DEAD OPE RA [es/loop/effects_information.py] Writ force is written at issue and read by nothing: a weak decree binds exactly as a strong one
+GOVERN-004 DEAD OPE GR [es/verb_table.yaml] construe emits terms.distorted that no code reads and that escapes suspicion: a third answer with no effect <<GOVERN-001>>
+GOVERN-005 GAP OPE RA [es/data/fixtures.py] About 60% of writs fail the standing roll (10 of 17 dispensation.ignored): a decree rarely lands, and no position owns t
+GOVERN-006 HOLDS OPE RA [-] Decree chain executes end to end: reach by proclamation, a real-chooser answer (comply/defy/construe), suspicion, recall <<CHOOSER-036,GOVERN-002,GOVERN-007>>
+GOVERN-007 UNREA OPE RA [es/queries/world_q.py] The defiance -> recall chain is built and tested but unreached at both ends: evade/defy chosen 0 and revoke never chosen
+GOVERN-008 UNREA OPE RA [es/queries/world_q.py] writs_inherited (B21.66: a successor confirms the predecessor's writs by issue) cannot fire: no seat changes hands <<GOVERN-016>>
+GOVERN-009 UNREA OPE RA [es/loop/effects_governance.py] dispatch is never chosen (formed 5, attempted 0), so order.given, travel.ordered and comply's only relocation path never <<CHOOSER-001>>
+GOVERN-010 UNREA OPE FU [es/loop/census.py] CENSUS has one input, person.demanded from dispatch, so individuation never fires and no clock generates anyone <<GOVERN-009>>
+GOVERN-011 DEFEC OPE RA [es/verb_table.yaml] A petition asks nothing: its terms are its addressee (subject == to for 110 of 110), so every cohort petitions a notable
+GOVERN-012 DEFEC OPE RA [es/queries/world_q.py] Nothing answers or nets a filed petition: no closer exists, carried 2 of 110, matter.* 0, so the same occasion recurs ea <<GOVERN-001>>
+GOVERN-013 DEFEC OPE RA [es/verb_table.yaml] Petition churn: 109 of 151 strand moves (142 of 146 at f22bdda1f) are petition.filed; 0 of 3 strands conclude <<GOVERN-011,GOVERN-014,GOVERN-015>>
+GOVERN-014 CONFL OPE RA [es/harness/strife.py] CONFLICT: petition share of strand moves is 142 of 146 (x_registers @ f22bdda1f) vs 109 of 151 (o2 @ 744ff2a92)
+GOVERN-015 DEAD OPE RA [es/queries/world_q.py] stamp_flow_stakes is vacuous in shipped play: no opens-kind Event fires, so flow_stakes is always empty
+GOVERN-016 DEFEC OPE RA [es/decision/choose.py] Vacated seat stays vacant: a planted throne/duchy vacancy is not refilled in 3 seasons (2 seeds); natural vacancy at see <<CHOOSER-001>>
+GOVERN-017 DEFEC OPE RA [es/decision/options.py] succeed forms on held seats (23 formations/season at seed 0) and ranks bottom third for a planted heir; the fold refuses <<CHOOSER-001,GOVERN-018>>
+GOVERN-018 CONFL OPE FU [es/rosters.yaml] CONFLICT: how many seats the successions roster covers: one (off_king -> off_heir) per A1/o2/H-253, vs two seats x five 
+GOVERN-019 DEAD OPE RA [es/data/fixtures.py] No natural death: age_step and illness_rate ship 0.0, so seats vacate only by combat and starvation (0 person.died in 4  <<CHOOSER-059>>
+GOVERN-020 DEFEC OPE RA [es/boot/realm.py] A swept age_at_build never reaches the build: Person.born reads DEFAULT_FIXTURES by name, so every build is all-newborn 
+GOVERN-021 DEFEC OPE RA [es/queries/person_q.py] Legitimacy has one game reader: plot_targets forms conspire on a holder read below 0; obedience, succession and resistan
+GOVERN-022 DEAD OPE RA [es/queries/person_q.py] stability(p, rung, window) has no game caller (storybar only): hunger -> unrest feeds nothing <<GOVERN-030>>
+GOVERN-023 DEAD OPE GR [es/data/fixtures.py] Seven fold_legit_*/fold_* legitimacy and standing coefficients ship with no reader
+GOVERN-024 DEFEC OPE RA [es/queries/world_q.py] Church excommunication leaves the man a Church member: a live ban disposed by a Church seat does not reach faction_holdi
+GOVERN-025 UNREA OPE RA [es/rosters.yaml] Church Influence and Turmoil band ratchet is inert: all seven switches ship off and with every band held from season 1 n
+GOVERN-026 DEFEC OPE RA [es/decision/choose.py] The Church's band gain is capped at the pursuit term's own maximum while stance (8.0 at the top rows) decides, so no CI  <<CHOOSER-004>>
+GOVERN-027 DEFEC OPE RA [es/queries/world_q.py] The theocratic occasion is addressed to the Church head, who cannot take the act it occasions: declare forms on none of 
+GOVERN-028 MISOW OPE RA [es/decision/choose.py] Two readers of 'is he of the Church' disagree at a dual commit: choose._of_church True, faction_holding None
+GOVERN-029 STALE OPE FU [es/harness/strife_moves.yaml] Strife_moves gap texts are stale: SH says season_factor_draw ships (); CH says no church seat issues a ban
+GOVERN-030 UNREA OPE RA [es/verb_table.yaml] requisition is never chosen (formed 14, attempted 0): the one governance act that would open a strand above the petition <<CHOOSER-001,GOVERN-022>>
+GOVERN-031 UNREA OPE RA [es/loop/effects_governance.py] convene never fires, so Date.due_at, scheduled dates, docket.formed and every matter.* kind stay at 0 and proceedings st
+GOVERN-032 DEFEC OPE RA [es/decision/options.py] The court never resumes: open_case is the King's self-case (6 of 6) and determine reaches 0 verdicts; pardon forms on fa
+GOVERN-033 UNREA OPE RA [es/write_matrix.yaml] Write-matrix rows whose only writers are never-chosen verbs stay orphaned: Office.exists, Office.remit_acts, Date.due_at <<GOVERN-016,GOVERN-062>>
+GOVERN-034 DEAD OPE GR [es/verb_table.yaml] appointment.resisted, revocation.resisted and retain.accepted have no string reader in core: refusal outputs of the seat <<GOVERN-016>>
+GOVERN-035 UNREA OPE RA [es/boot/realm.py] The tension deck is drawn by no default caller (tensions=False) and, when drawn, moves 1 of 972 acts (seed 0) and 0 of 9 <<CHOOSER-016>>
+GOVERN-036 DEAD KIL FU [es/data/tensions.py] Cull the tension deck (tensions.yaml + data/tensions.py + realm draw, ~700 lines)
+GOVERN-037 DEFEC OPE PA [es/data/goals.py] The tension card's goal rows live in the process, not the world that drew them (H-550): a saved or resumed world loses t
+GOVERN-038 MISOW OPE FU [wp/valoria_master_workplan_v12_part42.md] B39.15 builds a second owner of the start-state draw (world_cards.yaml + data/world_cards.py with a tension family) besi
+GOVERN-039 HOLDS OPE RA [-] Goal rows form candidates for their committers: formation from goals.yaml through ambitions to opening_set holds <<CHOOSER-016>>
+GOVERN-040 PLAN- OPE FU [wp/valoria_master_workplan_v13.md] Three plan routes to one break (B28.03 oblige-on-term, B32.05 issue names a form, B43.04 data) with no statement of whic <<GOVERN-001>>
+GOVERN-041 PLAN- OPE FU [wp/valoria_master_workplan_v12_part41.md] B38.61's mandatory vacancy question is built on world_q.vacancies, which returns () for anyone not granted confer, so it <<GOVERN-054>>
+GOVERN-042 DEFEC OPE RA [es/rosters.yaml] A plot has no terminal: plot is not a violence context, so a plot's target never draws fight from his plotters and plots
+GOVERN-043 CONFL OPE RA [es/loop/effects_information.py] CONFLICT: how often a plot lands: <=6 of 242 attempts (p1_A1) vs plot.laid 15 and joined 31 of 242-282 (o2/aperture) <<GOVERN-042>>
+GOVERN-044 UNREA OPE RA [es/decision/choose.py] Nothing above petition is chosen: 28 of 40 strife codes are at zero over 4 seasons x 2 seeds; every escalation rung abov <<CHOOSER-001,GOVERN-019>>
+GOVERN-045 DEFEC OPE RA [es/decision/choose.py] A bound grudge moves march's score terms by 0.000 and pours into conspire instead (+42% acts): grievance outlet order is <<CHOOSER-005>>
+GOVERN-046 ARBIT OPE RA [es/decision/options.py] conspire fans on its to operand: six candidates against one target occupy the top ranks and outrank declare by 0.24 at t <<CHOOSER-001,CHOOSER-008>>
+GOVERN-047 DEFEC OPE RA [es/verb_table.yaml] seize needs the seat's lawful purview, so a rebel can win a field and occupy a town but can never take title
+GOVERN-048 DEFEC OPE RA [es/queries/world_q.py] war_fields filters targets by the seat's purview: the declarer and any foreign power get no targets while the declared-u
+GOVERN-049 DEFEC OPE RA [es/harness/strife_moves.yaml] The strife instrument misses 8 emitted kinds and reads the Crown's march on a ducal town as a rising (WN-R) instead of F
+GOVERN-050 HOLDS OPE RA [-] Every strife rung verb executes from a hand-built act: march, raze under occupation, declare to at_war, arrest/capture t
+GOVERN-051 HOLDS OPE RA [-] The strife instrument is sound and the only whole-ladder reading: writes nothing, sees counts (IM 282, NG 127), found th
+GOVERN-052 GAP OPE FU [es/offices.yaml] The insurgent seat off_restoration_leader grants [issue] only: its holder can never march, raze, arrest, declare or recr
+GOVERN-053 GAP OPE FU [es/state/gate.py] No route takes a seat by force or deposes a throne: an inheritance seat is revoked by nobody and seize refuses an Office
+GOVERN-054 HOLDS OPE RA [-] Heir hears the vacancy and is offered the claim: at planted scale links 1-4 hold (release off_king -> witnessed -> heir' <<CHOOSER-051,GOVERN-041>>
+GOVERN-055 MISOW OPE FU [architecture/meta/04_CODE_ARCHITECTURE.md] rival_precedence ships draw for seats, Records and larders; 04 §C.4, row 36 and F.26 license a keyed draw only for the p
+GOVERN-056 DEAD OPE GR [es/queries/faction_q.py] faction_q.standing, holdings, purview, subordinates and civil_war have no game reader: instrument-only or none
+GOVERN-057 MISOW OPE RA [es/decision/budget.py] Cutting budget_office_bonus (B43.01, Layer 1's refusal) costs 24% of a season's acts and three verbs: the measured price <<CHOOSER-042>>
+GOVERN-058 UNREA OPE RA [es/seam/wrappers/sigma.py] Era and regime are constants at the sitting: ERA, REGIME, STRIFE = plain, crown, peace never turn, so seven context rows
+GOVERN-059 UNREA OPE RA [es/queries/world_q.py] The theocracy ending's one executing path (the King commits to the Church) is inert at formation: 0 of 86 persons are of
+GOVERN-060 HOLDS OPE RA [-] Excommunication route executes: determine under excommunication_deliberation yields a live ban that blocks confer and ob
+GOVERN-061 HOLDS OPE RA [-] The arrangements loader holds and the proceeding is entered (open_case 6 and 16 in 4 seasons, seeds 0-1); verdict reache <<GOVERN-032>>
+GOVERN-062 HOLDS OPE RA [-] Seat/office layer sound as structure: write gate is the one write path, release is generic and works, faction resolve an
+GOVERN-063 HOLDS OPE RA [-] Succession claim path executes and its design is a ruling: succeed is a title-holder's claim on a vacant inheritance sea <<CHOOSER-051,GOVERN-016>>
+GOVERN-064 UNREA OPE RA [es/harness/aperture.py] Seat-gated remit verbs 'built out' 25 of 70; dispatch, establish, convene, confer, determine, requisition, revoke have 0
+GOVERN-065 HOLDS OPE RA [-] The tension deck loads six cards and one world seed draws one card deterministically: same seed, same card (seeds 0-23) <<GOVERN-035>>
+GOVERN-066 HOLDS OPE FU [-] Standing occasions are single-owner, ledger-gated formation: vacancies, recalls, writs_addressed, plot_targets, grievanc <<CHOOSER-001,CHOOSER-031>>
+HYGIENE-001 DEAD OPE FU [es/data/files.py] files.py holds five path constants with zero readers (DEGREE_SWEEP_DIR, DRIVER_PY, TEST_PY, HEADLESS_PY, BOOT_CHOOSER_PY <<HYGIENE-006>>
+HYGIENE-002 DEAD KIL FU [es/ENDINGS_CLASSIFIED.yaml] ENDINGS_CLASSIFIED.yaml and its constant: the cut is KILLED (named input of Layer-1 checks W18/A2) <<HYGIENE-001>>
+HYGIENE-003 DEAD KIL FU [es/harness/corpus_run.py] foreign_kinds (harness/corpus_run.py:821) has no caller, but open B36.17 wires it into aperture: cut KILLED
+HYGIENE-004 DEAD KIL FU [engine/substrate/battle_orders.py] engine/substrate/battle_orders.RETREAT_AT looks unread but is read by getattr in rosters.py: cut KILLED <<HYGIENE-061>>
+HYGIENE-005 DEAD NAR FU [engine/substrate/descriptors.py] engine/substrate/descriptors.py holds six constants with no reader plus a test-only ATTRIBUTES_PENDING_TENTH
+HYGIENE-006 DEAD KIL FU [engine/reference/degree-sweep/__init__.py] engine/reference/degree-sweep (~1305 lines) is NOT a clean cut: 8 proposals scripts path-seam into it
+HYGIENE-007 DEAD KIL FU [systems/overview/sim/ms_track.py] systems/overview ms_track.py cut (~110 lines) is KILLED: its SEASONS_PER_YEAR feeds the Godot constants export
+HYGIENE-008 DEAD OPE FU [es/queries/world_q.py] world_q.answers_first, cited_kinds and answered_over have no caller; hearing_terms is the live path
+HYGIENE-009 DEAD OPE FU [es/data/matrix.py] data/matrix.py assume_partition_row / PARTITION_ASSUMED / ASSUMPTIONS_USED have no caller; kept 'live' only to make a 0 
+HYGIENE-010 DEAD OPE FU [es/loop/resolve.py] Three imports are unused: random (loop/resolve.py:17), ne as _ne and NoProducer (state/world.py:34,43)
+HYGIENE-011 MISOW OPE FU [modules/mass_battle/core/volley.py] MISSILE_BANDS is spelled twice (volley.py:30 and troop_types/table.py:89)
+HYGIENE-012 DEAD OPE FU [es/harness/governance_spine.py] Five functions have only test callers: run_shape, commitment_kept, skills_without_a_verb, room_as_held, witness_regard
+HYGIENE-013 DEAD KIL PA [es/queries/person_q.py] C2-05's other test-only functions are NOT cuttable: explain, score_parts, read_arcs/ambition_thrusts/shuffled_causes, go <<HYGIENE-012>>
+HYGIENE-014 DEAD OPE FU [es/harness/obligee_report.py] harness/obligee_report.py (184 lines) has no importer and no test; it is a named G5 trigger instrument
+HYGIENE-015 DEAD KIL PA [es/harness/loops.py] harness/loops.py (539 lines) looks unused but open plan positions extend it: that half of C2-06 is KILLED
+HYGIENE-016 DEAD OPE FU [modules/combat/weapon_physics.py] weapon_physics.armour_defeat_mode and four ADEF_MODE_* labels are diagnostic-only; the only readers are a test and a pin
+HYGIENE-017 UNREA OPE FU [modules/combat/wrapper.py] The Yield path in combat/wrapper.py is never supplied in play; superseded by the B15.10 yield roll
+HYGIENE-018 HOLDS KIL FU [-] test_check_requirements.py and test_register_reading.py (271 lines) are kept: load-bearing on the register's met rule (D
+HYGIENE-019 STALE OPE FU [references/module_contracts.yaml] module_contracts rows scene_slate, game_director, scene_timer, audit have no doc, no code and are mislabelled 'deferred'
+HYGIENE-020 STALE OPE PA [references/module_contracts.yaml] module_contracts: peninsular_strain, faction_politics and clock_registry misuse the file's own wiring vocabulary
+HYGIENE-021 STALE OPE FU [references/module_contracts.yaml] module_contracts.yaml carries a retired-substrate DISCIPLINE block, Key-era gap_notes, a Key-edged combat sub-list and s
+HYGIENE-022 STALE OPE FU [references/module_contracts.yaml] module_contracts foundation_gaps measures artifacts that no longer exist (echo_transport, systems/factions, 9-vs-10 attr
+HYGIENE-023 CONFL OPE FU [references/module_contracts.yaml] module_contracts settlement_layer row: K2 says it correctly reads design/zero code, K1 and O8 say it is stale against li
+HYGIENE-024 STALE OPE PA [references/module_contracts.yaml] Five more modules: rows (faction_state, npc_behavior, npc_memory, ci_political, victory) say design/zero code for subsys
+HYGIENE-025 STALE OPE FU [references/module_contracts.yaml] module_contracts doc: comments say the census reads `doc:`, but tools/build_identifier_census.py does not
+HYGIENE-026 UNREA KIL FU [references/module_contracts.yaml] composition role combat.round has no production caller (test-only) but its row is held by B30.02/B19a: cut KILLED
+HYGIENE-027 STALE OPE FU [es/requirements.yaml] requirements.yaml header claims 'THIS FILE IS MECHANISM' though check_requirements executes nothing
+HYGIENE-028 STALE OPE RA [es/requirements.yaml] requirements.yaml R-03.c reads 'holds: yes' but its pin test is red at HEAD (test_scene_sequence.py)
+HYGIENE-029 STALE OPE RA [es/requirements.yaml] requirements.yaml R-09.a reads 'holds: yes' but test_task_draw's arm-off pin is red at HEAD <<HYGIENE-028>>
+HYGIENE-030 STALE OPE FU [es/requirements.yaml] requirements.yaml reading trees on other 'yes' conjuncts predate HEAD: no edit proposed (a freshness guard is forbidden)
+HYGIENE-031 STALE OPE FU [es/data/__init__.py] data/__init__.py and state/__init__.py docstrings claim seven modules import `files` for paths only; six of the seven do
+HYGIENE-032 STALE OPE PA [es/decision/__init__.py] decision/__init__.py member list omits decider.py and score_parts.py
+HYGIENE-033 STALE NAR FU [es/seam/wrappers/sigma.py] sigma.py PROCEEDING_SETTINGS docstring counts are stale and the 60 setting names are spelled in three places
+HYGIENE-034 STALE OPE FU [es/seam/wrappers/mass_battle.py] seam/wrappers/mass_battle.py _fed docstring says field_provisioning is off (shipped); REALM_FIXTURES ships it on
+HYGIENE-035 STALE OPE RA [tools/export_mb_contact.py] tools/export_mb_contact.py --check is REFUSED: the contact table's calibration fingerprint is stale against the duel eng
+HYGIENE-036 STALE OPE RA [tools/ci_golden_modes_check.py] tools/ci_golden_modes_check.py fails at HEAD~1 and so is red at HEAD: unit_field_mor0, cell_field_mor0, cell_legacy_mor1 <<HYGIENE-035>>
+HYGIENE-037 STALE OPE RA [es/hole_register.yaml] hole row H-263 says a beaten fighter has no exit but death (200/200 lethal); at HEAD the yield exit exists (fight 23/40
+HYGIENE-038 STALE OPE RA [es/hole_register.yaml] hole row H-350 says every person fights with the same weapon and armour; the realm now seeds kits (spear/light 42, dagg
+HYGIENE-039 STALE OPE CL [es/harness/strife_moves.yaml] strife_moves.yaml's SH (natural shock) row carries gap text that A5 X3 says is stale
+HYGIENE-040 DEAD OPE RA [es/data/fixtures.py] 23 fold_* Fixtures coefficients are registered with no reader (H-915 is shorthand for the family); only fold_rig_price i
+HYGIENE-041 DEAD OPE FU [es/data/fixtures.py] speech_kind_terminal_fault, denial_detail_outperforms, displayed_anger_extracts_concessions are registered and read by n <<HYGIENE-042>>
+HYGIENE-042 DEAD OPE GR [es/data/fixtures.py] Fixtures.attribute_level is flagged zero-reader by io_sites but no one characterised it
+HYGIENE-043 MISOW OPE FU [es/rosters.yaml] rosters.yaml witness_channel_predicates has no reader: prose definitions of channels whose mechanism is epistemic._ch_*
+HYGIENE-044 DEAD OPE FU [es/rosters.yaml] rosters.yaml knowledge_kinds has no reader (open: true); B35's W3 reader lands it
+HYGIENE-045 DEAD OPE FU [es/write_matrix.yaml] Person.coherence write-matrix row and gate clause own a field no carrier has (Thread coherence cost has no producer)
+HYGIENE-046 DEAD OPE FU [architecture/meta/04_CODE_ARCHITECTURE.md] Rung.dates, Rung.sites and Rung.records have no readers or writers; 04 B.3 still declares them
+HYGIENE-047 MISOW OPE FU [architecture/meta/04_CODE_ARCHITECTURE.md] 04 B.2 still spells Person.axis_count[axis], which write_matrix retired (IN-08 H3) with no carrier, producer or reader
+HYGIENE-048 DEAD OPE FU [architecture/meta/04_CODE_ARCHITECTURE.md] The Sensation channel (loop/deliberate.sense -> Sensation(standing)) is computed every deliberation and read by no choos
+HYGIENE-049 DEAD NAR RA [systems/characters/sim/conviction.py] conviction.py cull is NARROWED, not free: knots.py's try/except import makes it silently load-bearing; G6 re-aims B25.01
+HYGIENE-050 DEAD OPE FU [engine/dice_engine/sigma_leverage.py] The five Ob-shift display functions (eff_ob, effective_ob, sigma_space_ob_shift, eff_sigma, p_success) have no game call
+HYGIENE-051 MISOW KIL FU [es/seam/wrappers/pool.py] seam/wrappers/pool.py and loop/sides.py live where 04 does not place them (up-imports hidden by lazy imports): relocatio
+HYGIENE-052 MISOW KIL FU [modules/mass_battle/config.py] modules/mass_battle/config.rebind() rewrites module constants for a sim-only caller: KILLED (departure already named)
+HYGIENE-053 DEAD NAR PA [es/data/rosters.py] One-hit names CAPABILITY_ROLES, DAMAGE_TYPES, WEIGHT_CLASSES (C1-02) were dropped from K2's surviving constants list
+HYGIENE-054 DEAD KIL FU [es/tests/test_season_shape.py] test_season_shape.py WALK_EXCLUDES literal roster (C2-11) and the 7083-line contact_table_data.py literal (C2-12): both  <<HYGIENE-035>>
+HYGIENE-055 HOLDS OPE FU [-] C2 null scans: no exact-duplicate bodies worth an edit, no test clones, no scripting drift in verb branching, no stray g
+HYGIENE-056 HOLDS OPE FU [-] C1 Layer conformance held for decision/, boot/, driver tokens, module boundaries and the two typed-record departures (al
+HYGIENE-057 HOLDS OPE RA [-] C3 claims held: all 26 composition role targets resolve, every needed_by path exists, QUERY_ENTRIES/STEP_CALLS match, 42
+HYGIENE-058 HOLDS OPE FU [-] Part B flags: the 130 zero-reader sites are mostly name-census artefacts or carried, not 130 defects; their O8/V4 charac <<HYGIENE-040>>
+HYGIENE-059 DEAD OPE GR [es/rosters.yaml] 35 table-emitted event kinds (K2e, mostly refusal/failure outcomes) and 7 roster-only kinds (K2x) have no code or yaml r
+HYGIENE-060 HOLDS OPE GR [-] 34 oracle files under systems/ are flagged zero-reader (combat workbench 17, mass_battle sim 12, threadwork 3, knots, ms
+HYGIENE-061 HOLDS OPE RA [-] Decorator- and getattr-registered functions show as zero-reader in name census (K7.24/.25/.53 providers, K4.74-76 contex <<HYGIENE-004>>
+HYGIENE-062 HOLDS OPE FU [-] Engine-params exports flagged zero-reader (sim_params.json, game_constants.json, season_registries.json) are tools-only 
+HYGIENE-063 DEAD OPE GR [modules/mass_battle/geometry.py] K9f/K9m: atom_max_width, body_overlap, units.standoff and orderofbattle.subformations are zero-reader mass-battle functi
+HYGIENE-064 DEAD OPE GR [es/state/carriers.py] Carrier-field and operand zero-reader/zero-writer flags (StateChange.spec/.field/.delta, Office.binds/.upkeep, operands 
+HYGIENE-065 HOLDS OPE FU [-] Of 23 zero-writer sites, 8 write_matrix rows are mostly build-seated and WORK (O8 G-05/G-09); only Person.coherence and  <<HYGIENE-045,HYGIENE-046,HYGIENE-059,HYGIENE-064>>
+HYGIENE-066 HOLDS OPE RA [es/data/fixtures.py] The 59 ships-0/off flags are all Fixtures rows; O8 groups 45 into F-01..F-07 (SWITCHES owns them); V4 corrects the 'mult
+PLAN-001 PLAN- SUP RA [wp/valoria_master_workplan_v13_part5.md] D-5: B45 batch block was duplicated (two headings, four STOP rows); second copy deleted in PR #661
+PLAN-002 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] D-6: reversed arrow "B44f -> B25 and B26" in V13 §4.2 and v12 part2; gate sits on B44f
+PLAN-003 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] D-7: ED-IN-0406 named as B47.05 future row id but it is the v13 adoption row
+PLAN-004 PLAN- SUP RA [wp/valoria_master_workplan_v12_part27_cont.md] D-8: B19.68 deleted tests/valoria/test_friction.py, already retired by a FORK row
+PLAN-005 PLAN- SUP FU [wp/valoria_master_workplan_v12_part28.md] D-9: B12c.01 omitted `export_season_registries.py --build` re-derive and named a nonexistent _identifier_census.yaml
+PLAN-006 PLAN- SUP RA [wp/valoria_master_workplan_v13.md] D-10: makespan figures came from an unkept simulator on mixed bases; replaced by E-15 chain sums 177.0/108.5/164.6/91.6
+PLAN-007 CONFL OPE RA [wp/valoria_master_workplan_v12_part2.md] Makespan estimates disagree across instruments: 166.0 h (p3b list schedule) vs 177.0/164.6 (E-15 chain sums) vs withdraw
+PLAN-008 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] B12c -> B25 gate: examined and TRUE (B25.15 replaces B12c interim works stamp); batch gate stands
+PLAN-009 PLAN- SUP RA [wp/valoria_master_workplan_v12_part27_cont.md] B19.71 launch order vs B42: B19.71 re-runs the 8.9 h calibration if launched before B42 merges; now launches after B42
+PLAN-010 STALE OPE FU [wp/valoria_master_workplan_v13_part2.md] Stale remnants after D-4/D-12: B42 head says "only re-measure is B31.20"; B42.04 "one re-measure"; SERIAL EDGES omit B42
+PLAN-011 PLAN- SUP FU [wp/valoria_master_workplan_v12_part32.md] B37.15 edits fingerprinted wrapper.py/fight.py with no re-run clause (F3 wrote B37.13; the item is B37.15)
+PLAN-012 PLAN- SUP FU [wp/valoria_master_workplan_v13_part2.md] D-12: B39.23 (both blows before felling) moved to PC lane as B42.08; no cycle; only gate B15 landed
+PLAN-013 PLAN- SUP FU [wp/valoria_master_workplan_v12_part42.md] D-16: B39a-case-runner split so B40 (FA) runs beside B38 (WR); five positions moved; B39 gates on B39a and B40
+PLAN-014 STALE OPE FU [wp/valoria_master_workplan_v12_part43_cont.md] B40 still carries B39 labels and merge order after the split: file census "B39 -> B40", build_case (B39), B40.07 path vi
+PLAN-015 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] D-19 (e): "(a) to (c) are the whole of their coupling" was false: B38/B40 share corpus_run.py and verb_table.yaml/person
+PLAN-016 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] D-19 (a): "Item: commit reaches main before another batch commits" serialises whole batches; contradicts the re-apply ru
+PLAN-017 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] V13-1 LEAST CODE rule unapplied to carried v12 items (42 hits in 7 files, none on carried BUILD items); entry test added
+PLAN-018 HOLDS SUP FU [wp/valoria_master_workplan_v13.md] Least-code candidates table (V13 §2.4) lists entry candidates, not rulings; F4 accepted 3 lowers, conditional 3, HELD 0
+PLAN-019 PLAN- SUP FU [wp/valoria_master_workplan_v12_part32.md] B37.04 inline roll vs new modules/bodies package: decided at open by one Layer-1 read (A-25 shape vs host-side draw)
+PLAN-020 PLAN- SUP FU [wp/valoria_master_workplan_v12_part33_cont.md] K1 (4)/(5): casualties write body only, headcount path weights() reads bare weight; levy->field cap -- folded into B22.3
+PLAN-021 PLAN- SUP FU [wp/valoria_master_workplan_v12_part28_cont.md] B12c.28 wrote a season loop that B12c.29 deletes; now writes run() once as scenarios.run caller, with interim ending/kin
+PLAN-022 PLAN- OPE CL [wp/valoria_master_workplan_v12_part28_cont.md] B12c.28 GATE (iii) needs a sheet for every season; run now returns only the end state -- source of per-season sheets not
+PLAN-023 PLAN- SUP RA [wp/valoria_master_workplan_v12_part30_cont.md] B25.04/.05 kept the old behaviour as a fixture arm plus a kept control test; arms dropped (control = parent-commit hashe
+PLAN-024 MISOW SUP PA [wp/valoria_master_workplan_v12_part33.md] B22.20 filter and B25.15 qualified class are two owners of one fact (a row forms only on a Record of its kind)
+PLAN-025 PLAN- SUP FU [wp/valoria_master_workplan_v12_part33.md] D-28: last_field written under recuperation:on (BLOCKED) but read under fatigue.carry; write moved under reader arm
+PLAN-026 PLAN- OPE FU [wp/valoria_master_workplan_v12_part33.md] fatigue.carry_laps has no named reader: B98.54 sweeps it over 1..scene_budget but T-17 is a same-lap clause step 4 alrea
+PLAN-027 PLAN- SUP RA [wp/valoria_master_workplan_v13_part5.md] D-1: ED-FA-0056 (i) "content pass for the cells" had no carrier; B45.01 widened to declare, march, retain (cells held ba
+PLAN-028 PLAN- OPE FU [wp/valoria_master_workplan_v13_part5.md] B45.01 carrier defects: WHERE omits the declare/march/retain cells it may re-value; GATE omits the aperture rows; "seven
+PLAN-029 GAP OPE PA [es/requirements.yaml] B45.01 widening cannot move R-05.b (whole-table "built out n of n", 21/19/21 of 70); it supplies a reading only
+PLAN-030 PLAN- SUP FU [wp/valoria_master_workplan_v13_part1.md] B43.04 / B44.04 sentence "B43.04's edit is named from B44.04's design" had no edge and no basis; narrowed, lanes proceed
+PLAN-031 CONFL OPE FU [wp/valoria_master_workplan_v13_part3.md] B43.04 (d): STOP replaced by an edit at the existing slot reader (rung 3); F3 producer fix overturned by K3/F4, later re
+PLAN-032 PLAN- SUP FU [wp/valoria_master_workplan_v12_part44.md] B98.07/.14 read loyal acts and a score-top share only; R-05.b could end unread -- reading clause added (quote, not asser
+PLAN-033 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44.md] B98.07 rule "smallest passing stance_scale of {0.2,0.4,0.8}" has no collapse bound; smallest is the MOST damped and can 
+PLAN-034 CONFL OPE FU [wp/valoria_master_workplan_v12_part32.md] K1-3 gate B37.10 (natural death ON) on the motive build: sources split on the remedy; plan took a reading + A-15
+PLAN-035 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] B37.10 reading and "What v13 does not fix" paragraph added (vacated/filled before/after; seats may stay empty; two-seaso
+PLAN-036 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] M3/M4 expected readings did not state that built out n-of-n and R-04.a/R-04.c2 read no at B35/B36; risk lines added
+PLAN-037 PLAN- SUP PA [wp/valoria_master_workplan_v13_part1.md] D-33: ED-PC-0064 (which fight A-31 window is read on) closed by ladder as OPTION A; YIELD_OB[death] listed for Jordan
+PLAN-038 PLAN- SUP PA [wp/valoria_master_workplan_v13_part1.md] D-34: ED-SE-0065 (2) closed: feeding-order half superseded by B12b.39; seed/walk half = two shipped settings with owners
+PLAN-039 HOLDS OPE FU [registers/editorial_ledger_in.jsonl] ED-IN-0405 (2) (rival_precedence ships draw; two calls) stays needs_jordan: survives all five ladder steps
+PLAN-040 HOLDS SUP FU [wp/valoria_master_workplan_v13.md] PR #661 held-back list (ED-1094): ED-IN-0405 (2), cell VALUES of declare/march/retain, J-03/J-07/J-10, B98 split, one-ba
+PLAN-041 PLAN- SUP FU [wp/valoria_master_workplan_v13.md] Named teller on hearsay (H-271, H-272) has no carrier: now stated as a non-carry
+PLAN-042 GAP OPE PA [es/requirements.yaml] R-05.b whole-table "built out n of n" cannot plausibly reach yes by the named batches; plan P5 "yes" unsupported
+PLAN-043 GAP OPE FU [es/requirements.yaml] R-04.a and R-04.c2 have one carrier (B43.04); branch (d)/STOP or an edit that does not clear leaves both "no"; revoke un
+PLAN-044 GAP OPE PA [wp/valoria_master_workplan_v13_part4.md] R-04.c7 not met by B44.02 on its own figure: only 4 of 20 runs end with `determine` in CUT_A_VERBS
+PLAN-045 GAP OPE PA [wp/valoria_master_workplan_v12_part28.md] R-04.c6 (valley + found/build/work built out): B12c own gate probably reads red; works route needs cells P11 bars
+PLAN-046 GAP OPE RA [wp/valoria_master_workplan_v12_part33_cont.md] R-04.c4 / R-04.c5(ii) / R-07.c: no batch moves them; B19/B20/B22 only read field.won+lost; march formed 11 attempted 0, 
+PLAN-047 GAP OPE FU [wp/valoria_master_workplan_v13_part5.md] R-06.a/R-08.a gate narrower than the claim: corpus_run reads each case p_a first question only; 17 verbs stay uncelled a
+PLAN-048 CONFL OPE RA [es/requirements.yaml] R-06.d reads yes at 0.506 per referent; Part 1 RUN L reads 85% of tops decided by the draw per deliberation: instruments
+PLAN-049 HOLDS OPE FU [es/requirements.yaml] R-03.c and R-09.a stale pins (holds: yes but pin tests red at HEAD) are carried by the first .99 re-pin and B99; P15 des
+PLAN-050 PLAN- KIL FU [wp/valoria_master_workplan_v12_part35_cont.md] S6 runner-up: R-03.c red pin collides with B28 gate requiring test_scene_sequence.py green; no EXPECTED-RED line
+PLAN-051 GAP OPE FU [wp/valoria_master_workplan_v13_part3.md] `succeed` has no response-side carrier: B43.04 candidate list omits it; the heir does not hold the vacancy-granting seat
+PLAN-052 PLAN- OPE FU [wp/valoria_master_workplan_v12_part44.md] Four B98 occasion flips gate on formation (the link Part 1 measured HOLDING): B98.28, B98.14, B98.50, B98.61
+PLAN-053 GAP OPE FU [wp/valoria_master_workplan_v13_part1.md] B47.07 classifies formed-never-attempted verbs but routes an edit only for governance and travel; restore/work/found/sab
+PLAN-054 PLAN- OPE FU [wp/valoria_master_workplan_v12_part30_cont.md] Teller-weighting apparatus (B25.20 tie term, B38.22, B98.16 row 17, B98.47, B98.72) grows on 20 of 9,108 hearsay claims 
+PLAN-055 STALE OPE RA [wp/valoria_master_workplan_v12_part39_cont.md] B31.13 premise "field_provisioning ships off (H-241), line changes nothing" is false for the shipped realm; undeclared M
+PLAN-056 CONFL OPE PA [wp/valoria_master_workplan_v12_part44.md] Grudge polarity (H-337): carrier disputed -- S6/KS-C find 0 plan hits; P3a3 lists B98.16 stance_polarity as its carrier
+PLAN-057 PLAN- NAR FU [wp/valoria_master_workplan_v12_part33.md] Formation churn: argue to an absent hearer refused 536/665 (H-270) and oblige re-formed while in force (101 duty.already
+PLAN-058 STALE OPE RA [wp/valoria_master_workplan_v13_part1.md] H-263 and H-350 hole-register text stale (K1 KEPT small) but absent from B47.01 stale-row list; 0 workplan hits
+PLAN-059 GAP OPE PA [wp/valoria_master_workplan_v12_part33.md] Graded-walls leftover: terrain.py:190 WALLS row for any fort_level > 0 vs field_walls_dr; K1 narrowed, no plan item
+PLAN-060 HOLDS OPE FU [wp/valoria_master_workplan_v13_part2.md] Duel -> regard and dispute closure (H-338/H-577) and yield told: carried by B42.01 (yield told) and B28.07 (challenge co
+PLAN-061 HOLDS OPE FU [wp/valoria_master_workplan_v13.md] K1 conclusions 1-6 carriers after amendment: response side per verb class; regard-or-draw B98 after B44w; vacancies B37.
+PLAN-062 GAP OPE PA [wp/valoria_master_workplan_v13_part3.md] P2 legitimacy (lawful heir over usurper), `revoke`, and G9 court-never-resumes premises missing from S6 premise index; c
+PLAN-063 HOLDS OPE FU [wp/valoria_master_workplan_v13.md] S6 cull table: tension deck, aim/fit/risk, strife strands, Overwhelming row, housing/exposure, season_terms are consiste
+PLAN-064 MISOW OPE PA [wp/valoria_master_workplan_v12_part36_cont.md] Fieldwork-indirection cull dies at B35: B35.17 adds a second tenant to the seam (inquiry_modules.findings."thread.read")
+PLAN-065 HOLDS NAR FU [wp/valoria_master_workplan_v12_part30_cont.md] conviction.py cull dropped: B25.01 deletes the try/except around knots.py:351-381 so the import becomes load-bearing
+PLAN-066 HOLDS OPE RA [wp/valoria_master_workplan_v13.md] All 394 GATE edge lines: the 253 with a CLOSED source name real SHAs that are ancestors of HEAD; 0 unmet, 0 nonexistent 
+PLAN-067 HOLDS OPE RA [wp/valoria_master_workplan_v13.md] 141 open-open edge pairs, 91 implied by a longer path, 50 remain: TRUE 23, TRUE-NARROW 13, MERGE-ORDER 4, UNSUPPORTED 3,
+PLAN-068 PLAN- OPE RA [wp/valoria_master_workplan_v13.md] 13 TRUE-NARROW edges are batch-wide gates where 1-3 items need the source: candidates for item-level STOPS IF (precedent
+PLAN-069 PLAN- OPE RA [wp/valoria_master_workplan_v13.md] 3 UNSUPPORTED edges (B20->B32, B26->B33, B37p->B39) and 4 MERGE-ORDER edges (B43->B28, B43->B35, B25->B32, B26->B23) cit
+PLAN-070 PLAN- NAR RA [wp/valoria_master_workplan_v13.md] Critical-path tail is width 1 for the last ~90 h (B38->B39->B40->B98->B99); B98 alone 42.5 h; B39a split moves B40 besid
+PLAN-071 PLAN- OPE PA [wp/valoria_master_workplan_v12_part2.md] B98 EST 42.5 h applies 0.4 h to every row including 22 BLOCKED and POINTER/READING/RETIRED rows the loop does not run; t
+PLAN-072 HOLDS OPE FU [wp/valoria_master_workplan_v12_part44.md] B98: collapse of 23 no-work BLOCKED/RETIRED/POINTER blocks into one table (T5, p3a2) rejected: blocks carry owner and tr
+PLAN-073 HOLDS OPE FU [wp/valoria_master_workplan_v13.md] `GATE: Batch B43` on B44w (K1-1) and `GATE: Batch B47` on B23/B30/B31 and B43 on B23 rejected: no symbol or read-after-w
+PLAN-074 HOLDS NAR FU [wp/valoria_master_workplan_v12_part44.md] K1-2: B98.07 (stance_scale) follows B44.05 at batch level (B98 GATE B44w) but only "after the attempt": B44.05 can STOP 
+PLAN-075 HOLDS OPE FU [wp/valoria_master_workplan_v12_part37_cont.md] B30 vs B31 unordered and B30.09 premise "neither is in the tree today" is false (fight.py:60-67 already reads the opposi
+PLAN-076 HOLDS SUP RA [wp/valoria_master_workplan_v13.md] Hot files: rosters.yaml (25 batches, 5 contested keys), world_q.py::questions_for (10 editors), verb_table.yaml, hole_re
+PLAN-077 STALE OPE RA [wp/valoria_master_workplan_v13.md] tests/_realm_goldens.py is named in 20 batches but P15 voids re-records until B99; "HASH MOVER, one re-pin" still heads 
+PLAN-078 HOLDS OPE RA [wp/valoria_master_workplan_v13.md] Lane declarations: every one of 33 open batches names exactly one lane and one IN-FLIGHT row in that lane HANDOFF file (
+PLAN-079 HOLDS OPE RA [wp/valoria_master_workplan_v13.md] Startable at hour 0 by gates: B19, B12c, B24a, B42, B47, B45 (B45 and B47 share IN, so 5 by lane rule); lanes with no st
+PLAN-080 PLAN- OPE FU [wp/valoria_master_workplan_v13_part4.md] B44.02 (one roster symbol, serves open R-04.c7) waits behind B25 (22 items) and B26 (18) via B44f gating for batch-shape
+PLAN-081 PLAN- OPE FU [wp/valoria_master_workplan_v13_part4.md] B44.06 (H-429 design) serves no conjunct and no Part 1 premise; may conclude "no further fact"; close H-429 by the ladde
+PLAN-082 PLAN- OPE PA [wp/valoria_master_workplan_v13_part4.md] B47.07 table duplicates B44.04 re-measure for move/migrate (same wrapper, seeds, HEAD 9dd9455b7 median -0.044 vs 8.0)
+PLAN-083 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] T1 triage of B12c, B19, B24a, B41, B11F1, B20, B11F2 (72 BUILD): KEEP 50, LOWER 4, HOLD-DEFER 18, DROP 0; F4 accepted 1 
+PLAN-084 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] T2 triage of B25, B27, B37, B37p, B22, B26 (77 BUILD): KEEP 61, LOWER 4, HOLD-DEFER 10, DROP 1 (B22.20), UNSURE 1 (B27.2
+PLAN-085 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] T3 triage of B32, B28, B21s, B35 (94 BUILD): KEEP 72, LOWER 2, HOLD-DEFER 20; ~700-900 lines "avoided" is ungrounded ana
+PLAN-086 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] T4 triage of B23, B30, B33, B36, B31 (102 BUILD rated): KEEP 56, LOWER 13, HOLD-DEFER 33, DROP 0; ~330 lines for the B33
+PLAN-087 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] T5 triage of B38, B39, B40, B98: B38 KEEP 51/LOWER 4/HOLD 4; B39 22/4/5; B40 20/3/5; B98 71 flips KEEP (DATA rung), 23 b
+PLAN-088 CONFL OPE FU [wp/valoria_master_workplan_v12_part29.md] B41 behaviour-pin family (.05-.10, .14, .99; .06 slice blocks; port_oracle): sources split on defer vs keep; only reader
+PLAN-089 PLAN- OPE FU [wp/valoria_master_workplan_v12_part44_cont3.md] B41/B99/P15 mismatch: defer-pins moved `oracle_pins --build` to B99 but B99 has no such step; test_oracle_pins.py is not
+PLAN-090 DEAD NAR FU [wp/valoria_master_workplan_v12_part34_cont.md] B37p.01-.03 (kin_roles, heir_of, estates_named, World.estates): no symbol reader outside B37p; F4 rejected on a batch GA
+PLAN-091 HOLDS OPE FU [wp/valoria_master_workplan_v12_part34.md] B32 form kit (.01-.05, .08-.10; dignities .12/.13) has real readers (B39.24-.26, B33.19/.23/.35/.42/.48/.49, B40.02/.03/
+PLAN-092 DEAD NAR FU [wp/valoria_master_workplan_v12_part34.md] B32.27-.31 (list/lot/audit/warrant/eligibility): .27 and .31 have readers (B33.18/.19, B40.12); .28-.30 live or die with
+PLAN-093 HOLDS OPE PA [wp/valoria_master_workplan_v12_part34.md] B32.20 conclave/quorum_share/matter.undetermined: T3 LOWER to generic election row rejected (symbols named in p31, p38c,
+PLAN-094 HOLDS OPE FU [wp/valoria_master_workplan_v12_part38.md] B33 23-row HOLD set: position level CONFIRMED-REJECT where a reader is named (B40.29/.13/.24/.04/.02/.03, B98.68); clust
+PLAN-095 DEAD OPE FU [wp/valoria_master_workplan_v12_part38_cont.md] B33 cluster {B33.28, B33.38} + B98.68 settings (85-87) has only the B98.68 flip as reader; leaf rows B33.14, .27, .49 an
+PLAN-096 STALE OPE FU [wp/valoria_master_workplan_v12_part43.md] B40.29 DEPENDS ON lists B33.41 and B33.42 but its scenario text (building seat, list seat, council rows, bonds) uses nei
+PLAN-097 HOLDS OPE FU [wp/valoria_master_workplan_v12_part39.md] B36.13-.15 (overlaps, story count, switches): readers are B38 gate (storybar --overlaps), B38.71, B40 (--pin-rolls); `--
+PLAN-098 DEAD OPE FU [wp/valoria_master_workplan_v12_part33.md] B22.02/.04/.05 recuperation cluster: structure and last_field have readers (B22.14/.18/.22, B98.54); the keyed-draw bodi
+PLAN-099 HOLDS OPE PA [wp/valoria_master_workplan_v12_part33.md] B22.17 training_endowment (~60-70 lines, authored [ASSUMPTION] table): no dial setter, no B98 row; plan lines p33c:234 a
+PLAN-100 DEAD NAR FU [wp/valoria_master_workplan_v12_part41.md] B38.71 cascade census: fork_lift, CASCADES, --cascade, C7 and the L15 reading have no reader; the entrenched arm and C8 
+PLAN-101 MISOW OPE FU [wp/valoria_master_workplan_v12_part42.md] B39.15 builds a second card owner (world_cards.yaml, data/world_cards.py, tension family) beside data/tensions.py "THE T
+PLAN-102 DEAD OPE FU [wp/valoria_master_workplan_v12_part42.md] B39.15 variety.py + test_variety_of_one_world_twice have no reader except B98.82, which STOPS by its own text (pools hol
+PLAN-103 HOLDS OPE FU [wp/valoria_master_workplan_v12_part42.md] B39.10 (prologue, cache, history page) and B39.17 (c)(d) `generated_case`: CONFIRMED-REJECT; readers are B98.81/.83; T5 
+PLAN-104 MISOW OPE FU [wp/valoria_master_workplan_v12_part43.md] B40.02 new harness/institution.py (second season-loop runner + CLI + three arm options) beside governance_spine.digest/p
+PLAN-105 HOLDS OPE PA [wp/valoria_master_workplan_v12_part28.md] B12c.16 (price_of) and B12c.25 (craft verb): deferral rejected because B24a.02 design names both as landed; B12c.25 UNAN
+PLAN-106 DEAD OPE PA [wp/valoria_master_workplan_v13.md] Entry candidates (V13 §2.4) with an observed lower rung but unverified yield: B12c.04 step 4, .15; B20.15-.17, .19; B24a
+PLAN-107 HOLDS OPE PA [wp/valoria_master_workplan_v13.md] Rejected lowerings with a named reader: B20.05/.06 (B20.11 reads FieldOutcome.report), B20.12 (CLI is read), B24a.08 (ow
+PLAN-108 DEAD OPE PA [wp/valoria_master_workplan_v12_part39_cont.md] B31 LOWER set and B23 LOWER set (merge flips into parents, fold test-only positions): .05+.17, .09, .13, .17-.19; B23.05
+PLAN-109 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] Saliency S1 (B12c, B19, B24a, B41, B11F1, B20, B11F2; 114 rows): SALIENT 27, weak 10, MAINT 59, UNANCHORED 8, UNANCHORED
+PLAN-110 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] Saliency S2 (B25, B27, B37, B37p, B22, B26; 134 rows): SALIENT 54 (34 reach PARTIAL/NO), MAINT 62, UNANCHORED 18; KS-A c
+PLAN-111 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] Saliency S3 (B32, B28, B21s, B35; 104 rows): SALIENT 34, MAINT 46, UNANCHORED 21; 55 reach NO; KS-A moved B32.19 -> UNAN
+PLAN-112 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] Saliency S4 (B23, B30, B33, B36, B31; 122 rows): SALIENT 20, MAINT 59, UNANCHORED 42, HELD 1; reach YES 5, PARTIAL 23, N
+PLAN-113 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] Saliency S5 (B38, B39(+a), B40, B98, B99, B42-B47; 274 ids): SALIENT 80, MAINT 181, UNANCHORED 13; KS-B: 8-10 of B40 23 
+PLAN-114 HOLDS OPE PA [wp/valoria_master_workplan_v12_part2.md] Saliency S6 premise index: confirmed rows list; about 80% of cited lines hold; index omits ~40 carrier mappings and 3 pr
+PLAN-115 CONFL OPE PA [wp/valoria_master_workplan_v12_part2.md] Saliency tallies of s1, s4, s5 use incompatible conventions: whether a position must touch the "broken half" and whether
+PLAN-116 GAP OPE FU [wp/valoria_master_workplan_v13.md] KS-A observation: v13.md:17 carries Jordan "v11 items survive if nothing supersedes them"; no agonist weighed it as an a
+PLAN-117 CONFL OPE RA [es/requirements.yaml] Already-met grounds: s2/s3 call examine/train/surveil/thread_read/oblige/open_case "BUILT OUT at HEAD" from a 4-season s
+PLAN-118 STALE OPE RA [wp/valoria_master_workplan_v12_part2.md] False or misnamed ruling anchors in saliency rows (~22): ED-MB-0102 (B19.73-.75, B30.01; absent from every ledger, real 
+PLAN-119 DEAD NAR FU [wp/valoria_master_workplan_v12_part40.md] s5 F2: creed-stack score route dark -- confliction_weight ships 0 and no B98 row flips it; narrowed: faith rows stay liv
+PLAN-120 PLAN- KIL PA [wp/valoria_master_workplan_v12_part43.md] s5 F7 "B40 touches the no-player half in no position" is overbroad: B40.12-.25 are behaviour movers on the realm, not on
+PLAN-121 PLAN- OPE PA [wp/valoria_master_workplan_v12_part2.md] UNANCHORED (no premise break, open conjunct, ruling or Layer-1 row): B12c.09, .25; B24a.02, .07; B11F1.06; B20.15-.17 (+
+PLAN-122 PLAN- OPE PA [wp/valoria_master_workplan_v12_part2.md] UNANCHORED in s2 (18): B25.08/.12/.18, B22.10 pointers; B27.14/.19/.20/.22, B26.16 design-first; B25.11, B27.13/.26/.27,
+PLAN-123 MISOW OPE FU [wp/valoria_master_workplan_v12_part32.md] B37.16 and B32.16 both set NPC-021 home to b_s_036_cathedral (duplicate edit in two batches)
+PLAN-124 PLAN- OPE PA [wp/valoria_master_workplan_v12_part2.md] UNANCHORED in s3 (21): B32 (16: kit .01-.05,.09-.13,.15-.17,.28-.30,.19), B28.32/.33, B35.16/.20/.24; F4 rejects deferra
+PLAN-125 PLAN- OPE PA [wp/valoria_master_workplan_v12_part38.md] UNANCHORED in s4 (42): B33 (29), B36 (7), B31 (5), B23.15; each cites no ruling stating what it builds and none repairs 
+PLAN-126 PLAN- OPE PA [wp/valoria_master_workplan_v12_part37.md] B23.15 is a POINTER whose own UNDECIDED (2) says E3 has no target; plan counts it as an open position
+PLAN-127 HOLDS OPE FU [wp/valoria_master_workplan_v13.md] F3 producer fixes overturned and kept overturned: delete 7 DESIGN-FIRST rows; B12c->B25 merge-order only; B43 gate on B2
+PLAN-128 PLAN- OPE PA [wp/valoria_master_workplan_v12_part32_cont.md] IN-lane order of B11F2 vs B21s is not fixed while B11F2.10 trigger needs B21s closed
+PLAN-129 PLAN- OPE PA [wp/valoria_master_workplan_v12_part33.md] B22.05 adds world_q.army_strength, a name B19.68 gate 5 greps to nothing in engine/season and S-12 retires ("fighting po
+PLAN-130 STALE OPE PA [wp/valoria_master_workplan_v12_part26.md] B19.16, .27, .52, .65 and 20 other HELD/POINTER/READING rows carry no work but sit in position tables the batch counts
+PLAN-131 PLAN- OPE PA [wp/valoria_master_workplan_v12_part27_cont.md] B19.67 extends permanent instrument tests/sim/gauge_mb.py (1480 lines) with rows used by one calibration run; CLAUDE.md 
+PLAN-132 PLAN- OPE PA [wp/valoria_master_workplan_v12_part30_cont.md] B25.01 adds test_the_oracle_raises_on_a_failed_lateral_import (monkeypatches an import; observes no game state) beside t
+PLAN-133 PLAN- KIL FU [tools/export_game_constants.py] K2-N1: cut of systems/overview (~110 lines) is not free: SEASONS_PER_YEAR exports through sim_params.json to the Godot c
+PLAN-134 HOLDS OPE FU [engine/reference/degree-sweep/__init__.py] K2-N2: engine/reference/degree-sweep is not a clean cut: 8 proposals scripts path-seam into it; kept under the ED-IN-023
+PLAN-135 HOLDS OPE FU [es/harness/register.py] B99 gate names test_check_requirements and test_register_reading "at the plan text" but derives the set by grep -rl; the
+PLAN-136 HOLDS OPE RA [wp/valoria_master_workplan_v12_part2_cont3.md] p3a3 gap-fold: plan carries hole rows by setting/verb/design-doc key, not by id (0 of 359 ids cited); no 359 pointers sh
+PLAN-137 STALE OPE RA [wp/valoria_master_workplan_v13.md] v13 §9 "~70 SUPERSEDED rows" is not reproducible: SUPERSEDED token finds 5 rows; 67 rows have a cite starting CLOSED/DIS
+PLAN-138 HOLDS OPE PA [es/hole_register.yaml] 24 fold_* Fixtures rows (H-915..H-938): 14 have no read site by name; readers are B27.28 and B33.51
+PLAN-139 HOLDS OPE FU [wp/valoria_master_workplan_v13.md] v13 §6/§7 checks with new evidence: J-09 arrest governing attrs and J-SC-2 proceeding.py:554,:640 behaviour hold; J-03/J
+PLAN-140 HOLDS OPE FU [wp/valoria_master_workplan_v13_part3.md] Every v13 position (B42, B43, B44f, B44w, B45, B47) cites symbols that exist at the cited owners; B43.01/.03 are genuine
+PLAN-141 HOLDS OPE RA [wp/valoria_master_workplan_v12_part2.md] p3a1 cross-batch checks: none of ~140 symbols the plan says it will create already exists; every EXISTS-IN-TREE token re
+PLAN-142 HOLDS OPE FU [wp/valoria_master_workplan_v13_part1.md] Plan does not mandate a standing funnel instrument: B47.07 is a reading with no commit; B40.02 and B38.68 attempts reade
+PLAN-143 PLAN- OPE PA [wp/valoria_master_workplan_v12_part38_cont.md] B33.31 builds three seats VACANT and B23.04 adds a verb row while the loop executes confer/succeed 0 times; each new ver
+PLAN-144 GAP OPE PA [wp/valoria_master_workplan_v12_part36.md] B35.10 pool-range mismatch is unmeasured: oracle integer pool and Ob 1-8 ship unchanged beside continuous season pools; 
+PLAN-145 MISOW OPE FU [wp/valoria_master_workplan_v12_part33_cont.md] B26.15 steps 4-5 add a sixth witness channel against the five channels of architecture/meta/04_CODE_ARCHITECTURE.md:826-
+PLAN-146 PLAN- OPE RA [wp/valoria_master_workplan_v12_part35.md] B28.13 is labelled MOVER "at sitting_exchanges above 0 only" but the shipped value is 1: it moves the realm wherever a c
+PLAN-147 HOLDS OPE RA [wp/valoria_master_workplan_v12_part39.md] R-04.c1 chain: B36.03/.04/.06 are the only live-observable conjunct anchor in B23/B30/B33/B36/B31; chronicle lines name 
+PLAN-148 PLAN- OPE PA [wp/valoria_master_workplan_v12_part2.md] NERS attributions in saliency rows: of 20 checked 15 hold; E named as the break for B12c.01, B12c.11, B19.73, B41.04, B2
+PLAN-149 STALE OPE RA [wp/valoria_master_workplan_v12_part37_cont.md] B30.01 anchor ED-MB-0102 does not resolve in any ledger yet (B19.72 creates it); B19.73-.75 and B30.01 anchor to HANDOFF
+PLAN-150 STALE OPE FU [wp/valoria_master_workplan_v12_part30_cont.md] B25.02 code half is already in the tree: the opening_set edit for relation:with subjects landed as B11.69 (options.py:40
+SEAMS-001 GAP OPE RA [es/decision/choose.py] The scale ladder is wired one way: 15 premise-required companion cells are unreached, missing or instrument-only <<CHOOSER-001,CHOOSER-030,ECONOMY-032,GOVERN-010,GOVERN-019,GOVERN-031,HYGIENE-026,SEAMS-006,WAR-016,WAR-028,WAR-029,WAR-066>>
+SEAMS-002 UNREA OPE RA [references/module_contracts.yaml] Eight composition roles are never entered in a realm season because the verb that reaches each is never chosen <<HYGIENE-026,SEAMS-003,WAR-030>>
+SEAMS-003 UNREA OPE RA [es/data/fixtures.py] Four composition roles are never entered because a shipped-off dial gates them: p_carried, terrain_type_at, mark, army <<CHOOSER-026,WAR-028,WAR-029>>
+SEAMS-004 MISOW OPE FU [es/boot/realm.py] Three game functions live only in instruments: NPC armies, NPC hearing deciders and the realm-mood reading <<CHOOSER-026,GOVERN-025,WAR-030>>
+SEAMS-005 DEFEC OPE FU [es/state/world.py] A closure-path write skips the no-op check that 04 §C.2 puts on every write
+SEAMS-006 GAP NAR RA [es/loop/resolve.py] A proceeding's verdict writes no standing, legitimacy, strife or regard: the 23 fold_* coefficients have no reader <<GOVERN-023,HYGIENE-040,SEAMS-010>>
+SEAMS-007 MISOW OPE RA [tools/export_game_constants.py] The year's length has two owners: the seasons_of_year roster (live) and the port's SEASONS_PER_YEAR via a dead module <<HYGIENE-007,PLAN-133>>
+SEAMS-008 MISOW OPE PA [es/trace_log.py] gaps.py and trace_log.py sit at the package root and are named by no 04 §A.2 row <<HYGIENE-056>>
+SEAMS-009 DEAD OPE FU [architecture/meta/04_CODE_ARCHITECTURE.md] 04 §A.2 names ConveningCondition as calendar state; the code has no such carrier and the matrix row names an unused key <<GOVERN-031,HYGIENE-046,HYGIENE-059>>
+SEAMS-010 DEFEC OPE RA [es/loop/witness.py] standing_of has no production input: every person's standing gap is the maximum, so standing.band_crossed can never fire <<CHOOSER-028,EPISTEMIC-016,SEAMS-011>>
+SEAMS-011 CONFL OPE FU [es/loop/deliberate.py] Callers of standing_of: trace audit says one (MATTER); O2 and the code show two (MATTER and deliberate.sense) <<CHOOSER-028,HYGIENE-048>>
+SEAMS-012 DEFEC NAR FU [es/loop/resolve.py] The shipped crisis arm writes Person.conviction and emits nothing, though its matrix row declares conviction.moved <<EPISTEMIC-013>>
+SEAMS-013 MISOW OPE FU [es/loop/resolve.py] A gated scar write rides under the Person.conviction row and the Site.condition accumulator write emits no kind
+SEAMS-014 DEFEC KIL RA [es/loop/resolve.py] scar.taken/healed are log-only and unread, so the moral layer is never witnessed (framed as a scariest asymmetry) <<COMBAT-062,EPISTEMIC-014>>
+SEAMS-015 DEFEC OPE FU [es/loop/census.py] person.individuated is logged at CENSUS after the last WITNESS and read by nothing: nobody witnesses an individuation <<GOVERN-010>>
+SEAMS-016 DEAD OPE FU [es/verb_table.yaml] bond.formed is emitted only by the verb `tie / knot`, which is outside resolvable_verbs(): its whole chain is dead <<COMBAT-058>>
+SEAMS-017 DEFEC NAR FU [es/queries/person_q.py] finding.none is in PAIRED_KINDS yet never deposited as a claim: a derived-roster membership, not a starved reader
+SEAMS-018 DEAD OPE FU [es/state/carriers.py] Six carrier fields are written and read only by harness or chronicle: Rung.yield, Date.fired and four more <<HYGIENE-064,SEAMS-025>>
+SEAMS-019 DEAD OPE RA [es/boot/realm.py] Office.upkeep and Office.binds are read but never authored: all 34 seats hold the default, so other branches cannot fire <<HYGIENE-064>>
+SEAMS-020 DEAD OPE RA [es/state/carriers.py] Act.stratum, Act.contests, Act.changes and Act.reads are read but never set by any game construction: dead branches <<HYGIENE-064>>
+SEAMS-021 MISOW OPE RA [es/write_matrix.yaml] Write-matrix drift: row Person.claim_ledger names no field (it is Person.ledger); Proposition.* has no carrier field <<HYGIENE-045>>
+SEAMS-022 DEAD OPE FU [es/data/verbs.py] About 123 of 241 event kinds are deposited into ledgers but named by no runtime reader (126 by the trace, 3 corrected) <<HYGIENE-059>>
+SEAMS-023 DEAD OPE PA [es/seam/wrappers/sigma.py] 20 claim predicates are deposited and named by no runtime reader: sitting:*, field:*, blows_landed, fight_rounds <<EPISTEMIC-018,SEAMS-006,SEAMS-026,SOCIAL-013>>
+SEAMS-024 STALE OPE FU [/tmp/claude-0/s/820534643000/scratchpad/trace/build_edges.py] The trace's edge tables rate 17 edges LIVE that are not live, and its 'scariest' list ranks stated designs as defects
+SEAMS-025 DEFEC KIL FU [/tmp/claude-0/s/820534643000/scratchpad/trace/lib.py] PersonInterior.manner_offset and Said.confidence were flagged written-never-read; both are read at runtime
+SEAMS-026 GAP OPE PA [es/state/gate.py] Five run-observed claim families (hold, present_at, purview, room, contain.path) have no verdict; hold is never read
+SEAMS-027 DEAD OPE FU [es/write_matrix.yaml] Four kinds are declared only in the write matrix, with no emitter or reader: record.staged, tenure.graded and two more <<HYGIENE-045,HYGIENE-046,HYGIENE-059,SEAMS-009>>
+SEAMS-028 UNREA OPE RA [es/loop/matter.py] The scarcity -> shortfall claim -> decision chain (E0013-E0018) is live by code; no realm run in the trace exercises it <<ECONOMY-059,ECONOMY-062>>
+SEAMS-029 MISOW NAR FU [es/seam/wrappers/mass_battle.py] Battle losses shrink the next field for army-Record sides (body), not headcount sides; spot check 9 was wrong <<WAR-016,WAR-028>>
+SEAMS-030 GAP OPE FU [es/queries/world_q.py] endings_near and endings_reached are read only by the season report and instruments: no NPC reacts to a near ending <<GOVERN-059>>
+SEAMS-031 HOLDS OPE RA [-] HOLDS: the write gate is the one path, the driver mints tokens in 04 §C.1 order, the matrix has no read/write asymmetry <<HYGIENE-045,HYGIENE-056,SEAMS-005>>
+SEAMS-032 HOLDS OPE RA [-] HOLDS: the four seam providers write only through the gate and 10 of 26 composition roles run in one realm season <<HYGIENE-056,SEAMS-002,WAR-016,WAR-034>>
+SEAMS-033 HOLDS OPE FU [-] HOLDS: log-only kinds are by design (claim.deposited, scar.*, standing.band_crossed); the 37 ungated writes are scratch <<SEAMS-010>>
+SEAMS-034 HOLDS OPE RA [-] HOLDS: the fold-and-edge trace rebuilds identically, 19 hand-checked rows agree with source, the re-run changed nothing <<SEAMS-024>>
+SEAMS-035 HOLDS OPE RA [-] HOLDS: 211 of 213 rosters have a code reference, 11 of 12 exports have runtime readers; unread Fixtures are branch-gated <<HYGIENE-043>>
+SOCIAL-001 HOLDS OPE RA [-] HOLDS: the one social roll (social_contest.roll) is monotone in rank, swap-symmetric and resolves every single-roll act
+SOCIAL-002 UNREA OPE RA [es/seam/wrappers/sigma.py] Every advantage source of the social roll is zero: 0 of 307 resolutions (0 of 224 roll-path) carried any level
+SOCIAL-003 DEFEC OPE RA [es/seam/wrappers/sigma.py] 11 of 15 obstacle terms are zero in every one of 307 social resolutions
+SOCIAL-004 HOLDS OPE FU [-] HOLDS: believed odds (social_contest.obstacle) are consumed by the chooser through odds_weight, with a weak effect <<CHOOSER-004,CHOOSER-022>>
+SOCIAL-005 UNREA OPE RA [es/seam/wrappers/sigma.py] The proof_levels role is unreached: exhibits are non-empty only on a filed case file, which no computed single roll has
+SOCIAL-006 HOLDS OPE RA [-] HOLDS: the proceeding works for conversation and rally (argue, tell, lie); shipped settings are live
+SOCIAL-007 UNREA OPE RA [es/seam/wrappers/sigma.py] The proceeding's hearing half is never reached: speak, determine, interrogate resolve 0 times, open_case once <<GOVERN-031,GOVERN-032>>
+SOCIAL-008 DEFEC OPE RA [es/decision/options.py] speak forms on dockets that are not live: all 34 attempts are speech.unheard, and the telling_hearers flip keeps it so
+SOCIAL-009 ARBIT OPE FU [es/seam/wrappers/sigma.py] The proceeding's era, regime and strife are constants (plain/crown/peace): war and famine try and argue as peace does
+SOCIAL-010 DEAD OPE FU [es/arrangements.yaml] arrangements.yaml context rows are read by nothing but one row each: 2 eras, 2 regimes and 3 strife rows are dead data <<SOCIAL-009>>
+SOCIAL-011 DEFEC NAR RA [es/seam/wrappers/sigma.py] bears = {} zeroes how a matter bears on each listener's wants and holds: a want-framed speech lands 0.4 for either side
+SOCIAL-012 DEFEC OPE FU [es/loop/effects_information.py] _argued's topic is read by nobody: a won argument moves ALL the hearer's held pursuits whatever was argued <<SOCIAL-011>>
+SOCIAL-013 DEFEC OPE GR [es/queries/person_q.py] A sitting's 13 witnessed claim kinds (hypocrite, contumacy, rigged, overruled, leans ...) have no reader of their values
+SOCIAL-014 UNREA OPE RA [es/data/fixtures.py] npc_decider_roles ships empty; switched on, NPCs concede by lot because no hearing_move/argument_ground cells exist
+SOCIAL-015 MISOW OPE FU [es/seam/wrappers/sigma.py] Four host names (start_step, presume_step, strain_fade, recuse_at) ride in PROCEEDING_SETTINGS unread by the module
+SOCIAL-016 UNREA OPE RA [es/data/fixtures.py] fault_step ships None and the realm's rites list no fault: a fault costs nothing and none can be recorded
+SOCIAL-017 DEFEC OPE RA [es/verb_table.yaml] Partial argument.won moves nothing and argument.lost writes nothing: a 'won' label with no effect, a loss with no cost
+SOCIAL-018 ARBIT OPE RA [es/decision/choose.py] A won argument does not change what the hearer does: 3 of 8 moved hearers changed course vs 24 of 74 bystanders <<CHOOSER-002,CHOOSER-004>>
+SOCIAL-019 DEFEC OPE CL [es/queries/world_q.py] A won argument writes no commit or vote, so talk cannot change a vote (declared_votes_by_member reads live commits) <<SOCIAL-018>>
+SOCIAL-020 DEFEC OPE CL [es/epistemic.py] An argument's pursuit.moved reaches persons who were not in the room (H-333)
+SOCIAL-021 DEAD OPE FU [es/rosters.yaml] The 'a holding' prize row has no verb that contests it
+SOCIAL-022 DEAD OPE FU [es/verb_table.yaml] lie's proceeds cells move: argue and item: false are read by no caller
+SOCIAL-023 HOLDS OPE RA [-] HOLDS as built: covenant is the realm's commonest seat act and has no draw (contest owed)
+SOCIAL-024 STALE OPE FU [es/seam/wrappers/sigma.py] The sigma.resolve docstring says fed_by is read by no caller yet; loop/resolve.py reads it
+SOCIAL-025 HOLDS OPE RA [-] HOLDS: the inquiry roll is the social contest's roll on the one ladder; bands order Failure < Partial < Success <<SOCIAL-033>>
+SOCIAL-026 ARBIT OPE PA [es/queries/world_q.py] Investigation is aimed at nothing: 82 graded inquiries in two seasons uncovered 1 trail item against 12 covert deeds
+SOCIAL-027 UNREA OPE FU [es/data/fixtures.py] notice_arm ships off, so the main source of leads (a bystander noticing a deed) is dark
+SOCIAL-028 MISOW NAR FU [modules/fieldwork/find.py] The fieldwork module, wrapper, find_trail and inquiry_modules row are a 34-line lookup with one caller; cull NARROWED <<PLAN-064>>
+SOCIAL-029 MISOW OPE FU [modules/fieldwork/find.py] The band -> shown-terms rule (finding_terms) is applied at three sites: module (trails), witness (conclusions, looks)
+SOCIAL-030 MISOW OPE FU [architecture/meta/04_CODE_ARCHITECTURE.md] Three recorded Layer-1 deviations of the fieldwork seam (Findings not Margin, driver store, pair return) stay unmade
+SOCIAL-031 DEAD OPE RA [es/verb_table.yaml] interview emits an ungraded finding.made that can never find: every interview is logged as a finding
+SOCIAL-032 DEFEC KIL RA [es/rosters.yaml] Overwhelming == Success in finding_terms: the top degree of an inquiry learns nothing more
+SOCIAL-033 UNREA OPE PA [es/decision/questions.py] A found lead raises its question for one window only and the chain finding -> exhibit -> accusation is unreached <<PLAN-044,SOCIAL-026>>
+SOCIAL-034 STALE OPE FU [es/epistemic.py] epistemic.trail_of's docstring says the one covert kind today is record.forged; the roster has six
+SOCIAL-035 HOLDS OPE RA [-] HOLDS: arrest opens one detain edge on the issuing seat; custody suspends the prisoner's seats and blocks travel
+SOCIAL-036 STALE OPE RA [es/hole_register.yaml] H-293's text that a held man rules from his cell is stale for seat acts: custody suspends them (B21.11)
+SOCIAL-037 HOLDS OPE RA [-] HOLDS: capture under a yield makes one detain to the issuing seat, no death; non-dispatch, unreachable, no-yield refuse
+SOCIAL-038 DEFEC OPE PA [es/decision/options.py] capture's crime context offers capture on a Detainee that _eff_capture then declines (restrained early return)
+SOCIAL-039 UNREA OPE RA [es/decision/choose.py] No prisoner is supplied: arrest formed 2 attempted 0, capture formed 0; a warrant to the executor is valued by no term <<COMBAT-039,GOVERN-050,WAR-064>>
+SOCIAL-040 DEFEC OPE RA [es/decision/options.py] A held man is still offered convene and pardon with via=None: scenes are spent on certain refusals
+SOCIAL-041 HOLDS OPE RA [-] HOLDS: pardon by the issuing seat's bench frees a held man and ends a ban; wrong seats and release refuse <<CHOOSER-013,GOVERN-032>>
+SOCIAL-042 HOLDS OPE RA [-] HOLDS: a detain or ban has no term and pardon is the one exit: deliberate
+SOCIAL-043 UNREA OPE RA [es/loop/predicates.py] interrogate has no prisoner to question: formed 0 and FIRES 0; hand-built it forms and executes at every band <<SOCIAL-039>>
+SOCIAL-044 DEFEC OPE RA [es/loop/effects_information.py] A confession changes no verdict: 18 of 30 determined with none, after Success and after Overwhelming alike
+SOCIAL-045 DEFEC OPE RA [es/loop/predicates.py] H-313 reconfirmed: any seat that can determine may interrogate another seat's prisoner <<PLAN-122>>
+SOCIAL-046 PLAN- OPE FU [wp/valoria_master_workplan_v12_part30_cont.md] B25.10's 'interrogate built out' cannot be met by a seeded run: it needs a prisoner and its own gate plants a detain
+SOCIAL-047 DEFEC OPE RA [es/queries/world_q.py] open_case forms on the actor himself (class stamped on the first question only): a witness-judge is offered himself <<GOVERN-032>>
+SOCIAL-048 DEFEC OPE RA [es/queries/world_q.py] FIRST BREAK of crime-to-justice: knowing of a crime makes a case on the doer rarer (3/6 vs 5/6); witnesses duel (18/18) <<SOCIAL-047,SOCIAL-049>>
+SOCIAL-049 DEFEC OPE RA [es/verb_table.yaml] Suspicion makes investigating or accusing a suspect LESS likely: reconstruct, surveil, interview, open_case drop <<CHOOSER-039,CHOOSER-040>>
+SOCIAL-050 GAP OPE RA [es/decision/options.py] A witness without a seat cannot bring a charge: no accuse act, and a petition about the doer is addressed to the doer <<GOVERN-011>>
+SOCIAL-051 ARBIT OPE FU [es/verb_table.yaml] open_case needs only purview: a case rests on a seat, not on an accusation, a witness or a petition
+SOCIAL-052 DEFEC OPE RA [es/decision/options.py] Judges form determine on men nobody docketed and the fold refuses it
+SOCIAL-053 DEFEC OPE RA [es/loop/effects_information.py] The verdict ignores whether he did it: forger determined 33 of 60, equal to the clerk with no crime; innocent copyist 41
+SOCIAL-054 DEFEC OPE RA [es/loop/effects_information.py] No acquittal: a Failure leaves the man docketed; Partial, Success and Overwhelming bind identically but for a label
+SOCIAL-055 ARBIT OPE RA [es/loop/effects_information.py] open_case derives no arrangement: every computed verdict is one oblige, four seasons' service for forgery or killing
+SOCIAL-056 HOLDS OPE RA [-] HOLDS: a seeded verdict opens its restraint (trial detains, tribunal bans); destroying the case file weakens the case <<GOVERN-060>>
+SOCIAL-057 CONFL OPE RA [es/loop/effects_governance.py] pardon cannot lift a computed sentence: the imposed oblige is outside its domain, recorded as ruled in code (D-5, A-37)
+SOCIAL-058 DEFEC OPE RA [es/queries/person_q.py] The convicted regards his judge MORE after conviction (+0.1125 -> +0.2575), guilty or innocent: no injury is written <<SOCIAL-053>>
+SOCIAL-059 DEFEC OPE RA [es/epistemic.py] The community remembers THAT the judge ruled, not WHOM: no witness's ledger names the convict
+SOCIAL-060 UNREA OPE RA [es/queries/person_q.py] No accuser exists in computed play, so the accuser's memory of the outcome is unreachable; the judge is unmoved <<SOCIAL-050>>
+SOCIAL-061 DEFEC OPE RA [es/loop/resolve.py] The log cannot tell the crime-to-verdict story: case.opened and matter.determined cite only their own act
+SOCIAL-062 HOLDS OPE RA [-] HOLDS: forgery, killing, breach execute as covert deeds; co-present witnesses hold them firsthand, the doer as subject
+SOCIAL-063 GAP OPE GR [es/verb_table.yaml] Theft has no verb: seize is a seat's act (remit:issue) and grep for steal/theft finds nothing
+SOCIAL-064 GAP OPE GR [es/verb_table.yaml] Ransom, captive exchange and amnesty have no owner: exchange is a rung-to-rung stores trade; only pardon frees a captive
+SOCIAL-065 GAP OPE RA [es/rosters.yaml] Four of five punishing verbs (arrest, capture, pardon, interrogate) are uncelled: a witnessed arrest moves no regard <<PLAN-047>>
+SOCIAL-066 HOLDS OPE RA [-] HOLDS at EXECUTES: forgive removes the actor's negative stance rows and keeps the positive; with nothing held it refuses <<CHOOSER-014,COMBAT-025>>
+SOCIAL-067 STALE OPE FU [wp/valoria_master_workplan_v12_part30_cont.md] Carrier claims in g1/c_justice/o3 are stale for five justice defects: B27.09, B32.24, B32.25, B25.10, B25.14 carry them <<CHOOSER-012>>
+SOCIAL-068 HOLDS OPE RA [-] HOLDS: open_case then determine executes at pinned bands; non-magistrate, empty docket and seat without determine refuse <<SOCIAL-048>>
+SOCIAL-069 DEFEC OPE RA [es/queries/world_q.py] A docketed accused is no occasion for the bench to seize him: no warrant (issue) or arrest naming him is offered
+SOCIAL-070 DEFEC OPE RA [es/loop/predicates.py] A case-borne charge cannot be interrogated: interrogate reads a docketed petition and open_case's item carries none
+SWITCHES-001 UNREA OPE RA [es/data/fixtures.py] regard_unit [SWITCH-ON stance]: the one dial that moves the choice off the draw; learned regard 9-65x below stored <<CHOOSER-004,CHOOSER-037>>
+SWITCHES-002 UNREA OPE RA [es/data/fixtures.py] stance_clamp [SWITCH-ON True]: hash EQUAL, no shipped row stacks regard past the 25 bound
+SWITCHES-003 UNREA OPE RA [es/data/fixtures.py] scar_season_cap element, scar_lean_floor 0.2, scar_vindication on [SWITCH-ON]: scars bounded and heal; 82/86 still hit 2 <<EPISTEMIC-012>>
+SWITCHES-004 UNREA OPE RA [es/data/fixtures.py] scar_weight_shift 0.5 [SWITCH-ON-AFTER a scar bound]: moves 82/86 persons together at count 2 by season 2
+SWITCHES-005 UNREA OPE RA [es/data/fixtures.py] refusal_axis + scruple_temperature 0.2 [SWITCH-ON-AFTER BA1 cells]: at shipped cells it bans lie/forge for nearly all <<CHOOSER-023>>
+SWITCHES-006 UNREA OPE RA [es/data/fixtures.py] rank_step 0.25 [SWITCH-ON]: prices acts on/for a person above your rank; listed in 63 of 6,847 obstacle compositions
+SWITCHES-007 UNREA OPE RA [es/data/fixtures.py] cross_chain_step 1.0 and faction_power_step 1.0 [SWITCH-ON-AFTER stakes term]: price acts the chooser never attempts <<CHOOSER-001,CHOOSER-056>>
+SWITCHES-008 UNREA OPE RA [es/data/fixtures.py] temper_gain -0.5 [SWITCH-ON]: a focused man strays less; the sign is negative, B98.13 plans a positive value that raises <<CHOOSER-027>>
+SWITCHES-009 UNREA OPE RA [es/data/fixtures.py] confliction_weight 0.2 [SWITCH-ON]: religious strain damps the pursuit pull for persons holding an incompatible pair <<CHOOSER-025>>
+SWITCHES-010 UNREA OPE RA [es/data/fixtures.py] intent_disclosure 0.5 [SWITCH-ON]: a teller may tell an act he has chosen before doing it; no B98 position exists for it <<CHOOSER-024>>
+SWITCHES-011 UNREA OPE RA [es/data/fixtures.py] connection_chance 0.6 [SWITCH-ON]: content only, nothing decides on the 'why' a witness attaches
+SWITCHES-012 UNREA OPE RA [es/data/fixtures.py] competence_gain 0.5 [SWITCH-ON-AFTER CR-83's separator]: scales confidence by attunement whatever the truth
+SWITCHES-013 UNREA OPE RA [es/data/fixtures.py] sworn_bond 0.5 [SWITCH-ON, inert until a killing]: a judge sworn to the victim's seat regards the killer worse
+SWITCHES-014 UNREA OPE RA [es/data/fixtures.py] rival_gain 0.5 [SWITCH-ON, inert until rumour has named mouths]: a rival's report is discounted <<CHOOSER-040,EPISTEMIC-001>>
+SWITCHES-015 UNREA OPE RA [es/data/fixtures.py] risk_gain 0.5 [SWITCH-ON]: an act that may cost the body weighs less; the season's one duel is declined <<CHOOSER-019>>
+SWITCHES-016 DEAD OPE RA [es/data/fixtures.py] nerve_gain -0.25 [DEAD]: no reader exists, judgement_rows(CHOICE_EXPOSURE) is empty <<CHOOSER-027>>
+SWITCHES-017 UNREA OPE RA [es/data/fixtures.py] aim_gain 1.0 [SWITCH-ON-AFTER stakes term]: fires on 12 candidates, decides none; needs a need question and a commit <<CHOOSER-016,CHOOSER-055>>
+SWITCHES-018 UNREA OPE RA [es/data/fixtures.py] confer_fit_weight 0.5 [SWITCH-ON-AFTER stakes term]: fit computed on 3.8-9.1k confer candidates a run, decides none <<CHOOSER-018,CHOOSER-056>>
+SWITCHES-019 HOLDS OPE RA [es/data/fixtures.py] stance_scale 0.8 [KEEP-OFF until the stakes term]: undoes regard_unit, floods oblige, reaches dark verbs as refusals <<CHOOSER-045,CHOOSER-047,CHOOSER-068>>
+SWITCHES-020 HOLDS OPE RA [es/data/fixtures.py] duty_weight 1.0 [KEEP ON]: shipped, reaches 1 act in 457; raising it reaches nothing more
+SWITCHES-021 HOLDS OPE RA [es/decision/choose.py] refusal_memory 0.5 [KEEP ON]: raising to 1.0 fires weakly because the factor scales only the pursuit slot <<CHOOSER-020>>
+SWITCHES-022 HOLDS OPE RA [es/data/fixtures.py] choice_temperature 0.05 [KEEP ON]: hotter (0.1) decides more by draw and does less; at 0 the ties go to the alphabet <<CHOOSER-063>>
+SWITCHES-023 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44.md] B98.07 (stance_scale) lands before B98.09 (regard_unit) and B98.11 (clamp); measured order is the reverse <<CHOOSER-047,CHOOSER-048>>
+SWITCHES-024 GAP OPE RA [es/decision/choose.py] No dial of the chooser group reads an operand except fit: the leftover ties are operand ties the ship-set cannot reach <<CHOOSER-001>>
+SWITCHES-025 HOLDS OPE RA [es/data/fixtures.py] Chooser ship-now set REC2 measured: draw-decided 84.1->82.8% (s0), 80.7->69.1% (s1); 0 of 28 dark verbs opened
+SWITCHES-026 HOLDS OPE RA [es/data/fixtures.py] Chooser ship-set A (B98's values + scar cap + scruple pair): draw 84.1->83.1% (s0), 80.7->70.5% (s1); 0 dark verbs
+SWITCHES-027 HOLDS OPE RA [es/data/fixtures.py] Chooser ship-set REC (REC2 + scar_weight_shift 0.5): 82 of 86 persons at scar count 2 by season 2 despite the scar bound
+SWITCHES-028 UNREA OPE RA [es/data/fixtures.py] Chooser ship-set C (+ stance_scale 0.8): the only set reaching dark verbs reaches them as refusals and floods oblige
+SWITCHES-029 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44.md] B98.13 plans temper_gain 0.5, else 1.0; the code raises ValueError for any positive gain, so the position fails
+SWITCHES-030 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44.md] B98.09's gate (median computed regard half >= 0.5) fails at every seed under every set: 0.25-0.37
+SWITCHES-031 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44.md] B98's own rules would ship only 3 of the chooser group's recommended flips (B98.11, B98.06, likely B98.20 row 23) <<CHOOSER-055,CHOOSER-056>>
+SWITCHES-032 STALE OPE RA [es/decision/choose.py] O8 F-01 'computed and multiplied by 0' is wrong for fit/aim/risk (early return 0.0); nerve_gain is read 0 times <<HYGIENE-066>>
+SWITCHES-033 UNREA OPE RA [es/loop/matter.py] illness_rate 0.02 [SWITCH-ON-AFTER refill and entry routes]: deaths follow the keyed schedule, 0 of 3 seats refilled <<ECONOMY-018,GOVERN-019>>
+SWITCHES-034 UNREA OPE RA [es/data/fixtures.py] age_step 0.00025 [SWITCH-ON-AFTER the age_at_build fix]: every shipped person is age 0, so any age_step is near-inert
+SWITCHES-035 UNREA OPE RA [es/boot/realm.py] age_at_build [SWITCH-ON-AFTER a one-line fix]: a swept value never reaches Person.born on build_realm (GOVERN-020) <<GOVERN-020>>
+SWITCHES-036 DEAD OPE GR [es/queries/world_q.py] season_terms.illness (rosters.yaml season_terms, 1.0 x4) has no reader: body_hazard reads illness_rate/age_step only <<ECONOMY-015>>
+SWITCHES-037 UNREA OPE RA [es/boot/realm.py] tensions=True [SWITCH-ON-AFTER B44.07]: the dealt card barely acts (+1 raze in 972 acts); H-550 loses it on resume
+SWITCHES-038 DEAD OPE RA [es/data/fixtures.py] 24 fold_* coefficients: 23 have no reader, fold_rig_price alone is live; sweeping them moves nothing <<GOVERN-023,HYGIENE-040,SEAMS-006>>
+SWITCHES-039 DEAD OPE GR [es/queries/person_q.py] person_q.stability has no core caller (storybar.py:422 only) and reads 0 for every person: a dead reader
+SWITCHES-040 HOLDS OPE RA [es/queries/person_q.py] person_q.legitimacy is live: one core caller (world_q plot_targets -> conspire) <<EPISTEMIC-027>>
+SWITCHES-041 UNREA OPE RA [es/queries/person_q.py] recall_suspicion 3 [SWITCH-ON-AFTER the addressee answers a writ]: the recall's input (compliance claims) never exists <<CHOOSER-036,GOVERN-002>>
+SWITCHES-042 DEAD OPE RA [es/loop/effects_information.py] Writ force is written at issue and read by nothing: forcing every writ's force to None changes no act or event <<GOVERN-003>>
+SWITCHES-043 UNREA OPE RA [es/data/fixtures.py] Four Church Influence switches [harmless to ship ON]: all 46 persons believe every band, no act or roll degree changes <<CHOOSER-030,GOVERN-025>>
+SWITCHES-044 UNREA OPE RA [es/rosters.yaml] turmoil_violence_relief_on, turmoil_vassal_war_on, nation_functions_on: Turmoil never rises in any run, so none can fire
+SWITCHES-045 HOLDS OPE RA [es/data/fixtures.py] ci_* / turmoil_* / breakdown_* band thresholds (40/55/60/65/80, 3/7/9, 2 of 3): content, not the binding constraint
+SWITCHES-046 DEAD OPE RA [es/loop/resolve.py] rival_precedence 'draw': no rivalry group forms in 91 draw calls over 10 runs, so draw vs hash is a no-op in play <<GOVERN-055>>
+SWITCHES-047 MISOW OPE RA [es/decision/budget.py] budget_office_bonus 1 -> 0 (B43.01's cut): -24% of acts, commit/determine/issue vanish, SP 5->0, NG 59->30 <<CHOOSER-042>>
+SWITCHES-048 UNREA OPE RA [es/queries/world_q.py] stamp_flow_stakes True [ON, vacuous]: flipping it off changes no digest, flow_stakes is empty (no opens claims) <<GOVERN-015>>
+SWITCHES-049 HOLDS OPE RA [es/loop/effects_shared.py] provisional_term 2 and standing_occasion_cause True [ON already]: inert until a seat is filled at Partial
+SWITCHES-050 PLAN- OPE GR [wp/valoria_master_workplan_v12_part44_cont2.md] B98.60/.77/.84/.85 flip settings absent from the tree: presumption_gain, era_mandatory_vacancy, births, majority_age
+SWITCHES-051 HOLDS OPE RA [es/data/fixtures.py] Governance ship-set (tensions, illness 0.02, 7 band switches): no break, almost no new play, 0 of 3 seats refilled
+SWITCHES-052 UNREA OPE RA [modules/mass_battle/config.py] ORDER_OBEY arm on [SWITCH-ON-AFTER B20]: 0 obedience draws in 60 season-shaped fields; live only with scratch orders <<WAR-024>>
+SWITCHES-053 UNREA OPE RA [modules/mass_battle/config.py] ORDER_OBEY.in_contact 1 [SWITCH-ON-AFTER B98.39's arm]: raises refusals 174->197 at the draw, band unchanged
+SWITCHES-054 DEAD OPE RA [modules/mass_battle/massbattle.py] Standing order retreat_at 0.5/0.25 never fires: sides rout at 15-30% losses, before any unit is down to half <<WAR-031>>
+SWITCHES-055 HOLDS OPE RA [es/data/fixtures.py] withheld_verbs marshal [KEEP withheld]: released, hash identical to ship, 4,995-5,175 unchosen candidates a season <<WAR-031>>
+SWITCHES-056 HOLDS OPE RA [es/data/fixtures.py] withheld_verbs surrender [KEEP withheld]: forms 111-115 candidates at best 0.000; needs a siege that cannot exist <<WAR-049>>
+SWITCHES-057 HOLDS OPE RA [es/data/fixtures.py] Six army verbs [KEEP withheld]: release forms 13-21 persons x 33-50 candidates, every attempt refused <<WAR-028,WAR-029>>
+SWITCHES-058 UNREA OPE RA [es/harness/army_presets.py] Army presets [SWITCH-ON-AFTER B22]: install gives 4 armies and 0 marches; nothing moves them <<WAR-030>>
+SWITCHES-059 DEFEC OPE RA [es/data/fixtures.py] field_provisioning True via REALM_SWEEP [revert]: the levy stops setting force size; harmful once a field is fought <<ECONOMY-004,WAR-010>>
+SWITCHES-060 HOLDS OPE RA [es/data/fixtures.py] field_walls_dr 3 + garrison grading [SWITCH-ON, keep 3]: halves attacker wins at even force; dr >= 6 only zeroes losses <<ECONOMY-056>>
+SWITCHES-061 HOLDS OPE RA [es/data/fixtures.py] field_morale_loyalty_gain 0.4/1 [KEEP-OFF]: double-counts the stance row while loyalty_toward_creed is True <<WAR-020>>
+SWITCHES-062 UNREA OPE RA [es/decision/choose.py] The march decision gates every field switch: a +20 scratch term gives 6 executed marches, all Unopposed, 0 fields <<WAR-005,WAR-006>>
+SWITCHES-063 UNREA OPE RA [es/boot/realm.py] Rival-creed seed opens declare's formation (81->282) and one war at seed 1; declare never top [AFTER the declare term] <<WAR-002>>
+SWITCHES-064 PLAN- OPE GR [wp/valoria_master_workplan_v12_part44_cont2.md] B98.53-.56/.61 flip keys that do not exist: fatigue.carry, recuperation, standing_ration, leaderless thinning, grievance
+SWITCHES-065 DEAD OPE GR [es/queries/inputs.py] entry_stamina (1.0, 1.0): reader exists (massbattle.py:706 _enter_tired), no host writer; a march never tires the army <<WAR-058>>
+SWITCHES-066 DEAD OPE GR [modules/mass_battle/massbattle.py] npc_decider_roles for the field (decide=): resolve_field never reads it; the wrapper never calls decides_for <<CHOOSER-026>>
+SWITCHES-067 UNREA OPE RA [modules/mass_battle/config.py] EngineConfig tactical switches (volley, feint, reserve, envelopment, yield) ship ON but are unreached in a season <<WAR-034,WAR-037>>
+SWITCHES-068 UNREA OPE RA [es/data/fixtures.py] field_casualty_model scaled_by_degree: not judged at season scale, read by nothing in 0 fields <<WAR-016>>
+SWITCHES-069 UNREA OPE RA [es/loop/effects_combat.py] Duel stakes [SWITCH-ON-AFTER B28.06 + choices.stakes cells]: 5/5 challenge Records carry stakes None <<CHOOSER-041>>
+SWITCHES-070 HOLDS OPE RA [modules/mass_battle/config.py] config.rebind, STAND arm 'on', kit/armour options: no season switch to flip
+SWITCHES-071 UNREA OPE RA [es/seam/wrappers/mass_battle.py] No season run fights a field: 0 resolve_field calls in 21 runs over seeds 0-2, even with a war and a +20 march term <<WAR-006,WAR-024,WAR-027,WAR-033>>
+SWITCHES-072 HOLDS OPE RA [es/data/fixtures.py] Military ship-set measured: revert REALM_SWEEP, keep the rest; 'everything on' gives one war, 0 battles, 0 deaths
+SWITCHES-073 UNREA OPE RA [es/rosters.yaml] season_terms winter yield .25, want 1.5, illness 2.0 [Jordan's; ship with hunger set]: alone kills 9 of 12 thin towns <<ECONOMY-015>>
+SWITCHES-074 UNREA OPE RA [es/data/fixtures.py] hunger_loss per_head [SWITCH-ON]: slows hunger deaths, gives relief time; B98.31's two-season rule would ship nothing <<ECONOMY-006>>
+SWITCHES-075 UNREA OPE RA [es/data/fixtures.py] famine_loss 250 [SWITCH-ON with body_mend]: a starving town thins to what its harbour feeds instead of dying whole <<ECONOMY-010>>
+SWITCHES-076 UNREA OPE RA [es/data/fixtures.py] body_mend True [SWITCH-ON]: hunger is a one-way ratchet while off; 6 of 12 micro towns sit at body 100 for 15 seasons <<ECONOMY-011>>
+SWITCHES-077 UNREA OPE PA [es/data/fixtures.py] regrow_seasons [SWITCH-ON only at realm-scale 4 or 8]: 1 or 2 add +38% realm population in one season <<ECONOMY-014>>
+SWITCHES-078 UNREA OPE RA [es/rosters.yaml] Dwelling and garrison wear 10 [SWITCH-ON-AFTER a repair motive]: nothing reads a dwelling's condition, no repair chosen <<ECONOMY-021>>
+SWITCHES-079 UNREA OPE RA [es/data/fixtures.py] wear_draw True, pool 6, step 0.12 [SWITCH-ON]: wear drawn not fixed, mean kept (820/845 vs 840) <<ECONOMY-019>>
+SWITCHES-080 UNREA OPE CL [es/loop/matter.py] lattice_coupling 250 + wound=True [NOT TESTED]: needs a broken Site for the pull; the realm run was killed <<ECONOMY-020>>
+SWITCHES-081 UNREA OPE GR [es/loop/matter.py] road_hazard on [SWITCH-ON-AFTER journeys exist]: the travel pass reads only travellers; realm journeys are ~0 <<ECONOMY-023>>
+SWITCHES-082 UNREA OPE GR [es/loop/effects_migration.py] route_pricing on [SWITCH-ON-AFTER journeys]: B98.27's rule needs executed moves to fall, 0 vs 0 cannot fall <<ECONOMY-009,SEAMS-003>>
+SWITCHES-083 UNREA OPE GR [es/loop/matter.py] arrival_report on [SWITCH-ON, free]: B98.25's rule needs an arrival in two seasons, so ships nothing in the realm <<ECONOMY-008,ECONOMY-024>>
+SWITCHES-084 HOLDS OPE RA [es/data/fixtures.py] granary_seasons 4 [KEEP]: sets the famine date (cliff at seasons 3-5); H-527's control arm 0 cannot run on the shipped r <<ECONOMY-001,ECONOMY-004>>
+SWITCHES-085 HOLDS OPE RA [es/data/fixtures.py] season_factor_draw (ON) and larder_walk (through): the only shipped scarcity source and the only live relief [KEEP ON] <<ECONOMY-060>>
+SWITCHES-086 UNREA OPE RA [es/data/fixtures.py] season_spell_draw (-1,0,+1) [SWITCH-ON]: a regional year-long pressure; B98.29's gate (4) cannot fire inside two seasons <<ECONOMY-007,ECONOMY-017>>
+SWITCHES-087 HOLDS OPE RA [es/data/fixtures.py] season_endurance 2 and territory_yield_scale [KEEP 0 / ()]: endurance moves the ruled mean; yield scale is tensions'
+SWITCHES-088 DEAD OPE GR [es/data/fixtures.py] price_of, labour_mode, store_spoil, upkeep_lead, effect_rate_gain, craft, prologue, world cards: no code at HEAD <<ECONOMY-050,ECONOMY-051>>
+SWITCHES-089 HOLDS OPE RA [es/data/fixtures.py] default_transfer_amount, store_kind, return_kind, stock_report [KEEP]: a claim-sourced transfer carries its amount <<CHOOSER-033>>
+SWITCHES-090 UNREA OPE RA [es/decision/choose.py] Hunger switches alone relieve nobody (0 of 11 transfers reach the hungry town); with a person-side need term 16 are made <<CHOOSER-033,ECONOMY-029>>
+SWITCHES-091 HOLDS OPE RA [es/data/fixtures.py] Economy ship-set (per_head, famine 250, mend, spell, wear_draw, arrival_report): 0 of 12 micro towns dead vs 1 of 12 <<ECONOMY-026,ECONOMY-027>>
+SWITCHES-092 GAP OPE PA [es/data/fixtures.py] Economy combined set at realm scale NOT MEASURED: every realm run killed (load 56-75); one season and a control only <<ECONOMY-001,ECONOMY-004,ECONOMY-026>>
+SWITCHES-093 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44_cont.md] B98.25/.27/.29/.31 judge at two seasons but the realm has no shortage before season 3, so their rules ship nothing <<ECONOMY-006,ECONOMY-014>>
+SWITCHES-094 UNREA OPE RA [es/data/fixtures.py] telling_hearers seen_since_move [SWITCH-ON]: argue refusals -85%/-78%, resolved acts +24% at both seeds <<CHOOSER-012,SOCIAL-008>>
+SWITCHES-095 HOLDS OPE RA [es/data/fixtures.py] said_slant unshared_first [KEEP-OFF]: moves no traffic, two-hop chains read 0 at seeds 0 and 1 <<EPISTEMIC-001,EPISTEMIC-003>>
+SWITCHES-096 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44_cont2.md] B98.89 bundles telling_hearers with said_slant behind a two-hop gate that reads 0 at seeds 0 and 1, so it flips neither
+SWITCHES-097 UNREA OPE RA [es/data/fixtures.py] notice_arm on at notice_ob plain [SWITCH-ON; magnitude Jordan's]: bystanders miss 56-60% of non-public deeds <<EPISTEMIC-007,SOCIAL-027>>
+SWITCHES-098 UNREA OPE RA [es/loop/resolve.py] crisis_arm drawn at crisis_obstacle plain [SWITCH-ON]: the silent rule arm moved 6 convictions, no Event; drawn emits 8 <<EPISTEMIC-012,EPISTEMIC-013,SEAMS-012>>
+SWITCHES-099 UNREA OPE RA [es/data/verbs.py] npc_decider_roles += social_contest.proceeding [KEEP-OFF]: NPCs concede by lot until cells and CHOICE_RANGES rows exist <<CHOOSER-026,SOCIAL-014>>
+SWITCHES-100 HOLDS OPE RA [es/seam/wrappers/sigma.py] sitting_exchanges 1 [ON already, realm-inert]: read only for bench/declared closes; the realm reaches hearers closes
+SWITCHES-101 UNREA OPE RA [es/seam/wrappers/sigma.py] fault_step and HEARING_SETTINGS (6) [SWITCH-ON-AFTER hearings are reached]: no realm rite lists a fault <<SOCIAL-007,SOCIAL-008,SOCIAL-016>>
+SWITCHES-102 HOLDS OPE RA [es/seam/wrappers/sigma.py] PROCEEDING_SETTINGS (54) [KEEP ON]: live; they make a realm argument harder to win (arguer win share 39% vs 49%) <<SOCIAL-006,SOCIAL-015>>
+SWITCHES-103 UNREA OPE RA [es/queries/world_q.py] Argument-topic reader bears = {} [SWITCH-ON-AFTER world_q.matter_bears]: consumer live, bound ~15% of verdicts (s0) <<EPISTEMIC-022,SOCIAL-011,SOCIAL-012>>
+SWITCHES-104 UNREA OPE RA [es/queries/person_q.py] Teller weighting (told_weight, rank/regard/record_gain 0.5) [ON, reach ~0]: acts on 14-55 named-teller claims, 0.1-0.4% <<EPISTEMIC-001,EPISTEMIC-004>>
+SWITCHES-105 DEAD OPE GR [es/data/fixtures.py] tie_gain 0.5 [DEAD: no Fixtures key, no tied()]: B98.47 flips a setting B25.20 has not built
+SWITCHES-106 DEAD OPE GR [es/decision/decider.py] window_responses: no table, no loader, no reader; the setting is a docstring (decision/decider.py:52)
+SWITCHES-107 UNREA OPE RA [es/data/fixtures.py] telling_privacy 0, self_told_floor 0, record_concluders 0 [inert: their inputs never exist in realm play] <<EPISTEMIC-006>>
+SWITCHES-108 HOLDS OPE RA [es/data/fixtures.py] ledger_cap 3200, scar_excludes_actor False, Overwhelming == Success finding row [KEEP]: each measured or read and left <<EPISTEMIC-008,SOCIAL-032>>
+SWITCHES-109 HOLDS OPE PA [es/verb_table.yaml] interrogate/pardon formation and explain surfaces are not switches: no prisoner supplier, pardon on factions <<CHOOSER-043,SOCIAL-039>>
+SWITCHES-110 GAP OPE CL [es/data/fixtures.py] said_choices (B98.17) was not run by x5: tellings are 6-18 a season
+SWITCHES-111 HOLDS OPE RA [es/data/fixtures.py] Social ship-set B (telling_hearers + crisis drawn/plain): resolved +24% at both seeds, refusals -27/-33%, 0 deaths
+SWITCHES-112 HOLDS OPE RA [es/data/fixtures.py] Social ship-set A (B + notice_arm plain): knowledge halves; seed 0 loses the duel loop and six verbs, seed 1 loses none
+SWITCHES-113 UNREA OPE GR [es/data/fixtures.py] combat_wounded_above None [uncharacterised]: shipped = the engine's own edge (any wound); no run of any source swept it <<HYGIENE-066>>
+SWITCHES-114 UNREA OPE GR [es/data/fixtures.py] ending_draw False, pool_step/ob None [uncharacterised]: the arm refuses with Unspecified while unset; B98.24 sweeps them
+SWITCHES-115 CONFL OPE GR [wp/valoria_master_workplan_v12_part44.md] 12 of 71 B98 BUILD flips target settings absent at HEAD; the plan calls them one-value edits (two readings)
+SWITCHES-116 GAP OPE GR [wp/valoria_master_workplan_v12_part44.md] 34 of the 72 B98 BUILD ids are named by no x1-x5 activation row: nothing shows their rules ship the right value
+SWITCHES-117 GAP OPE GR [es/data/fixtures.py] No run combines the five groups' ship-sets: cross-group interactions (chooser, social, economy, governance) unmeasured
+SWITCHES-118 HOLDS OPE RA [es/data/fixtures.py] io_sites Part B ships-0/off (59 K8f keys): every key maps to a verdict row; 4 keys were characterised by no run <<HYGIENE-041,HYGIENE-066>>
+WAR-001 DEFEC OPE RA [es/boot/realm.py] Every muster-holder dislikes some rival, but none of 28 such pairs can reach a rival town: the motive is unreachable
+WAR-002 DEFEC OPE RA [es/boot/realm.py] No lord knows a rival's creed at build, and after 3 seasons 13 of 14 know only creeds they like
+WAR-003 DEFEC OPE RA [es/decision/choose.py] Seeding rival-creed knowledge alone opens declare's formation but starts no war (282 candidates, best 0.443, never top) <<WAR-004>>
+WAR-004 DEFEC OPE RA [es/decision/choose.py] A planted motive plus a heard creed still leaves declare unchosen: it forms 10x and ranks 1550 of 1574 (score -0.115) <<CHOOSER-002,CHOOSER-015>>
+WAR-005 DEFEC OPE RA [es/decision/choose.py] A +2 war term lifts march from 0.047 to 1.886 and it is still never top; only +20 makes march win a deliberation <<CHOOSER-004>>
+WAR-006 DEFEC OPE RA [es/boot/realm.py] A war on the landed factions meets no defender: every march is Unopposed, so no field is fought and field switches idle <<GOVERN-048>>
+WAR-007 DEFEC OPE RA [es/decision/choose.py] No summons verb: the army is who stands at the marcher's town; the King's sworn lords elsewhere do not come <<GOVERN-009>>
+WAR-008 DEAD OPE PA [es/queries/world_q.py] The rally commit to a witnessed war forms 304 and fires 16 times but adds no man to the army or keeps the war alive
+WAR-009 DEFEC OPE RA [es/queries/world_q.py] An ally gets a side by covenant on the war but no targets: side_in holds, war_fields is empty (purview) <<GOVERN-048>>
+WAR-010 DEFEC OPE RA [es/seam/wrappers/mass_battle.py] At the shipped setting the King fields 0 troops: his seat rung r_valoria holds no grain
+WAR-011 ARBIT OPE RA [modules/settlements/provision.py] Per-side treasuries cap a field at 80 grain / 10 = 8 weights: 8 v 8 at any levy; K1's shared-treasury cause is false <<WAR-010>>
+WAR-012 DEFEC OPE RA [es/loop/effects_combat.py] One field empties both territory treasuries and the next march between them is refused 0 v 0 (one-shot budget) <<ECONOMY-001,WAR-010>>
+WAR-013 DEFEC OPE RA [es/seam/wrappers/mass_battle.py] 33 of 38 settlements are defended by crash-floor phantoms: their treasury holds no grain, so 1 troop a man <<WAR-011>>
+WAR-014 DEFEC OPE PA [modules/settlements/provision.py] The ration is a whole weight's per 1,000 men: a field eats ten times its soldiers' share and empties a granary at once
+WAR-015 STALE OPE FU [references/module_contracts.yaml] module_contracts' settlements.provision needed_by says 'Shipped OFF' while the shipped realm runs provisioning ON <<HYGIENE-034,PLAN-055>>
+WAR-016 DEFEC OPE RA [es/seam/wrappers/mass_battle.py] Casualties lower body, never weight: a beaten army fields the same size next season and no seat or levy feels a loss
+WAR-017 DEFEC OPE RA [modules/mass_battle/massbattle.py] A decisive season field costs 0.2-3% of body and no weight: early rout, no pursuit, person split, body-only write <<WAR-044>>
+WAR-018 DEFEC OPE RA [es/loop/effects_combat.py] A 'lost' field with 0 fed troops hurts nobody yet still writes the King's grudge rows against the Church <<WAR-011>>
+WAR-019 DEFEC OPE RA [es/seam/wrappers/mass_battle.py] The ruled morale cost of a first defeat is a dead write: morale-start saturates at 7 (7 -> 7 -> 6 over two lost fields)
+WAR-020 DEAD OPE FU [es/data/fixtures.py] field_morale_loyalty_gain ships 0: the second morale term is dead (and would double-read the stance row) <<WAR-018>>
+WAR-021 CONFL OPE RA [modules/mass_battle/core/contact.py] Does commander quality change a field? o6: <=2/150, g7: monotone 17/6/4 (n=30), x3: 6 of 30 at an extreme only
+WAR-022 DEFEC OPE RA [es/seam/wrappers/mass_battle.py] A realm general rolls fewer dice than no general: all 46 persons are untrained at command (pool 8 v default 10)
+WAR-023 DEFEC OPE PA [es/seam/wrappers/mass_battle.py] A headcount defender never gets a command record: in the season the defence always fights at the module default
+WAR-024 UNREA OPE RA [modules/mass_battle/core/contact.py] Turning obedience ON changes nothing on any field the season builds: 0 draws in 60 fields, outcomes byte-identical
+WAR-025 HOLDS OPE RA [-] The obedience draw works as written where an order fires: refusals rise 2, 12, 44, 236 from best general to worst
+WAR-026 DEFEC OPE RA [modules/mass_battle/core/contact.py] With orders live, obedience ON makes an even field side-unfair: 8/1/21 becomes 3/16/11 at identical rollers
+WAR-027 PLAN- OPE RA [wp/valoria_master_workplan_v12_part44_cont.md] B98.39's control 'HASH(2,1) a fought field at seed 2' does not hold: seed 2 fights no field in one season
+WAR-028 UNREA OPE RA [es/data/fixtures.py] No army Record exists in default play: build_realm(0) holds 0, nothing mints one, un-withheld verbs form on territories
+WAR-029 UNREA OPE RA [es/data/fixtures.py] Un-withholding the army verbs buys FORMS not FIRES: 30-33 candidates a season, 1 attempt (refused) in ~5,400
+WAR-030 UNREA OPE RA [es/harness/army_presets.py] Installed army presets never move: 4 armies exist after install and the season still has 0 marches and 0 fields
+WAR-031 DEFEC OPE RA [es/rosters.yaml] When un-withheld, marshal fans 4,995 candidates a season (15 roles x 3 retreat_at) for 6 persons, best 0.104, never top <<CHOOSER-008>>
+WAR-032 ARBIT OPE RA [modules/mass_battle/orchestration.py] A standing order's role moves the field against its orderer: a Pursue order to the defender doubles attacker wins
+WAR-033 CONFL OPE RA [modules/mass_battle/massbattle.py] Season reach of mass_battle: C2 says 20 of 479 defs, A3 278 (201 unreached), g7 23 / 250-263 / 366 by entry
+WAR-034 UNREA OPE RA [modules/mass_battle/armyrecord.py] The army-command stack is unreached from the season loop: 89 defs reached only by a hand-built army, 113 by no arm
+WAR-035 DEAD OPE RA [modules/mass_battle/terrain.py] Forest is byte-identical to open ground on the headcount and the army path (cavalry present): a dead value
+WAR-036 DEFEC OPE RA [modules/mass_battle/terrain.py] A garrison under one third condition fights as open ground: a weak garrison erases the hill (attacker wins 1/20 to 8/20) <<ECONOMY-056,PLAN-059>>
+WAR-037 DEAD OPE RA [modules/mass_battle/orchestration.py] Feigned retreat is inert: its only effect, 'overextended', is written and read by nothing
+WAR-038 PLAN- OPE FU [wp/valoria_master_workplan_v12_part30.md] B20.10's gate counts 'overextended > 0', a flag no code reads, so the gate cannot observe the missing effect
+WAR-039 DEAD OPE RA [modules/mass_battle/orderofbattle.py] Role shapes are inert: Shock+Push on a line army is byte-identical to strategy 'advance'; cells_for overrides role shape
+WAR-040 UNREA OPE PA [modules/mass_battle/hierarchy/units.py] Perimeter (5 defs) has no producer: Flanker is on cavalry menus only and a slow body's envelop falls to the legacy wrap
+WAR-041 DEFEC OPE PA [modules/mass_battle/massbattle.py] Combined arms are no better than one arm and cavalry beats heavy infantry 14/1/3 at ~0% loss (J-19's question)
+WAR-042 ARBIT OPE PA [modules/mass_battle/orderofbattle.py] At equal troops fewer, larger units beat more, smaller ones: crossbow in 2 units beat MIX 9/12, in 3 units 6/12
+WAR-043 UNREA OPE RA [es/loop/effects_combat.py] Pursuit and capture are unreached at season scale: a light-infantry stand-in chases no rout, captives reach nobody
+WAR-044 STALE SUP RA [modules/mass_battle/massbattle.py] '75% of equal battles time out Drawn' is stale: at the shipped 6 bouts 0 time out; draws are double routs (36-38%)
+WAR-045 HOLDS OPE RA [-] resolve_field holds at module scale: bigger side wins, ground and morale monotone, equal sides split evenly by rout
+WAR-046 STALE OPE RA [tools/export_mb_contact.py] Mass-battle contact draws read a stale calibration: export_mb_contact --check refuses (675c61858ef0 v e3394cacb70c)
+WAR-047 UNREA OPE RA [es/loop/effects_combat.py] Siege is unreachable (roster [storm]); by proxy one besiege act zeroes the walls and the larder is untouched
+WAR-048 DEFEC OPE RA [es/seam/wrappers/mass_battle.py] A hand-built 'besiege' act raises an UNSPECIFIED exception at the shipped roster instead of a refusal event
+WAR-049 UNREA OPE RA [es/data/fixtures.py] Surrender is unreachable at FORMS (withheld, and no siege exists to answer) and no repo test executes place.surrendered <<GOVERN-049>>
+WAR-050 DEFEC OPE RA [es/loop/effects_information.py] The defender cannot end a war: only the attacker's commit holds it, a peace offer needs an in-person hand-over <<WAR-053>>
+WAR-051 UNREA OPE RA [es/decision/choose.py] Conquest executes by hand but never forms: a won town is taken by nobody (seize forms 0 after 4 arrivals) <<GOVERN-047>>
+WAR-052 DEFEC OPE RA [es/verb_table.yaml] A rising can raze under occupation but its requisition and seize are refused as unauthorized (lawful-purview gate) <<CHOOSER-013,GOVERN-047>>
+WAR-053 GAP OPE GR [es/loop/effects_information.py] No owner for tribute, ransom, indemnity or treaty terms: a war ends with no terms (code grep: 0 hits)
+WAR-054 DEFEC OPE RA [es/queries/world_q.py] A lost field's grudge names the winning faction but opinion_of ignores it: no revenge war forms, no defection moves
+WAR-055 GAP OPE RA [es/offices.yaml] The Royal Marshal's and Guard Captain's seats cannot reach the realm's war targets: only the King's purview can wage it <<GOVERN-048>>
+WAR-056 DEFEC OPE RA [es/decision/choose.py] retain forms for cohorts it refuses and is never valued: 18 candidates, best <=0.363 v tops 6-10, attempted 0
+WAR-057 DEFEC OPE RA [es/seam/wrappers/sigma.py] NPCs never read their win chance for a march: believed_chance is None for the five field bands (odds_weight 1.0) <<CHOOSER-022>>
+WAR-058 DEAD OPE GR [es/seam/wrappers/mass_battle.py] entry_stamina has no host writer: a march's journey tires nobody and an army arrives fresh (default (1.0, 1.0))
+WAR-059 DEAD OPE GR [modules/mass_battle/massbattle.py] The field's decider seam is dead: resolve_field ignores decide/duel, decides_for has no caller here, no window_responses
+WAR-060 HOLDS OPE RA [-] The war spine EXECUTES by hand through the real fold: declare, march, battle, seize, release, summons, peace offer
+WAR-061 HOLDS OPE RA [-] Deliberate, not defects: instant march (R-7/#453), body floor 1 (a wound cannot kill), title only by seize (R-6) <<WAR-016>>
+WAR-062 GAP OPE PA [es/harness/strife_moves.yaml] Rival government is ASSERTED: establish and found make an office or town, not a second claimant body (strife RG row)
+WAR-063 GAP OPE RA [es/loop/effects_combat.py] A lost field writes no flight: the beaten stay put; move/migrate form 123 candidates each, never chosen
+WAR-064 UNREA OPE RA [es/rosters.yaml] Leader death or capture in war is unreached: fight forms 0-2 (score 0.057), one arrest cannot reach capture, capture 0 <<GOVERN-042,GOVERN-049>>
+WAR-065 UNREA OPE PA [es/queries/world_q.py] Defection does not happen: two leavings in four seasons, neither joins another faction (a leaving, not a defection) <<WAR-054>>
+WAR-066 GAP OPE RA [es/decision/choose.py] With a hated holder the ladder lights at march and field, then stops: 10 marches, 8 wins, 0 title/flight/yield <<WAR-049,WAR-051,WAR-063,WAR-064>>
+WAR-067 PLAN- OPE RA [wp/valoria_master_workplan_v12_part40.md] B38.06's holder term alone is necessary, not sufficient: regard for holders is positive (156 marches form, 0 resolve)
+WAR-068 CONFL OPE PA [es/hole_register.yaml] H-264 says march resolved 96 and capture 7 (3 seeds x 4 seasons); at HEAD the same realm resolves march 0 and capture 0
+WAR-069 STALE OPE FU [es/tests/test_dispatch_sends.py] test_dispatch_sends' docstring says no dispatch forms in realm play; the realm forms 5-6 a season
