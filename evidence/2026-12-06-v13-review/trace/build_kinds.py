@@ -273,7 +273,7 @@ def main():
             if isinstance(node, ast.Constant) and isinstance(node.value, str) and node not in fi.docstrings:
                 if node.value in KINDS:
                     hit = [node.value]
-                elif lib.KIND_RE.match(node.value):
+                elif lib.KIND_RE.match(node.value) and not node.value.endswith((".yaml", ".py", ".json", ".md", ".txt", ".tsv")):
                     ctx, snip = lib.classify_kind_ref(fi, node)
                     if ctx.startswith(("EMIT", "EARN", "READ:index")) or ".kind" in snip or "emits" in snip:
                         unrostered.append(dict(literal=node.value, site=lib.site(fi, node), cls=fi.cls,
@@ -402,7 +402,8 @@ def main():
             folds[rf["kind"]].append(entry + f" writes={','.join(rf['writes']) or ('Person.ledger(append)' if rf['ledger'] else '-')} steps={'/'.join(fold_steps)}")
             for wp in rf["writes"]:
                 fold_fields[rf["kind"]].add(wp)
-        readers[rf["kind"]].append(entry)
+        if entry not in readers[rf["kind"]]:
+            readers[rf["kind"]].append(entry)
         if tag == "claim":
             claim_readers[rf["kind"]].append(loc)
 
@@ -444,13 +445,13 @@ def main():
 
     rows = []
     for k in sorted(KINDS):
-        em = emitters.get(k, [])
+        em = list(dict.fromkeys(emitters.get(k, [])))
         prod_em = [e for e in em if "fanned=harness" not in e]
         fan = fanned.get(k, set())
         is_fanned = "yes" in fan
         deposited = is_fanned and k not in undeposited
         fold_list = (["engine/season/loop/witness.py:912 witness [generic event-kind deposit: Claim(predicate=e.kind)] writes=Person.claim_ledger"]
-                     if deposited else []) + folds.get(k, [])
+                     if deposited else []) + list(dict.fromkeys(folds.get(k, [])))
         rd = readers.get(k, [])
         th = test_hits(k)
         rows.append(dict(

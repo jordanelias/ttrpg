@@ -989,7 +989,7 @@ case.opened	engine/season/harness/governance_spine.py:588	loop_closed	harness	RE
 case.opened	engine/season/harness/governance_spine.py:596	loop_closed	harness	READ:compare	_MADE(12)		False			e.kind in _MADE[verb]
 case.opened	engine/season/harness/probes.py:82	<module>	harness	DEF	EVENT_KINDS(241)@data/verbs.py		True			_PROBE_WORLD_KINDS = EVENT_KINDS | PROBE_KINDS
 case.opened	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROBE_WORLD_KINDS(243)		True			World(world_seed=1, fixtures=fixtures, event_kinds=_PROBE_WORLD_KINDS)
-case.opened	engine/season/harness/probes.py:1820	w8	harness	ARG:Ev	literal		False			Ev(w, 'p_high', 'case.opened', rec.id, [ROOT])
+case.opened	engine/season/harness/probes.py:1820	w8	harness	EMIT:Event()	literal		False	UNKNOWN		Ev(w, 'p_high', 'case.opened', rec.id, [ROOT])
 case.opened	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
 case.opened	engine/season/loop/resolve.py:1893	_act_events	game	READ:compare	EVENT_KINDS(241)@data/verbs.py	RESOLVE ; ENCOUNTER ; SEASON_END	True			k not in EVENT_KINDS
 case.opened	engine/season/loop/witness.py:69	<module>	game	READ:compare	EMITTED_KINDS(217)@data/verbs.py		True			ABSENT_PREDICATE in EMITTED_KINDS
@@ -1958,7 +1958,7 @@ conviction.moved	engine/season/epistemic.py:652	_event_reach	game	READ:compare	E
 conviction.moved	engine/season/harness/probes.py:82	<module>	harness	DEF	EVENT_KINDS(241)@data/verbs.py		True			_PROBE_WORLD_KINDS = EVENT_KINDS | PROBE_KINDS
 conviction.moved	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROBE_WORLD_KINDS(243)		True			World(world_seed=1, fixtures=fixtures, event_kinds=_PROBE_WORLD_KINDS)
 conviction.moved	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
-conviction.moved	engine/season/loop/resolve.py:1297	_drawn_crisis	game	ARG:H	CONVICTION_MOVED(1)@data/rosters.py	RESOLVE ; ENCOUNTER ; SEASON_END	False		Person.conviction	H(w.world_seed, w.tick, subject.id, f'{CONVICTION_MOVED}:{a.id}')
+conviction.moved	engine/season/loop/resolve.py:1297	_drawn_crisis	game	EMIT:Event()	CONVICTION_MOVED(1)@data/rosters.py	RESOLVE ; ENCOUNTER ; SEASON_END	False	RETURNED	Person.conviction	Event(id=H(w.world_seed, w.tick, subject.id, f'{CONVICTION_MOVED}:{a.id}'), kind=CONVICTION_MOVED, changes=[receipt], causes=[a.id], emitted_at=w.tic…
 conviction.moved	engine/season/loop/resolve.py:1297	_drawn_crisis	game	EMIT:Event()	CONVICTION_MOVED(1)@data/rosters.py	RESOLVE ; ENCOUNTER ; SEASON_END	False	RETURNED	Person.conviction	Event(id=H(w.world_seed, w.tick, subject.id, f'{CONVICTION_MOVED}:{a.id}'), kind=CONVICTION_MOVED, changes=[receipt], causes=[a.id], emitted_at=w.tic…
 conviction.moved	engine/season/loop/resolve.py:1893	_act_events	game	READ:compare	EVENT_KINDS(241)@data/verbs.py	RESOLVE ; ENCOUNTER ; SEASON_END	True			k not in EVENT_KINDS
 conviction.moved	engine/season/queries/world_q.py:6854	practice	game	READ:compare	CONVICTION_MOVED(1)@data/rosters.py		False			e.kind == CONVICTION_MOVED
@@ -4231,7 +4231,7 @@ person.captured	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	
 person.captured	engine/season/harness/scenarios.py:347	inquiry_goal	harness	ARG:sorted	COVERT_KINDS(6)@data/rosters.py		False			sorted(COVERT_KINDS)
 person.captured	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
 person.captured	engine/season/loop/effects_combat.py:52	<module>	game	DEF	literal		False			CAPTURED = 'person.captured'
-person.captured	engine/season/loop/effects_combat.py:461	_eff_capture	game	READ:compare	CAPTURED(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False			k != CAPTURED
+person.captured	engine/season/loop/effects_combat.py:461	_eff_capture	game	EARN:Subject	CAPTURED(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False			replace(s, earns=tuple((k for k in s.kinds if k != CAPTURED)))
 person.captured	engine/season/loop/effects_combat.py:462	_eff_capture	game	READ:compare	CAPTURED(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False			CAPTURED in s.kinds
 person.captured	engine/season/loop/effects_combat.py:490	_eff_capture	game	EARN:Subject	CAPTURED(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False			Subject.edge(nt, earns=CAPTURED)
 person.captured	engine/season/loop/resolve.py:1893	_act_events	game	READ:compare	EVENT_KINDS(241)@data/verbs.py	RESOLVE ; ENCOUNTER ; SEASON_END	True			k not in EVENT_KINDS
@@ -4377,7 +4377,7 @@ person.died	engine/season/queries/world_q.py:7360	flows_in	game	READ:compare	OPE
 person.died	engine/season/queries/world_q.py:7591	check_restraint_kinds	game	OTHER	MOVE_KINDS(32)		False			def check_restraint_kinds(opened, ended, move_kinds=MOVE_KINDS) -> None: """REFUSED AT IMPORT, `Unspecified` (as `check_aim_rules`): the restraint ar…
 person.died	engine/season/queries/world_q.py:7621	_known_moves	game	READ:compare	MOVE_KINDS(32)	SEASON_END	False			c.predicate in MOVE_KINDS
 person.died	engine/season/state/gate.py:1947	<module>	game	DEF	PERSON_DIED(1)@data/rosters.py		False			DEATH_KINDS = (PERSON_DIED, TENURE_CLOSED)
-person.died	engine/season/state/gate.py:2103	death_subjects	game	ARG:fromkeys	PERSON_DIED(1)@data/rosters.py	MATTER ; RESOLVE ; ENCOUNTER ; SEASON_END	False			dict.fromkeys(own + (PERSON_DIED,))
+person.died	engine/season/state/gate.py:2103	death_subjects	game	EARN:Subject	PERSON_DIED(1)@data/rosters.py	MATTER ; RESOLVE ; ENCOUNTER ; SEASON_END	False			Subject.entity('persons', who, earns=tuple(dict.fromkeys(own + (PERSON_DIED,))), fields=fields)
 person.died	engine/season/state/gate.py:2112	own_kinds	game	READ:compare	DEATH_KINDS(2)	RESOLVE ; ENCOUNTER ; SEASON_END	False			k not in DEATH_KINDS
 person.died	engine/season/state/world.py:630	World.__init__	game	OTHER	EVENT_KINDS(241)@data/verbs.py	BOOT	True			def __init__(self, world_seed: int, fixtures: Fixtures=DEFAULT_FIXTURES, event_kinds: frozenset=EVENT_KINDS): self.world_seed = world_seed self.tick …
 person.died	engine/season/state/world.py:1868	World._on_logged	game	READ:compare	COVERT_KINDS(6)@data/rosters.py		False			e.kind in COVERT_KINDS
@@ -4409,7 +4409,7 @@ petition.carried	engine/season/epistemic.py:862	notice	game	READ:compare	DEED_KI
 petition.carried	engine/season/harness/aperture.py:280	kind_census	harness	ARG:set	EMITTED_KINDS(217)@data/verbs.py		True			set(EMITTED_KINDS)
 petition.carried	engine/season/harness/probes.py:82	<module>	harness	DEF	EVENT_KINDS(241)@data/verbs.py		True			_PROBE_WORLD_KINDS = EVENT_KINDS | PROBE_KINDS
 petition.carried	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROBE_WORLD_KINDS(243)		True			World(world_seed=1, fixtures=fixtures, event_kinds=_PROBE_WORLD_KINDS)
-petition.carried	engine/season/harness/probes.py:1884	a2	harness	ARG:Ev	literal		False			Ev(w, 'p_mid', 'petition.carried', 'p_low', [e1.id])
+petition.carried	engine/season/harness/probes.py:1884	a2	harness	EMIT:Event()	literal		False	UNKNOWN		Ev(w, 'p_mid', 'petition.carried', 'p_low', [e1.id])
 petition.carried	engine/season/harness/strife.py:208	_reachable_codes	harness	READ:compare	MOVE_KINDS(32)@queries/world_q.py		False			k in world_q.MOVE_KINDS
 petition.carried	engine/season/harness/strife.py:233	terminal_for.terminal	harness	READ:compare	CONCLUDING_KINDS(10)@queries/world_q.py		False			e.kind in world_q.CONCLUDING_KINDS
 petition.carried	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
@@ -4456,7 +4456,7 @@ petition.filed	engine/season/epistemic.py:862	notice	game	READ:compare	DEED_KIND
 petition.filed	engine/season/harness/aperture.py:280	kind_census	harness	ARG:set	EMITTED_KINDS(217)@data/verbs.py		True			set(EMITTED_KINDS)
 petition.filed	engine/season/harness/probes.py:82	<module>	harness	DEF	EVENT_KINDS(241)@data/verbs.py		True			_PROBE_WORLD_KINDS = EVENT_KINDS | PROBE_KINDS
 petition.filed	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROBE_WORLD_KINDS(243)		True			World(world_seed=1, fixtures=fixtures, event_kinds=_PROBE_WORLD_KINDS)
-petition.filed	engine/season/harness/probes.py:1881	a2	harness	ARG:Ev	literal		False			Ev(w, 'p_low', 'petition.filed', 'p_low', [ROOT])
+petition.filed	engine/season/harness/probes.py:1881	a2	harness	EMIT:Event()	literal		False	UNKNOWN		Ev(w, 'p_low', 'petition.filed', 'p_low', [ROOT])
 petition.filed	engine/season/harness/strife.py:158	opening_kinds	harness	RETURN	OPENING_KINDS(13)@queries/world_q.py		False			return world_q.OPENING_KINDS
 petition.filed	engine/season/harness/strife.py:208	_reachable_codes	harness	READ:compare	MOVE_KINDS(32)@queries/world_q.py		False			k in world_q.MOVE_KINDS
 petition.filed	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
@@ -4555,7 +4555,7 @@ place.surrendered	engine/season/state/world.py:630	World.__init__	game	OTHER	EVE
 plague.struck	engine/season/harness/probes.py:81	<module>	harness	ARG:frozenset	literal		False			frozenset({'plague.struck', 'sitting.decided'})
 plague.struck	engine/season/harness/probes.py:82	<module>	harness	DEF	PROBE_KINDS(2)		False			_PROBE_WORLD_KINDS = EVENT_KINDS | PROBE_KINDS
 plague.struck	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROBE_WORLD_KINDS(243)		True			World(world_seed=1, fixtures=fixtures, event_kinds=_PROBE_WORLD_KINDS)
-plague.struck	engine/season/harness/probes.py:1804	w6	harness	ARG:Ev	literal		False			Ev(w, 'R', 'plague.struck', 'R', [ROOT])
+plague.struck	engine/season/harness/probes.py:1804	w6	harness	EMIT:Event()	literal		False	UNKNOWN		Ev(w, 'R', 'plague.struck', 'R', [ROOT])
 plot.joined	engine/season/data/verbs.py:2003	<module>	game	ARG:check_clock_kinds	EMITTED_KINDS(217)		True			check_clock_kinds(EMITTED_KINDS)
 plot.joined	engine/season/data/verbs.py:2011	<module>	game	DEF	EMITTED_KINDS(217)		True			DEED_KINDS = EMITTED_KINDS - REFUSAL_KINDS
 plot.joined	engine/season/data/verbs.py:2114	<module>	game	ARG:_check_covert_kinds	DEED_KINDS(122)		True			_check_covert_kinds(COVERT_KINDS, DEED_KINDS)
@@ -5876,7 +5876,7 @@ scar.healed	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PRO
 scar.healed	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
 scar.healed	engine/season/loop/resolve.py:543	<module>	game	DEF	literal		False			SCAR_HEALED = 'scar.healed'
 scar.healed	engine/season/loop/resolve.py:1115	_scar_witnesses	game	EARN:Subject	SCAR_HEALED(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False		Person.scar	Subject.entity('persons', pid, fields=('scar',), earns=SCAR_HEALED)
-scar.healed	engine/season/loop/resolve.py:1117	_scar_witnesses	game	ARG:H	SCAR_HEALED(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False		Person.scar	H(w.world_seed, w.tick, a.actor, f'{SCAR_HEALED}:{a.id}')
+scar.healed	engine/season/loop/resolve.py:1117	_scar_witnesses	game	EMIT:Event()	SCAR_HEALED(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False	LOG-ONLY	Person.scar	Event(id=H(w.world_seed, w.tick, a.actor, f'{SCAR_HEALED}:{a.id}'), kind=SCAR_HEALED, changes=[r for _s, r in mended], causes=[a.id], emitted_at=w.ti…
 scar.healed	engine/season/loop/resolve.py:1117	_scar_witnesses	game	EMIT:Event()	SCAR_HEALED(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False	LOG-ONLY	Person.scar	Event(id=H(w.world_seed, w.tick, a.actor, f'{SCAR_HEALED}:{a.id}'), kind=SCAR_HEALED, changes=[r for _s, r in mended], causes=[a.id], emitted_at=w.ti…
 scar.healed	engine/season/loop/resolve.py:1893	_act_events	game	READ:compare	EVENT_KINDS(241)@data/verbs.py	RESOLVE ; ENCOUNTER ; SEASON_END	True			k not in EVENT_KINDS
 scar.healed	engine/season/state/world.py:630	World.__init__	game	OTHER	EVENT_KINDS(241)@data/verbs.py	BOOT	True			def __init__(self, world_seed: int, fixtures: Fixtures=DEFAULT_FIXTURES, event_kinds: frozenset=EVENT_KINDS): self.world_seed = world_seed self.tick …
@@ -5890,7 +5890,7 @@ scar.taken	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROB
 scar.taken	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
 scar.taken	engine/season/loop/resolve.py:541	<module>	game	DEF	literal		False			SCAR_TAKEN = 'scar.taken'
 scar.taken	engine/season/loop/resolve.py:1136	_scar_witnesses	game	EARN:Subject	SCAR_TAKEN(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False		Person.scar	Subject.entity('persons', pid, fields=('scar',), earns=SCAR_TAKEN)
-scar.taken	engine/season/loop/resolve.py:1151	_scar_witnesses	game	ARG:H	SCAR_TAKEN(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False		Person.scar	H(w.world_seed, w.tick, a.actor, f'{SCAR_TAKEN}:{a.id}')
+scar.taken	engine/season/loop/resolve.py:1151	_scar_witnesses	game	EMIT:Event()	SCAR_TAKEN(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False	LOG-ONLY	Person.scar	Event(id=H(w.world_seed, w.tick, a.actor, f'{SCAR_TAKEN}:{a.id}'), kind=SCAR_TAKEN, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
 scar.taken	engine/season/loop/resolve.py:1151	_scar_witnesses	game	EMIT:Event()	SCAR_TAKEN(1)	RESOLVE ; ENCOUNTER ; SEASON_END	False	LOG-ONLY	Person.scar	Event(id=H(w.world_seed, w.tick, a.actor, f'{SCAR_TAKEN}:{a.id}'), kind=SCAR_TAKEN, changes=[r for _s, r in got], causes=[a.id], emitted_at=w.tick)
 scar.taken	engine/season/loop/resolve.py:1893	_act_events	game	READ:compare	EVENT_KINDS(241)@data/verbs.py	RESOLVE ; ENCOUNTER ; SEASON_END	True			k not in EVENT_KINDS
 scar.taken	engine/season/state/world.py:630	World.__init__	game	OTHER	EVENT_KINDS(241)@data/verbs.py	BOOT	True			def __init__(self, world_seed: int, fixtures: Fixtures=DEFAULT_FIXTURES, event_kinds: frozenset=EVENT_KINDS): self.world_seed = world_seed self.tick …
@@ -6177,8 +6177,8 @@ site.worked	engine/season/state/world.py:630	World.__init__	game	OTHER	EVENT_KIN
 sitting.decided	engine/season/harness/probes.py:81	<module>	harness	ARG:frozenset	literal		False			frozenset({'plague.struck', 'sitting.decided'})
 sitting.decided	engine/season/harness/probes.py:82	<module>	harness	DEF	PROBE_KINDS(2)		False			_PROBE_WORLD_KINDS = EVENT_KINDS | PROBE_KINDS
 sitting.decided	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROBE_WORLD_KINDS(243)		True			World(world_seed=1, fixtures=fixtures, event_kinds=_PROBE_WORLD_KINDS)
-sitting.decided	engine/season/harness/probes.py:1887	a2	harness	ARG:Ev	literal		False			Ev(w, 'D', 'sitting.decided', 'D', [e2.id])
-sitting.decided	engine/season/harness/probes.py:2664	p41	harness	ARG:Ev	literal		False			Ev(w, 'D', 'sitting.decided', 'D', [ROOT])
+sitting.decided	engine/season/harness/probes.py:1887	a2	harness	EMIT:Event()	literal		False	UNKNOWN		Ev(w, 'D', 'sitting.decided', 'D', [e2.id])
+sitting.decided	engine/season/harness/probes.py:2664	p41	harness	EMIT:Event()	literal		False	UNKNOWN		Ev(w, 'D', 'sitting.decided', 'D', [ROOT])
 speech.unheard	engine/season/data/verbs.py:2003	<module>	game	ARG:check_clock_kinds	EMITTED_KINDS(217)		True			check_clock_kinds(EMITTED_KINDS)
 speech.unheard	engine/season/data/verbs.py:2011	<module>	game	DEF	EMITTED_KINDS(217)		True			DEED_KINDS = EMITTED_KINDS - REFUSAL_KINDS
 speech.unheard	engine/season/data/verbs.py:2011	<module>	game	DEF	REFUSAL_KINDS(95)		True			DEED_KINDS = EMITTED_KINDS - REFUSAL_KINDS
@@ -6750,7 +6750,7 @@ term.matured	engine/season/epistemic.py:652	_event_reach	game	READ:compare	EVENT
 term.matured	engine/season/harness/probes.py:82	<module>	harness	DEF	EVENT_KINDS(241)@data/verbs.py		True			_PROBE_WORLD_KINDS = EVENT_KINDS | PROBE_KINDS
 term.matured	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROBE_WORLD_KINDS(243)		True			World(world_seed=1, fixtures=fixtures, event_kinds=_PROBE_WORLD_KINDS)
 term.matured	engine/season/harness/probes.py:573	p10	harness	EMIT:write	literal		False		Record.matured ; Record.stages	w.write('carrier_exists', mint_token(w, WriteClass.MATTER), lambda: setattr(r, 'matured', True), record_kind='Record', fieldname='matured', driver='E…
-term.matured	engine/season/harness/probes.py:1823	w8	harness	ARG:Ev	literal		False			Ev(w, rec.id, 'term.matured', rec.id, [opened.id])
+term.matured	engine/season/harness/probes.py:1823	w8	harness	EMIT:Event()	literal		False	UNKNOWN		Ev(w, rec.id, 'term.matured', rec.id, [opened.id])
 term.matured	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
 term.matured	engine/season/loop/matter.py:484	matter	game	READ:index	literal	MATTER ; SEASON_END	False		DocketItem.matter ; Person.body ; Person.travel_leg ; Person.weight ; Record.matured ; Rung.stores ; Rung.yield ; Site.condition ; Tenure.until	w.last_emission_of('term.matured', rid, written=True)
 term.matured	engine/season/loop/matter.py:518	matter	game	EMIT:write	literal	MATTER ; SEASON_END	False		DocketItem.matter ; Person.body ; Person.travel_leg ; Person.weight ; Record.matured ; Rung.stores ; Rung.yield ; Site.condition ; Tenure.until	w.write('matured', token, lambda rec=rec: setattr(rec, 'matured', True), record_kind='Record', fieldname='matured', driver='Event', emits='term.matur…
@@ -6987,7 +6987,7 @@ travel.delayed	engine/season/epistemic.py:652	_event_reach	game	READ:compare	EVE
 travel.delayed	engine/season/harness/probes.py:82	<module>	harness	DEF	EVENT_KINDS(241)@data/verbs.py		True			_PROBE_WORLD_KINDS = EVENT_KINDS | PROBE_KINDS
 travel.delayed	engine/season/harness/probes.py:86	tiny_world	harness	ARG:World	_PROBE_WORLD_KINDS(243)		True			World(world_seed=1, fixtures=fixtures, event_kinds=_PROBE_WORLD_KINDS)
 travel.delayed	engine/season/harness/strife_data.py:34	declared_kinds	harness	RETURN	EVENT_KINDS(241)@data/verbs.py		True			return EVENT_KINDS
-travel.delayed	engine/season/loop/matter.py:994	matter	game	ARG:H	literal	MATTER ; SEASON_END	False		DocketItem.matter ; Person.body ; Person.travel_leg ; Person.weight ; Record.matured ; Rung.stores ; Rung.yield ; Site.condition ; Tenure.until	H(w.world_seed, w.tick, pid, 'travel.delayed')
+travel.delayed	engine/season/loop/matter.py:994	matter	game	EMIT:Event()	literal	MATTER ; SEASON_END	False	RETURNED	DocketItem.matter ; Person.body ; Person.travel_leg ; Person.weight ; Record.matured ; Rung.stores ; Rung.yield ; Site.condition ; Tenure.until	Event(id=H(w.world_seed, w.tick, pid, 'travel.delayed'), kind='travel.delayed', changes=[], causes=[prior_leg] if prior_leg else [ROOT], emitted_at=w…
 travel.delayed	engine/season/loop/matter.py:994	matter	game	EMIT:Event()	literal	MATTER ; SEASON_END	False	RETURNED	DocketItem.matter ; Person.body ; Person.travel_leg ; Person.weight ; Record.matured ; Rung.stores ; Rung.yield ; Site.condition ; Tenure.until	Event(id=H(w.world_seed, w.tick, pid, 'travel.delayed'), kind='travel.delayed', changes=[], causes=[prior_leg] if prior_leg else [ROOT], emitted_at=w…
 travel.delayed	engine/season/loop/resolve.py:1893	_act_events	game	READ:compare	EVENT_KINDS(241)@data/verbs.py	RESOLVE ; ENCOUNTER ; SEASON_END	True			k not in EVENT_KINDS
 travel.delayed	engine/season/state/world.py:630	World.__init__	game	OTHER	EVENT_KINDS(241)@data/verbs.py	BOOT	True			def __init__(self, world_seed: int, fixtures: Fixtures=DEFAULT_FIXTURES, event_kinds: frozenset=EVENT_KINDS): self.world_seed = world_seed self.tick …

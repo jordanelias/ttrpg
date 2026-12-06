@@ -1,0 +1,4 @@
+{"case": "march R (Varfell duke) on set_s_001 [fac_valorsmark, defenders 5]", "kinds": ["march.declared", "field.lost"], "degrees": ["Declared", "Lost"], "codes": ["WN-R", "WA-R"], "extra": "holder after fac_valorsmark"}
+{"case": "march R on set_s_001, 6 act ids", "outcomes": {"('field.lost', 'march.declared')": 5, "('army.arrived', 'field.won', 'march.declared')": 1}, "holder_changed": 0}
+{"case": "march R (Varfell duke) on set_s_003 [fac_valorsmark, defenders 0]", "kinds": ["march.declared", "march.refused"], "degrees": ["Declared", "Unopposed"], "codes": ["WN-R"], "extra": "holder after fac_valorsmark"}
+{"case": "march R on set_s_003, 6 act ids", "outcomes": {"('march.declared', 'march.refused')": 6}, "holder_changed": 0}
