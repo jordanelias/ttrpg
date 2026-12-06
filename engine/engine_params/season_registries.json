@@ -17043,7 +17043,6 @@
           "fort_level": 2,
           "spiritual_weight": 2,
           "proximity_calamity": 3,
-          "starting_pros": 6,
           "settlements": [
             "S-001",
             "S-002",
@@ -17081,7 +17080,6 @@
           "fort_level": 1,
           "spiritual_weight": 1,
           "proximity_calamity": 4,
-          "starting_pros": 4,
           "settlements": [
             "S-004",
             "S-005",
@@ -17119,7 +17117,6 @@
           "fort_level": 3,
           "spiritual_weight": 0,
           "proximity_calamity": 5,
-          "starting_pros": 2,
           "settlements": [
             "S-007",
             "S-008"
@@ -17156,7 +17153,6 @@
           "fort_level": 0,
           "spiritual_weight": 2,
           "proximity_calamity": 3,
-          "starting_pros": 2,
           "settlements": [
             "S-026",
             "S-027"
@@ -17193,7 +17189,6 @@
           "fort_level": 0,
           "spiritual_weight": 0,
           "proximity_calamity": 2,
-          "starting_pros": 5,
           "settlements": [
             "S-009",
             "S-010",
@@ -17231,7 +17226,6 @@
           "fort_level": 0,
           "spiritual_weight": 1,
           "proximity_calamity": 1,
-          "starting_pros": 2,
           "settlements": [
             "S-012",
             "S-013"
@@ -17268,7 +17262,6 @@
           "fort_level": 0,
           "spiritual_weight": 0,
           "proximity_calamity": 4,
-          "starting_pros": 2,
           "settlements": [
             "S-016",
             "S-017"
@@ -17305,7 +17298,6 @@
           "fort_level": 1,
           "spiritual_weight": 0,
           "proximity_calamity": 4,
-          "starting_pros": 4,
           "settlements": [
             "S-018",
             "S-019",
@@ -17343,7 +17335,6 @@
           "fort_level": 2,
           "spiritual_weight": 4,
           "proximity_calamity": 4,
-          "starting_pros": 3,
           "settlements": [
             "S-036"
           ],
@@ -17379,7 +17370,6 @@
           "fort_level": 2,
           "spiritual_weight": 0,
           "proximity_calamity": 4,
-          "starting_pros": 2,
           "settlements": [
             "S-021",
             "S-022"
@@ -17416,7 +17406,6 @@
           "fort_level": 0,
           "spiritual_weight": 1,
           "proximity_calamity": 3,
-          "starting_pros": 2,
           "settlements": [
             "S-028",
             "S-029",
@@ -17454,7 +17443,6 @@
           "fort_level": 1,
           "spiritual_weight": 1,
           "proximity_calamity": 2,
-          "starting_pros": 3,
           "settlements": [
             "S-031",
             "S-032",
@@ -17492,7 +17480,6 @@
           "fort_level": 0,
           "spiritual_weight": 2,
           "proximity_calamity": 1,
-          "starting_pros": 2,
           "settlements": [
             "S-034",
             "S-035"
@@ -17529,7 +17516,6 @@
           "fort_level": 3,
           "spiritual_weight": 1,
           "proximity_calamity": 3,
-          "starting_pros": 3,
           "settlements": [
             "S-014",
             "S-015"
@@ -17566,7 +17552,6 @@
           "fort_level": 0,
           "spiritual_weight": 5,
           "proximity_calamity": 0,
-          "starting_pros": 0,
           "settlements": [],
           "wound": {
             "kind": "harbour",
@@ -17604,7 +17589,6 @@
           "fort_level": 1,
           "spiritual_weight": 0,
           "proximity_calamity": 4,
-          "starting_pros": 3,
           "settlements": [
             "S-037"
           ],
@@ -17640,7 +17624,6 @@
           "fort_level": 0,
           "spiritual_weight": 0,
           "proximity_calamity": 4,
-          "starting_pros": 3,
           "settlements": [
             "S-023",
             "S-024",
