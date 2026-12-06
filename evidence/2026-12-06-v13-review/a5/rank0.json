@@ -1,0 +1,168 @@
+{
+ "deliberations": 387,
+ "decider_split": {
+  "draw:tie": 187,
+  "pursuit": 39,
+  "stance": 2,
+  "draw:outvoted": 142,
+  "pursuit+stance": 16,
+  "overdetermined": 1
+ },
+ "field_zero": 15,
+ "tied_at_top_median": 3,
+ "tied_at_top_mean": 11.0,
+ "cands_median": 46,
+ "top_score_median": 0.283,
+ "share_of_cands_scoring_zero_median": 0.107,
+ "tied_top_verbs": {
+  "oblige": 2690,
+  "argue": 680,
+  "covenant": 316,
+  "conspire": 113,
+  "speak": 75,
+  "issue": 66,
+  "create_record": 62,
+  "tell": 43,
+  "reconstruct": 35,
+  "commit": 29,
+  "utter": 24,
+  "exchange": 20,
+  "transfer": 20,
+  "survey": 16,
+  "forge": 15
+ },
+ "turn_rank_pct_median": {
+  "comply": [
+   1,
+   0.38,
+   0.0,
+   0.0
+  ],
+  "confer": [
+   20,
+   0.252,
+   0.023000000000000003,
+   8.0
+  ],
+  "convene": [
+   29,
+   0.809,
+   -0.051,
+   8.0
+  ],
+  "declare": [
+   31,
+   0.39,
+   0.06,
+   8.0
+  ],
+  "dispatch": [
+   5,
+   0.084,
+   0.187,
+   8.0
+  ],
+  "establish": [
+   15,
+   0.761,
+   -0.125,
+   8.0
+  ],
+  "evade / defy": [
+   1,
+   0.405,
+   0.0,
+   0.0
+  ],
+  "forgive": [
+   9,
+   0.91,
+   -2.0,
+   1.981
+  ],
+  "found": [
+   14,
+   0.85,
+   -0.017,
+   6.1114999999999995
+  ],
+  "give": [
+   16,
+   0.3,
+   0.0225,
+   7.999499999999999
+  ],
+  "march": [
+   24,
+   0.814,
+   -0.1,
+   8.0
+  ],
+  "migrate": [
+   66,
+   0.883,
+   -0.109,
+   8.0
+  ],
+  "move": [
+   66,
+   0.435,
+   -0.044,
+   8.0
+  ],
+  "pardon": [
+   36,
+   0.611,
+   0.0,
+   8.0
+  ],
+  "raze": [
+   62,
+   0.317,
+   0.0,
+   8.0
+  ],
+  "requisition": [
+   43,
+   0.843,
+   -0.12,
+   8.0
+  ],
+  "restore": [
+   5,
+   0.237,
+   0.035,
+   4.062
+  ],
+  "retain": [
+   9,
+   0.345,
+   0.032,
+   8.0
+  ],
+  "revoke": [
+   20,
+   0.765,
+   -0.032,
+   8.0
+  ],
+  "sabotage": [
+   5,
+   0.848,
+   0.0,
+   4.062
+  ],
+  "succeed": [
+   23,
+   0.504,
+   0.022,
+   6.0
+  ],
+  "work": [
+   5,
+   0.233,
+   0.055,
+   4.062
+  ]
+ }
+}

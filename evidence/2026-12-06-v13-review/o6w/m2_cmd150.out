@@ -1,0 +1,4 @@
+none/none {'Won': 36, 'Lost': 60, 'Drawn': 54} identical-to-none/none -
+strongA/none {'Won': 37, 'Lost': 60, 'Drawn': 53} identical-to-none/none 99
+strongA/weakB {'Won': 37, 'Lost': 62, 'Drawn': 51} identical-to-none/none 40
+CONTROL morale A+2 (stance) {'Won': 109, 'Drawn': 29, 'Lost': 12} identical-to-none/none 0

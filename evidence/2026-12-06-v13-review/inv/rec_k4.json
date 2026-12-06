@@ -1,0 +1,2504 @@
+[
+ {
+  "group": 9,
+  "name": "score-term pursuit (via score_terms)",
+  "loc": "engine/season/decision/choose.py:576",
+  "into": "args p, c, fx, memo, odds, q; fx keys (<=2 call levels): aim_gain, band_floors, confer_fit_weight, confidence_default, duty_weight, hostile_stance_gain, odds_weighting, refusal_memory, risk_gain, risk_unknown_chance, stance_clamp, stance_gain, stance_polarity, stance_scale",
+  "out": "float term in score_terms tuple (TERM_NAMES order)",
+  "readers": {
+   "fn refs in-file": 1,
+   "external": {
+    "core": 2,
+    "harness": 1,
+    "test": 31
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "queries/state fns reached (<=2 levels): carriers.fade_of, ledgers.present_confidence, person_q._latest_claim, person_q.believed_capability, person_q.deed_align, person_q.holders_named, person_q.named_station, person_q.office_factions, person_q.officers_named, person_q.own_station, person_q.refusal_memory_claim, person_q.refused_before, person_q.regard, person_q.regard_parts, person_q.seat_rank, person_q.stance_toward, person_q.valenced_deed",
+  "id": "K4.1",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "score-term stance (via stance_term)",
+  "loc": "engine/season/decision/choose.py:85",
+  "into": "args p, c, fx, memo, q; fx keys (<=2 call levels): hostile_stance_gain, stance_clamp, stance_gain, stance_polarity, stance_scale",
+  "out": "float term in score_terms tuple (TERM_NAMES order)",
+  "readers": {
+   "fn refs in-file": 1,
+   "external": {
+    "test": 29
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "queries/state fns reached (<=2 levels): person_q.holders_named, person_q.officers_named, person_q.regard, person_q.regard_parts, person_q.stance_toward",
+  "id": "K4.2",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "score-term fit (via fit_term)",
+  "loc": "engine/season/decision/choose.py:390",
+  "into": "args p, c, fx; fx keys (<=2 call levels): confer_fit_weight, deed_counterparty, judged_gain, regard_unit, scar_hold, scar_primary_mass, scar_weight_shift, sworn_bond, told_valence_gain",
+  "out": "float term in score_terms tuple (TERM_NAMES order)",
+  "readers": {
+   "fn refs in-file": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "queries/state fns reached (<=2 levels): carriers.fade_of, ledgers.present_confidence, person_q._latest_claim, person_q.believed_capability, person_q.heritage_regard, person_q.regard, person_q.regard_parts, person_q.stance_toward",
+  "id": "K4.3",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "score-term aim (via aim_term)",
+  "loc": "engine/season/decision/choose.py:414",
+  "into": "args p, c, fx, memo, odds, q; fx keys (<=2 call levels): aim_gain",
+  "out": "float term in score_terms tuple (TERM_NAMES order)",
+  "readers": {
+   "fn refs in-file": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "queries/state fns reached (<=2 levels): ",
+  "id": "K4.4",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "score-term risk (via risk_term)",
+  "loc": "engine/season/decision/choose.py:514",
+  "into": "args p, c, fx, odds; fx keys (<=2 call levels): band_floors, risk_gain, risk_unknown_chance",
+  "out": "float term in score_terms tuple (TERM_NAMES order)",
+  "readers": {
+   "fn refs in-file": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "queries/state fns reached (<=2 levels): carriers.in_custody",
+  "id": "K4.5",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "score-term duty (via duty_term)",
+  "loc": "engine/season/decision/choose.py:455",
+  "into": "args p, c, fx, memo, odds, q; fx keys (<=2 call levels): duty_weight",
+  "out": "float term in score_terms tuple (TERM_NAMES order)",
+  "readers": {
+   "fn refs in-file": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "queries/state fns reached (<=2 levels): person_q.holders_named, person_q.named_station, person_q.office_factions, person_q.own_station, person_q.seat_rank",
+  "id": "K4.6",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn budget.budget",
+  "loc": "engine/season/decision/budget.py:18",
+  "into": "args p, v, k, fx; fx: budget_leg_penalty, budget_office_bonus",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 17,
+    "harness": 8,
+    "test": 34
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.7",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn budget.bands_below",
+  "loc": "engine/season/decision/budget.py:59",
+  "into": "args value, floors",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.8",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn budget.body_band_penalty",
+  "loc": "engine/season/decision/budget.py:66",
+  "into": "args p, fx; fx: band_floors",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 5,
+    "harness": 2,
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.9",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.stance_term",
+  "loc": "engine/season/decision/choose.py:85",
+  "into": "args p, c, fx, memo, q; fx: hostile_stance_gain, stance_gain, stance_scale",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 29
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.10",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._in_bands",
+  "loc": "engine/season/decision/choose.py:153",
+  "into": "args q, switch, fx",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 3,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.11",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._of_church",
+  "loc": "engine/season/decision/choose.py:163",
+  "into": "args p",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.12",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.band_pursuit_gain",
+  "loc": "engine/season/decision/choose.py:169",
+  "into": "args p, c, fx, q, axis_w, damp",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.13",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.band_stance",
+  "loc": "engine/season/decision/choose.py:179",
+  "into": "args p, c, fx, q, t",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.14",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._bounded",
+  "loc": "engine/season/decision/choose.py:202",
+  "into": "args v, clamp",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.15",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._stance_arm",
+  "loc": "engine/season/decision/choose.py:207",
+  "into": "args p, c, fx, memo; fx: stance_clamp, stance_polarity",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 12
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.16",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.deliberation_memo",
+  "loc": "engine/season/decision/choose.py:249",
+  "into": "args p, fx; fx: confliction_weight, scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2,
+    "harness": 1,
+    "test": 27
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.17",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._odds_arm",
+  "loc": "engine/season/decision/choose.py:266",
+  "into": "args fx; fx: odds_weighting",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.18",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._writing_bands",
+  "loc": "engine/season/decision/choose.py:276",
+  "into": "args c",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 3,
+   "external": {
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.19",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._prize_step",
+  "loc": "engine/season/decision/choose.py:287",
+  "into": "args c",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.20",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.hangs_on",
+  "loc": "engine/season/decision/choose.py:296",
+  "into": "args prev, c",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.21",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.odds_weight",
+  "loc": "engine/season/decision/choose.py:323",
+  "into": "args p, c, fx, odds",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 2,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.22",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.weigh_by_chance",
+  "loc": "engine/season/decision/choose.py:344",
+  "into": "args fx, ask",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.23",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._believed_chance",
+  "loc": "engine/season/decision/choose.py:354",
+  "into": "args p, c, odds",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 3,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.24",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.admission_weight",
+  "loc": "engine/season/decision/choose.py:364",
+  "into": "args p, c, fx; fx: confidence_default, refusal_memory",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2,
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.25",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.fit_term",
+  "loc": "engine/season/decision/choose.py:390",
+  "into": "args p, c, fx; fx: confer_fit_weight",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.26",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.aim_term",
+  "loc": "engine/season/decision/choose.py:414",
+  "into": "args p, c, fx, memo, odds, q; fx: aim_gain",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.27",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.goal_lean",
+  "loc": "engine/season/decision/choose.py:430",
+  "into": "args p, c, fx, memo, odds, q, gain",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.28",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.answers_challenge",
+  "loc": "engine/season/decision/choose.py:449",
+  "into": "args c",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.29",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.duty_term",
+  "loc": "engine/season/decision/choose.py:455",
+  "into": "args p, c, fx, memo, odds, q; fx: duty_weight",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.30",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.nerve",
+  "loc": "engine/season/decision/choose.py:495",
+  "into": "args p, fx",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 3,
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.31",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.risk_term",
+  "loc": "engine/season/decision/choose.py:514",
+  "into": "args p, c, fx, odds; fx: risk_gain, risk_unknown_chance",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.32",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.score_total",
+  "loc": "engine/season/decision/choose.py:549",
+  "into": "args terms",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "harness": 3,
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.33",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.chosen_values",
+  "loc": "engine/season/decision/choose.py:563",
+  "into": "args c",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.34",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.choice_lean",
+  "loc": "engine/season/decision/choose.py:570",
+  "into": "args key, value, axis",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.35",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.score_terms",
+  "loc": "engine/season/decision/choose.py:576",
+  "into": "args p, c, fx, memo, odds, q",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2,
+    "harness": 1,
+    "test": 31
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.36",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._npc_effort_arm",
+  "loc": "engine/season/decision/choose.py:636",
+  "into": "args fx; fx: npc_effort",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.37",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.settle_confidences",
+  "loc": "engine/season/decision/choose.py:646",
+  "into": "args cands, scores",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.38",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._gumbel",
+  "loc": "engine/season/decision/choose.py:667",
+  "into": "args draw, pid, purpose",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.39",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.settle_conclusions",
+  "loc": "engine/season/decision/choose.py:678",
+  "into": "args cands, scores, p, fx, draw",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.40",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.settle_efforts",
+  "loc": "engine/season/decision/choose.py:723",
+  "into": "args cands, scores, score, fx; fx: interactions_per_scene",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.41",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.beneficiary_of",
+  "loc": "engine/season/decision/choose.py:770",
+  "into": "args p, c",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.42",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.temper",
+  "loc": "engine/season/decision/choose.py:811",
+  "into": "args p, fx",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.43",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.own_temperature",
+  "loc": "engine/season/decision/choose.py:832",
+  "into": "args p, fx; fx: choice_temperature",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 3,
+   "external": {
+    "harness": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.44",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._sample_order",
+  "loc": "engine/season/decision/choose.py:839",
+  "into": "args ranked, score, p, fx, draw",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "test": 10
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.45",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.sample_order",
+  "loc": "engine/season/decision/choose.py:962",
+  "into": "args ranked, score, p, fx, draw",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "harness": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.46",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.score_order",
+  "loc": "engine/season/decision/choose.py:968",
+  "into": "args cands, scores",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 2,
+    "harness": 2,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.47",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.deciding_term",
+  "loc": "engine/season/decision/choose.py:981",
+  "into": "args cands, terms, actual, tau",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "harness": 4,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.48",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class choose.Ranked",
+  "loc": "engine/season/decision/choose.py:1028",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.49",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.make_chooser",
+  "loc": "engine/season/decision/choose.py:1042",
+  "into": "args fx, mint, verbs, draw, watch, geo",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 7,
+    "harness": 5,
+    "test": 74
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.50",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._scruple_strikes",
+  "loc": "engine/season/decision/choose.py:1091",
+  "into": "args p, c, margin, fx, draw; fx: scruple_temperature",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.51",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.strike_scruples",
+  "loc": "engine/season/decision/choose.py:1111",
+  "into": "args p, cands, fx, draw, score_of; fx: refusal_axis",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "harness": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.52",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.make_ranker",
+  "loc": "engine/season/decision/choose.py:1138",
+  "into": "args fx, verbs, draw, watch",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 3,
+    "test": 12
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.53",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.release",
+  "loc": "engine/season/decision/choose.py:1227",
+  "into": "args p, ranked, n_scenes, fx, mint, q, draw, geo; fx: route_pricing",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 3,
+    "harness": 3,
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.54",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.declare_intents",
+  "loc": "engine/season/decision/choose.py:1253",
+  "into": "args p, scenes, fx, draw; fx: confidence_default, intent_disclosure",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 10
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.55",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose._payload_of",
+  "loc": "engine/season/decision/choose.py:1311",
+  "into": "args c",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 2,
+    "test": 20
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.56",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn choose.pack_scenes",
+  "loc": "engine/season/decision/choose.py:1331",
+  "into": "args p, ranked, n_scenes, fx, mint, occasion, geo; fx: extended_scene_cost, interactions_per_scene, leg_unit, scene_packing_rule",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 7,
+    "test": 22
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.57",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn decider.decides_for",
+  "loc": "engine/season/decision/decider.py:30",
+  "into": "args fx, role, host_plays; fx: npc_decider_roles",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.58",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn decider.make_decider",
+  "loc": "engine/season/decision/decider.py:36",
+  "into": "args p, fx, draw",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.59",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._hears_by_presence",
+  "loc": "engine/season/decision/options.py:67",
+  "into": "args row",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.60",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.own_state_unmet",
+  "loc": "engine/season/decision/options.py:73",
+  "into": "args row, reader, binding, own_only",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.61",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.opening_set",
+  "loc": "engine/season/decision/options.py:90",
+  "into": "args p, v, q, fx",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 3,
+    "harness": 12,
+    "test": 170
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.62",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.own_state_declines",
+  "loc": "engine/season/decision/options.py:96",
+  "into": "args p, v, q, fx",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.63",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._opening_set",
+  "loc": "engine/season/decision/options.py:104",
+  "into": "args p, v, q, fx, declined; fx: lie_offered, withheld_verbs",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.64",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.rig_worth",
+  "loc": "engine/season/decision/options.py:628",
+  "into": "args stake, odds, tilt, price",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.65",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.best_rig",
+  "loc": "engine/season/decision/options.py:635",
+  "into": "args stake, readings, price",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.66",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.rig_offer",
+  "loc": "engine/season/decision/options.py:642",
+  "into": "args p, v, verb, subject, ops, fx; fx: fold_rig_price",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.67",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.subject_is_opponent",
+  "loc": "engine/season/decision/options.py:665",
+  "into": "args row",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 4,
+   "external": {
+    "core": 2,
+    "harness": 6,
+    "test": 15
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.68",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.betrayal_band",
+  "loc": "engine/season/decision/options.py:688",
+  "into": "args fx; fx: betrayal_band",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.69",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._betrays",
+  "loc": "engine/season/decision/options.py:698",
+  "into": "args p, r, fx, band, lifted",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.70",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._duty_exempt",
+  "loc": "engine/season/decision/options.py:705",
+  "into": "args p, verb, r, st, binds, memo",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.71",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._context",
+  "loc": "engine/season/decision/options.py:734",
+  "into": "args name",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 4,
+   "external": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.72",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._war_context",
+  "loc": "engine/season/decision/options.py:744",
+  "into": "args p, q, r, records, memo",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.73",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._crime_context",
+  "loc": "engine/season/decision/options.py:751",
+  "into": "args p, q, r, records, memo",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(by name); decorator-registered"
+  ],
+  "note": "",
+  "id": "K4.74",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._duel_context",
+  "loc": "engine/season/decision/options.py:768",
+  "into": "args p, q, r, records, memo",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(by name); decorator-registered"
+  ],
+  "note": "",
+  "id": "K4.75",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._defence_context",
+  "loc": "engine/season/decision/options.py:777",
+  "into": "args p, q, r, records, memo",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(by name); decorator-registered"
+  ],
+  "note": "",
+  "id": "K4.76",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.violence_context_of",
+  "loc": "engine/season/decision/options.py:795",
+  "into": "args p, q, r, contexts, records, memo",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.77",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._check_context_terms",
+  "loc": "engine/season/decision/options.py:812",
+  "into": "args terms",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.78",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.project",
+  "loc": "engine/season/decision/options.py:838",
+  "into": "args p, scar_shift, manner",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 3,
+    "harness": 3,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.79",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.refusal_tolerance",
+  "loc": "engine/season/decision/options.py:876",
+  "into": "args p, axis",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "harness": 2,
+    "test": 12
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.80",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.scruple",
+  "loc": "engine/season/decision/options.py:904",
+  "into": "args verb, axis, tolerance",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2,
+    "harness": 2,
+    "test": 10
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.81",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.refuses",
+  "loc": "engine/season/decision/options.py:918",
+  "into": "args verb, axis, tolerance",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "test": 21
+   }
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": "",
+  "id": "K4.82",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.person_side_eligible",
+  "loc": "engine/season/decision/options.py:940",
+  "into": "args p, row",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 1,
+    "harness": 2,
+    "test": 18
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.83",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.exercised_seat",
+  "loc": "engine/season/decision/options.py:967",
+  "into": "args p, row",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "test": 12
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.84",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.exercisable_seats",
+  "loc": "engine/season/decision/options.py:1000",
+  "into": "args p, row",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "harness": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.85",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.seat_of",
+  "loc": "engine/season/decision/options.py:1012",
+  "into": "args p, c",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 3,
+    "harness": 2,
+    "test": 17
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.86",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._granting_holds",
+  "loc": "engine/season/decision/options.py:1029",
+  "into": "args p, act, need_treasury",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.87",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._admitted_through",
+  "loc": "engine/season/decision/options.py:1043",
+  "into": "args p, row, trace",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.88",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.containing_rung_of",
+  "loc": "engine/season/decision/options.py:1123",
+  "into": "args p",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 3,
+    "test": 10
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.89",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.treasury_of",
+  "loc": "engine/season/decision/options.py:1168",
+  "into": "args p, seat",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.90",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._claim_by_id",
+  "loc": "engine/season/decision/options.py:1186",
+  "into": "args p, claim_id",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 3,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.91",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.store_kind_of",
+  "loc": "engine/season/decision/options.py:1198",
+  "into": "args p, q",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 1,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.92",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._from_content_claim",
+  "loc": "engine/season/decision/options.py:1222",
+  "into": "args p, q, name",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.93",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._content_answer",
+  "loc": "engine/season/decision/options.py:1254",
+  "into": "args c, name",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 12,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.94",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._held_objects",
+  "loc": "engine/season/decision/options.py:1279",
+  "into": "args p",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.95",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.held_record_claims",
+  "loc": "engine/season/decision/options.py:1285",
+  "into": "args p, tick, decay",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 6,
+   "external": {
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.96",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.document_read",
+  "loc": "engine/season/decision/options.py:1311",
+  "into": "args p, rid, tick, decay",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.97",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.addressed_terms",
+  "loc": "engine/season/decision/options.py:1319",
+  "into": "args p, kind, tick, decay",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.98",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.documents_known_as",
+  "loc": "engine/season/decision/options.py:1335",
+  "into": "args p",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.99",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.holds_own_document",
+  "loc": "engine/season/decision/options.py:1348",
+  "into": "args p, kind",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.100",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._from_shortfall_claim",
+  "loc": "engine/season/decision/options.py:1368",
+  "into": "args p, q, name",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.101",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._derive_operand",
+  "loc": "engine/season/decision/options.py:1424",
+  "into": "args p, name, q, subject, fx, seat, held, on_referent; fx: default_return_kind, default_store_kind, default_transfer_amount",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 19
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.102",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.operands_for",
+  "loc": "engine/season/decision/options.py:1596",
+  "into": "args p, row, q, subject, fx",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 1,
+    "test": 15
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.103",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.operand_bags",
+  "loc": "engine/season/decision/options.py:1641",
+  "into": "args p, row, q, subject, fx, seat, people, records, tick",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 1,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.104",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._amount_of_share",
+  "loc": "engine/season/decision/options.py:1686",
+  "into": "args p, row, bags, fx, tick",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.105",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._fanned_choices",
+  "loc": "engine/season/decision/options.py:1710",
+  "into": "args row, bags",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.106",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._person_bags",
+  "loc": "engine/season/decision/options.py:1731",
+  "into": "args p, row, q, subject, fx, seat, people, records, tick",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.107",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options._operands",
+  "loc": "engine/season/decision/options.py:1786",
+  "into": "args p, row, q, subject, fx, given, seat, held",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 4,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.108",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn options.standing_of",
+  "loc": "engine/season/decision/options.py:1847",
+  "into": "args p, fx, tick; fx: condition_scale",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 6,
+    "harness": 4,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.109",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn questions.assemble",
+  "loc": "engine/season/decision/questions.py:21",
+  "into": "args p, question, k, rule, questions, odds",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "harness": 10,
+    "test": 66
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.110",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn questions.aggregate_questions",
+  "loc": "engine/season/decision/questions.py:49",
+  "into": "args qs, rule",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 3,
+    "harness": 4,
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.111",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn questions.view_ids",
+  "loc": "engine/season/decision/questions.py:83",
+  "into": "args p, q, k, rule",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 1,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.112",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class score_parts.ScorePart",
+  "loc": "engine/season/decision/score_parts.py:38",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 6,
+   "external": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.113",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class score_parts.Citation",
+  "loc": "engine/season/decision/score_parts.py:48",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.114",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn score_parts._order",
+  "loc": "engine/season/decision/score_parts.py:54",
+  "into": "args part",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.115",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn score_parts._pursuit_parts",
+  "loc": "engine/season/decision/score_parts.py:58",
+  "into": "args p, c, fx, memo, odds, total, q; fx: scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.116",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn score_parts.score_parts",
+  "loc": "engine/season/decision/score_parts.py:83",
+  "into": "args p, c, fx, memo, odds, q",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": "",
+  "id": "K4.117",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn score_parts.heard",
+  "loc": "engine/season/decision/score_parts.py:103",
+  "into": "args chosen_parts, total, floor, drew_off",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 24,
+    "harness": 12,
+    "test": 65
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.118",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn score_parts.history",
+  "loc": "engine/season/decision/score_parts.py:124",
+  "into": "args p, part, fx",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "test": 17
+   }
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": "",
+  "id": "K4.119",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.describe",
+  "loc": "engine/season/decision/sheet.py:65",
+  "into": "args key",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": "",
+  "id": "K4.120",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.CreationRow",
+  "loc": "engine/season/decision/sheet.py:86",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.121",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.creation_sheet",
+  "loc": "engine/season/decision/sheet.py:102",
+  "into": "args persons",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 4,
+    "test": 20
+   }
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": "",
+  "id": "K4.122",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.seat",
+  "loc": "engine/season/decision/sheet.py:113",
+  "into": "args rows, person_id, space",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 267,
+    "harness": 50,
+    "test": 277
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.123",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.DevelopmentSheet",
+  "loc": "engine/season/decision/sheet.py:132",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 3,
+   "external": {
+    "harness": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.124",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.holdings_pairs",
+  "loc": "engine/season/decision/sheet.py:163",
+  "into": "args tenures",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 3,
+   "external": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.125",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.development_space",
+  "loc": "engine/season/decision/sheet.py:169",
+  "into": "args fx, mint, pick, verbs, draw, ask, geo; fx: scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 4,
+    "test": 14
+   }
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": "",
+  "id": "K4.126",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.take_ranked",
+  "loc": "engine/season/decision/sheet.py:223",
+  "into": "args sheet",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 5,
+    "test": 19
+   }
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": "",
+  "id": "K4.127",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet._occasion_of",
+  "loc": "engine/season/decision/sheet.py:233",
+  "into": "args asked, subject",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.128",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet._asked_on",
+  "loc": "engine/season/decision/sheet.py:240",
+  "into": "args v, q",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.129",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.AskedRow",
+  "loc": "engine/season/decision/sheet.py:247",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.130",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.Situation",
+  "loc": "engine/season/decision/sheet.py:255",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.131",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.situation",
+  "loc": "engine/season/decision/sheet.py:272",
+  "into": "args p, v, ask_budget",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "harness": 10,
+    "test": 7,
+    "core": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.132",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.OfferRow",
+  "loc": "engine/season/decision/sheet.py:281",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.133",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.WithheldRow",
+  "loc": "engine/season/decision/sheet.py:298",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.134",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.Offer",
+  "loc": "engine/season/decision/sheet.py:306",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 3,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.135",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.offer",
+  "loc": "engine/season/decision/sheet.py:311",
+  "into": "args p, v, fx, verbs, draw, asked_index; fx: extended_scene_cost",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 14,
+    "test": 13
+   }
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": "",
+  "id": "K4.136",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.AccountRow",
+  "loc": "engine/season/decision/sheet.py:345",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.137",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.account",
+  "loc": "engine/season/decision/sheet.py:358",
+  "into": "args p, since",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 2,
+    "test": 7,
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.138",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "class sheet.Chronicle",
+  "loc": "engine/season/decision/sheet.py:387",
+  "into": "args ",
+  "out": "class",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "",
+  "id": "K4.139",
+  "kind": 4
+ },
+ {
+  "group": 9,
+  "name": "fn sheet.chronicle",
+  "loc": "engine/season/decision/sheet.py:411",
+  "into": "args p, fx",
+  "out": "returns Candidate/etc (see def)",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 2,
+    "test": 17
+   }
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": "",
+  "id": "K4.140",
+  "kind": 4
+ }
+]

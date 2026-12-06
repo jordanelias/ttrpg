@@ -1,0 +1,315 @@
+
+--- ci_pp_frozen_check.py ---
+[pp-frozen ✓] archive pointers name the fork; no PP above the frozen ceiling PP-726
+
+--- ci_naming_check.py ---
+Naming check: no new use of a deprecated name.
+
+--- ci_names_consistency.py ---
+Names consistency: 104 mirrored name(s) agree with references/names_index.yaml.
+
+--- ci_design_prose_quarantine.py ---
+[QUARANTINE OK] no design prose under systems/, modules/, engine/ across the working tree (exempt: engine/season/).
+
+--- ci_naming_check.py --warn ---
+Names drift lint: no new use of a deprecated name.
+
+--- ci_co_file_checker.py ---
+Changed files (22):
+  workplans/valoria_master_workplan_v12_part2.md
+  workplans/valoria_master_workplan_v12_part27_cont.md
+  workplans/valoria_master_workplan_v12_part28.md
+  workplans/valoria_master_workplan_v12_part28_cont.md
+  workplans/valoria_master_workplan_v12_part2_cont.md
+  workplans/valoria_master_workplan_v12_part2_cont2.md
+  workplans/valoria_master_workplan_v12_part2_cont3.md
+  workplans/valoria_master_workplan_v12_part30_cont.md
+  workplans/valoria_master_workplan_v12_part32.md
+  workplans/valoria_master_workplan_v12_part33.md
+  workplans/valoria_master_workplan_v12_part33_cont.md
+  workplans/valoria_master_workplan_v12_part39_cont.md
+  workplans/valoria_master_workplan_v12_part42.md
+  workplans/valoria_master_workplan_v12_part42_cont.md
+  workplans/valoria_master_workplan_v12_part43.md
+  workplans/valoria_master_workplan_v12_part43_cont.md
+  workplans/valoria_master_workplan_v12_part44.md
+  workplans/valoria_master_workplan_v12_part44_cont2.md
+  workplans/valoria_master_workplan_v13.md
+  workplans/valoria_master_workplan_v13_part1.md
+  workplans/valoria_master_workplan_v13_part2.md
+  workplans/valoria_master_workplan_v13_part5.md
+
+Co-file check: all rules satisfied.
+
+--- ci_editorial_checker.py ---
+
+Editorial check: all governed files properly flagged.
+
+--- ci_register_size_check.py ---
+OK   references/audit_registry.jsonl: 8,619 / 50,000 tokens
+OK   references/canonical_sources.yaml: 4,154 / 14,000 tokens
+SKIP references/definitions/definitions.yaml: not present in repo
+OK   references/id_reservations.yaml: 5,436 / 15,000 tokens
+OK   references/module_contracts.yaml: 20,189 / 32,000 tokens
+WARN references/names_index.yaml: 7,580 / 8,000 tokens (95% of cap — archive settled entries soon)
+OK   references/propagation_map.md: 5,675 / 15,000 tokens
+OK   registers/editorial_ledger.jsonl: 95,272 / 150,000 tokens
+OK   registers/editorial_ledger_archive.jsonl: 60,856 / 150,000 tokens
+OK   registers/editorial_ledger_fa.jsonl: 4,633 / 120,000 tokens
+OK   registers/editorial_ledger_fa_archive.jsonl: 17,080 / 250,000 tokens
+OK   registers/editorial_ledger_fi.jsonl: 5,876 / 120,000 tokens
+OK   registers/editorial_ledger_fi_archive.jsonl: 3,814 / 250,000 tokens
+OK   registers/editorial_ledger_go.jsonl: 545 / 120,000 tokens
+OK   registers/editorial_ledger_go_archive.jsonl: 695 / 250,000 tokens
+WARN registers/editorial_ledger_in.jsonl: 118,440 / 120,000 tokens (99% of cap — archive settled entries soon)
+OK   registers/editorial_ledger_in_archive.jsonl: 201,623 / 250,000 tokens
+OK   registers/editorial_ledger_mb.jsonl: 32,815 / 120,000 tokens
+OK   registers/editorial_ledger_mb_archive.jsonl: 80,285 / 250,000 tokens
+OK   registers/editorial_ledger_pc.jsonl: 8,492 / 120,000 tokens
+OK   registers/editorial_ledger_pc_archive.jsonl: 72,704 / 250,000 tokens
+OK   registers/editorial_ledger_sc.jsonl: 6,460 / 120,000 tokens
+OK   registers/editorial_ledger_sc_archive.jsonl: 38,100 / 250,000 tokens
+OK   registers/editorial_ledger_se.jsonl: 5,170 / 120,000 tokens
+OK   registers/editorial_ledger_se_archive.jsonl: 26,580 / 250,000 tokens
+OK   registers/editorial_ledger_wr.jsonl: 0 / 120,000 tokens
+OK   registers/editorial_ledger_wr_archive.jsonl: 9,516 / 250,000 tokens
+OK   registers/patch_register_active.yaml: 5,300 / 15,000 tokens
+SKIP registers/patch_register_archive.yaml: not present in repo
+OK   tests/coverage_matrix.md: 10,316 / 15,000 tokens
+OK   tests/coverage_matrix_archive.md: 7,234 / 60,000 tokens
+
+Checked 29 files.
+
+[APPROACHING CAP: 2 file(s) at or above 85%] — report-only, this does not fail the gate.
+  references/names_index.yaml: 7,580 / 8,000 (420 tokens of headroom)
+  registers/editorial_ledger_in.jsonl: 118,440 / 120,000 (1,560 tokens of headroom)
+    Action: archive WHOLE settled ids — never individual rows. The ledgers
+    are append-only, so an id's effective status is its LAST row; moving only
+    the resolved row silently reverts it (ED-IN-0112 incident, pinned by
+    tests/valoria/test_ledger_hygiene.py).
+    ⚠ TWO CRITERIA, RULED by Jordan 2026-09-17 (ED-IN-0245), and the second is
+    the one that keeps being missed:
+      1. ANYTHING DATED BEFORE THE CURRENT MONTH leaves the live ledger.
+      2. ANYTHING CARRYING A TERMINAL STATUS leaves it — EVEN IF ITS BODY
+         IMPLIES IT IS STILL CURRENT. The status field decides, not the prose.
+    The live lane ledger is an INDEX OF OPEN WORK, not a history. Deep archive
+    is registers/archive/ as dated .yaml fragments — UNCAPPED (atomization_rules
+    on_exceed: skip) and globbed by validate_ed_citations.py, so every archived
+    id still resolves. Archiving into the _archive.jsonl sibling only defers the
+    problem: on 2026-09-17 that file hit 92% of ITS cap the same hour.
+All register sizes within limits.
+
+--- ci_vetting_check.py ---
+OK registers/patch_register_active.yaml: vetting gate passed — 6 PP entries scanned.
+
+--- ci_sim_fabrication_check.py ---
+[SIM-FABRICATION OK] no changed sim .py files — nothing to check.
+
+--- ci_generation_consistency.py ---
+[generation v40] 0 canonical design docs checked.
+  OK — every canonical doc carries a Status line and none are superseded.
+
+--- ci_module_shape_check.py ---
+  [INFO] modules/combat/weapon_physics.py:42: module-scope constant RHO_WOOD without provenance tag
+  [INFO] modules/combat/weapon_physics.py:43: module-scope constant D_HAFT without provenance tag
+  [INFO] modules/combat/weapon_physics.py:44: module-scope constant D_GRIP without provenance tag
+  [INFO] modules/combat/weapon_physics.py:45: module-scope constant RHO_SWORD_GRIP without provenance tag
+  [INFO] modules/combat/weapon_physics.py:51: module-scope constant PERC_SCALE without provenance tag
+  [INFO] modules/combat/weapon_physics.py:52: module-scope constant PERC_EXP without provenance tag
+  [INFO] modules/combat/weapon_physics.py:53: module-scope constant PERC_CAP without provenance tag
+  [INFO] modules/combat/weapon_physics.py:70: module-scope constant PERC_2H_HANDS without provenance tag
+  [INFO] modules/combat/weapon_physics.py:76: module-scope constant PERC_GRIP_1H without provenance tag
+  [INFO] modules/combat/weapon_physics.py:86: module-scope constant MOI_AGILITY_K without provenance tag
+  [INFO] modules/combat/weapon_physics.py:90: module-scope constant AGILITY_EXP without provenance tag
+  [INFO] modules/combat/weapon_physics.py:96: module-scope constant AGILITY_REF without provenance tag
+  [INFO] modules/combat/weapon_physics.py:211: module-scope constant SWING_FLOOR without provenance tag
+  [INFO] modules/combat/weapon_physics.py:217: module-scope constant PERC_ROOM_FLOOR without provenance tag
+  [INFO] modules/combat/weapon_physics.py:315: module-scope constant STRIKE_HAND_LEVER without provenance tag
+  [INFO] modules/combat/weapon_physics.py:533: module-scope constant GUARD_HAND_SCALE without provenance tag
+  [INFO] modules/combat/weapon_physics.py:538: module-scope constant GUARD_HAND_K without provenance tag
+  [INFO] modules/combat/weapon_physics.py:540: module-scope constant GUARD_BLADE_K without provenance tag
+  [INFO] modules/combat/weapon_physics.py:572: module-scope constant DISTRACT_K without provenance tag
+  [INFO] modules/combat/weapon_physics.py:589: module-scope constant VIBRATION_K without provenance tag
+  [INFO] modules/combat/weapon_physics.py:733: module-scope constant HANDLING_POB_K without provenance tag
+  [INFO] modules/combat/weapon_physics.py:734: module-scope constant HANDLING_GUARD_K without provenance tag
+  [INFO] modules/combat/weapon_physics.py:758: module-scope constant GRIP_SHORT without provenance tag
+  [INFO] modules/combat/weapon_physics.py:759: module-scope constant GRIP_LONG without provenance tag
+  [INFO] modules/combat/weapon_physics.py:760: module-scope constant GRIP_MIN_WORKING without provenance tag
+  [INFO] modules/combat/wrapper.py:755: module-scope constant DEFAULT_ROUNDS without provenance tag
+  [INFO] modules/combat/core.py:127: module-scope constant HEFT_HEAVY without provenance tag
+  [INFO] modules/combat/core.py:143: module-scope constant DMG_SCALE without provenance tag
+  [INFO] modules/combat/core.py:220: module-scope constant GAP_PREC_REF without provenance tag
+  [INFO] modules/combat/core.py:298: module-scope constant CUT_AUTH_REF without provenance tag
+  [INFO] modules/combat/core.py:309: module-scope constant CUT_REF_NATIVE without provenance tag
+  [INFO] modules/combat/core.py:350: module-scope constant THRUST_AUTH_REF without provenance tag
+  [INFO] modules/combat/ability_primitives.py:151: module-scope constant MAX_INVESTMENT_LEVEL without provenance tag
+  [INFO] modules/combat/ability_primitives.py:152: module-scope constant ABIL_FACTOR_FLOOR without provenance tag
+  [INFO] modules/combat/ability_primitives.py:153: module-scope constant ABIL_FACTOR_CEIL without provenance tag
+  [INFO] modules/combat/traditions.py:27: module-scope constant FAMILIARITY_DEFAULT without provenance tag
+  [INFO] modules/combat/traditions.py:28: module-scope constant FAMILIARITY_ADJACENT without provenance tag
+  [INFO] modules/combat/combatant.py:27: module-scope constant DEFAULT_SCORE without provenance tag
+Module shape: no module reach-ins in runtime code (38 INFO constant note(s)).
+
+--- export_engine_params.py --check ---
+Engine-params round-trip: committed JSON matches config.py, threadwork params.py and the mass-battle config (oracle -> export verified, all outputs).
+
+--- export_game_constants.py --check ---
+[game-constants] OK — 5 constant(s), 2 recorded collision(s), 3 open divergence(s).
+
+--- export_descriptors.py --check ---
+[descriptors] OK — 10 attribute(s), 0 unimplemented ratified item(s).
+
+--- export_composition.py --check ---
+[composition] OK — 26 role(s), every target resolved; wiring valid for 23 module(s).
+
+--- export_season_registries.py --check ---
+[season-registries] OK — 9 file(s)
+
+--- export_battle_orders.py --check ---
+[battle_orders] OK -- 15 roles, 3 retreat_at values.
+
+--- export_troops.py --check ---
+[troops] OK -- 15 troop rows, 11 arms, 4 classes.
+
+--- export_mb_contact.py --check ---
+[mb_contact] REFUSED -- STALE CALIBRATION: the duel engine's fingerprint 675c61858ef0 is not the table's e3394cacb70c (a change to engine/engine_params/combat_engine_v1.json, modules/combat/*.py or engine/dice_engine/*.py can move a felling chance). Re-measure: python tools/calibrate_mb_contact.py run references/mb_contact/duel_grid.json --workers 4, then this exporter, then python tools/export_sim_params.py --build (sim_params.json holds a copy of the literal)   (to run it in chunks and merge them, see the instrument's docstring, "CHUNKING THE GRID")
+
+--- export_npc_roster.py --check ---
+[npc-roster] 9 row(s) differ from the derivation — REPORTED, NOT FAILED.
+  A hand-corrected row is this file working as intended; a gate that reddened on
+  one would forbid the editing the roster exists to allow.
+    NPC-011.home: roster 'b_s_007_barracks' vs derived 'set_alt_1'
+    NPC-011.concerns: roster 'NPC-082' vs derived 'NPC-090'
+    NPC-011.tie: roster 'neighbour' vs derived 'roof'
+    NPC-082.concerns: roster 'NPC-090' vs derived 'NPC-084'
+    NPC-089.home: roster 'b_s_009_inn' vs derived 'set_alt_1'
+    NPC-089.concerns: roster 'NPC-084' vs derived 'NPC-011'
+    NPC-089.tie: roster 'neighbour' vs derived 'roof'
+    NPC-090.home: roster 'b_s_009_cottage' vs derived 'set_alt_1'
+    NPC-090.tie: roster 'neighbour' vs derived 'roof'
+[npc-roster ✓] every row names a real case, a real place and a seated person (46 NPCs)
+
+--- currency_consistency_check.py ---
+Currency consistency: stamps, ceilings, registers, and maintainers all current.
+
+--- ci_claim_provenance_check.py ---
+[claim-provenance] 0 quantitative entr(y/ies) in scope across 5 ledger(s) (cutovers: ED-IN-0087, ED-IN-0087, ED-IN-0087, ED-PC-0040, ED-PC-0040)
+[claim-provenance ✓] every quantitative entry names an instrument that exists
+
+--- freshness_gate.py ---
+Loading canonical_sources.yaml...
+
+=== FRESHNESS GATE (all systems) ===
+
+  [FRESH]   systems/settlements/valoria_geography_v30.yaml @ 7c63daf5d1f21c5a
+  [FRESH]   systems/settlements/valoria_map_v30.svg @ 570bde5ccfb7cd0c
+  [FRESH]   references/throughlines_meta.md @ 2bbbfee808feaa37
+  [FRESH]   references/throughlines_meta_infill.md @ 663e6905da0ee3cc
+  [FRESH]   canon/philosophy/06_operations.md @ ecee0261e09c00e7
+  [FRESH]   canon/philosophy/04_being_persistence.md @ 66e6845b0b4c8c0a
+  [FRESH]   references/module_contracts.yaml @ a6ddd64f0428c30d
+
+============================================================
+  FRESH:  7
+  STALE:  0
+  NO-SHA: 0
+
+[GATE PASSED] All canonical sources are current.
+
+--- validate_ed_citations.py ---
+WARNING: 7 editorial-archive file(s) failed YAML parse; IDs salvaged via regex fallback (fix the source YAML to silence this):
+  - registers/archive/editorial_ledger_archive_1001_1200.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 120 id(s))
+  - registers/archive/editorial_ledger_archive_801_1000.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 45 id(s))
+  - registers/archive/editorial_ledger_archive_601_800.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 93 id(s))
+  - registers/archive/editorial_ledger_archive_2026-04_b.yaml: while scanning a simple key (salvaged 56 id(s))
+  - registers/archive/editorial_ledger_archive_001_200.yaml: while parsing a block collection (salvaged 136 id(s))
+  - registers/archive/editorial_ledger_archive_401_600.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 39 id(s))
+  - registers/archive/editorial_ledger_archive_201_400.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 64 id(s))
+ED universe: 1490 ids loaded (active + archives)
+Mandate: canonical surfaces only — audits/workplans excluded (designs/audit/, workplans/, *workplan*); provenance registers reported as INFO, not basis.
+Scanning 316 doc(s) for ED citations...
+
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:585 cites ED-IN-0014 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1260 cites ED-IN-0014 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1264 cites ED-IN-0014 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1264 cites ED-IN-0091 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1266 cites ED-IN-0014 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1266 cites ED-IN-0091 (status=open)
+[BURN-DOWN] .designs/systems/articulation/reference/articulation_layer_v30.md:85 cites ED-IN-0004 (status=open)
+[BURN-DOWN] .designs/systems/articulation/reference/articulation_layer_v30.md:117 cites ED-IN-0004 (status=open)
+[BURN-DOWN] .designs/systems/articulation/reference/articulation_layer_v30.md:117 cites ED-IN-0091 (status=open)
+
+[BURN-DOWN] 9 pre-existing open-ED-as-basis finding(s) in systems/, .designs/systems/ (ceiling 9, ED-IN-0117). Not gating.
+
+0 citation-integrity violation(s); 9 deferred; 320 open-reference info.
+
+--- broken_dependency_checker.py ---
+Scanning working tree...
+Found 4180 files in working tree
+  [INFO] ED-1043: designs/audit/2026-06-30-massbattle-bottomup/README.md -> FORK:c451bcb:designs/audit/2026-06-30-massbattle-bottomup/README.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-1052: references/values_master.yaml -> FORK:c451bcb:references/values_master.yaml (EVACUATED; provenance at fork ref)
+  [INFO] ED-1080: designs/scene/combat_engine_v1/weapon_physics.py -> modules/combat/weapon_physics.py (pre-restructure path; mapped home exists)
+  [INFO] ED-640: designs/systems/faction_politics_expanded_v1.md -> .designs/systems/factions/reference/faction_politics_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-644: designs/conviction_track/conviction_track_v30.md -> .designs/systems/characters/reference/conviction_track_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-648: designs/systems/faction_politics_expanded_v1.md -> .designs/systems/factions/reference/faction_politics_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-649: designs/systems/npc_behavior_v30.md -> .designs/systems/npcs/reference/npc_behavior_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-650: designs/systems/npc_behavior_v30.md -> .designs/systems/npcs/reference/npc_behavior_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-651: designs/systems/npc_behavior_v30.md -> .designs/systems/npcs/reference/npc_behavior_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-658: designs/board_game/varfell_path_b_v30.md -> .designs/systems/factions/reference/varfell_path_b_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-658: designs/systems/faction_politics_expanded_v1.md -> .designs/systems/factions/reference/faction_politics_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-885: tests/valoria/test_ed_citation_integrity.py -> FORK:f09984e6:tests/valoria/test_ed_citation_integrity.py (EVACUATED; provenance at fork ref)
+  [INFO] ED-914: canon/patch_register_active.yaml -> registers/patch_register_active.yaml (pre-restructure path; mapped home exists)
+  [INFO] ED-916: designs/scene/fieldwork_editorial.md -> .designs/systems/fieldwork/reference/fieldwork_editorial.md (pre-restructure path; mapped home exists)
+  [INFO] ED-918: canon/supersession_register.yaml -> registers/supersession_register.yaml (pre-restructure path; mapped home exists)
+  [INFO] ED-929: designs/scene/fieldwork_godot.md -> .designs/systems/fieldwork/reference/fieldwork_godot.md (pre-restructure path; mapped home exists)
+  [INFO] ED-929: designs/scene/fieldwork_v30_index.md -> .designs/systems/fieldwork/reference/fieldwork_v30_index.md (pre-restructure path; mapped home exists)
+  [INFO] ED-929: designs/scene/investigation_systems_v30.md -> .designs/systems/fieldwork/reference/investigation_systems_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-929: designs/scene/investigation_systems_v30_index.md -> .designs/systems/fieldwork/reference/investigation_systems_v30_index.md (pre-restructure path; mapped home exists)
+  [INFO] ED-931: designs/architecture/conflict_architecture_proposal.md -> .designs/systems/_architecture/reference/conflict_architecture_proposal.md (pre-restructure path; mapped home exists)
+  [INFO] ED-932: designs/arcs/arc_expansion_v30.md -> FORK:c451bcb:designs/arcs/arc_expansion_v30.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-932: designs/scene/conviction_track_v30.md -> .designs/systems/characters/reference/conviction_track_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-932: designs/scene/miraculous_event_v30.md -> .designs/systems/world/reference/miraculous_event_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-FA-0002: designs/audit/2026-07-05-edge-playability-audit/edge_playability_audit_v1.md -> FORK:c451bcb:designs/audit/2026-07-05-edge-playability-audit/edge_playability_audit_v1.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-FA-0003: designs/audit/2026-07-05-edge-playability-audit/edge_playability_audit_v1.md -> FORK:c451bcb:designs/audit/2026-07-05-edge-playability-audit/edge_playability_audit_v1.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-FA-0004: designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md -> FORK:c451bcb:designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-FA-0005: designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md -> FORK:c451bcb:designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-FI-0001: designs/scene/investigation_systems_v30.md -> .designs/systems/fieldwork/reference/investigation_systems_v30.md (pre-restructure path; mapped home exists)
+  [INFO] ED-FI-0002: designs/audit/2026-07-05-edge-playability-audit/edge_playability_audit_v1.md -> FORK:c451bcb:designs/audit/2026-07-05-edge-playability-audit/edge_playability_audit_v1.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-IN-0081: tools/session_open_work.py -> FORK:1e4c6f4:tools/session_open_work.py (EVACUATED; provenance at fork ref)
+  [INFO] ED-IN-0296: tests/valoria/test_mass_battle_d1_morale_baseline.py -> FORK:f9e4cef8:tests/valoria/test_mass_battle_d1_morale_baseline.py (EVACUATED; provenance at fork ref)
+  [INFO] ED-MB-0008: designs/audit/2026-07-13-multi-agent-audit/00_cross_reference_report.md -> FORK:c9b0a86:designs/audit/2026-07-13-multi-agent-audit/00_cross_reference_report.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-MB-0016: tests/sim/mass_battle/config.py -> modules/mass_battle/config.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0016: tests/sim/mass_battle/core/exchange.py -> modules/mass_battle/core/exchange.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0016: tests/sim/mass_battle/orchestration.py -> modules/mass_battle/orchestration.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0044: tests/sim/mass_battle/hierarchy/units.py -> modules/mass_battle/hierarchy/units.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0065: tests/valoria/test_j2_mass_battle_seam.py -> FORK:64dd0f89:tests/valoria/test_j2_mass_battle_seam.py (EVACUATED; provenance at fork ref)
+  [INFO] ED-MB-0068: systems/mass_battle/sim/massbattle.py -> modules/mass_battle/massbattle.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0069: systems/mass_battle/sim/hierarchy/units.py -> modules/mass_battle/hierarchy/units.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0070: tests/valoria/test_mass_battle_byte_exact.py -> FORK:b4ed1968f:tests/valoria/test_mass_battle_byte_exact.py (EVACUATED; provenance at fork ref)
+  [INFO] ED-MB-0072: systems/mass_battle/sim/core/contact.py -> modules/mass_battle/core/contact.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0074: systems/mass_battle/sim/terrain.py -> modules/mass_battle/terrain.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0076: systems/mass_battle/sim/config.py -> modules/mass_battle/config.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0077: systems/mass_battle/sim/orchestration.py -> modules/mass_battle/orchestration.py (pre-restructure path; mapped home exists)
+  [INFO] ED-MB-0078: systems/mass_battle/sim/massbattle.py -> modules/mass_battle/massbattle.py (pre-restructure path; mapped home exists)
+  [INFO] ED-PC-0003: designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md -> FORK:c451bcb:designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-PC-0007: designs/audit/2026-07-08-pessimist-action-audit/ed_options.md -> FORK:c451bcb:designs/audit/2026-07-08-pessimist-action-audit/ed_options.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-SC-0001: designs/audit/2026-07-04-ners-qualitative-audit/01_workings/deferred_unverified.json -> .audit/2026-07-04-ners-qualitative-audit/01_workings/deferred_unverified.json (pre-restructure path; mapped home exists)
+  [INFO] ED-SE-0003: designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md -> FORK:c451bcb:designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-WR-0003: designs/audit/2026-07-05-edge-playability-audit/edge_playability_audit_v1.md -> FORK:c451bcb:designs/audit/2026-07-05-edge-playability-audit/edge_playability_audit_v1.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-WR-0004: designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md -> FORK:c451bcb:designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-WR-0005: designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md -> FORK:c451bcb:designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-WR-0006: designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md -> FORK:c451bcb:designs/audit/2026-07-07-unaddressed-areas-audit/ed_options.md (EVACUATED; provenance at fork ref)
+  [INFO] ED-WR-0008: designs/audit/2026-07-13-multi-agent-audit/00_cross_reference_report.md -> FORK:c9b0a86:designs/audit/2026-07-13-multi-agent-audit/00_cross_reference_report.md (EVACUATED; provenance at fork ref)
+
+ERRORS (files not accessible):
+  [ERROR] ci_job invocation join RETIRED 2026-08-21 (culling wave 3, ED-IN-0194): tools/ci_gate_coverage.py owned workflow parsing and is gone, so a registry row's `ci_job:` claim is no longer cross-checked against the workflow that would run it. This is a DELIBERATE GAP, not a fixable import failure — do not restore the parser to close it. The rows are documentation now; the workflow itself is the authority on what runs, and a row naming a dead job costs a stale comment rather than a missed gate.
+
+BROKEN DEPENDENCIES:
+
+  In editorial_ledger.jsonl:
+    [BROKEN] tests/valoria/test_friction_cev.py (live entry ED-MB-0016)
+
+Total broken: 1
+
+[valoria check] FAILED: export_mb_contact.py --check
+Fix the above, or `git commit --no-verify` to bypass locally (CI still enforces on the PR).

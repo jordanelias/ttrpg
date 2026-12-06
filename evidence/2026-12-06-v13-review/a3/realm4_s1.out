@@ -1,0 +1,19 @@
+combat-verb acts: [('af1fb1ed5cd51a37', 'challenge', 'p_npc_086', 'p_npc_010', None), ('187f3e2142566344', 'challenge', 'p_npc_007', 'p_npc_086', None), ('fec1e56651a40022', 'challenge', 'p_npc_033', 'p_npc_006', None)]
+EV 71a90daf scar.taken None causes ['af1fb1ed'] emitted_at 1 changes [('p_npc_086', 'scar'), ('p_npc_010', 'scar'), ('p_npc_007', 'scar')]
+EV 4cb71220 challenge.issued None causes ['af1fb1ed', '654d66f0'] emitted_at 1 changes [('rec:af1fb1ed5cd51a37', 'exists')]
+EV 2815bbd0 scar.taken None causes ['187f3e21'] emitted_at 1 changes [('p_npc_086', 'scar'), ('p_npc_010', 'scar'), ('p_npc_007', 'scar')]
+EV 7c46266e scar.taken None causes ['fec1e566'] emitted_at 1 changes [('p_npc_033', 'scar'), ('p_npc_006', 'scar'), ('p_npc_035', 'scar'), ('p_npc_072', 'scar')]
+EV 854a708e challenge.issued None causes ['187f3e21'] emitted_at 1 changes [('rec:187f3e2142566344', 'exists')]
+EV 7a051d8c challenge.issued None causes ['fec1e566'] emitted_at 1 changes [('rec:fec1e56651a40022', 'exists')]
+parties {'p_npc_006', 'p_npc_007', 'p_npc_010', 'p_npc_033', 'p_npc_086'}
+p_npc_006 body 1000 -> 1000 | stance 3 -> 3 | scar {} -> {'community': 9, 'doctrine': 5, 'einhir_restoration': 1, 'family': 4, 'happiness': 8, 'honour': 8, 'individuality': 15, 'justice': 21, 'liberty': 18, 'love': 17, 'reputation': 3, 'scholastics': 8, 'solmund_orthodoxy': 1, 'stability': 11, 'stewardship': 8, 'virtue': 5, 'wealth': 10} | ledger 80 -> 351
+p_npc_007 body 1000 -> 1000 | stance 0 -> 0 | scar {} -> {'altonian_civics': 2, 'community': 7, 'doctrine': 2, 'einhir_restoration': 2, 'family': 5, 'happiness': 13, 'honour': 5, 'individuality': 17, 'justice': 9, 'liberty': 20, 'love': 18, 'reputation': 12, 'scholastics': 14, 'solmund_orthodoxy': 2, 'stability': 8, 'stewardship': 5, 'virtue': 2, 'wealth': 14} | ledger 74 -> 250
+p_npc_010 body 1000 -> 1000 | stance 0 -> 0 | scar {} -> {'altonian_civics': 2, 'community': 7, 'doctrine': 2, 'einhir_restoration': 2, 'family': 5, 'happiness': 13, 'honour': 5, 'individuality': 17, 'justice': 9, 'liberty': 20, 'love': 18, 'reputation': 12, 'scholastics': 14, 'solmund_orthodoxy': 2, 'stability': 8, 'stewardship': 5, 'virtue': 2, 'wealth': 14} | ledger 65 -> 237
+p_npc_033 body 1000 -> 1000 | stance 2 -> 2 | scar {} -> {'altonian_civics': 1, 'community': 9, 'doctrine': 5, 'einhir_restoration': 1, 'family': 4, 'happiness': 8, 'honour': 8, 'individuality': 15, 'justice': 21, 'liberty': 18, 'love': 17, 'reputation': 3, 'scholastics': 8, 'solmund_orthodoxy': 1, 'stability': 11, 'stewardship': 8, 'virtue': 5, 'wealth': 10} | ledger 83 -> 351
+p_npc_086 body 1000 -> 1000 | stance 0 -> 0 | scar {} -> {'altonian_civics': 2, 'community': 7, 'doctrine': 2, 'einhir_restoration': 2, 'family': 5, 'happiness': 13, 'honour': 5, 'individuality': 17, 'justice': 9, 'liberty': 20, 'love': 18, 'reputation': 12, 'scholastics': 14, 'solmund_orthodoxy': 2, 'stability': 8, 'stewardship': 5, 'virtue': 2, 'wealth': 14} | ledger 76 -> 247
+persons holding a claim of the duel events (best-effort field names): 0
+parties' acts across two seasons: [('oblige', 12), ('conspire', 12), ('forge', 7), ('petition', 3), ('reconstruct', 3), ('utter', 3), ('research', 3), ('challenge', 3)]
+new stance rows pointing at duel parties: {}
+deed/regard fields: ['attributes', 'body', 'body_ceiling', 'born', 'capability', 'conviction', 'heritage', 'id', 'is_cohort', 'ledger', 'manner_offset', 'name', 'pursuits', 'scar', 'stance', 'tenures', 'thread_sensitivity', 'traits', 'travel_leg', 'weight']
+claims about duel parties' fight events held by non-parties: {'challenge.issued': 2} holders: 0
+deaths in run: 0

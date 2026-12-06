@@ -1,0 +1,3 @@
+under_arms_cap: TROOPS_PER_WEIGHT 10000 MUSTER_FRACTION 0.1 cap(1) 1000 cap(8) 8000
+BASE shipped                           wa=6 wd=2 sumW=[30, 12] treas=('terr_T1', 'terr_T9') grain=[80, 80] -> troops_fed=(8, 8) ration={'grain': 10} | ['field.drawn'] ('rout', 992, 998)
+BASE shipped, weights swapped          wa=2 wd=6 sumW=[10, 36] treas=('terr_T1', 'terr_T9') grain=[80, 80] -> troops_fed=(8, 8) ration={'grain': 10} | ['field.drawn'] ('rout', 992, 998)

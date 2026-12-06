@@ -1,0 +1,15 @@
+### B41.01 — the port gate's rules are this plan's own text · `IS-B3-GO-06` (1) · POINTER
+### B41.02 — one list of providers, a closed status roster, a missing contract refused · GO-12 (F2, F7, F8) · BUILD · HASH EQUAL
+### B41.03 — a refusal is a typed value; a defect names where it halts · GO-10, with the port gate §4 · BUILD · HASH EQUAL
+### B41.04 — the canonical encoder gets a public name · `16_PESSIMIST_GO_surface_pins` · BUILD · HASH EQUAL
+### B41.05 — the offer a seated person sees, digested per deliberation · `16_PESSIMIST_GO_surface_pins` §1 · BUILD · HASH EQUAL
+### B41.06 — the oracle pins export, its reader and its CI line · GO-08 (as amended) · BUILD · HASH EQUAL
+### B41.07 — the `surface` block · `16_PESSIMIST_GO_surface_pins` §2 · BUILD · HASH EQUAL
+### B41.08 — each module pinned at its own entry · `11_GO_port_gate_order_and_coverage` §3 · BUILD · HASH EQUAL
+### B41.09 — the halt roster and its planted worlds · `11_GO_port_gate_order_and_coverage` §4 · BUILD · HASH EQUAL
+### B41.10 — the scenario worlds are pinned · `IS-B3-GO-05` · BUILD · HASH EQUAL
+### B41.11 — words for every verb and Event kind · `16_PESSIMIST_GO_surface_pins` §3 · CONTENT · HASH EQUAL
+### B41.12 — no module reads the process environment · `11_GO_port_gate_order_and_coverage` §5, gate 1 · READING
+### B41.13 — the contract freeze row · GO-15a · BUILD · HASH EQUAL
+### B41.14 — the first behaviour pin and the exit lines · GO-15b · BUILD · HASH EQUAL
+### B41.99 — re-pin and close readings: the EQUAL readings recorded · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH EQUAL

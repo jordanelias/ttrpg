@@ -1,0 +1,13 @@
+### B19.16 — the CellTable owner of the per-cell maps · ED-MB-0045 · HELD (trigger: a position adds a per-cell map in `modules/mass_battle`)
+### B19.27 — the report's named draws and the per-bout report · 27_MB_C 27C-1 (the report half) with `26_MASS_BATTLE_cell_scale_and_time` §3 (`report` per bout) · POINTER (to B20.23; lane D4, E-8)
+### B19.52 — the window and lull actions go through `obey` · `27_MB_A` "Exact edits" (`massbattle.py`, `battle_loop.py`) · HELD (Batch B20: `04_MB_manager_battle_one_resolver.md` §4's `CommanderAction`) · HASH —
+### B19.65 — one resolver, one fixture, one landing order · `U5b_MB_rulings_in_the_field` §4, §6 · POINTER · HASH —
+### B19.71 — re-measure the duel table on the current duel engine · review D f3 · BUILD (instrument run) · HASH EQUAL (MOVER(conditional): only if a re-measured cell differs)
+### B19.72 — the RULED nominal grid gets its ledger row · LEDGER · HASH EQUAL
+### B19.73 — cut the four dead grid names · BUILD (cut) · HASH EQUAL
+### B19.74 — a broken cell shakes the cells beside it by live position · BUILD · HASH MOVER(conditional)
+### B19.75 — ranks close toward the live front · BUILD · HASH MOVER(conditional)
+### B19.67 — the calibration read: exposure, the levels and the seeds against the targets · MBA-08 · BUILD (calibration) · HASH MOVER(behaviour)
+### B19.68 — the multiplier leaves: the six-arm table, the criterion, the licensed commit · `27_MB_C` 27C-3 (and 27C-3′) · BUILD · HASH MOVER(behaviour)
+### B19.69 — the targets, read last · `26_MASS_BATTLE_calibration_targets` §1, §2, gate · READING · HASH —
+### B19.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1, E-2 · BUILD · HASH MOVER (the re-pin)

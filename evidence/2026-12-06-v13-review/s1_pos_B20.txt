@@ -1,0 +1,24 @@
+v12_part30.md:78:| B20.01 | standing orders on the unit row, from closed sets | MGR §2 | BUILD | EQUAL | Batch B19 |
+v12_part30.md:79:| B20.02 | the strategy roster leaves the choice surface | MGR §3 | BUILD (probe) | EQUAL | B20.01 |
+v12_part30.md:80:| B20.03 | one commander's action at each window of the same call | MGR §4 | BUILD | EQUAL | B20.01; Batch B16 |
+v12_part30.md:81:| B20.04 | the interventions list: one slice at every depth | MGR §5 | BUILD | EQUAL | B20.03 |
+v12_part30.md:82:| B20.05 | the report: what each phase cost each side | SCN §D | BUILD | MOVER(behaviour) | B20.04 |
+v12_part30.md:83:| B20.06 | the report names the orders that fired and the actions taken | MGR §6 | BUILD | MOVER(behaviour), conditional | B20.05 |
+v12_part30.md:84:| B20.07 | the troops past the fifth depth group are reported | RES §9 R-29 | BUILD | EQUAL | B20.05 |
+v12_part30.md:85:| B20.08 | a commander's order is obeyed by a draw, as a standing order is | MNV §1 with B19.52 (HELD there) | BUILD | EQUAL | B20.03; Batch B19 |
+v12_part30.md:86:| B20.09 | two triggers, three behaviours, three lull actions | MNV §2 | BUILD | EQUAL | B20.08 |
+v12_part30.md:87:| B20.10 | the manoeuvres as doctrine rows; the bait's own draw | MNV §3, its exact-edit rows | BUILD | EQUAL | B20.09 |
+v12_part30.md:88:| B20.11 | the battle scenario and its instrument | SCN §A with `IS-MB-01` step 2 | BUILD | EQUAL | B20.06; Batch B11 |
+v12_part30.md:89:| B20.12 | the scenario's command line, its policies, its ending kinds | `IS-MB-01` steps 1, 3 | BUILD | EQUAL | B20.11 |
+v12_part30.md:90:| B20.13 | a commander may weigh a field by what he believes | RES §5 with SCN §F | BUILD | MOVER(behaviour), conditional | B20.11; Batch B05 |
+v12_part30.md:91:| B20.14 | after a won field: the routed re-homed, a grudge eased | SCN §G | BUILD | MOVER(behaviour), conditional | B20.06 |
+v12_part30.md:92:| B20.15 | the odds of one order, from the dice owner | CHO 27D-1 | BUILD (probe) | EQUAL | B20.08 |
+v12_part30.md:93:| B20.16 | what a commander is shown at a window | CHO 27D-2 | BUILD | EQUAL | B20.15, B20.13 |
+v12_part30.md:94:| B20.17 | who commands each unit and where the commander rides | CHO 27D-3 | BUILD | EQUAL | B20.16, B20.10 |
+v12_part30.md:95:| B20.18 | the unplayed commander's decider | CHO 27D-4 | POINTER | — | B20.19 |
+v12_part30.md:96:| B20.19 | an unplayed commander acts at a window | `IS-MB-03` | BUILD | EQUAL | B20.17, B20.12; Batch B10 |
+v12_part30.md:97:| B20.20 | `ally_at:D` has an ally | REST_2 W1 | BUILD | EQUAL | B20.01 |
+v12_part30.md:98:| B20.21 | the field as a scene fixture and a played scenario | `IS-MB-01` step 4 (B34.18 pointed here) | BUILD | EQUAL | B20.12; Batch B34 |
+v12_part30.md:99:| B20.23 | the report's named draws and the per-bout report (moved from B19.27, lane D4) | 27_MB_C 27C-1 (the report half); `26_MASS_BATTLE_cell_scale_and_time` §3 | BUILD | MOVER(behaviour) | B20.05, B20.06; Batch B19 |
+v12_part30.md:100:| B20.22 | mass battle's integrated reading at this close | `IS-MB-05` | READING | — | B20.01 to B20.21, B20.23 |
+v12_part30.md:101:| B20.99 | re-pin and close readings | `V12_STRUCTURE_part4.md` E-1 | BUILD | MOVER (the re-pin) | B20.01 to B20.23 |

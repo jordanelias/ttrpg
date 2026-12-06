@@ -1,0 +1,357 @@
+
+## B23.19 | the spine's situations and the realm as rows of the scenario registry · `IS-B3-FA-01` (was `B21.76`) · BUILD · HASH EQUAL
+   - ADVANCES: FA standalone S2, S4, S5, S6; R-04.
+
+## B23.01 | the entry draw's levels and band map, decided before the draw is switched on · U5d-LAND D6 · DESIGN-FIRST · HASH EQUAL
+   - ADVANCES: none of the nine; A-68's draw gets stated numbers before it runs.
+
+## B23.02 | the seats anchored on a seized place close by a revocation in data; one tail carries them · U5d-LAND edits 1–2 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04 contributor (the stakes of a defeat: holdings and seats, `10_FACTIONS_AND_DEPLOYMENT.md:90`).
+
+## B23.03 | the class `Occupied` · MAT-D §6 (`places_occupied`'s class) · POINTER
+
+## B23.04 | `seize_place`: a seat takes the place it occupies, and its seats close · MAT-D §6, the Rung half · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`seize_place` built out; `IS-A-08`: a new verb row); R-04 contributor.
+
+## B23.05 | leave is not occupation; an unopposed entry onto held land is read by one draw, shipped off · U5d-LAND edits 3–4 · BUILD · HASH EQUAL
+   - ADVANCES: R-04 contributor; A-68 and A-70 in code.
+
+## B23.06 | the holder dislikes the entry: one deed cell per axis · U5d-LAND edit 5 · CONTENT · HASH MOVER(behaviour)
+   - ADVANCES: R-06 contributor (a grievance a person can cite).
+
+## B23.07 | the entry draw is switched on · U5d-LAND gate (g)–(i) · BUILD (HELD if B23.01 is unmerged) · HASH MOVER(behaviour)
+   - ADVANCES: R-04 contributor; A-68 runs.
+
+## B23.08 | the land a seat may take is the land it occupies by aggression · WAR-B edit 6 · BUILD · HASH EQUAL
+   - ADVANCES: R-04 contributor.
+
+## B23.09 | which end state passes the land; the order of the `Won` fold; one end state per battle · AGG · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c4 contributor (the field's result read once by the title).
+
+## B23.10 | who defends reads leave; the covenant arm and the seized-town `raze` gates · RES-V §2 edit 1 (the leave arm), §2 and §3 gates · BUILD · HASH EQUAL
+   - ADVANCES: R-05 (`march`, `raze`); R-04 contributor.
+
+## B23.11 | the field's rulings placed on their lines · UMR §2 · POINTER
+
+## B23.12 | the acts that give a march its occasion · `IS-B3-FA-04` · BUILD · HASH EQUAL at control
+   - ADVANCES: FA integrated (S7), MB's entry by computed play; R-04, R-05.
+
+## B23.13 | `marshal` forms on a front · BIND-E commit E1 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`marshal` built out; `IS-A-08`: a re-drawn row).
+
+## B23.14 | `surrender` forms on a besieged place and is drawn; it leaves `contest_owed` · BIND-E commit E2 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`surrender` built out); R-09 (an outcome drawn).
+
+## B23.15 | the two war seats' acts leave the withheld list · BIND-E commit E3 · POINTER
+
+## B23.16 | a treaty binds its signer; a successor re-seals · A2-23 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a rule the alliance and peace `covenant` (B21b.14) carries.
+
+## B23.17 | `give` of a place a person holds forms · H-229 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`give` with a Rung); R-04 contributor (consensual cession, the route seizure is not).
+
+## B23.18 | the loser's grudge names the victor · H-342 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-06 contributor (a grudge toward a person).
+
+## B23.99 | re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: the batch's readings; R-05 contributor's `BUILT OUT` lines.
+
+## B30.01 | the squad's row rule, grid and exchange cap, decided first · SQUAD (design-first part) · DESIGN-FIRST · HASH EQUAL
+   - ADVANCES: R-04.c5 (the grid), by fixing what B30.05 builds.
+
+## B30.02 | one function hands a module a nested entry, under the one depth cap · UPR §1 edits 1–2 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c5 (the grid and the field call one round); A-4.
+
+## B30.03 | an officers' duel is called by the field at a window · UPR §1 edits 3–4, PB step 5, MGR §7, UMR §3 edit 1 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04.c5; a duel inside a battle (A-4); `IS_B1_PC_MB_DICE_part2.md:52` ("officers' duel contacts").
+
+## B30.10 | a unit whose officer is felled or yields makes a stand draw · `26_MASS_BATTLE_rout_pursuit_and_giving_ground` §1 (officer row) with MGR §7 · BUILD · H
+   - ADVANCES: A-61 (a unit may break below its floor by a draw); R-04.c5 through B30.03's duel contacts.
+
+## B30.04 | the squad's sheet and its closed sets as data; its typed input · SQUAD "Exact edits" rows 3–5 and `SquadInput` · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c5 (the grid).
+
+## B30.05 | the squad as a registered entry, and the scale rule that routes to it · SQUAD §1, §3, §4; UMR §3 edits 2–4 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04.c5 (the grid of named persons); `IS_B1_PC_MB_DICE.md` §1.1 row 11 (PC mode 2).
+
+## B30.06 | the squad plays alone · `IS-MB-04` · BUILD · HASH EQUAL
+   - ADVANCES: MB standalone at the scale below a unit and PC's mode 2; R-04.c5.
+
+## B30.07 | a grid attack is the same round · `IS-PC-02` · BUILD · HASH EQUAL
+   - ADVANCES: PC standalone, mode 2; one code path (PB §6).
+
+## B30.08 | the bridge: a squad of real duels against the contact draw on the same scene · MBA-07 · BUILD (probe) · HASH EQUAL
+   - ADVANCES: "A-100's 'derived from personal combat' checked at the aggregation, not only per cell; the vertical direction of §6.2."
+
+## B30.09 | the nested round and the hearing carry the one opposition rate · `29_DICE` item 29-5 with `IS-DICE-B1` · BUILD · HASH MOVER(behaviour) where its tests
+   - ADVANCES: one rate for the fight, the argument, the hearing move and the duel round (`29_DICE` NERS "Lateral").
+
+## B30.99 | re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: R-04.c5's reading.
+
+## B33.01 | a seat may say what it pays its sworn men, by grade · BYZ_B edits 1–2 · BUILD · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; A-13 (the seat's economy), through B33.02 and B33.03.
+
+## B33.02 | what a sworn man is owed, read per person · BYZ_B edit 3 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; A-13.
+
+## B33.03 | the bill, read when read · BYZ_B edit 4 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; A-13 (the stipend has a payer).
+
+## B33.04 | a tax rendered is not a tax taken: `requisition`'s terms and bands · BYZ_B edit 5 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; A-13, A-81.
+
+## B33.05 | a stage that names a body or a seat is a hand · BYZ_C edit 4, with edit 3's `hand_term` · BUILD · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; A-13 (the clerks an order passes).
+
+## B33.06 | the clerk is asked; an unentered stage reads as returned · BYZ_C edits 6–7 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; A-13.
+
+## B33.07 | `carry` at a hand, drawn · BYZ_C edit 5 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; A-13.
+
+## B33.08 | the King's and two dukes' papers pass their clerks · BYZ_C edits 1–3 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; A-13; NPC-008, NPC-009, NPC-011's cases (BYZ_C, the problem).
+
+## B33.09 | the centre beyond the map: a place and a person · BYZ_D edits 1–2, COL_B §4 bullets 1 and 3 · CONTENT · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; NPC-011's need 4, NPC-089's need 6, ARC-45 (BYZ_D, the problem).
+
+## B33.10 | the court's seat and the Doux's; the empire may recall its officers · BYZ_D edit 3, COL_B §4 bullet 2 · BUILD · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; A-22 (the far superior commands its sworn men and the holders of seats it may revoke).
+
+## B33.11 | distance at a hand: the Doux's term and the trade gate's keeper · BYZ_D edits 4–5 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; NPC-011 need 4; NPC-090's case (BYZ_D, the problem).
+
+## B33.12 | an order defied scars a holder of `altonian_civics` · BYZ_D edit 7 · CONTENT · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; NPC-090's anticipable strictness.
+
+## B33.13 | the tutoring demand is a covenant held at the hand · BYZ_D edit 6 · POINTER
+
+## B33.14 | distance across a border; the root of a place · COL_B §1, §3 (`root_of`) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; A-22's far superior is far.
+
+## B33.15 | a roll through a seat reads distance from where the actor stands · COL_B §1 (the host operand) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; "Every roll made through a seat on something in another territory carries the obstacle term `distance`".
+
+## B33.16 | news of a change of office stops at the border · COL_B §3 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; the border (`foreign_cast`'s note: "perception channels at the border" NOT BUILT).
+
+## B33.17 | the court wants quiet; reabsorption is an ending · COL_B §4 bullet 4, §5 · CONTENT · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; A-80 (a structural conflict authored as pursuits).
+
+## B33.18 | two hearings: `audit` and `quo_warranto` · COL_C edit 1 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; A-13 (`audit_at_exit` names this room).
+
+## B33.19 | the audit's occasion, and the seats an audit follows · COL_C edit 2 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; A-13 (the exit audit), the *visita*.
+
+## B33.20 | a held grant pleads its age; a granted seat carries its term · COL_C edits 3–4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; prescription and the calling-in.
+
+## B33.21 | Hafenmark passes by inheritance, through a title vacant at build · COL_D edit 4 · BUILD · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; A-19 (an empty throne is claimed in the deed race), canon's rebuttable presumption.
+
+## B33.22 | standing passes down the seat: the chain reading · COL_D gate · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; A-17/A-18 (deed-monarchy as each person's own ledger).
+
+## B33.23 | consecration: a hearing that mints a certificate · PAP_C edit 3 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; canon's "deed-monarchy, Church-consecrated".
+
+## B33.24 | the Church keeps its liberties: a goal row, shipped off · PAP_C edit 4 · CONTENT · HASH EQUAL
+   - ADVANCES: none of the nine; the Church's side of the containment charter.
+
+## B33.25 | a ban or a detention opened is an Event of its own · PAP_D edits 1–3 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; the martyr effect and the popular sentence as one rule.
+
+## B33.26 | the Church's two sentences grade by band · PAP_D edit 4 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; ARC-21's "more than two outcome tiers".
+
+## B33.27 | a man who complied shuns: the decline · PAP_D edit 7 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; "Historically the sanction's whole force was other people's compliance".
+
+## B33.28 | penance weighs in a pardon · PAP_D edit 9 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; "the route for a great man is therefore: swear, serve the term, ask".
+
+## B33.29 | the strife instrument counts the Church's sentences · PAP_D edit 10 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; closes the CH row's `gap:` ("no verb or Event kind names a church sanction", `S/harness/strife_moves.yaml`).
+
+## B33.30 | the standing levy, the `tax` edict · CP-T08-07 · HELD (trigger: B12c.34 merged with its gate met: an issuing seat holds a stock claim in the built rea
+
+## B33.31 | three sees, built vacant · PAP_E edit 1 · BUILD · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; canon's "diocesan structure" by 200 AG; investiture as a standing prize.
+
+## B33.32 | the tithe named in the Cardinal's goal; an exempt house offered, off · PAP_E edits 3–4 · CONTENT · HASH EQUAL
+   - ADVANCES: none of the nine; NPC-013's core need, by construction once the levy exists.
+
+## B33.33 | what the one asked owes: `owed_to` · VEN_A edit 3 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; D-5's one lawful effect of an obligation (the odds of his own answer).
+
+## B33.34 | `obligation` as levels; three fixtures at control; member 12 widened; the host's operands · VEN_A edits 1, 2, 4, 5 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; "the King's ask of a sworn duke is likelier to be met than of a stranger".
+
+## B33.35 | the `debt` kind, its operands and the distraint's one check · VEN_B edit 1 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; ARC-15 N1, NPC-037 N2, SCN-12 N2 (VEN_B, the problem).
+
+## B33.36 | `covenant` mints a bond · VEN_B edit 2 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; credit at every scale.
+
+## B33.37 | a payment to the bond's place counts toward it · VEN_B edits 3–4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine.
+
+## B33.38 | a suit for debt; the loan's terms at control · VEN_B edits 6–7 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; "a king cannot be sued" ends.
+
+## B33.39 | a seat on a building · VEN_D edit 1 (§1) · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; "a firm, a bank, a guild chapter and a foreign factory have no head" (VEN_D NERS) ends.
+
+## B33.40 | the Guilds' house, their list and a commune council · VEN_D §4 (i)–(iii) · CONTENT · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; ARC-15, ARC-08, NPC-007, NPC-084, NPC-085 "turn on a guild house".
+
+## B33.41 | the secret bench and the enrolment ballot · VEN_D §4, the two rows · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine.
+
+## B33.42 | a staple is a proof on an `exchange`; a market's standard · VEN_D §3 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; the Hanse's privilege, the embargo.
+
+## B33.43 | Schoenland's seats · VEN_D §4 (`foreign_seats`) · CONTENT (lane D4: the place is in the tree) · HASH MOVER(encoding)
+   - ADVANCES: none of the nine; ARC and NPC needs that turn on Schoenland's houses (VEN_D's head).
+
+## B33.44 | The Counting-House · VEN_D §5 · POINTER (to B40)
+
+## B33.45 | excused: whoever shuns a man, or was wronged by him, owes him nothing in the odds · SYN_C edit 1, with PAP_D edit 8 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; "a sanction is worth what the people around its target decide it is worth".
+
+## B33.46 | the suit's forum stated; a hand of another faction · SYN_C edits 3, 6 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; "a king cannot be sued" ends; BYZ_D edit 5's reliance holds.
+
+## B33.47 | a publication is not a command: `issue` asks the form's basis · SYN_C edit 7 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; the sanction reaches the persons it is aimed at.
+
+## B33.48 | rival certificates · SYN_C edit 4 · POINTER (to B32.10 and B33.23; edit 5 is B33.49; lane D4)
+
+## B33.49 | a grant against a levy: the levied side's levels · SYN_C edit 5 (lane D4: built at the `proofs` reader B33.04 writes) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; "An immunity nobody on the ground has heard of protects nothing; one the whole town holds makes the levy harder and its taking a known breach" (SYN_C §5).
+
+## B33.50 | deeds done at a place: `deed_doers` narrowed `under:` a rung · PAPACY-C §3's request (and BYZ-G item 2's) to `data/goals.py`'s owner (lane D4) · BUILD
+   - ADVANCES: none of the nine; the carrier of two goal rows that ship off without it (`goal_church_liberties_kept`, B33.24; `goal_kommerkiarios_side_roads`, B40.13).
+
+## B33.51 | a proceeding's standing, legitimacy and strife: bounded, read where they are read, and strife eased only by what a sitting resolved · `proposals/2026-
+   - ADVANCES: none of the nine; a verdict changes the world in standing and legitimacy, and a sitting cannot make a famine.
+
+## B33.99 | re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: the batch's close; `IS-A-12`'s record.
+
+## B36.01 | the story bar's forcing arms and the edge null · `09_WR_story_instruments_that_can_fail` edits 1, 2 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine by itself; the M2 instrument can report a failure (R-04.c1's chronicle is read through B36.03 and B36.06).
+
+## B36.02 | the strand shape line and the routes taken · `09_WR_story_instruments_that_can_fail` edits 3, 4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; whether the world closes what it opens is readable per seed.
+
+## B36.03 | the chronicle prints why an act was taken · `09_WR_story_instruments_that_can_fail` edit 5 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c1 (with B36.06: a line says why).
+
+## B36.04 | closes by act and by clock · `09_WR_B_readings_of_closure_and_tension` edit 1 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine by itself; the no-player half's endings become countable (clause 6 of `20_NARRATIVE_F`'s bar).
+
+## B36.05 | open situations, the wear rule, idleness, the flat control · `09_WR_B_readings_of_closure_and_tension` edits 2–4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; apparatus rows F3, F4 gain an observable.
+
+## B36.06 | the chronicle says what each act was about, starts from a close, and can be focalized · `09_WR_B_chronicle_that_tells` edits 1–4 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c1 ("`chronicle --seed 0` tells", IS-A §2).
+
+## B36.07 | the case thread · `19_LACUNA_verdict_ladder_and_reversal` R-19-09 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a case can be retold (R-04.c1's chronicle, supplementary).
+
+## B36.08 | the focalized journal · NM-W5 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; A-49's in-play telling gets its one person-side reader.
+
+## B36.09 | CALENDAR fires what is due, not only what is due today · `16_PESSIMIST_WR_D` edit 1 · BUILD · HASH EQUAL (asserted)
+   - ADVANCES: none of the nine; S (one methodology for the three clock comparisons: CR-55's `<=`, `matter.py`'s, CALENDAR's).
+
+## B36.10 | `thread_read` is aimed at a place · `16_PESSIMIST_WR_D` edit 2 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; R-05's `thread_read` stays built out, on its premise's object.
+
+## B36.11 | the turn: who closed what another opened · `16_PESSIMIST_WR_D` edit 4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; whether anything turned is readable.
+
+## B36.12 | a cut arm and the noise floor; CALENDAR kept and marked unproven · `16_PESSIMIST_WR_D` edits 5, 3 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; an arm comparison can be told from noise.
+
+## B36.13 | the overlaps block, its arms and its tests · `20_NARRATIVE_F` edits 1–4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; the measure the five `20_NARRATIVE` proposals of B38 gate on.
+
+## B36.14 | the story count: shapes, the first table, the plants · `23_STORY_D` edits 1, 2, 5 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; the story count every later enablement batch is read on (B38's `30_WR_E` extends it).
+
+## B36.15 | the story count's switches and the seat reading · `23_STORY_D` edits 3, 4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; S-73's reading (a story a seat can follow).
+
+## B36.16 | the arc reader gets an entry · `17_CENSUS_C1B_02` W-1 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a reading a session can run and quote.
+
+## B36.17 | `foreign_kinds` is printed where `unrowed_acts` is · `17_CENSUS_C1B_02` W-2 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; census C4's question, executed.
+
+## B36.99 | re-pin and close readings · E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: R-04 (the readings of M4, written to `requirements.yaml`'s `reading:` records).
+
+## B31.01 | the drill step's design · `IS-MB-B2` · DESIGN-FIRST · HASH EQUAL
+   - ADVANCES: none of the nine; A-59 (2) (a drilled cohort's quality reaches its unit).
+
+## B31.02 | the weapon in hand, two order triggers, the switch's tick · `04_MB_unit_loadout_and_weapon_in_hand_B` stage 3 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a weapon decision reaches a field (A-59 (2)).
+
+## B31.03 | what a unit carries costs it stamina and speed · `04_MB_unit_loadout_and_weapon_in_hand_B` stage 4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; Jordan's stated trade (versatility against tiring and slowness) has a carrier.
+
+## B31.04 | pace on the troop row; the envelop pace on the order · `26_MASS_BATTLE_movement_and_fatigue_as_data` §1 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine.
+
+## B31.05 | ground slows horse: the terrain pace column, at control · `26_MASS_BATTLE_movement_and_fatigue_as_data` §2 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine.
+
+## B31.06 | the fatigue rows; the fast-move term at 0 · `26_MASS_BATTLE_movement_and_fatigue_as_data` §3 (rows) · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine.
+
+## B31.07 | a field may be entered tired; who writes the share · `16_PESSIMIST_MB_one_stamina_ledger` step 3; `26_MASS_BATTLE_movement_and_fatigue_as_data` §3 (`e
+   - ADVANCES: none of the nine; A-69 (fatigue reaches the field).
+
+## B31.08 | changing formation out of contact, for a price · `26_MASS_BATTLE_movement_and_fatigue_as_data` §4 · BUILD · HASH MOVER(behaviour) (declared)
+   - ADVANCES: none of the nine.
+
+## B31.09 | the stamina a unit ended with is recorded on its row · `16_PESSIMIST_MB_one_stamina_ledger` (the A-69 write) · BUILD · HASH EQUAL
+
+## B31.10 | veterancy and upkeep as columns; read where a unit is built · `04_MB_campaign_party_economy` steps (1)–(3) · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; A-59 (2), the Bannerlord referent's "upkept".
+
+## B31.11 | a unit that stood may learn: the veterancy draw · `04_MB_campaign_party_economy` step (4); `U5b_MB_rulings_in_the_field` §5 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a veteran unit is worth protecting.
+
+## B31.12 | recruits dilute experience · `04_MB_campaign_party_economy` step (5) · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine.
+
+## B31.13 | an unfed side starts one morale lower · `04_MB_campaign_party_economy` step (6) · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine.
+
+## B31.14 | the unmustered body is a troop row; no stat lent by the side · `27_MB_B` 27B-3 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a unit's quality comes from its own row.
+
+## B31.15 | a unit's readout · `27_MB_B` 27B-4 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; the designer and the player can be shown what a unit is.
+
+## B31.16 | pointer: personal combat's carry items for a unit · `IS-PC-P2` · POINTER
+
+## B31.17 | flip: ground slows horse · `26_MASS_BATTLE_movement_and_fatigue_as_data` §2 (the seeds) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine; "horse loses most of its speed advantage in broken ground and uphill".
+
+## B31.18 | flip: moving fast tires · `26_MASS_BATTLE_movement_and_fatigue_as_data` §3 (`fast_move_drain`) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: none of the nine.
+
+## B31.19 | flip: a hard march, a second field and a short ration tire a side · `26_MASS_BATTLE_movement_and_fatigue_as_data` §3 (`entry`) · BUILD · HASH MOVER(be
+   - ADVANCES: none of the nine; A-69 (a march's result reaches the field).
+
+## B31.20 | the other 25 matchup rows, stated, checked against history and banded to the derived rows · MBA-09 · CONTENT · HASH MOVER(behaviour)
+   - ADVANCES: A-100 for missiles and horse, completing what MBA-05 and MBA-06 ship as seeds; A-113.
+
+## B31.99 | re-pin and close readings · E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: none of the nine (B31 names no conjunct; no `reading:` record is written).

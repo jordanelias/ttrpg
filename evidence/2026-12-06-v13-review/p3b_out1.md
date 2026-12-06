@@ -1,0 +1,3 @@
+# P3b — interdependencies and parallelization (Part 3; measured at f22bdda1f, unshallow clone)
+Scripts (scratchpad, re-runnable): p3b_graph.py (edges), p3b_census.py (WHERE/SETTING census per open batch), p3b_sha.py (gate SHAs), p3b_cp.py/p3b_sim.py (critical path + lane schedule), p3b_overlap.py (file/symbol overlap, transitive reduction), p3b_cite.py (item-level citation of a gate source by handle).
+Method caveat (observed limit): the file census is the plan's own `- WHERE:`/`- SETTING:` bullets (2143 clauses, 465 files, 33 open batches); "items citing src" is a regex on the handle (e.g. `B12c`) in the dst batch's item text, excluding GATE lines — a lower bound on real dependence (a symbol use that names no handle is missed).

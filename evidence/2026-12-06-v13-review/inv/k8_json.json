@@ -1,0 +1,423 @@
+[
+ {
+  "file": "engine/engine_params/battle_orders.json",
+  "lines": 96,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "source",
+   "roles",
+   "retreat_at",
+   "obey"
+  ],
+  "readers": {
+   "core": [
+    "engine/season/data/rosters.py",
+    "engine/season/loop/effects_information.py",
+    "engine/substrate/battle_orders.py",
+    "modules/mass_battle/massbattle.py"
+   ],
+   "test": [
+    "tests/valoria/test_engine_params_bridge.py"
+   ],
+   "tools": [
+    "tools/export_battle_orders.py"
+   ]
+  },
+  "n_readers": {
+   "core": 4,
+   "test": 1,
+   "tools": 1
+  },
+  "godot_refs": []
+ },
+ {
+  "file": "engine/engine_params/combat_engine_v1.json",
+  "lines": 6992,
+  "top_keys": [
+   "_generated",
+   "canonical_status",
+   "schema_version",
+   "sections",
+   "source"
+  ],
+  "readers": {
+   "core": [
+    "engine/season/data/rosters.py",
+    "engine/substrate/combat_kit.py",
+    "modules/mass_battle/troop_types/table.py",
+    "systems/combat/combat_engine_v1/workbench/export_parity_probe.py",
+    "systems/combat/combat_engine_v1/workbench/structure_scan.py"
+   ],
+   "test": [
+    "engine/season/tests/test_cp_t03_03_kit.py",
+    "engine/season/tests/test_u1_capability_surface.py",
+    "tests/valoria/test_combat_invariants.py",
+    "tests/valoria/test_engine_params_bridge.py",
+    "tests/valoria/test_export_mb_contact.py"
+   ],
+   "tools": [
+    "tools/calibrate_mb_contact.py",
+    "tools/ci_common.py",
+    "tools/export_engine_params.py",
+    "tools/export_game_constants.py",
+    "tools/export_mb_contact.py"
+   ]
+  },
+  "n_readers": {
+   "core": 5,
+   "test": 6,
+   "tools": 6
+  },
+  "godot_refs": []
+ },
+ {
+  "file": "engine/engine_params/composition.json",
+  "lines": 209,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "source",
+   "roles",
+   "module_files"
+  ],
+  "readers": {
+   "harness": [
+    "engine/season/harness/scene.py"
+   ],
+   "core": [
+    "engine/season/queries/inputs.py",
+    "engine/season/seam/wrappers/sigma.py",
+    "engine/substrate/composition.py"
+   ],
+   "test": [
+    "tests/valoria/test_engine_does_not_import_systems.py",
+    "tests/valoria/test_engine_params_bridge.py",
+    "tests/valoria/test_module_registrar.py"
+   ],
+   "tools": [
+    "tools/export_composition.py",
+    "tools/triage_work_items.py"
+   ]
+  },
+  "n_readers": {
+   "harness": 1,
+   "core": 3,
+   "test": 3,
+   "tools": 2
+  },
+  "godot_refs": [],
+  "roles": 26
+ },
+ {
+  "file": "engine/engine_params/descriptors.json",
+  "lines": 349,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "source",
+   "registry_version",
+   "registry_ratified",
+   "attributes",
+   "pursuit_roster",
+   "axis_roster",
+   "affiliation_roster",
+   "heritage_roster",
+   "capabilities",
+   "traits",
+   "settlement_stats",
+   "practitioner_stats"
+  ],
+  "readers": {
+   "test": [
+    "engine/season/tests/test_sc_hearing_capabilities.py",
+    "engine/season/tests/test_u1_capability_surface.py",
+    "tests/valoria/test_descriptors_runtime.py",
+    "tests/valoria/test_engine_params_bridge.py"
+   ],
+   "core": [
+    "engine/substrate/descriptors.py",
+    "systems/characters/sim/conviction.py"
+   ],
+   "tools": [
+    "tools/export_descriptors.py",
+    "tools/export_names.py"
+   ]
+  },
+  "n_readers": {
+   "test": 4,
+   "core": 2,
+   "tools": 2
+  },
+  "godot_refs": []
+ },
+ {
+  "file": "engine/engine_params/game_constants.json",
+  "lines": 54,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "engine_series",
+   "contract",
+   "constants",
+   "owners",
+   "collisions",
+   "divergences"
+  ],
+  "readers": {
+   "test": [
+    "tests/valoria/test_export_game_constants_ambiguity.py"
+   ],
+   "tools": [
+    "tools/export_game_constants.py"
+   ]
+  },
+  "n_readers": {
+   "test": 1,
+   "tools": 1
+  },
+  "godot_refs": []
+ },
+ {
+  "file": "engine/engine_params/mass_battle_v1.json",
+  "lines": 86,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "sections",
+   "source"
+  ],
+  "readers": {
+   "core": [
+    "modules/mass_battle/config.py"
+   ],
+   "test": [
+    "tests/valoria/test_export_troops.py"
+   ],
+   "tools": [
+    "tools/export_engine_params.py"
+   ]
+  },
+  "n_readers": {
+   "core": 1,
+   "test": 1,
+   "tools": 1
+  },
+  "godot_refs": []
+ },
+ {
+  "file": "engine/engine_params/mb_contact.json",
+  "lines": 3806,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "source",
+   "engine_fingerprint",
+   "K",
+   "precision",
+   "arms",
+   "contact",
+   "missile",
+   "matchups",
+   "pairs"
+  ],
+  "readers": {
+   "core": [
+    "modules/mass_battle/core/contact_table.py",
+    "modules/mass_battle/core/contact_table_data.py"
+   ],
+   "test": [
+    "tests/valoria/test_export_mb_contact.py"
+   ],
+   "tools": [
+    "tools/calibrate_mb_contact.py",
+    "tools/export_mb_contact.py"
+   ]
+  },
+  "n_readers": {
+   "core": 2,
+   "test": 1,
+   "tools": 2
+  },
+  "godot_refs": []
+ },
+ {
+  "file": "engine/engine_params/names.json",
+  "lines": 275,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "source",
+   "registry_version",
+   "count",
+   "canonical",
+   "aliases",
+   "legacy",
+   "by_class",
+   "ambiguous"
+  ],
+  "readers": {
+   "core": [
+    "engine/season/data/rosters.py",
+    "engine/substrate/descriptors.py",
+    "engine/substrate/names.py"
+   ],
+   "test": [
+    "tests/valoria/test_names_chain.py"
+   ],
+   "tools": [
+    "tools/ci_naming_check.py",
+    "tools/export_descriptors.py",
+    "tools/export_names.py",
+    "tools/registry.py"
+   ]
+  },
+  "n_readers": {
+   "core": 3,
+   "test": 1,
+   "tools": 4
+  },
+  "godot_refs": []
+ },
+ {
+  "file": "engine/engine_params/season_registries.json",
+  "lines": 19542,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "source",
+   "files"
+  ],
+  "readers": {
+   "test": [
+    "tests/valoria/test_export_season_registries.py"
+   ],
+   "tools": [
+    "tools/export_season_registries.py",
+    "tools/export_troops.py"
+   ]
+  },
+  "n_readers": {
+   "test": 1,
+   "tools": 2
+  },
+  "godot_refs": [],
+  "files": [
+   "engine/season/arrangements.yaml",
+   "engine/season/goals.yaml",
+   "engine/season/offices.yaml",
+   "engine/season/rosters.yaml",
+   "engine/season/tensions.yaml",
+   "engine/season/verb_table.yaml",
+   "engine/season/write_matrix.yaml",
+   "references/npc_registry.yaml",
+   "systems/settlements/valoria_geography_v30.yaml"
+  ]
+ },
+ {
+  "file": "engine/engine_params/sim_params.json",
+  "lines": 56509,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "citation_coverage",
+   "count",
+   "by_module",
+   "params"
+  ],
+  "readers": {
+   "test": [
+    "tests/valoria/test_export_game_constants_ambiguity.py",
+    "tests/valoria/test_export_sim_params.py"
+   ],
+   "tools": [
+    "tools/ci_common.py",
+    "tools/export_game_constants.py",
+    "tools/export_mb_contact.py",
+    "tools/export_season_registries.py",
+    "tools/export_sim_params.py"
+   ]
+  },
+  "n_readers": {
+   "test": 2,
+   "tools": 5
+  },
+  "godot_refs": [],
+  "count": 564,
+  "by_module": {
+   "engine.dice_engine": 13,
+   "engine.season": 48,
+   "mass_battle": 163,
+   "characters": 5,
+   "fieldwork": 15,
+   "overview": 5,
+   "threadwork": 28,
+   "engine.season.settings": 277,
+   "engine.season.realm": 10
+  }
+ },
+ {
+  "file": "engine/engine_params/threadwork_params.json",
+  "lines": 56,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "sections",
+   "source"
+  ],
+  "readers": {
+   "core": [
+    "systems/threadwork/sim/params.py"
+   ],
+   "tools": [
+    "tools/export_engine_params.py"
+   ]
+  },
+  "n_readers": {
+   "core": 1,
+   "tools": 1
+  },
+  "godot_refs": []
+ },
+ {
+  "file": "engine/engine_params/troops.json",
+  "lines": 986,
+  "top_keys": [
+   "_generated",
+   "schema_version",
+   "source",
+   "site_kinds",
+   "armour_tiers",
+   "default_roles",
+   "role_specs",
+   "arms",
+   "classes",
+   "contact",
+   "matchups",
+   "fatigue",
+   "deployment",
+   "formations"
+  ],
+  "readers": {
+   "core": [
+    "engine/substrate/troops.py",
+    "modules/mass_battle/massbattle.py",
+    "modules/mass_battle/troop_types/table.py",
+    "modules/mass_battle/troop_types/troops_data.py"
+   ],
+   "test": [
+    "tests/valoria/test_export_troops.py"
+   ],
+   "tools": [
+    "tools/calibrate_mb_contact.py",
+    "tools/export_troops.py"
+   ]
+  },
+  "n_readers": {
+   "core": 4,
+   "test": 1,
+   "tools": 2
+  },
+  "godot_refs": []
+ }
+]

@@ -1,0 +1,6 @@
+card tension_einhir_incident [('goal_tension_einhir_grauwald', 'off_restoration_leader'), ('goal_tension_einhir_oastad', 'off_restoration_leader')]
+acts control 995 tension 995
+acts only in tension arm 0 0 only in control 0 0
+by verb tension-only []
+persons committed to the card goal ['p_npc_003', 'p_npc_003'] 2
+hash equal? False

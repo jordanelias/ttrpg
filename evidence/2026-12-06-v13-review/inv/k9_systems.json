@@ -1,0 +1,670 @@
+[
+ {
+  "file": "systems/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/characters/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/characters/sim/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/characters/sim/conviction.py",
+  "n_public": 7,
+  "import_core_outside_subsystem": [
+   "systems/fieldwork/sim/knots.py"
+  ],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/capabilities.py",
+  "n_public": 3,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/state_graph.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/armour_participation.py",
+  "n_public": 7,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/balance.py",
+  "n_public": 7,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/build_levers.py",
+  "n_public": 10,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/calibrate_generics.py",
+  "n_public": 8,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/catalogue.py",
+  "n_public": 6,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/commentary.py",
+  "n_public": 2,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/export_parity_probe.py",
+  "n_public": 2,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "run",
+   "main"
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/fight_record.py",
+  "n_public": 5,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/fight_trace.py",
+  "n_public": 2,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/narrate.py",
+  "n_public": 1,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/presets.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/probabilities.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/round_probe.py",
+  "n_public": 3,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/scale_census.py",
+  "n_public": 7,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/server.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "main"
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/structure_scan.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/fieldwork/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/fieldwork/sim/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/fieldwork/sim/knots.py",
+  "n_public": 7,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/mass_battle/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/mass_battle/sim/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [
+   "systems/mass_battle/sim/bat.py",
+   "systems/mass_battle/sim/lanchester_signature.py",
+   "systems/mass_battle/sim/stress.py",
+   "systems/mass_battle/sim/validators.py",
+   "systems/mass_battle/sim/workbench/rout_cascade_sweep.py",
+   "systems/mass_battle/sim/workbench/server.py",
+   "systems/mass_battle/sim/workbench/trace.py"
+  ],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 15,
+  "entry_points": []
+ },
+ {
+  "file": "systems/mass_battle/sim/bat.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "main"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/cells_probe.py",
+  "n_public": 3,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "main"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/engine.py",
+  "n_public": 5,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [
+   "systems/mass_battle/sim/bat.py",
+   "systems/mass_battle/sim/lanchester_signature.py",
+   "systems/mass_battle/sim/stress.py",
+   "systems/mass_battle/sim/validators.py",
+   "systems/mass_battle/sim/workbench/server.py",
+   "systems/mass_battle/sim/workbench/trace.py"
+  ],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 25,
+  "entry_points": []
+ },
+ {
+  "file": "systems/mass_battle/sim/lanchester_signature.py",
+  "n_public": 8,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "run"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/mirror_probe.py",
+  "n_public": 3,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "run",
+   "main"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/multi.py",
+  "n_public": 7,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [
+   "systems/mass_battle/sim/engine.py"
+  ],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 6,
+  "entry_points": []
+ },
+ {
+  "file": "systems/mass_battle/sim/pike_probe.py",
+  "n_public": 3,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "run",
+   "main"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/stress.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": [
+   "main"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/validators.py",
+  "n_public": 9,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 7,
+  "entry_points": []
+ },
+ {
+  "file": "systems/mass_battle/sim/variant.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [
+   "systems/mass_battle/sim/bat.py",
+   "systems/mass_battle/sim/lanchester_signature.py",
+   "systems/mass_battle/sim/stress.py",
+   "systems/mass_battle/sim/validators.py",
+   "systems/mass_battle/sim/workbench/rout_cascade_sweep.py",
+   "systems/mass_battle/sim/workbench/server.py",
+   "systems/mass_battle/sim/workbench/trace.py"
+  ],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 8,
+  "entry_points": []
+ },
+ {
+  "file": "systems/mass_battle/sim/walkthrough.py",
+  "n_public": 4,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "main"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/workbench/rout_cascade_sweep.py",
+  "n_public": 1,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "main"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/workbench/server.py",
+  "n_public": 5,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": [
+   "main"
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/workbench/trace.py",
+  "n_public": 1,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/overview/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/overview/sim/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/overview/sim/ms_track.py",
+  "n_public": 2,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/settlements/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/social_contest/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/threadwork/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/threadwork/sim/__init__.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/threadwork/sim/coherence.py",
+  "n_public": 9,
+  "import_core_outside_subsystem": [
+   "systems/fieldwork/sim/knots.py"
+  ],
+  "import_same_subsystem": [
+   "systems/threadwork/sim/operations.py"
+  ],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/threadwork/sim/collective.py",
+  "n_public": 2,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/threadwork/sim/operations.py",
+  "n_public": 15,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [
+   "systems/threadwork/sim/collective.py",
+   "systems/threadwork/sim/opposing.py"
+  ],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/threadwork/sim/opposing.py",
+  "n_public": 3,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 1,
+  "entry_points": []
+ },
+ {
+  "file": "systems/threadwork/sim/params.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [
+   "systems/threadwork/sim/collective.py",
+   "systems/threadwork/sim/operations.py",
+   "systems/threadwork/sim/opposing.py"
+  ],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ },
+ {
+  "file": "systems/threadwork/sim/rendering.py",
+  "n_public": 0,
+  "import_core_outside_subsystem": [],
+  "import_same_subsystem": [],
+  "import_engine_season": [],
+  "import_harness": [],
+  "import_tools": [],
+  "import_tests": 0,
+  "entry_points": []
+ }
+]

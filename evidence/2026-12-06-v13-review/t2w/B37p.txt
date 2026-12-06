@@ -1,0 +1,48 @@
+### B37p.01 — kin: a releasable `kin` kind and its authored edges · CP-T10-06 · BUILD · HASH MOVER(behaviour)
+  INS: - INSTRUCTION: 1. "**A `kin` Tenure kind**: Person → Person, directed, its content from a `rosters.yaml: kin_roles` row `[spouse, parent, child, sibling]`, added to `tenure_kinds`." AM-F-01: "`kin` is a releasable kind. Add `kin` to `release`'s `domain:` (`verb_table.yaml`); `RELEASABLE_KINDS` derives it from `tenure_kinds` with no edit. Divorce or disowning is the owner's `release` of his own directed edge. It is one-sided: the releaser forfeits his claim on the other's estate, and hers stays live (`_eff_release` closes only edges whose subject is the actor)". 2. "**Authored only from canon.** An optional `kin:` field on rows of `references/npc_regist
+- ADVANCES: none of the nine; the readers CP-T10-07 (B37p.03), CP-T10-09 (B37p.02), `marry` (CP-T10-08 is SUPERSEDED by `23_STORY_B`, B39).
+- WHERE: `engine/season/rosters.yaml` (`tenure_kinds`: `kin`; NEW `kin_roles`); `engine/season/verb_table.yaml` (`release.domain`); `references/npc_registry.yaml` (the Princess's and the Doux's `kin:`); `engine/season/data/cast.py` (the `kin:` field); `engine/season/boot/realm.py` (mint the edges beside the person); NEW `engine/season/tests/test_kin.py`; `unified/U1_GLOSSARY.md` (*kin*).
+- GATE: `python -m pytest engine/season/tests/test_kin.py -q` → pass; `python -c` loading `RELEASABLE_KINDS` → contains `kin`; seed 0 build hash moved (two edges), recorded.
+- DEPENDS ON: EXISTS-IN-TREE `data/verbs.py` (the release-domain check), `data/rosters.py` (`RELEASABLE_KINDS`'s derivation), `data/cast.py`, `loop/effects_governance.py::_eff_release`; V12 Batch B03c @51f3afe00 (`boot/realm.py`); V12 Batch B37 (`22_HAPPENINGS_A`: births and ages, A-15).
+- COST and TIER: small build (Size M); `sonnet`, `high`.
+
+### B37p.02 — harm to a man's kin weighs on him as harm to himself · CP-T10-09 · BUILD · HASH MOVER(behaviour)
+  INS: - INSTRUCTION (AM-F-03, copied): "In `queries/person_q.py::_bond`, `a = 1.0` when `patient == p.id` or the patient is the object of a live `kin` edge in `p.tenures` (a Person carries every Tenure whose subject he is: `state/carriers.py`, read person-side at `decision/budget.py`); otherwise the stance ratio as today. One clause. `patient_valence` and `patient_gain` are not created, and the unpaired kinds (`body.tended`, `record.given`) are dropped from the item".
+- ADVANCES: none of the nine.
+- WHERE: `engine/season/queries/person_q.py` (`_bond`); NEW `engine/season/tests/test_deeds_to_me.py`.
+- GATE: `python -m pytest engine/season/tests/test_deeds_to_me.py -q` → pass; the seed-0 one-season hash and the count of `_bond` calls with a live kin edge in the same run are both quoted; moved with count 0, or equal with count > 0, stops the item (its HASH line is wrong).
+- DEPENDS ON: V12 B37p.01; EXISTS-IN-TREE `queries/person_q.py::_bond`, `::deeds_judged` (IN-58's pairing), `::regard`.
+- COST and TIER: edit (Size S); `sonnet`, `high`.
+
+### B37p.03 — an estate passes by its heir's claim · CP-T10-07 · BUILD · HASH MOVER(encoding)
+  INS: - INSTRUCTION: 1. AM-F-02: "`_estates` is renamed `World.estates`, declared in `World._STATE_COLLECTIONS`, written once inside `remove_person` beside the `_departed` line, value `(tick, sorted object ids)`, keyed by the dead man's id, never cleared and never rewritten. It is a new owner and says so. 'Unclaimed' is read, not stored: an object is claimable while `hold_force(obj)` is `None`." The objects are those of "his live `hold`s whose kind is in `estate_object_kinds`" (home item 1), recorded "before the dead man's own edges leave". "Nothing is deposited by it." 2. "**`heir_of(w, dead, obj)`** in `queries/world_q.py`: the first living person, by a `r
+- ADVANCES: none of the nine.
+- WHERE: `engine/season/state/world.py` (`estates`, `_STATE_COLLECTIONS`, `remove_person`); `engine/season/queries/world_q.py` (NEW `heir_of`, NEW `estates_named`; `questions_for`); `engine/season/rosters.yaml` (NEW `estate_object_kinds`, `estate_heir_order`); `engine/season/state/gate.py` (the `inheritance` basis for an estate object); `engine/season/loop/predicates.py` (`_req_succeed`); `engine/season/loop/effects_governance.py` (`_eff_succeed`: the estate arm); NEW `engine/season/tests/test_estate.py`.
+- GATE: `python -m pytest engine/season/tests/test_estate.py engine/season/tests/test_in61_succession.py -q` → pass; AM-F-20's realm reading (seeds 0–2, two seasons; four in the source, A-114): kin edges at build, `estates` entries written, `heir_of` non-empty, estate `succeed` formed / executed, quoted ("All zero is the expecte
+- DEPENDS ON: V12 B37p.01; V12 Batch B21 (BIND_C's drawn `succeed`; IN-61 landed `f9e4cef`); EXISTS-IN-TREE `state/world.py::remove_person`, `::_departed`, `::_STATE_COLLECTIONS`, `queries/world_q.py::larders_in_purview`, `::places_named`, `::questions_for`; REM-21 (as amended, no registry: AM-F-02).
+- COST and TIER: small build (Size M); `sonnet`, `high`.
+
+### B37p.04 — `tend` heals a share of the headroom; its refusal names its clause · CP-T10-04 items 3, 4 · BUILD · HASH MOVER(behaviour)
+  INS: - INSTRUCTION: "**`tend` heals a share of the headroom** … fixture `tend_share` **[ASSUMPTION: 0.5]** of the headroom to `body_ceiling`." "**`tend.refused` keyed by clause** (dead or absent / not with / whole), on `migrate`'s keyed-refusal precedent." `tend_share` ships 0.5 with a NUMBER row (H block slot 2); "Control: … `tend_share` 1.0 → the behaviour of today". The Observation B12a.69 put on `_eff_tend` carries the new written body.
+- ADVANCES: none of the nine.
+- WHERE: `engine/season/loop/effects_combat.py` (`_eff_tend`); `engine/season/data/fixtures.py` (`tend_share`); `engine/season/verb_table.yaml` (`tend`'s keyed `emits_on_refusal`); `engine/season/hole_register.yaml` (its row); NEW `engine/season/tests/test_recovery.py`.
+- GATE: `python -m pytest engine/season/tests/test_recovery.py engine/season/tests/test_season_shape.py -k "tend or wounded" -q` → pass (B12a.69's `test_a_witnessed_recovery_clears_a_believed_wound` still green); the seed-0 one-season hash and the count of `tend` acts that heal in the same run are both quoted; moved with count 0
+- DEPENDS ON: EXISTS-IN-TREE `loop/effects_combat.py::_eff_tend`, `state/carriers.py::Person.body_ceiling` (CP-T03-07, landed: `effects_combat.py::CEILING`); V12 B12a.69 (the Observation on `_eff_tend`).
+- COST and TIER: edit; `sonnet`, `high`.
+
+### B37p.05 — the wounded mend over seasons, and the mend is seen · CP-T10-04 items 0–2; `U5d_WR_owed_edits` §3 (the recovery half) · BUILD · HASH MOVER(behaviour)
+  INS: - INSTRUCTION: 1. Item 0: "Every rise here — this arm and `tend` — heals toward the person's `body_ceiling` …, or toward `condition_scale` where no ceiling is set. … So this arm never heals a mark away." 2. Item 1 (the named-person half; the cohort half is B12b.14's, UNDECIDED 3): "a living person below his `body_ceiling` who is not short this season gains `recovery_step` **[ASSUMPTION: 50 a season]**, capped at the ceiling. … a named person always (he does not eat)", in MATTER's body pass beside B12b.14's ration step, read under the same `body_mend` switch; `recovery_step` with a NUMBER row (H block slot 1). 3. Item 2 ("Upward crossings … `_crossings`
+- ADVANCES: none of the nine; "the wounded mend over seasons, and the mend is news".
+- WHERE: `engine/season/loop/matter.py` (the body pass: the named arm, the Observation on the rising write); `engine/season/data/fixtures.py` (`recovery_step`, `body_mend`); `engine/season/queries/world_q.py` (`wounded_with`'s docstring); `engine/season/hole_register.yaml` (`recovery_step`'s row); `engine/season/tests/test_recovery.py`; `engine/season/tests/test_season_shape.py`.
+- GATE: `python -m pytest engine/season/tests/test_recovery.py engine/season/tests/test_season_shape.py -k "recovery or wounded or tend" engine/season/tests/test_hunger.py -q` → pass; seeds 0 to 2, two seasons: upward `condition.band_crossed` on bodies and "the docstring's measurement re-run (pairs forming `tend` on a healed man
+- DEPENDS ON: V12 B37p.04; V12 B12b.14 (`body_mend`, the cohort step, the upward predicate), B12b.01 (CP-T10-03's `season_terms`, the card's dependency), B12a.69 (the `_eff_tend` Observation and `wounded_with`'s docstring); EXISTS-IN-TREE `loop/matter.py::_crossings`, `loop/effects_combat.py::body_observed`, `::_eff_kill`, `stat
+- COST and TIER: small build (Size M); `sonnet`, `high`.
+
+### B37p.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+  INS: - INSTRUCTION: re-record, once, the realm and corpus pins in `engine/season/tests/_realm_goldens.py` at seeds 0 to 2 (build, one and two seasons) against the RE-PIN line's baseline; the commit says "re-pin" and lists the movers; no `requirements.yaml` record (no conjunct named).
+- ADVANCES: none of the nine (the batch's REQUIREMENT line names no conjunct); the batch's one re-pin.
+- WHERE: `engine/season/tests/_realm_goldens.py`.
+- GATE: the BATCH GATE, read once.
+- DEPENDS ON: V12 B37p.01 to B37p.05.
+- COST and TIER: reading; `sonnet`, `high` runs; the close's terminal critique `opus`.
+

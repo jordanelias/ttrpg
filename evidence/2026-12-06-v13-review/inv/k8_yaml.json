@@ -1,0 +1,2054 @@
+[
+ {
+  "file": "offices",
+  "section": "meta",
+  "n": 3,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/rosters.py",
+   "engine/season/decision/choose.py",
+   "engine/season/decision/options.py",
+   "engine/season/harness/corpus_run.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/loop/effects_governance.py",
+   "engine/season/loop/predicates.py",
+   "engine/season/queries/person_q.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/state/carriers.py",
+   "engine/season/state/gate.py",
+   "engine/season/state/world.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "tools": 2,
+   "attr_tools": 5
+  }
+ },
+ {
+  "file": "offices",
+  "section": "titles",
+  "n": 3,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/rosters.py",
+   "engine/season/decision/choose.py",
+   "engine/season/decision/options.py",
+   "engine/season/harness/corpus_run.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/loop/effects_governance.py",
+   "engine/season/loop/predicates.py",
+   "engine/season/queries/person_q.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/state/carriers.py",
+   "engine/season/state/gate.py",
+   "engine/season/state/world.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {
+   "King": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "harness": 1,
+     "test": 29
+    }
+   },
+   "Queen": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "test": 2
+    }
+   },
+   "Duke": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "harness": 1,
+     "test": 18
+    }
+   },
+   "Duchess": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "test": 2
+    }
+   },
+   "Count": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "test": 1
+    }
+   },
+   "Countess": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "test": 1
+    }
+   },
+   "Lord": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "test": 7
+    }
+   },
+   "Mayor": {
+    "n": 1,
+    "readers": {
+     "test": 6
+    }
+   },
+   "Community Leader": {
+    "n": 1,
+    "readers": {
+     "test": 1
+    }
+   },
+   "Family Head": {
+    "n": 1,
+    "readers": {
+     "test": 2
+    }
+   },
+   "Individual": {
+    "n": 1,
+    "readers": {
+     "test": 1
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 2,
+   "test": 2,
+   "attr_harness": 2,
+   "attr_core": 4,
+   "attr_test": 2
+  }
+ },
+ {
+  "file": "offices",
+  "section": "ladders",
+  "n": 9,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/rosters.py",
+   "engine/season/decision/choose.py",
+   "engine/season/decision/options.py",
+   "engine/season/harness/corpus_run.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/loop/effects_governance.py",
+   "engine/season/loop/predicates.py",
+   "engine/season/queries/person_q.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/state/carriers.py",
+   "engine/season/state/gate.py",
+   "engine/season/state/world.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {
+   "faction": {
+    "n": 9,
+    "readers": {
+     "core": 47,
+     "harness": 7,
+     "test": 52,
+     "tools": 2,
+     "attr_core": 147,
+     "attr_harness": 42,
+     "attr_test": 135
+    }
+   },
+   "livery": {
+    "n": 9,
+    "readers": {
+     "core": 2,
+     "attr_core": 2
+    }
+   },
+   "posts": {
+    "n": 9,
+    "readers": {
+     "core": 15,
+     "harness": 2,
+     "attr_core": 35,
+     "attr_harness": 2
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 3,
+   "test": 1,
+   "attr_core": 14
+  }
+ },
+ {
+  "file": "offices",
+  "section": "founding",
+  "n": 3,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/rosters.py",
+   "engine/season/decision/choose.py",
+   "engine/season/decision/options.py",
+   "engine/season/harness/corpus_run.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/loop/effects_governance.py",
+   "engine/season/loop/predicates.py",
+   "engine/season/queries/person_q.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/state/carriers.py",
+   "engine/season/state/gate.py",
+   "engine/season/state/world.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "core": 5,
+   "test": 5,
+   "attr_core": 9,
+   "attr_test": 9
+  }
+ },
+ {
+  "file": "offices",
+  "section": "seats",
+  "n": 32,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/rosters.py",
+   "engine/season/decision/choose.py",
+   "engine/season/decision/options.py",
+   "engine/season/harness/corpus_run.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/loop/effects_governance.py",
+   "engine/season/loop/predicates.py",
+   "engine/season/queries/person_q.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/state/carriers.py",
+   "engine/season/state/gate.py",
+   "engine/season/state/world.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 32,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "post": {
+    "n": 32,
+    "readers": {
+     "core": 25,
+     "harness": 5,
+     "test": 34,
+     "attr_core": 103,
+     "attr_harness": 16,
+     "attr_test": 56
+    }
+   },
+   "rung": {
+    "n": 32,
+    "readers": {
+     "core": 27,
+     "harness": 2,
+     "test": 60,
+     "attr_core": 284,
+     "attr_harness": 45,
+     "attr_test": 199
+    }
+   },
+   "body": {
+    "n": 32,
+    "readers": {
+     "core": 43,
+     "harness": 8,
+     "test": 77,
+     "tools": 5,
+     "attr_core": 112,
+     "attr_harness": 15,
+     "attr_test": 271,
+     "attr_tools": 30
+    }
+   },
+   "faction": {
+    "n": 32,
+    "readers": {
+     "core": 47,
+     "harness": 7,
+     "test": 52,
+     "tools": 2,
+     "attr_core": 147,
+     "attr_harness": 42,
+     "attr_test": 135
+    }
+   },
+   "remit_acts": {
+    "n": 32,
+    "readers": {
+     "core": 7,
+     "harness": 2,
+     "test": 27,
+     "attr_core": 9,
+     "attr_test": 48
+    }
+   },
+   "modifier": {
+    "n": 7,
+    "readers": {
+     "core": 5,
+     "test": 9,
+     "attr_core": 11,
+     "attr_test": 10
+    }
+   },
+   "conferral": {
+    "n": 32,
+    "readers": {
+     "core": 10,
+     "harness": 1,
+     "test": 13,
+     "attr_harness": 1,
+     "attr_core": 18,
+     "attr_test": 31
+    }
+   },
+   "revocation": {
+    "n": 32,
+    "readers": {
+     "core": 5,
+     "harness": 4,
+     "test": 13,
+     "attr_harness": 1,
+     "attr_core": 14,
+     "attr_test": 26
+    }
+   },
+   "holder": {
+    "n": 32,
+    "readers": {
+     "core": 14,
+     "harness": 5,
+     "test": 12,
+     "attr_core": 84,
+     "attr_harness": 14,
+     "attr_test": 149
+    }
+   },
+   "obligees": {
+    "n": 32,
+    "readers": {
+     "core": 1,
+     "test": 5,
+     "attr_harness": 3
+    }
+   },
+   "source": {
+    "n": 32,
+    "readers": {
+     "core": 49,
+     "harness": 12,
+     "test": 29,
+     "tools": 31,
+     "attr_core": 82,
+     "attr_harness": 23,
+     "attr_test": 165,
+     "attr_tools": 4
+    }
+   },
+   "note": {
+    "n": 32,
+    "readers": {
+     "core": 3,
+     "test": 6,
+     "tools": 7,
+     "attr_core": 16,
+     "attr_harness": 2,
+     "attr_test": 5,
+     "attr_tools": 18
+    }
+   },
+   "term": {
+    "n": 3,
+    "readers": {
+     "core": 10,
+     "harness": 6,
+     "test": 35,
+     "tools": 1,
+     "attr_core": 62,
+     "attr_harness": 10,
+     "attr_test": 86,
+     "attr_tools": 11
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 12,
+   "harness": 11,
+   "test": 45,
+   "attr_core": 104,
+   "attr_harness": 17,
+   "attr_test": 70
+  }
+ },
+ {
+  "file": "offices",
+  "section": "foreign_seats",
+  "n": 2,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/rosters.py",
+   "engine/season/decision/choose.py",
+   "engine/season/decision/options.py",
+   "engine/season/harness/corpus_run.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/loop/effects_governance.py",
+   "engine/season/loop/predicates.py",
+   "engine/season/queries/person_q.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/state/carriers.py",
+   "engine/season/state/gate.py",
+   "engine/season/state/world.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 2,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "post": {
+    "n": 2,
+    "readers": {
+     "core": 25,
+     "harness": 5,
+     "test": 34,
+     "attr_core": 103,
+     "attr_harness": 16,
+     "attr_test": 56
+    }
+   },
+   "rung": {
+    "n": 2,
+    "readers": {
+     "core": 27,
+     "harness": 2,
+     "test": 60,
+     "attr_core": 284,
+     "attr_harness": 45,
+     "attr_test": 199
+    }
+   },
+   "body": {
+    "n": 2,
+    "readers": {
+     "core": 43,
+     "harness": 8,
+     "test": 77,
+     "tools": 5,
+     "attr_core": 112,
+     "attr_harness": 15,
+     "attr_test": 271,
+     "attr_tools": 30
+    }
+   },
+   "faction": {
+    "n": 2,
+    "readers": {
+     "core": 47,
+     "harness": 7,
+     "test": 52,
+     "tools": 2,
+     "attr_core": 147,
+     "attr_harness": 42,
+     "attr_test": 135
+    }
+   },
+   "remit_acts": {
+    "n": 2,
+    "readers": {
+     "core": 7,
+     "harness": 2,
+     "test": 27,
+     "attr_core": 9,
+     "attr_test": 48
+    }
+   },
+   "conferral": {
+    "n": 2,
+    "readers": {
+     "core": 10,
+     "harness": 1,
+     "test": 13,
+     "attr_harness": 1,
+     "attr_core": 18,
+     "attr_test": 31
+    }
+   },
+   "revocation": {
+    "n": 2,
+    "readers": {
+     "core": 5,
+     "harness": 4,
+     "test": 13,
+     "attr_harness": 1,
+     "attr_core": 14,
+     "attr_test": 26
+    }
+   },
+   "holder": {
+    "n": 2,
+    "readers": {
+     "core": 14,
+     "harness": 5,
+     "test": 12,
+     "attr_core": 84,
+     "attr_harness": 14,
+     "attr_test": 149
+    }
+   },
+   "obligees": {
+    "n": 2,
+    "readers": {
+     "core": 1,
+     "test": 5,
+     "attr_harness": 3
+    }
+   },
+   "source": {
+    "n": 2,
+    "readers": {
+     "core": 49,
+     "harness": 12,
+     "test": 29,
+     "tools": 31,
+     "attr_core": 82,
+     "attr_harness": 23,
+     "attr_test": 165,
+     "attr_tools": 4
+    }
+   },
+   "note": {
+    "n": 2,
+    "readers": {
+     "core": 3,
+     "test": 6,
+     "tools": 7,
+     "attr_core": 16,
+     "attr_harness": 2,
+     "attr_test": 5,
+     "attr_tools": 18
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 5,
+   "test": 6
+  }
+ },
+ {
+  "file": "arrangements",
+  "section": "speech_kinds",
+  "n": 6,
+  "loaders": [
+   "engine/season/data/arrangements.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/rosters.py",
+   "engine/season/harness/clocks.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/harness/probes.py",
+   "engine/season/loop/effects_information.py",
+   "engine/season/loop/witness.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/seam/wrappers/sigma.py",
+   "engine/season/state/gate.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 6,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "genres": {
+    "n": 6,
+    "readers": {
+     "core": 4,
+     "attr_core": 3
+    }
+   },
+   "min_rank": {
+    "n": 6,
+    "readers": {
+     "core": 4,
+     "attr_core": 4
+    }
+   },
+   "reachable_bands": {
+    "n": 6,
+    "readers": {
+     "core": 3,
+     "test": 2
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1,
+   "test": 9,
+   "attr_test": 1
+  }
+ },
+ {
+  "file": "arrangements",
+  "section": "rites",
+  "n": 9,
+  "loaders": [
+   "engine/season/data/arrangements.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/rosters.py",
+   "engine/season/harness/clocks.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/harness/probes.py",
+   "engine/season/loop/effects_information.py",
+   "engine/season/loop/witness.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/seam/wrappers/sigma.py",
+   "engine/season/state/gate.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 9,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "genre": {
+    "n": 9,
+    "readers": {
+     "core": 4,
+     "attr_core": 3
+    }
+   },
+   "live": {
+    "n": 9,
+    "readers": {
+     "core": 8,
+     "test": 6,
+     "attr_core": 254,
+     "attr_harness": 43,
+     "attr_test": 462,
+     "attr_tools": 5
+    }
+   },
+   "bears": {
+    "n": 9,
+    "readers": {
+     "core": 7,
+     "test": 5,
+     "attr_core": 35,
+     "attr_test": 11
+    }
+   },
+   "reply": {
+    "n": 9,
+    "readers": {
+     "core": 6,
+     "attr_core": 10,
+     "attr_test": 3
+    }
+   },
+   "silence": {
+    "n": 9,
+    "readers": {
+     "core": 12,
+     "test": 8,
+     "attr_core": 21
+    }
+   },
+   "issues": {
+    "n": 9,
+    "readers": {
+     "core": 5,
+     "attr_core": 15,
+     "attr_tools": 4
+    }
+   },
+   "concede": {
+    "n": 9,
+    "readers": {
+     "core": 5,
+     "test": 12,
+     "attr_core": 7,
+     "attr_test": 3
+    }
+   },
+   "moves": {
+    "n": 9,
+    "readers": {
+     "core": 10,
+     "harness": 2,
+     "test": 5,
+     "attr_core": 56,
+     "attr_harness": 6,
+     "attr_test": 62
+    }
+   },
+   "faults": {
+    "n": 2,
+    "readers": {
+     "core": 6,
+     "test": 2,
+     "attr_core": 19,
+     "attr_test": 21
+    }
+   },
+   "disclosed": {
+    "n": 1,
+    "readers": {
+     "core": 5,
+     "test": 1,
+     "attr_core": 5,
+     "attr_test": 2
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1,
+   "test": 1,
+   "attr_core": 10
+  }
+ },
+ {
+  "file": "arrangements",
+  "section": "context",
+  "n": 3,
+  "loaders": [
+   "engine/season/data/arrangements.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/rosters.py",
+   "engine/season/harness/clocks.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/harness/probes.py",
+   "engine/season/loop/effects_information.py",
+   "engine/season/loop/witness.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/seam/wrappers/sigma.py",
+   "engine/season/state/gate.py"
+  ],
+  "fields": {
+   "plain": {
+    "n": 1,
+    "readers": {
+     "harness": 1,
+     "core": 1,
+     "test": 25,
+     "attr_core": 8,
+     "attr_harness": 2,
+     "attr_test": 196
+    }
+   },
+   "age_of_faith": {
+    "n": 1,
+    "readers": {}
+   },
+   "mercantile": {
+    "n": 1,
+    "readers": {}
+   },
+   "crown": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "test": 4,
+     "attr_test": 31
+    }
+   },
+   "theocracy": {
+    "n": 1,
+    "readers": {
+     "test": 6
+    }
+   },
+   "commune": {
+    "n": 1,
+    "readers": {}
+   },
+   "peace": {
+    "n": 1,
+    "readers": {
+     "core": 1
+    }
+   },
+   "war": {
+    "n": 1,
+    "readers": {
+     "core": 1,
+     "test": 5,
+     "attr_harness": 3,
+     "attr_core": 13,
+     "attr_test": 36
+    }
+   },
+   "famine": {
+    "n": 1,
+    "readers": {}
+   },
+   "schism": {
+    "n": 1,
+    "readers": {}
+   }
+  },
+  "sec_reads": {
+   "core": 3,
+   "tools": 1,
+   "attr_core": 15,
+   "attr_test": 47
+  }
+ },
+ {
+  "file": "arrangements",
+  "section": "disposal",
+  "n": 7,
+  "loaders": [
+   "engine/season/data/arrangements.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/rosters.py",
+   "engine/season/harness/clocks.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/harness/probes.py",
+   "engine/season/loop/effects_information.py",
+   "engine/season/loop/witness.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/seam/wrappers/sigma.py",
+   "engine/season/state/gate.py"
+  ],
+  "fields": {
+   "Overwhelming": {
+    "n": 7,
+    "readers": {
+     "core": 7,
+     "test": 84
+    }
+   },
+   "Success": {
+    "n": 7,
+    "readers": {
+     "core": 8,
+     "test": 136
+    }
+   },
+   "Partial": {
+    "n": 7,
+    "readers": {
+     "core": 19,
+     "test": 102
+    }
+   },
+   "Failure": {
+    "n": 7,
+    "readers": {
+     "core": 17,
+     "harness": 1,
+     "test": 135
+    }
+   },
+   "impasse": {
+    "n": 7,
+    "readers": {
+     "core": 1,
+     "attr_test": 4
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 4,
+   "test": 1,
+   "attr_core": 5
+  }
+ },
+ {
+  "file": "arrangements",
+  "section": "arrangements",
+  "n": 15,
+  "loaders": [
+   "engine/season/data/arrangements.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/rosters.py",
+   "engine/season/harness/clocks.py",
+   "engine/season/harness/governance_spine.py",
+   "engine/season/harness/probes.py",
+   "engine/season/loop/effects_information.py",
+   "engine/season/loop/witness.py",
+   "engine/season/queries/world_q.py",
+   "engine/season/seam/wrappers/sigma.py",
+   "engine/season/state/gate.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 15,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "rite": {
+    "n": 15,
+    "readers": {
+     "core": 14,
+     "test": 7,
+     "attr_core": 101,
+     "attr_test": 80
+    }
+   },
+   "turns": {
+    "n": 15,
+    "readers": {
+     "core": 23,
+     "test": 10,
+     "attr_core": 27,
+     "attr_test": 23
+    }
+   },
+   "authority": {
+    "n": 15,
+    "readers": {
+     "core": 10,
+     "test": 14,
+     "attr_core": 6
+    }
+   },
+   "reason_lean": {
+    "n": 15,
+    "readers": {
+     "core": 7,
+     "test": 4,
+     "attr_core": 6,
+     "attr_test": 3
+    }
+   },
+   "close": {
+    "n": 15,
+    "readers": {
+     "core": 18,
+     "test": 27,
+     "attr_core": 58,
+     "attr_harness": 1,
+     "attr_test": 45
+    }
+   },
+   "bench_basis": {
+    "n": 15,
+    "readers": {
+     "core": 5,
+     "test": 1,
+     "attr_core": 4
+    }
+   },
+   "floor": {
+    "n": 15,
+    "readers": {
+     "core": 20,
+     "harness": 1,
+     "test": 24,
+     "tools": 4,
+     "attr_core": 98,
+     "attr_harness": 13,
+     "attr_test": 70
+    }
+   },
+   "records_dissent": {
+    "n": 15,
+    "readers": {
+     "core": 3,
+     "harness": 1,
+     "test": 6,
+     "attr_core": 4
+    }
+   },
+   "venue_min_rank": {
+    "n": 15,
+    "readers": {
+     "core": 4,
+     "test": 2,
+     "attr_core": 3
+    }
+   },
+   "term_required": {
+    "n": 15,
+    "readers": {
+     "core": 3,
+     "test": 2,
+     "attr_core": 4
+    }
+   },
+   "appeal_basis": {
+    "n": 15,
+    "readers": {
+     "core": 4,
+     "test": 5,
+     "attr_core": 4
+    }
+   },
+   "interposed": {
+    "n": 15,
+    "readers": {
+     "core": 3,
+     "test": 2,
+     "attr_core": 3
+    }
+   },
+   "admits": {
+    "n": 15,
+    "readers": {
+     "core": 8,
+     "test": 3,
+     "attr_core": 16,
+     "attr_test": 8
+    }
+   },
+   "disposes": {
+    "n": 15,
+    "readers": {
+     "core": 17,
+     "test": 18,
+     "attr_core": 8
+    }
+   },
+   "disposal_reach": {
+    "n": 15,
+    "readers": {
+     "core": 3,
+     "test": 4,
+     "attr_core": 5
+    }
+   },
+   "standard": {
+    "n": 15,
+    "readers": {
+     "core": 10,
+     "test": 26,
+     "attr_core": 10
+    }
+   },
+   "quorum": {
+    "n": 3,
+    "readers": {
+     "core": 6,
+     "harness": 1,
+     "test": 11,
+     "attr_core": 9,
+     "attr_test": 6
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1,
+   "test": 5,
+   "attr_core": 6,
+   "attr_test": 16
+  }
+ },
+ {
+  "file": "goals",
+  "section": "goals",
+  "n": 38,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/tensions.py",
+   "engine/season/decision/choose.py",
+   "engine/season/harness/decision_spread.py",
+   "engine/season/harness/scenarios.py",
+   "engine/season/queries/world_q.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 38,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "org": {
+    "n": 38,
+    "readers": {
+     "core": 2,
+     "harness": 1,
+     "test": 19,
+     "attr_core": 32,
+     "attr_test": 14
+    }
+   },
+   "text": {
+    "n": 38,
+    "readers": {
+     "core": 5,
+     "harness": 5,
+     "test": 42,
+     "tools": 5,
+     "attr_core": 35,
+     "attr_harness": 27,
+     "attr_test": 89,
+     "attr_tools": 147
+    }
+   },
+   "object": {
+    "n": 38,
+    "readers": {
+     "core": 2,
+     "harness": 2,
+     "test": 16,
+     "tools": 1,
+     "attr_core": 342,
+     "attr_harness": 57,
+     "attr_test": 417,
+     "attr_tools": 4
+    }
+   },
+   "stance": {
+    "n": 7,
+    "readers": {
+     "core": 41,
+     "harness": 22,
+     "test": 94,
+     "attr_core": 56,
+     "attr_harness": 19,
+     "attr_test": 139
+    }
+   },
+   "pursuits": {
+    "n": 38,
+    "readers": {
+     "core": 12,
+     "harness": 11,
+     "test": 47,
+     "attr_core": 54,
+     "attr_harness": 23,
+     "attr_test": 157
+    }
+   },
+   "source": {
+    "n": 38,
+    "readers": {
+     "core": 49,
+     "harness": 12,
+     "test": 29,
+     "tools": 31,
+     "attr_core": 82,
+     "attr_harness": 23,
+     "attr_test": 165,
+     "attr_tools": 4
+    }
+   },
+   "derives": {
+    "n": 9,
+    "readers": {
+     "core": 3,
+     "test": 9
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 7,
+   "harness": 3,
+   "test": 39,
+   "attr_core": 25,
+   "attr_harness": 5,
+   "attr_test": 139
+  }
+ },
+ {
+  "file": "goals",
+  "section": "switched_goals",
+  "n": 1,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/tensions.py",
+   "engine/season/decision/choose.py",
+   "engine/season/harness/decision_spread.py",
+   "engine/season/harness/scenarios.py",
+   "engine/season/queries/world_q.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 1,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "for_each": {
+    "n": 1,
+    "readers": {
+     "core": 4
+    }
+   },
+   "switch": {
+    "n": 1,
+    "readers": {
+     "core": 9,
+     "test": 12,
+     "attr_core": 31,
+     "attr_test": 5
+    }
+   },
+   "occasion": {
+    "n": 1,
+    "readers": {
+     "core": 4,
+     "harness": 4,
+     "test": 4,
+     "attr_core": 14,
+     "attr_harness": 6,
+     "attr_test": 11
+    }
+   },
+   "text": {
+    "n": 1,
+    "readers": {
+     "core": 5,
+     "harness": 5,
+     "test": 42,
+     "tools": 5,
+     "attr_core": 35,
+     "attr_harness": 27,
+     "attr_test": 89,
+     "attr_tools": 147
+    }
+   },
+   "object": {
+    "n": 1,
+    "readers": {
+     "core": 2,
+     "harness": 2,
+     "test": 16,
+     "tools": 1,
+     "attr_core": 342,
+     "attr_harness": 57,
+     "attr_test": 417,
+     "attr_tools": 4
+    }
+   },
+   "pursuits": {
+    "n": 1,
+    "readers": {
+     "core": 12,
+     "harness": 11,
+     "test": 47,
+     "attr_core": 54,
+     "attr_harness": 23,
+     "attr_test": 157
+    }
+   },
+   "source": {
+    "n": 1,
+    "readers": {
+     "core": 49,
+     "harness": 12,
+     "test": 29,
+     "tools": 31,
+     "attr_core": 82,
+     "attr_harness": 23,
+     "attr_test": 165,
+     "attr_tools": 4
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1
+  }
+ },
+ {
+  "file": "goals",
+  "section": "goal_stages",
+  "n": 1,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/goals.py",
+   "engine/season/data/tensions.py",
+   "engine/season/decision/choose.py",
+   "engine/season/harness/decision_spread.py",
+   "engine/season/harness/scenarios.py",
+   "engine/season/queries/world_q.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 1,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "for": {
+    "n": 1,
+    "readers": {
+     "core": 18,
+     "harness": 3,
+     "test": 181
+    }
+   },
+   "opens": {
+    "n": 1,
+    "readers": {
+     "core": 3,
+     "test": 5,
+     "attr_core": 11,
+     "attr_harness": 1,
+     "attr_test": 12
+    }
+   },
+   "stages": {
+    "n": 1,
+    "readers": {
+     "core": 8,
+     "harness": 2,
+     "test": 23,
+     "attr_core": 57,
+     "attr_harness": 2,
+     "attr_test": 92
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1,
+   "test": 19
+  }
+ },
+ {
+  "file": "tensions",
+  "section": "tensions",
+  "n": 6,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/fixtures.py",
+   "engine/season/data/tensions.py",
+   "tools/export_season_registries.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 6,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "text": {
+    "n": 6,
+    "readers": {
+     "core": 5,
+     "harness": 5,
+     "test": 42,
+     "tools": 5,
+     "attr_core": 35,
+     "attr_harness": 27,
+     "attr_test": 89,
+     "attr_tools": 147
+    }
+   },
+   "source": {
+    "n": 6,
+    "readers": {
+     "core": 49,
+     "harness": 12,
+     "test": 29,
+     "tools": 31,
+     "attr_core": 82,
+     "attr_harness": 23,
+     "attr_test": 165,
+     "attr_tools": 4
+    }
+   },
+   "effects": {
+    "n": 6,
+    "readers": {
+     "core": 2,
+     "test": 2,
+     "attr_core": 8,
+     "attr_harness": 4,
+     "attr_test": 4
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 2,
+   "test": 3,
+   "attr_core": 2,
+   "attr_test": 11
+  }
+ },
+ {
+  "file": "cohorts",
+  "section": "cohorts",
+  "n": 37,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/pursuits.py",
+   "engine/season/harness/decision_spread.py",
+   "engine/season/harness/populated.py",
+   "engine/season/harness/probes.py",
+   "engine/season/harness/scarce.py",
+   "engine/season/loop/matter.py",
+   "engine/season/queries/world_q.py",
+   "modules/mass_battle/config.py"
+  ],
+  "fields": {
+   "rung": {
+    "n": 37,
+    "readers": {
+     "core": 27,
+     "harness": 2,
+     "test": 60,
+     "attr_core": 284,
+     "attr_harness": 45,
+     "attr_test": 199
+    }
+   },
+   "weight": {
+    "n": 37,
+    "readers": {
+     "core": 30,
+     "harness": 5,
+     "test": 69,
+     "attr_core": 146,
+     "attr_harness": 14,
+     "attr_test": 146
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1,
+   "harness": 7,
+   "test": 3,
+   "attr_harness": 6,
+   "attr_core": 10,
+   "attr_test": 62
+  }
+ },
+ {
+  "file": "cohorts",
+  "section": "temperaments",
+  "n": 16,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/pursuits.py",
+   "engine/season/harness/decision_spread.py",
+   "engine/season/harness/populated.py",
+   "engine/season/harness/probes.py",
+   "engine/season/harness/scarce.py",
+   "engine/season/loop/matter.py",
+   "engine/season/queries/world_q.py",
+   "modules/mass_battle/config.py"
+  ],
+  "fields": {
+   "territory": {
+    "n": 16,
+    "readers": {
+     "core": 23,
+     "harness": 3,
+     "test": 60,
+     "tools": 2,
+     "attr_core": 34,
+     "attr_harness": 2,
+     "attr_test": 15
+    }
+   },
+   "alpha": {
+    "n": 16,
+    "readers": {
+     "core": 3,
+     "test": 4,
+     "attr_core": 2,
+     "attr_test": 1
+    }
+   },
+   "beta": {
+    "n": 16,
+    "readers": {
+     "core": 3605,
+     "test": 19,
+     "tools": 1,
+     "attr_core": 4,
+     "attr_test": 2,
+     "attr_tools": 2
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1,
+   "attr_core": 2
+  }
+ },
+ {
+  "file": "cohorts",
+  "section": "guards",
+  "n": 3,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/data/files.py",
+   "engine/season/data/pursuits.py",
+   "engine/season/harness/decision_spread.py",
+   "engine/season/harness/populated.py",
+   "engine/season/harness/probes.py",
+   "engine/season/harness/scarce.py",
+   "engine/season/loop/matter.py",
+   "engine/season/queries/world_q.py",
+   "modules/mass_battle/config.py"
+  ],
+  "fields": {
+   "seat": {
+    "n": 3,
+    "readers": {
+     "core": 24,
+     "harness": 20,
+     "test": 19,
+     "attr_core": 267,
+     "attr_harness": 50,
+     "attr_test": 277
+    }
+   },
+   "weight": {
+    "n": 3,
+    "readers": {
+     "core": 30,
+     "harness": 5,
+     "test": 69,
+     "attr_core": 146,
+     "attr_harness": 14,
+     "attr_test": 146
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 4,
+   "test": 6,
+   "tools": 3,
+   "attr_core": 1,
+   "attr_test": 6
+  }
+ },
+ {
+  "file": "npcs",
+  "section": "meta",
+  "n": 3,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "tools/export_npc_roster.py",
+   "tools/valoria_local.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "tools": 2,
+   "attr_tools": 5
+  }
+ },
+ {
+  "file": "npcs",
+  "section": "npcs",
+  "n": 46,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "tools/export_npc_roster.py",
+   "tools/valoria_local.py"
+  ],
+  "fields": {
+   "case": {
+    "n": 46,
+    "readers": {
+     "core": 14,
+     "harness": 3,
+     "test": 38,
+     "tools": 9,
+     "attr_core": 91,
+     "attr_harness": 61,
+     "attr_test": 141,
+     "attr_tools": 3
+    }
+   },
+   "name": {
+    "n": 46,
+    "readers": {
+     "core": 70,
+     "harness": 13,
+     "test": 17,
+     "tools": 35,
+     "attr_core": 908,
+     "attr_harness": 170,
+     "attr_test": 592,
+     "attr_tools": 185
+    }
+   },
+   "institution": {
+    "n": 46,
+    "readers": {
+     "core": 3,
+     "tools": 2
+    }
+   },
+   "home": {
+    "n": 46,
+    "readers": {
+     "core": 5,
+     "test": 2,
+     "tools": 5,
+     "attr_core": 67,
+     "attr_harness": 16,
+     "attr_test": 35
+    }
+   },
+   "want": {
+    "n": 46,
+    "readers": {
+     "core": 10,
+     "test": 17,
+     "tools": 2,
+     "attr_core": 78,
+     "attr_harness": 8,
+     "attr_test": 279,
+     "attr_tools": 6
+    }
+   },
+   "concerns": {
+    "n": 46,
+    "readers": {
+     "core": 3,
+     "test": 4,
+     "tools": 8,
+     "attr_test": 4,
+     "attr_tools": 5
+    }
+   },
+   "tie": {
+    "n": 46,
+    "readers": {
+     "core": 1,
+     "harness": 10,
+     "test": 13,
+     "tools": 2,
+     "attr_harness": 8,
+     "attr_core": 22,
+     "attr_test": 23,
+     "attr_tools": 4
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1,
+   "test": 3,
+   "tools": 4
+  }
+ },
+ {
+  "file": "venues",
+  "section": "meta",
+  "n": 3,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/harness/populated.py",
+   "tools/export_npc_roster.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "tools": 2,
+   "attr_tools": 5
+  }
+ },
+ {
+  "file": "venues",
+  "section": "quarters",
+  "n": 7,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/harness/populated.py",
+   "tools/export_npc_roster.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "core": 1
+  }
+ },
+ {
+  "file": "venues",
+  "section": "buildings",
+  "n": 7,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/harness/populated.py",
+   "tools/export_npc_roster.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "core": 3
+  }
+ },
+ {
+  "file": "venues",
+  "section": "seat_precedence",
+  "n": 11,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/harness/populated.py",
+   "tools/export_npc_roster.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "core": 1
+  }
+ },
+ {
+  "file": "venues",
+  "section": "seats",
+  "n": 11,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/harness/populated.py",
+   "tools/export_npc_roster.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "core": 12,
+   "harness": 11,
+   "test": 45,
+   "attr_core": 104,
+   "attr_harness": 17,
+   "attr_test": 70
+  }
+ },
+ {
+  "file": "venues",
+  "section": "planned_works",
+  "n": 2,
+  "loaders": [
+   "engine/season/boot/realm.py",
+   "engine/season/harness/populated.py",
+   "tools/export_npc_roster.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 2,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "kind": {
+    "n": 2,
+    "readers": {
+     "core": 75,
+     "harness": 45,
+     "test": 297,
+     "tools": 27,
+     "attr_core": 866,
+     "attr_harness": 264,
+     "attr_test": 1835,
+     "attr_tools": 16
+    }
+   },
+   "plan": {
+    "n": 2,
+    "readers": {
+     "core": 5,
+     "test": 8,
+     "attr_core": 39,
+     "attr_test": 20
+    }
+   },
+   "at": {
+    "n": 2,
+    "readers": {
+     "core": 16,
+     "harness": 2,
+     "test": 64,
+     "tools": 4,
+     "attr_core": 116,
+     "attr_harness": 32,
+     "attr_test": 66
+    }
+   },
+   "rung": {
+    "n": 2,
+    "readers": {
+     "core": 27,
+     "harness": 2,
+     "test": 60,
+     "attr_core": 284,
+     "attr_harness": 45,
+     "attr_test": 199
+    }
+   },
+   "master": {
+    "n": 2,
+    "readers": {
+     "core": 3,
+     "test": 2,
+     "attr_core": 3
+    }
+   },
+   "terms": {
+    "n": 2,
+    "readers": {
+     "core": 14,
+     "harness": 5,
+     "test": 134,
+     "attr_core": 140,
+     "attr_harness": 31,
+     "attr_test": 235
+    }
+   }
+  },
+  "sec_reads": {
+   "core": 1,
+   "test": 1
+  }
+ },
+ {
+  "file": "governance_spine",
+  "section": "version",
+  "n": 1,
+  "loaders": [
+   "engine/season/data/files.py",
+   "engine/season/data/rosters.py",
+   "engine/season/harness/governance_spine.py"
+  ],
+  "fields": {},
+  "sec_reads": {
+   "tools": 4,
+   "attr_harness": 1
+  }
+ },
+ {
+  "file": "governance_spine",
+  "section": "rungs",
+  "n": 13,
+  "loaders": [
+   "engine/season/data/files.py",
+   "engine/season/data/rosters.py",
+   "engine/season/harness/governance_spine.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 13,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "kind": {
+    "n": 13,
+    "readers": {
+     "core": 75,
+     "harness": 45,
+     "test": 297,
+     "tools": 27,
+     "attr_core": 866,
+     "attr_harness": 264,
+     "attr_test": 1835,
+     "attr_tools": 16
+    }
+   },
+   "under": {
+    "n": 13,
+    "readers": {
+     "core": 4,
+     "harness": 1,
+     "test": 6,
+     "attr_core": 21,
+     "attr_harness": 9,
+     "attr_test": 17,
+     "attr_tools": 5
+    }
+   },
+   "post": {
+    "n": 13,
+    "readers": {
+     "core": 25,
+     "harness": 5,
+     "test": 34,
+     "attr_core": 103,
+     "attr_harness": 16,
+     "attr_test": 56
+    }
+   },
+   "conferral": {
+    "n": 13,
+    "readers": {
+     "core": 10,
+     "harness": 1,
+     "test": 13,
+     "attr_harness": 1,
+     "attr_core": 18,
+     "attr_test": 31
+    }
+   },
+   "revocation": {
+    "n": 13,
+    "readers": {
+     "core": 5,
+     "harness": 4,
+     "test": 13,
+     "attr_harness": 1,
+     "attr_core": 14,
+     "attr_test": 26
+    }
+   }
+  },
+  "sec_reads": {
+   "harness": 6,
+   "core": 12,
+   "test": 22,
+   "attr_core": 179,
+   "attr_harness": 66,
+   "attr_test": 431,
+   "attr_tools": 1
+  }
+ },
+ {
+  "file": "ENDINGS_CLASSIFIED",
+  "section": "(list)",
+  "n": 50,
+  "loaders": [
+   "engine/season/data/files.py"
+  ],
+  "fields": {
+   "id": {
+    "n": 50,
+    "readers": {
+     "core": 141,
+     "harness": 66,
+     "test": 210,
+     "tools": 28,
+     "attr_core": 1041,
+     "attr_harness": 331,
+     "attr_test": 1584,
+     "attr_tools": 24
+    }
+   },
+   "label": {
+    "n": 50,
+    "readers": {
+     "test": 1,
+     "core": 26,
+     "tools": 7,
+     "attr_core": 93,
+     "attr_harness": 10,
+     "attr_test": 70,
+     "attr_tools": 5
+    }
+   },
+   "forced_by_threshold": {
+    "n": 50,
+    "readers": {}
+   },
+   "phrase": {
+    "n": 50,
+    "readers": {}
+   }
+  },
+  "sec_reads": {}
+ }
+]

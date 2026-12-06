@@ -1,0 +1,2434 @@
+[
+ {
+  "id": "K6.1",
+  "kind": 6,
+  "group": 5,
+  "name": "fn effects_army._army",
+  "loc": "engine/season/loop/effects_army.py:34",
+  "into": "operands: subject; world: records; queries(<=1 lvl): world_q.faction_holding, world_q.faction_props",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "core": 3,
+    "test": 59
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.2",
+  "kind": 6,
+  "group": 5,
+  "name": "fn effects_army._payload",
+  "loc": "engine/season/loop/effects_army.py:45",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 7,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.3",
+  "kind": 6,
+  "group": 5,
+  "name": "fn effects_army._apply",
+  "loc": "engine/season/loop/effects_army.py:51",
+  "into": "; queries(<=1 lvl): gate.entity, world_q.faction_holding",
+  "out": "subjects: entity(records); attr-stores: subject_matter; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 6,
+   "ext": {
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.4",
+  "kind": 6,
+  "group": 5,
+  "name": "effect[recruit] effects_army._eff_recruit",
+  "loc": "engine/season/loop/effects_army.py:69",
+  "into": "; fx: condition_scale; world: fixtures, persons; queries(<=1 lvl): containment.lives_in, gate._seat_grants, gate.commands_a_seated, gate.entity, gate.may_levy, gate.purview_reaches, gate.seat_faction, world.seat_holds, world_q._subtree, world_q.faction_holding",
+  "out": "; event kinds: army.recruited",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.5",
+  "kind": 6,
+  "group": 5,
+  "name": "effect[form_unit] effects_army._eff_form_unit",
+  "loc": "engine/season/loop/effects_army.py:100",
+  "into": "; queries(<=1 lvl): gate.entity",
+  "out": "; event kinds: army.formed",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.6",
+  "kind": 6,
+  "group": 5,
+  "name": "effect[assign_troops] effects_army._eff_assign_troops",
+  "loc": "engine/season/loop/effects_army.py:106",
+  "into": "; queries(<=1 lvl): gate.entity",
+  "out": "; event kinds: army.assigned",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.7",
+  "kind": 6,
+  "group": 5,
+  "name": "effect[disband_unit] effects_army._eff_disband_unit",
+  "loc": "engine/season/loop/effects_army.py:113",
+  "into": "; queries(<=1 lvl): gate.entity",
+  "out": "; event kinds: army.disbanded",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.8",
+  "kind": 6,
+  "group": 5,
+  "name": "effect[discharge_troops] effects_army._eff_discharge_troops",
+  "loc": "engine/season/loop/effects_army.py:119",
+  "into": "; queries(<=1 lvl): containment.lives_in, gate._seat_grants, gate.commands_a_seated, gate.entity, gate.may_levy, gate.purview_reaches, gate.seat_faction, world.seat_holds, world_q.faction_holding",
+  "out": "; event kinds: army.discharged",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.9",
+  "kind": 6,
+  "group": 5,
+  "name": "effect[order_unit] effects_army._eff_order_unit",
+  "loc": "engine/season/loop/effects_army.py:131",
+  "into": "; queries(<=1 lvl): gate.entity",
+  "out": "; event kinds: army.ordered",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.10",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._yielder",
+  "loc": "engine/season/loop/effects_combat.py:57",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.11",
+  "kind": 6,
+  "group": 4,
+  "name": "effect[fight,accept] effects_combat._eff_kill",
+  "loc": "engine/season/loop/effects_combat.py:68",
+  "into": "; fx: combat_wounded_above, wound_harm_model; world: fixtures, persons, remove_person; queries(<=1 lvl): gate.death_subjects, gate.entity, gate.own_kinds, gate.seat, world.remove_person, world.seat_holds",
+  "out": "subjects: entity(persons); attr-stores: body, body_ceiling, capability; gate calls: Change, remove_person; builds: <Change>",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 1,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.12",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.raised_capability",
+  "loc": "engine/season/loop/effects_combat.py:251",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.13",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._grown",
+  "loc": "engine/season/loop/effects_combat.py:271",
+  "into": "; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.14",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.body_observed",
+  "loc": "engine/season/loop/effects_combat.py:298",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.15",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.broke_observed",
+  "loc": "engine/season/loop/effects_combat.py:307",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.16",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.field_observed",
+  "loc": "engine/season/loop/effects_combat.py:321",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.17",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.fell_observed",
+  "loc": "engine/season/loop/effects_combat.py:340",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.18",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.hand_observed",
+  "loc": "engine/season/loop/effects_combat.py:351",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.19",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.scene_observed",
+  "loc": "engine/season/loop/effects_combat.py:370",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.20",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.carry_scene",
+  "loc": "engine/season/loop/effects_combat.py:390",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.21",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.fight_ending",
+  "loc": "engine/season/loop/effects_combat.py:407",
+  "into": "; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.22",
+  "kind": 6,
+  "group": 4,
+  "name": "effect[capture] effects_combat._eff_capture",
+  "loc": "engine/season/loop/effects_combat.py:432",
+  "into": "operands: subject; world: add_tenure, persons, tick, world_seed; queries(<=1 lvl): containment.home_of, gate._seat_grants, gate.death_subjects, gate.edge, gate.entity, gate.may_determine, gate.may_warrant, gate.own_kinds, gate.purview_reaches, ids.H",
+  "out": "subjects: edge(); gate calls: add_tenure; builds: <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.23",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.marked_ceiling",
+  "loc": "engine/season/loop/effects_combat.py:493",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.24",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat.marked_observed",
+  "loc": "engine/season/loop/effects_combat.py:508",
+  "into": "; fx: body_mark_model; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.25",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._mark_degree",
+  "loc": "engine/season/loop/effects_combat.py:517",
+  "into": "; fx: mark_ob; world: fixtures, tick, world_seed; queries(<=1 lvl): ids.H, ids.draw_factory",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.26",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._marks",
+  "loc": "engine/season/loop/effects_combat.py:535",
+  "into": "; fx: band_floors, body_mark_model; world: fixtures, persons; queries(<=1 lvl): ids.draw_factory",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.27",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._harm",
+  "loc": "engine/season/loop/effects_combat.py:576",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.28",
+  "kind": 6,
+  "group": 5,
+  "name": "effect[march] effects_combat._eff_march",
+  "loc": "engine/season/loop/effects_combat.py:600",
+  "into": "operands: subject; fx: condition_scale, field_casualty_model, field_grudge_weight, field_morale_weight, field_winner_casualties; world: fixtures, persons, remove_person, rungs; queries(<=1 lvl): containment.home_of, gate.death_subjects, gate.entity, gate.may_muster, gate.own_kinds, gate.seat, gate.seat_faction, ids.H, world.add_tenure, world.remove_person",
+  "out": "subjects: entity(persons), entity(rungs); attr-stores: body, stance; gate calls: Change, remove_person; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.29",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._siege",
+  "loc": "engine/season/loop/effects_combat.py:883",
+  "into": "; queries(<=1 lvl): gate.entity, world_q._subtree, world_q.garrison_sites, world_q.share",
+  "out": "subjects: entity(sites); attr-stores: condition; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.30",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._ration_debits",
+  "loc": "engine/season/loop/effects_combat.py:905",
+  "into": "; world: rungs",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.31",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._band_kind",
+  "loc": "engine/season/loop/effects_combat.py:916",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.32",
+  "kind": 6,
+  "group": 4,
+  "name": "fn effects_combat._not_yet_under",
+  "loc": "engine/season/loop/effects_combat.py:923",
+  "into": "; world: persons, rungs; queries(<=1 lvl): containment.home_map, containment.home_of, gate._committed_to, gate._seat_grants, gate.is_sworn_to, gate.may_muster, gate.seat_faction",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.33",
+  "kind": 6,
+  "group": 4,
+  "name": "effect[tend] effects_combat._eff_tend",
+  "loc": "engine/season/loop/effects_combat.py:964",
+  "into": "operands: subject; world: persons; queries(<=1 lvl): gate.entity",
+  "out": "subjects: entity(persons); attr-stores: body; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.34",
+  "kind": 6,
+  "group": 4,
+  "name": "effect[train] effects_combat._eff_train",
+  "loc": "engine/season/loop/effects_combat.py:999",
+  "into": "operands: subject; world: persons; queries(<=1 lvl): gate.entity",
+  "out": "subjects: entity(persons); attr-stores: capability; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.35",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[forgive] effects_combat._eff_forgive",
+  "loc": "engine/season/loop/effects_combat.py:1036",
+  "into": "operands: subject; world: persons; queries(<=1 lvl): gate.entity, person_q.held_against",
+  "out": "subjects: entity(persons); attr-stores: stance; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.36",
+  "kind": 6,
+  "group": 6,
+  "name": "effect[work] effects_economy._eff_work",
+  "loc": "engine/season/loop/effects_economy.py:25",
+  "into": "operands: site; world: sites, stage; queries(<=1 lvl): gate.staged, world.stage, world_q.ceiling, world_q.hold_force, world_q.share, world_q.works_for, world_q.works_target",
+  "out": "subjects: staged(Site,condition); gate calls: Change, stage; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.37",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_economy._rise",
+  "loc": "engine/season/loop/effects_economy.py:108",
+  "into": "; queries(<=1 lvl): world_q._entry, world_q._fabric_ceiling_input, world_q._fabric_share_input, world_q.ceiling, world_q.share",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.38",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_economy._fall",
+  "loc": "engine/season/loop/effects_economy.py:137",
+  "into": "; queries(<=1 lvl): world_q._entry, world_q._fabric_share_input, world_q.share",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.39",
+  "kind": 6,
+  "group": 6,
+  "name": "effect[sabotage] effects_economy._eff_sabotage",
+  "loc": "engine/season/loop/effects_economy.py:158",
+  "into": "operands: site; world: sites, stage; queries(<=1 lvl): gate.staged, world.stage, world_q.share",
+  "out": "subjects: staged(Site,condition); gate calls: Change, stage; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.40",
+  "kind": 6,
+  "group": 6,
+  "name": "effect[restore] effects_economy._eff_restore",
+  "loc": "engine/season/loop/effects_economy.py:178",
+  "into": "operands: site; fx: lattice_coupling; world: fixtures, sites, stage; queries(<=1 lvl): gate.staged, world.stage, world_q.ceiling, world_q.share",
+  "out": "subjects: staged(Site,condition); gate calls: Change, stage; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.41",
+  "kind": 6,
+  "group": 6,
+  "name": "effect[transfer] effects_economy._eff_transfer",
+  "loc": "engine/season/loop/effects_economy.py:218",
+  "into": "operands: amount, from, kind, to; world: rungs; queries(<=1 lvl): containment.home_of, gate.edge, gate.entity, gate.may_renew, world_q.upkeep_of",
+  "out": "subjects: edge(term.renewed), entity(rungs,transfer.made); attr-stores: term; gate calls: Change; event kinds: term.renewed, transfer.made; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.42",
+  "kind": 6,
+  "group": 6,
+  "name": "effect[exchange] effects_economy._eff_exchange",
+  "loc": "engine/season/loop/effects_economy.py:276",
+  "into": "operands: amount, from, kind, return_amount, return_kind, to; world: rungs; queries(<=1 lvl): gate.entity",
+  "out": "subjects: entity(rungs,exchange.made); gate calls: Change; event kinds: exchange.made; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.43",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_economy._renewals",
+  "loc": "engine/season/loop/effects_economy.py:312",
+  "into": "; world: tenures; queries(<=1 lvl): containment.home_map, containment.home_of, gate.may_renew, gate.seat_hold, world_q.upkeep_of",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 1,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.44",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_founding._works_named",
+  "loc": "engine/season/loop/effects_founding.py:26",
+  "into": "operands: subject; world: records, rungs; queries(<=1 lvl): world_q.works_target",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.45",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_founding._made_by",
+  "loc": "engine/season/loop/effects_founding.py:45",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.46",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_founding._cost",
+  "loc": "engine/season/loop/effects_founding.py:51",
+  "into": "; fx: works_cost; world: fixtures, rungs",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.47",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[found] effects_founding._eff_found",
+  "loc": "engine/season/loop/effects_founding.py:98",
+  "into": "; world: add_tenure, rungs, tick, world_seed; queries(<=1 lvl): gate.entity, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.encode, world.rung_kind_ascends, world_q.works_target",
+  "out": "subjects: entity(rungs,rung.founded); gate calls: Change, add_tenure; event kinds: rung.founded; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.48",
+  "kind": 6,
+  "group": 6,
+  "name": "effect[build] effects_founding._eff_build",
+  "loc": "engine/season/loop/effects_founding.py:190",
+  "into": "; world: sites; queries(<=1 lvl): gate.entity, world_q.works_target",
+  "out": "subjects: entity(rungs,site.built), entity(sites,site.built); gate calls: Change; event kinds: site.built; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.49",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[raze] effects_founding._eff_raze",
+  "loc": "engine/season/loop/effects_founding.py:251",
+  "into": "operands: subject; world: rungs, tenures, tick; queries(<=1 lvl): gate.entity, gate.seat_faction, world_q._present_in, world_q._subtree, world_q.faction_holding, world_q.faction_props, world_q.governing_hold, world_q.holder_faction_of, world_q.march_at_band, world_q.members",
+  "out": "subjects: entity(rungs,rung.razed); attr-stores: until; gate calls: Change; event kinds: rung.razed; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.50",
+  "kind": 6,
+  "group": 1,
+  "name": "fn effects_governance._provisional",
+  "loc": "engine/season/loop/effects_governance.py:33",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.51",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[dispatch] effects_governance._eff_dispatch",
+  "loc": "engine/season/loop/effects_governance.py:45",
+  "into": "; queries(<=1 lvl): carriers.operand_of, carriers.subject_of, gate.entity, world.add_tenure",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.52",
+  "kind": 6,
+  "group": 1,
+  "name": "fn effects_governance._declared_term",
+  "loc": "engine/season/loop/effects_governance.py:63",
+  "into": "; world: tick",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.53",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[confer] effects_governance._eff_confer",
+  "loc": "engine/season/loop/effects_governance.py:87",
+  "into": "operands: to; world: add_tenure, offices, tenures, tick, world_seed; queries(<=1 lvl): gate.edge, gate.purview_reaches, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.encode, world_q.held_resolutions, world_q.issuing_seat",
+  "out": "subjects: edge(), edge(tenure.opened); attr-stores: until; gate calls: Change, add_tenure; event kinds: tenure.opened; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.54",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[succeed] effects_governance._eff_succeed",
+  "loc": "engine/season/loop/effects_governance.py:172",
+  "into": "operands: subject; world: add_tenure, offices, seat_holds, tick, world_seed; queries(<=1 lvl): gate.claimable_seats, gate.edge, gate.may_claim, gate.passes_a_seat, gate.purview_reaches, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends",
+  "out": "subjects: edge(), edge(succession.claimed); attr-stores: until; gate calls: Change, add_tenure; event kinds: succession.claimed; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.55",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[establish] effects_governance._eff_establish",
+  "loc": "engine/season/loop/effects_governance.py:223",
+  "into": "; world: _grant_remit, offices, tenures; queries(<=1 lvl): carriers.subject_of, gate.edge, gate.entity, gate.seat_hold, world._grant_remit, world.class_of, world_q.founded_office_id, world_q.founded_post, world_q.founds_over",
+  "out": "subjects: edge(tenure.payload_set), entity(offices); attr-stores: remit_acts; gate calls: Change, _grant_remit; event kinds: office.established, remit.changed, tenure.payload_set; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.56",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[release] effects_governance._eff_release",
+  "loc": "engine/season/loop/effects_governance.py:294",
+  "into": "operands: subject; world: tenures; queries(<=1 lvl): gate.edge",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.57",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[revoke] effects_governance._eff_revoke",
+  "loc": "engine/season/loop/effects_governance.py:343",
+  "into": "; world: _grant_remit, add_tenure, offices, persons, tenures, tick, world_seed; queries(<=1 lvl): gate.edge, gate.has_revocation_disposal, gate.purview_reaches, gate.revocation_disposal, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.class_of, world.contain_ascends",
+  "out": "subjects: edge(); attr-stores: until; gate calls: Change, _grant_remit, add_tenure; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.58",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[pardon] effects_governance._eff_pardon",
+  "loc": "engine/season/loop/effects_governance.py:437",
+  "into": "operands: subject; world: tenures, tick; queries(<=1 lvl): gate.edge",
+  "out": "subjects: edge(); attr-stores: until; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.59",
+  "kind": 6,
+  "group": 1,
+  "name": "fn effects_governance._closing",
+  "loc": "engine/season/loop/effects_governance.py:467",
+  "into": "; world: tick; queries(<=1 lvl): gate.edge",
+  "out": "subjects: edge(); attr-stores: until; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.60",
+  "kind": 6,
+  "group": 7,
+  "name": "effect[convene] effects_governance._eff_convene",
+  "loc": "engine/season/loop/effects_governance.py:480",
+  "into": "; world: dates, tick, world_seed; queries(<=1 lvl): gate.entity, ids.H, world.encode",
+  "out": "subjects: entity(dates); gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.61",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[oblige] effects_governance._eff_oblige",
+  "loc": "engine/season/loop/effects_governance.py:538",
+  "into": "operands: subject; world: add_tenure, tick, world_seed; queries(<=1 lvl): gate.edge, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.encode",
+  "out": "subjects: edge(); gate calls: Change, add_tenure; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.62",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[retain] effects_governance._eff_retain",
+  "loc": "engine/season/loop/effects_governance.py:585",
+  "into": "operands: to; world: add_tenure, offices, persons, tick, world_seed; queries(<=1 lvl): gate.edge, gate.purview_reaches, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.encode, world_q.restrained",
+  "out": "subjects: edge(); gate calls: Change, add_tenure; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.63",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[requisition] effects_governance._eff_requisition",
+  "loc": "engine/season/loop/effects_governance.py:618",
+  "into": "operands: amount, kind, subject; world: rungs; queries(<=1 lvl): gate.entity",
+  "out": "subjects: entity(rungs); gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.64",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[create_record] effects_information._eff_create_record",
+  "loc": "engine/season/loop/effects_information.py:61",
+  "into": "; queries(<=1 lvl): gate.entity, gate.may_wage, world.add_tenure, world_q.army_of, world_q.faction_holding, world_q.hold_force, world_q.works_for, world_q.works_target",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.65",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._army_mintable",
+  "loc": "engine/season/loop/effects_information.py:107",
+  "into": "; world: propositions; queries(<=1 lvl): gate._seat_grants, gate.may_wage, gate.seat_faction, world_q.army_of, world_q.faction_holding, world_q.faction_props, world_q.hold_force",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.66",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._content_of",
+  "loc": "engine/season/loop/effects_information.py:132",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.67",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._addressed",
+  "loc": "engine/season/loop/effects_information.py:155",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.68",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._makers_hold",
+  "loc": "engine/season/loop/effects_information.py:165",
+  "into": "; world: tick, world_seed; queries(<=1 lvl): ids.H, world.encode",
+  "out": "; builds: <Tenure>",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.69",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._declared_stages",
+  "loc": "engine/season/loop/effects_information.py:182",
+  "into": "; fx: record_stage_term, record_stages_default; world: fixtures, tick",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.70",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._determinable",
+  "loc": "engine/season/loop/effects_information.py:201",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.71",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._docket_item",
+  "loc": "engine/season/loop/effects_information.py:212",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.72",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._mint_document",
+  "loc": "engine/season/loop/effects_information.py:226",
+  "into": "; world: add_tenure, records; queries(<=1 lvl): gate.entity, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends",
+  "out": "subjects: entity(records); gate calls: Change, add_tenure; builds: <Change>, <Record>",
+  "readers": {
+   "in_file": 9,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.73",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._seat_rung",
+  "loc": "engine/season/loop/effects_information.py:255",
+  "into": "; world: offices",
+  "out": "",
+  "readers": {
+   "in_file": 4,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.74",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[issue] effects_information._eff_issue",
+  "loc": "engine/season/loop/effects_information.py:275",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.75",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._mint_dispensation",
+  "loc": "engine/season/loop/effects_information.py:301",
+  "into": "; queries(<=1 lvl): gate.entity, world.add_tenure",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.76",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[covenant] effects_information._eff_covenant",
+  "loc": "engine/season/loop/effects_information.py:308",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.77",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[conceal] effects_information._eff_conceal",
+  "loc": "engine/season/loop/effects_information.py:327",
+  "into": "; queries(<=1 lvl): gate.entity, world.add_tenure",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.78",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[challenge] effects_information._eff_challenge",
+  "loc": "engine/season/loop/effects_information.py:354",
+  "into": "operands: subject; queries(<=1 lvl): gate.entity, world.add_tenure",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.79",
+  "kind": 6,
+  "group": 5,
+  "name": "effect[marshal] effects_information._eff_marshal",
+  "loc": "engine/season/loop/effects_information.py:386",
+  "into": "operands: subject; queries(<=1 lvl): gate.entity, world.add_tenure",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.80",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[open_case] effects_information._eff_open_case",
+  "loc": "engine/season/loop/effects_information.py:413",
+  "into": "operands: subject; world: dates, docket, records; queries(<=1 lvl): gate.entity, world.add_tenure, world_q._is_person_id, world_q.ancestry, world_q.docketed, world_q.open_slots, world_q.petition_seat, world_q.place_of, world_q.slot_for",
+  "out": "; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.81",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[carry] effects_information._eff_carry",
+  "loc": "engine/season/loop/effects_information.py:510",
+  "into": "operands: subject; world: docket, records; queries(<=1 lvl): carriers.is_clock_stage, gate.entity, world_q.docketed",
+  "out": "subjects: entity(records); attr-stores: stages; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.82",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[determine] effects_information._eff_determine",
+  "loc": "engine/season/loop/effects_information.py:579",
+  "into": "operands: subject; fx: pursuit_shift; world: add_tenure, fixtures, offices, persons, records, tenures; queries(<=1 lvl): gate.edge, gate.entity, gate.purview_reaches, ids.H, inputs.exchanges, person_q.consequence_pursuits, person_q.pursuit_lean, world._grant_remit, world._refuse_bad_hold, world.add_tenure",
+  "out": "subjects: edge(), entity(persons), entity(records); attr-stores: pursuits, stages; gate calls: Change, add_tenure; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.83",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[speak] effects_information._eff_speak",
+  "loc": "engine/season/loop/effects_information.py:783",
+  "into": "; world: records, tick; queries(<=1 lvl): gate.entity, inputs.is_filed, log.append, log.extend, person_q.cited_said, person_q.claim_origin, person_q.contradicts, person_q.impeaches, person_q.proof_kind, person_q.proof_weight",
+  "out": "subjects: entity(records); attr-stores: stages; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.84",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[argue] effects_information._eff_argue",
+  "loc": "engine/season/loop/effects_information.py:825",
+  "into": "operands: to; world: persons; queries(<=1 lvl): gate.entity, person_q.argued_pursuits",
+  "out": "subjects: entity(persons); attr-stores: pursuits; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.85",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._argued",
+  "loc": "engine/season/loop/effects_information.py:875",
+  "into": "; fx: pursuit_shift; world: fixtures; queries(<=1 lvl): person_q.argued_pursuits",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.86",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._disposal",
+  "loc": "engine/season/loop/effects_information.py:881",
+  "into": "; world: tick, world_seed; queries(<=1 lvl): ids.H, world.encode",
+  "out": "; builds: <Tenure>",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.87",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[petition] effects_information._eff_petition",
+  "loc": "engine/season/loop/effects_information.py:915",
+  "into": "operands: from; queries(<=1 lvl): gate.entity, world.add_tenure",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.88",
+  "kind": 6,
+  "group": 3,
+  "name": "effect[survey] effects_information._eff_survey",
+  "loc": "engine/season/loop/effects_information.py:934",
+  "into": "; queries(<=1 lvl): world_q.place_of",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.89",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._mint_sheet",
+  "loc": "engine/season/loop/effects_information.py:999",
+  "into": "; queries(<=1 lvl): containment.home_of, gate.entity, world.add_tenure, world_q.hold_force, world_q.place_of",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.90",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._resolved_sheet",
+  "loc": "engine/season/loop/effects_information.py:1017",
+  "into": "operands: subject",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.91",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[forge] effects_information._eff_forge",
+  "loc": "engine/season/loop/effects_information.py:1047",
+  "into": "; queries(<=1 lvl): world_q.place_of",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.92",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[give] effects_information._eff_give",
+  "loc": "engine/season/loop/effects_information.py:1092",
+  "into": "operands: subject, to; world: add_tenure, records, rungs, tick, world_seed; queries(<=1 lvl): gate.edge, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.encode, world_q.hold_force",
+  "out": "subjects: edge(); attr-stores: until; gate calls: Change, add_tenure; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.93",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._held_warrant_names",
+  "loc": "engine/season/loop/effects_information.py:1152",
+  "into": "; queries(<=1 lvl): log.extend, world_q.addressed_records, world_q.warrants_for",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.94",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._take_hold",
+  "loc": "engine/season/loop/effects_information.py:1163",
+  "into": "; world: add_tenure, tick, world_seed; queries(<=1 lvl): gate.edge, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.encode",
+  "out": "subjects: edge(); attr-stores: until; gate calls: Change, add_tenure; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.95",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[seize] effects_information._eff_seize",
+  "loc": "engine/season/loop/effects_information.py:1185",
+  "into": "operands: subject; world: records; queries(<=1 lvl): containment.home_of, gate._seat_grants, gate.edge, gate.may_seize, gate.purview_reaches, ids.H, world.add_tenure, world_q.faction_holding, world_q.hold_force, world_q.warrants_for",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.96",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._seize_rung",
+  "loc": "engine/season/loop/effects_information.py:1223",
+  "into": "; queries(<=1 lvl): containment.home_of, gate._seat_grants, gate.edge, gate.may_seize, gate.purview_reaches, gate.seat_faction, ids.H, world.add_tenure, world_q.faction_holding, world_q.faction_props",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.97",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[surrender] effects_information._eff_surrender",
+  "loc": "engine/season/loop/effects_information.py:1281",
+  "into": "operands: subject; world: persons, rungs; queries(<=1 lvl): gate._committed_to, gate._seat_grants, gate.edge, gate.may_cede, gate.purview_reaches, gate.seat_faction, ids.H, world.add_tenure, world_q.faction_holding, world_q.faction_props",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.98",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._warrant_custody_seat",
+  "loc": "engine/season/loop/effects_information.py:1322",
+  "into": "; queries(<=1 lvl): gate.may_determine, log.extend, world_q._creating_act, world_q.addressed_records, world_q.hold_force, world_q.issuing_seat, world_q.warrants_for",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.99",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._may_close_custody",
+  "loc": "engine/season/loop/effects_information.py:1330",
+  "into": "; queries(<=1 lvl): containment.home_of, gate._seat_grants, gate.may_determine, gate.sits_over, world_q.hold_force",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.100",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[arrest] effects_information._eff_arrest",
+  "loc": "engine/season/loop/effects_information.py:1339",
+  "into": "operands: subject; world: add_tenure, persons, tick, world_seed; queries(<=1 lvl): containment.home_of, gate._seat_grants, gate.edge, gate.may_warrant, gate.purview_reaches, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends",
+  "out": "subjects: edge(); gate calls: Change, add_tenure; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.101",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[destroy_record] effects_information._eff_destroy_record",
+  "loc": "engine/season/loop/effects_information.py:1378",
+  "into": "; world: records, tenures, tick; queries(<=1 lvl): gate.entity",
+  "out": "subjects: entity(records); attr-stores: until; gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.102",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._held_cites",
+  "loc": "engine/season/loop/effects_information.py:1408",
+  "into": "; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.103",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[utter] effects_information._eff_utter",
+  "loc": "engine/season/loop/effects_information.py:1432",
+  "into": "; world: add_tenure, propositions; queries(<=1 lvl): gate.entity, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world_q.claim_id",
+  "out": "subjects: entity(propositions); gate calls: Change, add_tenure; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.104",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._mint_utterance",
+  "loc": "engine/season/loop/effects_information.py:1479",
+  "into": "; world: tick; queries(<=1 lvl): ids.H",
+  "out": "; builds: <Proposition>",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.105",
+  "kind": 6,
+  "group": 2,
+  "name": "fn effects_information._commit_edge",
+  "loc": "engine/season/loop/effects_information.py:1486",
+  "into": "; world: tick, world_seed; queries(<=1 lvl): ids.H, world.encode",
+  "out": "; builds: <Tenure>",
+  "readers": {
+   "in_file": 4,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.106",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[declare] effects_information._eff_declare",
+  "loc": "engine/season/loop/effects_information.py:1494",
+  "into": "operands: subject; world: add_tenure, propositions; queries(<=1 lvl): gate._seat_grants, gate.edge, gate.entity, gate.may_wage, gate.seat_faction, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends",
+  "out": "subjects: edge(), entity(propositions); gate calls: Change, add_tenure; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.107",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[conspire] effects_information._eff_conspire",
+  "loc": "engine/season/loop/effects_information.py:1532",
+  "into": "operands: subject, to; world: add_tenure, persons, propositions; queries(<=1 lvl): gate.edge, gate.entity, gate.is_plot, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.seat_holds, world_q.plot_held",
+  "out": "subjects: edge(), entity(propositions); gate calls: Change, add_tenure; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.108",
+  "kind": 6,
+  "group": 2,
+  "name": "effect[commit] effects_information._eff_commit",
+  "loc": "engine/season/loop/effects_information.py:1575",
+  "into": "operands: subject; world: add_tenure; queries(<=1 lvl): gate.edge, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends",
+  "out": "subjects: edge(); gate calls: Change, add_tenure; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.109",
+  "kind": 6,
+  "group": 6,
+  "name": "effect[move] effects_migration._eff_move",
+  "loc": "engine/season/loop/effects_migration.py:27",
+  "into": "operands: to; world: contain_ascends; queries(<=1 lvl): containment.home_map, containment.home_of, containment.parent_of, gate.entity, gate.purview_reaches, ids.H, world.add_tenure, world.contain_ascends, world.rung_kind_ascends, world_q.place_of",
+  "out": "subjects: entity(persons); gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.110",
+  "kind": 6,
+  "group": 1,
+  "name": "effect[comply] effects_migration._eff_comply",
+  "loc": "engine/season/loop/effects_migration.py:82",
+  "into": "; world: contain_ascends, records; queries(<=1 lvl): carriers.operand_of, carriers.subject_of, containment.home_of, gate.entity, gate.purview_reaches, ids.H, person_q.addressed_to, person_q.addressees_of, world.add_tenure, world.contain_ascends",
+  "out": "subjects: entity(persons); gate calls: Change; builds: <Change>",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.111",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_migration._reached",
+  "loc": "engine/season/loop/effects_migration.py:108",
+  "into": "; world: contain_ascends; queries(<=1 lvl): containment.edges_of, containment.home_of, containment.parent_of, world.contain_ascends, world.rung_kind_ascends, world_q.hold_force, world_q.place_of",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 3,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.112",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_migration._arrival_only",
+  "loc": "engine/season/loop/effects_migration.py:122",
+  "into": "; world: rungs",
+  "out": "",
+  "readers": {
+   "in_file": 4,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.113",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_migration._decline_custody",
+  "loc": "engine/season/loop/effects_migration.py:128",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.114",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_migration._relocate",
+  "loc": "engine/season/loop/effects_migration.py:146",
+  "into": "; world: add_tenure, persons, tenures, tick, world_seed; queries(<=1 lvl): containment.home_of, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.encode, world_q.hold_force, world_q.leg_points, world_q.place_of",
+  "out": "; attr-stores: travel_leg, until; gate calls: add_tenure; builds: <Tenure>",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "core": 2,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.115",
+  "kind": 6,
+  "group": 6,
+  "name": "fn effects_migration._legs",
+  "loc": "engine/season/loop/effects_migration.py:177",
+  "into": "; fx: route_pricing; world: fixtures; queries(<=1 lvl): world_q.leg_points, world_q.route",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.116",
+  "kind": 6,
+  "group": 6,
+  "name": "effect[migrate] effects_migration._eff_migrate",
+  "loc": "engine/season/loop/effects_migration.py:192",
+  "into": "operands: to; world: add_tenure, contain_ascends, persons, tenures, tick, world_seed; queries(<=1 lvl): containment._refuse_two_residences, gate.entity, gate.purview_reaches, ids.H, world._grant_remit, world._refuse_bad_hold, world.add_tenure, world.contain_ascends, world.encode, world.rung_kind_ascends",
+  "out": "subjects: entity(persons); attr-stores: until; gate calls: Change, add_tenure; builds: <Change>, <Tenure>",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.117",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared.effect_for",
+  "loc": "engine/season/loop/effects_shared.py:43",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 66
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.118",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._share",
+  "loc": "engine/season/loop/effects_shared.py:50",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 14,
+    "test": 21
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.119",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._scaled",
+  "loc": "engine/season/loop/effects_shared.py:56",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 7
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.120",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._operand",
+  "loc": "engine/season/loop/effects_shared.py:63",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 67
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.121",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._decline_ascent",
+  "loc": "engine/season/loop/effects_shared.py:90",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 7
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.122",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._fixture_seasons",
+  "loc": "engine/season/loop/effects_shared.py:102",
+  "into": "; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.123",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._oblige_term",
+  "loc": "engine/season/loop/effects_shared.py:117",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 3,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.124",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._new_oblige_term",
+  "loc": "engine/season/loop/effects_shared.py:124",
+  "into": "; world: tick",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.125",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._provisional_term",
+  "loc": "engine/season/loop/effects_shared.py:133",
+  "into": "; world: tick",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.126",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared.whole_amount",
+  "loc": "engine/season/loop/effects_shared.py:145",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 7
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.127",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._decline_amount",
+  "loc": "engine/season/loop/effects_shared.py:153",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.128",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._debit",
+  "loc": "engine/season/loop/effects_shared.py:163",
+  "into": "",
+  "out": "; attr-stores: stores",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.129",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._shift",
+  "loc": "engine/season/loop/effects_shared.py:183",
+  "into": "",
+  "out": "; attr-stores: stores",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.130",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared._exercised_office",
+  "loc": "engine/season/loop/effects_shared.py:197",
+  "into": "; world: offices",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.131",
+  "kind": 6,
+  "group": 9,
+  "name": "fn effects_shared.occupying_faction",
+  "loc": "engine/season/loop/effects_shared.py:205",
+  "into": "; world: rungs; queries(<=1 lvl): gate.seat_faction, gate.sworn_to, world_q._march_acts_this_tick, world_q._present_in, world_q._subtree, world_q.ancestry, world_q.faction_holding, world_q.faction_props, world_q.governing_hold, world_q.hold_force",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 4,
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.132",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._step_call",
+  "loc": "engine/season/loop/matter.py:54",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.133",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._stock_report",
+  "loc": "engine/season/loop/matter.py:72",
+  "into": "; fx: default_store_kind; world: fixtures, rungs; queries(<=1 lvl): world_q.requisitionable",
+  "out": "",
+  "readers": {
+   "in_file": 4,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.134",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._arrival_report",
+  "loc": "engine/season/loop/matter.py:96",
+  "into": "; world: rungs; queries(<=1 lvl): containment.home_of, world_q.ancestry, world_q.governing_hold, world_q.hold_force, world_q.place_of, world_q.requisitionable",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.135",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._crossings",
+  "loc": "engine/season/loop/matter.py:113",
+  "into": "; world: log, tick, world_seed; queries(<=1 lvl): ids.H, world.encode",
+  "out": "; event kinds: condition.band_crossed; builds: <Event>",
+  "readers": {
+   "in_file": 4,
+   "ext": {
+    "test": 13
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.136",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._write_body",
+  "loc": "engine/season/loop/matter.py:163",
+  "into": "; world: _emitted_by_write, last_emission_of, write; queries(<=1 lvl): world.last_emission_of",
+  "out": "; gate calls: write; event kinds: body.changed, stores.changed",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.137",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._broken_near",
+  "loc": "engine/season/loop/matter.py:183",
+  "into": "; world: sites; queries(<=1 lvl): world_q.ancestry, world_q.enclosing_territory",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.138",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._lattice_strain",
+  "loc": "engine/season/loop/matter.py:205",
+  "into": "; fx: lattice_coupling; world: fixtures, sites; queries(<=1 lvl): world_q.enclosing_territory",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.139",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._wear_draw_rows",
+  "loc": "engine/season/loop/matter.py:268",
+  "into": "; fx: wear_draw; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.140",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._drawn_wear",
+  "loc": "engine/season/loop/matter.py:282",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.141",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._edges",
+  "loc": "engine/season/loop/matter.py:294",
+  "into": "; fx: rupture_band; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 18
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.142",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._rupture_rows",
+  "loc": "engine/season/loop/matter.py:302",
+  "into": "; fx: lattice_coupling; world: fixtures, sites; queries(<=1 lvl): world_q.enclosing_territory",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "no write/emit pattern detected"
+ },
+ {
+  "id": "K6.143",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._ruptures",
+  "loc": "engine/season/loop/matter.py:316",
+  "into": "; world: last_emission_of, sites, tick, world_seed, write; queries(<=1 lvl): ids.H, ids.draw_factory, world.last_emission_of",
+  "out": "; gate calls: write; event kinds: condition.worn, site.ruptured",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.144",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._standing_crossings",
+  "loc": "engine/season/loop/matter.py:351",
+  "into": "; fx: standing_band_floors; world: fixtures, last_emission_of, log, persons, tick; queries(<=1 lvl): ids.H, log.append, log.extend, person_q._best, person_q._pair, person_q.agreement, person_q.belief_among, world.last_emission_of, world_q.landing_floor, world_q.standing_crossing_id",
+  "out": "; event kinds: claim.deposited; builds: <Event>",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.145",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter._die",
+  "loc": "engine/season/loop/matter.py:408",
+  "into": "; world: last_emission_of, remove_person, write; queries(<=1 lvl): gate.death_subjects, gate.entity, gate.seat, world.last_emission_of, world.remove_person, world.seat_holds",
+  "out": "; gate calls: Change, remove_person, write; builds: <Change>",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 25
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ },
+ {
+  "id": "K6.146",
+  "kind": 6,
+  "group": 9,
+  "name": "fn matter.matter",
+  "loc": "engine/season/loop/matter.py:427",
+  "into": "; fx: age_step, arrival_report, band_floors, body_mend, body_step, condition_scale, docket_lapse, famine_loss, illness_rate, regrow_seasons, road_hazard, road_step, stock_report; world: _emitted_by_write, _rehome, discard_caches, docket, fixtures, last_emission_of, log, persons, records, rungs; queries(<=1 lvl): attribution.anchor_of, carriers.is_clock_stage, containment._refuse_two_residences, containment.home_of, gate.death_subjects, ids.H, ids.draw_factory, log.append, log.extend, person_q.agreement",
+  "out": "; attr-stores: _in_parallel_map, _subsistence_shortfall, frozen, step; gate calls: write; event kinds: body.changed, condition.worn, matter.lapsed, stores.changed, tenure.closed, term.matured, travel.delayed, travel.ended, travel.moved, weight.changed, yield.taken; builds: <Event>",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 6,
+    "core": 47,
+    "test": 102
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "writes-detected"
+ }
+]

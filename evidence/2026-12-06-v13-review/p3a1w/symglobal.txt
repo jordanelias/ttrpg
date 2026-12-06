@@ -1,0 +1,239 @@
+B19.68 deployment.fortune 1 tests/sim/gauge_mb.py
+B12c.02 site_crew 0 
+B12c.02 labour_mode 0 
+B12c.03 store_spoil 0 
+B12c.04 watch_step 0 
+B12c.07 fabric_news 0 
+B12c.07 fabric_known 0 
+B12c.08 fabric_resented 0 
+B12c.09 deed_band 0 
+B12c.12 Needy 0 
+B12c.12 distance 78 engine/engine_params/battle_orders.json engine/engine_params/combat_engine_v1.json engine/engine_params/game_constants.json engine/engine_params/season_registries.json
+B12c.12 places_in_need 0 
+B12c.12 distance_step 0 
+B12c.13 Larder 0 
+B12c.14 stock_sourced 0 
+B12c.14 markets_known 0 
+B12c.14 exchange_terms 0 
+B12c.16 price_of 0 
+B12c.16 price_base 0 
+B12c.16 price_horizon 0 
+B12c.18 upkeep_lead 0 
+B12c.19 works_unmade 0 
+B12c.19 made_id 0 
+B12c.19 works_verbs 0 
+B12c.21 works_outlay 0 
+B12c.25 craft 3 engine/engine_params/season_registries.json engine/season/rosters.yaml references/throughlines_meta_infill.md
+B12c.25 _eff_craft 0 
+B12c.25 recipes 0 
+B12c.26 effect_rate_gain 0 
+B12c.28 VALLEY_YAML 0 
+B12c.30 larder_reaches 0 
+B12c.30 _larder_reach_refusals 0 
+B12c.30 SEAT_LARDER_REACH 0 
+B12c.30 larder_reach_of 0 
+B12c.32 larder_stock_reads 0 
+B12c.34 larder_stock_read 0 
+B24a.01 consent_acts 0 
+B24a.01 resolution 192 engine/dice_engine/__init__.py engine/dice_engine/sigma_leverage.py engine/engine_params/season_registries.json engine/engine_params/sim_params.json
+B24a.03 appeal_to 0 
+B24a.04 scope_rung 24 engine/season/boot/realm.py engine/season/harness/governance_spine.py engine/season/harness/probes.py engine/season/harness/scenarios.py
+B24a.06 plea_step 0 
+B41.02 PROVIDER_LIST 0 
+B41.03 REFUSAL_CODES 0 
+B41.03 Refusal 7 engine/engine_params/season_registries.json engine/season/harness/strife_moves.yaml engine/season/hole_register.yaml engine/season/manifest/registry.py
+B41.05 SurfaceRow 0 
+B41.05 surface_trace 0 
+B11F1.01 SITE_OWNER 0 
+B11F1.01 owner_of 0 
+B20.03 FieldWindowView 0 
+B20.03 on_window 0 
+B20.04 MassBattleInput.interventions 1 engine/season/cases/chain/ARC2.yaml
+B20.05 PhaseSummary 0 
+B20.05 FieldReport 0 
+B20.07 truncated_troops 4 modules/mass_battle/battle_loop.py modules/mass_battle/orchestration.py tests/coverage_matrix.md tests/valoria/test_subphase_truncation_counter.py
+B20.10 doctrines 1 references/throughlines_meta_infill.md
+B20.13 believed 62 engine/engine_params/composition.json engine/engine_params/season_registries.json engine/engine_params/sim_params.json engine/season/cases/ARC5.yaml
+B20.13 believed_field_samples 0 
+B20.14 field_aftermath 0 
+B20.15 obey_odds 0 
+B20.16 CommanderAction.reasons 36 engine/engine_params/season_registries.json engine/season/arrangements.yaml engine/season/cases/ARC4.yaml engine/season/cases/chain/ARC1.yaml
+B20.19 window_responses 1 engine/season/decision/decider.py
+B25.04 establishment_step 0 
+B25.04 oblige_admission 0 
+B25.04 establishment 23 engine/engine_params/season_registries.json engine/season/boot/realm.py engine/season/data/fixtures.py engine/season/harness/probes.py
+B25.05 petition_addressee 0 
+B25.06 utter_mood_by_source 0 
+B25.06 told_on_kinds 0 
+B25.06 dissent 11 engine/season/data/arrangements.py engine/season/data/fixtures.py engine/season/decision/score_parts.py engine/season/harness/conviction_spread.py
+B25.06 _mint_proposition 0 
+B25.06 utter_content 0 
+B25.06 dissent_step 0 
+B25.16 clarity 0 
+B25.16 clarity_step 0 
+B25.16 deference_step 0 
+B25.16 _eff_construe 2 engine/engine_params/season_registries.json engine/season/verb_table.yaml
+B25.16 construe 18 engine/engine_params/season_registries.json engine/season/epistemic.py engine/season/goals.yaml engine/season/harness/governance_spine.py
+B25.19 _eff_tie 1 engine/season/hole_register.yaml
+B25.20 tie_gain 1 engine/season/hole_register.yaml
+B27.01 ballots 0 
+B27.01 new_items 0 
+B27.03 _public_edge_ends 0 
+B27.03 COUNTERPARTY_KINDS 0 
+B27.04 sentence_gain 0 
+B27.06 argue_backstep 0 
+B27.11 disposes_to 0 
+B27.12 voided 4 engine/season/hole_register.yaml modules/combat/contact.py modules/combat/wrapper.py references/id_reservations_history.md
+B27.18 docket_crossing_floors 0 
+B27.29 impeachment_gain 0 
+B37.04 SPELL 3 engine/season/data/fixtures.py engine/season/queries/world_q.py engine/season/tests/test_season_weather_per_territory.py
+B37.10 age_onset 1 engine/season/queries/world_q.py
+B37.10 spell_age_every 1 engine/season/queries/world_q.py
+B37.10 spell_step 0 
+B37.10 spell_season_factor 0 
+B37.10 spell_want_factor 0 
+B37.11 guards_at 0 
+B37.12 DETENTION 0 
+B37.12 _stopped 0 
+B37.13 enmity 2 engine/season/queries/person_q.py engine/season/tests/test_relations.py
+B37.13 enmity_floor 0 
+B37.13 guard_ob 0 
+B37.15 expected_by 0 
+B37.15 PersonalCombatInput.opener_edge 0 
+B37.15 surprise_level 0 
+B37.99 BASE_BUILD 0 
+B37.99 BASE_SEASON 0 
+B11F2.02 influence_rung 0 
+B11F2.02 owned_site_rungs 0 
+B11F2.07 flow_stakes_within 0 
+B11F2.07 stamp_flow_within 0 
+B11F2.07 revert_cr100 0 
+B11F2.08 flow_salience_gain 0 
+B11F2.09 flow_office_gain 0 
+B11F2.11 Question.stakes 37 engine/engine_params/season_registries.json engine/engine_params/sim_params.json engine/season/cases/ARC4.yaml engine/season/cases/ARC5.yaml
+B11F2.11 flow_choice_gain 0 
+B22.02 ABSENT_KINDS 0 
+B22.02 restore 71 engine/dice_engine/dice_engine.py engine/engine_params/season_registries.json engine/reference/degree-sweep/sweep_core.py engine/season/cases/ARC4.yaml
+B22.04 aftermath 6 engine/season/cases/ARC6.yaml engine/season/cases/chain/ARC2.yaml engine/season/cases/chain/NPC1.yaml engine/season/hole_register.yaml
+B22.06 whereabouts_named 0 
+B22.13 trained_at 0 
+B22.16 standing_ration 0 
+B22.17 training_endowment 0 
+B22.21 muster_room 0 
+B22.21 surplus 11 engine/season/decision/options.py engine/season/harness/scarce.py engine/season/hole_register.yaml engine/season/queries/world_q.py
+B22.22 army_state 0 
+B22.22 leaderless_dispersal 0 
+B22.23 armies_at_build 0 
+B22.24 raw_discipline_step 0 
+B22.25 footing_wanted 0 
+B22.29 is_field_kind 0 
+B22.29 fields_in_reach 0 
+B22.29 _wars_known 0 
+B22.29 FIELD_CLASS 0 
+B22.30 towns_occupied 0 
+B22.30 OCCUPIED_CLASS 0 
+B22.31 raze_sack_share 0 
+B22.32 install 29 engine/reference/degree-sweep/sweep_core.py engine/season/cases/ARC6.yaml engine/season/harness/army_presets.py engine/season/harness/heir_hears.py
+B26.01 approach 56 engine/engine_params/season_registries.json engine/season/cases/ARC5.yaml engine/season/cases/ARC6.yaml engine/season/cases/NPC4.yaml
+B26.01 press_level 0 
+B26.08 own_faction_declines 0 
+B26.09 forged_key 0 
+B26.09 forgery_quality_step 0 
+B26.09 forge_names 0 
+B26.10 Damning 0 
+B26.13 Concluded 0 
+B26.15 surveil_watch_rate 0 
+B32.01 INSTRUMENTS_YAML 0 
+B32.04 instrument_of 0 
+B32.04 clauses_binding 0 
+B32.04 in_force 1 references/id_reservations_history.md
+B32.04 breaches 6 engine/season/cases/chain/NPC1.yaml engine/season/cases/exercises/NPC-075.yaml engine/season/npcs.yaml engine/season/runs/results.json
+B32.07 presumption_gain 0 
+B32.12 dignity 0 
+B32.12 dignity_grades 0 
+B32.14 succeed 58 engine/engine_params/season_registries.json engine/season/cases/ARC4.yaml engine/season/cases/ARC5.yaml engine/season/cases/ARC6.yaml
+B32.14 revoke 60 engine/engine_params/season_registries.json engine/season/cases/exercises/NPC-038.yaml engine/season/data/fixtures.py engine/season/data/requires.py
+B32.19 patronage_bases 0 
+B32.19 PATRONAGE_RULES 0 
+B32.19 patronage_of 0 
+B32.20 conclave 0 
+B32.20 quorum_share 0 
+B32.24 PARTY_CLASS 0 
+B32.25 RESTRAINED_CLASS 0 
+B32.26 pardon.denied 2 engine/season/tests/test_season_shape.py tests/valoria/test_no_polling_triggers.py
+B32.27 Office.audit_at_exit 0 
+B37p.03 estates 2 engine/engine_params/season_registries.json engine/season/goals.yaml
+B37p.03 estate_heir_order 0 
+B37p.04 tend_share 3 engine/season/hole_register.yaml engine/season/tests/test_cp_t03_07_body_ceiling.py engine/season/tests/test_cp_t03_08_tend_on_the_wounded.py
+B37p.05 recovery_step 0 
+B28.02 delivery_sourced 0 
+B28.02 unwelcome 0 
+B28.02 unwelcome_step 0 
+B28.03 defiance_modes 0 
+B28.03 violated_step 0 
+B28.03 OBEYED_WRIT 0 
+B28.03 _writ_term 0 
+B28.03 _eff_evade_defy 2 engine/engine_params/season_registries.json engine/season/verb_table.yaml
+B28.04 admits_petition 0 
+B28.04 petition_venue 0 
+B28.04 backlog 12 engine/season/harness/report.py references/ci_checks_registry_history.md references/design_rulings_2026-09-06.md references/throughlines_meta_infill.md
+B28.04 backlog_step 0 
+B28.05 grievance_step 0 
+B28.05 forgive_factor_by_band 0 
+B28.05 forgiven_since 0 
+B28.06 challenge_answer_ticks 0 
+B28.06 challenge.declined 47 engine/engine_params/season_registries.json engine/season/cases/chain/ARC2.yaml engine/season/decision/options.py engine/season/decision/sheet.py
+B28.06 term.matured 35 engine/engine_params/composition.json engine/engine_params/season_registries.json engine/season/boot/realm.py engine/season/cases/exercises/NPC-088.yaml
+B28.08 cross_pressure 0 
+B28.08 cross_pressure_step 0 
+B28.08 degree_weight 0 
+B28.08 violated 19 engine/engine_params/season_registries.json engine/season/data/fixtures.py engine/season/harness/conviction_spread.py engine/season/harness/probes.py
+B28.09 divergence_step 0 
+B28.09 covenant_in_force 0 
+B28.10 commitment_ob 0 
+B28.11 lie_confidence_by_band 0 
+B28.11 emits_at 22 engine/engine_params/season_registries.json engine/season/data/verbs.py engine/season/harness/aperture.py engine/season/hole_register.yaml
+B28.12 cover_quality_by_band 0 
+B28.16 VerbRow.intrudes 1 engine/season/cases/chain/ARC2.yaml
+B28.16 ENGAGED_CLAUSE 0 
+B28.16 KEPT_WAITING_KINDS 0 
+B28.17 engagement 96 engine/engine_params/season_registries.json engine/season/cases/ARC4.yaml engine/season/cases/ARC5.yaml engine/season/cases/ARC6.yaml
+B28.17 SeasonDriver._engaged 0 
+B28.17 _deferred 0 
+B28.17 _received 0 
+B28.17 _remaining 0 
+B28.18 _waiting_earned 0 
+B28.21 office_rank 0 
+B28.21 rank_gap 8 engine/engine_params/season_registries.json engine/season/data/fixtures.py engine/season/hole_register.yaml engine/season/rosters.yaml
+B28.21 precedence_level 0 
+B28.21 appointment_level 0 
+B28.23 termed_promises 0 
+B28.23 TERMED_PROMISES 0 
+B28.23 appointments 0 
+B28.23 appointment_term 0 
+B28.24 declared_term 0 
+B28.25 appointment_with 0 
+B28.25 appointment_outcome 0 
+B21s.02 Readers.via_template 0 
+B35.04 Practitioner 12 engine/engine_params/season_registries.json engine/season/cases/ARC4.yaml engine/season/cases/chain/ARC1.yaml engine/season/cases/chain/ARC2.yaml
+B35.04 WorkingInput 0 
+B35.04 WorkingOutcome 0 
+B35.04 fatigue_cost 0 
+B35.08 KNOWLEDGE_KIND_OF 0 
+B35.08 _load_knowledge_kinds 0 
+B35.08 retainable 6 engine/engine_params/season_registries.json engine/season/cases/chain/NPC1.yaml engine/season/cases/exercises/NPC-087.yaml engine/season/hole_register.yaml
+B35.10 Person.coherence 38 engine/engine_params/game_constants.json engine/engine_params/season_registries.json engine/engine_params/sim_params.json engine/season/data/cast.py
+B35.11 Site.locked 22 engine/season/cases/ARC5.yaml engine/season/cases/ARC6.yaml engine/season/cases/chain/ARC1.yaml engine/season/cases/chain/NPC2.yaml
+B35.11 held_load 0 
+B35.12 in_equilibrium 0 
+B35.12 equilibrium 12 engine/engine_params/game_constants.json engine/engine_params/sim_params.json engine/season/cases/ARC4.yaml engine/season/cases/chain/ARC2.yaml
+B35.14 self_mend_ob_step 0 
+B35.16 coherence_band_floors 0 
+B35.22 warden_world 0 
+B35.22 warden_ending 0 
+B35.22 warden 8 engine/season/harness/carin.py engine/season/harness/probes.py engine/season/harness/scene.py engine/season/hole_register.yaml
+B35.24 knot_strain 0 
+B35.25 legibility_curve 0 
+B35.25 legibility 23 engine/season/cases/ARC5.yaml engine/season/cases/NPC4.yaml engine/season/cases/chain/ARC2.yaml engine/season/rosters.yaml
+B35.26 thread_ground 0 
+B35.26 observe_thread_ground 0 

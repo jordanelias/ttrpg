@@ -1,0 +1,342 @@
+===== comply
+   verb : "comply"
+   public : false
+   stratum : "social"
+   eligibility : ["own"]
+   beneficiary : "none"
+   brute : "own"
+   referent_class : "Record"
+   referent_named : true
+   requires : "a claim of the dispensation's terms is in the actor's own ledger, and the writ's last stage has not matured"
+   requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "dispensation"}, {"form": "own_ledger", "of": "subject"}, {"form": "relation", "of": "subject", "relation": "stage_open"}]}
+   writes : ["Person.travel_leg", "Tenure.until", "Tenure.since"]
+   emits : ["compliance.given", "travel.ordered"]
+   emits_on_refusal : ["compliance.impossible"]
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== confer
+   verb : "confer"
+   public : false
+   stratum : "binding_decision"
+   eligibility : ["remit:confer"]
+   referent_class : "Office"
+   counterparty : "to"
+   counterparty_may_be_self : true
+   beneficiary : "subject"
+   governing : ["attr.social.charisma"]
+   opposed_attribute : "attr.spirit.will"
+   contests : "a seat"
+   difficulty : "routine"
+   capability : "none"
+   requires : "the office's conferral basis, the conferee is a living person, and 1-per-object: no live hold on the object, or the holder-Proposition has zero live commit (\u00a754 it. 20)"
+   writes : {"Overwhelming": ["Tenure.until", "Tenure.since", "Tenure.term"], "Success": ["Tenure.until", "Tenure.since", "Tenure.term"], "Partial": ["Tenure.until", "Tenure.since", "Tenure.term"], "Failure": []}
+   emits : {"Overwhelming": ["tenure.opened", "tenure.closed"], "Success": ["tenure.opened", "tenure.closed"], "Partial": ["tenure.opened", "tenure.closed"], "Failure": ["appointment.resisted"]}
+   emits_on_refusal : {"eligibility": ["confer.refused"], "office": ["confer.no_office"], "basis": ["confer.no_basis"], "term": ["confer.bad_term"], "conferee": ["confer.bad_conferee"], "purview": ["confer.unauthorized"], "nomination": ["confer.refused"], "self_across_chains": ["confer.across_chains"], "held": ["confer.held"], "displacement": ["confer.displacement_unauthorized"], "write": ["confer.refused"], "counterparty": ["confer.refused"], "sequence": ["confer.refused"]}
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== convene
+   verb : "convene"
+   public : true
+   stratum : "binding_decision"
+   eligibility : ["remit:convene"]
+   beneficiary : "none"
+   brute : "seat"
+   referent_class : "Rung"
+   requires : "rank(subject.kind) > rank(person) -- an ordinal floor above the person tier, or subject is NONE (\u00a76.2)"
+   writes : ["Date.due_at", "ConveningCondition.attached"]
+   emits : ["date.scheduled"]
+   emits_on_refusal : ["convene.refused"]
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== covenant
+   verb : "covenant"
+   public : false
+   stratum : "social"
+   eligibility : ["remit:issue"]
+   beneficiary : "to"
+   brute : "seat"
+   referent_class : "Proposition"
+   requires : "the counterparty is a person, and the terms are an uttered Proposition"
+   requires_typed : {"all": [{"form": "existence", "of": "to", "kind": "Person"}, {"form": "existence", "of": "subject", "kind": "Proposition"}]}
+   counterparty : "to"
+   writes : ["Record.exists", "Record.stages"]
+   emits : ["covenant.offered"]
+   emits_on_refusal : ["covenant.refused"]
+   grade : "assumption"
+   source : "v9 IN-12 step 7 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.2 `:1755-1791`, K-54 `:3104-3119`"
+===== determine
+   verb : "determine"
+   public : true
+   difficulty : "routine"
+   stratum : "binding_decision"
+   capability : "argue"
+   eligibility : ["remit:determine"]
+   beneficiary : "none"
+   proceeds : [{"row": "docket", "form": "full"}, {"row": "arbitration", "form": "full"}]
+   requires : "a fired Date with a DocketItem; judging_set \u2014 D11, absent"
+   requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "Person", "conjunct": "party"}, {"form": "existence", "of": "subject", "kind": "DocketItem", "conjunct": "docket"}, {"form": "basis", "of": "subject", "basis": "bench", "conjunct": "bench"}, {"form": "scalar_threshold", "of": "subject", "scalar": "bench.size", "threshold_predicate": "quorum", "conjunct": "quorum"}]}
+   counterparty : "subject"
+   contests : "a verdict"
+   writes : {"Declared": [], "Overwhelming": ["Tenure.since", "DocketItem.matter", "Tenure.degree", "Record.stages", "Person.pursuits", "Record.exists"], "Success": ["Tenure.since", "DocketItem.matter", "Tenure.degree", "Record.stages", "Person.pursuits", "Record.exists"], "Partial": ["Tenure.since", "DocketItem.matter", "Tenure.degree", "Record.stages"], "Failure": []}
+   emits : {"Declared": ["determine.declared"], "Overwhelming": ["matter.determined", "pursuit.moved"], "Success": ["matter.determined", "pursuit.moved"], "Partial": ["matter.determined"], "Failure": ["matter.undetermined"]}
+   emits_on_refusal : {"eligibility": ["determine.refused"], "party": ["determine.refused"], "docket": ["determine.refused"], "bench": ["determine.refused"], "quorum": ["determine.refused"], "write": ["determine.refused"], "counterparty": ["determine.refused"], "sequence": ["determine.refused"]}
+   grade : "assumption"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed; precondition, disposal, keyed refusals and writes at plan position `19` (`workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md` `19 \u2014 INSTRUCTION`; `21_RECONCILIATION.md:575`)"
+===== dispatch
+   verb : "dispatch"
+   public : false
+   stratum : "binding_decision"
+   eligibility : ["remit:dispatch"]
+   beneficiary : "none"
+   brute : "seat"
+   referent_class : "Person"
+   requires : "the named person exists, the seat he is sent by commands him, and a destination, where the order names one, lies inside its purview"
+   writes : ["Record.exists"]
+   emits : ["order.given"]
+   emits_on_refusal : ["dispatch.refused", "person.demanded"]
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== establish
+   verb : "establish"
+   public : false
+   stratum : "binding_decision"
+   eligibility : ["remit:confer"]
+   beneficiary : "none"
+   governing : ["attr.social.charisma"]
+   opposed_attribute : "attr.spirit.will"
+   contests : "a seat"
+   difficulty : "demanding"
+   capability : "none"
+   referent_class : "Holding"
+   requires : "the establishing office's conferral basis, and a rung to establish it at"
+   writes : {"Overwhelming": ["Office.exists", "Office.remit_acts", "Tenure.payload"], "Success": ["Office.exists", "Office.remit_acts", "Tenure.payload"], "Partial": ["Office.exists", "Office.remit_acts", "Tenure.payload"], "Failure": []}
+   emits : {"Overwhelming": ["office.established", "remit.changed", "tenure.payload_set"], "Success": ["office.established", "remit.changed", "tenure.payload_set"], "Partial": ["office.established", "remit.changed", "tenure.payload_set"], "Failure": ["office.unrecognised"]}
+   emits_on_refusal : {"eligibility": ["establish.refused"], "office resolves": ["establish.no_office"], "rung held": ["establish.no_rung"], "conferral basis": ["establish.no_basis"], "filler": ["establish.no_filler"], "re-founding": ["establish.refounding"], "may fill": ["establish.unauthorized"], "reduction is revocation": ["establish.reduces_grant"], "write": ["establish.refused"], "sequence": ["establish.refused"]}
+   grade : "assumption"
+   source : "W3 -- #353 names it and Part E omits it, and V2 NAMES IT IN ITS OWN `(Office, remit)` ROW ('`establish` is an act') while giving it no verb row. Its three Part D rows were RETIRED BY W2 for having no producing verb; they return in the same commit as this row, which is the discipline: a row exists because a producer produces it. Eligibility is `assumption` -- #353 does not say which remit establishes an office. Register rows H-41, H-34."
+===== evade / defy
+   verb : "evade / defy"
+   public : false
+   stratum : "social"
+   eligibility : ["own"]
+   beneficiary : "actor"
+   brute : "own"
+   requires : "as comply"
+   referent_class : "Record"
+   referent_named : true
+   requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "dispensation"}, {"form": "own_ledger", "of": "subject"}]}
+   writes : []
+   emits : ["compliance.withheld", "scruple.overridden"]
+   emits_on_refusal : ["compliance.impossible"]
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== issue
+   verb : "issue"
+   public : true
+   stratum : "binding_decision"
+   eligibility : ["remit:issue"]
+   beneficiary : "none"
+   governing : ["attr.social.charisma"]
+   opposed_attribute : "attr.spirit.will"
+   contests : "a standing"
+   difficulty : "routine"
+   capability : "none"
+   referent_class : "Proposition"
+   requires : "scope enumerates executors, not places (\u00a737.1); the issuing seat commands each executor (A-22)"
+   requires_typed : {"all": [{"form": "existence", "of": "to", "kind": "Person", "conjunct": "executors"}, {"form": "basis", "of": "to", "basis": "command", "conjunct": "authority"}, {"form": "own_ledger", "of": "subject", "conjunct": "terms"}]}
+   counterparty : "to"
+   writes : {"Overwhelming": ["Record.exists"], "Success": ["Record.exists"], "Partial": ["Record.exists"], "Failure": ["Record.exists"]}
+   emits : {"Overwhelming": ["dispensation.issued"], "Success": ["dispensation.issued"], "Partial": ["dispensation.issued"], "Failure": ["dispensation.ignored"]}
+   emits_on_refusal : {"eligibility": ["issue.refused"], "executors": ["issue.refused"], "authority": ["issue.refused"], "terms": ["issue.refused"], "write": ["issue.refused"], "counterparty": ["issue.refused"], "sequence": ["issue.refused"]}
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== requisition
+   verb : "requisition"
+   public : false
+   difficulty : "plain"
+   capability : "none"
+   stratum : "uncontested_material"
+   eligibility : ["remit:issue", "presence:<rung>"]
+   beneficiary : "actor"
+   governing : ["attr.social.charisma"]
+   referent_class : "Rung"
+   requires : "stores(...) >= amount"
+   requires_typed : {"all": [{"form": "basis", "of": "subject", "basis": "purview", "conjunct": "authority"}, {"form": "scalar_threshold", "of": "subject", "scalar": "stores", "key": "kind", "threshold": "amount", "comparator": ">=", "conjunct": "stores"}]}
+   writes : ["Rung.stores", "Rung.stores"]
+   emits : ["requisition.taken"]
+   emits_on_refusal : {"eligibility": ["requisition.unauthorized"], "authority": ["requisition.unauthorized"], "stores": ["requisition.refused"], "write": ["requisition.refused"], "draw": ["requisition.failed"], "sequence": ["requisition.refused"]}
+   grade : "assumption"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== oblige
+   verb : "oblige"
+   public : false
+   stratum : "social"
+   eligibility : ["own"]
+   beneficiary : "actor"
+   brute : "seat"
+   requires : "the subject is a seat whose `binds` admits the joiner, the actor does not hold it, and the actor has no live `oblige` to it"
+   requires_typed : "none"
+   referent_class : "Office"
+   referent_named : true
+   counterparty : "subject"
+   writes : ["Tenure.since", "Tenure.term"]
+   emits : ["duty.taken"]
+   emits_on_refusal : {"seat": ["duty.no_seat"], "binds": ["duty.bad_binds"], "own_seat": ["duty.own_seat"], "one_edge": ["duty.already"], "banned": ["duty.banned"], "write": ["duty.refused"], "counterparty": ["duty.refused"], "sequence": ["duty.refused"]}
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed; body, precondition and refusal from r2 item 9 / `03` \u00a7A.9 at plan position `17a`"
+===== open_case
+   verb : "open_case"
+   public : false
+   stratum : "social"
+   eligibility : ["remit:determine"]
+   beneficiary : "none"
+   brute : "seat"
+   referent_class : "Person"
+   requires : "the act DECLARES the stages and their terms (\u00a713.1)"
+   requires_typed : {"form": "basis", "of": "subject", "basis": "purview", "conjunct": "authority"}
+   writes : ["Record.exists", "Record.stages", "DocketItem.matter", "DocketItem.arrangement", "DocketItem.petition", "DocketItem.case"]
+   emits : ["case.opened"]
+   emits_on_refusal : {"eligibility": ["case.unauthorized"], "authority": ["case.unauthorized"], "write": ["case.refused"], "sequence": ["case.refused"]}
+   grade : "assumption"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== pardon
+   verb : "pardon"
+   public : false
+   stratum : "binding_decision"
+   eligibility : ["remit:determine"]
+   beneficiary : "subject"
+   brute : "seat"
+   requires : "the subject is a person over whom the exercised seat sits as a bench"
+   requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "Person"}, {"form": "basis", "of": "subject", "basis": "bench"}]}
+   domain : ["detain", "ban"]
+   writes : ["Tenure.until"]
+   emits : ["detention.ended", "ban.ended"]
+   emits_on_refusal : ["pardon.refused"]
+   grade : "assumption"
+   source : "v9 IN-12 step 5 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.1 `:1710-1740`"
+===== petition
+   verb : "petition"
+   public : true
+   stratum : "social"
+   eligibility : ["own"]
+   beneficiary : "actor"
+   brute : "counterparty"
+   referent_class : "Person"
+   requires : "a petition has two sides and both exist: the person it is addressed to, and the place it rises from"
+   counterparty : "to"
+   requires_typed : {"all": [{"form": "existence", "of": "to", "kind": "Person"}, {"form": "existence", "of": "from", "kind": "Rung"}]}
+   writes : ["Record.exists"]
+   emits : ["petition.filed"]
+   emits_on_refusal : ["petition.refused"]
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== construe
+   verb : "construe"
+   public : false
+   stratum : "social"
+   eligibility : ["own"]
+   beneficiary : "actor"
+   brute : "own"
+   requires : "as comply \u2014 \u26a0 emitter- or receiver-side is absent, D18"
+   referent_class : "Record"
+   referent_named : true
+   requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "dispensation"}, {"form": "own_ledger", "of": "subject"}]}
+   writes : []
+   emits : ["terms.distorted", "scruple.overridden"]
+   emits_on_refusal : ["construal.impossible"]
+   grade : "assumption"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== release
+   verb : "release"
+   public : false
+   stratum : "binding_decision"
+   eligibility : ["own"]
+   beneficiary : "subject"
+   brute : "own"
+   requires : "a live tenure of a releasable kind, owned by the actor, toward the subject"
+   requires_typed : "none"
+   domain : ["hold", "commit", "oblige", "succeed", "tie", "knot"]
+   writes : ["Tenure.until"]
+   emits : ["tenure.closed", "commitment.ended"]
+   emits_on_refusal : ["release.refused"]
+   grade : "ruled"
+   source : "`04_CODE_ARCHITECTURE.md` \u00a7A.3 row 14, QUOTED WHOLE: *four closing verbs missing | one `release` verb, eligibility `own`, generic over kind; `Tenure.term?` for declared ends | T-m, T-n, ID-14*. \u26a0 THE CLAUSE AFTER THE SEMICOLON IS NOT DELIVERED HERE AND EARLIER RENDERINGS OF THIS CELL STOPPED BEFORE IT WITH NO ELLIPSIS, WHICH IS CONCEALMENT RATHER THAN SCOPE. `Tenure` carries no `term` field (`state/carriers.py`), so `T-n`'s declared-ends half \u2014 a tenure that ENDS BY ITS OWN TERMS rather than by somebody releasing it \u2014 is unbuilt and is recorded here as unbuilt. \u26a0 AMEN
+===== retain
+   verb : "retain"
+   public : false
+   stratum : "social"
+   eligibility : ["remit:confer"]
+   beneficiary : "actor"
+   governing : ["attr.social.charisma"]
+   opposed_attribute : "attr.spirit.will"
+   contests : "a standing"
+   difficulty : "routine"
+   capability : "none"
+   referent_class : "Person"
+   requires : "the person offered service exists, and is one person and not a cohort"
+   requires_typed : {"all": [{"form": "existence", "of": "to", "kind": "Person", "conjunct": "party"}, {"form": "relation", "of": "to", "relation": "individual", "conjunct": "individual"}]}
+   counterparty : "to"
+   writes : {"Overwhelming": ["Tenure.since", "Tenure.term"], "Success": ["Tenure.since", "Tenure.term"], "Partial": ["Tenure.since", "Tenure.term"], "Failure": []}
+   emits : {"Overwhelming": ["retain.accepted"], "Success": ["retain.accepted"], "Partial": ["retain.accepted"], "Failure": ["retain.declined"]}
+   emits_on_refusal : {"eligibility": ["retain.refused"], "party": ["retain.refused"], "individual": ["retain.refused"], "write": ["retain.refused"], "counterparty": ["retain.refused"], "sequence": ["retain.refused"]}
+   grade : "assumption"
+   source : "v12 B21b.16 (`workplans/valoria_master_workplan_v12_part21.md`), on CP-T09-07 (a) (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-15"
+===== conspire
+   verb : "conspire"
+   public : false
+   regard_sign : -1
+   stratum : "social"
+   eligibility : ["own"]
+   beneficiary : "actor"
+   governing : ["attr.social.charisma"]
+   opposed_attribute : "attr.spirit.will"
+   contests : "a standing"
+   difficulty : "routine"
+   capability : "none"
+   referent_class : "Target"
+   requires : "the target and the man invited exist, each one person and not a cohort"
+   requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "Person", "conjunct": "target"}, {"form": "existence", "of": "to", "kind": "Person", "conjunct": "party"}, {"form": "relation", "of": "to", "relation": "individual", "conjunct": "individual"}]}
+   counterparty : "to"
+   writes : {"Overwhelming": ["Tenure.since", "Proposition.exists"], "Success": ["Tenure.since", "Proposition.exists"], "Partial": ["Tenure.since", "Proposition.exists"], "Failure": []}
+   emits : {"Overwhelming": ["plot.laid", "plot.joined"], "Success": ["plot.laid", "plot.joined"], "Partial": ["plot.laid", "plot.joined"], "Failure": ["plot.refused"]}
+   emits_on_refusal : {"target": ["plot.refused"], "party": ["plot.refused"], "individual": ["plot.refused"], "write": ["plot.refused"], "counterparty": ["plot.refused"], "sequence": ["plot.refused"]}
+   grade : "assumption"
+   source : "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
+===== revoke
+   verb : "revoke"
+   public : false
+   stratum : "binding_decision"
+   eligibility : ["remit:revoke"]
+   beneficiary : "none"
+   governing : ["attr.social.charisma"]
+   opposed_attribute : "attr.spirit.will"
+   contests : "a seat"
+   difficulty : "routine"
+   capability : "none"
+   referent_class : "Office"
+   referent_named : true
+   requires : "the office's revocation basis, and a live hold exists, and the seat's conferral basis has a revocation disposal"
+   writes : {"Overwhelming": ["Tenure.until", "Tenure.since", "Tenure.payload"], "Success": ["Tenure.until", "Tenure.since", "Tenure.payload"], "Partial": ["Tenure.until", "Tenure.payload"], "Failure": []}
+   emits : {"Overwhelming": ["tenure.closed"], "Success": ["tenure.closed"], "Partial": ["tenure.closed"], "Failure": ["revocation.resisted"]}
+   emits_on_refusal : {"eligibility": ["revoke.refused"], "office": ["revoke.no_office"], "disposal": ["revoke.no_disposal"], "authority": ["revoke.unauthorized"], "keeps": ["revoke.bad_keeps"], "held": ["revoke.no_holder"], "concurrence": ["revoke.no_resolution"], "write": ["revoke.refused"], "sequence": ["revoke.refused"]}
+   grade : "ruled"
+   source : "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+===== succeed
+   verb : "succeed"
+   public : false
+   stratum : "binding_decision"
+   eligibility : ["own"]
+   beneficiary : "actor"
+   governing : ["attr.social.charisma"]
+   opposed_attribute : "attr.spirit.will"
+   contests : "a seat"
+   difficulty : "routine"
+   capability : "none"
+   referent_class : "Office"
+   requires : "the seat has no live hold, its conferral basis is opened by the claim (`FILLED_BY`), and the actor holds the title `successions` names for it"
+   requires_typed : "none"
+   writes : {"Overwhelming": ["Tenure.until", "Tenure.since"], "Success": ["Tenure.until", "Tenure.since"], "Partial": ["Tenure.until", "Tenure.since", "Tenure.term"], "Failure": []}
+   emits : {"Overwhelming": ["succession.claimed", "tenure.closed"], "Success": ["succession.claimed", "tenure.closed"], "Partial": ["succession.claimed", "tenure.closed"], "Failure": ["succession.contested"]}
+   emits_on_refusal : ["succession.refused"]
+   grade : "assumption"
+   source : "W3 -- `succeed`, a W3 addition (#353 `:371`, `:542`); RE-SPECIFIED by v10 IN-61 (`workplans/valoria_master_workplan_v10_part4.md` IN-61; RS-27, RS-29) as the heir's claim of a vacant seat by his title."

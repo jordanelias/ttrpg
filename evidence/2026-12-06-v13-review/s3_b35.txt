@@ -1,0 +1,234 @@
+
+### B35.01 — the Thread ground operation's band amounts and difficulty, designed · `12_ARCS_substrate_as_ground` · DESIGN-FIRST · HASH EQUAL
+  - SOURCE: `proposals/12_ARCS_substrate_as_ground.md` "The resolution" item 2, "Cost class" ("the operation row's amounts are design content"), "Lands it and tier" ("after a design read on `opus` (with `ners`) for the row's band amounts"); `unified/U4_DOCUMENT_STATUS.md` §3.4 row ARCS (DESIGN); `IS_B3_FA_SE_WR_GO_part2.md` §5.6 row `12_ARCS…` (`[BLOCKED: DESIGN — the WR lane's design read on `opus` with `ners`, as the file orde
+  - ADVANCES: none by itself; B35.26's build.
+  - WHERE: NEW the design file; no code.
+  - FALSIFIER and CONTROL: a figure with no falsifier or no source mark; an amount that leaves the ground's condition crossing no band in two seasons under any arm (`12_ARCS…` "Falsifier", at two seasons, A-114).
+  - GATE: `test -f proposals/2026-11-12-subsystem-audit-suite/proposals/12_ARCS_substrate_as_ground_design.md` → exit 0; `git show --stat --format= HEAD` → that file only (no code, v11's form, D-18); `grep -c -i "falsifier" <the file>` → 5 or more (one per point (1) to (5)); for (3), `python -c "import yaml; print(yaml.safe_load(open('engine/season/rosters.yaml'))['band_floors'])"` → the floors the design cites are the shipped o
+  - COST and TIER: design; `opus`, `high`; critic `ners` on `opus`.
+
+### B35.02 — a knot's strain: the kinds and the threshold, designed · `08_FI_08` §4 · DESIGN-FIRST · HASH EQUAL
+  - SOURCE: `proposals/08_FI_08_knots-season-form.md` §4 ("Strain is a reading, and a rupture is an act (R-34; design-first) … The form is decided; the kinds and the threshold are a design pass"), its head (§4 "handed to the Thread lane", A-28), "Cost class" ("§4: design-first, then small build"); `09_WR_threadwork_module.md` head ("the kinds and the threshold of §4 stay a design pass"); rulings A-28, R7.
+  - ADVANCES: none by itself; B35.24.
+  - WHERE: NEW the design file; no code.
+  - FALSIFIER and CONTROL: a member no code emits; a threshold with no control value.
+  - GATE: `test -f proposals/2026-11-12-subsystem-audit-suite/proposals/08_FI_08_knot_strain_design.md` → exit 0; `git show --stat --format= HEAD` → that file only (no code); `grep -c -i "falsifier" <the file>` → 4 or more; for each member of (1), `git grep -n "<kind>" engine/season` → at least one emitting line (the FALSIFIER: a member no code emits), each quoted in the commit body (commands added by repair lane V1, `V12_VERDIC
+  - COST and TIER: design; `opus`, `high`; critic `ners`.
+
+### B35.03 — a Leap is not charged for failing; the depth gate's reader; `ts_minimum` honoured · CR-13 with ED-WR-0005, ER-GF10 · BUILD · HASH EQUAL
+  - SOURCE: the intake `:378` (CR-13), `:391` (ED-WR-0005, "with CR-13 … see CR-13"), `:390` (ER-GF10); carry-forward `master/eval/E1.md` "### CR-13" (`workplans/valoria_master_workplan_v11_part4.md:71-83`), `master/eval/E4.md` "### ED-WR-0005", `master/eval/E3.md` Block 8 (f) and row ER-GF10; placed first of the card by its own text ("first in B10-15 … so the host reads a corrected oracle") and before the move (`UNDECIDED` (1))
+  - ADVANCES: none of the nine; the oracle the host rolls is the corrected one (HR-6).
+  - WHERE: `systems/threadwork/sim/operations.py` (`_resolve_operation`, `attempt_leap`, `resist_coherence_cost`; and, if (b), `attempt_weaving`, `attempt_pulling`, `attempt_locking`); `systems/threadwork/sim/params.py` (`DEPTH_TS_MINIMUM`'s comment); `engine/tests/test_thread_mending_ed871.py`, `tests/valoria/test_threadwork_mending_parity.py`, `tests/valoria/test_threadwork_resilience.py` (comments); NEW `engine/season/tests/t
+  - FALSIFIER and CONTROL: a Leap Partial or Failure that nets −1. Control: "a Weaving at the same degrees keeps the blanket penalty. Hash EQUAL: `build_realm(0)` hashes equal to the base commit. No test pins the Leap's current charge."
+  - GATE: `python -m pytest engine/season/tests/test_thread_leap_charge.py engine/tests/test_thread_mending_ed871.py tests/valoria/test_threadwork_mending_parity.py tests/valoria/test_threadwork_resilience.py tests/valoria/test_coherence_elastic_plastic.py -q` → pass; `python tools/export_engine_params.py --check` → exit 0; the realm hash (`HASH READING`) at seed 0, one season → equal to B34's close (`reading @<sha>`) ("season-u
+  - COST and TIER: edit; `sonnet`, `high` (ER-GF10's own tier `haiku`, folded).
+
+### B35.04 — the session on the dataclasses: `Practitioner`, `WorkingInput`, `WorkingOutcome` · `09_WR_B…` edit 1 with `09_WR_threadwork_module` edit 1 · BUILD · HASH EQUAL
+  - SOURCE: `proposals/09_WR_B_threadwork_session_and_practitioner.md` "The resolution, decided" (the session), "Edit 1 · the session on the dataclasses"; `proposals/09_WR_threadwork_module.md` "Edit 1 · the dataclasses" (`Practitioner`, "stands as that file uses it"), its head (C-U5a-17: "`collective.py` and `opposing.py` move as inputs to `work` through `WorkingInput.helpers` and `WorkingInput.opposed_by`"); `proposals/17_CENS
+  - ADVANCES: R-09 (through B35.10: a working is drawn); WR standalone S1 (`IS-B3` §5.1).
+  - WHERE: `engine/season/queries/inputs.py` (`Practitioner`, `WorkingInput`, `WorkingOutcome`); `systems/threadwork/sim/params.py` (four rows, `fatigue_cost`); `engine/engine_params/threadwork_params.json` (re-derived); NEW `engine/season/tests/test_threadwork_session.py` `[ASSUMPTION: test-file name; the item creates it, E-3]`.
+  - FALSIFIER and CONTROL: "A `WorkingInput` field or parameter row that changes nothing when varied (`prior_ops` not read)" is read at B35.05's gate (the module reads them there). Control: the realm hash at seed 0, one season, equal to B35.03's reading (no caller).
+  - GATE: `python -m pytest engine/season/tests/test_threadwork_session.py -q` → pass; `python tools/export_engine_params.py --check` → exit 0; `python tools/ci_sim_fabrication_check.py` → exit 0.
+  - COST and TIER: small build; `opus`, `high` ("edits 1–2 `opus` (the session shape …)", `09_WR_B…` "Cost class").
+
+### B35.05 — the oracle moves to `modules/threadwork/`; one cost rule over `direction` · `09_WR_B…` edit 2 (module side) with `09_WR_threadwork_module` edit 2 (the kept move) · BUILD · HASH EQUAL
+  - SOURCE: `proposals/09_WR_threadwork_module.md` "Edit 2 · the entries" (the move, kept by `09_WR_B…`: "the first lane's move stands") and its head (C-U5a-17); `proposals/09_WR_B_threadwork_session_and_practitioner.md` "Edit 2 · three entries, one cost rule" (the cost paragraph; the entry rows land later, `UNDECIDED` (2)), "The gate", "The falsifier"; `17_CENSUS_REST_2` "Carried by other proposals" row "threadwork outcome fiel
+  - ADVANCES: WR standalone S1 (the module exists where the loop may reach it, Layer 1 `04` §A.2).
+  - WHERE: NEW `modules/threadwork/` (`__init__.py`, `working.py`, `coherence.py`, `collective.py`, `opposing.py`, `params.py`); DELETE `systems/threadwork/sim/` (every file); `tools/export_engine_params.py` (the second output's source path); `engine/engine_params/threadwork_params.json` (re-derived); `engine/engine_params/sim_params.json` (`python tools/export_sim_params.py --build`); `references/module_contracts.yaml` (`thread
+  - FALSIFIER and CONTROL: the sources': "a consequential outcome (contact held or lost, the Coherence cost, the breach) that is the same for every draw at a given state"; "a second resolver anywhere for the played working". Control: the four oracle files' expected numbers; the realm hash at seed 0, one season, equal to B35.04's (the season reaches no threadwork code until B35.10).
+  - GATE: `python -m pytest tests/valoria/test_threadwork_resilience.py tests/valoria/test_threadwork_mending_parity.py tests/valoria/test_coherence_elastic_plastic.py engine/tests/test_thread_mending_ed871.py engine/season/tests/test_threadwork_session.py engine/season/tests/test_thread_leap_charge.py -q` → pass; `python -m pytest tests/valoria/test_engine_does_not_import_systems.py -q` → pass; `python tools/export_engine_param
+  - COST and TIER: small build (a move and a signature change); `opus`, `high` (the entry declarations' judgment, `09_WR_B…` "Cost class"); critic `opus`.
+
+### B35.06 — the practitioner cannot read himself · `09_WR_B…` edit 3 points 1 and 3 · BUILD · HASH EQUAL
+  - SOURCE: `proposals/09_WR_B_threadwork_session_and_practitioner.md` "Edit 3 · the practitioner cannot read himself", "The resolution, decided" (R-25), its first `Reconciled:` line (`account`, not `PersonProjection`); rulings A-43 (the other half, B35.25), R-25; closes F-WR-18 (his half).
+  - ADVANCES: WR standalone S3 (no reading shows him his own Coherence, `IS-B3` §5.1).
+  - WHERE: `engine/season/data/requires.py` (`OWN_STATE_STEMS`'s comment); `engine/season/tests/test_threadwork_session.py`.
+  - FALSIFIER and CONTROL: "a Coherence value reachable from `choose`'s arguments, the callback's, or `account`" (the source). Control: the realm hash, unchanged.
+  - GATE: `python -m pytest engine/season/tests/test_threadwork_session.py -q` → pass.
+  - COST and TIER: edit; `sonnet`, `high` ("edits 3–4 `sonnet`").
+
+### B35.07 — `thread_read` stage 1: a graded reading of another person · `14_VERBS_PHYSICAL_D` stage 1 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: `proposals/14_VERBS_PHYSICAL_D_thread_read.md` "Exact edits, by owner" Stage 1, "Gate", "Falsifier", its `Standing` line (A-5, A-6, A-7, A-8, A-11, A-30, A-81); U3 §1.2 row B35 (second); closes F-VERBS (the row's own note: "its missing read, depth and cost": the read half).
+  - ADVANCES: R-05 (`thread_read` built out: graded, two bands at least, `IS-A-08`).
+  - WHERE: `engine/season/verb_table.yaml` (`thread_read`); `engine/season/rosters.yaml` (`graded_tasks`, `finding_terms` if the bands need rows); `engine/season/data/requires.py` (only as step 3); NEW `engine/season/tests/test_vm_phy_d_thread_read.py` (the source names it).
+  - FALSIFIER and CONTROL: "Drop the `observes:` cell (a Success deposits only `finding.made`). Leave the row out of the graded route (every attempt deposits the same flat finding, so the draw is absent)." Control: `corpus_run --seasons 2` [v12: two seasons a case, D-17; the case's own span, to `MAX_SEASONS`, is B99's] seed 0 tallies of every other verb equal B35.06's.
+  - GATE: `python -m pytest engine/season/tests/test_vm_phy_d_thread_read.py engine/season/tests/test_k3_thread_sensitivity.py -q` → pass; `python -m engine.season.harness.aperture 2 --seeds 0 1 2` → `thread_read` formed, attempted, executed in at least two bands across the seeds (the source's `aperture 2 0`: "formed 4, attempted 3, executed 3", the before-reading, `reading @<sha>`), its `BUILT OUT` line quoted; the realm hash (
+  - COST and TIER: edit; `sonnet`, `medium` (the source: "stage 1 `sonnet`, effort `medium`").
+
+### B35.08 — a thread-substrate claim is held only by a sensitive hearer · `17_CENSUS_REST_2` W3 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: `proposals/17_CENSUS_REST_2_wiring.md` "W3 — `knowledge_kinds` gets its reader at the one place knowledge changes hands", its two `Reconciled:` lines (C-U5a-20; W3-5b: `retainable(p, predicate, fx)`, U1's use row); U1 §3 item 5, the site row `own_state_gate, told_retain`, §8; rulings A-11; closes H-85's knowledge half (`register` row narrowed), H-239.
+  - ADVANCES: R-07 (who can know what is told: the hearer's claim set), re-read.
+  - WHERE: `engine/season/rosters.yaml` (`knowledge_kinds.predicates`, its note; `tables.capability_uses` row `told_retain`, if B04 did not land it); `engine/season/data/rosters.py` (`KNOWLEDGE_KIND_OF`, `_load_knowledge_kinds`); `engine/season/data/verbs.py` (the cross-check); `engine/season/queries/person_q.py` (`retainable`); `engine/season/loop/witness.py` (the told channel); `engine/season/hole_register.yaml` (H-85); NEW `e
+  - FALSIFIER and CONTROL: "Empty `predicates.thread_substrate` in a copy of the roster: (a) gains both and the test fails. Control: the mundane claim in the same run, same hearer."
+  - GATE: `python -m pytest engine/season/tests/test_told_retain.py engine/season/tests/test_k3_thread_sensitivity.py -q` → pass ("Run: that file, then … the verb's gate, same fixture"); `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`).
+  - COST and TIER: small build; `sonnet`, `high`; the Layer 1 placement "already taken here" (`opus` in the source).
+
+### B35.09 — a person witnesses through a knot he owns · `08_FI_08` §1 · BUILD · HASH EQUAL
+  - SOURCE: `proposals/08_FI_08_knots-season-form.md` §1 (R-48; "Handed to the Thread lane (A-28)"), "Gate" §1, "Falsifiers" §1, `Grounded:` line (G-29: the index pair is `(t.subject, t.object)`, owner first, `queries/cache.py::tenure_index`); `09_WR_threadwork_module.md` head (the Thread lane receives §1); rulings A-28; `04` §A.3 row 9 (directed edges); closes H-182's `knot` half (the reader's direction).
+  - ADVANCES: R-07 (a private channel read in its owner's direction).
+  - WHERE: `engine/season/epistemic.py` (`_ch_witness_key`); NEW `engine/season/tests/test_knot_witness.py` `[ASSUMPTION: file name — basis: `08_FI_08`: "§1's and §4's tests go with them to the Thread lane"]`.
+  - FALSIFIER and CONTROL: "if any shipped builder plants a one-sided `knot` and a test relied on the partner witnessing through it, that test reddens; that is the defect surfacing, to be fixed at the builder (plant both edges)." Control: "`build_realm(0..2)` one-season hashes equal the base" ("no `knot` has a producer"); the base is the last recorded reading.
+  - GATE: `python -m pytest engine/season/tests/test_knot_witness.py -q` → pass; the realm hash (`HASH READING`) at seeds 0 to 2, one season → equal to the last recorded reading.
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B35.10 — the one working host and the one writer of `Person.coherence` · `IS-B3-WR-01`; CP-T07-02 with H-47, H-62 (AM-E-02, HR-6, HR-7) · BUILD · HASH MOVER(encoding)
+  - SOURCE: `master/instructions/IS_B3_FA_SE_WR_GO_part2.md` "Item: IS-B3-WR-01" (changes 1 to 5); the intake `:379` (CP-T07-02, H-47, H-62, merged, intake §1 row "the `Person.coherence` writer": "U3 §6.3 names CP-T07-02 as the only carrier"); carry-forward `master/eval/E1.md` "### CP-T07-02" (home `2026-10-23-subsystem-completion-07-threadwork.md:117-143`), `master/eval/E4.md` "CP-T07-02 — REPAIR · AM-E-02", "— REPAIR · HR-6", 
+  - ADVANCES: WR standalone S1, S7 (`IS-B3` §5.1); R-05 (the thread verbs execute, through B35.11 to B35.19); R-09 (a working is drawn).
+  - WHERE: NEW `engine/season/seam/wrappers/threadwork.py` (the host, `STEP_CALLS`, the provider); `engine/season/state/carriers.py` (`Person.coherence`); `engine/season/write_matrix.yaml` (`(Person, coherence)`: `unproduced:` deleted; and, per step 10, the cells at `:223`, `:279` `Person.conviction`, `:302` `Person.scar`); `engine/season/rosters.yaml` (`contest_subsystems.prizes` `"a configuration"`; NEW `thread_scales`; `capab
+  - FALSIFIER and CONTROL: the tests above. Control: `ts_seed: none` read as step 9; every non-thread verb's `corpus_run --seasons 2` [v12: two seasons a case, D-17; the case's own span, to `MAX_SEASONS`, is B99's] tallies equal B35.09's.
+  - GATE: `python -m pytest engine/season/tests/test_threadwork_loop.py engine/season/tests/test_threadwork_session.py -q` → pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); `python tools/export_descriptors.py --check` → exit 0; the realm hash (`HASH READING`) at s
+  - COST and TIER: small build per position (home "size M"); `sonnet`, `high`; critic `opus` (a judgment node: one writer of a hashed carrier).
+
+### B35.11 — `weave` and `lock` on Sites · CP-T07-03 (AM-E-03) · BUILD · HASH MOVER(encoding)
+  - SOURCE: the intake `:380`; carry-forward `master/eval/E1.md` "### CP-T07-03" (home `-07-threadwork.md:144-190`); `E4.md` "CP-T07-03 — NARROW · AM-E-03" (= `E5.md` Block C6); card order; `IS-B3-WR-01` ("`opus` critic on -03"); `UNDECIDED` (7); rulings A-40.
+  - ADVANCES: R-05 (`weave`, `lock` built out, `IS-A-08`).
+  - WHERE: `engine/season/verb_table.yaml` (NEW rows `weave`, `lock`, at the end of the thread family's block; `release`'s `domain:`); `engine/season/rosters.yaml` (`tenure_kinds` `weave`); `engine/season/state/carriers.py` (`Site.locked`); `engine/season/write_matrix.yaml` (NEW `(Site, locked)`); `engine/season/loop/matter.py` (the wear step; the `ProduceInput.sites` projection); `engine/season/loop/resolve.py` (the staged accu
+  - FALSIFIER and CONTROL: "Each fails if otherwise." Control: the home's `ts_seed: none` read as B35.10 step 9; "IN-35 weight 0 for strain" is moot (no strain row).
+  - GATE: `python -m pytest engine/season/tests/test_thread_shapes.py engine/season/tests/test_threadwork_loop.py -q` → pass; `python -m engine.season.harness.aperture 1 0` → "a thread row offered and executed, and CI-11's block reads `threadwork.work` above 0" (`IS-B3-WR-01` GATE; small, reported, not asserted per seed); `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that
+  - COST and TIER: build (home "size L"); `sonnet`, `high`; critic `opus` ("`opus` critic on -03").
+
+### B35.12 — in equilibrium is decided by place · CP-T07-05 (AM-E-05) · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:381`; carry-forward `E1.md` "### CP-T07-05" (home `:230-244`); `E4.md` "CP-T07-05 — NARROW · AM-E-05" (= `E5.md` Block C8); card order.
+  - ADVANCES: WR standalone (recovery gated by place).
+  - WHERE: `engine/season/queries/world_q.py` (`in_equilibrium`); `engine/season/data/fixtures.py` (`equilibrium`); `engine/season/seam/wrappers/threadwork.py` (the input field); `engine/season/tests/test_thread_shapes.py`.
+  - FALSIFIER and CONTROL: the pair above. Control: `equilibrium: everywhere`.
+  - GATE: `python -m pytest engine/season/tests/test_thread_shapes.py -q` → pass.
+  - COST and TIER: small build (home "size S"); `sonnet`, `high`.
+
+### B35.13 — every thread row is a witnessable, celled deed · CP-T07-09 (AM-E-09) · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:382`; carry-forward `E1.md` "### CP-T07-09" (home `:303-323`); `E4.md` "CP-T07-09 — LIMIT · AM-E-09" (= `E5.md` Block C11, "recorded in the batch card; no code"); card order.
+  - ADVANCES: R-07, R-08 (a working seen is judged by its witnesses).
+  - WHERE: `engine/season/rosters.yaml` (`tables.affiliation_engagement` cells for `weave`, `lock`; the `einhir_restoration` column if added); `engine/season/verb_table.yaml` (`uncelled:` reasons); `engine/season/tests/test_thread_shapes.py`.
+  - FALSIFIER and CONTROL: a co-located orthodox witness of an executed `weave` who gains no scar on `solmund_orthodoxy` (the cells do not reach WITNESS), or an absent witness who gains one (the test's two arms; written out by R2d, CHK_K9 #15). Control: B35.10 step 9.
+  - GATE: `python -m pytest engine/season/tests/test_thread_shapes.py -q` → pass; the verb loader's alignment-density check (`_check_alignment_density`) → loads.
+  - COST and TIER: edit (data cells); `sonnet`, `high`.
+
+### B35.14 — `mend`: a locked Site, another person, oneself; a price on self-repair · CP-T07-04 (AM-E-04) · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:383`; carry-forward `E1.md` "### CP-T07-04" (home `:191-229`); `E4.md` "CP-T07-04 — NARROW · AM-E-04" (= `E5.md` Block C7); card order; rulings R8.
+  - ADVANCES: R-05 (`mend` built out).
+  - WHERE: `engine/season/verb_table.yaml` (NEW row `mend`, `operation: mend`, `contests: "a configuration"`, `target_kind` `site | person | self`); `engine/season/rosters.yaml` (its cells); `engine/season/data/fixtures.py` (`self_mend_ob_step`, 0, tagged); `modules/threadwork/params.py` (if step's row lands there); `engine/season/seam/wrappers/threadwork.py` (the three routes); `engine/season/tests/test_thread_shapes.py`.
+  - FALSIFIER and CONTROL: the tests. Control: "Step 0 = today's oracle; `ts_seed: none`" (B35.10 step 9).
+  - GATE: `python -m pytest engine/season/tests/test_thread_shapes.py engine/season/tests/test_threadwork_loop.py -q` → pass; `python tools/ci_sim_fabrication_check.py` → exit 0.
+  - COST and TIER: small build (home "size M"); `sonnet`, `high`.
+
+### B35.15 — recovery as a projection, written at the next seam write · CP-T07-06 (AM-E-06) · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:384`; carry-forward `E1.md` "### CP-T07-06" (home `:245-262`); `E5.md` Block C39 (AM-E-06: "YES — `write_matrix.yaml` states the fourth-clock bar; `state/world.py` admits `(Person, coherence)` only with `driver="Seam"`; the projection writes nothing on its own. Its staleness limit is stated at T07:486"); card order.
+  - ADVANCES: WR standalone (rest restores a practitioner; K-WR-8 answered: "time is the mechanism, environmental equilibrium is the condition, mending accelerates", E-1).
+  - WHERE: `engine/season/seam/wrappers/threadwork.py` (step (1)); `modules/threadwork/coherence.py` (the projection, pure); `engine/season/tests/test_threadwork_loop.py`.
+  - FALSIFIER and CONTROL: the test. Control: "Projection off (Δ = 0): today's oracle-only behaviour" (the home's revert, used as the test's control arm).
+  - GATE: `python -m pytest engine/season/tests/test_threadwork_loop.py -q` → pass.
+  - COST and TIER: small build (home "size S"); `sonnet`, `high`.
+
+### B35.16 — a permanent set narrows the season · CP-T07-07 (AM-E-07) · BUILD · HASH EQUAL (shipped `()`)
+  - SOURCE: the intake `:385`; carry-forward `E1.md` "### CP-T07-07" (home `:263-285`); `E4.md` "CP-T07-07 — REPAIR · AM-E-07" (= `E5.md` Block C9); `09_WR_B…` edit 2 (`threadwork.coherence_band` "added in the commit that lands CP-T07-07's consumer"); card order.
+  - ADVANCES: WR standalone (a cost the practitioner feels: "He learns it from what it takes from him (a season with fewer scenes, CP-T07-07)", `09_WR_B…` R-25).
+  - WHERE: `engine/season/decision/budget.py` (`budget`); `engine/season/data/fixtures.py` (`coherence_band_floors`, `()`); `engine/season/hole_register.yaml` (one row); `engine/season/tests/test_threadwork_loop.py`.
+  - FALSIFIER and CONTROL: the test. Control: "Shipped `()`: every arm equals today."
+  - GATE: `python -m pytest engine/season/tests/test_threadwork_loop.py -q` → pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); the realm hash (`HASH READING`) at seed 0, one season → equal to B35.15's reading (shipped `()`).
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B35.17 — what `thread_read` finds; its every-band cost · CP-T07-10 (AM-E-10) with `14_VERBS_PHYSICAL_D` stage 2 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:386`; carry-forward `E1.md` "### CP-T07-10" (home `:324-345`); `E5.md` Block C40 (AM-E-10: "PARTLY … The reader gap is the same as AM-E-14's for `requisition`: nothing in computed play reads `finding.made` for a decision. Not a design fault of the item"); `14_VERBS_PHYSICAL_D_thread_read.md` "Stage 2 (waits on WR)", its `Standing` line (A-81); `09_WR_B…` edit 2 (`threadwork.read`'s row); `17_CENSUS_REST_
+  - ADVANCES: R-05 (`thread_read` built out, now priced); R-07 (a sensitive learns another's state).
+  - WHERE: `engine/season/verb_table.yaml` (`thread_read`: `emits:`, `writes:`, `observes:`, notes); `engine/season/rosters.yaml` (`graded_tasks` loses `thread_read`; `inquiry_modules.findings."thread.read"`; `knowledge_kinds.predicates`; the Event-kind roster `thread.read`); `references/module_contracts.yaml` (`threadwork.read`); NEW `modules/threadwork/reading.py`; `engine/season/seam/wrappers/threadwork.py` (the provider, the
+  - FALSIFIER and CONTROL: stage 2's: "a read that leaves `Person.coherence` unmoved at Failure". Control: B35.10 step 9; non-thread tallies equal.
+  - GATE: `python -m pytest engine/season/tests/test_vm_phy_d_thread_read.py engine/season/tests/test_threadwork_loop.py engine/season/tests/test_told_retain.py -q` → pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`) (`check_inquiry_modules`); the realm hash (`HASH R
+  - COST and TIER: small build (home "size M"); `sonnet` producer with "one `opus` read of WR's gate" (stage 2's tier).
+
+### B35.18 — the crossing is drawn, and a breach is witnessed · CP-T07-08 (AM-E-08; `09_WR_B…` edit 2's last paragraph) · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:387` ("amended: the crossing is drawn"); carry-forward `E1.md` "### CP-T07-08" (home `:286-302`); `E4.md` "CP-T07-08 — NARROW · AM-E-08" (= `E5.md` Block C10); `E5.md` row "CP-T07-08 NARROW (AM-E-08), threshold form · SUPERSEDED · A-24 standing rule (crossing decides nothing; a draw does)"; `09_WR_B…` edit 2 "The crossing (CP-T07-08, B10-15's)"; `IS-B3-WR-01` change 3 ("as `09_WR_B…` edit 2's last paragr
+  - ADVANCES: WR standalone S5 (an ending reached by a drawn outcome: the breach).
+  - WHERE: `engine/season/seam/wrappers/threadwork.py` (the draw and the Event); `modules/threadwork/params.py` (`crossing_step`); `engine/engine_params/threadwork_params.json` (re-derived); `engine/season/rosters.yaml` (the Event kind); `engine/season/tests/test_threadwork_loop.py`.
+  - FALSIFIER and CONTROL: the sources': "a consequential outcome (… the breach) that is the same for every draw at a given state". Control: a practitioner inside the band: no draw, no Event.
+  - GATE: `python -m pytest engine/season/tests/test_threadwork_loop.py -q` → pass; `python tools/export_engine_params.py --check` → exit 0; `python tools/ci_sim_fabrication_check.py` → exit 0.
+  - COST and TIER: small build (home "size M"); `sonnet`, `high`; critic `opus` ("`opus` critic on … -08").
+
+### B35.19 — `ward` routes a working into a contest · CP-T07-11 (AM-E-11) · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:388`; carry-forward `E1.md` "### CP-T07-11" (home `:346-357`); `E5.md` Block C41 (AM-E-11: "YES — T07 states the thinness; the plan orders it last and needs CP-T07-03. 4 TS>=30 persons"); card order (last).
+  - ADVANCES: R-05 (`ward` built out).
+  - WHERE: `engine/season/verb_table.yaml` (NEW row `ward`; `release`'s `domain:`); `engine/season/rosters.yaml` (`tenure_kinds` `ward`; its cells); `engine/season/seam/wrappers/threadwork.py` (the branch); `modules/threadwork/working.py` (`opposed_by`); `engine/season/tests/test_thread_shapes.py`.
+  - FALSIFIER and CONTROL: a planted `lock` on a warded Site that rolls solo, or one on its unwarded twin that rolls opposed; a ward still standing after one season (the two tests' arms; written out by R2d, CHK_K9 #15). Control: "No ward.": a world with no `ward` act, whose `lock` rolls solo as before this item.
+  - GATE: `python -m pytest engine/season/tests/test_thread_shapes.py tests/valoria/test_threadwork_mending_parity.py -q` → pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`) (the `release` domain).
+  - COST and TIER: small build (home "size M"); `sonnet`, `high`.
+
+### B35.20 — the practitioner's resilience reaches the season · WR-01 · BUILD · HASH EQUAL (gain 0)
+  - SOURCE: the intake `:389` (WR-01, "B35 after IS-B3-WR-01"; settled: "three lanes and IS-B3-WR-01 carry it (after `09_WR_B…` edits 1-2)"); carry-forward `E1.md` "### WR-01" (`workplans/valoria_master_workplan_v11_part4.md:723-735`), `E2.md` "BLOCK WR-01"; placed after the card (`UNDECIDED` (8)); M2 (Will fills the slot); A-112 (no `faculty` addend).
+  - ADVANCES: none of the nine; R-14's reach (the practitioner's resilience resists a working's cost).
+  - WHERE: `engine/season/seam/wrappers/threadwork.py` (the `Practitioner` builder); `engine/season/rosters.yaml` (`tables.capability_uses`, the `thread` site's row); `references/descriptor_registry.yaml` / `engine/engine_params/descriptors.json` if exported (re-derived); `engine/season/tests/test_threadwork_loop.py`.
+  - FALSIFIER and CONTROL: as the tests. Control: gain 0 equals the unplugged costs.
+  - GATE: `python -m pytest engine/season/tests/test_threadwork_loop.py tests/valoria/test_threadwork_resilience.py -q` → "0 failed"; the realm hash (`HASH READING`) at seed 0, one season → equal to B35.19's (gain 0).
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B35.21 — healing the Calamity has no act until a source exists · G-21 · POINTER · —
+  - SOURCE: the intake `:392` (G-21, "with WR-01 (U3 B35) · TL axis J stays out until a source exists"); carry-forward `E4.md` "### G-21" (v11 `_part11.md:42`: "OWNED: H-236, H-85, IN-06, WR-01. No new design; TL axis J stays out of CL-THRUST until H-236 has a source").
+
+### B35.22 — the Warden's season is a row of the scenario registry · `IS-B3-WR-02` with `09_WR_B…` edit 4 · BUILD · HASH EQUAL
+  - SOURCE: `IS_B3_FA_SE_WR_GO_part2.md` "Item: IS-B3-WR-02"; `09_WR_B…` "Edit 4 · the Warden's season" (the case's table); its "Cost class" ("Edit 4: design-first on B10-15's rows before it can be played": the rows land in B35.11 to B35.19, so the case is built after them, D-18's purpose met by order).
+  - ADVANCES: WR standalone S2, S4, S5 (`IS-B3` §5.1).
+  - WHERE: `engine/season/harness/scenarios.py` (`warden_world`, `warden_ending`, the `warden` row); `engine/season/harness/exercises.py` (the overlay case); `engine/season/tests/test_scenarios_runner.py` (created by V12 B11.05, `valoria_master_workplan_v12_part16.md`; no `test_scenarios.py` exists or is created by any part; R2d, CHK_K9 #3).
+  - FALSIFIER and CONTROL: "An ending reached with every draw pinned to Success (`--pin-rolls Success`, `23_STORY_D`) at every seed is an ending the build decides, not the draws. Control: the unwatched run twice at one seed, one hash." `--pin-rolls` is B36's (`23_STORY_D`): the arm is read at B36's close and named there, moved by §5.8; here the control alone.
+  - GATE: "`python -m engine.season.harness.play_surface --scenario warden --seed 0 --seasons 8` prints at least one occasioned thread row in the first season and an `ENDING` line or the season count", read at `--seasons 2` (A-114); `python -m pytest engine/season/tests/test_scenarios_runner.py -q` → pass; the realm hash (`HASH READING`) at seed 0, one season → equal to the parent commit's reading taken in the same run (`reading
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B35.23 — a played working is a suspended scene: go on, or stop · `IS-B3-WR-03` · BUILD · HASH EQUAL
+  - SOURCE: `IS_B3_FA_SE_WR_GO_part2.md` "Item: IS-B3-WR-03"; `09_WR_B…` edit 4 ("continue … or stop"), its NERS line ("pausing where a played fight does"); `01_CORE_one_scene_contract.md` edits 2, 3, 4 (B34); `11_GO_player_surface_contract_B.md` §6 (B34).
+  - ADVANCES: WR standalone S3; the one scene contract.
+  - WHERE: `modules/threadwork/working.py` (`WORKING_CHOICES`, `WorkingTurnView`, `trace`); `engine/season/seam/wrappers/threadwork.py` (the decider loop); `tools/export_engine_params.py`; `engine/engine_params/threadwork_params.json` (re-derived); `engine/season/tests/test_scene_contract.py` (B34's file).
+  - FALSIFIER and CONTROL: as the tests; control: the echo decider.
+  - GATE: "`python -m engine.season.harness.scene threadwork.work --fixture warden --seed 0`, with and without a decider" → both print; `python -m pytest engine/season/tests/test_scene_contract.py -q` → pass; `python tools/export_engine_params.py --check` → exit 0; the realm hash (`HASH READING`) at seed 0, one season → equal to the parent commit's reading taken in the same run (`reading @<parent sha>`, §2.1 (f)).
+  - COST and TIER: small build; `sonnet`, `high`; review GO ("WR (GO review)").
+
+### B35.24 — a knot's strain is a reading; a rupture is the owner's `release` · `08_FI_08` §4 · BUILD · HASH EQUAL (no `knot` producer)
+  - SOURCE: `proposals/08_FI_08_knots-season-form.md` §4, "Gate" §4; B35.02's design (the kinds, the threshold); rulings A-28, R7, R-34.
+  - ADVANCES: R-07 (a bond read differently by each party).
+  - WHERE: `engine/season/queries/person_q.py` (`knot_strain`); `engine/season/rosters.yaml` (NEW `knot_strain_kinds`); `engine/season/data/fixtures.py` (the threshold); `engine/season/queries/world_q.py` (the question, on `standing_crossed`'s shape); NEW `engine/season/tests/test_knot_strain.py` `[ASSUMPTION: file name]`.
+  - FALSIFIER and CONTROL: the test's other arm. Control: the realm hash at seeds 0, 1, 2, one season, equal to the parent commit's readings at those seeds, taken in the same run (`reading @<parent sha>`, §2.1 (f)) (no `knot` has a producer, `08_FI_08` "What this changes").
+  - GATE: `python -m pytest engine/season/tests/test_knot_strain.py engine/season/tests/test_knot_witness.py -q` → pass; the realm hash at seeds 0, 1, 2, one season, equal to the parent commit's readings at those seeds, taken in the same run (`reading @<parent sha>`, §2.1 (f)).
+  - COST and TIER: small build ("§4: design-first, then small build"); `sonnet`, `high`.
+
+### B35.25 — at zero coherence a person cannot be understood · `U5d_WR_zero_coherence_unknowable` with `IS-B3-WR-04` · BUILD · HASH EQUAL (curve `()`)
+  - SOURCE: `proposals/U5d_WR_zero_coherence_unknowable.md` "The resolution, decided as a shape", "Exact edits, by owner, in order" 1 to 3, "Gate", "Falsifier"; `IS_B3_FA_SE_WR_GO_part2.md` "Item: IS-B3-WR-04" (the gate artifact; "No tolerance is needed"); rulings A-43 (quoted in the source), A-34, AX-2; closes the D-58 question, F-WR-18's other half.
+  - ADVANCES: R-07, R-08 (`IS-B3-WR-04` "Advances").
+  - WHERE: `engine/season/data/fixtures.py` (`legibility_curve`); `engine/season/queries/person_q.py` (`legibility`; `regard`'s `deed_term`; `said_of`'s deposit confidence); the believed-odds reader of `10_DICE_believed_odds_have_a_prior` (its file at B05's close, by symbol); the reason-trail reader of `account` (B34, by symbol); NEW `engine/season/tests/test_unknowable.py`.
+  - FALSIFIER and CONTROL: the source's: "Any tenure of his closing because of coherence; his own chooser changing; a second witness with no claim of his coherence reading him as unknowable". "A hash control: with `legibility_curve` at `()` every world's hash is equal."
+  - GATE: "`python -m pytest engine/season/tests/test_unknowable.py -q`" → pass; the realm hash (`HASH READING`) at seeds 0 to 2, one season → equal to B35.24's (curve `()`).
+  - COST and TIER: edit and small build ("Design-first; small build once `Person.coherence` is written"; the shape is decided and `IS-B3-WR-04` names the artifact); `sonnet`, `high`.
+
+### B35.26 — each territory's Thread ground, its drawn motion, the operation on it, perceived by a draw · `12_ARCS_substrate_as_ground` · BUILD · HASH MOVER(encoding and behaviour)
+  - SOURCE: `proposals/12_ARCS_substrate_as_ground.md` "The resolution (A-40: ground; A-54: the four-band ladder)" items 1 to 4, "Gate", "Falsifier", "Lands it and tier"; `IS-B3-WR-01` change 4 (item 3's write is the host's); B35.01's design; U1 §3 amendment 7 (`observe_thread_ground`); rulings A-11, A-40, A-43, A-54; C3-C14, C3-L14, C3-R1.
+  - ADVANCES: WR integrated (the survival contest, ARC-48); R-05 (the operation row built out, `IS-A-08`).
+  - WHERE: `engine/season/rosters.yaml` (`site_kinds` `thread_ground`; `band_floors`; `wear_per_season`'s note; `capability_use_sites` `observe_thread_ground`, `tables.capability_uses` its row); `engine/season/verb_table.yaml` (`restore`'s Thread-ground cell; NEW the operation row); `engine/season/boot/realm.py` (one ground per territory); `engine/season/loop/matter.py` (the ground's drawn motion, on B12a's draw); `engine/season
+  - FALSIFIER and CONTROL: "If the Failure share does not rise after a crossing, the floor does not bite and the loop is decoration. If the ground's condition never crosses a band in eight seasons under any arm, the wear and the operation's cost are too small to be a contest and the row is dead weight" (read at two seasons in the tests; eight in the source; A-114). Control: "the arm where a practitioner operates" against "the ba
+  - GATE: `python -m pytest engine/season/tests/test_thread_ground.py -q` → pass; "ARC-48 on the realm, seeds 0, 1, 2, eight seasons: the ground's condition falls faster in the arm where a practitioner operates than in the baseline arm" → read at two seasons (`aperture 2 --seeds 0 1 2` with the arm planted in the test world; eight in the source; A-114); "NPC-075: Orm's `restore` raises one ground while the drawn motion lowers it
+  - COST and TIER: small build and data; `sonnet`, `high` ("a WR `valoria-author` session on `sonnet` (`high`) after a design read on `opus` (with `ners`)").
+
+### B35.27 — the wound at Askeheim is T15's Thread ground · `IS-B3-WR-05` · BUILD · HASH MOVER(behaviour)
+  - SOURCE: `IS_B3_FA_SE_WR_GO_part2.md` "Item: IS-B3-WR-05"; rulings A-40 ("one site per territory; no new entity kind").
+  - ADVANCES: WR clocks; "closes the content mark on `09_WR_world_motion.md` as far as the rulings reach".
+  - WHERE: `systems/settlements/valoria_geography_v30.yaml` (T15's `wound.kind`; the file `data/files.py` names); `engine/season/boot/realm.py::build_realm`; `engine/season/tests/test_thread_ground.py`.
+  - FALSIFIER and CONTROL: `build_realm(0)` holding two Thread-ground Sites on `terr_T15` (B35.26's and B12a's wound, not re-pointed) or none (`test_t15_holds_exactly_one_thread_ground_site` red; written out by R2d, CHK_K9 #15). Control: `wound=False` builds the realm without the Site.
+  - GATE: "Band crossings ordered by distance from T15 (the reading `audits/09_WR_audit.md` §8 step 5 names for the wound; `engine/season/tests/test_in35_lattice_coupling.py` is its covering file), re-read after the re-point" → `python -m pytest engine/season/tests/test_in35_lattice_coupling.py engine/season/tests/test_thread_ground.py -q` → pass.
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B35.30 — `knot`'s formation and effect, designed · `H2_DECISIONS.md` HD-25; `08_FI_08` §1, §4 · DESIGN-FIRST · HASH EQUAL
+  - SOURCE: `H2_DECISIONS.md` HD-25 ("a DESIGN-FIRST item in B35 before B35.28": ladder step 4, E-14 and D-18, the design-first follow-up B35 already opens with in B35.01 and B35.02; written by lane H3, part 2 §11 C-18); `master/instructions/IS_A_NINE.md` §6 (R-05's verb map: "B35 | `knot` (after the split) | `08_FI_08_knots-season-form` §1, §4"; "What holds it" (3) and (4): "a residue at a batch close is a failed gate of that b
+  - ADVANCES: none by itself; B35.28's build, and through it R-05's `knot` conjunct (`built out n of n` at B35's close instead of `n−1 of n`, Readings (1)).
+  - WHERE: NEW the design file; no code.
+  - FALSIFIER and CONTROL: a statement with no falsifier or no source mark; a use-site decided here whose reader belongs to another lane's batch (§4: "T07's and SC's"); a band that writes nothing (A-81). Control: on the parent, `resolvable_verbs()` omits `knot`.
+  - GATE: `test -f proposals/2026-11-12-subsystem-audit-suite/proposals/08_FI_08_knot_effect_design.md` → exit 0; the item's own diff (`git show --stat` of its `Item: B35.30` commit; before the commit, `git diff --stat` of the producer's worktree against the working branch's tip) → exactly the design file; `git diff --name-only <commit>^ <commit> -- engine modules tools` → empty (D-18). That (1) to (5) are stated, each with a fa
+  - COST and TIER: design; `opus`, `high`; critic `ners` on `opus` (D-18).
+
+### B35.28 — `knot` gets an effect · `IS_A_NINE.md` §6 row B35 · HELD (B35.30 merged) · —
+  - SOURCE: `master/instructions/IS_A_NINE.md` §6 (R-05's table: "B35 | `knot` (after the split) | `08_FI_08_knots-season-form` §1, §4"; "What holds it … (3) `knot` waits on the Thread lane's rows (B10-15 in v11; stage 5)"); `IS-A-08` (the `BUILT OUT` rule); `14_VERBS_SOCIAL2_D_tie.md` edit 1 (the `knot` row lands declined, "owned by the Thread lane"; its falsifier "A `knot` must never form while its row is declined"); `08_FI_08
+  - WHERE (when released): `engine/season/verb_table.yaml` (`knot`); the effect's module by the release's design.
+  - GATE (when released): `python -m engine.season.harness.aperture 2 --seeds 0 1 2` → `knot` built out.
+
+### B35.29 — R-05 re-taken at B35 · `IS_A_NINE_part2.md` §12.2 row B35; `IS-A-08` · READING · —
+
+### B35.99 — re-pin and close readings · part 4 E-1 · BUILD · HASH MOVER (the re-pin)
+  - SOURCE: `V12_STRUCTURE_part4.md` E-1, E-2; `V12_STRUCTURE_part2.md` §5.9, §5.12; `IS-A-12`.
+  - ADVANCES: the close's record (R-05 re-take; R-07, R-08, R-09 re-read).
+  - WHERE: `engine/season/tests/_realm_goldens.py`; the corpus pin files the readings name; `engine/season/requirements.yaml` (`reading:` records only).
+  - FALSIFIER and CONTROL: a non-thread verb's `corpus_run --seasons 2` [v12: two seasons a case, D-17; the case's own span, to `MAX_SEASONS`, is B99's] tally that moved (the control: only thread rows and the ground move); a pin moved by one item only that was left for here (it belongs in that item's commit, E-1).
+  - GATE: the BATCH GATE, read once.
+  - COST and TIER: reading and re-pin; `sonnet`, `high`; the readings read by `opus` at the terminal critique.

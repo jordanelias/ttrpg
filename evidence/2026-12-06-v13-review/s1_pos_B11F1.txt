@@ -1,0 +1,8 @@
+v12_part29_cont.md:205:| B11F1.01 | the Church's buildings: three kinds, an owner table, one owner of ownership, a `site:` key | CR-106 (a)–(d) | BUILD | EQUAL | Batch B12c |
+v12_part29_cont.md:206:| B11F1.02 | the Church's buildings placed in every settlement's venues | CR-106 CONTENT | CONTENT | MOVER(behaviour) | B11F1.01 |
+v12_part29_cont.md:207:| B11F1.03 | several cohorts a settlement: `label`, `heritage`, `conviction`, and the summed ceiling | CR-107 (the loader) | BUILD | EQUAL | Batch B12c |
+v12_part29_cont.md:208:| B11F1.04 | the cohort rows | CR-107 CONTENT | CONTENT | MOVER(behaviour) | B11F1.03 |
+v12_part29_cont.md:209:| B11F1.05 | the Schoenland heritage engages Altonia | CR-107 (v11 part 16 head item 4) | BUILD | MOVER(behaviour) | B11F1.04 |
+v12_part29_cont.md:210:| B11F1.06 | territory caps on developments and their sizes: the design | part 16 §3.4 | DESIGN-FIRST | EQUAL | Batch B12c |
+v12_part29_cont.md:211:| B11F1.07 | a cohort's faction commitment | CR-107b | HELD (a reader audit of `occupies`, `mustered`, `standing_at`, `raisable_by`, `acquaintance_pairs`, `opinion_referents`, `footprint`, `density`, and the re-pin of `test_in36_foreign.py`) | — | — |
+v12_part29_cont.md:212:| B11F1.99 | re-pin and close readings | `V12_STRUCTURE_part4.md` E-1 | BUILD | MOVER (the re-pin) | B11F1.01 to B11F1.06 |

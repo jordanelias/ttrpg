@@ -1,0 +1,419 @@
+===== valoria_master_workplan_v12_part37.md
+63 B23.19 | the spine's situations and the realm as scenario rows (was `B21.76`) | BUILD | Batch B21 (B21.74); Batch B11 (`STOPS IF`)
+64 B23.01 | the entry draw's levels and band map, decided first | DESIGN-FIRST | Batch B22
+65 B23.02 | the seats anchored on a seized place close by a revocation in data; one tail carries them | BUILD | Batch B21, Batch B21b
+66 B23.03 | the class `Occupied` | POINTER | Batch B22 (B22.30)
+67 B23.04 | `seize_place`: a seat takes the place it occupies, and its seats close | BUILD | B23.02, B23.03
+68 B23.05 | leave is not occupation; an unopposed entry is read by one draw, shipped off | BUILD | B23.02
+69 B23.06 | the holder dislikes the entry: one deed cell per axis | CONTENT | B23.05
+70 B23.07 | the entry draw is switched on | BUILD (HELD if B23.01 is unmerged) | B23.01, B23.06
+71 B23.08 | the land a seat may take is the land it occupies by aggression | BUILD | B23.04, B23.05
+72 B23.09 | which end state passes the land; the order of the `Won` fold; one end state per battle | BUILD | B23.04
+73 B23.10 | who defends reads leave; the covenant arm and the seized-town `raze` gates | BUILD | B23.05, B23.04
+74 B23.11 | the field's rulings placed on their lines | POINTER | B23.09
+75 B23.12 | the acts that give a march its occasion | BUILD | B23.02; Batch B21b @fa040e476 (B21b.13)
+76 B23.13 | `marshal` forms on a front | BUILD | Batch B22
+77 B23.14 | `surrender` forms on a besieged place and is drawn; it leaves `contest_owed` | BUILD | B23.13; Batch B21 (`_provisional_term`)
+78 B23.15 | the two war seats' acts leave the withheld list | POINTER | Batch B22 (B22.34)
+79 B23.16 | a treaty binds its signer; a successor re-seals | BUILD | Batch B21b @fa040e476 (B21b.14)
+80 B23.17 | `give` of a place a person holds forms | BUILD | B23.02
+81 B23.18 | the loser's grudge names the victor | BUILD | B23.09
+82 B23.R1 | the integrated reading of the mass battle, after B23 | READING | B23.18
+83 B23.99 | re-pin and close readings | BUILD | B23.19, B23.01 to B23.18
+===== valoria_master_workplan_v12_part37_cont.md
+55 B30.01 | the squad's row rule, grid and exchange cap, decided first | DESIGN-FIRST | Batch B20
+56 B30.02 | one function hands a module a nested entry, under the one depth cap | BUILD | Batch B16 (`combat.round`)
+57 B30.03 | an officers' duel is called by the field at a window | BUILD | B30.02; Batch B20, Batch B19 (`officer`)
+58 B30.10 | a unit whose officer is felled or yields makes a stand draw (Patched: P-02) | BUILD | B30.03; Batch B19 (B19.54, B19.61)
+59 B30.04 | the squad's sheet and its closed sets as data; its typed input | BUILD | B30.01
+60 B30.05 | the squad as a registered entry, and the scale rule that routes to it | BUILD | B30.03, B30.04
+61 B30.06 | the squad plays alone | BUILD | B30.05; Batch B22 (`field_scene.py`)
+62 B30.07 | a grid attack is the same round | BUILD | B30.06; Batch B16 (`IS-PC-01`'s `duel_scene`)
+63 B30.08 | the bridge: a squad of real duels against the contact draw on the same scene | BUILD (probe) | B30.06; Batch B19 (MBA-04)
+64 B30.09 | the nested round and the hearing carry the one opposition rate | BUILD | B30.03; Batch B24 (`proceeding.py`)
+65 B30.99 | re-pin and close readings | BUILD | B30.01 to B30.10
+===== valoria_master_workplan_v12_part38.md
+70 B33.01 | a seat may say what it pays its sworn men, by grade | BUILD | Batch B32 (`BYZ_A`'s `dignity` rows; `SYN_A`'s `upkeep` refusal)
+71 B33.02 | what a sworn man is owed, read per person | BUILD | B33.01
+72 B33.03 | the bill, read when read | BUILD | B33.02; Batch B12c
+73 B33.04 | a tax rendered is not a tax taken: `requisition`'s terms and bands | BUILD | B33.03; Batch B12c (B12c.13)
+74 B33.05 | a stage that names a body or a seat is a hand | BUILD | Batch B21, Batch B32
+75 B33.06 | the clerk is asked; an unentered stage reads as returned | BUILD | B33.05
+76 B33.07 | `carry` at a hand, drawn | BUILD | B33.06; Batch B28
+77 B33.08 | the King's and two dukes' papers pass their clerks | BUILD | B33.07
+78 B33.09 | the centre beyond the map: a place and a person | CONTENT | B33.08
+79 B33.10 | the court's seat and the Doux's; the empire may recall its officers | BUILD | B33.09
+80 B33.11 | distance at a hand: the Doux's term and the trade gate's keeper | BUILD | B33.10
+81 B33.12 | an order defied scars a holder of `altonian_civics` | CONTENT | B33.10
+82 B33.13 | the tutoring demand is a covenant held at the hand | POINTER | B33.11; Batch B21b (CP-T09-03)
+83 B33.14 | distance across a border; the root of a place | BUILD | B33.10; Batch B12c (B12c.12)
+84 B33.15 | a roll through a seat reads distance from where the actor stands | BUILD | B33.14
+85 B33.16 | news of a change of office stops at the border | BUILD | B33.14; Batch B24 (B11's CR-29 map)
+86 B33.17 | the court wants quiet; reabsorption is an ending | CONTENT | B33.10
+87 B33.18 | two hearings: `audit` and `quo_warranto` | BUILD | Batch B27, Batch B32
+88 B33.19 | the audit's occasion, and the seats an audit follows | BUILD | B33.18
+89 B33.20 | a held grant pleads its age; a granted seat carries its term | BUILD | B33.18
+90 B33.21 | Hafenmark passes by inheritance, through a title vacant at build | BUILD | Batch B32 (`BYZ_A`'s vacant-row edit)
+91 B33.22 | standing passes down the seat: the chain reading | BUILD | B33.21; Batch B32 (`SYN_B` §1)
+92 B33.23 | consecration: a hearing that mints a certificate | BUILD | Batch B32 (`SYN_B` §3, §4; CR-36's site through B21c)
+93 B33.24 | the Church keeps its liberties: a goal row, shipped off | CONTENT | —
+94 B33.25 | a ban or a detention opened is an Event of its own | BUILD | Batch B27
+95 B33.26 | the Church's two sentences grade by band | BUILD | B33.25
+96 B33.27 | a man who complied shuns: the decline | BUILD | Batch B28, Batch B32
+97 B33.28 | penance weighs in a pardon | BUILD | B33.25
+98 B33.29 | the strife instrument counts the Church's sentences | BUILD | B33.25
+99 B33.30 | the standing levy, the `tax` edict | HELD (trigger: B12c.34 merged, its gate met; A-116 | B12c.34
+100 B33.31 | three sees, built vacant | BUILD | Batch B32
+101 B33.32 | the tithe named in the Cardinal's goal; an exempt house offered, off | CONTENT | B33.31
+102 B33.33 | what the one asked owes: `owed_to` | BUILD | Batch B32
+103 B33.34 | `obligation` as levels; three fixtures at control; member 12 widened; the host's operands | BUILD | B33.33; Batch B05
+104 B33.35 | the `debt` kind, its operands and the distraint's one check | BUILD | Batch B32
+105 B33.36 | `covenant` mints a bond | BUILD | B33.35
+106 B33.37 | a payment to the bond's place counts toward it | BUILD | B33.36
+107 B33.38 | a suit for debt; the loan's terms at control | BUILD | B33.37; Batch B27
+108 B33.39 | a seat on a building | BUILD | Batch B32
+109 B33.40 | the Guilds' house, their list and a commune council | CONTENT | B33.39
+110 B33.41 | the secret bench and the enrolment ballot | BUILD | B33.40
+111 B33.42 | a staple is a proof on an `exchange`; a market's standard | BUILD | B33.41; Batch B12c (B12c.14)
+112 B33.43 | Schoenland's seats | CONTENT (lane D4: the place is `terr_T16`, in the  | B33.42, B33.40; Batch B32 (B32.11)
+113 B33.44 | The Counting-House | POINTER (to B40) | —
+114 B33.45 | excused: whoever shuns a man, or was wronged by him, owes him nothing in the odds | BUILD | B33.34, B33.27; B21d (CR-88, `STOPS IF`)
+115 B33.46 | the suit's forum stated; a hand of another faction | BUILD | B33.38, B33.11
+116 B33.47 | a publication is not a command: `issue` asks the form's basis | BUILD | B33.46; Batch B21, Batch B32
+117 B33.48 | rival certificates | POINTER (to B32.10 and B33.23's Arm C; lane D4) | —
+118 B33.49 | a grant against a levy: the levied side's levels | BUILD (lane D4) | B33.04, B33.48; Batch B32, Batch B12c
+119 B33.50 | deeds done at a place: `deed_doers` narrowed `under:` a rung | BUILD (lane D4) | B33.49
+120 B33.51 | a proceeding's standing, legitimacy and strife: bounded, read where they are read, and strife eased only by wh | BUILD | B33.50; Batch B24p, Batch B27 (B27.28)
+121 B33.99 | re-pin and close readings | BUILD | B33.01 to B33.51
+===== valoria_master_workplan_v12_part39.md
+65 B36.01 | the story bar's forcing arms and the edge null | BUILD | Batch B02, Batch B12c
+66 B36.02 | the strand shape line and the routes taken | BUILD | B36.01
+67 B36.03 | the chronicle prints why an act was taken | BUILD | B36.01
+68 B36.04 | closes by act and by clock | BUILD | B36.01, B36.02
+69 B36.05 | open situations, the wear rule, idleness, the flat control | BUILD | B36.04
+70 B36.06 | the chronicle says what each act was about, starts from a close, and can be focalized | BUILD | B36.04, B36.03; Batch B34, Batch B03
+71 B36.07 | the case thread | BUILD | B36.06; Batch B27
+72 B36.08 | the focalized journal | BUILD | B36.06; Batch B34
+73 B36.09 | CALENDAR fires what is due, not only what is due today | BUILD | Batch B02
+74 B36.10 | `thread_read` is aimed at a place | BUILD | Batch B12c, Batch B35
+75 B36.11 | the turn: who closed what another opened | BUILD | B36.04, B36.05
+76 B36.12 | a cut arm and the noise floor; CALENDAR kept and marked unproven | BUILD | B36.11, B36.10
+77 B36.13 | the overlaps block, its arms and its tests | BUILD | B36.12
+78 B36.14 | the story count: shapes, the first table, the plants | BUILD | B36.13; Batch B09
+79 B36.15 | the story count's switches and the seat reading | BUILD | B36.14; Batch B12c
+80 B36.16 | the arc reader gets an entry | BUILD | B36.04, B36.01
+81 B36.17 | `foreign_kinds` is printed where `unrowed_acts` is | BUILD | Batch B02
+82 B36.R1 | the story bar's readings at the close | READING | B36.15
+83 B36.99 | re-pin and close readings | BUILD | B36.01 to B36.R1
+===== valoria_master_workplan_v12_part39_cont.md
+67 B31.01 | the drill step's design | DESIGN-FIRST | Batch B19
+68 B31.02 | the weapon in hand, two order triggers, the switch's tick | BUILD | Batch B19, Batch B20
+69 B31.03 | what a unit carries costs it stamina and speed | BUILD | B31.02; Batch B18
+70 B31.04 | pace on the troop row; the envelop pace on the order | BUILD | B31.03
+71 B31.05 | ground slows horse: the terrain pace column, at control | BUILD | B31.04
+72 B31.06 | the fatigue rows; the fast-move term at 0 | BUILD | B31.03
+73 B31.07 | a field may be entered tired; who writes the share | BUILD | B31.06; Batch B22
+74 B31.08 | changing formation out of contact, for a price | BUILD | B31.02
+75 B31.09 | the stamina a unit ended with is recorded on its row | BUILD | B31.07; Batch B22
+76 B31.10 | veterancy and upkeep as columns; read where a unit is built | BUILD | B31.06; Batch B22
+77 B31.13 | an unfed side starts one morale lower | BUILD | B31.07
+78 B31.11 | a unit that stood may learn: the veterancy draw | BUILD | B31.10
+79 B31.12 | recruits dilute experience | BUILD | B31.10
+80 B31.14 | the unmustered body is a troop row; no stat lent by the side | BUILD | B31.10
+81 B31.15 | a unit's readout | BUILD | B31.14, B31.03, B31.04
+82 B31.16 | — (pointer: `IS-PC-P2`, `03_PC_loadout_and_carry` items 4 and 6 are B31.02 and B31.03) | POINTER | B31.03
+83 B31.17 | flip: ground slows horse | BUILD | B31.05, B31.15
+84 B31.18 | flip: moving fast tires | BUILD | B31.17
+85 B31.19 | flip: a hard march, a second field and a short ration tire a side | BUILD | B31.18
+86 B31.20 | the other 25 matchup rows, stated, checked against history and banded to the derived rows | CONTENT | B31.19; Batch B19
+87 B31.99 | re-pin and close readings | BUILD | B31.01 to B31.20
+===== valoria_master_workplan_v12_part40.md
+100 B38.51 | the `riot` row's design | DESIGN-FIRST | Batch B36 (lands at the batch's open, before B38.01)
+101 B38.52 | the goal rows' `axis:` values, drafted and landed | CONTENT | Batch B36 (lands at the batch's open)
+102 B38.01 | one owner says which affiliations a person holds, at the control reading | BUILD | Batch B10 (B10.07, `16_PESSIMIST_CHAR_A`), Batch B00
+103 B38.02 | the story bar's G5 class reads across a fault line | BUILD | B38.01; Batch B36
+104 B38.03 | a person holds what he stands for | BUILD | B38.01, B38.02; Batch B11F2, Batch B11
+105 B38.04 | at build, everyone under a held seat knows who holds it; `believed_holder` | BUILD | B38.03; Batch B21, Batch B23
+106 B38.05 | a change of holder reaches the Event's recipients as a `held_by` claim | BUILD | B38.04; Batch B11
+107 B38.06 | a seat's believed holder enters the stance term, at a gain shipped 0 | BUILD | B38.04, B38.05; Batch B10
+108 B38.07 | a due that lapses unmet lowers regard for the believed holder, at a valence shipped 0 | BUILD | B38.04
+109 B38.08 | what a petition has been through, and what it complains of now | BUILD | B38.07; Batch B27, Batch B28
+110 B38.09 | being kept waiting lowers regard, at a valence shipped 0 | BUILD | B38.07, B38.08; Batch B28, Batch B10
+111 B38.10 | a lapsed paper and a broken promise to receive him are dues unmet too | BUILD | B38.07, B38.08, B38.09
+112 B38.11 | a turned-away paper gains levels by a draw; a declined paper carries its stage | BUILD | B38.08; Batch B05, Batch B24, Batch B28
+113 B38.12 | the chronicle and the census read the closed door | BUILD | B38.08; Batch B36, Batch B28
+114 B38.13 | the door made live: the measurement, then the two flips | BUILD | B38.09, B38.11, B38.12
+115 B38.14 | a faction's row may declare its creed's poles; the conviction term reads them | BUILD | B38.03
+116 B38.15 | a stamped question remembers its ground, and the chronicle prints it | BUILD | B38.14; Batch B09, Batch B36, Batch B11F2
+117 B38.16 | the chronicle says why a conviction moved | BUILD | B38.15; Batch B10, Batch B12c
+118 B38.17 | creed bodies: who stands for exactly what | BUILD | B38.03
+119 B38.18 | the story bar prints the creed bodies, their moves and who believes whom | BUILD | B38.17, B38.12; Batch B11F2
+120 B38.19 | five opinion axes join the roster; an opinion is not a vow | BUILD | B38.03
+121 B38.20 | the cast's stands on the opinion axes; twelve faith cells re-authored | CONTENT | B38.19, B38.03
+122 B38.21 | accord, and a creed body's fringe | BUILD | B38.17, B38.18, B38.20
+123 B38.22 | the credit factor may read accord, shipped at the sign | BUILD | B38.21; Batch B11F2
+124 B38.23 | the pull of one's own, at a shift shipped 0 | BUILD | B38.22; Batch B09, Batch B10
+125 B38.24 | the houses' regime cores and the links between opinions | BUILD | B38.17, B38.18, B38.19, B38.20, B38.21
+126 B38.25 | the factions' creeds, signed on the cores | CONTENT | B38.14, B38.19, B38.24
+===== valoria_master_workplan_v12_part41.md
+64 B38.53 | a member who thinks ill of his own side finds its creed among his occasions | BUILD | B38.14, B38.15, B38.25
+65 B38.54 | leaving a creed or a head seat is a move of the era (A-46, narrow) | POINTER (`B12a.05`) | Batch B12c
+66 B38.55 | the sway draw at RESOLVE, dial at zero | BUILD | B38.53; B38.19, B38.20, B38.23, B38.24, B38.25
+67 B38.56 | cohorts may take their holder's regime core at build, switch off | BUILD | B38.55
+68 B38.57 | the era: who rules and whether the realm is troubled; the turn rule | BUILD | —
+69 B38.58 | what a person believes the era to be | BUILD | B38.57; B38.04, B38.05
+70 B38.59 | the era's named conditions, each read as its emitter exists; A-103's row; a ruler's conversion is a rule turn | BUILD | B38.57; B38.17
+71 B38.60 | a strand concludes on its closing move's drawn degree | BUILD | B38.59; Batch B07, Batch B12c
+72 B38.61 | a vacant head seat is a mandatory question for those who may claim it, switch off | BUILD | B38.57; Batch B10, Batch B21
+73 B38.62 | a strand is about its subject and its recent moves, switch at `all` | BUILD | B38.60
+74 B38.63 | the bounded link rule is flipped on | BUILD | B38.62
+75 B38.64 | a strand's state: open, concluded, dormant, revived | BUILD | B38.63
+76 B38.65 | how far below the bar a failure fell | BUILD | Batch B05
+77 B38.66 | a staked row pays its stake by degree; the stakes roster | BUILD | B38.65
+78 B38.67 | a contested outcome is witnessed as done to its counterparty | BUILD | B38.66; Batch B11
+79 B38.68 | the attempts reader and the chronicle's six words | BUILD | B38.67
+80 B38.69 | the estimate window and the renewed tie in `dues_unmet` | POINTER (B38.07) | —
+81 B38.70 | nine feedback paths declared as LOOP rows | BUILD | Batch B11F2 (CR-98's rows)
+82 B38.71 | the cascade census: entrenched arm, fork lift, shapes E-01 to E-13, clauses C7 to C13 | BUILD | B38.70; Batch B36
+83 B38.72 | a held seat still moves the spine (A-80) | READING (R-1) | B38.71; Batch B21
+84 B38.73 | the cause gathers: LOOP row L17 and the regime gap words | BUILD | B38.71
+85 B38.74 | the `View` carries what the surfaces read | BUILD | Batch B34
+86 B38.75 | the marker, the stories, the portents, the recap, the added fields, standing to another | BUILD | B38.74; B38.58, B38.62
+87 B38.76 | the names table and the chronicle's era, story and what an act left | BUILD | B38.75
+88 B38.77 | the end reveal, gated on the run's ending | BUILD | B38.76; Batch B34
+89 B38.78 | a voter's opinion of the claimant's side is one step in his draw | BUILD (SITE: B32's tables read first) | B38.77; Batch B32
+90 B38.79 | which affiliations a matter's thrust speaks to | BUILD | B38.78; B38.52
+91 B38.80 | which affiliations a strand's sides divide on; a body's lean | BUILD | B38.79; B38.73
+92 B38.81 | a stand in words, never a number | BUILD | B38.80
+93 B38.82 | the common people's heavy moves, as a roster | BUILD | —
+94 B38.83 | a cohort forms only those moves, switch off | BUILD | B38.82
+95 B38.84 | the `riot` row | BUILD | B38.83; B38.51 (HELD if B38.51 ended STOPPED)
+96 B38.85 | caste practice tiers what a heritage earns, holds and is heard on, at 1.0 | BUILD | B38.84
+97 B38.86 | vote blocks | POINTER (Batch B21: `U5d_FA_owed_edits` §4) | —
+98 B38.87 | farm work | POINTER (Batch B12c: CP-T08-01) | —
+99 B38.88 | the heavy-move restriction is switched on | BUILD | B38.85
+100 B38.89 | a hoarding steward is answered: the valley's A-80 reading | BUILD (a test) | B38.88; Batch B12c
+101 B38.99 | re-pin and close readings | BUILD | every position of both halves
+===== valoria_master_workplan_v12_part42.md
+94 B39.01 | the world-generation switch, its tables file, the pure planner, the sheet, and the redraw rule | BUILD | Batch B12c, Batch B38
+95 B39.02 | ground, endowment `drawn`, climate and points of interest from tables | BUILD | B39.01
+96 B39.03 | the person generator, its tables and the institution-kind roster | BUILD | B39.02; Batch B37, Batch B33
+97 B39.04 | an arrival at CENSUS takes only his name and birth from the generator | BUILD | B39.03
+98 B39.05 | local seats and pedigree Records | BUILD | B39.03; Batch B21, Batch B32
+99 B39.06 | a seat exists whether or not it is filled | BUILD | B39.05
+100 B39.07 | what a lifepath's hook is and where it is written: the design | DESIGN-FIRST | B39.03
+101 B39.08 | names by grammar: the names file, the loader, its checks, the `--names` flag | BUILD | B39.03
+102 B39.09 | the name lists and the house devices, drafted | CONTENT | B39.08
+103 B39.10 | a past by simulation: the prologue, its cache and the history page | BUILD | B39.05
+104 B39.11 | a case builds its own world and states its beats | BUILD | B39.10; Batch B36
+105 B39.12 | a case is a delta on the realm, with prehistory and three controls | BUILD | B39.11
+106 B39.13 | NPC-088's setup and beats on the realm | CONTENT | B39.12
+107 B39.14 | the seven further cases' setups and beats, and integer spans | CONTENT | B39.13
+108 B39.37 | ARC-47 on the realm: her resolve armed by news, starved of it, and armed by a lie (Patched: P-25) | BUILD | B39.12; Batch B10 (B10.71, B10.73)
+109 B39.15 | one card schema, one loader, one draw; the variety instrument | BUILD | B39.12, B39.05
+110 B39.16 | arrivals take name and birth from the generator | POINTER | B39.04
+111 B39.17 | case seeds, leaving patterns, fade, solvability, the inquiry scenario | BUILD | B39.15, B39.10
+112 B39.18 | the docket, and an arrival binding a card | HELD (PG-6's openings-per-season reading past seas | B39.15
+113 B39.19 | a besieged town's larder | BUILD | Batch B22 (B22.12)
+114 B39.20 | a burned granary: `sabotage` of a store | BUILD | Batch B12c
+115 B39.21 | a lapse under an empty seat is laid on the believed filler | BUILD | Batch B38 (B38.07)
+116 B39.22 | the opener's edge on an unready victim | BUILD | Batch B11 (B11.66), Batch B37
+117 B39.23 | both blows of one exchange land before the felling check | BUILD | Batch B15
+118 B39.24 | a marriage is a form of instrument | BUILD | Batch B32
+119 B39.25 | the cast's marriages, drafted | CONTENT | B39.24
+120 B39.26 | a birth is drawn on the bodies clock; CENSUS individuates the child | BUILD | B39.24, B39.04
+121 B39.27 | a majority, the regency it makes, and the era's `minority` standing | BUILD | B39.26; Batch B21, Batch B38
+122 B39.28 | `majority_age` on with the authored ages | BUILD | B39.27; Batch B37
+123 B39.29 | one owner for a rung ending | BUILD | Batch B22
+124 B39.30 | an empty founded place is put to a draw each season | BUILD | B39.29; Batch B38
+125 B39.31 | the lean year: rows, preset, endings, and its scenario row | BUILD | B39.12, B39.27, B39.30
+126 B39.32 | three founders and their deeds, before tick 0 | BUILD | B39.12; Batch B32
+127 B39.33 | `foreign_kinds` beside `unrowed_acts` | POINTER (non-carry: lands in B36) | —
+128 B39.34 | R-06.e, R-09.b and `COL_D`'s orderings read on this tree | READING | B39.03, B39.32
+129 B39.35 | CR-85's hooks: the build | HELD (B39.07's design merged and naming a build) | B39.07
+130 B39.36 | the lean year's cuts read | READING | B39.31
+131 B39.99 | re-pin and close readings | BUILD | B39.01 to B39.37
+===== valoria_master_workplan_v12_part43.md
+82 B40.01 | a case file is a scenario FA's runner plays | BUILD | Batch B39, Batch B21
+83 B40.02 | one report for every institution | BUILD | B40.01
+84 B40.03 | "The King's Bill", the integrated scenario, and its eight endings | BUILD | B40.02; Batch B32, Batch B33
+85 B40.04 | `roga`: a court that cannot pay | BUILD | B40.03
+86 B40.05 | `chancery`: papers waiting in a hand | BUILD | B40.04
+87 B40.06 | The Farm of the Southern Tolls | BUILD | B40.03; Batch B12c
+88 B40.07 | The Katepano's Latitude | BUILD | B40.04; Batch B21b
+89 B40.08 | The Vacant Chair | BUILD | B40.02; Batch B21
+90 B40.29 | "The Counting-House": its case file and its report rows (Patched: P-08) | BUILD | B40.01, B40.02; Batch B33 (B33.39 to B33.42)
+91 B40.09 | The Counting-House read on the one report | READING | B40.02, B40.29; Batch B33
+92 B40.10 | five readings of the court in the report | BUILD | B40.04, B40.05
+93 B40.11 | an entered paper is a precedent file | BUILD | Batch B33
+94 B40.12 | an exit audit on the seats that hold money or a frontier | BUILD | B40.03; Batch B33
+95 B40.13 | the treaty gate breeds its own offence | BUILD (lane D4: carrier V12 B33.50) | B40.11, B40.12; Batch B33 (B33.50)
+96 B40.14 | paired officers, near and far | BUILD | Batch B33
+97 B40.15 | the submission pact | BUILD | Batch B32
+98 B40.16 | the appointer answers: the audit's recital | BUILD | Batch B33
+99 B40.17 | the secretary order and the standing report | BUILD | B40.14
+100 B40.18 | the contract in phases; the yard's wage | BUILD | Batch B32
+101 B40.19 | the pledge; the merchants' court | BUILD | B40.14; Batch B33
+102 B40.20 | the outside assent; the brotherhood | BUILD | B40.14
+103 B40.21 | the bearer, the declared figure, near and far, six stories | BUILD | B40.06, B40.14
+104 B40.22 | the lord's reward | BUILD | B40.21
+105 B40.23 | the hostage's keep | BUILD | B40.22
+106 B40.24 | the farm hardens | BUILD | Batch B33
+107 B40.25 | the commission forbears war and treaty | BUILD | B40.22
+108 B40.26 | three Church gates that need no edit | BUILD | Batch B33, Batch B24a
+109 B40.27 | seven Church readings in the report | BUILD | B40.08
+110 B40.28 | the institutions plan's whole gate | READING | B40.03 to B40.27
+111 B40.99 | re-pin and close readings | BUILD | B40.01 to B40.29
+===== valoria_master_workplan_v12_part44.md
+132 B98.01 | `confer_fit_weight` leaves 0, at its sweep's middle | BUILD (flip) | Batch B04
+133 B98.02 | `stakes_ob` takes its first values, by the source's sweep | BUILD (flip) | Batch B05
+134 B98.03 | `wound_step` is read against its range, and moves only if the third fails | BUILD (flip, probe) | Batch B05
+135 B98.04 | `body_mark_model` becomes `drawn` | BUILD (flip) | Batch B14
+136 B98.05 | a failed search is remembered by the one who searched | POINTER (set by B11.12) | Batch B09
+137 B98.06 | a witness may connect what he holds, on the proposed chance | BUILD (flip) | Batch B09
+138 B98.07 | a strong loyalty restrains, rarely not always: `stance_scale` takes its swept value | BUILD (flip) | Batch B10
+139 B98.08 | the scar's live arms and `scar_weight_shift` stay at control: their target is eight seasons out | BLOCKED (A-114: target past two seasons) | Batch B10
+140 B98.09 | regard is counted in stance steps | BUILD (flip) | Batch B10
+141 B98.10 | what is done to a man orders his regard for the doer | BUILD (flip) | Batch B10
+142 B98.11 | the stance term is clamped to the stance bound | BUILD (flip) | B98.09; Batch B10
+143 B98.12 | the crisis of faith is drawn, at a calibrated obstacle | BUILD (flip) | Batch B10
+144 B98.13 | a person's Focus steadies his choice: `temper_gain` leaves 0 | BUILD (flip) | Batch B10
+145 B98.14 | the goal leans on its own question | BUILD (flip) | Batch B10
+146 B98.15 | what an act risks enters the choice | BUILD (flip) | Batch B10
+147 B98.16 | a rival's report is discounted, and regard is read for whom an act is done | BUILD (flip, two settings) | Batch B10
+148 B98.17 | a teller chooses what he tells: `said_choices` leaves 1 | BUILD (flip) | Batch B11
+149 B98.18 | `notice_arm` on, if B11 did not turn it on | BUILD (flip, conditional) | Batch B11
+150 B98.19 | the notice obstacle is set at its gate, and a concluder is answered through `record` | BUILD (flip, two settings) | B98.18; Batch B11
+151 B98.20 | three governance obstacle steps leave 0; the provisional term stays as B21.73 set it | BUILD (flip, three settings; row 24 a POINTER) | Batch B21
+152 B98.21 | the Calamity's weight leaves 0, with the wound planted | BUILD (flip) | Batch B35; Batch B12a
+153 B98.22 | `site_yield.harbour.grain` under `ground` stays 40 | BLOCKED (carrier: one `site_yield` table is read b | Batch B12a
+154 B98.23 | wear is drawn: the pool is the base, the obstacle's step is swept to the control's mean | BUILD (flip) | Batch B12a; Batch B05
+155 B98.24 | endings are reached by a draw: its two rows swept on the planted world | BUILD (flip) | Batch B12a; Batch B05
+156 B98.25 | arriving teaches the traveller the place | BUILD (flip) | Batch B12a
+157 B98.26 | `APPROACH_SIGMA_K` stays 0: a ruling on the coefficient is owed | RETIRED (B16.08 was not built, the menu was ruled  | Batch B16
+158 B98.27 | a journey is priced by its route | BUILD (flip) | Batch B12b @19ba197c9
+159 B98.28 | a world is made with one tension drawn | BUILD (flip) | Batch B12b @19ba197c9
+160 B98.29 | the year's spell is drawn | BUILD (flip) | Batch B12b @19ba197c9
+161 B98.30 | the season's terms stay at 1.0 | BLOCKED (content: the winter values are Jordan's) | Batch B12b @19ba197c9
+162 B98.31 | a hungry cohort loses per head and thins before it dies; shares and regrowth stay at control | BUILD (flip, row 38); row 37 BLOCKED (carrier: CP- | Batch B12b @19ba197c9
+163 B98.32 | `management_orders` stays empty | BLOCKED (content: CL-MGMT's list, held) | Batch B34
+164 B98.33 | hands make the yield; grain spoils in store | BUILD (flip) | Batch B12c
+165 B98.34 | prices stay at par: no computed `offer` | BLOCKED (carrier: no computed producer of `offer`) | Batch B12c
+166 B98.35 | `craft` is formable, if it does not crowd the scenes | BUILD (flip) | Batch B12c
+167 B98.36 | the upkeep payment gets its question | BUILD (flip) | Batch B12c
+168 B98.37 | `effect_rate_gain` stays at 0: nothing reads it | BLOCKED (design: no live reader) | Batch B12c
+169 B98.38 | a carried weapon slows the close: `CARRY_CLOSE_K` swept on the workbench | BUILD (flip) | Batch B18; Batch B14
+170 B98.39 | an order is obeyed by a draw, if B19 did not ship it | BUILD (flip, conditional) | Batch B19
+171 B98.40 | a unit in contact obeys less readily: `orders.obey.in_contact` at its flip seed | BUILD (flip, conditional) | B98.39; Batch B19, Batch B20
+172 B98.41 | an elected seat keeps its conferral fallback | BLOCKED (design: no computed route; H-80) | Batch B21c
+173 B98.42 | the Church Influence bands and the untested triggers stay off: their reading is past two seasons | BLOCKED (A-114: target past two seasons) | Batch B21d
+174 B98.43 | the Church's buildings wear as every settlement fabric does | BUILD (flip) | Batch B11F1
+175 B98.44 | `window_responses` stays empty | BLOCKED (content: no authored row) | Batch B20
+176 B98.45 | every doctrine's commander stays in reserve; the forward post is read, not shipped | BLOCKED (content: which doctrine rides forward) | Batch B20
+177 B98.46 | four obstacle steps of the word verbs leave 0 | BUILD (flip) | Batch B25
+178 B98.47 | a tie weighs the teller, at IN-32's value | BUILD (flip) | Batch B25
+179 B98.48 | a sentence moves the hearers' regard | BUILD (flip) | Batch B27
+180 B98.49 | `docket_crossing_floors` stays empty | BLOCKED (content: TL B6.n, held) | Batch B27
+181 B98.50 | enmity can move a man to kill: the floor is set inside the realm's band | BUILD (flip) | Batch B37
+182 B98.51 | the opener of an unexpected attack has an edge | BUILD (flip) | B98.50; Batch B37
+183 B98.52 | the flow of news within a side stays off: CR-103 is held | BLOCKED (CR-103's trigger: Batch B21s-strife-suppl | Batch B11F2
+184 B98.53 | an army's recovery after a field stays off | BLOCKED (content: values not established) | Batch B22
+185 B98.54 | a side carries its fatigue into a second field in the same season | BUILD (flip) | Batch B22; Batch B31
+186 B98.55 | an army abroad eats from its treasury | BUILD (flip) | B98.33; Batch B22
+187 B98.56 | a leaderless army thins slowly, by chance | BUILD (flip) | Batch B22
+188 B98.57 | the military and physical obstacle terms join at the composer's sweep | BUILD (flip, conditional) | Batch B22; Batch B05
+189 B98.58 | six social obstacle steps leave 0 | BUILD (flip) | Batch B28; Batch B05
+190 B98.59 | the host's engagement and the precedence draw, if B28 did not switch them on | BUILD (flip, conditional) | Batch B28
+191 B98.60 | standing passes down the seat, at a discount | BUILD (flip) | Batch B32, Batch B39
+192 B98.61 | a grievance can occasion a march | BUILD (flip) | B98.09; Batch B23
+193 B98.62 | an unopposed entry onto held land is drawn, if B23 did not switch it on | BUILD (flip, conditional) | Batch B23
+194 B98.63 | three Thread settings leave control, each on its own reading | BUILD (flip, three settings) | Batch B35
+195 B98.64 | `legibility_curve` stays empty | BLOCKED (content: Jordan's curve) | Batch B35
+196 B98.65 | the thread's seed values and `crossing_step`, read against their own draws | BUILD (flip; the seed stays if its reading holds) | B98.63; Batch B35
+197 B98.66 | the Thread ground's amounts, if B35 did not set them on a reading; the knot strain stays at control | BUILD (flip, conditional); knot strain BLOCKED (ca | Batch B35
+198 B98.67 | a unit that stood may learn; troop upkeep and the drill step stay at control | BUILD (flip, row 81); rows 82, 83 BLOCKED (carrier | Batch B31
+199 B98.68 | four of the money institutions' settings leave control, each on its own reading | BUILD (flip, four settings) | B98.02; Batch B33
+200 B98.69 | the Church's goal of its liberties stays off | BLOCKED (carrier: a place filter on `deed_doers`) | Batch B33
+201 B98.70 | a seat's believed holder enters the stance term | BUILD (flip) | Batch B38
+202 B98.71 | an unmet due lowers regard for its holder | BUILD (flip) | Batch B38
+203 B98.72 | a teller's credit reads graded accord | BUILD (flip) | Batch B38
+204 B98.73 | the pull of one's own custom | BUILD (flip) | Batch B38
+205 B98.74 | a member who thinks ill of his own side argues its creed | BUILD (flip) | Batch B38
+206 B98.76 | the populace starts at its house's core (lands before B98.75) | BUILD (flip) | Batch B38
+207 B98.75 | the Revival gathers: the sway draw's dial leaves 0 (lands after B98.76) | BUILD (flip) | B98.76; Batch B38
+208 B98.77 | a vacant head seat is a mandatory question | BUILD (flip) | Batch B38
+209 B98.78 | the stake sizes stay off: no row is staked | BLOCKED (carrier: no item declares stake cells on  | Batch B38
+210 B98.79 | the caste practice factors stay at 1.0 | BLOCKED (content: Jordan's) | Batch B38
+211 B98.80 | the world is generated from its tables | BUILD (flip) | Batch B39
+212 B98.81 | the prologue stays off: its target is twenty seasons | BLOCKED (A-114: target past two seasons) | Batch B39
+213 B98.82 | world cards are drawn, if their pools hold rows | BUILD (flip, conditional) | Batch B39
+214 B98.83 | the trail of a covert deed fades, at a probed rate | BUILD (flip) | Batch B39
+215 B98.84 | a marriage may bear a child | BUILD (flip) | Batch B39; Batch B37
+216 B98.85 | the age of majority, if B39 did not set it | BUILD (flip, conditional) | Batch B39
+217 B98.86 | an empty founded place may be abandoned | BUILD (flip) | Batch B39
+218 B98.87 | the six roles' fifty-five settings are re-read on the finished realm | READING | Batch B24p-sc-proceeding @5497f488b
+219 B98.88 | a man will not do what he holds wrong, and gives way by a draw: `refusal_axis` and `scruple_temperature` leave | BUILD (flip, two settings) | Batch B10; Batch BA1
+220 B98.89 | the telling ships `unshared_first` and `seen_since_move`, if the two-hop gate reads | BUILD (flip, two settings, conditional) | Batch B11-fi-readers @8142371d0
+221 B98.90 | the hearing's two settings stay at control: `fault_step`, and the hearing's decider role | BLOCKED (design: no target reading; content: no he | Batch B24-sc-hearing; Batch B16-pc-round (B16.09 step 6)
+222 B98.91 | the field's decider role stays unlisted: no field choice cell | BLOCKED (content: no field choice cell) | Batch B20
+223 B98.92 | `ceiling_form` becomes `soft` only if the calibration grid reads green at it | BUILD (flip, conditional) | Batch B05; B98.02; B98.58
+224 B98.93 | an oath to the victim's seat binds the judge: `sworn_bond` leaves 0, if the realm shows it | BUILD (flip) | Batch B09
+225 B98.94 | a man doubts what he is told of himself by one he does not trust: `self_told_floor` at its gate value, if the  | BUILD (flip) | Batch B10; Batch B45
+226 B98.95 | the road is drawn: `road_hazard` and its three rows, only if a cross-border journey completes | BLOCKED (carrier: no cross-border journey complete | Batch B12b
+227 B98.96 | `evidence_cap` stays at 2.0: no target reading, and every shipped point is inert | BLOCKED (design: no target reading) | Batch B24; Batch B45
+228 B98.99 | re-pin and close readings | BUILD | B98.01 to B98.96
+===== valoria_master_workplan_v12_part44_cont.md
+===== valoria_master_workplan_v12_part44_cont2.md
+===== valoria_master_workplan_v12_part44_cont3.md
+117 B99.01 | the re-take: every conjunct of the nine read once, longer, on B98's closing tree; the only item that may edit  | BUILD | Batch B98
+118 B99.99 | close readings: the EQUAL reading recorded, nothing re-pinned | BUILD | B99.01
+===== valoria_master_workplan_v13_part1.md
+24 B47.01 | register rows whose text the code has outrun | BUILD | none
+25 B47.02 | the held table: triggers that fired, rows whose waiting item left | BUILD | none
+26 B47.03 | ledger rows answerable without Jordan; the two that are not | BUILD | none
+27 B47.04 | `rival_precedence` ships `hash` | CONTENT | B47.03
+28 B47.05 | `CURRENT.md`'s dangling pointer; `architecture/PLAN.md`'s disposition | READING, then BUILD | none
+29 B47.06 | `…_part10.md` holds no batch | BUILD | none
+30 B47.07 | the funnel: formed, offered and never attempted — one reading for every lane | READING | none
+31 B47.99 | close readings | BUILD | B47.01–.07
+===== valoria_master_workplan_v13_part2.md
+44 B42.01 | the record carries a felled man spared, left for dead, shaken or rallied, and who prevailed over him | BUILD | —
+45 B42.02 | the mortal draw's helper is named for what he is: a tender at the place | BUILD | —
+46 B42.03 | the default switch reads reach at open measure and can switch back | BUILD (STOPS IF) | —
+47 B42.04 | the fight's round choices ship a line of text each | CONTENT | —
+48 B42.05 | Perception's read term held inside the attribute slope bound | CONTENT (STOPS IF) | B42.03; Batch B01a
+49 B42.06 | three rows settled by the ladder: H-576, H-579, H-581 | BUILD (register text) | B42.01
+50 B42.07 | a duel in computed play at seeds 0 to 2 (R-04.c5 (i)) | READING | —
+51 B42.99 | re-pin and close readings | BUILD | B42.01 to B42.07
+===== valoria_master_workplan_v13_part3.md
+43 B43.04 | which governance acts a seat-holder's scenes reach, read before and after B43.01 | READING (then one edit, or STOP) | —
+44 B43.01 | a seat buys no scene: `budget` drops the office-bonus term | BUILD | B43.04's base reading
+45 B43.02 | a puppet ruler, executed: a title-holder keeps his seat and his grant is held elsewhere | BUILD (one test) | —
+46 B43.03 | cut `faction_q.purview`: its one caller reads `gate.purview_of` | BUILD (cut) | —
+47 B43.05 | H-353 and H-101 closed by the ladder, register text only | POINTER | B43.03
+48 B43.06 | CR-38 / CR-39 held rows 79 and 80 read STOPPED; the `body` arm of `parliament_reading` is not built | POINTER (head edit) | —
+49 B43.99 | re-pin and close readings | BUILD | B43.01 to B43.06
+===== valoria_master_workplan_v13_part4.md
+34 B44.06 | what an unopposed inquiry's obstacle reads | DESIGN-FIRST | —
+35 B44.01 | a telling may be made in confidence, and a confidence may be broken, in computed play | CONTENT (STOPS IF) | Batch B26
+36 B44.02 | the inquiry can end by a predicate: `determine` joins the Cut A verb set | BUILD | —
+37 B44.03 | a man the asker still knows as a person keeps his classed rows after a death he has not heard of | BUILD | Batch B25 (merge order)
+38 B44.08 | five register rows answered by the ladder | BUILD (register only) | —
+39 B44.R1 | H-224's owed window reading | READING | B44.01
+40 B44.R2 | a life won or lost, and a realm ending, at the narrative horizon | READING | B44.02
+41 B44f.99 | re-pin and close readings | BUILD | all
+187 B44.04 | what gives a person a reason to travel: the motive design for `move` and `migrate` | DESIGN-FIRST | —
+188 B44.07 | a tension's goal rows belong to the world that drew them | BUILD | —
+189 B44.05 | the traveller's motive, built as B44.04 names it | BUILD (STOPS IF) | B44.04
+190 B44w.99 | re-pin and close readings | BUILD | all
+===== valoria_master_workplan_v13_part5.md
+39 B45.01 | the five uncelled verbs get alignment cells | CONTENT | Batch BA1, Batch B10
+40 B45.02 | R-06's two conjuncts the register cannot count: R-06.c deleted, R-06.b's false sentence corrected | BUILD | —
+41 B45.03 | eight register rows stop promising a B98 sweep; H-666's sweep moves into its live domain | BUILD | —
+42 B45.04 | J-10, with its facts corrected, raised as one `needs_jordan` row | LEDGER | —
+43 B45.99 | close readings | BUILD | B45.01 to B45.04
+165 B45.01 | the five uncelled verbs get alignment cells | CONTENT | Batch BA1, Batch B10
+166 B45.02 | R-06's two conjuncts the register cannot count: R-06.c deleted, R-06.b's false sentence corrected | BUILD | —
+167 B45.03 | eight register rows stop promising a B98 sweep; H-666's sweep moves into its live domain | BUILD | —
+168 B45.04 | J-10, with its facts corrected, raised as one `needs_jordan` row | LEDGER | —
+169 B45.99 | close readings | BUILD | B45.01 to B45.04

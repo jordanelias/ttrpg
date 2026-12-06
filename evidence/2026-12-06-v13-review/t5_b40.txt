@@ -1,0 +1,280 @@
+===== part43.md 113 ### B40.01 — a case file is a scenario FA's runner plays · SYN-D §1 (the runner) · BUILD · HASH EQUAL
+- SOURCE: `proposals/15_INSTITUTIONS_SYNTHESIS_D_first_playable.md` "The resolution, decided" §1 (the case shape; "The runner is FA's"), "What it changes"; rulings A-10, A-12, A-14 (its first `Reconciled:` line); C3-C12; closes audit X-32 ("The four families state a scenario four ways").
+- ADVANCES: none of the nine; the standing requirement (one scenario style, one runner, one code path) for the four institutions.
+    - INSTRUCTION:
+      1. Site (§5.7 SITE): open `harness/corpus_run.py::build_case` (B39), its closed set of `setup` keys and its prehistory fold; open `harness/governance_spine.py::play`, `situated`, `situation` and `harness/scenarios.py::SCENARIOS` (B21.72, B23.19, B11). Record in the commit body: the closed set as found; whether `play` calls `sc
+      2. The case shape (SYN-D §1, copied): "The situation is a case file under `engine/season/cases/exercises/`, in ARCS-01's delta shape:
+         ```yaml
+         id:    <case id>
+         base:  realm | spine            # an existing builder: populated.build_realm, governance_spine.build
+         setup:
+===== part43.md 146 ### B40.02 — one report for every institution · SYN-D §1, §3 with BYZ-F edits 3, 5 and COL-E's report · BUILD · HASH EQUAL
+- SOURCE: SYN-D "The resolution, decided" §1 ("The report is one module"), §3 "The report" (the table and `--bands N`); `proposals/15_INSTITUTIONS_BYZANTINE_F_playable_scenarios_and_reading.md` "Exact edits" 3 (the seven lines) and 5 (`--bands N`); `proposals/15_INSTITUTIONS_COLONIAL_E_scenario.md` "The report"; `proposals/15_INSTITUTIONS_VENICE_D_houses_charters_and_content.md` "Exact edits" 5 (its readings are rows
+- ADVANCES: none of the nine; the legibility half of the standing requirement for the four institutions; A-80's instrument for the four scenarios.
+    - INSTRUCTION:
+      1. NEW `engine/season/harness/institution.py` (SYN-D §1, copied): "`python -m engine.season.harness.institution <case> <seasons> <seed> [--bands N]`, output to a path the caller gives. Read-only; `harness/strife.py`'s kind; no assertion that a story occurs; not a guard and not a standing corpus." The path is `--out PATH`, requ
+      2. The lines (SYN-D §3, copied): "One line per reading, each a fold over `w.log`, `w.tenures`, `w.records`, `Rung.stores` and, for the person-side readings, a named person's own ledger. A line whose subject does not exist in the world is omitted."
+    
+         | line | read from | from which family reading |
+         |---|---|---|
+         | `treasury` — stores, the bill due this year, the shortfall, per paying seat | `Rung.stores`; `upkeep_owed`; termed `oblige` edges | BYZ-F |
+===== part43.md 185 ### B40.03 — "The King's Bill", the integrated scenario, and its eight endings · SYN-D §2, gates 1–8, with BYZ-F edit 4 · BUILD · HASH EQUAL
+- SOURCE: SYN-D §2 "The scenario: 'The King's Bill'" (the case, the shown, the chosen table, the seats, the three cuts), "Gate (execution artifacts)" 1–8, "Falsifier"; BYZ-F "Exact edits" 4 (`court_lapsed`, `court_kept`); rulings A-80 (gate 8), A-12, A-14; C3-C12.
+- ADVANCES: none of the nine; the integrated playable of the institutions (every crossing of audit §5.2 played, not designed).
+    - INSTRUCTION:
+      1. NEW `engine/season/cases/exercises/INST-01.yaml`, SYN-D's case, copied (with `seats:` as U4 decides at B40.01):
+         ```yaml
+         id:    INST-01
+         base:  realm
+         setup:
+           seats:
+===== part43.md 243 ### B40.04 — `roga`: a court that cannot pay · BYZ-F edit 1, gates 1, 3, 4, 5 · BUILD · HASH EQUAL
+- SOURCE: `proposals/15_INSTITUTIONS_BYZANTINE_F_playable_scenarios_and_reading.md` "The resolution, decided", "Exact edits" 1 (`INST-BYZ-ROGA.yaml`), "Gate" 1, 3, 4, 5, "Falsifier"; rulings A-21, A-80; C3-C12; closes F-FA-07 for the court ("there is no FA scenario, digest or end condition").
+- ADVANCES: none of the nine; the Byzantine family's first standalone (the court, the treasury).
+    - INSTRUCTION:
+      1. NEW `engine/season/cases/exercises/INST-BYZ-ROGA.yaml` (`base: spine`; "its set-up acts are `setup.prehistory`"). "On `build(seed)`'s thirteen seats, with the player at `lr_realm`'s seat", the set-up acts in order (BYZ-F, copied):
+    
+         | set-up act (in order) | by | makes |
+         |---|---|---|
+         | `establish` × 4 at the realm rung, rows `dignity: 4, 3, 3, 2`, `upkeep: 3, 2, 2, 1`, `body: null`, faction `faction x` | the Sovereign's seat | four dignity seats |
+         | `transfer` of 1 unit of `default_store_kind` from his hearth to the realm rung, then `oblige` to the Sovereign's seat | each of the two Dukes | two real deeds (`transfer.made`) the Sovereign holds claims of; two termed oaths (`oblige_term`: mature in season 4) |
+===== part43.md 275 ### B40.05 — `chancery`: papers waiting in a hand · BYZ-F edit 2, gate 2 · BUILD · HASH EQUAL
+- SOURCE: BYZ-F "Exact edits" 2 (`INST-BYZ-CHANCERY.yaml`), "Gate" 2; rulings A-13, A-21; BYZ-C (B33: a seat as a hand, `passes_through`, `carry`).
+- ADVANCES: none of the nine; the Byzantine family's second standalone (the chancery).
+    - INSTRUCTION:
+      1. NEW `engine/season/cases/exercises/INST-BYZ-CHANCERY.yaml` (`base: spine`), BYZ-F, copied: "The spine has no body. One `office_bodies` member is needed for a hand; `faction x`'s fixture cannot invent one (`governance_spine.yaml`'s own header: an invented body 'FORGES canon'). So the hand is a seat (proposal C, edit 1): the 
+      2. "*Shown:* each paper in his hand, its maker, its addressee, its terms, its age and the season it returns; his scene budget. *Chosen:* which to `carry` (a draw each), which to leave." No code (B40.02's `hands` line; FA-P4's `offered`).
+      3. `ends: [no_seat, realm_ended, season_count]` (BYZ-F's table: "recalled, kept, FA's three": recalled is FA-B4's `recall` ending, the player holding no seat, B21.74; kept is the count reached) `[ASSUMPTION: the mapping of "recalled" and "kept" to these readers]`; `seats_offered: [lo_territory_a]` `[ASSUMPTION: the Lord of cha
+    - WHERE: NEW `engine/season/cases/exercises/INST-BYZ-CHANCERY.yaml`.
+    - TESTS: none new.
+    - FALSIFIER and CONTROL: BYZ-F's planted failure for the hand (I-5's, SYN-E): "delete `passes_through` from the court's row (the lag is zero)" → no paper is held over in any seed. Control: `content_hash` of an all-NPC two-season run equals `populated.run` on the same world after the same tick-0 acts.
+===== part43.md 292 ### B40.06 — The Farm of the Southern Tolls · COL-E scenario 1, gates 1–6 · BUILD · HASH EQUAL
+- SOURCE: `proposals/15_INSTITUTIONS_COLONIAL_E_scenario.md` "Scenario 1 — The Farm of the Southern Tolls" (ground, setup delta, choices, legibility, stakes), "Gate" 1–6, "Falsifier for 'playable alone'"; its first `Reconciled:` line ("the farm's maker in the integrated playable is `off_king` … the conferred seat carries `audit_at_exit: audit`"); rulings A-80; C3-C10, C3-C12; D-U1-11k (`distance`).
+- ADVANCES: none of the nine; the colonial family's standalone, and the integrated playable's second cut.
+    - INSTRUCTION:
+      1. NEW `engine/season/cases/exercises/INST-COLONIAL-01.yaml`, COL-E's delta, copied, in SYN-D's case shape (`base: realm`):
+         ```yaml
+         id: INST-COLONIAL-01
+         scale: territory
+         setup:
+           instruments:
+===== part43.md 332 ### B40.07 — The Katepano's Latitude · COL-E scenario 2 · BUILD · HASH EQUAL
+- SOURCE: COL-E "Scenario 2 — The Katepano's Latitude", "Landing order for the family" row 7 ("C-5 scenario 2 | E | 3; FA-B1; MB field; ED-IN-0317 | none"); COL-F edit 5's last seeded bullet ("This is what gives the second scenario its hold on the Katepano", B40.25); D-U1-11k.
+- ADVANCES: none of the nine; the colonial family's second standalone (distance and a far governor).
+    - INSTRUCTION:
+      1. NEW `engine/season/cases/exercises/INST-COLONIAL-02.yaml` `[ASSUMPTION: case id; COL-E names the scenario, not the file]`, `base: realm` (`build_realm(S, foreign=True)`, the shipped default: `harness/populated.py:1015` `foreign: bool = True`), no `setup` delta beyond "the court seat (`…_B_distance.md` §4)" which COL-B lands
+      2. `ends`: "the roster's (`peninsular_sovereignty`, `theocracy`, `reabsorption`), her recall, six seasons" → `realm_ended` (B40.04's reader over `world_q.endings_reached`), `recalled` (her `hold` on `off_katepano` closed by `revoke`) `[ASSUMPTION: reader name]`, `season_count`; `span_seasons: 6`.
+    - WHERE: NEW `engine/season/cases/exercises/INST-COLONIAL-02.yaml`; `engine/season/harness/governance_spine.py` (`CASE_ENDS`: `recalled`).
+    - TESTS: none new.
+    - FALSIFIER and CONTROL: COL-E states none of its own for scenario 2; SYN-D's "The scenario needing any act the season loop cannot form" applies. Control: `content_hash` of an all-NPC two-season run equals `populated.run` on the same world (SYN-D gate 6; scenario 2's delta adds no row of its own).
+    - GATE (`PYTHONHASHSEED=0`, seeds 0 to 4, two seasons): `institution INST-COLONIAL-02 2 <seed>` exits 0 and prints the `hearings`, `carried` and `instruments` lines with the Katepano's acts; the control above equal; which of `march`, `covenant`, `construe` she forms is reported per seed, not asserted (`[ASSUMPTION: gate; COL-E's
+===== part43.md 348 ### B40.08 — The Vacant Chair · PAP-F edits 1–3, gate · BUILD · HASH EQUAL
+- SOURCE: `proposals/15_INSTITUTIONS_PAPACY_F_playable_vacant_chair.md` "The resolution, decided" (situation, who the player may be, stakes, end, legibility), "Exact edits" 1–3, "Gate", "Falsifier", "What is missing today"; rulings A-5, A-14, A-15, A-36, A-80; C3-C12, C3-L9 (`patronage` is a table entry).
+- ADVANCES: none of the nine; the Church's standalone (its own people decide something that lasts).
+    - INSTRUCTION (PAP-F "Exact edits", copied):
+      1. "`engine/season/cases/exercises/INST-PAPACY-01.yaml` (SYNTHESIS-D §1's case shape): `base: realm`; `setup.prehistory: [{actor: <the holder of off_cardinal_prudence>, verb: release, subject: off_cardinal_prudence}]`; `seats_offered: [off_confessor, <each seated or sworn Church person>, off_king]`; `ends: [chair_filled, chair
+      2. "No digest filter: the one report's `seats` line prints the Church of Solmund's seats (SYNTHESIS-D §3)."
+      3. "No edit under `loop/`, `state/`, `queries/`, `decision/`, `data/`."
+      4. The three endings in `CASE_ENDS` (PAP-F "End"): `chair_filled` — "the chair is held on a hold that is not provisional: *filled*, with by whom and through which seat"; `chair_contested` — "it is held provisionally at the last season"; `long_vacancy` — "three seasons pass with it empty".
+      5. CR-88 (U2): open `world_q` and `verb_table.yaml` at the item's open for CR-88's vacancy duty (B21d). If it landed, nothing more. If it did not, PAP-F's own fallback: "a planted question carrying the vacancy (the scenario may plant the *question*, never the outcome)", as one `setup.prehistory` entry that deposits the questio
+    - WHERE: NEW `engine/season/cases/exercises/INST-PAPACY-01.yaml`; `engine/season/harness/governance_spine.py` (`CASE_ENDS`: the three).
+===== part43.md 373 ### B40.29 — "The Counting-House": its case file and its report rows · VEN-D §5, "Exact edits" 4 and 5 · BUILD · HASH EQUAL · Patched: P-08
+- SOURCE: `proposals/15_INSTITUTIONS_VENICE_D_houses_charters_and_content.md` §5 ("The playable scenario: 'The Counting-House'"), "Exact edits, by owner" 4 and 5, "Gate" second and third bullets; its implementation block ("the scenario's reading lands with SYNTHESIS-D in **B40**"). Carried here because neither part did: B33.44 is a POINTER that leaves the case file and its report rows to B40 (B33's UNDECIDED (6)), an
+- ADVANCES: none of the nine; the Venetian family's playable scenario (R1 reads it).
+    - INSTRUCTION (the source's text):
+      1. "`engine/season/cases/exercises/INST-VENICE-01.yaml` (a case file with `base: spine`, SYNTHESIS-D §1's schema): the scenario's rungs, seats, stores, the tables' rows and its `setup.instruments`." The scenario, copied: "On the spine fixture (`governance_spine.yaml`, `faction x`; no canon person or place), one settlement (`lr
+      2. "No reading script: `counting_house.py` is not written … The readings named here (per seed and season the council's holders, each house's sworn men and bonds, the largest share of the council obliged to one person, the ending reached) are added as rows of `harness/institution.py`'s report (SYNTHESIS-D §1); output only, no a
+    - WHERE: NEW `engine/season/cases/exercises/INST-VENICE-01.yaml`; `engine/season/harness/institution.py` (the report's rows, beside B40.02's); `engine/season/harness/governance_spine.py` (`CASE_ENDS`, only where an ending above has no reader yet; open it first and record which).
+    - TESTS: none new (the source's gate is a run of `harness/institution`, read as R1).
+    - FALSIFIER and CONTROL: the source's: a scenario that reaches its ending by a branch the season loop does not take ("the fixture adds data only"); with the control arm `obligation_level: None` and no `debt` kind, a roll that carries an `obligation` level. Control: the realm and the spine's own build hash unchanged (a case on th
+    - GATE: `PYTHONHASHSEED=0 python -m engine.season.harness.institution INST-VENICE-01 1 0` → exit 0 and a report naming the council's holders (R1 reads the two-season runs at B40.99); the realm content hash (`HASH READING`) at seed 0, one season → equal to the previous item's reading.
+===== part43.md 391 ### B40.10 — five readings of the court in the report · BYZ-G item 3 · BUILD · HASH EQUAL
+- SOURCE: `proposals/15_INSTITUTIONS_BYZANTINE_grounding_mechanisms.md` "Item 3. Five readings added to the scenario report (no game code; with F)", its gate, "Exact edits, by file and owner" row 3; U5d closure Part 7.2 (§14 item 4 closed: no barred order).
+- ADVANCES: none of the nine; four court stories made visible or visibly absent.
+    - INSTRUCTION: in `harness/institution.py` (B40.02), four lines, each "one line of the report … computed from the log, with what would show the story did not occur" (BYZ-G's table, copied; the fifth row is omitted, as the source says):
+    
+      | reading | computed from | it fails when |
+      |---|---|---|
+      | **who stayed away** | for each sitting under `acclamation` (proposal E), the sworn of the conferring seat not present at the venue that tick | attendance is total in every seed (presence carries no choice) |
+      | **what the hand took** | `transfer` Events received by a holder of a `passes_through` seat from the makers of instruments then in that hand | no such transfer in any seed, or no difference in entry rate between papers with and without one |
+      | **the servant after the reign** | after a `succeed` on a seat, the `revoke`s by the new holder against seats on its `passes_through`, split by whether each old holder also holds a dignity | the split shows no difference over seeds |
+===== part43.md 414 ### B40.11 — an entered paper is a precedent file · BYZ-G item 4 · BUILD · HASH EQUAL
+- SOURCE: BYZ-G "Item 4. The register as a precedent file (a gate, no edit; with C and SC's cited evidence)", "Exact edits" row 4; C3-C10 (a held Record cited is a `proofs` level).
+- ADVANCES: none of the nine; shows that BYZ-C's "the entry is the proof" and SC's cited evidence compose.
+    - INSTRUCTION: "Nothing is added. Proposal C makes an entered instrument a sealed Record a hand's holder holds; SC's cited evidence (`05_SC_evidence_and_rebuttal*.md`, the SC-P8 the audits cite) lets a held Record be filed as an item, which enters the roll as a `proofs` level (C3-C10). The plan is to show that the two compose." 
+    - WHERE: NEW `engine/season/tests/test_inst_byz_g.py`.
+    - TESTS: `test_a_cited_entered_instrument_moves_the_recorded_proofs_level` and `test_all_four_bands_occur_in_both_arms` `[ASSUMPTION: test names; the item creates them]`, each over dice seeds 0 to 199 with `assert checked >= 200`; read green (a composition of landed parts) and red with the citation dropped from the clerk's filin
+    - FALSIFIER and CONTROL: "Equal levels: an entry is not citable and proposal C's 'the entry is the proof' is prose." Control: the arm that cites nothing.
+    - GATE: `python -m pytest engine/season/tests/test_inst_byz_g.py -q` → pass: "The recorded `proofs` levels differ between arms (no draw needed to see it) and all four bands occur in both."
+    - HASH MOVERS: none (a test).
+    - DEPENDS ON: V12 Batch B33 (BYZ-C: the entered instrument, a sealed Record a hand's holder holds); V12 Batch B24 (`05_SC_evidence_and_rebuttal_B`, `12_ARCS_cited_evidence`: a held Record filed as an item; `world_q.hearing`); V12 Batch B05 (OBS: the `proofs` level); EXISTS-IN-TREE `harness/governance_spine.py::build`.
+===== part43.md 428 ### B40.12 — an exit audit on the seats that hold money or a frontier · BYZ-G item 1 · BUILD · HASH MOVER(behaviour)
+- SOURCE: BYZ-G "Item 1. Audit at exit on the seats that hold money or a frontier (content; after B)", "Exact edits" row 1; rulings A-13 (D-13: "a seat may declare … an exit audit"); synthesis X-12, X-13; C3-C10.
+- ADVANCES: none of the nine; A-13 (a fiscal officer's departure has a reckoning).
+    - INSTRUCTION: "Use the kit's one encoding (synthesis X-12: key `audit_at_exit: <arrangement id> | null`, row `audit`, occasion 'any close of a hold on such a row'). This proposal only names the Byzantine seats that declare it:"
+      ```yaml
+      # engine/season/offices.yaml — added to three existing rows, nothing else on them changes
+        - id: off_lord_treasurer      # NPC-037; the treasury of proposal B
+          audit_at_exit: audit
+        - id: off_katepano            # NPC-089; the frontier post of proposal D
+          audit_at_exit: audit
+===== part43.md 452 ### B40.13 — the treaty gate breeds its own offence · BYZ-G item 2 · BUILD (lane D4: its carrier is V12 B33.50) · HASH MOVER(behaviour)
+- SOURCE: BYZ-G "Item 2", "Exact edits" row 2, its gate and falsifier; `proposals/15_INSTITUTIONS_PAPACY_C_consecration_and_deed_ledger.md` "Exact edits" 4 and its `[UNVERIFIED]` block (the place filter "is requested, not built here"); U4 §3.4 (BYZ_G: "INCOMPLETE: item 2 blocked", now carried); the carrier V12 B33.50 (`deed_doers` narrowed `under:` a rung).
+- ADVANCES: none of the nine; a strictness that is a person's goal, not a trigger.
+    - INSTRUCTION: `engine/season/goals.yaml`, the row, copied (BYZ-G), with `under:` added as the source says ("with the filter, the row's `under:` names the treaty ground"):
+      ```yaml
+        - id: goal_kommerkiarios_side_roads
+          org: {seat: off_kommerkiarios}
+          text: the Kommerkiarios acts against whoever he knows to have traded past the treaty's gate
+          object: {kind: deed_doers, kinds: [<the breach kind of the treaty staple>], under: <the treaty ground>}
+          pursuits: {stability: 0.6, justice: 0.3, wealth: 0.1}
+===== part43.md 478 ### B40.14 — paired officers, near and far · VEN-E edit 1 · BUILD · HASH MOVER(behaviour)
+- SOURCE: `proposals/15_INSTITUTIONS_VENICE_grounding_E_what_the_tree_adds.md` "Edit 1 — the paired officers, near and far (M-1, M-2)", "Exact edits, by owner" row 1, "Gate" 1, 2; rulings A-13 (the U5d line: "content on the three ruled seat facts"); C3-L9 (`cooling_off` is a table entry).
+- ADVANCES: none of the nine; a subject place has two voices to the centre.
+    - INSTRUCTION (VEN-E, copied): "On every subject settlement where D authors a rector, **two** rows on the same anchor, both `conferral: appointed`, `revocation: rung_above_in_holdings`, `term: 8`, `audit_at_exit: audit`, and a `tables.cooling_off` entry of 8, each holding a `commission` (the kit's form):
+      ```yaml
+      - id: off_<place>_justice        # post label is Jordan's (names_index); functional here
+        remit_acts: [open_case, determine, issue]
+      - id: off_<place>_captain
+        remit_acts: [dispatch, convene, requisition]     # the garrison and the purse
+      ```
+===== part43.md 499 ### B40.15 — the submission pact · VEN-E edit 2 · BUILD · HASH MOVER(behaviour)
+- SOURCE: VEN-E "Edit 2 — the submission pact (M-3)", "Exact edits" row 2.
+- ADVANCES: none of the nine; a conquered commune holds terms its superior can breach.
+    - INSTRUCTION (VEN-E, copied): "No new form. The subject commune's head seat holds, at build, a seeded Record of the kit's existing form `capitulation` (terms on which a place was given up) made by the superior's seat, whose `forbears` clauses bind the grantor: `tenure.closed` by `revoke` and `tenure.opened` by `confer` over the
+    - WHERE: `engine/season/instruments.yaml` (`seeded:`: one `capitulation` row per subject commune).
+    - TESTS: none new.
+    - FALSIFIER and CONTROL: a rector's levy inside the pact leaves the commune members' `kept` unchanged (the pact binds nothing). Control (VEN-E gate 1): with this item's rows absent, `build_realm(0)` and a one-season run hash equal to the previous `Item:` commit's recorded after-reading (P14).
+    - GATE: `python -m pytest engine/season/tests/test_instruments.py -q` → pass (the `seeded:` loader accepts the rows, SYN-A's refusals unchanged); `build_realm(0)` → the commune head seats each hold one live `capitulation` Record (a one-line script, quoted).
+    - HASH MOVERS: the realm build hash (one seeded Record per subject commune). Declared; B40.99.
+    - DEPENDS ON: V12 Batch B32 (COL-A, SYN-A: the `capitulation` form, `seeded:`, `kept`, `breaches`); V12 Batch B33 (VEN-D: the subject communes).
+===== part43.md 513 ### B40.16 — the appointer answers: the audit's recital · VEN-E edit 3 · BUILD · HASH MOVER(behaviour)
+- SOURCE: VEN-E "Edit 3 — the appointer answers; the inspection is seen (M-4, M-5)", "Exact edits" row 3, "Gate" 3; its second `Reconciled:` line (the `[UNVERIFIED]` resolved at the tree); `04` §B.9.
+- ADVANCES: none of the nine; appointment costs the appointer something.
+    - INSTRUCTION (VEN-E, copied): "**The recital.** The Record the `audit` row mints at Partial (the admonition), and the `ban`'s or `oblige`'s opening claim at Success and Overwhelming, carry in `recites` the id of the seat through which the audited hold was conferred, read from the hold's opening Event's causing act: `state/attri
+    - WHERE: `engine/season/loop/effects_information.py` (the `audit` disposal's content build in `_mint_document`'s caller: one line); NEW `engine/season/tests/test_inst_ven_e.py` (the source's named file, gates 3, 4, 6).
+    - TESTS: in the new file, written first, red (no recital): `test_the_audit_record_recites_the_conferring_seat` and `test_deeds_judged_differs_for_a_holder_of_the_record` `[ASSUMPTION: test names; the item creates them]`.
+    - FALSIFIER and CONTROL: "Planted failure: drop the recital and the two values are equal." Control: an audit sitting at Failure mints no recital (only Partial, Success, Overwhelming carry it).
+    - GATE: `python -m pytest engine/season/tests/test_inst_ven_e.py -q -k recite` → pass: "a hand-built `audit` sitting forced to Partial; the minted Record's `recites` holds the conferring seat's id; `deeds_judged(p, conferrer)` for a person given the Record differs from the same person without it." The theatre reading: on `INST-C
+    - HASH MOVERS: every seeded run with an `audit` sitting at Partial or better (the Record's content). Declared; B40.99.
+    - DEPENDS ON: EXISTS-IN-TREE `state/attribution.py::causing_act`, `state/carriers.py::Act.via`, `loop/effects_information.py::_mint_document`, `queries/person_q.py::deeds_judged`; V12 Batch B33 (COL-C: the `audit` row and its disposal); V12 Batch B32 (SYN-A edit 1: `recites`).
+===== part43.md 527 ### B40.17 — the secretary order and the standing report · VEN-E edit 4 · BUILD · HASH MOVER(behaviour)
+- SOURCE: VEN-E "Edit 4 — the secretary order and the standing report (M-6, M-7)", "Exact edits" row 4; C3-L9 (`eligible_from` is a table), C3-C10 (a held report is a `proofs` level); U1 glossary *roll* (a membership is a **list**).
+- ADVANCES: none of the nine; a non-noble route up with a ceiling (the source's NERS: **narrowed**, "the first to drop if the batch must shrink").
+    - INSTRUCTION (VEN-E, copied):
+      1. "One list seat `off_<republic>_citizen_roll` (`binds: members_by_warrant`, `remit_acts: [issue]`), distinct from the council's list. One body `"Chancery"` in `office_bodies`. Two secretary seats on it: `conferral: appointed` by the head seat, **no `term`**, `remit_acts: [issue]`, and a `tables.eligible_from` entry naming `o
+      2. "The college's written menu (audit §1.4) is `issue`d through a secretary's seat: the drafter is not the proposer. No mechanism: `Act.via` already names the seat."
+      3. "**The standing report.** The `commission` form's `due` (`record.given every 4, to: grantor_rung`, SYN-A) is the report. This edit states what the Record is and where it rests: a `survey` product of the place, `give`n to the Chancery's rung, where the secretary holds it with its predecessors. The successor may be `give`n it
+      `<republic>` is VEN-D's republic seat prefix, read at the item's open; post labels are placeholders for Jordan (PR body).
+    - WHERE: `engine/season/offices.yaml` (the list seat, two secretary seats); `engine/season/rosters.yaml` (`office_bodies`: `"Chancery"`; `tables.eligible_from`: three entries); `engine/season/instruments.yaml` (`forms.commission`'s `source:` string).
+    - TESTS: none new.
+===== part43.md 545 ### B40.18 — the contract in phases; the yard's wage · VEN-E edits 5 and 5b · BUILD · HASH MOVER(behaviour)
+- SOURCE: VEN-E "Edit 5 — the contract in phases; arrears; the works' wage (M-8, M-9)", "Exact edits" rows 5, 5b, "Gate" 4.
+- ADVANCES: none of the nine; a hired captain's reserve season in which buying him is lawful.
+    - INSTRUCTION:
+      1. Site (§5.7 SITE; U1): open `data/instruments.py`'s clause type and record whether it is a dataclass that `World.content_hash()` reaches (a `Record` field, `state/world.py::_object_head`). If it is, a new clause field is an encoding mover (D-04) and this item's HASH line reads MOVER(encoding) in its commit.
+      2. `engine/season/instruments.yaml: forms`, the form (VEN-E, copied):
+         ```yaml
+           - id: condotta                # a hired captain's contract with an employer's seat
+             made_by: covenant
+             grantor_act: dispatch       # the employer's seat must be one that can send men
+===== part43.md 580 ### B40.19 — the pledge; the merchants' court · VEN-E edit 6 · BUILD · HASH MOVER(behaviour)
+- SOURCE: VEN-E "Edit 6 — the pledge; the merchants' court (M-10, M-11)", "Exact edits" row 6, "Gate" 5, 6; D-5 ("there is no lien and no creditor verb; possession is the security").
+- ADVANCES: none of the nine; credit with a security and a second forum.
+    - INSTRUCTION (VEN-E, copied):
+      1. "**The pledge is composed and needs no edit.** At the making of a `debt` the debtor `give`s the creditor a bearer instrument he holds; at discharge the creditor `give`s it back … The chooser must be able to *form* the pair, which is `14_VERBS_SOCIAL2_A`'s formation rule (an act forms on what the actor holds and knows); this
+      2. "**The merchants' court.** One row beside proposal B's `debt_suit`:
+         ```yaml
+         - id: guild_debt_suit           # the same matter before the guild's own bench, in its own hall
+           # every key as proposal B's `debt_suit` (opened at 15_INSTITUTIONS_VENICE_B edit 6), except:
+           venue_min_rank:  hearth       # sits in the guildhall, not the town's court
+===== part43.md 604 ### B40.20 — the outside assent; the brotherhood · VEN-E edit 7 · BUILD · HASH MOVER(behaviour)
+- SOURCE: VEN-E "Edit 7 — the outside assent; the body of the excluded (M-12, M-13)", "Exact edits" row 7; A-14 (a body's assent is a ballot of draws on its members).
+- ADVANCES: none of the nine; a guild statute binds the town only by a justice's answer; a release valve for the excluded (narrowed, VEN-E's NERS).
+    - INSTRUCTION (VEN-E, copied):
+      1. "**The outside assent is composed, on one condition of anchoring.** A guild's statute is an `issue` through its head seat. Where that seat is anchored at the guildhall (a `hearth`, D's `{venue: …}` form), its purview is the hall and, one edge deep, its sworn members (`purview_reaches`): the statute addresses members only. T
+      2. "A brotherhood: one `community`-rung body in `office_bodies` (`"Brotherhood"`, faction as its town's), a list seat by warrant, a head seat `conferral: elected`, `term: 4`, a `tables.eligible_from` entry naming its own list, `remit_acts: [issue, convene]`, an establishment and a chest as any house. Three rows. Nothing ties i
+    - WHERE: `engine/season/offices.yaml` (`off_guild_roll`'s remit; the hall head seat's remit; the brotherhood's list and head seats); `engine/season/rosters.yaml` (`office_bodies`: `"Brotherhood"`; `tables.eligible_from`: one entry).
+    - TESTS: none new.
+    - FALSIFIER and CONTROL: a statute issued through the hall seat addresses a non-member of the town (the anchoring condition failed). Control (VEN-E gate 1): with this item's rows absent, `build_realm(0)` and a one-season run hash equal to the previous `Item:` commit's recorded after-reading (P14).
+    - GATE (`PYTHONHASHSEED=0`): `build_realm(0)` builds; a one-line script over `purview_reaches` → the hall head seat reaches the hall and its sworn members and not the town's other residents; `off_guild_roll`'s remit no longer holds `issue`; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6
+===== part43_cont.md 9 ### B40.21 — the bearer, the declared figure, near and far, six stories · COL-F edits 1, 6, 8 · BUILD · HASH EQUAL
+- SOURCE: `proposals/15_INSTITUTIONS_COLONIAL_grounding_F_what_the_tree_adds.md` "Edit 1 — the order's bearer (M-15)", "Edit 6 — one sweep and two readings (M-27, M-16, M-2)", "Edit 8 — six stories and their readings", "Exact edits, by owner" rows 1, 6, 8, "Gate" 6; rulings A-21, A-22 (the bearer carries an order that binds only those its issuer commands); grouping U16 (one file, one gate).
+- ADVANCES: none of the nine; whether presence buys an order's odds, what the bench was shown, and six stories of empire at a distance made visible or visibly absent.
+    - INSTRUCTION, in `harness/institution.py` (B40.02), no code under `loop/`, `state/`, `queries/`, `decision/`, `data/`:
+      1. Edit 1, "**The one edit** is to proposal E's report: a line per seed counting orders that went by bare `issue` at `distance` ≥ 1 and orders that went by bearer, with each arm's band shares." A bearer order is the composed chain COL-F states: "the issuer `issue`s the writ **in the room** to a sworn man of his own seat (at `d
+      2. Edit 6, second and third bullets: "**Declared against sampled.** The report prints, at each audit sitting, the amount the officer's given books declare taken (the `commission`'s or the `farm`'s Records) beside the sum of `requisition.taken` claims the testifying residents hold. Nothing reads the difference; it is what the b
+      3. Edit 6, first bullet, a reading (no edit to COL-C, which is B33's): "**Detection against severity.** C-3's gate gains a 2 × 2 on the Farm fixture, seeds 0 to 4: the farmer's seat `term` in {2, 8} (how often the audit can come) against the `audit` row's band map as written or mild (`Overwhelming: oblige` in place of `ban`). 
+      4. Edit 8, six folds, "each … a fold over the Event log in `harness/strife.py`'s shape, printed per seed with the control world beside it; none is a guard and none gates anything" (COL-F's table, copied):
+    
+         | story | the fold |
+===== part43_cont.md 37 ### B40.22 — the lord's reward · COL-F edit 2 · BUILD · HASH MOVER(behaviour)
+- SOURCE: COL-F "Edit 2 — the lord's reward (M-18)", "Exact edits" row 2, "Gate" 1, 2, "Falsifier"; the land rulings (its first `Reconciled:` line); C3-L9.
+- ADVANCES: none of the nine; a conquest-founded order can decay from the top by an unpaid victory.
+    - INSTRUCTION:
+      1. Site (U1, §5.7 SITE): as B40.18 step 1, record whether the clause type is reached by `World.content_hash()`; if it is, this item is MOVER(encoding). Site (COL-F's `[UNVERIFIED]`): open the emitter of `field.won` and record who its doer is. If it is the commander alone, "`of: grantee` is read as 'the commander is the grantee
+      2. COL-F, copied: "**One new clause key, `after:`.** Today a `due` clause recurs by `every:` from the instrument's making. A clause may instead carry:
+         ```yaml
+               - {by: grantor, kind: transfer.made, to: grantee_rung,
+                  after: {kind: field.won, of: grantee}, within: 4}
+         ```
+===== part43_cont.md 60 ### B40.23 — the hostage's keep · COL-F edit 3 · BUILD · HASH MOVER(behaviour)
+- SOURCE: COL-F "Edit 3 — the hostage's keep (M-19)", "Exact edits" row 3, "Gate" 3; C3-L9.
+- ADVANCES: none of the nine; a hostage costs the sender every season.
+    - INSTRUCTION (COL-F, copied): "`wardship` (grantor the host, grantee the sender, audit §4.3) gains `{by: grantee, kind: transfer.made, every: 1, to: grantor_rung}`: the ward's household is the sender's charge, each season, for as long as the instrument runs; `amounts` at the making. A sender in arrears has breached on his side,
+    - WHERE: `engine/season/instruments.yaml` (`forms.wardship`: one `due`); `engine/season/tests/test_inst_col_f.py`.
+    - TESTS: in `test_inst_col_f.py`, first, red: `test_a_sender_in_arrears_is_named_by_the_hosts_breaches` `[ASSUMPTION: test name; the item creates it]`.
+    - FALSIFIER and CONTROL: the host's `breaches` occasion never names a sender whose stores are zero. Control: "the clause absent, never".
+    - GATE: `python -m pytest engine/season/tests/test_inst_col_f.py -q -k arrears` → pass: COL-F gate 3, "a `wardship` over six seasons with the sender's stores at zero from season three: the host's `breaches` occasion names the sender from the first unmet period" (a hand-built fold over constructed ticks, U14).
+    - HASH MOVERS: every seeded run with a live `wardship` (a `dues` stamp each season). Declared; B40.99.
+    - DEPENDS ON: V12 B40.22 (the same test file; `forms:` edited in order); V12 Batch B32 (COL-A: `wardship`, `breaches`; VEN-C: `tables.eligible_from`).
+===== part43_cont.md 74 ### B40.24 — the farm hardens · COL-F edit 4 · BUILD · HASH MOVER(behaviour)
+- SOURCE: COL-F "Edit 4 — the farm hardens (M-22)", "Exact edits" row 4, "Gate" 4.
+- ADVANCES: none of the nine; a farm renewed past prescription is a hearing the grantor can lose (COL-F's NERS: **narrowed**, "gate 4 may show it inert").
+    - INSTRUCTION (COL-F, copied): "`farm: hardens: false → true` (SYN-A set `hardens: true` on `charter`, `staple`, `immunity` only). A farm that both parties renew (`renewal: both`) is one Record held on; its holder's `held_seasons` grow; COL-C edit 3 then gives it evidence weight in a `quo_warranto`. The grantor's clean route is 
+    - WHERE: `engine/season/instruments.yaml` (`forms.farm`: `hardens`); `engine/season/tests/test_inst_col_f.py`.
+    - TESTS: in `test_inst_col_f.py`: `test_a_farm_renewed_four_times_moves_the_calling_in_bands` `[ASSUMPTION: test name; the item creates it]`, 400 draws an arm, `assert checked >= 400`.
+    - FALSIFIER and CONTROL: "'The farm hardens': gate 4's two arms equal." Control: the aged-0 arm.
+    - GATE: `python -m pytest engine/season/tests/test_inst_col_f.py -q -k renewed` → pass or the recorded inert reading: COL-F gate 4, "COL-C's own gate for prescription (an instrument aged 0 and aged 16, 400 seeded `determine` draws each), run on a `farm` Record renewed four times. If the two arms' band shares do not differ, the r
+    - HASH MOVERS: every seeded run with a renewed `farm` in a `quo_warranto` (the evidence weight). Declared; B40.99.
+    - DEPENDS ON: V12 Batch B33 (COL-C: `quo_warranto`, `prescription_seasons`, its gate); V12 Batch B32 (SYN-A: `hardens`; COL-A: `farm`, `renewal`); V12 B40.23 (`forms:` in order).
+===== part43_cont.md 88 ### B40.25 — the commission forbears war and treaty · COL-F edit 5 · BUILD · HASH MOVER(behaviour)
+- SOURCE: COL-F "Edit 5 — the commission forbears war and treaty; …" (M-23, M-14, M-21; its heading's last word is the chartered body's), "Exact edits" row 5, "Gate" 5; the land rulings ("a commission's forbearance clause is what makes a seizure a breach", its first `Reconciled:` line); synthesis X-13; COL-B §3 (the border rule).
+- ADVANCES: none of the nine; a far officer's own war is a breach, not only news; the Katepano's hold in B40.07's scenario.
+    - INSTRUCTION (COL-F, copied; "company" → *chartered body*, U4d and the MB lexicon):
+      1. "**`over: any`.** The clause enum `over` (`grant_ground | grantee | named`) gains `any`: the forborne deed is forborne whatever its target. Loader: one value."
+      2. "**`commission`** (the kit's form, SYN-A) gains two `forbears`: `{by: grantee, kind: march.declared, over: any}` and `{by: grantee, kind: covenant.offered, over: any}`. A rector, a factor or a frontier governor who makes war or treaty on his own account has breached his commission. Nothing stops him (a clause is not a gate)
+      3. "**Seeded:** one `commission` from the far superior's seat (X-13) to each of the two Altonian seats (`instruments.yaml: seeded`), `grade: assumption`." The two seats are read at the item's open (`off_katepano`, and the second Altonian seat X-13 names) and listed in the commit body.
+      4. "**The chartered body in two seats** is content: the body that holds a `staple` has a factor's seat (the form's `confers:`); the *licensing* of others' trade is a different seat's `issue` (the host's trade officer: in the built world, the Kommerkiarios). No row changes; the note goes in the `staple` row's `source:` string."
+      5. "**Portability and revenue without governance are composed** (audit §16.2 items 6 and 7) … No edit. Each gets a reading in edit 8" (B40.21).
+    - WHERE: `engine/season/data/instruments.py` (`over: any`); `engine/season/queries/world_q.py` (`clauses_binding` or `breaches`, wherever `over` is matched: the `any` branch); `engine/season/instruments.yaml` (`forms.commission`: two `forbears`; `seeded:`: two `commission` rows; `forms.staple`'s `source:`); `engine/season/tests/
+===== part43_cont.md 107 ### B40.26 — three Church gates that need no edit · PAP-G item 5 · BUILD · HASH EQUAL
+- SOURCE: `proposals/15_INSTITUTIONS_PAPACY_grounding_mechanisms.md` "Item 5. Gates that need no edit (with PAPACY-C and PAPACY-D)", its implementation block ("items 5 and 6 in **B40** with PAPACY-F"); rulings D-54 (A-37), D-51 (A-36); U12 (the form).
+- ADVANCES: none of the nine; three of the research's Church mechanisms shown to compose from landed parts.
+    - INSTRUCTION: NEW `engine/season/tests/test_inst_pap_g.py` `[ASSUMPTION: test file name; the item creates it (E-3); the source names report runs, U12]`, three planted folds, each the gate in PAP-G's table (copied):
+      1. "**retraction as relapse** — a penitent who breaks the termed `oblige` of P-8 (his own `release` where the penance was his own oath; a failure to keep its terms where it was imposed, since D-54 bars a convict's own release) and is tried again: the second hearing's `evidence` includes the first case file (CR-61), and its odd
+      2. "**the mortal-enemies reply** — under the inquisitorial rite, testimony from a concealed accuser toward whom the accused holds a hostile stance weighs less once the accused has named him; a dismissal on that ground is a deed of the accuser." STOPS IF (the source: "Depends on SC's evidence proposals reading the witness's rel
+      3. "**a larger room is a milder room** — the same case before `inquisition_hearing` (one determiner) and before `excommunication_deliberation` (the declared row): the share of sentences is lower in the second."
+    - WHERE: NEW `engine/season/tests/test_inst_pap_g.py`.
+    - TESTS: `test_a_relapse_hearing_cites_the_first_case_file_and_its_odds_differ`, `test_a_named_hostile_accuser_weighs_less`, `test_the_declared_bench_sentences_less_often` `[ASSUMPTION: test names]`, each over dice seeds 0 to 199 with `assert checked >= 200`; each read green on landed parts and red with its planted change revert
+    - FALSIFIER and CONTROL: PAP-G's "Falsifier for the plan as a whole": "If, after items 1 to 3, the report of item 6 shows every seed electing in one season, no sentence ever resisted, and consecrated and unconsecrated holders reading alike, then the Church is a set of switches and the research transferred as names only." Control
+===== part43_cont.md 124 ### B40.27 — seven Church readings in the report · PAP-G item 6 · BUILD · HASH EQUAL
+- SOURCE: PAP-G "Item 6. Readings added to the scenario report (no game code; with PAPACY-F and after D)"; rulings D-50 (A-35), D-51 (A-36).
+- ADVANCES: none of the nine; the Church's stories made visible or visibly absent.
+    - INSTRUCTION: in `harness/institution.py` (B40.02), seven lines (PAP-G's table, copied):
+    
+      | reading | computed from | it fails when |
+      |---|---|---|
+      | **seasons vacant, and who acted against the sitting** | ticks from the head seat's `tenure.closed` to its next `tenure.opened`; `evade / defy` by the sitting's venue-holder | every seed elects in one season, or none ever does |
+      | **the secular arm withheld** | Church benches' sentences needing an `arrest` by a seat with purview that was not made within N seasons | no sentence ever needs another seat's act |
+      | **carried to another authority** | `petition`s by a party of a Church matter to a seat of another faction, and what that seat then did | none in any seed |
+===== part43_cont.md 165 ### B40.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+- SOURCE: `V12_STRUCTURE_part4.md` E-1, E-2, E-10; `V12_STRUCTURE_part2.md` §5.9, §5.12; `IS-A-12`; CLAUDE.md §7 ("say plainly when you re-record one").
+- ADVANCES: the M5 reading of all nine (`V12_STRUCTURE.md` §3); no `status:` edit.
+    - INSTRUCTION: one commit, the batch's last `Item:` commit (no `[skip ci]`):
+      1. Re-record, once, every pin B40's items moved: the realm pins in `engine/season/tests/_realm_goldens.py` (B02's one pin file) at seeds 0 to 2, read against B39's close (`reading @<sha>`); the NPC-088 headless hash and the corpus pins if moved; the commit says "re-pin: B40 (behaviour movers B40.12, B40.14 to B40.20, B40.22 to
+      2. Read R1 and R2 and the BATCH GATE; write the nine rows' conjuncts' readings into their `reading:` records in `engine/season/requirements.yaml` (`IS-A-12`); `status:` is not edited (A-114).
+      3. Record in the commit body: the BACKGROUND RUN wall times; each U13 ending reported against its source's span (which endings, at which seeds, at two seasons); B40.13's `under:` reading (lane D4: its carrier is V12 B33.50); B40.26's STOPS IF reading (was the mortal-enemies test written); B40.24's prescription reading (inert o
+    - WHERE: `engine/season/tests/_realm_goldens.py`; the other pin files the producer names from `git grep -ln "content_hash\|_GOLDEN" engine/season/tests engine/tests` at the item's open; `engine/season/requirements.yaml` (`reading:` records).
+    - TESTS: none new.
+    - FALSIFIER and CONTROL: a pin the batch moved and did not re-record (the full suite reds on it); a `status:` line edited. Control: each hash-EQUAL run's control (B40.01 to B40.11, B40.21, B40.26, B40.27) read once at the run's last commit (P17 (3)).

@@ -1,0 +1,17 @@
+declared: ['war.declared'] at_war True
+war_fields(king) ('set_s_016', 'set_s_017', 'set_s_018', 'set_s_019', 'set_s_020', 'set_s_021', 'set_s_022', 'set_s_023', 'set_s_024', 'set_s_025') war_fields(marshal) ()
+believed_chance(march, all writing bands) = None
+season done 40s
+march: cands 211 persons ['p_npc_004', 'p_npc_020', 'p_npc_038', 'p_npc_050', 'p_npc_052', 'p_npc_070'] best score 0.047 median top 10.089
+   subjects [('terr_T1', 18), ('set_s_016', 10), ('set_s_017', 10), ('set_s_018', 10), ('set_s_019', 10), ('set_s_020', 10), ('set_s_021', 10), ('set_s_022', 10), ('set_s_023', 10), ('set_s_024', 10)]
+   on hafenmark-held rungs: 120 [{'pid': 'p_npc_020', 'verb': 'march', 'subj': 'set_s_016', 'rank': 1525, 'of': 1590, 'terms': [-0.114, -0.0, 0.0, 0.0, 0.0, 0.0], 'top': 10.0, 'topverb': 'argue', 'own': 'fac_valorsmark', 'held_by': 'fac_hafenmark'}, {'pid': 'p_npc_020', 'verb': 'march', 'subj': 'set_s_016', 'rank': 1526, 'of': 1590, 'terms': [-0.114, -0.0, 0.0, 0.0, 0.0, 0.0], 'top': 10.0, 'topverb': 'argue', 'own': 'fac_valorsmark', 'held_by': 'fac_hafenmark'}]
+declare: cands 81 persons ['p_npc_004', 'p_npc_005', 'p_npc_020', 'p_npc_035', 'p_npc_036', 'p_npc_038', 'p_npc_050', 'p_npc_052', 'p_npc_070', 'p_npc_072', 'p_npc_082'] best score 0.443 median top 8.0
+   subjects [('plot:p_npc_085:off_royal_marshal', 26), ('prop:ab5e1e9badb9fd74', 23), ('plot:p_npc_041:off_cardinal_justice', 8), ('fac_valorsmark', 8), ('prop:866912f6b751ac76', 6), ('fac_löwenritter', 4), ('prop:ce7d827f4bdb599f', 4), ('plot:p_npc_033:off_military_commander_hm', 2)]
+   on hafenmark-held rungs: 0 []
+   declare subject classes: faction-prop 12 of which own faction 0 | non-faction Proposition 69
+seize no candidates
+raze: cands 91 persons ['p_npc_004', 'p_npc_005', 'p_npc_020', 'p_npc_035', 'p_npc_036', 'p_npc_038', 'p_npc_050', 'p_npc_052', 'p_npc_070', 'p_npc_072', 'p_npc_080', 'p_npc_082', 'p_npc_089'] best score 15.899 median top 8.0
+   subjects [('p_npc_020', 11), ('p_npc_070', 4), ('p_npc_021', 4), ('p_npc_050', 4), ('p_npc_089', 3), ('p_npc_038', 3), ('cohort_guard_off_king', 2), ('terr_T1', 2), ('terr_T14', 2), ('terr_T2', 2)]
+   on hafenmark-held rungs: 4 [{'pid': 'p_npc_050', 'verb': 'raze', 'subj': 'terr_T10', 'rank': 162, 'of': 535, 'terms': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 'top': 6.0, 'topverb': 'argue', 'own': 'fac_hafenmark', 'held_by': 'fac_hafenmark'}, {'pid': 'p_npc_050', 'verb': 'raze', 'subj': 'terr_T17', 'rank': 163, 'of': 535, 'terms': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 'top': 6.0, 'topverb': 'argue', 'own': 'fac_hafenmark', 'held_by': 'fac_hafenmark'}]
+RESOLVED Counter({'commit': 7, 'raze': 3})
+events {'war.declared': 1, 'raze.failed': 1, 'raze.refused': 2}

@@ -1,0 +1,4 @@
+seed 0 tensions True card: []
+n goals 0 tension goals []
+acts 458 [('oblige', 166), ('argue', 41), ('conspire', 31), ('transfer', 30), ('create_record', 29), ('reconstruct', 24), ('utter', 20), ('exchange', 18)]
+hash 508c288d8fb60daff92294755b9080e9

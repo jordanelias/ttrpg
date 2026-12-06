@@ -1,0 +1,317 @@
+## B11F1.01 | — the Church's buildings: three kinds, an owner table, one owner of ownership, a `site:` key · CR-106 (a)–(d) · BUILD · HASH EQUAL
+   - ADVANCES: R-01 (re-read): the realm's fabric carries its owner as data.
+   - WHERE: `engine/season/rosters.yaml` (`site_kinds` values; `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors` cells; NEW table `site_owner`, at the end of its family's block); `engine/season/data/rosters.py` (`SITE_OWNER` and its loader); `engine/season/data/fixtures.py` (the per-kind checks, if the loader lives there); `engine/season/queries/faction_q.py` (`owner_of`); `engine/season/boot/realm.py` (the `site:` minting step in the dwelling loop); `engine/season/hole_register.yaml` (one row); NEW `en
+## B11F1.02 | — the Church's buildings placed in every settlement's venues · CR-106 CONTENT · CONTENT · HASH MOVER(behaviour)
+   - ADVANCES: R-01 (re-read): "the Church's reach into every territory, which canon makes the source of its political weight" exists in the World.
+   - WHERE: `engine/season/venues.yaml` (the `site:` keys); `engine/season/tests/test_cr106_church_sites.py`.
+## B11F1.03 | — several cohorts a settlement: `label`, `heritage`, `conviction`, and the summed ceiling · CR-107 (the loader) · BUILD · HASH EQUAL
+   - ADVANCES: R-01 (re-read).
+   - WHERE: `engine/season/boot/realm.py` (the cohort loader, `seat_cohorts`, the id); `engine/season/cohorts.yaml` (the comment lines only); `engine/season/hole_register.yaml` (one row); NEW `engine/season/tests/test_cr107_cohort_identity.py`; `unified/U1_GLOSSARY.md` (*cohort*).
+## B11F1.04 | — the cohort rows · CR-107 CONTENT · CONTENT · HASH MOVER(behaviour)
+   - ADVANCES: R-01, R-02 (re-read): "the caste, creed and allegiance contests Jordan describes" can occur inside a settlement.
+   - WHERE: `engine/season/cohorts.yaml` (`cohorts:`); `engine/season/tests/test_cr107_cohort_identity.py`.
+## B11F1.05 | — the Schoenland heritage engages Altonia · CR-107 (v11 part 16 head item 4) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-02 (re-read): "the Schoenland cohort (S-037) holds 1 throughout and that populace has a heritage but no intensity" is corrected.
+   - WHERE: `references/descriptor_registry.yaml` (`heritage_roster.engages`); `engine/engine_params/descriptors.json` (re-derived); `engine/season/tests/test_cr107_cohort_identity.py`.
+## B11F1.06 | — territory caps on developments and their sizes: the design · part 16 §3.4 · DESIGN-FIRST · HASH EQUAL
+   - ADVANCES: none (a file).
+   - WHERE: NEW `proposals/v12_B11F1_territory_caps.md`.
+## B11F1.07 | — a cohort's faction commitment · CR-107b · HELD
+## B11F1.99 | — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: the close's readings of R-01, R-02.
+   - WHERE: `engine/season/tests/_realm_goldens.py`; `engine/season/runs/results.json`; `engine/season/requirements.yaml` (`reading:` records).
+## B11F2.01 | — the rules that bind every flow position · P16 §3.1, §3.5 · POINTER
+## B11F2.02 | — how far an office's institution reaches: `influence_rung` · CR-104 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; one structural reading of how far an office's institution reaches (no office or person named).
+   - WHERE: `engine/season/queries/faction_q.py` (`influence_rung`, `owned_site_rungs`); `engine/season/queries/world_q.py` (`lowest_covering` extracted from `_StrifeReading.lowest_covering`; the rung-position helper, called by `flow_capacity`); `engine/season/hole_register.yaml` (one row); NEW `engine/season/tests/test_cr104_influence_rung.py`; `unified/U1_GLOSSARY.md` (*influence*).
+## B11F2.03 | — measure plot points and office influence · CR-97 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; the instrument CR-102's and CR-103's gates read ("a reading, grades nothing, V2").
+   - WHERE: `engine/season/harness/strife.py` (`strands_block`; the columns, the spread print, the three controls; `D`, with its `[ASSUMPTION]` and revert at the constant); `engine/season/tests/test_strife_instrument.py` ("the existing instrument test, extended"); `unified/U1_GLOSSARY.md` (*plot point*, *turn*).
+## B11F2.04 | — the corrections owed by part 16 · P16 §3.6 · POINTER
+## B11F2.05 | — declare the loops as rows, with sign and bound · CR-98 with H-25, H-106 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; ID-16 ("every feedback path declared with a direction before a further amplifier lands"), before CR-100 and CR-101 add amplifiers.
+   - WHERE: `engine/season/hole_register.yaml` (L1 to L5, the scar and practice LOOP rows; H-102 `default:`; H-25, H-106 `cite:`); `engine/season/harness/loops.py` (`Process` rows for the chooser and the three writers; `DECLARED_CYCLES`; the verdict line's signed share); `engine/season/tests/test_loops_instrument.py`.
+## B11F2.06 | — the strife guard as a function, with a positive control · CR-99 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a guard that has been seen to fail, before CR-100 adds a possible concentrator.
+   - WHERE: `engine/season/harness/strife.py` (the guard function, `strife_guard(off, on) -> (verdict, codes_off)` `[ASSUMPTION: the name — basis: the source names none]`); `engine/season/tests/test_strife_instrument.py`.
+## B11F2.07 | — the unaware's field: the within-stamp, shipped off · CR-100 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; the carrier through which strife conditions the choices of the people living inside it, shipped off.
+   - WHERE: `engine/season/queries/world_q.py` (`flow_stakes_within`, the shared helper with `flow_stakes`, the `within` person-limb predicate, `questions_for`'s `flows` parameter and `added =` term); `engine/season/loop/driver.py` (`_questions_at_barrier`); `engine/season/data/fixtures.py` (`stamp_flow_within`, its tag); `engine/season/hole_register.yaml` (one row); `engine/season/tests/test_strife_flows.py` (the tests, `revert_cr100`); `unified/U1_GLOSSARY.md` (*stake*: the within-stamp's sense).
+## B11F2.08 | — the field's order: flow salience in `attention_key`, at gain 0 · CR-101 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a stake handed to a person orders his questions inside its tier, shipped at 0.
+   - WHERE: `engine/season/queries/world_q.py` (`attention_key`, its docstring; `questions_for`'s union); `engine/season/data/fixtures.py` (`flow_salience_gain`, its tag); `engine/season/hole_register.yaml` (one row; L1's and L5's `cite:`); `engine/season/tests/test_in57_attention_tiers.py`.
+## B11F2.09 | — office influence on the within-stake, if its gate holds · CR-102 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; whether the big offices' deeds press harder on what the realm attends to, decided on CR-97's reading.
+   - WHERE: if built, `engine/season/queries/world_q.py` (the term in `attention_key`'s salience slot), `engine/season/data/fixtures.py` (`flow_office_gain`), `engine/season/hole_register.yaml` (one NUMBER row, L6), `engine/season/tests/test_in57_attention_tiers.py`; if not, `engine/season/hole_register.yaml` (the CR-100 row's `cite:`).
+## B11F2.10 | — evaluate the field route under a rule fixed in advance · CR-103 · HELD (Batch B21s-strife-supply and Batch B21b-fa-war closed) · HASH MOVER only if an arm ships
+   - TRIGGER: "the supply gates that make strands able to conclude and every category able to open, so a coherence reading is not vacuous": the casus-belli carrier (v11 B10-17; here Batch B21b-fa-war, CP-T09-02 and CR-91's carrier), CR-73's SH reading (Batch B21s-strife-supply), docket closure and CR-74's CH signature (Batch B21s-strife-supply; H-254). "CR-100 to CR-102 may be built before these; they cannot be evaluated until they land." When the trigger fires, this position becomes an item of B21s by `V12_STRUCTURE_
+   - ADVANCES: none of the nine; T1 ("without a bias, events will not cohere at both depth and breadth") confirmed or refuted on the decisions-only route.
+   - WHERE: `engine/season/hole_register.yaml` ("the `cite:` of CR-100's, CR-101's (and CR-102's) hole rows gains the readings; their `default:` the shipped value"); `engine/season/data/fixtures.py` ("only if an arm ships"); "the pin files the shipped arm moves".
+## B11F2.11 | — a choice-score bias toward what is at stake · CR-105 · HELD (B11F2.10 ships OFF under "none lifts", and Jordan's AX-2 hunk applied) · HASH EQUAL at 0
+   - TRIGGER: "CR-103 shipped OFF under 'none lifts' (NOT under the wide-spread clause), and Jordan has applied the hunk. Otherwise recorded NOT BUILT." The hunk is a Layer 1 edit: it is Jordan's, and no item of v12 writes it (the held-back list, `V12_STRUCTURE_part3.md` §8.2). Its text, supplied for him to apply or correct (`[ASSUMPTION; medium; Jordan to correct]`): *"A world-side mechanism may add to the field and the score of a decision a bias derived from flows the person is within but does not hold; the bias is 
+   - ADVANCES: none of the nine; Jordan's split's second lever, only if the field route is measured not to lift coherence.
+   - WHERE: `engine/season/decision/choose.py` (`score_terms`); `engine/season/state/carriers.py` (`Question.stakes`); `engine/season/queries/world_q.py` (`_stamped` fills it); `engine/season/data/fixtures.py` (`flow_choice_gain`); `engine/season/hole_register.yaml` (NUMBER row, L7); `engine/season/tests/test_cr17_odds_weighting.py` ("the existing score-term test's idiom") "or a new `engine/season/tests/test_cr105_choice_stakes.py`".
+## B11F2.99 | — re-pin and close readings: the EQUAL readings recorded (nothing re-pinned) · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH EQUAL
+   - ADVANCES: the batch's close record.
+   - WHERE: none (the commit body); the in-flight row.
+## B12c.01 | — one grain for Prosperity: `starting_pros` deleted · CR-40 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; one owner of a Prosperity value (T-a).
+   - WHERE: `systems/settlements/valoria_geography_v30.yaml` (17 `starting_pros` lines; the header note); `references/canonical_sources.yaml` (the pin, re-derived); `engine/engine_params/season_registries.json` (re-derived: `python tools/export_season_registries.py --build`, same commit).
+## B12c.02 | — hands make the yield: `labour`, `site_crew`, `labour_mode` off · CP-T08-01 (AM-E-12) · BUILD · HASH EQUAL; BARRIER (reads a probe)
+   - ADVANCES: none of the nine at the control; R-04.c6 (a famine spiral exists to be felt) when the arm is set.
+   - WHERE: `engine/season/queries/world_q.py` (`labour`, beside `share`); `engine/season/rosters.yaml` (`site_crew`); `engine/season/data/fixtures.py` (`labour_mode`); `modules/settlements/produce.py` (`ProduceInput`, the per-rung ratio); `engine/season/loop/matter.py` (the yield line builds the ratio); `engine/season/hole_register.yaml` (two NUMBER rows, block slots 1–2); NEW `engine/season/tests/test_labour_yield.py`.
+## B12c.03 | — stores spoil, all rates 0 · CP-T08-03 · BUILD · HASH EQUAL; BARRIER (reads a probe)
+   - ADVANCES: none of the nine at the control.
+   - WHERE: `engine/season/rosters.yaml` (`store_spoil`); `engine/season/loop/matter.py` (the wear step); `engine/season/hole_register.yaml` (block slot 3); NEW `engine/season/tests/test_store_spoil.py`.
+## B12c.04 | — the family's draw: one ladder reader, the effects by band, the two shapes, three obstacle members, four classes · `14_VERBS_MATERIAL_A` §2 · BUILD · HASH EQUAL
+   - ADVANCES: R-09 (the material acts are drawn) through B12c.06 onward; nothing by itself.
+   - WHERE: `engine/season/loop/effects_economy.py` (`_fall`, its callers; `_scaled` in `effects_shared.py` is read, not edited, unless the UNDECIDED `ceil` keyword is taken); `engine/season/verb_table.yaml` (the header paragraph); `engine/season/rosters.yaml` (`obstacle_terms`: three members; `referent_classes`: four classes); `engine/season/data/verbs.py` (the four class exports); `engine/season/data/fixtures.py` (`watch_step`); `engine/season/seam/wrappers/sigma.py` (`contest_input`: three raw members); `engine/sea
+## B12c.05 | — a wear of zero emits nothing · `14_VERBS_MATERIAL_A` §7 step 2 · POINTER
+   - WHAT IT POINTS AT: MAT_A's landing order names `07_SE_kernel_repairs.md` §3 ("a wear of zero emits nothing"), "if not already landed", before `tend`. That file is a member of B12a (U3 §1.2's B12 step 5), which lands it in full; B12c.06 onward compose on it. Files: `engine/season/loop/matter.py` (the wear step). Gate: B12a's item for `07_SE_kernel_repairs` §3, read at B12a's close (`reading @<sha>`); this batch adds nothing. If B12a's close records it not landed, this position is `STOPPED` at the batch's open (the
+## B12c.06 | — `tend` is offered to a believer and drawn · `14_VERBS_MATERIAL_A` §6 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`tend` built out, read at the close); R-09 (a mending is drawn).
+   - WHERE: `engine/season/queries/world_q.py` (`questions_for`; `wounded_with` read); `engine/season/verb_table.yaml` (`tend`); `engine/season/rosters.yaml` (`graded_tasks`); `engine/season/loop/effects_combat.py` (`_eff_tend`); `engine/season/seam/wrappers/sigma.py` (`contest_input`: `wound`); `engine/season/loop/witness.py` (the actor-alone deposit, only if the refusal Event's deposit does not already reach the actor; SITE: open the deposit path first and record what is found in the commit body); `engine/season/tes
+## B12c.07 | — `restore` is offered at a fabric known worn, and drawn · `14_VERBS_MATERIAL_A` §3 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`restore` built out); R-04.c6 (a repaired harbour is next season's yield); R-09.
+   - WHERE: `engine/season/rosters.yaml` (`fabric_news`; `graded_tasks`); `engine/season/data/rosters.py` (the `fabric_news` loader check); `engine/season/queries/world_q.py` (`fabric_known`; `questions_for`); `engine/season/verb_table.yaml` (`restore`); `engine/season/loop/effects_economy.py` (`_eff_restore`); `engine/season/seam/wrappers/sigma.py` (`contest_input`: `ruin`); `engine/season/tests/test_vm_mat_a_mending.py`.
+## B12c.08 | — `sabotage` at the works of a man resented, contested · `14_VERBS_MATERIAL_A` §5 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`sabotage` built out); R-09.
+   - WHERE: `engine/season/queries/world_q.py` (`fabric_resented`; `questions_for`'s classed tuple); `engine/season/verb_table.yaml` (`sabotage`); `engine/season/rosters.yaml` (`covert_kinds`; (Patched: P-06) `contest_subsystems.prizes` `"a task"`); `references/module_contracts.yaml` (the entry's binding, P-06); `engine/season/loop/effects_economy.py` (`_eff_sabotage`); `engine/season/seam/wrappers/sigma.py` (`contest_input`: `watch`); `engine/season/tests/test_vm_mat_a_mending.py`.
+## B12c.09 | — whether a sabotage is seen is the notice draw's, with the saboteur's band as a term · `IS-B3-SE-05` · BUILD · HASH EQUAL (MOVER if `notice_arm` is on at the batch's open; the conditional form of B21b.05 and B29.03; R2c, K6 F14)
+   - ADVANCES: R-09, R-07 (the works are at risk from a hidden hand).
+   - WHERE: `engine/season/epistemic.py` (`notice`: the term; B11.66's function); `engine/season/rosters.yaml` (`obstacle_terms`: `deed_band`); `engine/season/tests/test_notice_draw.py` (B11.66's file).
+## B12c.10 | — finding what is hidden: the place half's build · `IS-B3-SE-06` (A-109) · BUILD · HASH EQUAL (MOVER if `notice_arm` is on at the batch's open: step 5's `effort` term)
+   - ADVANCES: R-07 (imperfect knowledge); SE and FI standalone (a search is a choice that can fail).
+   - STOPS IF: B11.01's design file is not merged at this batch's open, or it decides any of the item's "not decidable here" points (a)–(c) otherwise than the instruction below reads them: then this item is HELD (D-18: "a build whose design is unmerged at its batch's open is HELD") and leaves for the held list at the expunge, its handle named in the expunge commit.
+## B12c.11 | — the `distinct` column and its loader check · `14_VERBS_MATERIAL_B` §5 step 1 · BUILD · HASH EQUAL
+   - ADVANCES: none by itself.
+   - WHERE: `engine/season/decision/options.py` (`opening_set`); `engine/season/data/verbs.py` (`VerbRow.distinct`, the closed key set, the refusal); `engine/season/tests/test_vm_mat_b_stores.py` (NEW; the source's file: "one function per §6 gate").
+## B12c.12 | — `transfer` toward a place in need, drawn · `14_VERBS_MATERIAL_B` §2 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`transfer`); R-04.c6.
+   - WHERE: `engine/season/rosters.yaml` (`referent_classes`: `Needy`; `obstacle_terms`: `distance`; `graded_tasks`); `engine/season/queries/world_q.py` (`places_in_need`; `questions_for`); `engine/season/decision/options.py` (`_derive_operand`); `engine/season/verb_table.yaml` (`transfer`); `engine/season/loop/effects_economy.py` (`_eff_transfer`); `engine/season/data/fixtures.py` (`distance_step`); `engine/season/seam/wrappers/sigma.py` (`contest_input`: `distance`); `engine/season/hole_register.yaml` (block slot 5)
+## B12c.13 | — `requisition` on a larder the seat may take from, drawn · `14_VERBS_MATERIAL_B` §4 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`requisition`); R-04.a (`requisition` with `Act.via`, read at the close).
+   - WHERE: `engine/season/rosters.yaml` (`referent_classes`: `Larder`; `standing_routes.kinds.dominance`; `graded_tasks`); `engine/season/queries/world_q.py` (`larders_in_purview`'s two stamps; `questions_for`); `engine/season/verb_table.yaml` (`requisition`); `engine/season/loop/effects_governance.py` (`_eff_requisition`); `engine/season/data/fixtures.py` (`stakes_ob`: `requisition`); `engine/season/seam/wrappers/sigma.py` (`contest_input`: `stakes`, `regard`); `engine/season/tests/test_vm_mat_b_stores.py`.
+## B12c.14 | — `exchange` names another place; `migrate` a settlement · `14_VERBS_MATERIAL_B` §3 with CR-49 and `U5d_SE_owed_edits` §2 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`exchange`), R-04.a/(1) re-read (CR-49's R line).
+   - WHERE: `engine/season/rosters.yaml` (`referent_classes`: `Market`; `stock_sourced` beside `shortfall_sourced_operands`; `graded_tasks`); `engine/season/queries/world_q.py` (`markets_known`; `questions_for`; the settlement-rung reading `migrate`'s stamp uses); `engine/season/decision/options.py` (`_derive_operand`); `engine/season/verb_table.yaml` (`exchange`, `migrate`); `engine/season/loop/effects_economy.py` (`_eff_exchange`); `engine/season/loop/effects_migration.py` (`_eff_migrate`'s decline, SITE: open it fi
+## B12c.15 | — the kinds a trade is formed on · `U5d_SE_owed_edits` §7 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04.c6 (a trade answers want).
+   - WHERE: `engine/season/decision/options.py` (`_derive_operand`, the `exchange` and `transfer` bags); `engine/season/tests/test_vm_mat_b_stores.py`.
+## B12c.16 | — a price read off the place · CP-T08-05 items 1–3 (AM-E-16) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04.c6 (a town in dearth can buy).
+   - WHERE: `engine/season/queries/world_q.py` (`price_of`, beside `hunger`); `engine/season/rosters.yaml` (`price_base`); `engine/season/data/fixtures.py` (`price_horizon`); `engine/season/loop/effects_economy.py` (`_eff_exchange`: the return); `engine/season/hole_register.yaml` (block slots 7, 8); NEW `engine/season/tests/test_price.py`.
+## B12c.17 | — consent to trade: the `offer` Record · CP-T08-05 item 4 · HELD (trigger: a computed producer of an `offer` Record; H-165's shape)
+## B12c.18 | — the upkeep payment gets a question · CP-T08-08 (AM-E-19) · BUILD · HASH EQUAL
+   - ADVANCES: R-04 (a stocked treasury pays its establishment by a chooser's act).
+   - WHERE: `engine/season/decision/options.py` (the question-source registry, beside `_from_shortfall_claim`); `engine/season/epistemic.py` (`_ch_post_remit`: the channel clause); `engine/season/data/fixtures.py` (`upkeep_lead`); `engine/season/hole_register.yaml` (block slot 9); NEW `engine/season/tests/test_upkeep_question.py`.
+## B12c.19 | — `found` and `build` form only on their own works · `14_VERBS_MATERIAL_C` §3 (a)(i), (b), the class · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`found`, `build`), R-04.c6.
+   - WHERE: `engine/season/queries/world_q.py` (`records_held_for_holding_rows`, `works_unmade`, `made_id`, `questions_for`); `engine/season/loop/effects_founding.py` (`_made_by` removed; callers); `engine/season/rosters.yaml` (`works_verbs`); `engine/season/data/rosters.py` (`works_verbs`' loader: each value a roster that exists); `engine/season/decision/options.py` (`opening_set`); `engine/season/verb_table.yaml` (`found`, `build`: `referent_class`); NEW `engine/season/tests/test_vm_mat_c_works.py`.
+## B12c.20 | — a master of an unmade works is asked about it · `14_VERBS_MATERIAL_C` §3 (a)(ii) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`found`, `build` attempted by their masters).
+   - WHERE: `engine/season/queries/world_q.py` (`questions_for`); `engine/season/tests/test_vm_mat_c_works.py`.
+## B12c.21 | — the founding and the building are drawn · `14_VERBS_MATERIAL_C` §3 (c), (d), (e) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`found`, `build` built out); R-09; R-04.c6 (housing is the bound on growth, ED-SE-0051).
+   - WHERE: `engine/season/verb_table.yaml` (`found`, `build`); `engine/season/data/fixtures.py` (`works_outlay`); `engine/season/loop/effects_founding.py` (`_cost`, `_eff_found`, `_eff_build`); `engine/season/hole_register.yaml` (block slot 10); `engine/season/tests/test_vm_mat_c_works.py`.
+## B12c.22 | — `work` raises a works and a worn fabric, drawn · `14_VERBS_MATERIAL_A` §4 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-05 (`work` built out); R-04.c6.
+   - WHERE: `engine/season/queries/world_q.py` (`works_sites`' stamp; `questions_for`); `engine/season/data/requires.py` or the module holding `WorldReader.read`'s `floor` stem (SITE: grep `class WorldReader` at the open and record it); `engine/season/rosters.yaml` (`band_floors`' note; `graded_tasks`); `engine/season/verb_table.yaml` (`work`); `engine/season/loop/effects_economy.py` (`_eff_work`); `engine/season/tests/test_vm_mat_a_mending.py`.
+## B12c.25 | — `craft`: goods made from goods, withheld · CP-T08-04 (AM-E-15) · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c6 (city building: goods made); none at the control.
+   - WHERE: `engine/season/verb_table.yaml` (`craft`); `engine/season/loop/effects_economy.py` (`_eff_craft`); `engine/season/rosters.yaml` (`recipes`, `site_kinds`, `matter_kinds`, `works_cost`, `wear_per_season`, `band_floors`, `graded_tasks`, the `alignment` cells); `engine/season/data/rosters.py` (`recipes`' loader refusals); `engine/season/data/fixtures.py` (`withheld_verbs` gains `craft`); NEW `engine/season/tests/test_craft.py`.
+## B12c.26 | — a skill's rate on an untested magnitude · `07_SE_capability_rate_B` §4 (a), (c) · BUILD · HASH EQUAL
+   - ADVANCES: none at the control (gain 0); one methodology for a skill factor (S).
+   - WHERE: `engine/season/data/verbs.py` (`VerbRow.magnitude`; the refusal rule); `engine/season/seam/wrappers/pool.py` (`rate`); `engine/season/data/fixtures.py` (`effect_rate_gain`); `engine/season/hole_register.yaml` (block slot 11); `engine/season/tests/test_works_founding.py` (gains two tests).
+## B12c.27 | — the NPC and chooser surface · `07_SE_capability_and_chooser_surface` §5–§6 · POINTER
+   - WHAT IT POINTS AT: the source's §5–§6 are reference ("§5–§6 are a reading, not a design object"; "Cost class. Edit (text only)"; "Lands … text only"); its §3–§4 are superseded by `07_SE_capability_rate_B` (B12c.26), its §1 and §7 reduced to pointers. What it names lands elsewhere: the amount as a choice (`07_SE_arc_needs` §3 b, B12b); a destination chosen among known places (B12c.12, B12c.14); a skill on a settlement act (the task draw, B07; B12c.26); the cohort's heavy moves (`U5d_SE_cohort_heavy_moves_and_caste
+## B12c.28 | — the valley: three towns, one granary, one seat · `07_SE_valley_scenario` · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c6 (`python -m engine.season.harness.valley`, `test_valley.py`).
+   - WHERE: NEW `engine/season/valley.yaml`; NEW `engine/season/harness/valley.py`; `engine/season/data/files.py` (`VALLEY_YAML`); `engine/season/harness/scenarios.py` (`SCENARIOS`: the `valley` row, appended); NEW `engine/season/tests/test_valley.py`.
+## B12c.29 | — the valley is a row of the scenario registry · `IS-B3-SE-01` · BUILD · HASH EQUAL
+   - ADVANCES: SE standalone (S2, S4, S5, S6); R-04's settlement scale.
+   - WHERE: `engine/season/harness/valley.py` (`ending`, `sheet`); `engine/season/tests/test_valley.py`.
+## B12c.30 | — a seat's larder reach is a data key: `larder_reach: report | residence` · A-116 (J-02) · BUILD · HASH EQUAL
+   - ADVANCES: R-04.a (`requisition`), through B12c.34.
+   - WHERE: `engine/season/rosters.yaml` (`larder_reaches`); `engine/season/offices.yaml` (the key, unauthored); `engine/season/data/rosters.py` (`_load_offices`, `_larder_reach_refusals`, `SEAT_LARDER_REACH`); `engine/season/queries/world_q.py` (`larder_reach_of`); NEW `engine/season/tests/test_larder_reach.py`.
+## B12c.32 | — a requisition is aimed at the stock the seat-holder was told of · A-116 (option A) · BUILD · HASH EQUAL (at `larder_stock_read: world`)
+   - ADVANCES: R-04.a (`requisition`), through B12c.34.
+   - WHERE: `engine/season/data/fixtures.py`; `engine/season/rosters.yaml` (`larder_stock_reads`); `engine/season/queries/world_q.py` (`larders_in_purview`); `engine/season/tests/test_larder_reach.py`.
+## B12c.33 | — a seat set to `residence` reaches the larders under the place it holds · A-116 (option B, selectable) · BUILD · HASH EQUAL
+   - ADVANCES: R-04.a (`requisition`), through B12c.34 (B12c.32's line; R2c, K6 F15).
+   - WHERE: `engine/season/queries/world_q.py` (`larders_in_purview`; `questions_for` only under STOPS IF); `engine/season/tests/test_larder_reach.py`.
+## B12c.34 | — the report goes up every season, and the lord aims at it: `requisition` in computed play · A-116; the intake `:326` (AM-E-21); closes B10.79, H-163 limit 3(a) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04.a (`requisition`); CP-T08-07's precondition (B33.30), CP-T08-06's compliance reader (B12b.26's stop rule), CP-T08-08's refill (B12c.18) on a built realm.
+   - WHERE: `engine/season/data/fixtures.py` (`stock_report`, `larder_stock_read`); `engine/season/hole_register.yaml` (H-163; H-243's `default:` if it names `crossing`); `engine/season/tests/test_larder_reach.py`.
+## B12c.35 | — the report as the seat-holder's own word: shaded, withheld, each lap · A-116 (option A's "can be lied to", "a town can hide grain") · DESIGN-FIRST · HASH EQUAL
+   - ADVANCES: R-04.a (contributor: the design a lie-capable report is built from); no conjunct moves at the design step.
+   - WHERE: NEW the design file above; no code (fields below written by repair lane R2c, K6 F3, in the form of B24a.02).
+## B12c.99 | — re-pin and close readings · `_part4` E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: the conjuncts the batch's REQUIREMENT line names, read on this tree; their `reading:` records written here (`IS-A-12`), no `status:` edited (A-114) (filled by repair lane R1 from the batch block).
+   - WHERE: `engine/season/tests/_realm_goldens.py`; the pin files the movers reach (named by `python tools/tests_for_diff.py --base <batch-start-sha>`); `engine/season/requirements.yaml` (R-04.c6 `reading:`).
+## B19.16 | — the CellTable owner of the per-cell maps · ED-MB-0045 · HELD (trigger: a position adds a per-cell map in `modules/mass_battle`)
+## B19.27 | — the report's named draws and the per-bout report · 27_MB_C 27C-1 (the report half) with `26_MASS_BATTLE_cell_scale_and_time` §3 (`report` per bout) · POINTER (to B20.23; lane D4, E-8)
+## B19.52 | — the window and lull actions go through `obey` · `27_MB_A` "Exact edits" (`massbattle.py`, `battle_loop.py`) · HELD (Batch B20: `04_MB_manager_battle_one_resolver.md` §4's `CommanderAction`) · HASH —
+## B19.65 | — one resolver, one fixture, one landing order · `U5b_MB_rulings_in_the_field` §4, §6 · POINTER · HASH —
+## B19.67 | — the calibration read: exposure, the levels and the seeds against the targets · MBA-08 · BUILD (calibration) · HASH MOVER(behaviour)
+   - ADVANCES: MBA §4.2's rows; A-77 (read with the multiplier's test); A-60.
+   - WHERE: `tests/sim/gauge_mb.py` (the rows and the dominance report in the results block); `references/troops.yaml` ("`status` and values"); `engine/engine_params/troops.json`, `mb_contact.json` ("re-exported").
+## B19.68 | — the multiplier leaves: the six-arm table, the criterion, the licensed commit · `27_MB_C` 27C-3 (and 27C-3′) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: A-59 (no static side-wide fighting value), A-77; R-04.c4 (fields resolve with the chance in named draws).
+   - WHERE: `modules/mass_battle/orchestration.py` (`_draw_friction`, `__all__`); `modules/mass_battle/battle_loop.py` (the import and the two calls); `modules/mass_battle/config.py` (`MB_FRICTION`, `MB_FRICTION_SIGMA`, `__all__`); `tools/ci_golden_modes_check.py` (`FIELD_PINS`); `tests/valoria/test_field_golden_pins.py`; `tests/valoria/_conservation.py`; `systems/mass_battle/sim/lanchester_signature.py` (`LINEAR_BIG_WIN_BAND`, `check_linear`); `systems/mass_battle/sim/stress_scenarios.json`; `engine/engine_params/sim
+## B19.69 | — the targets, read last · `26_MASS_BATTLE_calibration_targets` §1, §2, gate · READING · HASH —
+## B19.71 | — re-measure the duel table on the current duel engine · review D f3 · BUILD (instrument run) · HASH EQUAL (MOVER(conditional): only if a re-measured cell differs)
+   - ADVANCES: B19's BATCH GATE (the `export_mb_contact.py --check` line); B19.67 step 5 and its GATE.
+   - WHERE: `references/mb_contact/duel_grid.json` (re-measured, written by the tool only); `engine/engine_params/mb_contact.json` and `engine/engine_params/sim_params.json` (re-derived by their exporters). No `.py` file.
+   - LEAST CODE: (1) CUT: no; the exporter's refusal is the mechanism that keeps a stale table from shipping. (2) Ruling: none needed. (3) Edit the owner: narrowing `engine_fingerprint()` to the files a duel reads would have kept the table fresh across B18, but its file list is an `[ASSUMPTION ... reversible]` the owner already states and narrowing it risks a stale table passing; not taken. Hand-editing the header is forbidden by the tool ("written by this tool and never by hand"). (4) Reuse: the instrument's `run` / 
+## B19.72 | — the RULED nominal grid gets its ledger row · LEDGER · HASH EQUAL
+   - WHERE: `registers/editorial_ledger_mb.jsonl`; `references/id_reservations.yaml` (MB `next_free`).
+   - LEAST CODE: (2) one ledger row; net 0 lines of code.
+## B19.73 | — cut the four dead grid names · BUILD (cut) · HASH EQUAL
+   - WHERE: `modules/mass_battle/hierarchy/units.py` (`COL_WIDTH`, `Unit.role_at_contact`, `__all__`, the `:22` and `:110` comments); `modules/mass_battle/geometry.py` (`atom_max_width`, `__all__`, comments `:267`, `:278`); `modules/mass_battle/config.py` (`EngineConfig.CONTACT_REACH`, the module alias, `__all__`); `modules/mass_battle/troop_types/registry.py` (comments only); `tools/ci_golden_modes_check.py` (`FIELD_PINS`); `engine/engine_params/mass_battle_v1.json`, `engine/engine_params/sim_params.json` (re-derived
+   - LEAST CODE: (1) CUT, chosen. Net about −20 lines.
+## B19.74 | — a broken cell shakes the cells beside it by live position · BUILD · HASH MOVER(conditional)
+   - WHERE: `modules/mass_battle/hierarchy/units.py` (`Unit.propagate_cell_breaks`); `modules/mass_battle/percell.py` (`ADJACENT_FILE`, only if it moves) and `modules/mass_battle/geometry.py` (its new home, only if it moves).
+   - LEAST CODE: (1) CUT contagion: removes a ratified mechanism (ED-MB-0041 phase 2), no. (3) Edit the owner in place on the existing position owner `cell_positions()` and the existing `ADJACENT_FILE`, chosen. Net about +4 lines.
+## B19.75 | — ranks close toward the live front · BUILD · HASH MOVER(conditional)
+   - WHERE: `modules/mass_battle/hierarchy/units.py` (`Unit.close_ranks`).
+   - LEAST CODE: (1) CUT: removes Jordan's directive (ED-MB-0028), no. (3) Edit the owner's sort key, chosen. Net about +3 lines.
+## B19.99 | — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1, E-2 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: the head's `REQUIREMENT:` line (R-04.c4, R-04.c5 (ii)–(iii), R-07.c with B20; IS-A §12.2's row "B19, B20 | MB | R-04.c4; R-04.c5 (ii), (iii); R-07.c | `won+lost` above 0 at seeds 0–2 with the stance receipt; the commanded field equals the automatic one with no decider").
+   - WHERE: `engine/season/tests/_realm_goldens.py` and the goldens it owns; `tools/ci_golden_modes_check.py` (its digests); `tests/valoria/test_field_golden_pins.py` (its pins); the `engine/tests/` goldens with a field; `engine/season/requirements.yaml` (`reading:` records only).
+## B20.01 | — standing orders on the unit row, from closed sets · MGR §2 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c5 (iii) (orders a commander sets reach the field); IS-B1 P2-1.0 "a choice that matters".
+   - WHERE: `tools/export_battle_orders.py`; `engine/engine_params/battle_orders.json` (re-derived by the tool); `engine/substrate/battle_orders.py`; `modules/mass_battle/armyrecord.py` (`order`); `modules/mass_battle/orderofbattle.py` (`_spec_for`); `engine/season/loop/effects_army.py` (`order_unit`'s payload); `engine/season/harness/military_menu.py`; `tests/valoria/test_conditional_orders.py`; `unified/U1_GLOSSARY.md` (*standing order*).
+## B20.02 | — the strategy roster leaves the choice surface · MGR §3 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a lever that loses to the default leaves the menu.
+   - WHERE: `modules/mass_battle/armyrecord.py` (`STRATEGIES`, `order`'s `strategy` check); `modules/mass_battle/orderofbattle.py` (`STRATEGIES` if read there); `engine/season/harness/military_menu.py`; NEW `systems/mass_battle/sim/lever_probe.py`; `tests/valoria/test_army_verbs.py`.
+## B20.03 | — one commander's action at each window of the same call · MGR §4 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c5 (iii).
+   - WHERE: `modules/mass_battle/massbattle.py` (`resolve_field`, `FieldWindowView`, `CommanderAction`); `modules/mass_battle/battle_loop.py` (`run_battle`'s `on_window`, at the `phase_boundary` call); `engine/season/seam/wrappers/mass_battle.py` (`resolve`); `tests/valoria/test_army_battle.py`.
+## B20.04 | — the interventions list: one slice at every depth · MGR §5 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c5 (iii) (the commanded and the delegated battle are one call).
+   - WHERE: `engine/season/queries/inputs.py` (`MassBattleInput.interventions`, `FieldOutcome.interventions`); `modules/mass_battle/massbattle.py` (`resolve_field`: apply the listed action at its window when `decide` is `None`; collect a decider's actions); `tests/valoria/test_army_battle.py`.
+## B20.05 | — the report: what each phase cost each side · SCN §D · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-07.c (a field leaves a story the losing side carries); IS-B1 P2-1.0 "player-facing surface: after".
+   - WHERE: `engine/season/queries/inputs.py` (`PhaseSummary`, `FieldReport`, `FieldOutcome.report`); `modules/mass_battle/massbattle.py` (`resolve_field`: the tracing block); `engine/season/loop/effects_combat.py` (`_eff_march`); `engine/season/rosters.yaml` (`observation_terms`); NEW `engine/season/tests/test_field_scene.py` (this item's test only; B20.11 adds the scenario's).
+## B20.06 | — the report names the orders that fired and the actions taken · MGR §6 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-07.c; R-04.c5 (iii) (a player can read his own orders back).
+   - WHERE: `modules/mass_battle/core/contact.py` (`check_orders`: one `trace_event('order', …)`); `modules/mass_battle/massbattle.py` (the report's two fields); `engine/season/loop/effects_combat.py` (`_eff_march`); `engine/season/rosters.yaml` (`observation_terms`); `tests/valoria/test_conditional_orders.py`.
+## B20.07 | — the troops past the fifth depth group are reported · RES §9 R-29 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; a battle's account does not hide men it dropped.
+   - WHERE: `modules/mass_battle/massbattle.py` (`_run_and_grade`); `engine/season/queries/inputs.py` (the report's `truncated_troops`); `engine/season/tests/test_mass_battle_module.py`.
+## B20.08 | — a commander's order is obeyed by a draw, as a standing order is · MNV §1 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c5 (iii) (a commander's order can fail, as a plan can).
+   - WHERE: `modules/mass_battle/massbattle.py` (the window's `signal`/`order` application through `obey`); `modules/mass_battle/core/contact.py` (only if a call site for an action is needed beside `check_orders`); `references/troops.yaml` (`orders.obey.step`); `engine/engine_params/battle_orders.json` (re-derived); `tests/valoria/test_conditional_orders.py`.
+## B20.09 | — two triggers, three behaviours, three lull actions · MNV §2 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c5 (iii).
+   - WHERE: `modules/mass_battle/hierarchy/units.py` (`_ORDER_TRIGGER_KINDS`, `_ORDER_SAFE_FIELDS`, the `feign` spelling); `modules/mass_battle/core/contact.py` (the two triggers' tests); `modules/mass_battle/massbattle.py` (`CommanderAction.kind`'s lull values; the lull application); `tools/export_battle_orders.py`; `engine/engine_params/battle_orders.json`; NEW `tests/valoria/test_mass_battle_maneuvers.py`.
+## B20.10 | — the manoeuvres as doctrine rows; the bait's own draw · MNV §3 and its exact-edit rows · BUILD · HASH EQUAL
+   - ADVANCES: R-06 inside a battle (two unplayed commanders differ in what their armies do); R-04.c5 (iii).
+   - WHERE: `references/troops.yaml` (`doctrines`); `tools/export_troops.py`; `engine/engine_params/troops.json` (re-derived); `modules/mass_battle/troop_types/table.py` (the loader's refusal) `[ASSUMPTION: the loader's file — basis: B19a's C set names `troop_types/table.py` as the troop file's module reader]`; `modules/mass_battle/orchestration.py` (`feigned_retreat_recognized`'s caller); `tests/valoria/test_mass_battle_maneuvers.py`.
+## B20.11 | — the battle scenario and its instrument · SCN §A with `IS-MB-01` step 2 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c4 (`test_field_scene.py`); MB plays alone (IS-B1 P2-1.1 row 6).
+   - WHERE: NEW `engine/season/harness/field_scene.py` (`build`, `play`, `Report`, `field_ending`); `engine/season/harness/scenarios.py` (one `field` row); `engine/season/tests/test_field_scene.py`.
+## B20.12 | — the scenario's command line, its policies, its ending kinds · `IS-MB-01` steps 1, 3 · BUILD · HASH EQUAL
+   - ADVANCES: R-04.c4; MB standalone (entry, end condition, instrument); "a choice that matters".
+   - WHERE: `engine/season/harness/field_scene.py` (`POLICIES`, `ending_kind`, `main`); `engine/season/tests/test_field_scene.py`.
+## B20.13 | — a commander may weigh a field by what he believes · RES §5 with SCN §F · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-06 and R-08 inside a battle (an NPC commander is no longer blind to odds and not omniscient).
+   - WHERE: `engine/season/seam/wrappers/mass_battle.py` (`field_estimate`'s `believed`; the AQ-X1 docstring sentence); `engine/season/seam/wrappers/sigma.py` (`believed_chance`'s `mass_battle` branch); `engine/season/data/fixtures.py` (`believed_field_samples`); `engine/season/tests/test_march.py`.
+## B20.14 | — after a won field: the routed re-homed, a grudge eased · SCN §G · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-07.c; A-80 (a won field moves the world for the beaten).
+   - WHERE: `engine/season/loop/effects_combat.py` (`_eff_march`, the `Won` branch); `engine/season/data/fixtures.py` (`field_aftermath`); `engine/season/tests/test_march.py`.
+## B20.15 | — the odds of one order, from the dice owner · CHO 27D-1 · BUILD · HASH EQUAL
+   - ADVANCES: R-08 inside a battle (the odds shown are the odds drawn).
+   - WHERE: `modules/mass_battle/core/contact.py` (`obey_odds`); `tests/valoria/test_conditional_orders.py`.
+## B20.16 | — what a commander is shown at a window · CHO 27D-2 · BUILD · HASH EQUAL
+   - ADVANCES: R-08 inside a battle; R-06 (a commander's view is his, not the world's).
+   - WHERE: `modules/mass_battle/massbattle.py` (`FieldWindowView.units`, `CommanderAction.reasons`); `engine/season/queries/inputs.py` (`MassBattleInput`'s believed officer pools, beside the `CommandRecord`s); `engine/season/seam/wrappers/mass_battle.py` (`field_input`); `tests/valoria/test_army_battle.py`.
+## B20.17 | — who commands each unit and where the commander rides · CHO 27D-3 · BUILD · HASH EQUAL
+   - ADVANCES: R-06 inside a battle (where he rides and whom he trusts are choices with odds).
+   - WHERE: `modules/mass_battle/armyrecord.py` (`order`, `options`); `references/troops.yaml` (`doctrines.<name>.commander_post`, every row B20.10 wrote); `tools/export_troops.py` (the column; re-derive `troops.json`); `engine/season/harness/military_menu.py`; `tests/valoria/test_mass_battle_officers.py`; `tests/valoria/test_army_menu_presets.py`.
+## B20.18 | — the unplayed commander's decider · CHO 27D-4 · POINTER
+## B20.19 | — an unplayed commander acts at a window · `IS-MB-03` · BUILD · HASH EQUAL
+   - ADVANCES: R-06 and R-08 inside a battle; the NPC half of the standing requirement (battles nobody watches).
+   - WHERE: `engine/season/data/verbs.py` (`CHOICE_RANGES`); `engine/season/rosters.yaml` (`window_responses`); `engine/season/data/rosters.py` (its loader); `engine/season/seam/wrappers/mass_battle.py` (`resolve`); `tests/valoria/test_army_battle.py`; `engine/season/tests/test_field_scene.py`.
+## B20.20 | — `ally_at:D` has an ally · REST_2 W1 · BUILD · HASH EQUAL
+   - ADVANCES: none of the nine; an accepted trigger that fires instead of damming its queue (MGR §2's grammar).
+   - WHERE: `modules/mass_battle/hierarchy/units.py` (`Order`); `modules/mass_battle/armies.py` (`build_army`); `modules/mass_battle/orderofbattle.py` (`_spec_for`); `modules/mass_battle/core/contact.py` (the `ally_at` read in `check_orders`); `modules/mass_battle/armyrecord.py` (`order`); `tests/valoria/test_mass_battle_signals.py`.
+## B20.21 | — the field as a scene fixture and a played scenario · `IS-MB-01` step 4 · BUILD · HASH EQUAL
+   - ADVANCES: MB standalone (the shared scene entry); R-04.c4.
+   - WHERE: `engine/season/harness/scene.py` (`FIXTURES["field"]`); `engine/season/harness/play_surface.py` (only per the SITE step); `engine/season/tests/test_field_scene.py`.
+## B20.22 | — mass battle's integrated reading at this close · `IS-MB-05` · READING
+## B20.23 | — the report's named draws and the per-bout report · 27_MB_C 27C-1 (the report half) with `26_MASS_BATTLE_cell_scale_and_time` §3 (`report` per bout) (moved from B19.27, lane D4, E-8) · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-07.c (a field leaves a story: which draws decided it).
+   - WHERE: `modules/mass_battle/massbattle.py` (`_grade`; the tracing block); `engine/season/queries/inputs.py` (`FieldReport.draws`); `engine/season/loop/effects_combat.py` (`_eff_march`); `engine/season/rosters.yaml` (`observation_terms`: `draw:<kind>` members, appended); `tests/valoria/test_army_battle.py`; `engine/season/tests/test_mass_battle_module.py`.
+## B20.99 | — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: the requirement readings of this batch (REQUIREMENT line).
+   - WHERE: `engine/season/tests/_realm_goldens.py`; `engine/season/requirements.yaml` (`reading:` records only).
+## B24a.01 | — some acts are admitted only on a council's count, and a refusal says why · CR-58 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04 (contributor): a ruler has a reason to convene.
+   - WHERE: `engine/season/rosters.yaml` (`consent_acts`; `record_kinds` read: CR-36's `resolution`); `engine/season/verb_table.yaml` (`give`, `requisition`: the licence conjunct, `<verb>.unlicensed`); `engine/season/data/verbs.py` (the new kinds in the refusal set; `KIND_VERB` if it lists refusal kinds); `engine/season/data/requires.py` (the conjunct's stem, only if no existing stem reads "the actor holds a live `resolution` naming this act's object": SITE — open CR-36's and CR-37's landed conjuncts in B21c first and
+## B24a.02 | — trade and levy: a market, a toll, a price, a tax · CR-67 · DESIGN-FIRST · HASH EQUAL
+   - ADVANCES: R-04 (contributor).
+   - WHERE: NEW the design file above; no code.
+## B24a.03 | — an appeal goes to another authority · CR-59 (A-39) · BUILD · HASH EQUAL
+   - ADVANCES: R-04 (contributor).
+   - WHERE: `engine/season/state/gate.py` (the appellate basis beside `determination`); `engine/season/arrangements.yaml` (`appeal_to`; polity rows default `crown`); `engine/season/data/arrangements.py` (the key, its refusal of an unknown seat); `engine/season/loop/effects_governance.py` (`_eff_pardon`, only if the basis is read there: SITE); NEW `engine/season/tests/test_sc_appeal.py`.
+## B24a.04 | — authority, scope and the rite's two values · CR-60 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04 (contributor).
+   - WHERE: `engine/season/rosters.yaml` (read: `authorities.by_faction`, B24p.01); `engine/season/offices.yaml` (`scope:` on the church seats); `engine/season/boot/realm.py` (passes `scope:` as `scope_rung`; was `harness/populated.py`); `engine/season/data/arrangements.py` (the loader reads the two rites; a row's `rite:`); `engine/season/arrangements.yaml` (`rites:`); `engine/season/state/gate.py` (`may_determine`: the authority conjunct); `engine/season/loop/effects_information.py` (`_eff_open_case`'s purview reads 
+## B24a.05 | — the case file is a Record of kind `case` · CR-61 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04 (contributor); SC and FI standalone (the case file as the board).
+   - WHERE: `engine/season/rosters.yaml` (`record_kinds`: `case`); `engine/season/verb_table.yaml` (`determine`: the fifth conjunct; `forge`: `case`); `engine/season/loop/effects_information.py` (`_mint_document`'s decline; `_eff_open_case` mints `case` with the rite's stages; `_eff_forge`); `engine/season/write_matrix.yaml` (the `stages` writer row, holder only); `engine/season/arrangements.yaml` (each rite's stage list, read from B24a.04's rows); NEW `engine/season/tests/test_sc_case_file.py`; `engine/season/tests/t
+## B24a.06 | — a plea's concession reward goes through the obstacle · CR-62 · BUILD · HASH MOVER(behaviour; reads rates)
+   - ADVANCES: R-04 (contributor); a plea is a real choice (not deny alone best).
+   - WHERE: `engine/season/rosters.yaml` (`obstacle_terms`: `plea`, if absent); `engine/season/data/fixtures.py` (`plea_step`); `engine/season/seam/wrappers/sigma.py` (`contest_input` or `proceeding_input`: the `plea` operand on a conceded rung); `engine/season/hole_register.yaml` (block slot 1); NEW `engine/season/tests/test_sc_plea.py`.
+## B24a.07 | — the forum is a stage of the same case · CR-64 · BUILD · HASH EQUAL
+   - ADVANCES: R-04 (contributor).
+   - WHERE: `engine/season/loop/effects_information.py` (the forum transition on the docket item: the `arrangement` key rewritten in place, `_docket_item`'s owner); `engine/season/queries/world_q.py` (the precedence reader beside `judging_set`); NEW `engine/season/tests/test_sc_forum.py`.
+## B24a.08 | — the five robust decisions as verb rows · CR-63 · BUILD · HASH MOVER(behaviour)
+   - ADVANCES: R-04 (contributor), R-05 (each row built out).
+   - WHERE: `engine/season/verb_table.yaml` (the rows that survive the overlap check); `engine/season/write_matrix.yaml` (their cells); `engine/season/decision/options.py` (each row's formation); `engine/season/loop/effects_information.py` or the effect module each row names (the defiance deed: `compliance.withheld` witnessed); `engine/season/data/verbs.py` (`KIND_VERB` for new kinds); NEW `engine/season/tests/test_sc_five_decisions.py`.
+## B24a.99 | — re-pin and close readings · `_part4` E-1 · BUILD · HASH MOVER (the re-pin)
+   - ADVANCES: none of the nine; the batch's record (filled by repair lane R1 from the batch block).
+   - WHERE: `engine/season/tests/_realm_goldens.py`; `engine/season/tests/test_season_weather.py` (`BASE_HASHES[1, 2]`); `engine/season/tests/test_go07_canonical_digest.py` (`BASE`); the pin files of any other seeded result B24a.01, .04, .05, .06, .08 moved (copied from this item's INSTRUCTION and the block's RE-PIN line by check lane K6).
+## B41.01 | — the port gate's rules are this plan's own text · `IS-B3-GO-06` (1) · POINTER
+## B41.02 | — one list of providers, a closed status roster, a missing contract refused · GO-12 (F2, F7, F8) · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": the seam's provider set is data a port can copy.
+   - WHERE: `engine/season/manifest/providers.py` (`PROVIDER_LIST`); `engine/season/manifest/registry.py` (`resolve`); the driver's construction check (located by `check_contest_prizes`); `references/module_contracts.yaml` (the `status` roster); `tools/export_composition.py`; `engine/engine_params/composition.json` (re-derived); NEW `engine/season/tests/test_go12_providers.py`.
+## B41.03 | — a refusal is a typed value; a defect names where it halts · GO-10, with the port gate §4 · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": the outcomes the fold makes from exceptions reach a port as values.
+   - WHERE: `engine/season/gaps.py` (`REFUSAL_CODES`, `Refusal`); `engine/season/loop/resolve.py` (the converted sites); `engine/season/loop/predicates.py` (the converted site); `architecture/meta/04_CODE_ARCHITECTURE.md` (§C.12 rejection 5, one paragraph: step 4, HELD on J-07); NEW `engine/season/tests/test_go10_refusal_values.py`; `unified/U1_GLOSSARY.md` (*refusal*, *halt*).
+## B41.04 | — the canonical encoder gets a public name · `16_PESSIMIST_GO_surface_pins` · BUILD · HASH EQUAL
+   - ADVANCES: one encoder with one public name for every digest (GO-07's).
+   - WHERE: `engine/season/state/world.py` (`_canonical` → `canonical`, its call sites); `engine/season/tests/test_go07_canonical_digest.py` (the import and its uses); `engine/season/tests/test_g1a_act_store_and_receipts.py` (the docstring, line 175).
+## B41.05 | — the offer a seated person sees, digested per deliberation · `16_PESSIMIST_GO_surface_pins` §1 · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": a pin that can fail on the player's half of the game.
+   - WHERE: `engine/season/harness/play_surface.py` (`SurfaceRow`, `surface_trace`); NEW `engine/season/tests/test_surface_trace.py`.
+## B41.06 | — the oracle pins export, its reader and its CI line · GO-08 (as amended) · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": one exported, checked artifact holds every value the port's parity reader compares against.
+   - WHERE: NEW `tools/export_oracle_pins.py`; NEW `engine/engine_params/oracle_pins.json` (written by `--build`); NEW `engine/season/harness/port_oracle.py` (`--slice`, `--seed`); NEW `tests/valoria/test_oracle_pins.py`; `.github/workflows/valoria-ci.yml` (`validators`: not edited, the line named in the PR body, held back); `references/ci_checks_registry.yaml`; `tools/valoria_local.py`; `unified/U1_GLOSSARY.md` (*behaviour pin*, *contract*).
+## B41.07 | — the `surface` block · `16_PESSIMIST_GO_surface_pins` §2 · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": "the pin now sees what the hash cannot" (78.3 % of the offer moved no pinned value in the source's probe).
+   - WHERE: `tools/export_oracle_pins.py` (the `surface` block, `--build`, `--check`); `engine/season/harness/port_oracle.py` (one line per seat); `engine/engine_params/oracle_pins.json` (rebuilt by `--build`); `tests/valoria/test_oracle_pins.py`.
+## B41.08 | — each module pinned at its own entry · `11_GO_port_gate_order_and_coverage` §3 · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": "a port wrong about a duel or a battle is shown wrong" (slice 2 enters `combat.fight` 0, 2 and 4 times and a fought field 0, 0 and 1 times at seeds 0, 1, 2).
+   - WHERE: `tools/export_oracle_pins.py` (`module_scenes`); `engine/season/harness/scenarios.py` (twelve `SCENARIOS` rows); `engine/engine_params/oracle_pins.json`; `tests/valoria/test_oracle_pins.py`.
+## B41.09 | — the halt roster and its planted worlds · `11_GO_port_gate_order_and_coverage` §4 · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": the mechanism at its extreme (a halt) is pinned.
+   - WHERE: `tools/export_oracle_pins.py` (`halts`); `engine/engine_params/oracle_pins.json`; `tests/valoria/test_oracle_pins.py`.
+## B41.10 | — the scenario worlds are pinned · `IS-B3-GO-05` · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated"; "the standing requirement on the port's side".
+   - WHERE: `tools/export_oracle_pins.py` (`scenarios`); `engine/engine_params/oracle_pins.json`; `tests/valoria/test_oracle_pins.py`.
+## B41.11 | — words for every verb and Event kind · `16_PESSIMIST_GO_surface_pins` §3 · CONTENT · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": the port reads the game's vocabulary from one owner instead of writing it.
+   - WHERE: `references/names_index.yaml` (two classes; the prefix table's comment); `tools/export_names.py` (the completeness rule); `engine/engine_params/names.json` (re-derived); `tests/valoria/test_names_chain.py` (the existing test of the exporter: `grep -rl export_names tests` finds it, "the naming chain's falsifier: `names_index.yaml` -> `export_names.py` -> `names.json` -> the leaf"; no `test_export_names.py` exists; R2d, CHK_K7 F-18).
+## B41.12 | — no module reads the process environment · `11_GO_port_gate_order_and_coverage` §5, gate 1 · READING
+## B41.13 | — the contract freeze row · GO-15a · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated": the port has one recorded commit to build against.
+   - WHERE: `registers/editorial_ledger_go.jsonl` (one row).
+## B41.14 | — the first behaviour pin and the exit lines · GO-15b · BUILD · HASH EQUAL
+   - ADVANCES: GO "S7 integrated".
+   - WHERE: `engine/engine_params/oracle_pins.json` (`--build`).
+## B41.99 | — re-pin and close readings: the EQUAL readings recorded · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH EQUAL
+   - ADVANCES: the close's record.
+   - WHERE: `engine/engine_params/oracle_pins.json` (only under (2)).

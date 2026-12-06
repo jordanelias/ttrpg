@@ -1,0 +1,1520 @@
+[
+ {
+  "id": "K2.1",
+  "kind": 2,
+  "group": 1,
+  "name": "verb carry",
+  "loc": "engine/season/verb_table.yaml:62",
+  "into": "existence:subject/kind=petition; relation:subject/relation=held_by | governing=[\"attr.social.charisma\", \"attr.social.grace\"] ; capability=\"copying\" ; difficulty=\"plain\" ; referent_class=\"Record\"",
+  "out": "writes[4]=['Record.stages', 'DocketItem.matter', 'DocketItem.arrangement', 'DocketItem.petition']; emits[1]=['petition.carried']; emits_on_refusal[2]=['carry.failed', 'carry.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:510:_eff_carry"
+   ],
+   "name_token_refs": {
+    "harness": 3,
+    "core": 1,
+    "test": 29
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=ruled; public=False; keys=25"
+ },
+ {
+  "id": "K2.2",
+  "kind": 2,
+  "group": 2,
+  "name": "verb argue",
+  "loc": "engine/season/verb_table.yaml:101",
+  "into": "existence:subject/kind=Proposition; relation:to/relation=with | capability=\"argue\" ; difficulty=\"routine\" ; contests=\"a proposition\" ; counterparty=\"to\" ; proceeds=[{\"when\": {\"hearer\": \"cohort\"}, \"row\": \"rally\", \"form\": \"full\"}, {\"row\": \"conversation\", \"form\": \"full\"}] ; referent_class=\"Proposition\"",
+  "out": "writes[1 by-degree]=['Person.pursuits']; emits[3]=['argument.lost', 'argument.won', 'pursuit.moved']; emits_on_refusal[1]=['argument.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:825:_eff_argue"
+   ],
+   "name_token_refs": {
+    "core": 3,
+    "harness": 3,
+    "test": 141
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=False; keys=29"
+ },
+ {
+  "id": "K2.3",
+  "kind": 2,
+  "group": 1,
+  "name": "verb arrest",
+  "loc": "engine/season/verb_table.yaml:147",
+  "into": "existence:subject/kind=Person | governing=[\"attr.body.strength\", \"attr.social.charisma\"] ; capability=\"arms\" ; difficulty=\"routine\" ; contests=\"a standing\" ; counterparty=\"subject\" ; opposed_attribute=\"attr.body.strength\"",
+  "out": "writes[1 by-degree]=['Tenure.since']; emits[2]=['arrest.made', 'arrest.resisted']; emits_on_refusal[2]=['arrest.refused', 'arrest.unauthorized']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1339:_eff_arrest"
+   ],
+   "name_token_refs": {
+    "harness": 3,
+    "core": 7,
+    "test": 203
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=contested_physical; eligibility=['remit:dispatch']; grade=assumption; public=False; keys=29"
+ },
+ {
+  "id": "K2.4",
+  "kind": 2,
+  "group": 2,
+  "name": "verb commit",
+  "loc": "engine/season/verb_table.yaml:193",
+  "into": "existence:subject/kind=Proposition; relation:subject/relation=admitted | brute=\"own\" ; referent_class=\"Proposition\"",
+  "out": "writes[1]=['Tenure.since']; emits[1]=['commitment.made']; emits_on_refusal[1]=['commitment.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1575:_eff_commit"
+   ],
+   "name_token_refs": {
+    "core": 78,
+    "harness": 24,
+    "test": 217
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=ruled; public=False; keys=19"
+ },
+ {
+  "id": "K2.5",
+  "kind": 2,
+  "group": 1,
+  "name": "verb comply",
+  "loc": "engine/season/verb_table.yaml:219",
+  "into": "existence:subject/kind=dispensation; own_ledger:subject; relation:subject/relation=stage_open | brute=\"own\" ; referent_class=\"Record\" ; referent_named=true",
+  "out": "writes[3]=['Person.travel_leg', 'Tenure.until', 'Tenure.since']; emits[2]=['compliance.given', 'travel.ordered']; emits_on_refusal[1]=['compliance.impossible']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_migration.py:82:_eff_comply"
+   ],
+   "name_token_refs": {
+    "harness": 2,
+    "core": 1,
+    "test": 25
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=ruled; public=False; keys=22"
+ },
+ {
+  "id": "K2.6",
+  "kind": 2,
+  "group": 2,
+  "name": "verb conceal",
+  "loc": "engine/season/verb_table.yaml:250",
+  "into": "relation:actor/relation=individual | governing=[\"attr.social.grace\", \"attr.mind.focus\"] ; difficulty=\"plain\"",
+  "out": "writes[1]=['Record.exists']; emits[1]=['cover.assumed']; emits_on_refusal[2]=['conceal.failed', 'conceal.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:327:_eff_conceal"
+   ],
+   "name_token_refs": {
+    "harness": 2,
+    "core": 1,
+    "test": 27
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.7",
+  "kind": 2,
+  "group": 1,
+  "name": "verb confer",
+  "loc": "engine/season/verb_table.yaml:284",
+  "into": "governing=[\"attr.social.charisma\"] ; difficulty=\"routine\" ; contests=\"a seat\" ; counterparty=\"to\" ; opposed_attribute=\"attr.spirit.will\" ; referent_class=\"Office\"",
+  "out": "writes[3 by-degree]=['Tenure.since', 'Tenure.term', 'Tenure.until']; emits[3]=['appointment.resisted', 'tenure.closed', 'tenure.opened']; emits_on_refusal[9]=['confer.across_chains', 'confer.bad_conferee', 'confer.bad_term', 'confer.displacement_unauthorized', 'confer.held', 'confer.no_basis', 'confer.no_office', 'confer.refused', 'confer.unauthorized']; beneficiary=subject",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:87:_eff_confer"
+   ],
+   "name_token_refs": {
+    "harness": 4,
+    "core": 5,
+    "test": 165
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:confer']; grade=ruled; public=False; keys=29"
+ },
+ {
+  "id": "K2.8",
+  "kind": 2,
+  "group": 7,
+  "name": "verb convene",
+  "loc": "engine/season/verb_table.yaml:334",
+  "into": "brute=\"seat\" ; referent_class=\"Rung\"",
+  "out": "writes[2]=['Date.due_at', 'ConveningCondition.attached']; emits[1]=['date.scheduled']; emits_on_refusal[1]=['convene.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:480:_eff_convene"
+   ],
+   "name_token_refs": {
+    "harness": 3,
+    "core": 3,
+    "test": 46
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:convene']; grade=ruled; public=True; keys=17"
+ },
+ {
+  "id": "K2.9",
+  "kind": 2,
+  "group": 1,
+  "name": "verb covenant",
+  "loc": "engine/season/verb_table.yaml:351",
+  "into": "existence:to/kind=Person; existence:subject/kind=Proposition | counterparty=\"to\" ; brute=\"seat\" ; referent_class=\"Proposition\"",
+  "out": "writes[2]=['Record.exists', 'Record.stages']; emits[1]=['covenant.offered']; emits_on_refusal[1]=['covenant.refused']; beneficiary=to",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:308:_eff_covenant"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 16
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['remit:issue']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.10",
+  "kind": 2,
+  "group": 2,
+  "name": "verb create_record",
+  "loc": "engine/season/verb_table.yaml:384",
+  "into": "relation:actor/relation=individual | brute=\"own\"",
+  "out": "writes[2]=['Record.exists', 'Record.stages']; emits[1]=['record.created']; emits_on_refusal[1]=['create_record.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:61:_eff_create_record"
+   ],
+   "name_token_refs": {
+    "core": 3,
+    "harness": 4,
+    "test": 27
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=ruled; public=False; keys=17"
+ },
+ {
+  "id": "K2.11",
+  "kind": 2,
+  "group": 2,
+  "name": "verb destroy_record",
+  "loc": "engine/season/verb_table.yaml:404",
+  "into": "existence:subject/kind=Record; relation:subject/relation=held_by | brute=\"own\"",
+  "out": "writes[1]=['Record.exists']; emits[1]=['record.destroyed']; emits_on_refusal[1]=['destroy.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1378:_eff_destroy_record"
+   ],
+   "name_token_refs": {
+    "core": 2,
+    "harness": 1,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own', 'hold:<record>', 'presence']; grade=ruled; public=False; keys=19"
+ },
+ {
+  "id": "K2.12",
+  "kind": 2,
+  "group": 1,
+  "name": "verb determine",
+  "loc": "engine/season/verb_table.yaml:430",
+  "into": "existence:subject/kind=Person; existence:subject/kind=DocketItem; basis:subject/basis=bench; scalar_threshold:subject/scalar=bench.size | capability=\"argue\" ; difficulty=\"routine\" ; contests=\"a verdict\" ; counterparty=\"subject\" ; proceeds=[{\"row\": \"docket\", \"form\": \"full\"}, {\"row\": \"arbitration\", \"form\": \"full\"}]",
+  "out": "writes[6 by-degree]=['DocketItem.matter', 'Person.pursuits', 'Record.exists', 'Record.stages', 'Tenure.degree', 'Tenure.since']; emits[4]=['determine.declared', 'matter.determined', 'matter.undetermined', 'pursuit.moved']; emits_on_refusal[1]=['determine.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:579:_eff_determine"
+   ],
+   "name_token_refs": {
+    "core": 5,
+    "harness": 8,
+    "test": 106
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:determine']; grade=assumption; public=True; keys=30"
+ },
+ {
+  "id": "K2.13",
+  "kind": 2,
+  "group": 1,
+  "name": "verb dispatch",
+  "loc": "engine/season/verb_table.yaml:498",
+  "into": "brute=\"seat\" ; referent_class=\"Person\"",
+  "out": "writes[1]=['Record.exists']; emits[1]=['order.given']; emits_on_refusal[2]=['dispatch.refused', 'person.demanded']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:45:_eff_dispatch"
+   ],
+   "name_token_refs": {
+    "harness": 5,
+    "core": 3,
+    "test": 95
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:dispatch']; grade=ruled; public=False; keys=19"
+ },
+ {
+  "id": "K2.14",
+  "kind": 2,
+  "group": 1,
+  "name": "verb establish",
+  "loc": "engine/season/verb_table.yaml:517",
+  "into": "governing=[\"attr.social.charisma\"] ; difficulty=\"demanding\" ; contests=\"a seat\" ; opposed_attribute=\"attr.spirit.will\" ; referent_class=\"Holding\"",
+  "out": "writes[3 by-degree]=['Office.exists', 'Office.remit_acts', 'Tenure.payload']; emits[4]=['office.established', 'office.unrecognised', 'remit.changed', 'tenure.payload_set']; emits_on_refusal[8]=['establish.no_basis', 'establish.no_filler', 'establish.no_office', 'establish.no_rung', 'establish.reduces_grant', 'establish.refounding', 'establish.refused', 'establish.unauthorized']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:223:_eff_establish"
+   ],
+   "name_token_refs": {
+    "core": 3,
+    "test": 44
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:confer']; grade=assumption; public=False; keys=25"
+ },
+ {
+  "id": "K2.15",
+  "kind": 2,
+  "group": 1,
+  "name": "verb declare",
+  "loc": "engine/season/verb_table.yaml:560",
+  "into": "existence:subject/kind=Proposition | brute=\"seat\" ; referent_class=\"Proposition\" ; regard_sign=-1",
+  "out": "writes[2]=['Proposition.exists', 'Tenure.since']; emits[1]=['war.declared']; emits_on_refusal[1]=['declare.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1494:_eff_declare"
+   ],
+   "name_token_refs": {
+    "harness": 2,
+    "core": 2,
+    "test": 23
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:dispatch']; grade=assumption; public=True; keys=25"
+ },
+ {
+  "id": "K2.16",
+  "kind": 2,
+  "group": 1,
+  "name": "verb evade / defy",
+  "loc": "engine/season/verb_table.yaml:588",
+  "into": "existence:subject/kind=dispensation; own_ledger:subject | brute=\"own\" ; referent_class=\"Record\" ; referent_named=true",
+  "out": "writes[0]=[]; emits[2]=['compliance.withheld', 'scruple.overridden']; emits_on_refusal[1]=['compliance.impossible']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {}
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=social; eligibility=['own']; grade=ruled; public=False; keys=21"
+ },
+ {
+  "id": "K2.17",
+  "kind": 2,
+  "group": 6,
+  "name": "verb exchange",
+  "loc": "engine/season/verb_table.yaml:615",
+  "into": "scalar_threshold:from/key=kind/scalar=stores; scalar_threshold:to/key=return_kind/scalar=stores | brute=\"counterparty\"",
+  "out": "writes[2]=['Rung.stores', 'Rung.stores']; emits[1]=['exchange.made']; emits_on_refusal[1]=['exchange.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_economy.py:276:_eff_exchange"
+   ],
+   "name_token_refs": {
+    "core": 21,
+    "harness": 1,
+    "test": 48
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=19"
+ },
+ {
+  "id": "K2.18",
+  "kind": 2,
+  "group": 2,
+  "name": "verb forge",
+  "loc": "engine/season/verb_table.yaml:645",
+  "into": "own_ledger:subject; relation:actor/relation=individual | governing=[\"attr.body.agility\", \"attr.mind.focus\"] ; capability=\"copying\" ; difficulty=\"plain\"",
+  "out": "writes[2]=['Record.exists', 'Record.forgery_quality']; emits[2]=['record.forged', 'scruple.overridden']; emits_on_refusal[2]=['forge.failed', 'forge.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1047:_eff_forge"
+   ],
+   "name_token_refs": {
+    "harness": 3,
+    "core": 1,
+    "test": 17
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=24"
+ },
+ {
+  "id": "K2.19",
+  "kind": 2,
+  "group": 2,
+  "name": "verb lie",
+  "loc": "engine/season/verb_table.yaml:685",
+  "into": "own_ledger:subject; relation:to/relation=with | difficulty=\"routine\" ; contests=\"a standing\" ; counterparty=\"to\" ; proceeds={\"row\": \"conversation\", \"form\": \"abridged\", \"move\": \"argue\", \"item\": false}",
+  "out": "writes[0 by-degree]=[]; emits[4]=['confidence.broken', 'news.told', 'news.untold', 'scruple.overridden']; emits_on_refusal[1]=['tell.refused']; beneficiary=subject",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "harness": 2,
+    "test": 35
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.20",
+  "kind": 2,
+  "group": 2,
+  "name": "verb forgive",
+  "loc": "engine/season/verb_table.yaml:731",
+  "into": "brute=\"own\"",
+  "out": "writes[1]=['Person.stance']; emits[1]=['stance.moved']; emits_on_refusal[1]=['forgive.refused']; beneficiary=subject",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_combat.py:1036:_eff_forgive"
+   ],
+   "name_token_refs": {
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=False; keys=20"
+ },
+ {
+  "id": "K2.21",
+  "kind": 2,
+  "group": 1,
+  "name": "verb found",
+  "loc": "engine/season/verb_table.yaml:766",
+  "into": "existence:subject/kind=works; relation:subject/relation=held_by | governing=[\"attr.mind.acuity\", \"attr.social.charisma\"] ; difficulty=\"plain\" ; referent_class=\"Record\"",
+  "out": "writes[3]=['Rung.exists', 'Tenure.since', 'Rung.stores']; emits[1]=['rung.founded']; emits_on_refusal[2]=['found.failed', 'found.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_founding.py:98:_eff_found"
+   ],
+   "name_token_refs": {
+    "core": 51,
+    "harness": 13,
+    "test": 141,
+    "tools": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.22",
+  "kind": 2,
+  "group": 6,
+  "name": "verb build",
+  "loc": "engine/season/verb_table.yaml:806",
+  "into": "existence:subject/kind=works; relation:subject/relation=held_by | governing=[\"attr.mind.acuity\", \"attr.mind.focus\"] ; difficulty=\"plain\" ; referent_class=\"Record\"",
+  "out": "writes[2]=['Site.exists', 'Rung.stores']; emits[1]=['site.built']; emits_on_refusal[2]=['build.failed', 'build.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_founding.py:190:_eff_build"
+   ],
+   "name_token_refs": {
+    "harness": 22,
+    "core": 11,
+    "test": 154,
+    "tools": 25
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.23",
+  "kind": 2,
+  "group": 1,
+  "name": "verb give",
+  "loc": "engine/season/verb_table.yaml:846",
+  "into": "relation:subject/relation=held_by; relation:to/relation=with | counterparty=\"to\" ; brute=\"own\"",
+  "out": "writes[2]=['Tenure.until', 'Tenure.since']; emits[2]=['record.given', 'rung.ceded']; emits_on_refusal[1]=['give.refused']; beneficiary=to",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1092:_eff_give"
+   ],
+   "name_token_refs": {
+    "harness": 4,
+    "core": 11,
+    "test": 65
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own', 'hold:<record>']; grade=ruled; public=False; keys=22"
+ },
+ {
+  "id": "K2.24",
+  "kind": 2,
+  "group": 1,
+  "name": "verb issue",
+  "loc": "engine/season/verb_table.yaml:875",
+  "into": "existence:to/kind=Person; basis:to/basis=command; own_ledger:subject | governing=[\"attr.social.charisma\"] ; difficulty=\"routine\" ; contests=\"a standing\" ; counterparty=\"to\" ; opposed_attribute=\"attr.spirit.will\" ; referent_class=\"Proposition\"",
+  "out": "writes[1 by-degree]=['Record.exists']; emits[2]=['dispensation.ignored', 'dispensation.issued']; emits_on_refusal[1]=['issue.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:275:_eff_issue"
+   ],
+   "name_token_refs": {
+    "harness": 14,
+    "core": 30,
+    "test": 214
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:issue']; grade=ruled; public=True; keys=29"
+ },
+ {
+  "id": "K2.25",
+  "kind": 2,
+  "group": 4,
+  "name": "verb fight",
+  "loc": "engine/season/verb_table.yaml:938",
+  "into": "existence:subject/kind=Person; relation:subject/relation=with; relation:subject/relation=individual; relation:actor/relation=individual | capability=\"arms\" ; contests=\"the body\"",
+  "out": "writes[5 by-degree]=['Person.body', 'Person.body_ceiling', 'Person.capability', 'Person.exists', 'Tenure.until']; emits[7]=['body.changed', 'capability.raised', 'contest.undecided', 'duel.yielded', 'fight.declared', 'person.died', 'tenure.closed']; emits_on_refusal[1]=['kill.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_combat.py:68:_eff_kill"
+   ],
+   "name_token_refs": {
+    "harness": 2,
+    "core": 20,
+    "test": 283,
+    "tools": 7
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=contested_physical; eligibility=['own']; grade=ruled; public=False; keys=20"
+ },
+ {
+  "id": "K2.26",
+  "kind": 2,
+  "group": 4,
+  "name": "verb capture",
+  "loc": "engine/season/verb_table.yaml:1062",
+  "into": "existence:subject/kind=Person; relation:subject/relation=with; relation:subject/relation=individual; relation:actor/relation=individual | capability=\"arms\" ; contests=\"the body\" ; counterparty=\"subject\" ; referent_class=\"Person\"",
+  "out": "writes[6 by-degree]=['Person.body', 'Person.body_ceiling', 'Person.capability', 'Person.exists', 'Tenure.since', 'Tenure.until']; emits[6]=['body.changed', 'capability.raised', 'capture.declared', 'person.captured', 'person.died', 'tenure.closed']; emits_on_refusal[1]=['capture.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_combat.py:432:_eff_capture"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 32
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=contested_physical; eligibility=['remit:dispatch']; grade=assumption; public=False; keys=27"
+ },
+ {
+  "id": "K2.27",
+  "kind": 2,
+  "group": 1,
+  "name": "verb challenge",
+  "loc": "engine/season/verb_table.yaml:1124",
+  "into": "existence:subject/kind=Person; relation:subject/relation=with; relation:subject/relation=dispute; relation:subject/relation=individual; relation:actor/relation=individual | counterparty=\"subject\" ; brute=\"counterparty\" ; referent_class=\"Disputant\"",
+  "out": "writes[1]=['Record.exists']; emits[1]=['challenge.issued']; emits_on_refusal[1]=['challenge.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:354:_eff_challenge"
+   ],
+   "name_token_refs": {
+    "core": 2,
+    "test": 51
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=False; keys=24"
+ },
+ {
+  "id": "K2.28",
+  "kind": 2,
+  "group": 4,
+  "name": "verb accept",
+  "loc": "engine/season/verb_table.yaml:1164",
+  "into": "existence:subject/kind=challenge; relation:subject/relation=names:to; relation:subject/relation=names:actor; relation:to/relation=with; relation:to/relation=individual; relation:actor/relation=individual | capability=\"arms\" ; contests=\"the body\" ; counterparty=\"to\" ; referent_class=\"Record\" ; referent_named=true",
+  "out": "writes[5 by-degree]=['Person.body', 'Person.body_ceiling', 'Person.capability', 'Person.exists', 'Tenure.until']; emits[7]=['accept.declared', 'body.changed', 'capability.raised', 'contest.undecided', 'duel.yielded', 'person.died', 'tenure.closed']; emits_on_refusal[1]=['accept.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_combat.py:68:_eff_kill"
+   ],
+   "name_token_refs": {
+    "core": 2,
+    "test": 53
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=contested_physical; eligibility=['own']; grade=assumption; public=False; keys=24"
+ },
+ {
+  "id": "K2.29",
+  "kind": 2,
+  "group": 1,
+  "name": "verb requisition",
+  "loc": "engine/season/verb_table.yaml:1226",
+  "into": "basis:subject/basis=purview; scalar_threshold:subject/key=kind/scalar=stores | governing=[\"attr.social.charisma\"] ; difficulty=\"plain\" ; referent_class=\"Rung\"",
+  "out": "writes[2]=['Rung.stores', 'Rung.stores']; emits[1]=['requisition.taken']; emits_on_refusal[3]=['requisition.failed', 'requisition.refused', 'requisition.unauthorized']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:618:_eff_requisition"
+   ],
+   "name_token_refs": {
+    "harness": 2,
+    "core": 2,
+    "test": 24
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['remit:issue', 'presence:<rung>']; grade=assumption; public=False; keys=27"
+ },
+ {
+  "id": "K2.30",
+  "kind": 2,
+  "group": 5,
+  "name": "verb march",
+  "loc": "engine/season/verb_table.yaml:1271",
+  "into": "existence:subject/kind=Rung; scalar_threshold:subject/scalar=march.nth | contests=\"a field\" ; referent_class=\"Rung\"",
+  "out": "writes[7 by-degree]=['Person.body', 'Person.stance', 'Person.travel_leg', 'Rung.stores', 'Site.condition', 'Tenure.since', 'Tenure.until']; emits[9]=['army.arrived', 'field.drawn', 'field.lost', 'field.unopposed', 'field.won', 'march.declared', 'person.died', 'siege.pressed', 'tenure.closed']; emits_on_refusal[1]=['march.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_combat.py:600:_eff_march"
+   ],
+   "name_token_refs": {
+    "core": 9,
+    "test": 49
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=contested_physical; eligibility=['remit:dispatch']; grade=ruled; public=True; keys=22"
+ },
+ {
+  "id": "K2.31",
+  "kind": 2,
+  "group": 5,
+  "name": "verb marshal",
+  "loc": "engine/season/verb_table.yaml:1318",
+  "into": "basis:subject/basis=purview | governing=[\"attr.mind.acuity\", \"attr.social.charisma\"] ; difficulty=\"plain\" ; referent_class=\"Rung\"",
+  "out": "writes[1]=['Record.exists']; emits[1]=['order.marshaled']; emits_on_refusal[3]=['marshal.failed', 'marshal.refused', 'marshal.unauthorized']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:386:_eff_marshal"
+   ],
+   "name_token_refs": {
+    "core": 2,
+    "test": 18
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:dispatch']; grade=assumption; public=False; keys=27"
+ },
+ {
+  "id": "K2.32",
+  "kind": 2,
+  "group": 1,
+  "name": "verb surrender",
+  "loc": "engine/season/verb_table.yaml:1359",
+  "into": "basis:subject/basis=purview | brute=\"seat\" ; referent_class=\"Rung\"",
+  "out": "writes[2]=['Tenure.until', 'Tenure.since']; emits[1]=['place.surrendered']; emits_on_refusal[2]=['surrender.refused', 'surrender.unauthorized']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1281:_eff_surrender"
+   ],
+   "name_token_refs": {
+    "core": 9,
+    "test": 24
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:dispatch']; grade=assumption; public=False; keys=23"
+ },
+ {
+  "id": "K2.33",
+  "kind": 2,
+  "group": 6,
+  "name": "verb migrate",
+  "loc": "engine/season/verb_table.yaml:1397",
+  "into": "contain_path:actor; relation:to/relation=audience; relation:to/relation=room | governing=[\"attr.body.endurance\"] ; difficulty=\"plain\" ; referent_class=\"Rung\"",
+  "out": "writes[3]=['Person.travel_leg', 'Tenure.until', 'Tenure.since']; emits[1]=['residence.changed']; emits_on_refusal[3]=['migrate.refused', 'travel.blocked', 'travel.failed']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_migration.py:192:_eff_migrate"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 22
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=movement; eligibility=['own']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.34",
+  "kind": 2,
+  "group": 6,
+  "name": "verb move",
+  "loc": "engine/season/verb_table.yaml:1442",
+  "into": "contain_path:actor; relation:to/relation=audience | governing=[\"attr.body.endurance\"] ; difficulty=\"plain\" ; referent_class=\"Rung\"",
+  "out": "writes[3]=['Person.travel_leg', 'Tenure.until', 'Tenure.since']; emits[1]=['travel.moved']; emits_on_refusal[2]=['travel.blocked', 'travel.failed']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_migration.py:27:_eff_move"
+   ],
+   "name_token_refs": {
+    "core": 34,
+    "harness": 6,
+    "test": 93
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=movement; eligibility=['own']; grade=assumption; public=False; keys=22"
+ },
+ {
+  "id": "K2.35",
+  "kind": 2,
+  "group": 1,
+  "name": "verb oblige",
+  "loc": "engine/season/verb_table.yaml:1478",
+  "into": "counterparty=\"subject\" ; brute=\"seat\" ; referent_class=\"Office\" ; referent_named=true",
+  "out": "writes[2]=['Tenure.since', 'Tenure.term']; emits[1]=['duty.taken']; emits_on_refusal[6]=['duty.already', 'duty.bad_binds', 'duty.banned', 'duty.no_seat', 'duty.own_seat', 'duty.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:538:_eff_oblige"
+   ],
+   "name_token_refs": {
+    "core": 26,
+    "harness": 6,
+    "test": 99
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=ruled; public=False; keys=26"
+ },
+ {
+  "id": "K2.36",
+  "kind": 2,
+  "group": 1,
+  "name": "verb open_case",
+  "loc": "engine/season/verb_table.yaml:1512",
+  "into": "basis:subject/basis=purview | brute=\"seat\" ; referent_class=\"Person\"",
+  "out": "writes[6]=['Record.exists', 'Record.stages', 'DocketItem.matter', 'DocketItem.arrangement', 'DocketItem.petition', 'DocketItem.case']; emits[1]=['case.opened']; emits_on_refusal[2]=['case.refused', 'case.unauthorized']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:413:_eff_open_case"
+   ],
+   "name_token_refs": {
+    "harness": 4,
+    "core": 1,
+    "test": 26
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['remit:determine']; grade=assumption; public=False; keys=24"
+ },
+ {
+  "id": "K2.37",
+  "kind": 2,
+  "group": 1,
+  "name": "verb pardon",
+  "loc": "engine/season/verb_table.yaml:1544",
+  "into": "existence:subject/kind=Person; basis:subject/basis=bench | brute=\"seat\" ; domain=[\"detain\", \"ban\"]",
+  "out": "writes[1]=['Tenure.until']; emits[2]=['detention.ended', 'ban.ended']; emits_on_refusal[1]=['pardon.refused']; beneficiary=subject",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:437:_eff_pardon"
+   ],
+   "name_token_refs": {
+    "harness": 1,
+    "core": 4,
+    "test": 16
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:determine']; grade=assumption; public=False; keys=23"
+ },
+ {
+  "id": "K2.38",
+  "kind": 2,
+  "group": 1,
+  "name": "verb petition",
+  "loc": "engine/season/verb_table.yaml:1574",
+  "into": "existence:to/kind=Person; existence:from/kind=Rung | counterparty=\"to\" ; brute=\"counterparty\" ; referent_class=\"Person\"",
+  "out": "writes[1]=['Record.exists']; emits[1]=['petition.filed']; emits_on_refusal[1]=['petition.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:915:_eff_petition"
+   ],
+   "name_token_refs": {
+    "harness": 8,
+    "core": 16,
+    "test": 89
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=ruled; public=True; keys=23"
+ },
+ {
+  "id": "K2.39",
+  "kind": 2,
+  "group": 2,
+  "name": "verb construe",
+  "loc": "engine/season/verb_table.yaml:1604",
+  "into": "existence:subject/kind=dispensation; own_ledger:subject | brute=\"own\" ; referent_class=\"Record\" ; referent_named=true",
+  "out": "writes[0]=[]; emits[2]=['terms.distorted', 'scruple.overridden']; emits_on_refusal[1]=['construal.impossible']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "harness": 2,
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=False; keys=23"
+ },
+ {
+  "id": "K2.40",
+  "kind": 2,
+  "group": 1,
+  "name": "verb release",
+  "loc": "engine/season/verb_table.yaml:1633",
+  "into": "brute=\"own\" ; domain=[\"hold\", \"commit\", \"oblige\", \"succeed\", \"tie\", \"knot\"]",
+  "out": "writes[1]=['Tenure.until']; emits[2]=['tenure.closed', 'commitment.ended']; emits_on_refusal[1]=['release.refused']; beneficiary=subject",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:294:_eff_release"
+   ],
+   "name_token_refs": {
+    "core": 9,
+    "harness": 8,
+    "test": 59
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['own']; grade=ruled; public=False; keys=21"
+ },
+ {
+  "id": "K2.41",
+  "kind": 2,
+  "group": 6,
+  "name": "verb restore",
+  "loc": "engine/season/verb_table.yaml:1654",
+  "into": "existence:site/kind=Site; relation:site/relation=present_at | governing=[\"attr.body.agility\", \"attr.body.strength\"] ; difficulty=\"plain\" ; referent_class=\"Site\"",
+  "out": "writes[1]=['Site.condition']; emits[1]=['site.restored']; emits_on_refusal[2]=['restore.failed', 'restore.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_economy.py:178:_eff_restore"
+   ],
+   "name_token_refs": {
+    "core": 2,
+    "test": 22
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own', 'presence:<site>']; grade=ruled; public=False; keys=25"
+ },
+ {
+  "id": "K2.42",
+  "kind": 2,
+  "group": 1,
+  "name": "verb retain",
+  "loc": "engine/season/verb_table.yaml:1694",
+  "into": "existence:to/kind=Person; relation:to/relation=individual | governing=[\"attr.social.charisma\"] ; difficulty=\"routine\" ; contests=\"a standing\" ; counterparty=\"to\" ; opposed_attribute=\"attr.spirit.will\" ; referent_class=\"Person\"",
+  "out": "writes[2 by-degree]=['Tenure.since', 'Tenure.term']; emits[2]=['retain.accepted', 'retain.declined']; emits_on_refusal[1]=['retain.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:585:_eff_retain"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['remit:confer']; grade=assumption; public=False; keys=31"
+ },
+ {
+  "id": "K2.43",
+  "kind": 2,
+  "group": 1,
+  "name": "verb conspire",
+  "loc": "engine/season/verb_table.yaml:1748",
+  "into": "existence:subject/kind=Person; existence:to/kind=Person; relation:to/relation=individual | governing=[\"attr.social.charisma\"] ; difficulty=\"routine\" ; contests=\"a standing\" ; counterparty=\"to\" ; opposed_attribute=\"attr.spirit.will\" ; referent_class=\"Target\" ; regard_sign=-1",
+  "out": "writes[2 by-degree]=['Proposition.exists', 'Tenure.since']; emits[3]=['plot.joined', 'plot.laid', 'plot.refused']; emits_on_refusal[1]=['plot.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1532:_eff_conspire"
+   ],
+   "name_token_refs": {
+    "core": 2,
+    "test": 11
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=False; keys=33"
+ },
+ {
+  "id": "K2.44",
+  "kind": 2,
+  "group": 1,
+  "name": "verb revoke",
+  "loc": "engine/season/verb_table.yaml:1808",
+  "into": "governing=[\"attr.social.charisma\"] ; difficulty=\"routine\" ; contests=\"a seat\" ; opposed_attribute=\"attr.spirit.will\" ; referent_class=\"Office\" ; referent_named=true",
+  "out": "writes[3 by-degree]=['Tenure.payload', 'Tenure.since', 'Tenure.until']; emits[2]=['revocation.resisted', 'tenure.closed']; emits_on_refusal[7]=['revoke.bad_keeps', 'revoke.no_disposal', 'revoke.no_holder', 'revoke.no_office', 'revoke.no_resolution', 'revoke.refused', 'revoke.unauthorized']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:343:_eff_revoke"
+   ],
+   "name_token_refs": {
+    "harness": 5,
+    "core": 2,
+    "test": 100
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['remit:revoke']; grade=ruled; public=False; keys=28"
+ },
+ {
+  "id": "K2.45",
+  "kind": 2,
+  "group": 6,
+  "name": "verb sabotage",
+  "loc": "engine/season/verb_table.yaml:1853",
+  "into": "existence:site/kind=Site; relation:site/relation=present_at; relation:actor/relation=individual | governing=[\"attr.body.agility\", \"attr.mind.acuity\"] ; difficulty=\"plain\" ; referent_class=\"Site\"",
+  "out": "writes[1]=['Site.condition']; emits[1]=['site.damaged']; emits_on_refusal[2]=['sabotage.failed', 'sabotage.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_economy.py:158:_eff_sabotage"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 15
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own', 'presence:<site>']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.46",
+  "kind": 2,
+  "group": 1,
+  "name": "verb raze",
+  "loc": "engine/season/verb_table.yaml:1899",
+  "into": "existence:subject/kind=Rung | governing=[\"attr.social.charisma\"] ; difficulty=\"plain\"",
+  "out": "writes[1]=['Rung.exists']; emits[1]=['rung.razed']; emits_on_refusal[2]=['raze.failed', 'raze.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_founding.py:251:_eff_raze"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=contested_physical; eligibility=['remit:dispatch']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.47",
+  "kind": 2,
+  "group": 1,
+  "name": "verb seize",
+  "loc": "engine/season/verb_table.yaml:1934",
+  "into": "basis:subject/basis=purview | governing=[\"attr.social.charisma\"] ; opposed_attribute=\"attr.spirit.will\"",
+  "out": "writes[2]=['Tenure.until', 'Tenure.since']; emits[2]=['record.seized', 'rung.seized']; emits_on_refusal[2]=['seize.refused', 'seize.unauthorized']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1185:_eff_seize"
+   ],
+   "name_token_refs": {
+    "core": 5,
+    "harness": 2,
+    "test": 35
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['remit:issue']; grade=assumption; public=False; keys=21"
+ },
+ {
+  "id": "K2.48",
+  "kind": 2,
+  "group": 2,
+  "name": "verb speak",
+  "loc": "engine/season/verb_table.yaml:1963",
+  "into": "existence:subject/kind=DocketItem | capability=\"copying\" ; difficulty=\"routine\" ; contests=\"a matter\" ; proceeds=[{\"row\": \"docket\", \"form\": \"abridged\"}, {\"row\": \"audience\", \"form\": \"abridged\"}]",
+  "out": "writes[1 by-degree]=['Record.stages']; emits[4]=['matter.advanced', 'matter.carried', 'matter.held', 'matter.turned']; emits_on_refusal[1]=['speech.unheard']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:783:_eff_speak"
+   ],
+   "name_token_refs": {
+    "harness": 7,
+    "core": 1,
+    "test": 87
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=True; keys=25"
+ },
+ {
+  "id": "K2.49",
+  "kind": 2,
+  "group": 1,
+  "name": "verb succeed",
+  "loc": "engine/season/verb_table.yaml:2001",
+  "into": "governing=[\"attr.social.charisma\"] ; difficulty=\"routine\" ; contests=\"a seat\" ; opposed_attribute=\"attr.spirit.will\" ; referent_class=\"Office\"",
+  "out": "writes[3 by-degree]=['Tenure.since', 'Tenure.term', 'Tenure.until']; emits[3]=['succession.claimed', 'succession.contested', 'tenure.closed']; emits_on_refusal[1]=['succession.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_governance.py:172:_eff_succeed"
+   ],
+   "name_token_refs": {
+    "harness": 3,
+    "core": 3,
+    "test": 34
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=binding_decision; eligibility=['own']; grade=assumption; public=False; keys=28"
+ },
+ {
+  "id": "K2.50",
+  "kind": 2,
+  "group": 3,
+  "name": "verb survey",
+  "loc": "engine/season/verb_table.yaml:2049",
+  "into": "own_ledger:subject | governing=[\"attr.mind.acuity\", \"attr.mind.perception\"] ; capability=\"inquiry\" ; difficulty=\"plain\"",
+  "out": "writes[1]=['Record.exists']; emits[1]=['faction.surveyed']; emits_on_refusal[2]=['survey.failed', 'survey.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:934:_eff_survey"
+   ],
+   "name_token_refs": {
+    "harness": 1,
+    "core": 1,
+    "test": 24
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=24"
+ },
+ {
+  "id": "K2.51",
+  "kind": 2,
+  "group": 4,
+  "name": "verb tend",
+  "loc": "engine/season/verb_table.yaml:2078",
+  "into": "existence:subject/kind=Person; relation:subject/relation=with; scalar_threshold:subject/scalar=ration.taken | governing=[\"attr.mind.focus\", \"attr.body.agility\"] ; difficulty=\"plain\" ; referent_class=\"Person\"",
+  "out": "writes[1]=['Person.body']; emits[1]=['body.tended']; emits_on_refusal[2]=['tend.failed', 'tend.refused']; beneficiary=subject",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_combat.py:964:_eff_tend"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 21
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.52",
+  "kind": 2,
+  "group": 2,
+  "name": "verb tell",
+  "loc": "engine/season/verb_table.yaml:2125",
+  "into": "own_ledger:subject; relation:to/relation=with | capability=\"copying\" ; difficulty=\"routine\" ; contests=\"a standing\" ; counterparty=\"to\" ; proceeds={\"row\": \"conversation\", \"form\": \"abridged\"}",
+  "out": "writes[0 by-degree]=[]; emits[3]=['confidence.broken', 'news.told', 'news.untold']; emits_on_refusal[1]=['tell.refused']; beneficiary=subject",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "harness": 5,
+    "test": 190
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=social; eligibility=['own']; grade=ruled; public=False; keys=25"
+ },
+ {
+  "id": "K2.53",
+  "kind": 2,
+  "group": 3,
+  "name": "verb examine",
+  "loc": "engine/season/verb_table.yaml:2243",
+  "into": "existence:site/kind=Site; relation:site/relation=present_at | governing=[\"attr.mind.perception\", \"attr.mind.acuity\"] ; capability=\"inquiry\" ; difficulty=\"routine\" ; observes=[{\"of\": \"site\", \"read\": \"condition\"}, {\"of\": \"site\", \"read\": \"stores\"}] ; referent_class=\"Site\"",
+  "out": "writes[0]=[]; emits[2]=['finding.made', 'finding.none']; emits_on_refusal[1]=['inquiry.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "harness": 2,
+    "test": 26
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=contested_physical; eligibility=['own', 'presence:<site>']; grade=assumption; public=False; keys=26"
+ },
+ {
+  "id": "K2.54",
+  "kind": 2,
+  "group": 2,
+  "name": "verb interview",
+  "loc": "engine/season/verb_table.yaml:2282",
+  "into": "existence:subject/kind=Person; relation:actor/relation=individual | brute=\"counterparty\"",
+  "out": "writes[0]=[]; emits[1]=['finding.made']; emits_on_refusal[1]=['inquiry.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "test": 11
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=False; keys=17"
+ },
+ {
+  "id": "K2.55",
+  "kind": 2,
+  "group": 2,
+  "name": "verb interrogate",
+  "loc": "engine/season/verb_table.yaml:2306",
+  "into": "capability=\"inquiry\" ; difficulty=\"demanding\" ; contests=\"a proposition\" ; counterparty=\"subject\" ; proceeds={\"row\": \"interrogation\", \"form\": \"full\"} ; referent_class=\"Detainee\"",
+  "out": "writes[0 by-degree]=[]; emits[4]=['confession.full', 'confession.made', 'confession.partial', 'confession.withheld']; emits_on_refusal[1]=['interrogation.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "core": 2,
+    "test": 26
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=social; eligibility=['remit:determine']; grade=assumption; public=False; keys=30"
+ },
+ {
+  "id": "K2.56",
+  "kind": 2,
+  "group": 3,
+  "name": "verb research",
+  "loc": "engine/season/verb_table.yaml:2344",
+  "into": "existence:subject/kind=Record; relation:subject/relation=present_at | governing=[\"attr.mind.acuity\", \"attr.mind.focus\"] ; capability=\"inquiry\" ; difficulty=\"routine\" ; observes=[{\"of\": \"subject\", \"read\": \"held_by\"}, {\"of\": \"subject\", \"read\": \"content\"}, {\"of\": \"subject\", \"read\": \"holds\"}] ; referent_class=\"Record\"",
+  "out": "writes[0]=[]; emits[2]=['finding.made', 'finding.none']; emits_on_refusal[1]=['inquiry.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "harness": 1,
+    "test": 84,
+    "tools": 1
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=uncontested_material; eligibility=['own', 'presence:<site>']; grade=assumption; public=False; keys=24"
+ },
+ {
+  "id": "K2.57",
+  "kind": 2,
+  "group": 3,
+  "name": "verb surveil",
+  "loc": "engine/season/verb_table.yaml:2382",
+  "into": "existence:subject/kind=Rung; relation:subject/relation=present_at; relation:actor/relation=individual | governing=[\"attr.mind.perception\", \"attr.mind.focus\"] ; capability=\"inquiry\" ; difficulty=\"routine\" ; observes=[{\"of\": \"subject\", \"read\": \"stores\"}, {\"of\": \"subject\", \"read\": \"held_by\"}]",
+  "out": "writes[0]=[]; emits[2]=['finding.made', 'finding.none']; emits_on_refusal[1]=['inquiry.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "harness": 1,
+    "test": 16
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=contested_physical; eligibility=['own', 'presence:<rung>']; grade=assumption; public=False; keys=22"
+ },
+ {
+  "id": "K2.58",
+  "kind": 2,
+  "group": 3,
+  "name": "verb thread_read",
+  "loc": "engine/season/verb_table.yaml:2420",
+  "into": "scalar_threshold:actor/scalar=thread_sensitivity | governing=[\"attr.spirit.will\"] ; difficulty=\"plain\"",
+  "out": "writes[0]=[]; emits[1]=['finding.made']; emits_on_refusal[2]=['inquiry.refused', 'thread_read.failed']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=contested_physical; eligibility=['own', 'presence:<site>']; grade=assumption; public=False; keys=21"
+ },
+ {
+  "id": "K2.59",
+  "kind": 2,
+  "group": 3,
+  "name": "verb reconstruct",
+  "loc": "engine/season/verb_table.yaml:2451",
+  "into": "own_ledger:subject | governing=[\"attr.mind.acuity\", \"attr.mind.focus\"] ; capability=\"inquiry\" ; difficulty=\"routine\"",
+  "out": "writes[0]=[]; emits[2]=['conclusion.reached', 'finding.none']; emits_on_refusal[1]=['inquiry.refused']; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "harness": 1,
+    "test": 18
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes=[]",
+   "no-@effect_for"
+  ],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=ruled; public=False; keys=20"
+ },
+ {
+  "id": "K2.60",
+  "kind": 2,
+  "group": 2,
+  "name": "verb tie / knot",
+  "loc": "engine/season/verb_table.yaml:2477",
+  "into": "governing=[\"attr.social.attunement\"]",
+  "out": "writes[1]=['Tenure.since']; emits[1]=['bond.formed']; emits_on_refusal[0]=[]; beneficiary=actor",
+  "readers": {
+   "effect_fn": null,
+   "name_token_refs": {
+    "core": 23,
+    "harness": 18,
+    "test": 36,
+    "tools": 6
+   }
+  },
+  "writers": null,
+  "flags": [
+   "writes-but-no-@effect_for",
+   "no-@effect_for"
+  ],
+  "note": "stratum=social; eligibility=['own']; grade=ruled; public=False; keys=15"
+ },
+ {
+  "id": "K2.61",
+  "kind": 2,
+  "group": 4,
+  "name": "verb train",
+  "loc": "engine/season/verb_table.yaml:2492",
+  "into": "existence:subject/kind=Person; relation:subject/relation=with; relation:actor/relation=individual | governing=[\"attr.social.attunement\"] ; difficulty=\"plain\"",
+  "out": "writes[1]=['Person.capability']; emits[1]=['capability.raised']; emits_on_refusal[2]=['train.failed', 'train.refused']; beneficiary=subject",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_combat.py:999:_eff_train"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 24
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=25"
+ },
+ {
+  "id": "K2.62",
+  "kind": 2,
+  "group": 5,
+  "name": "verb recruit",
+  "loc": "engine/season/verb_table.yaml:2536",
+  "into": "existence:subject/kind=army; relation:subject/relation=held_by | governing=[\"attr.social.charisma\", \"attr.social.grace\"] ; difficulty=\"plain\"",
+  "out": "writes[1]=['Record.subject_matter']; emits[1]=['army.recruited']; emits_on_refusal[2]=['recruit.failed', 'recruit.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_army.py:69:_eff_recruit"
+   ],
+   "name_token_refs": {
+    "harness": 2,
+    "core": 6,
+    "test": 52
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['remit:dispatch']; grade=assumption; public=False; keys=25"
+ },
+ {
+  "id": "K2.63",
+  "kind": 2,
+  "group": 5,
+  "name": "verb form_unit",
+  "loc": "engine/season/verb_table.yaml:2576",
+  "into": "existence:subject/kind=army; relation:subject/relation=held_by | brute=\"own\"",
+  "out": "writes[1]=['Record.subject_matter']; emits[1]=['army.formed']; emits_on_refusal[1]=['form_unit.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_army.py:100:_eff_form_unit"
+   ],
+   "name_token_refs": {
+    "core": 3,
+    "test": 14
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=20"
+ },
+ {
+  "id": "K2.64",
+  "kind": 2,
+  "group": 5,
+  "name": "verb assign_troops",
+  "loc": "engine/season/verb_table.yaml:2603",
+  "into": "existence:subject/kind=army; relation:subject/relation=held_by | brute=\"own\"",
+  "out": "writes[1]=['Record.subject_matter']; emits[1]=['army.assigned']; emits_on_refusal[1]=['assign_troops.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_army.py:106:_eff_assign_troops"
+   ],
+   "name_token_refs": {
+    "core": 3,
+    "test": 13
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=20"
+ },
+ {
+  "id": "K2.65",
+  "kind": 2,
+  "group": 5,
+  "name": "verb disband_unit",
+  "loc": "engine/season/verb_table.yaml:2630",
+  "into": "existence:subject/kind=army; relation:subject/relation=held_by | brute=\"own\"",
+  "out": "writes[1]=['Record.subject_matter']; emits[1]=['army.disbanded']; emits_on_refusal[1]=['disband_unit.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_army.py:113:_eff_disband_unit"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=20"
+ },
+ {
+  "id": "K2.66",
+  "kind": 2,
+  "group": 5,
+  "name": "verb discharge_troops",
+  "loc": "engine/season/verb_table.yaml:2657",
+  "into": "existence:subject/kind=army; relation:subject/relation=held_by | brute=\"own\"",
+  "out": "writes[1]=['Record.subject_matter']; emits[1]=['army.discharged']; emits_on_refusal[1]=['discharge_troops.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_army.py:119:_eff_discharge_troops"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['remit:dispatch']; grade=assumption; public=False; keys=21"
+ },
+ {
+  "id": "K2.67",
+  "kind": 2,
+  "group": 5,
+  "name": "verb order_unit",
+  "loc": "engine/season/verb_table.yaml:2685",
+  "into": "existence:subject/kind=army; relation:subject/relation=held_by | brute=\"own\"",
+  "out": "writes[1]=['Record.subject_matter']; emits[1]=['army.ordered']; emits_on_refusal[1]=['order_unit.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_army.py:131:_eff_order_unit"
+   ],
+   "name_token_refs": {
+    "core": 1,
+    "test": 10
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own']; grade=assumption; public=False; keys=20"
+ },
+ {
+  "id": "K2.68",
+  "kind": 2,
+  "group": 6,
+  "name": "verb transfer",
+  "loc": "engine/season/verb_table.yaml:2712",
+  "into": "scalar_threshold:from/key=kind/scalar=stores | brute=\"own\"",
+  "out": "writes[3]=['Rung.stores', 'Rung.stores', 'Tenure.term']; emits[2]=['transfer.made', 'term.renewed']; emits_on_refusal[1]=['transfer.refused']; beneficiary=to",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_economy.py:218:_eff_transfer"
+   ],
+   "name_token_refs": {
+    "harness": 3,
+    "core": 2,
+    "test": 82
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['remit:issue', 'own', 'hold:<store>']; grade=ruled; public=False; keys=18"
+ },
+ {
+  "id": "K2.69",
+  "kind": 2,
+  "group": 2,
+  "name": "verb utter",
+  "loc": "engine/season/verb_table.yaml:2736",
+  "into": "brute=\"own\"",
+  "out": "writes[1]=['Proposition.exists']; emits[1]=['proposition.uttered']; emits_on_refusal[1]=['utter.refused']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_information.py:1432:_eff_utter"
+   ],
+   "name_token_refs": {
+    "core": 3,
+    "harness": 10,
+    "test": 63
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=social; eligibility=['own']; grade=assumption; public=True; keys=17"
+ },
+ {
+  "id": "K2.70",
+  "kind": 2,
+  "group": 6,
+  "name": "verb work",
+  "loc": "engine/season/verb_table.yaml:2753",
+  "into": "scalar_threshold:site/scalar=condition | governing=[\"attr.body.endurance\", \"attr.body.strength\"] ; difficulty=\"plain\" ; referent_class=\"Site\"",
+  "out": "writes[1]=['Site.condition']; emits[1]=['site.worked']; emits_on_refusal[2]=['work.failed', 'work.unavailable']; beneficiary=none",
+  "readers": {
+   "effect_fn": [
+    "engine/season/loop/effects_economy.py:25:_eff_work"
+   ],
+   "name_token_refs": {
+    "harness": 1,
+    "core": 1,
+    "test": 31
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "stratum=uncontested_material; eligibility=['own', 'presence:<site>']; grade=ruled; public=False; keys=24"
+ }
+]

@@ -1,0 +1,33 @@
+### B12c.01 — one grain for Prosperity: `starting_pros` deleted · CR-40 · BUILD · HASH EQUAL
+### B12c.02 — hands make the yield: `labour`, `site_crew`, `labour_mode` off · CP-T08-01 (AM-E-12) · BUILD · HASH EQUAL; BARRIER (reads a probe)
+### B12c.03 — stores spoil, all rates 0 · CP-T08-03 · BUILD · HASH EQUAL; BARRIER (reads a probe)
+### B12c.04 — the family's draw: one ladder reader, the effects by band, the two shapes, three obstacle members, four classes · `14_VERBS_MATERIAL_A` §2 · BUILD · HASH EQUAL
+### B12c.05 — a wear of zero emits nothing · `14_VERBS_MATERIAL_A` §7 step 2 · POINTER
+### B12c.06 — `tend` is offered to a believer and drawn · `14_VERBS_MATERIAL_A` §6 · BUILD · HASH MOVER(behaviour)
+### B12c.07 — `restore` is offered at a fabric known worn, and drawn · `14_VERBS_MATERIAL_A` §3 · BUILD · HASH MOVER(behaviour)
+### B12c.08 — `sabotage` at the works of a man resented, contested · `14_VERBS_MATERIAL_A` §5 · BUILD · HASH MOVER(behaviour)
+### B12c.09 — whether a sabotage is seen is the notice draw's, with the saboteur's band as a term · `IS-B3-SE-05` · BUILD · HASH EQUAL (MOVER if `notice_arm` is on at the batch's open; the conditional form of B21b.05 and B29.03; R2c, K6 F14)
+### B12c.10 — finding what is hidden: the place half's build · `IS-B3-SE-06` (A-109) · BUILD · HASH EQUAL (MOVER if `notice_arm` is on at the batch's open: step 5's `effort` term)
+### B12c.11 — the `distinct` column and its loader check · `14_VERBS_MATERIAL_B` §5 step 1 · BUILD · HASH EQUAL
+### B12c.12 — `transfer` toward a place in need, drawn · `14_VERBS_MATERIAL_B` §2 · BUILD · HASH MOVER(behaviour)
+### B12c.13 — `requisition` on a larder the seat may take from, drawn · `14_VERBS_MATERIAL_B` §4 · BUILD · HASH MOVER(behaviour)
+### B12c.14 — `exchange` names another place; `migrate` a settlement · `14_VERBS_MATERIAL_B` §3 with CR-49 and `U5d_SE_owed_edits` §2 · BUILD · HASH MOVER(behaviour)
+### B12c.15 — the kinds a trade is formed on · `U5d_SE_owed_edits` §7 · BUILD · HASH MOVER(behaviour)
+### B12c.16 — a price read off the place · CP-T08-05 items 1–3 (AM-E-16) · BUILD · HASH MOVER(behaviour)
+### B12c.17 — consent to trade: the `offer` Record · CP-T08-05 item 4 · HELD (trigger: a computed producer of an `offer` Record; H-165's shape)
+### B12c.18 — the upkeep payment gets a question · CP-T08-08 (AM-E-19) · BUILD · HASH EQUAL
+### B12c.19 — `found` and `build` form only on their own works · `14_VERBS_MATERIAL_C` §3 (a)(i), (b), the class · BUILD · HASH MOVER(behaviour)
+### B12c.20 — a master of an unmade works is asked about it · `14_VERBS_MATERIAL_C` §3 (a)(ii) · BUILD · HASH MOVER(behaviour)
+### B12c.21 — the founding and the building are drawn · `14_VERBS_MATERIAL_C` §3 (c), (d), (e) · BUILD · HASH MOVER(behaviour)
+### B12c.22 — `work` raises a works and a worn fabric, drawn · `14_VERBS_MATERIAL_A` §4 · BUILD · HASH MOVER(behaviour)
+### B12c.25 — `craft`: goods made from goods, withheld · CP-T08-04 (AM-E-15) · BUILD · HASH EQUAL
+### B12c.26 — a skill's rate on an untested magnitude · `07_SE_capability_rate_B` §4 (a), (c) · BUILD · HASH EQUAL
+### B12c.27 — the NPC and chooser surface · `07_SE_capability_and_chooser_surface` §5–§6 · POINTER
+### B12c.28 — the valley: three towns, one granary, one seat · `07_SE_valley_scenario` · BUILD · HASH EQUAL
+### B12c.29 — the valley is a row of the scenario registry · `IS-B3-SE-01` · BUILD · HASH EQUAL
+### B12c.30 — a seat's larder reach is a data key: `larder_reach: report | residence` · A-116 (J-02) · BUILD · HASH EQUAL
+### B12c.32 — a requisition is aimed at the stock the seat-holder was told of · A-116 (option A) · BUILD · HASH EQUAL (at `larder_stock_read: world`)
+### B12c.33 — a seat set to `residence` reaches the larders under the place it holds · A-116 (option B, selectable) · BUILD · HASH EQUAL
+### B12c.34 — the report goes up every season, and the lord aims at it: `requisition` in computed play · A-116; the intake `:326` (AM-E-21); closes B10.79, H-163 limit 3(a) · BUILD · HASH MOVER(behaviour)
+### B12c.35 — the report as the seat-holder's own word: shaded, withheld, each lap · A-116 (option A's "can be lied to", "a town can hide grain") · DESIGN-FIRST · HASH EQUAL
+### B12c.99 — re-pin and close readings · `_part4` E-1 · BUILD · HASH MOVER (the re-pin)

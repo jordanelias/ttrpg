@@ -1,0 +1,4 @@
+defs 479 lines-in-defs 8604
+ARM import: 23 defs reached (4s) info=import+build_realm(0)+driver
+ARM march_shipped: 250 defs reached (2s) info=['march.declared', 'field.drawn']
+ARM march_person_rich: 256 defs reached (55s) info=['march.declared', 'field.won', 'army.arrived']

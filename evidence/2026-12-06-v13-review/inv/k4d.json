@@ -1,0 +1,328 @@
+[
+ {
+  "op": "actor",
+  "verbs": [
+   "accept",
+   "capture",
+   "challenge",
+   "conceal",
+   "create_record",
+   "fight",
+   "forge",
+   "interview",
+   "migrate",
+   "move",
+   "sabotage",
+   "surveil",
+   "thread_read",
+   "train"
+  ],
+  "forms": {
+   "relation": 11,
+   "contain_path": 2,
+   "scalar_threshold": 1
+  },
+  "sourced": [
+   "record_sourced_operands[challenge]"
+  ],
+  "refs": {
+   "core": 548,
+   "harness": 116,
+   "test": 340,
+   "tools": 2
+  },
+  "flags": [
+   "zero-reader(no _operand(a,\"actor\") site in loop/ or seam/)"
+  ],
+  "effect_reads": []
+ },
+ {
+  "op": "subject",
+  "verbs": [
+   "accept",
+   "argue",
+   "arrest",
+   "assign_troops",
+   "build",
+   "capture",
+   "carry",
+   "challenge",
+   "commit",
+   "comply",
+   "conspire",
+   "construe",
+   "covenant",
+   "declare",
+   "destroy_record",
+   "determine",
+   "disband_unit",
+   "discharge_troops",
+   "evade / defy",
+   "fight",
+   "forge",
+   "form_unit",
+   "found",
+   "give",
+   "interview",
+   "issue",
+   "lie",
+   "march",
+   "marshal",
+   "open_case",
+   "order_unit",
+   "pardon",
+   "raze",
+   "reconstruct",
+   "recruit",
+   "requisition",
+   "research",
+   "seize",
+   "speak",
+   "surrender",
+   "surveil",
+   "survey",
+   "tell",
+   "tend",
+   "train"
+  ],
+  "forms": {
+   "existence": 34,
+   "relation": 26,
+   "own_ledger": 9,
+   "basis": 7,
+   "scalar_threshold": 4
+  },
+  "sourced": [
+   "record_sourced_operands[dispensation,petition,faction_sheet,challenge]"
+  ],
+  "refs": {
+   "core": 928,
+   "harness": 148,
+   "test": 1700,
+   "tools": 5
+  },
+  "flags": [],
+  "effect_reads": [
+   "engine/season/loop/effects_governance.py:190",
+   "engine/season/loop/effects_governance.py:332",
+   "engine/season/loop/effects_governance.py:578",
+   "engine/season/loop/effects_governance.py:455",
+   "engine/season/loop/effects_governance.py:651",
+   "engine/season/loop/effects_founding.py:292",
+   "engine/season/loop/effects_founding.py:38",
+   "engine/season/loop/effects_combat.py:463",
+   "engine/season/loop/effects_combat.py:700",
+   "engine/season/loop/effects_combat.py:985",
+   "engine/season/loop/effects_combat.py:1014",
+   "engine/season/loop/effects_combat.py:1047",
+   "engine/season/loop/effects_combat.py:687",
+   "engine/season/loop/effects_combat.py:679",
+   "engine/season/loop/effects_combat.py:695",
+   "engine/season/loop/effects_information.py:466",
+   "engine/season/loop/effects_information.py:554",
+   "engine/season/loop/effects_information.py:1031",
+   "engine/season/loop/effects_information.py:1212",
+   "engine/season/loop/effects_information.py:1301",
+   "engine/season/loop/effects_information.py:1366",
+   "engine/season/loop/effects_information.py:1506",
+   "engine/season/loop/effects_information.py:1617",
+   "engine/season/loop/effects_information.py:407",
+   "engine/season/loop/effects_information.py:701",
+   "engine/season/loop/effects_information.py:1126",
+   "engine/season/loop/effects_information.py:1550",
+   "engine/season/loop/effects_information.py:380",
+   "engine/season/loop/effects_army.py:37"
+  ]
+ },
+ {
+  "op": "from",
+  "verbs": [
+   "exchange",
+   "petition",
+   "transfer"
+  ],
+  "forms": {
+   "scalar_threshold": 2,
+   "existence": 1
+  },
+  "sourced": [],
+  "refs": {
+   "core": 14,
+   "harness": 3,
+   "test": 90
+  },
+  "flags": [],
+  "effect_reads": [
+   "engine/season/loop/effects_information.py:930",
+   "engine/season/loop/effects_economy.py:234",
+   "engine/season/loop/effects_economy.py:291",
+   "engine/season/loop/effects_economy.py:245",
+   "engine/season/loop/effects_economy.py:296"
+  ]
+ },
+ {
+  "op": "to",
+  "verbs": [
+   "accept",
+   "argue",
+   "conspire",
+   "covenant",
+   "exchange",
+   "give",
+   "issue",
+   "lie",
+   "migrate",
+   "move",
+   "petition",
+   "retain",
+   "tell"
+  ],
+  "forms": {
+   "relation": 11,
+   "existence": 5,
+   "scalar_threshold": 1,
+   "basis": 1
+  },
+  "sourced": [
+   "known_person_operands",
+   "record_sourced_operands[dispensation,petition,faction_sheet,challenge]"
+  ],
+  "refs": {
+   "core": 104,
+   "harness": 21,
+   "test": 484
+  },
+  "flags": [],
+  "effect_reads": [
+   "engine/season/loop/effects_migration.py:42",
+   "engine/season/loop/effects_migration.py:255",
+   "engine/season/loop/effects_governance.py:602",
+   "engine/season/loop/effects_governance.py:116",
+   "engine/season/loop/effects_information.py:1126",
+   "engine/season/loop/effects_information.py:1550",
+   "engine/season/loop/effects_information.py:847",
+   "engine/season/loop/effects_economy.py:235",
+   "engine/season/loop/effects_economy.py:292",
+   "engine/season/loop/effects_economy.py:245",
+   "engine/season/loop/effects_economy.py:297"
+  ]
+ },
+ {
+  "op": "site",
+  "verbs": [
+   "examine",
+   "restore",
+   "sabotage",
+   "work"
+  ],
+  "forms": {
+   "existence": 3,
+   "relation": 3,
+   "scalar_threshold": 1
+  },
+  "sourced": [],
+  "refs": {
+   "core": 78,
+   "harness": 38,
+   "test": 140
+  },
+  "flags": [],
+  "effect_reads": [
+   "engine/season/loop/effects_economy.py:87",
+   "engine/season/loop/effects_economy.py:168",
+   "engine/season/loop/effects_economy.py:203"
+  ]
+ },
+ {
+  "op": "kind",
+  "verbs": [],
+  "forms": {},
+  "sourced": [
+   "shortfall_sourced_operands"
+  ],
+  "refs": {
+   "core": 941,
+   "harness": 309,
+   "test": 2134,
+   "tools": 43
+  },
+  "flags": [
+   "no-requires_typed-cell-names-it"
+  ],
+  "effect_reads": [
+   "engine/season/loop/effects_governance.py:653",
+   "engine/season/loop/effects_economy.py:236",
+   "engine/season/loop/effects_economy.py:293"
+  ]
+ },
+ {
+  "op": "amount",
+  "verbs": [],
+  "forms": {},
+  "sourced": [
+   "shortfall_sourced_operands"
+  ],
+  "refs": {
+   "core": 65,
+   "harness": 4,
+   "test": 81
+  },
+  "flags": [
+   "no-requires_typed-cell-names-it"
+  ],
+  "effect_reads": [
+   "engine/season/loop/effects_governance.py:653",
+   "engine/season/loop/effects_economy.py:236",
+   "engine/season/loop/effects_economy.py:293"
+  ]
+ },
+ {
+  "op": "floor",
+  "verbs": [],
+  "forms": {},
+  "sourced": [],
+  "refs": {
+   "core": 118,
+   "harness": 14,
+   "test": 94,
+   "tools": 4
+  },
+  "flags": [
+   "no-requires_typed-cell-names-it",
+   "zero-reader(no _operand(a,\"floor\") site in loop/ or seam/)"
+  ],
+  "effect_reads": []
+ },
+ {
+  "op": "return_kind",
+  "verbs": [],
+  "forms": {},
+  "sourced": [],
+  "refs": {
+   "core": 5,
+   "test": 12
+  },
+  "flags": [
+   "no-requires_typed-cell-names-it"
+  ],
+  "effect_reads": [
+   "engine/season/loop/effects_economy.py:294"
+  ]
+ },
+ {
+  "op": "return_amount",
+  "verbs": [],
+  "forms": {},
+  "sourced": [],
+  "refs": {
+   "core": 3,
+   "test": 11
+  },
+  "flags": [
+   "no-requires_typed-cell-names-it"
+  ],
+  "effect_reads": [
+   "engine/season/loop/effects_economy.py:294"
+  ]
+ }
+]

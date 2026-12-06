@@ -1,0 +1,66 @@
+{
+ "before": [
+  {
+   "pairs": 2322,
+   "stored_nonzero": 39,
+   "judged_nonzero": 7
+  },
+  [
+   -5.0,
+   -4.0,
+   -4.0,
+   -4.0,
+   -4.0
+  ],
+  [
+   5.0,
+   8.0,
+   9.0,
+   10.0,
+   10.0
+  ]
+ ],
+ "after": [
+  {
+   "pairs": 2917,
+   "stored_nonzero": 40,
+   "judged_nonzero": 166,
+   "told_nonzero": 155,
+   "heritage_nonzero": 2
+  },
+  [
+   -5.0,
+   -4.0,
+   -4.0,
+   -4.0,
+   -4.0
+  ],
+  [
+   8.15,
+   9.01,
+   10.17,
+   10.18,
+   12.99
+  ]
+ ],
+ "hostile_act_victim_regard_of_actor": {
+  "('forge', 'zero')": 4,
+  "('conceal', 'zero')": 2,
+  "('forge', 'pos')": 7,
+  "('forge', 'neg')": 2,
+  "('lie', 'neg')": 2,
+  "('lie', 'zero')": 4,
+  "('lie', 'pos')": 7,
+  "('raze', 'zero')": 1,
+  "('conceal', 'neg')": 1,
+  "('conceal', 'pos')": 3,
+  "('raze', 'pos')": 1
+ },
+ "hostile_acts": {
+  "forge": 20,
+  "conceal": 13,
+  "lie": 14,
+  "raze": 3,
+  "seize": 1
+ }
+}

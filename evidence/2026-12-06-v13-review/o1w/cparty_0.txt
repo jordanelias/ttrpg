@@ -1,0 +1,52 @@
+{
+"conspire": {
+"groups": 45,
+"chosen_index_in_tied_group": {
+"0": 16,
+"1": 15,
+"2": 14
+},
+"chosen_is_alphabetical_min": 16
+},
+"argue": {
+"groups": 239,
+"chosen_index_in_tied_group": {
+"0": 85,
+"1": 78,
+"2": 76
+},
+"chosen_is_alphabetical_min": 85
+},
+"tell": {
+"groups": 5,
+"chosen_index_in_tied_group": {
+"0": 5
+},
+"chosen_is_alphabetical_min": 5
+},
+"covenant": {
+"groups": 27,
+"chosen_index_in_tied_group": {
+"0": 9,
+"1": 9,
+"2": 9
+},
+"chosen_is_alphabetical_min": 9
+},
+"lie": {
+"groups": 11,
+"chosen_index_in_tied_group": {
+"0": 7,
+"1": 4
+},
+"chosen_is_alphabetical_min": 7
+},
+"issue": {
+"groups": 4,
+"chosen_index_in_tied_group": {
+"0": 2,
+"1": 2
+},
+"chosen_is_alphabetical_min": 2
+}
+}

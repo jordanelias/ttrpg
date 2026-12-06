@@ -1,0 +1,14 @@
+seats 34 held at start 34 vacant at start []
+season 0 held 34 newly vacant [] newly filled []
+season 1 held 34 newly vacant [] newly filled []
+season 2 held 34 newly vacant [] newly filled []
+season 3 held 34 newly vacant [] newly filled []
+seat-turnover acts [('p_npc_007', 'release', {'subject': 'prop_npc_007'}), ('cohort_set_s_015', 'release', {'subject': 'prop:ab5e1e9badb9fd74'}), ('p_npc_085', 'release', {'subject': 'plot:p_npc_085:off_royal_marshal'}), ('p_npc_021', 'release', {'subject': 'fac_church_of_solmund'}), ('cohort_set_s_012', 'release', {'subject': 'plot:p_npc_085:off_royal_marshal'}), ('cohort_set_s_018', 'release', {'subject': 'plot:p_npc_085:off_royal_marshal'}), ('p_npc_071', 'release', {'subject': 'fac_hafenmark'})]
+deaths 0 tenure.closed [('tenure.closed', None), ('tenure.closed', None), ('tenure.closed', None), ('tenure.closed', None), ('tenure.closed', None), ('tenure.closed', None), ('tenure.closed', None)]
+ closed by release p_npc_007 {'subject': 'prop_npc_007'}
+ closed by release cohort_set_s_015 {'subject': 'prop:ab5e1e9badb9fd74'}
+ closed by release p_npc_085 {'subject': 'plot:p_npc_085:off_royal_marshal'}
+ closed by release p_npc_021 {'subject': 'fac_church_of_solmund'}
+ closed by release cohort_set_s_012 {'subject': 'plot:p_npc_085:off_royal_marshal'}
+ closed by release cohort_set_s_018 {'subject': 'plot:p_npc_085:off_royal_marshal'}
+ closed by release p_npc_071 {'subject': 'fac_hafenmark'}

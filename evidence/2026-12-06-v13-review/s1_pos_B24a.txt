@@ -1,0 +1,9 @@
+v12_part28_cont.md:324:| B24a.01 | some acts are admitted only on a council's count, and a refusal says why | CR-58 (intake `:433`) | BUILD | MOVER(behaviour) | Batch B21c (CR-36, CR-37), Batch B24 |
+v12_part28_cont.md:325:| B24a.02 | trade and levy: a market, a toll, a price, a tax | CR-67 (intake `:323`; the orchestrator's routing) | DESIGN-FIRST | EQUAL | B24a.01 |
+v12_part28_cont.md:326:| B24a.03 | an appeal goes to another authority | CR-59 (intake `:434`), narrowed by A-39 | BUILD | EQUAL | B24a.01 |
+v12_part28_cont.md:327:| B24a.04 | authority, scope and the rite's two values | CR-60 (intake `:435`), less `IS-B2-SC-03`'s default rite | BUILD | MOVER(behaviour) | B24a.03; Batch B21c (CR-35, CR-38's interim bench) |
+v12_part28_cont.md:328:| B24a.05 | the case file is a Record of kind `case` | CR-61 (intake `:436`), less the docket key (B24.01) and the citation (B28) | BUILD | MOVER(behaviour) | B24a.04 |
+v12_part28_cont.md:329:| B24a.06 | a plea's concession reward goes through the obstacle | CR-62 (intake `:437`), less HEAR_B's plea | BUILD | MOVER(behaviour; reads rates) | B24a.05; Batch B05 (OBS) |
+v12_part28_cont.md:330:| B24a.07 | the forum is a stage of the same case | CR-64 (intake `:438`) | BUILD | EQUAL | B24a.06 |
+v12_part28_cont.md:331:| B24a.08 | the five robust decisions as verb rows | CR-63 (intake `:439`), less `IS-B2-SC-05`'s opening verb | BUILD (STOPS IF per row) | MOVER(behaviour) | B24a.07 |
+v12_part28_cont.md:332:| B24a.99 | re-pin and close readings | `_part4` E-1 | BUILD | MOVER (the re-pin) | B24a.01 to B24a.08 |

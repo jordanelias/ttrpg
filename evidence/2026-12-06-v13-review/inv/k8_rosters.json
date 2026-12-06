@@ -1,0 +1,5289 @@
+[
+ {
+  "key": "tenure_kinds",
+  "section": "rosters",
+  "line": 88,
+  "size": 10,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/fixtures.py:2165",
+   "engine/season/data/fixtures.py:1494",
+   "engine/season/data/rosters.py:660"
+  ],
+  "n_lit_core": 3,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:TENURE_KINDS": {
+    "in-file": 7,
+    "ext": {
+     "core": 21,
+     "harness": 4,
+     "test": 2
+    }
+   },
+   "fixtures.py:DEFAULT_FIXTURES": {
+    "in-file": 22,
+    "ext": {
+     "core": 23,
+     "harness": 25,
+     "test": 551
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "hold_object_kinds",
+  "section": "rosters",
+  "line": 122,
+  "size": 4,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:700"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:HOLD_OBJECT_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "hold_subject_kinds",
+  "section": "rosters",
+  "line": 140,
+  "size": 1,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:701"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:HOLD_SUBJECT_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "record_kinds",
+  "section": "rosters",
+  "line": 150,
+  "size": 10,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:707",
+   "engine/season/data/rosters.py:709",
+   "engine/season/data/rosters.py:708"
+  ],
+  "n_lit_core": 3,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:RECORD_KIND_KEYS": {
+    "in-file": 11,
+    "ext": {
+     "core": 12,
+     "test": 18
+    }
+   },
+   "rosters.py:RECORD_CONTENT": {
+    "in-file": 4,
+    "ext": {
+     "core": 28,
+     "test": 18
+    }
+   },
+   "rosters.py:RECORD_KINDS": {
+    "in-file": 4,
+    "ext": {
+     "core": 11,
+     "harness": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "rung_kinds",
+  "section": "rosters",
+  "line": 266,
+  "size": 8,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/fixtures.py:179",
+   "engine/season/data/rosters.py:992"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:RUNG_KINDS": {
+    "in-file": 6,
+    "ext": {
+     "core": 42,
+     "harness": 7,
+     "test": 34
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "scale_of_rung",
+  "section": "rosters",
+  "line": 271,
+  "size": null,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1059"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SCALE_OF_RUNG": {
+    "in-file": 2,
+    "ext": {
+     "test": 13
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "remit_acts",
+  "section": "rosters",
+  "line": 309,
+  "size": 6,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1139"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 7,
+   "harness": 2
+  },
+  "bound": {
+   "rosters.py:REMIT_ACTS": {
+    "in-file": 1,
+    "ext": {
+     "core": 7,
+     "test": 7
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "remit_default",
+  "section": "rosters",
+  "line": 319,
+  "size": null,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1410"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:REMIT_DEFAULT": {
+    "in-file": 2,
+    "ext": {
+     "test": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "witness_channels",
+  "section": "rosters",
+  "line": 360,
+  "size": 5,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1453",
+   "engine/season/data/rosters.py:1462",
+   "engine/season/data/rosters.py:1538"
+  ],
+  "n_lit_core": 3,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3,
+   "harness": 1
+  },
+  "bound": {
+   "rosters.py:CHANNEL_CLAIM_SOURCE": {
+    "in-file": 5,
+    "ext": {
+     "core": 8,
+     "test": 18
+    }
+   },
+   "rosters.py:EVENT_REACH_ROWS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   },
+   "rosters.py:WITNESS_CHANNELS": {
+    "in-file": 4,
+    "ext": {
+     "core": 11,
+     "harness": 4,
+     "test": 24
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "seat_news_kinds",
+  "section": "rosters",
+  "line": 425,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1539"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SEAT_NEWS_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "seat_founding_kinds",
+  "section": "rosters",
+  "line": 437,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/queries/person_q.py:2629"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "person_q.py:SEAT_FOUNDING_KINDS": {
+    "in-file": 5,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "seat_news_arms",
+  "section": "rosters",
+  "line": 449,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1540"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SEAT_NEWS_ARMS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "claim_sources",
+  "section": "rosters",
+  "line": 460,
+  "size": 4,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1454"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1,
+   "harness": 7
+  },
+  "bound": {
+   "rosters.py:CLAIM_SOURCES": {
+    "in-file": 6,
+    "ext": {
+     "harness": 5,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "strata",
+  "section": "rosters",
+  "line": 469,
+  "size": 5,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1501"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:STRATA": {
+    "in-file": 2,
+    "ext": {
+     "core": 6,
+     "harness": 2,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "eligibility_kinds",
+  "section": "rosters",
+  "line": 479,
+  "size": 4,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/verbs.py:52"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:ELIGIBILITY_KINDS": {
+    "in-file": 3,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "brute_kinds",
+  "section": "rosters",
+  "line": 490,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:686"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:BRUTE_KINDS": {
+    "in-file": 3,
+    "ext": {
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "person_inputs_kinds",
+  "section": "rosters",
+  "line": 500,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:687"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:PERSON_INPUTS": {
+    "in-file": 3,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "pursuits",
+  "section": "rosters",
+  "line": 510,
+  "size": null,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1675"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 12,
+   "harness": 11
+  },
+  "bound": {
+   "rosters.py:SELF_BELIEVED": {
+    "in-file": 1,
+    "ext": {
+     "core": 9
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "pursuit_axes",
+  "section": "rosters",
+  "line": 538,
+  "size": null,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1546",
+   "engine/season/data/rosters.py:508",
+   "engine/season/data/rosters.py:532",
+   "engine/season/data/verbs.py:3134"
+  ],
+  "n_lit_core": 4,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 4
+  },
+  "bound": {
+   "rosters.py:PURSUIT_AXES": {
+    "in-file": 5,
+    "ext": {
+     "core": 21,
+     "harness": 7,
+     "test": 70
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "affiliations",
+  "section": "rosters",
+  "line": 584,
+  "size": null,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1550"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:AFFILIATIONS": {
+    "in-file": 1,
+    "ext": {
+     "core": 17,
+     "harness": 4,
+     "test": 22
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "question_sources",
+  "section": "rosters",
+  "line": 595,
+  "size": 2,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1551"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1,
+   "harness": 1
+  },
+  "bound": {
+   "rosters.py:QUESTION_SOURCES": {
+    "in-file": 1,
+    "ext": {
+     "harness": 10,
+     "core": 5,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "referent_classes",
+  "section": "rosters",
+  "line": 616,
+  "size": 12,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1555"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:REFERENT_CLASSES": {
+    "in-file": 5,
+    "ext": {
+     "core": 11,
+     "test": 9
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "occasion_only_classes",
+  "section": "rosters",
+  "line": 739,
+  "size": 6,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1559"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:OCCASION_ONLY_CLASSES": {
+    "in-file": 2,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "flow_stake_classes",
+  "section": "rosters",
+  "line": 770,
+  "size": 3,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1568"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FLOW_STAKE_CLASSES": {
+    "in-file": 2,
+    "ext": {
+     "core": 2,
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "person_predicates",
+  "section": "rosters",
+  "line": 783,
+  "size": 5,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1646"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:PERSON_PREDICATES": {
+    "in-file": 1,
+    "ext": {
+     "core": 7
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "view_builder_rules",
+  "section": "rosters",
+  "line": 794,
+  "size": 3,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1647"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:VIEW_BUILDER_RULES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "question_aggregation",
+  "section": "rosters",
+  "line": 805,
+  "size": 3,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1648"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:QUESTION_AGGREGATION": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "harness": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "scene_packing_rules",
+  "section": "rosters",
+  "line": 819,
+  "size": 3,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1649"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SCENE_PACKING_RULES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "claim_subject_rules",
+  "section": "rosters",
+  "line": 833,
+  "size": 3,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1650"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:CLAIM_SUBJECT_RULES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "observation_deposit_modes",
+  "section": "rosters",
+  "line": 871,
+  "size": 3,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1654"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:OBSERVATION_DEPOSIT_MODES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "combat_degree_bands",
+  "section": "rosters",
+  "line": 902,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1893"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:COMBAT_BANDS": {
+    "in-file": 3,
+    "ext": {
+     "core": 6,
+     "test": 23
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "wound_quantities",
+  "section": "rosters",
+  "line": 923,
+  "size": 5,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1899"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:WOUND_QUANTITIES": {
+    "in-file": 2,
+    "ext": {
+     "core": 5,
+     "test": 13
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "estimate_outcomes",
+  "section": "rosters",
+  "line": 938,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1901"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ESTIMATE_OUTCOMES": {
+    "in-file": 1,
+    "ext": {
+     "core": 3,
+     "test": 11
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "fight_endings",
+  "section": "rosters",
+  "line": 948,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1903"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "margin_endings",
+  "section": "rosters",
+  "line": 960,
+  "size": 7,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1917"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:MARGIN_ENDING": {
+    "in-file": 1,
+    "ext": {
+     "harness": 2,
+     "core": 3,
+     "test": 8
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "proceeding_endings",
+  "section": "rosters",
+  "line": 972,
+  "size": 7,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1919"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "stance_bands",
+  "section": "rosters",
+  "line": 995,
+  "size": 6,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1935"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "sitting_claims",
+  "section": "rosters",
+  "line": 1009,
+  "size": 13,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1923",
+   "engine/season/data/rosters.py:1924"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:_SITTING_CLAIM": {
+    "in-file": 3,
+    "ext": {}
+   },
+   "rosters.py:SITTING_CLAIMS": {
+    "in-file": 2,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "duel_terms",
+  "section": "rosters",
+  "line": 1040,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:1735"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "verbs.py:DUEL_TERMS_BY_VERB": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "context_terms",
+  "section": "rosters",
+  "line": 1066,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:1755"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "verbs.py:CONTEXT_TERMS": {
+    "in-file": 1,
+    "ext": {
+     "core": 4,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "challenge_terms",
+  "section": "rosters",
+  "line": 1086,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:745"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:CHALLENGE_TERMS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3,
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "mortal_causes",
+  "section": "rosters",
+  "line": 1098,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1905"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:MORTAL_CAUSES": {
+    "in-file": 2,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "combat_band_edges",
+  "section": "rosters",
+  "line": 1110,
+  "size": null,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "wound_harm_models",
+  "section": "rosters",
+  "line": 1140,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2021"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:WOUND_HARM_MODELS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "body_mark_models",
+  "section": "rosters",
+  "line": 1162,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2022"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:BODY_MARK_MODELS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "field_degree_bands",
+  "section": "rosters",
+  "line": 1177,
+  "size": 6,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2027"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FIELD_BANDS": {
+    "in-file": 2,
+    "ext": {
+     "core": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "field_casualty_models",
+  "section": "rosters",
+  "line": 1204,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2029"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FIELD_CASUALTY_MODELS": {
+    "in-file": 1,
+    "ext": {
+     "harness": 3,
+     "core": 2,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "field_winner_casualty_arms",
+  "section": "rosters",
+  "line": 1224,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2030"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FIELD_WINNER_CASUALTY_ARMS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "march_postures",
+  "section": "rosters",
+  "line": 1234,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2040"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:MARCH_POSTURES": {
+    "in-file": 4,
+    "ext": {
+     "core": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "amount_shares",
+  "section": "rosters",
+  "line": 1253,
+  "size": 1,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:2046"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:AMOUNT_SHARES": {
+    "in-file": 4,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "march_target_kinds",
+  "section": "rosters",
+  "line": 1266,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2031"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:MARCH_TARGET_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 9
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "subtree_occupation_kinds",
+  "section": "rosters",
+  "line": 1283,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2075"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SUBTREE_OCCUPATION_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 12
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "arrival_only_kinds",
+  "section": "rosters",
+  "line": 1295,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2077"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ARRIVAL_ONLY_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "casus_grounds",
+  "section": "rosters",
+  "line": 1304,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2034"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:CASUS_GROUNDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 6
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "raze_target_kinds",
+  "section": "rosters",
+  "line": 1321,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2076"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:RAZE_TARGET_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "witness_channel_predicates",
+  "section": "rosters",
+  "line": 1329,
+  "size": null,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {},
+  "bound": {},
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "observation_terms",
+  "section": "rosters",
+  "line": 1375,
+  "size": 4,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1680",
+   "engine/season/data/rosters.py:1688",
+   "engine/season/data/rosters.py:1708"
+  ],
+  "n_lit_core": 3,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:TERMS_SUPPLIED_BY": {
+    "in-file": 1,
+    "ext": {
+     "core": 7
+    }
+   },
+   "rosters.py:OBSERVATION_TERMS": {
+    "in-file": 2,
+    "ext": {
+     "core": 12,
+     "test": 4
+    }
+   },
+   "rosters.py:OBSERVATION_DEPOSIT": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "graded_tasks",
+  "section": "rosters",
+  "line": 1505,
+  "size": 22,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:896"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:GRADED_TASKS": {
+    "in-file": 3,
+    "ext": {
+     "core": 16,
+     "harness": 4,
+     "test": 30
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "bookkeeping_verbs",
+  "section": "rosters",
+  "line": 1571,
+  "size": 21,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:898"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:BOOKKEEPING_VERBS": {
+    "in-file": 1,
+    "ext": {
+     "core": 5,
+     "test": 9
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "bookkeeping_forbidden_cells",
+  "section": "rosters",
+  "line": 1603,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:542"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:BOOKKEEPING_FORBIDDEN_CELLS": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "contest_owed",
+  "section": "rosters",
+  "line": 1614,
+  "size": 7,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:900"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:CONTEST_OWED": {
+    "in-file": 1,
+    "ext": {
+     "core": 5,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "management_orders",
+  "section": "rosters",
+  "line": 1635,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:921"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:MANAGEMENT_ORDERS": {
+    "in-file": 1,
+    "ext": {
+     "core": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "task_fraction",
+  "section": "rosters",
+  "line": 1649,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1781"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:TASK_FRACTION": {
+    "in-file": 2,
+    "ext": {
+     "test": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "forge_quality",
+  "section": "rosters",
+  "line": 1668,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1782"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:FORGE_QUALITY": {
+    "in-file": 2,
+    "ext": {
+     "test": 6
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "undeposited_kinds",
+  "section": "rosters",
+  "line": 1682,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:923"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:UNDEPOSITED_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 7,
+     "test": 6
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "finding_none_deposit_arms",
+  "section": "rosters",
+  "line": 1703,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/loop/witness.py:65"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "witness.py:FINDING_NONE_DEPOSIT_ARMS": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "fold_kinds",
+  "section": "rosters",
+  "line": 1717,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:969"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FOLD_KINDS": {
+    "in-file": 3,
+    "ext": {
+     "core": 2,
+     "test": 14
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "logged_kinds",
+  "section": "rosters",
+  "line": 1736,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:990"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:LOGGED_KINDS": {
+    "in-file": 2,
+    "ext": {
+     "core": 2,
+     "test": 10
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "capabilities",
+  "section": "rosters",
+  "line": 1757,
+  "size": null,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 4,
+   "harness": 1,
+   "tools": 2
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "cast_unread_keys",
+  "section": "rosters",
+  "line": 1764,
+  "size": 10,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/cast.py:91"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "cast.py:UNREAD_KEYS": {
+    "in-file": 2,
+    "ext": {
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "capability_roles",
+  "section": "rosters",
+  "line": 1777,
+  "size": 10,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2538",
+   "engine/season/data/rosters.py:2433"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:CAPABILITY_ROLES": {
+    "in-file": 1,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "capability_use_sites",
+  "section": "rosters",
+  "line": 1791,
+  "size": null,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "capability_site_reads",
+  "section": "rosters",
+  "line": 1808,
+  "size": null,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "capability_sides",
+  "section": "rosters",
+  "line": 1824,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2436"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "capability_per",
+  "section": "rosters",
+  "line": 1826,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2436"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "capability_fixture_columns",
+  "section": "rosters",
+  "line": 1829,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2438"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "capability_key_selectors",
+  "section": "rosters",
+  "line": 1831,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2436"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "capability_when_keys",
+  "section": "rosters",
+  "line": 1842,
+  "size": 5,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2439",
+   "engine/season/data/rosters.py:1233"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:ACT_WHEN_KEYS": {
+    "in-file": 4,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "capability_gate_keys",
+  "section": "rosters",
+  "line": 1846,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2437"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "capability_gate_sites",
+  "section": "rosters",
+  "line": 1848,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2437"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "self_believed",
+  "section": "rosters",
+  "line": 1852,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1675"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SELF_BELIEVED": {
+    "in-file": 1,
+    "ext": {
+     "core": 9
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "difficulty_levels",
+  "section": "rosters",
+  "line": 1867,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1937"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:DIFFICULTY_LEVELS": {
+    "in-file": 1,
+    "ext": {
+     "core": 20
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "obstacle_terms",
+  "section": "rosters",
+  "line": 1877,
+  "size": 21,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:440",
+   "engine/season/data/rosters.py:441"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "lifepaths",
+  "section": "rosters",
+  "line": 1958,
+  "size": 34,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:890"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:LIFEPATHS": {
+    "in-file": 2,
+    "ext": {
+     "test": 7
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "contest_subsystems",
+  "section": "rosters",
+  "line": 1976,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:60"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "verbs.py:_PRIZES": {
+    "in-file": 6,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "knowledge_kinds",
+  "section": "rosters",
+  "line": 2105,
+  "size": 2,
+  "open": true,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {},
+  "bound": {},
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "site_kinds",
+  "section": "rosters",
+  "line": 2126,
+  "size": 10,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:102",
+   "engine/season/data/fixtures.py:167",
+   "engine/season/data/fixtures.py:210",
+   "engine/season/data/fixtures.py:179",
+   "engine/season/data/rosters.py:1065"
+  ],
+  "n_lit_core": 5,
+  "n_lit_harness": 1,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 8,
+   "harness": 1,
+   "tools": 1
+  },
+  "bound": {
+   "rosters.py:SITE_KINDS": {
+    "in-file": 2,
+    "ext": {
+     "harness": 2,
+     "core": 5,
+     "test": 2,
+     "tools": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "matter_kinds",
+  "section": "rosters",
+  "line": 2159,
+  "size": 12,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:114",
+   "engine/season/data/fixtures.py:180",
+   "engine/season/data/rosters.py:1136",
+   "engine/season/data/rosters.py:1137",
+   "engine/season/data/rosters.py:2189"
+  ],
+  "n_lit_core": 5,
+  "n_lit_harness": 1,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 5,
+   "harness": 1
+  },
+  "bound": {
+   "rosters.py:ARMS_KINDS": {
+    "in-file": 2,
+    "ext": {
+     "core": 4,
+     "test": 16
+    }
+   },
+   "rosters.py:GROWN_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 5,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "grown_kinds",
+  "section": "rosters",
+  "line": 2174,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1136"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:GROWN_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 5,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "arms_kinds",
+  "section": "rosters",
+  "line": 2179,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1137"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ARMS_KINDS": {
+    "in-file": 2,
+    "ext": {
+     "core": 4,
+     "test": 16
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "arms_at_build",
+  "section": "rosters",
+  "line": 2206,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1138"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ARMS_AT_BUILD": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "wear_per_season",
+  "section": "rosters",
+  "line": 2226,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:103"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3,
+   "harness": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "capacity_floor",
+  "section": "rosters",
+  "line": 2273,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:166"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "works_cost",
+  "section": "rosters",
+  "line": 2307,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:178"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "site_endowment",
+  "section": "rosters",
+  "line": 2353,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:209",
+   "engine/season/data/fixtures.py:209",
+   "engine/season/data/fixtures.py:210"
+  ],
+  "n_lit_core": 3,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "subsistence_weight",
+  "section": "rosters",
+  "line": 2384,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:105"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 4
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "hunger_bands",
+  "section": "rosters",
+  "line": 2405,
+  "size": 5,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:993"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:HUNGER_BANDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "seasons_of_year",
+  "section": "rosters",
+  "line": 2418,
+  "size": 4,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:994"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SEASONS_OF_YEAR": {
+    "in-file": 2,
+    "ext": {
+     "core": 7,
+     "test": 12
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "season_terms",
+  "section": "rosters",
+  "line": 2430,
+  "size": 4,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1017"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SEASON_TERMS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "season_band_factors",
+  "section": "rosters",
+  "line": 2448,
+  "size": 4,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1038"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SEASON_BAND_FACTORS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "factions",
+  "section": "rosters",
+  "line": 2461,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2106",
+   "engine/season/data/rosters.py:2113",
+   "engine/season/data/rosters.py:2123",
+   "engine/season/data/rosters.py:2132",
+   "engine/season/data/rosters.py:1358",
+   "engine/season/data/rosters.py:2703"
+  ],
+  "n_lit_core": 8,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 8
+  },
+  "bound": {
+   "rosters.py:FACTION_CREED": {
+    "in-file": 6,
+    "ext": {
+     "core": 8,
+     "test": 4
+    }
+   },
+   "rosters.py:AUTHORITY_BY_FACTION": {
+    "in-file": 1,
+    "ext": {
+     "core": 3
+    }
+   },
+   "rosters.py:FACTIONS": {
+    "in-file": 9,
+    "ext": {
+     "core": 10,
+     "test": 23
+    }
+   },
+   "rosters.py:COMPATIBLE_WITH": {
+    "in-file": 4,
+    "ext": {}
+   },
+   "rosters.py:HEAD_SEAT": {
+    "in-file": 2,
+    "ext": {
+     "core": 10,
+     "test": 20
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "role_templates",
+  "section": "rosters",
+  "line": 2517,
+  "size": 6,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2166",
+   "engine/season/data/rosters.py:1359",
+   "engine/season/data/verbs.py:1975"
+  ],
+  "n_lit_core": 3,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:AUTHORITY_BY_FACTION": {
+    "in-file": 1,
+    "ext": {
+     "core": 3
+    }
+   },
+   "rosters.py:ROLE_TEMPLATE_OF": {
+    "in-file": 1,
+    "ext": {
+     "core": 6,
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "faction_leaders",
+  "section": "rosters",
+  "line": 2559,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/cast.py:616"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "foreign_cast",
+  "section": "rosters",
+  "line": 2596,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2170"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FOREIGN_CAST": {
+    "in-file": 4,
+    "ext": {
+     "core": 4,
+     "test": 14
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "office_bodies",
+  "section": "rosters",
+  "line": 2633,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2156",
+   "engine/season/data/rosters.py:2157"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:BODY_FUNCTION": {
+    "in-file": 1,
+    "ext": {
+     "test": 3
+    }
+   },
+   "rosters.py:BODY_FACTION": {
+    "in-file": 4,
+    "ext": {
+     "core": 7,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "goal_object_kinds",
+  "section": "rosters",
+  "line": 2746,
+  "size": 5,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/goals.py:280",
+   "engine/season/data/goals.py:187",
+   "engine/season/data/goals.py:282",
+   "engine/season/data/goals.py:206",
+   "engine/season/queries/person_q.py:640",
+   "engine/season/queries/world_q.py:3980"
+  ],
+  "n_lit_core": 7,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 7
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "goal_derivations",
+  "section": "rosters",
+  "line": 2778,
+  "size": 2,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/goals.py:596"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "tension_effects",
+  "section": "rosters",
+  "line": 2789,
+  "size": 2,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/tensions.py:154"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "thrust_axes",
+  "section": "rosters",
+  "line": 2801,
+  "size": 14,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/goals.py:259",
+   "engine/season/data/goals.py:260"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "goal_stage_terms",
+  "section": "rosters",
+  "line": 2828,
+  "size": 3,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/goals.py:404"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "requires_operands",
+  "section": "rosters",
+  "line": 2842,
+  "size": 10,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/requires.py:44"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "requires.py:REQUIRES_OPERANDS": {
+    "in-file": 7,
+    "ext": {
+     "core": 8,
+     "test": 18
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "read_to_addressee",
+  "section": "rosters",
+  "line": 2865,
+  "size": 1,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "proclaimed",
+  "section": "rosters",
+  "line": 2883,
+  "size": 1,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "record_sourced_operands",
+  "section": "rosters",
+  "line": 2899,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/requires.py:122"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "requires.py:RECORD_SOURCED_OPERANDS": {
+    "in-file": 2,
+    "ext": {
+     "core": 13,
+     "test": 8
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "warrant_sourced",
+  "section": "rosters",
+  "line": 2956,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:1669"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:WARRANT_SOURCED": {
+    "in-file": 2,
+    "ext": {
+     "core": 6,
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "terms_sourced",
+  "section": "rosters",
+  "line": 2995,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2242"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:TERMS_SOURCED": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 9
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "order_roles",
+  "section": "rosters",
+  "line": 3042,
+  "size": null,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:761"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ORDER_ROLES": {
+    "in-file": 1,
+    "ext": {
+     "core": 6,
+     "test": 1,
+     "tools": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "order_retreat_at",
+  "section": "rosters",
+  "line": 3047,
+  "size": null,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:762"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ORDER_RETREAT_AT": {
+    "in-file": 1,
+    "ext": {
+     "core": 7,
+     "test": 1,
+     "tools": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "rig_levels",
+  "section": "rosters",
+  "line": 3053,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2069"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:RIG_LEVELS": {
+    "in-file": 5,
+    "ext": {
+     "core": 8
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "rigged_verbs",
+  "section": "rosters",
+  "line": 3064,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2371"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:RIGGED_VERBS": {
+    "in-file": 3,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "choice_sourced",
+  "section": "rosters",
+  "line": 3073,
+  "size": 10,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2321",
+   "engine/season/data/verbs.py:2351"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "verbs.py:LEDGER_RANGES": {
+    "in-file": 2,
+    "ext": {
+     "core": 3
+    }
+   },
+   "verbs.py:CHOICE_SOURCED": {
+    "in-file": 3,
+    "ext": {
+     "core": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "vocation_sourced",
+  "section": "rosters",
+  "line": 3141,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2267"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:VOCATION_SOURCED": {
+    "in-file": 2,
+    "ext": {
+     "core": 4,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "held_document_declines",
+  "section": "rosters",
+  "line": 3167,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2396"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:HELD_DOCUMENT_DECLINES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "own_stance_declines",
+  "section": "rosters",
+  "line": 3193,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2520"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:OWN_STANCE_DECLINES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "command_declines",
+  "section": "rosters",
+  "line": 3216,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2417"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:COMMAND_DECLINES": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "write_optional",
+  "section": "rosters",
+  "line": 3231,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2440"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:WRITE_OPTIONAL": {
+    "in-file": 1,
+    "ext": {
+     "core": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "lie_verbs",
+  "section": "rosters",
+  "line": 3251,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2541"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:LIE_VERBS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "filing_verbs",
+  "section": "rosters",
+  "line": 3268,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2458"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:FILING_VERBS": {
+    "in-file": 1,
+    "ext": {
+     "core": 8
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "army_verbs",
+  "section": "rosters",
+  "line": 3280,
+  "size": 6,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:925"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ARMY_VERBS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "harness": 4,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "own_title_declines",
+  "section": "rosters",
+  "line": 3291,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2565"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:OWN_TITLE_DECLINES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "own_edge_declines",
+  "section": "rosters",
+  "line": 3313,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2587",
+   "engine/season/data/verbs.py:2609"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "verbs.py:OWN_EDGE_DECLINES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   },
+   "verbs.py:DISPOSAL_EVENTS": {
+    "in-file": 1,
+    "ext": {
+     "core": 6,
+     "harness": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "held_edge_declines",
+  "section": "rosters",
+  "line": 3337,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2630"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:HELD_EDGE_DECLINES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "held_edge_sourced",
+  "section": "rosters",
+  "line": 3359,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2650"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:HELD_EDGE_SOURCED": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "violence_contexts",
+  "section": "rosters",
+  "line": 3380,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2673"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:VIOLENCE_CONTEXTS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3,
+     "test": 10
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "opposed_without_prize",
+  "section": "rosters",
+  "line": 3422,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2724",
+   "engine/season/data/verbs.py:1006"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "verbs.py:OPPOSED_WITHOUT_PRIZE": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "violent_prizes",
+  "section": "rosters",
+  "line": 3436,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2690"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:VIOLENT_VERBS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "bodily_prizes",
+  "section": "rosters",
+  "line": 3449,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2709"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:BODILY_PRIZES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "shortfall_sourced_operands",
+  "section": "rosters",
+  "line": 3461,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/requires.py:130",
+   "engine/season/data/requires.py:133"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "requires.py:SHORTFALL_PREDICATE": {
+    "in-file": 2,
+    "ext": {
+     "core": 8,
+     "harness": 2,
+     "test": 32
+    }
+   },
+   "requires.py:SHORTFALL_SOURCED_OPERANDS": {
+    "in-file": 2,
+    "ext": {
+     "core": 2,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "known_person_operands",
+  "section": "rosters",
+  "line": 3488,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/requires.py:138",
+   "engine/season/data/requires.py:141"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "requires.py:KNOWN_PERSON_CLAIM": {
+    "in-file": 2,
+    "ext": {
+     "core": 8,
+     "harness": 1,
+     "test": 8
+    }
+   },
+   "requires.py:KNOWN_PERSON_OPERANDS": {
+    "in-file": 3,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "intent_claim",
+  "section": "rosters",
+  "line": 3515,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/queries/person_q.py:2342",
+   "engine/season/queries/person_q.py:2341"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "person_q.py:INTENT_NAMES": {
+    "in-file": 3,
+    "ext": {
+     "test": 3
+    }
+   },
+   "person_q.py:INTENT_STEM": {
+    "in-file": 4,
+    "ext": {
+     "test": 6
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "absence_claim",
+  "section": "rosters",
+  "line": 3536,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1702"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ABSENT_PREDICATE": {
+    "in-file": 4,
+    "ext": {
+     "core": 13,
+     "test": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "stance_polarities",
+  "section": "rosters",
+  "line": 3552,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/decision/choose.py:72"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "choose.py:STANCE_POLARITIES": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "regard_signs",
+  "section": "rosters",
+  "line": 3575,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:53"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:REGARD_SIGNS": {
+    "in-file": 3,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "scar_season_caps",
+  "section": "rosters",
+  "line": 3586,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1660"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SCAR_SEASON_CAPS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "scar_holds",
+  "section": "rosters",
+  "line": 3596,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1662"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SCAR_HOLDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "scar_vindications",
+  "section": "rosters",
+  "line": 3606,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1663"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SCAR_VINDICATIONS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "regard_units",
+  "section": "rosters",
+  "line": 3614,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1665"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:REGARD_UNITS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "deed_counterparties",
+  "section": "rosters",
+  "line": 3624,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/queries/person_q.py:457"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "person_q.py:DEED_COUNTERPARTIES": {
+    "in-file": 3,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "crisis_arms",
+  "section": "rosters",
+  "line": 3636,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1831"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:CRISIS_ARMS": {
+    "in-file": 1,
+    "ext": {
+     "core": 5
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "crisis_write_kinds",
+  "section": "rosters",
+  "line": 3647,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1832"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:CRISIS_BANDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 4,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "manner_offset_axes",
+  "section": "rosters",
+  "line": 3658,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1667"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:MANNER_OFFSET_AXES": {
+    "in-file": 3,
+    "ext": {
+     "core": 4,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "relation_grounds",
+  "section": "rosters",
+  "line": 3668,
+  "size": 6,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1673"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:RELATION_GROUNDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "odds_weightings",
+  "section": "rosters",
+  "line": 3678,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/decision/choose.py:73"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "choose.py:ODDS_WEIGHTINGS": {
+    "in-file": 2,
+    "ext": {
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "npc_efforts",
+  "section": "rosters",
+  "line": 3694,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/decision/choose.py:74"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "choose.py:NPC_EFFORTS": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "journey_verbs",
+  "section": "rosters",
+  "line": 3705,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2080"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:JOURNEY_VERBS": {
+    "in-file": 1,
+    "ext": {
+     "core": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "said_slants",
+  "section": "rosters",
+  "line": 3715,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/queries/person_q.py:2061",
+   "engine/season/queries/person_q.py:2121"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "person_q.py:SAID_SLANTS": {
+    "in-file": 4,
+    "ext": {}
+   },
+   "person_q.py:SLANT_ARMS": {
+    "in-file": 3,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "telling_hearer_arms",
+  "section": "rosters",
+  "line": 3742,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/queries/person_q.py:2696"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "person_q.py:TELLING_HEARER_ARMS": {
+    "in-file": 3,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "told_pairing_arms",
+  "section": "rosters",
+  "line": 3754,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/queries/person_q.py:2062"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "person_q.py:TOLD_PAIRING_ARMS": {
+    "in-file": 3,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "notice_arms",
+  "section": "rosters",
+  "line": 3762,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/epistemic.py:833"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "epistemic.py:NOTICE_ARMS": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "rival_precedence_arms",
+  "section": "rosters",
+  "line": 3771,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/loop/resolve.py:63"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "resolve.py:RIVAL_PRECEDENCE_ARMS": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "stock_reports",
+  "section": "rosters",
+  "line": 3780,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/loop/matter.py:69"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "matter.py:STOCK_REPORTS": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "arrival_reports",
+  "section": "rosters",
+  "line": 3794,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/loop/matter.py:93"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "matter.py:ARRIVAL_REPORTS": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "beneficiary_kinds",
+  "section": "rosters",
+  "line": 3804,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:63",
+   "engine/season/data/verbs.py:73"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "verbs.py:BENEFICIARY_KINDS": {
+    "in-file": 5,
+    "ext": {
+     "test": 3
+    }
+   },
+   "verbs.py:_BENEFICIARY_CARRIAGE": {
+    "in-file": 3,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "requires_forms",
+  "section": "rosters",
+  "line": 3843,
+  "size": 7,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/requires.py:43",
+   "engine/season/data/requires.py:45"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "requires.py:REQUIRES_FORM_NEEDS": {
+    "in-file": 3,
+    "ext": {}
+   },
+   "requires.py:REQUIRES_FORMS": {
+    "in-file": 4,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "fan_out_modes",
+  "section": "rosters",
+  "line": 3888,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1658"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FAN_OUT_MODES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "conferral_bases",
+  "section": "rosters",
+  "line": 3906,
+  "size": 5,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1382"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:CONFERRAL_BASES": {
+    "in-file": 1,
+    "ext": {
+     "core": 7,
+     "test": 12
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "successions",
+  "section": "rosters",
+  "line": 3943,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1398"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:SUCCESSIONS": {
+    "in-file": 1,
+    "ext": {
+     "core": 13,
+     "harness": 5,
+     "test": 17
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "continuation_ties",
+  "section": "rosters",
+  "line": 3970,
+  "size": 2,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1402"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:CONTINUATION_TIES": {
+    "in-file": 1,
+    "ext": {
+     "core": 4,
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "revocation_bases",
+  "section": "rosters",
+  "line": 3993,
+  "size": 4,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1383"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:REVOCATION_BASES": {
+    "in-file": 1,
+    "ext": {
+     "core": 7,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "concurring_bodies",
+  "section": "rosters",
+  "line": 4018,
+  "size": 1,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:2161"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:CONCURRING_BODIES": {
+    "in-file": 2,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "binds_bases",
+  "section": "rosters",
+  "line": 4028,
+  "size": 1,
+  "open": false,
+  "lit_core": [
+   "engine/season/data/rosters.py:1406"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:BINDS_BASES": {
+    "in-file": 1,
+    "ext": {
+     "core": 6
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "interposition_kinds",
+  "section": "rosters",
+  "line": 4048,
+  "size": 6,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1143"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:INTERPOSITION_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "genres",
+  "section": "rosters",
+  "line": 4060,
+  "size": 3,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1144"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 4
+  },
+  "bound": {
+   "rosters.py:GENRES": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "ladder_rungs",
+  "section": "rosters",
+  "line": 4072,
+  "size": 6,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1145"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:LADDER_RUNGS": {
+    "in-file": 1,
+    "ext": {
+     "core": 4,
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "backed_verbs",
+  "section": "rosters",
+  "line": 4094,
+  "size": 1,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2474"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "verbs.py:BACKED_VERBS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "ground_reads",
+  "section": "rosters",
+  "line": 4097,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1215"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "proceeding_effects",
+  "section": "rosters",
+  "line": 4105,
+  "size": 9,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1930",
+   "engine/season/data/rosters.py:1253"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "grounds",
+  "section": "rosters",
+  "line": 4117,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1353"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:GROUNDS": {
+    "in-file": 3,
+    "ext": {
+     "core": 7,
+     "test": 19
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "proceeding_moves",
+  "section": "rosters",
+  "line": 4138,
+  "size": 9,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1356"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:PROCEEDING_MOVES": {
+    "in-file": 1,
+    "ext": {
+     "core": 12,
+     "test": 16
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "proceeding_faults",
+  "section": "rosters",
+  "line": 4165,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1147",
+   "engine/season/data/rosters.py:1162"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:FAULT_LEVELS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2
+    }
+   },
+   "rosters.py:PROCEEDING_FAULTS": {
+    "in-file": 2,
+    "ext": {
+     "core": 2,
+     "test": 9
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "proceeding_ends",
+  "section": "rosters",
+  "line": 4187,
+  "size": 3,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1354"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:PROCEEDING_ENDS": {
+    "in-file": 1,
+    "ext": {
+     "harness": 3,
+     "core": 2,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "issue_rungs",
+  "section": "rosters",
+  "line": 4195,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1355"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:ISSUE_RUNGS": {
+    "in-file": 3,
+    "ext": {
+     "core": 7,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "authorities",
+  "section": "rosters",
+  "line": 4209,
+  "size": 5,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1357",
+   "engine/season/data/rosters.py:1358"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:AUTHORITY_BY_FACTION": {
+    "in-file": 1,
+    "ext": {
+     "core": 3
+    }
+   },
+   "rosters.py:AUTHORITIES": {
+    "in-file": 2,
+    "ext": {
+     "core": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "matters",
+  "section": "rosters",
+  "line": 4232,
+  "size": 12,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1360"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:MATTERS": {
+    "in-file": 5,
+    "ext": {
+     "core": 10,
+     "test": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "disposal_writes",
+  "section": "rosters",
+  "line": 4265,
+  "size": 23,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1377"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:DISPOSAL_WRITES": {
+    "in-file": 1,
+    "ext": {
+     "core": 4
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "module_kinds",
+  "section": "rosters",
+  "line": 4302,
+  "size": 7,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2240"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:MODULE_KINDS": {
+    "in-file": 2,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "modules",
+  "section": "rosters",
+  "line": 4316,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2277"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 4,
+   "tools": 16
+  },
+  "bound": {
+   "rosters.py:MODULES": {
+    "in-file": 1,
+    "ext": {
+     "test": 10
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "standing_routes",
+  "section": "rosters",
+  "line": 4357,
+  "size": 2,
+  "open": true,
+  "lit_core": [
+   "engine/season/data/rosters.py:1500"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:DOMINANCE_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 9,
+     "test": 10
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "inquiry_modules",
+  "section": "rosters",
+  "line": 4380,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:734"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "finding_terms",
+  "section": "rosters",
+  "line": 4407,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1757"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FINDING_TERMS": {
+    "in-file": 1,
+    "ext": {
+     "core": 7,
+     "test": 13
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "look_reads",
+  "section": "rosters",
+  "line": 4446,
+  "size": 5,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1712"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:LOOK_READS": {
+    "in-file": 2,
+    "ext": {
+     "core": 4,
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "covert_kinds",
+  "section": "rosters",
+  "line": 4463,
+  "size": 6,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1854"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:COVERT_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 12,
+     "harness": 2,
+     "test": 13
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "strife_kinds",
+  "section": "rosters",
+  "line": 4496,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1864",
+   "engine/season/data/rosters.py:1886"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {
+   "rosters.py:STRIFE_KINDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 7,
+     "test": 13
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "foreign_factions",
+  "section": "rosters",
+  "line": 4550,
+  "size": 2,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2213"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:FOREIGN_FACTIONS": {
+    "in-file": 3,
+    "ext": {
+     "test": 1
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "endings",
+  "section": "rosters",
+  "line": 4567,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2908"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:ENDINGS": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "test": 9
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "advantage_sources",
+  "section": "rosters",
+  "line": 4635,
+  "size": 7,
+  "open": true,
+  "lit_core": [
+   "engine/season/seam/wrappers/sigma.py:458"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "thread_operations",
+  "section": "rosters",
+  "line": 4688,
+  "size": 7,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:2085"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:THREAD_OPERATIONS": {
+    "in-file": 1,
+    "ext": {
+     "core": 3,
+     "test": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "standing_occasion_opened_by",
+  "section": "rosters",
+  "line": 4702,
+  "size": 7,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1601"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:STANDING_OCCASION_OPENED_BY": {
+    "in-file": 1,
+    "ext": {
+     "core": 4,
+     "test": 7
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "tally_axes",
+  "section": "rosters",
+  "line": 4728,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1642",
+   "engine/season/data/rosters.py:1641",
+   "engine/season/data/rosters.py:1641"
+  ],
+  "n_lit_core": 3,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "rosters.py:TALLY_AXES": {
+    "in-file": 1,
+    "ext": {
+     "core": 6,
+     "harness": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "capability_uses",
+  "section": "tables",
+  "line": 4775,
+  "size": 17,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "territory_weight",
+  "section": "tables",
+  "line": 4828,
+  "size": null,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "site_yield",
+  "section": "tables",
+  "line": 4830,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:108"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "band_floors",
+  "section": "tables",
+  "line": 4861,
+  "size": 10,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/fixtures.py:104",
+   "engine/season/data/rosters.py:2828"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 1,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 11,
+   "harness": 9
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "lifepath_templates",
+  "section": "tables",
+  "line": 4915,
+  "size": 34,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:891"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "incompatible",
+  "section": "tables",
+  "line": 4993,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/affiliations.py:105"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "affiliation_engagement",
+  "section": "tables",
+  "line": 5030,
+  "size": 4,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/affiliations.py:167",
+   "engine/season/data/affiliations.py:165"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "crisis_bands",
+  "section": "tables",
+  "line": 5103,
+  "size": null,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/rosters.py:1832"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {
+   "rosters.py:CRISIS_BANDS": {
+    "in-file": 1,
+    "ext": {
+     "core": 4,
+     "test": 2
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "role_template_pursuits",
+  "section": "tables",
+  "line": 5125,
+  "size": 6,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:1974"
+  ],
+  "n_lit_core": 1,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 2
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "pursuit_projection",
+  "section": "tables",
+  "line": 5201,
+  "size": 15,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:1944",
+   "engine/season/data/verbs.py:1960"
+  ],
+  "n_lit_core": 2,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3
+  },
+  "bound": {
+   "verbs.py:PROJECTION_DEFAULT_CELL": {
+    "in-file": 1,
+    "ext": {
+     "core": 2,
+     "harness": 3
+    }
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "pursuit_signatures",
+  "section": "tables",
+  "line": 5361,
+  "size": 15,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "affiliation_signatures",
+  "section": "tables",
+  "line": 5389,
+  "size": 4,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 1
+  },
+  "bound": {},
+  "flags": []
+ },
+ {
+  "key": "alignment",
+  "section": "tables",
+  "line": 5414,
+  "size": 7,
+  "open": null,
+  "lit_core": [
+   "engine/season/data/verbs.py:2979",
+   "engine/season/data/verbs.py:3079",
+   "engine/season/data/verbs.py:3004",
+   "engine/season/data/verbs.py:2983",
+   "engine/season/data/verbs.py:2981"
+  ],
+  "n_lit_core": 5,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 6
+  },
+  "bound": {
+   "verbs.py:ALIGNMENT_SWEEP": {
+    "in-file": 2,
+    "ext": {
+     "test": 8
+    }
+   },
+   "verbs.py:ALIGNMENT_DEFAULT_CELL": {
+    "in-file": 3,
+    "ext": {}
+   }
+  },
+  "flags": []
+ },
+ {
+  "key": "clocks",
+  "section": "tables",
+  "line": 5992,
+  "size": 2,
+  "open": null,
+  "lit_core": [],
+  "n_lit_core": 0,
+  "n_lit_harness": 0,
+  "n_lit_tools": 0,
+  "other_str": {
+   "core": 3,
+   "tools": 1
+  },
+  "bound": {},
+  "flags": []
+ }
+]

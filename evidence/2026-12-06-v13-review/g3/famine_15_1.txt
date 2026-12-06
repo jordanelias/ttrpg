@@ -1,0 +1,9 @@
+card tension_feldmark_famine (('terr_T5', 0.75),)
+season_factor at build control {'terr_T5': 0.4, 'terr_T1': 0.8, 'terr_T4': 0.8} tension {'terr_T5': 0.30000000000000004, 'terr_T1': 0.8, 'terr_T4': 0.8}
+sites differing 0 of 291
+events control 9970 tension 9970
+kinds only/more in tension {}
+kinds only/more in control {}
+acts 511 511 differing act keys 0 0
+hash equal? False
+wall 98.1 s

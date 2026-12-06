@@ -1,0 +1,353 @@
+B19.67 | mb_contact.json | FILE-MISSING-NOT-NEW | 
+B19.68 | references/troops.yaml | deployment.fortune | `deployment.fortune`
+B12c.01 | systems/settlements/_identifier_census.yaml | FILE-MISSING-NOT-NEW | 
+B12c.02 | engine/season/rosters.yaml | site_crew | `site_crew`
+B12c.02 | engine/season/data/fixtures.py | labour_mode | `labour_mode`
+B12c.03 | engine/season/rosters.yaml | store_spoil | `store_spoil`
+B12c.04 | engine/season/data/fixtures.py | watch_step | `watch_step`
+B12c.04 | engine/season/hole_register.yaml | watch_step | H-164 narrowed; `watch_step`'s NUMBER row, block slot 4
+B12c.07 | engine/season/rosters.yaml | fabric_news | `fabric_news`; `graded_tasks`
+B12c.07 | engine/season/data/rosters.py | fabric_news | the `fabric_news` loader check
+B12c.07 | engine/season/queries/world_q.py | fabric_known | `fabric_known`; `questions_for`
+B12c.07 | engine/season/seam/wrappers/sigma.py | ruin | `contest_input`: `ruin`
+B12c.08 | engine/season/queries/world_q.py | fabric_resented | `fabric_resented`; `questions_for`'s classed tuple
+B12c.09 | engine/season/rosters.yaml | deed_band | `obstacle_terms`: `deed_band`
+B12c.11 | engine/season/tests/test_vm_mat_b_stores.py | FILE-MISSING-NOT-NEW | 
+B12c.12 | engine/season/rosters.yaml | Needy | `referent_classes`: `Needy`; `obstacle_terms`: `distance`; `graded_tasks`
+B12c.12 | engine/season/rosters.yaml | distance | `referent_classes`: `Needy`; `obstacle_terms`: `distance`; `graded_tasks`
+B12c.12 | engine/season/queries/world_q.py | places_in_need | `places_in_need`; `questions_for`
+B12c.12 | engine/season/data/fixtures.py | distance_step | `distance_step`
+B12c.12 | engine/season/seam/wrappers/sigma.py | distance | `contest_input`: `distance`
+B12c.13 | engine/season/rosters.yaml | Larder | `referent_classes`: `Larder`; `standing_routes.kinds.dominance`; `graded_tasks`
+B12c.14 | engine/season/rosters.yaml | stock_sourced | `referent_classes`: `Market`; `stock_sourced` beside `shortfall_sourced_operands`; `graded_tasks`
+B12c.14 | engine/season/queries/world_q.py | markets_known | `markets_known`; `questions_for`; the settlement-rung reading `migrate`'s stamp uses
+B12c.14 | engine/season/data/fixtures.py | exchange_terms | `exchange_terms`
+B12c.16 | engine/season/queries/world_q.py | price_of | `price_of`, beside `hunger`
+B12c.16 | engine/season/rosters.yaml | price_base | `price_base`
+B12c.16 | engine/season/data/fixtures.py | price_horizon | `price_horizon`
+B12c.18 | engine/season/data/fixtures.py | upkeep_lead | `upkeep_lead`
+B12c.19 | engine/season/queries/world_q.py | works_unmade | `records_held_for_holding_rows`, `works_unmade`, `made_id`, `questions_for`
+B12c.19 | engine/season/queries/world_q.py | made_id | `records_held_for_holding_rows`, `works_unmade`, `made_id`, `questions_for`
+B12c.19 | engine/season/rosters.yaml | works_verbs | `works_verbs`
+B12c.19 | engine/season/data/rosters.py | works_verbs | `works_verbs`' loader: each value a roster that exists
+B12c.21 | engine/season/data/fixtures.py | works_outlay | `works_outlay`
+B12c.25 | engine/season/verb_table.yaml | craft | `craft`
+B12c.25 | engine/season/loop/effects_economy.py | _eff_craft | `_eff_craft`
+B12c.25 | engine/season/rosters.yaml | recipes | `recipes`, `site_kinds`, `matter_kinds`, `works_cost`, `wear_per_season`, `band_floors`, `graded_tas
+B12c.25 | engine/season/data/rosters.py | recipes | `recipes`' loader refusals
+B12c.25 | engine/season/data/fixtures.py | craft | `withheld_verbs` gains `craft`
+B12c.26 | engine/season/data/fixtures.py | effect_rate_gain | `effect_rate_gain`
+B12c.28 | engine/season/data/files.py | VALLEY_YAML | `VALLEY_YAML`
+B12c.29 | engine/season/harness/valley.py | FILE-MISSING-NOT-NEW | 
+B12c.30 | engine/season/rosters.yaml | larder_reaches | `larder_reaches`
+B12c.30 | engine/season/data/rosters.py | _larder_reach_refusals | `_load_offices`, `_larder_reach_refusals`, `SEAT_LARDER_REACH`
+B12c.30 | engine/season/data/rosters.py | SEAT_LARDER_REACH | `_load_offices`, `_larder_reach_refusals`, `SEAT_LARDER_REACH`
+B12c.30 | engine/season/queries/world_q.py | larder_reach_of | `larder_reach_of`
+B12c.32 | engine/season/rosters.yaml | larder_stock_reads | `larder_stock_reads`
+B12c.34 | engine/season/data/fixtures.py | larder_stock_read | `stock_report`, `larder_stock_read`
+B24a.01 | engine/season/rosters.yaml | consent_acts | `consent_acts`; `record_kinds` read: CR-36's `resolution`
+B24a.01 | engine/season/data/requires.py | resolution | the conjunct's stem, only if no existing stem reads "the actor holds a live `resolution` naming this
+B24a.03 | engine/season/arrangements.yaml | appeal_to | `appeal_to`; polity rows default `crown`
+B24a.04 | engine/season/loop/effects_information.py | scope_rung | `_eff_open_case`'s purview reads `scope_rung`
+B24a.05 | test_go07_canonical_digest.py | FILE-MISSING-NOT-NEW | 
+B24a.06 | engine/season/data/fixtures.py | plea_step | `plea_step`
+B24a.99 | engine/season/tests/test_go07_canonical_digest.py | BASE | `BASE`
+B41.02 | engine/season/manifest/providers.py | PROVIDER_LIST | `PROVIDER_LIST`
+B41.03 | engine/season/gaps.py | REFUSAL_CODES | `REFUSAL_CODES`, `Refusal`
+B41.03 | engine/season/gaps.py | Refusal | `REFUSAL_CODES`, `Refusal`
+B41.03 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B41.05 | engine/season/harness/play_surface.py | SurfaceRow | `SurfaceRow`, `surface_trace`
+B41.05 | engine/season/harness/play_surface.py | surface_trace | `SurfaceRow`, `surface_trace`
+B41.06 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B41.07 | tools/export_oracle_pins.py | FILE-MISSING-NOT-NEW | 
+B41.07 | engine/season/harness/port_oracle.py | FILE-MISSING-NOT-NEW | 
+B41.07 | engine/engine_params/oracle_pins.json | FILE-MISSING-NOT-NEW | 
+B41.08 | tools/export_oracle_pins.py | FILE-MISSING-NOT-NEW | 
+B41.09 | tools/export_oracle_pins.py | FILE-MISSING-NOT-NEW | 
+B41.10 | tools/export_oracle_pins.py | FILE-MISSING-NOT-NEW | 
+B41.14 | engine/engine_params/oracle_pins.json | FILE-MISSING-NOT-NEW | 
+B41.99 | engine/engine_params/oracle_pins.json | FILE-MISSING-NOT-NEW | 
+B11F1.01 | engine/season/data/rosters.py | SITE_OWNER | `SITE_OWNER` and its loader
+B11F1.01 | engine/season/queries/faction_q.py | owner_of | `owner_of`
+B11F1.01 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B11F1.03 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B20.01 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B20.03 | modules/mass_battle/massbattle.py | FieldWindowView | `resolve_field`, `FieldWindowView`, `CommanderAction`
+B20.03 | modules/mass_battle/battle_loop.py | on_window | `run_battle`'s `on_window`, at the `phase_boundary` call
+B20.04 | engine/season/queries/inputs.py | MassBattleInput.interventions | `MassBattleInput.interventions`, `FieldOutcome.interventions`
+B20.04 | engine/season/queries/inputs.py | FieldOutcome.interventions | `MassBattleInput.interventions`, `FieldOutcome.interventions`
+B20.05 | engine/season/queries/inputs.py | PhaseSummary | `PhaseSummary`, `FieldReport`, `FieldOutcome.report`
+B20.05 | engine/season/queries/inputs.py | FieldReport | `PhaseSummary`, `FieldReport`, `FieldOutcome.report`
+B20.07 | engine/season/queries/inputs.py | truncated_troops | the report's `truncated_troops`
+B20.10 | references/troops.yaml | doctrines | `doctrines`
+B20.12 | engine/season/harness/field_scene.py | FILE-MISSING-NOT-NEW | 
+B20.13 | engine/season/seam/wrappers/mass_battle.py | believed | `field_estimate`'s `believed`; the AQ-X1 docstring sentence
+B20.13 | engine/season/data/fixtures.py | believed_field_samples | `believed_field_samples`
+B20.14 | engine/season/data/fixtures.py | field_aftermath | `field_aftermath`
+B20.15 | modules/mass_battle/core/contact.py | obey_odds | `obey_odds`
+B20.16 | modules/mass_battle/massbattle.py | CommanderAction.reasons | `FieldWindowView.units`, `CommanderAction.reasons`
+B20.19 | engine/season/rosters.yaml | window_responses | `window_responses`
+B25.03 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B25.04 | engine/season/data/fixtures.py | establishment_step | `establishment_step`, `oblige_admission`
+B25.04 | engine/season/data/fixtures.py | oblige_admission | `establishment_step`, `oblige_admission`
+B25.04 | engine/season/seam/wrappers/sigma.py | establishment | the `establishment` member's host function
+B25.05 | engine/season/data/fixtures.py | petition_addressee | `petition_addressee`
+B25.06 | engine/season/rosters.yaml | utter_mood_by_source | `utter_mood_by_source`, `told_on_kinds`, `obstacle_terms`: `dissent`; the B07 class roster
+B25.06 | engine/season/rosters.yaml | told_on_kinds | `utter_mood_by_source`, `told_on_kinds`, `obstacle_terms`: `dissent`; the B07 class roster
+B25.06 | engine/season/rosters.yaml | dissent | `utter_mood_by_source`, `told_on_kinds`, `obstacle_terms`: `dissent`; the B07 class roster
+B25.06 | engine/season/loop/effects_information.py | _mint_proposition | `_eff_utter`, `_mint_proposition`
+B25.06 | engine/season/seam/wrappers/sigma.py | dissent | `dissent`'s host function
+B25.06 | engine/season/data/fixtures.py | utter_content | `utter_content`, `dissent_step`
+B25.06 | engine/season/data/fixtures.py | dissent_step | `utter_content`, `dissent_step`
+B25.06 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B25.09 | engine/season/data/requires.py | case | `RECORD_SOURCED_OPERANDS`, `case`
+B25.14 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B25.16 | engine/season/rosters.yaml | clarity | `obstacle_terms`: `clarity`, `deference`; the class roster
+B25.16 | engine/season/data/fixtures.py | clarity_step | `clarity_step`, `deference_step`
+B25.16 | engine/season/data/fixtures.py | deference_step | `clarity_step`, `deference_step`
+B25.16 | engine/season/loop/effects_information.py | _eff_construe | `_eff_construe`
+B25.16 | engine/season/loop/predicates.py | construe | `construe`'s predicate, steps 1–2
+B25.16 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B25.19 | engine/season/loop/effects_information.py | _eff_tie | `_eff_tie`
+B25.19 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B25.20 | engine/season/data/fixtures.py | tie_gain | `tie_gain`
+B27.01 | engine/season/arrangements.yaml | ballots | header note on `ballots`; no row edited
+B27.01 | engine/season/data/arrangements.py | ballots | `_ARRANGEMENT_KEYS`, `_load_arrangement`: `ballots`
+B27.01 | engine/season/verb_table.yaml | new_items | `determine`: `writes.Failure`, `emits.Failure`, the typed cell's `sitting` conjunct and its refusal 
+B27.01 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.02 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.03 | engine/season/epistemic.py | _public_edge_ends | `_hold_tenure_ends` → `_public_edge_ends`; `claim_subjects`, `seen_subject`
+B27.03 | engine/season/data/rosters.py | COUNTERPARTY_KINDS | `COUNTERPARTY_KINDS`
+B27.03 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.04 | engine/season/data/fixtures.py | sentence_gain | `sentence_gain`
+B27.06 | engine/season/data/fixtures.py | argue_backstep | `argue_backstep`
+B27.07 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.10 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.11 | engine/season/data/arrangements.py | disposes_to | `_ARRANGEMENT_KEYS`, `_load_arrangement`: `disposes_to`
+B27.12 | modules/social_contest/evidence.py | voided | `standing`: `voided`
+B27.12 | engine/season/loop/effects_information.py | voided | `_eff_determine`: the `voided` branch
+B27.12 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.13 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.17 | engine/season/tests/test_vm_s2_b_word.py | FILE-MISSING-NOT-NEW | 
+B27.18 | engine/season/data/fixtures.py | docket_crossing_floors | `docket_crossing_floors`
+B27.18 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.21 | engine/season/tests/test_proceedings_residue.py | FILE-MISSING-NOT-NEW | 
+B27.21 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B27.26 | engine/season/tests/test_proceedings_residue.py | FILE-MISSING-NOT-NEW | 
+B27.29 | engine/season/data/fixtures.py | impeachment_gain | `impeachment_gain`
+B37.01 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B37.04 | engine/season/loop/matter.py | SPELL | the bodies pass; `SPELL`, `STEP_CALLS`
+B37.08 | engine/season/boot/realm.py | born | the builder's `born`; the row loader's refusal
+B37.08 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B37.10 | engine/season/data/fixtures.py | age_onset | `illness_rate`, `age_step`, `age_onset`, `spell_age_every`, `spell_step`, `mortal_wound_ob["spell"]`
+B37.10 | engine/season/data/fixtures.py | spell_age_every | `illness_rate`, `age_step`, `age_onset`, `spell_age_every`, `spell_step`, `mortal_wound_ob["spell"]`
+B37.10 | engine/season/data/fixtures.py | spell_step | `illness_rate`, `age_step`, `age_onset`, `spell_age_every`, `spell_step`, `mortal_wound_ob["spell"]`
+B37.10 | engine/season/data/fixtures.py | spell_season_factor | `illness_rate`, `age_step`, `age_onset`, `spell_age_every`, `spell_step`, `mortal_wound_ob["spell"]`
+B37.10 | engine/season/data/fixtures.py | spell_want_factor | `illness_rate`, `age_step`, `age_onset`, `spell_age_every`, `spell_step`, `mortal_wound_ob["spell"]`
+B37.11 | engine/season/queries/world_q.py | guards_at | `guards_at`; `guard_weight`
+B37.12 | engine/season/state/gate.py | DETENTION | `DETENTION`, `tenure_write_basis`, `refuse_unauthored`, `not_yours`
+B37.12 | engine/season/loop/effects_combat.py | _stopped | `_eff_capture`, `_stopped`
+B37.13 | engine/season/decision/options.py | enmity | `VIOLENCE_CONTEXT_READERS`, the `enmity` reader
+B37.13 | engine/season/data/fixtures.py | enmity_floor | `enmity_floor`, `guard_ob`
+B37.13 | engine/season/data/fixtures.py | guard_ob | `enmity_floor`, `guard_ob`
+B37.13 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B37.15 | engine/season/decision/options.py | expected_by | `expected_by`
+B37.15 | engine/season/queries/inputs.py | PersonalCombatInput.opener_edge | `PersonalCombatInput.opener_edge`
+B37.15 | engine/season/data/fixtures.py | surprise_level | `surprise_level`
+B37.99 | engine/season/tests/test_cr87_violence_contexts.py | BASE_BUILD | `BASE_BUILD`, `BASE_SEASON`
+B37.99 | engine/season/tests/test_cr87_violence_contexts.py | BASE_SEASON | `BASE_BUILD`, `BASE_SEASON`
+B11F2.02 | engine/season/queries/faction_q.py | influence_rung | `influence_rung`, `owned_site_rungs`
+B11F2.02 | engine/season/queries/faction_q.py | owned_site_rungs | `influence_rung`, `owned_site_rungs`
+B11F2.02 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B11F2.03 | engine/season/tests/test_strife_instrument.py | FILE-MISSING-NOT-NEW | 
+B11F2.03 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B11F2.07 | engine/season/queries/world_q.py | flow_stakes_within | `flow_stakes_within`, the shared helper with `flow_stakes`, the `within` person-limb predicate, `que
+B11F2.07 | engine/season/data/fixtures.py | stamp_flow_within | `stamp_flow_within`, its tag
+B11F2.07 | engine/season/tests/test_strife_flows.py | revert_cr100 | the tests, `revert_cr100`
+B11F2.07 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B11F2.08 | engine/season/data/fixtures.py | flow_salience_gain | `flow_salience_gain`, its tag
+B11F2.09 | engine/season/data/fixtures.py | flow_office_gain | `flow_office_gain`
+B11F2.11 | engine/season/state/carriers.py | Question.stakes | `Question.stakes`
+B11F2.11 | engine/season/data/fixtures.py | flow_choice_gain | `flow_choice_gain`
+B22.02 | modules/mass_battle/armyrecord.py | ABSENT_KINDS | the unit row; `ABSENT_KINDS`; `lose`; `restore`; `OPS`; `_apply`; `cohort_claims`; `options`; `valid
+B22.02 | modules/mass_battle/armyrecord.py | restore | the unit row; `ABSENT_KINDS`; `lose`; `restore`; `OPS`; `_apply`; `cohort_claims`; `options`; `valid
+B22.04 | references/troops.yaml | aftermath | `aftermath`
+B22.06 | engine/season/queries/world_q.py | whereabouts_named | NEW `home_when_away`, `whereabouts_named`; `questions_for`
+B22.08 | engine/season/rosters.yaml | distance_step | the composer's rows for `move`, `migrate`; fixture `distance_step` is B12c's
+B22.11 | engine/season/harness/field_scene.py | FILE-MISSING-NOT-NEW | 
+B22.12 | engine/season/harness/field_scene.py | FILE-MISSING-NOT-NEW | 
+B22.13 | references/descriptor_registry.yaml | trained_at | `capabilities`: `trained_at`, optional column
+B22.16 | engine/season/data/fixtures.py | standing_ration | `standing_ration`
+B22.17 | engine/season/rosters.yaml | training_endowment | `training_endowment`
+B22.21 | engine/season/rosters.yaml | muster_room | `graded_tasks.values`; composer rows; `observation_terms` gains `muster_room`, `surplus` if absent
+B22.21 | engine/season/rosters.yaml | surplus | `graded_tasks.values`; composer rows; `observation_terms` gains `muster_room`, `surplus` if absent
+B22.22 | engine/season/queries/world_q.py | army_state | NEW `present_strength`; `army_state`, `other_army_records`
+B22.22 | engine/season/data/fixtures.py | leaderless_dispersal | `leaderless_dispersal`
+B22.23 | engine/season/data/fixtures.py | armies_at_build | `armies_at_build`, `withheld_verbs`
+B22.24 | modules/mass_battle/armyrecord.py | step | the unit row; `validate`; `to_order_of_battle`; `options`; `step`; `_apply`
+B22.24 | references/troops.yaml | raw_discipline_step | `raw_discipline_step`
+B22.25 | engine/season/queries/world_q.py | army_state | `army_state` reports `footing_wanted`
+B22.25 | engine/season/queries/world_q.py | footing_wanted | `army_state` reports `footing_wanted`
+B22.29 | engine/season/queries/world_q.py | is_field_kind | NEW `field_defender`, `is_field_kind`, `fields_in_reach`, `_wars_known`; `enemies_heard` factored
+B22.29 | engine/season/queries/world_q.py | fields_in_reach | NEW `field_defender`, `is_field_kind`, `fields_in_reach`, `_wars_known`; `enemies_heard` factored
+B22.29 | engine/season/queries/world_q.py | _wars_known | NEW `field_defender`, `is_field_kind`, `fields_in_reach`, `_wars_known`; `enemies_heard` factored
+B22.29 | engine/season/data/verbs.py | FIELD_CLASS | `FIELD_CLASS`; `RUNG_REMIT_ACTS` derivation
+B22.30 | engine/season/queries/world_q.py | towns_occupied | NEW `may_ruin`, `towns_occupied`
+B22.30 | engine/season/data/verbs.py | OCCUPIED_CLASS | `OCCUPIED_CLASS`
+B22.31 | engine/season/data/fixtures.py | raze_sack_share | `raze_sack_share`
+B22.32 | engine/season/boot/realm.py | install | the `install` call
+B22.32 | references/troops.yaml | doctrines | `doctrines`
+B22.32 | tools/export_troops.py | doctrines | the `doctrines` section, if its schema lists sections
+B22.33 | engine/season/data/fixtures.py | armies_at_build | `armies_at_build`
+B26.01 | engine/season/seam/wrappers/sigma.py | approach | `ADVANTAGE_SOURCES`, `approach`
+B26.01 | engine/season/data/fixtures.py | press_level | `press_level`
+B26.07 | data/requires.py | FILE-MISSING-NOT-NEW | 
+B26.08 | engine/season/rosters.yaml | own_faction_declines | `own_faction_declines`; `graded_tasks`
+B26.08 | engine/season/decision/options.py | own_faction_declines | `opening_set` reads `own_faction_declines`
+B26.09 | engine/season/rosters.yaml | forged_key | `forgeable_kinds`, `forged_key`, `graded_tasks`
+B26.09 | engine/season/data/fixtures.py | forgery_quality_step | `forgery_quality_step`, `forge_names`
+B26.09 | engine/season/data/fixtures.py | forge_names | `forgery_quality_step`, `forge_names`
+B26.10 | engine/season/data/verbs.py | Damning | the `Damning` class constant, as `DETAINEE_CLASS`
+B26.13 | engine/season/queries/person_q.py | Concluded | NEW `concluded_of`, `Concluded`
+B26.15 | engine/season/data/fixtures.py | surveil_watch_rate | `surveil_watch_rate`
+B32.01 | engine/season/data/files.py | INSTRUMENTS_YAML | `INSTRUMENTS_YAML`
+B32.01 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B32.02 | engine/season/instruments.yaml | FILE-MISSING-NOT-NEW | 
+B32.03 | engine/season/instruments.yaml | FILE-MISSING-NOT-NEW | 
+B32.04 | engine/season/queries/world_q.py | instrument_of | `instrument_of`, `clauses_binding`, `in_force`, `owed`, `dues`, `breaches`; `questions_for`
+B32.04 | engine/season/queries/world_q.py | clauses_binding | `instrument_of`, `clauses_binding`, `in_force`, `owed`, `dues`, `breaches`; `questions_for`
+B32.04 | engine/season/queries/world_q.py | in_force | `instrument_of`, `clauses_binding`, `in_force`, `owed`, `dues`, `breaches`; `questions_for`
+B32.04 | engine/season/queries/world_q.py | dues | `instrument_of`, `clauses_binding`, `in_force`, `owed`, `dues`, `breaches`; `questions_for`
+B32.04 | engine/season/queries/world_q.py | breaches | `instrument_of`, `clauses_binding`, `in_force`, `owed`, `dues`, `breaches`; `questions_for`
+B32.04 | engine/season/rosters.yaml | dues | `referent_classes`, the class `dues` stamps
+B32.07 | engine/season/data/fixtures.py | presumption_gain | `presumption_gain`
+B32.08 | engine/season/instruments.yaml | FILE-MISSING-NOT-NEW | 
+B32.10 | engine/season/tests/test_inst_syn_b_deed_ledger.py | FILE-MISSING-NOT-NEW | 
+B32.12 | engine/season/data/rosters.py | dignity | `_load_offices`: the `dignity` refusal
+B32.12 | engine/season/data/fixtures.py | dignity_grades | `dignity_grades`
+B32.14 | engine/season/seam/wrappers/sigma.py | succeed | `contest_input`: the `succeed` and `revoke` terms
+B32.14 | engine/season/seam/wrappers/sigma.py | revoke | `contest_input`: the `succeed` and `revoke` terms
+B32.19 | engine/season/rosters.yaml | patronage_bases | `patronage_bases`, `tables.patronage`
+B32.19 | engine/season/state/gate.py | PATRONAGE_RULES | `PATRONAGE_RULES`, `patronage_of`, `may_fill`
+B32.19 | engine/season/state/gate.py | patronage_of | `PATRONAGE_RULES`, `patronage_of`, `may_fill`
+B32.19 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B32.20 | engine/season/arrangements.yaml | conclave | `conclave`, `excommunication_deliberation`
+B32.20 | engine/season/data/arrangements.py | quorum_share | `_ARRANGEMENT_KEYS`, the `quorum_share` validation
+B32.24 | engine/season/data/verbs.py | PARTY_CLASS | `PARTY_CLASS`
+B32.25 | engine/season/data/verbs.py | RESTRAINED_CLASS | `RESTRAINED_CLASS`
+B32.26 | engine/season/loop/witness.py | pardon.denied | the `pardon.denied` deposit, if WITNESS needs a reach row for the new kind; SITE
+B32.27 | engine/season/state/carriers.py | Office.audit_at_exit | `Office.audit_at_exit`
+B32.27 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B37p.01 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B37p.03 | engine/season/state/world.py | estates | `estates`, `_STATE_COLLECTIONS`, `remove_person`
+B37p.03 | engine/season/rosters.yaml | estate_heir_order | NEW `estate_object_kinds`, `estate_heir_order`
+B37p.04 | engine/season/data/fixtures.py | tend_share | `tend_share`
+B37p.05 | engine/season/data/fixtures.py | recovery_step | `recovery_step`, `body_mend`
+B37p.05 | engine/season/hole_register.yaml | recovery_step | `recovery_step`'s row
+B28.02 | engine/season/rosters.yaml | delivery_sourced | `delivery_sourced`; `obstacle_terms`: `unwelcome`
+B28.02 | engine/season/rosters.yaml | unwelcome | `delivery_sourced`; `obstacle_terms`: `unwelcome`
+B28.02 | engine/season/data/verbs.py | delivery_sourced | the `delivery_sourced` loader
+B28.02 | engine/season/data/fixtures.py | unwelcome_step | `unwelcome_step`
+B28.02 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B28.03 | engine/season/rosters.yaml | defiance_modes | `defiance_modes`; `choice_sourced` `"evade / defy": [mode]`; `obstacle_terms`: `violated`, `purview`
+B28.03 | engine/season/data/fixtures.py | violated_step | `violated_step`
+B28.03 | engine/season/state/carriers.py | OBEYED_WRIT | `OBEYED_WRIT`
+B28.03 | engine/season/loop/effects_governance.py | _writ_term | `_eff_comply`, `_writ_term`, `_eff_evade_defy`
+B28.03 | engine/season/loop/effects_governance.py | _eff_evade_defy | `_eff_comply`, `_writ_term`, `_eff_evade_defy`
+B28.04 | engine/season/arrangements.yaml | admits_petition | `admits_petition` on court rows
+B28.04 | engine/season/queries/world_q.py | petition_venue | `petition_venue`
+B28.04 | engine/season/rosters.yaml | backlog | `obstacle_terms`: `backlog`
+B28.04 | engine/season/data/fixtures.py | backlog_step | `backlog_step`
+B28.05 | engine/season/data/fixtures.py | grievance_step | `grievance_step`, `forgive_factor_by_band`
+B28.05 | engine/season/data/fixtures.py | forgive_factor_by_band | `grievance_step`, `forgive_factor_by_band`
+B28.05 | engine/season/queries/person_q.py | forgiven_since | `forgiven_since`, `attributed_deeds`, `deeds_judged`
+B28.06 | engine/season/data/fixtures.py | challenge_answer_ticks | `challenge_answer_ticks`
+B28.06 | engine/season/loop/witness.py | challenge.declined | the `challenge.declined` deposit from `term.matured`
+B28.06 | engine/season/loop/witness.py | term.matured | the `challenge.declined` deposit from `term.matured`
+B28.06 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B28.08 | engine/season/rosters.yaml | cross_pressure | `obstacle_terms`: `cross_pressure`; `graded_tasks`: `commit`
+B28.08 | engine/season/data/fixtures.py | cross_pressure_step | `cross_pressure_step`, `degree_weight`
+B28.08 | engine/season/data/fixtures.py | degree_weight | `cross_pressure_step`, `degree_weight`
+B28.08 | engine/season/queries/faction_q.py | degree_weight | the membership readers read `degree_weight`
+B28.08 | engine/season/seam/wrappers/sigma.py | cross_pressure | `cross_pressure`, `violated` operands
+B28.08 | engine/season/seam/wrappers/sigma.py | violated | `cross_pressure`, `violated` operands
+B28.09 | engine/season/data/fixtures.py | divergence_step | `divergence_step`
+B28.09 | engine/season/queries/world_q.py | covenant_in_force | `covenant_in_force`
+B28.10 | engine/season/data/fixtures.py | commitment_ob | `commitment_ob`
+B28.11 | engine/season/data/fixtures.py | lie_confidence_by_band | `lie_confidence_by_band`
+B28.11 | engine/season/harness/corpus_run.py | emits_at | the `emits_at` key set and its corpus line
+B28.12 | engine/season/data/fixtures.py | cover_quality_by_band | `cover_quality_by_band`
+B28.14 | engine/season/rosters.yaml | stock_sourced | the operand roster line beside `stock_sourced`, if the design keeps that form
+B28.16 | engine/season/data/verbs.py | VerbRow.intrudes | `VerbRow.engages`, `VerbRow.intrudes`, `ENGAGED_CLAUSE`, `KEPT_WAITING_KINDS`, the loader's keyed-ro
+B28.16 | engine/season/data/verbs.py | ENGAGED_CLAUSE | `VerbRow.engages`, `VerbRow.intrudes`, `ENGAGED_CLAUSE`, `KEPT_WAITING_KINDS`, the loader's keyed-ro
+B28.16 | engine/season/data/verbs.py | KEPT_WAITING_KINDS | `VerbRow.engages`, `VerbRow.intrudes`, `ENGAGED_CLAUSE`, `KEPT_WAITING_KINDS`, the loader's keyed-ro
+B28.16 | unified/U1_GLOSSARY.md | FILE-MISSING-NOT-NEW | 
+B28.17 | engine/season/data/fixtures.py | engagement | `engagement`
+B28.17 | engine/season/loop/driver.py | SeasonDriver._engaged | `SeasonDriver._engaged`, `_deferred`, `_received`, `_remaining`
+B28.17 | engine/season/loop/driver.py | _deferred | `SeasonDriver._engaged`, `_deferred`, `_received`, `_remaining`
+B28.17 | engine/season/loop/driver.py | _received | `SeasonDriver._engaged`, `_deferred`, `_received`, `_remaining`
+B28.17 | engine/season/loop/driver.py | _remaining | `SeasonDriver._engaged`, `_deferred`, `_received`, `_remaining`
+B28.18 | engine/season/loop/resolve.py | _waiting_earned | `_admits`, `_waiting_earned`, `resolve`: deferral, seating
+B28.18 | engine/season/loop/encounter.py | _engaged | reads `_engaged`; seats a sitting's attendees
+B28.20 | engine/season/loop/driver.py | _remaining | `season`: the promotion pass; `_remaining`
+B28.21 | engine/season/queries/world_q.py | office_rank | `office_rank`; `rank_gap`'s reader for an act with no `via`
+B28.21 | engine/season/queries/world_q.py | rank_gap | `office_rank`; `rank_gap`'s reader for an act with no `via`
+B28.21 | engine/season/data/fixtures.py | precedence_level | `precedence_level`, `appointment_level`
+B28.21 | engine/season/data/fixtures.py | appointment_level | `precedence_level`, `appointment_level`
+B28.23 | engine/season/rosters.yaml | termed_promises | `termed_promises`, at the end of its family's block
+B28.23 | engine/season/data/rosters.py | TERMED_PROMISES | `TERMED_PROMISES` and its loader
+B28.23 | engine/season/data/fixtures.py | appointments | `appointments`, `appointment_term`
+B28.23 | engine/season/data/fixtures.py | appointment_term | `appointments`, `appointment_term`
+B28.24 | engine/season/loop/effects_shared.py | declared_term | `declared_term`, moved
+B28.25 | engine/season/queries/world_q.py | appointment_with | `appointment_with`, `appointment_outcome`
+B28.25 | engine/season/queries/world_q.py | appointment_outcome | `appointment_with`, `appointment_outcome`
+B28.27 | engine/season/harness/access.py | FILE-MISSING-NOT-NEW | 
+B28.29 | engine/season/data/fixtures.py | engagement | `engagement`, `precedence_level`, `appointment_level`: the flip, if it fires
+B28.29 | engine/season/data/fixtures.py | precedence_level | `engagement`, `precedence_level`, `appointment_level`: the flip, if it fires
+B28.29 | engine/season/data/fixtures.py | appointment_level | `engagement`, `precedence_level`, `appointment_level`: the flip, if it fires
+B28.29 | engine/season/tests/test_scene_access_engagement.py | FILE-MISSING-NOT-NEW | 
+B28.30 | engine/season/data/fixtures.py | appointments | `appointments`, if the flip fires
+B28.35 | engine/season/tests/test_vm_s1_c_persuasion.py | FILE-MISSING-NOT-NEW | 
+B21s.01 | engine/season/tests/test_strife_instrument.py | FILE-MISSING-NOT-NEW | 
+B21s.02 | engine/season/harness/strife_moves.yaml | via | the CH row; `signature_keys`: `via`; one `signatures:` row per CH kind
+B21s.02 | engine/season/harness/strife_data.py | via | the `via` key's validation, if the loader checks values
+B21s.02 | engine/season/harness/strife.py | Readers.via_template | `Readers.via_template`, `readers_for`, `classify`, the residue label in `report`
+B35.03 | tests/valoria/test_threadwork_resilience.py | FILE-MISSING-NOT-NEW | 
+B35.04 | engine/season/queries/inputs.py | Practitioner | `Practitioner`, `WorkingInput`, `WorkingOutcome`
+B35.04 | engine/season/queries/inputs.py | WorkingInput | `Practitioner`, `WorkingInput`, `WorkingOutcome`
+B35.04 | engine/season/queries/inputs.py | WorkingOutcome | `Practitioner`, `WorkingInput`, `WorkingOutcome`
+B35.04 | systems/threadwork/sim/params.py | fatigue_cost | four rows, `fatigue_cost`
+B35.08 | engine/season/data/rosters.py | KNOWLEDGE_KIND_OF | `KNOWLEDGE_KIND_OF`, `_load_knowledge_kinds`
+B35.08 | engine/season/data/rosters.py | _load_knowledge_kinds | `KNOWLEDGE_KIND_OF`, `_load_knowledge_kinds`
+B35.08 | engine/season/queries/person_q.py | retainable | `retainable`
+B35.10 | engine/season/state/carriers.py | Person.coherence | `Person.coherence`
+B35.11 | engine/season/state/carriers.py | Site.locked | `Site.locked`
+B35.11 | engine/season/queries/world_q.py | held_load | `held_load`
+B35.11 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.12 | engine/season/queries/world_q.py | in_equilibrium | `in_equilibrium`
+B35.12 | engine/season/data/fixtures.py | equilibrium | `equilibrium`
+B35.12 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.14 | engine/season/data/fixtures.py | self_mend_ob_step | `self_mend_ob_step`, 0, tagged
+B35.14 | modules/threadwork/params.py | FILE-MISSING-NOT-NEW | 
+B35.14 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.15 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.15 | modules/threadwork/coherence.py | FILE-MISSING-NOT-NEW | 
+B35.16 | engine/season/data/fixtures.py | coherence_band_floors | `coherence_band_floors`, `(
+B35.17 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.18 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.18 | modules/threadwork/params.py | FILE-MISSING-NOT-NEW | 
+B35.19 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.19 | modules/threadwork/working.py | FILE-MISSING-NOT-NEW | 
+B35.20 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.22 | engine/season/harness/scenarios.py | warden_world | `warden_world`, `warden_ending`, the `warden` row
+B35.22 | engine/season/harness/scenarios.py | warden_ending | `warden_world`, `warden_ending`, the `warden` row
+B35.22 | engine/season/harness/scenarios.py | warden | `warden_world`, `warden_ending`, the `warden` row
+B35.23 | modules/threadwork/working.py | FILE-MISSING-NOT-NEW | 
+B35.23 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+B35.24 | engine/season/queries/person_q.py | knot_strain | `knot_strain`
+B35.25 | engine/season/data/fixtures.py | legibility_curve | `legibility_curve`
+B35.25 | engine/season/queries/person_q.py | legibility | `legibility`; `regard`'s `deed_term`; `said_of`'s deposit confidence
+B35.26 | engine/season/rosters.yaml | thread_ground | `site_kinds` `thread_ground`; `band_floors`; `wear_per_season`'s note; `capability_use_sites` `obser
+B35.26 | engine/season/rosters.yaml | observe_thread_ground | `site_kinds` `thread_ground`; `band_floors`; `wear_per_season`'s note; `capability_use_sites` `obser
+B35.26 | engine/season/seam/wrappers/threadwork.py | FILE-MISSING-NOT-NEW | 
+352

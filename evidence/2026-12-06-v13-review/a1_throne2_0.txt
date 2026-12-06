@@ -1,0 +1,6 @@
+heir p_npc_031 deliberations with question 3
+(0, 'claim_landed', '3b6637663b1e4b78', [75, 76], 89, [('forge', 'p_npc_020'), ('create_record', 'p_npc_020'), ('petition', 'p_npc_020'), ('reconstruct', 'p_npc_020')])
+(0, 'claim_landed', '3b6637663b1e4b78', [101, 102], 119, [('forge', 'p_npc_020'), ('create_record', 'p_npc_020'), ('petition', 'p_npc_020'), ('reconstruct', 'p_npc_020')])
+(0, 'claim_landed', '09436e1325ccc5c8', [60, 61], 119, [('argue', 'fac_valorsmark'), ('argue', 'fac_valorsmark'), ('argue', 'fac_valorsmark'), ('argue', 'fac_valorsmark')])
+heir acts [('argue', 'fac_valorsmark'), ('argue', 'fac_valorsmark')]
+succeed attempts []

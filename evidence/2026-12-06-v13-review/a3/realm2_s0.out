@@ -1,0 +1,11 @@
+calls {'combat.fight': 3962, 'combat_seam.resolve': 2}
+{'tend': 6, 'challenge': 5, 'accept': 2, 'train': 4}
+{'yield.taken': 74, 'scar.taken': 484, 'train.refused': 19, 'transfer.refused': 48, 'inquiry.refused': 15, 'tend.refused': 9, 'tell.refused': 30, 'exchange.refused': 33, 'argument.refused': 264, 'forge.refused': 2, 'argument.lost': 43, 'plot.refused': 99, 'argument.won': 26, 'survey.refused': 5, 'pardon.refused': 2, 'raze.refused': 2, 'body.changed': 2, 'duel.yielded': 2, 'capability.raised': 3, 'determine.refused': 3, 'commitment.refused': 11, 'body.tended': 1, 'case.refused': 1, 'carry.refused': 1}
+persons 86 alive 86
+body != 1000: [('p_npc_010', 209)]
+body.changed Wounded ['1fd6e10eef304662'] (('p_npc_010', 'yielded'), ('p_npc_007', 'prevailed'))
+duel.yielded Wounded ['1fd6e10eef304662'] (('p_npc_010', 'yielded'), ('p_npc_007', 'prevailed'))
+body.changed Wounded ['50a6cb68106a133a'] (('p_npc_010', 'yielded'), ('p_npc_007', 'prevailed'))
+duel.yielded Wounded ['50a6cb68106a133a'] (('p_npc_010', 'yielded'), ('p_npc_007', 'prevailed'))
+sys.modules has threadwork/characters sim: []
+modules.mass_battle loaded: 34 modules.combat loaded: 16

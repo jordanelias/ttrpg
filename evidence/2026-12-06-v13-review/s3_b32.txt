@@ -1,0 +1,258 @@
+
+### B32.01 — the instruments registry, empty, and its one loader · COL_A edits 1–2 with SYN_A §1 · BUILD · HASH EQUAL
+  - SOURCE: COL_A "Exact edits, by owner" 1, 2, "Gate" (loader refusals), "Falsifier" (control); SYN_A §1 ("Top level", "Form row", "Loader, beyond COL-A's refusals", "`seeded:` row"), "Gate" 1–2; rulings A-10, A-21, A-22, A-41; closes the `covenant.writes_note` "ITS READERS ARE DEFERRED" (with B32.04).
+  - ADVANCES: none of the nine; the kit's one home for every form a document can take (SYN_A "What it changes" 1).
+  - WHERE: NEW `engine/season/instruments.yaml`; NEW `engine/season/data/instruments.py`; `engine/season/data/files.py` (`INSTRUMENTS_YAML`); `engine/season/data/__init__.py` (`load_all`); NEW `engine/season/tests/test_instruments.py`; NEW `engine/season/tests/test_inst_syn_a_kit.py`; `unified/U1_GLOSSARY.md` (*instrument*, *form*).
+  - FALSIFIER and CONTROL: a planted malformed row that loads. Control (SYN_A gate 1): "With the registry empty … `build_realm(0)` `content_hash` at build, one season and two seasons equals the pre-item hash (`PYTHONHASHSEED=0`)".
+  - GATE: `python -m pytest engine/season/tests/test_instruments.py engine/season/tests/test_inst_syn_a_kit.py -q` → pass; realm hash (`HASH READING`) at seed 0, one season → equal to B28's after-reading reading (`reading @<sha>`).
+  - COST and TIER: small build; `sonnet`, `high` (COL_A, SYN_A: "no `opus` node").
+
+### B32.02 — the sixteen forms · COL_A's ten rows with SYN_A's changed cells, and SYN_A's six rows · BUILD · HASH EQUAL
+  - SOURCE: COL_A edit 1 ("The ten rows of audit §4.3 … each `grade: assumption`, each with a `source:` string"); `audits/15_INSTITUTIONS_COLONIAL.md` §4.3 (the table, copied below); SYN_A §1 ("COL-A's ten rows, changed cells only", "Six rows added"); rulings A-21, A-22 (`basis`), A-41 (no `corvee` form).
+  - ADVANCES: none of the nine; every treaty and grant in canon has a form a person can keep, break or cite.
+  - WHERE: `engine/season/instruments.yaml` (`forms:`).
+  - FALSIFIER and CONTROL: a form row that names a kind off `DEED_KINDS` and loads. Control: nothing reads a form yet; the realm hash at seed 0, one season, equal to B32.01's.
+  - GATE: `python -m pytest engine/season/tests/test_instruments.py -q` → pass; `python -c "from engine.season.data.instruments import INSTRUMENTS; print(len(INSTRUMENTS))"` → the count, quoted (16 expected, SYN_A gate 2, less any clause-less row left out).
+  - COST and TIER: edit (data); `sonnet`, `high`.
+
+### B32.03 — a dispensation may name a form; `debt` is a Record kind · COL_A edit 3; SYN_A §2 rows 1–5 · BUILD · HASH EQUAL
+  - SOURCE: COL_A edit 3; SYN_A §2 table rows `record_kinds.dispensation`, `record_kinds` (`debt`), `record_kinds.resolution`, `record_kinds` (no `roll`), `record_sourced_operands`; rulings none new.
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/rosters.yaml` (`record_kinds`, `record_sourced_operands`); `engine/season/data/rosters.py` (the `form` refusal on other kinds) `[ASSUMPTION: the record-kind loader is in `data/rosters.py`; the producer greps `record_kinds` and records the file]`; `engine/season/instruments.yaml` (`debt`).
+  - FALSIFIER and CONTROL: a `form` key on a `works` Record that loads. Control: realm hash equal to B32.02's (no Record carries the keys).
+  - GATE: `python -m pytest engine/season/tests/test_inst_syn_a_kit.py engine/season/tests/test_record_kind_fold.py -q` → pass.
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B32.04 — the readers of an instrument · COL_A edits 5–7; SYN_A §4 rows 1–4 · BUILD · HASH EQUAL
+  - SOURCE: COL_A edits 5, 6, 7, "Gate" (the hand-built tribute; `kept` as the payee reads it), "Falsifier"; SYN_A §4 rows `instrument_of…breaches`, `in_force`, `owed`, `kept`; SYN_A gate 3 (its `dues` arms); rulings A-21, A-22.
+  - ADVANCES: none of the nine; `covenant`'s readers (with B32.05).
+  - WHERE: `engine/season/queries/world_q.py` (`instrument_of`, `clauses_binding`, `in_force`, `owed`, `dues`, `breaches`; `questions_for`); `engine/season/queries/person_q.py` (`kept`); `engine/season/rosters.yaml` (`referent_classes`, the class `dues` stamps) `[ASSUMPTION: a class row is needed for the stamp — basis: "classed by `referent_classes`"]`.
+  - FALSIFIER and CONTROL: "delete the period test in `dues` (any past payment then matches for ever); the season-2 assertion … reddens"; "A bystander is offered nothing"; "A `forbears` clause refuses no act"; "A `debt` whose debtor `dues` does not stamp". Control: no instrument in the realm, hash equal to B32.03's.
+  - GATE: `python -m pytest engine/season/tests/test_instruments.py engine/season/tests/test_inst_syn_a_kit.py -q` → pass; realm hash (`HASH READING`) at seed 0, one season, equal to B32.03's.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.05 — `issue` and `covenant` may name a form · COL_A edit 4; SYN_A §2 `choice_sourced` · BUILD · HASH MOVER(behaviour)
+  - SOURCE: COL_A edit 4, "What it changes" 1; SYN_A §2 row `choice_sourced`.
+  - ADVANCES: none of the nine; a writ and a covenant carry a readable shape.
+  - WHERE: `engine/season/rosters.yaml` (`choice_sourced`); `engine/season/decision/options.py` (`operand_bags`); `engine/season/loop/effects_information.py` (`_mint_document`).
+  - FALSIFIER and CONTROL: an `issue` through a seat whose grant lacks the form's `grantor_act` offered that form. Control: the empty choice reproduces today's bare decree.
+  - GATE: `python -m pytest engine/season/tests/test_instruments.py -q` → pass; COL_A's realm reading moves to B32.08 (it needs the seeded instruments); seed 0, one season: the content hash read and recorded (moved: the formation fans of `issue` and `covenant` widen).
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B32.06 — one closed key set over a seat row · SYN_A §3 · BUILD · HASH EQUAL
+  - SOURCE: SYN_A §3 ("One seat schema (D-U1-11r; S-24)", the refusal table, the tables' loader paragraph); `U3_CONFLICT_LEDGER.md` C3-L9; rulings A-12, A-13 (APPLIED, `04:331`).
+  - ADVANCES: none of the nine; a seat key nobody reads cannot be authored.
+  - WHERE: `engine/season/data/rosters.py` (`_load_offices`).
+  - FALSIFIER and CONTROL: a planted `audited:` that loads. Control: every shipped row loads; realm hash equal to the previous commit's recorded reading (`reading @<sha>`, P14/P17 (3)).
+  - GATE: `python -m pytest engine/season/tests/test_inst_syn_a_kit.py -q` → pass.
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B32.07 — standing passes down the seat, at a discount · SYN_B edit 1 · BUILD · HASH EQUAL
+  - SOURCE: SYN_B "Exact edits" 1, "Gate" 1, 3, "Falsifier"; SYN_A §4 row `legitimacy`; rulings A-17, A-18, A-19, A-43, A-58, A-66.
+  - ADVANCES: none of the nine; the deed race's odds read this (A-19; B32.14).
+  - WHERE: `engine/season/queries/person_q.py` (`legitimacy`, NEW `prior_holders`, NEW `took_by_force`); `engine/season/data/fixtures.py` (`presumption_gain`); `engine/season/hole_register.yaml` (its NUMBER row); NEW `engine/season/tests/test_inst_syn_b_deed_ledger.py`.
+  - FALSIFIER and CONTROL: "`prior_holders` read from the world's Tenures instead of `p`'s claims: gate 3's 'never heard of' arm reddens"; "A `legitimacy` that differs from today's at `presumption_gain` 0". Control: realm hash equal to the previous commit's recorded reading (`reading @<sha>`, P14/P17 (3)).
+  - GATE: `python -m pytest engine/season/tests/test_inst_syn_b_deed_ledger.py -q` → pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`) (the NUMBER row).
+  - COST and TIER: small build; `sonnet`, `high`; gate 2's reading (B39) is the `opus` read SYN_B names.
+
+### B32.08 — the four seeded Records · SYN_B edit 3; SYN_A §1 `seeded:` · BUILD · HASH MOVER(behaviour)
+  - SOURCE: SYN_B "Exact edits" 3 (the four rows and the three bullets), "What it changes" 2; SYN_A §1 "`seeded:` row" (the mint); COL_A "Gate" (the realm reading); rulings A-17, A-18.
+  - ADVANCES: none of the nine; the paper NPC-008's case turns on exists.
+  - WHERE: `engine/season/instruments.yaml` (`seeded:`); `engine/season/boot/realm.py` (`build_realm`, the seeded pass).
+  - FALSIFIER and CONTROL: a house head holding his own paper; a vacant `held_at` minted. Control: with `seeded: []` the build hash (`<k>` = 0) equals the build hash read at `<k>` = 0 on the previous `Item:` commit's tree (`reading @<sha>`).
+  - GATE: `python -m pytest engine/season/tests/test_inst_syn_b_deed_ledger.py engine/season/tests/test_instruments.py -q` → pass; COL_A's realm reading: "`build_realm(0)` with SYNTHESIS-B §3's two seeded `homage` instruments …, two seasons, seeds 0–2: the count of `dues` referents stamped, and of acts whose `occasioned_by` is one, printed" (quoted in the commit body; a zero is reported, not asserted against).
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.09 — a certificate recites deeds · SYN_B edit 4 (the writing half) · BUILD · HASH EQUAL
+  - SOURCE: SYN_B "Exact edits" 4 bullets 1 and 4 ("Commemoration needs no code"); `15_INSTITUTIONS_PAPACY_C` §2's bands as SYN_B quotes them.
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/loop/effects_information.py` (`_mint_document`); the `resolution` disposal site CR-36 landed (`loop/effects_governance.py` or `effects_information.py`; SITE: grep `resolution` at the open, record the symbol).
+  - FALSIFIER and CONTROL: a certificate that opens or gates a `hold` (SYN_B). Control: no computed act cites a deed with a reciting form at this tree; realm hash equal to B32.08's after-reading.
+  - GATE: `python -m pytest engine/season/tests/test_inst_syn_b_deed_ledger.py -q` → pass.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.10 — a cited certificate files one item per deed · SYN_B edit 4 (the request, built at its owner; lane D4) · BUILD · HASH EQUAL
+  - SOURCE: SYN_B edit 4 bullet 2 ("Request to SC's evidence owner … not edited": "citing a Record that carries `recites` files **one item per recited deed**, each the cell `(doer, kind, True)` at a Record's weight (1) and with the certifying act's seat as its origin … an impeachment of the paper … that draws Overwhelming strikes every item of its origin"); `15_INSTITUTIONS_SYNTHESIS_C` §4 (the same sentence asked for both sides
+  - ADVANCES: none of the nine; SYN_B gate 5 (a consecration petition with and without the predecessor's certificate) becomes readable, at B33.23 with PAP-C.
+  - WHERE: `engine/season/loop/effects_information.py` (the `speak` filing step); `engine/season/tests/test_inst_syn_b_deed_ledger.py` (B32.07's file).
+  - FALSIFIER and CONTROL: a cited certificate filed as one item; an item whose origin is not the certifying seat; an impeachment at Overwhelming that leaves one recited item standing. Control: no shipped or computed cite names a reciting Record at this tree (the seeded certificates recite B39's prehistory deeds, not yet landed): realm hash equal to B32.09's.
+  - GATE: `python -m pytest engine/season/tests/test_inst_syn_b_deed_ledger.py engine/season/tests/test_sc_hearing_evidence.py -q` → pass (`test_sc_hearing_evidence.py` is B24.25's and stays green).
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.11 — a seat row may name no holder: it builds vacant · BYZ_A (the vacant-row build edit) · BUILD · HASH EQUAL
+  - SOURCE: BYZ_A "Exact edits" 3, paragraph "The vacant-row build edit (carried here for the kit …)"; SYN_B §6 ("Settled at the tree"); cited by SYN_B §6, COL_D edit 4 and PAP_E (B33).
+  - ADVANCES: none of the nine; the first vacant rows in the one order (BYZ_A's dignities; COL_D's and PAP_E's in B33).
+  - WHERE: `engine/season/boot/realm.py` (the minted-seat loop in `build_realm`); `engine/season/data/rosters.py` (`OFFICES_BY_HOLDER`); NEW `engine/season/tests/test_inst_byz_a.py`.
+  - FALSIFIER and CONTROL: "Delete the vacant-row edit: the build raises." Control: no shipped row has `holder: null`; realm hash equal to the previous commit's recorded reading (`reading @<sha>`, P14/P17 (3)); under the set, B32.08's after-reading.
+  - GATE: `python -m pytest engine/season/tests/test_inst_byz_a.py -q` → pass.
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B32.12 — dignities: the key, six vacant rows, `dignity_grades` · BYZ_A edits 3, 4 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: BYZ_A "Exact edits" 3 (the key, the six rows), 4 (`dignity_grades`), "Gate" 1; SYN_A §3 (refusal row `dignity`), §3.6 row `dignity_grades`; rulings A-12 (precedence only as `modifier:`).
+  - ADVANCES: none of the nine; the Imperial Court gains seats.
+  - WHERE: `engine/season/offices.yaml` (six rows); `engine/season/data/rosters.py` (`_load_offices`: the `dignity` refusal); `engine/season/data/fixtures.py` (`dignity_grades`); `engine/season/hole_register.yaml` (its row).
+  - FALSIFIER and CONTROL: a dignity row with `remit_acts: [issue]` that loads. Control: the rows removed reproduce B32.11's hash.
+  - GATE: `python -m pytest engine/season/tests/test_inst_byz_a.py engine/season/tests/test_inst_syn_a_kit.py -q` → pass; seed 0 build hash (`HASH READING`) → moved (six vacant Offices), recorded.
+  - COST and TIER: edit and data; `sonnet`, `high`.
+
+### B32.13 — `confer` on a dignity: oath, cited deed, terms · BYZ_A edit 7 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: BYZ_A "Exact edits" 7, "Gate" 2, 3, "Falsifier"; Implementation block's standing sentences (A-6, A-7, A-8, A-30, A-81); `14_VERBS_BINDING_C_turnover.md` (B21: `confer`'s row, bands, `provisional_term`, `appointment.resisted`).
+  - ADVANCES: none of the nine; R-04.a's `confer` is B21's.
+  - WHERE: `engine/season/loop/predicates.py` (`_req_confer`); `engine/season/loop/effects_governance.py` (`_eff_confer`); `engine/season/seam/wrappers/sigma.py` (`contest_input`, the `confer` terms); `engine/season/decision/options.py` (the `confer` counterparty binding for dignity rows).
+  - FALSIFIER and CONTROL: "Delete the `cites` conjunct: a seeded conferral names a person the conferrer holds no deed of. Write the cited deed's claim from the effect instead of WITNESS: a person outside the kind's reach holds it." Control: a `confer` on a non-dignity row unchanged (B21's reading).
+  - GATE: `python -m pytest engine/season/tests/test_inst_byz_a.py -q` → pass; gate 3 (reach) at two seasons, seeds 0 to 2: "the count of `tenure.opened` on dignity rows and of `appointment.resisted` on them, reported … A zero count is a finding against reach …, not against this mechanism" (eight seasons and seeds 0 to 9 in the source; A-114).
+  - COST and TIER: small build; `sonnet` producer, `high`; `opus` for the obstacle and leverage terms (step 2, BYZ_A tier line).
+
+### B32.14 — `succeed` and `revoke` read the room; the deed race's odds · BYZ_E edits 1, 3; HAP_B edit 4 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: BYZ_E "Exact edits" 1 (the `succeed` term table), 3 (the `revoke` term table), 5 ("Disqualification: nothing"), "Gate" 1, 2, "Falsifier"; HAP_B edit 4 ("Request to VB-C and BYZ-E … BYZ-E's `favourable` term … reads **the first listed title** as the designated one"); U3 §4.1 rows 75–76 (the deed race's odds in B32); rulings A-19, A-35, A-36, A-14.
+  - ADVANCES: none of the nine; A-19's deed race has odds.
+  - WHERE: `engine/season/seam/wrappers/sigma.py` (`contest_input`: the `succeed` and `revoke` terms); `engine/season/queries/world_q.py` (`reception`'s audiences, if B07's `reception` takes an audience list; SITE); NEW `engine/season/tests/test_inst_byz_e.py`.
+  - FALSIFIER and CONTROL: "Seat a title-holder whom every person present regards at the minimum, and a rival-free field: if he is seated in every seed, the `reception` term is not read. A Partial `revoke` that opens a `ban` at any later tick". Control: the roll pinned to Success resolves both verbs as today.
+  - GATE: `python -m pytest engine/season/tests/test_inst_byz_e.py engine/season/tests/test_in61_heir_hears_vacancy.py -q` → pass (HAP_B's G1 "in most seeds **and not in all**" still green); gate 3 (FA's `succession` situation, seeds 0 to 19) read at two seasons: "the distribution of bands, of provisional holds confirmed, and of seasons the seat stood vacant", quoted.
+  - COST and TIER: small build; `opus`, `high` for the terms of steps 1–2 (BYZ_E tier line), `sonnet` for the tests.
+
+### B32.15 — the `acclamation` row · BYZ_E edit 4 · BUILD · HASH EQUAL
+  - SOURCE: BYZ_E "Exact edits" 4; "What it changes" 3 ("Data only until a `convene` names it").
+  - ADVANCES: none of the nine; one occasion with an open floor.
+  - WHERE: `engine/season/arrangements.yaml`.
+  - FALSIFIER and CONTROL: a row that moves a hash with no `convene` naming it. Control: realm hash equal to B32.14's after-reading.
+  - GATE: `python -m pytest engine/season/tests/test_inst_byz_e.py engine/season/tests/test_arrangements.py -q` → pass `[ASSUMPTION: `test_arrangements.py` exists — basis: U3 §3.1 names it for `05_SC_arrangement_rows_that_bind`]`.
+  - COST and TIER: edit (data); `sonnet`, `high`.
+
+### B32.16 — the Confessor at Himmelenger; the Templars' command; a comment · PAP_A edits 1, 2, 4 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: PAP_A "Exact edits" 1, 2, 4, "Gate" (first step), "Falsifier"; Implementation block (edits 1, 2, 4 wait on nothing).
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/npcs.yaml` (NPC-021); `engine/season/offices.yaml` (`off_cardinal_fortitude`); `engine/season/arrangements.yaml` (a comment); NEW `engine/season/tests/test_inst_pap_a.py`.
+  - FALSIFIER and CONTROL: "each edit reverted reproduces the base build hash" (PAP_A's control).
+  - GATE: `python -m pytest engine/season/tests/test_inst_pap_a.py -q` → pass; `python tools/export_npc_roster.py --check` → the NPC-021 hand edit reported, nothing else; seed 0 build hash (`HASH READING`) → moved (NPC-021's `contain` and `reside` edges), recorded.
+  - COST and TIER: edit; `sonnet`, `medium` (PAP_A tier line).
+
+### B32.17 — three Church benches judge realm-wide · PAP_A edit 3 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: PAP_A "Exact edits" 3, "Gate" bullet 2, "Falsifier"; CR-60 (B24a: the `scope_rung:` authoring key).
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/offices.yaml` (three rows).
+  - FALSIFIER and CONTROL: "A `scope_rung:` that changes `purview_reaches`." Control: the four other Church rows' `sits_over` unchanged.
+  - GATE: `python -m pytest engine/season/tests/test_inst_pap_a.py -q` → pass.
+  - COST and TIER: edit; `sonnet`, `medium`.
+
+### B32.18 — the Church strife signature · PAP_A edit 5 · POINTER · HASH —
+
+### B32.19 — who may fill a seat for somebody else · PAP_B edits 1–3, 5 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: PAP_B "The resolution, decided" §1, "Exact edits" 1, 2, 3, 5, "Gate" bullet 1 (`patronage`), "Falsifier"; SYN_A §2 rows `patronage_bases`, `tables.patronage`; SYN_A §4 row `PATRONAGE_RULES`, `patronage_of`; C3-L9.
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/rosters.yaml` (`patronage_bases`, `tables.patronage`); `engine/season/data/rosters.py` (the table's loader); `engine/season/state/gate.py` (`PATRONAGE_RULES`, `patronage_of`, `may_fill`); NEW `engine/season/tests/test_inst_pap_b.py`; `unified/U1_GLOSSARY.md` (*patronage*).
+  - FALSIFIER and CONTROL: "A seat declaring `[own_faction]` filled through a seat of another faction." Control (PAP_B realm control): "`build_realm(0)` one and two seasons, base hash, with `tables.patronage` empty".
+  - GATE: `python -m pytest engine/season/tests/test_inst_pap_b.py -q` → pass; seed 0, one season, hash with the table empty → equal to B32.17's after-reading; with step 4 → moved, recorded.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.20 — the conclave, the share and the graded count · PAP_B edits 6–8; SYN_A §6 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: PAP_B "The resolution, decided" §2, §3, "Exact edits" 6, 7, 8, "Gate" bullets 2–4, "Falsifier"; SYN_A §6 bullets 1–2 (`quorum_share` combinable with `quorum`; the one tally; `matter.undetermined`); `13_SC_draw_for_unrolled_contests.md` edit 3 (B07: the ballot loop); rulings A-14, A-36.
+  - ADVANCES: R-04.a (`determine` through a declared row) where an election executes; none at this tree (no computed docket names `conclave`, PAP_B "What it changes" 2).
+  - WHERE: `engine/season/arrangements.yaml` (`conclave`, `excommunication_deliberation`); `engine/season/data/arrangements.py` (`_ARRANGEMENT_KEYS`, the `quorum_share` validation); `engine/season/loop/effects_information.py` (the ballot loop's tally); `engine/season/verb_table.yaml` (`determine.emits`: `matter.undetermined`, at the end of the row's list); `engine/season/tests/test_inst_pap_b.py`; the key-count test (SITE: `grep
+  - FALSIFIER and CONTROL: "Arms B and C giving the same outcome distribution … An election decided the same way in every seed for a given set of commits … An inconclusive candidacy that leaves the docket." Control: realm hash with the `conclave` row absent equals B32.19's after-reading.
+  - GATE: `python -m pytest engine/season/tests/test_inst_pap_b.py -q` → pass; each seeded share with `assert checked >= 200`; the printed exact probabilities quoted in the commit body (`opus` reads them: PAP_B tier line).
+  - COST and TIER: small build; `sonnet`, `high`; one `opus` read of the gate's output.
+
+### B32.21 — the head of a faction may strip an officer · PAP_B edit 9 with `U5d_FA_owed_edits` §3 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: PAP_B "The resolution, decided" §4, "Exact edits" 9, "Gate" (Strip, A-35); `proposals/U5d_FA_owed_edits.md` §3 (Owner, Edit, Gate, Falsifier, Movers); U3 §4.1 row 77; rulings A-35, A-36. One item: U3 lands the two "with" each other (§5.5).
+  - ADVANCES: none of the nine; R-04.a's `revoke` is B21's.
+  - WHERE: `engine/season/rosters.yaml` (`revocation_bases`); `engine/season/state/gate.py` (`REVOCATION_RULES`, its import-time check); `engine/season/offices.yaml` (the six rows' `revocation`, `off_confessor`'s note).
+  - FALSIFIER and CONTROL: "The strip succeeding in every seed (a fixed outcome); any seat stripping the Confessor." Control: a non-Church `revoke` unchanged.
+  - GATE: `python -m pytest engine/season/tests/test_inst_pap_b.py -q` → pass.
+  - COST and TIER: edit (ruled, A-35); `sonnet`, `high`.
+
+### B32.22 — one convening per seat · BIND_B commit B1 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: BIND_B "Exact edits" commit B1 (edit 1), "Gate" B1, "Falsifier" B1; rulings A-63, A-64 (a sitting occupies its parties, read by `28_CORE_scene_access_*`, nothing added here).
+  - ADVANCES: R-04.a (`convene`).
+  - WHERE: `engine/season/loop/effects_governance.py` (`_eff_convene`); NEW `engine/season/tests/test_vb_b_sittings.py`.
+  - FALSIFIER and CONTROL: "B1: revert the salt: the collision returns." Control: one convening through one seat unchanged.
+  - GATE: `python -m pytest engine/season/tests/test_vb_b_sittings.py -q` → pass; "`aperture 2 1` realm: `convene.refused` 1 → 0, `date.scheduled` 12 → 13, the new Date's `holder` `off_king`" (the source's numbers at its tree; quoted before (`reading @<B32.21 sha>`) and after, UNDECIDED 10).
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B32.23 — `convene` asks purview over the venue; no past date · H-278 (with H-297's remainder) · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:286-288` (H-278, B32-inst-kit, "FA lane, B32 after B09; CF-E8-3"); `master/eval/E8.md` CF-E8-3 (`:183-217`): INSTRUCTION (H-278), WHERE, FALSIFIER, GATE, Hash movers; E8 `:89` (H-297: "the two remaining sub-claims (purview over the venue, a past date accepted) are … folded into H-278's item"); closes H-278 and H-297's remainder. Placed after B32.22 by its own text (§5.6: "`14_VERBS_BINDING_B_sittings.md`
+  - ADVANCES: R-04.a (`convene`: a convening is now within the convener's seat's reach).
+  - WHERE: `engine/season/loop/predicates.py` (`_req_convene`); `engine/season/loop/effects_governance.py` (`_eff_convene`'s precondition); `engine/season/hole_register.yaml` (H-278); `engine/season/tests/test_vb_b_sittings.py`.
+  - FALSIFIER and CONTROL: the two plants above reading admitted. Control: "A positive control for each (the lawful act still executes)".
+  - GATE: `python -m pytest engine/season/tests/test_vb_b_sittings.py -q` → the three tests above pass (with the file's earlier test); "`python -m engine.season.harness.aperture 2 0` before and after for H-278 (the `convene` executed count and the new refusal reading named)", quoted.
+  - COST and TIER: edit; `sonnet`, `high` (E8: tier sonnet).
+
+### B32.24 — `determine` forms only on a party before the bench · BIND_B commit B2 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: BIND_B "Exact edits" commit B2 (edits 2–5), "Gate" B2, "Falsifier" B2; "The resolution, decided" (CR-56's RL2 caution).
+  - ADVANCES: R-04.a (`determine`); `BUILT OUT`: `determine`.
+  - WHERE: `engine/season/data/verbs.py` (`PARTY_CLASS`); `engine/season/rosters.yaml` (`referent_classes`); `engine/season/queries/world_q.py` (NEW `parties_before`; `questions_for`); `engine/season/verb_table.yaml` (`determine`).
+  - FALSIFIER and CONTROL: "B2: stamp every plain referent as `Party`: refusals at `party` return." Control: a docketed party at a fired sitting still forms.
+  - GATE: `python -m pytest engine/season/tests/test_vb_b_sittings.py::test_b2_determine_forms_only_on_a_party -q` → the test passes; "`aperture 2 0` and `2 1`: `determine.refused` keyed `party` and `docket` → 0; `matter.determined` not below 0/1. If executions fall (RL2's mode), the reading is recorded and B2 is held, not shipped" (a fall stops the item: HELD, and the batch close says so).
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.25 — `pardon` forms only on a person restrained on the asker's seat · BIND_B commit B3 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: BIND_B "Exact edits" commit B3 (edits 6–9), "Gate" B3 (with the R4 7b.3 addition), "Falsifier" B3.
+  - ADVANCES: `BUILT OUT`: `pardon` (with B32.26).
+  - WHERE: `engine/season/data/verbs.py` (`RESTRAINED_CLASS`); `engine/season/rosters.yaml` (`referent_classes`); `engine/season/queries/world_q.py` (NEW `restrained_on_seats`; `questions_for`); `engine/season/verb_table.yaml` (`pardon`).
+  - FALSIFIER and CONTROL: "B3: widen `restrained_on_seats` to every person: refusals return. Stamp `Restrained` for a restraint whose object is another bench's seat: refusals return". Control: `interrogate`'s `Detainee` unchanged.
+  - GATE: `python -m pytest engine/season/tests/test_vb_b_sittings.py -q -k "test_b3_"` → the two tests pass; "`pardon` formed → 0 persons and `pardon.refused` → 0 while no restraint is live" (`aperture 2 0`, `2 1`), quoted.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.26 — `pardon` is drawn · BIND_B commit B4 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: BIND_B "Exact edits" commit B4 (edits 10–12), "Gate" B4, "Falsifier" B4, Standing line (A-6, A-7, A-8, A-30); the orchestrator's relay of A10's `contest_owed` (`valoria_master_workplan_v12_part10_cont2.md`, B07's UNDECIDED (1): "the owning authors' items … each delete their verb from `contest_owed`"); rulings A-37, A-81.
+  - ADVANCES: `BUILT OUT`: `pardon`.
+  - WHERE: `engine/season/verb_table.yaml` (`pardon`); `engine/season/loop/effects_governance.py` (`_eff_pardon`); `engine/season/seam/wrappers/sigma.py` (`contest_input`); `engine/season/rosters.yaml` (`contest_owed`: `pardon` removed); `engine/season/loop/witness.py` (the `pardon.denied` deposit, if WITNESS needs a reach row for the new kind; SITE).
+  - FALSIFIER and CONTROL: "B4: pin the roll: one band only." Control: the roll pinned to Success reproduces B32.25's frees.
+  - GATE: `python -m pytest engine/season/tests/test_vb_b_sittings.py -q` → pass; the 40-seed band table quoted (an `opus` read, BIND_B tier line).
+  - COST and TIER: small build (one band-keyed row, one effect branch); `sonnet`, `high`; one `opus` read of the band table.
+
+### B32.27 — the list kept by warrant: roster, tables, loader, `audit_at_exit` · VEN_C edits 1–3 · BUILD · HASH MOVER(encoding)
+  - SOURCE: VEN_C "The resolution, decided" §1, §4, "Exact edits, by owner" 1, 2, 3, "Gate" (Control); SYN_A §2 rows `tables.selection`, `tables.eligible_from`, `tables.cooling_off`, `binds_bases`; SYN_A §3 refusal row `audit_at_exit`; rulings A-13, A-24.
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/rosters.yaml` (`binds_bases`, `tables`); `engine/season/data/rosters.py` (the tables' loader; `_load_offices`); `engine/season/state/carriers.py` (`Office.audit_at_exit`); `engine/season/boot/realm.py` (the Office mint); NEW `engine/season/tests/test_inst_ven_c.py`; `unified/U1_GLOSSARY.md` (*list*).
+  - FALSIFIER and CONTROL: an `Office` field for a table; `lot` in `conferral_bases`. Control: act and Event tallies (`corpus_run --seasons 2` [v12: two seasons a case, D-17; the case's own span, to `MAX_SEASONS`, is B99's] seed 0, `headless --case NPC-088 --seasons 2 --seed 0`) equal B32.26's (an encoding mover's control is tallies-equal, D-04).
+  - GATE: `python -m pytest engine/season/tests/test_inst_ven_c.py engine/season/tests/test_inst_syn_a_kit.py -q` → pass; the seed-0 hash (`HASH READING`) moved, tallies equal (E-2).
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.28 — `may_seat`, with `may_sit` its first conjunct; `selection_of` · VEN_C edit 4; PES_FA_B decision 1 · BUILD · HASH EQUAL
+  - SOURCE: VEN_C "The resolution, decided" §2, §4 (cooling-off), "Exact edits" 4; PES_FA_B "The resolution, decided" row 1 ("If VENICE-C's `may_seat(w, off, person)` lands first, this is its first conjunct and no second predicate is written"), "Lands it: … the `may_seat` conjunct form in B32"; U3 §4.1 row 73. One item: U3 lands VEN_C "with `16_PESSIMIST_FA_B`'s `may_seat` edit" (§5.5).
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/state/gate.py` (NEW `may_seat`, NEW `selection_of`; `may_sit`'s callers); `engine/season/loop/predicates.py` (the callers named in step 2).
+  - FALSIFIER and CONTROL: a cohort seated through `may_seat`; the cooling-off read from `since`. Control: tables empty, every caller's answer equals B32.27's (hash equal).
+  - GATE: `python -m pytest engine/season/tests/test_inst_ven_c.py engine/season/tests/test_fa_eligibility.py -q` → pass; seed 0 hash equal to B32.27's after-reading.
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B32.29 — the warrant clause and the eligibility ask · VEN_C edit 5 · BUILD · HASH EQUAL
+  - SOURCE: VEN_C "The resolution, decided" §1, "Exact edits" 5; SYN_A §1 row `warrant` (B32.02); rulings A-24.
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/loop/predicates.py` (`_req_oblige`, `_req_confer`).
+  - FALSIFIER and CONTROL: an `oblige` to a `members_by_warrant` seat with no warrant admitted. Control: `members_by_admission` seats unchanged; hash equal (no row uses the value).
+  - GATE: `python -m pytest engine/season/tests/test_inst_ven_c.py -q` → pass.
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B32.30 — the lot · VEN_C edit 6 · BUILD · HASH EQUAL
+  - SOURCE: VEN_C "The resolution, decided" §3, "Exact edits" 6, "Gate" (the spine fixture; the capture reading; entrenchment), "Falsifier"; Implementation block (draw key, Failure writes); rulings A-30, A-81, A-80.
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/loop/effects_governance.py` (`_eff_confer`); `engine/season/verb_table.yaml` (`confer.emits`); `engine/season/tests/test_inst_ven_c.py`.
+  - FALSIFIER and CONTROL: "the lot ignoring `may_seat` seats a stranger"; "the lot reading the act's `to`"; "the lot keyed on the tick alone". Control: no shipped seat is `lot`; hash equal to B32.29's.
+  - GATE: `python -m pytest engine/season/tests/test_inst_ven_c.py -q` → pass; the per-seed council holders, `lot.seen` and `lot.empty` counts quoted (an `opus` read of the spine gate's output, VEN_C tier line); the capture reading and the entrenchment counts ("petitions, `tell`s and `evade / defy` aimed at the keeper's seat, by season") printed from the same fixture, reported not asserted.
+  - COST and TIER: small build; `sonnet`, `high`; `opus` reads the spine output.
+
+### B32.31 — the audit at exit, read when asked · VEN_C edit 7; SYN_A §4 `audits_due` · BUILD · HASH EQUAL
+  - SOURCE: VEN_C §4 ("`audit_at_exit` …"), "Exact edits" 7; SYN_A §4 row `audits_due` ("X-12: for each closed `hold` on a row carrying `audit_at_exit` whose `tenure.closed` claim `p` holds and over whose seat `p` may open …, the departed holder (`Party`) and the arrangement"); C3-C7.
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/queries/world_q.py` (NEW `audits_due`; `questions_for`).
+  - FALSIFIER and CONTROL: an audit stamped on a person with no `tenure.closed` claim; a stamp written at MATTER. Control: no row keyed `audit_at_exit`; hash equal to B32.30's.
+  - GATE: `python -m pytest engine/season/tests/test_inst_ven_c.py -q` → pass; VEN_C's control "content hash equal to the pre-item hash at build and at four seasons" read at two (A-114).
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B32.32 — the convening condition is read before a sitting fires · REST_2 W5 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: REST_2 "W5 — the convening condition is read, or its key goes" (Problem, Resolution); "What it changes" W5; "Lands in batch: … W5 in B32"; U3 §4.1 row 85.
+  - ADVANCES: none of the nine.
+  - WHERE: `engine/season/loop/effects_governance.py` (`_eff_convene`, the `convening_attached` write); `engine/season/loop/calendar.py` (the due-Date fire); NEW `engine/season/tests/test_convening_condition.py` `[ASSUMPTION: file and test names; E-3]`.
+  - FALSIFIER and CONTROL: a Date below its condition that fires; "Nothing reads the key" (`grep -n convening_attached engine/season` finds a reader after the edit). Control: a row with no `quorum` fires as today.
+  - GATE: `python -m pytest engine/season/tests/test_convening_condition.py -q` → the two tests pass; `aperture 2 0`: `date.fired` count before (`reading @<B32.31 sha>`) and after, quoted (the source measured the write 17 times in a three-season run at its tree).
+  - COST and TIER: edit; `sonnet`, `high`.
+
+### B32.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+  - SOURCE: `V12_STRUCTURE_part4.md` E-1, E-2; `V12_STRUCTURE_part2.md` §5.9, §5.12; CLAUDE.md §7.
+  - ADVANCES: the batch's REQUIREMENT line (R-04.a: `determine`, `convene`; `BUILT OUT`: `determine`, `pardon`).
+  - WHERE: `engine/season/tests/_realm_goldens.py`; `engine/season/requirements.yaml` (`reading:` only).
+  - FALSIFIER and CONTROL: a pin moved that no item declared; a behaviour tally moved where an item said EQUAL (B32.01 to B32.04, B32.06, B32.07, B32.09, B32.10, B32.11, B32.15, B32.28 to B32.31). Control: B32.31's seed-0 hash equal to B32.30's.
+  - GATE: the BATCH GATE, read once.
+  - COST and TIER: reading; `sonnet`, `high` runs; the close's terminal critique `opus`.

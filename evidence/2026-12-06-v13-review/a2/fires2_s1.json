@@ -1,0 +1,221 @@
+{
+ "events": 20680,
+ "refusals": {
+  "transfer.refused": {
+   "()": 35
+  },
+  "forge.refused": {
+   "()": 5
+  },
+  "exchange.refused": {
+   "()": 37
+  },
+  "tend.refused": {
+   "()": 16
+  },
+  "tell.refused": {
+   "()": 50
+  },
+  "inquiry.refused": {
+   "()": 10
+  },
+  "argument.refused": {
+   "()": 213
+  },
+  "plot.refused": {
+   "()": 17,
+   "(('pool', 9.0), ('ob', 5.6000000000000005), ('net', 4.2875094370541005), ('margin', -1.3124905629459), ('terms', (('even', 2.400000000000000": 1,
+   "(('pool', 9.0), ('ob', 5.2), ('net', 4.053673375954216), ('margin', -1.1463266240457841), ('terms', (('even', 2.4000000000000004), ('difficu": 1,
+   "(('pool', 8.0), ('ob', 5.6000000000000005), ('net', -0.34964950686962837), ('margin', -5.949649506869629), ('terms', (('even', 2.40000000000": 1,
+   "(('pool', 8.0), ('ob', 6.0), ('net', 3.6445696892160417), ('margin', -2.3554303107839583), ('terms', (('even', 2.4000000000000004), ('diffic": 1,
+   "(('pool', 8.0), ('ob', 5.2), ('net', 0.027035226772190946), ('margin', -5.172964773227809), ('terms', (('even', 2.4000000000000004), ('diffi": 1
+  },
+  "determine.refused": {
+   "()": 2
+  },
+  "issue.refused": {
+   "()": 14
+  },
+  "train.refused": {
+   "()": 32
+  },
+  "survey.refused": {
+   "()": 3
+  },
+  "migrate.refused": {
+   "()": 2
+  },
+  "commitment.refused": {
+   "()": 11
+  },
+  "raze.refused": {
+   "()": 1
+  },
+  "carry.refused": {
+   "()": 1
+  },
+  "found.refused": {
+   "()": 1
+  },
+  "case.refused": {
+   "()": 1
+  }
+ },
+ "actors": 85,
+ "persons": 86,
+ "top_verb_by_person": {
+  "covenant": 8,
+  "argue": 4,
+  "forge": 2,
+  "create_record": 11,
+  "reconstruct": 1,
+  "conspire": 10,
+  "oblige": 41,
+  "train": 1,
+  "transfer": 3,
+  "exchange": 2,
+  "petition": 1,
+  "conceal": 1
+ },
+ "mean_entropy": 1.0101341147103657,
+ "depth_hist": {
+  "0": 1493,
+  "1": 12874,
+  "2": 3337,
+  "3": 1974,
+  "4": 403,
+  "5": 511,
+  "6": 81,
+  "7": 7
+ },
+ "longest_chain": [
+  [
+   "petition.filed",
+   "None",
+   "None"
+  ],
+  [
+   "transfer.refused",
+   "None",
+   "None"
+  ],
+  [
+   "news.told",
+   "None",
+   "None"
+  ],
+  [
+   "record.created",
+   "None",
+   "None"
+  ],
+  [
+   "tend.failed",
+   "None",
+   "None"
+  ],
+  [
+   "record.created",
+   "None",
+   "None"
+  ],
+  [
+   "train.refused",
+   "None",
+   "None"
+  ],
+  [
+   "claim.deposited",
+   "None",
+   "None"
+  ]
+ ],
+ "stance_rows": 85,
+ "stance_kinds": {},
+ "claims_by_source": {
+  "firsthand": 15049,
+  "told_by": 9108,
+  "inferred": 478
+ },
+ "chain_len": {
+  "0": 9088,
+  "1": 20
+ },
+ "tells": [
+  [
+   "p_npc_037",
+   "lie",
+   "{'subject': 'p_npc_020', 'to': 'p_npc_004', 'in_confidence': False, 'said': Said(subject='p_npc_020'"
+  ],
+  [
+   "p_npc_083",
+   "lie",
+   "{'subject': 'p_npc_020', 'to': 'cohort_guard_off_duchess_hafenmark', 'in_confidence': False, 'said':"
+  ],
+  [
+   "p_npc_090",
+   "lie",
+   "{'subject': 'p_npc_089', 'to': 'p_npc_011', 'in_confidence': False, 'said': Said(subject='p_npc_089'"
+  ],
+  [
+   "p_npc_031",
+   "lie",
+   "{'subject': 'p_npc_020', 'to': 'cohort_guard_off_duchess_hafenmark', 'in_confidence': False, 'said':"
+  ],
+  [
+   "p_npc_031",
+   "lie",
+   "{'subject': 'p_npc_020', 'to': 'p_npc_005', 'in_confidence': False, 'said': Said(subject='p_npc_020'"
+  ],
+  [
+   "p_npc_009",
+   "lie",
+   "{'subject': 'p_npc_020', 'to': 'cohort_guard_off_duchess_hafenmark', 'in_confidence': False, 'said':"
+  ],
+  [
+   "cohort_guard_off_duchess_hafenmark",
+   "tell",
+   "{'subject': 'b_s_001_court', 'to': 'p_npc_005', 'in_confidence': False, 'said': Said(subject='b_s_00"
+  ],
+  [
+   "p_npc_083",
+   "lie",
+   "{'subject': 'p_npc_020', 'to': 'p_npc_005', 'in_confidence': False, 'said': Said(subject='p_npc_020'"
+  ],
+  [
+   "p_npc_007",
+   "lie",
+   "{'subject': 'p_npc_010', 'to': 'p_npc_010', 'in_confidence': False, 'said': Said(subject='p_npc_010'"
+  ],
+  [
+   "p_npc_037",
+   "lie",
+   "{'subject': 'p_npc_020', 'to': 'p_npc_004', 'in_confidence': False, 'said': Said(subject='p_npc_020'"
+  ],
+  [
+   "p_npc_089",
+   "lie",
+   "{'subject': 'p_npc_011', 'to': 'p_npc_011', 'in_confidence': False, 'said': Said(subject='p_npc_011'"
+  ],
+  [
+   "p_npc_089",
+   "lie",
+   "{'subject': 'p_npc_011', 'to': 'p_npc_090', 'in_confidence': False, 'said': Said(subject='p_npc_011'"
+  ]
+ ],
+ "finding_kinds": {
+  "finding.none": 41,
+  "conclusion.reached": 41,
+  "finding.made": 17
+ },
+ "finding_degree": {
+  "('finding.none', 'Failure')": 41,
+  "('conclusion.reached', 'Success')": 19,
+  "('conclusion.reached', 'Partial')": 15,
+  "('conclusion.reached', 'Overwhelming')": 7,
+  "('finding.made', None)": 6,
+  "('finding.made', 'Partial')": 6,
+  "('finding.made', 'Overwhelming')": 3,
+  "('finding.made', 'Success')": 2
+ }
+}

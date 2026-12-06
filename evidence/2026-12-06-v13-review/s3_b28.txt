@@ -1,0 +1,293 @@
+
+### B28.01 — how an ask for an audience reaches its host as a `commit` referent · `IS-B2-CORE-05` (BLOCKED (DESIGN)); 28B "INCOMPLETE" item 2 · DESIGN-FIRST · HASH EQUAL
+  - SOURCE: `IS-B2` part 2 "Item: IS-B2-CORE-05" ("BLOCKED (DESIGN): 28B, how an ask for audience reaches the host as a `commit` referent. Owner: B28's design pass (`opus`, with `ners`). Dormant form: appointments unbuilt"); 28B "INCOMPLETE, with what is missing", second bullet; `V12_STRUCTURE.md` D-18 (a design item precedes its build; placed at the batch's open); rulings A-64 (2); closes `IS-B2-CORE-05`'s DESIGN part.
+  - ADVANCES: none of the nine; A-64 (2) ("for appointments to be made").
+  - WHERE: NEW `proposals/2026-11-12-subsystem-audit-suite/proposals/28_CORE_scene_access_B_ask_reaches_host.md`; no code.
+  - FALSIFIER and CONTROL: the design states the edit without the planted reading of (1), or states a reach term whose control would move the hash at `appointments: off`. Control: the tree is unchanged (no code).
+  - GATE: the file exists and states (1) to (5), each with its falsifier; `git diff --stat <batch-start-sha>..HEAD -- engine` → empty for this commit (no code).
+  - COST and TIER: design; `opus`, `high`, with a `ners` critic (`IS-B2-CORE-05`).
+
+### B28.02 — a document reaches its addressee: the `give` occasion, a drawn hand-over, service · S1-B §1 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-B "The resolution, decided" §1 and the Reconciled lines (U5c C-07; W3-4a: C3-L10, A-21); "Exact edits, by owner" 1 (`delivery_sourced`, `unwelcome` 19, `record.given.protested`), 2 (`unwelcome_step`), 3 (`give`), 4 (`served`), 6 (`_eff_give`), 7, 8; "Gate" bullets 1 (its `give` arm) and 2; "Falsifier"; rulings A-21, A-30, A-63, A-81, A-6 to A-8; closes the `give` third of S1-B's evidence ("`give` 19 attempted, 1 e
+  - ADVANCES: `BUILT OUT` for `comply` and `evade / defy` through the paper that reaches their addressee (read at B28.03); R-04 contributor (writs, challenges and covenants are delivered).
+  - WHERE: `engine/season/rosters.yaml` (`delivery_sourced`; `obstacle_terms`: `unwelcome`); `engine/season/data/verbs.py` (the `delivery_sourced` loader); `engine/season/data/fixtures.py` (`unwelcome_step`); `engine/season/verb_table.yaml` (`give`); `engine/season/queries/world_q.py` (`served`); `engine/season/loop/effects_information.py` (`_eff_give`); `engine/season/seam/wrappers/sigma.py` (`contest_input`); `engine/season/de
+  - STOPS IF (J-10): ED-SC-0055 (B45.04) answered (A) before B28 opens → do not flip the row; drop this item's draw steps and keep its non-draw edits (the occasion, `served`, the mark at factor 1, the stakes and answer window, `covenant_in_force` at `degree_weight` 1.0). Ship otherwise on J-10's plan assumption (the row rolls); the named revert is the brute row.
+  - FALSIFIER and CONTROL: "A taking band at which the hold does not move, or a Failure that writes and deposits nothing"; "A band distribution that does not move when … `unwelcome` moves". Control: "all new fixtures 0 and `delivery_sourced: []` reproduce S1-A's hash except for the draws the rows now take; that difference is the declared mover" (S1-B).
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_b_documents.py -q` → the three pass; `python -m engine.season.harness.aperture 2 0` and `2 1` → "`record.given` > 0 and its addressee-matching share reported" (S1-B "Gate" bullet 2), quoted with the base reading (`reading @<sha>`); the realm hash (`HASH READING`) at seed 0 after one season → moved (declared), quoted.
+  - COST and TIER: small build; `sonnet`, `high`; the contested row `opus` (S1-B "Tier").
+
+### B28.03 — an order is obeyed, botched, evaded or defied by a draw · S1-B §2 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-B §2 and the Reconciled lines (U5c C-25; W3-4a: C3-C7, `issuing_seat` exists, OBS members); "Exact edits" 1 (`defiance_modes`, `choice_sourced`, `violated` 14, `purview` 21, the new kinds), 2 (`violated_step`), 3 (`comply`, `evade / defy`), 5, 6 (`_eff_comply`, `_eff_evade_defy`), 7; "Gate" bullet 1 (its `comply` arm); "Falsifier"; rulings A-21, A-30, A-81; closes S1-B's evidence for `comply` (33/0/33) and `evade 
+  - ADVANCES: `BUILT OUT`: `comply`, `evade / defy` (IS-A §12.2's B28 row).
+  - WHERE: `engine/season/rosters.yaml` (`defiance_modes`; `choice_sourced` `"evade / defy": [mode]`; `obstacle_terms`: `violated`, `purview`; the `deed:` cells of `compliance.failed` at half of `compliance.withheld`'s); `engine/season/data/fixtures.py` (`violated_step`); `engine/season/verb_table.yaml` (`comply`, `evade / defy`); `engine/season/state/carriers.py` (`OBEYED_WRIT`); `engine/season/state/gate.py` (`purview_reaches`
+  - STOPS IF (J-10): ED-SC-0055 (B45.04) answered (A) before B28 opens → do not flip the row; drop this item's draw steps and keep its non-draw edits (the occasion, `served`, the mark at factor 1, the stakes and answer window, `covenant_in_force` at `degree_weight` 1.0). Ship otherwise on J-10's plan assumption (the row rolls); the named revert is the brute row.
+  - FALSIFIER and CONTROL: the four tests' negations (S1-B "Falsifier"). Control: `violated_step` 0 and the row flat reproduce B28.02's seed-0 hash `[ASSUMPTION: a flat-row arm by reverting step 6 in the test — basis: S1-B's control sentence]`.
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_b_documents.py -q` → pass; `python -m engine.season.harness.aperture 2 0` → `compliance.given` and `compliance.withheld` emitted (each above 0, quoted with the base reading); seed-0 hash (`HASH READING`) after one season → moved, quoted.
+  - COST and TIER: small build; `sonnet`, `high`; `_eff_comply` and the contested rows `opus` (S1-B "Tier").
+
+### B28.04 — a petition is carried to a named room by a draw · S1-D §1 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-D "The resolution, decided" §1; the Folded line (A-64), items (2) and (4); the Standing line ("A-81: … `carry`'s Failure appends a stage to the petition"); "Exact edits, by owner" 1 (`admits_petition`), 2 (the `carry` skill cell, `backlog` 23), 3 (`backlog_step`), 4 (`carry` shape (b)), 5 (`petition_venue`), 6 (`_eff_carry`); "Gate" bullet 3 (its `carry` half); "Falsifier"; the Reconciled line (`carry`'s draw supe
+  - ADVANCES: R-04 contributor (a petition reaches a named room; the `petition.carried` item names an arrangement).
+  - WHERE: `engine/season/arrangements.yaml` (`admits_petition` on court rows); `engine/season/data/arrangements.py` (the loader); `engine/season/queries/world_q.py` (`petition_venue`); `engine/season/verb_table.yaml` (`carry`); `engine/season/rosters.yaml` (`obstacle_terms`: `backlog`); `engine/season/data/fixtures.py` (`backlog_step`); `engine/season/loop/effects_information.py` (`_eff_carry`); `engine/season/hole_register.yam
+  - FALSIFIER and CONTROL: "a docket item with `None` arrangement"; a `carry` "whose band distribution does not move when its named term moves" (`backlog`). Control: "all new fixtures at control reproduce the S1-C hash except for the draws the rows now take" (S1-D; read here as B28.03's seed-0 hash with the row's draw the only difference).
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_d_grievance.py -q` → the three pass; `python -m engine.season.harness.aperture 2 0` → "every `petition.carried` item names an arrangement; `carry.refused` with reason `declined by the room` appears" (S1-D "Gate" bullet 3), quoted.
+  - COST and TIER: small build; `sonnet`, `high`; the drawn row `opus` (S1-D "Tier").
+
+### B28.05 — forgiveness is a drawn mark the grievance reader honours · S1-D §2 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-D §2; the W3-4a Reconciled line (the pool word `resolve` withdrawn; the mark's row shape verified at `state/carriers.py`, `queries/person_q.py`); "Exact edits" 2 (`grievance` 16, `scar` 17, `graded_tasks`, `own_stance_declines`' note, the `deed:stance.moved` cell), 3 (`grievance_step`, `forgive_factor_by_band`), 4 (`forgive` shape (a)), 5 (`forgiven_since`, `attributed_deeds`' factor, the `reception` caller), 6 (`
+  - ADVANCES: `BUILT OUT`: `forgive` (IS-A §12.2's B28 row).
+  - WHERE: `engine/season/rosters.yaml` (`own_stance_declines`, `obstacle_terms`, `graded_tasks`, the `deed:stance.moved` cells); `engine/season/data/fixtures.py` (`grievance_step`, `forgive_factor_by_band`); `engine/season/verb_table.yaml` (`forgive`); `engine/season/queries/person_q.py` (`forgiven_since`, `attributed_deeds`, `deeds_judged`); `engine/season/queries/world_q.py` (`reception`, the caller); `engine/season/loop/effe
+  - STOPS IF (J-10): ED-SC-0055 (B45.04) answered (A) before B28 opens → do not flip the row; drop this item's draw steps and keep its non-draw edits (the occasion, `served`, the mark at factor 1, the stakes and answer window, `covenant_in_force` at `degree_weight` 1.0). Ship otherwise on J-10's plan assumption (the row rolls); the named revert is the brute row.
+  - FALSIFIER and CONTROL: "A forgiveness at an ending band after which `holds_dispute` is still True (the mark is not read)". Control: `grievance_step` 0; `stance_toward` and `held_against` over a person with no mark equal before and after (rows of length ≥ 3 unchanged).
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_d_grievance.py -q` → pass; `python -m engine.season.harness.aperture 2 0` → `forgive` attempted above 0 (the base reads 0, `reading @<sha>`), quoted.
+  - COST and TIER: small build; `sonnet`, `high`; the drawn row `opus` (S1-D "Tier").
+
+### B28.06 — a challenge is drawn, names its stakes, and is answered or reads as declined · S1-D §3 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-D §3; the U5c Reconciled line (C-22, C-27); the W3-4a line (C3-C7, C3-C10, C3-L10, `force`); "Exact edits" 2 (`challenge: argue`, the `force` key, `choice_sourced` `challenge: [stakes]`, the `deed:` cells of `challenge.declined`, `challenge.refused`), 3 (`challenge_answer_ticks`), 4 (`challenge` shape (b)), 6 (`_eff_challenge`); "Gate" bullet 2 (its declined arm); "Falsifier"; rulings A-25, A-30, A-81, D-48; close
+  - ADVANCES: R-04 contributor (the duel chain: a challenge resolves if refused).
+  - WHERE: `engine/season/rosters.yaml` (`choice_sourced`: `challenge: [stakes]`; `record_kinds.challenge`: `force`; `held_document_declines` (the second-challenge decline); `contest_owed` (`challenge` deleted); the `deed:` cells); `engine/season/data/fixtures.py` (`challenge_answer_ticks`); `engine/season/verb_table.yaml` (`challenge`); `engine/season/loop/effects_information.py` (`_eff_challenge`); `engine/season/loop/witness.
+  - STOPS IF (J-10): ED-SC-0055 (B45.04) answered (A) before B28 opens → do not flip the row; drop this item's draw steps and keep its non-draw edits (the occasion, `served`, the mark at factor 1, the stakes and answer window, `covenant_in_force` at `degree_weight` 1.0). Ship otherwise on J-10's plan assumption (the row rolls); the named revert is the brute row.
+  - FALSIFIER and CONTROL: "a challenge that is never served and never declines (the dead end remains)". Control: B28.05's seed-0 hash with the row's draw the only difference.
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_d_grievance.py -q` → pass; seed-0 hash (`HASH READING`) after one season → moved, quoted.
+  - COST and TIER: small build; `sonnet`, `high`; the drawn row `opus` (S1-D "Tier").
+
+### B28.07 — an accepted challenge is spent by the fight it licensed · S1-D edit 6a · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-D "Exact edits" 6a (W3-4a, C3-A4 (a); lane A's residue, `unified/OWED_TO_UNIFICATION.md` §E: "an accepted challenge is never used up"); "Gate" bullet 2's accepted arm.
+  - ADVANCES: R-04 contributor (the duel chain ends).
+  - WHERE: `engine/season/loop/effects_combat.py` (`_eff_kill`: the spent stage); `engine/season/queries/world_q.py` (`challenges_heard`: the spent filter); `engine/season/tests/test_vm_s1_d_grievance.py`.
+  - FALSIFIER and CONTROL: a second `accept` formed on a fought challenge. Control: the edit reverted forms one (the test's own arm).
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_d_grievance.py -q -k "spent or second_accept"` → pass.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.08 — a commitment is drawn and its band is its strength · S1-D §4 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-D §4; the Folded line (A-64) items (3) and (4) ("For `commit`, a Failure on a Proposition whose `value` names another person deposits `commitment.refused` to that person where present … that deposit is this lane's row to write"); "Exact edits" 2 (`cross_pressure` 15, `graded_tasks`), 3 (`cross_pressure_step`, `degree_weight`), 4 (`commit` shape (a)), 6 (`_eff_commit`); "Gate" bullet 3 (its `commit` half); rulings 
+  - ADVANCES: R-04 contributor; the strength `covenant_in_force` (B28.09) and `argue`'s `commitment` term (B28.10) read.
+  - WHERE: `engine/season/rosters.yaml` (`obstacle_terms`: `cross_pressure`; `graded_tasks`: `commit`); `engine/season/data/fixtures.py` (`cross_pressure_step`, `degree_weight`); `engine/season/verb_table.yaml` (`commit`); `engine/season/loop/effects_information.py` (`_eff_commit`); `engine/season/loop/witness.py` (the refused deposit to the named person); `engine/season/queries/faction_q.py` (the membership readers read `degree
+  - STOPS IF (J-10): ED-SC-0055 (B45.04) answered (A) before B28 opens → do not flip the row; drop this item's draw steps and keep its non-draw edits (the occasion, `served`, the mark at factor 1, the stakes and answer window, `covenant_in_force` at `degree_weight` 1.0). Ship otherwise on J-10's plan assumption (the row rolls); the named revert is the brute row.
+  - FALSIFIER and CONTROL: a `commit` "whose band distribution does not move when its named term moves" (`violated`). Control: B28.07's seed-0 hash with the row's draw the only difference.
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_d_grievance.py -q` → pass; `python -m engine.season.harness.aperture 2 0` → "`commitment.refused` > 0 and commit Tenures carry ≥ 2 degrees" (S1-D "Gate" bullet 3), quoted.
+  - COST and TIER: small build; `sonnet`, `high`; the drawn row `opus` (S1-D "Tier").
+
+### B28.09 — a covenant is in force while both keep their word; a breach is judged · S1-B §3 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-B §3 and the U5c Reconciled line (4) ("Covenant acceptance is the counterparty's own `commit`"); the W3-4a line (`standing` → `force`); "Exact edits" 1 (the `dispensation` `force` key, `divergence` 18), 2 (`divergence_step`), 3 (`covenant` Degree-keyed, `contests: "a task"`), 4 (`covenant_in_force`), 6 (`_eff_covenant` writes `force`); "Gate" bullet 3; rulings A-21, A-30, A-81; closes "The covenant's in-force read
+  - ADVANCES: `BUILT OUT`: `covenant` (IS-A §12.2's B28 row).
+  - WHERE: `engine/season/rosters.yaml` (`record_kinds.dispensation`: `force` if absent; `obstacle_terms`: `divergence`; `contest_owed` (`covenant` deleted); the `deed:commitment.ended` cells on a covenant's terms); `engine/season/data/fixtures.py` (`divergence_step`); `engine/season/verb_table.yaml` (`covenant`); `engine/season/queries/world_q.py` (`covenant_in_force`); `engine/season/loop/effects_information.py` (`_eff_covenan
+  - STOPS IF (J-10): ED-SC-0055 (B45.04) answered (A) before B28 opens → do not flip the row; drop this item's draw steps and keep its non-draw edits (the occasion, `served`, the mark at factor 1, the stakes and answer window, `covenant_in_force` at `degree_weight` 1.0). Ship otherwise on J-10's plan assumption (the row rolls); the named revert is the brute row.
+  - FALSIFIER and CONTROL: `covenant_in_force` > 0 with one party uncommitted; a release that deposits no deed claim. Control: B28.08's seed-0 hash with the row's draw the only difference.
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_b_documents.py -q` → pass; `python -m engine.season.harness.aperture 2 0` → `covenant` executed above its base reading (0 of 3 attempted at `b07fc1c`, one season, `IS-B2-SC-05`), quoted.
+  - COST and TIER: small build; `sonnet`, `high`; the contested row `opus`.
+
+### B28.10 — a hearer's contrary commitment stands against an argument · S1-C §1 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-C §1; the Reconciled lines (U5c C-15: "`argue`'s Partial write is withdrawn"; W3-4a: `evidence` is the `proofs` leverage source, C-01, A-25); "Exact edits" 1 (`commitment` 12), 2 (`commitment_ob`), 5 (the `commitment` operand); "Gate" bullet 1 (a), bullet 2's `argue` half; rulings A-25, A-79, A-81; closes "`argue`: … a hearer's commitments do not enter the roll".
+  - ADVANCES: R-04 contributor (persuasion's bands mean different things).
+  - WHERE: `engine/season/queries/person_q.py` (`bearing`); `engine/season/data/fixtures.py` (`commitment_ob`); `engine/season/seam/wrappers/sigma.py` (`proceeding_input`); `engine/season/hole_register.yaml` (one NUMBER row); NEW `engine/season/tests/test_vm_s1_c_persuasion.py` ("one function per two-arm fold").
+  - FALSIFIER and CONTROL: "a Partial `argue` that writes (C-15)"; an `argue` "whose band distribution does not move when its named term moves". Control: "every new fixture 0 reproduces the post-SC-OB hash" (S1-C), read as B28.09's seed-0 hash at `commitment_ob` 0.
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_c_persuasion.py -q` → pass; seed-0 hash (`HASH READING`) after one season at `commitment_ob` 1.0 → moved (declared) and at 0 → equal to B28.09's, both quoted.
+  - COST and TIER: small build; `sonnet`, `high`; the two-arm band table read `opus` (S1-C "Tier").
+
+### B28.11 — a lie's bands differ: confidence by band, a caught liar exposed · S1-C §2, with U4c's corpus edit · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-C §2; the Reconciled lines (U5c C-26; W3-4a; U4c: "the gate reads the per-band `emits` difference (`VerbRow.emits_at(degree)`) …, and the edit is a second key set beside `bands_that_differ`, over `emits_at`, in the same function's module, reported in the corpus line"); "Exact edits" 1 (`deed:` cells for `deceit.exposed`), 2 (`lie_confidence_by_band`), 3 (`lie`'s Failure emits), 6 (the told deposit); "Gate" bullets
+  - ADVANCES: R-04 contributor; the corpus line (`lie`'s bands differ).
+  - WHERE: `engine/season/rosters.yaml` (the `deed:deceit.exposed` cells); `engine/season/data/fixtures.py` (`lie_confidence_by_band`); `engine/season/verb_table.yaml` (`lie`: Failure `emits:`); `engine/season/loop/witness.py` (the told deposit's confidence by band); `engine/season/harness/corpus_run.py` (the `emits_at` key set and its corpus line); `engine/season/hole_register.yaml` (one NUMBER row); `engine/season/tests/test_v
+  - FALSIFIER and CONTROL: "A `lie` Failure with no `deceit.exposed` in the hearer's ledger"; "a `lie` term that reads the hearer's ledger at RESOLVE". Control: B28.10's seed-0 hash with the told confidence and the Failure deposit the only differences (declared).
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_c_persuasion.py -q` → pass; `python -m engine.season.harness.corpus_run --seasons 2` [v12: two seasons a case, D-17; the case's own span, to `MAX_SEASONS`, is B99's] at seed 0 → `lie`'s bands differ on the `emits_at` key set (S1-C "Gate" bullet 2), quoted.
+  - COST and TIER: small build; `sonnet`, `high`; the told-deposit confidence `opus` (S1-C "Tier").
+
+### B28.12 — a cover is drawn and has a quality · S1-C §3 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: S1-C §3; the Reconciled lines (U5c: "`conceal`'s `notoriety` term is the roster member `watch`"; "`a cover` is not a prize"; W3-4a: shape (a), C3-L10); "Exact edits" 1 (`conceal`'s skill, the `cover` key `quality`, `graded_tasks`), 2 (`cover_quality_by_band`), 3 (`conceal` shape (a), `difficulty: routine`), 6 (`_eff_conceal`); "Gate" bullets 1 (c) and 3; OBS §2 row 4 (`subject`: "`Record.forgery_quality`; a cover's `
+  - ADVANCES: R-04 contributor; FI's inquiries read a cover's quality (named consumer).
+  - WHERE: `engine/season/rosters.yaml` (`record_kinds.cover`: `quality`; `graded_tasks`: `conceal`; `obstacle_terms`: `subject`); `engine/season/data/fixtures.py` (`cover_quality_by_band`); `engine/season/verb_table.yaml` (`conceal`); `engine/season/loop/effects_information.py` (`_eff_conceal`); `engine/season/seam/wrappers/sigma.py` (the host builder's `subject` read, the `forgery` step retired into it); `engine/season/hole_re
+  - FALSIFIER and CONTROL: "a cover whose quality is the same for every band"; a forged Record's obstacle that changes when the `forgery` step moves into member 4. Control: the forgery arm's `terms` sum equal before and after step 3.
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_c_persuasion.py -q` → pass; `python -m engine.season.harness.aperture 2 0` → "`conceal` formed and attempted counts reported; its formation set (a referent he holds that names him) is the reading, not a score term (C3-L10)" (S1-C "Gate" bullet 3), quoted.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.13 — the negotiation is opened by `covenant` · `IS-B2-SC-05` · BUILD · HASH MOVER(behaviour), at `sitting_exchanges` above 0 only
+  - SOURCE: `IS-B2` "Item: IS-B2-SC-05" (decided by the ladder, step 4; reversible); closes the DESIGN half of `05_SC_negotiation_scene.md` edit 6; the intake §3's B24a row ("CR-63 (less `IS-B2-SC-05`'s opening verb)"); rulings A-21, A-28.
+  - ADVANCES: SC standalone ("the negotiation is reachable by a computed act"; `IS-B2-SC-01` step 9, read at this batch's close).
+  - WHERE: `engine/season/rosters.yaml` (the prize row); `engine/season/verb_table.yaml` (`covenant`); `engine/season/seam/wrappers/sigma.py` (`proceeding_input`); `engine/season/loop/effects_information.py` (the negotiation file's edit 5: the kind `disposes:` names); `engine/season/tests/test_sc_hearing_negotiation.py`; `engine/season/arrangements.yaml` (`negotiation.admits`); `engine/season/decision/options.py` (the accepted-o
+  - FALSIFIER and CONTROL: "Falsified if the opener's draw, not the counterparty's own act, makes the agreement." Control: "`sitting_exchanges` 0 leaves `covenant` the single draw SOCIAL1_B defines" (read with the dial set to 0 in a scratch run, B24.37 having set it above 0 before this batch: the seed-0 hash with `sitting_exchanges` 0 equals the seed-0 hash of B28.12's tree also read at `sitting_exchanges` 0, both `reading @<sha
+  - GATE: `python -m pytest engine/season/tests/test_sc_hearing_negotiation.py -q -k test_a_computed_covenant_opens_a_negotiation` → pass; "`aperture 2 0` shows `covenant` executed above its opening reading (0 of 3 attempted at `b07fc1c`, one season)", quoted against B28.09's reading.
+  - COST and TIER: small build; `sonnet`, `high`, with the batch's `opus` read of step (4) (`IS-B2-SC-05`).
+
+### B28.14 — a negotiated exchange of stores · `IS-B2-SC-06` · DESIGN-FIRST, then BUILD (lane D4: SE names the act at B12c.14) · HASH MOVER(behaviour)
+  - SOURCE: `IS-B2` "Item: IS-B2-SC-06" (blocking reason, owner, dormant form, GATE when unblocked, cost "design-first; `opus` with `ners`"); `proposals/05_SC_negotiation_scene.md` "The resolution, decided" item 2 (`offer` "needs: a term set the offerer can meet — an `oblige` term and, when `exchange`'s operands land, stores each side gives") and "The end" ("`exchange`'s store swap, where the offer has one, is a third act with i
+  - ADVANCES: SC standalone (a negotiated exchange of stores, `IS-B2-SC-06`); R-05 (`exchange`) as B12c.14 reads it.
+  - WHERE: the `Offer` record and the `offer` / `accept` moves (`05_SC_negotiation_scene` edit 2's owner, by symbol: SITE, grep `class Offer` at the open); `engine/season/decision/options.py` (`_derive_operand`, the offer-sourced branch); `engine/season/rosters.yaml` (the operand roster line beside `stock_sourced`, if the design keeps that form); the negotiation scene's test file (`05_SC_negotiation_scene`'s, where `test_each_ob
+  - FALSIFIER and CONTROL: an accepted stores term followed by no act of the giver, or by an `exchange` whose actor is not the giver (the engine acting for him); a stores swap in a lap where the giver's stores no longer cover it. Control: an offer with `stores` `None` (every shipped offer at this tree) reproduces B28.13's realm hash.
+  - GATE (copied, `IS-B2-SC-06`): "an accepted offer with a stores term is followed, in the same round's MATTER, by one `exchange.made` whose actor is the giving party, or by `exchange.refused` and a broken agreement" (round → lap, B04.01); `python -m pytest` on the scene's test file → pass.
+  - COST and TIER: design-first then small build; the design `opus` with `ners` (`IS-B2-SC-06`'s cost), the build `sonnet`, `high`.
+
+### B28.15 — scene access in order; its two blocked parts placed · `IS-B2-CORE-05` · POINTER · HASH —
+
+### B28.16 — which rows engage their counterparty, read off the cell · 28A commit 1 · BUILD · HASH EQUAL
+  - SOURCE: 28A "The resolution, decided" §1; "Exact edits" 1 and 2; "Instructions to code it", row 1; the W3-2 Reconciled line (*occupy* → **engaged**; `ENGAGED_CLAUSE`; `VerbRow.engages`); rulings A-63, A-64 (1), A-80; `unified/U1_GLOSSARY.md` *occupy*.
+  - ADVANCES: none of the nine directly; A-63 (a visited person is engaged), A-80 (force is not kept waiting).
+  - WHERE: `engine/season/data/verbs.py` (`VerbRow.engages`, `VerbRow.intrudes`, `ENGAGED_CLAUSE`, `KEPT_WAITING_KINDS`, the loader's keyed-row rule and flat-row exemption); `engine/season/verb_table.yaml` (`argue`, `challenge`, `give`, `lie`, `tell`); NEW `engine/season/tests/test_scene_access_engagement.py`; `unified/U1_GLOSSARY.md` (*engaged*, *intrude*).
+  - FALSIFIER and CONTROL: an engaging set that names a verb rather than reading the cell; "A `capture` refused at `engaged`" (28A "Falsifier"). Control: "the fixture at `off` / `None` (hash EQUAL)" (28A): nothing reads the clause yet, so the seed-0 realm hash after one season equals B28.13's reading.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_engagement.py -q` → the two pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); seed-0 hash (`HASH READING`) → equal to B28.13's.
+  - COST and TIER: small build; `sonnet`, `high` (28A "Lands by").
+
+### B28.17 — the `engagement` setting and the driver's lap-local seat, deferral and receipt sets · 28A commit 2 · BUILD · HASH EQUAL
+  - SOURCE: 28A §2, §3; "Exact edits" 4, 5, 7 (its `engagement` half); coding row 2.
+  - ADVANCES: none of the nine; A-63 (both arms: the lap's seat and the season's debit, "one rule at two grains").
+  - WHERE: `engine/season/data/fixtures.py` (`engagement`); `engine/season/loop/driver.py` (`SeasonDriver._engaged`, `_deferred`, `_received`, `_remaining`); `engine/season/loop/deliberate.py` (`ask_budget`); `engine/season/hole_register.yaml` (one assumption row); `engine/season/tests/test_scene_access_engagement.py`; `unified/U1_GLOSSARY.md`.
+  - FALSIFIER and CONTROL: any hash moved at `engagement: off`. Control: at `engagement: off` the realm hash (`HASH READING`) at seed 0, one season, equals B28.16's reading, asserted in `test_scene_access_engagement.py` (control added by repair lane R2d, CHK_K8 #21).
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_engagement.py -q` → pass.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.18 — a call on an engaged person is refused; a received person's own scene waits · 28A commit 3 · BUILD · HASH EQUAL
+  - SOURCE: 28A §2; "Exact edits" 3 (its `_admits`, `_waiting_earned`, deferral and seating parts) and 4 (the re-queue); coding row 3; "INCOMPLETE" bullet 1 (commit 3's ENCOUNTER half), which `IS-B2-CORE-05` says order now supplies ("both exist after B24 (`Input.room`'s sides and those who decide, settled in `05_SC_playable_hearing_B.md`'s Folded line), and B28 follows B24"); `IS-B2-SC-05` step (5) (UNDECIDED (U-7)).
+  - ADVANCES: A-63; `IS-B2-SC-05` step (5) (the negotiation's counterparty is engaged).
+  - WHERE: `engine/season/loop/resolve.py` (`_admits`, `_waiting_earned`, `resolve`: deferral, seating); `engine/season/loop/driver.py` (`season`: the re-queue after `self.resolve(...)`); `engine/season/loop/encounter.py` (reads `_engaged`; seats a sitting's attendees); `engine/season/tests/test_scene_access_engagement.py`.
+  - FALSIFIER and CONTROL: "A received person who also folds a scene of his own in that round. A deferred scene that is neither released later nor still queued. A refusal at `engaged` whose counterparty was free." (28A.) Control: `engagement: off` → seed-0 hash equal to B28.17's.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_engagement.py -q` → pass; seed-0 hash (`HASH READING`) at `off` → equal.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.19 — the kept-waiting claim is about the host · 28A commit 4 · BUILD · HASH EQUAL
+  - SOURCE: 28A "Exact edits" 3, last bullet; coding row 4; "No scene is still (A-81)", the no-null-scene reading; rulings A-81.
+  - ADVANCES: A-81 (a refusal at `engaged` leaves a claim in two ledgers).
+  - WHERE: `engine/season/epistemic.py` (`act_refs`); `engine/season/loop/witness.py` (the one call site of `act_refs`); `engine/season/tests/test_scene_access_engagement.py`.
+  - FALSIFIER and CONTROL: "A refusal at `engaged` that no `claim.deposited` Event cites (a still scene, A-81)." Control: "a unit arm with `act_refs`' new branch removed: the host-about claim is absent and the assertion goes red" (28A).
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_engagement.py -q` → pass; seed-0 hash (`HASH READING`) at `off` → equal to B28.18's.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.20 — a received scene costs the host one scene action · 28A commit 5 · BUILD · HASH EQUAL
+  - SOURCE: 28A §3 ("**(decided here: both arms of A-63, as one rule)**"); "Exact edits" 4 (the promotion); coding row 5; gate row 6.
+  - ADVANCES: A-63 (the *debited* arm).
+  - WHERE: `engine/season/loop/driver.py` (`season`: the promotion pass; `_remaining`); `engine/season/tests/test_scene_access_engagement.py`.
+  - FALSIFIER and CONTROL: an Event carrying the debit; a budget that does not fall. Control: `engagement: off` and `seat` → `_remaining` equals today's `ask_budget` (seed-0 hash equal to B28.19's).
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_engagement.py -q` → pass.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.21 — office rank, and a precedence draw over the claims on one person's lap · 28A commit 6 · BUILD · HASH EQUAL
+  - SOURCE: 28A §4 and §5 (the three channels table); "Exact edits" 3 (`rival_key`'s key), 6 (`office_rank`), 7 (the two levels); edit 8's paragraph (the person key ships at control: `precedence_level` `None`; `L1-A64` APPLIED, `04` PART D row 36: "office rank is a declared weight of a keyed precedence draw (Jordan, A-64) and never a sort key: a lower rank is sometimes seen first"); coding row 6; U3 §1.1 serial instrument file `
+  - ADVANCES: A-64 (1).
+  - WHERE: `engine/season/queries/world_q.py` (`office_rank`; `rank_gap`'s reader for an act with no `via`); `engine/season/loop/resolve.py` (`rival_key`: the `("lap", person)` key; `_canonical_order`: the precedence net); `engine/season/data/fixtures.py` (`precedence_level`, `appointment_level`); `engine/season/hole_register.yaml` (two assumption rows); NEW `engine/season/tests/test_scene_access_precedence.py`; `unified/U1_GLOS
+  - FALSIFIER and CONTROL: "A visitor of the higher rank first at every seed (a sort, not a draw)"; "A precedence net that changes when a stance row changes" (28A). Control: `precedence_level` `None` and `engagement: off` → seed-0 hash equal to B28.20's; `rank_step` 0 (B21's dial) leaves `rank_gap` at 0, so its new reader moves nothing.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_precedence.py engine/season/tests/test_rival_precedence.py engine/season/tests/test_scene_sequence.py -q` → pass (B08's two files guard the shared `_canonical_order`); seed-0 hash (`HASH READING`) → equal.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.22 — the access instrument · 28A commit 7 · BUILD · HASH EQUAL
+  - SOURCE: 28A coding row 7; gate rows 2 to 5, 9, 10, 12; U3 §6.2 (28A's scratch probes `face.py`, `occ.py`, `ordp.py`, "promoted into `harness/access.py`").
+  - ADVANCES: the instrument B28.29, B28.30 and the batch gate read (A-63's "measure before it ships").
+  - WHERE: NEW `engine/season/harness/access.py`; `engine/season/tests/test_scene_access_engagement.py`.
+  - FALSIFIER and CONTROL: the instrument prints 0 kept-waiting on the planted world that holds one. Control: a run of the instrument leaves the world's content hash and log length unchanged.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_engagement.py -q -k test_the_access_instrument_counts_a_planted_kept_waiting` → pass; `PYTHONHASHSEED=0 python -m engine.season.harness.access 0 1` → exit 0, its lines printed (quoted in the commit body with its wall time).
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.23 — the termed-promise table and the `appointments` setting · 28B commit 1 · BUILD · HASH EQUAL
+  - SOURCE: 28B "The resolution, decided" §1 (the table), §2 ("**(decided here)** `appointment_term = 2`"); "Exact edits" 1, 8; coding row 1; rulings A-64 (2) ("an appointment is a commitment between two persons (an existing kind), not a stored schedule; no Layer 1 clock").
+  - ADVANCES: A-64 (2).
+  - WHERE: `engine/season/rosters.yaml` (`termed_promises`, at the end of its family's block); `engine/season/data/rosters.py` (`TERMED_PROMISES` and its loader); `engine/season/data/fixtures.py` (`appointments`, `appointment_term`); `engine/season/hole_register.yaml` (two rows); NEW `engine/season/tests/test_scene_access_appointments.py`; `unified/U1_GLOSSARY.md`.
+  - FALSIFIER and CONTROL: the table loads a row whose `asked_on` names no derived kind. Control: "`appointments: off` (hash EQUAL)"; seed-0 hash equal to the previous commit's reading.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_appointments.py -q` → pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`).
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.24 — a commit to an ask carries a term · 28B commit 2 · BUILD · HASH EQUAL
+  - SOURCE: 28B §2 ("The term"; "**(decided here)** An appointment is standing leave for its term, not one slot"); "Exact edits" 2, 3; coding row 2; gate row 4; the W3-2 Reconciled line (`Tenure.term` on `commit` is "a check-only second pair exactly as on `oblige`").
+  - ADVANCES: A-64 (2).
+  - WHERE: `engine/season/loop/effects_shared.py` (`declared_term`, moved); `engine/season/loop/effects_governance.py` (`_declared_term` removed; `_eff_confer`'s import); `engine/season/loop/effects_information.py` (`_eff_commit`); `engine/season/verb_table.yaml` (`commit`: `writes:`); `engine/season/tests/test_scene_access_appointments.py`.
+  - FALSIFIER and CONTROL: "A host's `commit` opened or closed by an act that is not his own, or by no act and no matured term. An appointment live past its term." Control: `_eff_confer`'s terms equal before and after the move (the moved helper is the same constructor); seed-0 hash equal to B28.23's.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_appointments.py -q -k "untermed or table"` → pass; seed-0 hash (`HASH READING`) → equal.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.25 — the appointment reads, and the precedence draw's second level · 28B commit 3 · BUILD · HASH EQUAL
+  - SOURCE: 28B §3 (the two reads, the outcomes table, "The level"); "Exact edits" 4, 6; coding row 3; gate rows 3 and 4's last clause.
+  - ADVANCES: A-64 (2).
+  - WHERE: `engine/season/queries/world_q.py` (`appointment_with`, `appointment_outcome`); `engine/season/loop/resolve.py` (`_canonical_order`'s precedence net: the second level); `engine/season/tests/test_scene_access_appointments.py`.
+  - FALSIFIER and CONTROL: "`appointment_level` added for a visitor with no live edge. An outcome class that cannot occur at any seed in the planted worlds." Control: `appointment_level` `None` → seed-0 hash equal to B28.24's.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_appointments.py engine/season/tests/test_scene_access_precedence.py -q` → pass (B28.24's red clause turns green); the member's tests re-run on the integrated tree before its commit.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.26 — a person kept waiting can ask for an audience · 28B commit 4, with B28.01's design · BUILD · HASH EQUAL
+  - SOURCE: 28B §1 ("Who forms it", "How it reaches the host", "Its draw"); "Exact edits" 5; coding row 4; "INCOMPLETE" bullets 1 and 2; B28.01's design file (its (5)); gate row 5.
+  - ADVANCES: A-64 (2).
+  - WHERE: `engine/season/decision/options.py` (`_derive_operand`: the ask's `said`); `engine/season/queries/world_q.py` (`questions_for`, only if B28.01 (2) says so); `engine/season/tests/test_scene_access_appointments.py`.
+  - FALSIFIER and CONTROL: an ask formed by a person who holds no kept-waiting claim; gate row 5's two rates equal. Control: `appointments: off` → seed-0 hash equal to B28.25's.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_appointments.py -q` → pass.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.27 — the chronicle tells what became of an appointment · 28B commit 5 · BUILD · HASH EQUAL
+  - SOURCE: 28B "Exact edits" 7; coding row 5; the outcomes table of §3.
+  - ADVANCES: A-64 (2) (the chronicle reads kept, withdrawn, turned away, unused).
+  - WHERE: `engine/season/harness/chronicle.py` (the appointment line classes); `engine/season/harness/access.py` (the four outcome counts); `engine/season/tests/test_scene_access_appointments.py`.
+  - FALSIFIER and CONTROL: a planted lapse with no chronicle line. Control: instruments only: seed-0 hash equal to B28.26's.
+  - GATE: `python -m pytest engine/season/tests/test_scene_access_appointments.py -q -k test_the_chronicle_prints_an_appointment_line_for_a_planted_lapse` → pass.
+  - COST and TIER: small build; `sonnet`, `high`.
+
+### B28.28 — arguing a proposition one does not hold stays allowed · H-286 · BUILD · HASH EQUAL
+  - SOURCE: the intake `:441` (H-286, STILL-NEEDED, rows E8:78; carry-forward `master/eval/E8.md` CF-E8-3, line 183; "lane's target: SC lane, join B28 (it edits the `argue` row); editorial, no hash"); E8's INSTRUCTION for H-286, copied; CLAUDE.md §0 ladder step 5; placed at the batch's tail by `V12_STRUCTURE_part2.md` §5.6's third rule (no member names H-286), ahead of the two measurement items (UNDECIDED (U-6)); closes H-286.
+  - ADVANCES: none of the nine; a stated rule the register row asks for ("`unblocks:` a stated rule, either that argument requires holding the claim or that it need not").
+  - WHERE: `engine/season/verb_table.yaml` (`argue`: `beneficiary_note`); `engine/season/hole_register.yaml` (H-286: `default:`).
+  - FALSIFIER and CONTROL: a code or data value other than the two text fields changes. Control: seed-0 hash equal to the previous commit's reading; `register --check`'s violation count per check (R2, G6 and any other that reports) not risen from the reading taken at the batch's opening (quote both, `reading @<sha>`).
+  - GATE: `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); `git diff --stat HEAD~1 -- engine` → two files, text fields only.
+  - COST and TIER: edit; `haiku`, `high` (E8: "H-286 haiku"), or the batch's `sonnet` producer if one dispatch is cheaper (CLAUDE.md §10's arithmetic).
+
+### B28.29 — scene access measured; engagement and precedence switched on if the rows pass · 28A commit 8 · BUILD · HASH MOVER(behaviour), if the flip fires
+  - SOURCE: 28A coding row 8 ("the measurement: run rows 2, 3, 5, 9, 10, 12 of the gate on seeds 0 to 4; flip `engagement` to `seat_and_debit` and the two levels to `minor` / `major` only if rows 2, 3, 5 and 12 pass; one declared re-pin"); the gate table; edit 8's paragraph; "INCOMPLETE" bullet 2 (the floors are seeds); `IS-B2-CORE-05` BLOCKED (CONTENT): "the floors are written into the test only after that reading, as its measu
+  - ADVANCES: A-63, A-64 (1) in play; R-04 contributor.
+  - WHERE: `engine/season/data/fixtures.py` (`engagement`, `precedence_level`, `appointment_level`: the flip, if it fires); `engine/season/tests/test_scene_access_engagement.py` (the floors test).
+  - FALSIFIER and CONTROL: "Gate 3 at or below the crude arm" (28A: "the crude host-always-first arm reads 46% to 50%"); a flip with a failed row. Control: row 1 (the `off` arm hash-equal at every seed).
+  - GATE: the readings of step 1 in the commit body, each with its expected reading above; `python -m pytest engine/season/tests/test_scene_access_engagement.py engine/season/tests/test_scene_access_precedence.py -q` → pass; `python -m pytest engine/season/tests/test_rem31_grid_suspension.py -q` → pass (row 10's first arm).
+  - COST and TIER: reading and edit; `sonnet`, `high` runs, `opus` reads each row against its expected reading (the flip is a judgment node).
+
+### B28.30 — appointments measured; switched on if asks reach hosts · 28B commit 6 · BUILD · HASH MOVER(behaviour), if the flip fires
+  - SOURCE: 28B coding row 6 ("the measurement (gate row 2) and the flip of `appointments` to `on`; one declared re-pin"); gate rows 1, 2, 6, 7; the paragraph after the gate ("If row 2 reads zero at every seed …"); A-114.
+  - ADVANCES: A-64 (2) in play.
+  - WHERE: `engine/season/data/fixtures.py` (`appointments`, if the flip fires).
+  - FALSIFIER and CONTROL: "A host's `commit` opened or closed by an act that is not his own …" (28B "Falsifier"); a flip with row 2 failing. Control: row 1.
+  - GATE: the readings of step 1 in the commit body; `python -m pytest engine/season/tests/test_scene_access_appointments.py -q` → pass.
+  - COST and TIER: reading and edit; `sonnet`, `high` runs, `opus` reads.
+
+### B28.31 — does `covenant` (and `determine`) now execute in computed play · G-14 · READING · HASH —
+  - SOURCE: the intake `:372` (G-14, STILL-NEEDED, rows E4:199; carry-forward `master/eval/E4.md` §Carry-forward, line 905: "B4.1 and B4.2 wait on that reading, taken by CR-14's pooled census, not on B10-17's close"; "gate: CR-14 pooled census reads both executing · hash: mover"); joined to B28's tail from B27 by `V12_STRUCTURE_part4.md` E-8's exception (the dependency, `covenant` executing in computed play, lands here: B28.09, 
+  - GATE: `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 --seeds 0 1 2` (the CR-14 pooled census: `harness/aperture.py`'s pooled mode, "`aperture <seasons> --seeds S [S ...]`") → `covenant` executed above 0 pooled, and `determine` executed above 0 pooled (B27's close, `reading @<sha>`); the two counts quoted.
+  - COST and TIER: reading; `sonnet`, `high`.
+
+### B28.32 — a party to a covenant forms no attack on what it names until he releases his word · TL-B4.2 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: the intake `:374` (TL-B4.2, STILL-NEEDED, rows E4:225; carry-forward `master/eval/E4.md` line 947: "CL-THRUST, still HELD on its gate: the bound-peace reader. B4.2 needs `covenant` executing in computed play …"); `proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` §4 row 4.2 and §8 row B4.2 (TL is PROPOSED; its B4.2 is a carried v11 piece, CL-THRUST, `master/eval/E1.md` CL-THRUST entry); joined here by E-8 
+  - ADVANCES: R-04 contributor (a lawful closure form, the bound peace, binds in computed play).
+  - WHERE: `engine/season/rosters.yaml` (the new decline roster, at the end of the declines family); `engine/season/data/verbs.py` (its loader); `engine/season/decision/options.py` (`opening_set`: the `(verb, referent)` decline); NEW `engine/season/tests/test_tl_b42_bound_peace.py` `[ASSUMPTION: test file name; TL says "targeted test"]`.
+  - FALSIFIER and CONTROL: "a committed party forms no `fight` on the named referent; after a witnessed `release` he can" fails either half; a decline of `fight` against someone the covenant does not name. Control: "no covenant held → candidate set unchanged" (TL §8).
+  - GATE: `python -m pytest engine/season/tests/test_tl_b42_bound_peace.py -q` → pass; `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 --seeds 0 1 2` → `fight`, `challenge`, `accept` formed counts before (B28.31's run, `reading @<sha>`) and after, quoted.
+  - COST and TIER: small build; `sonnet`, `high`; Lens B's question `opus` (the Layer 1 judgment node).
+
+### B28.33 — a citation is a dispensation to the party, served by `give`; unanswered, it lapses in sight · CR-61's citation clause · BUILD · HASH MOVER(behaviour) · Patched: P-28
+  - SOURCE: the intake `:436` (CR-61); carry-forward `master/eval/E2.md` row `:85` ("the citation clause (a `dispensation` served by `give`) moves to B28-social-verbs after `14_VERBS_SOCIAL1_B` §1") and BLOCK CR-61 (`:708-727`); part 28_cont's UNDECIDED (2) ("B28's author must carry it (the item says so)") and B24a.05 ("CR-61 … less … the citation (B28)"); no part carried it before this patch (H2_NOTES, A28). Closes CR-61 (the c
+  - ADVANCES: R-04 (contributor).
+  - WHERE: `engine/season/loop/effects_information.py` (the summons' mint, beside `_eff_open_case`); `engine/season/verb_table.yaml` (the `give` occasion's citation branch, B28.02's row); `engine/season/tests/test_sc_case_file.py` (created by V12 B24a.05, `valoria_master_workplan_v12_part28_cont.md`; this item extends it: C-03's "the earlier landing creates"; no part creates a `test_case_file.py`; R2d, CHK_K8 #24).
+  - FALSIFIER and CONTROL: CR-61's EXIT, its citation arm (moved here from B24a.05): "a citation unanswered emits a witnessed lapse". Control: worlds with no docketed case hash as at B28.32.
+  - GATE: `python -m pytest engine/season/tests/test_sc_case_file.py -q` → pass; `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 s`, s = 0, 1, 2 → citations served and lapsed counted, quoted (a zero is reported, not asserted away).
+  - COST and TIER: small build; `sonnet`, `high`; CR-61's builder tier "third tier (judgment)" for the SITE reading, `opus`.
+
+### B28.34 — what the teller brings and what the hearer weighs: the persuasion terms, and who opposes a self-plea · `2026-11-13-verb-governing-attributes` §2.6, §2.7 · DESIGN-FIRST · HASH EQUAL
+  - SOURCE: `proposals/2026-11-13-verb-governing-attributes.md` §2.6 (Jordan's persuasion points, 2026-11-13, each with the engine fact it would read or "no fact yet"), §2.7 (the self-plea), §6 Q2 (acts on one's own state); Jordan, 2026-11-13: *the teller's roll is affected by his reason, attunement, knowledge of the other person and knowledge of plausibility; the hearer's side (the obstacle) by faction, opinion of the teller, f
+  - ADVANCES: R-04 contributor (persuasion's odds read the persons and the relation, not the seed).
+  - WHERE: the proposal file (§2.6, §2.7); `registers/editorial_ledger_sc.jsonl`; `references/id_reservations.yaml`.
+  - FALSIFIER and CONTROL: a point decided onto a channel another item already fills for the same fact (two owners); a term whose reader is named but absent at the item's open and not marked MISSING.
+  - GATE: `python tools/validate_ed_citations.py` → exit 0; `git grep -n "def attributed_deeds\|def faction_of\|def regard\|def opinion_of\|def agreement" engine/season` → each named reader present (or its row marked MISSING), the output in the commit body.
+  - COST and TIER: design; `opus`, `high` (a judgement node).
+
+### B28.35 — the persuasion terms at control, and the self-plea opposed by its accuser · B28.34 · BUILD · HASH MOVER(behaviour)
+  - SOURCE: B28.34 (the decided rows); `proposals/2026-11-13-verb-governing-attributes.md` §2.6, §2.7; `verb_table.yaml` row `speak`'s `subject_may_be_self_note` (the self-plea is the row's own declared mover).
+  - ADVANCES: R-04 contributor; the self-plea is opposed by someone.
+  - WHERE: `engine/season/queries/person_q.py` (`bearing`, `tie`); `engine/season/seam/wrappers/sigma.py` (`proceeding_input`); `engine/season/data/fixtures.py`; `engine/season/hole_register.yaml`; `engine/season/tests/test_vm_s1_c_persuasion.py` (B28.10's file).
+  - FALSIFIER and CONTROL: a term whose fixture moves a band distribution while another term's operands are equal and its own is not (a leak), or a self-plea read at the stand-in. Control: every new fixture at its control reproduces B28.33's seed-0 hash, except the self-plea, which is a declared mover.
+  - GATE: `python -m pytest engine/season/tests/test_vm_s1_c_persuasion.py -q` → pass; the seed-0 realm hash (`HASH READING`) after one season → moved by the self-plea alone (each term's fixture at control), the commit naming each self-plea read; `python -c "from engine.season.seam.wrappers import sigma"` → imports (the roster/binding check holds).
+  - COST and TIER: small build; `sonnet`, `high`; the band tables read `opus`.
+
+### B28.36 — how `open_case` on a person competes with the effort acts aimed at an institution · B24.40 (STOPPED in B24, carried here by B28.31) · BUILD · HASH MOVER(behaviour)
+  - SOURCE: B28.31's CARRIED FROM B24.40 paragraph (the chooser's pick, `decision/choose.py`, the reading R1 of B24.39 at the B24 close); `valoria_master_workplan_v12_part22_cont.md`'s B24.40 (STOPPED: the owner is outside B24's census).
+  - ADVANCES: R-04.a (`open_case`, then `determine`, attempted in computed play); the hearing's entry conjunct, a `matter.determined` whose ending lists an exchange.
+  - WHERE: `engine/season/decision/choose.py` (and `engine/season/decision/options.py` where lever (c) is taken); `engine/season/data/fixtures.py` and `engine/season/hole_register.yaml` (one NUMBER row, if a weight is shipped); NEW test in `engine/season/tests/test_sc_hearing_sitting.py` `[ASSUMPTION: file; the B24 sitting's own file]`.
+  - FALSIFIER and CONTROL: B24.39's aperture reading re-taken on the closing tree: `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 --seeds 0 1 2` shows `open_case` attempted above 0 and a `matter.determined` listing an exchange at least once, in two of three seeds. Falsified if either reads 0 in two seeds. Control: the lever at its control reproduces B28.31's tree seed-0 hash (`reading @<sha>`).
+  - GATE: the test above → pass; the aperture reading above, quoted `reading @<sha>`; the seed-0 realm hash (`HASH READING`) after one season → moved, recorded.
+  - COST and TIER: judgment build; `opus`, `high` (a change to what a person chooses); the reading `sonnet`.
+
+### B28.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+  - SOURCE: E-1, E-2; `V12_STRUCTURE_part2.md` §5.9, §5.12; S1-B, S1-C, S1-D "Cost class" ("Declared re-record of the season pins"); 28A and 28B "Cost class" ("Golden re-record … say so plainly in the commit").
+  - ADVANCES: the batch's REQUIREMENT line (the four `BUILT OUT` verbs; R-03.a; `IS-B2-SC-01` step 9).
+  - WHERE: `engine/season/tests/_realm_goldens.py`; the pinned digests the items name; `engine/season/requirements.yaml` (`reading:` records only); `engine/season/hole_register.yaml` (if step 3 applies).
+  - FALSIFIER and CONTROL: a pin moved that no item declared; a behaviour tally moved where every item said EQUAL (B28.01, B28.16 to B28.28, B28.31). Control: the seed-0 hash at the last commit of the EQUAL run equals the run's opening reading (EQUAL items did not move it).
+  - GATE: the BATCH GATE, read once on this commit's tree.
+  - COST and TIER: reading; `sonnet`, `high` runs; the close's terminal critique `opus`.

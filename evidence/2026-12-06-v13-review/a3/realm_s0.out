@@ -1,0 +1,10 @@
+built 0.7500462532043457 persons 86
+distinct attribute sheets 86 persons with any attrs 86
+body values [(1000, 86)]
+season 0 done 29.78978443145752
+season 1 done 116.75274348258972
+resolved acts 972
+{'tend': 6, 'challenge': 5, 'accept': 2, 'train': 4}
+top verbs [('oblige', 318), ('conspire', 111), ('argue', 69), ('covenant', 58), ('create_record', 55), ('transfer', 53), ('reconstruct', 50), ('utter', 45), ('exchange', 33), ('commit', 26), ('survey', 21), ('petition', 19)]
+persons now 86
+event store type <class 'NoneType'> None

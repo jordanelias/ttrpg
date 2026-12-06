@@ -1,0 +1,6 @@
+seed 0: 2 seasons in 141.7s, log 23444, 63 kinds, 142 predicates, hash fab1b4f303925354
+seed 1: 2 seasons in 76.5s, log 20680, 59 kinds, 132 predicates, hash e64518a15d8ea7b3
+
+real	3m46.524s
+user	1m53.505s
+sys	0m0.799s

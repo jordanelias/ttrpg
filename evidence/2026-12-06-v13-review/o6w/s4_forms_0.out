@@ -1,0 +1,66 @@
+season 0 done 49s
+season 1 done 120s
+== raze: candidates 178 (deliberations), persons 13, rank0 0, sampled_pos0 0
+   score min/med/max -8.0/0.0/25.787  top-score min/med/max 0.159/8.108/25.946  top verbs [('argue', 70), ('create_record', 43), ('conspire', 33), ('issue', 30), ('determine', 2)]
+   term pursuit: min 0.0 max 0.0 nonzero 0
+   term stance: min -8.0 max 25.787 nonzero 80
+   term fit: min 0.0 max 0.0 nonzero 0
+   term aim: min 0.0 max 0.0 nonzero 0
+   term risk: min 0.0 max 0.0 nonzero 0
+   term duty: min 0.0 max 0.0 nonzero 0
+   subjects [('p_npc_020', 20), ('p_npc_050', 11), ('p_npc_021', 6), ('p_npc_089', 6), ('b_s_001_court', 6), ('p_npc_003', 6), ('p_npc_070', 5), ('terr_T1', 4)] faction-props among subjects 9
+   e.g. {"tick": 0, "pid": "p_npc_005", "verb": "raze", "subj": "p_npc_070", "rank": 45, "of": 68, "terms": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "score": 0.0, "top": ["argue", "fac_l\u00f6wenritter", 8.0, [0.0, 8.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_l\u00f6wenritter"], "sampled_pos": 57}
+   e.g. {"tick": 0, "pid": "p_npc_004", "verb": "raze", "subj": "p_npc_021", "rank": 59, "of": 86, "terms": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "score": 0.0, "top": ["argue", "fac_church_of_solmund", 8.0, [0.0, 8.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_church_of_solmund"], "sampled_pos": 74}
+   e.g. {"tick": 0, "pid": "p_npc_038", "verb": "raze", "subj": "p_npc_021", "rank": 80, "of": 106, "terms": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "score": 0.0, "top": ["argue", "fac_church_of_solmund", 8.0, [0.0, 8.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["covenant", "fac_church_of_solmund"], "sampled_pos": 86}
+== dispatch: candidates 13 (deliberations), persons 5, rank0 0, sampled_pos0 0
+   score min/med/max -5.494/0.206/25.829  top-score min/med/max 6.0/10.0/25.946  top verbs [('argue', 4), ('conspire', 4), ('issue', 4), ('create_record', 1)]
+   term pursuit: min -0.105 max 0.074 nonzero 13
+   term stance: min -5.568 max 25.787 nonzero 13
+   term fit: min 0.0 max 0.0 nonzero 0
+   term aim: min 0.0 max 0.0 nonzero 0
+   term risk: min 0.0 max 0.0 nonzero 0
+   term duty: min 0.0 max 0.0 nonzero 0
+   subjects [('cohort_guard_off_duke_varfell', 4), ('cohort_guard_off_king', 2), ('p_npc_050', 2), ('p_npc_009', 2), ('cohort_guard_off_duchess_hafenmark', 1), ('p_npc_033', 1), ('p_npc_011', 1)] faction-props among subjects 0
+   e.g. {"tick": 0, "pid": "p_npc_020", "verb": "dispatch", "subj": "cohort_guard_off_king", "rank": 66, "of": 1509, "terms": [0.074, 0.166, 0.0, 0.0, 0.0, 0.0], "score": 0.24, "top": ["argue", "fac_valorsmark", 10.0, [0.0, 10.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_valorsmark"], "sampled_pos": 404}
+   e.g. {"tick": 0, "pid": "p_npc_020", "verb": "dispatch", "subj": "cohort_guard_off_king", "rank": 67, "of": 1509, "terms": [0.074, 0.166, 0.0, 0.0, 0.0, 0.0], "score": 0.24, "top": ["argue", "fac_valorsmark", 10.0, [0.0, 10.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_valorsmark"], "sampled_pos": 405}
+   e.g. {"tick": 0, "pid": "p_npc_050", "verb": "dispatch", "subj": "cohort_guard_off_duchess_hafenmark", "rank": 104, "of": 535, "terms": [-0.063, 0.114, 0.0, 0.0, 0.0, 0.0], "score": 0.051, "top": ["argue", "fac_hafenmark", 6.0, [0.0, 6.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_hafenmark"], "sampled_pos": 360}
+== retain: candidates 18 (deliberations), persons 4, rank0 0, sampled_pos0 0
+   score min/med/max -8.074/0.048/0.363  top-score min/med/max 6.0/8.0/10.089  top verbs [('argue', 8), ('conspire', 6), ('issue', 4)]
+   term pursuit: min -0.082 max -0.008 nonzero 18
+   term stance: min -8.0 max 0.437 nonzero 15
+   term fit: min 0.0 max 0.0 nonzero 0
+   term aim: min 0.0 max 0.0 nonzero 0
+   term risk: min 0.0 max 0.0 nonzero 0
+   term duty: min 0.0 max 0.0 nonzero 0
+   subjects [('cohort_guard_off_duke_varfell', 4), ('p_npc_083', 3), ('p_npc_050', 3), ('cohort_guard_off_king', 2), ('p_npc_013', 2), ('p_npc_009', 2), ('p_npc_004', 1), ('cohort_guard_off_duchess_hafenmark', 1)] faction-props among subjects 0
+   e.g. {"tick": 0, "pid": "p_npc_020", "verb": "retain", "subj": "cohort_guard_off_king", "rank": 1068, "of": 1509, "terms": [-0.008, 0.166, 0.0, 0.0, 0.0, 0.0], "score": 0.158, "top": ["argue", "fac_valorsmark", 10.0, [0.0, 10.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_valorsmark"], "sampled_pos": 1068}
+   e.g. {"tick": 0, "pid": "p_npc_020", "verb": "retain", "subj": "cohort_guard_off_king", "rank": 1069, "of": 1509, "terms": [-0.008, 0.166, 0.0, 0.0, 0.0, 0.0], "score": 0.158, "top": ["argue", "fac_valorsmark", 10.0, [0.0, 10.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_valorsmark"], "sampled_pos": 1069}
+   e.g. {"tick": 0, "pid": "p_npc_021", "verb": "retain", "subj": "p_npc_004", "rank": 341, "of": 355, "terms": [-0.027, 0.0, 0.0, 0.0, 0.0, 0.0], "score": -0.027, "top": ["argue", "fac_church_of_solmund", 8.0, [0.0, 8.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_church_of_solmund"], "sampled_pos": 295}
+== march: candidates 256 (deliberations), persons 6, rank0 0, sampled_pos0 0
+   score min/med/max -0.244/-0.114/0.047  top-score min/med/max 6.0/10.0/18.302  top verbs [('issue', 100), ('conspire', 66), ('argue', 61), ('create_record', 26), ('determine', 3)]
+   term pursuit: min -0.244 max -0.114 nonzero 256
+   term stance: min -0.0 max 0.161 nonzero 34
+   term fit: min 0.0 max 0.0 nonzero 0
+   term aim: min 0.0 max 0.0 nonzero 0
+   term risk: min 0.0 max 0.0 nonzero 0
+   term duty: min 0.0 max 0.0 nonzero 0
+   subjects [('terr_T1', 39), ('terr_T14', 20), ('terr_T2', 20), ('terr_T3', 20), ('terr_T5', 20), ('terr_T6', 20), ('b_s_002_cottage', 17), ('terr_T9', 12)] faction-props among subjects 0
+   e.g. {"tick": 0, "pid": "p_npc_020", "verb": "march", "subj": "terr_T1", "rank": 1475, "of": 1509, "terms": [-0.114, -0.0, 0.0, 0.0, 0.0, 0.0], "score": -0.114, "top": ["argue", "fac_valorsmark", 10.0, [0.0, 10.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_valorsmark"], "sampled_pos": 1480}
+   e.g. {"tick": 0, "pid": "p_npc_020", "verb": "march", "subj": "terr_T1", "rank": 1476, "of": 1509, "terms": [-0.114, -0.0, 0.0, 0.0, 0.0, 0.0], "score": -0.114, "top": ["argue", "fac_valorsmark", 10.0, [0.0, 10.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_valorsmark"], "sampled_pos": 1481}
+   e.g. {"tick": 0, "pid": "p_npc_020", "verb": "march", "subj": "terr_T14", "rank": 1477, "of": 1509, "terms": [-0.114, -0.0, 0.0, 0.0, 0.0, 0.0], "score": -0.114, "top": ["argue", "fac_valorsmark", 10.0, [0.0, 10.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_valorsmark"], "sampled_pos": 1343}
+== declare: candidates 317 (deliberations), persons 13, rank0 0, sampled_pos0 0
+   score min/med/max -0.288/-0.011/0.787  top-score min/med/max 1.204/8.0/25.946  top verbs [('argue', 119), ('create_record', 92), ('conspire', 62), ('issue', 36), ('determine', 8)]
+   term pursuit: min -0.288 max 0.126 nonzero 317
+   term stance: min -0.056 max 0.661 nonzero 183
+   term fit: min 0.0 max 0.0 nonzero 0
+   term aim: min 0.0 max 0.0 nonzero 0
+   term risk: min 0.0 max 0.0 nonzero 0
+   term duty: min 0.0 max 0.0 nonzero 0
+   subjects [('plot:p_npc_085:off_royal_marshal', 87), ('prop:ab5e1e9badb9fd74', 84), ('fac_valorsmark', 36), ('plot:p_npc_041:off_cardinal_justice', 16), ('prop:866912f6b751ac76', 15), ('prop:ce7d827f4bdb599f', 14), ('plot:p_npc_033:off_military_commander_hm', 11), ('plot:p_npc_085:off_lord_steward', 9)] faction-props among subjects 51
+   e.g. {"tick": 0, "pid": "p_npc_004", "verb": "declare", "subj": "plot:p_npc_041:off_cardinal_justice", "rank": 56, "of": 136, "terms": [-0.181, 0.26, 0.0, 0.0, 0.0, 0.0], "score": 0.079, "top": ["argue", "fac_church_of_solmund", 8.0, [0.0, 8.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_church_of_solmund"], "sampled_pos": 84}
+   e.g. {"tick": 0, "pid": "p_npc_038", "verb": "declare", "subj": "plot:p_npc_041:off_cardinal_justice", "rank": 67, "of": 172, "terms": [-0.203, 0.243, 0.0, 0.0, 0.0, 0.0], "score": 0.04, "top": ["argue", "fac_church_of_solmund", 8.0, [0.0, 8.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["covenant", "fac_church_of_solmund"], "sampled_pos": 44}
+   e.g. {"tick": 0, "pid": "p_npc_072", "verb": "declare", "subj": "fac_l\u00f6wenritter", "rank": 102, "of": 106, "terms": [-0.128, -0.0, 0.0, 0.0, 0.0, 0.0], "score": -0.128, "top": ["argue", "fac_hafenmark", 4.0, [0.0, 4.0, 0.0, 0.0, 0.0, 0.0]], "sampled_first": ["argue", "fac_hafenmark"], "sampled_pos": 88}
+RESOLVED war acts Counter({'raze': 3})
+   raze p_npc_036 off_royal_marshal p_npc_020 -> raze.failed subj_is_faction_prop False
+   raze p_npc_089 off_katepano p_npc_089 -> raze.refused subj_is_faction_prop False
+   raze p_npc_005 off_riskbreaker_covert p_npc_031 -> raze.refused subj_is_faction_prop False
