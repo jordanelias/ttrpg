@@ -19,7 +19,7 @@ from modules.mass_battle.percell import *
 from modules.mass_battle.resolution import *
 
 # The maneuver, movement, contact and facing toggles this module reads (MB_ENVELOP_PATH, MB_SWEEP, FIELD_MOVEMENT,
-# FIELD_CONTACT, CONTACT_REACH, MB_FACING_*, MB_ROLE_INSTRUCTIONS) are EngineConfig fields (B17.12), star-imported from
+# FIELD_CONTACT, MB_FACING_*, MB_ROLE_INSTRUCTIONS) are EngineConfig fields (B17.12), star-imported from
 # config.py; the notes on their meaning stay here, beside the code that reads them.
 # [movement-substrate review 06 — finding 2] Continuous-speed toggle. ON: a per-cell fractional-speed
 # accumulator, so a discipline-degraded body advances at its TRUE average rate instead of flooring to 0
@@ -33,7 +33,6 @@ from modules.mass_battle.resolution import *
 # in _node_pos): the field toggle therefore UNIFIES with it — field-ON implies the node path is active. A
 # FIELD-ON / NODE-OFF run would silently half-migrate (legacy integer branch never emits floats), so
 # run_battle enforces FIELD_MOVEMENT ⇒ MB_NODE_COHESION at setup (see run_battle).
-COL_WIDTH = 1.0  # inter-file column pitch = 1 lattice unit; file = round(x/COL_WIDTH). At 1.0, round(int)==int -> OFF byte-exact.
 
 # ─── FACING PHYSICS (anti-hyper-reactivity; movement-substrate review 06, facing-heading cluster) ───
 # Cell-level facing STATE gating the octagon. Master toggle default OFF -> byte-exact (raw-movement-vector
@@ -100,30 +99,15 @@ def unit_lures(unit):
                                         for k in getattr(a, 'instructions', ()))
 
 
-__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'command_span', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'CONTACT_REACH', 'COL_WIDTH',
+__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'command_span', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 
            'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT',
            'MB_ROLE_INSTRUCTIONS', 'ROLE_INSTRUCTION_PRIMITIVES', 'unit_lures',
-           'CELL_RADIUS', 'standoff_from_reach', 'standoff', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
+           'CELL_RADIUS', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
 
 # [Stage A — true-adjacency halt] Per-cell physical-body radius, distinct from core.contact._cell_radius
 # (a whole-FORMATION bounding radius used by the FIELD_CONTACT centroid bound). Grounded the same way
-# that function already is: half the existing COL_WIDTH=1.0 lattice pitch.
+# that function already is: half the formation pitch, 1.0 (CELL_RADIUS x 2, geometry.py).
 # CELL_RADIUS (0.5, the body circle) is owned by geometry.py and arrives by the star import above.
-
-
-def standoff_from_reach(reach_a, reach_b):
-    """[Stage A] Stand-off distance (lattice units) from two already-resolved PP-290 reach values
-    (troop_types.registry.reach_for). Symmetric by construction."""
-    return (CELL_RADIUS + reach_a) + (CELL_RADIUS + reach_b)
-
-
-def standoff(troop_type_a, troop_type_b):
-    """[Stage A] True-adjacency stand-off distance (lattice units) between a cell of troop_type_a and
-    a cell of troop_type_b: (CELL_RADIUS + reach(a)) + (CELL_RADIUS + reach(b)). Two Short-Reach cells
-    stand off 2.0 lattice units apart; Long vs Short, 3.0. Used by find_contacts (core/contact.py) — a
-    generous, non-facing-gated outer bound (the facing-gated test is geometry.reach_reaches) — so contact never lags behind the
-    (tighter, facing-gated) movement halt below."""
-    return standoff_from_reach(reach_for(troop_type_a), reach_for(troop_type_b))
 
 
 def _cell_heading(atom, cid):
@@ -2072,23 +2056,6 @@ inert today.
             fv = self.cell_facing_vec.get((orig_r, orig_c), (self.advance_dir, 0))
             return (-fv[0], -fv[1])
         return self.cell_facing_vec.get((orig_r, orig_c), (self.advance_dir, 0))
-
-    def role_at_contact(self, contact_col):
-        if self.shape == "Line": return "normal"
-        if self.shape == "Arrowhead":
-            pattern = CELL_PATTERN_FN[self.shape](self.tier)
-            for r, c in pattern:
-                if r == 0:
-                    abs_c = self.starting_position[1] + c + self.cell_offsets_c.get((r, c), 0)
-                    if abs(abs_c - contact_col) <= 0.5: return "tip"
-            return "flank"
-        if self.shape == "GappedLine":
-            # [canonical: v11 — updated to match equalized gapped_line_cells sizes]
-            sizes = {1: 2, 2: 3, 3: 4, 4: 4}
-            half_w = sizes.get(self.tier, 4)  # [canonical: geometry.py gapped_line_cells / §A.3b — half-width default]
-            if contact_col == half_w + self.starting_position[1]: return "gap"
-            return "flank_engaged"
-        return "normal"
 
 
 class _ToiCell:

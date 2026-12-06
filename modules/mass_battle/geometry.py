@@ -6,7 +6,7 @@ from engine.dice_engine import fmath
 from dataclasses import dataclass
 from modules.mass_battle.config import *
 
-__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', '_support_along_vector', 'atom_max_width', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'body_overlap', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
+__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', '_support_along_vector', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
 
 # "The grid is nominal" (Jordan): the integer lattice lays out the starting formation and labels each cell `(orig_r, orig_c)`; after setup
 # no position, neighbour, contact, arc, exposure, range or speed is read through an integer. There is no cell snap: contact detection
@@ -216,13 +216,6 @@ def _support_along_vector(cell, attacker_pos, friendly_cells):
     return tot if tot > 0.0 else 1.0
 
 
-def atom_max_width(shape, tier):
-    pattern = CELL_PATTERN_FN[shape](tier)
-    by_row = {}
-    for r, c in pattern:
-        by_row.setdefault(r, []).append(c)
-    return max(len(v) for v in by_row.values())
-
 # ─── F-iii: FACING ───────────────────────────────────────────────────────────
 # An engaged defender's cells pivot to face their attacker via `Unit.cell_facing_vec`
 # (`hierarchy/units.py`): MB_FACING_ATTENTION turns each cell toward the committed target, `_slew_facing`
@@ -264,7 +257,7 @@ def _oriented(su):
 # Jordan, 2026-11-01: "troops have geometry. they cannot overlap." and, on the shape, "it has to be octagon due
 # to the facing ... or circle ... you can do circle".
 #
-# THE BODY IS A CIRCLE of radius CELL_RADIUS (0.5), so its diameter is the formation pitch (COL_WIDTH = 1.0).
+# THE BODY IS A CIRCLE of radius CELL_RADIUS (0.5), so its diameter is the formation pitch, 1.0 (CELL_RADIUS x 2).
 # It is the one shape for which two cells at the formation's OWN spacing cannot overlap at ANY relative rotation:
 # a cell turning to face an enemy can never push its body into a neighbour's.
 # (A unit square turned to its own facing overlaps its neighbour at any non-zero rotation; a regular
@@ -275,7 +268,7 @@ def _oriented(su):
 # it needs no octagonal footprint. Facing also gives weapon reach its direction: reach extends the body's FRONT
 # only (the body swept forward along its heading), never its back or sides.
 #
-# Lattice conventions (hierarchy/units.py): COL_WIDTH = 1.0 (pitch), so CELL_RADIUS = 0.5 is half the pitch and
+# Lattice conventions: the formation pitch is 1.0 (CELL_RADIUS x 2), so CELL_RADIUS = 0.5 is half the pitch and
 # the body has the footprint diameter of the legacy circle model. Positions and extents are floats throughout.
 
 CELL_RADIUS = 0.5
@@ -336,14 +329,6 @@ def body_depth(a, b):
     return max(0.0, 2.0 * CELL_RADIUS - fmath.hypot(a.cr - b.cr, a.cc - b.cc))
 
 
-def body_overlap(a, b):
-    """True iff the two bodies strictly interpenetrate: centres closer than one pitch (2*CELL_RADIUS).
-    Touching exactly (centres one pitch apart) is separated, so a lattice at pitch 1.0 does not overlap.
-    Symmetric, rotation-invariant (heading plays no part), translation-invariant. `reach_front` is ignored
-    (use reach_reaches for the reach-aware engagement test)."""
-    return body_depth(a, b) > 0.0
-
-
 def _reach_body_overlap(a, b):
     """True iff a's reach body (its circle swept forward by a.reach_front along a.heading) strictly meets b's
     plain body."""
@@ -357,7 +342,7 @@ def reach_reaches(a, b):
     reach the other). Reach is directional: it extends a body's FRONT along its own heading only, so a target
     directly ahead of a reaching body can be engaged within reach_front of touching with no body overlap,
     while the same target placed directly BEHIND it at the same distance cannot. reach_front = 0 on both
-    sides collapses this exactly to body_overlap(a, b). Symmetric (both directions are checked explicitly)."""
+    sides collapses this exactly to the plain body test, body_depth(a, b) > 0. Symmetric (both directions are checked explicitly)."""
     return _reach_body_overlap(a, b) or _reach_body_overlap(b, a)
 
 
