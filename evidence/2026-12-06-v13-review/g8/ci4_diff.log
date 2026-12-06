@@ -1,0 +1,7 @@
+control hash 07563b7938c7 acts 457 secs 224.8
+on hash 54647b37f3fd acts 457 secs 355.4
+acts only in ON 0 []
+acts only in CONTROL 0 []
+actors whose acts differ 0 of whom Church 0 []
+verbs differing ON+ Counter() CONTROL+ Counter()
+events mentioning church_reach: on 4 control 0

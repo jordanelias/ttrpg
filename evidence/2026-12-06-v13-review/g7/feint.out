@@ -1,0 +1,5 @@
+no orders 2v2 (control)                      n=20 {'Lost': 10, 'Won': 7, 'Drawn': 3} ended={'rout': 20} meanshare A=809 B=834 taps={} hash=95675fa644 (71s)
+A Feint, B none                              n=20 {'Lost': 10, 'Won': 7, 'Drawn': 3} ended={'rout': 20} meanshare A=809 B=834 taps={} hash=95675fa644 (71s)
+A Feint, B Pursue                            n=20 {'Won': 14, 'Lost': 4, 'Drawn': 2} ended={'rout': 20} meanshare A=772 B=810 taps={'pursuit_damage': 214, 'captured_share': 15, 'feigned_retreat_recognized': 3, 'resolve_feigned_retreat': 3, "lure:{'recognized': False, 'overextended': Tr": 1, "lure:{'recognized': False, 'overextended': Fa": 1, "lure:{'recognized': True, 'overextended': Fal": 1} hash=a171edc184 (72s)
+A Push, B Hold                               n=20 {'Won': 7, 'Lost': 13} ended={'rout': 20} meanshare A=888 B=946 taps={'charge_closes': 91} hash=c95b0ae415 (41s)
+wall 255 s

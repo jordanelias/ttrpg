@@ -1,0 +1,381 @@
+{
+"arm": "control",
+"seed": 1,
+"seasons": 2,
+"ok": true,
+"overrides": {},
+"build_hash": "cf515e3249a1e7a06c283ab85c526571",
+"season_hash": [
+"9252a7f84d55ea210e4598cd3c23cb55",
+"e64518a15d8ea7b39746c573f1b43a26"
+],
+"season_acts": [
+644,
+720
+],
+"endings": [
+[],
+[]
+],
+"attempted": {
+"reconstruct": 74,
+"create_record": 67,
+"transfer": 43,
+"forge": 21,
+"conceal": 13,
+"exchange": 37,
+"tend": 17,
+"tell": 30,
+"surveil": 9,
+"oblige": 311,
+"petition": 29,
+"survey": 18,
+"argue": 262,
+"conspire": 116,
+"covenant": 98,
+"speak": 14,
+"determine": 2,
+"issue": 17,
+"train": 36,
+"utter": 48,
+"research": 15,
+"lie": 35,
+"interview": 8,
+"migrate": 2,
+"examine": 3,
+"commit": 23,
+"raze": 3,
+"carry": 1,
+"release": 3,
+"seize": 1,
+"found": 1,
+"open_case": 2,
+"move": 2,
+"challenge": 3
+},
+"made": {
+"reconstruct": 74,
+"create_record": 67,
+"transfer": 8,
+"forge": 9,
+"oblige": 291,
+"petition": 29,
+"survey": 9,
+"argue": 49,
+"conspire": 116,
+"covenant": 98,
+"issue": 3,
+"utter": 48,
+"research": 15,
+"lie": 14,
+"interview": 6,
+"examine": 3,
+"conceal": 3,
+"tell": 1,
+"commit": 12,
+"release": 3,
+"open_case": 1,
+"challenge": 3,
+"move": 1,
+"train": 4,
+"surveil": 1
+},
+"refused": {
+"transfer": 35,
+"forge": 5,
+"exchange": 37,
+"tend": 16,
+"tell": 29,
+"surveil": 8,
+"argue": 213,
+"conspire": 92,
+"speak": 14,
+"determine": 2,
+"issue": 14,
+"train": 32,
+"survey": 3,
+"lie": 21,
+"migrate": 2,
+"commit": 11,
+"raze": 1,
+"carry": 1,
+"seize": 1,
+"oblige": 20,
+"found": 1,
+"open_case": 1,
+"move": 1,
+"interview": 2
+},
+"kinds": {
+"stores.changed": 134,
+"yield.taken": 74,
+"condition.worn": 86,
+"scar.taken": 508,
+"finding.none": 41,
+"record.created": 67,
+"transfer.made": 8,
+"forge.failed": 7,
+"conceal.failed": 10,
+"transfer.refused": 35,
+"forge.refused": 5,
+"exchange.refused": 37,
+"tend.refused": 16,
+"tell.refused": 50,
+"conclusion.reached": 41,
+"record.forged": 9,
+"inquiry.refused": 10,
+"duty.taken": 291,
+"petition.filed": 29,
+"faction.surveyed": 9,
+"argument.lost": 30,
+"argument.refused": 213,
+"plot.refused": 92,
+"plot.laid": 10,
+"covenant.offered": 98,
+"plot.joined": 14,
+"speech.unheard": 14,
+"claim.deposited": 18393,
+"determine.refused": 2,
+"dispensation.ignored": 3,
+"issue.refused": 14,
+"train.refused": 32,
+"proposition.uttered": 48,
+"survey.refused": 3,
+"news.untold": 11,
+"argument.won": 19,
+"pursuit.moved": 12,
+"finding.made": 17,
+"migrate.refused": 2,
+"cover.assumed": 3,
+"commitment.refused": 11,
+"news.told": 4,
+"commitment.made": 12,
+"raze.refused": 1,
+"carry.refused": 1,
+"tenure.closed": 3,
+"raze.failed": 2,
+"seize.unauthorized": 1,
+"term.matured": 109,
+"survey.failed": 6,
+"duty.already": 20,
+"found.refused": 1,
+"case.opened": 1,
+"case.refused": 1,
+"travel.blocked": 1,
+"challenge.issued": 3,
+"travel.moved": 1,
+"capability.raised": 4,
+"tend.failed": 1
+},
+"n_events": 20680,
+"resolved": 995,
+"deaths": 0,
+"turnover": {
+"duty.taken": 291,
+"tenure.closed": 3,
+"duty.already": 20
+},
+"persons_end": 86,
+"strife": {
+"SH": [
+"GAP",
+0
+],
+"DR": [
+"KIND-ONLY",
+0
+],
+"IN": [
+"UNOBSERVED",
+0
+],
+"IM": [
+"KIND-ONLY",
+291
+],
+"BR": [
+"KIND-ONLY",
+3
+],
+"OW": [
+"UNOBSERVED",
+0
+],
+"PT": [
+"OBSERVED",
+29
+],
+"MO": [
+"KIND-ONLY",
+0
+],
+"OP": [
+"KIND-ONLY",
+0
+],
+"RF": [
+"KIND-ONLY",
+0
+],
+"VI": [
+"KIND-ONLY",
+0
+],
+"SZ": [
+"UNOBSERVED",
+0
+],
+"RG": [
+"KIND-ONLY",
+0
+],
+"CL": [
+"KIND-ONLY",
+0
+],
+"SP": [
+"KIND-ONLY",
+12
+],
+"FR": [
+"UNOBSERVED",
+0
+],
+"NG": [
+"KIND-ONLY",
+147
+],
+"CO": [
+"KIND-ONLY",
+8
+],
+"CP": [
+"KIND-ONLY",
+8
+],
+"RU": [
+"KIND-ONLY",
+0
+],
+"RV": [
+"KIND-ONLY",
+3
+],
+"CH": [
+"GAP",
+0
+],
+"WN": [
+"UNOBSERVED",
+0
+],
+"WA": [
+"UNOBSERVED",
+0
+],
+"WR": [
+"UNOBSERVED",
+0
+],
+"FA": [
+"KIND-ONLY",
+1
+],
+"RT": [
+"KIND-ONLY",
+1
+],
+"SB": [
+"KIND-ONLY",
+0
+],
+"DA": [
+"KIND-ONLY",
+0
+],
+"KL": [
+"UNOBSERVED",
+0
+],
+"CA": [
+"KIND-ONLY",
+0
+],
+"XA": [
+"KIND-ONLY",
+4
+],
+"AM": [
+"UNOBSERVED",
+0
+],
+"DN": [
+"UNOBSERVED",
+0
+],
+"XS": [
+"KIND-ONLY",
+98
+],
+"XN": [
+"KIND-ONLY",
+0
+],
+"XE": [
+"UNOBSERVED",
+0
+],
+"PU": [
+"KIND-ONLY",
+0
+],
+"PC": [
+"KIND-ONLY",
+0
+],
+"XP": [
+"GAP",
+0
+]
+},
+"strife_nonzero": [
+"BR",
+"CO",
+"CP",
+"FA",
+"IM",
+"NG",
+"PT",
+"RT",
+"RV",
+"SP",
+"XA",
+"XS"
+],
+"invariants": [],
+"census": {
+"tenures": 1315,
+"events": 20680,
+"claims": 24635,
+"persons": 86,
+"stance_rows": 85,
+"offices": 34,
+"propositions": 128
+},
+"deciders": {
+"draw:tie": 339,
+"draw:outvoted": 303,
+"pursuit": 94,
+"stance": 10,
+"pursuit+stance": 50
+},
+"term_nonzero": {
+"pursuit": 58405,
+"stance": 28910,
+"duty": 43
+},
+"n_delib": 796,
+"n_cand": 91527,
+"tied_top": 372,
+"secs": 569.1
+}

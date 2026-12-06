@@ -1,0 +1,355 @@
+[
+ {
+  "seed": 0,
+  "trail": [
+   [
+    1000,
+    4
+   ],
+   [
+    1000,
+    4
+   ],
+   [
+    981,
+    4
+   ],
+   [
+    899,
+    4
+   ],
+   [
+    782,
+    4
+   ],
+   [
+    657,
+    4
+   ]
+  ],
+  "att": {
+   "tend": 9,
+   "transfer": 13,
+   "exchange": 6,
+   "utter": 23,
+   "survey": 19,
+   "reconstruct": 16,
+   "speak": 17,
+   "forge": 17,
+   "interview": 5,
+   "migrate": 3,
+   "train": 12,
+   "conceal": 3,
+   "create_record": 11,
+   "commit": 16,
+   "examine": 4,
+   "surveil": 6,
+   "release": 10,
+   "covenant": 2,
+   "move": 8,
+   "research": 2,
+   "argue": 7,
+   "tell": 8,
+   "lie": 1
+  },
+  "made": {
+   "tend": 1,
+   "transfer": 6,
+   "utter": 23,
+   "reconstruct": 16,
+   "conceal": 2,
+   "commit": 16,
+   "examine": 1,
+   "create_record": 9,
+   "release": 10,
+   "interview": 2,
+   "surveil": 2,
+   "covenant": 2,
+   "move": 1,
+   "research": 2,
+   "argue": 7,
+   "tell": 1
+  },
+  "to_hungry": [
+   [
+    "p_reeve",
+    "transfer",
+    "terr_march",
+    35,
+    true
+   ],
+   [
+    "p_reeve",
+    "exchange",
+    "hh_reeve",
+    35,
+    false
+   ],
+   [
+    "p_reeve",
+    "utter",
+    null,
+    null,
+    true
+   ],
+   [
+    "p_populace",
+    "survey",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_populace",
+    "reconstruct",
+    null,
+    null,
+    true
+   ],
+   [
+    "p_populace",
+    "speak",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_steward",
+    "transfer",
+    "set_granary",
+    35,
+    true
+   ],
+   [
+    "p_steward",
+    "exchange",
+    "set_granary",
+    35,
+    false
+   ],
+   [
+    "p_steward",
+    "speak",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_populace",
+    "survey",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_populace",
+    "utter",
+    null,
+    null,
+    true
+   ],
+   [
+    "p_populace",
+    "survey",
+    null,
+    null,
+    false
+   ]
+  ],
+  "n_to_hungry": 61,
+  "made_to_hungry": 6,
+  "kinds": {
+   "body.changed": 6,
+   "body.tended": 1,
+   "transfer.made": 6,
+   "exchange.refused": 6,
+   "transfer.refused": 7,
+   "migrate.refused": 3,
+   "travel.moved": 1,
+   "travel.failed": 6,
+   "travel.ended": 1,
+   "travel.blocked": 1
+  },
+  "hungry_stores": {
+   "grain": 0,
+   "salt": 0
+  },
+  "viol": 0,
+  "hash": "ed5b83e9327b",
+  "need_stats": {
+   "exchange": 2,
+   "transfer": 10,
+   "migrate": 1,
+   "move": 14
+  }
+ },
+ {
+  "seed": 1,
+  "trail": [
+   [
+    868,
+    4
+   ],
+   [
+    878,
+    4
+   ],
+   [
+    859,
+    4
+   ],
+   [
+    777,
+    4
+   ],
+   [
+    692,
+    4
+   ],
+   [
+    577,
+    4
+   ]
+  ],
+  "att": {
+   "tend": 14,
+   "exchange": 8,
+   "transfer": 17,
+   "surveil": 6,
+   "survey": 26,
+   "speak": 11,
+   "train": 9,
+   "reconstruct": 17,
+   "interview": 4,
+   "utter": 14,
+   "move": 10,
+   "create_record": 7,
+   "forge": 15,
+   "migrate": 3,
+   "conceal": 2,
+   "examine": 2,
+   "release": 1,
+   "carry": 1,
+   "requisition": 1
+  },
+  "made": {
+   "transfer": 12,
+   "reconstruct": 17,
+   "utter": 14,
+   "create_record": 7,
+   "surveil": 4,
+   "examine": 1,
+   "conceal": 1,
+   "release": 1
+  },
+  "to_hungry": [
+   [
+    "p_reeve",
+    "exchange",
+    "hh_reeve",
+    35,
+    false
+   ],
+   [
+    "p_reeve",
+    "transfer",
+    "terr_march",
+    35,
+    true
+   ],
+   [
+    "p_reeve",
+    "surveil",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_populace",
+    "survey",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_populace",
+    "speak",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_steward",
+    "transfer",
+    "set_granary",
+    35,
+    true
+   ],
+   [
+    "p_steward",
+    "exchange",
+    "set_granary",
+    35,
+    false
+   ],
+   [
+    "p_steward",
+    "train",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_reeve",
+    "reconstruct",
+    null,
+    null,
+    true
+   ],
+   [
+    "p_reeve",
+    "interview",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_populace",
+    "survey",
+    null,
+    null,
+    false
+   ],
+   [
+    "p_populace",
+    "reconstruct",
+    null,
+    null,
+    true
+   ]
+  ],
+  "n_to_hungry": 71,
+  "made_to_hungry": 10,
+  "kinds": {
+   "body.changed": 7,
+   "exchange.refused": 8,
+   "transfer.made": 12,
+   "travel.failed": 8,
+   "transfer.refused": 5,
+   "migrate.refused": 2,
+   "travel.blocked": 3,
+   "requisition.failed": 1
+  },
+  "hungry_stores": {
+   "grain": 14,
+   "salt": 0
+  },
+  "viol": 0,
+  "hash": "b094d49edf68",
+  "need_stats": {
+   "exchange": 2,
+   "transfer": 14,
+   "requisition": 2
+  }
+ }
+]

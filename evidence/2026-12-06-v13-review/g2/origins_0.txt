@@ -1,0 +1,5 @@
+seed 0 seasons 3: deed triples by copies held {1: 6984, 2: 841, 3: 341, 4: 325, 5: 106, 6: 273}
+  distinct origins (claim_origin) per triple {1: 8870}
+  deed claim source/chain {('told_by', 'nochain'): 7043, ('firsthand', 'nochain'): 6318, ('inferred', 'nochain'): 788}
+  pairs 811: sum |judged+told| as shipped 101.00; with one copy per (triple, origin, firsthand) 67.63; ratio 1.49
+  pairs where shipped > 2x deduped: 103; examples [('p_npc_088', 'p_npc_050', -0.383, -0.128), ('p_npc_088', 'p_npc_009', -0.766, -0.255), ('p_npc_087', 'p_npc_009', -0.243, -0.081), ('p_npc_005', 'p_npc_036', 0.328, 0.132), ('p_npc_005', 'cohort_guard_off_duchess_hafenmark', 0.352, 0.059), ('p_npc_010', 'p_npc_050', 0.164, 0.055)]

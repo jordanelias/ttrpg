@@ -102,6 +102,10 @@ elif EXP == "feint":    # FR: headcount line ordered Feint (lure) vs no order; a
     cell("A Feint, B none", hc(2, 2, orders=(FieldOrder("Feint", "none"), None)), N, "feint")
     cell("A Feint, B Pursue", hc(2, 2, orders=(FieldOrder("Feint", "none"), FieldOrder("Pursue", "none"))), N, "feint")
     cell("A Push, B Hold", hc(2, 2, orders=(FieldOrder("Push", "none"), FieldOrder("Hold", "none"))), N, "feint")
+elif EXP == "feint2":   # control for the feint: the defender's Pursue order alone, and Pursue v Pursue
+    cell("A none, B Pursue (control for the feint)", hc(2, 2, orders=(None, FieldOrder("Pursue", "none"))), N, "feint")
+    cell("A Feint, B Pursue (repeat)", hc(2, 2, orders=(FieldOrder("Feint", "none"), FieldOrder("Pursue", "none"))), N, "feint")
+    cell("A Hold, B Pursue", hc(2, 2, orders=(FieldOrder("Hold", "none"), FieldOrder("Pursue", "none"))), N, "feint")
 elif EXP == "command":  # AC: commander quality on a headcount side
     lo = CommandRecord(person="pa", score=1, addends=0, levels=-1.0, post=None, fed_by=())
     hi = CommandRecord(person="pa", score=7, addends=3, levels=2.0, post=None, fed_by=())
@@ -117,6 +121,14 @@ elif EXP == "arms":     # CA/RV/PU: combined arms vs single arm at equal troops 
                          ("CAV", CAV, "MIX", MIX), ("MIX", MIX, "XB", XB), ("XB", XB, "MIX", MIX), ("HI", HI, "CAV", CAV),
                          ("CAV", CAV, "XB", XB), ("XB", XB, "HI", HI)):
         cell(f"{la} v {lb} (6000 each, open T1)", arm_inp(oob(a), oob(b)), N, "arms")
+elif EXP == "arms2":    # control for unit count: single arms cut into THREE units like MIX
+    MIX = [("hi", "heavy_infantry", 3000, None), ("xb", "crossbow", 1500, None), ("cav", "cavalry", 1500, None)]
+    XB3 = [("xb", "crossbow", 2000, None)] * 3
+    HI3 = [("hi", "heavy_infantry", 2000, None)] * 3
+    CAV3 = [("cav", "cavalry", 2000, None)] * 3
+    for la, a, lb, b in (("MIX", MIX, "XB3", XB3), ("XB3", XB3, "MIX", MIX), ("MIX", MIX, "CAV3", CAV3), ("CAV3", CAV3, "MIX", MIX),
+                         ("HI3", HI3, "CAV3", CAV3), ("CAV3", CAV3, "HI3", HI3)):
+        cell(f"{la} v {lb} (6000 each x SC, open T1)", arm_inp(oob(a), oob(b)), N, "arms2")
 elif EXP == "strat":    # FM: attacker strategy sweep, MIX v MIX
     MIX = [("hi", "heavy_infantry", 3000, None), ("xb", "crossbow", 1500, None), ("cav", "cavalry", 1500, None)]
     for s in ('line', 'advance', 'defend', 'envelopment', 'refused_flank'):

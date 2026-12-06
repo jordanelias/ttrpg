@@ -257,7 +257,7 @@ def hook(w, d, k, so, post):
     return False
 
 
-if mode == "inst":
+if mode in ("inst", "lite"):
     snap0(w)
 state["t"], state["c"] = time.time(), time.process_time()
 if mode == "inst":
@@ -281,6 +281,24 @@ if mode == "inst":
     ns["_G10_HOOK"] = hook
     exec(compile(new, "<g10 instrumented_season>", "exec"), ns)
     ns["instrumented_season"](w, maxs)
+elif mode == "lite":
+    d = SeasonDriver(w)
+    ch = P.chooser(w, verbs=resolvable_verbs())
+    for k in range(1, maxs + 1):
+        so = d.season(ch, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        snapshot(w, d, k, so)
+        stop = over_cap() or k >= maxs
+        if k in CKPT_SC or stop:
+            for f, a in ((strife_and_chronicle, (w, d, k)), (soak_grades, (k,))):
+                try:
+                    f(*a)
+                except Exception:
+                    meta(f"CKPT ERROR {f.__name__} at {k}:\n" + traceback.format_exc())
+        state["t"], state["c"] = time.time(), time.process_time()
+        if stop:
+            meta(f"STOP after season {k}: cpu {time.process_time()-C0:.0f}s wall {time.time()-T0:.0f}s "
+                 f"({'cap' if k < maxs else 'max reached'})")
+            break
 elif mode == "plain":
     d = SeasonDriver(w)
     ch = P.chooser(w, verbs=resolvable_verbs())

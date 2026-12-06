@@ -45,6 +45,8 @@ def build(seed):
         w = build_realm(seed, fixtures=REALM_FIXTURES.sweep('granary_seasons', 0))
     elif base == 'gs8':
         w = build_realm(seed, fixtures=REALM_FIXTURES.sweep('granary_seasons', 8))
+    elif base == 'full':
+        w = build_realm(seed, wound=True, tensions=True)
     elif base == 'gs1':
         w = build_realm(seed, fixtures=REALM_FIXTURES.sweep('granary_seasons', 1))
     elif base == 'tens':
@@ -114,6 +116,8 @@ def run_once():
                         treas_grain=sum(v for (rk, k), v in st.items() if k == 'grain' and rk in ('territory', 'duchy', 'realm')),
                         site_mean=round(sum(s.condition for s in w.sites.values()) / max(1, len(w.sites)), 1),
                         kinds=dict(ev)))
+        json.dump(dict(partial=True, tag=tag, seed=seed, per=per, deaths_so_far=sum(p['kinds'].get('person.died', 0) for p in per)),
+                  open(f'{HERE}/partial_{tag}_{seed}.json', 'w'), default=str)
     rows = attempts(w, n)
     att, exe, ref = Counter(), Counter(), Counter()
     for a, made, no in rows:
@@ -144,6 +148,8 @@ finally:
     for s in R.SEASON_TERMS:
         R.SEASON_TERMS[s].clear(); R.SEASON_TERMS[s].update(saved_terms[s])
 out['wall'] = round(time.time() - t0)
+if '__need' in spec:
+    out['need_stats'] = dict(need.STATS)
 json.dump(out, open(f'{HERE}/out_{tag}_{seed}.json', 'w'), indent=1, default=str)
 print(tag, seed, 'wall', out['wall'], 'hash', out['hash'][:12], 'det', out.get('deterministic'), 'viol', out['n_viol'], 'deaths', out['deaths'])
 for p in out['per']:

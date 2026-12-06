@@ -39,7 +39,7 @@ for seed in (0, 1):
     att = Counter(a.verb for a, m, n in rows)
     made = Counter(a.verb for a, m, n in rows if m)
     to_hungry = [(a.actor, a.verb, dict(a.payload or {}).get('from'), dict(a.payload or {}).get('amount'), bool(m))
-                 for a, m, n in rows if dict(a.payload or {}).get('to') == S.HUNGRY or a.subject == S.HUNGRY]
+                 for a, m, n in rows if dict(a.payload or {}).get('to') == S.HUNGRY or dict(a.payload or {}).get('subject') == S.HUNGRY]
     k = Counter(e.kind for e in w.log)
     out.append(dict(seed=seed, trail=trail, att=dict(att), made=dict(made), to_hungry=to_hungry[:12], n_to_hungry=len(to_hungry),
                     made_to_hungry=sum(1 for x in to_hungry if x[-1] and x[1] in ('transfer', 'exchange')),

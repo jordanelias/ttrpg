@@ -46,3 +46,44 @@ holder carrying the old holder's power and enmities, and the record of it. Seaso
 | L8 | E4: the new holder can perform the seat's remit acts at once (same as the old holder could); vassals' oaths transfer (or must be re-sworn) |
 | L9 | E4/E7: the old holder's grudges against others and others' grudges against the seat carry over; wars the realm was in remain; debts/writs issued by the seat persist or lapse visibly; the beaten claimant resents the new holder (regard falls, revenge wanted) [partly GENRE] |
 | L10 | E10: the log names each step with causes[] tracing death → vacancy → claim → backing → settlement |
+
+## STEP 2b — THE NOTES IN AGGREGATE (N), read after O was written
+Sources opened: `verb_table.yaml` rows succeed/release/revoke/confer/establish/convene/determine/seize (+ their `_note`s);
+`rosters.yaml: conferral_bases, successions, continuation_ties, revocation_bases`; `state/gate.py` FILLED_BY/REVOCATION_DISPOSAL/may_claim/
+claimable_seats/may_elect notes; `arrangements.yaml` election/succession rows; `loop/effects_governance.py::_eff_succeed`;
+`queries/world_q.py::vacancies, writs_inherited, at_war`; `person_q.legitimacy`; `loop/matter.py::_die`; `harness/strife_moves.yaml`;
+hole rows H-253, H-252, H-208, H-217, H-195; ED-IN-0357; HANDOFF_IN row 13; evidence p1_A1 P2, o2 B7/C3/D2/A6/A8, o8 F-03, ks_c gap 1.
+N in plain words (latest ruling wins):
+- OCCASION. Death is the commonest occasion and it is built: `_die` (one owner) writes `person.died` and one `tenure.closed` per seat the dead
+  man held (CP-T02-01 death cascade). But natural death ships OFF: `age_step`/`illness_rate` 0.0 (H-208: "values not chosen", Jordan's);
+  the only routes to a death are combat (`fight`) and starvation (strife `DR` = fight; `DN` "Leader dies" is DARK). Resignation = the generic
+  closer `release` (own; domain includes `hold`). Deposal = `revoke` (remit:revoke, a seat with a revocation basis/disposal); an `inheritance`
+  seat "is revoked by nobody today" (gate.py:681). `seize` cannot take a seat ("an Office has no place, so no purview").
+- VACANCY KNOWN. The death/release's `tenure.closed` claim names the seat; WITNESS spreads it; `seats_named`/`vacant_named` give a person the
+  belief; the heir hears (test_in61_heir_hears_vacancy, CR-26). `world_q.vacancies` is the CONFERRER's view only (IN-53). A mandatory
+  vacancy question (B38.61 `era_mandatory_vacancy`) is PLAN-ONLY (grep: no code).
+- CLAIM. Jordan 2026-10-14 (RS-27, IN-61): "designated heir is not a verb but a status or title. the heir still has to claim their throne".
+  `succeed` = the claim of a holder of a `successions` title on a vacant `inheritance` seat; one act opens every claimable seat and lays down
+  a pass-only title; "first valid claim wins"; the list is ELIGIBILITY, NEVER AN ORDER (A-19): the founding order "is a head start, never a
+  right". Two inheritance seats ship (off_king, off_duke_valorsmark), each listing five titles (heir, widow regent, princess, duchess
+  Hafenmark, duke Varfell). The claim is DRAWN (contests `a seat`); its audience is nobody ("a claim is exercised through none ... it hears
+  nobody and `reception` reads 0 until ... B32").
+- LEGITIMACY. `person_q.legitimacy` = stance toward the holder + deed terms over the window (R7, IN-23). No lawful-vs-usurper term; presumption
+  (B32.07/B98.60) and the `fold_legit_*` writers (B38) are plan-side; legitimacy's one core reader is `plot_targets` (o2 A6).
+- SIDES. No verb named for backing a claimant. The contested succession (CR-35, B21c.02, H-217 CLOSED) is a docketed petition decided by a
+  bench under the `succession` arrangement; electors' commits are read where their OUGHT names candidate and seat. REACH 0: "a computed
+  `open_case` writes DOCKET_ARRANGEMENT and DOCKET_PETITION as None, so no computed docket item names either row" (arrangements.yaml:654).
+- SETTLEMENT. inheritance = `succeed` (claim) or the `succession` bench; appointment = `confer` (appointed/annex/elected/nominated seats; the
+  appointer's occasion is `vacancies`; `confer_fit_weight` 0, no seat carries `capability:`); election = `determine` under `election` (REACH 0);
+  force = no route to a SEAT (seize refuses an Office; strife `DR` only kills).
+- NEW HOLDER / POWER. `World.add_tenure` stamps the seat's grant (`Tenure.granted_acts`) on every opened seat-hold, so the new holder gets the
+  remit. `oblige` edges point at the SEAT, so sworn vassals stay sworn to the seat (`continuation_ties: sworn`). ED-IN-0357 (ratified intent,
+  NOT built): the Widow Regent's remit should be contingent on the King's vacancy; today it is unconditional.
+- ENEMIES. Writs: `writs_inherited` (B21.66) — the predecessor's writs are NOT passed on; the successor is asked to CONFIRM each by `issue`
+  ("nothing here decides and nothing is passed on"). War: `at_war` lives "in the seats that wage it" — a commit by the declarer after he leaves
+  his seat keeps no war alive (B21.58, A-20). Grudges: regard is per PERSON; nobody holds regard toward a seat (H-195: no `held_by` claim), so a
+  grudge against the crown has no carrier. A witnessed `succession.claimed`/`succession.contested` is a remembered deed judged by
+  `deed_term` (succeed's alignment cell).
+- RECORD. `succession.claimed`, `succession.contested`, `succession.refused` kinds; strife codes IN (installed), CL (claim/deposition),
+  RG (rival government), DR/DN (ruler/leader dies). Known limits recorded in N itself: REACH 0 for the bench; DN dark; one title deep;
+  H-253 "succeed formed 0 at seed 0" (now stale: o1/o2 count 23-41 formations a season, on HELD seats).

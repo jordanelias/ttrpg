@@ -74,11 +74,11 @@ elif arm == "war": plant_war(VARF)
 elif arm == "foreign": plant_war(KATE)
 elif arm == "unwithheld": unwithhold()
 elif arm == "all": plant_grievance(); plant_war(VARF); plant_war(KATE); unwithhold()
-elif arm == "proxy195":
+elif arm in ("proxy195", "proxyonly"):
     # PROXY, labelled: H-195's absent `holder` operand stood in by WORLD TRUTH (not the person's own held_by claim, which
     # the real carrier would read): a Rung subject's stance term reads regard toward the rung's holding faction and its
     # holder person, signed by the row. In-process monkeypatch of decision/choose.py::_stance_arm; nothing in the repo changes.
-    plant_grievance(); plant_war(VARF); unwithhold()
+    if arm == "proxy195": plant_grievance(); plant_war(VARF); unwithhold()
     import engine.season.decision.choose as CH
     from engine.season.queries.person_q import regard as _regard
     from engine.season.data.verbs import VERB_TABLE as _VT

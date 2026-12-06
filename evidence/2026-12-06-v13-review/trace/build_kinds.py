@@ -577,17 +577,22 @@ def claim_kinds(ros, run, KINDS, by_id, by_val, tests_src):
                 if isinstance(v, str):
                     val = v
                     via = node.id
+                elif isinstance(v, (tuple, frozenset, set, list)) and v and all(isinstance(x, str) for x in v) and len(v) <= 20:
+                    val = tuple(sorted(v))
+                    via = node.id
             elif isinstance(node, ast.JoinedStr) and node.values and isinstance(node.values[0], ast.Constant):
                 val = node.values[0].value
                 via = "f-string"
             if val is None:
                 continue
             matched = []
-            if val in plain:
-                matched.append(val)
-            for s in stems:
-                if s and (val == s or val == s.rstrip(":") or (via == "f-string" and val.startswith(s))):
-                    matched.append(s + "*")
+            for one in (val if isinstance(val, tuple) else (val,)):
+                if one in plain:
+                    matched.append(one)
+                for s in stems:
+                    if s and (one == s or one == s.rstrip(":") or (via == "f-string" and one.startswith(s))):
+                        matched.append(s + "*")
+            matched = list(dict.fromkeys(matched))
             if not matched:
                 continue
             ctx, snip = lib.classify_kind_ref(fi, node)
@@ -617,7 +622,11 @@ def claim_kinds(ros, run, KINDS, by_id, by_val, tests_src):
     for f in sorted(fam_sites):
         em = fam_sites[f]
         prod = [e for e in em if "|game]" in e]
-        rd = fam_readers.get(f, [])
+        rd = list(fam_readers.get(f, []))
+        if not f.endswith("*"):
+            for st in stems:
+                if st and f.startswith(st) and f != st:
+                    rd += [x + f" (via stem {st}*)" for x in fam_readers.get(st + "*", [])]
         if f.endswith("*"):
             stem = f[:-1].rstrip(":")
             nrun = sum(n for k, n in run_pred.items() if k.startswith(f[:-1]))
@@ -645,6 +654,32 @@ def claim_kinds(ros, run, KINDS, by_id, by_val, tests_src):
     return rows, sites
 
 
+def _eval_simple(fi, expr, use):
+    """Evaluate `CONST.get('k')`, `CONST['k']`, or a local name whose nearest preceding assignment is one of those,
+    against the module's runtime namespace. None if anything else."""
+    if isinstance(expr, ast.Name):
+        d = fi.enclosing_def(expr)
+        if d is None:
+            return None
+        cands = [n for n in ast.walk(d) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == expr.id for t in n.targets)
+                 and n.lineno <= use.lineno]
+        if not cands:
+            return None
+        return _eval_simple(fi, max(cands, key=lambda n: n.lineno).value, use)
+    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute) and expr.func.attr == "get" and expr.args \
+            and isinstance(expr.args[0], ast.Constant):
+        base = lib.resolve_name(fi, expr.func.value) if isinstance(expr.func.value, (ast.Name, ast.Attribute)) else None
+        if hasattr(base, "get"):
+            v = base.get(expr.args[0].value)
+            return v if isinstance(v, str) else None
+    if isinstance(expr, ast.Subscript) and isinstance(expr.slice, ast.Constant):
+        base = lib.resolve_name(fi, expr.value) if isinstance(expr.value, (ast.Name, ast.Attribute)) else None
+        if isinstance(base, dict):
+            v = base.get(expr.slice.value)
+            return v if isinstance(v, str) else None
+    return None
+
+
 def resolve_pred(fi, node, KINDS):
     """-> ([family], how)."""
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -660,10 +695,14 @@ def resolve_pred(fi, node, KINDS):
             d = fi.enclosing_def(node)
             if d is not None:
                 vals = []
+                assigns = [n for n in ast.walk(d) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == node.id for t in n.targets)]
+                before = [n for n in assigns if n.lineno <= node.lineno]
+                if before:      # the NEAREST preceding assignment (flow-insensitive otherwise)
+                    assigns = [max(before, key=lambda n: n.lineno)]
+                for n in assigns:
+                    f, h = resolve_pred(fi, n.value, KINDS)
+                    vals.extend(f)
                 for n in ast.walk(d):
-                    if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == node.id for t in n.targets):
-                        f, h = resolve_pred(fi, n.value, KINDS)
-                        vals.extend(f)
                     if isinstance(n, ast.For) and isinstance(n.target, ast.Tuple) and any(isinstance(e, ast.Name) and e.id == node.id for e in n.target.elts):
                         vals.append(f"DYNAMIC loop-var {node.id} over {fi.snippet(n.iter, 50)}")
                     if isinstance(n, ast.For) and isinstance(n.target, ast.Name) and n.target.id == node.id:
@@ -682,6 +721,8 @@ def resolve_pred(fi, node, KINDS):
                 head += str(part.value)
             elif isinstance(part, ast.FormattedValue):
                 v = lib.resolve_name(fi, part.value) if isinstance(part.value, (ast.Name, ast.Attribute)) else None
+                if v is None:
+                    v = _eval_simple(fi, part.value, node)
                 if isinstance(v, str) and not head.endswith(":") and head == "":
                     head += v
                     continue
@@ -692,6 +733,8 @@ def resolve_pred(fi, node, KINDS):
         return [x.rstrip("*") + "*" for x in f], "stem + suffix"
     if isinstance(node, ast.Subscript):
         v = lib.resolve_name(fi, node.value) if isinstance(node.value, (ast.Name, ast.Attribute)) else None
+        if isinstance(v, dict) and isinstance(node.slice, ast.Constant) and node.slice.value in v and isinstance(v[node.slice.value], str):
+            return [v[node.slice.value]], f"const map key {fi.snippet(node, 40)}"
         if isinstance(v, dict):
             return sorted({str(x) for x in v.values() if isinstance(x, str)}), f"const map {fi.snippet(node.value, 30)}"
         return [f"DYNAMIC {fi.snippet(node, 50)}"], "subscript"

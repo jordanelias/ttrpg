@@ -2,3 +2,6 @@ SHIPPED stores at build by (rung kind, good): {('realm', 'arms_longsword'): 1, (
 SHIPPED season 0 t=208s acts=457 econ_attempts={'transfer': 30, 'exchange': 18, 'petition': 8, 'raze': 3, 'conspire': 31, 'tend': 4, 'challenge': 4, 'issue': 2, 'covenant': 18, 'oblige': 166}
    made={'stores.changed': 67, 'transfer.made': 2, 'petition.filed': 8, 'body.changed': 1}
    refused={'transfer.refused': 28, 'tend.refused': 6, 'exchange.refused': 18} shortfall_obs=0 hunger_bands=0
+SHIPPED season 1 t=622s acts=515 econ_attempts={'transfer': 23, 'exchange': 15, 'petition': 11, 'conspire': 80, 'tend': 2, 'challenge': 1, 'issue': 5, 'covenant': 40, 'oblige': 152}
+   made={'stores.changed': 67, 'petition.filed': 11, 'body.tended': 1, 'transfer.made': 3, 'body.changed': 1}
+   refused={'exchange.refused': 15, 'transfer.refused': 20, 'tend.refused': 3} shortfall_obs=0 hunger_bands=0

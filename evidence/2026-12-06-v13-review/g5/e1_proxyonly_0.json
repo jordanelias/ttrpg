@@ -1,0 +1,3024 @@
+{
+ "arm": "proxyonly",
+ "seed": 0,
+ "secs": 256,
+ "notes": [
+  "PROXY H-195: Rung-subject stance = regard(holder faction)+regard(holder person), world truth, x regard_sign"
+ ],
+ "events": 10839,
+ "acts": 451,
+ "median_top": 0.24028,
+ "delibs": 387,
+ "resolved_watch": {
+  "conspire": 29,
+  "move": 14,
+  "commit": 11,
+  "convene": 5,
+  "challenge": 4,
+  "migrate": 4,
+  "raze": 3,
+  "release": 3,
+  "requisition": 3,
+  "pardon": 2,
+  "accept": 1
+ },
+ "strife_kinds": {
+  "argument.lost": 15,
+  "argument.won": 7,
+  "commitment.ended": 2,
+  "commitment.made": 11,
+  "covenant.offered": 8,
+  "date.scheduled": 5,
+  "dispensation.issued": 1,
+  "duty.taken": 164,
+  "news.told": 5,
+  "petition.filed": 4,
+  "plot.laid": 4,
+  "tenure.closed": 3,
+  "transfer.made": 4
+ },
+ "refusals": {
+  "plot.refused": 29,
+  "migrate.refused": 3,
+  "requisition.refused": 5,
+  "pardon.refused": 2,
+  "determine.refused": 1,
+  "raze.refused": 1
+ },
+ "signature_codes": {},
+ "focus": [
+  {
+   "p": "p_npc_020",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 1509,
+   "top6": [
+    [
+     "create_record",
+     "terr_T1",
+     20.24,
+     [
+      0.24,
+      20.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "create_record",
+     "terr_T14",
+     20.24,
+     [
+      0.24,
+      20.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "create_record",
+     "terr_T2",
+     20.24,
+     [
+      0.24,
+      20.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "create_record",
+     "terr_T3",
+     20.24,
+     [
+      0.24,
+      20.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "create_record",
+     "terr_T5",
+     20.24,
+     [
+      0.24,
+      20.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "create_record",
+     "terr_T6",
+     20.24,
+     [
+      0.24,
+      20.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "create_record",
+    "terr_T5"
+   ],
+   "pos": {
+    "march": 1497,
+    "raze": 150,
+    "conspire": 282,
+    "establish": 1479
+   },
+   "scores": {
+    "march": -20.114,
+    "raze": 20.0,
+    "conspire": 5.74,
+    "establish": -19.954
+   }
+  },
+  {
+   "p": "p_npc_050",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 535,
+   "top6": [
+    [
+     "create_record",
+     "terr_T10",
+     6.13,
+     [
+      0.13,
+      6.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "create_record",
+     "terr_T17",
+     6.13,
+     [
+      0.13,
+      6.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "create_record",
+     "terr_T7",
+     6.13,
+     [
+      0.13,
+      6.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "create_record",
+     "terr_T8",
+     6.13,
+     [
+      0.13,
+      6.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "reconstruct",
+     "terr_T10",
+     6.09,
+     [
+      0.09,
+      6.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "reconstruct",
+     "terr_T17",
+     6.09,
+     [
+      0.09,
+      6.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "create_record",
+    "terr_T10"
+   ],
+   "pos": {
+    "march": 531,
+    "raze": 50,
+    "conspire": 110,
+    "succeed": 201,
+    "establish": 527
+   },
+   "scores": {
+    "march": -6.244,
+    "raze": 6.0,
+    "conspire": 5.947,
+    "succeed": 0.097,
+    "establish": -6.125
+   }
+  },
+  {
+   "p": "p_npc_052",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 550,
+   "top6": [
+    [
+     "conspire",
+     "p_npc_050",
+     8.0,
+     [
+      -0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "conspire",
+     "p_npc_050",
+     8.0,
+     [
+      -0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "conspire",
+     "p_npc_050",
+     8.0,
+     [
+      -0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "conspire",
+     "p_npc_050",
+     8.0,
+     [
+      -0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "conspire",
+     "p_npc_050",
+     8.0,
+     [
+      -0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "conspire",
+     "p_npc_050",
+     8.0,
+     [
+      -0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "conspire",
+    "p_npc_050"
+   ],
+   "pos": {
+    "march": 285,
+    "raze": 42,
+    "conspire": 0,
+    "succeed": 219,
+    "establish": 276
+   },
+   "scores": {
+    "march": -0.206,
+    "raze": 0.073,
+    "conspire": 7.999,
+    "succeed": -0.068,
+    "establish": -0.151
+   }
+  },
+  {
+   "p": "p_npc_003",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 79,
+   "top6": [
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "argue",
+    "fac_restoration_move"
+   ],
+   "pos": {
+    "conspire": 6
+   },
+   "scores": {
+    "conspire": 7.961
+   }
+  },
+  {
+   "p": "p_npc_089",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 39,
+   "top6": [
+    [
+     "create_record",
+     "p_npc_011",
+     0.16,
+     [
+      0.16,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "reconstruct",
+     "p_npc_011",
+     0.09,
+     [
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "oblige",
+     "off_katepano",
+     0.09,
+     [
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "oblige",
+     "off_kommerkiarios",
+     0.09,
+     [
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "petition",
+     "p_npc_011",
+     0.05,
+     [
+      0.05,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "exchange",
+     "p_npc_011",
+     0.02,
+     [
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "transfer",
+    "p_npc_011"
+   ],
+   "pos": {
+    "raze": 23
+   },
+   "scores": {
+    "raze": 0.0
+   }
+  },
+  {
+   "p": "p_npc_020",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 1305,
+   "top6": [
+    [
+     "convene",
+     "terr_T1",
+     20.62,
+     [
+      0.06,
+      20.56,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T1",
+     20.62,
+     [
+      0.06,
+      20.56,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T14",
+     20.62,
+     [
+      0.06,
+      20.56,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T14",
+     20.62,
+     [
+      0.06,
+      20.56,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T2",
+     20.62,
+     [
+      0.06,
+      20.56,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T2",
+     20.62,
+     [
+      0.06,
+      20.56,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "requisition",
+    "terr_T2"
+   ],
+   "pos": {
+    "march": 1293,
+    "raze": 45,
+    "conspire": 115,
+    "establish": 1281
+   },
+   "scores": {
+    "march": -20.673,
+    "raze": 10.559,
+    "conspire": 5.74,
+    "establish": -20.513
+   }
+  },
+  {
+   "p": "p_npc_050",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 731,
+   "top6": [
+    [
+     "move",
+     "terr_T10",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T17",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T7",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T8",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T10",
+     6.08,
+     [
+      -0.05,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T17",
+     6.08,
+     [
+      -0.05,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "move",
+    "terr_T8"
+   ],
+   "pos": {
+    "march": 727,
+    "raze": 81,
+    "conspire": 40,
+    "succeed": 147,
+    "establish": 723
+   },
+   "scores": {
+    "march": -6.374,
+    "raze": 0.13,
+    "conspire": 5.947,
+    "succeed": 0.097,
+    "establish": -6.255
+   }
+  },
+  {
+   "p": "p_npc_052",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 558,
+   "top6": [
+    [
+     "surveil",
+     "terr_T11",
+     25.06,
+     [
+      0.06,
+      25.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "surveil",
+     "terr_T12",
+     25.06,
+     [
+      0.06,
+      25.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "surveil",
+     "terr_T13",
+     25.06,
+     [
+      0.06,
+      25.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "surveil",
+     "terr_T4",
+     25.06,
+     [
+      0.06,
+      25.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "utter",
+     "terr_T11",
+     25.06,
+     [
+      0.06,
+      25.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "utter",
+     "terr_T12",
+     25.06,
+     [
+      0.06,
+      25.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "conceal",
+    "terr_T13"
+   ],
+   "pos": {
+    "march": 554,
+    "raze": 56,
+    "conspire": 116,
+    "succeed": 248,
+    "establish": 550
+   },
+   "scores": {
+    "march": -25.206,
+    "raze": 25.0,
+    "conspire": 8.0,
+    "succeed": -0.068,
+    "establish": -25.151
+   }
+  },
+  {
+   "p": "p_npc_003",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 80,
+   "top6": [
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "argue",
+    "fac_restoration_move"
+   ],
+   "pos": {
+    "conspire": 6
+   },
+   "scores": {
+    "conspire": 7.961
+   }
+  },
+  {
+   "p": "p_npc_089",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 34,
+   "top6": [
+    [
+     "create_record",
+     "p_npc_089",
+     0.25,
+     [
+      0.16,
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "reconstruct",
+     "p_npc_089",
+     0.18,
+     [
+      0.09,
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "conceal",
+     "p_npc_089",
+     0.09,
+     [
+      0.0,
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "interview",
+     "p_npc_089",
+     0.09,
+     [
+      0.0,
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "raze",
+     "p_npc_089",
+     0.09,
+     [
+      0.0,
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "tell",
+     "p_npc_089",
+     0.09,
+     [
+      0.0,
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "interview",
+    "p_npc_089"
+   ],
+   "pos": {
+    "raze": 4
+   },
+   "scores": {
+    "raze": 0.092
+   }
+  },
+  {
+   "p": "p_npc_020",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 1302,
+   "top6": [
+    [
+     "convene",
+     "terr_T1",
+     20.68,
+     [
+      0.06,
+      20.62,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T1",
+     20.68,
+     [
+      0.06,
+      20.62,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T14",
+     20.68,
+     [
+      0.06,
+      20.62,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T14",
+     20.68,
+     [
+      0.06,
+      20.62,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T2",
+     20.68,
+     [
+      0.06,
+      20.62,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T2",
+     20.68,
+     [
+      0.06,
+      20.62,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "convene",
+    "terr_T2"
+   ],
+   "pos": {
+    "march": 1290,
+    "raze": 83,
+    "conspire": 109,
+    "establish": 1278
+   },
+   "scores": {
+    "march": -20.732,
+    "raze": 10.0,
+    "conspire": 5.74,
+    "establish": -20.572
+   }
+  },
+  {
+   "p": "p_npc_050",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 778,
+   "top6": [
+    [
+     "move",
+     "terr_T10",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T7",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T8",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "determine",
+     "p_npc_021",
+     6.15,
+     [
+      0.1,
+      6.05,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T17",
+     6.14,
+     [
+      0.01,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T10",
+     6.08,
+     [
+      -0.05,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "move",
+    "terr_T8"
+   ],
+   "pos": {
+    "march": 74,
+    "declare": 693,
+    "raze": 742,
+    "conspire": 43,
+    "succeed": 120,
+    "establish": 770
+   },
+   "scores": {
+    "march": 5.774,
+    "declare": -0.125,
+    "raze": -6.051,
+    "conspire": 5.998,
+    "succeed": 0.097,
+    "establish": -6.255
+   }
+  },
+  {
+   "p": "p_npc_052",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 466,
+   "top6": [
+    [
+     "move",
+     "terr_T11",
+     25.02,
+     [
+      -0.04,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T12",
+     25.02,
+     [
+      -0.04,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T13",
+     25.02,
+     [
+      -0.04,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T4",
+     25.02,
+     [
+      -0.04,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "migrate",
+     "terr_T11",
+     24.98,
+     [
+      -0.08,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "migrate",
+     "terr_T12",
+     24.98,
+     [
+      -0.08,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "move",
+    "terr_T13"
+   ],
+   "pos": {
+    "march": 153,
+    "raze": 139,
+    "conspire": 16,
+    "succeed": 132,
+    "establish": 458
+   },
+   "scores": {
+    "march": -0.122,
+    "raze": -0.084,
+    "conspire": 8.0,
+    "succeed": -0.068,
+    "establish": -25.212
+   }
+  },
+  {
+   "p": "p_npc_003",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 87,
+   "top6": [
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "argue",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "covenant",
+     "fac_restoration_move",
+     8.0,
+     [
+      0.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "argue",
+    "fac_restoration_move"
+   ],
+   "pos": {
+    "conspire": 6
+   },
+   "scores": {
+    "conspire": 7.961
+   }
+  },
+  {
+   "p": "p_npc_089",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 36,
+   "top6": [
+    [
+     "create_record",
+     "p_npc_089",
+     0.41,
+     [
+      0.16,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "reconstruct",
+     "p_npc_089",
+     0.34,
+     [
+      0.09,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "lie",
+     "p_npc_089",
+     0.27,
+     [
+      0.02,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "lie",
+     "p_npc_089",
+     0.27,
+     [
+      0.02,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "conceal",
+     "p_npc_089",
+     0.25,
+     [
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "interview",
+     "p_npc_089",
+     0.25,
+     [
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "interview",
+    "p_npc_089"
+   ],
+   "pos": {
+    "raze": 6
+   },
+   "scores": {
+    "raze": 0.251
+   }
+  },
+  {
+   "p": "p_npc_020",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 1454,
+   "top6": [
+    [
+     "convene",
+     "terr_T1",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T1",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T14",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T14",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T2",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T2",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "convene",
+    "terr_T2"
+   ],
+   "pos": {
+    "march": 1361,
+    "declare": 1103,
+    "raze": 43,
+    "conspire": 113,
+    "establish": 1430
+   },
+   "scores": {
+    "march": -0.114,
+    "declare": 0.13,
+    "raze": 10.597,
+    "conspire": 5.74,
+    "establish": -20.551
+   }
+  },
+  {
+   "p": "p_npc_050",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 910,
+   "top6": [
+    [
+     "move",
+     "terr_T10",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T7",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T8",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T17",
+     6.14,
+     [
+      0.01,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T10",
+     6.08,
+     [
+      -0.05,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T17",
+     6.08,
+     [
+      -0.05,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "move",
+    "terr_T8"
+   ],
+   "pos": {
+    "march": 74,
+    "declare": 282,
+    "raze": 84,
+    "conspire": 12,
+    "succeed": 157,
+    "establish": 901
+   },
+   "scores": {
+    "march": 5.825,
+    "declare": -0.011,
+    "raze": 0.259,
+    "conspire": 6.016,
+    "succeed": 0.097,
+    "establish": -6.255
+   }
+  },
+  {
+   "p": "p_npc_052",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 530,
+   "top6": [
+    [
+     "surveil",
+     "terr_T4",
+     25.12,
+     [
+      0.06,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "utter",
+     "terr_T4",
+     25.12,
+     [
+      0.06,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "give",
+     "terr_T4",
+     25.08,
+     [
+      0.02,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "give",
+     "terr_T4",
+     25.08,
+     [
+      0.02,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "give",
+     "terr_T4",
+     25.08,
+     [
+      0.02,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "give",
+     "terr_T4",
+     25.08,
+     [
+      0.02,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "move",
+    "terr_T13"
+   ],
+   "pos": {
+    "march": 190,
+    "declare": 196,
+    "raze": 14,
+    "conspire": 57,
+    "succeed": 195,
+    "establish": 522
+   },
+   "scores": {
+    "march": -0.038,
+    "declare": -0.069,
+    "raze": 25.062,
+    "conspire": 8.0,
+    "succeed": -0.068,
+    "establish": -25.212
+   }
+  },
+  {
+   "p": "p_npc_089",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 36,
+   "top6": [
+    [
+     "create_record",
+     "p_npc_089",
+     0.5,
+     [
+      0.16,
+      0.34,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "reconstruct",
+     "p_npc_089",
+     0.44,
+     [
+      0.09,
+      0.34,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "lie",
+     "p_npc_089",
+     0.36,
+     [
+      0.02,
+      0.34,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "lie",
+     "p_npc_089",
+     0.36,
+     [
+      0.02,
+      0.34,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "conceal",
+     "p_npc_089",
+     0.34,
+     [
+      0.0,
+      0.34,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "interview",
+     "p_npc_089",
+     0.34,
+     [
+      0.0,
+      0.34,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "interview",
+    "p_npc_089"
+   ],
+   "pos": {
+    "raze": 6
+   },
+   "scores": {
+    "raze": 0.344
+   }
+  },
+  {
+   "p": "p_npc_020",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 1457,
+   "top6": [
+    [
+     "convene",
+     "terr_T1",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T1",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T14",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T14",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T2",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T2",
+     20.66,
+     [
+      0.06,
+      20.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "convene",
+    "terr_T2"
+   ],
+   "pos": {
+    "march": 1363,
+    "declare": 1069,
+    "raze": 1291,
+    "conspire": 74,
+    "establish": 1433
+   },
+   "scores": {
+    "march": -0.114,
+    "declare": 0.13,
+    "raze": 0.0,
+    "conspire": 5.74,
+    "establish": -20.551
+   }
+  },
+  {
+   "p": "p_npc_050",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 911,
+   "top6": [
+    [
+     "move",
+     "terr_T10",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T7",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T8",
+     6.16,
+     [
+      0.03,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "move",
+     "terr_T17",
+     6.14,
+     [
+      0.01,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T10",
+     6.08,
+     [
+      -0.05,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "convene",
+     "terr_T17",
+     6.08,
+     [
+      -0.05,
+      6.13,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "move",
+    "terr_T8"
+   ],
+   "pos": {
+    "march": 74,
+    "declare": 278,
+    "raze": 242,
+    "conspire": 9,
+    "succeed": 125,
+    "establish": 901
+   },
+   "scores": {
+    "march": 5.825,
+    "declare": -0.011,
+    "raze": 0.0,
+    "conspire": 6.043,
+    "succeed": 0.097,
+    "establish": -6.255
+   }
+  },
+  {
+   "p": "p_npc_052",
+   "tick": 0,
+   "src": "claim_landed",
+   "n": 536,
+   "top6": [
+    [
+     "surveil",
+     "terr_T4",
+     25.12,
+     [
+      0.06,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "utter",
+     "terr_T4",
+     25.12,
+     [
+      0.06,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "give",
+     "terr_T4",
+     25.08,
+     [
+      0.02,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "give",
+     "terr_T4",
+     25.08,
+     [
+      0.02,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "give",
+     "terr_T4",
+     25.08,
+     [
+      0.02,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "give",
+     "terr_T4",
+     25.08,
+     [
+      0.02,
+      25.06,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "chosen": [
+    "move",
+    "terr_T13"
+   ],
+   "pos": {
+    "march": 190,
+    "declare": 197,
+    "raze": 14,
+    "conspire": 57,
+    "succeed": 196,
+    "establish": 528
+   },
+   "scores": {
+    "march": -0.038,
+    "declare": -0.069,
+    "raze": 25.062,
+    "conspire": 8.0,
+    "succeed": -0.068,
+    "establish": -25.212
+   }
+  },
+  {
+   "p": "p_npc_089",
+   "tick": 0,
+   "src": "need",
+   "n": 31,
+   "top6": [
+    [
+     "create_record",
+     "set_s_001",
+     0.59,
+     [
+      0.16,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.43
+     ]
+    ],
+    [
+     "oblige",
+     "off_katepano",
+     0.4,
+     [
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.31
+     ]
+    ],
+    [
+     "oblige",
+     "off_kommerkiarios",
+     0.4,
+     [
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.31
+     ]
+    ],
+    [
+     "reconstruct",
+     "set_s_001",
+     0.22,
+     [
+      0.09,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.13
+     ]
+    ],
+    [
+     "utter",
+     "set_s_001",
+     0.13,
+     [
+      -0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.15
+     ]
+    ],
+    [
+     "speak",
+     "set_s_001",
+     0.1,
+     [
+      -0.02,
+      -0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.11
+     ]
+    ]
+   ],
+   "chosen": [
+    "create_record",
+    "set_s_001"
+   ],
+   "pos": {
+    "raze": 20
+   },
+   "scores": {
+    "raze": 0.0
+   }
+  }
+ ],
+ "formed": {
+  "accept": {
+   "formed": 4,
+   "delibs": 4,
+   "actors": 3,
+   "med_rank": 0.29,
+   "max_score": 0.493,
+   "med_score": 0.339,
+   "top": 0,
+   "mean_terms": [
+    0.165,
+    0.083,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "rec:942392f115c98282",
+     2
+    ],
+    [
+     "rec:9896e3c49c1a84eb",
+     1
+    ],
+    [
+     "rec:fd2c8e6840953076",
+     1
+    ]
+   ]
+  },
+  "challenge": {
+   "formed": 124,
+   "delibs": 71,
+   "actors": 22,
+   "med_rank": 0.44,
+   "max_score": 0.589,
+   "med_score": 0.018,
+   "top": 4,
+   "mean_terms": [
+    -0.029,
+    -0.17,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "p_npc_041",
+     23
+    ],
+    [
+     "p_npc_037",
+     18
+    ],
+    [
+     "p_npc_085",
+     17
+    ]
+   ]
+  },
+  "commit": {
+   "formed": 336,
+   "delibs": 158,
+   "actors": 69,
+   "med_rank": 0.7,
+   "max_score": 0.559,
+   "med_score": -0.008,
+   "top": 6,
+   "mean_terms": [
+    0.096,
+    -0.075,
+    0.0,
+    0.0,
+    0.0,
+    0.002
+   ],
+   "subj": [
+    [
+     "plot:p_npc_085:off_royal",
+     131
+    ],
+    [
+     "prop:ab5e1e9badb9fd74",
+     118
+    ],
+    [
+     "plot:p_npc_041:off_cardi",
+     26
+    ]
+   ]
+  },
+  "conspire": {
+   "formed": 2306,
+   "delibs": 139,
+   "actors": 37,
+   "med_rank": 0.24,
+   "max_score": 9.989,
+   "med_score": 0.118,
+   "top": 11,
+   "mean_terms": [
+    -0.043,
+    1.909,
+    0.0,
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "subj": [
+    [
+     "p_npc_007",
+     874
+    ],
+    [
+     "p_npc_020",
+     264
+    ],
+    [
+     "p_npc_003",
+     250
+    ]
+   ]
+  },
+  "convene": {
+   "formed": 155,
+   "delibs": 35,
+   "actors": 9,
+   "med_rank": 0.02,
+   "max_score": 24.978,
+   "med_score": 8.13,
+   "top": 5,
+   "mean_terms": [
+    0.003,
+    11.634,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "terr_T2",
+     20
+    ],
+    [
+     "terr_T1",
+     18
+    ],
+    [
+     "terr_T14",
+     13
+    ]
+   ]
+  },
+  "declare": {
+   "formed": 77,
+   "delibs": 31,
+   "actors": 11,
+   "med_rank": 0.73,
+   "max_score": 0.787,
+   "med_score": -0.059,
+   "top": 0,
+   "mean_terms": [
+    -0.128,
+    0.124,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "plot:p_npc_085:off_royal",
+     26
+    ],
+    [
+     "prop:ab5e1e9badb9fd74",
+     23
+    ],
+    [
+     "plot:p_npc_041:off_cardi",
+     8
+    ]
+   ]
+  },
+  "determine": {
+   "formed": 50,
+   "delibs": 23,
+   "actors": 8,
+   "med_rank": 0.97,
+   "max_score": 6.154,
+   "med_score": -5.896,
+   "top": 0,
+   "mean_terms": [
+    0.089,
+    -9.311,
+    0.0,
+    0.0,
+    0.0,
+    0.005
+   ],
+   "subj": [
+    [
+     "terr_T4",
+     4
+    ],
+    [
+     "terr_T13",
+     3
+    ],
+    [
+     "cohort_guard_off_king",
+     2
+    ]
+   ]
+  },
+  "dispatch": {
+   "formed": 5,
+   "delibs": 4,
+   "actors": 3,
+   "med_rank": 0.28,
+   "max_score": 0.24,
+   "med_score": 0.187,
+   "top": 0,
+   "mean_terms": [
+    -0.025,
+    0.162,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "cohort_guard_off_king",
+     2
+    ],
+    [
+     "cohort_guard_off_duke_va",
+     2
+    ],
+    [
+     "cohort_guard_off_duchess",
+     1
+    ]
+   ]
+  },
+  "establish": {
+   "formed": 100,
+   "delibs": 15,
+   "actors": 3,
+   "med_rank": 0.99,
+   "max_score": -0.151,
+   "med_score": -20.551,
+   "top": 0,
+   "mean_terms": [
+    -0.028,
+    -17.513,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "terr_T1",
+     10
+    ],
+    [
+     "terr_T14",
+     10
+    ],
+    [
+     "terr_T2",
+     10
+    ]
+   ]
+  },
+  "forgive": {
+   "formed": 9,
+   "delibs": 9,
+   "actors": 6,
+   "med_rank": 0.9,
+   "max_score": -2.0,
+   "med_score": -3.984,
+   "top": 0,
+   "mean_terms": [
+    0.0,
+    -4.671,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "fac_valorsmark",
+     4
+    ],
+    [
+     "p_npc_021",
+     3
+    ],
+    [
+     "p_npc_004",
+     1
+    ]
+   ]
+  },
+  "found": {
+   "formed": 12,
+   "delibs": 12,
+   "actors": 4,
+   "med_rank": 0.94,
+   "max_score": 0.18,
+   "med_score": -0.017,
+   "top": 0,
+   "mean_terms": [
+    -0.072,
+    0.042,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "works_hearth_auerheim",
+     5
+    ],
+    [
+     "works_dwelling_court",
+     5
+    ],
+    [
+     "rec:dcc22a28f014351a",
+     1
+    ]
+   ]
+  },
+  "give": {
+   "formed": 213,
+   "delibs": 12,
+   "actors": 8,
+   "med_rank": 0.07,
+   "max_score": 25.079,
+   "med_score": 20.027,
+   "top": 0,
+   "mean_terms": [
+    0.015,
+    14.32,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "terr_T4",
+     32
+    ],
+    [
+     "terr_T11",
+     16
+    ],
+    [
+     "terr_T12",
+     16
+    ]
+   ]
+  },
+  "march": {
+   "formed": 156,
+   "delibs": 32,
+   "actors": 8,
+   "med_rank": 0.99,
+   "max_score": 5.825,
+   "med_score": -8.188,
+   "top": 0,
+   "mean_terms": [
+    -0.148,
+    -11.316,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "terr_T1",
+     18
+    ],
+    [
+     "terr_T2",
+     17
+    ],
+    [
+     "terr_T7",
+     13
+    ]
+   ]
+  },
+  "migrate": {
+   "formed": 287,
+   "delibs": 105,
+   "actors": 33,
+   "med_rank": 0.41,
+   "max_score": 25.021,
+   "med_score": 0.0,
+   "top": 1,
+   "mean_terms": [
+    -0.099,
+    4.304,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "terr_T1",
+     36
+    ],
+    [
+     "terr_T7",
+     33
+    ],
+    [
+     "b_s_002_cottage",
+     31
+    ]
+   ]
+  },
+  "move": {
+   "formed": 289,
+   "delibs": 107,
+   "actors": 33,
+   "med_rank": 0.29,
+   "max_score": 25.04,
+   "med_score": 0.047,
+   "top": 12,
+   "mean_terms": [
+    -0.017,
+    4.358,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "terr_T1",
+     38
+    ],
+    [
+     "terr_T7",
+     33
+    ],
+    [
+     "b_s_002_cottage",
+     31
+    ]
+   ]
+  },
+  "pardon": {
+   "formed": 65,
+   "delibs": 36,
+   "actors": 8,
+   "med_rank": 0.1,
+   "max_score": 25.062,
+   "med_score": 6.0,
+   "top": 1,
+   "mean_terms": [
+    0.0,
+    7.813,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "p_npc_021",
+     8
+    ],
+    [
+     "terr_T4",
+     4
+    ],
+    [
+     "p_npc_052",
+     4
+    ]
+   ]
+  },
+  "raze": {
+   "formed": 91,
+   "delibs": 62,
+   "actors": 13,
+   "med_rank": 0.17,
+   "max_score": 25.062,
+   "med_score": 0.344,
+   "top": 0,
+   "mean_terms": [
+    0.0,
+    6.768,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "p_npc_020",
+     16
+    ],
+    [
+     "p_npc_021",
+     9
+    ],
+    [
+     "p_npc_070",
+     6
+    ]
+   ]
+  },
+  "release": {
+   "formed": 537,
+   "delibs": 214,
+   "actors": 54,
+   "med_rank": 0.93,
+   "max_score": 25.015,
+   "med_score": -0.103,
+   "top": 1,
+   "mean_terms": [
+    -0.117,
+    0.659,
+    0.0,
+    0.0,
+    0.0,
+    -0.003
+   ],
+   "subj": [
+    [
+     "goal_crown_peninsular_so",
+     68
+    ],
+    [
+     "goal_church_suppress_res",
+     34
+    ],
+    [
+     "goal_church_root_out_her",
+     24
+    ]
+   ]
+  },
+  "requisition": {
+   "formed": 171,
+   "delibs": 52,
+   "actors": 14,
+   "med_rank": 0.1,
+   "max_score": 24.89,
+   "med_score": 5.938,
+   "top": 1,
+   "mean_terms": [
+    -0.052,
+    9.804,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "terr_T1",
+     33
+    ],
+    [
+     "terr_T7",
+     13
+    ],
+    [
+     "terr_T2",
+     12
+    ]
+   ]
+  },
+  "sabotage": {
+   "formed": 5,
+   "delibs": 5,
+   "actors": 1,
+   "med_rank": 0.85,
+   "max_score": 0.0,
+   "med_score": 0.0,
+   "top": 0,
+   "mean_terms": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "s_s_001_court_dwelling",
+     5
+    ]
+   ]
+  },
+  "succeed": {
+   "formed": 38,
+   "delibs": 23,
+   "actors": 5,
+   "med_rank": 0.65,
+   "max_score": 0.097,
+   "med_score": 0.043,
+   "top": 0,
+   "mean_terms": [
+    0.019,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "subj": [
+    [
+     "off_duke_valorsmark",
+     23
+    ],
+    [
+     "off_king",
+     15
+    ]
+   ]
+  }
+ }
+}

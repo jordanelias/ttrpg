@@ -16,3 +16,25 @@ p_npc_082 off_military_jarl own fac_varfell may_wage True war_targets () heard_p
 p_npc_089 off_katepano own fac_altonia may_wage True war_targets () heard_props 0 origin set_alt_1 home set_alt_1 opinion {'fac_church_of_solmund': 0.262, 'fac_hafenmark': 0.33, 'fac_faction_x': 0.0, 'fac_restoration_movement': -0.177, 'fac_löwenritter': 0.838, 'fac_guilds': -0.364, 'fac_varfell': 0.818, 'fac_schoenland': 0.0, 'fac_valorsmark': 0.787}
 members per faction {'fac_church_of_solmund': 7, 'fac_hafenmark': 4, 'fac_faction_x': 0, 'fac_altonia': 3, 'fac_restoration_movement': 4, 'fac_löwenritter': 4, 'fac_guilds': 4, 'fac_varfell': 5, 'fac_schoenland': 1, 'fac_valorsmark': 11}
 resolvable has ['declare', 'march', 'seize', 'raze', 'surrender', 'covenant', 'commit', 'release', 'requisition', 'dispatch', 'convene', 'retain', 'recruit', 'form_unit', 'assign_troops', 'marshal', 'capture', 'oblige', 'forgive'] withheld []
+season 214s
+declare FORMS 81 persons 11 best 0.443 rank0 0 median top 8.0
+march FORMS 111 persons 6 best 0.047 rank0 0 median top 10.0
+seize FORMS 0
+raze FORMS 91 persons 13 best 15.899 rank0 0 median top 8.0
+surrender FORMS 0
+covenant FORMS 3513 persons 17 best 10.0 rank0 0 median top 8.0
+commit FORMS 366 persons 70 best 0.489 rank0 10 median top 0.724
+release FORMS 547 persons 51 best 9.984 rank0 0 median top 8.0
+requisition FORMS 130 persons 11 best 0.06 rank0 0 median top 8.15
+dispatch FORMS 6 persons 4 best 0.24 rank0 0 median top 8.0
+convene FORMS 116 persons 8 best 0.059 rank0 0 median top 10.0
+retain FORMS 10 persons 4 best 0.217 rank0 0 median top 8.0
+recruit FORMS 0
+form_unit FORMS 0
+assign_troops FORMS 0
+marshal FORMS 0
+capture FORMS 0
+oblige FORMS 10657 persons 85 best 0.419 rank0 83 median top 0.308
+forgive FORMS 9 persons 5 best -2.0 rank0 0 median top 1.981
+RESOLVED Counter({'oblige': 166, 'covenant': 18, 'commit': 7, 'raze': 3, 'release': 3})
+events {'raze.failed': 1, 'covenant.offered': 18, 'raze.refused': 2}

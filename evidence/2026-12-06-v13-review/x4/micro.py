@@ -27,7 +27,7 @@ sweeps = {
     'regrow1': {'regrow_seasons': 1}, 'regrow2': {'regrow_seasons': 2}, 'winter': {}, 'winter_h1': {},
     'spell': {'season_spell_draw': (-1, 0, 1)}, 'endur2': {'season_endurance': 2},
     'wear_draw6': {'wear_draw': True, 'wear_draw_pool': 6, 'wear_draw_ob_step': 0.12},
-    'dwell_wear': {}, 'combo': {'hunger_loss': 'per_head', 'famine_loss': 250, 'body_mend': True, 'regrow_seasons': 1,
+    'tys075': {'territory_yield_scale': (('t', 0.75),)}, 'dwell_wear': {}, 'combo': {'hunger_loss': 'per_head', 'famine_loss': 250, 'body_mend': True, 'regrow_seasons': 1,
                                 'season_spell_draw': (-1, 0, 1)},
 }[arm]
 fx = F

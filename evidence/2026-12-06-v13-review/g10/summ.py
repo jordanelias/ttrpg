@@ -8,8 +8,12 @@ INTEREST = ["person.died", "tenure.closed", "tenure.opened", "petition.filed", "
             "travel.moved", "migration.made", "transfer.made", "seat.conferred", "succession", "finding.made",
             "conclusion.reached", "news.told", "claim.deposited", "body.changed", "condition.worn", "scar.taken"]
 for d in sys.argv[1:]:
-    rows = [json.loads(l) for l in open(f"{d}/seasons.jsonl")]
-    print(f"== {d}: {len(rows)} seasons")
+    allrows = [json.loads(l) for l in open(f"{d}/seasons.jsonl")]
+    r0 = next((r for r in allrows if r["season"] == 0), None)
+    rows = [r for r in allrows if r["season"] > 0]
+    if not rows:
+        print(f"== {d}: no completed season"); continue
+    print(f"== {d}: {len(rows)} seasons; build: stores {r0 and r0['stores_total']}; census {r0 and r0['census']}; tenures {r0 and r0['tenures_live']}; claims {r0 and r0['claims_total']}")
     print(f"{'s':>2} {'wall':>6} {'cpu':>6} {'events':>6} {'log':>7} {'acts':>5} {'pers':>4} {'died':>4} {'held':>4} "
           f"{'vac':>3} {'chg':>3} {'grain':>6} {'salt':>5} {'coh_w':>5} {'short':>5} {'claims':>7} {'topverb':>14} {'share':>5} {'rss':>5}")
     cum = Counter()

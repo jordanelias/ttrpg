@@ -1,0 +1,1 @@
+{"hunger_loss":"per_head","famine_loss":250,"body_mend":true,"regrow_seasons":1,"season_spell_draw":[-1,0,1],"wear_draw":true,"wear_draw_pool":6,"wear_draw_ob_step":0.12,"lattice_coupling":250,"arrival_report":"on","route_pricing":"on","road_hazard":"on","__wear":{"dwelling":10,"garrison":10},"__terms":{"winter":{"yield":0.25,"want":1.5,"illness":2.0,"hardship":0}}}
