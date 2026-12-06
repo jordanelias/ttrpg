@@ -7,3 +7,10 @@ SHIP_A = {  # every flip of this group B98 plans, at B98's value, plus the scar 
     "scar_season_cap": "element",
 }
 SETS = {"shipA": SHIP_A}
+SHIP_B = dict(SHIP_A, scar_lean_floor=0.2, scar_vindication="on", scar_weight_shift=0.5, intent_disclosure=0.5, competence_gain=0.5)
+SHIP_C = dict(SHIP_B, stance_scale=0.8)
+SETS.update(shipB=SHIP_B, shipC=SHIP_C)
+# the recommended set: SHIP_B without the two flips whose premise is contradicted today (scruple: BA1's cells strike lie/forge for ~all;
+# competence: CR-83's lie/truth separator absent)
+SHIP_REC = {k: v for k, v in SHIP_B.items() if k not in ("refusal_axis", "scruple_temperature", "competence_gain")}
+SETS.update(shipRec=SHIP_REC)

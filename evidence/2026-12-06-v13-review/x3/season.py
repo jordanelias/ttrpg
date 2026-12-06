@@ -23,6 +23,7 @@ notes=[]
 if 'rel2' in mods: fx=fx.sweep('withheld_verbs', ('destroy_record', *ARMY_VERBS))
 if 'relall' in mods: fx=fx.sweep('withheld_verbs', ())
 if 'relarmy' in mods: fx=fx.sweep('withheld_verbs', ('destroy_record','marshal','surrender'))
+if 'relmil' in mods: fx=fx.sweep('withheld_verbs', ('destroy_record',))
 if 'castot' in mods: fx=fx.sweep('field_casualty_model', 'total')
 if 'provoff' in mods: fx=fx.sweep('field_provisioning', False)
 if 'gain04' in mods: fx=fx.sweep('field_morale_loyalty_gain', 0.4)

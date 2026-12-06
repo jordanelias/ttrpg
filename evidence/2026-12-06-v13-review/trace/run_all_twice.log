@@ -48,3 +48,13 @@ fields 207 (180 stored, 13 properties, 14 dict keys); access sites 10745; ambigu
   matrix_row_unwritten: 1
   writer_without_row: 1
   fields with ungated runtime writes: 15
+folds 71 {'GATE': 12, 'EFFECT': 57, 'INDEX': 2}; with same-step interference 35; accumulating 18
+edges 865: A=685, B=27, C=75, D=26, E=52; status {'LIVE': 857, 'ONE-WAY': 1, 'DEAD': 5, 'LINK-UNVERIFIED': 2}
+  A: {'LIVE': 679, 'ONE-WAY': 1, 'DEAD': 5}
+  B: {'LIVE': 27}
+  C: {'LIVE': 75}
+  D: {'LIVE': 25, 'LINK-UNVERIFIED': 1}
+  E: {'LIVE': 51, 'LINK-UNVERIFIED': 1}
+summary.md: 149 lines
+DIFF: summary.md
+exit=1

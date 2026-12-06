@@ -1,0 +1,11 @@
+aim1
+risk05
+risk05_nerve
+fit05
+duty0
+duty2
+refmem1
+temp01
+confl02
+sworn05
+rival05

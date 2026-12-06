@@ -63,7 +63,13 @@ pass found the script wrong, the script was changed, and the row was rebuilt and
 
 ## Determinism
 
-`bash run_all.sh --twice` (two full builds, every output byte-compared): RESULT_PLACEHOLDER
+`bash run_all.sh --twice` (two full builds, every output byte-compared; log `run_all_twice.log`): **15 of 16 outputs byte-identical**
+(rosters.json, callgraph.json, kinds.tsv/.json, kind_refs.tsv, claim_sites.tsv, unrostered_kinds.tsv, fields.tsv/.json, field_sites.tsv,
+matrix_xcheck.tsv, folds.tsv/.json, edges.tsv/.json). The one difference was summary.md's header line, which printed git HEAD -- and HEAD
+moved between the two builds (another session committed `evidence/` files: `e907c6e5b` -> `1c6adb812`) while the traced trees did not
+(`engine/season` 88c44522..., `modules` 005eba24..., `references/module_contracts.yaml` a6ddd64f... at both). Fixed: summary.md now prints the
+traced TREE hashes; regenerated twice from the same tables -> byte-identical (`cmp` clean). The tables were not rebuilt after that fix
+(build_summary.py reads only the tables).
 
 `run_probe.py` was run once (seeds 0,1 x 2 seasons; 3 m 47 s); its content hashes (`fab1b4f303925354...`, `e64518a15d8ea7b3...`) are the
 engine's own determinism witness (`World.content_hash`) and were not re-run twice (cost); the trace tables read its counts only.

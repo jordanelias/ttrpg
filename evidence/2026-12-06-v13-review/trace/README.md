@@ -1,8 +1,8 @@
 # Fold-and-edge trace of `engine/season/` (+ `modules/` composition entries)
 
-Built against commit `744ff2a92e8d8d306f579249937347b938c3601c`; the repo HEAD moved during the build to
-`ae5c1815afebe7ecee6940683bf9986667ea9594`, and `git diff --name-only 744ff2a92 ae5c1815a -- engine/season modules references/module_contracts.yaml`
-is EMPTY (only `evidence/` and `CLAUDE.md` changed), so the traced tree is identical at both. Tree hashes of what was traced
+Built starting at commit `744ff2a92e8d8d306f579249937347b938c3601c`; other sessions committed while the build ran
+(HEAD `744ff2a92` -> `ae5c1815a` -> `e907c6e5b` -> `1c6adb812`), and `git diff --name-only 744ff2a92 1c6adb812 -- engine/season modules
+references/module_contracts.yaml` is EMPTY (only `evidence/` and `CLAUDE.md` changed), so the traced tree is identical across all of them. Tree hashes of what was traced
 (`git rev-parse HEAD:<path>`): `engine/season` = `88c4452231781768c5eaa96dd3fb0de49dbc8798`, `modules` = `005eba2434c7882825bec1b2ec1f9e0dc6db9318`,
 `references/module_contracts.yaml` = `a6ddd64f0428c30d9f37a53d13c9c39a46374b25`. Working tree clean for those paths. No repo file was edited.
 
@@ -91,4 +91,5 @@ commit, challenge, comply, evade / defy, tie / knot, arrest, pardon, release) an
 
 ## Determinism
 
-`bash run_all.sh --twice`: see the last lines of `run_all_twice.log` (recorded in verification.md).
+`bash run_all.sh --twice`: 15/15 tables byte-identical across two full builds; summary.md differed only by the HEAD sha it then printed
+(HEAD moved mid-run); it now prints tree hashes and regenerates byte-identically (verification.md §Determinism).

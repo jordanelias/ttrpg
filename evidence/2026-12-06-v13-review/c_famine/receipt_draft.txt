@@ -1,0 +1,11 @@
+## RECEIPT (≤12 lines)
+C-FAMINE (premise-check, SLICE harvest → political consequence; season loop). Verdict: holds to L3, then breaks.
+L1 NARROWED (weather fails harvests; winter = summer, Jordan's values); L2 DEPARTS (treasuries empty at s3 on a fixed date while realm grain doubles); L3 FOLLOWS at FIRES (claim reaches holder, present, seat purview; far-reeve control none).
+L4 INERT at FORMS for the starving cohort (0 petitions offered in 28 deliberations); hand-built petition EXECUTES but the addressed reeve never holds it; the reeve petitions the hungry (H-299 confirmed).
+L5a INVERTED at FORMS: starving cohort never chooses flight (hand-built migrate with room EXECUTES and saves it: body 1000 vs 850); the fed steward and reeve travel INTO the famine. L5b theft ASSERTED; L5c stability −2→−4 read by nothing in the loop; no rising act open to a cohort.
+L6 INERT: reeve offered transfer 22/29 deliberations, 0 of 9 resolved transfers reach the town. L6a relief from the lord's treasury is a no-op (walk already spends it) and invisible to the relieved; L6b levy exists (1 of 5 draws), no remission; L6c force refused; L6d neglect leaves no trace (H-57: must be an Event).
+L7 EDGE re-confirmed: per_cohort w40 dies in 1 season, w2 in 2-3; per_head 4-5 at all weights. R seeds 0/1: 12/40 cohorts dead by s6.
+L8a FAILS: 24 deaths over 2 seeds vacate 0 seats, close 0 tenures, change 0 settlement factions (lords cannot starve — RULED ED-IN-0255, not re-raised).
+L8b INVERTED+INERT: 0 of 24 realm famine deaths held by anyone (and 0 in the fixture, chooser or not); requisition.taken judged POSITIVE by all 5 cohort temperaments (+0.09..+0.11), transfer.made NEGATIVE by 3 of 5; no "done to my town" factor for rung-subject deeds.
+Build specs BS-1..BS-9 (data flip → transfer formation → need term ~40 → requisition amount ~15 → migrate reuse ~10 → petition delivery/answer ~45 → death deposit ~5 → rung counterparty ~25 → stability stamp + `take` ~50); carriers B98.31, B12c.12, B12c.30-.34, B44.04/.05; petition/regard/rising uncarried.
+File: /tmp/claude-0/s/820534643000/scratchpad/c_famine.md; scripts/outputs /tmp/claude-0/s/820534643000/scratchpad/c_famine/.
