@@ -1,0 +1,6 @@
+6v2 fold 0: treasury grain before (80, 80) after (None, None) troops_fed (8, 8) -> ['field.lost'] ('rout', 973, 994) marchers body [966, 967, 989] weight [6, 6, 6]
+6v2 fold 1: treasury grain before (None, None) after (None, None) troops_fed (0, 0) -> ['march.refused'] None marchers body [966, 967, 989] weight [6, 6, 6]
+6v2 fold 2: treasury grain before (None, None) after (None, None) troops_fed (0, 0) -> ['march.refused'] None marchers body [966, 967, 989] weight [6, 6, 6]
+2v6 fold 0: treasury grain before (80, 80) after (None, None) troops_fed (8, 8) -> ['field.lost'] ('rout', 973, 994) marchers body [966, 967, 989] weight [2, 2, 2]
+2v6 fold 1: treasury grain before (None, None) after (None, None) troops_fed (0, 0) -> ['march.refused'] None marchers body [966, 967, 989] weight [2, 2, 2]
+2v6 fold 2: treasury grain before (None, None) after (None, None) troops_fed (0, 0) -> ['march.refused'] None marchers body [966, 967, 989] weight [2, 2, 2]

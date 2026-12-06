@@ -302,9 +302,9 @@ def main():
                     for f in given:
                         sites.append(make_site(fi, node, f, cn, "TYPED", ("INIT", f"{cn}()"), owners, effect_quals, eff_verbs, reach))
                 if cn == "replace" and node.args:
-                    cls, method = attribute_class(fi, node, node.args[0], owners, class_attrs, tracked_names, typers)
                     for k in node.keywords:
                         if k.arg in owners:
+                            cls, method = attribute_class(fi, node, node.args[0], owners, class_attrs, tracked_names, typers, f=k.arg)
                             sites.append(make_site(fi, node, k.arg, cls, method, ("REPLACE", "replace()"), owners, effect_quals, eff_verbs, reach))
     # dict-modelled kinds (HEURISTIC string keys, in defs whose source names dates/docket)
     for fi in idx:
@@ -429,8 +429,9 @@ def classify_access(fi, node):
     return ("READ", "load")
 
 
-def attribute_class(fi, node, recv, owners, class_attrs, tracked_names, typers):
-    f = node.attr if isinstance(node, ast.Attribute) else node.args[1].value
+def attribute_class(fi, node, recv, owners, class_attrs, tracked_names, typers, f=None):
+    if f is None:
+        f = node.attr if isinstance(node, ast.Attribute) else node.args[1].value
     cands = owners.get(f, set())
     d = fi.enclosing_def(node, lambdas=False)
     key = id(d) if d is not None else id(fi)
