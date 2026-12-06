@@ -3712,7 +3712,7 @@
             "actor",
             "subject",
             "each",
-            "ally"
+            "tender"
           ]
         },
         "capability_per": {
@@ -6091,7 +6091,7 @@
               "use": "mortal",
               "role": "edge",
               "key": "healing",
-              "side": "ally",
+              "side": "tender",
               "level": "minor",
               "per": "rank"
             },

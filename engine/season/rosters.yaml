@@ -1821,10 +1821,10 @@ rosters:
 
   # `side`: whose sheet a row reads -- not who benefits (U1 §3 item 3). `per`: once when held, once per rank, or signed steps
   # of the held value from its scale's mid-point (U1 §3 item 2). `key` selectors: the skill the act's verb names (`verb`)
-  # and that skill's governing attribute (`verb.base`) (U1 §3 item 1). `ally` (B15.07): the person at the roller's place, neither the roller
+  # and that skill's governing attribute (`verb.base`) (U1 §3 item 1). `tender` (B15.07): the person at the roller's place, neither the roller
   # nor the party he fought, who holds the most of the row's key -- the one who tends a felled man (PHY_A A3); read by the `mortal` site alone.
   capability_sides:
-    values: [actor, subject, each, ally]
+    values: [actor, subject, each, tender]
   capability_per:
     values: [held, rank, mid]
   # the columns whose value names a registered `Fixtures` entry (a `gain`, and a `dice` row's pool rule)
@@ -4809,7 +4809,7 @@ tables:
       # "the governing attribute as levels" and "a co-located ally's `healing` score as a level for" and no size; revert: delete both rows, and the
       # draw reads the body band alone.]
       - {use: mortal,            role: edge,      key: attr.body.endurance, side: actor, level: minor, per: mid}
-      - {use: mortal,            role: edge,      key: healing,          side: ally,  level: minor, per: rank}
+      - {use: mortal,            role: edge,      key: healing,          side: tender, level: minor, per: rank}
       # B19.70 (`27_MB_A` §1, 27A-6): WHAT A COMMANDER BRINGS TO GETTING AN ORDER CARRIED OUT, read by `seam/wrappers/mass_battle.py::command_record` for the commander and for each unit's
       # officer: the `dice` row keys the learned skill `command` (the pool is `pool_of(score, addends, pool_add, pool_floor)` on the field's own pair, carried raw on the input), the two `edge`
       # rows key Presence and Reason, read by the one `edge` reader (`edge.site_net_sigma`) as the crisis row is. The source's `level: attribute_level` is not a `LEVEL_SIGMA` name the loader

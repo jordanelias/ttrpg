@@ -7364,13 +7364,13 @@ rows:
     tier:      1
     hole:      "THE HELPER OF THE MORTAL DRAW IS CALLED A FRIEND AND IS ANY NON-FIGHTER AT THE PLACE (B15.07; premise-check P5, season scale). `seam/wrappers/combat.py::_ally_value` takes the highest `healing` score among persons at the victim's place who are not fighters, with no friendship test: a healer holding stance -1 toward both fighters gave 0.910 survival, equal to a friendly one's 0.910 (n 986 felled); a healer elsewhere, an opponent healer, rank 0 and no healer all read the baseline 0.534. In the seeded realm 0 of 83 persons hold `healing`, so the healer link is EXECUTES only (the draw ran 12 times at seeds 0 to 2, two seasons: 5 deaths, 7 spared, levels_for 0 each time)."
     kind:      "NAME"
-    owner:     "`engine/season/seam/wrappers/combat.py::_ally_value` and the `ally` side of `rosters.yaml: tables.capability_uses`"
+    owner:     "`engine/season/seam/wrappers/combat.py::_tender_value` and the `tender` side of `rosters.yaml: tables.capability_uses`"
     grade:     "measured"
     default:   "none"
     site:      ""
     sweep:     []
     unblocks:  "a friendship or stance test on who may tend a felled man, or the plain name for what the code does (a bystander who tends)"
-    cite:      "`engine/season/seam/wrappers/combat.py::_ally_value`; workplan v12 part 18's B15.07 entry says a co-located person (\"at the party's place\"), so the code follows the entry and the word misleads. The premise-check reader's figures; the orchestrator re-ran none of them."
+    cite:      "B42.02 renamed the side `ally` to `tender` and `_ally_value` to `_tender_value` (the name now says what the code does). `engine/season/seam/wrappers/combat.py::_tender_value`; workplan v12 part 18's B15.07 entry says a co-located person (\"at the party's place\"), so the code follows the entry and the word misleads. The premise-check reader's figures; the orchestrator re-ran none of them."
     source:    "premise-check pass over workplan v12 B15 (PR 632), batch B15-pc-calibration, 2026-11-25"
 
   - id:        H-579
