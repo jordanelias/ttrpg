@@ -1,0 +1,6 @@
+realm built 2s
+SHIPPED wa=6 wd=2 ['march.declared', 'field.drawn'] | sumW [30, 12] n [5, 6] troops_fed (8, 8) units person bouts 6 fort 1.0 terr T9 | prov [('terr_T1', 30, 80, (('grain', 10),), ()), ('terr_T9', 12, 80, (('grain', 10),), ())] | out ('rout', 992, 998, 1)
+SHIPPED wa=20 wd=2 ['march.declared', 'field.drawn'] | sumW [100, 12] n [5, 6] troops_fed (8, 8) units person bouts 6 fort 1.0 terr T9 | prov [('terr_T1', 100, 80, (('grain', 10),), ()), ('terr_T9', 12, 80, (('grain', 10),), ())] | out ('rout', 992, 998, 1)
+SHIPPED wa=2 wd=6 ['march.declared', 'field.drawn'] | sumW [10, 36] n [5, 6] troops_fed (8, 8) units person bouts 6 fort 1.0 terr T9 | prov [('terr_T1', 10, 80, (('grain', 10),), ()), ('terr_T9', 36, 80, (('grain', 10),), ())] | out ('rout', 992, 998, 1)
+CONTROL prov=off wa=6 wd=2 ['march.declared', 'field.won', 'army.arrived'] | sumW [30, 12] n [5, 6] troops_fed (30, 12) units person bouts 6 fort 1.0 terr T9 | prov [('terr_T1', 30, 80, (('grain', 10),), ()), ('terr_T9', 12, 80, (('grain', 10),), ())] | out ('rout', 994, 999, 3)
+CONTROL prov=off wa=2 wd=6 ['march.declared', 'field.lost'] | sumW [10, 36] n [5, 6] troops_fed (10, 36) units person bouts 6 fort 1.0 terr T9 | prov [('terr_T1', 10, 80, (('grain', 10),), ()), ('terr_T9', 36, 80, (('grain', 10),), ())] | out ('rout', 998, 999, 1)

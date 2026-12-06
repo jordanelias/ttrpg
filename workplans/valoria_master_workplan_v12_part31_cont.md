@@ -195,6 +195,105 @@ Words, paths and short names are the first file's. The intake's B27 entries are 
 - COST and TIER: small build; `sonnet`, `high`; the cell's sign and axes are content (D-19).
 - LANDS IT: B27's producer; `Item: B27.29`, `[skip ci]`.
 
+### B27.30 — a man who holds a crime of another is offered the case against him: the accusable occasion · v14 D-22 (1); c_justice BS-1 · BUILD · HASH MOVER(behaviour)
+- SOURCE: v14 D-22 item (1); c_justice BS-1 (link J3, the chain's first break: `open_case` forms only on the Person stamped on `out[0]` (`own_referents_of_class`), so the forgery's witness-judge is offered a case on himself; the duel route already has the fix, `world_q.disputes_held`, which stamps a held grievance as a standing occasion, `Disputant`, so `challenge` forms on the wronger) and its falsifier table (the `Disputant` class plus `regard_sign: -1` on `open_case` make the case the witness-judge's top act, 1.165, rank 0; `disputes_held` keeps "only a man beside him", right for a duel and wrong for a case opened from afar); H-277; evidence SOCIAL-048 (knowing of a crime makes a case on the doer rarer, 3 of 6 seeds against 5 of 6; every witness duels instead, 18 of 18).
+- ADVANCES: R-04.a (`open_case` from a held crime); the justice chain's J3.
+- INSTRUCTION: `engine/season/queries/world_q.py`: a sibling stamp beside `disputes_held`, on its shape (occasion-only, no collection): the persons `p` holds a dispute with (`person_q.holds_dispute`, the one owner the duel reads), WITHOUT `disputes_held`'s beside-him filter, `p` himself excluded; stamped at the one stamp site (`questions_for`'s classed tail) as a class of its own, which `verb_table.yaml` `open_case` declares as its `referent_class` `[ASSUMPTION: the class's name, written by the producer beside `Disputant` and appended at the end of `rosters.yaml: referent_classes`]`. It is valued through the `regard_sign` cell B45.05 drafts for `open_case` (v14 D-8: an occasion whose worth regard already carries is answered through `regard_sign`, never through the occasion term), so no `occasion_answers` row is written. About 20 lines and one class line.
+- ENTRY CHECK (V1, at the item's open): (a) B25.03 (FI) partitions the docket (`speak` and `determine` on a docketed `Matter`, `open_case` on undocketed persons, its "No row edit"): read what is merged; this item's class replaces `open_case`'s referent class only where that partition still offers no case on the held doer; (b) B27.09's `counterparty: subject` is on the base (the self-case declined).
+- WHERE: `engine/season/queries/world_q.py` (the sibling stamp; `questions_for`'s classed tail); `engine/season/rosters.yaml` (`referent_classes`); `engine/season/verb_table.yaml` (`open_case`: `referent_class`); `engine/season/data/verbs.py` (the class constant beside `DISPUTANT_CLASS`, if the loader names it); `engine/season/tests/test_proceedings_residue.py`.
+- TESTS (game-state; lane `season_loop`; written first and read red): `test_a_witness_judge_is_offered_the_case_on_the_doer` `[ASSUMPTION: name]` (c_justice `walk.py` W3's world, seed 1: in the crime arm the Duke is offered `open_case` on the clerk; controls: the honest-record arm forms as the parent commit does; the King, who holds nothing, is offered none).
+- FALSIFIER and CONTROL: a case offered on a man the judge holds no dispute with, or on himself. Control: the honest arm's formations equal the parent commit's.
+- GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_proceedings_residue.py -q -k doer` → pass; realm hash (`HASH READING`) at seed 0, one season → moved (declared), quoted; `python -m engine.season.harness.register --check` → counts not risen (both quoted).
+- HASH MOVERS: every seeded world in which a person holds a dispute with a man not beside him (`open_case` forms on him). Declared; the re-pin is B99's (P15).
+- DEPENDS ON: V12 B27.09; EXISTS-IN-TREE `queries/world_q.py::disputes_held`, `::questions_for`, `queries/person_q.py::holds_dispute`, `rosters.yaml: referent_classes` (`Disputant`); v14 B45.05 (the sign that values it: not a gate, since the stamp forms the act and the sign prices it).
+- LEAST CODE: (1) cut: no — J3 is the measured first break; (3) data alone (`referent_class: Disputant` on `open_case`) fails: `disputes_held` keeps only a man beside him and reserves `Disputant` for `challenge` (c_justice's falsifier table); (4) reuse `holds_dispute`, the stamp site and the `Disputant` shape: chosen, about 20 lines.
+- LAYER: Layer 2 (a world-side stamp judging over the person's own ledger, `04` §C.11; the verb row). One owner of the dispute: `person_q.holds_dispute`. No seam, import, Key-substrate or `.designs` read.
+- LANE: SC. PARALLEL: with every batch of another lane; in B27 after B27.09.
+- GLOSSARY: none (the class is an identifier; *case file* keeps its row).
+- COST and TIER: small build; `sonnet`, `high`.
+- LANDS IT: B27's producer; `Item: B27.30`, `[skip ci]`.
+
+### B27.31 — `determine` forms only on a matter the judge believes docketed · v14 D-22 (2); c_justice BS-2b · BUILD · HASH MOVER(behaviour)
+- SOURCE: v14 D-22 item (2); c_justice BS-2b (`determine` on an undocketed man is formed only to be refused, G1, O3 SC-12's family; B27.30's case beats it by 0.02 at the falsifier, so the refused `determine` competes with the lawful act); walk test `walk.py` W3.
+- ADVANCES: R-03 (no scene spent on an act the fold refuses for a reason the actor could read); R-04.a (`determine`).
+- INSTRUCTION: `engine/season/decision/options.py`: a person-side docket read: `determine` forms only on a matter whose docketing the judge holds a claim of in his own ledger (a `case.opened` or `petition.carried` claim naming it, or the matter of the sitting he was asked to sit on). Read off the row's cell, never the verb name. About 10 lines.
+- ENTRY CHECK (V1, at the item's open): B25.03 (`determine`'s `referent_class: Matter`, "a matter on the docket the person saw docketed or was asked to sit on"), if merged, may already close BS-2b; re-take W3's shape (no `determine` offered on the undocketed clerk; with B27.30's case planted, it is): if it reads so, the item ships nothing and is closed in its commit body with the reading (V13-1 rung 1). B32.24 (`determine` forms only on a party before the bench) lands later and is not read here.
+- WHERE: `engine/season/decision/options.py` (the formation read); `engine/season/tests/test_proceedings_residue.py`.
+- TESTS (game-state; lane `season_loop`; written first and read red, unless the ENTRY CHECK closes the item): `test_determine_forms_only_on_a_matter_the_judge_holds_docketed` `[ASSUMPTION: name]` (W3: no `determine` on the undocketed clerk; with B27.30's case planted, it forms).
+- FALSIFIER and CONTROL: a `determine` formed on a man no docket claim of the judge names. Control: a planted docketed matter forms `determine` as at the parent commit.
+- GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_proceedings_residue.py -q -k holds_docketed` → pass; `python -m engine.season.harness.aperture 2 --seeds 0 1 2` → `determine.refused` keyed `docket` before (`reading @<sha>`) and after, quoted; realm hash at seed 0, one season → moved (declared).
+- HASH MOVERS: every seeded world in which `determine` formed on an undocketed man (it forms no more). Declared; the re-pin is B99's (P15).
+- DEPENDS ON: V12 B27.30; V12 B25.03 (if merged; ENTRY CHECK); EXISTS-IN-TREE `decision/options.py::opening_set`.
+- LEAST CODE: (1) cut: taken if the ENTRY CHECK reads clean; (3) edit the owner in place (the formation read in `options.py`): about 10 lines otherwise.
+- LAYER: Layer 2 (`decision/` person-side formation, `04` §A.2, AX-2). No seam, import, Key-substrate or `.designs` read.
+- LANE: SC. PARALLEL: with every batch of another lane; in B27 after B27.30.
+- GLOSSARY: none.
+- COST and TIER: edit; `sonnet`, `high`.
+- LANDS IT: B27's producer; `Item: B27.31`, `[skip ci]`.
+
+### B27.32 — a docketed accused is an occasion for a warrant · v14 D-22 (3); c_justice BS-4 · BUILD · HASH MOVER(behaviour) (the roster row reads nothing at `occasion_steps` 0)
+- SOURCE: v14 D-22 item (3); c_justice BS-4 (link J5: after the case nobody is offered a warrant, `issue` naming the accused, or `arrest`); `walk3.py` (c); G1's `b_forms.py` held arm (with a warrant held, `arrest` forms for its holder: B48.02's `warrant` row is the next link).
+- ADVANCES: R-04.a (`issue` through the bench's seat); the justice chain's J5.
+- INSTRUCTION: (1) `engine/season/queries/world_q.py::docket_question`: the docketed accused (the party a live docket item names) is stamped as a named occasion for the holder of the bench whose docket holds him, so `issue` forms naming him; (2) one `occasion_answers` row appended at the block's end: that occasion answered by `issue`, `on:` the operand that names the warrant's subject `[ASSUMPTION: the operand, read off `issue`'s row at the open]`. About 15 lines.
+- ENTRY CHECK (V1, at the item's open): (a) Batch B48 is closed (STOPS IF); (b) B25.03 re-stamps `docket_question`'s matters as `Matter` classes: where it has merged, this stamp sits beside its re-stamp; the two edits are serialised by file at merge; (c) whether `issue` can form naming a person on the base: if its formation needs a cell no item writes, the item names the cell in its commit body and stops.
+- STOPS IF: Batch B48-occasion-carrier is not closed at the item's open (v14 D-31: B48 → each position that appends an `occasion_answers` row) → the item waits.
+- WHERE: `engine/season/queries/world_q.py` (`docket_question`); `engine/season/rosters.yaml` (`occasion_answers`, one row); `engine/season/tests/test_proceedings_residue.py`.
+- TESTS (game-state; lane `season_loop`; written first and read red; `occasion_steps` swept inside the test): `test_after_the_case_the_bench_is_offered_a_warrant_on_the_accused` `[ASSUMPTION: name]` (`walk3.py` (c): after the case the Duke is offered `issue` naming the clerk; control: with no docket item naming him, none).
+- FALSIFIER and CONTROL: a warrant offered on a man no live docket item names, or to a man who holds no bench over it. Control: `occasion_steps` 0 → the row values nothing; the stamp's formations are the item's declared move.
+- GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_proceedings_residue.py -q -k warrant` → pass; realm hash (`HASH READING`) at seed 0, one season → moved where the stamp forms `issue` (declared), quoted.
+- HASH MOVERS: every seeded world with a docketed accused (the stamp forms `issue` on him). Declared; the re-pin is B99's (P15).
+- DEPENDS ON: Batch B48 (STOPS IF); V12 B27.30; EXISTS-IN-TREE `queries/world_q.py::docket_question`, `::questions_for`, `verb_table.yaml` `issue`.
+- LEAST CODE: (1) cut: no — J5 is measured; (4) reuse `docket_question` and the stamp site: chosen, about 15 lines with the row; (5) no term: the occasion's worth is B48's term (v14 D-3 replaces BS-4's duty-term half).
+- LAYER: Layer 2 (a world-side stamp over the docket the bench holds; a roster row code reads at runtime). No seam, import, Key-substrate or `.designs` read.
+- LANE: SC. PARALLEL: with every batch of another lane; in B27 after B27.30.
+- GLOSSARY: none.
+- COST and TIER: small build; `sonnet`, `high`.
+- LANDS IT: B27's producer; `Item: B27.32`, `[skip ci]`.
+
+### B27.33 — a case opened by a witness rests on his testimony: `_eff_open_case` files the opener's held cites · v14 D-22 (4); c_justice BS-6 (b); SOCIAL-053 · BUILD · HASH MOVER(behaviour)
+- SOURCE: v14 D-22 item (4); c_justice BS-6 (b) (links J7, J8: nothing files in computed play, so the verdict is a draw on the accused's identity: the forger determined 33 of 60, the clerk with no crime 33, an innocent copyist 41; the data rung `evidence_from: ledger` leaves 33/33/41 unchanged; one filed witness claim moves 33 to 38); SOCIAL-053 (15 lines, grounded). BS-6 (a), convening the docket so a citing speech is heard, is B27.28 item 5 (carried).
+- ADVANCES: the justice chain's J7, J8 (a verdict that can rest on evidence).
+- INSTRUCTION: `engine/season/loop/effects_information.py::_eff_open_case` files the opener's `person_q.held_cites` on the subject as `filed` stages of the case file it mints, through `world_q.filings`' admission and `_eff_speak`'s stage shape (B24.25's): one filer, reused. About 15 lines.
+- WHERE: `engine/season/loop/effects_information.py` (`_eff_open_case`); `engine/season/tests/test_proceedings_residue.py`.
+- TESTS (game-state; lane `season_loop`; written first and read red): `test_a_case_opened_by_a_witness_carries_his_cited_claims` `[ASSUMPTION: name]` (hand-built, c_justice `walk2.py`'s world: the case file holds `filed` stages citing the forgery claim; control: an opener who holds no cite files none). The verdict reading (the forger determined more often than the clerk with no crime, and than an innocent copyist accused without evidence) is quoted at the batch close, never asserted (V2); if the accused's identity still outweighs the filing (41 against 38 at the review), that is the draw's leverage (H-301), for `resolution-diagnostic`, not this item.
+- FALSIFIER and CONTROL: a case file whose stages cite a claim its opener does not hold. Control: an opener with no held cite mints the case file as at the parent commit.
+- GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_proceedings_residue.py -q -k cited_claims` → pass; realm hash (`HASH READING`) at seed 0, one season → moved (declared), quoted.
+- HASH MOVERS: every seeded world in which a witness who holds a cite opens a case. Declared; the re-pin is B99's (P15).
+- DEPENDS ON: V12 B27.30, B27.28 (the docket convened); V12 Batch B24 (B24.25: `filings`, the stage shape); EXISTS-IN-TREE `loop/effects_information.py::_eff_open_case`, `queries/person_q.py::held_cites`, `queries/world_q.py::filings`.
+- LEAST CODE: (1) cut: no — J8 is measured; (4) reuse `held_cites`, `filings` and the stage shape: chosen, about 15 lines (grounded, SOCIAL-053).
+- LAYER: Layer 2 (an effect's RESOLVE write on the case file, `04` §C.4 F6: winning-band writes sanctioned). No seam, import, Key-substrate or `.designs` read.
+- LANE: SC. PARALLEL: with every batch of another lane; in B27 after B27.28 and B27.30.
+- GLOSSARY: none.
+- COST and TIER: small build; `sonnet`, `high`.
+- LANDS IT: B27's producer; `Item: B27.33`, `[skip ci]`.
+
+### B27.34 — the record links the verdict to the crime: `case.opened` and `matter.determined` cite their occasioning Events · v14 D-22 (5); c_justice BS-9 · BUILD · HASH MOVER(behaviour)
+- SOURCE: v14 D-22 item (5); c_justice BS-9 (link J14: `case.opened` and `matter.determined` cite only their own act); `walk3.py` (e).
+- ADVANCES: the justice chain's J14 (a chronicle that can tell why a man was judged).
+- INSTRUCTION: `engine/season/loop/resolve.py::_fold`, where an effect's Event takes its causes: `_eff_open_case`'s Change names the occasioning Events of the claims it files (B27.33; `world_q.occasioned_by`), and `_eff_determine`'s names the `case.opened` Event of its matter. Edited in place; about 12 lines. No general rule for every act's causes is made here.
+- WHERE: `engine/season/loop/resolve.py` (`_fold`); `engine/season/loop/effects_information.py` (the two Changes); `engine/season/tests/test_proceedings_residue.py`.
+- TESTS (game-state; lane `season_loop`; written first and read red): `test_a_verdicts_chain_reaches_the_crime` `[ASSUMPTION: name]` (`walk3.py` (e): `matter.determined`'s causes chain reaches `record.forged`; control: a case opened on no filed claim cites its own act only).
+- FALSIFIER and CONTROL: a `case.opened` naming an Event its filed claims were not occasioned by. Control: as the test's.
+- GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_proceedings_residue.py -q -k reaches_the_crime` → pass; realm hash (`HASH READING`) at seed 0, one season → moved where a case is opened on filed claims (declared), quoted.
+- HASH MOVERS: every seeded world with a `case.opened` or `matter.determined` whose causes now name more than its act. Declared; the re-pin is B99's (P15).
+- DEPENDS ON: V12 B27.33; EXISTS-IN-TREE `loop/resolve.py::_fold`, `queries/world_q.py::occasioned_by`, `loop/effects_information.py::_eff_open_case`, `::_eff_determine`.
+- LEAST CODE: (1) cut: no — J14 is measured; (3) edit the owner of an Event's causes in place: chosen, about 12 lines.
+- LAYER: Layer 2 (`loop/resolve.py`, the fold; an Event's `causes`, `04` §B.8). No seam, import, Key-substrate or `.designs` read.
+- LANE: SC. PARALLEL: with every batch of another lane; in B27 after B27.33.
+- GLOSSARY: none.
+- COST and TIER: edit; `sonnet`, `high`.
+- LANDS IT: B27's producer; `Item: B27.34`, `[skip ci]`.
+
+### B27.35 — a pardon lifts a computed sentence · v14 D-22; c_justice BS-7, BS-7b; SOCIAL-057 · BLOCKED (design: Jordan; it overwrites D-5 / A-37 as recorded in code) · HASH EQUAL
+- SOURCE: c_justice BS-7 (link J10: every computed sentence, an imposed `oblige`, must be pardonable by its bench and by a seat over it; `pardon`'s `domain` is detain and ban only, so both are refused) and BS-7b (`pardon` must form on the restrained or sentenced, not on every referent; H-232); SOCIAL-057 (a CONFLICT: the change reverses D-5 / A-37 as written in the code; the sentence otherwise ends by its term maturing, four seasons). v14 D-22: BLOCKED, Jordan.
+- INSTRUCTION: none. OWNER: Jordan, through `ED-SC-0056`, the SC `needs_jordan` ledger row filed at the v14 adoption.
+- WHAT A RELEASE NEEDS (so the release need not reopen this file): `loop/effects_governance.py::_eff_pardon` and `verb_table.yaml` `pardon` (`domain` gains the imposed `oblige`; a kind for the remitted sentence in `emits`), about 8 lines and 2 data rows; `pardon`'s formation over a class stamped from detain, ban and imposed edges (BS-7b, about 5 lines), on B32.25's formation; a sworn, non-imposed `oblige` is never pardoned, and the convict's own `release` stays refused (A-37). Walk test: `walk3.py` (b) (the Duke's `pardon` after the verdict closes the imposed edge; control: a sworn `oblige` is not pardoned).
+- GATE (when released): the walk test and its control, as a test in `engine/season/tests/test_proceedings_residue.py`.
+- DEPENDS ON: the ruling; V12 B32.25, B32.26 (`pardon` forms only on a person restrained on the asker's seat; `pardon` is drawn).
+- LEAST CODE: (2) a ruling first: the position holds the question; no code before it.
+- LAYER: Layer 2 when built; the question overwrites rulings recorded in code (D-5, A-37), so it is Jordan's (CLAUDE.md §0, `needs_jordan`'s fifth step).
+- No commit while BLOCKED.
+
 ## Readings
 
 R1 (B27.26, H-173): the twelve counts `test_h173_the_four_oblige_consequences_of_a_sentence_are_read` prints at seeds 0, 1, 2 on the closing tree, quoted with `reading @<sha>`; the source's reading, copied: "MEASURE the four consequences now: the row's own re-read trigger has fired (`determine` executes in computed play, 3 of 3 over three seeds, `-02`:46). The ACCEPT stands for the ruling only".
@@ -204,13 +303,13 @@ R2 (B27.27, GV-G12): the output of `grep -rn church_standing engine/season` on t
 ### B27.99 — re-pin and close readings · the batch's one re-pin (E-1) · BUILD · HASH MOVER (the re-pin)
 - SOURCE: `V12_STRUCTURE_part4.md` E-1, E-2; `V12_STRUCTURE_part2.md` §5.9, §5.12; the batch block's RE-PIN and BATCH GATE lines.
 - ADVANCES: the batch's close.
-- INSTRUCTION: (1) re-record, once, every pin two or more items of this batch moved: the realm pins in `engine/season/tests/_realm_goldens.py` (seeds 0 to 2, one and two seasons) and any test-local golden B27.01, B27.03, B27.07 to B27.13 or B27.24 left red under `[skip ci]` (each named with its `EXPECTED RED UNTIL B27.99` reason in its item's commit body); the before-reading is the after-reading of the mover merged before B27 in step S16 (`reading @<sha>`), never re-taken; the commit says "re-pin: behaviour (B27.01, B27.03, B27.07, B27.08, B27.09, B27.10, B27.11, B27.12, B27.13 if landed, B27.24 if it edited code, B27.29; declared)". (2) Write the batch's readings into the commit body: the BATCH GATE's lines, `## Readings` R1 and R2, the `UNDECIDED` items' outcomes (B27.13's STOPS IF; B27.17 held or landed; B27.18's trigger reading). (3) No `reading:` record is written to `engine/season/requirements.yaml` (no conjunct is named; `IS-A-12`); `status:` is not edited.
+- INSTRUCTION: (1) re-record, once, every pin two or more items of this batch moved: the realm pins in `engine/season/tests/_realm_goldens.py` (seeds 0 to 2, one and two seasons) and any test-local golden B27.01, B27.03, B27.07 to B27.13 or B27.24 left red under `[skip ci]` (each named with its `EXPECTED RED UNTIL B27.99` reason in its item's commit body); the before-reading is the after-reading of the mover merged before B27 in step S16 (`reading @<sha>`), never re-taken; the commit says "re-pin: behaviour (B27.01, B27.03, B27.07, B27.08, B27.09, B27.10, B27.11, B27.12, B27.13 if landed, B27.24 if it edited code, B27.29; v14: B27.30 to B27.34 as each declares; declared)". (2) Write the batch's readings into the commit body: the BATCH GATE's lines, `## Readings` R1 and R2, the `UNDECIDED` items' outcomes (B27.13's STOPS IF; B27.17 held or landed; B27.18's trigger reading). (3) No `reading:` record is written to `engine/season/requirements.yaml` (no conjunct is named; `IS-A-12`); `status:` is not edited.
 - WHERE: `engine/season/tests/_realm_goldens.py`; the test-local goldens named above.
 - TESTS: the BATCH GATE's pytest line, then `python tools/tests_for_diff.py --base <batch-start-sha>`'s suites, once (CLAUDE.md §0.4).
 - FALSIFIER and CONTROL: a pin moved by an item that declared EQUAL (then that item was a mover: name it, do not re-pin over it). Control: every EQUAL item's own control reading, quoted from its commit body.
 - GATE: the BATCH GATE, read once on this commit.
 - HASH MOVERS: the re-pin itself.
-- DEPENDS ON: V12 B27.01 to B27.29.
+- DEPENDS ON: V12 B27.01 to B27.34 (B27.35 BLOCKED, named in the close).
 - GLOSSARY: the close's glossary read (BATCH GATE).
 - COST and TIER: reading (and the re-pin); `sonnet`, `high`; the close's terminal critique `opus` (`methodology-close`).
 - LANDS IT: B27's producer; `Item: B27.99`; the batch's last `Item:` commit, **without** `[skip ci]` (the push that opens BATCH-CLOSE and CI's first run).

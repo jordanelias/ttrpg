@@ -1,0 +1,9 @@
+equal attrs (end4 str4) {'A_ok/B_ok': 36, 'A_ok/B_dead': 3, 'A_dead/B_ok': 1}
+   kinds {'body.changed': 39, 'capability.raised': 39, 'duel.yielded': 23, 'fight.declared': 40, 'contest.undecided': 1, 'person.died': 4}
+   degrees {('Declared', 'Wounded'): 35, ('Declared', 'Untouched'): 1, ('Declared', 'Felled'): 4}
+A end 6 vs B end 2 {'A_ok/B_dead': 14, 'A_ok/B_ok': 26}
+   kinds {'capability.raised': 39, 'fight.declared': 40, 'person.died': 14, 'body.changed': 31, 'duel.yielded': 15, 'contest.undecided': 1}
+   degrees {('Declared', 'Felled'): 14, ('Declared', 'Wounded'): 25, ('Declared', 'Untouched'): 1}
+A end 2 vs B end 6 {'A_ok/B_ok': 28, 'A_dead/B_ok': 12}
+   kinds {'body.changed': 33, 'capability.raised': 40, 'fight.declared': 40, 'person.died': 12, 'duel.yielded': 17}
+   degrees {('Declared', 'Wounded'): 28, ('Declared', 'Felled'): 12}

@@ -1,0 +1,15 @@
+season 0 done 62.1 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
+season 1 done 206.4 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
+season 2 done 364.1 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
+ARM W resolved 98 verbs {'commit': 33, 'utter': 20, 'argue': 19, 'surveil': 6, 'tend': 4, 'examine': 3, 'conceal': 3, 'raze': 3, 'interview': 2, 'challenge': 2, 'petition': 2, 'fight': 1}
+  ACT wrong0 p_mid fight {'subject': 'p_low'}
+  ACT 8f5684e72ddcbd p_other challenge {'subject': 'p_low', 'to': 'p_low'}
+  ACT 3a9a16404bca95 p_mid challenge {'subject': 'p_low', 'to': 'p_low'}
+  ACT 312df231457a08 p_mid tend {'subject': 'p_mid', 'to': 'p_mid'}
+  ACT d0538aea21d624 p_low tend {'subject': 'p_low', 'to': 'p_low'}
+  ACT e6a70126857365 p_mid tend {'subject': 'p_low', 'to': 'p_low'}
+  ACT ba9d342ab6be8e p_mid tend {'subject': 'p_low', 'to': 'p_low'}
+  EV challenge.issued causes ['8f5684e72ddcbd'] ending ()
+  EV challenge.issued causes ['3a9a16404bca95', '2b39cf74ff0bdb'] ending ()
+disputes now: {('p_low', 'p_mid'): True, ('p_mid', 'p_low'): True, ('p_other', 'p_low'): True, ('p_other', 'p_mid'): True}
+HASH 7ceb14fdbb425dafaf14e29e15a1efa2 elapsed 364.4

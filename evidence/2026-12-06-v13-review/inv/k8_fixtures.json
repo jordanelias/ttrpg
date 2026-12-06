@@ -1,0 +1,5815 @@
+[
+ {
+  "key": "condition_scale",
+  "value": "<expr> _CONDITION_SCALE",
+  "line": 289,
+  "reads": {
+   "core": 18,
+   "harness": 14,
+   "test": 70
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 19,
+   "harness": 14,
+   "test": 72
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "write_matrix.yaml": 1,
+   "verb_table.yaml": 2,
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "scene_budget",
+  "value": 5,
+  "line": 297,
+  "reads": {
+   "core": 12,
+   "harness": 8,
+   "test": 17
+  },
+  "sets": {
+   "harness": 1,
+   "test": 6
+  },
+  "other_str": {
+   "core": 12,
+   "harness": 10,
+   "test": 25
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "ledger_cap",
+  "value": 3200,
+  "line": 308,
+  "reads": {
+   "core": 1,
+   "test": 5
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 7
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "view_k",
+  "value": 12,
+  "line": 311,
+  "reads": {
+   "harness": 14,
+   "core": 1,
+   "test": 75
+  },
+  "sets": {},
+  "other_str": {
+   "harness": 14,
+   "core": 1,
+   "test": 75
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "wear_per_season",
+  "value": "<expr> WEAR_RATES",
+  "line": 320,
+  "reads": {
+   "test": 1
+  },
+  "sets": {
+   "harness": 1,
+   "test": 2
+  },
+  "other_str": {
+   "harness": 1,
+   "test": 4
+  },
+  "inside_reads": 1,
+  "yaml": {
+   "rosters.yaml": 9
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "confidence_default",
+  "value": 100,
+  "line": 322,
+  "reads": {
+   "core": 15,
+   "test": 15
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 15,
+   "test": 16
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "choice_temperature",
+  "value": 0.05,
+  "line": 361,
+  "reads": {
+   "core": 1,
+   "harness": 2,
+   "test": 2
+  },
+  "sets": {
+   "harness": 1,
+   "test": 21
+  },
+  "other_str": {
+   "core": 1,
+   "harness": 4,
+   "test": 23
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "claim_decay_per_season",
+  "value": 5,
+  "line": 368,
+  "reads": {
+   "test": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "test": 3
+  },
+  "inside_reads": 1,
+  "yaml": {
+   "write_matrix.yaml": 1,
+   "verb_table.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "fan_out_mode",
+  "value": "all_five",
+  "line": 419,
+  "reads": {
+   "core": 2,
+   "test": 11
+  },
+  "sets": {
+   "harness": 2,
+   "test": 14
+  },
+  "other_str": {
+   "harness": 3,
+   "core": 2,
+   "test": 25
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "contest_max_depth",
+  "value": 2,
+  "line": 424,
+  "reads": {
+   "core": 4,
+   "harness": 17,
+   "test": 163
+  },
+  "sets": {},
+  "other_str": {
+   "core": 4,
+   "harness": 18,
+   "test": 163
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "entrenchment_seasons",
+  "value": 60,
+  "line": 428,
+  "reads": {
+   "harness": 1
+  },
+  "sets": {},
+  "other_str": {
+   "harness": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "harness/tools-only"
+  ]
+ },
+ {
+  "key": "pool_default",
+  "value": 2,
+  "line": 445,
+  "reads": {
+   "core": 4,
+   "test": 34
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 5,
+   "test": 41
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 18,
+   "rosters.yaml": 5
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "generated_attribute_range",
+  "value": [
+   1,
+   6
+  ],
+  "line": 448,
+  "reads": {
+   "core": 3,
+   "harness": 6,
+   "test": 5
+  },
+  "sets": {
+   "core": 1
+  },
+  "other_str": {
+   "core": 4,
+   "harness": 6,
+   "test": 10
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "obstacle_refusal_multiple",
+  "value": 2,
+  "line": 449,
+  "reads": {
+   "core": 3,
+   "test": 6
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 3,
+   "harness": 1,
+   "test": 8
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "obstacle_ceiling",
+  "value": 2,
+  "line": 451,
+  "reads": {
+   "core": 2,
+   "test": 17
+  },
+  "sets": {
+   "test": 8
+  },
+  "other_str": {
+   "core": 2,
+   "test": 24
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "ceiling_per_pool",
+  "value": true,
+  "line": 457,
+  "reads": {
+   "core": 2,
+   "test": 4
+  },
+  "sets": {
+   "harness": 1,
+   "test": 7
+  },
+  "other_str": {
+   "core": 2,
+   "harness": 1,
+   "test": 10
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "ceiling_form",
+  "value": "hard",
+  "line": 463,
+  "reads": {
+   "core": 2,
+   "test": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "effort_level",
+  "value": "moderate",
+  "line": 469,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "practice_window",
+  "value": 4,
+  "line": 478,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "practice_step",
+  "value": 2,
+  "line": 480,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "practice_cap",
+  "value": 2,
+  "line": 482,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "reception_gain",
+  "value": 1.0,
+  "line": 490,
+  "reads": {
+   "core": 4,
+   "test": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 4,
+   "test": 5
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "proof_level",
+  "value": "minor",
+  "line": 492,
+  "reads": {
+   "core": 2,
+   "test": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 5,
+   "test": 6
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "favour_level",
+  "value": "major",
+  "line": 494,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "wound_level",
+  "value": "minor",
+  "line": 500,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "wound_step",
+  "value": "<expr> _CONDITION_SCALE // 3",
+  "line": 502,
+  "reads": {
+   "core": 1,
+   "test": 4
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "wound_levels_max",
+  "value": 2,
+  "line": 504,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "carried_wound_model",
+  "value": "level",
+  "line": 510,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "pursuit_shift",
+  "value": 0.1,
+  "line": 516,
+  "reads": {
+   "core": 2,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "standing_band_floors",
+  "value": [
+   500
+  ],
+  "line": 525,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "hunger_band_floors",
+  "value": [
+   1,
+   2
+  ],
+  "line": 531,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "band_floors",
+  "value": "<expr> BAND_FLOORS",
+  "line": 537,
+  "reads": {
+   "core": 8,
+   "harness": 7,
+   "test": 13
+  },
+  "sets": {
+   "harness": 1,
+   "test": 1
+  },
+  "other_str": {
+   "core": 9,
+   "harness": 9,
+   "test": 16
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "write_matrix.yaml": 1,
+   "verb_table.yaml": 1,
+   "rosters.yaml": 10
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "capacity_floor",
+  "value": "<expr> CAPACITY_FLOORS",
+  "line": 540,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "works_cost",
+  "value": "<expr> WORKS_COST",
+  "line": 542,
+  "reads": {
+   "core": 2,
+   "test": 8
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 9
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 4,
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "season_factor",
+  "value": 1.0,
+  "line": 547,
+  "reads": {
+   "core": 1,
+   "test": 4
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "season_factor_draw",
+  "value": "<expr> ((0.5, 1.0, 2.0),) * 4",
+  "line": 555,
+  "reads": {
+   "core": 2,
+   "test": 1
+  },
+  "sets": {
+   "test": 11
+  },
+  "other_str": {
+   "core": 2,
+   "test": 14
+  },
+  "inside_reads": 1,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "season_spell_draw",
+  "value": [],
+  "line": 562,
+  "reads": {
+   "core": 2
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 2,
+   "test": 3
+  },
+  "inside_reads": 1,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "season_endurance",
+  "value": 0,
+  "line": 568,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "territory_yield_scale",
+  "value": [],
+  "line": 574,
+  "reads": {
+   "core": 2,
+   "test": 3
+  },
+  "sets": {
+   "core": 1
+  },
+  "other_str": {
+   "core": 3,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "subsistence_weight",
+  "value": "<expr> SUBSISTENCE_WEIGHTS",
+  "line": 577,
+  "reads": {
+   "core": 2,
+   "test": 8
+  },
+  "sets": {
+   "test": 10
+  },
+  "other_str": {
+   "core": 2,
+   "test": 20
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "question_aggregation_rule",
+  "value": "first",
+  "line": 586,
+  "reads": {
+   "harness": 2,
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "harness": 3,
+   "test": 1
+  },
+  "other_str": {
+   "harness": 6,
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "interactions_per_scene",
+  "value": 3,
+  "line": 593,
+  "reads": {
+   "core": 13,
+   "harness": 2,
+   "test": 5
+  },
+  "sets": {
+   "test": 6
+  },
+  "other_str": {
+   "core": 13,
+   "harness": 2,
+   "test": 11
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "rival_precedence",
+  "value": "draw",
+  "line": 600,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "extended_scene_cost",
+  "value": 2,
+  "line": 601,
+  "reads": {
+   "core": 3,
+   "harness": 2,
+   "test": 6
+  },
+  "sets": {
+   "harness": 1,
+   "test": 2
+  },
+  "other_str": {
+   "core": 3,
+   "harness": 3,
+   "test": 8
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "scene_packing_rule",
+  "value": "greedy",
+  "line": 602,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "scenes_per_lap",
+  "value": 1,
+  "line": 620,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "harness": 1,
+   "test": 1
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "claim_subject_rule",
+  "value": "both",
+  "line": 621,
+  "reads": {
+   "core": 2,
+   "test": 3
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 2,
+   "test": 5
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "observation_deposit_mode",
+  "value": "actor",
+  "line": 627,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 17
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 1,
+   "test": 17
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "record_stages_default",
+  "value": 3,
+  "line": 633,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "core": 1,
+   "test": 5
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "record_stage_term",
+  "value": 1,
+  "line": 634,
+  "reads": {
+   "core": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "budget_office_bonus",
+  "value": 1,
+  "line": 635,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "budget_leg_penalty",
+  "value": 1,
+  "line": 636,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "default_store_kind",
+  "value": "grain",
+  "line": 654,
+  "reads": {
+   "core": 3,
+   "test": 8
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 3,
+   "test": 9
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "default_transfer_amount",
+  "value": 1,
+  "line": 658,
+  "reads": {
+   "core": 3,
+   "test": 9
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 3,
+   "test": 11
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "default_return_kind",
+  "value": "salt",
+  "line": 667,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "stock_report",
+  "value": "crossing",
+  "line": 674,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "body_step",
+  "value": 10,
+  "line": 708,
+  "reads": {
+   "core": 2,
+   "test": 8
+  },
+  "sets": {
+   "test": 6
+  },
+  "other_str": {
+   "core": 2,
+   "test": 14
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "body_mend",
+  "value": false,
+  "line": 715,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "hunger_loss",
+  "value": "per_cohort",
+  "line": 722,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "famine_loss",
+  "value": 0,
+  "line": 729,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "regrow_seasons",
+  "value": 0,
+  "line": 736,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "write_matrix.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "age_step",
+  "value": 0.0,
+  "line": 748,
+  "reads": {
+   "core": 2,
+   "test": 2
+  },
+  "sets": {
+   "test": 8
+  },
+  "other_str": {
+   "core": 3,
+   "test": 11
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "illness_rate",
+  "value": 0.0,
+  "line": 749,
+  "reads": {
+   "core": 2,
+   "test": 2
+  },
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "core": 3,
+   "test": 7
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "age_at_build",
+  "value": 0,
+  "line": 750,
+  "reads": {
+   "core": 2,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "lattice_coupling",
+  "value": 0,
+  "line": 758,
+  "reads": {
+   "core": 3,
+   "test": 1
+  },
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "core": 3,
+   "test": 5
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "wear_draw",
+  "value": false,
+  "line": 766,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "wear_draw_pool",
+  "value": null,
+  "line": 767,
+  "reads": {},
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "wear_draw_ob_step",
+  "value": null,
+  "line": 768,
+  "reads": {},
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "ending_draw",
+  "value": false,
+  "line": 776,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "ending_draw_pool_step",
+  "value": null,
+  "line": 777,
+  "reads": {},
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "ending_draw_ob",
+  "value": null,
+  "line": 778,
+  "reads": {},
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "site_band_pool_scale",
+  "value": 1.0,
+  "line": 783,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "arrival_report",
+  "value": "off",
+  "line": 789,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "endowment_mode",
+  "value": "ground",
+  "line": 797,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 10
+  },
+  "other_str": {
+   "core": 1,
+   "test": 10
+  },
+  "inside_reads": 1,
+  "yaml": {
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "granary_seasons",
+  "value": 4,
+  "line": 804,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 5
+  },
+  "other_str": {
+   "core": 1,
+   "test": 5
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "larder_walk",
+  "value": "through",
+  "line": 813,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "harness": 1,
+   "test": 1
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "hunger_severity_draw",
+  "value": true,
+  "line": 821,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "harness": 1,
+   "test": 7
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 1,
+   "test": 7
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "hunger_band_steps",
+  "value": "{'Overwhelming': 0.0, 'Success': 0.5, 'Partial': 1.0, 'Failu..",
+  "line": 826,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "hunger_body_pool",
+  "value": 4,
+  "line": 832,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "hunger_depth_obstacle",
+  "value": 4.5,
+  "line": 838,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "rupture_band",
+  "value": 100,
+  "line": 844,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "rupture_base",
+  "value": 2,
+  "line": 849,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "rupture_pool_cap",
+  "value": 6,
+  "line": 853,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "wound_harm_model",
+  "value": "scene_fraction",
+  "line": 861,
+  "reads": {
+   "core": 2
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 2,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "body_mark_model",
+  "value": "deepest_gate",
+  "line": 868,
+  "reads": {
+   "core": 2,
+   "test": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 2,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "write_matrix.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "mark_ob",
+  "value": 2.4,
+  "line": 875,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "mortal_wound_ob",
+  "value": "<expr> {_c: _v for _c, _v in (('death', 3.0), ('yield', 2.0), ('blood', 1.0))",
+  "line": 883,
+  "reads": {
+   "core": 1,
+   "test": 3
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 6
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "combat_wounded_above",
+  "value": null,
+  "line": 894,
+  "reads": {
+   "core": 3,
+   "test": 1
+  },
+  "sets": {
+   "test": 5
+  },
+  "other_str": {
+   "core": 3,
+   "test": 6
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "field_casualty_model",
+  "value": "scaled_by_degree",
+  "line": 904,
+  "reads": {
+   "core": 1,
+   "test": 3
+  },
+  "sets": {
+   "test": 5
+  },
+  "other_str": {
+   "harness": 2,
+   "core": 1,
+   "test": 15
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 2,
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "field_morale_weight",
+  "value": 1,
+  "line": 911,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "field_grudge_weight",
+  "value": 1,
+  "line": 912,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "field_morale_loyalty_gain",
+  "value": 0,
+  "line": 926,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "field_walls_dr",
+  "value": 3,
+  "line": 938,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "field_units",
+  "value": "person",
+  "line": 945,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "field_winner_casualties",
+  "value": "engine",
+  "line": 951,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "field_provisioning",
+  "value": false,
+  "line": 960,
+  "reads": {
+   "core": 2,
+   "test": 4
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 2,
+   "test": 7
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "field_ration_kinds",
+  "value": [
+   "grain"
+  ],
+  "line": 966,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "scar_excludes_actor",
+  "value": false,
+  "line": 977,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "scar_weight_shift",
+  "value": 0,
+  "line": 989,
+  "reads": {
+   "core": 16,
+   "harness": 4,
+   "test": 4
+  },
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "core": 16,
+   "harness": 4,
+   "test": 8
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "confliction_weight",
+  "value": 0,
+  "line": 997,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "estimate_window_seasons",
+  "value": 20,
+  "line": 1007,
+  "reads": {
+   "harness": 1,
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "refusal_axis",
+  "value": null,
+  "line": 1017,
+  "reads": {
+   "core": 1,
+   "harness": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 6
+  },
+  "other_str": {
+   "core": 1,
+   "harness": 1,
+   "test": 7
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "scruple_temperature",
+  "value": 0.0,
+  "line": 1023,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "speech_kind_terminal_fault",
+  "value": "removal",
+  "line": 1033,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "denial_detail_outperforms",
+  "value": "equal",
+  "line": 1039,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "displayed_anger_extracts_concessions",
+  "value": false,
+  "line": 1044,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "told_drift_band",
+  "value": 0.5,
+  "line": 1058,
+  "reads": {
+   "core": 2,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "knower_hears_true",
+  "value": true,
+  "line": 1062,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "told_weight",
+  "value": 0.5,
+  "line": 1079,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "rank_gain",
+  "value": 0.5,
+  "line": 1081,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "regard_gain",
+  "value": 0.5,
+  "line": 1083,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "record_gain",
+  "value": 0.5,
+  "line": 1092,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 9
+  },
+  "other_str": {
+   "core": 1,
+   "test": 10
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "rival_gain",
+  "value": 0.0,
+  "line": 1097,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "intent_disclosure",
+  "value": 0.0,
+  "line": 1106,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 5
+  },
+  "other_str": {
+   "core": 1,
+   "harness": 1,
+   "test": 6
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "judged_gain",
+  "value": 0.5,
+  "line": 1118,
+  "reads": {
+   "core": 1,
+   "test": 3
+  },
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "core": 1,
+   "test": 8
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "told_valence_gain",
+  "value": 0.5,
+  "line": 1120,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 6
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "stance_polarity",
+  "value": "declared",
+  "line": 1132,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {
+   "harness": 1,
+   "test": 12
+  },
+  "other_str": {
+   "core": 1,
+   "harness": 1,
+   "test": 14
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "odds_weighting",
+  "value": "believed",
+  "line": 1140,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 7
+  },
+  "other_str": {
+   "core": 1,
+   "test": 8
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "believed_prior",
+  "value": "ordinary",
+  "line": 1147,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "npc_effort",
+  "value": "on",
+  "line": 1153,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "estimate_samples",
+  "value": 400,
+  "line": 1159,
+  "reads": {
+   "test": 6
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 2,
+   "test": 8
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "believed_fight_samples",
+  "value": 60,
+  "line": 1166,
+  "reads": {
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "stance_gain",
+  "value": 1.0,
+  "line": 1180,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "hostile_stance_gain",
+  "value": 2.0,
+  "line": 1190,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "core": 1,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "loyalty_toward_creed",
+  "value": true,
+  "line": 1196,
+  "reads": {
+   "core": 2
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 2,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "stamp_flow_stakes",
+  "value": true,
+  "line": 1204,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "said_slant",
+  "value": "newest",
+  "line": 1213,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 9
+  },
+  "other_str": {
+   "core": 1,
+   "test": 11
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "seat_news",
+  "value": "realm",
+  "line": 1219,
+  "reads": {
+   "core": 2
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "holder_known_chance",
+  "value": "{'same_settlement': 0.95, 'same_faction_or_goal': 0.9, 'else..",
+  "line": 1225,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "telling_hearers",
+  "value": "known",
+  "line": 1231,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "told_pairing",
+  "value": "on",
+  "line": 1237,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "said_choices",
+  "value": 1,
+  "line": 1242,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "record_concluders",
+  "value": 0,
+  "line": 1248,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 5
+  },
+  "other_str": {
+   "core": 1,
+   "test": 5
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "telling_privacy",
+  "value": 0.0,
+  "line": 1258,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "refraction_gain",
+  "value": 0.5,
+  "line": 1269,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 7
+  },
+  "other_str": {
+   "core": 1,
+   "test": 7
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "competence_gain",
+  "value": 0.0,
+  "line": 1278,
+  "reads": {
+   "test": 3
+  },
+  "sets": {
+   "test": 6
+  },
+  "other_str": {
+   "test": 9
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "lie_offered",
+  "value": true,
+  "line": 1286,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "heritage_gain",
+  "value": 0.5,
+  "line": 1294,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "regime_gain",
+  "value": 0.5,
+  "line": 1304,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 5
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "oblige_term",
+  "value": 4,
+  "line": 1322,
+  "reads": {
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 2
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "default_upkeep",
+  "value": 1,
+  "line": 1335,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "bench_quorum",
+  "value": 1,
+  "line": 1353,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "thread_sensitivity_gate",
+  "value": 30,
+  "line": 1364,
+  "reads": {
+   "test": 4
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "test": 6
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "withheld_verbs",
+  "value": "<expr> ('destroy_record', *ARMY_VERBS, 'marshal', 'surrender')",
+  "line": 1375,
+  "reads": {
+   "core": 1,
+   "test": 5
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 7
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 8,
+   "rosters.yaml": 7
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "docket_lapse",
+  "value": 4,
+  "line": 1386,
+  "reads": {
+   "core": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "write_matrix.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "confer_fit_weight",
+  "value": 0.0,
+  "line": 1394,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "core": 1,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "pool_add",
+  "value": 6,
+  "line": 1403,
+  "reads": {
+   "core": 3,
+   "test": 20
+  },
+  "sets": {
+   "test": 7
+  },
+  "other_str": {
+   "core": 12,
+   "test": 36
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 4
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "pool_floor",
+  "value": 5,
+  "line": 1407,
+  "reads": {
+   "core": 3,
+   "test": 16
+  },
+  "sets": {
+   "test": 7
+  },
+  "other_str": {
+   "core": 8,
+   "test": 29
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "attribute_level",
+  "value": "minor",
+  "line": 1412,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "opposition_rate",
+  "value": "<expr> MU_PER_DIE",
+  "line": 1417,
+  "reads": {
+   "core": 5,
+   "test": 16
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 6,
+   "test": 22
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "difficulty_ob",
+  "value": "<expr> dict(zip(DIFFICULTY_LEVELS, (0, 0.8, 1.6, 2.4), strict=True))",
+  "line": 1428,
+  "reads": {
+   "core": 5,
+   "test": 16
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 5,
+   "test": 19
+  },
+  "inside_reads": 2,
+  "yaml": {
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "regard_step",
+  "value": 1.0,
+  "line": 1435,
+  "reads": {
+   "core": 4
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 4,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 3,
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "rank_step",
+  "value": 0.0,
+  "line": 1442,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 5,
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "cross_chain_step",
+  "value": 0.0,
+  "line": 1449,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "faction_power_step",
+  "value": 0.0,
+  "line": 1457,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "tie_step",
+  "value": 1.0,
+  "line": 1465,
+  "reads": {
+   "core": 3
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 3,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 2,
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "provisional_term",
+  "value": 2,
+  "line": 1473,
+  "reads": {
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 2
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "recall_suspicion",
+  "value": 3,
+  "line": 1482,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "proof_admission",
+  "value": "on",
+  "line": 1488,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "stakes_ob",
+  "value": "<expr> {kind: 0 for kind in roster('tenure_kinds')}",
+  "line": 1494,
+  "reads": {
+   "core": 2,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 1,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "task_draw_arm",
+  "value": "on",
+  "line": 1499,
+  "reads": {
+   "test": 1
+  },
+  "sets": {
+   "harness": 1,
+   "test": 8
+  },
+  "other_str": {
+   "harness": 2,
+   "test": 11
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 39,
+   "rosters.yaml": 21
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "refusal_memory",
+  "value": 0.5,
+  "line": 1507,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "harness": 1,
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "harness": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "finding_none_deposit",
+  "value": "actor",
+  "line": 1513,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "weigh_confidence",
+  "value": true,
+  "line": 1520,
+  "reads": {
+   "core": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "standing_occasion_cause",
+  "value": true,
+  "line": 1527,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "connection_chance",
+  "value": 0.0,
+  "line": 1536,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "sworn_bond",
+  "value": 0.0,
+  "line": 1545,
+  "reads": {
+   "harness": 1,
+   "core": 6,
+   "test": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 6,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "stance_scale",
+  "value": "<expr> STANCE_MAX",
+  "line": 1552,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "scar_season_cap",
+  "value": null,
+  "line": 1559,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "scar_hold",
+  "value": "any",
+  "line": 1565,
+  "reads": {
+   "core": 18,
+   "harness": 4,
+   "test": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 18,
+   "harness": 4,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "scar_primary_mass",
+  "value": 0.6,
+  "line": 1569,
+  "reads": {
+   "core": 18,
+   "harness": 4,
+   "test": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 18,
+   "harness": 4,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "scar_lean_floor",
+  "value": 0.0,
+  "line": 1574,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "scar_vindication",
+  "value": "off",
+  "line": 1579,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "stance_clamp",
+  "value": false,
+  "line": 1585,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "regard_unit",
+  "value": "raw",
+  "line": 1592,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "deed_counterparty",
+  "value": "paired_only",
+  "line": 1598,
+  "reads": {
+   "harness": 1,
+   "core": 6,
+   "test": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 6,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "temper_gain",
+  "value": 0.0,
+  "line": 1605,
+  "reads": {},
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "aim_gain",
+  "value": 0.0,
+  "line": 1612,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "risk_gain",
+  "value": 0.0,
+  "line": 1620,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "risk_unknown_chance",
+  "value": 0.5,
+  "line": 1625,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "nerve_gain",
+  "value": 0.0,
+  "line": 1631,
+  "reads": {},
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "test-only-caller"
+  ]
+ },
+ {
+  "key": "crisis_arm",
+  "value": "rule",
+  "line": 1637,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 1,
+  "yaml": {
+   "write_matrix.yaml": 1,
+   "rosters.yaml": 3
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "crisis_obstacle",
+  "value": null,
+  "line": 1642,
+  "reads": {
+   "core": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 1,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "npc_decider_roles",
+  "value": [],
+  "line": 1649,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "harness": 1
+  },
+  "other_str": {
+   "core": 1,
+   "harness": 1
+  },
+  "inside_reads": 1,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "manner_offset_bound",
+  "value": 0.15,
+  "line": 1654,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "write_matrix.yaml": 1,
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "self_told_floor",
+  "value": 0.0,
+  "line": 1659,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "notice_arm",
+  "value": "off",
+  "line": 1666,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 4
+  },
+  "other_str": {
+   "core": 1,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 3
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "notice_ob",
+  "value": "routine",
+  "line": 1667,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 2,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "fit_level",
+  "value": "strong",
+  "line": 1675,
+  "reads": {},
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 3,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "answer_level",
+  "value": "moderate",
+  "line": 1678,
+  "reads": {},
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "repeat_step",
+  "value": 0.35,
+  "line": 1681,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "sense_step",
+  "value": 0.15,
+  "line": 1684,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "involve",
+  "value": 0.3,
+  "line": 1687,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "esteem_step",
+  "value": 0.2,
+  "line": 1690,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 4
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "show",
+  "value": 1.0,
+  "line": 1693,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 4,
+   "tools": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "off_step",
+  "value": 1.0,
+  "line": 1696,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 6
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "admit_step",
+  "value": 0.5,
+  "line": 1699,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "contempt_step",
+  "value": 1.0,
+  "line": 1702,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "ploy_step",
+  "value": 1.5,
+  "line": 1705,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 5
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "grain_strain",
+  "value": 0.5,
+  "line": 1708,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "heard_step",
+  "value": 0.05,
+  "line": 1711,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "heard_floor",
+  "value": 0.5,
+  "line": 1714,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "gap_step",
+  "value": 0.25,
+  "line": 1717,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "weary_step",
+  "value": 0.5,
+  "line": 1720,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "stay_base",
+  "value": 1.0,
+  "line": 1723,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "stay_per_will",
+  "value": 0.5,
+  "line": 1726,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "awe_step",
+  "value": 0.5,
+  "line": 1729,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "comfort_step",
+  "value": 0.5,
+  "line": 1732,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "rel_gain",
+  "value": 0.5,
+  "line": 1735,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "flop",
+  "value": 0.5,
+  "line": 1738,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 8,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "invite",
+  "value": 0.5,
+  "line": 1741,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "press_ob",
+  "value": 1.25,
+  "line": 1745,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "press_pull",
+  "value": 1.0,
+  "line": 1748,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "rattle_pull",
+  "value": 0.5,
+  "line": 1751,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "wear",
+  "value": 0.5,
+  "line": 1754,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1,
+   "rosters.yaml": 15
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "rattle_gain",
+  "value": 1.5,
+  "line": 1757,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "rebound",
+  "value": 1.0,
+  "line": 1760,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "reactance",
+  "value": 0.75,
+  "line": 1763,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "room_level",
+  "value": 0.5,
+  "line": 1766,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "heckle",
+  "value": 1.0,
+  "line": 1769,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "concede_step",
+  "value": 1.0,
+  "line": 1773,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "consent_at",
+  "value": 2.5,
+  "line": 1776,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "crowd_at",
+  "value": 12.0,
+  "line": 1780,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "crowd_lean",
+  "value": 0.2,
+  "line": 1783,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "mood_scale",
+  "value": 5.0,
+  "line": 1786,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 5,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "read_scale",
+  "value": 1.0,
+  "line": 1789,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "read_blur",
+  "value": 2.0,
+  "line": 1792,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "read_noise",
+  "value": 0.3,
+  "line": 1795,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "bias_step",
+  "value": 2.0,
+  "line": 1798,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "relevance",
+  "value": 1,
+  "line": 1801,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "track_step",
+  "value": 0.2,
+  "line": 1805,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 9,
+   "test": 7
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "temper_step",
+  "value": 0.5,
+  "line": 1809,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "temper_break",
+  "value": 0.75,
+  "line": 1812,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "temper_cool",
+  "value": 0.5,
+  "line": 1815,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "grain",
+  "value": 2.0,
+  "line": 1818,
+  "reads": {
+   "harness": 6,
+   "test": 20
+  },
+  "sets": {},
+  "other_str": {
+   "harness": 14,
+   "core": 2,
+   "test": 207
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 4,
+   "rosters.yaml": 13
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "grudge",
+  "value": 2.0,
+  "line": 1821,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 4,
+   "rosters.yaml": 2
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "pride",
+  "value": 2.0,
+  "line": 1824,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "start_step",
+  "value": 2.0,
+  "line": 1828,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "presume_step",
+  "value": 2.0,
+  "line": 1831,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "power_scale",
+  "value": 2.0,
+  "line": 1834,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "strain_fade",
+  "value": 0.5,
+  "line": 1837,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "recuse_at",
+  "value": 0.25,
+  "line": 1840,
+  "reads": {
+   "core": 2,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "fold_carried",
+  "value": 0.1,
+  "line": 1846,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_accord",
+  "value": 0.15,
+  "line": 1849,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_unmoved",
+  "value": 0.05,
+  "line": 1852,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_accuser",
+  "value": 0.1,
+  "line": 1855,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_acquitted",
+  "value": 0.2,
+  "line": 1858,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_heard",
+  "value": 0.03,
+  "line": 1861,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_contumacy",
+  "value": 0.1,
+  "line": 1864,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_pressed",
+  "value": 0.1,
+  "line": 1867,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_witness",
+  "value": 0.1,
+  "line": 1870,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_lost",
+  "value": 0.05,
+  "line": 1873,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_grudge_rig",
+  "value": 0.3,
+  "line": 1876,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_reception",
+  "value": 0.1,
+  "line": 1879,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_brute",
+  "value": 0.2,
+  "line": 1882,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_wrong",
+  "value": 0.1,
+  "line": 1885,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_legit_ruling",
+  "value": 0.1,
+  "line": 1889,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_legit_brute",
+  "value": 0.4,
+  "line": 1892,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_legit_wrong",
+  "value": 0.2,
+  "line": 1895,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_legit_fall",
+  "value": 0.5,
+  "line": 1898,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_rig_price",
+  "value": 0.25,
+  "line": 1901,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "fold_partial_price",
+  "value": 0.5,
+  "line": 1904,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_standing",
+  "value": 0.5,
+  "line": 1907,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_strife_ease",
+  "value": 0.25,
+  "line": 1911,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_merits_at",
+  "value": 1.0,
+  "line": 1914,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "fold_fade",
+  "value": 0.25,
+  "line": 1917,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "zero-reader"
+  ]
+ },
+ {
+  "key": "march_cap_per_territory",
+  "value": 1,
+  "line": 1928,
+  "reads": {
+   "core": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "verb_table.yaml": 1
+  },
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "sitting_exchanges",
+  "value": 1,
+  "line": 1934,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {
+   "harness": 1,
+   "test": 2
+  },
+  "other_str": {
+   "harness": 1,
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "fault_step",
+  "value": null,
+  "line": 1938,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "answer_step",
+  "value": 0.25,
+  "line": 1942,
+  "reads": {},
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "answer_ob",
+  "value": 2,
+  "line": 1946,
+  "reads": {
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code"
+  ]
+ },
+ {
+  "key": "lean_level",
+  "value": "minor",
+  "line": 1952,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "evidence_cap",
+  "value": 2.0,
+  "line": 1957,
+  "reads": {
+   "core": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "evidence_from",
+  "value": "case_file",
+  "line": 1963,
+  "reads": {
+   "core": 2
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 2,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "first_heard_ob",
+  "value": 1,
+  "line": 1968,
+  "reads": {},
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 3,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "leg_unit",
+  "value": 2.0,
+  "line": 1974,
+  "reads": {
+   "core": 3,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 1
+  },
+  "inside_reads": 1,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "route_pricing",
+  "value": "off",
+  "line": 1980,
+  "reads": {
+   "core": 2,
+   "test": 1
+  },
+  "sets": {
+   "test": 3
+  },
+  "other_str": {
+   "core": 2,
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "road_hazard",
+  "value": "off",
+  "line": 1986,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 2
+  },
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "road_base",
+  "value": "routine",
+  "line": 1991,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 2,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "road_step_ob",
+  "value": 1,
+  "line": 1996,
+  "reads": {
+   "core": 1,
+   "test": 2
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 2
+  },
+  "inside_reads": 1,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "road_step",
+  "value": 100,
+  "line": 2001,
+  "reads": {
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 1,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "ci_assertive",
+  "value": 40,
+  "line": 2006,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "ci_reach",
+  "value": 55,
+  "line": 2008,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "ci_mass_seizure",
+  "value": 60,
+  "line": 2010,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "ci_dominant",
+  "value": 65,
+  "line": 2012,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "ci_ascendant",
+  "value": 80,
+  "line": 2014,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "turmoil_tension",
+  "value": 3,
+  "line": 2016,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "turmoil_crisis",
+  "value": 7,
+  "line": 2018,
+  "reads": {
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "turmoil_collapse",
+  "value": 9,
+  "line": 2020,
+  "reads": {},
+  "sets": {},
+  "other_str": {},
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": false,
+  "flags": [
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ },
+ {
+  "key": "breakdown_sittings",
+  "value": 2,
+  "line": 2026,
+  "reads": {
+   "harness": 1,
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "breakdown_window",
+  "value": 3,
+  "line": 2028,
+  "reads": {
+   "harness": 1,
+   "core": 1,
+   "test": 1
+  },
+  "sets": {},
+  "other_str": {
+   "harness": 1,
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "betrayal_band",
+  "value": 2.0,
+  "line": 2037,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "duty_weight",
+  "value": 1.0,
+  "line": 2039,
+  "reads": {
+   "core": 1
+  },
+  "sets": {
+   "test": 1
+  },
+  "other_str": {
+   "core": 1,
+   "test": 1
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": false,
+  "flags": []
+ },
+ {
+  "key": "ci_pursuit_gain_on",
+  "value": false,
+  "line": 2053,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "ci_mu_shift_on",
+  "value": false,
+  "line": 2055,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 2
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "ci_theocratic_occasion_on",
+  "value": false,
+  "line": 2057,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "ci_church_decline_on",
+  "value": false,
+  "line": 2059,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 2,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "turmoil_violence_relief_on",
+  "value": false,
+  "line": 2061,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "core": 3,
+   "test": 2
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "rosters.yaml": 1
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:code+yaml"
+  ]
+ },
+ {
+  "key": "turmoil_vassal_war_on",
+  "value": false,
+  "line": 2063,
+  "reads": {
+   "core": 1
+  },
+  "sets": {},
+  "other_str": {
+   "core": 1,
+   "test": 3
+  },
+  "inside_reads": 0,
+  "yaml": {},
+  "ships_off": true,
+  "flags": [
+   "ships-0/off"
+  ]
+ },
+ {
+  "key": "nation_functions_on",
+  "value": false,
+  "line": 2065,
+  "reads": {},
+  "sets": {},
+  "other_str": {
+   "test": 4
+  },
+  "inside_reads": 0,
+  "yaml": {
+   "goals.yaml": 2
+  },
+  "ships_off": true,
+  "flags": [
+   "ships-0/off",
+   "no-literal-fx.get(core);named-in:yaml"
+  ]
+ }
+]

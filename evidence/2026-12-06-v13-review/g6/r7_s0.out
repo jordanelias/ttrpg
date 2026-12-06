@@ -1,0 +1,2 @@
+seed 0 wall 164s resolved 518 oblige 0 thread_read 1
+acts by sensitive: [(('p_npc_001', 'create_record'), 3), (('p_npc_075', 'create_record'), 3), (('p_npc_075', 'utter'), 3), (('p_npc_005', 'argue'), 3), (('p_npc_075', 'commit'), 2), (('p_npc_001', 'reconstruct'), 1), (('p_npc_001', 'petition'), 1), (('p_npc_075', 'transfer'), 1), (('p_npc_001', 'interview'), 1), (('p_npc_075', 'thread_read'), 1), (('p_npc_001', 'research'), 1), (('p_npc_001', 'commit'), 1), (('p_npc_001', 'utter'), 1)]

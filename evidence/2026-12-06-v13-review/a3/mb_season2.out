@@ -1,0 +1,7 @@
+fort at target: 1.0 defenders n: 6
+marchers 6 vs defenders 2 (weight each): {'field.drawn': 1, 'field.lost': 5} mean body lost att 88 def 34 10s
+marchers 20 vs defenders 2 (weight each): {'field.drawn': 1, 'field.lost': 5} mean body lost att 88 def 34 8s
+marchers 2 vs defenders 6 (weight each): {'field.drawn': 1, 'field.lost': 5} mean body lost att 88 def 34 13s
+marchers 6 vs defenders 6 (weight each): {'field.drawn': 1, 'field.lost': 5} mean body lost att 88 def 34 14s
+marchers 1 vs defenders 1 (weight each): {'field.lost': 6} mean body lost att 69 def 23 9s
+marchers 12 vs defenders 12 (weight each): {'field.drawn': 1, 'field.lost': 5} mean body lost att 88 def 34 14s

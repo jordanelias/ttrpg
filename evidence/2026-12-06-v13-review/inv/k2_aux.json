@@ -1,0 +1,872 @@
+{
+ "evk": {
+  "petition.carried": [
+   "carry"
+  ],
+  "carry.failed": [
+   "carry"
+  ],
+  "carry.refused": [
+   "carry"
+  ],
+  "argument.lost": [
+   "argue"
+  ],
+  "argument.won": [
+   "argue"
+  ],
+  "pursuit.moved": [
+   "argue",
+   "determine"
+  ],
+  "argument.refused": [
+   "argue"
+  ],
+  "arrest.made": [
+   "arrest"
+  ],
+  "arrest.resisted": [
+   "arrest"
+  ],
+  "arrest.refused": [
+   "arrest"
+  ],
+  "arrest.unauthorized": [
+   "arrest"
+  ],
+  "commitment.made": [
+   "commit"
+  ],
+  "commitment.refused": [
+   "commit"
+  ],
+  "compliance.given": [
+   "comply"
+  ],
+  "travel.ordered": [
+   "comply"
+  ],
+  "compliance.impossible": [
+   "comply",
+   "evade / defy"
+  ],
+  "cover.assumed": [
+   "conceal"
+  ],
+  "conceal.failed": [
+   "conceal"
+  ],
+  "conceal.refused": [
+   "conceal"
+  ],
+  "appointment.resisted": [
+   "confer"
+  ],
+  "tenure.closed": [
+   "confer",
+   "fight",
+   "capture",
+   "accept",
+   "march",
+   "release",
+   "revoke",
+   "succeed"
+  ],
+  "tenure.opened": [
+   "confer"
+  ],
+  "confer.across_chains": [
+   "confer"
+  ],
+  "confer.bad_conferee": [
+   "confer"
+  ],
+  "confer.bad_term": [
+   "confer"
+  ],
+  "confer.displacement_unauthorized": [
+   "confer"
+  ],
+  "confer.held": [
+   "confer"
+  ],
+  "confer.no_basis": [
+   "confer"
+  ],
+  "confer.no_office": [
+   "confer"
+  ],
+  "confer.refused": [
+   "confer"
+  ],
+  "confer.unauthorized": [
+   "confer"
+  ],
+  "date.scheduled": [
+   "convene"
+  ],
+  "convene.refused": [
+   "convene"
+  ],
+  "covenant.offered": [
+   "covenant"
+  ],
+  "covenant.refused": [
+   "covenant"
+  ],
+  "record.created": [
+   "create_record"
+  ],
+  "create_record.refused": [
+   "create_record"
+  ],
+  "record.destroyed": [
+   "destroy_record"
+  ],
+  "destroy.refused": [
+   "destroy_record"
+  ],
+  "determine.declared": [
+   "determine"
+  ],
+  "matter.determined": [
+   "determine"
+  ],
+  "matter.undetermined": [
+   "determine"
+  ],
+  "determine.refused": [
+   "determine"
+  ],
+  "order.given": [
+   "dispatch"
+  ],
+  "dispatch.refused": [
+   "dispatch"
+  ],
+  "person.demanded": [
+   "dispatch"
+  ],
+  "office.established": [
+   "establish"
+  ],
+  "office.unrecognised": [
+   "establish"
+  ],
+  "remit.changed": [
+   "establish"
+  ],
+  "tenure.payload_set": [
+   "establish"
+  ],
+  "establish.no_basis": [
+   "establish"
+  ],
+  "establish.no_filler": [
+   "establish"
+  ],
+  "establish.no_office": [
+   "establish"
+  ],
+  "establish.no_rung": [
+   "establish"
+  ],
+  "establish.reduces_grant": [
+   "establish"
+  ],
+  "establish.refounding": [
+   "establish"
+  ],
+  "establish.refused": [
+   "establish"
+  ],
+  "establish.unauthorized": [
+   "establish"
+  ],
+  "war.declared": [
+   "declare"
+  ],
+  "declare.refused": [
+   "declare"
+  ],
+  "compliance.withheld": [
+   "evade / defy"
+  ],
+  "scruple.overridden": [
+   "evade / defy",
+   "forge",
+   "lie",
+   "construe"
+  ],
+  "exchange.made": [
+   "exchange"
+  ],
+  "exchange.refused": [
+   "exchange"
+  ],
+  "record.forged": [
+   "forge"
+  ],
+  "forge.failed": [
+   "forge"
+  ],
+  "forge.refused": [
+   "forge"
+  ],
+  "confidence.broken": [
+   "lie",
+   "tell"
+  ],
+  "news.told": [
+   "lie",
+   "tell"
+  ],
+  "news.untold": [
+   "lie",
+   "tell"
+  ],
+  "tell.refused": [
+   "lie",
+   "tell"
+  ],
+  "stance.moved": [
+   "forgive"
+  ],
+  "forgive.refused": [
+   "forgive"
+  ],
+  "rung.founded": [
+   "found"
+  ],
+  "found.failed": [
+   "found"
+  ],
+  "found.refused": [
+   "found"
+  ],
+  "site.built": [
+   "build"
+  ],
+  "build.failed": [
+   "build"
+  ],
+  "build.refused": [
+   "build"
+  ],
+  "record.given": [
+   "give"
+  ],
+  "rung.ceded": [
+   "give"
+  ],
+  "give.refused": [
+   "give"
+  ],
+  "dispensation.ignored": [
+   "issue"
+  ],
+  "dispensation.issued": [
+   "issue"
+  ],
+  "issue.refused": [
+   "issue"
+  ],
+  "body.changed": [
+   "fight",
+   "capture",
+   "accept"
+  ],
+  "capability.raised": [
+   "fight",
+   "capture",
+   "accept",
+   "train"
+  ],
+  "contest.undecided": [
+   "fight",
+   "accept"
+  ],
+  "duel.yielded": [
+   "fight",
+   "accept"
+  ],
+  "fight.declared": [
+   "fight"
+  ],
+  "person.died": [
+   "fight",
+   "capture",
+   "accept",
+   "march"
+  ],
+  "kill.refused": [
+   "fight"
+  ],
+  "capture.declared": [
+   "capture"
+  ],
+  "person.captured": [
+   "capture"
+  ],
+  "capture.refused": [
+   "capture"
+  ],
+  "challenge.issued": [
+   "challenge"
+  ],
+  "challenge.refused": [
+   "challenge"
+  ],
+  "accept.declared": [
+   "accept"
+  ],
+  "accept.refused": [
+   "accept"
+  ],
+  "requisition.taken": [
+   "requisition"
+  ],
+  "requisition.failed": [
+   "requisition"
+  ],
+  "requisition.refused": [
+   "requisition"
+  ],
+  "requisition.unauthorized": [
+   "requisition"
+  ],
+  "army.arrived": [
+   "march"
+  ],
+  "field.drawn": [
+   "march"
+  ],
+  "field.lost": [
+   "march"
+  ],
+  "field.unopposed": [
+   "march"
+  ],
+  "field.won": [
+   "march"
+  ],
+  "march.declared": [
+   "march"
+  ],
+  "siege.pressed": [
+   "march"
+  ],
+  "march.refused": [
+   "march"
+  ],
+  "order.marshaled": [
+   "marshal"
+  ],
+  "marshal.failed": [
+   "marshal"
+  ],
+  "marshal.refused": [
+   "marshal"
+  ],
+  "marshal.unauthorized": [
+   "marshal"
+  ],
+  "place.surrendered": [
+   "surrender"
+  ],
+  "surrender.refused": [
+   "surrender"
+  ],
+  "surrender.unauthorized": [
+   "surrender"
+  ],
+  "residence.changed": [
+   "migrate"
+  ],
+  "migrate.refused": [
+   "migrate"
+  ],
+  "travel.blocked": [
+   "migrate",
+   "move"
+  ],
+  "travel.failed": [
+   "migrate",
+   "move"
+  ],
+  "travel.moved": [
+   "move"
+  ],
+  "duty.taken": [
+   "oblige"
+  ],
+  "duty.already": [
+   "oblige"
+  ],
+  "duty.bad_binds": [
+   "oblige"
+  ],
+  "duty.banned": [
+   "oblige"
+  ],
+  "duty.no_seat": [
+   "oblige"
+  ],
+  "duty.own_seat": [
+   "oblige"
+  ],
+  "duty.refused": [
+   "oblige"
+  ],
+  "case.opened": [
+   "open_case"
+  ],
+  "case.refused": [
+   "open_case"
+  ],
+  "case.unauthorized": [
+   "open_case"
+  ],
+  "detention.ended": [
+   "pardon"
+  ],
+  "ban.ended": [
+   "pardon"
+  ],
+  "pardon.refused": [
+   "pardon"
+  ],
+  "petition.filed": [
+   "petition"
+  ],
+  "petition.refused": [
+   "petition"
+  ],
+  "terms.distorted": [
+   "construe"
+  ],
+  "construal.impossible": [
+   "construe"
+  ],
+  "commitment.ended": [
+   "release"
+  ],
+  "release.refused": [
+   "release"
+  ],
+  "site.restored": [
+   "restore"
+  ],
+  "restore.failed": [
+   "restore"
+  ],
+  "restore.refused": [
+   "restore"
+  ],
+  "retain.accepted": [
+   "retain"
+  ],
+  "retain.declined": [
+   "retain"
+  ],
+  "retain.refused": [
+   "retain"
+  ],
+  "plot.joined": [
+   "conspire"
+  ],
+  "plot.laid": [
+   "conspire"
+  ],
+  "plot.refused": [
+   "conspire",
+   "conspire"
+  ],
+  "revocation.resisted": [
+   "revoke"
+  ],
+  "revoke.bad_keeps": [
+   "revoke"
+  ],
+  "revoke.no_disposal": [
+   "revoke"
+  ],
+  "revoke.no_holder": [
+   "revoke"
+  ],
+  "revoke.no_office": [
+   "revoke"
+  ],
+  "revoke.no_resolution": [
+   "revoke"
+  ],
+  "revoke.refused": [
+   "revoke"
+  ],
+  "revoke.unauthorized": [
+   "revoke"
+  ],
+  "site.damaged": [
+   "sabotage"
+  ],
+  "sabotage.failed": [
+   "sabotage"
+  ],
+  "sabotage.refused": [
+   "sabotage"
+  ],
+  "rung.razed": [
+   "raze"
+  ],
+  "raze.failed": [
+   "raze"
+  ],
+  "raze.refused": [
+   "raze"
+  ],
+  "record.seized": [
+   "seize"
+  ],
+  "rung.seized": [
+   "seize"
+  ],
+  "seize.refused": [
+   "seize"
+  ],
+  "seize.unauthorized": [
+   "seize"
+  ],
+  "matter.advanced": [
+   "speak"
+  ],
+  "matter.carried": [
+   "speak"
+  ],
+  "matter.held": [
+   "speak"
+  ],
+  "matter.turned": [
+   "speak"
+  ],
+  "speech.unheard": [
+   "speak"
+  ],
+  "succession.claimed": [
+   "succeed"
+  ],
+  "succession.contested": [
+   "succeed"
+  ],
+  "succession.refused": [
+   "succeed"
+  ],
+  "faction.surveyed": [
+   "survey"
+  ],
+  "survey.failed": [
+   "survey"
+  ],
+  "survey.refused": [
+   "survey"
+  ],
+  "body.tended": [
+   "tend"
+  ],
+  "tend.failed": [
+   "tend"
+  ],
+  "tend.refused": [
+   "tend"
+  ],
+  "finding.made": [
+   "examine",
+   "interview",
+   "research",
+   "surveil",
+   "thread_read"
+  ],
+  "finding.none": [
+   "examine",
+   "research",
+   "surveil",
+   "reconstruct"
+  ],
+  "inquiry.refused": [
+   "examine",
+   "interview",
+   "research",
+   "surveil",
+   "thread_read",
+   "reconstruct"
+  ],
+  "confession.full": [
+   "interrogate"
+  ],
+  "confession.made": [
+   "interrogate"
+  ],
+  "confession.partial": [
+   "interrogate"
+  ],
+  "confession.withheld": [
+   "interrogate"
+  ],
+  "interrogation.refused": [
+   "interrogate"
+  ],
+  "thread_read.failed": [
+   "thread_read"
+  ],
+  "conclusion.reached": [
+   "reconstruct"
+  ],
+  "bond.formed": [
+   "tie / knot"
+  ],
+  "train.failed": [
+   "train"
+  ],
+  "train.refused": [
+   "train"
+  ],
+  "army.recruited": [
+   "recruit"
+  ],
+  "recruit.failed": [
+   "recruit"
+  ],
+  "recruit.refused": [
+   "recruit"
+  ],
+  "army.formed": [
+   "form_unit"
+  ],
+  "form_unit.refused": [
+   "form_unit"
+  ],
+  "army.assigned": [
+   "assign_troops"
+  ],
+  "assign_troops.refused": [
+   "assign_troops"
+  ],
+  "army.disbanded": [
+   "disband_unit"
+  ],
+  "disband_unit.refused": [
+   "disband_unit"
+  ],
+  "army.discharged": [
+   "discharge_troops"
+  ],
+  "discharge_troops.refused": [
+   "discharge_troops"
+  ],
+  "army.ordered": [
+   "order_unit"
+  ],
+  "order_unit.refused": [
+   "order_unit"
+  ],
+  "transfer.made": [
+   "transfer"
+  ],
+  "term.renewed": [
+   "transfer"
+  ],
+  "transfer.refused": [
+   "transfer"
+  ],
+  "proposition.uttered": [
+   "utter"
+  ],
+  "utter.refused": [
+   "utter"
+  ],
+  "site.worked": [
+   "work"
+  ],
+  "work.failed": [
+   "work"
+  ],
+  "work.unavailable": [
+   "work"
+  ]
+ },
+ "eff": {
+  "recruit": [
+   "engine/season/loop/effects_army.py:69:_eff_recruit"
+  ],
+  "form_unit": [
+   "engine/season/loop/effects_army.py:100:_eff_form_unit"
+  ],
+  "assign_troops": [
+   "engine/season/loop/effects_army.py:106:_eff_assign_troops"
+  ],
+  "disband_unit": [
+   "engine/season/loop/effects_army.py:113:_eff_disband_unit"
+  ],
+  "discharge_troops": [
+   "engine/season/loop/effects_army.py:119:_eff_discharge_troops"
+  ],
+  "order_unit": [
+   "engine/season/loop/effects_army.py:131:_eff_order_unit"
+  ],
+  "fight": [
+   "engine/season/loop/effects_combat.py:68:_eff_kill"
+  ],
+  "accept": [
+   "engine/season/loop/effects_combat.py:68:_eff_kill"
+  ],
+  "capture": [
+   "engine/season/loop/effects_combat.py:432:_eff_capture"
+  ],
+  "march": [
+   "engine/season/loop/effects_combat.py:600:_eff_march"
+  ],
+  "tend": [
+   "engine/season/loop/effects_combat.py:964:_eff_tend"
+  ],
+  "train": [
+   "engine/season/loop/effects_combat.py:999:_eff_train"
+  ],
+  "forgive": [
+   "engine/season/loop/effects_combat.py:1036:_eff_forgive"
+  ],
+  "work": [
+   "engine/season/loop/effects_economy.py:25:_eff_work"
+  ],
+  "sabotage": [
+   "engine/season/loop/effects_economy.py:158:_eff_sabotage"
+  ],
+  "restore": [
+   "engine/season/loop/effects_economy.py:178:_eff_restore"
+  ],
+  "transfer": [
+   "engine/season/loop/effects_economy.py:218:_eff_transfer"
+  ],
+  "exchange": [
+   "engine/season/loop/effects_economy.py:276:_eff_exchange"
+  ],
+  "found": [
+   "engine/season/loop/effects_founding.py:98:_eff_found"
+  ],
+  "build": [
+   "engine/season/loop/effects_founding.py:190:_eff_build"
+  ],
+  "raze": [
+   "engine/season/loop/effects_founding.py:251:_eff_raze"
+  ],
+  "dispatch": [
+   "engine/season/loop/effects_governance.py:45:_eff_dispatch"
+  ],
+  "confer": [
+   "engine/season/loop/effects_governance.py:87:_eff_confer"
+  ],
+  "succeed": [
+   "engine/season/loop/effects_governance.py:172:_eff_succeed"
+  ],
+  "establish": [
+   "engine/season/loop/effects_governance.py:223:_eff_establish"
+  ],
+  "release": [
+   "engine/season/loop/effects_governance.py:294:_eff_release"
+  ],
+  "revoke": [
+   "engine/season/loop/effects_governance.py:343:_eff_revoke"
+  ],
+  "pardon": [
+   "engine/season/loop/effects_governance.py:437:_eff_pardon"
+  ],
+  "convene": [
+   "engine/season/loop/effects_governance.py:480:_eff_convene"
+  ],
+  "oblige": [
+   "engine/season/loop/effects_governance.py:538:_eff_oblige"
+  ],
+  "retain": [
+   "engine/season/loop/effects_governance.py:585:_eff_retain"
+  ],
+  "requisition": [
+   "engine/season/loop/effects_governance.py:618:_eff_requisition"
+  ],
+  "create_record": [
+   "engine/season/loop/effects_information.py:61:_eff_create_record"
+  ],
+  "issue": [
+   "engine/season/loop/effects_information.py:275:_eff_issue"
+  ],
+  "covenant": [
+   "engine/season/loop/effects_information.py:308:_eff_covenant"
+  ],
+  "conceal": [
+   "engine/season/loop/effects_information.py:327:_eff_conceal"
+  ],
+  "challenge": [
+   "engine/season/loop/effects_information.py:354:_eff_challenge"
+  ],
+  "marshal": [
+   "engine/season/loop/effects_information.py:386:_eff_marshal"
+  ],
+  "open_case": [
+   "engine/season/loop/effects_information.py:413:_eff_open_case"
+  ],
+  "carry": [
+   "engine/season/loop/effects_information.py:510:_eff_carry"
+  ],
+  "determine": [
+   "engine/season/loop/effects_information.py:579:_eff_determine"
+  ],
+  "speak": [
+   "engine/season/loop/effects_information.py:783:_eff_speak"
+  ],
+  "argue": [
+   "engine/season/loop/effects_information.py:825:_eff_argue"
+  ],
+  "petition": [
+   "engine/season/loop/effects_information.py:915:_eff_petition"
+  ],
+  "survey": [
+   "engine/season/loop/effects_information.py:934:_eff_survey"
+  ],
+  "forge": [
+   "engine/season/loop/effects_information.py:1047:_eff_forge"
+  ],
+  "give": [
+   "engine/season/loop/effects_information.py:1092:_eff_give"
+  ],
+  "seize": [
+   "engine/season/loop/effects_information.py:1185:_eff_seize"
+  ],
+  "surrender": [
+   "engine/season/loop/effects_information.py:1281:_eff_surrender"
+  ],
+  "arrest": [
+   "engine/season/loop/effects_information.py:1339:_eff_arrest"
+  ],
+  "destroy_record": [
+   "engine/season/loop/effects_information.py:1378:_eff_destroy_record"
+  ],
+  "utter": [
+   "engine/season/loop/effects_information.py:1432:_eff_utter"
+  ],
+  "declare": [
+   "engine/season/loop/effects_information.py:1494:_eff_declare"
+  ],
+  "conspire": [
+   "engine/season/loop/effects_information.py:1532:_eff_conspire"
+  ],
+  "commit": [
+   "engine/season/loop/effects_information.py:1575:_eff_commit"
+  ],
+  "move": [
+   "engine/season/loop/effects_migration.py:27:_eff_move"
+  ],
+  "comply": [
+   "engine/season/loop/effects_migration.py:82:_eff_comply"
+  ],
+  "migrate": [
+   "engine/season/loop/effects_migration.py:192:_eff_migrate"
+  ]
+ }
+}

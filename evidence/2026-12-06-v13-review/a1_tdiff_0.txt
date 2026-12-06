@@ -1,0 +1,6 @@
+card tension_royal_crisis [('goal_tension_royal_crisis', 'Hafenmark')]
+acts control 972 tension 973
+acts only in tension arm 1 1 only in control 0 0
+by verb tension-only [('raze', 1)]
+persons committed to the card goal ['p_npc_071', 'p_npc_050', 'p_npc_072', 'p_npc_081'] 4
+hash equal? False

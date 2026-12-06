@@ -1,0 +1,7 @@
+hash equal? False
+persons 86 86 same ids True
+persons differing: attributes 86 stance 0 pursuits 0 conviction 0
+sites differ 0 sets equal True
+offices equal True propositions equal True records 2 2
+held seats equal? True
+control: seed 0 twice hash equal? True wall 15.5

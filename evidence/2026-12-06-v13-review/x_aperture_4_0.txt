@@ -1,0 +1,761 @@
+THE APERTURE — 70 verb-table rows; the per-row, per-holder, per-source figures below are never summed into one (the `★` falsifier)
+
+RESOLVABLE (`resolvable_verbs()`): 69 rows
+  yes: ['accept', 'argue', 'arrest', 'assign_troops', 'build', 'capture', 'carry', 'challenge', 'commit', 'comply', 'conceal', 'confer', 'conspire', 'construe', 'convene', 'covenant', 'create_record', 'declare', 'destroy_record', 'determine', 'disband_unit', 'discharge_troops', 'dispatch', 'establish', 'evade / defy', 'examine', 'exchange', 'fight', 'forge', 'forgive', 'form_unit', 'found', 'give', 'interrogate', 'interview', 'issue', 'lie', 'march', 'marshal', 'migrate', 'move', 'oblige', 'open_case', 'order_unit', 'pardon', 'petition', 'raze', 'reconstruct', 'recruit', 'release', 'requisition', 'research', 'restore', 'retain', 'revoke', 'sabotage', 'seize', 'speak', 'succeed', 'surrender', 'surveil', 'survey', 'tell', 'tend', 'thread_read', 'train', 'transfer', 'utter', 'work']
+  no : ['tie / knot']
+
+SEAT-GATED ROWS (an `eligibility:` alternative is `remit:`): ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+
+==================================================================================================================================
+REALM — seed 0, 4 season(s), 86 persons at build (86 at the end), 33 seated
+  CONTROL  populated.run acts 1872 vs measured 1872; content_hash EQUAL -> the instrument observed the season without moving it
+  FUNNEL  (person, verb) pairs attempted but never offered: 0 · formed but not eligible at build: 0
+  UNROWED  acts in the act store whose verb is no table row: 0
+
+  UNFORMABLE FOR EVERY PERSON IN THIS WORLD (a property of the ROW): []
+
+  PER HOLDER — seat, depth, grant; eligible of rows; unformable beyond the row-level set above; then the seat-gated funnel
+    legend: - not eligible · e eligible · f formed, not foldable · o offered · a attempted · r refused only · x executed
+                                             arre capt conf conv cove decl dete disc disp esta inte issu marc mars open pard raze recr requ reta revo seiz surr
+    p_npc_003       Leader@1                    -    -    -    -    x    -    -    -    -    -    -    o    -    -    -    -    -    -    e    -    -    o    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_004       Senior Inquisitor@1         e    e    -    -    -    o    r    e    e    -    e    -    o    e    o    o    o    e    -    -    -    -    e
+      grant ['determine', 'dispatch'] · eligible 61 of 70 · seat-withheld ['confer', 'convene', 'covenant', 'establish', 'issue', 'requisition', 'retain', 'revoke', 'seize']
+    p_npc_005       TS Riskbreaker (Co@2        e    e    -    -    -    o    -    e    e    -    -    -    o    e    -    -    r    e    -    -    -    -    e
+      grant ['dispatch'] · eligible 57 of 70 · seat-withheld ['confer', 'convene', 'covenant', 'determine', 'establish', 'interrogate', 'issue', 'open_case', 'pardon', 'requisition', 'retain', 'revoke', 'seize']
+    p_npc_007       economic represent@1        -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
+      grant [] · eligible 47 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_008       Chief Parliamentar@2        -    -    -    -    x    -    -    -    -    -    -    e    -    -    -    -    -    -    o    -    -    e    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_009       Lord Steward@2              -    -    -    -    x    -    -    -    -    -    -    x    -    -    -    -    -    -    o    -    -    e    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_013       Cardinal of Pruden@1        -    -    -    -    x    -    -    -    -    -    -    e    -    -    -    -    -    -    o    -    -    o    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_020       King@0; Duke@1              e    e    o    o    x    o    o    e    o    o    e    x    o    e    x    r    o    e    o    o    o    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    p_npc_021       Confessor@1                 -    -    o    o    o    -    o    -    -    e    e    e    -    -    o    o    -    -    o    o    o    e    -
+      grant ['confer', 'convene', 'determine', 'issue', 'revoke'] · eligible 60 of 70 · seat-withheld ['arrest', 'capture', 'declare', 'discharge_troops', 'dispatch', 'march', 'marshal', 'raze', 'recruit', 'surrender']
+    p_npc_030       Princess (married @0        -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
+      grant [] · eligible 47 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_031       Prince (Heir Appar@0        -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
+      grant [] · eligible 47 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_032       Queen (Widow Regen@0        -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
+      grant [] · eligible 47 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_033       Crown's Spymaster@2         -    -    -    -    x    -    -    -    -    -    -    e    -    -    -    -    -    -    o    -    -    e    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_034       Archbishop's Repre@2        -    -    -    -    x    -    -    -    -    -    -    e    -    -    -    -    -    -    o    -    -    r    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_035       Royal Guard Captai@2        e    e    -    -    -    o    -    e    o    -    -    -    o    e    -    -    o    e    -    -    -    -    e
+      grant ['dispatch'] · eligible 57 of 70 · seat-withheld ['confer', 'convene', 'covenant', 'determine', 'establish', 'interrogate', 'issue', 'open_case', 'pardon', 'requisition', 'retain', 'revoke', 'seize']
+    p_npc_036       Royal Marshal@2             e    e    -    o    x    o    -    e    e    -    -    x    o    e    -    -    a    e    o    -    -    e    e
+      grant ['convene', 'dispatch', 'issue'] · eligible 62 of 70 · seat-withheld ['confer', 'determine', 'establish', 'interrogate', 'open_case', 'pardon', 'retain', 'revoke']
+    p_npc_037       Lord Treasurer@2            -    -    -    -    o    -    -    -    -    -    -    e    -    -    -    -    -    -    o    -    -    e    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_038       Cardinal Justice@1          o    e    -    o    x    o    r    e    e    -    e    e    o    e    o    o    o    e    o    -    -    o    e
+      grant ['convene', 'determine', 'dispatch', 'issue'] · eligible 66 of 70 · seat-withheld ['confer', 'establish', 'retain', 'revoke']
+    p_npc_039       Cardinal of Temper@1        -    -    -    -    x    -    -    -    -    -    -    e    -    -    -    -    -    -    o    -    -    o    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_040       Cardinal of Fortit@1        -    -    -    o    x    -    -    -    -    -    -    e    -    -    -    -    -    -    o    -    -    o    -
+      grant ['convene', 'issue'] · eligible 52 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+    p_npc_050       Duchess@1                   o    e    o    o    o    o    o    e    o    o    e    x    o    e    o    r    o    e    o    o    o    o    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    p_npc_052       Duke@1                      e    e    o    o    o    o    r    e    o    o    e    o    o    e    o    o    o    e    o    o    o    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    p_npc_070       commander of the s@2        e    e    -    o    -    o    -    e    e    -    -    -    o    e    -    -    o    e    -    -    -    -    e
+      grant ['convene', 'dispatch'] · eligible 58 of 70 · seat-withheld ['confer', 'covenant', 'determine', 'establish', 'interrogate', 'issue', 'open_case', 'pardon', 'requisition', 'retain', 'revoke', 'seize']
+    p_npc_071       Legal Advisor to B@2        -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
+      grant [] · eligible 47 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_072       Military Commander@2        e    e    -    e    -    o    -    e    e    -    -    -    e    e    -    -    o    e    -    -    -    -    e
+      grant ['convene', 'dispatch'] · eligible 58 of 70 · seat-withheld ['confer', 'covenant', 'determine', 'establish', 'interrogate', 'issue', 'open_case', 'pardon', 'requisition', 'retain', 'revoke', 'seize']
+    p_npc_073       Senior Jarl of the@2        -    -    -    -    -    -    o    -    -    -    e    -    -    -    o    r    -    -    -    -    -    -    -
+      grant ['determine'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'discharge_troops', 'dispatch', 'establish', 'issue', 'march', 'marshal', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_074       Skald-Chief@2               -    -    -    -    -    -    o    -    -    -    e    -    -    -    o    r    -    -    -    -    -    -    -
+      grant ['determine'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'discharge_troops', 'dispatch', 'establish', 'issue', 'march', 'marshal', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_080       Riskbreaker (doctr@2        e    e    -    -    -    o    -    e    e    -    -    -    o    e    -    -    o    e    -    -    -    -    e
+      grant ['dispatch'] · eligible 57 of 70 · seat-withheld ['confer', 'convene', 'covenant', 'determine', 'establish', 'interrogate', 'issue', 'open_case', 'pardon', 'requisition', 'retain', 'revoke', 'seize']
+    p_npc_081       Commune Representa@2        -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
+      grant [] · eligible 47 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_082       Military Jarl@2             e    e    -    o    -    o    -    e    e    -    -    -    o    e    -    -    r    e    -    -    -    -    e
+      grant ['convene', 'dispatch'] · eligible 58 of 70 · seat-withheld ['confer', 'covenant', 'determine', 'establish', 'interrogate', 'issue', 'open_case', 'pardon', 'requisition', 'retain', 'revoke', 'seize']
+    p_npc_084       guild leader@1              -    -    -    o    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
+      grant ['convene'] · eligible 48 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+    p_npc_089       Katepano@1                  e    e    -    -    o    r    -    e    o    -    -    x    e    e    -    -    r    e    e    -    -    e    e
+      grant ['dispatch', 'issue'] · eligible 61 of 70 · seat-withheld ['confer', 'convene', 'determine', 'establish', 'interrogate', 'open_case', 'pardon', 'retain', 'revoke']
+    p_npc_090       Kommerkiarios@1             -    -    -    -    o    -    -    -    -    -    -    o    -    -    -    -    -    -    e    -    -    e    -
+      grant ['issue'] · eligible 51 of 70 · seat-withheld ['arrest', 'capture', 'confer', 'convene', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'retain', 'revoke', 'surrender']
+
+  NOT SEATED — 53 persons, 1 distinct eligible set(s)
+    53 persons: eligible 47 of 70; not eligible ['arrest', 'capture', 'confer', 'convene', 'covenant', 'declare', 'determine', 'discharge_troops', 'dispatch', 'establish', 'interrogate', 'issue', 'march', 'marshal', 'open_case', 'pardon', 'raze', 'recruit', 'requisition', 'retain', 'revoke', 'seize', 'surrender']
+
+  PER VERB — persons eligible (seated/unseated) · persons formed · persons offered · ACTS attempted (the act store) · executed · refused · both (both columns matched: two Events for `march`, ONE graded-loss Event for `tell`, and an admission refusal whose kind is also an emitted kind, `finding.none` on `examine`/`research`, the larger part — see `corpus_run._attribute_acts`) · graded (a lost contest: a kind in both columns at degree Failure, always also `both`) · neither
+    accept           R  elig  33/53  formed   4  offered   4  att    4  ex    4  ref    0  both   0  graded   0  neither 0
+    argue            R  elig  33/53  formed  85  offered  85  att  665  ex  129  ref  536  both   0  graded   0  neither 0   refused as {'argument.refused': 536}
+    arrest           R  elig  13/0   formed   2  offered   2  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    assign_troops    R  elig  33/53  formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    build            R  elig  33/53  formed  20  offered  20  att    2  ex    0  ref    2  both   0  graded   0  neither 0   refused as {'build.refused': 2}
+    capture          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    carry            R  elig  33/53  formed  64  offered  64  att    7  ex    2  ref    2  both   0  graded   0  neither 3   refused as {'carry.refused': 2}
+    challenge        R  elig  33/53  formed  28  offered  28  att    9  ex    9  ref    0  both   0  graded   0  neither 0
+    commit           R  elig  33/53  formed  85  offered  85  att   41  ex   28  ref   13  both   0  graded   0  neither 0   refused as {'commitment.refused': 13}
+    comply           R  elig  33/53  formed   6  offered   6  att    2  ex    2  ref    0  both   0  graded   0  neither 0
+    conceal          R  elig  33/53  formed  46  offered  46  att   15  ex    8  ref    0  both   0  graded   0  neither 7
+    confer           R  elig   4/0   formed   4  offered   4  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    conspire         R  elig  33/53  formed  39  offered  39  att  282  ex  282  ref  236  both 236  graded 167  neither 0   refused as {'plot.refused': 236}
+    construe         R  elig  33/53  formed   6  offered   6  att    2  ex    2  ref    0  both   0  graded   0  neither 0
+    convene          R  elig  11/0   formed  10  offered  10  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    covenant         R  elig  17/0   formed  17  offered  17  att  144  ex  144  ref    0  both   0  graded   0  neither 0
+    create_record    R  elig  33/53  formed  46  offered  46  att  119  ex  119  ref    0  both   0  graded   0  neither 0
+    declare          R  elig  13/0   formed  13  offered  13  att    6  ex    0  ref    6  both   0  graded   0  neither 0   refused as {'declare.refused': 6}
+    destroy_record   R  elig  33/53  formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    determine        R  elig   8/0   formed   8  offered   8  att    3  ex    0  ref    3  both   0  graded   0  neither 0   refused as {'determine.refused': 3}
+    disband_unit     R  elig  33/53  formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    discharge_troops R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    dispatch         R  elig  13/0   formed   5  offered   5  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    establish        R  elig   4/0   formed   3  offered   3  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    evade / defy     R  elig  33/53  formed   6  offered   6  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    examine          R  elig  33/53  formed  38  offered  38  att    5  ex    5  ref    0  both   0  graded   0  neither 0
+    exchange         R  elig  33/53  formed  86  offered  86  att   52  ex    0  ref   52  both   0  graded   0  neither 0   refused as {'exchange.refused': 52}
+    fight            R  elig  33/53  formed   1  offered   1  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    forge            R  elig  33/53  formed  46  offered  46  att   31  ex   13  ref    4  both   0  graded   0  neither 14   refused as {'forge.refused': 4}
+    forgive          R  elig  33/53  formed  13  offered  13  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    form_unit        R  elig  33/53  formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    found            R  elig  33/53  formed  20  offered  20  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    give             R  elig  33/53  formed  57  offered  57  att    5  ex    0  ref    5  both   0  graded   0  neither 0   refused as {'give.refused': 5}
+    interrogate      R  elig   8/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    interview        R  elig  33/53  formed  46  offered  46  att   24  ex   16  ref    8  both   0  graded   0  neither 0   refused as {'inquiry.refused': 8}
+    issue            R  elig  17/0   formed   8  offered   8  att   25  ex   17  ref    8  both   0  graded   0  neither 0   refused as {'issue.refused': 8}
+    lie              R  elig  33/53  formed  82  offered  82  att   98  ex   34  ref   64  both   0  graded   0  neither 0   refused as {'tell.refused': 64}
+    march            R  elig  13/0   formed  11  offered  11  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    marshal          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    migrate          R  elig  33/53  formed  50  offered  50  att    1  ex    0  ref    1  both   0  graded   0  neither 0   refused as {'migrate.refused': 1}
+    move             R  elig  33/53  formed  50  offered  50  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    oblige           R  elig  33/53  formed  85  offered  85  att  477  ex  374  ref  103  both   0  graded   0  neither 0   refused as {'duty.own_seat': 2, 'duty.already': 101}
+    open_case        R  elig   8/0   formed   8  offered   8  att    6  ex    1  ref    5  both   0  graded   0  neither 0   refused as {'case.refused': 5}
+    order_unit       R  elig  33/53  formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    pardon           R  elig   8/0   formed   8  offered   8  att    4  ex    0  ref    4  both   0  graded   0  neither 0   refused as {'pardon.refused': 4}
+    petition         R  elig  33/53  formed  85  offered  85  att  110  ex  110  ref    0  both   0  graded   0  neither 0
+    raze             R  elig  13/0   formed  13  offered  13  att    4  ex    0  ref    3  both   0  graded   0  neither 1   refused as {'raze.refused': 3}
+    reconstruct      R  elig  33/53  formed  86  offered  86  att   95  ex   94  ref    1  both   0  graded   0  neither 0   refused as {'inquiry.refused': 1}
+    recruit          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    release          R  elig  33/53  formed  81  offered  81  att    7  ex    7  ref    0  both   0  graded   0  neither 0
+    requisition      R  elig  17/0   formed  14  offered  14  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    research         R  elig  33/53  formed  68  offered  68  att   41  ex   41  ref    0  both   0  graded   0  neither 0
+    restore          R  elig  33/53  formed   1  offered   1  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    retain           R  elig   4/0   formed   4  offered   4  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    revoke           R  elig   4/0   formed   4  offered   4  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    sabotage         R  elig  33/53  formed   1  offered   1  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    seize            R  elig  17/0   formed   7  offered   7  att    1  ex    0  ref    1  both   0  graded   0  neither 0   refused as {'seize.unauthorized': 1}
+    speak            R  elig  33/53  formed  85  offered  85  att   34  ex    0  ref   34  both   0  graded   0  neither 0   refused as {'speech.unheard': 34}
+    succeed          R  elig  33/53  formed   5  offered   5  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    surrender        R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    surveil          R  elig  33/53  formed  46  offered  46  att   13  ex    3  ref   10  both   0  graded   0  neither 0   refused as {'inquiry.refused': 10}
+    survey           R  elig  33/53  formed  86  offered  86  att   37  ex   17  ref    6  both   0  graded   0  neither 14   refused as {'survey.refused': 6}
+    tell             R  elig  33/53  formed  85  offered  85  att   66  ex   18  ref   48  both   0  graded   0  neither 0   refused as {'tell.refused': 48}
+    tend             R  elig  33/53  formed  85  offered  85  att  310  ex    1  ref  303  both   0  graded   0  neither 6   refused as {'tend.refused': 303}
+    thread_read      R  elig  33/53  formed   4  offered   4  att    1  ex    1  ref    0  both   0  graded   0  neither 0
+    tie / knot       .  elig  33/53  formed  86  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    train            R  elig  33/53  formed  46  offered  46  att   56  ex    2  ref   45  both   0  graded   0  neither 9   refused as {'train.refused': 45}
+    transfer         R  elig  33/53  formed  86  offered  86  att   84  ex    9  ref   75  both   0  graded   0  neither 0   refused as {'transfer.refused': 75}
+    utter            R  elig  33/53  formed  86  offered  86  att   81  ex   81  ref    0  both   0  graded   0  neither 0
+    work             R  elig  33/53  formed   1  offered   1  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    TOTAL               att  2969  ex  1573  ref  1578  att-ref  1391  both  236  graded  167  neither 54
+
+  POOLS ROLLED — per verb the seam rolled (its RESOLVED records' `pool`), the set of pools rolled and the distinct actors who rolled it; a reader, no pass or fail
+    `argue`: pools rolled [10.0] over 24 actors · two actors at different pools: no
+    `carry`: pools rolled [7.5, 10.5, 11.5] over 4 actors · two actors at different pools: yes
+    `conceal`: pools rolled [7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.5] over 14 actors · two actors at different pools: yes
+    `conspire`: pools rolled [7.0, 9.0, 10.0, 11.0] over 16 actors · two actors at different pools: yes
+    `examine`: pools rolled [9.0, 9.5, 10.0, 11.5] over 5 actors · two actors at different pools: yes
+    `forge`: pools rolled [7.5, 8.0, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 13.5] over 12 actors · two actors at different pools: yes
+    `issue`: pools rolled [10.0, 11.0] over 5 actors · two actors at different pools: yes
+    `lie`: pools rolled [8.6, 8.8, 9.2, 9.31, 9.69, 10.0, 10.8, 11.2, 11.6, 12.0, 13.2, 13.8, 14.0, 15.2, 15.6, 15.8] over 14 actors · two actors at different pools: yes
+    `raze`: pools rolled [7.0, 10.0] over 3 actors · two actors at different pools: yes
+    `reconstruct`: pools rolled [8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5] over 45 actors · two actors at different pools: yes
+    `research`: pools rolled [7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 13.0] over 20 actors · two actors at different pools: yes
+    `surveil`: pools rolled [10.0, 15.5] over 2 actors · two actors at different pools: yes
+    `survey`: pools rolled [8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 13.5, 14.0, 15.5, 16.5] over 19 actors · two actors at different pools: yes
+    `tell`: pools rolled [8.3, 8.6, 10.0, 10.4, 10.8, 11.2, 11.8, 13.0] over 8 actors · two actors at different pools: yes
+    `tend`: pools rolled [8.0, 8.5, 9.0, 9.5, 10.0, 11.0] over 7 actors · two actors at different pools: yes
+    `thread_read`: pools rolled [7.0] over 1 actors · two actors at different pools: no
+    `train`: pools rolled [7.0, 9.0, 10.0] over 4 actors · two actors at different pools: yes
+
+  ENGINES (composition rows entered in this run)
+    combat.duel_terms            value
+    combat.fight                 16924
+    combat.resolve               82389
+    combat.round                 39499
+    fieldwork.find                  88
+    mass_battle.army                 0
+    mass_battle.army_options         0
+    mass_battle.army_order           0
+    mass_battle.army_preset          0
+    mass_battle.resolve_field        0
+    mass_battle.terrain_type_at      0
+    settlements.drawn_under          4
+    settlements.exposure             0
+    settlements.fabric               0
+    settlements.fortification        0
+    settlements.housing              2
+    settlements.larder_draw         48
+    settlements.produce              4
+    settlements.provision            0
+    settlements.subsist              4
+    social_contest.bench_read        0
+    social_contest.obstacle      68189
+    social_contest.p_carried      1385
+    social_contest.proceeding      181
+    social_contest.proof_levels    514
+    social_contest.roll            514
+    rows entered 14 of 25
+
+  SETTLEMENT MOTION (`populated.settlement_motion`, over the log since the build)
+    stores_moved_between_settlements         0
+    hunger_bands_standing                    3
+    larder_draws_from_another_rung           6
+    bands_crossed                            0
+    settlements_empty                        0
+
+  BUILT OUT (a verb with a clean execution -- made, not refused -- where every kind of a band is emitted by some clean act that folded at it, and one of them wrote where its row declares writes (`one`: `kinds` and `wrote` can each be yes through different acts); `via` = clean executions through a seat)
+    accept           clean    4  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    argue            clean  129  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    arrest           clean    0  kinds no   wrote no   one no   via    0  -
+    assign_troops    clean    0  kinds no   wrote no   one no   via    0  -
+    build            clean    0  kinds no   wrote no   one no   via    0  -
+    capture          clean    0  kinds no   wrote no   one no   via    0  -
+    carry            clean    2  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    challenge        clean    9  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    commit           clean   28  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    comply           clean    2  kinds no   wrote no   one no   via    0  -
+    conceal          clean    8  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    confer           clean    0  kinds no   wrote no   one no   via    0  -
+    conspire         clean   46  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    construe         clean    2  kinds no   wrote yes  one no   via    0  -
+    convene          clean    0  kinds no   wrote no   one no   via    0  -
+    covenant         clean  144  kinds yes  wrote yes  one yes  via  144  BUILT OUT
+    create_record    clean  119  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    declare          clean    0  kinds no   wrote no   one no   via    0  -
+    destroy_record   clean    0  kinds no   wrote no   one no   via    0  -
+    determine        clean    0  kinds no   wrote no   one no   via    0  -
+    disband_unit     clean    0  kinds no   wrote no   one no   via    0  -
+    discharge_troops clean    0  kinds no   wrote no   one no   via    0  -
+    dispatch         clean    0  kinds no   wrote no   one no   via    0  -
+    establish        clean    0  kinds no   wrote no   one no   via    0  -
+    evade / defy     clean    0  kinds no   wrote yes  one no   via    0  -
+    examine          clean    5  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    exchange         clean    0  kinds no   wrote no   one no   via    0  -
+    fight            clean    0  kinds no   wrote no   one no   via    0  -
+    forge            clean   13  kinds no   wrote yes  one no   via    0  -
+    forgive          clean    0  kinds no   wrote no   one no   via    0  -
+    form_unit        clean    0  kinds no   wrote no   one no   via    0  -
+    found            clean    0  kinds no   wrote no   one no   via    0  -
+    give             clean    0  kinds no   wrote no   one no   via    0  -
+    interrogate      clean    0  kinds no   wrote yes  one no   via    0  -
+    interview        clean   16  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    issue            clean   17  kinds yes  wrote yes  one yes  via   17  BUILT OUT
+    lie              clean   34  kinds no   wrote yes  one no   via    0  -
+    march            clean    0  kinds no   wrote no   one no   via    0  -
+    marshal          clean    0  kinds no   wrote no   one no   via    0  -
+    migrate          clean    0  kinds no   wrote no   one no   via    0  -
+    move             clean    0  kinds no   wrote no   one no   via    0  -
+    oblige           clean  374  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    open_case        clean    1  kinds yes  wrote yes  one yes  via    1  BUILT OUT
+    order_unit       clean    0  kinds no   wrote no   one no   via    0  -
+    pardon           clean    0  kinds no   wrote no   one no   via    0  -
+    petition         clean  110  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    raze             clean    0  kinds no   wrote no   one no   via    0  -
+    reconstruct      clean   94  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    recruit          clean    0  kinds no   wrote no   one no   via    0  -
+    release          clean    7  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    requisition      clean    0  kinds no   wrote no   one no   via    0  -
+    research         clean   41  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    restore          clean    0  kinds no   wrote no   one no   via    0  -
+    retain           clean    0  kinds no   wrote no   one no   via    0  -
+    revoke           clean    0  kinds no   wrote no   one no   via    0  -
+    sabotage         clean    0  kinds no   wrote no   one no   via    0  -
+    seize            clean    0  kinds no   wrote no   one no   via    0  -
+    speak            clean    0  kinds no   wrote no   one no   via    0  -
+    succeed          clean    0  kinds no   wrote no   one no   via    0  -
+    surrender        clean    0  kinds no   wrote no   one no   via    0  -
+    surveil          clean    3  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    survey           clean   17  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    tell             clean   18  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    tend             clean    1  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    thread_read      clean    1  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    tie / knot       clean    0  kinds no   wrote no   one no   via    0  -
+    train            clean    2  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    transfer         clean    9  kinds no   wrote yes  one no   via    4  -
+    utter            clean   81  kinds yes  wrote yes  one yes  via    0  BUILT OUT
+    work             clean    0  kinds no   wrote no   one no   via    0  -
+    built out 25 of 70
+  FOUGHT FIELDS  won+lost+drawn 0  unopposed 0  stance receipts on the losing side 0
+
+  NULL SCENES (acts whose Events carry no durable write)
+    null_scenes total=2969 null=0 | none
+
+  DECIDING READ PER REFUSAL — per verb, one reason per refused ACT (`d.act_of`): `clause:` where the row keys its refusals by clause, else `last-read` (the last `Event.observed` read, not always the one that decided)
+    argue            ref  536  last-read with=False 532 · last-read with=UNKNOWN 4
+    build            ref    2  clause:exists 2
+    carry            ref    2  clause:exists 1 · clause:write 1
+    commit           ref   13  last-read admitted=False 13
+    conspire         ref  236  graded-loss 167 · clause:individual 38 · clause:write|counterparty 29 · clause:target|party|individual|write|counterparty|sequence 2
+    declare          ref    6  last-read exists:Proposition=1 6
+    determine        ref    3  clause:docket 3
+    exchange         ref   52  last-read stores:salt=>0 32 · last-read stores:grain=0 11 · last-read stores:salt=0 7 · last-read stores:salt=UNKNOWN 2
+    forge            ref    4  clause:write 3 · clause:write|sequence 1
+    give             ref    5  last-read with=False 5
+    interview        ref    8  last-read exists:Person=0 8
+    issue            ref    8  clause:authority 8
+    lie              ref   64  clause:hearer 64
+    migrate          ref    1  clause:room 1
+    oblige           ref  103  clause:one_edge 101 · clause:own_seat 2
+    open_case        ref    5  clause:write 5
+    pardon           ref    4  last-read exists:Person=0 4
+    raze             ref    3  clause:write 2 · clause:exists 1
+    reconstruct      ref    1  last-read claim.held=False 1
+    seize            ref    1  clause:authority 1
+    speak            ref   34  last-read exists:DocketItem=0 26 · no-read 8
+    surveil          ref   10  last-read exists:Rung=0 6 · last-read present_at=False 4
+    survey           ref    6  clause:write 5 · clause:write|sequence 1
+    tell             ref   48  clause:hearer 48
+    tend             ref  303  clause:with 300 · clause:write 3
+    train            ref   45  clause:exists 23 · clause:with 22
+    transfer         ref   75  last-read stores:grain=>0 60 · last-read stores:grain=0 13 · last-read stores:salt=>0 1 · no-read 1
+    TOTAL refused acts 1578 · exists:*=0 44 · graded-loss 167 · no-read 9 · no-event 0
+
+  POST-ADMISSION — refusals whose every recorded read passed (`evaluate` replayed over the Event's own `observed`): the act cleared its `requires`
+    carry            post-admission    1 of ref 2
+    conspire         post-admission   29 of ref 236
+    declare          post-admission    6 of ref 6
+    exchange         post-admission   32 of ref 52
+    forge            post-admission    3 of ref 4
+    open_case        post-admission    5 of ref 5
+    raze             post-admission    2 of ref 3
+    survey           post-admission    5 of ref 6
+    tend             post-admission    3 of ref 303
+    transfer         post-admission   61 of ref 75
+    TOTAL post-admission 147
+
+  DECLARED KINDS NEVER EMITTED — 166 of 238 (`EMITTED_KINDS` with the write matrix's `emits:`, minus the log): ['accept.refused', 'appointment.resisted', 'army.arrived', 'army.assigned', 'army.disbanded', 'army.discharged', 'army.formed', 'army.ordered', 'army.recruited', 'arrest.made', 'arrest.refused', 'arrest.resisted', 'arrest.unauthorized', 'assign_troops.refused', 'ban.ended', 'bond.formed', 'build.failed', 'capture.declared', 'capture.refused', 'case.unauthorized', 'challenge.refused', 'coherence.changed', 'compliance.impossible', 'compliance.withheld', 'conceal.refused', 'condition.attached', 'condition.band_crossed', 'confer.across_chains', 'confer.bad_conferee', 'confer.bad_term', 'confer.displacement_unauthorized', 'confer.held', 'confer.no_basis', 'confer.no_office', 'confer.refused', 'confer.unauthorized', 'confession.full', 'confession.made', 'confession.partial', 'confession.withheld', 'confidence.broken', 'construal.impossible', 'contest.undecided', 'convene.refused', 'conviction.moved', 'covenant.refused', 'create_record.refused', 'date.fired', 'date.scheduled', 'destroy.refused', 'detention.ended', 'determine.declared', 'disband_unit.refused', 'discharge_troops.refused', 'dispatch.refused', 'docket.formed', 'duty.bad_binds', 'duty.banned', 'duty.no_seat', 'duty.refused', 'establish.no_basis', 'establish.no_filler', 'establish.no_office', 'establish.no_rung', 'establish.reduces_grant', 'establish.refounding', 'establish.refused', 'establish.unauthorized', 'exchange.made', 'field.drawn', 'field.lost', 'field.unopposed', 'field.won', 'fight.declared', 'forgive.refused', 'form_unit.refused', 'found.failed', 'found.refused', 'interrogation.refused', 'kill.refused', 'march.declared', 'march.refused', 'marshal.failed', 'marshal.refused', 'marshal.unauthorized', 'matter.advanced', 'matter.carried', 'matter.determined', 'matter.held', 'matter.lapsed', 'matter.turned', 'matter.undetermined', 'office.established', 'office.unrecognised', 'order.given', 'order.marshaled', 'order_unit.refused', 'person.captured', 'person.demanded', 'person.died', 'person.individuated', 'petition.refused', 'place.surrendered', 'record.destroyed', 'record.given', 'record.seized', 'record.staged', 'recruit.failed', 'recruit.refused', 'release.refused', 'remit.changed', 'requisition.failed', 'requisition.refused', 'requisition.taken', 'requisition.unauthorized', 'residence.changed', 'restore.failed', 'restore.refused', 'retain.accepted', 'retain.declined', 'retain.refused', 'revocation.resisted', 'revoke.bad_keeps', 'revoke.no_disposal', 'revoke.no_holder', 'revoke.no_office', 'revoke.no_resolution', 'revoke.refused', 'revoke.unauthorized', 'rung.ceded', 'rung.founded', 'rung.razed', 'rung.seized', 'sabotage.failed', 'sabotage.refused', 'scar.healed', 'scruple.overridden', 'seize.refused', 'siege.pressed', 'site.built', 'site.damaged', 'site.restored', 'site.ruptured', 'site.worked', 'stance.moved', 'succession.claimed', 'succession.contested', 'succession.refused', 'surrender.refused', 'surrender.unauthorized', 'tenure.graded', 'tenure.opened', 'tenure.payload_set', 'term.renewed', 'thread_read.failed', 'travel.blocked', 'travel.delayed', 'travel.ended', 'travel.failed', 'travel.moved', 'travel.ordered', 'utter.refused', 'war.declared', 'weight.changed', 'work.failed', 'work.unavailable']
+
+  EMITTED KINDS — 72 in the log: events · distinct acts (through `d.act_of`) · events with no act
+    accept.declared              events     4  acts     4  no-act     0
+    argument.lost                events    79  acts    79  no-act     0
+    argument.refused             events   536  acts   536  no-act     0
+    argument.won                 events    50  acts    50  no-act     0
+    body.changed                 events     7  acts     4  no-act     3
+    body.tended                  events     1  acts     1  no-act     0
+    build.refused                events     2  acts     2  no-act     0
+    capability.raised            events     6  acts     6  no-act     0
+    carry.failed                 events     3  acts     3  no-act     0
+    carry.refused                events     2  acts     2  no-act     0
+    case.opened                  events     1  acts     1  no-act     0
+    case.refused                 events     5  acts     5  no-act     0
+    challenge.issued             events     9  acts     9  no-act     0
+    claim.deposited              events 46591  acts     0  no-act 46591
+    commitment.ended             events     6  acts     6  no-act     0
+    commitment.made              events    28  acts    28  no-act     0
+    commitment.refused           events    13  acts    13  no-act     0
+    compliance.given             events     2  acts     2  no-act     0
+    conceal.failed               events     7  acts     7  no-act     0
+    conclusion.reached           events    47  acts    47  no-act     0
+    condition.worn               events   172  acts     0  no-act   172
+    covenant.offered             events   144  acts   144  no-act     0
+    cover.assumed                events     8  acts     8  no-act     0
+    declare.refused              events     6  acts     6  no-act     0
+    determine.refused            events     3  acts     3  no-act     0
+    dispensation.ignored         events    10  acts    10  no-act     0
+    dispensation.issued          events     7  acts     7  no-act     0
+    duel.yielded                 events     2  acts     2  no-act     0
+    duty.already                 events   101  acts   101  no-act     0
+    duty.own_seat                events     2  acts     2  no-act     0
+    duty.taken                   events   374  acts   374  no-act     0
+    exchange.refused             events    52  acts    52  no-act     0
+    faction.surveyed             events    17  acts    17  no-act     0
+    finding.made                 events    41  acts    41  no-act     0
+    finding.none                 events    72  acts    72  no-act     0
+    forge.failed                 events    14  acts    14  no-act     0
+    forge.refused                events     4  acts     4  no-act     0
+    give.refused                 events     5  acts     5  no-act     0
+    inquiry.refused              events    19  acts    19  no-act     0
+    issue.refused                events     8  acts     8  no-act     0
+    migrate.refused              events     1  acts     1  no-act     0
+    news.told                    events    19  acts    19  no-act     0
+    news.untold                  events    33  acts    33  no-act     0
+    pardon.refused               events     4  acts     4  no-act     0
+    petition.carried             events     2  acts     2  no-act     0
+    petition.filed               events   110  acts   110  no-act     0
+    plot.joined                  events    31  acts    31  no-act     0
+    plot.laid                    events    15  acts    15  no-act     0
+    plot.refused                 events   236  acts   236  no-act     0
+    proposition.uttered          events    81  acts    81  no-act     0
+    pursuit.moved                events    28  acts    28  no-act     0
+    raze.failed                  events     1  acts     1  no-act     0
+    raze.refused                 events     3  acts     3  no-act     0
+    record.created               events   119  acts   119  no-act     0
+    record.forged                events    13  acts    13  no-act     0
+    scar.taken                   events   835  acts     0  no-act   835
+    seize.unauthorized           events     1  acts     1  no-act     0
+    speech.unheard               events    34  acts    34  no-act     0
+    stores.changed               events   267  acts     0  no-act   267
+    survey.failed                events    14  acts    14  no-act     0
+    survey.refused               events     6  acts     6  no-act     0
+    tell.refused                 events   112  acts   112  no-act     0
+    tend.failed                  events     6  acts     6  no-act     0
+    tend.refused                 events   303  acts   303  no-act     0
+    tenure.closed                events     7  acts     7  no-act     0
+    term.matured                 events   572  acts     0  no-act   572
+    terms.distorted              events     2  acts     2  no-act     0
+    train.failed                 events     9  acts     9  no-act     0
+    train.refused                events    45  acts    45  no-act     0
+    transfer.made                events     9  acts     9  no-act     0
+    transfer.refused             events    75  acts    75  no-act     0
+    yield.taken                  events   148  acts     0  no-act   148
+
+  QUESTIONS BY SOURCE — delivered at barrier 2, summed over every round (`questions_for`, via the driver's own projection)
+    claim_landed    60950 questions ·  86 persons reached ·  33 of them seated
+    need             3292 questions ·  85 persons reached ·  33 of them seated
+
+  CLAIMS BY SOURCE — `populated.run`'s own figure, the control arm
+    firsthand_via_knot        0
+    told_by               19021
+    inferred               1658
+    firsthand             32158
+
+  PER AGGREGATION RULE, AT EVERY REAL DELIBERATION (shipped: first; re-aggregation mismatches against the real call: 0)
+    first           deliberations 1610 · referents/delib   1.01 · candidates/delib  148.57 (min 0, max 1810) · candidates/referent 146.74 · distinct verbs formed 59 · of them foldable 58
+    all             deliberations 1610 · referents/delib  13.85 · candidates/delib  549.30 (min 0, max 5392) · candidates/referent  39.67 · distinct verbs formed 59 · of them foldable 58
+    one_per_source  deliberations 1610 · referents/delib   1.47 · candidates/delib  163.99 (min 0, max 1887) · candidates/referent 111.64 · distinct verbs formed 59 · of them foldable 58
+      vs first: all adds [], loses []
+      vs first: one_per_source adds [], loses []
+
+  WRONG KIND AT ADMISSION — per ATTEMPTED act, the first refusal Event whose `observed` holds `exists:<K>` = 0 on the act's subject; the subject classed by where its id lives (a person present when in the pre-season cast and not yet dead at the act's first Event; every other collection as the run left it)
+    attempted 2969 · refused 1578
+    WRONG-KIND (first class) 42 of 2969 attempts (1.4%) — a collection class wanted, the subject in another collection 42 · a Record sub-kind wanted of a subject in another collection 0
+    wrong Record sub-kind 3 · `exists:DocketItem` = 0 29 · absent subject 0
+    other 1357 (of them graded-loss 167, a lost contest that passed admission; no recorded read 115; no event 0) · admitted-then-refused 147 (REM-11 post-admission TOTAL 147)
+    SUM CONTROL  first 42 + sub-kind 3 + docket 29 + absent 0 + other 1357 + after 147 = 1578 vs refused 1578 -> OK
+      argue            other 536
+      build            record_subkind 2
+      carry            record_subkind 1 · after 1
+      commit           other 13
+      conspire         other 207 · after 29
+      declare          after 6
+      determine        docket 3
+      exchange         other 20 · after 32
+      forge            other 1 · after 3
+      give             other 5
+      interview        collection 8
+      issue            other 8
+      lie              other 64
+      migrate          other 1
+      oblige           other 103
+      open_case        after 5
+      pardon           collection 4
+      raze             collection 1 · after 2
+      reconstruct      other 1
+      seize            other 1
+      speak            docket 26 · other 8
+      surveil          collection 6 · other 4
+      survey           other 1 · after 5
+      tell             other 48
+      tend             other 300 · after 3
+      train            collection 23 · other 22
+      transfer         other 14 · after 61
+
+  DEATH CENSUS — `person.died` (the first per victim) by the killing act's verb (`d.act_of`; `no act` = a MATTER death); seats read at the START of the season the death falls in, so a seat gained and lost within one season is not seen
+    runs 1 · deaths 0 (person.died Events 0) · seat-holder victims 0 · by killing verb none
+
+  ANSWERED-BY-SOURCE — two units, each its own table. `need` is split by `decision_spread.goal_class` (the one classifier): own want · creed · org goal · other need
+    DELIBERATIONS by the source of the question delivered under the shipped rule (`none` = the person deliberated with no question)
+      claim_landed   -            1509
+      need           creed           3
+      need           org goal        2
+      need           other need     78
+      need           own want       13
+      none           -               5
+      rows + none = 1610 vs the PER AGGREGATION RULE deliberation count 1610 -> OK
+    SCENES by occasion source (`d.w.acts.scenes()` read at the season's end; P2's unit)
+      claim_landed   -            1326
+      need           creed           1
+      need           org goal        2
+      need           other need     43
+      need           own want        9
+      scenes 1381 · need 55, of them about a goal Proposition 2 · other 53
+    news.told 19 · news.untold 33
+
+==================================================================================================================================
+SPINE — seed 0, 4 season(s), 13 persons at build (13 at the end), 13 seated
+  CONTROL  populated.run acts 0 vs measured 0; content_hash EQUAL -> the instrument observed the season without moving it
+  FUNNEL  (person, verb) pairs attempted but never offered: 0 · formed but not eligible at build: 0
+  UNROWED  acts in the act store whose verb is no table row: 0
+
+  UNFORMABLE FOR EVERY PERSON IN THIS WORLD (a property of the ROW): []
+
+  PER HOLDER — seat, depth, grant; eligible of rows; unformable beyond the row-level set above; then the seat-gated funnel
+    legend: - not eligible · e eligible · f formed, not foldable · o offered · a attempted · r refused only · x executed
+                                             arre capt conf conv cove decl dete disc disp esta inte issu marc mars open pard raze recr requ reta revo seiz surr
+    lp_community_a  Community Leader@5          e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_community_b  Community Leader@5          e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_duchy_a      Duke@1                      e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_duchy_b      Duke@1                      e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_hearth_a     Hearth Head@6               e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_hearth_b     Hearth Head@6               e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_province_a   Count@2                     e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_province_b   Count@2                     e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_realm        Sovereign@0                 e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_settlement_a Mayor@4                     e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_settlement_b Mayor@4                     e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_territory_a  Lord@3                      e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+    lp_territory_b  Lord@3                      e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e    e
+      grant ['confer', 'convene', 'determine', 'dispatch', 'issue', 'revoke'] · eligible 70 of 70 · seat-withheld none
+
+  NOT SEATED — 0 persons, 0 distinct eligible set(s)
+
+  PER VERB — persons eligible (seated/unseated) · persons formed · persons offered · ACTS attempted (the act store) · executed · refused · both (both columns matched: two Events for `march`, ONE graded-loss Event for `tell`, and an admission refusal whose kind is also an emitted kind, `finding.none` on `examine`/`research`, the larger part — see `corpus_run._attribute_acts`) · graded (a lost contest: a kind in both columns at degree Failure, always also `both`) · neither
+    accept           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    argue            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    arrest           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    assign_troops    R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    build            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    capture          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    carry            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    challenge        R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    commit           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    comply           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    conceal          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    confer           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    conspire         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    construe         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    convene          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    covenant         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    create_record    R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    declare          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    destroy_record   R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    determine        R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    disband_unit     R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    discharge_troops R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    dispatch         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    establish        R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    evade / defy     R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    examine          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    exchange         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    fight            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    forge            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    forgive          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    form_unit        R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    found            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    give             R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    interrogate      R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    interview        R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    issue            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    lie              R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    march            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    marshal          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    migrate          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    move             R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    oblige           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    open_case        R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    order_unit       R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    pardon           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    petition         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    raze             R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    reconstruct      R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    recruit          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    release          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    requisition      R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    research         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    restore          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    retain           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    revoke           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    sabotage         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    seize            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    speak            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    succeed          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    surrender        R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    surveil          R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    survey           R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    tell             R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    tend             R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    thread_read      R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    tie / knot       .  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    train            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    transfer         R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    utter            R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    work             R  elig  13/0   formed   0  offered   0  att    0  ex    0  ref    0  both   0  graded   0  neither 0
+    TOTAL               att     0  ex     0  ref     0  att-ref     0  both    0  graded    0  neither 0
+
+  POOLS ROLLED — per verb the seam rolled (its RESOLVED records' `pool`), the set of pools rolled and the distinct actors who rolled it; a reader, no pass or fail
+    no pooled roll in this run
+
+  ENGINES (composition rows entered in this run)
+    combat.duel_terms            value
+    combat.fight                     0
+    combat.resolve                   0
+    combat.round                     0
+    fieldwork.find                   0
+    mass_battle.army                 0
+    mass_battle.army_options         0
+    mass_battle.army_order           0
+    mass_battle.army_preset          0
+    mass_battle.resolve_field        0
+    mass_battle.terrain_type_at      0
+    settlements.drawn_under          0
+    settlements.exposure             0
+    settlements.fabric               0
+    settlements.fortification        0
+    settlements.housing              0
+    settlements.larder_draw          8
+    settlements.produce              4
+    settlements.provision            0
+    settlements.subsist              4
+    social_contest.bench_read        0
+    social_contest.obstacle          0
+    social_contest.p_carried         0
+    social_contest.proceeding        0
+    social_contest.proof_levels      0
+    social_contest.roll              0
+    rows entered 3 of 25
+
+  SETTLEMENT MOTION (`populated.settlement_motion`, over the log since the build)
+    stores_moved_between_settlements         0
+    hunger_bands_standing                    1
+    larder_draws_from_another_rung           0
+    bands_crossed                            0
+    settlements_empty                        2
+
+  BUILT OUT (a verb with a clean execution -- made, not refused -- where every kind of a band is emitted by some clean act that folded at it, and one of them wrote where its row declares writes (`one`: `kinds` and `wrote` can each be yes through different acts); `via` = clean executions through a seat)
+    accept           clean    0  kinds no   wrote no   one no   via    0  -
+    argue            clean    0  kinds no   wrote no   one no   via    0  -
+    arrest           clean    0  kinds no   wrote no   one no   via    0  -
+    assign_troops    clean    0  kinds no   wrote no   one no   via    0  -
+    build            clean    0  kinds no   wrote no   one no   via    0  -
+    capture          clean    0  kinds no   wrote no   one no   via    0  -
+    carry            clean    0  kinds no   wrote no   one no   via    0  -
+    challenge        clean    0  kinds no   wrote no   one no   via    0  -
+    commit           clean    0  kinds no   wrote no   one no   via    0  -
+    comply           clean    0  kinds no   wrote no   one no   via    0  -
+    conceal          clean    0  kinds no   wrote no   one no   via    0  -
+    confer           clean    0  kinds no   wrote no   one no   via    0  -
+    conspire         clean    0  kinds no   wrote no   one no   via    0  -
+    construe         clean    0  kinds no   wrote yes  one no   via    0  -
+    convene          clean    0  kinds no   wrote no   one no   via    0  -
+    covenant         clean    0  kinds no   wrote no   one no   via    0  -
+    create_record    clean    0  kinds no   wrote no   one no   via    0  -
+    declare          clean    0  kinds no   wrote no   one no   via    0  -
+    destroy_record   clean    0  kinds no   wrote no   one no   via    0  -
+    determine        clean    0  kinds no   wrote no   one no   via    0  -
+    disband_unit     clean    0  kinds no   wrote no   one no   via    0  -
+    discharge_troops clean    0  kinds no   wrote no   one no   via    0  -
+    dispatch         clean    0  kinds no   wrote no   one no   via    0  -
+    establish        clean    0  kinds no   wrote no   one no   via    0  -
+    evade / defy     clean    0  kinds no   wrote yes  one no   via    0  -
+    examine          clean    0  kinds no   wrote yes  one no   via    0  -
+    exchange         clean    0  kinds no   wrote no   one no   via    0  -
+    fight            clean    0  kinds no   wrote no   one no   via    0  -
+    forge            clean    0  kinds no   wrote no   one no   via    0  -
+    forgive          clean    0  kinds no   wrote no   one no   via    0  -
+    form_unit        clean    0  kinds no   wrote no   one no   via    0  -
+    found            clean    0  kinds no   wrote no   one no   via    0  -
+    give             clean    0  kinds no   wrote no   one no   via    0  -
+    interrogate      clean    0  kinds no   wrote yes  one no   via    0  -
+    interview        clean    0  kinds no   wrote yes  one no   via    0  -
+    issue            clean    0  kinds no   wrote no   one no   via    0  -
+    lie              clean    0  kinds no   wrote yes  one no   via    0  -
+    march            clean    0  kinds no   wrote no   one no   via    0  -
+    marshal          clean    0  kinds no   wrote no   one no   via    0  -
+    migrate          clean    0  kinds no   wrote no   one no   via    0  -
+    move             clean    0  kinds no   wrote no   one no   via    0  -
+    oblige           clean    0  kinds no   wrote no   one no   via    0  -
+    open_case        clean    0  kinds no   wrote no   one no   via    0  -
+    order_unit       clean    0  kinds no   wrote no   one no   via    0  -
+    pardon           clean    0  kinds no   wrote no   one no   via    0  -
+    petition         clean    0  kinds no   wrote no   one no   via    0  -
+    raze             clean    0  kinds no   wrote no   one no   via    0  -
+    reconstruct      clean    0  kinds no   wrote yes  one no   via    0  -
+    recruit          clean    0  kinds no   wrote no   one no   via    0  -
+    release          clean    0  kinds no   wrote no   one no   via    0  -
+    requisition      clean    0  kinds no   wrote no   one no   via    0  -
+    research         clean    0  kinds no   wrote yes  one no   via    0  -
+    restore          clean    0  kinds no   wrote no   one no   via    0  -
+    retain           clean    0  kinds no   wrote no   one no   via    0  -
+    revoke           clean    0  kinds no   wrote no   one no   via    0  -
+    sabotage         clean    0  kinds no   wrote no   one no   via    0  -
+    seize            clean    0  kinds no   wrote no   one no   via    0  -
+    speak            clean    0  kinds no   wrote no   one no   via    0  -
+    succeed          clean    0  kinds no   wrote no   one no   via    0  -
+    surrender        clean    0  kinds no   wrote no   one no   via    0  -
+    surveil          clean    0  kinds no   wrote yes  one no   via    0  -
+    survey           clean    0  kinds no   wrote no   one no   via    0  -
+    tell             clean    0  kinds no   wrote yes  one no   via    0  -
+    tend             clean    0  kinds no   wrote no   one no   via    0  -
+    thread_read      clean    0  kinds no   wrote yes  one no   via    0  -
+    tie / knot       clean    0  kinds no   wrote no   one no   via    0  -
+    train            clean    0  kinds no   wrote no   one no   via    0  -
+    transfer         clean    0  kinds no   wrote no   one no   via    0  -
+    utter            clean    0  kinds no   wrote no   one no   via    0  -
+    work             clean    0  kinds no   wrote no   one no   via    0  -
+    built out 0 of 70
+  FOUGHT FIELDS  won+lost+drawn 0  unopposed 0  stance receipts on the losing side 0
+
+  NULL SCENES (acts whose Events carry no durable write)
+    null_scenes total=0 null=0 | none
+
+  DECIDING READ PER REFUSAL — per verb, one reason per refused ACT (`d.act_of`): `clause:` where the row keys its refusals by clause, else `last-read` (the last `Event.observed` read, not always the one that decided)
+    TOTAL refused acts 0 · exists:*=0 0 · graded-loss 0 · no-read 0 · no-event 0
+
+  POST-ADMISSION — refusals whose every recorded read passed (`evaluate` replayed over the Event's own `observed`): the act cleared its `requires`
+    TOTAL post-admission 0
+
+  DECLARED KINDS NEVER EMITTED — 238 of 238 (`EMITTED_KINDS` with the write matrix's `emits:`, minus the log): ['accept.declared', 'accept.refused', 'appointment.resisted', 'argument.lost', 'argument.refused', 'argument.won', 'army.arrived', 'army.assigned', 'army.disbanded', 'army.discharged', 'army.formed', 'army.ordered', 'army.recruited', 'arrest.made', 'arrest.refused', 'arrest.resisted', 'arrest.unauthorized', 'assign_troops.refused', 'ban.ended', 'body.changed', 'body.tended', 'bond.formed', 'build.failed', 'build.refused', 'capability.raised', 'capture.declared', 'capture.refused', 'carry.failed', 'carry.refused', 'case.opened', 'case.refused', 'case.unauthorized', 'challenge.issued', 'challenge.refused', 'claim.deposited', 'coherence.changed', 'commitment.ended', 'commitment.made', 'commitment.refused', 'compliance.given', 'compliance.impossible', 'compliance.withheld', 'conceal.failed', 'conceal.refused', 'conclusion.reached', 'condition.attached', 'condition.band_crossed', 'condition.worn', 'confer.across_chains', 'confer.bad_conferee', 'confer.bad_term', 'confer.displacement_unauthorized', 'confer.held', 'confer.no_basis', 'confer.no_office', 'confer.refused', 'confer.unauthorized', 'confession.full', 'confession.made', 'confession.partial', 'confession.withheld', 'confidence.broken', 'construal.impossible', 'contest.undecided', 'convene.refused', 'conviction.moved', 'covenant.offered', 'covenant.refused', 'cover.assumed', 'create_record.refused', 'date.fired', 'date.scheduled', 'declare.refused', 'destroy.refused', 'detention.ended', 'determine.declared', 'determine.refused', 'disband_unit.refused', 'discharge_troops.refused', 'dispatch.refused', 'dispensation.ignored', 'dispensation.issued', 'docket.formed', 'duel.yielded', 'duty.already', 'duty.bad_binds', 'duty.banned', 'duty.no_seat', 'duty.own_seat', 'duty.refused', 'duty.taken', 'establish.no_basis', 'establish.no_filler', 'establish.no_office', 'establish.no_rung', 'establish.reduces_grant', 'establish.refounding', 'establish.refused', 'establish.unauthorized', 'exchange.made', 'exchange.refused', 'faction.surveyed', 'field.drawn', 'field.lost', 'field.unopposed', 'field.won', 'fight.declared', 'finding.made', 'finding.none', 'forge.failed', 'forge.refused', 'forgive.refused', 'form_unit.refused', 'found.failed', 'found.refused', 'give.refused', 'inquiry.refused', 'interrogation.refused', 'issue.refused', 'kill.refused', 'march.declared', 'march.refused', 'marshal.failed', 'marshal.refused', 'marshal.unauthorized', 'matter.advanced', 'matter.carried', 'matter.determined', 'matter.held', 'matter.lapsed', 'matter.turned', 'matter.undetermined', 'migrate.refused', 'news.told', 'news.untold', 'office.established', 'office.unrecognised', 'order.given', 'order.marshaled', 'order_unit.refused', 'pardon.refused', 'person.captured', 'person.demanded', 'person.died', 'person.individuated', 'petition.carried', 'petition.filed', 'petition.refused', 'place.surrendered', 'plot.joined', 'plot.laid', 'plot.refused', 'proposition.uttered', 'pursuit.moved', 'raze.failed', 'raze.refused', 'record.created', 'record.destroyed', 'record.forged', 'record.given', 'record.seized', 'record.staged', 'recruit.failed', 'recruit.refused', 'release.refused', 'remit.changed', 'requisition.failed', 'requisition.refused', 'requisition.taken', 'requisition.unauthorized', 'residence.changed', 'restore.failed', 'restore.refused', 'retain.accepted', 'retain.declined', 'retain.refused', 'revocation.resisted', 'revoke.bad_keeps', 'revoke.no_disposal', 'revoke.no_holder', 'revoke.no_office', 'revoke.no_resolution', 'revoke.refused', 'revoke.unauthorized', 'rung.ceded', 'rung.founded', 'rung.razed', 'rung.seized', 'sabotage.failed', 'sabotage.refused', 'scar.healed', 'scar.taken', 'scruple.overridden', 'seize.refused', 'seize.unauthorized', 'siege.pressed', 'site.built', 'site.damaged', 'site.restored', 'site.ruptured', 'site.worked', 'speech.unheard', 'stance.moved', 'stores.changed', 'succession.claimed', 'succession.contested', 'succession.refused', 'surrender.refused', 'surrender.unauthorized', 'survey.failed', 'survey.refused', 'tell.refused', 'tend.failed', 'tend.refused', 'tenure.closed', 'tenure.graded', 'tenure.opened', 'tenure.payload_set', 'term.matured', 'term.renewed', 'terms.distorted', 'thread_read.failed', 'train.failed', 'train.refused', 'transfer.made', 'transfer.refused', 'travel.blocked', 'travel.delayed', 'travel.ended', 'travel.failed', 'travel.moved', 'travel.ordered', 'utter.refused', 'war.declared', 'weight.changed', 'work.failed', 'work.unavailable', 'yield.taken']
+
+  EMITTED KINDS — 0 in the log: events · distinct acts (through `d.act_of`) · events with no act
+
+  QUESTIONS BY SOURCE — delivered at barrier 2, summed over every round (`questions_for`, via the driver's own projection)
+    claim_landed        0 questions ·   0 persons reached ·   0 of them seated
+    need                0 questions ·   0 persons reached ·   0 of them seated
+
+  CLAIMS BY SOURCE — `populated.run`'s own figure, the control arm
+    firsthand_via_knot        0
+    told_by                   0
+    inferred                  0
+    firsthand                 0
+
+  PER AGGREGATION RULE, AT EVERY REAL DELIBERATION (shipped: first; re-aggregation mismatches against the real call: 0)
+    first           deliberations  260 · referents/delib   0.00 · candidates/delib    0.00 (min 0, max 0) · candidates/referent   0.00 · distinct verbs formed 0 · of them foldable 0
+    all             deliberations  260 · referents/delib   0.00 · candidates/delib    0.00 (min 0, max 0) · candidates/referent   0.00 · distinct verbs formed 0 · of them foldable 0
+    one_per_source  deliberations  260 · referents/delib   0.00 · candidates/delib    0.00 (min 0, max 0) · candidates/referent   0.00 · distinct verbs formed 0 · of them foldable 0
+      vs first: all adds [], loses []
+      vs first: one_per_source adds [], loses []
+
+  WRONG KIND AT ADMISSION — per ATTEMPTED act, the first refusal Event whose `observed` holds `exists:<K>` = 0 on the act's subject; the subject classed by where its id lives (a person present when in the pre-season cast and not yet dead at the act's first Event; every other collection as the run left it)
+    attempted 0 · refused 0
+    WRONG-KIND (first class) 0 of 0 attempts (0.0%) — a collection class wanted, the subject in another collection 0 · a Record sub-kind wanted of a subject in another collection 0
+    wrong Record sub-kind 0 · `exists:DocketItem` = 0 0 · absent subject 0
+    other 0 (of them graded-loss 0, a lost contest that passed admission; no recorded read 0; no event 0) · admitted-then-refused 0 (REM-11 post-admission TOTAL 0)
+    SUM CONTROL  first 0 + sub-kind 0 + docket 0 + absent 0 + other 0 + after 0 = 0 vs refused 0 -> OK
+
+  DEATH CENSUS — `person.died` (the first per victim) by the killing act's verb (`d.act_of`; `no act` = a MATTER death); seats read at the START of the season the death falls in, so a seat gained and lost within one season is not seen
+    runs 1 · deaths 0 (person.died Events 0) · seat-holder victims 0 · by killing verb none
+
+  ANSWERED-BY-SOURCE — two units, each its own table. `need` is split by `decision_spread.goal_class` (the one classifier): own want · creed · org goal · other need
+    DELIBERATIONS by the source of the question delivered under the shipped rule (`none` = the person deliberated with no question)
+      none           -             260
+      rows + none = 260 vs the PER AGGREGATION RULE deliberation count 260 -> OK
+    SCENES by occasion source (`d.w.acts.scenes()` read at the season's end; P2's unit)
+      scenes 0 · need 0, of them about a goal Proposition 0 · other 0
+    news.told 0 · news.untold 0
+EXIT=0
+
+[exited with code 0]

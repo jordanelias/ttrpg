@@ -1,0 +1,3803 @@
+[
+ {
+  "id": "K2e.1",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind accept.declared",
+  "loc": "emitted by verbs: accept",
+  "readers": {
+   "py": {
+    "test": 5
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.2",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind accept.refused",
+  "loc": "emitted by verbs: accept",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.3",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind appointment.resisted",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.4",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind argument.lost",
+  "loc": "emitted by verbs: argue",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.5",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind argument.refused",
+  "loc": "emitted by verbs: argue",
+  "readers": {
+   "py": {
+    "test": 9
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.6",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind argument.won",
+  "loc": "emitted by verbs: argue",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.7",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind army.arrived",
+  "loc": "emitted by verbs: march",
+  "readers": {
+   "py": {
+    "test": 22
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.8",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind army.assigned",
+  "loc": "emitted by verbs: assign_troops",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 3
+   },
+   "yaml": {
+    "rosters.yaml": 1,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.9",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind army.disbanded",
+  "loc": "emitted by verbs: disband_unit",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 1
+   },
+   "yaml": {
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.10",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind army.discharged",
+  "loc": "emitted by verbs: discharge_troops",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 2
+   },
+   "yaml": {
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.11",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind army.formed",
+  "loc": "emitted by verbs: form_unit",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 2
+   },
+   "yaml": {
+    "rosters.yaml": 1,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.12",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind army.ordered",
+  "loc": "emitted by verbs: order_unit",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 3
+   },
+   "yaml": {
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.13",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind army.recruited",
+  "loc": "emitted by verbs: recruit",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 16
+   },
+   "yaml": {
+    "rosters.yaml": 1,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.14",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind arrest.made",
+  "loc": "emitted by verbs: arrest",
+  "readers": {
+   "py": {
+    "test": 15
+   },
+   "yaml": {
+    "rosters.yaml": 5
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.15",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind arrest.refused",
+  "loc": "emitted by verbs: arrest",
+  "readers": {
+   "py": {
+    "test": 8
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.16",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind arrest.resisted",
+  "loc": "emitted by verbs: arrest",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.17",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind arrest.unauthorized",
+  "loc": "emitted by verbs: arrest",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.18",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind assign_troops.refused",
+  "loc": "emitted by verbs: assign_troops",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.19",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind ban.ended",
+  "loc": "emitted by verbs: pardon",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.20",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind body.changed",
+  "loc": "emitted by verbs: fight, capture, accept",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "core": 6,
+    "test": 66
+   },
+   "yaml": {
+    "rosters.yaml": 10,
+    "write_matrix.yaml": 4
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.21",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind body.tended",
+  "loc": "emitted by verbs: tend",
+  "readers": {
+   "py": {
+    "test": 8
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.22",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind bond.formed",
+  "loc": "emitted by verbs: tie / knot",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.23",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind build.failed",
+  "loc": "emitted by verbs: build",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.24",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind build.refused",
+  "loc": "emitted by verbs: build",
+  "readers": {
+   "py": {
+    "test": 10
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.25",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind capability.raised",
+  "loc": "emitted by verbs: fight, capture, accept, train",
+  "readers": {
+   "py": {
+    "test": 31
+   },
+   "yaml": {
+    "rosters.yaml": 3,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.26",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind capture.declared",
+  "loc": "emitted by verbs: capture",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.27",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind capture.refused",
+  "loc": "emitted by verbs: capture",
+  "readers": {
+   "py": {
+    "test": 6
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.28",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind carry.failed",
+  "loc": "emitted by verbs: carry",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.29",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind carry.refused",
+  "loc": "emitted by verbs: carry",
+  "readers": {
+   "py": {
+    "test": 6
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.30",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind case.opened",
+  "loc": "emitted by verbs: open_case",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 44
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.31",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind case.refused",
+  "loc": "emitted by verbs: open_case",
+  "readers": {
+   "py": {
+    "test": 10
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.32",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind case.unauthorized",
+  "loc": "emitted by verbs: open_case",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.33",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind challenge.issued",
+  "loc": "emitted by verbs: challenge",
+  "readers": {
+   "py": {
+    "test": 7
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.34",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind challenge.refused",
+  "loc": "emitted by verbs: challenge",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.35",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind commitment.ended",
+  "loc": "emitted by verbs: release",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 14
+   },
+   "yaml": {
+    "rosters.yaml": 6
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.36",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind commitment.made",
+  "loc": "emitted by verbs: commit",
+  "readers": {
+   "py": {
+    "test": 33
+   },
+   "yaml": {
+    "rosters.yaml": 4
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.37",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind commitment.refused",
+  "loc": "emitted by verbs: commit",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.38",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind compliance.given",
+  "loc": "emitted by verbs: comply",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 6
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.39",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind compliance.impossible",
+  "loc": "emitted by verbs: comply, evade / defy",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.40",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind compliance.withheld",
+  "loc": "emitted by verbs: evade / defy",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 7
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.41",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind conceal.failed",
+  "loc": "emitted by verbs: conceal",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.42",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind conceal.refused",
+  "loc": "emitted by verbs: conceal",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.43",
+  "kind": "2e",
+  "group": 3,
+  "name": "event-kind conclusion.reached",
+  "loc": "emitted by verbs: reconstruct",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 3
+   },
+   "yaml": {
+    "rosters.yaml": 4
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.44",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.across_chains",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.45",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.bad_conferee",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.46",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.bad_term",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.47",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.displacement_unauthorized",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.48",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.held",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.49",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.no_basis",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.50",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.no_office",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.51",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.refused",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 20
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.52",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind confer.unauthorized",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "test": 5
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.53",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind confession.full",
+  "loc": "emitted by verbs: interrogate",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.54",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind confession.made",
+  "loc": "emitted by verbs: interrogate",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.55",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind confession.partial",
+  "loc": "emitted by verbs: interrogate",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.56",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind confession.withheld",
+  "loc": "emitted by verbs: interrogate",
+  "readers": {
+   "py": {
+    "test": 5
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.57",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind confidence.broken",
+  "loc": "emitted by verbs: lie, tell",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.58",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind construal.impossible",
+  "loc": "emitted by verbs: construe",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.59",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind contest.undecided",
+  "loc": "emitted by verbs: fight, accept",
+  "readers": {
+   "py": {
+    "test": 8
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.60",
+  "kind": "2e",
+  "group": 7,
+  "name": "event-kind convene.refused",
+  "loc": "emitted by verbs: convene",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.61",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind covenant.offered",
+  "loc": "emitted by verbs: covenant",
+  "readers": {
+   "py": {
+    "test": 7
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.62",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind covenant.refused",
+  "loc": "emitted by verbs: covenant",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.63",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind cover.assumed",
+  "loc": "emitted by verbs: conceal",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 6
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.64",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind create_record.refused",
+  "loc": "emitted by verbs: create_record",
+  "readers": {
+   "py": {
+    "test": 10
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.65",
+  "kind": "2e",
+  "group": 7,
+  "name": "event-kind date.scheduled",
+  "loc": "emitted by verbs: convene",
+  "readers": {
+   "py": {
+    "test": 10
+   },
+   "yaml": {
+    "rosters.yaml": 2,
+    "write_matrix.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.66",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind declare.refused",
+  "loc": "emitted by verbs: declare",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.67",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind destroy.refused",
+  "loc": "emitted by verbs: destroy_record",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.68",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind detention.ended",
+  "loc": "emitted by verbs: pardon",
+  "readers": {
+   "py": {
+    "test": 9
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.69",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind determine.declared",
+  "loc": "emitted by verbs: determine",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.70",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind determine.refused",
+  "loc": "emitted by verbs: determine",
+  "readers": {
+   "py": {
+    "test": 19
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.71",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind disband_unit.refused",
+  "loc": "emitted by verbs: disband_unit",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.72",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind discharge_troops.refused",
+  "loc": "emitted by verbs: discharge_troops",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.73",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind dispatch.refused",
+  "loc": "emitted by verbs: dispatch",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.74",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind dispensation.ignored",
+  "loc": "emitted by verbs: issue",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.75",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind dispensation.issued",
+  "loc": "emitted by verbs: issue",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 18
+   },
+   "yaml": {
+    "rosters.yaml": 4,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.76",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind duel.yielded",
+  "loc": "emitted by verbs: fight, accept",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 11
+   },
+   "yaml": {}
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.77",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind duty.already",
+  "loc": "emitted by verbs: oblige",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.78",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind duty.bad_binds",
+  "loc": "emitted by verbs: oblige",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.79",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind duty.banned",
+  "loc": "emitted by verbs: oblige",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.80",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind duty.no_seat",
+  "loc": "emitted by verbs: oblige",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.81",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind duty.own_seat",
+  "loc": "emitted by verbs: oblige",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.82",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind duty.refused",
+  "loc": "emitted by verbs: oblige",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.83",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind duty.taken",
+  "loc": "emitted by verbs: oblige",
+  "readers": {
+   "py": {
+    "test": 22
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.84",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind establish.no_basis",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.85",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind establish.no_filler",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.86",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind establish.no_office",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "test": 15
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.87",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind establish.no_rung",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.88",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind establish.reduces_grant",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.89",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind establish.refounding",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.90",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind establish.refused",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "test": 6
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.91",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind establish.unauthorized",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.92",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind exchange.made",
+  "loc": "emitted by verbs: exchange",
+  "readers": {
+   "py": {
+    "core": 2,
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.93",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind exchange.refused",
+  "loc": "emitted by verbs: exchange",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.94",
+  "kind": "2e",
+  "group": 3,
+  "name": "event-kind faction.surveyed",
+  "loc": "emitted by verbs: survey",
+  "readers": {
+   "py": {
+    "test": 17
+   },
+   "yaml": {
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.95",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind field.drawn",
+  "loc": "emitted by verbs: march",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 5
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.96",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind field.lost",
+  "loc": "emitted by verbs: march",
+  "readers": {
+   "py": {
+    "harness": 2,
+    "core": 1,
+    "test": 44
+   },
+   "yaml": {
+    "rosters.yaml": 7
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.97",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind field.unopposed",
+  "loc": "emitted by verbs: march",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 8
+   },
+   "yaml": {
+    "rosters.yaml": 1,
+    "goals.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.98",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind field.won",
+  "loc": "emitted by verbs: march",
+  "readers": {
+   "py": {
+    "harness": 2,
+    "core": 1,
+    "test": 22
+   },
+   "yaml": {
+    "rosters.yaml": 6
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.99",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind fight.declared",
+  "loc": "emitted by verbs: fight",
+  "readers": {
+   "py": {
+    "test": 17
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.100",
+  "kind": "2e",
+  "group": 3,
+  "name": "event-kind finding.made",
+  "loc": "emitted by verbs: examine, interview, research, surveil, thread_read",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 35
+   },
+   "yaml": {
+    "rosters.yaml": 4
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.101",
+  "kind": "2e",
+  "group": 3,
+  "name": "event-kind finding.none",
+  "loc": "emitted by verbs: examine, research, surveil, reconstruct",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 31
+   },
+   "yaml": {
+    "rosters.yaml": 6
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.102",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind forge.failed",
+  "loc": "emitted by verbs: forge",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.103",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind forge.refused",
+  "loc": "emitted by verbs: forge",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.104",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind forgive.refused",
+  "loc": "emitted by verbs: forgive",
+  "readers": {
+   "py": {},
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.105",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind form_unit.refused",
+  "loc": "emitted by verbs: form_unit",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.106",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind found.failed",
+  "loc": "emitted by verbs: found",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.107",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind found.refused",
+  "loc": "emitted by verbs: found",
+  "readers": {
+   "py": {
+    "test": 7
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.108",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind give.refused",
+  "loc": "emitted by verbs: give",
+  "readers": {
+   "py": {
+    "test": 9
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.109",
+  "kind": "2e",
+  "group": 3,
+  "name": "event-kind inquiry.refused",
+  "loc": "emitted by verbs: examine, interview, research, surveil, thread_read, reconstruct",
+  "readers": {
+   "py": {
+    "test": 20
+   },
+   "yaml": {
+    "rosters.yaml": 5
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.110",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind interrogation.refused",
+  "loc": "emitted by verbs: interrogate",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.111",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind issue.refused",
+  "loc": "emitted by verbs: issue",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.112",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind kill.refused",
+  "loc": "emitted by verbs: fight",
+  "readers": {
+   "py": {
+    "test": 5
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.113",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind march.declared",
+  "loc": "emitted by verbs: march",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 17
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.114",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind march.refused",
+  "loc": "emitted by verbs: march",
+  "readers": {
+   "py": {
+    "test": 7
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.115",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind marshal.failed",
+  "loc": "emitted by verbs: marshal",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.116",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind marshal.refused",
+  "loc": "emitted by verbs: marshal",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.117",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind marshal.unauthorized",
+  "loc": "emitted by verbs: marshal",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.118",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind matter.advanced",
+  "loc": "emitted by verbs: speak",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.119",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind matter.carried",
+  "loc": "emitted by verbs: speak",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.120",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind matter.determined",
+  "loc": "emitted by verbs: determine",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 42
+   },
+   "yaml": {
+    "rosters.yaml": 9
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.121",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind matter.held",
+  "loc": "emitted by verbs: speak",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.122",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind matter.turned",
+  "loc": "emitted by verbs: speak",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.123",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind matter.undetermined",
+  "loc": "emitted by verbs: determine",
+  "readers": {
+   "py": {
+    "test": 13
+   },
+   "yaml": {
+    "rosters.yaml": 5
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.124",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind migrate.refused",
+  "loc": "emitted by verbs: migrate",
+  "readers": {
+   "py": {
+    "test": 9
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.125",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind news.told",
+  "loc": "emitted by verbs: lie, tell",
+  "readers": {
+   "py": {
+    "core": 3,
+    "harness": 3,
+    "test": 47
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.126",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind news.untold",
+  "loc": "emitted by verbs: lie, tell",
+  "readers": {
+   "py": {
+    "harness": 2,
+    "test": 11
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.127",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind office.established",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 10
+   },
+   "yaml": {
+    "rosters.yaml": 5,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.128",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind office.unrecognised",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.129",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind order.given",
+  "loc": "emitted by verbs: dispatch",
+  "readers": {
+   "py": {
+    "test": 5
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.130",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind order.marshaled",
+  "loc": "emitted by verbs: marshal",
+  "readers": {
+   "py": {},
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.131",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind order_unit.refused",
+  "loc": "emitted by verbs: order_unit",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.132",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind pardon.refused",
+  "loc": "emitted by verbs: pardon",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.133",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind person.captured",
+  "loc": "emitted by verbs: capture",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 15
+   },
+   "yaml": {
+    "rosters.yaml": 5
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.134",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind person.demanded",
+  "loc": "emitted by verbs: dispatch",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 8
+   },
+   "yaml": {}
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.135",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind person.died",
+  "loc": "emitted by verbs: fight, capture, accept, march",
+  "readers": {
+   "py": {
+    "core": 1,
+    "harness": 1,
+    "test": 100
+   },
+   "yaml": {
+    "rosters.yaml": 12,
+    "write_matrix.yaml": 3
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.136",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind petition.carried",
+  "loc": "emitted by verbs: carry",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 9
+   },
+   "yaml": {
+    "rosters.yaml": 4
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.137",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind petition.filed",
+  "loc": "emitted by verbs: petition",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "core": 1,
+    "test": 16
+   },
+   "yaml": {
+    "rosters.yaml": 3,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.138",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind petition.refused",
+  "loc": "emitted by verbs: petition",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.139",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind place.surrendered",
+  "loc": "emitted by verbs: surrender",
+  "readers": {
+   "py": {},
+   "yaml": {
+    "rosters.yaml": 5
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.140",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind plot.joined",
+  "loc": "emitted by verbs: conspire",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.141",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind plot.laid",
+  "loc": "emitted by verbs: conspire",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.142",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind plot.refused",
+  "loc": "emitted by verbs: conspire, conspire",
+  "readers": {
+   "py": {
+    "test": 6
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.143",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind proposition.uttered",
+  "loc": "emitted by verbs: utter",
+  "readers": {
+   "py": {
+    "test": 40
+   },
+   "yaml": {
+    "rosters.yaml": 3,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.144",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind pursuit.moved",
+  "loc": "emitted by verbs: argue, determine",
+  "readers": {
+   "py": {
+    "test": 14
+   },
+   "yaml": {
+    "rosters.yaml": 7,
+    "write_matrix.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.145",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind raze.failed",
+  "loc": "emitted by verbs: raze",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.146",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind raze.refused",
+  "loc": "emitted by verbs: raze",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.147",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind record.created",
+  "loc": "emitted by verbs: create_record",
+  "readers": {
+   "py": {
+    "test": 22
+   },
+   "yaml": {
+    "rosters.yaml": 1,
+    "goals.yaml": 1,
+    "venues.yaml": 1,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.148",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind record.destroyed",
+  "loc": "emitted by verbs: destroy_record",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {
+    "rosters.yaml": 2,
+    "goals.yaml": 2,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.149",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind record.forged",
+  "loc": "emitted by verbs: forge",
+  "readers": {
+   "py": {
+    "harness": 2,
+    "test": 33
+   },
+   "yaml": {
+    "rosters.yaml": 3,
+    "write_matrix.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.150",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind record.given",
+  "loc": "emitted by verbs: give",
+  "readers": {
+   "py": {
+    "harness": 2,
+    "test": 17
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.151",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind record.seized",
+  "loc": "emitted by verbs: seize",
+  "readers": {
+   "py": {
+    "test": 13
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.152",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind recruit.failed",
+  "loc": "emitted by verbs: recruit",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.153",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind recruit.refused",
+  "loc": "emitted by verbs: recruit",
+  "readers": {
+   "py": {
+    "test": 16
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.154",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind release.refused",
+  "loc": "emitted by verbs: release",
+  "readers": {
+   "py": {
+    "test": 11
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.155",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind remit.changed",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 6
+   },
+   "yaml": {
+    "rosters.yaml": 2,
+    "write_matrix.yaml": 2
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.156",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind requisition.failed",
+  "loc": "emitted by verbs: requisition",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.157",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind requisition.refused",
+  "loc": "emitted by verbs: requisition",
+  "readers": {
+   "py": {
+    "test": 7
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.158",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind requisition.taken",
+  "loc": "emitted by verbs: requisition",
+  "readers": {
+   "py": {
+    "test": 12
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.159",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind requisition.unauthorized",
+  "loc": "emitted by verbs: requisition",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.160",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind residence.changed",
+  "loc": "emitted by verbs: migrate",
+  "readers": {
+   "py": {
+    "test": 10
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.161",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind restore.failed",
+  "loc": "emitted by verbs: restore",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.162",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind restore.refused",
+  "loc": "emitted by verbs: restore",
+  "readers": {
+   "py": {
+    "test": 6
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.163",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind retain.accepted",
+  "loc": "emitted by verbs: retain",
+  "readers": {
+   "py": {
+    "test": 3
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.164",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind retain.declined",
+  "loc": "emitted by verbs: retain",
+  "readers": {
+   "py": {
+    "test": 6
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.165",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind retain.refused",
+  "loc": "emitted by verbs: retain",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.166",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind revocation.resisted",
+  "loc": "emitted by verbs: revoke",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.167",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind revoke.bad_keeps",
+  "loc": "emitted by verbs: revoke",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.168",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind revoke.no_disposal",
+  "loc": "emitted by verbs: revoke",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.169",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind revoke.no_holder",
+  "loc": "emitted by verbs: revoke",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.170",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind revoke.no_office",
+  "loc": "emitted by verbs: revoke",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.171",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind revoke.no_resolution",
+  "loc": "emitted by verbs: revoke",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.172",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind revoke.refused",
+  "loc": "emitted by verbs: revoke",
+  "readers": {
+   "py": {
+    "test": 9
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.173",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind revoke.unauthorized",
+  "loc": "emitted by verbs: revoke",
+  "readers": {
+   "py": {
+    "test": 7
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.174",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind rung.ceded",
+  "loc": "emitted by verbs: give",
+  "readers": {
+   "py": {
+    "test": 16
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.175",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind rung.founded",
+  "loc": "emitted by verbs: found",
+  "readers": {
+   "py": {
+    "core": 2,
+    "test": 11
+   },
+   "yaml": {
+    "rosters.yaml": 1,
+    "venues.yaml": 1,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.176",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind rung.razed",
+  "loc": "emitted by verbs: raze",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 7
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.177",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind rung.seized",
+  "loc": "emitted by verbs: seize",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 29
+   },
+   "yaml": {
+    "rosters.yaml": 7
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.178",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind sabotage.failed",
+  "loc": "emitted by verbs: sabotage",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.179",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind sabotage.refused",
+  "loc": "emitted by verbs: sabotage",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.180",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind scruple.overridden",
+  "loc": "emitted by verbs: evade / defy, forge, lie, construe",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 6
+   },
+   "yaml": {}
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.181",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind seize.refused",
+  "loc": "emitted by verbs: seize",
+  "readers": {
+   "py": {
+    "test": 10
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.182",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind seize.unauthorized",
+  "loc": "emitted by verbs: seize",
+  "readers": {
+   "py": {
+    "test": 4
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.183",
+  "kind": "2e",
+  "group": 5,
+  "name": "event-kind siege.pressed",
+  "loc": "emitted by verbs: march",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.184",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind site.built",
+  "loc": "emitted by verbs: build",
+  "readers": {
+   "py": {
+    "core": 2,
+    "test": 13
+   },
+   "yaml": {
+    "venues.yaml": 1,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.185",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind site.damaged",
+  "loc": "emitted by verbs: sabotage",
+  "readers": {
+   "py": {
+    "test": 11
+   },
+   "yaml": {
+    "rosters.yaml": 4
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.186",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind site.restored",
+  "loc": "emitted by verbs: restore",
+  "readers": {
+   "py": {
+    "test": 12
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.187",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind site.worked",
+  "loc": "emitted by verbs: work",
+  "readers": {
+   "py": {
+    "test": 12
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.188",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind speech.unheard",
+  "loc": "emitted by verbs: speak",
+  "readers": {
+   "py": {
+    "test": 5
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.189",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind stance.moved",
+  "loc": "emitted by verbs: forgive",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {
+    "rosters.yaml": 2,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.190",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind succession.claimed",
+  "loc": "emitted by verbs: succeed",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "core": 2,
+    "test": 9
+   },
+   "yaml": {
+    "rosters.yaml": 6
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.191",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind succession.contested",
+  "loc": "emitted by verbs: succeed",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.192",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind succession.refused",
+  "loc": "emitted by verbs: succeed",
+  "readers": {
+   "py": {
+    "test": 12
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.193",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind surrender.refused",
+  "loc": "emitted by verbs: surrender",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.194",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind surrender.unauthorized",
+  "loc": "emitted by verbs: surrender",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.195",
+  "kind": "2e",
+  "group": 3,
+  "name": "event-kind survey.failed",
+  "loc": "emitted by verbs: survey",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.196",
+  "kind": "2e",
+  "group": 3,
+  "name": "event-kind survey.refused",
+  "loc": "emitted by verbs: survey",
+  "readers": {
+   "py": {
+    "test": 7
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.197",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind tell.refused",
+  "loc": "emitted by verbs: lie, tell",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 18
+   },
+   "yaml": {
+    "rosters.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.198",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind tend.failed",
+  "loc": "emitted by verbs: tend",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.199",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind tend.refused",
+  "loc": "emitted by verbs: tend",
+  "readers": {
+   "py": {
+    "test": 6
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.200",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind tenure.closed",
+  "loc": "emitted by verbs: confer, fight, capture, accept, march, release, revoke, succeed",
+  "readers": {
+   "py": {
+    "harness": 6,
+    "core": 2,
+    "test": 101
+   },
+   "yaml": {
+    "rosters.yaml": 8,
+    "goals.yaml": 1,
+    "write_matrix.yaml": 5
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.201",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind tenure.opened",
+  "loc": "emitted by verbs: confer",
+  "readers": {
+   "py": {
+    "core": 2,
+    "harness": 1,
+    "test": 63
+   },
+   "yaml": {
+    "rosters.yaml": 4,
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.202",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind tenure.payload_set",
+  "loc": "emitted by verbs: establish",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 11
+   },
+   "yaml": {
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.203",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind term.renewed",
+  "loc": "emitted by verbs: transfer",
+  "readers": {
+   "py": {
+    "core": 1,
+    "test": 6
+   },
+   "yaml": {
+    "write_matrix.yaml": 1
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.204",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind terms.distorted",
+  "loc": "emitted by verbs: construe",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {
+    "goals.yaml": 2
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.205",
+  "kind": "2e",
+  "group": 3,
+  "name": "event-kind thread_read.failed",
+  "loc": "emitted by verbs: thread_read",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.206",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind train.failed",
+  "loc": "emitted by verbs: train",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.207",
+  "kind": "2e",
+  "group": 4,
+  "name": "event-kind train.refused",
+  "loc": "emitted by verbs: train",
+  "readers": {
+   "py": {
+    "test": 1
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.208",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind transfer.made",
+  "loc": "emitted by verbs: transfer",
+  "readers": {
+   "py": {
+    "harness": 2,
+    "core": 2,
+    "test": 26
+   },
+   "yaml": {
+    "rosters.yaml": 3
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.209",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind transfer.refused",
+  "loc": "emitted by verbs: transfer",
+  "readers": {
+   "py": {
+    "harness": 2,
+    "test": 8
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.210",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind travel.blocked",
+  "loc": "emitted by verbs: migrate, move",
+  "readers": {
+   "py": {
+    "test": 16
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K2e.211",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind travel.failed",
+  "loc": "emitted by verbs: migrate, move",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.212",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind travel.moved",
+  "loc": "emitted by verbs: move",
+  "readers": {
+   "py": {
+    "harness": 2,
+    "core": 1,
+    "test": 30
+   },
+   "yaml": {
+    "rosters.yaml": 2,
+    "write_matrix.yaml": 3
+   }
+  },
+  "flags": []
+ },
+ {
+  "id": "K2e.213",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind travel.ordered",
+  "loc": "emitted by verbs: comply",
+  "readers": {
+   "py": {
+    "test": 2
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.214",
+  "kind": "2e",
+  "group": 2,
+  "name": "event-kind utter.refused",
+  "loc": "emitted by verbs: utter",
+  "readers": {
+   "py": {
+    "test": 14
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.215",
+  "kind": "2e",
+  "group": 1,
+  "name": "event-kind war.declared",
+  "loc": "emitted by verbs: declare",
+  "readers": {
+   "py": {
+    "harness": 1,
+    "test": 13
+   },
+   "yaml": {
+    "rosters.yaml": 1
+   }
+  },
+  "flags": [
+   "zero-reader(code-literal,core)"
+  ]
+ },
+ {
+  "id": "K2e.216",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind work.failed",
+  "loc": "emitted by verbs: work",
+  "readers": {
+   "py": {},
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)"
+  ]
+ },
+ {
+  "id": "K2e.217",
+  "kind": "2e",
+  "group": 6,
+  "name": "event-kind work.unavailable",
+  "loc": "emitted by verbs: work",
+  "readers": {
+   "py": {
+    "test": 15
+   },
+   "yaml": {}
+  },
+  "flags": [
+   "zero-reader(code-literal,core)",
+   "zero-reader(any code or season yaml roster)",
+   "test-only-caller"
+  ]
+ }
+]

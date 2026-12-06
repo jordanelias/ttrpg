@@ -1,0 +1,4 @@
+soak grades on this run's per-season CPU costs and fold mixes (ceilings are G10's, stated: cost growth 2.0x, mix drift TV 0.2, top share 0.5)
+cost: {"grade": "FAIL", "seasons": 13, "early_median": 71.03874881499999, "late_median": 206.06215334750004, "ratio": 2.900700769436828, "growth_ceiling": 2.0}
+mix: {"grade": "PASS", "seasons": 13, "block": 3, "drift": 0.13399995495799832, "drift_ceiling": 0.2, "top_verb": "conspire", "top_share": 0.3313708999158957, "top_share_ceiling": 0.5, "distinct_verbs_last": 30, "reasons": []}
+costs: [23.9, 44.6, 62.8, 79.3, 141.4, 176.4, 188.5, 183.5, 186.1, 198.0, 214.1, 223.2, 245.4]

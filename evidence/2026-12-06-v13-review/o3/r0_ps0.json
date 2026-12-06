@@ -1,0 +1,388 @@
+{
+ "seed": 0,
+ "arm": "pursuit_shift=0.0",
+ "secs": 151.7,
+ "events": 8708,
+ "kinds": {
+  "stores.changed": 67,
+  "yield.taken": 37,
+  "condition.worn": 43,
+  "scar.taken": 264,
+  "train.refused": 10,
+  "forge.failed": 3,
+  "duty.taken": 164,
+  "transfer.refused": 29,
+  "inquiry.refused": 11,
+  "conceal.failed": 5,
+  "record.created": 28,
+  "finding.none": 22,
+  "raze.failed": 1,
+  "conclusion.reached": 12,
+  "tend.refused": 14,
+  "tell.refused": 12,
+  "record.forged": 3,
+  "exchange.refused": 19,
+  "transfer.made": 3,
+  "petition.filed": 6,
+  "argument.refused": 138,
+  "forge.refused": 2,
+  "tenure.closed": 3,
+  "commitment.ended": 2,
+  "argument.lost": 28,
+  "plot.refused": 29,
+  "plot.laid": 6,
+  "duty.own_seat": 2,
+  "proposition.uttered": 32,
+  "faction.surveyed": 3,
+  "cover.assumed": 2,
+  "covenant.offered": 18,
+  "survey.failed": 6,
+  "speech.unheard": 19,
+  "claim.deposited": 7612,
+  "challenge.issued": 4,
+  "finding.made": 6,
+  "survey.refused": 2,
+  "tend.failed": 4,
+  "plot.joined": 2,
+  "news.told": 6,
+  "argument.won": 5,
+  "news.untold": 5,
+  "pardon.refused": 2,
+  "raze.refused": 1,
+  "commitment.made": 7,
+  "accept.declared": 1,
+  "body.changed": 1,
+  "duel.yielded": 1,
+  "capability.raised": 1,
+  "dispensation.ignored": 2,
+  "train.failed": 1,
+  "commitment.refused": 2
+ },
+ "find_calls": {
+  "('reconstruct', 'finding.none')": 19,
+  "('reconstruct', 'conclusion.reached')": 12,
+  "('examine', 'finding.none')": 2,
+  "('examine', 'finding.made')": 1,
+  "('interview', 'finding.made')": 4,
+  "('research', 'finding.made')": 1,
+  "('research', 'finding.none')": 1
+ },
+ "find_nonempty": {},
+ "find_items": {},
+ "bands": {
+  "('reconstruct', 'finding.none', 'Failure')": 19,
+  "('reconstruct', 'conclusion.reached', 'Overwhelming')": 4,
+  "('examine', 'finding.none', 'Failure')": 2,
+  "('reconstruct', 'conclusion.reached', 'Partial')": 5,
+  "('examine', 'finding.made', 'Partial')": 1,
+  "('interview', 'finding.made', None)": 4,
+  "('research', 'finding.made', 'Success')": 1,
+  "('reconstruct', 'conclusion.reached', 'Success')": 3,
+  "('research', 'finding.none', 'Failure')": 1
+ },
+ "found_claims": {},
+ "verbs": {
+  "forge": 7,
+  "oblige": 166,
+  "transfer": 31,
+  "conceal": 7,
+  "create_record": 28,
+  "reconstruct": 31,
+  "raze": 2,
+  "tend": 13,
+  "exchange": 19,
+  "petition": 6,
+  "release": 3,
+  "argue": 44,
+  "conspire": 30,
+  "utter": 32,
+  "survey": 10,
+  "covenant": 18,
+  "examine": 3,
+  "challenge": 4,
+  "interview": 7,
+  "lie": 5,
+  "tell": 6,
+  "pardon": 2,
+  "research": 2,
+  "commit": 9,
+  "accept": 1,
+  "issue": 2,
+  "train": 1
+ },
+ "census": {
+  "task:forge": {
+   "n": 7,
+   "status": {
+    "RESOLVED": 7
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 7,
+    "opposition": 7
+   },
+   "term_sum": {
+    "even": 16.800000000000004,
+    "opposition": 5.6
+   },
+   "path": {
+    "roll": 7
+   }
+  },
+  "task:conceal": {
+   "n": 7,
+   "status": {
+    "RESOLVED": 7
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 7,
+    "opposition": 7
+   },
+   "term_sum": {
+    "even": 16.800000000000004,
+    "opposition": 5.6
+   },
+   "path": {
+    "roll": 7
+   }
+  },
+  "inquiry:reconstruct": {
+   "n": 31,
+   "status": {
+    "RESOLVED": 31
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 31,
+    "difficulty": 31,
+    "opposition": 31
+   },
+   "term_sum": {
+    "even": 74.4,
+    "difficulty": 24.80000000000001,
+    "opposition": 24.80000000000001
+   },
+   "path": {
+    "roll": 31
+   }
+  },
+  "task:raze": {
+   "n": 2,
+   "status": {
+    "RESOLVED": 2
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 2,
+    "opposition": 2
+   },
+   "term_sum": {
+    "even": 4.800000000000001,
+    "opposition": 1.6
+   },
+   "path": {
+    "roll": 2
+   }
+  },
+  "task:tend": {
+   "n": 13,
+   "status": {
+    "RESOLVED": 13
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 13,
+    "opposition": 13
+   },
+   "term_sum": {
+    "even": 31.199999999999996,
+    "opposition": 10.4
+   },
+   "path": {
+    "roll": 13
+   }
+  },
+  "contest:argue": {
+   "n": 44,
+   "status": {
+    "RESOLVED": 44
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 41,
+    "difficulty": 41,
+    "opposition": 41
+   },
+   "term_sum": {
+    "even": 98.40000000000006,
+    "difficulty": 32.80000000000001,
+    "opposition": 65.60000000000002
+   },
+   "path": {
+    "proceeding": 44
+   }
+  },
+  "contest:conspire": {
+   "n": 30,
+   "status": {
+    "RESOLVED": 30
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 30,
+    "difficulty": 30,
+    "opposition": 30,
+    "invitee_tie_to_target": 4
+   },
+   "term_sum": {
+    "even": 72.0,
+    "difficulty": 24.00000000000001,
+    "opposition": 71.2,
+    "invitee_tie_to_target": 4.0
+   },
+   "path": {
+    "roll": 30
+   }
+  },
+  "task:survey": {
+   "n": 10,
+   "status": {
+    "RESOLVED": 10
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 10,
+    "opposition": 10
+   },
+   "term_sum": {
+    "even": 24.0,
+    "opposition": 7.999999999999999
+   },
+   "path": {
+    "roll": 10
+   }
+  },
+  "inquiry:examine": {
+   "n": 3,
+   "status": {
+    "RESOLVED": 3
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 3,
+    "difficulty": 3,
+    "opposition": 3
+   },
+   "term_sum": {
+    "even": 7.200000000000001,
+    "difficulty": 2.4000000000000004,
+    "opposition": 2.4000000000000004
+   },
+   "path": {
+    "roll": 3
+   }
+  },
+  "contest:lie": {
+   "n": 5,
+   "status": {
+    "RESOLVED": 5
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 5,
+    "difficulty": 5,
+    "opposition": 5
+   },
+   "term_sum": {
+    "even": 12.000000000000002,
+    "difficulty": 4.0,
+    "opposition": 9.600000000000001
+   },
+   "path": {
+    "proceeding": 5
+   }
+  },
+  "contest:tell": {
+   "n": 6,
+   "status": {
+    "RESOLVED": 6
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 6,
+    "difficulty": 6,
+    "opposition": 6,
+    "standing": 1
+   },
+   "term_sum": {
+    "even": 14.400000000000002,
+    "difficulty": 4.8,
+    "opposition": 8.0,
+    "standing": 0.5
+   },
+   "path": {
+    "proceeding": 6
+   }
+  },
+  "inquiry:research": {
+   "n": 2,
+   "status": {
+    "RESOLVED": 2
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 2,
+    "difficulty": 2,
+    "opposition": 2
+   },
+   "term_sum": {
+    "even": 4.800000000000001,
+    "difficulty": 1.6,
+    "opposition": 1.6
+   },
+   "path": {
+    "roll": 2
+   }
+  },
+  "contest:issue": {
+   "n": 2,
+   "status": {
+    "RESOLVED": 2
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 2,
+    "difficulty": 2,
+    "opposition": 2
+   },
+   "term_sum": {
+    "even": 4.800000000000001,
+    "difficulty": 1.6,
+    "opposition": 3.2
+   },
+   "path": {
+    "roll": 2
+   }
+  },
+  "task:train": {
+   "n": 1,
+   "status": {
+    "RESOLVED": 1
+   },
+   "lev_nz": {},
+   "term_nz": {
+    "even": 1,
+    "opposition": 1
+   },
+   "term_sum": {
+    "even": 2.4000000000000004,
+    "opposition": 0.8
+   },
+   "path": {
+    "roll": 1
+   }
+  }
+ },
+ "hash": "7f2f477faa67d377c70b4e7cccd0de9b"
+}

@@ -1,0 +1,3 @@
+built seed 0 in 14s persons=86
+{"season": 1, "secs": 309, "events": 11388, "alive": 86, "strife_kinds": {"duty.taken": 164, "transfer.made": 2, "petition.filed": 8, "tenure.closed": 3, "commitment.ended": 2, "argument.lost": 25, "argument.won": 16, "covenant.offered": 18, "news.told": 6, "commitment.made": 5}}
+{"season": 2, "secs": 393, "events": 12056, "alive": 86, "strife_kinds": {"dispensation.issued": 5, "argument.won": 10, "duty.taken": 113, "petition.filed": 11, "tenure.closed": 1, "commitment.ended": 1, "news.told": 3, "commitment.made": 10, "covenant.offered": 40, "argument.lost": 18, "transfer.made": 3}}

@@ -1,0 +1,48 @@
+challenge events ['challenge.issued']
+Record challenge {'terms': 'p_mid', 'to': ['p_mid'], 'stakes': None, 'challenger': 'p_low'}
+challenges_heard(A) ('rec:ch0',)
+A forms accept: [('rec:ch0', None, (-0.9, 0.09, 0.0, 0.0, 0.0, 0.0), -0.81)] | A top 3: [('utter', 'p_low', 0.51), ('utter', 'rec:ch0', 0.51), ('utter', 'rec:ch0', 0.51)]
+challenge.issued claim holders/subject: {'p_low': [('p_low', 'firsthand', False), ('rec:ch0', 'firsthand', False)], 'p_mid': [('p_low', 'firsthand', False), ('rec:ch0', 'firsthand', False)], 'p_other': [('p_low', 'firsthand', False), ('rec:ch0', 'firsthand', False)]}
+ACCEPT SCORE even [((-0.9, 0.09, 0.0, 0.0, 0.0, 0.0), -0.81)] rank [76]
+ACCEPT SCORE A weak End1 vs B End6 [((-0.9, 0.09, 0.0, 0.0, 0.0, 0.0), -0.81)] rank [76]
+ACCEPT SCORE A strong End6 vs B End1 [((-0.9, 0.09, 0.0, 0.0, 0.0, 0.0), -0.81)] rank [76]
+ACCEPT SCORE A even but body 200/1000 [((-0.9, 0.09, 0.0, 0.0, 0.0, 0.0), -0.81)] rank [77]
+('A (challenged) forms challenge on B after', False) 10
+('A forms accept AGAIN after duel', True) 10
+('B (challenger) forms challenge on A again', True) 10
+('B forms forgive on A', "[('p_mid', -8.9)]") 7
+('B forms forgive on A', "[('p_mid', -9.26)]") 3
+('accept.declared subjects', ('rec:ch0',)) 1
+('accept.declared subjects', ('rec:ch1',)) 1
+('accept.declared subjects', ('rec:ch2',)) 1
+('accept.declared subjects', ('rec:ch3',)) 1
+('accept.declared subjects', ('rec:ch4',)) 1
+('accept.declared subjects', ('rec:ch5',)) 1
+('accept.declared subjects', ('rec:ch6',)) 1
+('accept.declared subjects', ('rec:ch7',)) 1
+('accept.declared subjects', ('rec:ch8',)) 1
+('accept.declared subjects', ('rec:ch9',)) 1
+('challenges_heard(A) after duel', ('rec:ch0',)) 1
+('challenges_heard(A) after duel', ('rec:ch1',)) 1
+('challenges_heard(A) after duel', ('rec:ch2',)) 1
+('challenges_heard(A) after duel', ('rec:ch3',)) 1
+('challenges_heard(A) after duel', ('rec:ch4',)) 1
+('challenges_heard(A) after duel', ('rec:ch5',)) 1
+('challenges_heard(A) after duel', ('rec:ch6',)) 1
+('challenges_heard(A) after duel', ('rec:ch7',)) 1
+('challenges_heard(A) after duel', ('rec:ch8',)) 1
+('challenges_heard(A) after duel', ('rec:ch9',)) 1
+('disputes before (B->A, A->B)', (True, False), 'after', (True, False)) 10
+('ending', (('p_mid', 'prevailed'), ('p_low', 'yielded'))) 2
+('ending', (('p_mid', 'undecided'), ('p_low', 'undecided'))) 4
+('ending', (('p_mid', 'yielded'), ('p_low', 'prevailed'))) 4
+('kinds', ('accept.declared', 'body.changed', 'capability.raised')) 4
+('kinds', ('accept.declared', 'body.changed', 'duel.yielded', 'capability.raised')) 6
+('second accept of SAME Record resolves', ('accept.declared', 'body.changed', 'capability.raised')) 4
+('second accept of SAME Record resolves', ('accept.declared', 'body.changed', 'duel.yielded')) 5
+('second accept of SAME Record resolves', ('accept.declared', 'person.died', 'body.changed')) 1
+('who holds body.changed', ('p_high', 'p_low', 'p_mid', 'p_other')) 10
+('who holds duel.yielded', ('p_low', 'p_mid', 'p_other')) 6
+('who holds duel.yielded', ()) 4
+('witness regard moved (C,D toward A,B)', ('regC_A',)) 3
+('witness regard moved (C,D toward A,B)', ()) 7

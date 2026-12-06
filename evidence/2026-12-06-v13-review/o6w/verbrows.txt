@@ -1,0 +1,247 @@
+===== declare
+  verb : "declare"
+  public : true
+  regard_sign : -1
+  regard_sign_note : B21b.30 (CP-T09-02 (a); [ASSUMPTION; medium; Jordan to correct at BA1; revert: delete the cell]): a war is declared on a faction one reads below indifference, so a grudge toward the creed raises the act. `declare` names no prize, so the loader's default read +1 and the grudge lowered its own act.
+  stratum : "binding_decision"
+  eligibility : ["remit:dispatch"]
+  eligibility_note : B21b.11 (CP-T09-02 (a), AM-F-10; `FA §3.3` S2): `remit:dispatch`, `march`'s and `raze`'s eligibility -- the seat that musters the army is the seat that opens the war it musters for (`state/gate.py::MUSTER_ACT`, `may_wage`: the rule `world_q.at_war` asks of each commit). A guard cohort holds no seat,
+  beneficiary : "none"
+  brute : "seat"
+  brute_note : `remit:dispatch`; a declaration is a seat's act and rolls nothing: what it opens is each man's own `commit`, and what follows (`march`, `seize`) rolls on its own row
+  governing_note : B21b.11 [ASSUMPTION; medium; Jordan to correct at BA1.13]: `dispatch`'s reading -- a brute seat row.
+  beneficiary_note : a war is no person's good and no Candidate carries its beneficiary; the declarer's faction and the target are the Proposition's two parties.
+  referent_class : "Proposition"
+  referent_class_note : B21b.11 (CP-T09-02 (a), AM-F-11; [ASSUMPTION; medium; Jordan to correct; revert: delete this column]): FORMED ONLY ON A `Proposition`-CLASSED REFERENT -- the target faction's creed, which is a Proposition (`FACTION_BY_PROP`): the plain referent of the question he answers (`own_referents_of_class`), 
+  requires : "the target is an existing Proposition"
+  requires_typed : {"form": "existence", "of": "subject", "kind": "Proposition"}
+  requires_typed_note : `commit`'s `existence` cell, the target's creed a Proposition. THE REST IS THE EFFECT'S (`loop/effects_information.py::_eff_declare`): the target is a rostered faction's Proposition with members and is not the seat's own faction, and the declarer is a member who sits in a seat of the seat's faction 
+  writes : ["Proposition.exists", "Tenure.since"]
+  writes_note : ONE MINT, ONE WRITE: `_eff_declare` mints the WAR Proposition through `_eff_utter`'s one mint (`_mint_utterance`; mood `WAR`, `world_q.WAR_MOOD`, subject the seat's faction's creed, value the target) and opens the DECLARER'S OWN `commit` to it in the same write (`_commit_edge`, `commit`'s edge), so 
+  emits : ["war.declared"]
+  emits_note : A NEW KIND, emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed declaration is judged at this row's alignment cells. `binding_decision` is the stratum `rosters.yaml: witness_channels.event_reach.from_stratum` carries to the realm, so `war.declared` reaches every living ledger of t
+  emits_on_refusal : ["declare.refused"]
+  grade : "assumption"
+  grade_note : CP-T09-02 (a)'s row, `FA §3.3` S2's design; named against `architecture/VOCABULARY.md` (no row for declare, proclaim or war; checked at the build), `give`'s precedent. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct].
+  source : "v12 B21b.11 (`workplans/valoria_master_workplan_v12_part21.md`), on CP-T09-02 (a) (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-10, AM-F-11"
+===== capture
+  verb : "capture"
+  public : false
+  stratum : "contested_physical"
+  capability : "arms"
+  capability_note : [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (CP-T03-04, B10-11; added beside `fight` and `accept` because it opens the same fight through the same `combat_input`, CR-85 design §5).
+  eligibility : ["remit:dispatch"]
+  eligibility_note : `arrest`'s, for `arrest`'s reason (v9 IN-12 step 5): `remit:dispatch` -- the act `state/gate.py::WARRANT_ACT` names, so the fold's eligibility and the gate's `warrant` basis (which admits the `detain` this row opens) read one grant. J-8 (whether `dispatch` is a remit act at all) is ANSWERED by B21.0
+  beneficiary : "none"
+  beneficiary_note : `arrest`'s column and reason: custody is taken AGAINST the captive and FOR the seat that issued the warrant where one stands (B29.02), else the seat the act is exercised through, an Office no Candidate carries. (The writes land on the SUBJECT, as `fight`'s do, and a harm is not a benefit to the pers
+  referent_class : "Person"
+  referent_class_note : B11 lane A (the duel chain's reach, `challenge`'s repair and reason): FORMED ONLY ON A `Person`-CLASSED REFERENT, so the row no longer forms on a referent that is no person. The `existence` conjunct stays for a hand-built act. [ASSUMPTION; medium; Jordan to correct; revert: delete this column.]
+  requires : "the subject is a living individual, present where the actor is"
+  requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "Person"}, {"form": "relation", "of": "subject", "relation": "with"}, {"form": "relation", "of": "subject", "relation": "individual"}, {"form": "relation", "of": "actor", "relation": "individual"}]}
+  requires_typed_note : `fight`'s cell exactly (the `individual` conjuncts of v10 CP-T03-01 and IN-59 (a)'s `with` included), for `fight`'s reason: a cohort is never a party to a personal fight, and an attack needs the attacker where his target is. Refused with the row's one kind (`capture.refused`). [ASSUMPTION; medium; J
+  counterparty : "subject"
+  counterparty_note : THE CAPTIVE IS THE SECOND SIDE, `arrest`'s shape (`counterparty: subject`): the contest's opponent, and a man does not capture himself (the fold's `counterparty` clause refuses a hand-built self-capture; `opening_set` forms none).
+  contests : "the body"
+  contests_note : `fight`'s prize, no new prize and no new provider (`rosters.yaml: contest_subsystems.prizes`). The scene is fought under `rosters.yaml: duel_terms`' `yield` (`seam/wrappers/combat.py::combat_input`), so it ends when a party has crossed the yield threshold rather than at a felling.
+  writes : {"Declared": [], "Felled": ["Person.body", "Person.exists", "Tenure.until", "Person.capability", "Person.body_ceiling"], "Wounded": ["Tenure.since", "Person.body", "Person.capability", "Person.body_ceiling"], "Untouched": ["Tenure.since"]}
+  writes_note : CP-T03-09: `loop/effects_combat.py::_eff_capture` -- `_eff_kill`'s wounds for each party by his own band, and, when the scene's `surrender` names the SUBJECT as the one who yielded, ONE `detain` EDGE, captive -> THE SEAT THAT ISSUED THE WARRANT the actor holds or has heard of where its seat could cl
+  emits : {"Declared": ["capture.declared"], "Felled": ["person.died", "tenure.closed", "body.changed", "capability.raised"], "Wounded": ["body.changed", "person.captured", "capability.raised"], "Untouched": ["person.captured"]}
+  emits_note : `fight`'s kinds, with `contest.undecided` REPLACED by the new `person.captured` on the two bands a yielder stands in (earned only by the opened `detain`, `_fold`'s `earned` intersection, so a Wounded scene with no yield emits `body.changed` alone), and `fight.declared` by `capture.declared` (`march`
+  emits_on_refusal : ["capture.refused"]
+  refusal_note : FLAT: one kind for every failable clause, `fight`'s shape. Refusal conditions: the subject is no living individual, or is not where the actor is (the cell), the actor holds no seat granting `dispatch` (the eligibility clause shares the one kind), or the scene moved nobody: no yield and no wound (the
+  grade : "assumption"
+  grade_note : [ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands] -- `-08` AM-C-03 (ladder step 4): the row, its terms and its custody are the completion item's; the bands and the scene are `fight`'s, ruled.
+  source : "v10 CP-T03-09 (`workplans/valoria_master_workplan_v11_part13.md`, AM-C-03), on home T03 \u00a72 CP-T03-09 and `fight`'s row"
+===== march
+  verb : "march"
+  public : true
+  stratum : "contested_physical"
+  capability : "none"
+  capability_note : undeclared at authoring; every person rolls the untrained default. The field's skill enters at the `field` site, on the commander's record (`27_MB_A`).
+  eligibility : ["remit:dispatch"]
+  beneficiary : "actor"
+  referent_class : "Rung"
+  referent_class_note : v10 REM-27 (B10-06, AM-A-13 limit, [ASSUMPTION; medium; Jordan to correct]): THE FIELD. FORMED ONLY ON A `Rung`-CLASSED REFERENT -- the Rungs the standing occasions already stamp onto the question he answers: `queries/world_q.py::places_named` (every Rung his own ledger names that the ladder would s
+  requires : "the subject is an existing Rung"
+  requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "Rung"}, {"form": "scalar_threshold", "of": "subject", "scalar": "march.nth", "comparator": "<=", "threshold_predicate": "march.cap"}]}
+  requires_typed_note : ⚠ v9 IN-13: `sides_of`'s H-149 check now refuses a target outside `march_target_kinds` (a settlement or a territory since ED-IN-0306 phase 4) by mustering an EMPTY army (the provider's empty-`claimants` PARTY-GAP), and `subject = None` means only 'no opposing holder' -- the marcher's own faction hol
+  contests : "a field"
+  writes : {"Declared": [], "Won": ["Person.body", "Person.stance", "Tenure.until", "Tenure.since", "Person.travel_leg", "Rung.stores", "Rung.stores"], "Lost": ["Person.body", "Person.stance", "Rung.stores", "Rung.stores"], "Unopposed": ["Tenure.until", "Tenure.since", "Person.travel_leg"], "Invested": ["Site.condition"], "Drawn": ["Person.body", "Rung.stores", "Rung.stores"]}
+  writes_provision_note : v9 IN-52 (the levy-to-field feed, [ASSUMPTION LF-3, delegated-ruled]): `Won` and `Lost` gain `Rung.stores` ONCE PER SIDE, `requisition`'s ×2 shape -- a fought field eats its ration from the attacker's treasury (the rung of `Act.via`'s office) and the defender's (the nearest held rung at or above the
+  writes_note : v9 IN-13 (#453 §10.4 step 8, THE ARRIVAL): `Won` and `Unopposed` add `move`'s three pairs -- every claimant's live `contain` closes (`Tenure.until`), one opens to the destination (`Tenure.since`), and the destination is appended to his `Person.travel_leg` -- through `move`'s one journey body (`loop/
+  writes_grade_note : M4 (`ED-IN-0279` clause (a)), Jordan's ruling on the second open clause: a loss writes "casualties only, decrease in morale, and a grudge token" -- nothing else, and nothing specified for the winner. `Won`/`Lost` here are the ATTACKER's own outcome (`seam/ladder.py::field_degree`), so `_eff_march` r
+  emits : {"Declared": ["march.declared"], "Won": ["field.won", "army.arrived", "person.died", "tenure.closed"], "Lost": ["field.lost", "person.died", "tenure.closed"], "Unopposed": ["field.unopposed", "army.arrived"], "Invested": ["siege.pressed"], "Drawn": ["field.drawn", "person.died", "tenure.closed"]}
+  emits_note : v9 IN-13: `army.arrived` beside the band's kind on the two bands where the army arrives (#453 §9.6). ORDER IS READ: the band's own kind FIRST (`loop/effects_combat.py::_band_kind` takes `emits[band][0]` as the kind the losers earn when NOBODY MOVES, so a `Won` whose army already stood at the target 
+  emits_on_refusal : ["march.refused"]
+  grade : "ruled"
+  source : "M4 of the driver-retirement plan (`ED-IN-0279`), Jordan's ruling on both open clauses of that row (verb name: `march`; loss effects: casualties/morale/grudge). No `ARCHITECTURE_V2.md` cell -- this verb does not exist in the chain."
+===== retain
+  verb : "retain"
+  public : false
+  stratum : "social"
+  eligibility : ["remit:confer"]
+  eligibility_note : B21b.16 (CP-T09-07 (a), AM-F-15; `FA §3.3` S3): `remit:confer` -- *"a seat-holder `via` a seat granting `confer`"* [S3's ASSUMPTION; medium; Jordan to correct; revert: another remit act, named here and at `state/gate.py::RETAIN_ACT` (two spellings of one act; change both), which the write gate's `re
+  beneficiary : "actor"
+  beneficiary_note : THE RETAINER'S SEAT: a man sworn to a seat strengthens its establishment (`world_q.establishment_of`) and its army (`gate.may_muster`'s `oblige` clause). The retained man's gain is his own upkeep (`_renewals`).
+  governing : ["attr.social.charisma"]
+  opposed_attribute : "attr.spirit.will"
+  governing_note : B21b.16 [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: no source names `retain`'s attributes; `issue`'s and `confer`'s cells, the sibling seat-authorised acts that put a standing to a person: Presence leads an offer the man may refuse, and he opposes on his Will. revert: `brute: seat` wi
+  contests : "a standing"
+  contests_note : B21b.16 (CP-T09-07 (a)): the prize `a standing` (`rosters.yaml: contest_subsystems.prizes`, `tell`'s and `issue`'s; no new prize, no new provider), rolled by the social contest module, OPPOSED BY THE PERSON OFFERED SERVICE (`counterparty: to`). The obstacle is the one composer's (`roll.py::obstacle`
+  difficulty : "routine"
+  capability : "none"
+  capability_note : B21b.16 [ASSUMPTION; medium; Jordan to correct -- basis: `issue`'s and `confer`'s cell: no skill of `descriptor_registry.yaml: capabilities` is named for an offer of service by any source, so the draw rolls on the governing attribute and the untrained skill score (`seam/wrappers/pool.py::faculty`) u
+  referent_class : "Person"
+  referent_class_note : B21b.16 [ASSUMPTION; medium; Jordan to correct; revert: delete this column and the row forms on the question's plain referent]: FORMED ONLY ON A `Person`-CLASSED REFERENT -- `petition`'s shape: the person the question he answers is about (`queries/world_q.py::own_referents_of_class`), carried on `to
+  requires : "the person offered service exists, and is one person and not a cohort"
+  requires_typed : {"all": [{"form": "existence", "of": "to", "kind": "Person", "conjunct": "party"}, {"form": "relation", "of": "to", "relation": "individual", "conjunct": "individual"}]}
+  requires_typed_note : B21b.16: TWO CONJUNCTS, each on an existing form. `party` -- `petition`'s: the counterparty exists and is a person (only a person swears, AX-1). `individual` -- `challenge`'s and `conceal`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (`Person.is_cohort`). ⚠ A GUARD IS A RETAINER ALREADY AND TH
+  counterparty : "to"
+  counterparty_note : THE PERSON OFFERED SERVICE IS THE SECOND SIDE: the contest's opponent (`loop/resolve.py::_contest` reads `row.counterparty`), the man who may refuse, and the man whose `oblige` a won offer opens. An offer to oneself is declined person-side and refused by the fold's `counterparty` clause (`petition`'
+  writes : {"Overwhelming": ["Tenure.since", "Tenure.term"], "Success": ["Tenure.since", "Tenure.term"], "Partial": ["Tenure.since", "Tenure.term"], "Failure": []}
+  writes_note : B21b.16: `loop/effects_governance.py::_eff_retain` OPENS ONE `oblige` EDGE, THE RETAINED MAN -> THE SEAT EXERCISED, with the declared term `_eff_oblige` gives (`oblige_term`; its upkeep and its lapse are built), an edge the COUNTERPARTY owns -- `determine`'s disposal is the precedent (C-1, RULED A),
+  emits : {"Overwhelming": ["retain.accepted"], "Success": ["retain.accepted"], "Partial": ["retain.accepted"], "Failure": ["retain.declined"]}
+  emits_note : B21b.16 (AM-F-15: *'its Lost event `retain.declined`'*, with its Won kind `retain.accepted`, the producer's name [ASSUMPTION; medium; Jordan to correct; revert: `duty.taken`, `oblige`'s kind, which `align_kind` would then read as a shared kind]): two NEW kinds, each emitted by this row alone (`data/
+  emits_on_refusal : {"eligibility": ["retain.refused"], "party": ["retain.refused"], "individual": ["retain.refused"], "write": ["retain.refused"], "counterparty": ["retain.refused"], "sequence": ["retain.refused"]}
+  refusal_note : B21b.16: one kind under every key (`issue`'s shape): a refused `retain` is an offer that never reached the draw -- the seat grants no `confer`, the man is no person or is a cohort (a guard), he is the offerer, he holds the seat or is sworn to it already, or a ban bars him; the loser of the draw emit
+  grade : "assumption"
+  grade_note : an argued addition (CP-T09-07 (a), AM-F-15; `FA §3.3` S3): the matrix rows `(Tenure, since)` and `(Tenure, term)` and the `oblige` kind are the tree's; the row, its `remit:confer` eligibility, its `Person` class and the two kinds are B21b.16's. Its seven alignment cells are content: [ASSUMPTION; con
+  source : "v12 B21b.16 (`workplans/valoria_master_workplan_v12_part21.md`), on CP-T09-07 (a) (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-15"
+===== raze
+  verb : "raze"
+  public : false
+  difficulty : "plain"
+  difficulty_note : B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`).
+  capability : "none"
+  capability_note : B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `raze`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined
+  stratum : "contested_physical"
+  eligibility : ["remit:dispatch"]
+  eligibility_note : v9 IN-12 step 11 (#453 §9.2, the `raze` row): `remit:dispatch`, the act that musters the army (`march`'s eligibility, `state/gate.py::MUSTER_ACT`'s grant) -- the seat that can put an army on a town is the seat that can level it. J-8 (whether `dispatch` is a remit act at all) is ANSWERED by B21.03: a
+  beneficiary : "none"
+  governing : ["attr.social.charisma"]
+  governing_note : B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13].
+  beneficiary_note : #453 K-06: `none`, the declaration for an act whose good accrues to a Site or a Rung (`rosters.yaml: beneficiary_kinds`) -- and a razed Rung is no longer there to carry it.
+  requires : "the subject is an existing Rung"
+  requires_typed : {"form": "existence", "of": "subject", "kind": "Rung", "conjunct": "exists"}
+  requires_typed_note : ⚠ v9 IN-12 step 11 KEEPS THE ROW TYPED, ON `march`'s CELL, WHERE #453 §9.2 SENDS IT UNTYPED. #453: *'untyped -- "Site or Rung" is a disjunction ... a registered predicate and a flat `raze.refused`'*. This row ends a RUNG ONLY (the entry's falsifier is `w.rungs` shrinks), so the disjunction is not as
+  writes : ["Rung.exists"]
+  writes_note : NO `contests:` (#453 §9.2: *'contests: none'*): the fight for the town is `march`'s field, already fought; the razing is what an occupier does with what the field gave him. v9 IN-12 step 11:`loop/effects_founding.py::_eff_raze` DELETES THE RUNG and closes every live Tenure naming it, in ONE write --
+  emits : ["rung.razed"]
+  emits_note : #453 §9.2's kind for the Rung half (`site.razed` waits on the Site half, H-228). A NEW kind, emitted by this row alone (`data/verbs.py::KIND_VERB`); not `rung.seized` -- a taking keeps the place and a razing ends it.
+  emits_on_refusal : {"eligibility": ["raze.refused"], "exists": ["raze.refused"], "write": ["raze.refused"], "draw": ["raze.failed"], "sequence": ["raze.refused"]}
+  draw_note : B07.01 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- emitted at the Failure band once `task_draw_arm` is `on` (B07.05), with no typed write; its durable write is the Event an
+  refusal_note : #453 §9.2: *'refusal `raze.refused` (flat)'*, `march`'s shape on a typed row: the subject is no Rung (the `existence` conjunct), or the effect declined -- not a settlement, the seat has no faction, nobody or the seat's own faction holds the place, or the seat's faction is not mustered there (no army
+  grade : "assumption"
+  grade_note : an argued addition (#453 §10.4 step 11): the row is v9 IN-12's, on #453 §9.2 `:1800-1822`, K-06 `:2617-2619`; the occupation licence is IN-13's read (`_seize_rung`), copied.
+  source : "v9 IN-12 step 11 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.2 `:1800-1822`"
+===== seize
+  verb : "seize"
+  public : false
+  stratum : "uncontested_material"
+  eligibility : ["remit:issue"]
+  beneficiary : "none"
+  governing : ["attr.social.charisma"]
+  opposed_attribute : "attr.spirit.will"
+  governing_note : B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13].
+  beneficiary_note : v9 IN-12 step 6 (#453 `seize` row): `none`, `revoke`'s and `destroy_record`'s precedent for a non-consensual act on another's edge -- the taking is for the seat's warrant, and the Record's new holder is the actor, who is no operand's beneficiary here (no operand carries him).
+  requires : "the exercised seat's purview reaches where the subject is (a Record or a settlement)"
+  requires_typed : {"form": "basis", "of": "subject", "basis": "purview", "conjunct": "authority"}
+  requires_typed_note : ⚠ v9 IN-13 (#453 §10.4 step 8) WIDENED THE OBJECT TO A RUNG AND DROPPED THE `object` CONJUNCT: `existence` of `subject` kind `Record` refused every Rung, and 'Record or Rung' is a disjunction the typed grammar lacks (#453 §9.1, the `seize` row), so the grammar cannot write it. #453 sends the row to 
+  writes : ["Tenure.until", "Tenure.since"]
+  writes_note : ONE PER SIDE, `give`'s pair and for the same reason: the dispossessed holder's `hold` closes (`Tenure.until`) and the seizer's opens (`Tenure.since`), in ONE effect (`loop/effects_information.py::_eff_seize`), so the fold never sees two live holders. The gate admits the close under `seizure` (`state
+  emits : ["record.seized", "rung.seized"]
+  emits_note : v9 IN-13: `rung.seized` (#453 §9.1's own kind) for the Rung half -- each half's subjects earn their own kind (`Subject.earns`), so a taken Record never publishes a taken town. ⚠ A NEW KIND, NOT `record.given` OR `tenure.closed`: `give` is consensual and `seize` is not, and a reader that asks whether
+  emits_on_refusal : {"eligibility": ["seize.unauthorized"], "authority": ["seize.unauthorized"], "write": ["seize.refused"], "sequence": ["seize.refused"]}
+  refusal_note : ⚠ v9 IN-13: the `object` key went with its conjunct (`requires_typed_note`). KEYED PER CLAUSE (`04 §B.13` invariant 4's per-conjunct half), `requisition`'s shape. `seize.unauthorized` -- the SEAT, at `authority`: none exercised grants `issue`, or its purview does not reach the subject's place; a SEA
+  grade : "assumption"
+  grade_note : an argued addition (#453 §10.4 step 6): the matrix rows `(Tenure, until)` and `(Tenure, since)` are the tree's; the row, its `remit:issue` eligibility, the `seizure` basis and the warrant reading are v9 IN-12's, on #453 `:1412` and `:1662`.
+  source : "v9 IN-12 step 6 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.1 `:1662-1698`"
+===== recruit
+  verb : "recruit"
+  public : false
+  difficulty : "plain"
+  difficulty_note : B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`).
+  capability : "none"
+  capability_note : B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `recruit`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defi
+  stratum : "uncontested_material"
+  eligibility : ["remit:dispatch"]
+  eligibility_note : B21.59 (`06_FA_levy_through_the_seat_B` edit 2; ED-IN-0256 (4)): men are levied THROUGH A SEAT, as `march` is ordered through one: the act names the seat it is exercised through (`Act.via`), whose grant carries the muster act; `state/gate.py::may_levy` asks the rest in the effect (its faction, and i
+  beneficiary : "none"
+  governing : ["attr.social.charisma", "attr.social.grace"]
+  governing_note : B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13].
+  beneficiary_note : an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.
+  requires : "the subject is an army record, and the actor holds it -- the commander's standing"
+  requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "army", "conjunct": "exists"}, {"form": "relation", "of": "subject", "relation": "held_by", "conjunct": "held"}]}
+  requires_typed_note : ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the 
+  writes : ["Record.subject_matter"]
+  writes_note : ED-IN-0306: `loop/effects_army.py::_eff_recruit` RAISES `count` troops of `troop_type` from the cohort Person the payload names, into the army's trained pool. The most it may raise is `troop_types/recruitment.py::recruit_limit` for that cohort's weight and the best training Site of the type's kind i
+  emits : ["army.recruited"]
+  emits_on_refusal : {"eligibility": ["recruit.refused"], "exists": ["recruit.refused"], "held": ["recruit.refused"], "write": ["recruit.refused"], "draw": ["recruit.failed"], "sequence": ["recruit.refused"]}
+  draw_note : B07.01 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- emitted at the Failure band once `task_draw_arm` is `on` (B07.05), with no typed write; its durable write is the Event an
+  grade : "assumption"
+  grade_note : ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.
+  refusal_note : FLAT. Refusal conditions: the act names no seat that licenses it (`via` is not a seat the actor sits in whose grant carries `dispatch`), or the seat is not the army's faction's or does not reach where the cohort lives (`may_levy`); the subject is no army, or the actor does not hold it (the cell); th
+  source : "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+===== form_unit
+  verb : "form_unit"
+  public : false
+  stratum : "uncontested_material"
+  eligibility : ["own"]
+  beneficiary : "none"
+  brute : "own"
+  brute_note : his own army record
+  governing_note : B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13].
+  beneficiary_note : an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.
+  requires : "the subject is an army record, and the actor holds it -- the commander's standing"
+  requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "army"}, {"form": "relation", "of": "subject", "relation": "held_by"}]}
+  requires_typed_note : ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the 
+  writes : ["Record.subject_matter"]
+  writes_note : ED-IN-0306: `loop/effects_army.py::_eff_form_unit` ADDS an empty named unit of a troop type to the army (`armyrecord.form`).
+  emits : ["army.formed"]
+  emits_on_refusal : ["form_unit.refused"]
+  grade : "assumption"
+  grade_note : ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.
+  refusal_note : FLAT. Refusal conditions: the subject is no army, or the actor does not hold it (the cell); the payload names an unknown troop type, a duplicate name, a role outside the type's menu, or a twelfth unit (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).
+  source : "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+===== disband_unit
+  verb : "disband_unit"
+  public : false
+  stratum : "uncontested_material"
+  eligibility : ["own"]
+  beneficiary : "none"
+  brute : "own"
+  brute_note : as `form_unit`
+  governing_note : B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13].
+  beneficiary_note : an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.
+  requires : "the subject is an army record, and the actor holds it -- the commander's standing"
+  requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "army"}, {"form": "relation", "of": "subject", "relation": "held_by"}]}
+  requires_typed_note : ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the 
+  writes : ["Record.subject_matter"]
+  writes_note : ED-IN-0306 phase 5: `loop/effects_army.py::_eff_disband_unit` REMOVES a named unit (`armyrecord.disband`); every man in it returns to the trained, unassigned pool, so none is lost. A wrong type or a spare slot is no longer permanent.
+  emits : ["army.disbanded"]
+  emits_on_refusal : ["disband_unit.refused"]
+  grade : "assumption"
+  grade_note : ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.
+  refusal_note : FLAT. Refusal conditions: the subject is no army, or the actor does not command it (the cell, and the effect's own faction check); the payload names a unit the army lacks (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).
+  source : "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+===== order_unit
+  verb : "order_unit"
+  public : false
+  stratum : "uncontested_material"
+  eligibility : ["own"]
+  beneficiary : "none"
+  brute : "own"
+  brute_note : his own army record; whether it is obeyed in the field is the field's order-friction draw on `command` (A-59 (1))
+  governing_note : B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13].
+  beneficiary_note : an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.
+  requires : "the subject is an army record, and the actor holds it -- the commander's standing"
+  requires_typed : {"all": [{"form": "existence", "of": "subject", "kind": "army"}, {"form": "relation", "of": "subject", "relation": "held_by"}]}
+  requires_typed_note : ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the 
+  writes : ["Record.subject_matter"]
+  writes_note : ED-IN-0306: `loop/effects_army.py::_eff_order_unit` SETS a unit's role, posture, target and fall-back point (`armyrecord.order`), or the army's strategy (`armyrecord.set_strategy`); a field the payload leaves out is unchanged.
+  emits : ["army.ordered"]
+  emits_on_refusal : ["order_unit.refused"]
+  grade : "assumption"
+  grade_note : ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.
+  refusal_note : FLAT. Refusal conditions: the subject is no army, or the actor does not hold it (the cell); the payload names a unit the army lacks, or a role, posture, targeting, fall-back point or strategy outside its roster (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).
+  source : "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"

@@ -1,0 +1,10 @@
+PROXY s0 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={'grain': 260, 'salt': 220}
+PROXY s1 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={'grain': 544, 'salt': 440}
+PROXY s2 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={'grain': 795, 'salt': 661}
+PROXY s3 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={'grain': 1056, 'salt': 882}
+PROXY s4 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={'grain': 1327, 'salt': 1103}
+PROXY s5 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={'grain': 1593, 'salt': 1325}
+PROXY s6 died=0 cohorts=40 short_bodies=0 bands=0 proxy_moved={'grain': 1883, 'salt': 1547}
+PROXY dead cohorts 0 their settlements produce: Counter()
+PROXY living cohorts 40 their settlements produce: Counter({('garrison', 'harbour'): 18, ('garrison', 'seam'): 12, ('field', 'garrison'): 10})
+PROXY total stores conserved check: settlement {'grain': 3047, 'salt': 645} hash e49f224fae42e1e9 wall 163

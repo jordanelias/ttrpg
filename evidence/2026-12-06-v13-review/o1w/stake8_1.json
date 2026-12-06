@@ -1,0 +1,918 @@
+{
+ "arm": "stake:8",
+ "seed": 1,
+ "secs": 3384,
+ "deliberations": 365,
+ "src": {
+  "claim_landed": 317,
+  "need": 48
+ },
+ "acts": 568,
+ "decider": {
+  "draw:tie": 133,
+  "draw:outvoted": 80,
+  "pursuit": 16,
+  "stance": 35,
+  "pursuit+stance": 24,
+  "stake": 34,
+  "stance+stake": 41,
+  "duty+stake": 2
+ },
+ "field_zero": 15,
+ "top_exactly_zero": 15,
+ "cands_median": 62,
+ "top_median": 0.775,
+ "tied_at_top_mean": 8.02,
+ "tie_obs_vs_candidate_share": {
+  "oblige": [
+   12,
+   7.9
+  ],
+  "exchange": [
+   1,
+   2.2
+  ],
+  "transfer": [
+   1,
+   2.2
+  ],
+  "covenant": [
+   2,
+   1.2
+  ],
+  "argue": [
+   1,
+   0.9
+  ],
+  "migrate": [
+   0,
+   0.8
+  ],
+  "move": [
+   0,
+   0.8
+  ],
+  "tell": [
+   0,
+   0.7
+  ],
+  "lie": [
+   0,
+   0.4
+  ],
+  "reconstruct": [
+   1,
+   0.2
+  ],
+  "survey": [
+   0,
+   0.2
+  ],
+  "utter": [
+   0,
+   0.2
+  ],
+  "speak": [
+   0,
+   0.2
+  ],
+  "release": [
+   0,
+   0.0
+  ],
+  "commit": [
+   0,
+   0.0
+  ]
+ },
+ "attempted": {
+  "oblige": 223,
+  "conspire": 99,
+  "challenge": 70,
+  "reconstruct": 24,
+  "create_record": 20,
+  "transfer": 13,
+  "accept": 13,
+  "covenant": 12,
+  "utter": 12,
+  "petition": 10,
+  "exchange": 9,
+  "move": 9,
+  "establish": 7,
+  "forge": 7,
+  "migrate": 7,
+  "confer": 7,
+  "tend": 7,
+  "conceal": 3,
+  "survey": 3,
+  "argue": 3,
+  "research": 2,
+  "interview": 2,
+  "open_case": 2,
+  "raze": 2,
+  "lie": 1,
+  "tell": 1
+ },
+ "refused_kinds": {
+  "plot": 77,
+  "argument": 51,
+  "tell": 13,
+  "tend": 11,
+  "transfer": 9,
+  "exchange": 9,
+  "migrate": 8,
+  "train": 5,
+  "forge": 2,
+  "inquiry": 2,
+  "raze": 2,
+  "establish": 1,
+  "survey": 1,
+  "carry": 1
+ },
+ "top_verbs": {
+  "oblige": 144,
+  "challenge": 75,
+  "conspire": 38,
+  "reconstruct": 19,
+  "argue": 16,
+  "create_record": 14,
+  "tend": 10,
+  "forge": 7,
+  "establish": 7,
+  "petition": 7,
+  "move": 6,
+  "transfer": 5,
+  "confer": 4,
+  "tell": 3,
+  "exchange": 3,
+  "covenant": 2,
+  "utter": 2,
+  "speak": 1,
+  "work": 1,
+  "accept": 1
+ },
+ "per_verb": {
+  "accept": {
+   "formed": 130,
+   "delibs": 48,
+   "zero_share": 0.0,
+   "sig": {
+    "ps...ds": 71,
+    "ps....s": 43,
+    ".s...d.": 11,
+    ".s.....": 5
+   },
+   "score_med": 13.592,
+   "score_max": 15.578,
+   "rankpct_med": 0.022,
+   "top_med": 16.226,
+   "attempted": 13
+  },
+  "argue": {
+   "formed": 6547,
+   "delibs": 193,
+   "zero_share": 0.555,
+   "sig": {
+    ".......": 3635,
+    ".s.....": 2912
+   },
+   "score_med": 6.0,
+   "score_max": 10.0,
+   "rankpct_med": 0.101,
+   "top_med": 15.796,
+   "attempted": 3
+  },
+  "build": {
+   "formed": 13,
+   "delibs": 13,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 10,
+    "ps.....": 3
+   },
+   "score_med": -0.032,
+   "score_max": 0.073,
+   "rankpct_med": 0.972,
+   "top_med": 16.038,
+   "attempted": 0
+  },
+  "carry": {
+   "formed": 38,
+   "delibs": 36,
+   "zero_share": 0.263,
+   "sig": {
+    ".s.....": 28,
+    ".......": 10
+   },
+   "score_med": 0.054,
+   "score_max": 0.158,
+   "rankpct_med": 0.64,
+   "top_med": 16.004,
+   "attempted": 0
+  },
+  "challenge": {
+   "formed": 243,
+   "delibs": 89,
+   "zero_share": 0.0,
+   "sig": {
+    "ps....s": 243
+   },
+   "score_med": 16.078,
+   "score_max": 24.216,
+   "rankpct_med": 0.0,
+   "top_med": 16.151,
+   "attempted": 70
+  },
+  "commit": {
+   "formed": 158,
+   "delibs": 77,
+   "zero_share": 0.006,
+   "sig": {
+    "ps.....": 136,
+    "p......": 21,
+    ".......": 1
+   },
+   "score_med": -0.007,
+   "score_max": 0.77,
+   "rankpct_med": 0.542,
+   "top_med": 16.054,
+   "attempted": 0
+  },
+  "conceal": {
+   "formed": 248,
+   "delibs": 206,
+   "zero_share": 0.343,
+   "sig": {
+    ".s.....": 163,
+    ".......": 85
+   },
+   "score_med": 0.0,
+   "score_max": 25.428,
+   "rankpct_med": 0.474,
+   "top_med": 15.365,
+   "attempted": 3
+  },
+  "confer": {
+   "formed": 10252,
+   "delibs": 20,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 8826,
+    "ps.....": 787,
+    "ps....s": 639
+   },
+   "score_med": 11.689,
+   "score_max": 16.284,
+   "rankpct_med": 0.012,
+   "top_med": 16.0,
+   "attempted": 7
+  },
+  "conspire": {
+   "formed": 3533,
+   "delibs": 133,
+   "zero_share": 0.0,
+   "sig": {
+    "ps....s": 3533
+   },
+   "score_med": 6.012,
+   "score_max": 15.172,
+   "rankpct_med": 0.016,
+   "top_med": 15.984,
+   "attempted": 99
+  },
+  "convene": {
+   "formed": 220,
+   "delibs": 47,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 151,
+    "ps.....": 69
+   },
+   "score_med": 0.015,
+   "score_max": 0.105,
+   "rankpct_med": 0.542,
+   "top_med": 16.0,
+   "attempted": 0
+  },
+  "covenant": {
+   "formed": 4021,
+   "delibs": 82,
+   "zero_share": 0.531,
+   "sig": {
+    ".......": 2135,
+    ".s.....": 1886
+   },
+   "score_med": 8.0,
+   "score_max": 10.0,
+   "rankpct_med": 0.11,
+   "top_med": 15.974,
+   "attempted": 12
+  },
+  "create_record": {
+   "formed": 250,
+   "delibs": 208,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 164,
+    "p......": 86
+   },
+   "score_med": 0.217,
+   "score_max": 25.587,
+   "rankpct_med": 0.14,
+   "top_med": 15.621,
+   "attempted": 20
+  },
+  "declare": {
+   "formed": 47,
+   "delibs": 21,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 41,
+    "p......": 6
+   },
+   "score_med": 0.04,
+   "score_max": 0.097,
+   "rankpct_med": 0.479,
+   "top_med": 15.915,
+   "attempted": 0
+  },
+  "determine": {
+   "formed": 83,
+   "delibs": 27,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 51,
+    "ps.....": 32
+   },
+   "score_med": 0.164,
+   "score_max": 8.155,
+   "rankpct_med": 0.181,
+   "top_med": 16.0,
+   "attempted": 0
+  },
+  "dispatch": {
+   "formed": 13,
+   "delibs": 10,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 13
+   },
+   "score_med": 0.319,
+   "score_max": 25.47,
+   "rankpct_med": 0.091,
+   "top_med": 16.023,
+   "attempted": 0
+  },
+  "establish": {
+   "formed": 77,
+   "delibs": 15,
+   "zero_share": 0.0,
+   "sig": {
+    "p.....s": 65,
+    "ps....s": 12
+   },
+   "score_med": 16.0,
+   "score_max": 16.046,
+   "rankpct_med": 0.004,
+   "top_med": 16.046,
+   "attempted": 7
+  },
+  "examine": {
+   "formed": 126,
+   "delibs": 111,
+   "zero_share": 1.0,
+   "sig": {
+    ".......": 126
+   },
+   "score_med": 0.0,
+   "score_max": 0.0,
+   "rankpct_med": 0.854,
+   "top_med": 0.363,
+   "attempted": 0
+  },
+  "exchange": {
+   "formed": 344,
+   "delibs": 304,
+   "zero_share": 0.035,
+   "sig": {
+    "ps.....": 201,
+    "p......": 131,
+    ".......": 12
+   },
+   "score_med": 0.049,
+   "score_max": 25.31,
+   "rankpct_med": 0.477,
+   "top_med": 4.018,
+   "attempted": 9
+  },
+  "forge": {
+   "formed": 250,
+   "delibs": 208,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 164,
+    "p......": 86
+   },
+   "score_med": -0.01,
+   "score_max": 25.428,
+   "rankpct_med": 0.711,
+   "top_med": 15.621,
+   "attempted": 7
+  },
+  "forgive": {
+   "formed": 25,
+   "delibs": 25,
+   "zero_share": 0.0,
+   "sig": {
+    ".s.....": 25
+   },
+   "score_med": -8.0,
+   "score_max": -2.0,
+   "rankpct_med": 0.887,
+   "top_med": 16.078,
+   "attempted": 0
+  },
+  "found": {
+   "formed": 13,
+   "delibs": 13,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 10,
+    "ps.....": 3
+   },
+   "score_med": -0.017,
+   "score_max": 0.065,
+   "rankpct_med": 0.968,
+   "top_med": 16.038,
+   "attempted": 0
+  },
+  "give": {
+   "formed": 424,
+   "delibs": 22,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 345,
+    "ps.....": 79
+   },
+   "score_med": 0.018,
+   "score_max": 0.356,
+   "rankpct_med": 0.619,
+   "top_med": 13.072,
+   "attempted": 0
+  },
+  "interview": {
+   "formed": 250,
+   "delibs": 208,
+   "zero_share": 0.344,
+   "sig": {
+    ".s.....": 164,
+    ".......": 86
+   },
+   "score_med": 0.0,
+   "score_max": 25.428,
+   "rankpct_med": 0.569,
+   "top_med": 15.621,
+   "attempted": 2
+  },
+  "issue": {
+   "formed": 48,
+   "delibs": 15,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 36,
+    "p......": 12
+   },
+   "score_med": 0.05,
+   "score_max": 0.183,
+   "rankpct_med": 0.429,
+   "top_med": 15.947,
+   "attempted": 0
+  },
+  "lie": {
+   "formed": 1246,
+   "delibs": 144,
+   "zero_share": 0.019,
+   "sig": {
+    "ps.....": 1056,
+    "p......": 166,
+    ".......": 24
+   },
+   "score_med": 0.014,
+   "score_max": 25.444,
+   "rankpct_med": 0.56,
+   "top_med": 15.89,
+   "attempted": 1
+  },
+  "march": {
+   "formed": 220,
+   "delibs": 49,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 149,
+    "ps.....": 71
+   },
+   "score_med": -0.072,
+   "score_max": 0.078,
+   "rankpct_med": 0.873,
+   "top_med": 16.049,
+   "attempted": 0
+  },
+  "migrate": {
+   "formed": 758,
+   "delibs": 268,
+   "zero_share": 0.053,
+   "sig": {
+    "p......": 423,
+    "ps.....": 295,
+    ".......": 40
+   },
+   "score_med": -0.074,
+   "score_max": 0.261,
+   "rankpct_med": 0.856,
+   "top_med": 4.491,
+   "attempted": 7
+  },
+  "move": {
+   "formed": 760,
+   "delibs": 269,
+   "zero_share": 0.053,
+   "sig": {
+    "p......": 425,
+    "ps.....": 295,
+    ".......": 40
+   },
+   "score_med": 0.025,
+   "score_max": 0.213,
+   "rankpct_med": 0.536,
+   "top_med": 4.484,
+   "attempted": 9
+  },
+  "oblige": {
+   "formed": 11568,
+   "delibs": 362,
+   "zero_share": 0.043,
+   "sig": {
+    "p......": 9624,
+    "ps.....": 1445,
+    ".......": 499
+   },
+   "score_med": 0.177,
+   "score_max": 1.563,
+   "rankpct_med": 0.112,
+   "top_med": 0.775,
+   "attempted": 223
+  },
+  "open_case": {
+   "formed": 44,
+   "delibs": 37,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 39,
+    "p......": 5
+   },
+   "score_med": 0.122,
+   "score_max": 10.076,
+   "rankpct_med": 0.206,
+   "top_med": 15.796,
+   "attempted": 2
+  },
+  "pardon": {
+   "formed": 99,
+   "delibs": 41,
+   "zero_share": 0.566,
+   "sig": {
+    ".......": 56,
+    ".s.....": 43
+   },
+   "score_med": 0.0,
+   "score_max": 9.839,
+   "rankpct_med": 0.704,
+   "top_med": 15.849,
+   "attempted": 0
+  },
+  "petition": {
+   "formed": 225,
+   "delibs": 215,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 185,
+    "p......": 40
+   },
+   "score_med": 0.222,
+   "score_max": 25.474,
+   "rankpct_med": 0.146,
+   "top_med": 10.183,
+   "attempted": 10
+  },
+  "raze": {
+   "formed": 124,
+   "delibs": 63,
+   "zero_share": 0.508,
+   "sig": {
+    ".......": 63,
+    ".s.....": 61
+   },
+   "score_med": 0.114,
+   "score_max": 25.428,
+   "rankpct_med": 0.278,
+   "top_med": 16.0,
+   "attempted": 2
+  },
+  "reconstruct": {
+   "formed": 368,
+   "delibs": 326,
+   "zero_share": 0.033,
+   "sig": {
+    "ps.....": 222,
+    "p......": 134,
+    ".......": 12
+   },
+   "score_med": 0.097,
+   "score_max": 25.52,
+   "rankpct_med": 0.197,
+   "top_med": 4.499,
+   "attempted": 24
+  },
+  "release": {
+   "formed": 616,
+   "delibs": 229,
+   "zero_share": 0.002,
+   "sig": {
+    "p......": 528,
+    "ps.....": 87,
+    ".......": 1
+   },
+   "score_med": -0.085,
+   "score_max": 0.478,
+   "rankpct_med": 0.912,
+   "top_med": 10.585,
+   "attempted": 0
+  },
+  "requisition": {
+   "formed": 278,
+   "delibs": 61,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 172,
+    "ps.....": 106
+   },
+   "score_med": -0.027,
+   "score_max": 0.142,
+   "rankpct_med": 0.647,
+   "top_med": 16.038,
+   "attempted": 0
+  },
+  "research": {
+   "formed": 173,
+   "delibs": 75,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 162,
+    "p......": 11
+   },
+   "score_med": 0.169,
+   "score_max": 0.407,
+   "rankpct_med": 0.384,
+   "top_med": 16.171,
+   "attempted": 2
+  },
+  "restore": {
+   "formed": 5,
+   "delibs": 5,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 5
+   },
+   "score_med": 0.035,
+   "score_max": 0.035,
+   "rankpct_med": 0.417,
+   "top_med": 15.97,
+   "attempted": 0
+  },
+  "retain": {
+   "formed": 18,
+   "delibs": 15,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 17,
+    "p......": 1
+   },
+   "score_med": 0.048,
+   "score_max": 0.916,
+   "rankpct_med": 0.353,
+   "top_med": 15.978,
+   "attempted": 0
+  },
+  "revoke": {
+   "formed": 845,
+   "delibs": 20,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 730,
+    "ps.....": 115
+   },
+   "score_med": 0.088,
+   "score_max": 0.431,
+   "rankpct_med": 0.705,
+   "top_med": 16.0,
+   "attempted": 0
+  },
+  "sabotage": {
+   "formed": 5,
+   "delibs": 5,
+   "zero_share": 1.0,
+   "sig": {
+    ".......": 5
+   },
+   "score_med": 0.0,
+   "score_max": 0.0,
+   "rankpct_med": 0.958,
+   "top_med": 15.97,
+   "attempted": 0
+  },
+  "speak": {
+   "formed": 435,
+   "delibs": 255,
+   "zero_share": 0.037,
+   "sig": {
+    "ps.....": 301,
+    "p......": 110,
+    ".......": 16,
+    ".s.....": 8
+   },
+   "score_med": -0.049,
+   "score_max": 9.954,
+   "rankpct_med": 0.864,
+   "top_med": 0.543,
+   "attempted": 0
+  },
+  "succeed": {
+   "formed": 41,
+   "delibs": 23,
+   "zero_share": 0.0,
+   "sig": {
+    "p......": 41
+   },
+   "score_med": 0.022,
+   "score_max": 0.097,
+   "rankpct_med": 0.745,
+   "top_med": 16.0,
+   "attempted": 0
+  },
+  "surveil": {
+   "formed": 243,
+   "delibs": 201,
+   "zero_share": 0.0,
+   "sig": {
+    "ps.....": 157,
+    "p......": 86
+   },
+   "score_med": 0.053,
+   "score_max": 25.403,
+   "rankpct_med": 0.526,
+   "top_med": 13.171,
+   "attempted": 0
+  },
+  "survey": {
+   "formed": 368,
+   "delibs": 326,
+   "zero_share": 0.033,
+   "sig": {
+    "ps.....": 222,
+    "p......": 134,
+    ".......": 12
+   },
+   "score_med": 0.014,
+   "score_max": 25.386,
+   "rankpct_med": 0.664,
+   "top_med": 4.499,
+   "attempted": 3
+  },
+  "tell": {
+   "formed": 1643,
+   "delibs": 204,
+   "zero_share": 0.197,
+   "sig": {
+    ".s.....": 1320,
+    ".......": 323
+   },
+   "score_med": 0.0,
+   "score_max": 25.428,
+   "rankpct_med": 0.662,
+   "top_med": 15.696,
+   "attempted": 1
+  },
+  "tend": {
+   "formed": 232,
+   "delibs": 218,
+   "zero_share": 0.172,
+   "sig": {
+    ".s.....": 178,
+    ".......": 40,
+    ".s....s": 14
+   },
+   "score_med": 0.17,
+   "score_max": 25.428,
+   "rankpct_med": 0.26,
+   "top_med": 10.275,
+   "attempted": 7
+  },
+  "thread_read": {
+   "formed": 19,
+   "delibs": 19,
+   "zero_share": 0.211,
+   "sig": {
+    ".s.....": 15,
+    ".......": 4
+   },
+   "score_med": 0.058,
+   "score_max": 16.338,
+   "rankpct_med": 0.707,
+   "top_med": 0.459,
+   "attempted": 0
+  },
+  "train": {
+   "formed": 1000,
+   "delibs": 208,
+   "zero_share": 0.344,
+   "sig": {
+    ".s.....": 656,
+    ".......": 344
+   },
+   "score_med": 0.0,
+   "score_max": 25.428,
+   "rankpct_med": 0.635,
+   "top_med": 15.621,
+   "attempted": 0
+  },
+  "transfer": {
+   "formed": 372,
+   "delibs": 305,
+   "zero_share": 0.032,
+   "sig": {
+    "ps.....": 210,
+    "p......": 150,
+    ".......": 12
+   },
+   "score_med": 0.051,
+   "score_max": 25.31,
+   "rankpct_med": 0.698,
+   "top_med": 4.0,
+   "attempted": 13
+  },
+  "utter": {
+   "formed": 368,
+   "delibs": 326,
+   "zero_share": 0.033,
+   "sig": {
+    "ps.....": 222,
+    "p......": 134,
+    ".......": 12
+   },
+   "score_med": 0.107,
+   "score_max": 25.406,
+   "rankpct_med": 0.474,
+   "top_med": 4.499,
+   "attempted": 12
+  },
+  "work": {
+   "formed": 5,
+   "delibs": 5,
+   "zero_share": 0.0,
+   "sig": {
+    "p.....s": 5
+   },
+   "score_med": 8.027,
+   "score_max": 16.055,
+   "rankpct_med": 0.005,
+   "top_med": 15.97,
+   "attempted": 0
+  }
+ },
+ "key_kinds": {
+  "succession.claimed": 0,
+  "tenure.opened": 4,
+  "office.established": 6,
+  "residence.changed": 0,
+  "travel.moved": 1,
+  "requisition.taken": 0,
+  "site.restored": 0,
+  "site.worked": 0,
+  "date.scheduled": 0,
+  "order.given": 0,
+  "march.declared": 0,
+  "field.won": 0,
+  "field.lost": 0,
+  "field.unopposed": 0,
+  "rung.seized": 0,
+  "war.declared": 0,
+  "tenure.closed": 0,
+  "duty.taken": 223,
+  "argument.won": 0,
+  "covenant.offered": 12,
+  "plot.laid": 14,
+  "stance.moved": 0,
+  "arrest.made": 0,
+  "retain.accepted": 0
+ }
+}

@@ -1,0 +1,24 @@
+
+### B21s.01 — a natural shock is a low draw that bites · CR-73 · BUILD · HASH EQUAL
+  - SOURCE: the intake `:359` (CR-73, STILL-NEEDED, rows E1:160, E4:402, E5:154; carry-forward E1 §Carry-forward line 2403, E4 line 2729, E5 Block F1, each a copy of `workplans/valoria_master_workplan_v11_part16.md` "CR-73"); `strife-00` §7 (natural shock row), §8 S2 (the entry's SOURCE line); rulings none.
+  - ADVANCES: none of the nine; the strife instrument's subsistence category (A: drought, flood, plague) can be seen to open.
+  - WHERE: `engine/season/queries/world_q.py` (`season_factor_of`'s optional `tick`; `season_of_year`'s); `engine/season/harness/strife.py` (the SH reading in `measure` and `report`); `engine/season/harness/strife_moves.yaml` (the SH row); `engine/season/harness/strife_data.py` (only if the row needs a new key); `engine/season/tests/test_strife_instrument.py` (the block's FILES line).
+  - FALSIFIER and CONTROL: "MUTATION: drop the draw condition and the third world reads SH (red)." "CONTROL: `season_factor_of(w)` with no `tick` returns today's value (hash EQUAL); `content_hash` and log length unchanged by the reading."
+  - GATE: `python -m pytest engine/season/tests/test_strife_instrument.py engine/season/tests/test_season_weather.py -q` → pass ("`test_season_weather.py` holds the three-hash equality"); `PYTHONHASHSEED=0 python -m engine.season.harness.strife 2 0` → the SH line printed with its count, quoted ("The live-arm count at the batch close is a reading, not a pass condition"); the seed-0 realm hash (`HASH READING`) after one season → e
+  - COST and TIER: small build; `sonnet`, `high` ("BUILDER: second tier").
+
+### B21s.02 — a religious sanction is a restraint opened through a church seat · CR-74 with PAP-A edit 5 · BUILD · HASH EQUAL
+  - SOURCE: the intake `:189` (CR-74, STILL-NEEDED, rows E1:185, E4:403, E5:155; carry-forward E1 line 2844, E4 line 2758, E5 Block F2, copies of `workplans/valoria_master_workplan_v11_part16.md` "CR-74"); PAP-A ("CR-74's carrier named"): "The resolution, decided", edit 5, "Gate" bullet 3, "Falsifier"; E4:403 ("the carrier is named by `proposals/15_INSTITUTIONS_PAPACY_A_ground.md`"); E1:185 (`15_INSTITUTIONS_PAPACY_A_ground.md:8
+  - ADVANCES: none of the nine; strife begun by the Church's own hand can be told from a secular arrest.
+  - WHERE: `engine/season/harness/strife_moves.yaml` (the CH row; `signature_keys`: `via`; one `signatures:` row per CH kind); `engine/season/harness/strife_data.py` (the `via` key's validation, if the loader checks values); `engine/season/harness/strife.py` (`Readers.via_template`, `readers_for`, `classify`, the residue label in `report`); `engine/season/tests/test_strife_instrument.py`.
+  - FALSIFIER and CONTROL: the three tests' negations; "A signature keyed on a named faction". CONTROL: "`content_hash` unchanged by the reading" (CR-74; PAP-A "Gate" bullet 3).
+  - GATE: `python -m pytest engine/season/tests/test_strife_instrument.py -q` → pass; `PYTHONHASHSEED=0 python -m engine.season.harness.strife 2 0 1 2` (three seasons in the source; A-114) → "CH above 0 at some seed … or GAP with the carrier named": with the carrier named, CH reads OBSERVED at some seed, or UNOBSERVED with its route `arrest` (a 0 is a finding about default play, the instrument's docstring), quoted; the labelled 
+  - COST and TIER: small build; `sonnet`, `high` (PAP-A: "effort … `high` (edit 5's signature)"; CR-74: "BUILDER: second tier").
+
+### B21s.99 — re-pin (none) and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH EQUAL
+  - SOURCE: E-1 ("for a hash-EQUAL batch it records the EQUAL reading and re-pins nothing"), E-2.
+  - ADVANCES: the batch's one reading (no conjunct named; the EQUAL reading is the record).
+  - WHERE: none but the commit body (the batch's last `Item:` commit carries the readings).
+  - FALSIFIER and CONTROL: any realm hash moved (both items are EQUAL by construction: a harness reader and an argument whose default is today's). Control: the realm hashes at seeds 0, 1, 2, one season, and the executed-verb tallies equal B21s's opening reading (`reading @<sha>`) (control added by repair lane R2d, CHK_K8 #21).
+  - GATE: the BATCH GATE.
+  - COST and TIER: reading; `sonnet`, `high`.

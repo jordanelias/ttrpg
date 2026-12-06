@@ -1,0 +1,3826 @@
+[
+ {
+  "id": "K7.1",
+  "kind": 7,
+  "group": 8,
+  "name": "fn _entry.entry_for",
+  "loc": "engine/season/seam/wrappers/_entry.py:19",
+  "into": "args prize, module, module_entry",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 2,
+    "core": 11,
+    "test": 25
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.2",
+  "kind": 7,
+  "group": 8,
+  "name": "fn _entry.played_by",
+  "loc": "engine/season/seam/wrappers/_entry.py:36",
+  "into": "args host, role, parties",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.3",
+  "kind": 7,
+  "group": 8,
+  "name": "fn _estimate.samples_of",
+  "loc": "engine/season/seam/wrappers/_estimate.py:23",
+  "into": "args w, fixture; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 4,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.4",
+  "kind": 7,
+  "group": 8,
+  "name": "fn _estimate.rng_of",
+  "loc": "engine/season/seam/wrappers/_estimate.py:34",
+  "into": "args w, actor, purpose; world: tick, world_seed",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 4,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.5",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._probe",
+  "loc": "engine/season/seam/wrappers/combat.py:112",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.6",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.engine",
+  "loc": "engine/season/seam/wrappers/combat.py:122",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 23
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.7",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.load_error",
+  "loc": "engine/season/seam/wrappers/combat.py:128",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 16
+   }
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K7.8",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._carried_level_model",
+  "loc": "engine/season/seam/wrappers/combat.py:136",
+  "into": "args fx; fx: carried_wound_model",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.9",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._carried_of",
+  "loc": "engine/season/seam/wrappers/combat.py:145",
+  "into": "args person, fx",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.10",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.party_end",
+  "loc": "engine/season/seam/wrappers/combat.py:155",
+  "into": "args person, fx",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.11",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.party_short",
+  "loc": "engine/season/seam/wrappers/combat.py:170",
+  "into": "args person, kit",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.12",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._ally_value",
+  "loc": "engine/season/seam/wrappers/combat.py:185",
+  "into": "args w, pid, fought, row; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.13",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._mortal_operands",
+  "loc": "engine/season/seam/wrappers/combat.py:199",
+  "into": "args w, pid, fought, terms, keyed, cause, picture; world: fixtures, persons, tick, world_seed",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.14",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.duel_terms_of",
+  "loc": "engine/season/seam/wrappers/combat.py:243",
+  "into": "args verb, stakes, context",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.15",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.record_of",
+  "loc": "engine/season/seam/wrappers/combat.py:275",
+  "into": "args act",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "core": 12
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.16",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.context_of",
+  "loc": "engine/season/seam/wrappers/combat.py:282",
+  "into": "args act",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.17",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._cause_act",
+  "loc": "engine/season/seam/wrappers/combat.py:289",
+  "into": "args w, causes",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.18",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._fight_score",
+  "loc": "engine/season/seam/wrappers/combat.py:296",
+  "into": "args w, p, verb",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.19",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.believed_picture",
+  "loc": "engine/season/seam/wrappers/combat.py:304",
+  "into": "args w, believer, pid; world: fixtures, persons, tick; fx: condition_scale",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.20",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.combat_input",
+  "loc": "engine/season/seam/wrappers/combat.py:332",
+  "into": "args w, claimants, verb, record; world: fixtures, persons; fx: scar_hold, scar_primary_mass, scar_weight_shift, wound_harm_model",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "harness": 1,
+    "test": 30
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.21",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._party_gap",
+  "loc": "engine/season/seam/wrappers/combat.py:412",
+  "into": "args a, b",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.22",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.fight_estimate",
+  "loc": "engine/season/seam/wrappers/combat.py:418",
+  "into": "args w, actor, via, target, verb, record; world: fixtures, persons; fx: combat_wounded_above",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 11
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.23",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat.scene_outcome",
+  "loc": "engine/season/seam/wrappers/combat.py:468",
+  "into": "args got, actor, target",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 1,
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.24",
+  "kind": 7,
+  "group": 4,
+  "name": "PROVIDER(\"'estimate'\", '_PROVIDER') fn combat.estimate",
+  "loc": "engine/season/seam/wrappers/combat.py:491",
+  "into": "args w, act, claimants, target",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(by name); decorator-registered (provider-registered)"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K7.25",
+  "kind": 7,
+  "group": 4,
+  "name": "PROVIDER(\"'believed_estimate'\", '_PROVIDER') fn combat.believed_estimate",
+  "loc": "engine/season/seam/wrappers/combat.py:504",
+  "into": "args w, believer, act, claimants, bands",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(by name); decorator-registered (provider-registered)"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K7.26",
+  "kind": 7,
+  "group": 4,
+  "name": "fn combat._wound_state",
+  "loc": "engine/season/seam/wrappers/combat.py:524",
+  "into": "args lifted, mortal",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.27",
+  "kind": 7,
+  "group": 4,
+  "name": "PROVIDER(\"'contest'\", '_PROVIDER') fn combat.resolve",
+  "loc": "engine/season/seam/wrappers/combat.py:551",
+  "into": "args w, claimants, causes, prize; world: persons, tick, world_seed",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 28,
+    "harness": 7,
+    "test": 282,
+    "tools": 19
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.28",
+  "kind": 7,
+  "group": 8,
+  "name": "fn edge._edge_scale",
+  "loc": "engine/season/seam/wrappers/edge.py:24",
+  "into": "args key",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.29",
+  "kind": 7,
+  "group": 8,
+  "name": "fn edge._edge_levels",
+  "loc": "engine/season/seam/wrappers/edge.py:32",
+  "into": "args row, key, value",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.30",
+  "kind": 7,
+  "group": 8,
+  "name": "fn edge._capability_levels",
+  "loc": "engine/season/seam/wrappers/edge.py:52",
+  "into": "args fx, operands",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.31",
+  "kind": 7,
+  "group": 8,
+  "name": "fn edge.site_edge_reads",
+  "loc": "engine/season/seam/wrappers/edge.py:63",
+  "into": "args p, site",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.32",
+  "kind": 7,
+  "group": 8,
+  "name": "fn edge.site_net_sigma",
+  "loc": "engine/season/seam/wrappers/edge.py:70",
+  "into": "args w, p, site; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 6,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.33",
+  "kind": 7,
+  "group": 3,
+  "name": "fn fieldwork.fieldwork_input",
+  "loc": "engine/season/seam/wrappers/fieldwork.py:48",
+  "into": "args w, act, event",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.34",
+  "kind": 7,
+  "group": 3,
+  "name": "PROVIDER(\"'inquiry'\", '_PROVIDER') fn fieldwork.find",
+  "loc": "engine/season/seam/wrappers/fieldwork.py:63",
+  "into": "args w, act, event",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 1,
+    "core": 6,
+    "test": 6,
+    "tools": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.35",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._territory_of",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:109",
+  "into": "args w, rung",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.36",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._creed_referent",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:119",
+  "into": "args w, fac; world: propositions",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.37",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._side_stance",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:139",
+  "into": "args w, pids, referent; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 4,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.38",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._origin_of",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:164",
+  "into": "args w, pids",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.39",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle.command_record",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:188",
+  "into": "args w, person, via, post; world: fixtures, offices, persons",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 14
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.40",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._army_commander",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:218",
+  "into": "args w, faction, side",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.41",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._order_of_battle",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:226",
+  "into": "args w, faction, side, actor, via; world: fixtures, persons, records; fx: condition_scale",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.42",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._side_commander",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:258",
+  "into": "args w, oob, side, actor, via",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.43",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._standing_order",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:266",
+  "into": "args w, faction, place",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.44",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle.field_input",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:274",
+  "into": "args w, claimants, other, rung, factions, origin_place, actor, via; world: fixtures, persons, rungs; fx: condition_scale, field_morale_loyalty_gain, field_units, field_walls_dr, opposition_rate",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 24
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.45",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._causing_act",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:343",
+  "into": "args w, causes; world: acts",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.46",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._seat_treasury",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:350",
+  "into": "args w, via; world: offices, rungs",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.47",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._defender_treasury",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:359",
+  "into": "args w, rung; world: rungs",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.48",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle.provision_input",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:367",
+  "into": "args w, weight, treasury, eaten; world: fixtures, rungs; fx: field_provisioning",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.49",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._fielded_by",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:385",
+  "into": "args inp",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.50",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle._fed",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:393",
+  "into": "args w, inp, treasuries; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "core": 3,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.51",
+  "kind": 7,
+  "group": 5,
+  "name": "PROVIDER(\"'contest'\", '_PROVIDER') fn mass_battle.resolve",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:417",
+  "into": "args w, claimants, causes, prize",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 28,
+    "harness": 7,
+    "test": 282,
+    "tools": 19
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.52",
+  "kind": 7,
+  "group": 5,
+  "name": "fn mass_battle.field_estimate",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:535",
+  "into": "args w, actor, via, target, order; world: persons",
+  "out": "; builds: <Act>",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.53",
+  "kind": 7,
+  "group": 5,
+  "name": "PROVIDER(\"'estimate'\", '_PROVIDER') fn mass_battle.estimate",
+  "loc": "engine/season/seam/wrappers/mass_battle.py:585",
+  "into": "args w, act, claimants, target",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(by name); decorator-registered (provider-registered)"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K7.54",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool._capability",
+  "loc": "engine/season/seam/wrappers/pool.py:23",
+  "into": "args entity, verb",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.55",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.register_pool_addend",
+  "loc": "engine/season/seam/wrappers/pool.py:46",
+  "into": "args fn",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 1,
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.56",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool._held_attribute",
+  "loc": "engine/season/seam/wrappers/pool.py:59",
+  "into": "args entity, attr",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.57",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.governing_attribute",
+  "loc": "engine/season/seam/wrappers/pool.py:65",
+  "into": "args entity, verb",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 2,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.58",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.governing_score",
+  "loc": "engine/season/seam/wrappers/pool.py:76",
+  "into": "args w, p, verb; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 2,
+    "core": 2,
+    "test": 16
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.59",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.attribute_midpoint",
+  "loc": "engine/season/seam/wrappers/pool.py:100",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 2,
+    "core": 6,
+    "test": 11
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.60",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.opposing_attribute",
+  "loc": "engine/season/seam/wrappers/pool.py:106",
+  "into": "args fx, p, verb",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 3,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.61",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.rank",
+  "loc": "engine/season/seam/wrappers/pool.py:121",
+  "into": "args p, verb",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 33,
+    "harness": 7,
+    "test": 98
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.62",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.faculty",
+  "loc": "engine/season/seam/wrappers/pool.py:128",
+  "into": "args w, p, verb; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 9,
+    "test": 76
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.63",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.pool_pair",
+  "loc": "engine/season/seam/wrappers/pool.py:157",
+  "into": "args fx, site",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 14,
+    "harness": 2,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.64",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.addends_of",
+  "loc": "engine/season/seam/wrappers/pool.py:167",
+  "into": "args w, p, verb",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 2,
+    "core": 4,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.65",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.score",
+  "loc": "engine/season/seam/wrappers/pool.py:173",
+  "into": "args w, p, verb",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 33,
+    "harness": 1,
+    "test": 64
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.66",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.skill_score",
+  "loc": "engine/season/seam/wrappers/pool.py:183",
+  "into": "args w, p, key; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 1,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.67",
+  "kind": 7,
+  "group": 8,
+  "name": "fn pool.untrained",
+  "loc": "engine/season/seam/wrappers/pool.py:195",
+  "into": "args fx; fx: pool_default",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "core": 11,
+    "test": 16
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.68",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._opposition_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:128",
+  "into": "args w, subject, verb; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.69",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._opposing",
+  "loc": "engine/season/seam/wrappers/sigma.py:146",
+  "into": "args w, subject, verb; world: fixtures, persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.70",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._effort_levels",
+  "loc": "engine/season/seam/wrappers/sigma.py:158",
+  "into": "args fx, operands; fx: effort_level",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.71",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._site_rows",
+  "loc": "engine/season/seam/wrappers/sigma.py:180",
+  "into": "args role",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.72",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._edge_key",
+  "loc": "engine/season/seam/wrappers/sigma.py:185",
+  "into": "args row, verb",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.73",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._held_at",
+  "loc": "engine/season/seam/wrappers/sigma.py:196",
+  "into": "args person, row, key, verb",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "core": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.74",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._edge_side",
+  "loc": "engine/season/seam/wrappers/sigma.py:212",
+  "into": "args row",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.75",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._edge_reads",
+  "loc": "engine/season/seam/wrappers/sigma.py:220",
+  "into": "args verb, actor, subject_read, role",
+  "out": "",
+  "readers": {
+   "in_file": 4,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.76",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._circumstance_ob",
+  "loc": "engine/season/seam/wrappers/sigma.py:244",
+  "into": "args fx, row, value",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.77",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._units",
+  "loc": "engine/season/seam/wrappers/sigma.py:257",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 5,
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.78",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._proof_levels",
+  "loc": "engine/season/seam/wrappers/sigma.py:262",
+  "into": "args fx, operands; fx: proof_level",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.79",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._favour_levels",
+  "loc": "engine/season/seam/wrappers/sigma.py:270",
+  "into": "args fx, operands; fx: favour_level, reception_gain, regard_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.80",
+  "kind": 7,
+  "group": 2,
+  "name": "class sigma.HeardAct",
+  "loc": "engine/season/seam/wrappers/sigma.py:290",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 5,
+   "ext": {
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.81",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._bench",
+  "loc": "engine/season/seam/wrappers/sigma.py:298",
+  "into": "args w, act",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 30
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.82",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._seat_body",
+  "loc": "engine/season/seam/wrappers/sigma.py:303",
+  "into": "args w, act; world: offices, persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.83",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._residents",
+  "loc": "engine/season/seam/wrappers/sigma.py:315",
+  "into": "args w, act",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.84",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.audience_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:328",
+  "into": "args w, act, room",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.85",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._seat_modifier",
+  "loc": "engine/season/seam/wrappers/sigma.py:344",
+  "into": "args w, via, room; world: offices",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.86",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._office_levels",
+  "loc": "engine/season/seam/wrappers/sigma.py:351",
+  "into": "args fx, operands",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.87",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._wound_count",
+  "loc": "engine/season/seam/wrappers/sigma.py:367",
+  "into": "args fx, body, ceiling; fx: wound_levels_max, wound_step",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.88",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._wound_levels",
+  "loc": "engine/season/seam/wrappers/sigma.py:375",
+  "into": "args fx, operands; fx: wound_level",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.89",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._church_reach_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:399",
+  "into": "args w, actor, subject, own_only; world: fixtures, persons; fx: ci_mu_shift_on",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.90",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._church_reach_levels",
+  "loc": "engine/season/seam/wrappers/sigma.py:419",
+  "into": "args fx, operands",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.91",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._bound_to",
+  "loc": "engine/season/seam/wrappers/sigma.py:434",
+  "into": "args binding, roster_name, law, members",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.92",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.advantage_levels",
+  "loc": "engine/season/seam/wrappers/sigma.py:454",
+  "into": "args fx, operands; rosters: roster(advantage_sources)",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.93",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.advantage_sigma",
+  "loc": "engine/season/seam/wrappers/sigma.py:462",
+  "into": "args fx, operands",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.94",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._when_cites",
+  "loc": "engine/season/seam/wrappers/sigma.py:481",
+  "into": "args w, ctx, hearer, kind",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.95",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._matter_subject",
+  "loc": "engine/season/seam/wrappers/sigma.py:486",
+  "into": "args w, topic; world: propositions",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.96",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._when_consequence_held",
+  "loc": "engine/season/seam/wrappers/sigma.py:492",
+  "into": "args w, ctx, hearer, want; world: fixtures, persons; fx: deed_counterparty, scar_hold, scar_primary_mass, scar_weight_shift, sworn_bond",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.97",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._when_creed_committed",
+  "loc": "engine/season/seam/wrappers/sigma.py:508",
+  "into": "args w, ctx, hearer, want",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.98",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._when_regard_at_least",
+  "loc": "engine/season/seam/wrappers/sigma.py:514",
+  "into": "args w, ctx, hearer, n",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.99",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._backed",
+  "loc": "engine/season/seam/wrappers/sigma.py:526",
+  "into": "args w, hearer, ctx",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 14
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.100",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._advantage_operands",
+  "loc": "engine/season/seam/wrappers/sigma.py:538",
+  "into": "args effort, edge, room_terms, office, regard, body, subject_body, reach",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.101",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._body_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:552",
+  "into": "args person",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.102",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._levels_count",
+  "loc": "engine/season/seam/wrappers/sigma.py:557",
+  "into": "args levels",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.103",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.contest_input",
+  "loc": "engine/season/seam/wrappers/sigma.py:562",
+  "into": "args w, claimants",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "harness": 1,
+    "test": 58
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.104",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.precedence_net",
+  "loc": "engine/season/seam/wrappers/sigma.py:572",
+  "into": "args w, a, rng",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.105",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._read_social_roll",
+  "loc": "engine/season/seam/wrappers/sigma.py:587",
+  "into": "args w, claimants; world: fixtures, persons, records; fx: reception_gain",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.106",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._social_rows",
+  "loc": "engine/season/seam/wrappers/sigma.py:693",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.107",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._fed_by",
+  "loc": "engine/season/seam/wrappers/sigma.py:701",
+  "into": "args reads, inp, terms",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.108",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._even_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:716",
+  "into": "args fx, facts",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.109",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._difficulty_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:722",
+  "into": "args fx, facts; fx: difficulty_ob",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.110",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._opposition_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:733",
+  "into": "args fx, facts; fx: opposition_rate",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.111",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._reception_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:739",
+  "into": "args fx, facts; fx: reception_gain",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.112",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._capability_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:747",
+  "into": "args fx, facts",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.113",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._weighing",
+  "loc": "engine/season/seam/wrappers/sigma.py:761",
+  "into": "args name, raw, step",
+  "out": "",
+  "readers": {
+   "in_file": 10,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.114",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._filed_case",
+  "loc": "engine/season/seam/wrappers/sigma.py:780",
+  "into": "args w, room, subject; world: fixtures; fx: evidence_from",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.115",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._knows",
+  "loc": "engine/season/seam/wrappers/sigma.py:787",
+  "into": "args p, ref",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.116",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._relation",
+  "loc": "engine/season/seam/wrappers/sigma.py:795",
+  "into": "args a, b",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.117",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._exhibits_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:803",
+  "into": "args w, case, known; world: records",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.118",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._paired",
+  "loc": "engine/season/seam/wrappers/sigma.py:834",
+  "into": "args items",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.119",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._heard_on_docket",
+  "loc": "engine/season/seam/wrappers/sigma.py:844",
+  "into": "args verb",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.120",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._filed_exhibits",
+  "loc": "engine/season/seam/wrappers/sigma.py:850",
+  "into": "args w, verb, topic, knower; world: fixtures; fx: evidence_from",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.121",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._sitting_items",
+  "loc": "engine/season/seam/wrappers/sigma.py:857",
+  "into": "args w, room, exhibits; world: records",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.122",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._on_axis",
+  "loc": "engine/season/seam/wrappers/sigma.py:871",
+  "into": "args exhibits, bearer_side",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.123",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._with_exhibits",
+  "loc": "engine/season/seam/wrappers/sigma.py:886",
+  "into": "args inp, levels",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.124",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._regard_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:897",
+  "into": "args w, actor, subject, room; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.125",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._standard_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:905",
+  "into": "args fx, facts; fx: difficulty_ob",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.126",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._stakes_kind",
+  "loc": "engine/season/seam/wrappers/sigma.py:916",
+  "into": "args fx, verb, docketed; fx: stakes_ob",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.127",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._stakes_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:927",
+  "into": "args fx, facts; fx: stakes_ob",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.128",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._regard_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:935",
+  "into": "args fx, facts; fx: regard_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.129",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rung_rank",
+  "loc": "engine/season/seam/wrappers/sigma.py:943",
+  "into": "args w, rung; world: rungs",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.130",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rank_gap_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:950",
+  "into": "args w, via, subject; world: offices, persons, seat_holds",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.131",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rank_gap_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:964",
+  "into": "args fx, facts; fx: rank_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.132",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._cross_chain_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:971",
+  "into": "args fx, facts; fx: cross_chain_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.133",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._faction_power_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:980",
+  "into": "args w, via, holder; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.134",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._faction_power_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:995",
+  "into": "args fx, facts; fx: faction_power_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.135",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._swears_to_exercised_seat",
+  "loc": "engine/season/seam/wrappers/sigma.py:1005",
+  "into": "args verb",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.136",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rival_tie_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1012",
+  "into": "args w, via, man; world: offices, persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.137",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._opinion_hostility_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1032",
+  "into": "args w, via, man; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.138",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rival_tie_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:1044",
+  "into": "args fx, facts; fx: tie_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.139",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._opinion_of_faction_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:1051",
+  "into": "args fx, facts; fx: tie_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.140",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._opens_a_commit",
+  "loc": "engine/season/seam/wrappers/sigma.py:1058",
+  "into": "args verb",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.141",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._plot_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1065",
+  "into": "args w, plotter; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.142",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._tie_to_target_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1071",
+  "into": "args w, plotter, man; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.143",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._regard_of_target_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1086",
+  "into": "args w, plotter, man; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.144",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._invitee_tie_to_target_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:1095",
+  "into": "args fx, facts; fx: tie_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.145",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._regard_of_target_term",
+  "loc": "engine/season/seam/wrappers/sigma.py:1102",
+  "into": "args fx, facts; fx: regard_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.146",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._module_terms_checked",
+  "loc": "engine/season/seam/wrappers/sigma.py:1121",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.147",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.check_module_terms",
+  "loc": "engine/season/seam/wrappers/sigma.py:1138",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.148",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.obstacle_operands",
+  "loc": "engine/season/seam/wrappers/sigma.py:1143",
+  "into": "args fx, facts",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2,
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.149",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._frame",
+  "loc": "engine/season/seam/wrappers/sigma.py:1159",
+  "into": "args fx, pool, opposition, forgery_quality, room_terms, effort, verb, edge, circumstance, office, docketed, heard, regard, bodies, counts, exhibits, side, reach; fx: ceiling_form, ceiling_per_pool, evidence_cap, obstacle_ceiling, obstacle_refusal_multiple, proof_level",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.150",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._composed_obstacle",
+  "loc": "engine/season/seam/wrappers/sigma.py:1197",
+  "into": "args inp",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.151",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._composed_terms",
+  "loc": "engine/season/seam/wrappers/sigma.py:1202",
+  "into": "args inp",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K7.152",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._odds_of_input",
+  "loc": "engine/season/seam/wrappers/sigma.py:1207",
+  "into": "args inp",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.153",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._ordinary_score",
+  "loc": "engine/season/seam/wrappers/sigma.py:1220",
+  "into": "args fx, verb",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.154",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.believed_input",
+  "loc": "engine/season/seam/wrappers/sigma.py:1227",
+  "into": "args p, verb, subject, fx; fx: believed_prior, reception_gain, regard_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 16
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.155",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rolled_as",
+  "loc": "engine/season/seam/wrappers/sigma.py:1318",
+  "into": "args w, act, owner; world: fixtures",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.156",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._estimated",
+  "loc": "engine/season/seam/wrappers/sigma.py:1347",
+  "into": "args w, act",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.157",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._estimating",
+  "loc": "engine/season/seam/wrappers/sigma.py:1359",
+  "into": "args w, act, role",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.158",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.odds_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1373",
+  "into": "args w, act; world: fixtures, persons, records, tick",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 2,
+    "test": 77
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.159",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.believed_chance",
+  "loc": "engine/season/seam/wrappers/sigma.py:1452",
+  "into": "args w, believer, act, bands",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 13
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.160",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.believed_odds_query",
+  "loc": "engine/season/seam/wrappers/sigma.py:1489",
+  "into": "args w, holder",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 4,
+    "core": 2,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.161",
+  "kind": 7,
+  "group": 2,
+  "name": "PROVIDER(\"'contest'\", '_PROVIDER') fn sigma.resolve",
+  "loc": "engine/season/seam/wrappers/sigma.py:1500",
+  "into": "args w, claimants, causes, prize; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 27,
+    "harness": 7,
+    "test": 282,
+    "tools": 19
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.162",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.proceeding_dials",
+  "loc": "engine/season/seam/wrappers/sigma.py:1658",
+  "into": "args fx; fx: opposition_rate, pool_default",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.163",
+  "kind": 7,
+  "group": 2,
+  "name": "class sigma.Arrangement",
+  "loc": "engine/season/seam/wrappers/sigma.py:1688",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.164",
+  "kind": 7,
+  "group": 2,
+  "name": "class sigma._Sitting",
+  "loc": "engine/season/seam/wrappers/sigma.py:1697",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.165",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._refuse",
+  "loc": "engine/season/seam/wrappers/sigma.py:1716",
+  "into": "args key, why",
+  "out": "",
+  "readers": {
+   "in_file": 7,
+   "ext": {
+    "core": 74,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.166",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._proceeding_module",
+  "loc": "engine/season/seam/wrappers/sigma.py:1720",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 4,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.167",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._clip01",
+  "loc": "engine/season/seam/wrappers/sigma.py:1725",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 4,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.168",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._seats_held",
+  "loc": "engine/season/seam/wrappers/sigma.py:1729",
+  "into": "args w, pid; world: offices, persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.169",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rung_ordinal",
+  "loc": "engine/season/seam/wrappers/sigma.py:1734",
+  "into": "args w, office; world: rungs",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.170",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._top_seat",
+  "loc": "engine/season/seam/wrappers/sigma.py:1739",
+  "into": "args w, pid",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.171",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._power",
+  "loc": "engine/season/seam/wrappers/sigma.py:1745",
+  "into": "args w, pid, regime",
+  "out": "",
+  "readers": {
+   "in_file": 5,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.172",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._lawful",
+  "loc": "engine/season/seam/wrappers/sigma.py:1756",
+  "into": "args regime, row",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.173",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rite_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1764",
+  "into": "args fx, verb, row, effort, regime, strife; fx: sitting_exchanges",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.174",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._bench_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1792",
+  "into": "args w, venue, topic, authority; world: offices, persons",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.175",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._watchers",
+  "loc": "engine/season/seam/wrappers/sigma.py:1807",
+  "into": "args w, here, floor, basis; world: offices, persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.176",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._holds",
+  "loc": "engine/season/seam/wrappers/sigma.py:1818",
+  "into": "args p, bears",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 25,
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.177",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._items_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:1826",
+  "into": "args w, p, ctx, side; world: offices, records, tick; fx: confidence_default",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.178",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._ballot_start",
+  "loc": "engine/season/seam/wrappers/sigma.py:1855",
+  "into": "args fx, signed, modifier; fx: lean_level, track_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.179",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._present",
+  "loc": "engine/season/seam/wrappers/sigma.py:1868",
+  "into": "args w, p, side, decides, ctx; world: persons, tick; fx: start_step",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 1,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.180",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._rank_key",
+  "loc": "engine/season/seam/wrappers/sigma.py:1898",
+  "into": "args issue",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.181",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.public_lean",
+  "loc": "engine/season/seam/wrappers/sigma.py:1914",
+  "into": "args w, close, topic, row",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.182",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.bench_reading",
+  "loc": "engine/season/seam/wrappers/sigma.py:1920",
+  "into": "args w, viewer, sitting, seat, sign; world: fixtures, persons, tick, world_seed",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.183",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.proceeding_input",
+  "loc": "engine/season/seam/wrappers/sigma.py:1933",
+  "into": "args w, claimants; world: fixtures, persons; fx: power_scale, presume_step, recuse_at",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.184",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.card",
+  "loc": "engine/season/seam/wrappers/sigma.py:2066",
+  "into": "args inp, row, arrangement",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 24,
+    "test": 74
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.185",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._band_margin",
+  "loc": "engine/season/seam/wrappers/sigma.py:2111",
+  "into": "args band",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.186",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._decided",
+  "loc": "engine/season/seam/wrappers/sigma.py:2119",
+  "into": "args band",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "harness": 1,
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.187",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.act_band",
+  "loc": "engine/season/seam/wrappers/sigma.py:2125",
+  "into": "args outcome, rite, weights",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.188",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._draw_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:2166",
+  "into": "args inp, out, band, weights",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.189",
+  "kind": 7,
+  "group": 2,
+  "name": "class sigma._Pick",
+  "loc": "engine/season/seam/wrappers/sigma.py:2189",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.190",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._believed_chance",
+  "loc": "engine/season/seam/wrappers/sigma.py:2195",
+  "into": "args inp, pick, option",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 4,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.191",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._npc_decider",
+  "loc": "engine/season/seam/wrappers/sigma.py:2209",
+  "into": "args w, inp; world: fixtures, persons, tick, world_seed",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.192",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._played_by",
+  "loc": "engine/season/seam/wrappers/sigma.py:2230",
+  "into": "args w, host, inp; world: fixtures, persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.193",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._resolve_proceeding",
+  "loc": "engine/season/seam/wrappers/sigma.py:2248",
+  "into": "args w, claimants, rng; world: fixtures, persons; fx: obstacle_refusal_multiple",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 1,
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.194",
+  "kind": 7,
+  "group": 2,
+  "name": "class sigma._NoNoise",
+  "loc": "engine/season/seam/wrappers/sigma.py:2296",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.195",
+  "kind": 7,
+  "group": 2,
+  "name": "class sigma._Believed",
+  "loc": "engine/season/seam/wrappers/sigma.py:2309",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.196",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.topic_of",
+  "loc": "engine/season/seam/wrappers/sigma.py:2335",
+  "into": "args act, subject",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 2,
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.197",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.believed_proceeding_odds",
+  "loc": "engine/season/seam/wrappers/sigma.py:2346",
+  "into": "args w, believer, claimants",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.198",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.believed_proceeding",
+  "loc": "engine/season/seam/wrappers/sigma.py:2361",
+  "into": "args w, believer, claimants; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.199",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma.arranged_by",
+  "loc": "engine/season/seam/wrappers/sigma.py:2386",
+  "into": "args w, act, topic",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 2,
+    "core": 8,
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.200",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._hearing",
+  "loc": "engine/season/seam/wrappers/sigma.py:2400",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.201",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._docket_hearing",
+  "loc": "engine/season/seam/wrappers/sigma.py:2409",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.202",
+  "kind": 7,
+  "group": 2,
+  "name": "class sigma._BelievedQuery",
+  "loc": "engine/season/seam/wrappers/sigma.py:2422",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.203",
+  "kind": 7,
+  "group": 2,
+  "name": "fn sigma._believed_proceeding_chance",
+  "loc": "engine/season/seam/wrappers/sigma.py:2445",
+  "into": "args w, believer, act, bands; world: persons",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.204",
+  "kind": 7,
+  "group": 8,
+  "name": "class contest.ContestError",
+  "loc": "engine/season/seam/contest.py:26",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 4,
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.205",
+  "kind": 7,
+  "group": 8,
+  "name": "class contest.ContestRefused",
+  "loc": "engine/season/seam/contest.py:46",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "harness": 2,
+    "core": 4,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.206",
+  "kind": 7,
+  "group": 8,
+  "name": "fn contest.contest_subsystem",
+  "loc": "engine/season/seam/contest.py:65",
+  "into": "args prize",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.207",
+  "kind": 7,
+  "group": 8,
+  "name": "class contest.Resolution",
+  "loc": "engine/season/seam/contest.py:80",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 5,
+    "test": 83,
+    "tools": 13
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.208",
+  "kind": 7,
+  "group": 8,
+  "name": "fn contest._returned",
+  "loc": "engine/season/seam/contest.py:92",
+  "into": "args out, what, called",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.209",
+  "kind": 7,
+  "group": 8,
+  "name": "fn contest.grade",
+  "loc": "engine/season/seam/contest.py:116",
+  "into": "args w, claimants, causes, route",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 6,
+    "harness": 2,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.210",
+  "kind": 7,
+  "group": 8,
+  "name": "fn contest.find_trail",
+  "loc": "engine/season/seam/contest.py:144",
+  "into": "args w, a, e",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 3,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.211",
+  "kind": 7,
+  "group": 8,
+  "name": "fn contest.contest",
+  "loc": "engine/season/seam/contest.py:180",
+  "into": "args w, rung, prize, claimants, depth, max_depth, causes",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 12,
+    "core": 3,
+    "test": 21
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.212",
+  "kind": 7,
+  "group": 8,
+  "name": "fn ladder.degree_ladder",
+  "loc": "engine/season/seam/ladder.py:81",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 1,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.213",
+  "kind": 7,
+  "group": 8,
+  "name": "fn ladder.ladder_error",
+  "loc": "engine/season/seam/ladder.py:86",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 1,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.214",
+  "kind": 7,
+  "group": 8,
+  "name": "fn ladder.party_degree",
+  "loc": "engine/season/seam/ladder.py:91",
+  "into": "args st, wounded_above",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 7,
+    "test": 22
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.215",
+  "kind": 7,
+  "group": 8,
+  "name": "fn ladder.combat_degree",
+  "loc": "engine/season/seam/ladder.py:144",
+  "into": "args result, subject, wounded_above",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 1,
+    "test": 21
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.216",
+  "kind": 7,
+  "group": 8,
+  "name": "fn ladder.field_flags",
+  "loc": "engine/season/seam/ladder.py:172",
+  "into": "args outcome",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.217",
+  "kind": 7,
+  "group": 8,
+  "name": "fn ladder.field_degree",
+  "loc": "engine/season/seam/ladder.py:179",
+  "into": "args result",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "core": 12,
+    "test": 22
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.218",
+  "kind": 7,
+  "group": 8,
+  "name": "fn ladder.is_margin_result",
+  "loc": "engine/season/seam/ladder.py:215",
+  "into": "args result",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.219",
+  "kind": 7,
+  "group": 8,
+  "name": "fn ladder.degree_of",
+  "loc": "engine/season/seam/ladder.py:221",
+  "into": "args result, subject, fixtures; fx: combat_wounded_above",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 5,
+    "core": 7,
+    "test": 52
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K7.220",
+  "kind": 7,
+  "group": 8,
+  "name": "fn providers.provider",
+  "loc": "engine/season/manifest/providers.py:37",
+  "into": "args role, module",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 13,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ }
+]

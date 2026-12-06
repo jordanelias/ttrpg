@@ -1,0 +1,4 @@
+t0: chosen repeat 0/387 = 0% | top-6 candidates repeat share 0/2322 = 0% | deliberations whose top-6 are ALL repeats 0/387
+t1: chosen repeat 108/400 = 27% | top-6 candidates repeat share 631/2400 = 26% | deliberations whose top-6 are ALL repeats 58/400
+t2: chosen repeat 144/399 = 36% | top-6 candidates repeat share 853/2394 = 36% | deliberations whose top-6 are ALL repeats 86/399
+t3: chosen repeat 250/419 = 60% | top-6 candidates repeat share 1111/2514 = 44% | deliberations whose top-6 are ALL repeats 91/419

@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/820534643000/scratchpad/g10/g5hash.py", line 6, in <module>
+    w = pickle.load(open(f"/tmp/claude-0/s/820534643000/scratchpad/g5/long_s{s}_w4.pkl", "rb"))
+EOFError: Ran out of input

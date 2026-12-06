@@ -1,0 +1,871 @@
+[
+ {
+  "id": "K1.1",
+  "kind": 1,
+  "group": 2,
+  "name": "social_contest.roll",
+  "file": "references/module_contracts.yaml:53",
+  "target": "modules/social_contest/roll.py:199",
+  "entry": "verb_call",
+  "verb": "tell",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/sigma.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/epistemic.py:834",
+   "engine/season/harness/pairs.py:195",
+   "engine/season/harness/scene.py:223",
+   "engine/season/harness/scene.py:90"
+  ],
+  "target_fn_refs": {
+   "harness": 6,
+   "test": 54,
+   "core": 2
+  },
+  "const_names": [
+   "NOTICE_ROLL"
+  ],
+  "const_refs": {
+   "NOTICE_ROLL": {
+    "core": 5
+   }
+  },
+  "yaml_rows": [
+   "engine/season/rosters.yaml:1541",
+   "engine/season/rosters.yaml:1542",
+   "engine/season/rosters.yaml:1543",
+   "engine/season/rosters.yaml:1544",
+   "engine/season/rosters.yaml:1545",
+   "engine/season/rosters.yaml:1546",
+   "engine/season/rosters.yaml:1547",
+   "engine/season/rosters.yaml:1548",
+   "engine/season/rosters.yaml:1549",
+   "engine/season/rosters.yaml:1550",
+   "engine/season/rosters.yaml:1551",
+   "engine/season/rosters.yaml:1552",
+   "engine/season/rosters.yaml:1553",
+   "engine/season/rosters.yaml:1554",
+   "engine/season/rosters.yaml:1555",
+   "engine/season/rosters.yaml:1556",
+   "engine/season/rosters.yaml:1557",
+   "engine/season/rosters.yaml:1558",
+   "engine/season/rosters.yaml:1559",
+   "engine/season/rosters.yaml:1560",
+   "engine/season/rosters.yaml:1561",
+   "engine/season/rosters.yaml:1562",
+   "engine/season/rosters.yaml:2044",
+   "engine/season/rosters.yaml:2061",
+   "engine/season/rosters.yaml:2068",
+   "engine/season/rosters.yaml:2077",
+   "engine/season/rosters.yaml:2085"
+  ],
+  "json_module_entry_rows": 27,
+  "flags": []
+ },
+ {
+  "id": "K1.2",
+  "kind": 1,
+  "group": 2,
+  "name": "social_contest.proceeding",
+  "file": "references/module_contracts.yaml:58",
+  "target": "modules/social_contest/proceeding.py:1271",
+  "entry": "verb_call",
+  "verb": "determine",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/sigma.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/harness/scenarios.py:573",
+   "engine/season/seam/wrappers/sigma.py:1117"
+  ],
+  "target_fn_refs": {
+   "test": 40
+  },
+  "const_names": [
+   "PROCEEDING_ROLE"
+  ],
+  "const_refs": {
+   "PROCEEDING_ROLE": {
+    "harness": 4,
+    "core": 8,
+    "test": 9
+   }
+  },
+  "yaml_rows": [
+   "engine/season/rosters.yaml:2095"
+  ],
+  "json_module_entry_rows": 1,
+  "flags": []
+ },
+ {
+  "id": "K1.3",
+  "kind": 1,
+  "group": 2,
+  "name": "social_contest.bench_read",
+  "file": "references/module_contracts.yaml:63",
+  "target": "modules/social_contest/proceeding.py:819",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/sigma.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/seam/wrappers/sigma.py:1192"
+  ],
+  "target_fn_refs": {},
+  "const_names": [
+   "BENCH_READ_ROLE"
+  ],
+  "const_refs": {
+   "BENCH_READ_ROLE": {
+    "core": 3
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.4",
+  "kind": 1,
+  "group": 2,
+  "name": "social_contest.p_carried",
+  "file": "references/module_contracts.yaml:67",
+  "target": "modules/social_contest/proceeding.py:1172",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/sigma.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/seam/wrappers/sigma.py:1193"
+  ],
+  "target_fn_refs": {
+   "test": 7,
+   "core": 4
+  },
+  "const_names": [
+   "P_CARRIED_ROLE"
+  ],
+  "const_refs": {
+   "P_CARRIED_ROLE": {
+    "core": 3,
+    "test": 2
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.5",
+  "kind": 1,
+  "group": 2,
+  "name": "social_contest.obstacle",
+  "file": "references/module_contracts.yaml:71",
+  "target": "modules/social_contest/roll.py:83",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/sigma.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/seam/wrappers/sigma.py:1191"
+  ],
+  "target_fn_refs": {
+   "core": 41,
+   "test": 83
+  },
+  "const_names": [
+   "OBSTACLE_ROLE"
+  ],
+  "const_refs": {
+   "OBSTACLE_ROLE": {
+    "core": 4
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.6",
+  "kind": 1,
+  "group": 2,
+  "name": "social_contest.proof_levels",
+  "file": "references/module_contracts.yaml:75",
+  "target": "modules/social_contest/roll.py:170",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/sigma.py",
+   "modules/social_contest/evidence.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/seam/wrappers/sigma.py:883"
+  ],
+  "target_fn_refs": {
+   "test": 6,
+   "core": 1
+  },
+  "const_names": [
+   "PROOF_LEVELS_ROLE"
+  ],
+  "const_refs": {
+   "PROOF_LEVELS_ROLE": {
+    "core": 3,
+    "test": 2
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.7",
+  "kind": 1,
+  "group": 4,
+  "name": "combat.resolve",
+  "file": "references/module_contracts.yaml:80",
+  "target": "modules/combat/core.py:108",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/loop/effects_combat.py",
+   "engine/season/loop/resolve.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/loop/effects_combat.py:504"
+  ],
+  "target_fn_refs": {
+   "core": 28,
+   "harness": 7,
+   "test": 282,
+   "tools": 19
+  },
+  "const_names": [
+   "MARK_ROLE"
+  ],
+  "const_refs": {
+   "MARK_ROLE": {
+    "core": 5
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.8",
+  "kind": 1,
+  "group": 4,
+  "name": "combat.fight",
+  "file": "references/module_contracts.yaml:85",
+  "target": "modules/combat/fight.py:313",
+  "entry": "verb_call",
+  "verb": "fight",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/combat.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/harness/scene.py:88",
+   "engine/season/queries/inputs.py:968"
+  ],
+  "target_fn_refs": {
+   "test": 98,
+   "core": 15,
+   "tools": 5
+  },
+  "const_names": [
+   "DECIDE_ROLE"
+  ],
+  "const_refs": {
+   "DECIDE_ROLE": {
+    "core": 4,
+    "test": 5
+   }
+  },
+  "yaml_rows": [
+   "engine/season/rosters.yaml:2014"
+  ],
+  "json_module_entry_rows": 1,
+  "flags": []
+ },
+ {
+  "id": "K1.9",
+  "kind": 1,
+  "group": 4,
+  "name": "combat.round",
+  "file": "references/module_contracts.yaml:91",
+  "target": "modules/combat/fight.py:266",
+  "entry": "(none)",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/tests/test_combat_module.py",
+   "modules/combat/fight.py"
+  ],
+  "role_literal_sites": [],
+  "target_fn_refs": {
+   "test": 15,
+   "core": 1,
+   "tools": 1
+  },
+  "const_names": [],
+  "const_refs": {},
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": [
+   "zero-reader(role string)",
+   "no-entry:"
+  ]
+ },
+ {
+  "id": "K1.10",
+  "kind": 1,
+  "group": 4,
+  "name": "combat.duel_terms",
+  "file": "references/module_contracts.yaml:95",
+  "target": "modules/combat/wrapper.py:596",
+  "entry": "(none)",
+  "verb": "",
+  "kind_v": "value",
+  "needed_by_files": [
+   "engine/season/harness/pairs.py",
+   "engine/season/seam/wrappers/combat.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/harness/pairs.py:477",
+   "engine/season/seam/wrappers/combat.py:265"
+  ],
+  "target_fn_refs": {
+   "test": 4,
+   "core": 3
+  },
+  "const_names": [
+   "closed"
+  ],
+  "const_refs": {
+   "closed": {
+    "core": 91,
+    "test": 41,
+    "tools": 4
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.11",
+  "kind": 1,
+  "group": 5,
+  "name": "mass_battle.resolve_field",
+  "file": "references/module_contracts.yaml:100",
+  "target": "modules/mass_battle/massbattle.py:570",
+  "entry": "verb_call",
+  "verb": "march",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/mass_battle.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/seam/wrappers/mass_battle.py:96"
+  ],
+  "target_fn_refs": {
+   "test": 30,
+   "core": 1
+  },
+  "const_names": [
+   "_FIELD_ROLE"
+  ],
+  "const_refs": {
+   "_FIELD_ROLE": {
+    "core": 2
+   }
+  },
+  "yaml_rows": [
+   "engine/season/rosters.yaml:2022",
+   "engine/season/rosters.yaml:2030"
+  ],
+  "json_module_entry_rows": 1,
+  "flags": []
+ },
+ {
+  "id": "K1.12",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.larder_draw",
+  "file": "references/module_contracts.yaml:106",
+  "target": "modules/settlements/larder.py:45",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/queries/world_q.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1832"
+  ],
+  "target_fn_refs": {
+   "core": 2
+  },
+  "const_names": [
+   "LARDER_DRAW"
+  ],
+  "const_refs": {
+   "LARDER_DRAW": {
+    "core": 5
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.13",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.drawn_under",
+  "file": "references/module_contracts.yaml:110",
+  "target": "modules/settlements/larder.py:110",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/queries/world_q.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1833"
+  ],
+  "target_fn_refs": {
+   "core": 3
+  },
+  "const_names": [
+   "DRAWN_UNDER"
+  ],
+  "const_refs": {
+   "DRAWN_UNDER": {
+    "core": 4
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.14",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.subsist",
+  "file": "references/module_contracts.yaml:114",
+  "target": "modules/settlements/subsist.py:50",
+  "entry": "step_call",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/loop/matter.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/loop/matter.py:46"
+  ],
+  "target_fn_refs": {},
+  "const_names": [
+   "SUBSIST"
+  ],
+  "const_refs": {
+   "SUBSIST": {
+    "core": 3,
+    "test": 1
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.15",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.produce",
+  "file": "references/module_contracts.yaml:118",
+  "target": "modules/settlements/produce.py:34",
+  "entry": "step_call",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/loop/matter.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/loop/matter.py:47"
+  ],
+  "target_fn_refs": {},
+  "const_names": [
+   "PRODUCE"
+  ],
+  "const_refs": {
+   "PRODUCE": {
+    "core": 3
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.16",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.exposure",
+  "file": "references/module_contracts.yaml:123",
+  "target": "modules/settlements/exposure.py:26",
+  "entry": "step_call",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/loop/matter.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/loop/matter.py:50"
+  ],
+  "target_fn_refs": {
+   "test": 2,
+   "core": 6
+  },
+  "const_names": [
+   "EXPOSURE"
+  ],
+  "const_refs": {
+   "EXPOSURE": {
+    "core": 3,
+    "test": 1
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.17",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.housing",
+  "file": "references/module_contracts.yaml:128",
+  "target": "modules/settlements/housing.py:27",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/queries/world_q.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1836"
+  ],
+  "target_fn_refs": {},
+  "const_names": [
+   "HOUSING"
+  ],
+  "const_refs": {
+   "HOUSING": {
+    "core": 4
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.18",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.fabric",
+  "file": "references/module_contracts.yaml:132",
+  "target": "modules/settlements/fabric.py:29",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/queries/world_q.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1837"
+  ],
+  "target_fn_refs": {
+   "core": 5
+  },
+  "const_names": [
+   "FABRIC"
+  ],
+  "const_refs": {
+   "FABRIC": {
+    "core": 4
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.19",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.provision",
+  "file": "references/module_contracts.yaml:136",
+  "target": "modules/settlements/provision.py:31",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/mass_battle.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1842"
+  ],
+  "target_fn_refs": {},
+  "const_names": [
+   "PROVISION"
+  ],
+  "const_refs": {
+   "PROVISION": {
+    "core": 3,
+    "test": 1
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.20",
+  "kind": 1,
+  "group": 5,
+  "name": "mass_battle.army",
+  "file": "references/module_contracts.yaml:140",
+  "target": "modules/mass_battle/armyrecord.py:351",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/loop/effects_army.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1854"
+  ],
+  "target_fn_refs": {
+   "core": 11,
+   "harness": 3,
+   "test": 44
+  },
+  "const_names": [
+   "ARMY"
+  ],
+  "const_refs": {
+   "ARMY": {
+    "core": 5
+   }
+  },
+  "yaml_rows": [
+   "engine/season/rosters.yaml:214"
+  ],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.21",
+  "kind": 1,
+  "group": 5,
+  "name": "mass_battle.army_order",
+  "file": "references/module_contracts.yaml:144",
+  "target": "modules/mass_battle/armyrecord.py:461",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/wrappers/mass_battle.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1856"
+  ],
+  "target_fn_refs": {
+   "core": 6,
+   "test": 2,
+   "tools": 3
+  },
+  "const_names": [
+   "ARMY_ORDER"
+  ],
+  "const_refs": {
+   "ARMY_ORDER": {
+    "core": 3
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.22",
+  "kind": 1,
+  "group": 5,
+  "name": "mass_battle.army_options",
+  "file": "references/module_contracts.yaml:148",
+  "target": "modules/mass_battle/armyrecord.py:411",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/harness/military_menu.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1858"
+  ],
+  "target_fn_refs": {
+   "core": 12,
+   "harness": 4,
+   "test": 57
+  },
+  "const_names": [
+   "ARMY_OPTIONS"
+  ],
+  "const_refs": {
+   "ARMY_OPTIONS": {
+    "harness": 1,
+    "core": 2
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.23",
+  "kind": 1,
+  "group": 5,
+  "name": "mass_battle.army_preset",
+  "file": "references/module_contracts.yaml:152",
+  "target": "modules/mass_battle/troop_types/presets.py:53",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/harness/army_presets.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1860"
+  ],
+  "target_fn_refs": {
+   "core": 39,
+   "test": 20
+  },
+  "const_names": [
+   "ARMY_PRESET"
+  ],
+  "const_refs": {
+   "ARMY_PRESET": {
+    "harness": 1,
+    "core": 2
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.24",
+  "kind": 1,
+  "group": 5,
+  "name": "mass_battle.terrain_type_at",
+  "file": "references/module_contracts.yaml:156",
+  "target": "modules/mass_battle/terrain.py:109",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/queries/world_q.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/data/geography.py:83"
+  ],
+  "target_fn_refs": {
+   "core": 1
+  },
+  "const_names": [
+   "TERRAIN_TYPE_AT"
+  ],
+  "const_refs": {
+   "TERRAIN_TYPE_AT": {
+    "core": 5
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.25",
+  "kind": 1,
+  "group": 6,
+  "name": "settlements.fortification",
+  "file": "references/module_contracts.yaml:160",
+  "target": "modules/settlements/fortification.py:23",
+  "entry": "query",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/queries/world_q.py"
+  ],
+  "role_literal_sites": [
+   "engine/season/queries/world_q.py:1838"
+  ],
+  "target_fn_refs": {},
+  "const_names": [
+   "FORTIFICATION"
+  ],
+  "const_refs": {
+   "FORTIFICATION": {
+    "core": 3
+   }
+  },
+  "yaml_rows": [],
+  "json_module_entry_rows": 0,
+  "flags": []
+ },
+ {
+  "id": "K1.26",
+  "kind": 1,
+  "group": 3,
+  "name": "fieldwork.find",
+  "file": "references/module_contracts.yaml:165",
+  "target": "modules/fieldwork/find.py:28",
+  "entry": "step_call",
+  "verb": "",
+  "kind_v": "callable",
+  "needed_by_files": [
+   "engine/season/seam/contest.py",
+   "engine/season/seam/wrappers/fieldwork.py"
+  ],
+  "role_literal_sites": [],
+  "target_fn_refs": {
+   "harness": 1,
+   "core": 6,
+   "test": 6,
+   "tools": 3
+  },
+  "const_names": [],
+  "const_refs": {},
+  "yaml_rows": [
+   "engine/season/rosters.yaml:4401",
+   "engine/season/rosters.yaml:4405"
+  ],
+  "json_module_entry_rows": 2,
+  "flags": []
+ }
+]

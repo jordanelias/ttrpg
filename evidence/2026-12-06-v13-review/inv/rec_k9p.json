@@ -1,0 +1,1192 @@
+[
+ {
+  "id": "K9p.1",
+  "kind": 9,
+  "group": 8,
+  "name": "class dice_engine.Degree",
+  "loc": "engine/dice_engine/dice_engine.py:27",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 15,
+   "ext": {
+    "core": 70,
+    "harness": 7,
+    "test": 87
+   },
+   "engine_season_core_files": 8
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.2",
+  "kind": 9,
+  "group": 8,
+  "name": "class dice_engine.BandExtension",
+  "loc": "engine/dice_engine/dice_engine.py:90",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 12
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K9p.3",
+  "kind": 9,
+  "group": 8,
+  "name": "class dice_engine.RollResult",
+  "loc": "engine/dice_engine/dice_engine.py:136",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {},
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.4",
+  "kind": 9,
+  "group": 8,
+  "name": "fn dice_engine.roll_pool",
+  "loc": "engine/dice_engine/dice_engine.py:199",
+  "into": "args pool_size, tn, ob",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 14,
+    "test": 6
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.5",
+  "kind": 9,
+  "group": 8,
+  "name": "fn dice_engine.continuous_engine_sample",
+  "loc": "engine/dice_engine/dice_engine.py:211",
+  "into": "args pool, tn",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 1,
+    "test": 2
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.6",
+  "kind": 9,
+  "group": 8,
+  "name": "fn dice_engine.degree_from_net",
+  "loc": "engine/dice_engine/dice_engine.py:229",
+  "into": "args net, ob, extension",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "core": 34,
+    "test": 56
+   },
+   "engine_season_core_files": 6
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.7",
+  "kind": 9,
+  "group": 8,
+  "name": "fn dice_engine.degree_label",
+  "loc": "engine/dice_engine/dice_engine.py:314",
+  "into": "args net, ob",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 20,
+    "test": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.8",
+  "kind": 9,
+  "group": 8,
+  "name": "fn draw.H2",
+  "loc": "engine/dice_engine/draw.py:34",
+  "into": "args key_hex, n",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 275,
+    "core": 43
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.9",
+  "kind": 9,
+  "group": 8,
+  "name": "class draw.Draw",
+  "loc": "engine/dice_engine/draw.py:41",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "core": 25,
+    "test": 23
+   },
+   "engine_season_core_files": 5
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.10",
+  "kind": 9,
+  "group": 8,
+  "name": "fn draw.seeded",
+  "loc": "engine/dice_engine/draw.py:137",
+  "into": "args key_hex",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 5,
+    "core": 48,
+    "test": 272,
+    "tools": 2
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.11",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.ltr_sum",
+  "loc": "engine/dice_engine/fmath.py:29",
+  "into": "args xs",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 62,
+    "harness": 2,
+    "test": 8
+   },
+   "engine_season_core_files": 7
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.12",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.log",
+  "loc": "engine/dice_engine/fmath.py:37",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 164,
+    "harness": 128,
+    "test": 563,
+    "tools": 1
+   },
+   "engine_season_core_files": 10
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.13",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.exp",
+  "loc": "engine/dice_engine/fmath.py:42",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 16,
+    "harness": 3,
+    "test": 11
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.14",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.tanh",
+  "loc": "engine/dice_engine/fmath.py:47",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 18,
+    "test": 4
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.15",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.erf",
+  "loc": "engine/dice_engine/fmath.py:52",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 1,
+    "test": 3
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.16",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.sin",
+  "loc": "engine/dice_engine/fmath.py:57",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 1,
+    "core": 5
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.17",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.cos",
+  "loc": "engine/dice_engine/fmath.py:62",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 12,
+    "harness": 10,
+    "test": 14
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.18",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.atan2",
+  "loc": "engine/dice_engine/fmath.py:67",
+  "into": "args y, x",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 1,
+    "core": 5,
+    "test": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.19",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.hypot",
+  "loc": "engine/dice_engine/fmath.py:72",
+  "into": "args x, y",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "harness": 1,
+    "test": 4,
+    "core": 38
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.20",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.powf",
+  "loc": "engine/dice_engine/fmath.py:77",
+  "into": "args x, y",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 11,
+    "test": 2
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.21",
+  "kind": 9,
+  "group": 8,
+  "name": "fn fmath.sqrt",
+  "loc": "engine/dice_engine/fmath.py:83",
+  "into": "args x",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 38,
+    "harness": 10,
+    "test": 45,
+    "tools": 2
+   },
+   "engine_season_core_files": 2
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.22",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.sigma_n",
+  "loc": "engine/dice_engine/sigma_leverage.py:121",
+  "into": "args pool",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 13,
+    "core": 1,
+    "tools": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.23",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.sigma_N",
+  "loc": "engine/dice_engine/sigma_leverage.py:130",
+  "into": "args pool",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 2,
+    "test": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.24",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.saturate",
+  "loc": "engine/dice_engine/sigma_leverage.py:139",
+  "into": "args x, m",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 2
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.25",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.soft_cap",
+  "loc": "engine/dice_engine/sigma_leverage.py:146",
+  "into": "args net_sigma",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 17,
+    "tools": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.26",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.eff_sigma",
+  "loc": "engine/dice_engine/sigma_leverage.py:156",
+  "into": "args net_sigma",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 2,
+    "test": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.27",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.sigma_space_ob_shift",
+  "loc": "engine/dice_engine/sigma_leverage.py:165",
+  "into": "args net_sigma, pool",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 1,
+    "tools": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ]
+ },
+ {
+  "id": "K9p.28",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.eff_ob",
+  "loc": "engine/dice_engine/sigma_leverage.py:174",
+  "into": "args base_ob, pool, net_sigma",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 6,
+    "tools": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.29",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.effective_ob",
+  "loc": "engine/dice_engine/sigma_leverage.py:185",
+  "into": "args base_ob, net_dsigma, pool",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 21
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K9p.30",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.net_boost",
+  "loc": "engine/dice_engine/sigma_leverage.py:195",
+  "into": "args net_sigma, pool, tn, capped",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 41,
+    "core": 18,
+    "tools": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.31",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.opposed_ob",
+  "loc": "engine/dice_engine/sigma_leverage.py:211",
+  "into": "args score, rate",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 7,
+    "test": 41
+   },
+   "engine_season_core_files": 2
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.32",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.even_line",
+  "loc": "engine/dice_engine/sigma_leverage.py:220",
+  "into": "args pool_add",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 7,
+    "test": 22
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.33",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.pool_of",
+  "loc": "engine/dice_engine/sigma_leverage.py:226",
+  "into": "args score, addends, pool_add, pool_floor",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 27,
+    "test": 30
+   },
+   "engine_season_core_files": 5
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.34",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.governing_mean",
+  "loc": "engine/dice_engine/sigma_leverage.py:235",
+  "into": "args scores",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 2,
+    "test": 11
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.35",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.weighted_tenth",
+  "loc": "engine/dice_engine/sigma_leverage.py:259",
+  "into": "args scores, tenths",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 7,
+    "core": 2
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.36",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.level",
+  "loc": "engine/dice_engine/sigma_leverage.py:280",
+  "into": "args name",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 40,
+    "harness": 2,
+    "test": 60,
+    "tools": 8
+   },
+   "engine_season_core_files": 6
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.37",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.levels_to_net_sigma",
+  "loc": "engine/dice_engine/sigma_leverage.py:294",
+  "into": "args aggressor, defender",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 19,
+    "test": 15,
+    "tools": 1
+   },
+   "engine_season_core_files": 5
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.38",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.phi",
+  "loc": "engine/dice_engine/sigma_leverage.py:311",
+  "into": "args z",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "core": 6,
+    "test": 6
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.39",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.p_success",
+  "loc": "engine/dice_engine/sigma_leverage.py:319",
+  "into": "args base_ob, pool, net_sigma, tn, capped",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 13,
+    "tools": 1
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ]
+ },
+ {
+  "id": "K9p.40",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.band_odds",
+  "loc": "engine/dice_engine/sigma_leverage.py:364",
+  "into": "args pool, ob, boost",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "test": 36,
+    "core": 6
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.41",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.record_odds",
+  "loc": "engine/dice_engine/sigma_leverage.py:385",
+  "into": "args pool, ob, leverage",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 2,
+    "core": 2,
+    "test": 14
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.42",
+  "kind": 9,
+  "group": 8,
+  "name": "fn sigma_leverage.roll_net_continuous",
+  "loc": "engine/dice_engine/sigma_leverage.py:397",
+  "into": "args pool, tn",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 26,
+    "test": 25
+   },
+   "engine_season_core_files": 2
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.43",
+  "kind": 9,
+  "group": 8,
+  "name": "fn combat_kit.carry_demand_of",
+  "loc": "engine/substrate/combat_kit.py:65",
+  "into": "args masses, armour",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {},
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.44",
+  "kind": 9,
+  "group": 8,
+  "name": "fn combat_kit.carry_demand",
+  "loc": "engine/substrate/combat_kit.py:75",
+  "into": "args weapons, armour",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {},
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.45",
+  "kind": 9,
+  "group": 8,
+  "name": "fn combat_kit.shortfall",
+  "loc": "engine/substrate/combat_kit.py:82",
+  "into": "args weapons, armour, strength",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {
+    "test": 5
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.46",
+  "kind": 9,
+  "group": 8,
+  "name": "fn combat_kit.short_pair",
+  "loc": "engine/substrate/combat_kit.py:90",
+  "into": "args primary, secondary, armour, strength",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 3
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.47",
+  "kind": 9,
+  "group": 8,
+  "name": "fn composition.require",
+  "loc": "engine/substrate/composition.py:42",
+  "into": "args role",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 20,
+    "harness": 4,
+    "test": 28
+   },
+   "engine_season_core_files": 11
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.48",
+  "kind": 9,
+  "group": 8,
+  "name": "fn descriptors.attribute_key",
+  "loc": "engine/substrate/descriptors.py:53",
+  "into": "args name",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 7,
+    "test": 9
+   },
+   "engine_season_core_files": 3
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.49",
+  "kind": 9,
+  "group": 8,
+  "name": "fn descriptors.scale_of",
+  "loc": "engine/substrate/descriptors.py:67",
+  "into": "args key",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 3,
+    "test": 5
+   },
+   "engine_season_core_files": 2
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.50",
+  "kind": 9,
+  "group": 8,
+  "name": "fn descriptors.about_mid",
+  "loc": "engine/substrate/descriptors.py:79",
+  "into": "args value, floor, ceiling, gain",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 2,
+    "test": 4
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.51",
+  "kind": 9,
+  "group": 8,
+  "name": "class descriptors.CapabilityRow",
+  "loc": "engine/substrate/descriptors.py:92",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {},
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.52",
+  "kind": 9,
+  "group": 8,
+  "name": "fn descriptors.capability",
+  "loc": "engine/substrate/descriptors.py:121",
+  "into": "args name",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 33,
+    "harness": 5,
+    "test": 168
+   },
+   "engine_season_core_files": 11
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.53",
+  "kind": 9,
+  "group": 8,
+  "name": "fn descriptors.rank_in_scale",
+  "loc": "engine/substrate/descriptors.py:126",
+  "into": "args name, value",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 4
+   },
+   "engine_season_core_files": 2
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.54",
+  "kind": 9,
+  "group": 8,
+  "name": "class descriptors.TraitRow",
+  "loc": "engine/substrate/descriptors.py:140",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 3,
+   "ext": {},
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.55",
+  "kind": 9,
+  "group": 8,
+  "name": "fn descriptors.trait",
+  "loc": "engine/substrate/descriptors.py:155",
+  "into": "args id",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 17
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K9p.56",
+  "kind": 9,
+  "group": 8,
+  "name": "fn descriptors.block",
+  "loc": "engine/substrate/descriptors.py:169",
+  "into": "args name",
+  "out": "",
+  "readers": {
+   "in_file": 1,
+   "ext": {
+    "core": 51,
+    "harness": 30,
+    "test": 32,
+    "tools": 59
+   },
+   "engine_season_core_files": 3
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.57",
+  "kind": 9,
+  "group": 8,
+  "name": "fn descriptors.resolve_pursuit",
+  "loc": "engine/substrate/descriptors.py:245",
+  "into": "args name",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 3,
+    "test": 2
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.58",
+  "kind": 9,
+  "group": 8,
+  "name": "fn names.canonical_for",
+  "loc": "engine/substrate/names.py:69",
+  "into": "args name",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "harness": 1,
+    "test": 11
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ]
+ },
+ {
+  "id": "K9p.59",
+  "kind": 9,
+  "group": 8,
+  "name": "fn names.of_class",
+  "loc": "engine/substrate/names.py:99",
+  "into": "args token_class",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "core": 1
+   },
+   "engine_season_core_files": 1
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.60",
+  "kind": 9,
+  "group": 8,
+  "name": "class stubwire.StubResult",
+  "loc": "engine/substrate/stubwire.py:39",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 2,
+   "ext": {
+    "test": 2
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K9p.61",
+  "kind": 9,
+  "group": 8,
+  "name": "fn stubwire.stub_resolve",
+  "loc": "engine/substrate/stubwire.py:58",
+  "into": "args module, io_contract",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 4
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ]
+ },
+ {
+  "id": "K9p.62",
+  "kind": 9,
+  "group": 8,
+  "name": "fn stubwire.reset_invocations",
+  "loc": "engine/substrate/stubwire.py:74",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "in_file": 0,
+   "ext": {
+    "test": 2
+   },
+   "engine_season_core_files": 0
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ]
+ }
+]

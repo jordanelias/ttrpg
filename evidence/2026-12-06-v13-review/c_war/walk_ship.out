@@ -1,0 +1,61 @@
+STAGE 0 (shipped control): war_targets(king) () opinion_of(king,TF) 0.325 TF head p_npc_021 TF members ['p_npc_004', 'p_npc_013', 'p_npc_021', 'p_npc_034', 'p_npc_038', 'p_npc_039', 'p_npc_040']
+  plant motive only: heard faction props [] opinion_of -0.075 war_targets ()
+  plant knowledge only: heard faction props ['fac_church_of_solmund'] opinion_of 0.325 war_targets ()
+  plant both: heard faction props ['fac_church_of_solmund'] opinion_of -0.075 war_targets ('fac_church_of_solmund',)
+  grievance valence -3.0: opinion_of 0.205 war_targets ()
+  grievance valence -5.0: opinion_of 0.125 war_targets ()
+  grievance valence -8.0: opinion_of 0.005 war_targets ()
+  grievance valence -10.0: opinion_of -0.075 war_targets ('fac_church_of_solmund',)
+  grievance valence -15.0: opinion_of -0.275 war_targets ('fac_church_of_solmund',)
+  grievance valence -25.0: opinion_of -0.675 war_targets ('fac_church_of_solmund',)
+  PLANTED (grievance -10 on head + creed heard): opinion_of -0.075 war_targets ('fac_church_of_solmund',)
+STAGE 5 declare: ['war.declared'] at_war True
+  WAR props [('prop:cw_decl', 'fac_valorsmark', 'fac_church_of_solmund')]
+  N-control (unseated member p_npc_009 via off_king): ['declare.refused']
+STAGE 6 war_fields(king) ('set_s_036',)
+    set_s_036 holder fac_church_of_solmund defenders ['p_npc_004', 'p_npc_013', 'p_npc_034', 'p_npc_038', 'p_npc_039', 'p_npc_040']
+   valorsmark seated p_npc_008 seats ['off_parliamentary_clerk'] war_fields 0 origin set_s_018
+   valorsmark seated p_npc_009 seats ['off_lord_steward'] war_fields 0 origin set_s_001
+   valorsmark seated p_npc_020 seats ['off_king', 'off_duke_valorsmark'] war_fields 1 origin set_s_002
+   valorsmark seated p_npc_030 seats ['off_princess'] war_fields 0 origin set_s_001
+   valorsmark seated p_npc_031 seats ['off_heir'] war_fields 0 origin set_s_001
+   valorsmark seated p_npc_032 seats ['off_widow_regent'] war_fields 0 origin set_s_004
+   valorsmark seated p_npc_033 seats ['off_spymaster'] war_fields 0 origin set_s_014
+   valorsmark seated p_npc_035 seats ['off_guard_captain'] war_fields 0 origin set_s_014
+   valorsmark seated p_npc_036 seats ['off_royal_marshal'] war_fields 0 origin set_s_001
+   valorsmark seated p_npc_037 seats ['off_lord_treasurer'] war_fields 0 origin set_s_036
+  king's sworn men [('cohort_guard_off_king', 'b_s_002_cottage', None), ('p_npc_050', 'b_s_001_court', 'fac_hafenmark'), ('p_npc_052', 'b_s_003_inn', 'fac_varfell'), ('p_npc_070', 'b_s_003_cottage', 'fac_löwenritter')]
+  commits to the WAR prop ['p_npc_020']
+  side_in for every person: Counter({None: 68, 'fac_valorsmark': 11, 'fac_church_of_solmund': 7})
+  king's army at origin set_s_002 ['p_npc_020', 'cohort_guard_off_king'] weights [1, 4]
+  target set_s_036
+BEFORE {'persons': 86, 'body': {'p_npc_020': 1000, 'cohort_guard_off_king': 1000, 'p_npc_004': 1000, 'p_npc_013': 1000, 'p_npc_034': 1000, 'p_npc_038': 1000, 'p_npc_039': 1000, 'p_npc_040': 1000}, 'weight': {'p_npc_020': 1, 'cohort_guard_off_king': 4, 'p_npc_004': 1, 'p_npc_013': 1, 'p_npc_034': 1, 'p_npc_038': 1, 'p_npc_039': 1, 'p_npc_040': 1}, 'holder': 'fac_church_of_solmund', 'treas': {'duchy_valorsmark': 160, 'duchy_hafenmark': 560, 'duchy_varfell': 160, 'terr_T1': 80, 'terr_T9': 80}, 'target_stores': {'ore': 50, 'timber': 10, 'arms_spear': 2, 'harness_light': 2}, 'stance_vs_own': {'p_npc_004': 0.0, 'p_npc_013': 0.0, 'p_npc_034': 0.0, 'p_npc_038': 0.0, 'p_npc_039': 0.0, 'p_npc_040': 0.0}, 'stance_vs_tf': {'p_npc_020': 0.0, 'cohort_guard_off_king': 0.0}, 'op_def_own': {'p_npc_004': 0.75, 'p_npc_013': 0.184, 'p_npc_034': 0.746, 'p_npc_038': 0.683, 'p_npc_039': 0.265, 'p_npc_040': 0.873}, 'op_att_tf': {'p_npc_020': -0.075}, 'stance_def_king': {'p_npc_004': 0.0, 'p_npc_013': 0.0, 'p_npc_034': 0.0, 'p_npc_038': 0.0, 'p_npc_039': 0.0, 'p_npc_040': 0.0}, 'king_seats': ['terr_T1', 'terr_T2', 'terr_T3', 'terr_T5', 'terr_T6', 'terr_T14', 'off_king', 'off_duke_valorsmark', 'works_hearth_auerheim', 'prop:cw_decl']}
+STAGE 8-11 march 1: ['march.declared', 'field.lost'] troops fed (0, 6) n units [2, 6] Σweight [5, 6] outcome ('rout', None, 1000, 1000)
+AFTER 1 {'persons': 86, 'body': {'p_npc_020': 1000, 'cohort_guard_off_king': 1000, 'p_npc_004': 1000, 'p_npc_013': 1000, 'p_npc_034': 1000, 'p_npc_038': 1000, 'p_npc_039': 1000, 'p_npc_040': 1000}, 'weight': {'p_npc_020': 1, 'cohort_guard_off_king': 4, 'p_npc_004': 1, 'p_npc_013': 1, 'p_npc_034': 1, 'p_npc_038': 1, 'p_npc_039': 1, 'p_npc_040': 1}, 'holder': 'fac_church_of_solmund', 'treas': {'duchy_valorsmark': 160, 'duchy_hafenmark': 560, 'duchy_varfell': 160, 'terr_T1': 80, 'terr_T9': 20}, 'target_stores': {'ore': 50, 'timber': 10, 'arms_spear': 2, 'harness_light': 2}, 'stance_vs_own': {'p_npc_004': 0.0, 'p_npc_013': 0.0, 'p_npc_034': 0.0, 'p_npc_038': 0.0, 'p_npc_039': 0.0, 'p_npc_040': 0.0}, 'stance_vs_tf': {'p_npc_020': -1.0, 'cohort_guard_off_king': -1.0}, 'op_def_own': {'p_npc_004': 0.75, 'p_npc_013': 0.184, 'p_npc_034': 0.746, 'p_npc_038': 0.683, 'p_npc_039': 0.265, 'p_npc_040': 0.873}, 'op_att_tf': {'p_npc_020': -0.075}, 'stance_def_king': {'p_npc_004': 0.0, 'p_npc_013': 0.0, 'p_npc_034': 0.0, 'p_npc_038': 0.0, 'p_npc_039': 0.0, 'p_npc_040': 0.0}, 'king_seats': ['terr_T1', 'terr_T2', 'terr_T3', 'terr_T5', 'terr_T6', 'terr_T14', 'off_king', 'off_duke_valorsmark', 'works_hearth_auerheim', 'prop:cw_decl']}
+  march 2 (next tick): ['march.declared', 'field.lost'] troops fed (0, 2)
+AFTER 2 {'persons': 86, 'body': {'p_npc_020': 1000, 'cohort_guard_off_king': 1000, 'p_npc_004': 1000, 'p_npc_013': 1000, 'p_npc_034': 1000, 'p_npc_038': 1000, 'p_npc_039': 1000, 'p_npc_040': 1000}, 'weight': {'p_npc_020': 1, 'cohort_guard_off_king': 4, 'p_npc_004': 1, 'p_npc_013': 1, 'p_npc_034': 1, 'p_npc_038': 1, 'p_npc_039': 1, 'p_npc_040': 1}, 'holder': 'fac_church_of_solmund', 'treas': {'duchy_valorsmark': 160, 'duchy_hafenmark': 560, 'duchy_varfell': 160, 'terr_T1': 80}, 'target_stores': {'ore': 50, 'timber': 10, 'arms_spear': 2, 'harness_light': 2}, 'stance_vs_own': {'p_npc_004': 0.0, 'p_npc_013': 0.0, 'p_npc_034': 0.0, 'p_npc_038': 0.0, 'p_npc_039': 0.0, 'p_npc_040': 0.0}, 'stance_vs_tf': {'p_npc_020': -2.0, 'cohort_guard_off_king': -2.0}, 'op_def_own': {'p_npc_004': 0.75, 'p_npc_013': 0.184, 'p_npc_034': 0.746, 'p_npc_038': 0.683, 'p_npc_039': 0.265, 'p_npc_040': 0.873}, 'op_att_tf': {'p_npc_020': -0.075}, 'stance_def_king': {'p_npc_004': 0.0, 'p_npc_013': 0.0, 'p_npc_034': 0.0, 'p_npc_038': 0.0, 'p_npc_039': 0.0, 'p_npc_040': 0.0}, 'king_seats': ['terr_T1', 'terr_T2', 'terr_T3', 'terr_T5', 'terr_T6', 'terr_T14', 'off_king', 'off_duke_valorsmark', 'works_hearth_auerheim', 'prop:cw_decl']}
+  occupying_faction / occupies after field 1+2: n/a occupying_faction() missing 1 required positional argument: 'rid'
+STAGE 13 seize: ['seize.refused'] holder now fac_church_of_solmund
+  raze: ['raze.refused'] target exists True
+  surrender by TF seat-holder: [('p_npc_004', ['surrender.refused']), ('p_npc_013', ['surrender.unauthorized'])]
+  release of the king's war commit: ['tenure.closed', 'commitment.ended'] at_war False war_fields ()
+   grievance_creeds(doers=attackers) ('fac_valorsmark',) body.changed claims held 0
+   defender p_npc_004 seats ['off_senior_inquisitor'] stance->OWN 0.0 stance->KING 0.0 opinion_of(OWN) 0.75 heard [] war_targets () joinable-has-OWN False
+      +knowledge of fac_valorsmark: war_targets () joinable-keeps-OWN False
+   grievance_creeds(doers=attackers) () body.changed claims held 0
+   defender p_npc_013 seats ['off_cardinal_prudence'] stance->OWN 0.0 stance->KING 0.0 opinion_of(OWN) 0.184 heard [] war_targets () joinable-has-OWN False
+      +knowledge of fac_valorsmark: war_targets () joinable-keeps-OWN False
+   grievance_creeds(doers=attackers) () body.changed claims held 0
+   defender p_npc_034 seats ['off_archbishops_rep'] stance->OWN 0.0 stance->KING 0.0 opinion_of(OWN) 0.746 heard [] war_targets () joinable-has-OWN True
+      +knowledge of fac_valorsmark: war_targets () joinable-keeps-OWN True
+   grievance_creeds(doers=attackers) ('fac_valorsmark',) body.changed claims held 0
+   defender p_npc_038 seats ['off_cardinal_justice'] stance->OWN 0.0 stance->KING 0.0 opinion_of(OWN) 0.683 heard [] war_targets () joinable-has-OWN False
+      +knowledge of fac_valorsmark: war_targets () joinable-keeps-OWN False
+   grievance_creeds(doers=attackers) () body.changed claims held 0
+   defender p_npc_039 seats ['off_cardinal_temperance'] stance->OWN 0.0 stance->KING 0.0 opinion_of(OWN) 0.265 heard [] war_targets () joinable-has-OWN False
+      +knowledge of fac_valorsmark: war_targets () joinable-keeps-OWN False
+   grievance_creeds(doers=attackers) () body.changed claims held 0
+   defender p_npc_040 seats ['off_cardinal_fortitude'] stance->OWN 0.0 stance->KING 0.0 opinion_of(OWN) 0.873 heard [] war_targets () joinable-has-OWN True
+      +knowledge of fac_valorsmark: war_targets () joinable-keeps-OWN True
+events {'war.declared': 1, 'march.declared': 2, 'field.lost': 2, 'seize.refused': 1, 'raze.refused': 1, 'surrender.refused': 1, 'surrender.unauthorized': 1, 'tenure.closed': 1, 'commitment.ended': 1}
+hash 29f5dba0a8d94916ed78a14991d55dd9

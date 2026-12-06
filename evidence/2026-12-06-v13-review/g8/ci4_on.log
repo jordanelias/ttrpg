@@ -1,0 +1,22 @@
+{"season": 1, "tick": 0, "ci": 29, "turmoil": 0, "endings": [], "near": [], "acts": 653, "events": 816, "hash": "54647b37f3fd", "secs": 275.3}
+   kinds this season: {'scar.taken': 252, 'commitment.made': 5, 'commitment.ended': 2}
+church faction fac_church_of_solmund fac_church_of_solmund
+seasons [(1, 29, 0, [], [])]
+persons 86 church members (end) 7 faction sizes [(None, 43), ('fac_valorsmark', 11), ('fac_church_of_solmund', 7), ('fac_varfell', 5), ('fac_restoration_movement', 4), ('fac_guilds', 4), ('fac_löwenritter', 4), ('fac_hafenmark', 4), ('fac_altonia', 3), ('fac_schoenland', 1)]
+church: acts 27 per-person 3.86 top [('argue', 13), ('covenant', 8), ('create_record', 2), ('interview', 1), ('utter', 1), ('reconstruct', 1), ('conceal', 1)]
+   seize/establish/open_case {'seize': 0, 'establish': 0, 'open_case': 0}
+other: acts 430 per-person 5.44 top [('oblige', 166), ('conspire', 31), ('transfer', 30), ('argue', 28), ('create_record', 27), ('reconstruct', 23), ('utter', 19), ('exchange', 18), ('covenant', 10), ('petition', 8), ('forge', 7), ('conceal', 7)]
+   seize/establish/open_case {'seize': 0, 'establish': 0, 'open_case': 0}
+CI feeder hits {('proposition.uttered', 1, 'actor=church'): 1}
+Turmoil feeder hits {}
+kinds {'scar.taken': 252, 'scar.healed': 0, 'conviction.moved': 0, 'commitment.made': 5, 'commitment.ended': 2, 'matter.determined': 0, 'matter.undetermined': 0, 'rung.seized': 0, 'war.declared': 0, 'field.won': 0, 'person.died': 0, 'arrest.made': 0, 'pardon': 0, 'ban.ended': 0, 'succession.claimed': 0, 'tenure.opened': 0, 'tenure.closed': 3}
+ban tenures 0 live 0
+docket arrangements {}
+King seat off_king holder p_npc_020 faction fac_valorsmark
+settled territories 15 holder factions [('fac_valorsmark', 6), ('fac_hafenmark', 4), ('fac_varfell', 4), ('fac_church_of_solmund', 1)]
+persons holding any affiliation (end) 46 of 86 ; conviction changed since build 0 []
+distinct conviction vectors (build/end) 24 24
+persons with scars 82 distinct scar dicts 36 most common share 10
+persons with a HELD affiliation at scar>=3 (crisis-ready, unresolved) 0
+scar counts on affiliations (sum by aff) {'altonian_civics': 11, 'einhir_restoration': 11, 'solmund_orthodoxy': 12, 'thread_truth': 1}
+done 279.0

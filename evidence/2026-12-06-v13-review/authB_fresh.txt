@@ -1,0 +1,18 @@
+Loading canonical_sources.yaml...
+
+=== FRESHNESS GATE (all systems) ===
+
+  [FRESH]   systems/settlements/valoria_geography_v30.yaml @ 7c63daf5d1f21c5a
+  [FRESH]   systems/settlements/valoria_map_v30.svg @ 570bde5ccfb7cd0c
+  [FRESH]   references/throughlines_meta.md @ 2bbbfee808feaa37
+  [FRESH]   references/throughlines_meta_infill.md @ 663e6905da0ee3cc
+  [FRESH]   canon/philosophy/06_operations.md @ ecee0261e09c00e7
+  [FRESH]   canon/philosophy/04_being_persistence.md @ 66e6845b0b4c8c0a
+  [FRESH]   references/module_contracts.yaml @ a6ddd64f0428c30d
+
+============================================================
+  FRESH:  7
+  STALE:  0
+  NO-SHA: 0
+
+[GATE PASSED] All canonical sources are current.

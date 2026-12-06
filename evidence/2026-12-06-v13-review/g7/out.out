@@ -1,0 +1,56 @@
+== WON (prov off, 6v2): events ['march.declared', 'field.won', 'army.arrived']
+   persons changed 9: p_npc_004 (1000, 2, 2, 77)->(994, 2, 4, 77); p_npc_038 (1000, 2, 2, 81)->(1000, 2, 4, 81); p_npc_013 (1000, 2, 2, 79)->(1000, 2, 4, 79); p_npc_034 (1000, 2, 2, 79)->(1000, 2, 4, 79); p_npc_031 (1000, 6, 2, 81)->(978, 6, 2, 81); p_npc_030 (1000, 6, 2, 88)->(996, 6, 2, 88); p_npc_036 (1000, 6, 2, 85)->(994, 6, 2, 85); p_npc_039 (1000, 2, 2, 79)->(1000, 2, 4, 79); p_npc_040 (1000, 2, 2, 81)->(998, 2, 4, 81)
+   persons removed []
+   tenures +5 [('contain', 'p_npc_009', 'set_s_036'), ('contain', 'p_npc_030', 'set_s_036'), ('contain', 'p_npc_031', 'set_s_036'), ('contain', 'p_npc_036', 'set_s_036'), ('contain', 'p_npc_083', 'set_s_036')] | -5 [('contain', 'p_npc_009', 'b_s_001_court'), ('contain', 'p_npc_030', 'b_s_001_court'), ('contain', 'p_npc_031', 'b_s_001_court'), ('contain', 'p_npc_036', 'b_s_001_court'), ('contain', 'p_npc_083', 'b_s_001_court')]
+   stores changed {}
+   sites changed {}
+   target holder faction fac_church_of_solmund -> fac_church_of_solmund; occupies {'fac_valorsmark': False, 'fac_church_of_solmund': False} -> {'fac_valorsmark': False, 'fac_church_of_solmund': False}; records 2->2
+== LOST (prov off, 2v6): events ['march.declared', 'field.lost']
+   persons changed 7: p_npc_083 (1000, 2, 2, 83)->(1000, 2, 4, 83); p_npc_038 (1000, 6, 2, 81)->(998, 6, 2, 81); p_npc_034 (1000, 6, 2, 79)->(994, 6, 2, 79); p_npc_031 (1000, 2, 2, 81)->(1000, 2, 4, 81); p_npc_030 (1000, 2, 2, 88)->(1000, 2, 4, 88); p_npc_009 (1000, 2, 2, 85)->(993, 2, 4, 85); p_npc_036 (1000, 2, 2, 85)->(1000, 2, 4, 85)
+   persons removed []
+   tenures +0 [] | -0 []
+   stores changed {}
+   sites changed {}
+   target holder faction fac_church_of_solmund -> fac_church_of_solmund; occupies {'fac_valorsmark': False, 'fac_church_of_solmund': False} -> {'fac_valorsmark': False, 'fac_church_of_solmund': False}; records 2->2
+shipped march_postures: ('storm',)
+   besiege on shipped roster raised: Unspecified [UNSPECIFIED] march posture 'besiege' is not in the roster  @CP-T04-06  needs: one of ['storm']
+fortification_of before 1.0
+== PROXY besiege #1: events ['march.declared', 'siege.pressed']
+   persons changed 0: 
+   persons removed []
+   tenures +0 [] | -0 []
+   stores changed {}
+   sites changed {'s_s_036_garrison': (1000, 0)}
+   target holder faction fac_church_of_solmund -> fac_church_of_solmund; occupies {'fac_valorsmark': False, 'fac_church_of_solmund': False} -> {'fac_valorsmark': False, 'fac_church_of_solmund': False}; records 2->2
+   fortification_of now 0.0 | target settlement stores {'ore': 50, 'timber': 10, 'arms_spear': 2, 'harness_light': 2}
+== PROXY besiege #2: events ['march.declared', 'march.refused']
+   persons changed 0: 
+   persons removed []
+   tenures +0 [] | -0 []
+   stores changed {}
+   sites changed {}
+   target holder faction fac_church_of_solmund -> fac_church_of_solmund; occupies {'fac_valorsmark': False, 'fac_church_of_solmund': False} -> {'fac_valorsmark': False, 'fac_church_of_solmund': False}; records 2->2
+   fortification_of now 0.0 | target settlement stores {'ore': 50, 'timber': 10, 'arms_spear': 2, 'harness_light': 2}
+== PROXY besiege #3: events ['march.declared', 'march.refused']
+   persons changed 0: 
+   persons removed []
+   tenures +0 [] | -0 []
+   stores changed {}
+   sites changed {}
+   target holder faction fac_church_of_solmund -> fac_church_of_solmund; occupies {'fac_valorsmark': False, 'fac_church_of_solmund': False} -> {'fac_valorsmark': False, 'fac_church_of_solmund': False}; records 2->2
+   fortification_of now 0.0 | target settlement stores {'ore': 50, 'timber': 10, 'arms_spear': 2, 'harness_light': 2}
+== PROXY besiege #4: events ['march.declared', 'march.refused']
+   persons changed 0: 
+   persons removed []
+   tenures +0 [] | -0 []
+   stores changed {}
+   sites changed {}
+   target holder faction fac_church_of_solmund -> fac_church_of_solmund; occupies {'fac_valorsmark': False, 'fac_church_of_solmund': False} -> {'fac_valorsmark': False, 'fac_church_of_solmund': False}; records 2->2
+   fortification_of now 0.0 | target settlement stores {'ore': 50, 'timber': 10, 'arms_spear': 2, 'harness_light': 2}
+== PROXY storm after siege: events ['march.declared', 'field.lost']
+   persons changed 11: p_npc_004 (1000, 2, 2, 77)->(997, 2, 2, 77); p_npc_083 (1000, 2, 2, 83)->(991, 2, 4, 83); p_npc_038 (1000, 2, 2, 81)->(992, 2, 2, 81); p_npc_013 (1000, 2, 2, 79)->(999, 2, 2, 79); p_npc_034 (1000, 2, 2, 79)->(999, 2, 2, 79); p_npc_031 (1000, 2, 2, 81)->(999, 2, 4, 81); p_npc_030 (1000, 2, 2, 88)->(972, 2, 4, 88); p_npc_009 (1000, 2, 2, 85)->(991, 2, 4, 85); p_npc_036 (1000, 2, 2, 85)->(1000, 2, 4, 85); p_npc_039 (1000, 2, 2, 79)->(982, 2, 2, 79); p_npc_040 (1000, 2, 2, 81)->(998, 2, 2, 81)
+   persons removed []
+   tenures +0 [] | -0 []
+   stores changed {}
+   sites changed {}
+   target holder faction fac_church_of_solmund -> fac_church_of_solmund; occupies {'fac_valorsmark': False, 'fac_church_of_solmund': False} -> {'fac_valorsmark': False, 'fac_church_of_solmund': False}; records 2->2

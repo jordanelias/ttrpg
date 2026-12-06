@@ -1,0 +1,8 @@
+### B11F1.01 — the Church's buildings: three kinds, an owner table, one owner of ownership, a `site:` key · CR-106 (a)–(d) · BUILD · HASH EQUAL
+### B11F1.02 — the Church's buildings placed in every settlement's venues · CR-106 CONTENT · CONTENT · HASH MOVER(behaviour)
+### B11F1.03 — several cohorts a settlement: `label`, `heritage`, `conviction`, and the summed ceiling · CR-107 (the loader) · BUILD · HASH EQUAL
+### B11F1.04 — the cohort rows · CR-107 CONTENT · CONTENT · HASH MOVER(behaviour)
+### B11F1.05 — the Schoenland heritage engages Altonia · CR-107 (v11 part 16 head item 4) · BUILD · HASH MOVER(behaviour)
+### B11F1.06 — territory caps on developments and their sizes: the design · part 16 §3.4 · DESIGN-FIRST · HASH EQUAL
+### B11F1.07 — a cohort's faction commitment · CR-107b · HELD
+### B11F1.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)

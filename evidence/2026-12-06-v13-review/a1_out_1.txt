@@ -1,0 +1,9 @@
+seed 1 seasons 4 events 50288 acts 1945
+RESOLVED VERBS {'oblige': 473, 'conspire': 208, 'covenant': 176, 'petition': 167, 'reconstruct': 131, 'create_record': 129, 'argue': 96, 'utter': 95, 'transfer': 77, 'exchange': 62, 'survey': 45, 'research': 38, 'forge': 35, 'lie': 35, 'commit': 31, 'conceal': 23, 'interview': 16, 'open_case': 16, 'tell': 14, 'tend': 12, 'challenge': 11, 'issue': 10, 'train': 9, 'carry': 6, 'release': 5, 'give': 5, 'examine': 4, 'raze': 4, 'move': 4, 'seize': 2, 'surveil': 2, 'pardon': 2, 'migrate': 1, 'comply': 1}
+GOV KINDS {'argument.refused': 402, 'carry.refused': 7, 'case.refused': 15, 'claim.deposited': 45037, 'commitment.refused': 15, 'compliance.given': 1, 'covenant.offered': 176, 'determine.refused': 2, 'dispensation.ignored': 8, 'dispensation.issued': 2, 'duty.already': 68, 'duty.own_seat': 6, 'duty.taken': 399, 'exchange.refused': 62, 'faction.surveyed': 23, 'forge.refused': 9, 'found.refused': 1, 'give.refused': 5, 'inquiry.refused': 23, 'issue.refused': 16, 'migrate.refused': 4, 'pardon.refused': 2, 'petition.filed': 167, 'plot.refused': 210, 'pursuit.moved': 26, 'raze.refused': 3, 'survey.refused': 9, 'tell.refused': 135, 'tend.refused': 364, 'tenure.closed': 5, 'train.refused': 65, 'transfer.refused': 68}
+ALL KIND COUNT 70
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/820534643000/scratchpad/a1_run.py", line 21, in <module>
+    pickle.dump((w,d),open(f'{sys.argv[3]}','wb')) if len(sys.argv)>3 else None
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: Can't get local object 'World.__init__.<locals>.<lambda>'

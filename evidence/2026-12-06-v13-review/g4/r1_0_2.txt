@@ -1,0 +1,12 @@
+built 4.2 s
+season 0 done 51.3 s
+season 1 done 190.7 s
+ATTEMPTED per verb {'transfer': 53, 'tend': 6, 'exchange': 33}
+exchange {'OTHER:': 19, 'ADMISSION:exchange.refused [from=rung kind=grain stock=0 rk=salt to_stock=0]': 8, 'ADMISSION:exchange.refused [from=rung kind=grain stock=40 rk=salt to_stock=0]': 4, 'ADMISSION:exchange.refused [from=rung kind=grain stock=70 rk=salt to_stock=0]': 1, 'ADMISSION:exchange.refused [from=rung kind=grain stock=32 rk=salt to_stock=0]': 1}
+exchange#shape {'from=rung:settlement to=rung:settlement self=True via=N': 21, 'from=rung:settlement to=rung:person self=False via=N': 6, 'from=rung:hearth to=rung:person self=False via=N': 5, 'from=rung:hearth to=rung:hearth self=True via=N': 1}
+tend {'OTHER:': 6}
+tend#shape {'self=True subj_is_person=True same_place_at_end=True actor_cohort=True': 3, 'self=False subj_is_person=True same_place_at_end=True actor_cohort=False': 2, 'self=True subj_is_person=True same_place_at_end=True actor_cohort=False': 1}
+transfer {'OTHER:': 45, 'ADMISSION:transfer.refused [from=rung kind=grain stock=0 rk=None to_stock=0]': 5, 'ADMISSION:transfer.refused [from=rung kind=grain stock=0 rk=None to_stock=NOT-RUNG]': 2, 'EFFECT-DECLINE:to-not-rung': 1}
+transfer#shape {'from=rung:settlement to=rung:settlement self=True via=N': 40, 'from=rung:settlement to=rung:person self=False via=N': 5, 'from=rung:territory to=rung:person self=False via=Y': 2, 'from=rung:hearth to=rung:person self=False via=N': 2, 'from=rung:hearth to=prop self=False via=N': 2, 'from=rung:settlement to=rung:person self=False via=Y': 1, 'from=rung:territory to=prop self=False via=Y': 1}
+tend distinct (actor,subject) pairs 5 max repeats 2 pairs repeated>=2: 1
+hash fab1b4f303925354 events 23444 acts 972 wall 192.3

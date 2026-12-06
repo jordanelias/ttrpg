@@ -1,0 +1,9205 @@
+[
+ {
+  "id": "K5.1",
+  "kind": 5,
+  "group": 1,
+  "name": "class cache.TenureIndex",
+  "loc": "engine/season/queries/cache.py:75",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.2",
+  "kind": 5,
+  "group": 1,
+  "name": "q cache.tenure_index",
+  "loc": "engine/season/queries/cache.py:82",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.3",
+  "kind": 5,
+  "group": 9,
+  "name": "q cache.presence_index",
+  "loc": "engine/season/queries/cache.py:103",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.4",
+  "kind": 5,
+  "group": 3,
+  "name": "q cache.deposit_index",
+  "loc": "engine/season/queries/cache.py:116",
+  "into": "args w",
+  "out": "event kinds named: claim.deposited",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.5",
+  "kind": 5,
+  "group": 6,
+  "name": "q cache.home_index",
+  "loc": "engine/season/queries/cache.py:135",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.6",
+  "kind": 5,
+  "group": 2,
+  "name": "q cache.notice_pools",
+  "loc": "engine/season/queries/cache.py:153",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.7",
+  "kind": 5,
+  "group": 2,
+  "name": "q cache.notice_edges",
+  "loc": "engine/season/queries/cache.py:174",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.8",
+  "kind": 5,
+  "group": 7,
+  "name": "class clock.ClockEvent",
+  "loc": "engine/season/queries/clock.py:24",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.9",
+  "kind": 5,
+  "group": 7,
+  "name": "q clock.clock_fold",
+  "loc": "engine/season/queries/clock.py:41",
+  "into": "args events, row",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.10",
+  "kind": 5,
+  "group": 7,
+  "name": "class clock.SittingEvent",
+  "loc": "engine/season/queries/clock.py:58",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.11",
+  "kind": 5,
+  "group": 7,
+  "name": "q clock.sittings_failed_of",
+  "loc": "engine/season/queries/clock.py:70",
+  "into": "args events, arrangement, window",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.12",
+  "kind": 5,
+  "group": 1,
+  "name": "class faction_q.Faction",
+  "loc": "engine/season/queries/faction_q.py:71",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.13",
+  "kind": 5,
+  "group": 1,
+  "name": "q faction_q.resolve",
+  "loc": "engine/season/queries/faction_q.py:84",
+  "into": "args w, prop",
+  "out": "",
+  "readers": {
+   "core_files_outside": 15,
+   "core_refs_ext": 27,
+   "in_file_refs": 1,
+   "harness+tools_files": 16,
+   "test_refs": 282
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.14",
+  "kind": 5,
+  "group": 1,
+  "name": "class faction_q.FactionStanding",
+  "loc": "engine/season/queries/faction_q.py:102",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.15",
+  "kind": 5,
+  "group": 1,
+  "name": "q faction_q.standing",
+  "loc": "engine/season/queries/faction_q.py:122",
+  "into": "args w, prop, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 6,
+   "core_refs_ext": 16,
+   "in_file_refs": 0,
+   "harness+tools_files": 2,
+   "test_refs": 28
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.16",
+  "kind": 5,
+  "group": 1,
+  "name": "q faction_q.holdings",
+  "loc": "engine/season/queries/faction_q.py:146",
+  "into": "args w, prop",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 4,
+   "harness+tools_files": 1,
+   "test_refs": 16
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.17",
+  "kind": 5,
+  "group": 1,
+  "name": "q faction_q.purview",
+  "loc": "engine/season/queries/faction_q.py:153",
+  "into": "args w, seat",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.18",
+  "kind": 5,
+  "group": 1,
+  "name": "q faction_q.subordinates",
+  "loc": "engine/season/queries/faction_q.py:178",
+  "into": "args w, seat",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.19",
+  "kind": 5,
+  "group": 1,
+  "name": "q faction_q.civil_war",
+  "loc": "engine/season/queries/faction_q.py:189",
+  "into": "args w, a, b",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.20",
+  "kind": 5,
+  "group": 1,
+  "name": "q faction_q.weight",
+  "loc": "engine/season/queries/faction_q.py:237",
+  "into": "args w, prop",
+  "out": "",
+  "readers": {
+   "core_files_outside": 26,
+   "core_refs_ext": 145,
+   "in_file_refs": 1,
+   "harness+tools_files": 9,
+   "test_refs": 146
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.21",
+  "kind": 5,
+  "group": 9,
+  "name": "q inputs.other_side",
+  "loc": "engine/season/queries/inputs.py:59",
+  "into": "args side",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 16,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.22",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.SocialContestInput",
+  "loc": "engine/season/queries/inputs.py:67",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 20,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 34
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.23",
+  "kind": 5,
+  "group": 8,
+  "name": "class inputs.Margin",
+  "loc": "engine/season/queries/inputs.py:148",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 12,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 21
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.24",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Item",
+  "loc": "engine/season/queries/inputs.py:169",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 8,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 14
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.25",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Offer",
+  "loc": "engine/season/queries/inputs.py:210",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.26",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Present",
+  "loc": "engine/season/queries/inputs.py:231",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.27",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Rite",
+  "loc": "engine/season/queries/inputs.py:280",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 4,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.28",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Cond",
+  "loc": "engine/season/queries/inputs.py:325",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 26
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.29",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Point",
+  "loc": "engine/season/queries/inputs.py:336",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 20,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.30",
+  "kind": 5,
+  "group": 7,
+  "name": "class inputs.Sitting",
+  "loc": "engine/season/queries/inputs.py:349",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 8,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.31",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Option",
+  "loc": "engine/season/queries/inputs.py:377",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 9
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.32",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Choice",
+  "loc": "engine/season/queries/inputs.py:389",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 53
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.33",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Beat",
+  "loc": "engine/season/queries/inputs.py:398",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 6,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.34",
+  "kind": 5,
+  "group": 9,
+  "name": "q inputs.is_adjourned",
+  "loc": "engine/season/queries/inputs.py:481",
+  "into": "args st",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.35",
+  "kind": 5,
+  "group": 9,
+  "name": "q inputs.is_filed",
+  "loc": "engine/season/queries/inputs.py:486",
+  "into": "args st",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.36",
+  "kind": 5,
+  "group": 9,
+  "name": "q inputs.is_first",
+  "loc": "engine/season/queries/inputs.py:491",
+  "into": "args st",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.37",
+  "kind": 5,
+  "group": 9,
+  "name": "q inputs.is_answered",
+  "loc": "engine/season/queries/inputs.py:496",
+  "into": "args st",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.38",
+  "kind": 5,
+  "group": 9,
+  "name": "q inputs.exchanges",
+  "loc": "engine/season/queries/inputs.py:501",
+  "into": "args beats",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 7,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.39",
+  "kind": 5,
+  "group": 1,
+  "name": "q inputs.written",
+  "loc": "engine/season/queries/inputs.py:509",
+  "into": "args cls",
+  "out": "",
+  "readers": {
+   "core_files_outside": 5,
+   "core_refs_ext": 25,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 22
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.40",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.View",
+  "loc": "engine/season/queries/inputs.py:516",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 6,
+   "core_refs_ext": 24,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 119
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.41",
+  "kind": 5,
+  "group": 1,
+  "name": "class inputs.JudgeView",
+  "loc": "engine/season/queries/inputs.py:556",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.42",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Input",
+  "loc": "engine/season/queries/inputs.py:568",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 9,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.43",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Outcome",
+  "loc": "engine/season/queries/inputs.py:626",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 13,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.44",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Card",
+  "loc": "engine/season/queries/inputs.py:646",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 6,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.45",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.PersonalCombatInput",
+  "loc": "engine/season/queries/inputs.py:691",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 11,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 36
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.46",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.DuelState",
+  "loc": "engine/season/queries/inputs.py:790",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 6,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 22
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.47",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.DuelRoundInput",
+  "loc": "engine/season/queries/inputs.py:809",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 13
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.48",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.DuelRoundOutcome",
+  "loc": "engine/season/queries/inputs.py:829",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.49",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.MortalResult",
+  "loc": "engine/season/queries/inputs.py:852",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 6,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.50",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.PartyWounds",
+  "loc": "engine/season/queries/inputs.py:865",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.51",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Surrender",
+  "loc": "engine/season/queries/inputs.py:877",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.52",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.DecisiveBeat",
+  "loc": "engine/season/queries/inputs.py:886",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.53",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.SceneShape",
+  "loc": "engine/season/queries/inputs.py:901",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.54",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.CombatOutcome",
+  "loc": "engine/season/queries/inputs.py:920",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.55",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.CombatRoundView",
+  "loc": "engine/season/queries/inputs.py:951",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.56",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.PlayHost",
+  "loc": "engine/season/queries/inputs.py:972",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 2,
+   "test_refs": 19
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.57",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.FieldOrder",
+  "loc": "engine/season/queries/inputs.py:999",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.58",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.CommandRecord",
+  "loc": "engine/season/queries/inputs.py:1009",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 12
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.59",
+  "kind": 5,
+  "group": 5,
+  "name": "class inputs.MassBattleInput",
+  "loc": "engine/season/queries/inputs.py:1029",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 33
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.60",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.PartOutcome",
+  "loc": "engine/season/queries/inputs.py:1124",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 12
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.61",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.SideOutcome",
+  "loc": "engine/season/queries/inputs.py:1144",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 10
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.62",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.FieldOutcome",
+  "loc": "engine/season/queries/inputs.py:1156",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 31
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.63",
+  "kind": 5,
+  "group": 3,
+  "name": "class inputs.TrailItem",
+  "loc": "engine/season/queries/inputs.py:1179",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.64",
+  "kind": 5,
+  "group": 3,
+  "name": "class inputs.FieldworkInput",
+  "loc": "engine/season/queries/inputs.py:1189",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.65",
+  "kind": 5,
+  "group": 3,
+  "name": "class inputs.Findings",
+  "loc": "engine/season/queries/inputs.py:1205",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 6,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.66",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.RoadInput",
+  "loc": "engine/season/queries/inputs.py:1215",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.67",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.RoadOutcome",
+  "loc": "engine/season/queries/inputs.py:1225",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.68",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Eater",
+  "loc": "engine/season/queries/inputs.py:1240",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.69",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.LarderInput",
+  "loc": "engine/season/queries/inputs.py:1250",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.70",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.DrawRow",
+  "loc": "engine/season/queries/inputs.py:1275",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.71",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.DrawRecord",
+  "loc": "engine/season/queries/inputs.py:1285",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 8,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.72",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.Under",
+  "loc": "engine/season/queries/inputs.py:1291",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 8,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.73",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.SubsistInput",
+  "loc": "engine/season/queries/inputs.py:1304",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.74",
+  "kind": 5,
+  "group": 4,
+  "name": "class inputs.BodyFall",
+  "loc": "engine/season/queries/inputs.py:1337",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.75",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.SubsistOutcome",
+  "loc": "engine/season/queries/inputs.py:1345",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.76",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.ProduceInput",
+  "loc": "engine/season/queries/inputs.py:1370",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.77",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.ProduceRow",
+  "loc": "engine/season/queries/inputs.py:1396",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.78",
+  "kind": 5,
+  "group": 9,
+  "name": "class inputs.ProduceOutcome",
+  "loc": "engine/season/queries/inputs.py:1406",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.79",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.HousingInput",
+  "loc": "engine/season/queries/inputs.py:1423",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.80",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.Housing",
+  "loc": "engine/season/queries/inputs.py:1438",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.81",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.FabricInput",
+  "loc": "engine/season/queries/inputs.py:1446",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.82",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.Fabric",
+  "loc": "engine/season/queries/inputs.py:1463",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.83",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.FortInput",
+  "loc": "engine/season/queries/inputs.py:1471",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.84",
+  "kind": 5,
+  "group": 5,
+  "name": "class inputs.ArmyCommand",
+  "loc": "engine/season/queries/inputs.py:1481",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 6,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.85",
+  "kind": 5,
+  "group": 5,
+  "name": "class inputs.ArmyMuster",
+  "loc": "engine/season/queries/inputs.py:1494",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.86",
+  "kind": 5,
+  "group": 5,
+  "name": "class inputs.ArmyOptionsQuery",
+  "loc": "engine/season/queries/inputs.py:1506",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.87",
+  "kind": 5,
+  "group": 5,
+  "name": "class inputs.ArmyPresetQuery",
+  "loc": "engine/season/queries/inputs.py:1521",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.88",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.ProvisionInput",
+  "loc": "engine/season/queries/inputs.py:1536",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.89",
+  "kind": 5,
+  "group": 6,
+  "name": "class inputs.Provision",
+  "loc": "engine/season/queries/inputs.py:1552",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.90",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.entrenchment",
+  "loc": "engine/season/queries/person_q.py:84",
+  "into": "args p, seasons_held, scale, span",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.91",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.stance_toward",
+  "loc": "engine/season/queries/person_q.py:89",
+  "into": "args p, referent",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 8,
+   "in_file_refs": 6,
+   "harness+tools_files": 1,
+   "test_refs": 20
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.92",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.held_against",
+  "loc": "engine/season/queries/person_q.py:101",
+  "into": "args p, referent",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.93",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.deeds_judged",
+  "loc": "engine/season/queries/person_q.py:113",
+  "into": "args p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 18
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.94",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.deeds_judged_steps",
+  "loc": "engine/season/queries/person_q.py:183",
+  "into": "args p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.95",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.holds_dispute",
+  "loc": "engine/season/queries/person_q.py:190",
+  "into": "args p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.96",
+  "kind": 5,
+  "group": 9,
+  "name": "class person_q.GrievanceParts",
+  "loc": "engine/season/queries/person_q.py:236",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.97",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.grievance_against",
+  "loc": "engine/season/queries/person_q.py:244",
+  "into": "args p, q, fx; fx: deed_counterparty, scar_weight_shift, sworn_bond",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 13
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.98",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.seat_rank",
+  "loc": "engine/season/queries/person_q.py:289",
+  "into": "args seat",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.99",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.office_factions",
+  "loc": "engine/season/queries/person_q.py:310",
+  "into": "args p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.100",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.own_station",
+  "loc": "engine/season/queries/person_q.py:316",
+  "into": "args p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.101",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.named_station",
+  "loc": "engine/season/queries/person_q.py:322",
+  "into": "args ledger, x",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.102",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.officers_named",
+  "loc": "engine/season/queries/person_q.py:328",
+  "into": "args p, factions",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.103",
+  "kind": 5,
+  "group": 8,
+  "name": "q person_q.attributed_deeds",
+  "loc": "engine/season/queries/person_q.py:342",
+  "into": "args ledger, referent",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 6,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.104",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.deed_term",
+  "loc": "engine/season/queries/person_q.py:362",
+  "into": "args p, axis_w, c, sworn_bond, counterparty_arm, seen_of",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.105",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.deed_steps",
+  "loc": "engine/season/queries/person_q.py:380",
+  "into": "args p, axis_w, c, sworn_bond, counterparty_arm, seen_of",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.106",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.suffered_deeds",
+  "loc": "engine/season/queries/person_q.py:401",
+  "into": "args ledger, patient",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.107",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.attackers_of",
+  "loc": "engine/season/queries/person_q.py:415",
+  "into": "args ledger, patient, kinds, window, strata",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.108",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.deed_doer",
+  "loc": "engine/season/queries/person_q.py:488",
+  "into": "args c, seen",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 7,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.109",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.paired_sighting",
+  "loc": "engine/season/queries/person_q.py:548",
+  "into": "args c, seen",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.110",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.deed_counterparty",
+  "loc": "engine/season/queries/person_q.py:561",
+  "into": "args c, seen",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.111",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.deed_doers",
+  "loc": "engine/season/queries/person_q.py:603",
+  "into": "args ledger, spec, holder, against",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.112",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.conclusion_cites",
+  "loc": "engine/season/queries/person_q.py:689",
+  "into": "args ledger, holder, kinds",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.113",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.cited_support",
+  "loc": "engine/season/queries/person_q.py:701",
+  "into": "args ledger, cites, weigh",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.114",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.concluded_cells",
+  "loc": "engine/season/queries/person_q.py:715",
+  "into": "args ledger, holder, kinds",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.115",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.paired_deed_term",
+  "loc": "engine/season/queries/person_q.py:723",
+  "into": "args p, axis_w, c, seen_of",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.116",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.sworn_to_holder",
+  "loc": "engine/season/queries/person_q.py:749",
+  "into": "args p, patient",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.117",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.is_deed",
+  "loc": "engine/season/queries/person_q.py:785",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 13,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.118",
+  "kind": 5,
+  "group": 6,
+  "name": "q person_q.proof_weight",
+  "loc": "engine/season/queries/person_q.py:796",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.119",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.proof_kind",
+  "loc": "engine/season/queries/person_q.py:806",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 4,
+   "harness+tools_files": 0,
+   "test_refs": 24
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.120",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.impeaches",
+  "loc": "engine/season/queries/person_q.py:824",
+  "into": "args c, record_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.121",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.cited_said",
+  "loc": "engine/season/queries/person_q.py:831",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.122",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.claim_origin",
+  "loc": "engine/season/queries/person_q.py:837",
+  "into": "args chain, holder",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.123",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.held_cites",
+  "loc": "engine/season/queries/person_q.py:843",
+  "into": "args ledger, subject",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.124",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.deed_valence",
+  "loc": "engine/season/queries/person_q.py:854",
+  "into": "args axis_w, c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 13
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.125",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.valenced_deed",
+  "loc": "engine/season/queries/person_q.py:865",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.126",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.deed_align",
+  "loc": "engine/season/queries/person_q.py:870",
+  "into": "args c, axis",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.127",
+  "kind": 5,
+  "group": 2,
+  "name": "class person_q.RegardParts",
+  "loc": "engine/season/queries/person_q.py:882",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.128",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.regard_parts",
+  "loc": "engine/season/queries/person_q.py:891",
+  "into": "args p, referent, fx; fx: deed_counterparty, judged_gain, regard_unit, scar_hold, scar_primary_mass, scar_weight_shift, sworn_bond, told_valence_gain",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.129",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.regard",
+  "loc": "engine/season/queries/person_q.py:918",
+  "into": "args p, referent, fx",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 10,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 45
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.130",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.room_as_held",
+  "loc": "engine/season/queries/person_q.py:946",
+  "into": "args p, event_id, fx, deposited",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.131",
+  "kind": 5,
+  "group": 4,
+  "name": "q person_q.believed_capability",
+  "loc": "engine/season/queries/person_q.py:990",
+  "into": "args p, other, capability, tick, decay",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.132",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.believed_kit",
+  "loc": "engine/season/queries/person_q.py:1013",
+  "into": "args p, other, field, tick, decay",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.133",
+  "kind": 5,
+  "group": 4,
+  "name": "q person_q.believed_body",
+  "loc": "engine/season/queries/person_q.py:1019",
+  "into": "args p, other, tick, decay",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.134",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.has_seen",
+  "loc": "engine/season/queries/person_q.py:1025",
+  "into": "args p, other",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.135",
+  "kind": 5,
+  "group": 7,
+  "name": "q person_q.believed_clock",
+  "loc": "engine/season/queries/person_q.py:1031",
+  "into": "args p, name, of_claim",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 6,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.136",
+  "kind": 5,
+  "group": 7,
+  "name": "q person_q.believed_sittings_failed",
+  "loc": "engine/season/queries/person_q.py:1045",
+  "into": "args p, arrangement, window, of_claim",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.137",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.believed_breakdown",
+  "loc": "engine/season/queries/person_q.py:1064",
+  "into": "args p, arrangement, of_clock, of_sitting, fx; fx: breakdown_sittings, breakdown_window",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.138",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.refused_before",
+  "loc": "engine/season/queries/person_q.py:1074",
+  "into": "args p, kinds, subject, tick, decay",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 16
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.139",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.refusal_memory_claim",
+  "loc": "engine/season/queries/person_q.py:1090",
+  "into": "args p, kinds, subject, tick, decay",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.140",
+  "kind": 5,
+  "group": 8,
+  "name": "q person_q.conviction_stand",
+  "loc": "engine/season/queries/person_q.py:1103",
+  "into": "args p, affiliation",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.141",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.stands_for",
+  "loc": "engine/season/queries/person_q.py:1115",
+  "into": "args p, reading",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.142",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.heritage_regard",
+  "loc": "engine/season/queries/person_q.py:1125",
+  "into": "args p, q, fx; fx: heritage_gain",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 14
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.143",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.recent_claims",
+  "loc": "engine/season/queries/person_q.py:1177",
+  "into": "args ledger, window",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.144",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.legitimacy",
+  "loc": "engine/season/queries/person_q.py:1194",
+  "into": "args p, holder, window, scar_shift, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 2,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.145",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.stability",
+  "loc": "engine/season/queries/person_q.py:1221",
+  "into": "args p, rung, window",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.146",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.opinion_terms",
+  "loc": "engine/season/queries/person_q.py:1247",
+  "into": "args p, expected, engaged, regarded, fx; fx: scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.147",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.opinion",
+  "loc": "engine/season/queries/person_q.py:1285",
+  "into": "args p, expected, engaged, regarded, fx",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.148",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.pursuit_lean",
+  "loc": "engine/season/queries/person_q.py:1319",
+  "into": "args verb, e, row",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 3,
+   "harness+tools_files": 1,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.149",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.consequence_pursuits",
+  "loc": "engine/season/queries/person_q.py:1335",
+  "into": "args p, verb, degree, gain",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.150",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.argued_pursuits",
+  "loc": "engine/season/queries/person_q.py:1358",
+  "into": "args hearer, arguer, degree, gain",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.151",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.elements_violated_by",
+  "loc": "engine/season/queries/person_q.py:1389",
+  "into": "args verb, floor",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.152",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.primary_pursuits",
+  "loc": "engine/season/queries/person_q.py:1423",
+  "into": "args pursuits, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.153",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.broken_by",
+  "loc": "engine/season/queries/person_q.py:1447",
+  "into": "args p, violated, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.154",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.upheld_by",
+  "loc": "engine/season/queries/person_q.py:1458",
+  "into": "args p, upheld, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.155",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.confliction",
+  "loc": "engine/season/queries/person_q.py:1465",
+  "into": "args p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.156",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.religious_intensity",
+  "loc": "engine/season/queries/person_q.py:1506",
+  "into": "args p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.157",
+  "kind": 5,
+  "group": 4,
+  "name": "q person_q.crisis_weights",
+  "loc": "engine/season/queries/person_q.py:1516",
+  "into": "args p, shift, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.158",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.projected_axes",
+  "loc": "engine/season/queries/person_q.py:1606",
+  "into": "args p, shift, manner, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 7,
+   "in_file_refs": 7,
+   "harness+tools_files": 0,
+   "test_refs": 23
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.159",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.decisiveness",
+  "loc": "engine/season/queries/person_q.py:1624",
+  "into": "args p, shift, manner, hold, mass",
+  "out": "",
+  "readers": {
+   "core_files_outside": 6,
+   "core_refs_ext": 11,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.160",
+  "kind": 5,
+  "group": 4,
+  "name": "q person_q.conviction_after_crisis",
+  "loc": "engine/season/queries/person_q.py:1662",
+  "into": "args p, among, band, shared, reading",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 13
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.161",
+  "kind": 5,
+  "group": 2,
+  "name": "class person_q.LedgerReader",
+  "loc": "engine/season/queries/person_q.py:1782",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 6,
+   "core_refs_ext": 14,
+   "in_file_refs": 7,
+   "harness+tools_files": 0,
+   "test_refs": 47
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.162",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.holds_self_key",
+  "loc": "engine/season/queries/person_q.py:1935",
+  "into": "args p, key",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.163",
+  "kind": 5,
+  "group": 3,
+  "name": "q person_q.skill_shown_observed",
+  "loc": "engine/season/queries/person_q.py:1955",
+  "into": "args p, fed_by, degree",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.164",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.knows_self",
+  "loc": "engine/season/queries/person_q.py:1968",
+  "into": "args p, key, weigh, fx; fx: self_told_floor",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.165",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.recognised",
+  "loc": "engine/season/queries/person_q.py:1989",
+  "into": "args p, mapping",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.166",
+  "kind": 5,
+  "group": 9,
+  "name": "class person_q.OwnStateReader",
+  "loc": "engine/season/queries/person_q.py:1995",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 16
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.167",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.told_pairing_on",
+  "loc": "engine/season/queries/person_q.py:2065",
+  "into": "args fx; fx: told_pairing",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.168",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.said_of",
+  "loc": "engine/season/queries/person_q.py:2124",
+  "into": "args claims, subject, fx, teller; fx: scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 60
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.169",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.said_set",
+  "loc": "engine/season/queries/person_q.py:2199",
+  "into": "args claims, subject, fx, teller; fx: said_choices",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.170",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.drifted",
+  "loc": "engine/season/queries/person_q.py:2228",
+  "into": "args before, band, sel, whole_band",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 15
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.171",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.is_cell",
+  "loc": "engine/season/queries/person_q.py:2254",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 6,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.172",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.lie_said_of",
+  "loc": "engine/season/queries/person_q.py:2260",
+  "into": "args claims, subject, fx, teller; fx: told_drift_band",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 22
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.173",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.confided_outside",
+  "loc": "engine/season/queries/person_q.py:2318",
+  "into": "args claims, said, hearer",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.174",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.intent_said",
+  "loc": "engine/season/queries/person_q.py:2367",
+  "into": "args actor, verb, operands, confidence",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.175",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.intent_named",
+  "loc": "engine/season/queries/person_q.py:2376",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.176",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.content_said",
+  "loc": "engine/season/queries/person_q.py:2385",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 12,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.177",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.content_kind",
+  "loc": "engine/season/queries/person_q.py:2397",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 12,
+   "in_file_refs": 3,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.178",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.content_value",
+  "loc": "engine/season/queries/person_q.py:2406",
+  "into": "args subject_matter",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 6,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 26
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.179",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.addressees_of",
+  "loc": "engine/season/queries/person_q.py:2427",
+  "into": "args said",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.180",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.addressed_to",
+  "loc": "engine/season/queries/person_q.py:2434",
+  "into": "args said, pid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 12,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.181",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.suspicions",
+  "loc": "engine/season/queries/person_q.py:2449",
+  "into": "args p, admit",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.182",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.ledger_names",
+  "loc": "engine/season/queries/person_q.py:2498",
+  "into": "args claims",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 13,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.183",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.ledger_range",
+  "loc": "engine/season/queries/person_q.py:2517",
+  "into": "args claims, key",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.184",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.commanded_read",
+  "loc": "engine/season/queries/person_q.py:2531",
+  "into": "args p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.185",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.known_persons",
+  "loc": "engine/season/queries/person_q.py:2563",
+  "into": "args claims, actor",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 10,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 9
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.186",
+  "kind": 5,
+  "group": 1,
+  "name": "q person_q.holders_named",
+  "loc": "engine/season/queries/person_q.py:2642",
+  "into": "args ledger, obj",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 4,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.187",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.vacant_named",
+  "loc": "engine/season/queries/person_q.py:2684",
+  "into": "args ledger, obj",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.188",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.present_persons",
+  "loc": "engine/season/queries/person_q.py:2699",
+  "into": "args claims, actor",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.189",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.telling_hearers",
+  "loc": "engine/season/queries/person_q.py:2728",
+  "into": "args claims, actor, fx; fx: telling_hearers",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.190",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.belief_contradicts",
+  "loc": "engine/season/queries/person_q.py:2743",
+  "into": "args p, row, subject, operands, via, weigh, actor, tick, decay",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 21
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.191",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.agreement",
+  "loc": "engine/season/queries/person_q.py:2808",
+  "into": "args told, own, tick, decay",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 5,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.192",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.contradicts",
+  "loc": "engine/season/queries/person_q.py:2866",
+  "into": "args a, b",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 7,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.193",
+  "kind": 5,
+  "group": 9,
+  "name": "class person_q.DossierRow",
+  "loc": "engine/season/queries/person_q.py:2874",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.194",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.dossier",
+  "loc": "engine/season/queries/person_q.py:2887",
+  "into": "args p, subject, fx",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.195",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.deed_doer_claims",
+  "loc": "engine/season/queries/person_q.py:2919",
+  "into": "args ledger, spec, holder, against",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.196",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.channel_remove",
+  "loc": "engine/season/queries/person_q.py:2934",
+  "into": "args channel",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 11
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.197",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.ledger_weigh",
+  "loc": "engine/season/queries/person_q.py:2951",
+  "into": "args p, fx, tick; fx: confidence_default, weigh_confidence",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 9,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.198",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.dissents",
+  "loc": "engine/season/queries/person_q.py:2972",
+  "into": "args p, c, act, weigh, decay",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.199",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.competence",
+  "loc": "engine/season/queries/person_q.py:3046",
+  "into": "args p, fx",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.200",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.refracted_confidence",
+  "loc": "engine/season/queries/person_q.py:3088",
+  "into": "args p, c, channel, gain, act, weigh, fx",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 11
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.201",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.rank",
+  "loc": "engine/season/queries/person_q.py:3131",
+  "into": "args p, teller",
+  "out": "",
+  "readers": {
+   "core_files_outside": 11,
+   "core_refs_ext": 33,
+   "in_file_refs": 1,
+   "harness+tools_files": 3,
+   "test_refs": 98
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.202",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.record",
+  "loc": "engine/season/queries/person_q.py:3161",
+  "into": "args p, teller, fx, tick; fx: record_concluders, record_gain",
+  "out": "",
+  "readers": {
+   "core_files_outside": 12,
+   "core_refs_ext": 90,
+   "in_file_refs": 2,
+   "harness+tools_files": 2,
+   "test_refs": 107
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.203",
+  "kind": 5,
+  "group": 2,
+  "name": "q person_q.teller_weight",
+  "loc": "engine/season/queries/person_q.py:3214",
+  "into": "args p, fx, tick; fx: confidence_default, rank_gain, regard_gain, rival_gain, told_weight, weigh_confidence",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 31
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.204",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.tie",
+  "loc": "engine/season/queries/person_q.py:3350",
+  "into": "args p, q",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 18,
+   "in_file_refs": 4,
+   "harness+tools_files": 2,
+   "test_refs": 23
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.205",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.bearing",
+  "loc": "engine/season/queries/person_q.py:3366",
+  "into": "args p, bears",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 12
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.206",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.care",
+  "loc": "engine/season/queries/person_q.py:3387",
+  "into": "args p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 13,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.207",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.takes_side",
+  "loc": "engine/season/queries/person_q.py:3398",
+  "into": "args stake",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.208",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.conflict",
+  "loc": "engine/season/queries/person_q.py:3404",
+  "into": "args p, bears",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.209",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.believes",
+  "loc": "engine/season/queries/person_q.py:3423",
+  "into": "args p, matter, fx, tick; fx: confidence_default",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 6,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 10
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.210",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.false_items",
+  "loc": "engine/season/queries/person_q.py:3436",
+  "into": "args p, matter, side, fx, tick",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.211",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.strain_carried",
+  "loc": "engine/season/queries/person_q.py:3447",
+  "into": "args rattles, fx; fx: strain_fade",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 10
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.212",
+  "kind": 5,
+  "group": 9,
+  "name": "class person_q.Value",
+  "loc": "engine/season/queries/person_q.py:3466",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 21
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.213",
+  "kind": 5,
+  "group": 9,
+  "name": "class person_q.Derivation",
+  "loc": "engine/season/queries/person_q.py:3477",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.214",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.names_a_doer",
+  "loc": "engine/season/queries/person_q.py:3486",
+  "into": "args c, seen",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.215",
+  "kind": 5,
+  "group": 9,
+  "name": "q person_q.explain",
+  "loc": "engine/season/queries/person_q.py:3494",
+  "into": "args p, v",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 13
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.216",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.r1_aggregate",
+  "loc": "engine/season/queries/world_q.py:147",
+  "into": "args w, rung_id, over",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.217",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.aggregate_guard",
+  "loc": "engine/season/queries/world_q.py:153",
+  "into": "args w, name",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.218",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.single_holder_counter",
+  "loc": "engine/season/queries/world_q.py:171",
+  "into": "args w, person, axis, registry",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.219",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.tally_reached",
+  "loc": "engine/season/queries/world_q.py:200",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.220",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.commit_count_guard",
+  "loc": "engine/season/queries/world_q.py:221",
+  "into": "args w, edges, name",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.221",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.lateral",
+  "loc": "engine/season/queries/world_q.py:231",
+  "into": "args w, name, kind",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.222",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.verbs",
+  "loc": "engine/season/queries/world_q.py:237",
+  "into": "args w, site, floors",
+  "out": "",
+  "readers": {
+   "core_files_outside": 9,
+   "core_refs_ext": 38,
+   "in_file_refs": 1,
+   "harness+tools_files": 10,
+   "test_refs": 132
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.223",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.hold_force",
+  "loc": "engine/season/queries/world_q.py:242",
+  "into": "args w, obj",
+  "out": "",
+  "readers": {
+   "core_files_outside": 5,
+   "core_refs_ext": 13,
+   "in_file_refs": 6,
+   "harness+tools_files": 3,
+   "test_refs": 96
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.224",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.docketed",
+  "loc": "engine/season/queries/world_q.py:255",
+  "into": "args w, matter",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 14,
+   "in_file_refs": 9,
+   "harness+tools_files": 1,
+   "test_refs": 48
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.225",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.case_file_of",
+  "loc": "engine/season/queries/world_q.py:294",
+  "into": "args w, item",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.226",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.case_file_for",
+  "loc": "engine/season/queries/world_q.py:301",
+  "into": "args w, matter",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.227",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.docketed_row",
+  "loc": "engine/season/queries/world_q.py:307",
+  "into": "args w, subject",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.228",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.admitted_kinds",
+  "loc": "engine/season/queries/world_q.py:316",
+  "into": "args fx, docketed; fx: proof_admission",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.229",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.side_of",
+  "loc": "engine/season/queries/world_q.py:322",
+  "into": "args actor, subject",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.230",
+  "kind": 5,
+  "group": 9,
+  "name": "class world_q.Filing",
+  "loc": "engine/season/queries/world_q.py:333",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.231",
+  "kind": 5,
+  "group": 9,
+  "name": "class world_q.Filings",
+  "loc": "engine/season/queries/world_q.py:343",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 7,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.232",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.filings",
+  "loc": "engine/season/queries/world_q.py:353",
+  "into": "args w, a",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 4,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.233",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.answers_first",
+  "loc": "engine/season/queries/world_q.py:411",
+  "into": "args w, a",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(by name)"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.234",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.answered_over",
+  "loc": "engine/season/queries/world_q.py:423",
+  "into": "args w, a",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 7,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.235",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.cited_kinds",
+  "loc": "engine/season/queries/world_q.py:445",
+  "into": "args w, a",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(by name)"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.236",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.hearing_terms",
+  "loc": "engine/season/queries/world_q.py:456",
+  "into": "args w, a",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.237",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.slot_venue",
+  "loc": "engine/season/queries/world_q.py:470",
+  "into": "args w, item",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 2,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.238",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.open_slots",
+  "loc": "engine/season/queries/world_q.py:491",
+  "into": "args w, venue",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.239",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.slot_for",
+  "loc": "engine/season/queries/world_q.py:503",
+  "into": "args w, matter",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.240",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.undated_matters",
+  "loc": "engine/season/queries/world_q.py:528",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.241",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.sittings_before",
+  "loc": "engine/season/queries/world_q.py:538",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 12
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.242",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.docketed_by",
+  "loc": "engine/season/queries/world_q.py:602",
+  "into": "args w, claim",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.243",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.docket_question",
+  "loc": "engine/season/queries/world_q.py:638",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.244",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.lapsing_items",
+  "loc": "engine/season/queries/world_q.py:670",
+  "into": "args w, lapse",
+  "out": "event kinds named: docket.formed",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.245",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.docketed_under",
+  "loc": "engine/season/queries/world_q.py:716",
+  "into": "args w, matter",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.246",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.petitioned_seat",
+  "loc": "engine/season/queries/world_q.py:724",
+  "into": "args w, matter, disposes",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.247",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.petition_seat",
+  "loc": "engine/season/queries/world_q.py:741",
+  "into": "args w, petition",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.248",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.proceeding_row",
+  "loc": "engine/season/queries/world_q.py:751",
+  "into": "args w, act",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 12
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.249",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.ending_beats",
+  "loc": "engine/season/queries/world_q.py:793",
+  "into": "args event",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.250",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.ending_sitting",
+  "loc": "engine/season/queries/world_q.py:798",
+  "into": "args event",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.251",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.ending_verdicts",
+  "loc": "engine/season/queries/world_q.py:813",
+  "into": "args event",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.252",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.ending_card",
+  "loc": "engine/season/queries/world_q.py:823",
+  "into": "args event",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.253",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.ending_exchanges",
+  "loc": "engine/season/queries/world_q.py:832",
+  "into": "args event",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.254",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.adjourned_by",
+  "loc": "engine/season/queries/world_q.py:838",
+  "into": "args beats",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.255",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.adjournments",
+  "loc": "engine/season/queries/world_q.py:846",
+  "into": "args w, case",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.256",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.ending_bench",
+  "loc": "engine/season/queries/world_q.py:853",
+  "into": "args event",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.257",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.ending_arrangement",
+  "loc": "engine/season/queries/world_q.py:860",
+  "into": "args event",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 2,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.258",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.ending_rattles",
+  "loc": "engine/season/queries/world_q.py:866",
+  "into": "args event, person",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.259",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.rattled_since",
+  "loc": "engine/season/queries/world_q.py:871",
+  "into": "args w, person",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.260",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.works_target",
+  "loc": "engine/season/queries/world_q.py:911",
+  "into": "args kind, content",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.261",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.works_for",
+  "loc": "engine/season/queries/world_q.py:931",
+  "into": "args w, at, plan",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.262",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.ceiling",
+  "loc": "engine/season/queries/world_q.py:960",
+  "into": "args w, site",
+  "out": "",
+  "readers": {
+   "core_files_outside": 14,
+   "core_refs_ext": 43,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 64
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.263",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.share",
+  "loc": "engine/season/queries/world_q.py:991",
+  "into": "args w, site",
+  "out": "",
+  "readers": {
+   "core_files_outside": 17,
+   "core_refs_ext": 54,
+   "in_file_refs": 1,
+   "harness+tools_files": 3,
+   "test_refs": 103
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.264",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.judging_set",
+  "loc": "engine/season/queries/world_q.py:1037",
+  "into": "args w, venue, matter",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 3,
+   "harness+tools_files": 2,
+   "test_refs": 23
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.265",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.declared_votes_by_member",
+  "loc": "engine/season/queries/world_q.py:1110",
+  "into": "args w, matter, row",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.266",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.remove_weight",
+  "loc": "engine/season/queries/world_q.py:1157",
+  "into": "args source",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 11
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.267",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.reception",
+  "loc": "engine/season/queries/world_q.py:1182",
+  "into": "args w, target, audience, actor; fx: confidence_default, scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 18
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.268",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.proofs",
+  "loc": "engine/season/queries/world_q.py:1256",
+  "into": "args w, actor, opponent, audience, admitted",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 33
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.269",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.place_of",
+  "loc": "engine/season/queries/world_q.py:1293",
+  "into": "args w, x, homes",
+  "out": "",
+  "readers": {
+   "core_files_outside": 6,
+   "core_refs_ext": 15,
+   "in_file_refs": 20,
+   "harness+tools_files": 0,
+   "test_refs": 64
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.270",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.event_place",
+  "loc": "engine/season/queries/world_q.py:1338",
+  "into": "args w, e, homes",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.271",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.event_place_at",
+  "loc": "engine/season/queries/world_q.py:1396",
+  "into": "args w, e",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.272",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.ever_named",
+  "loc": "engine/season/queries/world_q.py:1424",
+  "into": "args w, eid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.273",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.demanded_person",
+  "loc": "engine/season/queries/world_q.py:1434",
+  "into": "args w, a",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.274",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.reach",
+  "loc": "engine/season/queries/world_q.py:1456",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 7,
+   "core_refs_ext": 31,
+   "in_file_refs": 1,
+   "harness+tools_files": 4,
+   "test_refs": 29
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.275",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.own_purview",
+  "loc": "engine/season/queries/world_q.py:1493",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 13
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.276",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.governors_of",
+  "loc": "engine/season/queries/world_q.py:1523",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.277",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.named",
+  "loc": "engine/season/queries/world_q.py:1550",
+  "into": "args c",
+  "out": "",
+  "readers": {
+   "core_files_outside": 11,
+   "core_refs_ext": 65,
+   "in_file_refs": 25,
+   "harness+tools_files": 8,
+   "test_refs": 112
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.278",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.season_of_year",
+  "loc": "engine/season/queries/world_q.py:1585",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.279",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.season_term",
+  "loc": "engine/season/queries/world_q.py:1592",
+  "into": "args w, term",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.280",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.season_spell",
+  "loc": "engine/season/queries/world_q.py:1598",
+  "into": "args w, territory; fx: season_spell_draw",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.281",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.season_band_of",
+  "loc": "engine/season/queries/world_q.py:1611",
+  "into": "args w, territory; fx: pool_add, pool_floor, season_endurance, season_factor_draw, season_spell_draw",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.282",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.territory_yield_scale_of",
+  "loc": "engine/season/queries/world_q.py:1625",
+  "into": "args w, territory; fx: territory_yield_scale",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.283",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.season_factor_of",
+  "loc": "engine/season/queries/world_q.py:1632",
+  "into": "args w, territory; fx: season_factor",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 27
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.284",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.season_factors_by_rung",
+  "loc": "engine/season/queries/world_q.py:1671",
+  "into": "args w; fx: season_factor_draw, territory_yield_scale",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.285",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.age_of",
+  "loc": "engine/season/queries/world_q.py:1696",
+  "into": "args w, pid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.286",
+  "kind": 5,
+  "group": 4,
+  "name": "q world_q.body_hazard",
+  "loc": "engine/season/queries/world_q.py:1703",
+  "into": "args w, pid; fx: age_step, illness_rate",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 13
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.287",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.quiet_since",
+  "loc": "engine/season/queries/world_q.py:1728",
+  "into": "args w, pid, kinds",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.288",
+  "kind": 5,
+  "group": 4,
+  "name": "q world_q.mortal_terms",
+  "loc": "engine/season/queries/world_q.py:1744",
+  "into": "args w, pid, cause, endurance; fx: mortal_wound_ob, pool_add, pool_default, pool_floor",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.289",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.subsistence_draw",
+  "loc": "engine/season/queries/world_q.py:1770",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 11
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.290",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.cohort_ration",
+  "loc": "engine/season/queries/world_q.py:1815",
+  "into": "args w, pid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.291",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.field_ration",
+  "loc": "engine/season/queries/world_q.py:1845",
+  "into": "args w; fx: field_ration_kinds, subsistence_weight",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.292",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.larder_input",
+  "loc": "engine/season/queries/world_q.py:1876",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.293",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.subsist_input",
+  "loc": "engine/season/queries/world_q.py:1936",
+  "into": "args w; fx: body_step, hunger_loss",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.294",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.produce_input",
+  "loc": "engine/season/queries/world_q.py:1994",
+  "into": "args w, scale, factor, larder_after",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.295",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.under_input",
+  "loc": "engine/season/queries/world_q.py:2026",
+  "into": "args w, rung_id, draw, column",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.296",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.demanded",
+  "loc": "engine/season/queries/world_q.py:2035",
+  "into": "args w, rung_id, draw",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 2,
+   "test_refs": 28
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.297",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.delivered",
+  "loc": "engine/season/queries/world_q.py:2070",
+  "into": "args w, rung_id, draw",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 2,
+   "test_refs": 10
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.298",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.presence",
+  "loc": "engine/season/queries/world_q.py:2098",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 9,
+   "in_file_refs": 3,
+   "harness+tools_files": 1,
+   "test_refs": 11
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.299",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.presence_map",
+  "loc": "engine/season/queries/world_q.py:2106",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.300",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.guard_weight",
+  "loc": "engine/season/queries/world_q.py:2118",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 9
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.301",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.issuing_seat",
+  "loc": "engine/season/queries/world_q.py:2148",
+  "into": "args w, rid, verb",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 5,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.302",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.order_destination",
+  "loc": "engine/season/queries/world_q.py:2174",
+  "into": "args w, rid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.303",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.minting_verb",
+  "loc": "engine/season/queries/world_q.py:2187",
+  "into": "args w, rid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.304",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.record_names",
+  "loc": "engine/season/queries/world_q.py:2208",
+  "into": "args w, rid, operand, value",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.305",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.stakes_of",
+  "loc": "engine/season/queries/world_q.py:2224",
+  "into": "args w, rid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.306",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.admits_audience",
+  "loc": "engine/season/queries/world_q.py:2236",
+  "into": "args w, actor, rung",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.307",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.residence_of",
+  "loc": "engine/season/queries/world_q.py:2313",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 7,
+   "in_file_refs": 5,
+   "harness+tools_files": 0,
+   "test_refs": 37
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.308",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.restrained",
+  "loc": "engine/season/queries/world_q.py:2343",
+  "into": "args w, person, kind, at",
+  "out": "",
+  "readers": {
+   "core_files_outside": 6,
+   "core_refs_ext": 20,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 18
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.309",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.population",
+  "loc": "engine/season/queries/world_q.py:2371",
+  "into": "args w, rung_id, residence",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 5,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 17
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.310",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.capacity",
+  "loc": "engine/season/queries/world_q.py:2434",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 8,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 23
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.311",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.has_room",
+  "loc": "engine/season/queries/world_q.py:2462",
+  "into": "args w, person, dest, residence",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.312",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.hunger",
+  "loc": "engine/season/queries/world_q.py:2509",
+  "into": "args w, rung_id, draw; fx: hunger_band_floors",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 10
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.313",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.members",
+  "loc": "engine/season/queries/world_q.py:2621",
+  "into": "args w, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 14,
+   "core_refs_ext": 63,
+   "in_file_refs": 12,
+   "harness+tools_files": 1,
+   "test_refs": 84
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.314",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.admission_stands",
+  "loc": "engine/season/queries/world_q.py:2636",
+  "into": "args w, person, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.315",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.admitted_to",
+  "loc": "engine/season/queries/world_q.py:2648",
+  "into": "args w, person, prop",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.316",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.marches_into",
+  "loc": "engine/season/queries/world_q.py:2671",
+  "into": "args w, target; fx: march_cap_per_territory",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.317",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.leaders",
+  "loc": "engine/season/queries/world_q.py:2692",
+  "into": "args w, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.318",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.footprint",
+  "loc": "engine/season/queries/world_q.py:2725",
+  "into": "args w, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 2,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.319",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.density",
+  "loc": "engine/season/queries/world_q.py:2762",
+  "into": "args w, rung_id, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 14,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.320",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.mustered",
+  "loc": "engine/season/queries/world_q.py:2783",
+  "into": "args w, rung_id, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 7,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 113
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.321",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.seat_people_at",
+  "loc": "engine/season/queries/world_q.py:2801",
+  "into": "args w, via, rid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.322",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.occupies",
+  "loc": "engine/season/queries/world_q.py:2819",
+  "into": "args w, rung_id, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.323",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.standing_at",
+  "loc": "engine/season/queries/world_q.py:2843",
+  "into": "args w, rung_id, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.324",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.raisable_by",
+  "loc": "engine/season/queries/world_q.py:2853",
+  "into": "args w, cohort_id, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.325",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.other_army_records",
+  "loc": "engine/season/queries/world_q.py:2865",
+  "into": "args w, rid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 2,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.326",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.fortification_of",
+  "loc": "engine/season/queries/world_q.py:2873",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.327",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.fort_input",
+  "loc": "engine/season/queries/world_q.py:2896",
+  "into": "args w, rung_id; fx: condition_scale",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.328",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.garrison_sites",
+  "loc": "engine/season/queries/world_q.py:2904",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.329",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.march_at_band",
+  "loc": "engine/season/queries/world_q.py:2929",
+  "into": "args w, place, band",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.330",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.siege_pressed_by",
+  "loc": "engine/season/queries/world_q.py:2935",
+  "into": "args w, place",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.331",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.training_sites",
+  "loc": "engine/season/queries/world_q.py:2943",
+  "into": "args w, person_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.332",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.army_of",
+  "loc": "engine/season/queries/world_q.py:2960",
+  "into": "args w, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 2,
+   "test_refs": 22
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.333",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.march_origin",
+  "loc": "engine/season/queries/world_q.py:2972",
+  "into": "args w, person",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.334",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.standing_order",
+  "loc": "engine/season/queries/world_q.py:2982",
+  "into": "args w, faction, place",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.335",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.enclosing_territory",
+  "loc": "engine/season/queries/world_q.py:3014",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 7,
+   "in_file_refs": 6,
+   "harness+tools_files": 1,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.336",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.route",
+  "loc": "engine/season/queries/world_q.py:3028",
+  "into": "args w, a, b",
+  "out": "",
+  "readers": {
+   "core_files_outside": 8,
+   "core_refs_ext": 40,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 51
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.337",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.leg_points",
+  "loc": "engine/season/queries/world_q.py:3057",
+  "into": "args w, a, b; fx: leg_unit",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 10
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.338",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.road_input",
+  "loc": "engine/season/queries/world_q.py:3098",
+  "into": "args w, faculty; fx: difficulty_ob, leg_unit, road_base, road_step_ob",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.339",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.closed_uses",
+  "loc": "engine/season/queries/world_q.py:3138",
+  "into": "args w, rung_id; fx: band_floors",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.340",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.sovereign_fraction",
+  "loc": "engine/season/queries/world_q.py:3164",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.341",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.provinces_of",
+  "loc": "engine/season/queries/world_q.py:3209",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.342",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.faction_props",
+  "loc": "engine/season/queries/world_q.py:3258",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 9,
+   "harness+tools_files": 1,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.343",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.faction_holding",
+  "loc": "engine/season/queries/world_q.py:3271",
+  "into": "args w, subject",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 11,
+   "in_file_refs": 12,
+   "harness+tools_files": 5,
+   "test_refs": 26
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.344",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.holder_faction_of",
+  "loc": "engine/season/queries/world_q.py:3309",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 5,
+   "core_refs_ext": 10,
+   "in_file_refs": 7,
+   "harness+tools_files": 0,
+   "test_refs": 42
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.345",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.governing_hold",
+  "loc": "engine/season/queries/world_q.py:3330",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 4,
+   "core_refs_ext": 5,
+   "in_file_refs": 5,
+   "harness+tools_files": 0,
+   "test_refs": 13
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.346",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.treasury_above",
+  "loc": "engine/season/queries/world_q.py:3341",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.347",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.faction_of",
+  "loc": "engine/season/queries/world_q.py:3350",
+  "into": "args w, subject",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 7,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.348",
+  "kind": 5,
+  "group": 8,
+  "name": "q world_q.uncontrolled",
+  "loc": "engine/season/queries/world_q.py:3365",
+  "into": "args w, rung_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.349",
+  "kind": 5,
+  "group": 8,
+  "name": "q world_q.uncontrolled_in_purview",
+  "loc": "engine/season/queries/world_q.py:3402",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.350",
+  "kind": 5,
+  "group": 9,
+  "name": "class world_q.EndingReached",
+  "loc": "engine/season/queries/world_q.py:3424",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.351",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.endings_reached",
+  "loc": "engine/season/queries/world_q.py:3434",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 3,
+   "test_refs": 34
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.352",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.endings_near",
+  "loc": "engine/season/queries/world_q.py:3488",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 10
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.353",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.opened_by_acts",
+  "loc": "engine/season/queries/world_q.py:3646",
+  "into": "args w, edges",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.354",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.establishment_of",
+  "loc": "engine/season/queries/world_q.py:3664",
+  "into": "args w, office_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 20
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.355",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.commands",
+  "loc": "engine/season/queries/world_q.py:3692",
+  "into": "args w, actor, via, person_id",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 3,
+   "harness+tools_files": 3,
+   "test_refs": 28
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.356",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.upkeep_of",
+  "loc": "engine/season/queries/world_q.py:3720",
+  "into": "args w, office_id; fx: default_upkeep",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.357",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.ambitions",
+  "loc": "engine/season/queries/world_q.py:3754",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 4,
+   "harness+tools_files": 2,
+   "test_refs": 12
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.358",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.goal_referents",
+  "loc": "engine/season/queries/world_q.py:3791",
+  "into": "args w, p, prop",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 5,
+   "harness+tools_files": 1,
+   "test_refs": 11
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.359",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.current_stage",
+  "loc": "engine/season/queries/world_q.py:3856",
+  "into": "args w, p, ambition, weigh",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 11
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.360",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.believed_met",
+  "loc": "engine/season/queries/world_q.py:3907",
+  "into": "args w, p, ambition",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.361",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.commitment_kept",
+  "loc": "engine/season/queries/world_q.py:3921",
+  "into": "args w, tenure",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.362",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.opens_mandatory",
+  "loc": "engine/season/queries/world_q.py:3938",
+  "into": "args w, p, ambition",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.363",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.check_aim_rules",
+  "loc": "engine/season/queries/world_q.py:3975",
+  "into": "args ; rosters: roster_map(goal_object_kinds)",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.364",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.aim_state",
+  "loc": "engine/season/queries/world_q.py:3987",
+  "into": "args w, p, prop; rosters: roster_map(goal_object_kinds)",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 10
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.365",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.engaged_poles",
+  "loc": "engine/season/queries/world_q.py:4022",
+  "into": "args faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.366",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.opinion_of",
+  "loc": "engine/season/queries/world_q.py:4044",
+  "into": "args w, p, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 5,
+   "harness+tools_files": 0,
+   "test_refs": 17
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.367",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.faction_regarded",
+  "loc": "engine/season/queries/world_q.py:4078",
+  "into": "args w, p, faction",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.368",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.opinion_referents",
+  "loc": "engine/season/queries/world_q.py:4095",
+  "into": "args w, p, c, memo; fx: scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 9
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.369",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.own_factions",
+  "loc": "engine/season/queries/world_q.py:4152",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 6,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.370",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.joinable",
+  "loc": "engine/season/queries/world_q.py:4159",
+  "into": "args w, p, heard",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.371",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.war_targets",
+  "loc": "engine/season/queries/world_q.py:4176",
+  "into": "args w, p, heard",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.372",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.grievance_creeds",
+  "loc": "engine/season/queries/world_q.py:4195",
+  "into": "args w, p, doers",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.373",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.war_fields",
+  "loc": "engine/season/queries/world_q.py:4211",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.374",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.claim_id",
+  "loc": "engine/season/queries/world_q.py:4267",
+  "into": "args faction, rung",
+  "out": "",
+  "readers": {
+   "core_files_outside": 3,
+   "core_refs_ext": 6,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.375",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.casus_ground",
+  "loc": "engine/season/queries/world_q.py:4338",
+  "into": "args w, actor, faction, rung",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.376",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.clock_events",
+  "loc": "engine/season/queries/world_q.py:4362",
+  "into": "args w, events",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.377",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.clock",
+  "loc": "engine/season/queries/world_q.py:4392",
+  "into": "args w, name, tick",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 5,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 9
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.378",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.clock_events_by_claim",
+  "loc": "engine/season/queries/world_q.py:4402",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.379",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.sitting_events",
+  "loc": "engine/season/queries/world_q.py:4435",
+  "into": "args w, events",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 3,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.380",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.sittings_failed",
+  "loc": "engine/season/queries/world_q.py:4447",
+  "into": "args w, arrangement, window",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.381",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.sitting_events_by_claim",
+  "loc": "engine/season/queries/world_q.py:4454",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.382",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.clock_claim_index",
+  "loc": "engine/season/queries/world_q.py:4461",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.383",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.sitting_claim_index",
+  "loc": "engine/season/queries/world_q.py:4472",
+  "into": "args w",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.384",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.believed_bands",
+  "loc": "engine/season/queries/world_q.py:4480",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.385",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.declare_occasion",
+  "loc": "engine/season/queries/world_q.py:4495",
+  "into": "args w, p; fx: ci_theocratic_occasion_on, turmoil_vassal_war_on",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.386",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.occasion_open",
+  "loc": "engine/season/queries/world_q.py:4527",
+  "into": "args w, p, ambition",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.387",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.occasion_referents",
+  "loc": "engine/season/queries/world_q.py:4537",
+  "into": "args w, p, standing",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.388",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.claimed_rungs",
+  "loc": "engine/season/queries/world_q.py:4549",
+  "into": "args w, war",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.389",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.claim_creeds",
+  "loc": "engine/season/queries/world_q.py:4559",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.390",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.leave_referents",
+  "loc": "engine/season/queries/world_q.py:4576",
+  "into": "args w, p, refs, memo",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.391",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.sworn_holdings",
+  "loc": "engine/season/queries/world_q.py:4599",
+  "into": "args w, p, refs, memo",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.392",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.creed_occasion",
+  "loc": "engine/season/queries/world_q.py:4617",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.393",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.vacancies",
+  "loc": "engine/season/queries/world_q.py:4671",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 14
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.394",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.recalls",
+  "loc": "engine/season/queries/world_q.py:4710",
+  "into": "args w, p; fx: recall_suspicion",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.395",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.seats_named",
+  "loc": "engine/season/queries/world_q.py:4740",
+  "into": "args w, p, named",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 9
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.396",
+  "kind": 5,
+  "group": 9,
+  "name": "class world_q.Continuation",
+  "loc": "engine/season/queries/world_q.py:4759",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.397",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.check_continuation_ties",
+  "loc": "engine/season/queries/world_q.py:4790",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.398",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.continuations",
+  "loc": "engine/season/queries/world_q.py:4807",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 18
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.399",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.writs_addressed",
+  "loc": "engine/season/queries/world_q.py:4844",
+  "into": "args w, p, held",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 18
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.400",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.writs_inherited",
+  "loc": "engine/season/queries/world_q.py:4898",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.401",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.inherited_terms",
+  "loc": "engine/season/queries/world_q.py:4927",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.402",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.addressed_records",
+  "loc": "engine/season/queries/world_q.py:4938",
+  "into": "args w, p, kind, named",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.403",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.challenges_heard",
+  "loc": "engine/season/queries/world_q.py:4951",
+  "into": "args w, p, named",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.404",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.warrants_for",
+  "loc": "engine/season/queries/world_q.py:4959",
+  "into": "args w, actor, named, verb",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.405",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.held_resolutions",
+  "loc": "engine/season/queries/world_q.py:4983",
+  "into": "args w, person",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.406",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.warrants_heard",
+  "loc": "engine/season/queries/world_q.py:4996",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.407",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.records_held_for_holding_rows",
+  "loc": "engine/season/queries/world_q.py:5008",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.408",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.works_sites",
+  "loc": "engine/season/queries/world_q.py:5033",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.409",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.crossed_sites",
+  "loc": "engine/season/queries/world_q.py:5066",
+  "into": "args w, p, since",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.410",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.places_named",
+  "loc": "engine/season/queries/world_q.py:5082",
+  "into": "args w, p, named",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.411",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.propositions_heard",
+  "loc": "engine/season/queries/world_q.py:5119",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 9
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.412",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.conclusions_held",
+  "loc": "engine/season/queries/world_q.py:5152",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.413",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.requisitionable",
+  "loc": "engine/season/queries/world_q.py:5170",
+  "into": "args w, rung_id, stores; fx: default_store_kind, default_transfer_amount",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.414",
+  "kind": 5,
+  "group": 6,
+  "name": "q world_q.larders_in_purview",
+  "loc": "engine/season/queries/world_q.py:5189",
+  "into": "args w, p, named",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.415",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.founds_over",
+  "loc": "engine/season/queries/world_q.py:5243",
+  "into": "args w, actor, seat, rung",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.416",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.kit_of",
+  "loc": "engine/season/queries/world_q.py:5269",
+  "into": "args w, pid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 24
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.417",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.founded_office_id",
+  "loc": "engine/season/queries/world_q.py:5318",
+  "into": "args rung, post",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.418",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.founded_post",
+  "loc": "engine/season/queries/world_q.py:5326",
+  "into": "args w, rung",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.419",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.holdings_to_found",
+  "loc": "engine/season/queries/world_q.py:5337",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.420",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.at_war",
+  "loc": "engine/season/queries/world_q.py:5380",
+  "into": "args w, a, b",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 3,
+   "harness+tools_files": 0,
+   "test_refs": 37
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.421",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.side_in",
+  "loc": "engine/season/queries/world_q.py:5420",
+  "into": "args w, p, W",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.422",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.head",
+  "loc": "engine/season/queries/world_q.py:5449",
+  "into": "args w, prop",
+  "out": "",
+  "readers": {
+   "core_files_outside": 12,
+   "core_refs_ext": 79,
+   "in_file_refs": 4,
+   "harness+tools_files": 9,
+   "test_refs": 89
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.423",
+  "kind": 5,
+  "group": 4,
+  "name": "q world_q.detainees_held",
+  "loc": "engine/season/queries/world_q.py:5495",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.424",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.matters_awaiting",
+  "loc": "engine/season/queries/world_q.py:5524",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.425",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.enemies_heard",
+  "loc": "engine/season/queries/world_q.py:5573",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.426",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.own_referents_of_class",
+  "loc": "engine/season/queries/world_q.py:5610",
+  "into": "args w, q, classes",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.427",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.open_stages",
+  "loc": "engine/season/queries/world_q.py:5649",
+  "into": "args w, p, ambition, weigh",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.428",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.stage_referents",
+  "loc": "engine/season/queries/world_q.py:5661",
+  "into": "args w, p, ambs",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.429",
+  "kind": 5,
+  "group": 4,
+  "name": "q world_q.wounded_with",
+  "loc": "engine/season/queries/world_q.py:5688",
+  "into": "args w, p; fx: condition_scale",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 4
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.430",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.disputes_held",
+  "loc": "engine/season/queries/world_q.py:5735",
+  "into": "args w, p; fx: deed_counterparty, scar_hold, scar_primary_mass, scar_weight_shift, sworn_bond",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.431",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.plot_id",
+  "loc": "engine/season/queries/world_q.py:5772",
+  "into": "args plotter, seat",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.432",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.target_seat",
+  "loc": "engine/season/queries/world_q.py:5778",
+  "into": "args w, holder",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.433",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.plot_held",
+  "loc": "engine/season/queries/world_q.py:5792",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 3,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.434",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.plot_targets",
+  "loc": "engine/season/queries/world_q.py:5803",
+  "into": "args w, p; fx: estimate_window_seasons, scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.435",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.attention_key",
+  "loc": "engine/season/queries/world_q.py:5848",
+  "into": "args w, p, ambs, refs_of; fx: scar_hold, scar_primary_mass, scar_weight_shift",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 20
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.436",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.landing_floor",
+  "loc": "engine/season/queries/world_q.py:6000",
+  "into": "args w, since",
+  "out": "",
+  "readers": {
+   "core_files_outside": 2,
+   "core_refs_ext": 4,
+   "in_file_refs": 4,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.437",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.standing_crossing_id",
+  "loc": "engine/season/queries/world_q.py:6008",
+  "into": "args w, pid",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.438",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.standing_crossed",
+  "loc": "engine/season/queries/world_q.py:6014",
+  "into": "args w, p, since",
+  "out": "event kinds named: claim.deposited",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.439",
+  "kind": 5,
+  "group": 2,
+  "name": "q world_q.contradicted_tellers",
+  "loc": "engine/season/queries/world_q.py:6039",
+  "into": "args w, p, since",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.440",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.questions_for",
+  "loc": "engine/season/queries/world_q.py:6072",
+  "into": "args w, p, since; fx: stamp_flow_stakes",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 4,
+   "test_refs": 167
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.441",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.occasioned_by",
+  "loc": "engine/season/queries/world_q.py:6432",
+  "into": "args w, q",
+  "out": "event kinds named: claim.deposited",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 1,
+   "harness+tools_files": 2,
+   "test_refs": 8
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.442",
+  "kind": 5,
+  "group": 9,
+  "name": "class world_q.WorldReader",
+  "loc": "engine/season/queries/world_q.py:6499",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 3,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 26
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.443",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.practice",
+  "loc": "engine/season/queries/world_q.py:6815",
+  "into": "args w, p, verb; fx: practice_cap, practice_step, practice_window",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 2,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.444",
+  "kind": 5,
+  "group": 1,
+  "name": "q world_q.check_strife_openers",
+  "loc": "engine/season/queries/world_q.py:6939",
+  "into": "args joins, verb_table, record_keys",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.445",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.governors",
+  "loc": "engine/season/queries/world_q.py:6970",
+  "into": "args w, rung",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.446",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.side_against",
+  "loc": "engine/season/queries/world_q.py:6994",
+  "into": "args attacker, gov, foreign",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.447",
+  "kind": 5,
+  "group": 5,
+  "name": "q world_q.march_side",
+  "loc": "engine/season/queries/world_q.py:7007",
+  "into": "args w, a",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 1,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.448",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.flow_capacity",
+  "loc": "engine/season/queries/world_q.py:7022",
+  "into": "args kind",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.449",
+  "kind": 5,
+  "group": 9,
+  "name": "class world_q.Move",
+  "loc": "engine/season/queries/world_q.py:7029",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 6,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.450",
+  "kind": 5,
+  "group": 9,
+  "name": "class world_q.Strand",
+  "loc": "engine/season/queries/world_q.py:7042",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 7,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.451",
+  "kind": 5,
+  "group": 7,
+  "name": "class world_q.Era",
+  "loc": "engine/season/queries/world_q.py:7055",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.452",
+  "kind": 5,
+  "group": 9,
+  "name": "class world_q.Flows",
+  "loc": "engine/season/queries/world_q.py:7064",
+  "into": "args ",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 4,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.453",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.default_terminal",
+  "loc": "engine/season/queries/world_q.py:7277",
+  "into": "args e, a",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 0
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.454",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.open_referents",
+  "loc": "engine/season/queries/world_q.py:7284",
+  "into": "args w, parties, referents",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.455",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.concluded",
+  "loc": "engine/season/queries/world_q.py:7317",
+  "into": "args w, strand",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 4,
+   "in_file_refs": 3,
+   "harness+tools_files": 2,
+   "test_refs": 25
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.456",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.flows_in",
+  "loc": "engine/season/queries/world_q.py:7322",
+  "into": "args w, terminal",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 41
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.457",
+  "kind": 5,
+  "group": 7,
+  "name": "q world_q.open_era",
+  "loc": "engine/season/queries/world_q.py:7408",
+  "into": "args flows",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.458",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.slot_rank",
+  "loc": "engine/season/queries/world_q.py:7413",
+  "into": "args s",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 2,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.459",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.presented",
+  "loc": "engine/season/queries/world_q.py:7420",
+  "into": "args w, flows",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 7,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 3
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.460",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.within",
+  "loc": "engine/season/queries/world_q.py:7456",
+  "into": "args w, rung",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "test-only-caller"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.461",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.commensurate",
+  "loc": "engine/season/queries/world_q.py:7470",
+  "into": "args w, a, b",
+  "out": "",
+  "readers": {
+   "core_files_outside": 1,
+   "core_refs_ext": 1,
+   "in_file_refs": 0,
+   "harness+tools_files": 0,
+   "test_refs": 7
+  },
+  "writers": null,
+  "flags": [],
+  "note": ""
+ },
+ {
+  "id": "K5.462",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.incompatible_span",
+  "loc": "engine/season/queries/world_q.py:7503",
+  "into": "args w, strand",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 0,
+   "harness+tools_files": 1,
+   "test_refs": 2
+  },
+  "writers": null,
+  "flags": [
+   "harness/tools-only"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.463",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.check_restraint_kinds",
+  "loc": "engine/season/queries/world_q.py:7591",
+  "into": "args opened, ended, move_kinds",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 5
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.464",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.flows_known",
+  "loc": "engine/season/queries/world_q.py:7626",
+  "into": "args w, p",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 22
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.465",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.open_referents_known",
+  "loc": "engine/season/queries/world_q.py:7640",
+  "into": "args w, p, referents, rd",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 1
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.466",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.concluded_known",
+  "loc": "engine/season/queries/world_q.py:7661",
+  "into": "args w, p, strand, rd",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 6
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ },
+ {
+  "id": "K5.467",
+  "kind": 5,
+  "group": 9,
+  "name": "q world_q.flow_stakes",
+  "loc": "engine/season/queries/world_q.py:7677",
+  "into": "args w, p, classes",
+  "out": "",
+  "readers": {
+   "core_files_outside": 0,
+   "core_refs_ext": 0,
+   "in_file_refs": 1,
+   "harness+tools_files": 0,
+   "test_refs": 15
+  },
+  "writers": null,
+  "flags": [
+   "no-core-caller-outside-own-file"
+  ],
+  "note": ""
+ }
+]

@@ -1,0 +1,226 @@
+===== CHOOSER-015 | march and declare are scored on no input the war supplies: all march targets tie at one score
+grade: RAN seeds: 0 seasons: 2
+  cite: o6.md S4 (seed 0, 2 seasons: 256 march candidates / 6 persons, pursuit the only nonzero term on all, -0.244..-0.114, never rank 0)
+  cite: o6.md S5 (seed 0, 1 season, war declared by hand: 120 march candidates on Hafenmark settlements all score -0.114, equal to the King's no-war march; 0 marches either arm)
+  cite: x_aperture_4_0.txt:128 (march formed 11 att 0; reopened)
+  cite: o6.md O6-22 (declare pursuit -0.288..0.126, stance -0.056..0.661)
+owner: engine/season/decision/choose.py | layer: 2; 04 §A.2 decision/
+fix: {"form": "NEW", "text": "Value a candidate whose subject the Question carries as the war's target, scaled by a closed-form force ratio the World side stamps; magnitude and war frequency are Jordan's (B45.01 cells held back).", "est_lines": 25, "grounded": false}
+carrier: ['B45.01 (workplans/valoria_master_workplan_v13_part5.md:46)', 'B98.07 (workplans/valoria_master_workplan_v12_part44.md:314)', 'B98.14 (workplans/valoria_master_workplan_v12_part44.md:410)', 'B22.29 (workplans/valoria_master_workplan_v12_part33_cont.md:157)', 'B23.12 (workplans/valoria_master_workplan_v12_part37.md:264)']
+notes: How often wars start is content (how often wars start is a Jordan call). Overlaps WAR; chooser half only.
+sources: ['o6.md:O6-21,O6-22', 'p1_A5.md:G4', 'k5.md:D-1 capability']
+===== CHOOSER-033 | A held shortfall claim orders attention first but no score term reads it: a hungry steward chats about it
+grade: RAN seeds: 0 seasons: 6
+  cite: engine/season/queries/world_q.py:5848-5997 (attention_key tier 1 orders a held shortfall claim first, :5931-5939,:5990)
+  cite: engine/season/decision/options.py:1368,1542 (_from_shortfall_claim: operand amount only)
+  cite: o7.md D1 (o7/p_hunger_dec.py seed 0, 6 seasons: steward 28 deliberations, 2 about a shortfall; claim-sourced transfer ranked 17 of 19; 13 resolved transfers, 0 to set_hungry, 0 claim-sourced, transfer.made 0)
+  cite: o1.md C2,E3
+  cite: g4.md E8 (grep of choose.py for hunger|shortfall|stores: only an operand comment at :1386)
+  cite: x4.md E-4 (harness/scarce.governed cohort weight 4, hunger set on, real chooser, seeds 0-1, 6 seasons, x4/need.py scratch term): no term 0 transfers made (10 attempted, all refused); weight 5: 6 and 10 made; body 577 vs 353 after 6 seasons; invariants 0
+owner: engine/season/decision/choose.py | layer: 2; 04 §A.2 decision/ (AX-2: read the claim from the own ledger)
+fix: {"form": "NEW", "text": "The outcome term's need gate: weight x amount the act moves toward a rung / the shortfall the actor's own ledger holds about that rung, through person_q (o7 D1).", "est_lines": 30, "grounded": false}
+carrier: ['B44.05 (workplans/valoria_master_workplan_v13_part4.md:226)', 'B44.04 (workplans/valoria_master_workplan_v13_part4.md:194)']
+notes: Need-first attention alone moved 0 turnover acts (A5 L2), so ordering is not the lever.
+sources: ['o1.md:C2,E3', 'o7.md:D1,M2', 'g4.md:E8', 'p1_A5.md:L2 need-first arm', 'x4.md:E-4,main table row 26,RECEIPT 9', 'o7.md:D1', 'x4.md:E-4', 'x4.md:MAIN TABLE row 26']
+===== GOVERN-016 | Vacated seat stays vacant: a planted throne/duchy vacancy is not refilled in 3 seasons (2 seeds); natural vacancy at see
+grade: RAN seeds: 0-2 seasons: 12
+  cite: g10.md 10-SEASON TABLES (seats held/vacant at s10: seed 0 33/1 off_guild_comptroller since s8; seed 1 34/0; seed 2 33/1 off_guild_comptroller since s1: 10 seasons; seats refilled 0)
+  cite: g10.md HZ-3 #3 (spine play 12 seasons: authorized seat contests 2 successes of 19; confer 1/10 appointment.resisted, succeed 1/9 succession.contested; 79-157 confer.unauthorized refusals per run, the same refused act every season)
+  cite: g10/lite_s0/seasons.jsonl (reopened: seats_held 34 s1-s7, 33 s8-s10)
+  cite: p1_A5.md RUN L mortal arm (5 deaths, 3 seats incl. a faction leader, 0 succeed/confer/establish)
+  cite: g10.md 10-SEASON TABLES (seats refilled 0; seed 2 off_guild_comptroller vacant s1-s10); g10/lite_s0/seasons.jsonl seasons 8-10 (reopened: seats_held 33, 33, 33 after the s8 duel death)
+  cite: c_succ.md L3 (all 5 claimants FORM succeed 48/season, none chooses)
+owner: engine/season/decision/choose.py | layer: 2; 04 §A.2 decision/
+fix: {"form": "NEW", "text": "Cause is the missing outcome term (CHOOSER-001) plus a vacancy reading person-side (vacant_named, not world_q.vacancies: AX-2). No separate edit at governance's owners.", "est_lines": null, "grounded": false}
+carrier: ['B43.04 (workplans/valoria_master_workplan_v13_part3.md:53)', 'B44.05 (workplans/valoria_master_workplan_v13_part4.md:226)', 'B37.10 (workplans/valoria_master_workplan_v12_part32.md:255)', 'B37.10', 'B38.61', 'B98.77', 'B43.04']
+notes: Premise-level result row; the owner-level causes are CHOOSER-001/005/051. g10 is IN PROGRESS: only season-1 seed-2 vacancy is read.
+sources: ['p1_A1.md:P2 RUN D', 'p1_A5.md:G1,G7', 'g10.md:HZ-1', 'p3a3.md:F1 (H-289)', 'k1.md:conclusions 3,6', 'k1.md:3', 'p1_A5.md:G7', 'g10.md:SEASONS 7-8', 'c_succ.md:L3', 'g10.md:10-SEASON TABLES', 'g10.md:HZ-3 3', 'g10.md:RUN LOG R3']
+===== GOVERN-047 | seize needs the seat's lawful purview, so a rebel can win a field and occupy a town but can never take title
+grade: RAN seeds: 0 seasons: 1
+  cite: g5.md e2d/EXECUTES-2 (after a WON rising march Varfell on set_s_001: seize -> seize.unauthorized; holder still fac_valorsmark; 6 marches, holder_changed 0)
+  cite: engine/season/verb_table.yaml:1949-1959 (reopened: seize's requires_typed authority conjunct is the exercised seat's purview; the Rung half licenses on OCCUPATION in _seize_rung)
+  cite: g5.md NERS cut M3 (duplicates the effect's own occupation test and blocks the rebel half)
+  cite: g5.md:EXECUTES-2 / VI row (Varfell duke at set_s_003, 0 defenders: march.declared + march.refused (Unopposed), seize.unauthorized, requisition.unauthorized, raze -> rung.razed Partial; set_s_001/016/terr_T1/own set_s_026 raze.refused; after a WON rising march requisition unauthorized even after occupying)
+  cite: g5.md:VI (raze succeeds only where the razer's seat faction is mustered on another faction's settlement: the effect's licence _eff_raze occupation)
+owner: engine/season/verb_table.yaml | layer: 2
+fix: {"form": "CLOSE", "text": "One basis reader purview_or_occupation (~10 lines) replacing purview on the Rung half; the effect's occupation test already guards. Check ED-IN-0316 / #453 R-6 lineage before landing; escalate only if a ruling restricts title to lawful seats.", "est_lines": 10, "grounded": false}
+carrier: ['B23.04 (workplans/valoria_master_workplan_v12_part37.md:141)', 'B23.04 (workplans/valoria_master_workplan_v12_part37.md:67)']
+notes: B23.04 (seize_place, a new verb with eligibility remit:issue) may partly carry this; g5 found no carrier. Digester did not read whether seize_place bypasses the purview conjunct.
+sources: ['g5.md:SZ row,M3,SALIENCY TAGS', 'g5.md:VI,SZ rows']
+===== GOVERN-048 | war_fields filters targets by the seat's purview: the declarer and any foreign power get no targets while the declared-u
+grade: RAN seeds: 0 seasons: 1
+  cite: engine/season/queries/world_q.py:4211-4222 (reopened: war_fields takes the OTHER party's settlements that the seat's purview reaches, gate.purview_reaches)
+  cite: g5.md e2e.py (declare by Varfell duke on fac_valorsmark -> at_war True; war_fields(declarer) = (), war_fields(King, the target) = set_s_026..set_s_033, all 8 Varfell towns; declare by katepano: war_fields(katepano) = (), war_fields(King) = ())
+  cite: g5.md M2 (war_fields docstring marks the reading [ASSUMPTION; medium; Jordan to correct])
+  cite: c_war.md:L7 (CALL: covenant(WAR->King) -> give refused until co-presence planted -> record.given -> side_in = Valorsmark -> commit -> war_fields () (purview does not reach); FO: covenant on the WAR forms 647, best 0.104, 0 resolved on the WAR)
+  cite: engine/season/queries/world_q.py:5420 (def side_in; reopened)
+owner: engine/season/queries/world_q.py | layer: 2; 04 queries/
+fix: {"form": "CLOSE", "text": "Drop the purview conjunct for the parties' muster seats (every town the other party holds), or replace by 'towns the enemy holds in a territory the seat's faction holds or borders'; one conjunct.", "est_lines": 3, "grounded": false}
+carrier: []
+notes: WAR digest overlaps (march targets). No plan carrier found (grep war_fields in workplans: 0 hits). Docstring already flags the reading for Jordan: needs_jordan only if the filter was intended.
+sources: ['g5.md:war->declarer,XA/OW rows,M2', 'c_war.md:L7']
+===== GOVERN-052 | The insurgent seat off_restoration_leader grants [issue] only: its holder can never march, raze, arrest, declare or recr
+grade: FULL seeds: None seasons: None
+  cite: g5.md FORMS/CHOOSES-1 content note (offices.yaml as loaded: off_restoration_leader (p_npc_003) grants [issue] only; no dispatch)
+  cite: engine/season/offices.yaml:646-653 (reopened: off_restoration_leader remit_acts: [issue], conferral elected, revocation null)
+owner: engine/season/offices.yaml | layer: 2 (content)
+fix: {"form": "DATA", "text": "A content pass names the insurgent seat's remit; Jordan's.", "est_lines": null, "grounded": false}
+carrier: []
+notes: g5 tags it content (P11, risk 6). remit_acts reopened.
+sources: ["g5.md:content note,SALIENCY TAGS (content, Jordan's)"]
+===== WAR-001 | Every muster-holder dislikes some rival, but none of 28 such pairs can reach a rival town: the motive is unreachable
+grade: RAN seeds: 0 seasons: 3
+  cite: c_war.md:L1 row (STATIC seed 0 tick 0: 14/14 muster-holders read >=1 rival below INDIFFERENCE, 28 pairs: Guilds 13, Altonia 7, Restoration 6, Church 2; 0 of 28 has a settlement of that rival in the holder's seat purview; landed rivals Hafenmark 10 and Varfell 10 of 38 settlements are liked by every holder)
+  cite: c_war.md:L1 (ACC acc.py 0 3: war_targets 0/14 at every boundary; 0 declare resolved, 0 war.declared, 0 marches, 0 fields in 3 seasons)
+  cite: engine/season/queries/world_q.py:4176 (def war_targets; reopened) gate opinion_of < INDIFFERENCE
+  cite: c_war.md STEP 5 L1 (STATIC seed 0 tick 0: 28 (holder, rival below indifference) pairs, Guilds 13, Altonia 7, Restoration 6, Church 2; 0 of 28 have a settlement in the holder's seat purview; liked Hafenmark 10 + Varfell 10 of 38 towns; ACC 3 seasons war_targets 0/14 at every boundary)
+  cite: c_war.md VERDICT (spine EXECUTES by hand: declare -> targets -> march -> battle -> seize -> release; summons dispatch+comply; peace covenant+give+release)
+owner: engine/season/boot/realm.py | layer: 2; content (boot cast)
+fix: {"form": "DATA", "text": "Which factions start hostile to which landed neighbour is cast content (loyalty/stance in boot/realm.py): Jordan's. c_war specs no code; with BS-1+BS-2 a lost field would produce one grievance (circular until the first war).", "est_lines": null, "grounded": false}
+carrier: ["B45.01 (cells held back; 'how often wars start is content') - workplans/valoria_master_workplan_v13_part5.md:46", 'B45.01', 'B98.07', 'B98.14', 'B23.12', 'B22.29']
+notes: c_war BS-7. WALK: a grievance on the Church head first crosses INDIFFERENCE at stance -10 (-8 not enough).
+sources: ['c_war.md:L1,WALK step 1,BS-7', 'c_war.md:L1', 'c_war.md:VERDICT', 'c_war.md:THE WALK 1']
+===== WAR-004 | A planted motive plus a heard creed still leaves declare unchosen: it forms 10x and ranks 1550 of 1574 (score -0.115)
+grade: RAN seeds: 0 seasons: 1
+  cite: c_war.md:L4 row (W1-plant: King given a stance -10 on the Church head and the Church creed heard; declare on the Church forms 10x, best -0.115, rank 1550/1574, top 10.0 (argue on own creed); the grievance is on the head so stance on the creed id is 0; W0 control: declare FO 81 (11 persons) best 0.443 rank 0 never; FI 0)
+  cite: x_aperture_4_0.txt:108 (declare elig 13 formed 13 offered 13 att 6 ex 0 ref 6; 0 war.declared in 4 seasons)
+  cite: engine/season/decision/choose.py:576 (score_terms: six terms, none reads force, odds, stores, prize; reopened by c_war :576-634)
+owner: engine/season/decision/choose.py | layer: 2; 04 §A.2 decision row (term reads the Question; World side stamps it)
+fix: {"form": "NEW", "text": "BS-4: one war term beside duty_term (+ ATTRIBUTED_TERMS name) reading only what questions_for stamps: (a) declare by hostility x reach x force ratio, (b) march by force ratio, (c) dispatch of an absent sworn man, (d) seize of an occupied town, (e) release by ratio/peace offer. Magnitudes are Jordan's.", "est_lines": 40, "grounded": true}
+carrier: ['B45.01 (workplans/valoria_master_workplan_v13_part5.md:46)', 'B98.07 (workplans/valoria_master_workplan_v12_part44.md:314)', 'B98.14 (workplans/valoria_master_workplan_v12_part44.md:410)', 'B47.07 (workplans/valoria_master_workplan_v13_part1.md:140)', 'B23.12 (workplans/valoria_master_workplan_v12_part37.md:264)']
+notes: Chooser half is CHOOSER-015 (march/declare tie); this row is the war-chain measurement. C3-L10 'no seventh term' overridden by Jordan's licence (CHOOSER-002 holds the conflict). Lower rungs cannot restore it: cells are verb-level.
+sources: ['c_war.md:L3,L4,BS-4', 'o6.md:O6-22,S4', 'g5.md:FORMS declare row', 'x_registers.md:APERTURE 4 0']
+===== WAR-005 | A +2 war term lifts march from 0.047 to 1.886 and it is still never top; only +20 makes march win a deliberation
+grade: RAN seeds: 0 seasons: 1
+  cite: x3.md:WAR AT SEASON SCALE (season.py 0 1 war+mterm2 and war+mterm2+obey+provoff: hand-declared King->Hafenmark, SCRATCH +2 on duty slot of a march in war_fields; march candidates 111 to 211, best -0.114/0.047 to 1.886, never top, attempted 0, 0 resolve_field; hashes identical 84f22b05...)
+  cite: x3.md:'season.py 0 1 war+mterm20 x4 arms' (+20: march top-of-list 5 times, attempted 8, executed 6, march.declared 6, field.unopposed 4, march.refused 4; 636-645 s each)
+owner: engine/season/decision/choose.py | layer: 2
+fix: {"form": "NONE", "text": "Evidence for sizing BS-4: a term must clear stance-led tops of 8-10 (two scales in one sum, CHOOSER-004). x3 proposes no magnitude; magnitudes are Jordan's. Scratch term, not shipped.", "est_lines": null, "grounded": false}
+carrier: ['B98.07 (workplans/valoria_master_workplan_v12_part44.md:314)', 'B98.14 (workplans/valoria_master_workplan_v12_part44.md:410)']
+notes: Scratch scoring edit (labelled proxy). One seed, one season per arm.
+sources: ['x3.md:WAR AT SEASON SCALE']
+===== WAR-006 | A war on the landed factions meets no defender: every march is Unopposed, so no field is fought and field switches idle
+grade: RAN seeds: 0 seasons: 1
+  cite: c_war.md:L6 row (probe: King v Hafenmark -> 10 settlements, 0 defenders in any; all 4 Hafenmark members live in Valorsmark-held towns; STATIC: Hafenmark and Varfell hold 20 of 38 settlements with none of their own members present)
+  cite: x3.md:'war+mterm20 x4 arms' (every resolved march met no mustered defender: Unopposed; 0 resolve_field calls; all four arms hash-identical 2c11fd38...: provisioning, obedience, casualty model read by nothing; seize forms 0 after 4 arrivals)
+owner: engine/season/boot/realm.py | layer: 2; content (boot cast)
+fix: {"form": "DATA", "text": "Cast placement: members of the two largest landed factions live in other factions' towns, so a war on them is a walk-in. c_war lists it as EDGE; no code spec. The Unopposed branch itself is correct (O6-11a).", "est_lines": null, "grounded": false}
+carrier: []
+notes: Cast content is Jordan's (c_war BS-7). Related GOVERN-048 (war_fields purview).
+sources: ['c_war.md:L6,WALK step 4', 'x3.md:WAR AT SEASON SCALE']
+===== WAR-010 | At the shipped setting the King fields 0 troops: his seat rung r_valoria holds no grain
+grade: RAN seeds: 0 seasons: 1
+  cite: c_war.md:L8 row (WALK ship: troops fed (0, 6): r_valoria holds no grain so the attacker is at the crash floor; WALK off: (5, 6); off 12: (24, 6))
+  cite: o6.md:S1b (attacker treasuries by seat: King -> r_valoria no grain; five seats terr_T1 80; Duke Valorsmark/Varfell duchy 160, Duchess Hafenmark 560)
+  cite: engine/season/seam/wrappers/mass_battle.py:350 (def _seat_treasury), :393 (def _fed); reopened
+owner: engine/season/seam/wrappers/mass_battle.py | layer: 2; 04 §A.2 adapter row
+fix: {"form": "DATA", "text": "(a) REALM_FIXTURES = DEFAULT_FIXTURES (one-line documented revert, fixtures.py REALM_SWEEP) restores 'the levy decides'; (b) quality fix: each side eats the stores the economy fills (origin larder, target stores), provision.py untouched, ~8 lines. (b) changes delegated LF-2: Jordan ratifies.", "est_lines": 8, "grounded": true}
+carrier: ['B22.33 (workplans/valoria_master_workplan_v12_part33_cont.md:251)']
+notes: LF-2 treasury ruling is Jordan's. Carrier B22.33 (ii) is a reading only (K5).
+sources: ['c_war.md:L8,BS-3', 'o6.md:O6-01,S1b,S7']
+===== EMERGENCE-021 | The 8 v 8 field cap is each side's own rung store over the ration (80 // 10), not a shared treasury; K1's cause is false
+grade: RAN seeds: 0-1 seasons: 1
+  cite: v2.md K1-5 (RAN k15.txt: shipped 8 v 8 for weights 30v12, 10v36, 150v72; halved grain 4 v 4; per-side grain 10000 -> troops = weights; seeds 0 and 1 identical)
+  cite: engine/season/data/fixtures.py:2094 (reopened: REALM_SWEEP = ('field_provisioning', True))
+  cite: g7.md RECEIPT 2 (8 v 8 cause ISOLATED independently)
+  cite: o6.md:S1 (build_realm(0), one march fold: troops (8,8) at weights 30v12, 100v12, 10v36; treasuries terr_T1 (attacker) and terr_T9 (defender), 80 grain each, ration (grain,10) -> min(weight, 80//10); control field_provisioning False: (30,12) field.won)
+  cite: g7.md:RUN 1 (levy.py: A1 attacker treasury x10 only -> 30 v 8 won; A2 defender x10 only -> 8 v 12 lost; A3 both x0.5 -> 4 v 4; A5 provisioning OFF -> 30 v 12 won; A6 tiny levy 5 v 6 -> 5 v 6; seed 0, 157 s; census: of 1,004 (seat, foreign-held settlement) pairs only 12 share one treasury)
+  cite: v2.md:K1-5 (RAN seeds 0 and 1: shipped 8v8 for three weight pairs; halved grain 4v4; 10000 per side -> troops = weights)
+owner: engine/season/seam/wrappers/mass_battle.py | layer: 2; 04 §A.2 adapter row
+fix: {"form": "DATA", "text": "Either revert REALM_SWEEP (1 line, documented) or each side eats from the stores the economy writes (~8 lines, changes delegated ruling LF-2: Jordan ratifies); a reading before any edit, per K1.", "est_lines": 8, "grounded": true}
+carrier: ['B22.33', 'B22.33 (workplans/valoria_master_workplan_v12_part33_cont.md:251)', 'B31.13 (workplans/valoria_master_workplan_v12_part39_cont.md:295)']
+notes: Realm rung stores: 14 territories hold no grain; so the cap ranges 4 to 56 troops by the treasury rung. c_war: the King's seat rung r_valoria holds none, so the realm's war seat fields 0 (WAR-010).
+sources: ['k1.md:5', 'v2.md:K1-5', 'g7.md:RECEIPT 2', 'o6.md:O6-01', 'p1_A5.md:X1', 'p1_A3.md:MB-1 season', 'g7.md:SU+WB', 'c_war.md:L8', 'ks_c.md:MB-1 levy', 'k5.md:K1-5']
+===== WAR-012 | One field empties both territory treasuries and the next march between them is refused 0 v 0 (one-shot budget)
+grade: RAN seeds: 0 seasons: 1
+  cite: o6.md:O6-01 addendum S7 (s7_twice.py: field 1 troops (8,8) -> field.drawn and the debit takes all 80 grain from both treasuries; field 2 next tick troops (0,0) -> march.refused)
+  cite: g7.md:RUN 2 (levy2.py: folds 1 and 2 field 0 v 0 and are refused: massbattle._refusal PARTY-GAP)
+  cite: c_war.md:L10 (WALK ship: defender treasury terr_T9 80 -> 20 -> 0 over two fields; attacker debited nothing; target stores identical before/after)
+owner: engine/season/loop/effects_combat.py | layer: 2; 04 §A.2 loop/resolve row
+fix: {"form": "NONE", "text": "Fixed by the treasury-source change (WAR-010/011), not at the debit (_ration_debits :905 writes the right store type, the wrong store is read). Debit lands on territory/duchy treasuries, not the settlement larders people eat from.", "est_lines": null, "grounded": true}
+carrier: ['B22.33 (workplans/valoria_master_workplan_v12_part33_cont.md:251)']
+notes: ECONOMY-001 holds the missing refill (no treasury writer at volume).
+sources: ['o6.md:O6-01 addendum,O6-18', 'g7.md:RUN 2,NERS #8', 'c_war.md:L10']
+===== WAR-013 | 33 of 38 settlements are defended by crash-floor phantoms: their treasury holds no grain, so 1 troop a man
+grade: RAN seeds: 0 seasons: 1
+  cite: o6.md:S1b (defender treasury via governing_hold of 38 settlements: territory with 80 grain x4, territory with none x33, none x1; of 18 territories only 2 hold grain, 16 none; Sites sit only on settlements 80 and hearths 211, 0 on any territory/duchy/realm rung)
+  cite: o6.md:S6 (set_alt_1, Altonia: shipped troops (5, 0) -> defender at _MIN_TROOPS crash floor -> field.won shares 1000/1000, nobody hurt; control prov off (5,3) -> won 934/872)
+  cite: modules/mass_battle/massbattle.py:141 (_MIN_TROOPS = 1.0, the crash floor; reopened)
+owner: engine/season/seam/wrappers/mass_battle.py | layer: 2; 04 §A.2 adapter row
+fix: {"form": "DATA", "text": "Same single fix as WAR-011 (stores the economy fills). A16 treats the floor as 'a floor, not a refusal': the realm consequence is the phantom garrison.", "est_lines": null, "grounded": true}
+carrier: ['B22.33 (workplans/valoria_master_workplan_v12_part33_cont.md:251)']
+notes: LF-2 is Jordan's.
+sources: ['o6.md:O6-01,S1b,S6', 'g7.md:SU']
+===== WAR-016 | Casualties lower body, never weight: a beaten army fields the same size next season and no seat or levy feels a loss
+grade: RAN seeds: 0-1 seasons: 4
+  cite: o6.md:S2 (two lost fields: bodies 1000 -> 969-988 -> 936-975; weights 2 -> 2 -> 2)
+  cite: g7.md:OUT (WON 6v2: bodies defenders 994/998/1000, winners 978-996 of 1000; every weight, store, Site unchanged)
+  cite: p1_A3.md:MB-2 (build_realm(2), 6 v 2: bodies fall mean 9.3 of 1000, sum weight 42 -> 42)
+  cite: v2.md:D-24 (RAN d24.py/d24b.py: build_realm(0) holds 0 army Records; 4 computed seasons 0 create_record army, 0 _order_of_battle calls; every fielded side is a headcount side)
+  cite: engine/season/seam/wrappers/mass_battle.py:311 (weights()), :248 (fit = body/full in _order_of_battle; reopened); engine/season/loop/effects_combat.py:825 (def _casualties; reopened)
+  cite: engine/season/seam/wrappers/mass_battle.py:311-312 (reopened: weights(side) = persons[pid].weight)
+owner: engine/season/seam/wrappers/mass_battle.py | layer: 2; 04 §A.2 adapter row + census row (fix at the reader, not the writer)
+fix: {"form": "REUSE", "text": "weights = weight x clamp(body/scale) through one helper shared with _order_of_battle's fit rule (:247-248); tend then becomes the recovery verb. A weight write from _eff_march would cross the census row. Hash mover.", "est_lines": 5, "grounded": true}
+carrier: ['B22.33 (workplans/valoria_master_workplan_v12_part33_cont.md:251)', 'B20.14 (workplans/valoria_master_workplan_v12_part30.md:372)', 'B22.33']
+notes: The B22.33 gate edits only if sides with no army Record > 0: V2 shows that is every side in the shipped realm. Jordan's docstring clause (b) 'casualties only...' was read by g7 as to be read first; o6 judges reader-side fix conformant.
+sources: ['p1_A3.md:MB-2,XS-1', 'k1.md:4', 'v2.md:K1-4,D-24', 'f4.md:D-24', 'o6.md:O6-02,S2', 'g7.md:OUT,NERS #9', 'c_war.md:L12,BS-5', 'ks_c.md:MB-2', 'k5.md:K1-4', 'v2.md:D-24/K1-4', 'o6.md:O6-02', 'c_war.md:L12']
+===== WAR-050 | The defender cannot end a war: only the attacker's commit holds it, a peace offer needs an in-person hand-over
+grade: RAN seeds: 0 seasons: 1
+  cite: c_war.md:L13 row (WALK off 12: the King's release -> at_war False (EX); a Church member's release -> release.refused (holds no commit); peace offer by hand covenant(WAR->King) -> give (co-presence planted) -> King releases -> at_war False; FO: W1-war release FO 5 best -0.126 rank ~1560; at_war True at season end)
+  cite: engine/season/queries/world_q.py:5380 (def at_war; reopened), :5420 (side_in)
+  cite: c_war.md:BS-6 (peace.py: the route exists; give needs co-presence)
+owner: engine/season/loop/effects_information.py | layer: 2
+fix: {"form": "NEW", "text": "BS-4(e) (value release by ratio / on holding the enemy's peace covenant) plus covenant delivering to its 'to' as dispatch delivers its order (WITNESS proclaims it; side_in reads held=True), ~5 lines in _eff_covenant. Jordan's call whether an envoy (give) is the intended route.", "est_lines": 5, "grounded": true}
+carrier: ['B23.16 (workplans/valoria_master_workplan_v12_part37.md:318)']
+notes: o6/c_war: a war with no exit in play. Tribute, ransom, treaty terms: no owner (WAR-053). carrier B21b.14 also named by c_war.
+sources: ['c_war.md:L13,BS-6']
+===== WAR-055 | The Royal Marshal's and Guard Captain's seats cannot reach the realm's war targets: only the King's purview can wage it
+grade: RAN seeds: 0 seasons: 1
+  cite: c_war.md:L6 row (war_fields: the Royal Marshal (terr_T1) and Guard Captain have () : their seats' purview does not reach set_s_036; seat purview/grants STATIC)
+  cite: engine/season/queries/world_q.py:4211 (def war_fields; reopened)
+owner: engine/season/offices.yaml | layer: 2; content
+fix: {"form": "DATA", "text": "Content in offices.yaml ('the Royal Marshal cannot be offered the realm's war' [GENRE]); Jordan's. Related GOVERN-048 (purview filter).", "est_lines": null, "grounded": false}
+carrier: []
+notes: 
+sources: ['c_war.md:L6,side items']
+===== EPISTEMIC-001 | 99.8% of hearsay has no named teller: the reach channel deposits told_by claims with an empty chain (9,088 of 9,108)
+grade: RAN seeds: 0-1 seasons: 2
+  cite: o4.md P2 (seed 1, 2 seasons: told_by chain lengths {0: 9,088, 1: 20} of 9,108; seed 0 PI-0: 17 named-teller claims across 86 ledgers vs median 114 told claims per person)
+  cite: engine/season/epistemic.py:595 (def _ch_reach, reopened: all-or-nothing by rung containment in one barrier, no hop, no decay with distance or time)
+  cite: v4.md O4 row 'Re-run: told_by chain lengths {0: 9088, 1: 20}'
+  cite: p1_A2.md S3a (20 named of 9,108; retell 0 at FIRES)
+  cite: p1_A5.md G5 (thread_read writes []: A3 TW-1)
+  cite: v4.md O4 P2 reproduced (9,088/9,108 told claims without a teller)
+owner: engine/season/epistemic.py | layer: 2; 04 §C.6 reach row (CONFORMS as written; silent on chain)
+fix: {"form": "NEW", "text": "_ch_reach deposits a teller drawn from persons co-located with the event who share the hearer's rung (chain=(teller,), the shape the told branch already writes), or a two-step reach across laps. Data cannot add a mouth.", "est_lines": 40, "grounded": false}
+carrier: []
+notes: No plan carrier: workplans/valoria_master_workplan_v13.md:613 states 'A named teller on hearsay (H-271, H-272) has no carrier' (see PLAN-041). Ties to PLAN-054 (apparatus built on this 0.2%).
+sources: ['o4.md:P2', 'p1_A2.md:S3a (RUN FIRES)', 'v4.md:O4 9,088/9,108', 'o4.md:TOP 10 #3', 'p1_A5.md:G5', 'k1.md:KEPT', 'v4.md:O4']
+===== EPISTEMIC-005 | The caught-liar route (contradicted_tellers) cannot fire for the 99.8% anonymous hearsay: it needs a named teller
+grade: GREP seeds: 0-1 seasons: 2
+  cite: engine/season/queries/world_q.py:6054 (reopened: told = [t for t in p.ledger if t.teller is not None and ...] so an anonymous reach claim has no teller to catch)
+  cite: o4.md D13 (17 / 20 named claims in 86 ledgers; H-271: no act checks a told claim, this is the incidental route)
+owner: engine/season/queries/world_q.py | layer: 2; 04 §C.11 (no new deposit)
+fix: {"form": "NONE", "text": "Rides on EPISTEMIC-001; no edit here.", "est_lines": 0, "grounded": false}
+carrier: []
+notes: FIRES figure is o4's named-claim count, not a count of caught liars (not measured). H-271 (hole_register.yaml:5466) also records that no act lets a hearer check a told claim.
+sources: ['o4.md:D13', 'p1_A2.md:S3a (link 6)']
+===== ECONOMY-047 | Nobody keeps up the fabric: restore, work, sabotage formed 1, attempted 0; a worn harbour falls 300 to 220 in 8 seasons
+grade: RAN seeds: 0 seasons: 8
+  cite: x_aperture_4_0.txt:143,146,160 (reopened: restore, sabotage, work each formed 1 offered 1 att 0)
+  cite: p1_A4.md:S3 (SC 8 seasons, harbour 300 vs 1000: steward and populace attempt 0 work/restore; harbour 300->220 monotone; realm 3 seasons 0 restore/work events)
+  cite: o7.md M2 (no score term reads a Site's condition or the actor's dependence on it)
+owner: engine/season/decision/choose.py | layer: 2
+fix: {"form": "NEW", "text": "Same need term, a second reading ('my fabric is failing', a held condition.band_crossed at the actor's own rung); else B12c's labour model. Not a separate term.", "est_lines": 10, "grounded": false}
+carrier: ['B12c.07 (workplans/valoria_master_workplan_v12_part28.md:65)']
+notes: Part 1 H-165/H-171 'restore executes 0->9 in the realm' was UNVERIFIED-STALE (0 seen in 3 seasons). B12c.07 offers restore at a known-worn fabric (part28.md:65).
+sources: ['o7.md:M2,TOP10', 'p1_A4.md:S3', 'x4.md:main table row 6', 's6.md:gap 3', 'ks_c.md:A4 S3']
+===== EMERGENCE-031 | G9-P7 consequence fails: after 2 seasons the played world equals the nobody-acts world on persons, seats, rungs, stance
+grade: RAN seeds: 0 seasons: 2
+  cite: g9.md STEP 4 R-B (chronicle.moved_by_persons vs NOBODY-ACTS control: persons 0, seat holds 0, site conditions 0, rungs 0, stance rows 0 differ; only pursuits 141, convictions 11, stores 7, tenure.other 4)
+  cite: g9.md R-B terminals (person.died 0, matter.determined 0, field.won/lost 0)
+owner: engine/season/decision/choose.py | layer: 2; 04 §A.2 decision/
+fix: {"form": "NEW", "text": "1,352 acts leave who lives, holds, stands and regards exactly as nobody acting: a stream of acts, not drama. Same root as the response-side term; interiors move (pursuits, convictions) but nothing political.", "est_lines": null, "grounded": true}
+carrier: ['B43.04', 'B44.05']
+notes: Regard is a Query over claims, so 'stance rows 0 differ' may understate interior change; pursuits 141 and convictions 11 differ. No H-row states the two-arm result.
+sources: ['g9.md:G9-P7', 'g9.md:Measured gaps 1']

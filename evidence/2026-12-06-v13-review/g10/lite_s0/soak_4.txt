@@ -1,0 +1,4 @@
+soak grades on this run's per-season CPU costs and fold mixes (ceilings are G10's, stated: cost growth 2.0x, mix drift TV 0.2, top share 0.5)
+cost: {"grade": "FAIL", "seasons": 4, "early_median": 34.285675861, "late_median": 71.03874881499999, "ratio": 2.071965829199437, "growth_ceiling": 2.0}
+mix: {"grade": "UNGRADED", "why": "4 season(s); two blocks of two need at least eight", "seasons": 4}
+costs: [23.9, 44.6, 62.8, 79.3]

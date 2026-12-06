@@ -1,0 +1,9 @@
+MAX_BOUTS shipped = 6
+1:1:6:person bands {'Drawn': 23, 'Lost': 21, 'Won': 16} ended {'rout': 60} mean bouts 1.67 6.6s
+1:1:1:side bands {'Drawn': 42, 'Lost': 8, 'Won': 10} ended {'time': 40, 'rout': 20} mean bouts 1.00 5.1s
+1:1:6:side bands {'Drawn': 23, 'Lost': 21, 'Won': 16} ended {'rout': 60} mean bouts 1.67 7.8s
+2:1:6:person bands {'Won': 45, 'Lost': 11, 'Drawn': 4} ended {'rout': 60} mean bouts 1.60 12.5s
+1:2:6:person bands {'Lost': 44, 'Drawn': 3, 'Won': 13} ended {'rout': 60} mean bouts 1.48 10.9s
+3:1:6:person bands {'Won': 44, 'Lost': 14, 'Drawn': 2} ended {'rout': 60} mean bouts 1.27 21.1s
+1+1+1:1+1+1:6:person bands {'Won': 21, 'Lost': 26, 'Drawn': 13} ended {'rout': 60} mean bouts 1.40 53.1s
+2+2+2:1+1+1:6:person bands {'Won': 42, 'Lost': 18} ended {'rout': 60} mean bouts 1.50 84.2s

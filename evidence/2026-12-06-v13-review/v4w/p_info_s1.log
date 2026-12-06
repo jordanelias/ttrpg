@@ -1,0 +1,76 @@
+season1 done 122 s
+season2 done 524 s rows 86
+{
+ "A0_control": {
+  "n": 86,
+  "formed_diff": 0,
+  "top_diff": 0,
+  "first_diff": 0,
+  "mean_lost": 0.0,
+  "mean_gained": 0.0
+ },
+ "A1_no_hearsay": {
+  "n": 86,
+  "formed_diff": 85,
+  "top_diff": 11,
+  "first_diff": 33,
+  "mean_lost": 28.56,
+  "mean_gained": 0.45
+ },
+ "A2_empty_ledger": {
+  "n": 86,
+  "formed_diff": 86,
+  "top_diff": 48,
+  "first_diff": 64,
+  "mean_lost": 35.94,
+  "mean_gained": 0.99
+ },
+ "A3_regard_gains0": {
+  "n": 86,
+  "formed_diff": 0,
+  "top_diff": 6,
+  "first_diff": 8,
+  "mean_lost": 0.0,
+  "mean_gained": 0.0
+ },
+ "A4_told_gain0": {
+  "n": 86,
+  "formed_diff": 0,
+  "top_diff": 1,
+  "first_diff": 1,
+  "mean_lost": 0.0,
+  "mean_gained": 0.0
+ },
+ "A5_heritage0": {
+  "n": 86,
+  "formed_diff": 0,
+  "top_diff": 0,
+  "first_diff": 0,
+  "mean_lost": 0.0,
+  "mean_gained": 0.0
+ },
+ "A6_no_stance_rows": {
+  "n": 86,
+  "formed_diff": 7,
+  "top_diff": 29,
+  "first_diff": 29,
+  "mean_lost": 0.08,
+  "mean_gained": 0.0
+ }
+}
+top verbs [('argue', 23), ('commit', 13), ('create_record', 12), ('oblige', 10), ('reconstruct', 9), ('conspire', 5), ('forge', 3), ('issue', 2), ('transfer', 2), ('research', 2), ('challenge', 1), ('surveil', 1)]
+qkinds [('None', 86)]
+(a) heritage: seen claims 6818 with marks 532 | known pairs 365 heritage nonzero 2 | persons with conviction 46
+   marks seen (top) [('Duchess', 216), ('Senior Inquisitor', 128), ('Duke', 103), ('altonian', 63), ('northern_einhir', 57), ('King', 57), ('southern_einhir', 46), ('schoenlander', 22)]
+   HERITAGES ['altonian', 'central_einhir', 'northern_einhir', 'schoenlander', 'southern_einhir'] ENGAGES {'southern_einhir': 'einhir', 'altonian': 'altonia'}
+(b) refusals: 526 distinct (actor,verb,subject,to) 87 repeat-count histogram [(1, 51), (2, 10), (3, 13), (4, 6), (5, 5), (6, 2)]
+   most repeated [(('p_npc_088', 'conspire', 'p_npc_038', 'p_npc_087'), 6), (('cohort_set_s_012', 'transfer', 'set_s_012', 'set_s_012'), 6), (('p_npc_013', 'conspire', 'p_npc_003', 'p_npc_034'), 5), (('p_npc_052', 'conspire', 'p_npc_050', 'p_npc_002'), 5), (('p_npc_052', 'conspire', 'p_npc_050', 'p_npc_020'), 5)]
+   refusals that are repeats (n>=2) by verb [('conspire', 67), ('transfer', 25), ('exchange', 21), ('forge', 3), ('commit', 2), ('train', 2)]
+(c) scar counts per (person,element) [(1, 50), (2, 59), (3, 215), (4, 93), (5, 655)] | persons by max scar [(5, 82)]
+   scar.taken events 508 conviction-change kinds {}
+(e) sources {'firsthand': 15049, 'told_by': 9108, 'inferred': 478} | told_by chain lengths {0: 9088, 1: 20}
+   tell/lie acts Counter({'argue': 49, 'utter': 48, 'lie': 14, 'tell': 1})
+   kinds {'tell.refused': 50, 'argument.lost': 30, 'argument.refused': 213, 'news.untold': 11, 'argument.won': 19, 'pursuit.moved': 12, 'news.told': 4}
+(f) regard parts over 365 known pairs: nonzero {'stored': 30, 'judged': 152, 'told': 37, 'heritage': 2} mean|.| where nz {'stored': 4.367, 'judged': 0.175, 'told': 0.067, 'heritage': 10.0}
+   stance rows 85
+(g) persons whose stance rows changed since build 0 of 86 build stance rows 85

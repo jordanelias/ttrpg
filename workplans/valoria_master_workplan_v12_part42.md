@@ -14,12 +14,41 @@
 
 ---
 
+## Batch B39a-case-runner · lane WR · HASH EQUAL
+INVOCATION: /methodology-execute Batch B39a-case-runner
+IN-FLIGHT ROW: registers/handoffs/HANDOFF_WR.md, Open table
+GATE: Batch B36-wr-story-instruments (B39.11: `17_CENSUS_C1B_02` W-1, the arc reader's entry `match_beats` lands after)
+GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640 (B39.37: B10.71 `opens:` and `test_staged_goals.py`, B10.73 the ARC-47 stage row; landed)
+GATE: Batch B12a-world-motion-and-ground @602d737a2 (B39.12: B12a.02, the year roster; landed)
+REQUIREMENT: none of THE NINE moves here; the case runner and its cases serve R's no-player half on a case (the sources' rulings A-44, A-47, A-50, A-51). No `status:` edited (A-114).
+SPLIT: v13 (`valoria_master_workplan_v14.md` V13 §4 (6)): the five positions leave Batch B39 so B40 (FA) runs beside B38 (WR). Their blocks stay below, under B39's heading; B39's position table carries a POINTER row for each. B39.11 and B39.12 are built at `prologue=0` (the shipped realm has no prologue); B39.10 (in B39) re-reads the fold when it lands.
+PARALLEL: after B36 and before B38 in the WR lane; beside every open batch of another lane. B40 gates on this batch, not on B39.
+EST: 4.5 h [estimate: v12 §5's formula, 0.4 h × 5 + 2.5 h close]
+
+| pos | item | source | state | hash | gates on |
+|---|---|---|---|---|---|
+| B39.11 | a case builds its own world and states its beats | `CORE_case` edits 1–4 | BUILD | EQUAL | Batch B36 |
+| B39.12 | a case is a delta on the realm, with prehistory and three controls | `ARCS_case` "Edits, by owner" | BUILD | EQUAL | B39.11 |
+| B39.13 | NPC-088's setup and beats on the realm | `CORE_case` edit 5 (first case); `ARCS_case` (NPC-088 first) | CONTENT | EQUAL | B39.12 |
+| B39.14 | the seven further cases' setups and beats, and integer spans | `CORE_case` edit 5 (the rest) | CONTENT | EQUAL | B39.13 |
+| B39.37 | ARC-47 on the realm: her resolve armed by news, starved of it, and armed by a lie (Patched: P-25) | `12_ARCS_arcs_as_staged_goals` "Gate" (the ARC-47 arm) | BUILD | EQUAL | B39.12; Batch B10 (B10.71, B10.73) |
+| B39a.99 | close readings | v12 §1 | BUILD | EQUAL | B39.11 to B39.14, B39.37 |
+
+### B39a.99 — close readings · v12 §1 · BUILD · HASH EQUAL
+- INSTRUCTION: the batch's close per the skill: the realm hash at seeds 0, 1, 2 (one season) equal to the open reading (every item EQUAL); `python -m engine.season.harness.corpus_run --seasons 2` at seed 0 → the unauthored cases' hashes equal to the open reading and each authored case's `BEATS n/m` and off-arm reading quoted; `python tools/tests_for_diff.py --base <batch-start-sha>`'s lanes.
+- GATE: the readings quoted; `python -m pytest engine/season/tests/test_case_setup_and_beats.py engine/season/tests/test_case_on_the_realm.py engine/season/tests/test_staged_goals.py -q` → pass.
+- LANDS IT: B39a's producer; `Item: B39a.99`.
+
+| STOP. Batch B39a-case-runner closes here |
+
+---
+
 ## Batch B39-procgen-and-cases · lane WR · wave W21 · step S21 · HASH MOVER, one re-pin
 INVOCATION: /methodology-execute Batch B39-procgen-and-cases
 IN-FLIGHT ROW: registers/handoffs/HANDOFF_WR.md, Open table
 GATE: Batch B00-ids @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
 GATE: Batch B01-laneA @cbca1ad4fcee656f908d8a75e99bf79213ddeeab
-GATE: Batch B01a-attributes-generated @cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py duel`: the 5,000-duel reading and the birth and abandonment draws this batch sets against persons are read as curves over generated pairs; a procgen person is minted through `state/carriers.py::generated_attributes` under any authored value; `valoria_master_workplan_v13.md` §3.B, "generated attributes, and curves not centres")
+GATE: Batch B01a-attributes-generated @cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py duel`: the 5,000-duel reading and the birth and abandonment draws this batch sets against persons are read as curves over generated pairs; a procgen person is minted through `state/carriers.py::generated_attributes` under any authored value; `valoria_master_workplan_v14.md` §3.B, "generated attributes, and curves not centres")
 GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
 GATE: Batch B04-capability-home @74910ca78a3ed2afb8898679a8142031c974223b
 GATE: Batch B06-keyed-draw @bcbe3ed5e595ff465e12dbe246c29f1216d14f3a
@@ -41,20 +70,22 @@ GATE: Batch B36-wr-story-instruments
 GATE: Batch B37-happenings
 GATE: Batch B37p-wr-kin-and-life
 GATE: Batch B38-narrative-regimes
-HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v13.md` §3.B, "the hash reading").
-REQUIREMENT: re-read R-06.e and R-09.b on the generated cast (IS-A §12.2's B39 row) → every acting person vectored; pools differ; no `status:` edited (A-114). The batch otherwise serves rulings, not a row: A-15, A-16, A-19, A-33, A-40, A-44, A-47, A-50 to A-55, A-75 (`IS_A_NINE_part2.md` §12, M5 row: "A-44, A-50 to A-53 (B39)").
+GATE: Batch B39a-case-runner (B39.11 to B39.14, B39.37: the case runner and its cases; B39.15, B39.31, B39.32 read B39.12's `build_case` and fold)
+GATE: Batch B40-inst-scenarios (M5 closes at B39: the all-nine re-read is taken on a tree that holds B40, V13 §4 (6))
+HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
+REQUIREMENT: re-read R-06.e and R-09.b on the generated cast (IS-A §12.2's B39 row) → every acting person vectored; pools differ; no `status:` edited (A-114). The batch otherwise serves rulings, not a row: A-15, A-16, A-19, A-33, A-40, A-44, A-47, A-50 to A-55, A-75 (`IS_A_NINE_part2.md` §12, M5 row: "A-44, A-50 to A-53 (B39)"). Every conjunct of R-01 to R-09 re-read on B39's closing tree (M5 closes here; V13 §4 (6)).
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded command; no command past two seasons, D-17):
   `python -m pytest engine/season/tests/test_worldgen_switch.py engine/season/tests/test_census_generated_arrival.py engine/season/tests/test_worldgen_names.py engine/season/tests/test_prologue.py engine/season/tests/test_case_setup_and_beats.py engine/season/tests/test_case_on_the_realm.py engine/season/tests/test_world_cards.py engine/season/tests/test_births.py engine/season/tests/test_abandonment.py engine/season/tests/test_lean_year.py engine/season/tests/test_inst_syn_b_deed_ledger.py engine/season/tests/test_endowment.py engine/season/tests/test_narrative_dues.py engine/season/tests/test_strife_flows.py engine/season/tests/test_storybar.py engine/season/tests/test_scenarios_runner.py -q` → all pass;
   `python -m engine.season.harness.worldgen --seed 0 --sheet` → the shipped realm with every drawn column empty; `--range 20` → 20 of 20 seeds pass V1, the rejection rate printed and under one in five, at least 10 distinct settlement signatures per world (`PROC_A` §5 PG-1);
   `python -m engine.season.harness.decision_spread --persons` → n of n at the built realm (R-06.e, shipped arm); `python -m engine.season.harness.aperture 2 0` → its `POOLS ROLLED` block prints two actors at different pools on a non-combat verb (R-09.b, shipped arm); the generated arm of both is read at B39.34 by B39.03's `test_every_generated_person_carries_a_pursuit_vector` and `test_two_generated_persons_roll_one_verb_at_different_pools`;
-  the realm content hash of `build_realm(s)` after one season at s = 0, 1, 2 → moved by the declared movers only, each value recorded by the re-pin; at `variable=False`, `prologue=0`, `cards=False`, `birth_rate` 0.0, `abandonment_draw` `off` every generation and story arm is at control (the movers are B39.04, B39.19 to B39.23, B39.25, B39.28 and B39.32);
+  the realm content hash of `build_realm(s)` after one season at s = 0, 1, 2 → moved by the declared movers only, each value recorded by the re-pin; at `variable=False`, `prologue=0`, `cards=False`, `birth_rate` 0.0, `abandonment_draw` `off` every generation and story arm is at control (the movers are B39.04, B39.19 to B39.22, B39.25, B39.28 and B39.32);
   `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); `python -m engine.season.harness.register --requirements` → nine lines; `python tools/m1_acceptance.py --summary` → its verdict line quoted;
   `python tools/ci_naming_check.py` → exit 0 (B39.09's name lists); `python tools/export_sim_params.py --check` → exit 0 and `python tools/ci_sim_fabrication_check.py` → exit 0 (every new fixture carries its tag);
   the suites `python tools/tests_for_diff.py --base <batch-start-sha>` names (the batch touches engine core, `modules/combat/` and registries: the full gates, CLAUDE.md §0.4);
   the glossary rows each item names, read against the code it landed (STAGES "The glossary always matches" rule 2): a mismatch fails the close;
-  the close's commit body records `register --requirements` (nine lines), `m1_acceptance --summary`'s verdict line, the named conjuncts' readings with their tree, the `BUILT OUT`, `ENGINES` and `NULL SCENES` lines before (`reading @<sha>` of B38's close) and after, and the batch's measured wall time; the last `Item:` commit writes the conjuncts' `reading:` records; `status:` is not edited (`IS-A-12`).
-EXPECTED RED UNTIL B39.99: none named by a source; an item's own `EXPECTED RED UNTIL` line says so where it has one. (Added by check lane K10, E-1: the realm pins in `engine/season/tests/_realm_goldens.py` move at B39.04, B39.19, B39.20, B39.21, B39.22, B39.23, B39.25, B39.28 and B39.32 and are re-pinned once at B39.99, so that file reads red from B39.04 to B39.99 under `[skip ci]`; the combat goldens and golden modes read red from B39.23 to B39.99.)
-RE-PIN: once, in B39.99: the realm pins in `engine/season/tests/_realm_goldens.py` (B02's one pin file), the combat goldens and golden modes `U5d_STORY` §5 moves (`modules/combat/` exchange resolution: `python tools/ci_golden_modes_check.py` and the combat suite's pins re-recorded, `tools/export_engine_params.py --check` re-read), read against B38's close (`reading @<sha>`); the commit says "re-pin" and lists the movers by handle.
+  the close's commit body records `register --requirements` (nine lines), `m1_acceptance --summary`'s verdict line, the named conjuncts' readings with their tree, the `BUILT OUT`, `ENGINES` and `NULL SCENES` lines before (`reading @<sha>` of B38's or B40's close, whichever merged last) and after, and the batch's measured wall time; the last `Item:` commit writes the conjuncts' `reading:` records; `status:` is not edited (`IS-A-12`).
+EXPECTED RED UNTIL B39.99: none named by a source; an item's own `EXPECTED RED UNTIL` line says so where it has one. (Added by check lane K10, E-1: the realm pins in `engine/season/tests/_realm_goldens.py` move at B39.04, B39.19, B39.20, B39.21, B39.22, B39.25, B39.28 and B39.32 and are re-pinned once at B39.99, so that file reads red from B39.04 to B39.99 under `[skip ci]`.)
+RE-PIN: once, in B39.99: the realm pins in `engine/season/tests/_realm_goldens.py` (B02's one pin file), read against B38's close (`reading @<sha>`); the commit says "re-pin" and lists the movers by handle.
 IDS: ED-WR 0; H 3 (B39.30: `abandonment_pool`, `abandonment_ob`, `abandonment_patience`, each a hole-register row graded `assumption`, `STORY_C` edit 4); and 3 registry case ids in `references/npc_registry.yaml` for the three founders (B39.32, `SYN_B` §2: "ids from `references/id_reservations.yaml` at landing") `[ASSUMPTION: `id_reservations.yaml` holds no NPC block at `59ddec1` (its `lane_ids` are ED lanes); B00 reserves the three case ids in its table or the item takes the registry's next free case id on `main` — basis: the file opened at `:1-90`]`
 DIALS AT CONTROL:
   `variable` = False (`build_realm`'s switch); set by: no batch names a flip (`PROC_A` §3 item 1: "each later batch that flips a default is its own declared mover"; A-50 licenses the flip, "each table a declared mover at its flip"); target: `PROC_A` §5 PG-1's `--range 20` reading and PG-2's play reading at two seasons → B98 candidate, `UNDECIDED` below;
@@ -71,19 +102,19 @@ C(B39-procgen-and-cases): this batch's entries; the plan's head parts; `unified/
   NEW in this batch: `engine/season/worldgen.yaml`, `engine/season/data/worldgen.py`, `engine/season/harness/worldgen.py`, `engine/season/worldgen_names.yaml`, `engine/season/world_cards.yaml`, `engine/season/data/world_cards.py`, `engine/season/harness/variety.py`, the test files of the BATCH GATE;
   read whole by B39.07 only: `proposals/2026-11-05-cr85-histories-hooks-and-combat-input.md` §2; instruments: `register`, `tools/m1_acceptance.py`, `tools/tests_for_diff.py`, `tools/ci_naming_check.py`, `tools/ci_golden_modes_check.py`, `tools/export_sim_params.py`, `tools/export_engine_params.py`; `engine/season/tests/_realm_goldens.py`;
   the closing SHAs of every batch in the GATE lines; the permanent surface.
-SERIAL EDGES (written after the position table, E-11): within the batch: B39.01 → B39.02 (the planner and its tables) → B39.03 (the generator writes into the plan) → B39.04 (CENSUS calls `generate_person`); B39.03 → B39.05 (eligible generated persons) → B39.06 (the same Office-minting code in `build_realm`); B39.03 → B39.07 (the design reads `worldgen.yaml: lifepaths`); B39.03 → B39.08 (`generate_person` calls `name_for`) → B39.09; B39.05 → B39.10 (PG-3's act-filled-seat arm is read through the prologue) → B39.11 (`CORE_case` "Depends on: `21_PROCEDURAL_C`") → B39.12 (its base) → B39.13 → B39.14; B39.12 → B39.37 (Patched: P-25: ARC-47's case is a realm-base case with a prehistory); B39.12 and B39.05 → B39.15 (cards bind to the realm's persons and seats; (f) maps a case's `setup:`); B39.15 and B39.10 → B39.17 (`world_cards.yaml`, `card_clauses`; the prologue, `possibility`) → B39.20 (`covert_kinds.leaves`); B39.15 → B39.18 (held); B39.04 → B39.26 (one CENSUS path); B39.24 → B39.25, and → B39.26 → B39.27 → B39.28; B39.29 → B39.30; B39.12, B39.27, B39.30 → B39.31; B39.12 → B39.32 → B39.34's `COL_D` arm; B39.31 → B39.36; B39.07 → B39.35; every item → B39.99.
+SERIAL EDGES (written after the position table, E-11): within the batch: B39.01 → B39.02 (the planner and its tables) → B39.03 (the generator writes into the plan) → B39.04 (CENSUS calls `generate_person`); B39.03 → B39.05 (eligible generated persons) → B39.06 (the same Office-minting code in `build_realm`); B39.03 → B39.07 (the design reads `worldgen.yaml: lifepaths`); B39.03 → B39.08 (`generate_person` calls `name_for`) → B39.09; B39.05 → B39.10 (PG-3's act-filled-seat arm is read through the prologue); B39.11 → B39.12 (its base) → B39.13 → B39.14 and B39.12 → B39.37 are Batch B39a's (V13 §4 (6)); B39.12 and B39.05 → B39.15 (cards bind to the realm's persons and seats; (f) maps a case's `setup:`); B39.15 and B39.10 → B39.17 (`world_cards.yaml`, `card_clauses`; the prologue, `possibility`) → B39.20 (`covert_kinds.leaves`); B39.15 → B39.18 (held); B39.04 → B39.26 (one CENSUS path); B39.24 → B39.25, and → B39.26 → B39.27 → B39.28; B39.29 → B39.30; B39.12, B39.27, B39.30 → B39.31; B39.12 → B39.32 → B39.34's `COL_D` arm; B39.31 → B39.36; B39.07 → B39.35; every item → B39.99.
   Shared files inside the batch (each edited serially in position order): `engine/season/boot/realm.py` (`build_realm`) B39.01, .02, .03, .05, .06, .10, .15, .24, .32; `engine/season/worldgen.yaml` .01, .02, .03, .05, .10, .17; `engine/season/data/worldgen.py` .01, .02, .03, .05, .08, .10, .17; `engine/season/rosters.yaml` .02, .03, .05, .15, .17, .20, .22, .30, .32 (each addition at the end of its family's block, CIP part 2 §5 note 1); `engine/season/data/fixtures.py` .02, .26, .27, .28, .30; `engine/season/loop/census.py` .04, .26; `engine/season/loop/matter.py` .26, .27, .30; `engine/season/write_matrix.yaml` .26, .27, .30; `engine/season/harness/corpus_run.py` and `arc.py` .11, .12; `engine/season/harness/worldgen.py` .01, .08, .10; `engine/season/harness/scenarios.py` .17, .31; the test files `test_worldgen_switch.py` (.01–.06), `test_births.py` (.24, .26, .27), `test_abandonment.py` (.29, .30), `test_storybar.py` (.27, .30).
-  With other batches, by file (U3 §5.1 rows, `→` landing order in §2.1's schedule): `rosters.yaml`, `verb_table.yaml`, `person_q.py` B38 → B39 → B40; `data/fixtures.py`, `decision/options.py`, `boot/realm.py`, `harness/corpus_run.py` B38 → B39; `loop/matter.py` B38 → B39 (U3: B37 → B39; B38's `23_STORY_A` also edits it); `effects_governance.py` B33 → B39; `write_matrix.yaml` B38 → B39 (`STORY_C` "the last editor of `write_matrix.yaml`"); `instruments.yaml` B33 → B39 → B40; `harness/play_surface.py` B34 → B41 → B38 → B39 (U3's row reads B38 → B39 → B41; under §2.3's schedule B41 closes at S15, before B38: H2's census corrects the row); `modules/settlements/subsist.py`, `loop/census.py`, `harness/valley.py`, `valley.yaml` B12 → B39; `harness/arc.py` B36 → B39; `loop/effects_founding.py` B22 → B39; `modules/combat/wrapper.py` the PC batches → B39 (B15, B16; B30 if its census row names it); `worldgen.yaml`, `worldgen_names.yaml`, `world_cards.yaml`, `data/worldgen.py`, `data/world_cards.py`, `harness/worldgen.py`, `harness/variety.py`, the case overlays: B39 only.
-  Cut: none; B39 is one close (its slack is 0 and every follower, B40 and B98, needs the whole). Carried whole at 37 positions; the review fan is sized by family (generation B39.01–.10, .15–.18; cases .11–.14; story edits .19–.23; houses and places .24–.31; split parts .32–.36), CLAUDE.md §10's sizing rule applied at the close.
+  With other batches, by file (U3 §5.1 rows, `→` landing order in §2.1's schedule): `rosters.yaml`, `verb_table.yaml`, `person_q.py` B38 and B40 (either order, V13 §4 (5)) → B39; `data/fixtures.py`, `decision/options.py`, `boot/realm.py`, `harness/corpus_run.py` B38 → B39; `loop/matter.py` B38 → B39 (U3: B37 → B39; B38's `23_STORY_A` also edits it); `effects_governance.py` B33 → B39; `write_matrix.yaml` B38 → B39 (`STORY_C` "the last editor of `write_matrix.yaml`"); `instruments.yaml` B33 → B40 → B39; `harness/play_surface.py` B34 → B41 → B38 → B39 (U3's row reads B38 → B39 → B41; under §2.3's schedule B41 closes at S15, before B38: H2's census corrects the row); `modules/settlements/subsist.py`, `loop/census.py`, `harness/valley.py`, `valley.yaml` B12 → B39; `harness/arc.py` B36 → B39; `loop/effects_founding.py` B22 → B39; `modules/combat/wrapper.py` the PC batches → B39 (B15, B16; B30 if its census row names it); `worldgen.yaml`, `worldgen_names.yaml`, `world_cards.yaml`, `data/worldgen.py`, `data/world_cards.py`, `harness/worldgen.py`, `harness/variety.py`, the case overlays: B39 only.
+  Cut: none; B39 is one close (its slack is 0 and its follower, B98, needs the whole). Carried at 31 positions (v13 moved B39.11–.14, .37 to B39a and B39.23 to B42.08); the review fan is sized by family (generation B39.01–.10, .15–.18; story edits .19–.22; houses and places .24–.31; split parts .32–.36), CLAUDE.md §10's sizing rule applied at the close.
 PARALLEL: S21, alone (`V12_STRUCTURE.md` §2.3: B39 is the only open batch at S21). No file is shared with an open batch.
-PARALLEL ITEMS: B39.13 ‖ B39.15; B39.05 ‖ B39.07. Built together in producer worktrees, one `Item:` commit each in plan order (§2.1 (f)); every other item of the batch builds alone.
-COST: small builds in the harness and the build, edits to rosters and fixtures, three content drafts (B39.09, B39.13 and B39.14, B39.25); producer `valoria-author` on `sonnet`, `high`; the CENSUS reading (B39.04), the faction-kind roster (B39.03), the PG-5 proxy design (B39.17), the CR-85 design (B39.07), the matrix-row reading (B39.30) and the content drafts on `opus`; the close's terminal critique `opus`.
-EST: 19 h [estimate: `V12_STRUCTURE.md` §2.4's formula over this block's 37 positions (0.4 h × 37 + 2.5 h) plus 2 h for the generated-world instrument runs (`--range 20` and the two-season prologue arm over 20 seeds, cached by `(seed, table hash, prologue)` under the scratch directory, `PROC_C` (b)); §2.2's 7 h counted the eleven members]
+PARALLEL ITEMS: B39.05 ‖ B39.07 (B39.13 is Batch B39a's). Built together in producer worktrees, one `Item:` commit each in plan order (§2.1 (f)); every other item of the batch builds alone.
+COST: small builds in the harness and the build, edits to rosters and fixtures, two content drafts (B39.09, B39.25; B39.13 and B39.14 are B39a's); producer `valoria-author` on `sonnet`, `high`; the CENSUS reading (B39.04), the faction-kind roster (B39.03), the PG-5 proxy design (B39.17), the CR-85 design (B39.07), the matrix-row reading (B39.30) and the content drafts on `opus`; the close's terminal critique `opus`.
+EST: 17 h [estimate: `V12_STRUCTURE.md` §2.4's formula over this block's 31 live positions (0.4 h × 31 + 2.5 h; six moved by v13 to B39a and B42.08) plus 2 h for the generated-world instrument runs (`--range 20` and the two-season prologue arm over 20 seeds, cached by `(seed, table hash, prologue)` under the scratch directory, `PROC_C` (b)); §2.2's 7 h counted the eleven members]
 UNDECIDED:
   (1) `PROC_C` split in two items (PG-4 at U3's place; PG-5 after PG-6) — readings: one item at U3's place (PG-5 would then write rows into a file and a roster that do not exist yet) or two; taken: two, the source's own dependency line.
   (2) `U5d_FA_owed_edits` §10 beside `PROC_B`'s seats (B39.06), not at U3 §1.2's position 15 — both readings land in this batch; taken: beside, the source's own "with" and the shared `build_realm` Office minting.
   (3) whether B98 flips `variable` and `cards` (no source names their flip as a calibration, D-22) — taken: listed under DIALS with their sources' target readings; H2 and A44 decide membership.
-  (4) `U5d_STORY` §5 says it "lands with A-31's recalibration" (the PC calibration, B15); U3 places the whole file in B39 — taken: B39 (U3's batch; §2.2 governs the order of batches, E-8), the combat goldens re-recorded at B39.99, and B15's calibration readings re-read at the close (`reading @<sha>` of B15) with any move reported.
+  (4) `U5d_STORY` §5 says it "lands with A-31's recalibration" (the PC calibration, B15); U3 places the whole file in B39 — v12 took B39; v13 moves §5 to the PC lane as B42.08 (`valoria_master_workplan_v13_part2.md`; its source says "owed at PC's owner"), where B15's calibration readings are re-read; the combat goldens' re-record is B99's (P15).
   (5) `STORY_B`'s `majority_age`: "edit 4 one commit (hash-equal at `majority_age` 0)" and "ships on with the authored ages" — taken: edit 4 at 0 (B39.27), the flip its own item (B39.28) behind a `STOPS IF` on the ages.
   (6) the lean year as a row of `harness/scenarios.py::SCENARIOS` with `kinds` (`IS-B2-CORE-01` (4) binds "every later entry"; `IS-B3-GO-01` refuses a name with no kind); no source states the lean year's kinds — taken: registered, the kinds `[ASSUMPTION]` from the steward's seat and listed for Jordan in the PR body.
   (7) `17_CENSUS_C1B_02` W-2: U3 §4.1 row 87 sends it here; the file's own `Reconciled:` line moves both W-1 and W-2 to B36 — taken: a named non-carry (B39.33); if B36's part did not carry W-2, H2 adds it there.
@@ -101,11 +132,11 @@ UNDECIDED:
 | B39.08 | names by grammar: the names file, the loader, its checks, the `--names` flag | `PROC_E` (a)–(d) | BUILD | EQUAL | B39.03 |
 | B39.09 | the name lists and the house devices, drafted | `PROC_E` (a) INCOMPLETE (CONTENT) | CONTENT | EQUAL | B39.08 |
 | B39.10 | a past by simulation: the prologue, its cache and the history page | `PROC_C` PG-4 (a)–(d) | BUILD | EQUAL | B39.05 |
-| B39.11 | a case builds its own world and states its beats | `CORE_case` edits 1–4 | BUILD | EQUAL | B39.10; Batch B36 |
-| B39.12 | a case is a delta on the realm, with prehistory and three controls | `ARCS_case` "Edits, by owner" | BUILD | EQUAL | B39.11 |
-| B39.13 | NPC-088's setup and beats on the realm | `CORE_case` edit 5 (first case); `ARCS_case` (NPC-088 first) | CONTENT | EQUAL | B39.12 |
-| B39.14 | the seven further cases' setups and beats, and integer spans | `CORE_case` edit 5 (the rest) | CONTENT | EQUAL | B39.13 |
-| B39.37 | ARC-47 on the realm: her resolve armed by news, starved of it, and armed by a lie (Patched: P-25) | `12_ARCS_arcs_as_staged_goals` "Gate" (the ARC-47 arm, moved from B10 by part 13's UNDECIDED 9) | BUILD | EQUAL | B39.12; Batch B10 (B10.71, B10.73) |
+| B39.11 | moved to Batch B39a-case-runner (above) | — | POINTER | — | — |
+| B39.12 | moved to Batch B39a-case-runner (above) | — | POINTER | — | — |
+| B39.13 | moved to Batch B39a-case-runner (above) | — | POINTER | — | — |
+| B39.14 | moved to Batch B39a-case-runner (above) | — | POINTER | — | — |
+| B39.37 | moved to Batch B39a-case-runner (above) | — | POINTER | — | — |
 | B39.15 | one card schema, one loader, one draw; the variety instrument | `PROC_D` PG-6 (a)–(f) | BUILD | EQUAL | B39.12, B39.05 |
 | B39.16 | arrivals take name and birth from the generator | `PROC_D` PG-7 (g) | POINTER | — | B39.04 |
 | B39.17 | case seeds, leaving patterns, fade, solvability, the inquiry scenario | `PROC_C` PG-5 (e)–(h) | BUILD | EQUAL | B39.15, B39.10 |
@@ -114,7 +145,7 @@ UNDECIDED:
 | B39.20 | a burned granary: `sabotage` of a store | `U5d_STORY` §2 | BUILD | MOVER(behaviour) | Batch B12c |
 | B39.21 | a lapse under an empty seat is laid on the believed filler | `U5d_STORY` §3 | BUILD | MOVER(behaviour) | Batch B38 (B38.07) |
 | B39.22 | the opener's edge on an unready victim | `U5d_STORY` §4 | BUILD | MOVER(behaviour) | Batch B11 (B11.66), Batch B37 |
-| B39.23 | both blows of one exchange land before the felling check | `U5d_STORY` §5 | BUILD | MOVER(behaviour) | Batch B15 |
+| B39.23 | moved to B42.08 (`v13 part 2`) | — | POINTER | — | — |
 | B39.24 | a marriage is a form of instrument | `STORY_B` edit 1 | BUILD | EQUAL | Batch B32 |
 | B39.25 | the cast's marriages, drafted | `STORY_B` edit 1 (`spouse:` content) | CONTENT | MOVER(behaviour) | B39.24 |
 | B39.26 | a birth is drawn on the bodies clock; CENSUS individuates the child | `STORY_B` edits 2–3 | BUILD | EQUAL | B39.24, B39.04 |
@@ -381,6 +412,7 @@ Not in this batch, and where each is: `SYN_B` edits 1, 3, 4 (B32); `COL_D` edit 
 - GLOSSARY: *prologue* (new or edited: "the seasons a world runs by its ordinary loop before play begins, as a play's prologue comes before its first act").
 - NAMES: `harness/probes.py::chooser` (`P.chooser`) → `boot/chooser.py::chooser`; `build_realm` as B39.01.
 - COST and TIER: small build; `sonnet`, `high`; the instrument run sized on two small runs and launched in the background (`STAGES.md` practice 5).
+- CASES: the case fold of B39.12 was built at `prologue=0` (B39a); this item adds the prologue arm to `test_case_on_the_realm.py` and edits `corpus_run`'s realm arm only if that test reads red.
 - LANDS IT: B39's producer; `Item: B39.10`, `[skip ci]`.
 
 ### B39.11 — a case builds its own world and states its beats · `CORE_case` edits 1–4 · BUILD · HASH EQUAL
@@ -415,10 +447,10 @@ Not in this batch, and where each is: `SYN_B` edits 1, 3, 4 (B32); `COL_D` edit 
 - FALSIFIER and CONTROL: "the beat matcher is given no ability to write and the policy no ability to name an Act the engine did not form"; "shuffle the cast's pursuits between persons; a beat keyed to an actor should fail to match more often than not, or the beat was never about that person." Control: unauthored cases hash as before.
 - GATE: `python -m pytest engine/season/tests/test_case_setup_and_beats.py -q` → four pass, one expected red; `python -m engine.season.harness.corpus_run --seasons 2` [v12: two seasons a case, D-17; the case's own span, to `MAX_SEASONS`, is B99's] at seed 0 → the 135 unauthored cases' hashes equal to the last recorded reading (`reading @<sha>`).
 - HASH MOVERS: none ("No hash moves for un-authored cases"; the realm pins are not read).
-- DEPENDS ON: V12 B39.10 (`CORE_case` "Depends on: `21_PROCEDURAL_C`"); EXISTS-IN-TREE `harness/corpus_run.py::CAST_KEYS`, `::_check_cast`, `::build_at`, `::seasons_for`, `::run_case`, `harness/arc.py::_reach`, `::shuffled_causes`, `harness/play_surface.py::dispatching_chooser`, `state/attribution.py::actor_of`; V12 Batch B36 (`17_CENSUS_C1B_02` W-1, the arc reader's entry, which `match_beats` lands after: that file's `Reconciled:` line).
+- DEPENDS ON: none in B39: the source's 'Depends on: `21_PROCEDURAL_C`' orders a case after a generated realm's prologue; the shipped realm has none (`prologue=0`); B39.10 re-reads the fold when it lands; EXISTS-IN-TREE `harness/corpus_run.py::CAST_KEYS`, `::_check_cast`, `::build_at`, `::seasons_for`, `::run_case`, `harness/arc.py::_reach`, `::shuffled_causes`, `harness/play_surface.py::dispatching_chooser`, `state/attribution.py::actor_of`; V12 Batch B36 (`17_CENSUS_C1B_02` W-1, the arc reader's entry, which `match_beats` lands after: that file's `Reconciled:` line).
 - GLOSSARY: *beat* (new or edited: "one expected happening of a case, as a beat is one step of a story's plan"); *case* row kept.
 - COST and TIER: small build; `sonnet`, `high` (`CORE_case` "Lands it and tier").
-- LANDS IT: B39's producer (IN `valoria-author` per the source); `Item: B39.11`, `[skip ci]`.
+- LANDS IT: B39a's producer (IN `valoria-author` per the source); `Item: B39.11`, `[skip ci]`.
 
 ### B39.12 — a case is a delta on the realm, with prehistory and three controls · `ARCS_case` · BUILD · HASH EQUAL
 - SOURCE: `ARCS_case` "Resolution (decided)" 1–5, "Edits, by owner", "Gate", "Falsifier"; its head (A-44, A-50, A-51: "the delta is applied to the world **after** generation and before the prologue where it states a standing fact, and after the prologue where it states the opening situation"; the year is `rosters.yaml: seasons_of_year`, C3-K11); closes `audits/12_ARCS_adjudication.md` §2.2.
@@ -434,11 +466,11 @@ Not in this batch, and where each is: `SYN_B` edits 1, 3, 4 (B32); `COL_D` edit 
 - FALSIFIER and CONTROL: "A setup that contains an outcome. … If a beat matches in the off-arm the case reads `BEATS-UNCONTROLLED`." Control: unauthored cases hash as before.
 - GATE: `python -m pytest engine/season/tests/test_case_on_the_realm.py engine/season/tests/test_case_setup_and_beats.py -q` → pass but for the three expected reds of B39.11 and this item.
 - HASH MOVERS: "None for unauthored cases (control)."
-- DEPENDS ON: V12 B39.11 (base), V12 B39.10 (the prologue and its year); V12 Batch B12a (B12a.02); EXISTS-IN-TREE `corpus_run.py::_seat_office` (grep at the open), `World.add_tenure`.
+- DEPENDS ON: V12 B39.11 (base), built at `prologue=0`; V12 Batch B12a (B12a.02); EXISTS-IN-TREE `corpus_run.py::_seat_office` (grep at the open), `World.add_tenure`.
 - GLOSSARY: *prehistory* (edited: "acts folded through the engine before tick 0, so a case's opening state is reachable by play").
-- NAMES: `build_realm` as B39.01.
+- NAMES: `build_realm` as the tree holds it at B39a's open (B39.01, in B39, lands later).
 - COST and TIER: small build; `sonnet`, `high`.
-- LANDS IT: B39's producer (WR/IN); `Item: B39.12`, `[skip ci]`.
+- LANDS IT: B39a's producer (WR/IN); `Item: B39.12`, `[skip ci]`.
 
 ### B39.13 — NPC-088's setup and beats on the realm · `CORE_case` edit 5 (first case), `ARCS_case` (NPC-088 first) · CONTENT · HASH EQUAL
 - SOURCE: `CORE_case` edit 5 ("author `setup:`/`beats:` for NPC-088 first"); `ARCS_case` "Edits, by owner" ("`cases/exercises/NPC-088.yaml` first") and "Gate" ("NPC-088 on the realm, seeds 0, 1, 2: `record.created` by `p_npc_088` and `term.matured` matched; the off-arm (her copying skill and workshop Record withheld) matches neither"); D-19.
@@ -452,7 +484,7 @@ Not in this batch, and where each is: `SYN_B` edits 1, 3, 4 (B32); `COL_D` edit 
 - DEPENDS ON: V12 B39.12.
 - GLOSSARY: none.
 - COST and TIER: content; drafting `opus`; landing `sonnet`.
-- LANDS IT: B39's producer; `Item: B39.13`, `[skip ci]`.
+- LANDS IT: B39a's producer; `Item: B39.13`, `[skip ci]`.
 
 ### B39.14 — the seven further cases' setups and beats, and integer spans · `CORE_case` edit 5 (the rest) · CONTENT · HASH EQUAL
 - SOURCE: `CORE_case` edit 5 ("then the seven other cases with overlay rows (NPC-002, -005, -010, -012, -075, -086, -087); other lanes author theirs from their §13 tables. Integer spans for the 86 prose rows are a data edit in the overlay, with `ongoing: true`"); `ARCS_case` "INCOMPLETE, not decidable here: the per-case `prehistory` lists and `beats` are content each lane authors"; `unified/U4_DOCUMENT_STATUS.md` §3.4 row ARCS (CONTENT, owner "case authors"); D-19.
@@ -466,7 +498,7 @@ Not in this batch, and where each is: `SYN_B` edits 1, 3, 4 (B32); `COL_D` edit 
 - DEPENDS ON: V12 B39.13.
 - GLOSSARY: none.
 - COST and TIER: content; drafting `opus`, `high`; landing `sonnet`.
-- LANDS IT: B39's producer; `Item: B39.14`, `[skip ci]`.
+- LANDS IT: B39a's producer; `Item: B39.14`, `[skip ci]`.
 
 ### B39.37 — ARC-47 on the realm: her resolve armed by news, starved of it, and armed by a lie · `12_ARCS_arcs_as_staged_goals` "Gate" (ARC-47 arm) · BUILD · HASH EQUAL · Patched: P-25
 - SOURCE: `proposals/12_ARCS_arcs_as_staged_goals.md` "Gate (execution artifact)", "Falsifier"; part 13's UNDECIDED 9 and B10.71's TESTS ("`test_arc47_on_arm_off_arm_and_lie_arm` is B39's"), §5.8 (a gate arm that reads a later batch's world moves there); ruling A-47; A-114 (two seasons). No part carried it before this patch (H2_NOTES, A13).
@@ -483,7 +515,7 @@ Not in this batch, and where each is: `SYN_B` edits 1, 3, 4 (B32); `COL_D` edit 
 - DEPENDS ON: V12 B39.12 (`base: realm`, `prehistory:`, `off_arm:`, `any_of`); V12 Batch B10 (B10.71 `opens:` and `test_staged_goals.py`; B10.73 the ARC-47 stage row); EXISTS-IN-TREE `lie` (the verb row; grep at the open).
 - GLOSSARY: none.
 - COST and TIER: content (with a small build); drafting `opus`, `high`; landing `sonnet`.
-- LANDS IT: B39's producer; `Item: B39.37`, `[skip ci]`.
+- LANDS IT: B39a's producer; `Item: B39.37`, `[skip ci]`.
 
 ### B39.15 — one card schema, one loader, one draw; the variety instrument · `PROC_D` PG-6 · BUILD · HASH EQUAL
 - SOURCE: `PROC_D` §3 items 1–5, §4 "PG-6" (a)–(f), §6 PG-6 and "First step, the instrument", §7; rulings A-47, A-50, A-52; closes R-21-01, R-21-11; re-aims CL-EVENTS commits (3)–(4), CR-80's world-build seeds and CL-OPEN's set pieces at one receiver (`PROC_D` (e)).

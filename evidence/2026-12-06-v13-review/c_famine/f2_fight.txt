@@ -1,0 +1,20 @@
+ARM fight INJ 1 seed 0
+season 0 demanded {'grain': 20, 'salt': 10} delivered {'grain': 5, 'salt': 2} pop body 1000 home set_hungry stores hungry {'grain': 0, 'salt': 0} march {'grain': 60, 'salt': 30} granary {'grain': 92, 'salt': 60}
+   read {'pop': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -2, 'stab_granary': 0}, 'steward': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -2, 'stab_granary': 0}}
+   kinds {'body.changed': 1, 'body.tended': 1, 'migrate.refused': 1, 'petition.filed': 1, 'transfer.refused': 3}
+season 1 demanded {'grain': 20, 'salt': 10} delivered {'grain': 20, 'salt': 10} pop body 1000 home set_hungry stores hungry {'grain': 0, 'salt': 0} march {'grain': 40, 'salt': 20} granary {'grain': 123, 'salt': 89}
+   INJECTED ('p_reeve', 'fight') {'to': 'p_populace', 'subject': 'p_populace'} -> [('kill.refused', [])]
+   REFUSAL DETAIL [('kill.refused', None, [('p_populace', 'exists:Person', 1), ('p_populace', 'with:p_reeve', False)])]
+   holders of its kinds: {'p_reeve': ['kill.refused']}
+   read {'pop': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -2, 'stab_granary': 0}, 'steward': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -2, 'stab_granary': 0}}
+   kinds {'transfer.refused': 1}
+season 2 demanded {'grain': 20, 'salt': 10} delivered {'grain': 20, 'salt': 10} pop body 1000 home set_hungry stores hungry {'grain': 0, 'salt': 0} march {'grain': 20, 'salt': 10} granary {'grain': 162, 'salt': 118}
+   read {'pop': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -2, 'stab_granary': 0}, 'steward': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -2, 'stab_granary': 0}}
+   kinds {'migrate.refused': 1, 'transfer.refused': 1}
+season 3 demanded {'grain': 20, 'salt': 10} delivered {'grain': 20, 'salt': 10} pop body 1000 home set_hungry stores hungry {'grain': 0, 'salt': 0} march {'grain': 0, 'salt': 0} granary {'grain': 177, 'salt': 147}
+   read {'pop': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -2, 'stab_granary': 0}, 'steward': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -2, 'stab_granary': 0}}
+   kinds {'migrate.refused': 1, 'petition.carried': 1, 'transfer.refused': 2, 'travel.moved': 1}
+season 4 demanded {'grain': 20, 'salt': 10} delivered {'grain': 0, 'salt': 0} pop body 850 home set_hungry stores hungry {'grain': 0, 'salt': 0} march {'grain': 0, 'salt': 0} granary {'grain': 225, 'salt': 175}
+   read {'pop': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -4, 'stab_granary': 0}, 'steward': {'regard': 0.0, 'legit': 0.0, 'stab_hungry': -4, 'stab_granary': 0}}
+   kinds {'body.changed': 1, 'travel.ended': 1, 'travel.failed': 1}
+hash 7c75e440299e31e0

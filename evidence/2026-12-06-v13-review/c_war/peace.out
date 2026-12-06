@@ -1,0 +1,9 @@
+declare: ['war.declared'] at_war True
+church seats [('p_npc_004', 'off_senior_inquisitor', ['determine', 'dispatch']), ('p_npc_013', 'off_cardinal_prudence', ['issue']), ('p_npc_021', 'off_confessor', ['confer', 'convene', 'determine', 'issue', 'revoke']), ('p_npc_034', 'off_archbishops_rep', ['issue']), ('p_npc_038', 'off_cardinal_justice', ['convene', 'determine', 'dispatch', 'issue']), ('p_npc_039', 'off_cardinal_temperance', ['issue']), ('p_npc_040', 'off_cardinal_fortitude', ['convene', 'issue'])]
+(a) church member releases the war: ['release.refused'] at_war True
+issuer ('p_npc_013', 'off_cardinal_prudence')
+(b) covenant WAR -> King: ['covenant.offered']
+   PLANT co-presence; give: ['record.given'] King holds ['rec:cw_peace']
+   at_war before the King's answer True side_in(King) fac_valorsmark
+   King releases: ['tenure.closed', 'commitment.ended'] at_war False
+events {'war.declared': 1, 'release.refused': 1, 'covenant.offered': 1, 'record.given': 1, 'tenure.closed': 1, 'commitment.ended': 1}

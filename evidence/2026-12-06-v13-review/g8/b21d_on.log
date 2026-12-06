@@ -1,0 +1,6 @@
+{"season": 1, "tick": 0, "ci": 29, "turmoil": 0, "endings": [], "near": [], "acts": 653, "events": 816, "hash": "07563b7938c77f16938c9bb4f0bc6723", "secs": 249.3}
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/820534643000/scratchpad/g8/run1.py", line 27, in <module>
+    pickle.dump((w, d.resolved, rows), open(out,'wb'))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: Can't get local object 'World.__init__.<locals>.<lambda>'

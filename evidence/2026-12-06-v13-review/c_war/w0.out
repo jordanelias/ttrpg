@@ -1,0 +1,40 @@
+built 7s hash f371230d1729be553c66e05e2702a99b
+FACTION_BY_PROP {'fac_church_of_solmund': 'Church of Solmund', 'fac_hafenmark': 'Hafenmark', 'fac_faction_x': 'faction x', 'fac_altonia': 'Altonia', 'fac_restoration_movement': 'Restoration Movement', 'fac_löwenritter': 'Löwenritter', 'fac_guilds': 'Guilds', 'fac_varfell': 'Varfell', 'fac_schoenland': 'Schoenland', 'fac_valorsmark': 'Valorsmark'}
+p_npc_005 off_riskbreaker_covert own fac_löwenritter may_wage True war_targets () heard_props 0 origin set_s_001 home b_s_001_court opinion {'fac_church_of_solmund': 0.088, 'fac_hafenmark': 0.329, 'fac_faction_x': 0.0, 'fac_altonia': 0.02, 'fac_restoration_movement': -0.025, 'fac_guilds': -0.652, 'fac_varfell': 0.803, 'fac_schoenland': 0.0, 'fac_valorsmark': 1.175}
+p_npc_004 off_senior_inquisitor own fac_church_of_solmund may_wage True war_targets () heard_props 0 origin set_s_036 home b_s_036_cathedral opinion {'fac_hafenmark': 0.595, 'fac_faction_x': 0.0, 'fac_altonia': -0.205, 'fac_restoration_movement': 0.164, 'fac_löwenritter': 0.703, 'fac_guilds': -0.739, 'fac_varfell': 0.633, 'fac_schoenland': 0.0, 'fac_valorsmark': 0.75}
+p_npc_038 off_cardinal_justice own fac_church_of_solmund may_wage True war_targets () heard_props 0 origin set_s_036 home b_s_036_cathedral opinion {'fac_hafenmark': 0.663, 'fac_faction_x': 0.0, 'fac_altonia': -0.311, 'fac_restoration_movement': 0.266, 'fac_löwenritter': 0.625, 'fac_guilds': -0.684, 'fac_varfell': 0.547, 'fac_schoenland': 0.0, 'fac_valorsmark': 0.683}
+p_npc_020 off_king own fac_valorsmark may_wage True war_targets () heard_props 0 origin set_s_002 home b_s_002_cottage opinion {'fac_church_of_solmund': 0.325, 'fac_hafenmark': 0.247, 'fac_faction_x': 0.0, 'fac_altonia': 0.095, 'fac_restoration_movement': -0.104, 'fac_löwenritter': 0.828, 'fac_guilds': -0.657, 'fac_varfell': 0.791, 'fac_schoenland': 0.0}
+p_npc_020 off_duke_valorsmark own fac_valorsmark may_wage True war_targets () heard_props 0 origin set_s_002 home b_s_002_cottage opinion {'fac_church_of_solmund': 0.325, 'fac_hafenmark': 0.247, 'fac_faction_x': 0.0, 'fac_altonia': 0.095, 'fac_restoration_movement': -0.104, 'fac_löwenritter': 0.828, 'fac_guilds': -0.657, 'fac_varfell': 0.791, 'fac_schoenland': 0.0}
+p_npc_050 off_duchess_hafenmark own fac_hafenmark may_wage True war_targets () heard_props 0 origin set_s_001 home b_s_001_court opinion {'fac_church_of_solmund': 0.665, 'fac_faction_x': 0.0, 'fac_altonia': -0.473, 'fac_restoration_movement': 0.617, 'fac_löwenritter': 0.471, 'fac_guilds': -0.298, 'fac_varfell': 0.377, 'fac_schoenland': 0.0, 'fac_valorsmark': 0.397}
+p_npc_052 off_duke_varfell own fac_varfell may_wage True war_targets () heard_props 0 origin set_s_003 home b_s_003_inn opinion {'fac_church_of_solmund': -0.576, 'fac_hafenmark': 0.633, 'fac_faction_x': 0.0, 'fac_altonia': -0.534, 'fac_restoration_movement': 0.936, 'fac_löwenritter': 0.079, 'fac_guilds': 0.023, 'fac_schoenland': 0.0, 'fac_valorsmark': 0.198}
+p_npc_070 off_grand_master own fac_löwenritter may_wage True war_targets () heard_props 0 origin set_s_003 home b_s_003_cottage opinion {'fac_church_of_solmund': 0.442, 'fac_hafenmark': 0.855, 'fac_faction_x': 0.0, 'fac_altonia': -0.248, 'fac_restoration_movement': 0.466, 'fac_guilds': -0.325, 'fac_varfell': 0.601, 'fac_schoenland': 0.0, 'fac_valorsmark': 1.06}
+p_npc_035 off_guard_captain own fac_valorsmark may_wage True war_targets () heard_props 0 origin set_s_014 home b_s_014_barracks opinion {'fac_church_of_solmund': 0.409, 'fac_hafenmark': 0.623, 'fac_faction_x': 0.0, 'fac_altonia': 0.011, 'fac_restoration_movement': 0.104, 'fac_löwenritter': 0.857, 'fac_guilds': -0.529, 'fac_varfell': 0.813, 'fac_schoenland': 0.0}
+p_npc_036 off_royal_marshal own fac_valorsmark may_wage True war_targets () heard_props 0 origin set_s_001 home b_s_001_court opinion {'fac_church_of_solmund': 0.415, 'fac_hafenmark': 0.634, 'fac_faction_x': 0.0, 'fac_altonia': -0.002, 'fac_restoration_movement': 0.109, 'fac_löwenritter': 0.828, 'fac_guilds': -0.491, 'fac_varfell': 0.779, 'fac_schoenland': 0.0}
+p_npc_072 off_military_commander_hm own fac_hafenmark may_wage True war_targets () heard_props 0 origin set_s_014 home b_s_014_barracks opinion {'fac_church_of_solmund': 0.357, 'fac_faction_x': 0.0, 'fac_altonia': -0.065, 'fac_restoration_movement': 0.166, 'fac_löwenritter': 0.774, 'fac_guilds': -0.44, 'fac_varfell': 0.717, 'fac_schoenland': 0.0, 'fac_valorsmark': 0.778}
+p_npc_080 off_riskbreaker_doctrine own fac_löwenritter may_wage True war_targets () heard_props 0 origin set_s_006 home b_s_006_inn opinion {'fac_church_of_solmund': 0.142, 'fac_hafenmark': 0.083, 'fac_faction_x': 0.0, 'fac_altonia': 0.471, 'fac_restoration_movement': -0.231, 'fac_guilds': -0.766, 'fac_varfell': 0.97, 'fac_schoenland': 0.0, 'fac_valorsmark': 1.336}
+p_npc_082 off_military_jarl own fac_varfell may_wage True war_targets () heard_props 0 origin set_s_008 home b_s_008_croft opinion {'fac_church_of_solmund': -0.818, 'fac_hafenmark': 0.125, 'fac_faction_x': 0.0, 'fac_altonia': 0.169, 'fac_restoration_movement': -0.157, 'fac_löwenritter': 0.78, 'fac_guilds': -0.684, 'fac_schoenland': 0.0, 'fac_valorsmark': 0.825}
+p_npc_089 off_katepano own fac_altonia may_wage True war_targets () heard_props 0 origin set_alt_1 home set_alt_1 opinion {'fac_church_of_solmund': 0.262, 'fac_hafenmark': 0.33, 'fac_faction_x': 0.0, 'fac_restoration_movement': -0.177, 'fac_löwenritter': 0.838, 'fac_guilds': -0.364, 'fac_varfell': 0.818, 'fac_schoenland': 0.0, 'fac_valorsmark': 0.787}
+members per faction {'fac_church_of_solmund': 7, 'fac_hafenmark': 4, 'fac_faction_x': 0, 'fac_altonia': 3, 'fac_restoration_movement': 4, 'fac_löwenritter': 4, 'fac_guilds': 4, 'fac_varfell': 5, 'fac_schoenland': 1, 'fac_valorsmark': 11}
+resolvable has ['declare', 'march', 'seize', 'raze', 'surrender', 'covenant', 'commit', 'release', 'requisition', 'dispatch', 'convene', 'retain', 'recruit', 'form_unit', 'assign_troops', 'marshal', 'capture', 'oblige', 'forgive'] withheld []
+season 214s
+declare FORMS 81 persons 11 best 0.443 rank0 0 median top 8.0
+march FORMS 111 persons 6 best 0.047 rank0 0 median top 10.0
+seize FORMS 0
+raze FORMS 91 persons 13 best 15.899 rank0 0 median top 8.0
+surrender FORMS 0
+covenant FORMS 3513 persons 17 best 10.0 rank0 0 median top 8.0
+commit FORMS 366 persons 70 best 0.489 rank0 10 median top 0.724
+release FORMS 547 persons 51 best 9.984 rank0 0 median top 8.0
+requisition FORMS 130 persons 11 best 0.06 rank0 0 median top 8.15
+dispatch FORMS 6 persons 4 best 0.24 rank0 0 median top 8.0
+convene FORMS 116 persons 8 best 0.059 rank0 0 median top 10.0
+retain FORMS 10 persons 4 best 0.217 rank0 0 median top 8.0
+recruit FORMS 0
+form_unit FORMS 0
+assign_troops FORMS 0
+marshal FORMS 0
+capture FORMS 0
+oblige FORMS 10657 persons 85 best 0.419 rank0 83 median top 0.308
+forgive FORMS 9 persons 5 best -2.0 rank0 0 median top 1.981
+RESOLVED Counter({'oblige': 166, 'covenant': 18, 'commit': 7, 'raze': 3, 'release': 3})
+events {'raze.failed': 1, 'covenant.offered': 18, 'raze.refused': 2}

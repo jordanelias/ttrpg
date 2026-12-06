@@ -1,0 +1,9 @@
+### B24a.01 — some acts are admitted only on a council's count, and a refusal says why · CR-58 · BUILD · HASH MOVER(behaviour)
+### B24a.02 — trade and levy: a market, a toll, a price, a tax · CR-67 · DESIGN-FIRST · HASH EQUAL
+### B24a.03 — an appeal goes to another authority · CR-59 (A-39) · BUILD · HASH EQUAL
+### B24a.04 — authority, scope and the rite's two values · CR-60 · BUILD · HASH MOVER(behaviour)
+### B24a.05 — the case file is a Record of kind `case` · CR-61 · BUILD · HASH MOVER(behaviour)
+### B24a.06 — a plea's concession reward goes through the obstacle · CR-62 · BUILD · HASH MOVER(behaviour; reads rates)
+### B24a.07 — the forum is a stage of the same case · CR-64 · BUILD · HASH EQUAL
+### B24a.08 — the five robust decisions as verb rows · CR-63 · BUILD · HASH MOVER(behaviour)
+### B24a.99 — re-pin and close readings · `_part4` E-1 · BUILD · HASH MOVER (the re-pin)

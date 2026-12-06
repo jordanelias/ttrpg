@@ -1,0 +1,4 @@
+Declared-band kinds: ['accept.declared', 'capture.declared', 'determine.declared', 'fight.declared', 'march.declared']
+ship {'both alive': 11, 'p_mid->p_low': 11, 'p_other->p_low': 11, 'someone died': 9, 'p_low->p_mid': 1, 'p_other->p_mid': 1, 'B sees A as attacker (defence)': 1}
+bs1 {'both alive': 11, 'p_low->p_mid': 11, 'p_other->p_mid': 11, 'someone died': 9, 'B sees A as attacker (defence)': 1}
+bs1+bs2 {'both alive': 11, 'p_low->p_mid': 11, 'p_other->p_mid': 11, 'B sees A as attacker (defence)': 11, 'someone died': 9}

@@ -1,0 +1,199 @@
+{
+ "revoke_granted_seats": [
+  [
+   "p_npc_020",
+   "off_king"
+  ],
+  [
+   "p_npc_020",
+   "off_duke_valorsmark"
+  ],
+  [
+   "p_npc_021",
+   "off_confessor"
+  ],
+  [
+   "p_npc_050",
+   "off_duchess_hafenmark"
+  ],
+  [
+   "p_npc_052",
+   "off_duke_varfell"
+  ]
+ ],
+ "king_seat_conferral": "inheritance",
+ "may_revoke_throne": [
+  [
+   "p_npc_021",
+   "off_confessor"
+  ]
+ ],
+ "revoke_throne_by_regent": [
+  [
+   "revoke.refused",
+   null
+  ]
+ ],
+ "revoke_positive_pair": [
+  "p_npc_020",
+  "off_duke_valorsmark",
+  "off_guard_captain"
+ ],
+ "revoke_positive_bands": {
+  "('revocation.resisted',)": 14,
+  "('tenure.closed',)": 6
+ },
+ "death_events": [
+  [
+   "person.died",
+   null
+  ],
+  [
+   "tenure.closed",
+   null
+  ]
+ ],
+ "vacant_after_death": [
+  "off_king",
+  "off_duke_valorsmark"
+ ],
+ "succeed_by_untitled_lord_steward": [
+  [
+   "succession.refused",
+   null
+  ]
+ ],
+ "seize_throne": [
+  "p_npc_003",
+  "off_restoration_leader",
+  [
+   [
+    "seize.unauthorized",
+    null
+   ]
+  ]
+ ],
+ "claim_heir": {
+  "('succession.contested',)": 10,
+  "('succession.claimed', 'tenure.closed')": 10
+ },
+ "claim_heir_example": [
+  [
+   "succession.contested",
+   {}
+  ]
+ ],
+ "claim_rival_varfell": {
+  "('succession.contested',)": 15,
+  "('succession.claimed',)": 5
+ },
+ "n_sworn": 4,
+ "claim_heir_vassals_love": {
+  "('succession.contested',)": 10,
+  "('succession.claimed', 'tenure.closed')": 10
+ },
+ "claim_heir_vassals_hate": {
+  "('succession.contested',)": 10,
+  "('succession.claimed', 'tenure.closed')": 10
+ },
+ "simultaneous_heir_first": {
+  "rival": 11,
+  "heir": 5,
+  "vacant": 4
+ },
+ "simultaneous_rival_first": {
+  "rival": 9,
+  "heir": 9,
+  "vacant": 2
+ },
+ "win_events": [
+  [
+   "succession.claimed",
+   null
+  ],
+  [
+   "tenure.closed",
+   null
+  ]
+ ],
+ "grant_old": [
+  "confer",
+  "convene",
+  "determine",
+  "dispatch",
+  "issue",
+  "revoke"
+ ],
+ "grant_new": [
+  "confer",
+  "convene",
+  "determine",
+  "dispatch",
+  "issue",
+  "revoke"
+ ],
+ "seats_held_by_new_king": [
+  "off_duke_valorsmark",
+  "off_king"
+ ],
+ "off_heir_holder_after": null,
+ "off_duke_valorsmark_holder_after": "p_npc_031",
+ "sworn_to_throne_before_after": [
+  4,
+  4
+ ],
+ "sworn_subjects_same": true,
+ "regard_to_new_king_delta": {
+  "p_npc_032": -0.021,
+  "p_npc_030": 0.021,
+  "p_npc_050": 0.049,
+  "p_npc_052": -0.034,
+  "cohort_guard_off_king": 0.0,
+  "p_npc_070": 0.069
+ },
+ "who_hears_claim": 81,
+ "n_enemies_of_old_king": 1,
+ "enemies_regard_new_king": [
+  0.05
+ ],
+ "legit_new_king_by_sworn": [
+  -0.07,
+  0.0,
+  0.1,
+  0.14
+ ],
+ "remit_new_king_eligible": {
+  "issue": true,
+  "confer": true,
+  "revoke": true,
+  "convene": true,
+  "determine": true,
+  "declare": true
+ },
+ "rival_win_events": [
+  [
+   "succession.claimed",
+   null
+  ]
+ ],
+ "rival_seats_after": [
+  "off_duke_valorsmark",
+  "off_duke_varfell",
+  "off_king"
+ ],
+ "heir_seats_after_rival_win": [
+  "off_heir"
+ ],
+ "regard_to_usurper_delta": {
+  "p_npc_031": 0.011,
+  "cohort_guard_off_king": 0.0,
+  "p_npc_050": 0.049,
+  "p_npc_070": 0.069
+ },
+ "legit_usurper_by_sworn": [
+  0.0,
+  0.1,
+  0.14
+ ],
+ "secs": 217
+}

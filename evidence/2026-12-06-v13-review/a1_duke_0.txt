@@ -1,0 +1,5 @@
+release -> ['tenure.closed'] holder now None
+season 0 holder of off_duke_varfell = None Counter({'tenure.closed': 4})
+season 1 holder of off_duke_varfell = None Counter({'tenure.closed': 5})
+season 2 holder of off_duke_varfell = None Counter({'tenure.closed': 6})
+turnover acts []

@@ -1,0 +1,102 @@
+{
+ "seed": 0,
+ "individuals": 46,
+ "seat_holders": 33,
+ "seats": 34,
+ "heads": 6,
+ "0.004": {
+  "deaths_by_s1": 0,
+  "deaths_by_s2": 0,
+  "deaths_by_s4": 0,
+  "deaths_by_s8": 1,
+  "deaths_by_s20": 1,
+  "deaths_by_s40": 6,
+  "seats_emptied_by_s1": 0,
+  "seats_emptied_by_s2": 0,
+  "seats_emptied_by_s8": 1,
+  "seats_emptied_by_s20": 1,
+  "seats_emptied_by_s40": 4,
+  "heads_dead_by_s2": 0,
+  "heads_dead_by_s8": 0,
+  "heads_dead_by_s20": 0,
+  "heads_dead_by_s40": 0,
+  "s1_s2_dead": [
+   [],
+   []
+  ]
+ },
+ "0.01": {
+  "deaths_by_s1": 0,
+  "deaths_by_s2": 0,
+  "deaths_by_s4": 0,
+  "deaths_by_s8": 2,
+  "deaths_by_s20": 5,
+  "deaths_by_s40": 15,
+  "seats_emptied_by_s1": 0,
+  "seats_emptied_by_s2": 0,
+  "seats_emptied_by_s8": 2,
+  "seats_emptied_by_s20": 4,
+  "seats_emptied_by_s40": 13,
+  "heads_dead_by_s2": 0,
+  "heads_dead_by_s8": 1,
+  "heads_dead_by_s20": 1,
+  "heads_dead_by_s40": 2,
+  "s1_s2_dead": [
+   [],
+   []
+  ]
+ },
+ "0.02": {
+  "deaths_by_s1": 1,
+  "deaths_by_s2": 2,
+  "deaths_by_s4": 4,
+  "deaths_by_s8": 7,
+  "deaths_by_s20": 12,
+  "deaths_by_s40": 24,
+  "seats_emptied_by_s1": 1,
+  "seats_emptied_by_s2": 1,
+  "seats_emptied_by_s8": 5,
+  "seats_emptied_by_s20": 8,
+  "seats_emptied_by_s40": 19,
+  "heads_dead_by_s2": 1,
+  "heads_dead_by_s8": 2,
+  "heads_dead_by_s20": 2,
+  "heads_dead_by_s40": 3,
+  "s1_s2_dead": [
+   [
+    "p_npc_003"
+   ],
+   [
+    "p_npc_011"
+   ]
+  ]
+ },
+ "0.05": {
+  "deaths_by_s1": 2,
+  "deaths_by_s2": 5,
+  "deaths_by_s4": 8,
+  "deaths_by_s8": 18,
+  "deaths_by_s20": 30,
+  "deaths_by_s40": 40,
+  "seats_emptied_by_s1": 2,
+  "seats_emptied_by_s2": 3,
+  "seats_emptied_by_s8": 13,
+  "seats_emptied_by_s20": 20,
+  "seats_emptied_by_s40": 30,
+  "heads_dead_by_s2": 1,
+  "heads_dead_by_s8": 4,
+  "heads_dead_by_s20": 5,
+  "heads_dead_by_s40": 6,
+  "s1_s2_dead": [
+   [
+    "p_npc_003",
+    "p_npc_004"
+   ],
+   [
+    "p_npc_010",
+    "p_npc_011",
+    "p_npc_090"
+   ]
+  ]
+ }
+}

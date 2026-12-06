@@ -1,0 +1,7 @@
+tend admissions 60 events tend.refused 45 body.tended 3 tend.failed 4
+  38 ('REFUSE:tend.refused', 'self', 'patient-cohort', 'patient-hurt')
+  12 ('ADMIT', 'self', 'patient-cohort', 'patient-hurt')
+  6 ('REFUSE:tend.refused', 'elsewhere', 'patient-individual', 'patient-whole')
+  4 ('ADMIT', 'with', 'patient-individual', 'patient-whole')
+distinct (tender, patient) 29 max per pair 4
+wall 233

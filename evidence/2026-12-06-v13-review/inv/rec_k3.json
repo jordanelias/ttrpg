@@ -1,0 +1,2584 @@
+[
+ {
+  "id": "K3.1",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Act[].returned",
+  "loc": "engine/season/write_matrix.yaml:87",
+  "into": "steps=['DEL'] class=ACTS social=n/a; by: DELIBERATE writes nothing else",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "harness": 4,
+    "test": 3
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": [
+   "zero-writer(no verb row lists it, no direct core w.write(record_kind,fieldname) site)"
+  ]
+ },
+ {
+  "id": "K3.2",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Claim.confidence",
+  "loc": "engine/season/write_matrix.yaml:94",
+  "into": "steps=[] class=\u2014 social=false; by: B09.01: the value a claim was DEPOSITED at, seated by WITNESS's deposit (a `Claim`'s construction) and written NOWHERE in play: no step, so ",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 32,
+    "harness": 2,
+    "test": 73
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": [
+   "zero-writer(no verb row lists it, no direct core w.write(record_kind,fieldname) site)"
+  ]
+ },
+ {
+  "id": "K3.3",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row ConveningCondition.attached",
+  "loc": "engine/season/write_matrix.yaml:101",
+  "into": "steps=['CAL', 'RES'] class=CALENDAR/ACTS social=false; by: DR-3",
+  "out": "emits: `condition.attached`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {}
+  },
+  "writers": {
+   "verb rows": [
+    "convene"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.4",
+  "kind": 3,
+  "group": 7,
+  "name": "write-row Date.due_at",
+  "loc": "engine/season/write_matrix.yaml:108",
+  "into": "steps=['RES'] class=ACTS social=true; by: W2 -- CAL struck. `due_at` is written ONLY by `convene`, which is an act (Part E), and V2 marked the row `true at RES` on a column L4 calls ",
+  "out": "emits: `date.scheduled`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {}
+  },
+  "writers": {
+   "verb rows": [
+    "convene"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.5",
+  "kind": 3,
+  "group": 7,
+  "name": "write-row Date.fired",
+  "loc": "engine/season/write_matrix.yaml:115",
+  "into": "steps=['CAL'] class=CALENDAR social=false; by: DR-3 \u00b7 \u00a724 has no actor",
+  "out": "emits: `date.fired`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "harness": 12,
+    "core": 49,
+    "test": 16
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [
+    "engine/season/loop/calendar.py:60"
+   ],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.6",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row DocketItem.matter",
+  "loc": "engine/season/write_matrix.yaml:127",
+  "into": "steps=['CAL', 'MAT', 'RES', 'ENC'] class=CALENDAR/MATTER/ACTS social=false; by: DR-3 \u00b7 \u00a724 *\"dockets form\"*, no actor. \u26a0 V11 CR-55: MAT is the lapse -- MATTER takes an item off the docket (slot and all) once it has been ",
+  "out": "emits: `docket.formed` \u00b7 `matter.lapsed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "harness": 6,
+    "core": 47,
+    "test": 102
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "carry",
+    "determine",
+    "open_case"
+   ],
+   "direct core write sites": [
+    "engine/season/loop/calendar.py:100",
+    "engine/season/loop/calendar.py:69",
+    "engine/season/loop/matter.py:576"
+   ],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.7",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row DocketItem.arrangement",
+  "loc": "engine/season/write_matrix.yaml:136",
+  "into": "steps=['RES'] class=ACTS social=false; by: v9 SC-03a (K-55): the `arrangements.yaml` row a docketed matter is heard under (`world_q.DOCKET_ARRANGEMENT`; read by `world_q.docketed_unde",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 26,
+    "test": 5
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "carry",
+    "open_case"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.8",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row DocketItem.petition",
+  "loc": "engine/season/write_matrix.yaml:143",
+  "into": "steps=['RES'] class=ACTS social=false; by: v9 SC-03a (K-55): the petition `Record` a docketed matter rose from (`world_q.DOCKET_PETITION`). Written by `open_case` (a hand-built act's ",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 9
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "carry",
+    "open_case"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.9",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row DocketItem.case",
+  "loc": "engine/season/write_matrix.yaml:150",
+  "into": "steps=['RES'] class=ACTS social=false; by: B24.01 (`IS-B2-SC-02`): the case file `Record` `open_case` minted for a docketed matter (`world_q.DOCKET_CASE`; read through `world_q.case_f",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 91,
+    "harness": 61,
+    "test": 141,
+    "tools": 3
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "open_case"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.10",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Office.exists",
+  "loc": "engine/season/write_matrix.yaml:157",
+  "into": "steps=['RES'] class=ACTS social=true; by: W2/H-41 -- establishing an office",
+  "out": "emits: `office.established`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 6,
+    "harness": 10,
+    "test": 16,
+    "tools": 44
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "establish"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.11",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Office.remit_acts",
+  "loc": "engine/season/write_matrix.yaml:None",
+  "into": "steps=['RES'] class=ACTS social=true; by: DR-2 -- `establish` is an act. \u26a0 RETIRED BY W2, RETURNED BY W3 WITH its producer. V2 named `establish` in THIS ROW while giving it no verb r",
+  "out": "emits: `remit.changed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 9,
+    "test": 48
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "establish"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.12",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Office.modifier",
+  "loc": "engine/season/write_matrix.yaml:178",
+  "into": "steps=[] class=\u2014 social=n/a; by: B05.20 (U1-D, D-U1-01a): the one `sigma_leverage.LEVEL_SIGMA` name an act exercised through the seat brings to a room its bench sits over, a",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 11,
+    "test": 10
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": [
+   "zero-writer(no verb row lists it, no direct core w.write(record_kind,fieldname) site)"
+  ]
+ },
+ {
+  "id": "K3.13",
+  "kind": 3,
+  "group": 4,
+  "name": "write-row Person.body",
+  "loc": "engine/season/write_matrix.yaml:185",
+  "into": "steps=['MAT', 'RES', 'ENC'] class=MATTER/ACTS social=false; by: DR-1",
+  "out": "emits: `body.changed` \u00b7 `person.died` \u00b7 `tenure.closed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 112,
+    "harness": 15,
+    "test": 271,
+    "tools": 30
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "fight",
+    "capture",
+    "accept",
+    "march",
+    "tend"
+   ],
+   "direct core write sites": [
+    "engine/season/loop/matter.py:174",
+    "engine/season/loop/matter.py:1003"
+   ],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.14",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Person.body_ceiling",
+  "loc": "engine/season/write_matrix.yaml:197",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=false; by: v11 CP-T03-07 (P32): `Person.body_ceiling`, built at `condition_scale`; it falls to one below the next `band_floors[\"body\"]` floor beneath i",
+  "out": "emits: `body.changed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 12,
+    "test": 19
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "fight",
+    "capture",
+    "accept"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.15",
+  "kind": 3,
+  "group": 2,
+  "name": "write-row Person.claim_ledger",
+  "loc": "engine/season/write_matrix.yaml:209",
+  "into": "steps=['WIT'] class=INTERIOR social=false; by: DR-3 \u00b7 \u00a720 makes `witness` the only minter, and it is not an act",
+  "out": "emits: `claim.deposited`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {}
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [
+    "engine/season/loop/witness.py:818",
+    "engine/season/loop/witness.py:810"
+   ],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.16",
+  "kind": 3,
+  "group": 8,
+  "name": "write-row Person.coherence",
+  "loc": "engine/season/write_matrix.yaml:216",
+  "into": "steps=['RES'] class=ACTS social=false; by: W2/H-47, CORRECTED BY W2's ADVERSARIAL PASS -- IT WAS WRONG IN BOTH DIRECTIONS. It admitted MAT only, and #353 :98 puts the seam at RESOLVE ",
+  "out": "emits: `coherence.changed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "test": 1
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": [
+   "zero-writer(no verb row lists it, no direct core w.write(record_kind,fieldname) site)",
+   "unproduced:H-47 / H-62: a \u00a754 fold-in with no specified trigger; only an act may write it and the verb table carries none that does"
+  ]
+ },
+ {
+  "id": "K3.17",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Person.pursuits",
+  "loc": "engine/season/write_matrix.yaml:224",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: DR-2; \u00a79.3 \u2014 moved by argument and consequence, never by evidence",
+  "out": "emits: `pursuit.moved`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 54,
+    "harness": 23,
+    "test": 157
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "argue",
+    "determine"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": [
+    "probes.py:485"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.18",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Person.capability",
+  "loc": "engine/season/write_matrix.yaml:247",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: v9 IN-12 step 9 (#453 \u00a79.4, K-21): RETURNED FROM `retired:` WITH ITS PRODUCER, `train` (`loop/effects_combat.py::_eff_train`), in the same c",
+  "out": "emits: `capability.raised`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 33,
+    "harness": 5,
+    "test": 168
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "fight",
+    "capture",
+    "accept",
+    "train"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.19",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Person.traits",
+  "loc": "engine/season/write_matrix.yaml:258",
+  "into": "steps=[] class=\u2014 social=n/a; by: B04.07 (A-107): `frozenset` of `descriptors.TRAITS` ids, seated at world build from the cast row's `resonant_style:` (`data/cast.py::traits_",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 4,
+    "test": 15
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": [
+   "zero-writer(no verb row lists it, no direct core w.write(record_kind,fieldname) site)"
+  ]
+ },
+ {
+  "id": "K3.20",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Person.manner_offset",
+  "loc": "engine/season/write_matrix.yaml:265",
+  "into": "steps=[] class=\u2014 social=n/a; by: B10.58 (A-108, `IS-B2-CHAR-07`): `{axis: float}` over `rosters.yaml: manner_offset_axes`, each within `+-Fixtures.manner_offset_bound`, seat",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 5,
+    "harness": 2,
+    "test": 1
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": [
+   "zero-writer(no verb row lists it, no direct core w.write(record_kind,fieldname) site)"
+  ]
+ },
+ {
+  "id": "K3.21",
+  "kind": 3,
+  "group": 8,
+  "name": "write-row Person.conviction",
+  "loc": "engine/season/write_matrix.yaml:272",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: IN-08 H10 (`12b`'s carrier; ED-IN-0251 R1/R2): `{affiliation: intensity}` over `affiliation_roster`, filled at world build from the cast; mo",
+  "out": "emits: `conviction.moved`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 55,
+    "harness": 7,
+    "test": 42
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [
+    "engine/season/loop/resolve.py:1205",
+    "engine/season/loop/resolve.py:1292"
+   ],
+   "harness-only sites": []
+  },
+  "flags": [
+   "unproduced:H-62 (invariant 2 counts verb `writes:` cells only): no verb row DECLARES this field. Its one writer, IN-08 H13's crisis at scar threshold 3, is reached by ANY act whose outcome scars an observer on a held affiliation (`tables.affiliation_engagement`), so it is not one verb's band; it is reached in the shipped world through the cast's `affiliations:` (IN-64); the corpus builder `build_at` fills none"
+  ]
+ },
+ {
+  "id": "K3.22",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Person.exists",
+  "loc": "engine/season/write_matrix.yaml:283",
+  "into": "steps=['MAT', 'RES', 'ENC', 'CEN'] class=MATTER/ACTS social=false; by: DR-1, D8; bounded by \u00a715.3's causation rule",
+  "out": "emits: `person.died` \u00b7 `person.individuated` \u00b7 `tenure.closed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 6,
+    "harness": 10,
+    "test": 16,
+    "tools": 44
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "fight",
+    "capture",
+    "accept"
+   ],
+   "direct core write sites": [
+    "engine/season/loop/census.py:89",
+    "engine/season/loop/matter.py:420"
+   ],
+   "harness-only sites": [
+    "probes.py:827",
+    "probes.py:913"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.23",
+  "kind": 3,
+  "group": 4,
+  "name": "write-row Person.scar",
+  "loc": "engine/season/write_matrix.yaml:295",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: IN-08 H3 (`ED-IN-0261`'s scar model): `{element: count}`, one count per OBSERVER per violated pursuit -- and, from IN-08 H11, per violated h",
+  "out": "emits: `scar.taken` \u00b7 `scar.healed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 29,
+    "test": 49
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [
+    "engine/season/loop/resolve.py:1134",
+    "engine/season/loop/resolve.py:1113"
+   ],
+   "harness-only sites": [
+    "probes.py:507"
+   ]
+  },
+  "flags": [
+   "unproduced:H-62 (loader invariant 2 counts verb writes only): no verb row declares it; written by loop/resolve.py::_scar_witnesses after any outcome that moved state"
+  ]
+ },
+ {
+  "id": "K3.24",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Person.stance",
+  "loc": "engine/season/write_matrix.yaml:307",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: DR-2",
+  "out": "emits: `stance.moved`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 56,
+    "harness": 19,
+    "test": 139
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "forgive",
+    "march"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": [
+    "probes.py:817",
+    "probes.py:1774",
+    "probes.py:1909"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.25",
+  "kind": 3,
+  "group": 6,
+  "name": "write-row Person.travel_leg",
+  "loc": "engine/season/write_matrix.yaml:320",
+  "into": "steps=['MAT', 'RES', 'ENC'] class=MATTER/ACTS social=false; by: DR-1, D10 \u2014 see \u00a7D4. \u26a0 THE `MAT` STEP GAINED ITS WRITER AT PLAN POSITION `19c` (2026-09-30): `loop/matter.py`'s travel pass ends every leg a",
+  "out": "emits: `travel.moved` \u00b7 `travel.ended` \u00b7 `travel.delayed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 10,
+    "harness": 2,
+    "test": 33
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "comply",
+    "march",
+    "migrate",
+    "move"
+   ],
+   "direct core write sites": [
+    "engine/season/loop/matter.py:1017"
+   ],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.26",
+  "kind": 3,
+  "group": 6,
+  "name": "write-row Person.weight",
+  "loc": "engine/season/write_matrix.yaml:334",
+  "into": "steps=['MAT', 'CEN'] class=MATTER social=false; by: W2/H-49; B12b.38 (`regrow_seasons`): Layer 1 \u00a725 ('envelope weight -- births and deaths' at MATTER; bodies a licensed clock) and \u00a729 (no clo",
+  "out": "emits: `weight.changed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 146,
+    "harness": 14,
+    "test": 146
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [
+    "engine/season/loop/matter.py:845",
+    "engine/season/loop/matter.py:792"
+   ],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.27",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Proposition.*",
+  "loc": "engine/season/write_matrix.yaml:344",
+  "into": "steps=[] class=\u2014 social=n/a; by: \u00a714 \u2014 IMMUTABLE. There is no write",
+  "out": "emits: \u2014",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 40
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": [
+   "zero-writer(no verb row lists it, no direct core w.write(record_kind,fieldname) site)"
+  ]
+ },
+ {
+  "id": "K3.28",
+  "kind": 3,
+  "group": 9,
+  "name": "write-row Proposition.exists",
+  "loc": "engine/season/write_matrix.yaml:351",
+  "into": "steps=['RES'] class=ACTS social=true; by: W2/H-42 + H-43 -- `utter` creates it. NOTE the row below: a Proposition is IMMUTABLE (\u00a714), so this row admits its CREATION and nothing else",
+  "out": "emits: `proposition.uttered`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 6,
+    "harness": 10,
+    "test": 16,
+    "tools": 44
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "declare",
+    "conspire",
+    "utter"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.29",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Record.exists",
+  "loc": "engine/season/write_matrix.yaml:358",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: D7 \u2014 `create` by an act (\u00a713). \u26a0 PLAN POSITION `15` FOLDED TWO ROWS INTO THIS ONE: `(Petition, exists)` and `(Dispensation, exists)` (W2/H-4",
+  "out": "emits: `record.created` \u00b7 `record.destroyed` \u00b7 `petition.filed` \u00b7 `dispensation.issued` \u00b7 `faction.surveyed",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 6,
+    "harness": 10,
+    "test": 16,
+    "tools": 44
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "conceal",
+    "covenant",
+    "create_record",
+    "destroy_record",
+    "determine",
+    "dispatch",
+    "forge",
+    "issue",
+    "challenge",
+    "marshal",
+    "open_case",
+    "petition",
+    "survey"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": [
+    "probes.py:1304",
+    "probes.py:1341"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.30",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Record.forgery_quality",
+  "loc": "engine/season/write_matrix.yaml:367",
+  "into": "steps=['RES'] class=ACTS social=true; by: DR-2",
+  "out": "emits: `record.forged`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 12,
+    "test": 15
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "forge"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.31",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Record.matured",
+  "loc": "engine/season/write_matrix.yaml:378",
+  "into": "steps=['MAT'] class=MATTER social=false; by: D7 \u2014 MATTER matures a term the act declared; `causes[]` names that act",
+  "out": "emits: `term.matured`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "harness": 2,
+    "core": 6,
+    "test": 13
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [
+    "engine/season/loop/matter.py:515"
+   ],
+   "harness-only sites": [
+    "probes.py:571"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.32",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Record.stages",
+  "loc": "engine/season/write_matrix.yaml:385",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: D7 \u2014 \u00a713.1: terms are act-declared, never MATTER-advanced",
+  "out": "emits: `record.staged`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 57,
+    "harness": 2,
+    "test": 92
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "carry",
+    "covenant",
+    "create_record",
+    "determine",
+    "open_case",
+    "speak"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": [
+    "probes.py:560"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.33",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Record.subject_matter",
+  "loc": "engine/season/write_matrix.yaml:394",
+  "into": "steps=['RES'] class=ACTS social=true; by: ED-IN-0306 phase 2 -- AN ARMY IS WRITTEN AFTER ITS MINT, the one Record kind that is. `recruit`, `form_unit`, `assign_troops` and `order_uni",
+  "out": "emits: `army.recruited` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.disbanded` \u00b7 `army.disch",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "harness": 4,
+    "core": 64,
+    "test": 90
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "recruit",
+    "form_unit",
+    "assign_troops",
+    "disband_unit",
+    "discharge_troops",
+    "order_unit"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.34",
+  "kind": 3,
+  "group": 6,
+  "name": "write-row Rung.dates",
+  "loc": "engine/season/write_matrix.yaml:401",
+  "into": "steps=['CAL', 'RES'] class=CALENDAR/ACTS social=false; by: DR-3",
+  "out": "emits: `date.scheduled`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "harness": 6,
+    "core": 11,
+    "test": 22,
+    "tools": 6
+   }
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": [
+   "zero-writer(no verb row lists it, no direct core w.write(record_kind,fieldname) site)",
+   "unproduced:no hole row -- orphan since at least 2026-09-03 (this file's #358 rev.2 invariant-2 measurement lists it; git blame stops at the shallow-clone boundary f41f20a, 2026-09-07)"
+  ]
+ },
+ {
+  "id": "K3.35",
+  "kind": 3,
+  "group": 6,
+  "name": "write-row Rung.exists",
+  "loc": "engine/season/write_matrix.yaml:409",
+  "into": "steps=['RES'] class=ACTS social=true; by: W2/H-41 -- founding a hearth. Part D's existence rows covered only `Person` and `Record`. \u26a0 PRODUCED SINCE PLAN POSITION `24e`: `found` (`ve",
+  "out": "emits: `rung.founded`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 6,
+    "harness": 10,
+    "test": 16,
+    "tools": 44
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "found",
+    "raze"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.36",
+  "kind": 3,
+  "group": 6,
+  "name": "write-row Rung.stores",
+  "loc": "engine/season/write_matrix.yaml:416",
+  "into": "steps=['MAT', 'RES', 'ENC'] class=MATTER/ACTS social=false; by: DR-1",
+  "out": "emits: `stores.changed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 54,
+    "harness": 28,
+    "test": 231
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "exchange",
+    "exchange",
+    "found",
+    "build",
+    "requisition",
+    "requisition",
+    "march",
+    "transfer",
+    "transfer"
+   ],
+   "direct core write sites": [
+    "engine/season/loop/matter.py:925",
+    "engine/season/loop/matter.py:895"
+   ],
+   "harness-only sites": [
+    "probes.py:1616",
+    "probes.py:1619"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.37",
+  "kind": 3,
+  "group": 6,
+  "name": "write-row Rung.yield",
+  "loc": "engine/season/write_matrix.yaml:427",
+  "into": "steps=['MAT'] class=MATTER social=false; by: DR-1",
+  "out": "emits: `yield.taken`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {}
+  },
+  "writers": {
+   "verb rows": [],
+   "direct core write sites": [
+    "engine/season/loop/matter.py:914"
+   ],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.38",
+  "kind": 3,
+  "group": 6,
+  "name": "write-row Site.condition",
+  "loc": "engine/season/write_matrix.yaml:434",
+  "into": "steps=['MAT', 'RES', 'ENC'] class=MATTER/ACTS social=false; by: DR-1",
+  "out": "emits: `condition.worn` \u00b7 `condition.band_crossed` \u00b7 `site.ruptured`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "harness": 14,
+    "core": 32,
+    "test": 123
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "march",
+    "restore",
+    "sabotage",
+    "work"
+   ],
+   "direct core write sites": [
+    "engine/season/loop/matter.py:337",
+    "engine/season/loop/matter.py:1059",
+    "engine/season/loop/resolve.py:1844"
+   ],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.39",
+  "kind": 3,
+  "group": 6,
+  "name": "write-row Site.exists",
+  "loc": "engine/season/write_matrix.yaml:445",
+  "into": "steps=['RES'] class=ACTS social=true; by: W2/H-41 -- building a site. \u26a0 PRODUCED SINCE PLAN POSITION `24e`: `build` (`verb_table.yaml`, `loop/effects.py::_eff_build`) mints a Site of",
+  "out": "emits: `site.built`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 6,
+    "harness": 10,
+    "test": 16,
+    "tools": 44
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "build"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.40",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Tenure.degree",
+  "loc": "engine/season/write_matrix.yaml:452",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: DR-2. \u26a0 PRODUCED SINCE v9 SC-03b (H-162): the CONTESTED `determine` (`verb_table.yaml`, `loop/effects_information.py::_eff_determine`) opens",
+  "out": "emits: `tenure.graded`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 128,
+    "harness": 21,
+    "test": 319,
+    "tools": 2
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "determine"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.41",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Tenure.payload",
+  "loc": "engine/season/write_matrix.yaml:460",
+  "into": "steps=['RES'] class=ACTS social=true; by: W2/H-50. \u26a0 PROVENANCE CORRECTED by the adversarial pass: this said \"a \u00a754 fold-in\" and #353 \u00a754's items :1893-1908 do NOT include `payload`.",
+  "out": "emits: `tenure.payload_set`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 144,
+    "harness": 35,
+    "test": 207,
+    "tools": 16
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "establish",
+    "revoke"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.42",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Tenure.since",
+  "loc": "engine/season/write_matrix.yaml:467",
+  "into": "steps=['RES', 'ENC'] class=ACTS social=true; by: DR-2 \u2014 `confer`, `commit`, `oblige`, `tie`",
+  "out": "emits: `tenure.opened`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 35,
+    "harness": 14,
+    "test": 19
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "arrest",
+    "commit",
+    "comply",
+    "confer",
+    "determine",
+    "declare",
+    "found",
+    "give",
+    "capture",
+    "march",
+    "surrender",
+    "migrate",
+    "move",
+    "oblige",
+    "retain",
+    "conspire",
+    "revoke",
+    "seize",
+    "succeed",
+    "tie / knot"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": [
+    "probes.py:874",
+    "probes.py:1247",
+    "probes.py:1535"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.43",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Tenure.term",
+  "loc": "engine/season/write_matrix.yaml:477",
+  "into": "steps=['RES'] class=ACTS social=true; by: PLAN POSITION `17b` (TERM \u00b7 UPKEEP), `04_CODE_ARCHITECTURE.md` \u00a7B.8's `term? (matures_at, declared_by, \u2026)` and F.3 (*'`Tenure.term`; MATTER ",
+  "out": "emits: `term.renewed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "core": 62,
+    "harness": 10,
+    "test": 86,
+    "tools": 11
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "confer",
+    "oblige",
+    "retain",
+    "succeed",
+    "transfer"
+   ],
+   "direct core write sites": [],
+   "harness-only sites": []
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.44",
+  "kind": 3,
+  "group": 1,
+  "name": "write-row Tenure.until",
+  "loc": "engine/season/write_matrix.yaml:484",
+  "into": "steps=['MAT', 'RES', 'ENC'] class=MATTER/ACTS social=false; by: stated in chain \u2014 \u00a715.3, the one declared seam, bounded by causation. \u26a0 AMENDED 2026-09-29 (plan position `17b`): the causation rule now adm",
+  "out": "emits: `tenure.closed`",
+  "readers": {
+   "field-name token refs (Attribute/Name/str)": {
+    "harness": 13,
+    "core": 31,
+    "test": 123
+   }
+  },
+  "writers": {
+   "verb rows": [
+    "comply",
+    "confer",
+    "give",
+    "fight",
+    "capture",
+    "accept",
+    "march",
+    "surrender",
+    "migrate",
+    "move",
+    "pardon",
+    "release",
+    "revoke",
+    "seize",
+    "succeed"
+   ],
+   "direct core write sites": [
+    "engine/season/loop/matter.py:554"
+   ],
+   "harness-only sites": [
+    "probes.py:937",
+    "probes.py:954",
+    "probes.py:1245",
+    "probes.py:1533"
+   ]
+  },
+  "flags": []
+ },
+ {
+  "id": "K3.45",
+  "kind": 3,
+  "group": 9,
+  "name": "retired-row Person.marks",
+  "loc": "engine/season/write_matrix.yaml (retired:)",
+  "into": "",
+  "out": "",
+  "readers": {},
+  "writers": {},
+  "flags": [
+   "retired"
+  ]
+ },
+ {
+  "id": "K3.46",
+  "kind": 3,
+  "group": 9,
+  "name": "retired-row Person.axis_count",
+  "loc": "engine/season/write_matrix.yaml (retired:)",
+  "into": "",
+  "out": "",
+  "readers": {},
+  "writers": {},
+  "flags": [
+   "retired"
+  ]
+ },
+ {
+  "id": "K3.47",
+  "kind": 3,
+  "group": 9,
+  "name": "retired-row Rung.stake",
+  "loc": "engine/season/write_matrix.yaml (retired:)",
+  "into": "",
+  "out": "",
+  "readers": {},
+  "writers": {},
+  "flags": [
+   "retired"
+  ]
+ },
+ {
+  "id": "K3.48",
+  "kind": 3,
+  "group": 9,
+  "name": "retired-row Site.drawers",
+  "loc": "engine/season/write_matrix.yaml (retired:)",
+  "into": "",
+  "out": "",
+  "readers": {},
+  "writers": {},
+  "flags": [
+   "retired"
+  ]
+ },
+ {
+  "id": "K3.49",
+  "kind": 3,
+  "group": 9,
+  "name": "retired-row Person.beliefs",
+  "loc": "engine/season/write_matrix.yaml (retired:)",
+  "into": "",
+  "out": "",
+  "readers": {},
+  "writers": {},
+  "flags": [
+   "retired"
+  ]
+ },
+ {
+  "id": "K3.50",
+  "kind": 3,
+  "group": 9,
+  "name": "retired-row Office.establishment",
+  "loc": "engine/season/write_matrix.yaml (retired:)",
+  "into": "",
+  "out": "",
+  "readers": {},
+  "writers": {},
+  "flags": [
+   "retired"
+  ]
+ },
+ {
+  "id": "K3.51",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-class Token",
+  "loc": "engine/season/state/gate.py:45",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 27,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.52",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-class NoToken",
+  "loc": "engine/season/state/gate.py:73",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 3,
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.53",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-class NotYours",
+  "loc": "engine/season/state/gate.py:126",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 3,
+   "external": {
+    "core": 3,
+    "test": 42
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.54",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn is_plot",
+  "loc": "engine/season/state/gate.py:327",
+  "into": "args: prop",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.55",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn seat_hold",
+  "loc": "engine/season/state/gate.py:333",
+  "into": "args: w, actor, via",
+  "out": "",
+  "readers": {
+   "in-file refs": 6,
+   "external": {
+    "core": 2,
+    "test": 8
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.56",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn _seat_grants",
+  "loc": "engine/season/state/gate.py:360",
+  "into": "args: w, actor, via, act",
+  "out": "",
+  "readers": {
+   "in-file refs": 10,
+   "external": {
+    "core": 2,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.57",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn seat_faction",
+  "loc": "engine/season/state/gate.py:377",
+  "into": "args: w, via",
+  "out": "",
+  "readers": {
+   "in-file refs": 7,
+   "external": {
+    "core": 31,
+    "test": 11
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.58",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn purview_reaches",
+  "loc": "engine/season/state/gate.py:385",
+  "into": "args: w, seat, rung",
+  "out": "",
+  "readers": {
+   "in-file refs": 5,
+   "external": {
+    "core": 16,
+    "test": 28
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.59",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn purview_of",
+  "loc": "engine/season/state/gate.py:455",
+  "into": "args: w, seat",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.60",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn sworn_seats",
+  "loc": "engine/season/state/gate.py:469",
+  "into": "args: w, seat",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.61",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn _ground",
+  "loc": "engine/season/state/gate.py:482",
+  "into": "args: w, seat",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 4
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.62",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn _ground_reaches",
+  "loc": "engine/season/state/gate.py:490",
+  "into": "args: w, seat, rung",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.63",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn sworn_to",
+  "loc": "engine/season/state/gate.py:499",
+  "into": "args: w, seat_id",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 7
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.64",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn is_sworn_to",
+  "loc": "engine/season/state/gate.py:511",
+  "into": "args: w, person, seat_id",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 4,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.65",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn seated_on_the_rung_above",
+  "loc": "engine/season/state/gate.py:517",
+  "into": "args: w, seat, off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.66",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn seated_on_the_rung_above_structure",
+  "loc": "engine/season/state/gate.py:539",
+  "into": "args: w, seat, off",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "harness": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.67",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn seat_on_parent_of",
+  "loc": "engine/season/state/gate.py:545",
+  "into": "args: w, seat, rung",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.68",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn in_holdings",
+  "loc": "engine/season/state/gate.py:557",
+  "into": "args: w, actor, rung",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 5,
+    "test": 10
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.69",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn holdings_of",
+  "loc": "engine/season/state/gate.py:586",
+  "into": "args: w, actor",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 4,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.70",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn seated_on_the_rung_above_in_holdings",
+  "loc": "engine/season/state/gate.py:599",
+  "into": "args: w, actor, seat, off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.71",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn seated_on_the_same_rung",
+  "loc": "engine/season/state/gate.py:620",
+  "into": "args: w, seat, off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.72",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn check_revocation_disposal",
+  "loc": "engine/season/state/gate.py:692",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.73",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn check_filled_by",
+  "loc": "engine/season/state/gate.py:754",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.74",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn filled_by",
+  "loc": "engine/season/state/gate.py:787",
+  "into": "args: off",
+  "out": "",
+  "readers": {
+   "in-file refs": 4,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.75",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn has_filler",
+  "loc": "engine/season/state/gate.py:792",
+  "into": "args: off",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.76",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn check_successions",
+  "loc": "engine/season/state/gate.py:801",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.77",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_claim",
+  "loc": "engine/season/state/gate.py:826",
+  "into": "args: w, actor, off, titles, besides",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 2,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.78",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_sit",
+  "loc": "engine/season/state/gate.py:845",
+  "into": "args: w, person_id",
+  "out": "",
+  "readers": {
+   "in-file refs": 3,
+   "external": {
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.79",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn across_chains",
+  "loc": "engine/season/state/gate.py:858",
+  "into": "args: w, via, seat",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 4
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.80",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn passes_a_seat",
+  "loc": "engine/season/state/gate.py:870",
+  "into": "args: off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.81",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn claimable_seats",
+  "loc": "engine/season/state/gate.py:879",
+  "into": "args: w, actor, titles",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.82",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn has_revocation_disposal",
+  "loc": "engine/season/state/gate.py:888",
+  "into": "args: off",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 4
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.83",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn revocation_disposal",
+  "loc": "engine/season/state/gate.py:896",
+  "into": "args: off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.84",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn has_conferral_basis",
+  "loc": "engine/season/state/gate.py:902",
+  "into": "args: off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 3,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.85",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_revoke",
+  "loc": "engine/season/state/gate.py:920",
+  "into": "args: w, actor, via, off",
+  "out": "",
+  "readers": {
+   "in-file refs": 3,
+   "external": {
+    "core": 4,
+    "test": 31
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.86",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_dismiss",
+  "loc": "engine/season/state/gate.py:935",
+  "into": "args: w, actor, via, off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 4
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.87",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_fill",
+  "loc": "engine/season/state/gate.py:943",
+  "into": "args: w, actor, via, off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 5,
+    "test": 13
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.88",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_renew",
+  "loc": "engine/season/state/gate.py:970",
+  "into": "args: w, actor, via, off",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.89",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn sits_over",
+  "loc": "engine/season/state/gate.py:1001",
+  "into": "args: w, seat, rung",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 5,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.90",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_determine",
+  "loc": "engine/season/state/gate.py:1022",
+  "into": "args: w, actor, via, party",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 4,
+    "test": 6
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.91",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_elect",
+  "loc": "engine/season/state/gate.py:1083",
+  "into": "args: w, actor, via, party, seat, besides",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.92",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_warrant",
+  "loc": "engine/season/state/gate.py:1118",
+  "into": "args: w, actor, via, prisoner",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 4
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.93",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_seize",
+  "loc": "engine/season/state/gate.py:1143",
+  "into": "args: w, actor, via, holder, place",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 3,
+    "test": 5
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.94",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_muster",
+  "loc": "engine/season/state/gate.py:1174",
+  "into": "args: w, actor, via, subject",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2,
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.95",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_wage",
+  "loc": "engine/season/state/gate.py:1203",
+  "into": "args: w, person, faction",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 11,
+    "test": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.96",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_admit",
+  "loc": "engine/season/state/gate.py:1221",
+  "into": "args: w, person, faction",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "test": 4
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.97",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn commands_a_seated",
+  "loc": "engine/season/state/gate.py:1245",
+  "into": "args: w, actor, via, person",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.98",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_levy",
+  "loc": "engine/season/state/gate.py:1258",
+  "into": "args: w, actor, via, cohort, faction",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 3,
+    "core": 3,
+    "test": 7
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.99",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn _committed_to",
+  "loc": "engine/season/state/gate.py:1277",
+  "into": "args: w, person, fac",
+  "out": "",
+  "readers": {
+   "in-file refs": 5,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.100",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_cede",
+  "loc": "engine/season/state/gate.py:1284",
+  "into": "args: w, actor, via, place",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.101",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_retain",
+  "loc": "engine/season/state/gate.py:1317",
+  "into": "args: w, actor, via, party",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.102",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn may_recruit",
+  "loc": "engine/season/state/gate.py:1335",
+  "into": "args: w, actor, plot, party",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.103",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn _moved",
+  "loc": "engine/season/state/gate.py:1352",
+  "into": "args: t, was",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "test": 15
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.104",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn _closes",
+  "loc": "engine/season/state/gate.py:1369",
+  "into": "args: t, was, moved",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.105",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn tenure_write_basis",
+  "loc": "engine/season/state/gate.py:1384",
+  "into": "args: w, t, was, actor, via, gone, released",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "test": 31
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.106",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn refuse_unauthored",
+  "loc": "engine/season/state/gate.py:1746",
+  "into": "args: w, changes, actor, via, gone, born",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "test": 1
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.107",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn not_yours",
+  "loc": "engine/season/state/gate.py:1815",
+  "into": "args: refused, actor, via, record_kind, fieldname, why",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.108",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-class NoOpReceipt",
+  "loc": "engine/season/state/gate.py:1921",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 3,
+    "test": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.109",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-class Subject",
+  "loc": "engine/season/state/gate.py:1951",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {
+    "core": 80,
+    "test": 62
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.110",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Subject.kinds",
+  "loc": "engine/season/state/gate.py:1984",
+  "into": "args: self",
+  "out": "",
+  "readers": {
+   "in-file refs": 3,
+   "external": {
+    "core": 149,
+    "harness": 38,
+    "test": 738
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.111",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Subject.entity",
+  "loc": "engine/season/state/gate.py:1993",
+  "into": "args: cls, store, eid, earns, fields, observed",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 62,
+    "test": 22
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.112",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Subject.edge",
+  "loc": "engine/season/state/gate.py:1998",
+  "into": "args: cls, t, earns",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 59,
+    "harness": 9,
+    "test": 116
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.113",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Subject.seat",
+  "loc": "engine/season/state/gate.py:2002",
+  "into": "args: cls, t",
+  "out": "",
+  "readers": {
+   "in-file refs": 47,
+   "external": {
+    "core": 220,
+    "harness": 50,
+    "test": 277
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.114",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Subject.staged",
+  "loc": "engine/season/state/gate.py:2033",
+  "into": "args: cls, record_kind, eid, fieldname",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 1,
+    "core": 3,
+    "test": 4,
+    "tools": 8
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.115",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-class Change",
+  "loc": "engine/season/state/gate.py:2038",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {
+    "core": 131,
+    "test": 31
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.116",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn _nothing",
+  "loc": "engine/season/state/gate.py:2082",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 1,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.117",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn death_subjects",
+  "loc": "engine/season/state/gate.py:2092",
+  "into": "args: w, who, earns, fields",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 6
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.118",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn own_kinds",
+  "loc": "engine/season/state/gate.py:2108",
+  "into": "args: declared",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.119",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn no_op",
+  "loc": "engine/season/state/gate.py:2115",
+  "into": "args: still, actor, record_kind, fieldname",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.120",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-class _Window",
+  "loc": "engine/season/state/gate.py:2130",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 2,
+   "external": {}
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.121",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-class Gate",
+  "loc": "engine/season/state/gate.py:2148",
+  "into": "",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 2,
+    "test": 13
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.122",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Gate.opening",
+  "loc": "engine/season/state/gate.py:2162",
+  "into": "args: self, record_kind, fieldname, wclass, tick",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "harness": 4,
+    "core": 13,
+    "test": 9
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.123",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Gate.close",
+  "loc": "engine/season/state/gate.py:2167",
+  "into": "args: self",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 58,
+    "harness": 1,
+    "test": 45
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.124",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Gate.mint",
+  "loc": "engine/season/state/gate.py:2178",
+  "into": "args: self, subject, mode, driver, field, delta, spec",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 19,
+    "harness": 11,
+    "test": 124
+   }
+  },
+  "writers": null,
+  "flags": []
+ },
+ {
+  "id": "K3.125",
+  "kind": 3,
+  "group": 9,
+  "name": "gate-fn Gate.issued",
+  "loc": "engine/season/state/gate.py:2193",
+  "into": "args: self, change",
+  "out": "",
+  "readers": {
+   "in-file refs": 0,
+   "external": {
+    "core": 1,
+    "test": 11
+   }
+  },
+  "writers": null,
+  "flags": []
+ }
+]

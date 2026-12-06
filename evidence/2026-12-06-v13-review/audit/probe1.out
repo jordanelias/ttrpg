@@ -1,0 +1,26 @@
+{
+ "act_ineligible_events": 0,
+ "act_refused_events": 0,
+ "acts_changes_nonempty": 0,
+ "acts_contests_nonempty": 0,
+ "acts_stratum_non4": 0,
+ "boot_person_pred_claims": 0,
+ "dates_fired": 0,
+ "elapsed": 108.3,
+ "n_offices": 34,
+ "n_resolved": 457,
+ "offices_binds_nonNone": 34,
+ "offices_upkeep_nonNone": 0,
+ "person_pred_claims": 0,
+ "refusal_kinds": 256,
+ "rung_yield_set": 37,
+ "rungs_with_dates_list": 0,
+ "rungs_with_sites_list": 0,
+ "scar_taken_claims": 0,
+ "scar_taken_events": 252,
+ "shortfall_claims": 0,
+ "standing_eq_scale": {
+  "true": 86
+ },
+ "subsistence_shortfall_entries": 0
+}

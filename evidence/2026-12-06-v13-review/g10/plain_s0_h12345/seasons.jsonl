@@ -1,0 +1,8 @@
+{"season": 1, "wall_s": 234.3, "cpu_s": 22.8, "hash": "07563b7938c77f16938c9bb4f0bc6723", "chash": "07563b7938c77f16938c9bb4f0bc6723", "log_len": 11388, "persons": 86}
+{"season": 2, "wall_s": 401.6, "cpu_s": 44.0, "hash": "fab1b4f3039253541749f9168e825d4d", "chash": "fab1b4f3039253541749f9168e825d4d", "log_len": 23444, "persons": 86}
+{"season": 3, "wall_s": 577.2, "cpu_s": 65.9, "hash": "e0ce121c6952433278f6ddb57a3cbb23", "chash": "e0ce121c6952433278f6ddb57a3cbb23", "log_len": 37555, "persons": 86}
+{"season": 4, "wall_s": 588.1, "cpu_s": 81.9, "hash": "33e50ac8fa5da06e66509321996f5458", "chash": "33e50ac8fa5da06e66509321996f5458", "log_len": 51601, "persons": 86}
+{"season": 5, "wall_s": 771.7, "cpu_s": 146.3, "hash": "85852edb44e2a9c793e885ec55200ee0", "chash": "85852edb44e2a9c793e885ec55200ee0", "log_len": 106213, "persons": 86}
+{"season": 6, "wall_s": 579.3, "cpu_s": 184.2, "hash": "48d40ecf1710399737274fb0ac36b84b", "chash": "48d40ecf1710399737274fb0ac36b84b", "log_len": 136782, "persons": 77}
+{"season": 7, "wall_s": 303.3, "cpu_s": 189.9, "hash": "d404bf15671705fcbad7a72c1c387703", "chash": "d404bf15671705fcbad7a72c1c387703", "log_len": 160525, "persons": 74}
+{"season": 8, "wall_s": 252.3, "cpu_s": 185.5, "hash": "7336b0ea1764609fe89e16d857593504", "chash": "7336b0ea1764609fe89e16d857593504", "log_len": 178135, "persons": 73}

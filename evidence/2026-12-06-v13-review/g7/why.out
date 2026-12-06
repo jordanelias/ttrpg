@@ -1,0 +1,8 @@
+realm input: weights ((6, 6, 6, 6, 6), (2, 2, 2, 2, 2, 2)) members [5, 6] terr T9 fort 1.0 walls_dr 3 stances (2.6, 3.8333333333333335) loyalties (2.6, 0.0) gain 0 units person orders None cmd [(2, 0), None] obey_task 3.2 bouts 6 entry_stamina (1.0, 1.0)
+AS BUILT (realm, fed 8v8)                          n=6 {'Lost': 6} mean share A=973 B=992 mean ticks=11.7 (49s)
+stances+loyalties zeroed                           n=6 {'Lost': 6} mean share A=980 B=994 mean ticks=10.8 (49s)
+commanders None, obey 0                            n=6 {'Lost': 4, 'Drawn': 2} mean share A=958 B=987 mean ticks=14.2 (75s)
+open ground T1, no walls                           n=6 {'Lost': 5, 'Drawn': 1} mean share A=974 B=982 mean ticks=11.8 (61s)
+one member a side (8 v 8 weights)                  n=6 {'Won': 4, 'Lost': 1, 'Drawn': 1} mean share A=934 B=972 mean ticks=20.5 (111s)
+units=side                                         n=6 {'Won': 4, 'Lost': 1, 'Drawn': 1} mean share A=934 B=972 mean ticks=20.5 (112s)
+ALL neutralised (T1, one member, no stance/cmd)    n=6 {'Lost': 1, 'Won': 3, 'Drawn': 2} mean share A=931 B=929 mean ticks=23.7 (151s)

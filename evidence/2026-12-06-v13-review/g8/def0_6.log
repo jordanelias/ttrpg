@@ -1,0 +1,32 @@
+{"season": 1, "tick": 0, "ci": 29, "turmoil": 0, "endings": [], "near": [], "acts": 653, "events": 816, "hash": "07563b7938c7", "secs": 163.5}
+   kinds this season: {'scar.taken': 252, 'commitment.made': 5, 'commitment.ended': 2}
+{"season": 2, "tick": 1, "ci": 28, "turmoil": 0, "endings": [], "near": [], "acts": 699, "events": 928, "hash": "fab1b4f30392", "secs": 497.6}
+   kinds this season: {'scar.taken': 232, 'commitment.made': 10, 'commitment.ended': 1, 'case.opened': 1}
+{"season": 3, "tick": 2, "ci": 28, "turmoil": 0, "endings": [], "near": [], "acts": 813, "events": 1139, "hash": "e0ce121c6952", "secs": 1117.2}
+   kinds this season: {'scar.taken': 199, 'commitment.made': 7, 'commitment.ended': 2}
+{"season": 4, "tick": 3, "ci": 29, "turmoil": 0, "endings": [], "near": [], "acts": 804, "events": 1292, "hash": "33e50ac8fa5d", "secs": 1899.4}
+   kinds this season: {'scar.taken': 152, 'commitment.made': 6, 'commitment.ended': 1}
+{"season": 5, "tick": 4, "ci": 29, "turmoil": 0, "endings": [], "near": [], "acts": 855, "events": 1579, "hash": "85852edb44e2", "secs": 3005.1}
+   kinds this season: {'scar.taken': 139, 'commitment.made': 3, 'commitment.ended': 1}
+{"season": 6, "tick": 5, "ci": 29, "turmoil": 0, "endings": [], "near": [], "acts": 797, "events": 1492, "hash": "48d40ecf1710", "secs": 3790.9}
+   kinds this season: {'scar.taken': 120, 'person.died': 9}
+church faction fac_church_of_solmund fac_church_of_solmund
+seasons [(1, 29, 0, [], []), (2, 28, 0, [], []), (3, 28, 0, [], []), (4, 29, 0, [], []), (5, 29, 0, [], []), (6, 29, 0, [], [])]
+persons 77 church members (end) 6 faction sizes [(None, 37), ('fac_valorsmark', 10), ('fac_church_of_solmund', 6), ('fac_varfell', 5), ('fac_restoration_movement', 4), ('fac_guilds', 4), ('fac_löwenritter', 4), ('fac_hafenmark', 3), ('fac_altonia', 3), ('fac_schoenland', 1)]
+church: acts 214 per-person 35.67 top [('covenant', 103), ('argue', 62), ('conspire', 36), ('create_record', 4), ('reconstruct', 2), ('lie', 2), ('interview', 1), ('conceal', 1), ('transfer', 1), ('seize', 1), ('utter', 1)]
+   seize/establish/open_case {'seize': 1, 'establish': 0, 'open_case': 0}
+other: acts 2407 per-person 33.90 top [('oblige', 520), ('conspire', 393), ('petition', 207), ('create_record', 172), ('reconstruct', 129), ('covenant', 122), ('utter', 112), ('transfer', 109), ('argue', 108), ('exchange', 61), ('research', 58), ('survey', 52)]
+   seize/establish/open_case {'seize': 0, 'establish': 0, 'open_case': 14}
+CI feeder hits {('proposition.uttered', 1, 'actor=church'): 2, ('commitment.ended', -1, 'against=church'): 1}
+Turmoil feeder hits {}
+kinds {'scar.taken': 1094, 'scar.healed': 0, 'conviction.moved': 0, 'commitment.made': 31, 'commitment.ended': 7, 'matter.determined': 0, 'matter.undetermined': 0, 'rung.seized': 0, 'war.declared': 0, 'field.won': 0, 'person.died': 9, 'arrest.made': 0, 'pardon': 0, 'ban.ended': 0, 'succession.claimed': 0, 'tenure.opened': 0, 'tenure.closed': 285}
+ban tenures 0 live 0
+docket arrangements {None: 3}
+King seat off_king holder p_npc_020 faction fac_valorsmark
+settled territories 15 holder factions [('fac_valorsmark', 6), ('fac_hafenmark', 4), ('fac_varfell', 4), (None, 1)]
+persons holding any affiliation (end) 45 of 77 ; conviction changed since build 7 ['p_npc_005', 'p_npc_083', 'p_npc_007', 'p_npc_050', 'p_npc_031', 'p_npc_009']
+distinct conviction vectors (build/end) 24 26
+persons with scars 73 distinct scar dicts 55 most common share 8
+persons with a HELD affiliation at scar>=3 (crisis-ready, unresolved) 14
+scar counts on affiliations (sum by aff) {'altonian_civics': 19, 'einhir_restoration': 20, 'solmund_orthodoxy': 21, 'thread_truth': 1}
+done 3792.8

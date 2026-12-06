@@ -1,0 +1,8 @@
+built 15.9
+pool_pair field (6, 5) untrained 2 opp 0.4
+n 46 score dist [(2, 46)]
+levels dist [(0.0, 9), (0.5, 9), (0.25, 7), (-0.5, 6), (-0.25, 6), (0.75, 4), (-0.75, 2), (-1.25, 1)]
+top [(2, 0, 0.75, 'p_npc_032'), (2, 0, 0.75, 'p_npc_041'), (2, 0, 0.75, 'p_npc_086'), (2, 0, 0.75, 'p_npc_088'), (2, 0, 1.0, 'p_npc_035')]
+bottom [(2, 0, -1.25, 'p_npc_034'), (2, 0, -1.0, 'p_npc_040'), (2, 0, -0.75, 'p_npc_031')]
+offices with modifier [('off_cardinal_justice', 'minor'), ('off_king', 'minor'), ('off_confessor', 'minor'), ('off_widow_regent', 'minor'), ('off_senior_jarl_west', 'minor'), ('off_skald_chief', 'minor'), ('off_senior_inquisitor', 'minor')]
+weights person [(1, 46)] cohort [(2, 39), (4, 1)]

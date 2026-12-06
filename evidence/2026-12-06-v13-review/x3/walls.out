@@ -1,0 +1,6 @@
+fort=0.0 walls_dr=0 {'Won': 21, 'Lost': 3} meanshare A=983 D=966 97s
+fort=0.2 walls_dr=0 {'Won': 21, 'Lost': 3} meanshare A=983 D=966 103s
+fort=0.5 walls_dr=1 {'Won': 21, 'Lost': 3} meanshare A=983 D=972 92s
+fort=1.0 walls_dr=3 {'Won': 21, 'Lost': 3} meanshare A=981 D=984 91s
+fort=1.0 walls_dr=None {'Won': 21, 'Lost': 3} meanshare A=981 D=984 93s
+fort=1.0 walls_dr=0 {'Won': 21, 'Lost': 3} meanshare A=983 D=966 80s

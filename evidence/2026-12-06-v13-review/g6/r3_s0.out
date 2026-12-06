@@ -1,0 +1,21 @@
+built 6.4s persons 86
+persons with any ts: 10  ts>=30: [('p_npc_001', 75), ('p_npc_075', 60), ('p_npc_002', 50), ('p_npc_005', 35)]
+ts distribution: Counter({0: 3, 60: 1, 35: 1, 50: 1, 15: 1, 28: 1, 25: 1, 75: 1})
+   p_npc_075 ts 60 attrs {'attr.body.strength': 5, 'attr.body.endurance': 4, 'attr.body.agility': 3, 'attr.mind.focus': 5, 'attr.mind.acuity': 4, 'attr.mind.perception': 1, 'attr.spirit.will': 3, 'attr.social.attunement': 4, 'attr.social.charisma': 3, 'attr.social.grace': 1} cap {} tenures 3
+   p_npc_005 ts 35 attrs {'attr.body.strength': 5, 'attr.body.endurance': 2, 'attr.body.agility': 5, 'attr.mind.focus': 1, 'attr.mind.acuity': 5, 'attr.mind.perception': 4, 'attr.spirit.will': 1, 'attr.social.attunement': 1, 'attr.social.charisma': 1, 'attr.social.grace': 1} cap {'arms': 5, 'inquiry': 3} tenures 9
+   p_npc_002 ts 50 attrs {'attr.body.strength': 2, 'attr.body.endurance': 3, 'attr.body.agility': 4, 'attr.mind.focus': 2, 'attr.mind.acuity': 4, 'attr.mind.perception': 5, 'attr.spirit.will': 4, 'attr.social.attunement': 4, 'attr.social.charisma': 6, 'attr.social.grace': 5} cap {'inquiry': 5} tenures 6
+   p_npc_001 ts 75 attrs {'attr.body.strength': 2, 'attr.body.endurance': 4, 'attr.body.agility': 5, 'attr.mind.focus': 5, 'attr.mind.acuity': 5, 'attr.mind.perception': 2, 'attr.spirit.will': 6, 'attr.social.attunement': 3, 'attr.social.charisma': 3, 'attr.social.grace': 3} cap {} tenures 3
+tenure kinds at build: {'contain': 414, 'reside': 86, 'oblige': 7, 'commit': 148, 'hold': 52}
+resolvable has thread_read: True  tie / knot: False
+seasons done 210.0s
+resolved acts 457  thread_read: 0  tie / knot: 0
+events this run: 11388
+thread/knot/finding/bond kinds: {'inquiry.refused': 10, 'finding.none': 18, 'finding.made': 7}
+calls into systems/ or find: {'find:find': 16, 'find:<genexpr>': 11}
+sys.modules systems.*: []
+acts by sensitive persons: [(('p_npc_001', 'oblige'), 4), (('p_npc_075', 'oblige'), 4), (('p_npc_005', 'argue'), 2), (('p_npc_005', 'create_record'), 2), (('p_npc_005', 'conceal'), 1), (('p_npc_005', 'utter'), 1), (('p_npc_005', 'interview'), 1), (('p_npc_005', 'raze'), 1), (('p_npc_001', 'commit'), 1), (('p_npc_075', 'utter'), 1)]
+hash 07563b7938c77f16938c9bb4f0bc6723
+
+real	3m32.232s
+user	0m55.853s
+sys	0m0.598s

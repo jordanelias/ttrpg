@@ -1,0 +1,7742 @@
+[
+{
+"pid": "p_npc_088",
+"n_ledger": 138,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 56,
+"top": [
+"conspire",
+"p_npc_038"
+],
+"first": [
+"conspire",
+"p_npc_038"
+],
+"top_terms": [
+0.013441034454414382,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "2fc83e226bbd7706",
+"qkind": null,
+"top_regard_parts": [
+-4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 39,
+"n_pursuit_nz": 47,
+"tied_top": 3,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 26,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 19,
+"lost": 37,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 55,
+"lost": 1,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_087",
+"n_ledger": 136,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 60,
+"top": [
+"argue",
+"fac_restoration_movement"
+],
+"first": [
+"argue",
+"fac_restoration_movement"
+],
+"top_terms": [
+0.0,
+6.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_087_p_npc_003",
+"qkind": null,
+"top_regard_parts": [
+3.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 18,
+"n_pursuit_nz": 53,
+"tied_top": 4,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 31,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 20,
+"lost": 40,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_086",
+"n_ledger": 141,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 47,
+"top": [
+"challenge",
+"p_npc_010"
+],
+"first": [
+"oblige",
+"off_cardinal_temperance"
+],
+"top_terms": [
+-0.12114000000000003,
+0.14073999999999998,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "11aaf2b2182e91e5",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+-0.07036999999999999,
+0.0,
+0.0
+],
+"n_stance_nz": 25,
+"n_pursuit_nz": 44,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 18,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 15,
+"lost": 33,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 47,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_075",
+"n_ledger": 119,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 49,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_lord_steward"
+],
+"top_terms": [
+0.21455999999999997,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "3f261cd63fc71354",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 19,
+"n_pursuit_nz": 45,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 19,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 18,
+"lost": 31,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_005",
+"n_ledger": 329,
+"n_told": 75,
+"n_named_teller": 2,
+"n_formed": 72,
+"top": [
+"argue",
+"fac_l\u00f6wenritter"
+],
+"first": [
+"argue",
+"fac_l\u00f6wenritter"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_005_p_npc_070",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 35,
+"n_pursuit_nz": 66,
+"tied_top": 12,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 72,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 43,
+"lost": 30,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 36,
+"lost": 43,
+"gained": 7
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 72,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 72,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 72,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 72,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_010",
+"n_ledger": 127,
+"n_told": 70,
+"n_named_teller": 0,
+"n_formed": 46,
+"top": [
+"forge",
+"p_npc_007"
+],
+"first": [
+"oblige",
+"off_commune_rep_hm"
+],
+"top_terms": [
+0.12884,
+0.0616,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "55ac0d1846df14be",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0308,
+0.0,
+0.0
+],
+"n_stance_nz": 20,
+"n_pursuit_nz": 39,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 46,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 21,
+"lost": 25,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 17,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 46,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 46,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 46,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 46,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_012",
+"n_ledger": 119,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 42,
+"top": [
+"forge",
+"p_npc_020"
+],
+"first": [
+"petition",
+"p_npc_020"
+],
+"top_terms": [
+0.21474000000000001,
+0.14552,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "40094d7a80c55eb5",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.048760000000000005,
+0.024000000000000004,
+0.0
+],
+"n_stance_nz": 16,
+"n_pursuit_nz": 39,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 13,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 15,
+"lost": 29,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_002",
+"n_ledger": 119,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 56,
+"top": [
+"argue",
+"fac_varfell"
+],
+"first": [
+"argue",
+"fac_varfell"
+],
+"top_terms": [
+0.0,
+4.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_002_p_npc_052",
+"qkind": null,
+"top_regard_parts": [
+2.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 12,
+"n_pursuit_nz": 54,
+"tied_top": 4,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 28,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 18,
+"lost": 38,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 56,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_004",
+"n_ledger": 315,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 76,
+"top": [
+"argue",
+"fac_church_of_solmund"
+],
+"first": [
+"argue",
+"fac_church_of_solmund"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "10f2e7982994bee5",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 135,
+"n_pursuit_nz": 104,
+"tied_top": 9,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 30,
+"gained": 3
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 32,
+"lost": 46,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 75,
+"lost": 1,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_033",
+"n_ledger": 201,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 77,
+"top": [
+"conspire",
+"p_npc_020"
+],
+"first": [
+"conspire",
+"p_npc_020"
+],
+"top_terms": [
+0.021979240982486752,
+0.15036,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0ae5a777471af91b",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+-0.018480000000000003,
+-0.056699999999999987,
+0.0
+],
+"n_stance_nz": 193,
+"n_pursuit_nz": 89,
+"tied_top": 11,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 50,
+"lost": 29,
+"gained": 2
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 33,
+"lost": 46,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 1,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_083",
+"n_ledger": 318,
+"n_told": 74,
+"n_named_teller": 1,
+"n_formed": 60,
+"top": [
+"argue",
+"fac_valorsmark"
+],
+"first": [
+"argue",
+"fac_valorsmark"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0ecd609ad6f7692f",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 63,
+"n_pursuit_nz": 49,
+"tied_top": 14,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 30,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 20,
+"lost": 42,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_008",
+"n_ledger": 162,
+"n_told": 82,
+"n_named_teller": 0,
+"n_formed": 59,
+"top": [
+"create_record",
+"p_npc_020"
+],
+"first": [
+"create_record",
+"p_npc_020"
+],
+"top_terms": [
+0.2352,
+8.06624,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "b54fcff4c1a03e16",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.025619999999999997,
+0.0075,
+0.0
+],
+"n_stance_nz": 61,
+"n_pursuit_nz": 56,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 29,
+"lost": 31,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 23,
+"lost": 39,
+"gained": 3
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_038",
+"n_ledger": 322,
+"n_told": 72,
+"n_named_teller": 0,
+"n_formed": 87,
+"top": [
+"argue",
+"fac_church_of_solmund"
+],
+"first": [
+"argue",
+"fac_church_of_solmund"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0ed627bde7b763ea",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 192,
+"n_pursuit_nz": 115,
+"tied_top": 18,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 87,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 29,
+"gained": 3
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 35,
+"lost": 54,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 87,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 87,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 87,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 86,
+"lost": 1,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_013",
+"n_ledger": 315,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 79,
+"top": [
+"conspire",
+"p_npc_003"
+],
+"first": [
+"covenant",
+"fac_church_of_solmund"
+],
+"top_terms": [
+0.006409600017636789,
+4.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "06c5286fc68a5446",
+"qkind": null,
+"top_regard_parts": [
+-2.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 142,
+"n_pursuit_nz": 70,
+"tied_top": 8,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 79,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 31,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 26,
+"lost": 53,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 79,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 79,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 79,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 78,
+"lost": 1,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_007",
+"n_ledger": 143,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 49,
+"top": [
+"forge",
+"p_npc_010"
+],
+"first": [
+"forge",
+"p_npc_010"
+],
+"top_terms": [
+0.36418000000000006,
+0.17972000000000016,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0af336a2d5cc2b98",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.08986000000000008,
+0.0,
+0.0
+],
+"n_stance_nz": 27,
+"n_pursuit_nz": 45,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 21,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 20,
+"lost": 33,
+"gained": 4
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_071",
+"n_ledger": 122,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 50,
+"top": [
+"argue",
+"fac_hafenmark"
+],
+"first": [
+"argue",
+"fac_hafenmark"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "11cc7ed69b408d16",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 12,
+"n_pursuit_nz": 50,
+"tied_top": 3,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 24,
+"lost": 27,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 16,
+"lost": 35,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_034",
+"n_ledger": 313,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 78,
+"top": [
+"argue",
+"fac_church_of_solmund"
+],
+"first": [
+"argue",
+"fac_church_of_solmund"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "1fe27d334b5e2507",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 142,
+"n_pursuit_nz": 69,
+"tied_top": 18,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 78,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 30,
+"gained": 2
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 26,
+"lost": 52,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 78,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 78,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 78,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 77,
+"lost": 1,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_020",
+"n_ledger": 180,
+"n_told": 88,
+"n_named_teller": 0,
+"n_formed": 156,
+"top": [
+"create_record",
+"p_npc_020"
+],
+"first": [
+"create_record",
+"p_npc_020"
+],
+"top_terms": [
+0.24000000000000005,
+9.84724,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "02d04804b307ca2f",
+"qkind": null,
+"top_regard_parts": [
+5.0,
+0.04439999999999999,
+-0.12078000000000005,
+0.0
+],
+"n_stance_nz": 148,
+"n_pursuit_nz": 1093,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 156,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 110,
+"lost": 46,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 87,
+"lost": 69,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 156,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 156,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 156,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 156,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_021",
+"n_ledger": 159,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 121,
+"top": [
+"argue",
+"fac_church_of_solmund"
+],
+"first": [
+"argue",
+"fac_church_of_solmund"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "025657f55d96b30a",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 18,
+"n_pursuit_nz": 292,
+"tied_top": 12,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 121,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 62,
+"lost": 59,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 52,
+"lost": 69,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 121,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 121,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 121,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 121,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_050",
+"n_ledger": 345,
+"n_told": 75,
+"n_named_teller": 2,
+"n_formed": 175,
+"top": [
+"argue",
+"fac_hafenmark"
+],
+"first": [
+"covenant",
+"fac_hafenmark"
+],
+"top_terms": [
+0.0,
+6.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "76f6b01ce0b1b43d",
+"qkind": null,
+"top_regard_parts": [
+3.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 242,
+"n_pursuit_nz": 650,
+"tied_top": 28,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 175,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 121,
+"lost": 54,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 88,
+"lost": 87,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 175,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 175,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 175,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 175,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_052",
+"n_ledger": 177,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 226,
+"top": [
+"conspire",
+"p_npc_050"
+],
+"first": [
+"conspire",
+"p_npc_050"
+],
+"top_terms": [
+-0.000307697849397495,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0c7cfbb525a0212c",
+"qkind": null,
+"top_regard_parts": [
+-4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 68,
+"n_pursuit_nz": 469,
+"tied_top": 7,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 226,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 174,
+"lost": 52,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 148,
+"lost": 78,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 226,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 226,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 226,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 226,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_070",
+"n_ledger": 142,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 61,
+"top": [
+"create_record",
+"p_npc_020"
+],
+"first": [
+"surveil",
+"p_npc_020"
+],
+"top_terms": [
+0.18480000000000002,
+17.952,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "7da2eb8552ddd523",
+"qkind": null,
+"top_regard_parts": [
+9.0,
+0.0,
+-0.023999999999999987,
+0.0
+],
+"n_stance_nz": 35,
+"n_pursuit_nz": 57,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 32,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 24,
+"lost": 37,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_003",
+"n_ledger": 152,
+"n_told": 82,
+"n_named_teller": 0,
+"n_formed": 58,
+"top": [
+"argue",
+"fac_restoration_movement"
+],
+"first": [
+"covenant",
+"fac_restoration_movement"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "019d5f58307dc9a5",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 22,
+"n_pursuit_nz": 48,
+"tied_top": 8,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 27,
+"lost": 31,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 15,
+"lost": 43,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_032",
+"n_ledger": 131,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 51,
+"top": [
+"surveil",
+"p_npc_020"
+],
+"first": [
+"create_record",
+"p_npc_020"
+],
+"top_terms": [
+0.08549999999999998,
+9.829,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0308b9bbdb85939c",
+"qkind": null,
+"top_regard_parts": [
+5.0,
+0.0,
+-0.08549999999999998,
+0.0
+],
+"n_stance_nz": 63,
+"n_pursuit_nz": 64,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 51,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 24,
+"lost": 28,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 18,
+"lost": 34,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 51,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 51,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 51,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 51,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_031",
+"n_ledger": 326,
+"n_told": 77,
+"n_named_teller": 2,
+"n_formed": 60,
+"top": [
+"argue",
+"fac_valorsmark"
+],
+"first": [
+"argue",
+"fac_valorsmark"
+],
+"top_terms": [
+0.0,
+4.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "11aa72bf708223a1",
+"qkind": null,
+"top_regard_parts": [
+2.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 104,
+"n_pursuit_nz": 61,
+"tied_top": 14,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 30,
+"lost": 31,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 25,
+"lost": 40,
+"gained": 5
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_030",
+"n_ledger": 327,
+"n_told": 77,
+"n_named_teller": 2,
+"n_formed": 59,
+"top": [
+"argue",
+"fac_valorsmark"
+],
+"first": [
+"argue",
+"fac_valorsmark"
+],
+"top_terms": [
+0.0,
+2.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "69549d6a027a20ea",
+"qkind": null,
+"top_regard_parts": [
+1.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 103,
+"n_pursuit_nz": 61,
+"tied_top": 14,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 30,
+"lost": 31,
+"gained": 2
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 21,
+"lost": 39,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_001",
+"n_ledger": 114,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 50,
+"top": [
+"create_record",
+"rec:b547ddb204d9774e"
+],
+"first": [
+"create_record",
+"rec:b547ddb204d9774e"
+],
+"top_terms": [
+0.1632,
+0.1632,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "4cd3143c72e84b17",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0816,
+0.0,
+0.0
+],
+"n_stance_nz": 22,
+"n_pursuit_nz": 46,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 20,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 19,
+"lost": 31,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": false,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_006",
+"n_ledger": 202,
+"n_told": 82,
+"n_named_teller": 0,
+"n_formed": 60,
+"top": [
+"create_record",
+"p_npc_020"
+],
+"first": [
+"create_record",
+"p_npc_020"
+],
+"top_terms": [
+0.3232,
+20.25576,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0a08e479c470be7f",
+"qkind": null,
+"top_regard_parts": [
+10.0,
+0.07688,
+0.05100000000000001,
+0.0
+],
+"n_stance_nz": 49,
+"n_pursuit_nz": 56,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 29,
+"lost": 31,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 23,
+"lost": 40,
+"gained": 3
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_009",
+"n_ledger": 328,
+"n_told": 74,
+"n_named_teller": 1,
+"n_formed": 80,
+"top": [
+"issue",
+"fac_valorsmark"
+],
+"first": [
+"argue",
+"fac_valorsmark"
+],
+"top_terms": [
+0.06179999999999999,
+4.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "2a7222f9e75865f6",
+"qkind": null,
+"top_regard_parts": [
+2.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 166,
+"n_pursuit_nz": 72,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 80,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 28,
+"lost": 53,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 80,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 80,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 80,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 80,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_011",
+"n_ledger": 90,
+"n_told": 4,
+"n_named_teller": 0,
+"n_formed": 27,
+"top": [
+"create_record",
+"rec:ae8475b66c1699f5"
+],
+"first": [
+"create_record",
+"rec:ae8475b66c1699f5"
+],
+"top_terms": [
+0.1584,
+0.1584,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "05fdce4a6fa1b032",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0792,
+0.0,
+0.0
+],
+"n_stance_nz": 31,
+"n_pursuit_nz": 25,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 27,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 25,
+"lost": 2,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 23,
+"lost": 7,
+"gained": 3
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 27,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 27,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 27,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 27,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_035",
+"n_ledger": 202,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 60,
+"top": [
+"create_record",
+"p_npc_020"
+],
+"first": [
+"create_record",
+"p_npc_020"
+],
+"top_terms": [
+0.2736,
+8.33532,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "1c5ba345e2030096",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.14936000000000002,
+0.018300000000000004,
+0.0
+],
+"n_stance_nz": 95,
+"n_pursuit_nz": 69,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 29,
+"gained": 2
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 25,
+"lost": 38,
+"gained": 3
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 60,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_036",
+"n_ledger": 326,
+"n_told": 71,
+"n_named_teller": 2,
+"n_formed": 71,
+"top": [
+"issue",
+"fac_valorsmark"
+],
+"first": [
+"argue",
+"fac_valorsmark"
+],
+"top_terms": [
+0.033600000000000005,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_036_p_npc_083",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 171,
+"n_pursuit_nz": 67,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 45,
+"lost": 28,
+"gained": 2
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 23,
+"lost": 48,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_037",
+"n_ledger": 313,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 76,
+"top": [
+"create_record",
+"p_npc_020"
+],
+"first": [
+"create_record",
+"p_npc_020"
+],
+"top_terms": [
+0.1928,
+6.2716,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "895c115296d7eb0e",
+"qkind": null,
+"top_regard_parts": [
+3.0,
+0.12440000000000001,
+0.011400000000000004,
+0.0
+],
+"n_stance_nz": 280,
+"n_pursuit_nz": 117,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 30,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 27,
+"lost": 53,
+"gained": 4
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 76,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_039",
+"n_ledger": 327,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 74,
+"top": [
+"argue",
+"fac_church_of_solmund"
+],
+"first": [
+"argue",
+"fac_church_of_solmund"
+],
+"top_terms": [
+0.0,
+10.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "009a43f4687e6bf4",
+"qkind": null,
+"top_regard_parts": [
+5.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 141,
+"n_pursuit_nz": 67,
+"tied_top": 18,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 74,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 30,
+"gained": 3
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 25,
+"lost": 49,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 74,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 74,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 74,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 73,
+"lost": 1,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_040",
+"n_ledger": 319,
+"n_told": 70,
+"n_named_teller": 0,
+"n_formed": 71,
+"top": [
+"argue",
+"fac_church_of_solmund"
+],
+"first": [
+"covenant",
+"fac_church_of_solmund"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_040_p_npc_021",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 101,
+"n_pursuit_nz": 86,
+"tied_top": 16,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 28,
+"gained": 4
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 25,
+"lost": 47,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 71,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_041",
+"n_ledger": 306,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 77,
+"top": [
+"argue",
+"fac_restoration_movement"
+],
+"first": [
+"conspire",
+"p_npc_038"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0ba1b1c6ad3ac233",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 134,
+"n_pursuit_nz": 138,
+"tied_top": 10,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 24,
+"lost": 53,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 77,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_072",
+"n_ledger": 191,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 61,
+"top": [
+"argue",
+"fac_hafenmark"
+],
+"first": [
+"argue",
+"fac_hafenmark"
+],
+"top_terms": [
+0.0,
+4.17264,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "248e9d3fb824b888",
+"qkind": null,
+"top_regard_parts": [
+2.0,
+0.08632,
+0.0,
+0.0
+],
+"n_stance_nz": 29,
+"n_pursuit_nz": 58,
+"tied_top": 6,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 28,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 25,
+"lost": 39,
+"gained": 3
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 61,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_073",
+"n_ledger": 126,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 55,
+"top": [
+"argue",
+"fac_varfell"
+],
+"first": [
+"argue",
+"fac_varfell"
+],
+"top_terms": [
+0.0,
+6.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_073_p_npc_052",
+"qkind": null,
+"top_regard_parts": [
+3.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 4,
+"n_pursuit_nz": 47,
+"tied_top": 4,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 28,
+"lost": 29,
+"gained": 2
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 21,
+"lost": 36,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_074",
+"n_ledger": 131,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 53,
+"top": [
+"argue",
+"fac_varfell"
+],
+"first": [
+"argue",
+"fac_varfell"
+],
+"top_terms": [
+0.0,
+8.086,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_074_p_npc_052",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.043000000000000003,
+0.0,
+0.0
+],
+"n_stance_nz": 4,
+"n_pursuit_nz": 45,
+"tied_top": 4,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 53,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 28,
+"lost": 27,
+"gained": 2
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 21,
+"lost": 34,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 53,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 53,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 53,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 53,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_080",
+"n_ledger": 148,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 59,
+"top": [
+"argue",
+"fac_l\u00f6wenritter"
+],
+"first": [
+"argue",
+"fac_l\u00f6wenritter"
+],
+"top_terms": [
+0.0,
+10.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_080_p_npc_070",
+"qkind": null,
+"top_regard_parts": [
+5.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 7,
+"n_pursuit_nz": 51,
+"tied_top": 5,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 31,
+"lost": 29,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 26,
+"lost": 36,
+"gained": 3
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 59,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_081",
+"n_ledger": 119,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 54,
+"top": [
+"create_record",
+"p_npc_050"
+],
+"first": [
+"oblige",
+"off_parliamentary_clerk"
+],
+"top_terms": [
+0.2832,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "a6055740fcf4a083",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 6,
+"n_pursuit_nz": 51,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 54,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 25,
+"lost": 30,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 17,
+"lost": 38,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 54,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 54,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 54,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 54,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_082",
+"n_ledger": 127,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 55,
+"top": [
+"argue",
+"fac_varfell"
+],
+"first": [
+"argue",
+"fac_varfell"
+],
+"top_terms": [
+0.0,
+8.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "c_acq_p_npc_082_p_npc_052",
+"qkind": null,
+"top_regard_parts": [
+4.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 4,
+"n_pursuit_nz": 47,
+"tied_top": 4,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 27,
+"lost": 29,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 20,
+"lost": 36,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 55,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_084",
+"n_ledger": 118,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 52,
+"top": [
+"create_record",
+"rec:b1ae11f902197555"
+],
+"first": [
+"research",
+"rec:b1ae11f902197555"
+],
+"top_terms": [
+0.2824,
+0.2824,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0408622ed5a04978",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.1412,
+0.0,
+0.0
+],
+"n_stance_nz": 30,
+"n_pursuit_nz": 50,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 52,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 24,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 19,
+"lost": 33,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": false,
+"n_formed": 52,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 52,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 52,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 52,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_085",
+"n_ledger": 319,
+"n_told": 71,
+"n_named_teller": 2,
+"n_formed": 58,
+"top": [
+"conspire",
+"p_npc_005"
+],
+"first": [
+"conspire",
+"p_npc_005"
+],
+"top_terms": [
+0.0390668816113083,
+1.0059200000000001,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "006344c67b17f038",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+-0.5029600000000001,
+0.0,
+0.0
+],
+"n_stance_nz": 89,
+"n_pursuit_nz": 68,
+"tied_top": 10,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 30,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 19,
+"lost": 42,
+"gained": 3
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": false,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 58,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_089",
+"n_ledger": 93,
+"n_told": 4,
+"n_named_teller": 0,
+"n_formed": 49,
+"top": [
+"create_record",
+"p_npc_011"
+],
+"first": [
+"lie",
+"p_npc_011"
+],
+"top_terms": [
+0.1592,
+25.5872,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "012303052b8c3586",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.2936,
+0.0,
+12.5
+],
+"n_stance_nz": 33,
+"n_pursuit_nz": 35,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 47,
+"lost": 2,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 38,
+"lost": 17,
+"gained": 6
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 49,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "p_npc_090",
+"n_ledger": 83,
+"n_told": 4,
+"n_named_teller": 0,
+"n_formed": 26,
+"top": [
+"create_record",
+"p_npc_089"
+],
+"first": [
+"reconstruct",
+"p_npc_089"
+],
+"top_terms": [
+0.25120000000000003,
+0.5642,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "3a98c7f70c0253e3",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.2821,
+0.0,
+0.0
+],
+"n_stance_nz": 25,
+"n_pursuit_nz": 16,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 26,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 25,
+"lost": 2,
+"gained": 1
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 17,
+"lost": 12,
+"gained": 3
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 26,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 26,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 26,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 26,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_001",
+"n_ledger": 114,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 35,
+"top": [
+"reconstruct",
+"set_s_001"
+],
+"first": [
+"oblige",
+"off_legal_advisor_hm"
+],
+"top_terms": [
+0.07060240963855423,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "257a235f95311bfc",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 34,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 6,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_002",
+"n_ledger": 116,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 39,
+"top": [
+"reconstruct",
+"set_s_002"
+],
+"first": [
+"migrate",
+"b_s_001_court"
+],
+"top_terms": [
+0.07060240963855423,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "13f42d3bcf1da93a",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 38,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 9,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 8,
+"lost": 31,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_003",
+"n_ledger": 119,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 36,
+"top": [
+"reconstruct",
+"set_s_003"
+],
+"first": [
+"oblige",
+"off_king"
+],
+"top_terms": [
+0.07060240963855423,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "1c491330af3ca375",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 35,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 6,
+"lost": 30,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_004",
+"n_ledger": 111,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 36,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_senior_jarl_west"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "26d35ac815c3294d",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 35,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 8,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_005",
+"n_ledger": 118,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 42,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_confessor"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "04e8ee2698b715ba",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 13,
+"n_pursuit_nz": 39,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 15,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 12,
+"lost": 32,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_006",
+"n_ledger": 110,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 36,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_senior_jarl_west"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "15673226c9da0984",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 7,
+"n_pursuit_nz": 36,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 8,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_007",
+"n_ledger": 107,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 35,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_commune_rep_hm"
+],
+"top_terms": [
+0.07499999999999998,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "2267820e3f446fbb",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 34,
+"tied_top": 27,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 8,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 28,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_008",
+"n_ledger": 115,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 39,
+"top": [
+"reconstruct",
+"set_s_008"
+],
+"first": [
+"oblige",
+"off_commune_rep_hm"
+],
+"top_terms": [
+0.04588235294117643,
+0.04588235294117643,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0227a97d1541decc",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.022941176470588215,
+0.0,
+0.0
+],
+"n_stance_nz": 8,
+"n_pursuit_nz": 37,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 10,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 32,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": false,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_009",
+"n_ledger": 127,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 38,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_riskbreaker_covert"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0cf2d1bc50df2ec6",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 36,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 11,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 9,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_010",
+"n_ledger": 117,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 39,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_senior_jarl_west"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "1cf6286acabfb332",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 37,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 9,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 32,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_011",
+"n_ledger": 117,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 39,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_lord_treasurer"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "1398e275b54098a6",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 37,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 9,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 32,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 39,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_012",
+"n_ledger": 124,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 34,
+"top": [
+"survey",
+"set_s_012"
+],
+"first": [
+"transfer",
+"set_s_012"
+],
+"top_terms": [
+0.09944444444444443,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "00b7a0fd88407c64",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 33,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 6,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": true,
+"n_formed": 6,
+"lost": 29,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_013",
+"n_ledger": 119,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 33,
+"top": [
+"transfer",
+"set_s_013"
+],
+"first": [
+"reconstruct",
+"set_s_013"
+],
+"top_terms": [
+0.17185185185185184,
+0.26839506172839506,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "046c3636facd8936",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.13419753086419753,
+0.0,
+0.0
+],
+"n_stance_nz": 6,
+"n_pursuit_nz": 33,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 6,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 6,
+"lost": 28,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": false,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_014",
+"n_ledger": 118,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 38,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_duke_varfell"
+],
+"top_terms": [
+0.07499999999999998,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "007909c042caba83",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 37,
+"tied_top": 30,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 8,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 31,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_015",
+"n_ledger": 111,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 35,
+"top": [
+"reconstruct",
+"set_s_015"
+],
+"first": [
+"reconstruct",
+"set_s_015"
+],
+"top_terms": [
+0.04588235294117643,
+0.04588235294117643,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "04496a82f46a79ca",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.022941176470588215,
+0.0,
+0.0
+],
+"n_stance_nz": 7,
+"n_pursuit_nz": 35,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 8,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": true,
+"n_formed": 7,
+"lost": 28,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": false,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_016",
+"n_ledger": 111,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 37,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_riskbreaker_covert"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "4578131c38e50a2e",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 36,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 8,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 30,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_017",
+"n_ledger": 106,
+"n_told": 70,
+"n_named_teller": 0,
+"n_formed": 33,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_military_jarl"
+],
+"top_terms": [
+0.17913793103448272,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "123cccc2f7b5c385",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 32,
+"tied_top": 25,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 8,
+"lost": 25,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 26,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_018",
+"n_ledger": 129,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 37,
+"top": [
+"reconstruct",
+"set_s_018"
+],
+"first": [
+"oblige",
+"off_grand_master"
+],
+"top_terms": [
+0.07060240963855423,
+0.07060240963855423,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "4cbe9a4ba0722dc3",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.035301204819277114,
+0.0,
+0.0
+],
+"n_stance_nz": 8,
+"n_pursuit_nz": 37,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 8,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 8,
+"lost": 30,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_019",
+"n_ledger": 115,
+"n_told": 69,
+"n_named_teller": 0,
+"n_formed": 35,
+"top": [
+"reconstruct",
+"set_s_019"
+],
+"first": [
+"oblige",
+"off_riskbreaker_covert"
+],
+"top_terms": [
+0.07060240963855423,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0a0496fa940c42f8",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 34,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 9,
+"lost": 26,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 6,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_020",
+"n_ledger": 111,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 34,
+"top": [
+"reconstruct",
+"set_s_020"
+],
+"first": [
+"reconstruct",
+"set_s_020"
+],
+"top_terms": [
+0.07060240963855423,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "24c33f8aa94584c9",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 33,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 7,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 6,
+"lost": 28,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 34,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_021",
+"n_ledger": 122,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 37,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_widow_regent"
+],
+"top_terms": [
+0.07499999999999998,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "638b69757be82ef9",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 2,
+"n_pursuit_nz": 36,
+"tied_top": 27,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 10,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 9,
+"lost": 28,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_022",
+"n_ledger": 119,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 44,
+"top": [
+"research",
+"rec:eab344f10c1bbd16"
+],
+"first": [
+"research",
+"rec:eab344f10c1bbd16"
+],
+"top_terms": [
+0.09911764705882346,
+0.050588235294117656,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0210b6a891736c33",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.025294117647058828,
+0.0,
+0.0
+],
+"n_stance_nz": 14,
+"n_pursuit_nz": 41,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 44,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 16,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 14,
+"lost": 32,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": false,
+"n_formed": 44,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 44,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 44,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 44,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_023",
+"n_ledger": 109,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 36,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_military_jarl"
+],
+"top_terms": [
+0.07499999999999998,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "692cfa44ec2ff741",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 34,
+"tied_top": 27,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 9,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_024",
+"n_ledger": 121,
+"n_told": 82,
+"n_named_teller": 0,
+"n_formed": 42,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_grand_master"
+],
+"top_terms": [
+0.07499999999999998,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "098d1e9e954f1c1e",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 2,
+"n_pursuit_nz": 40,
+"tied_top": 31,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 11,
+"lost": 31,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 9,
+"lost": 33,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_025",
+"n_ledger": 112,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 35,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_military_commander_hm"
+],
+"top_terms": [
+0.07499999999999998,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0b8dcc793e064c7b",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 33,
+"tied_top": 27,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 8,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 29,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 35,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_026",
+"n_ledger": 113,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 38,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_guild_comptroller"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "494915827ad99519",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 37,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 8,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 31,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_027",
+"n_ledger": 113,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 38,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_lord_steward"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "11998f866185c05e",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 37,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 8,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 31,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_028",
+"n_ledger": 117,
+"n_told": 72,
+"n_named_teller": 0,
+"n_formed": 36,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_cardinal_temperance"
+],
+"top_terms": [
+0.17913793103448272,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "059504834ae3ef1f",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 33,
+"tied_top": 26,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 10,
+"lost": 26,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_029",
+"n_ledger": 126,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 40,
+"top": [
+"commit",
+"prop:485661593fb4b5f2"
+],
+"first": [
+"commit",
+"prop:485661593fb4b5f2"
+],
+"top_terms": [
+0.216551724137931,
+0.1416091954022988,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0224c49c94049e24",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0708045977011494,
+0.0,
+0.0
+],
+"n_stance_nz": 10,
+"n_pursuit_nz": 40,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 11,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 10,
+"lost": 30,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": false,
+"first_same": false,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_030",
+"n_ledger": 136,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 40,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_cardinal_prudence"
+],
+"top_terms": [
+0.216551724137931,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "179a21926799469c",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 1,
+"n_pursuit_nz": 39,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 11,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 10,
+"lost": 30,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 40,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_031",
+"n_ledger": 117,
+"n_told": 76,
+"n_named_teller": 0,
+"n_formed": 42,
+"top": [
+"research",
+"rec:c7bb0408a49a00a0"
+],
+"first": [
+"research",
+"rec:c7bb0408a49a00a0"
+],
+"top_terms": [
+0.09911764705882346,
+0.050588235294117656,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "09f1c3917d392b29",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.025294117647058828,
+0.0,
+0.0
+],
+"n_stance_nz": 12,
+"n_pursuit_nz": 39,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 14,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 12,
+"lost": 32,
+"gained": 2
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": false,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 42,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_032",
+"n_ledger": 109,
+"n_told": 72,
+"n_named_teller": 0,
+"n_formed": 33,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_duke_valorsmark"
+],
+"top_terms": [
+0.07499999999999998,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "2c41d27c12cf2c58",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 32,
+"tied_top": 26,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 26,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 27,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_033",
+"n_ledger": 115,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 37,
+"top": [
+"oblige",
+"off_archbishops_rep"
+],
+"first": [
+"oblige",
+"off_grand_master"
+],
+"top_terms": [
+0.07499999999999998,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0b6ed74fda862b88",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 36,
+"tied_top": 29,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 8,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 7,
+"lost": 30,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 37,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_034",
+"n_ledger": 121,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 33,
+"top": [
+"transfer",
+"set_s_034"
+],
+"first": [
+"reconstruct",
+"set_s_034"
+],
+"top_terms": [
+0.17185185185185184,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "074582e992e169ae",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 32,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 6,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": true,
+"n_formed": 6,
+"lost": 28,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 33,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_035",
+"n_ledger": 119,
+"n_told": 78,
+"n_named_teller": 0,
+"n_formed": 36,
+"top": [
+"exchange",
+"set_s_035"
+],
+"first": [
+"exchange",
+"set_s_035"
+],
+"top_terms": [
+0.17185185185185184,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "02b4a20ce5d0dad1",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 35,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 7,
+"lost": 29,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 6,
+"lost": 30,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 36,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_036",
+"n_ledger": 113,
+"n_told": 80,
+"n_named_teller": 0,
+"n_formed": 38,
+"top": [
+"commit",
+"fac_valorsmark"
+],
+"first": [
+"oblige",
+"off_guard_captain"
+],
+"top_terms": [
+0.2949999999999999,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "57cff9a9dff85793",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 37,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 8,
+"lost": 30,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 7,
+"lost": 31,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_set_s_037",
+"n_ledger": 37,
+"n_told": 0,
+"n_named_teller": 0,
+"n_formed": 7,
+"top": [
+"reconstruct",
+"set_s_037"
+],
+"first": [
+"exchange",
+"set_s_037"
+],
+"top_terms": [
+0.07060240963855423,
+0.07060240963855423,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "08412aef7ab604e2",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.035301204819277114,
+0.0,
+0.0
+],
+"n_stance_nz": 7,
+"n_pursuit_nz": 7,
+"tied_top": 1,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 7,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 7,
+"lost": 0,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 6,
+"lost": 1,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 7,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 7,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 7,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 7,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_guard_off_king",
+"n_ledger": 121,
+"n_told": 72,
+"n_named_teller": 0,
+"n_formed": 43,
+"top": [
+"comply",
+"rec:f7a954d17127a1b0"
+],
+"first": [
+"oblige",
+"off_lord_treasurer"
+],
+"top_terms": [
+0.0,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "1f02095f68ac4123",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 0,
+"tied_top": 43,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 43,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 15,
+"lost": 28,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 11,
+"lost": 32,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 43,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 43,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 43,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 43,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_guard_off_duchess_hafenmark",
+"n_ledger": 297,
+"n_told": 77,
+"n_named_teller": 2,
+"n_formed": 50,
+"top": [
+"argue",
+"plot:p_npc_085:off_riskbreaker_covert"
+],
+"first": [
+"oblige",
+"off_cardinal_temperance"
+],
+"top_terms": [
+0.0,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "012b37fba8d85945",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 0,
+"tied_top": 85,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": false,
+"n_formed": 19,
+"lost": 31,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": false,
+"n_formed": 12,
+"lost": 39,
+"gained": 1
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 50,
+"lost": 0,
+"gained": 0
+}
+},
+{
+"pid": "cohort_guard_off_duke_varfell",
+"n_ledger": 112,
+"n_told": 74,
+"n_named_teller": 0,
+"n_formed": 38,
+"top": [
+"argue",
+"plot:p_npc_052:off_duchess_hafenmark"
+],
+"first": [
+"speak",
+"b_s_003_inn"
+],
+"top_terms": [
+0.0,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+],
+"q": "0d1be4f7c0f09249",
+"qkind": null,
+"top_regard_parts": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"n_stance_nz": 0,
+"n_pursuit_nz": 0,
+"tied_top": 38,
+"A0_control": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A1_no_hearsay": {
+"formed_same": false,
+"top_same": true,
+"first_same": true,
+"n_formed": 11,
+"lost": 27,
+"gained": 0
+},
+"A2_empty_ledger": {
+"formed_same": false,
+"top_same": false,
+"first_same": true,
+"n_formed": 9,
+"lost": 29,
+"gained": 0
+},
+"A3_regard_gains0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A4_told_gain0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A5_heritage0": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+},
+"A6_no_stance_rows": {
+"formed_same": true,
+"top_same": true,
+"first_same": true,
+"n_formed": 38,
+"lost": 0,
+"gained": 0
+}
+}
+]

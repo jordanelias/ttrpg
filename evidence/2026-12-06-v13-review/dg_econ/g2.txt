@@ -1,0 +1,263 @@
+91:D-29 | Named lower forms that need no edit | — | B24a.08 (its overlap rule), B28.28 (already text-only), B30.09 (its step 0), B20.12 (CLI is read), B32.20 (read by three other parts; A-14), B12c.15 (entry candidate) | NO EDIT
+97:D-31 | Carriers for K1's six conclusions after these amendments | Step 3 | Confirmed as below; one reading clause added; one paragraph states what is not fixed. | EDIT p32:261 (B37.10 step 4) append: "At the shipped pick, `gove
+101:| 1 response side (formed, offered, never chosen) | B47.07 (reading) → travel: B44.04 → B44.05 (existing slot reader, no seventh term, WP13:631); governance: B43.04; war: B45.01 (D-1), B22.29, B23.12, B98.07, B98.14 (D-3);
+103:| 3 occasion dials vacate seats | B37.10's reading (above); refill: B43.04, B32.13 | refill if B43.04 ends at (d) |
+114:D-34 | ED-SE-0065 (2) (granary seed against larder walk) | Step 1 for one half, step 3 for the other. "A short pool is fed in cohort-pid order" is superseded: B12b.39 hands out shares and a drawn remainder (/home/user/ttrpg/en
+138:3. D-34. The four-season larder reading has not been run by anyone; the closure rests on the two settings having owners and reverts.
+146:NO EDIT REQUIRED (candidates rejected, with the citation): B98 collapse (D-17) · `GATE: Batch B47` on B23, B30, B31, and `GATE: Batch B43` on B44w (D-18; WP13:504) · B41 pin-family HOLD (CLAUDE.md §6; p29:27) · B32 kit HOL
+=== g1
+17:| J8 | Rulers punish wrongdoers (arrest, raze, verdict) and places (requisition, decree, raze); punishment provokes resentment that shows. [slice; strife codes PU/PC names] | 1 a wrong exists · 2 ruler punishes by one of the a
+24:N says: custody is ONE `detain` edge, prisoner -> the ISSUING seat of a warrant (a `dispensation` whose terms names him), opened by `arrest` (contested `a standing`) or by `capture` (a fight under yield terms, war/crime context
+37:| J8 punishment (PU/PC) | PU's kinds (`arrest.made`, `rung.razed`, `matter.determined`) observed 0 in s1x2 (kinds census) and PU `KIND-ONLY n 0` in s0x2 (`a1_strife_0.txt`, Part 1); PC `KIND-ONLY n 5` (s0x2: kinds seen, no side
+73:| forgive choice | **IMPROVE** | data alone is INSUFFICIENT, measured: `regard_sign: 0` lifts forgive from -2.0 (rank 12/17) to 0.0 (rank 2/17) but hostile `speak` at +2.0 still takes the grudge question (attempted 0, one seed,
+74:| arrest / capture choice (prisoner supply) | **IMPROVE** | reuse: the response-side funnel already carried (K1 #1: B47.07 -> B43.04 (d), B44.05); a warrant addressed to the executor is valued by NO term (`duty_term` reads goal
+103:Cheapest forms: pardon `referent_class: Detainee` (falsifier run: holds for FORMS); forgive needs a valuing term (data `regard_sign: 0` measured insufficient); supply via K1 #1 funnel (B47.07/B43.04/B44.05). No CULL earns its 
+=== g3
+23:| P1 | each new game deals a different start from ONE deck, and the dealt act on it | 8 | `draw_tension` seeds 0-23; `g3/famine.py 15 1` (tensions off vs on: acts 511/511, 0 differing, hash differs); `g3/famine3.py 15 3` (below
+25:| P3 | institutions are standing bodies acting through holders, outliving them, throwing up drama unplayed | 5 | cited: `x_aperture_4_0.txt` (realm s0, 4 seasons, control hash equal), A1 P1/P2 | holds to link 4 (seats, remit, r
+36:| 1 | a deck exists | yes | tensions.yaml header: six cards, B12b.45/.46 | 6 cards load (`draw_tension` over seeds 0-23 returns all six: royal_crisis, einhir_incident, guild_fracture, cardinal_independence, ministry_crisis, fel
+37:| 2 | ONE owner draws the start state | one deal per new game | tree: `boot/realm.py::draw_tension` (one owner today). PLAN: B39.15 adds `world_cards.yaml` with `draw: {tension: 1, ...}` and `build_realm(cards=)`; PROC_D (e) (p
+41:| 6 | they act on it in the first seasons | yes | "sets aims; what anyone does is the people's" | A1: 1 of 972 acts (seed 0), 0 of 995 (seed 1) differ over 2 seasons. NEW famine, seed 15, 1 season (`g3/famine.py 15 1`, wall 98 
+48:(b) the sitting's context, `seam/wrappers/sigma.py:1680-1683`: `ERA, REGIME, STRIFE = "plain", "crown", "peace"` — module constants, read at `sigma.py:1958` by every proceeding; the note calls it a `[HOOK]` ("a layer with no 
+55:| 5 | outcomes differ by era/regime/strife | yes: a trial in war is graver; a theocracy forbids a parliament | (b)'s rows are D-19 [ASSUMPTION] values | RUN `g3/ctx.py` (hand-called `sigma._rite_of` per context row, no World, <
+56:S finding (methodology, two ladders): B38.57 plans `era_conditions: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth]` (v12_part41.md:187) while `arrangements.yaml: context.strife` already names {war, fa
+76:| 1 | a body with seats exists | yes | 33 seated persons; Senior Inquisitor, Cardinals (Justice, Prudence, Temperance, Fortitude), Confessor, Chief Parliamentarian, Lord Steward/Treasurer, guild leader, Skald-Chief, Jarls | FOL
+80:| 5 | the body's own processes fire unplayed | yes: hearings, sentences, appointments, levies | 4 seasons: executed via a seat only `covenant` 144, `issue` 17, `open_case` 1 (the King), `transfer` 9; `determine` refused (r) for
+127:| A tensions deck (`tensions.yaml`, `data/tensions.py`, `draw_tension`, `build_realm(tensions=)`) — EXISTS, off | delete it | the tree's only drawn start-state strain (6 cards; per-seed variation of aims; the yield_scale lev
+130:| D institutions as seats (`offices.yaml`, rungs, `venues.yaml: seat_precedence`) — EXISTS; institution-kind roster B39.03 PLAN | (i) add an Institution type; (ii) cut `_institutions` | (i) nothing; (ii) a case's cast loses 
+133:| G sitting context (`sigma.py:1683` ERA/REGIME/STRIFE constants; `arrangements.yaml: context`) — EXISTS, constants | delete the 7 unreachable rows (age_of_faith, mercantile, theocracy, commune, war, famine, schism) | nothin
+142:| A' feldmark yield_scale (no end) | IMPROVE (after 4-season read, below) | data: give the famine its own end in data (a duration in years, read by the one season-factor owner) or move it to the weather spell (`season_spell_dr
+143:| B world cards | IMPROVE (gate) | build only after the goal lean reads (K1 #1: B47.07/B44.04/B44.05); the seed-claim half is the live part — prefer seed claims over goal rows for any card whose effect must show in two seaso
+146:| D institutions | RETAIN | none; the processes' silence is the response side (K1 #1), not the structure | `offices.yaml` / `state/carriers.py:1205 Office` | Layer 2 | no | K1 #1 carriers (B47.07, B44.04) |
+149:| G sitting context | IMPROVE | new lean code (~15-30 lines) in the existing owner: replace the three constants at `sigma.py:1683` with a derivation from queries that exist — strife from `world_q.at_war`/`faction_q.civil_war
+174:- The famine 4-season run was killed by its own `timeout 1500` under load (no output: it printed at the end). Relaunched lock-step, printing per season: `g3/famine3.py 15 3` (result below if it completed).
+179:- "A tension sets people acting toward it" — 1/972, 0/995 (A1), famine 0/511 acts in 1 season. [§6 R-WORLD: hook thrown, never picked up]
+188:- The tensions draw is a pure function of the seed with the right scope — attacked by redrawing (equal) and by checking the famine moves only terr_T5's factor (0.40 -> 0.30; T1/T4 0.8 both arms).
+197:| R-COMPLETE | FINDINGS — feldmark's famine has no end ("for the world's life"); confliction scope; beats/prologue/cards unwritten (plan) | a closer for the famine scale; a written beat matcher |
+206:GRADE: runs — artifacts: g3/famine_15_1.txt, confl_0_1_k1.txt, past_0_2.txt, ctx.py output, cases.py output, creed_0_1.txt, seeddiff.txt (scratch, one seed each).
+=== g5
+25: RF refusal/mutiny: a subject ordered (decree/levy/requisition) refuses; the refusal is visible and costs something.
+64:   `requisition` -> requisition.unauthorized, `raze` -> rung.razed (Partial; the town is gone, holder None).
+144:| VI | a force plunders or burns a place; the owner is aggrieved | means -> formed raze/requisition/sabotage -> chosen -> **executed on a place** -> stock/rung lost | EX: raze succeeds only where the razer's seat's faction is 
+145:| SZ | an armed party takes a town; the holder of record changes | occupy (won/unopposed march) -> **seize admitted** -> rung.seized -> holder changes | EX: authority after occupation: test_march exit (vi) (A4: passes). Rising
+151:| FA/RT | the beaten side flees the place | lost field -> **beaten party moves** -> travel.moved | EX: a lost field writes no movement for the loser (e2: field.lost, no travel.moved). FO: move/migrate 123 cands each (rank .38/
+189:| M8 | move/migrate as flight (effects_migration.py; _eff_march writes no loser movement) | — | — | flight has no producer: a lost field writes casualties and stance, not movement | UNREACHED; carried by B44.04/.05 (move/m
+204:| M6 stance on thing-subjects (H-195) | IMPROVE (the lever) | decision/choose.py::_stance_arm | L2; 04 §A.2 `decision/` (person-side, no World) | REUSE the planned carrier: B38.04 `believed_holder` + B38.06 `holder_gain` (add
+212:| M8 flight | RETAIN; carried | B44.04/.05 | L2 | — | no |
+226:   requisition on his own territories).
+228:   order.marshaled 3, date.scheduled 7; requisition 9 attempted, all refused; marshal 9 unauthorized; form_unit 2,
+230:   kill.refused (not co-located); capture 1 refused; move 29 resolved (travel.moved 1; mostly blocked), migrate 4.
+323:scores below zero; march resolved 0. What the operand does light, unplanted: move 14 and migrate 4 resolved (0 in
+324:control; stance +4.3: travel toward liked holders), convene 5, requisition 3 (refused). raze-on-person still tops at
+=== g7
+27:| SI | "An army can besiege a fortified place; defenders starve or are stormed; it takes seasons" | 1 siege is an act · 2 duration across seasons · 3 larder of the besieged depletes · 4 assault or surrender | E6 multi-season
+28:| SU | "Each side feeds and pays for its own army; an unfed army weakens or deserts; bigger costs more" | 1 cost per body · 2 paid from the owning side's treasury/larder · 3 shortfall → attrition | E8 each side's own store;
+43:(ED-MB-0080); `_fed` docstring says "ONE TREASURY FOR BOTH SIDES"; provision bounds "in weight units, the cap applies after
+45:rewritten"). Latest-ruling conflicts inside N: `_fed`'s "one treasury for both sides" vs `_seat_treasury`/`_defender_treasury`
+82:- links -> owners: (1) side's treasury = `seam/wrappers/mass_battle.py::_seat_treasury` (attacker: the rung of the march's seat) and
+83:  `::_defender_treasury` (nearest held rung over the target); (2) bound = `modules/settlements/provision.py::provision`
+88:  | arm | Σweight A v D | treasuries (grain) | troops fed A v D | band |
+92:  | A1 attacker treasury x10 ONLY | 30 v 12 | 800 / 80 | **30 v 8** | won |
+93:  | A2 defender treasury x10 ONLY | 30 v 12 | 80 / 800 | **8 v 12** | lost |
+99:  CAUSE: each side is bounded by ITS OWN treasury (A1 moves only A, A2 only D: per side, not shared); both territory treasuries
+100:  happen to hold exactly 80 grain at build (`boot/realm.py::seed_stores`: `granary_seasons` 4 x the settlements' grain deficit 20)
+103:  one treasury (`_fed`'s docstring "ONE TREASURY FOR BOTH SIDES" is the 1% LF-3 case, not the rule) — A3's "both sides draw on
+104:  ONE treasury" is WRONG; K1 #5 ("per side") is right.
+105:- RUN 2 (`g7/levy2.py`, three successive folds on one world, 6v2 and 2v6): fold 0 fields 8 v 8 and debits BOTH treasuries to empty
+111:  rescale; the chain charges ten times the soldiers' share and empties a 4-season granary in one battle.
+113:  set by a granary sized for subsistence deficits, and one field ends every later field from both territories (refused 0 v 0). The
+=== g8
+15:| PS | "A peninsula-wide strain builds over years from war, famine and upheaval; at thresholds it tips the world into crisis." | (1) a strain track exists in world state; (2) events feed it; (3) something reads it; (4) a thresh
+102:| PS2 | war, famine and upheaval feed it | Turmoil feeders: `rung.seized`, `field.won`, `field.lost`, `rung.razed`, `person.died`, `arrest.resisted`, `march.declared`, `matter.undetermined`, `contest.undecided`, `convene.refus
+156:| 6 | Turmoil clock | peninsular strain bands; 3 triggers' input | NO | N HOLDS on paper; 0 feeder hits in 2 seasons at seeds 0 and 1 (a quiet realm: no deaths, seizures, wars, marches). PS2 famine is no feeder (ruled discipli
+=== g9
+184:| G9-P2 | "Each season the engine picks which situations become scenes, within a budget, preferring the ones that matter." | L1 framing (`questions_for`, `attention_key`, rule `first`) ✓ FORMS · L2 budget binds ✓ for budg
+199:hunger, tax or grievance (O2-A7). Each traces to L3 (nothing values stakes) or L7 (nothing escalates).
+245:of its best candidate 0.46); `confer` 80 / 0 (0.22); `declare` 217 / 0 (0.30); `march` 129 / 0 (0.75); `requisition`
+246:216 / 0 (0.75); `convene` 155 / 0; `revoke` 80 / 0; `establish` 60 / 0; `migrate` 540 / 0 (0.90); `issue` 136 / 19
+247:(0.08); `challenge` 463 / 24; `accept` 53 / 5. A vacancy, a war and a larder reach the slate; none is ever the pick —
+263:| faction / duchy (`p_npc_050`, Duchess of Hafenmark) | 10 → 3 | 12-77 (5 / 45-54) | 535 → 844 (6 → 2) | `confer` 248 → 465, `argue`, `covenant`, `conspire` 54, `revoke` 31, `march`/`requisition`/`convene` 4-5 | top = 
+264:| realm (`p_npc_020`, the King) | 14 → 7 | 12-54 (1-7 / 49-53) | **1,325 → 1,509** (8 → 1) | `confer` 930, `covenant` 84-140, `revoke` 62, `issue` 20-60, `march`/`establish`/`requisition`/`convene` 12 each | top = `argue
+269:own situation (stores, hunger, levy, a grievance) is offered or priced; (b) at the faction and realm scales it is
+275:the interface as such; the stakes term (B44.05 / B47.07) would reorder it.
+290:candidate share; vacancies, wars and larders are offered hundreds of times and picked zero) — and **(2) the L5
+=== o1
+22:THE 18 (formed candidates / attempted, seeds 0,1,2): confer 9148/0, 8710/0, 8490/0 · revoke 765/0, 730/0, 700/0 · requisition 130/0, 137/0, 105/0 ·
+26:requisition.taken, site.restored/worked, date.scheduled, order.given, march.declared, field.*, rung.seized, war.declared) = 0 at all three seeds.
+35:| GOVERNANCE/TURNOVER (confer 9148, revoke 765, requisition 130, convene 116, march 111, establish 100, succeed 38) | pursuit only (`p.....` 85-100%; a few `ps....` where the subject is regarded) | -0.13..+0.02 / <=0.24 | .25-.
+47:| A2 `stance` term | choose.py:85-139, 207-239 | `person_q.regard(p, c.subject)` (stored+judged+told+heritage) x `regard_sign` column x `stance_scale` 25 (fixtures.py:1552, control) x (1+`stance_gain` 1.0, :1180) / `hostile_sta
+51:| A6 `duty` term | choose.py:455-492 | `duty_weight` 1.0 (fixtures.py:2039): office lean = goal_lean on his faction-goal `need` question; price of `accept` = -w x station/7 -> float | WORKS (accept price) / DEFICIENT (office le
+65:| B1 the occasion stamp loses its NAME | world_q.py:6371-6425 (`added`, `_stamped` :5827-5842) | 25 occasion producers (`vacancies`, `recalls`, `seats_named`, `writs_addressed`, `challenges_heard`, `warrants_heard`, `places_nam
+67:| B3 occasions answered by the wrong verbs | options.py:216 (`row.referents_of(q)`) over the `Rung` partition | places_named + larders + holdings + matters + war_fields + uncontrolled -> every Rung row | DEFICIENT | `march` for
+78:| C2 `attention_key` | world_q.py:5848-5997 | ambitions, own purview, deed valence, shortfall claim (`unmet_need`) -> sort key | WORKS (orders); reads a need it does not value | tier 1 orders a held shortfall claim first (:5931
+82:| C6 standing occasion supply for the 18 | world_q.py:4671 vacancies, 4710 recalls, 5082 places_named, 5189 larders, 5337 holdings, 5524 matters, 5033 works, 5066 crossed, 4211 war_fields | world state -> ids | WORKS (supply ex
+97:| E3 `Claim` (shortfall claim) | carriers.py:329+; SHORTFALL_PREDICATE (data/requires.py) | loop/matter writes -> attention_key (order) + options._from_shortfall_claim (operand amount) | DEFICIENT (attended, not valued) | read 
+102:| F1 `tables.alignment` | rosters.yaml:5414+ via data/verbs.py `align` | (verb, axis) -> cell in [-1,1] | WORKS as temperament / DEFICIENT as the only per-verb input | 25 of 70 rows all-zero; turnover rows 1-4 small cells most
+111:formed in). The data route through `tables.alignment` (B43.04 branch (b); B44.04 option "pursuit through a `choices:` cell") is FALSIFIED by bound
+124:| G1 the 18 turnover acts' consumers (`_req_confer`/`_req_revoke`/`may_fill`, `_eff_march` + field seam, `convene` -> docket Date, `requisition`/`transfer` stores, `restore`/`work` site condition, `_eff_forgive`, succession) |
+131:| reads | (1) `Question.stakes` = ((id, occasion), ...) — NEW carrier field, written at the ONE stamp site (`world_q._stamped`, world_q.py:5827) from the producers `questions_for` already calls (world_q.py:6371-6418): `vacan
+133:| moves | confer (vacancies), revoke (recalls), comply/evade-defy (writs), accept (challenges), arrest (warrants), convene (matters), work (works sites), restore (crossed sites), march/seize (war fields), establish (holdings),
+134:| owner | `decision/choose.py::stake_term`, the SEVENTH element of `score_terms` (the formula's one owner, choose.py:576-633), appended after `duty` so index readers keep (as `risk`/`duty` were appended, :579-581); `TERM_NAMES
+136:| cuts it licenses | `aim_term` + `aim_gain` (A4) and `duty`'s office lean (A6): the goal's OBJECT reaches the chooser through its occasion instead of its pursuits; ~-35 lines. B43.04 (d) and B44.05 need no slot-reader edit. |
+=== o2
+3:appointments (confer/establish/revoke), requisition/dispatch/convene, goals, arrangements, tensions deck, strife ladder,
+4:faction layer (queries/faction_q.py), governance/migration loop effects, write-matrix rows + verb-table I/O for these acts,
+11:  queries/faction_q.py, loop/effects_governance.py, loop/effects_migration.py, decision/{choose,options}.py.
+37:- EVIDENCE: shipped gains `aim_gain 0.0`, `confer_fit_weight 0.0`, `risk_gain 0.0`, `duty_weight 1.0`, `stance_scale 25`, `stance_gain` 1 (REALM_FIXTURES, read by `PYTHONPATH=. python3 -c` this session). `align` cells read this
+42:- CARRIER: B44.05 / B47.07 (K1 #1: v13_part1.md:140-149, v13_part4.md:195) plan "edit a slot reader, no seventh term" — the override lets B44.05 take the term form. EST ~60-90 lines + score_parts 1 line.
+48:- ROLE: (a) the governance slice's only entry into a person's deliberation; (b) joins offices/writs/succession/strife to the chooser; (c) SUPPLIERS: G2 ledgers (`ledger_names`, `vacant_named`), G3 warrants, G6 places/larders (`
+57:- FIX: fold into A1's stakes term (the officer's seat business = his seat's occasions), not a second lean. CARRIER: B44.05 (v13_part4.md). EST 0 beyond A1.
+79:- FIX: reuse — the stakes term (A1) reads `legitimacy(p, issuer)` for comply/evade/construe and `legitimacy(p, claimant)` for succession/confer backing; no new Query. stability: cut from person_q or give it a reader (requisit
+85:- NERS: R fails (40 settlement populations — the realm's commons — express nothing but regard: no grievance, hunger, levy or tax enters what they do); E fails as a ratio (a population's act is decided by a 0.045 cell); S fa
+86:- OWNER: choose.py (OWNER-FIT y). LAYER 2. ROLE: (a) the cohort's decision; (b) the commons' entire political voice; (c) SUPPLIED by G6 settlements (cohorts, `set_s_*` hearths) and G2 regard; CONSUMED by G1 (petition records) a
+87:- FIX: the stakes term of A1, with the cohort's own need as its input (believed shortfall at its hearth; a burden it holds a claim of) — new code required, in A1's ~60-90 lines; plus O2-B9 (a petition that asks for something)
+89:**O2-A8 (RUN) | the SEAT/PLACE-subject verbs' score: succeed, confer, establish, revoke, requisition, dispatch, convene, retain, determine, open_case, carry, pardon | in: stance of an `Office`/`Rung`/`Holding`/`Record` subject 
+90:- RUN: `o2w/gov1.py 0 1` (realm seed 0, 1 season, `watch` hook recording every governance verb's terms and rank; 1129 rows, non-empty). Median gap from each verb's best instance to the deliberation's top: succeed 5.90 (rank med
+91:- CONTROL: the instrument sees a governance verb chosen when it scores (issue chosen 2, conspire 14, covenant 9, oblige 157 in the same run) and the 4-season run resolves exactly the counts A1 recorded (petition 110, oblige 477
+93:- NERS: N (the possibility exists, tested) but R fails completely at the political scale: no seat changes hands, no store is requisitioned, no assembly convened in 4 seasons (x_aperture: formed 4/3/4/14/10/5 offered, attempted 
+95:- ROLE: (a) why seat verbs are never chosen; (b) it freezes the subsystem (34/34 seats held at every boundary, A1 RUN A); (c) the mass-battle (march/declare/recruit), fieldwork (arrest/interrogate) and settlement (requisition/f
+97:- CARRIER: B44.05 (motive) / B98.07 (stance_scale; K1 #2 orders it AFTER B44.05). EST in A1.
+107:Common evidence: run4 (seed 0, 4 seasons @744ff2a92) resolved counts — issue 17, comply 2, construe 2, evade/defy 0, petition 110, oblige 477, conspire 242, covenant 144, release 7, open_case 6, carry 6, pardon 4, declare 6;
+113:- ROLE: (a) the order half of decree; (b) governance's only command output; (c) CONSUMED by G1 `writs_addressed` (answer formation), G6 `comply` relocation (dispatch orders only), the strife reading (`dispensation.issued` is a
+123:**O2-B3 | verb_table.yaml `comply` (own; requires dispensation + own_ledger + stage_open; writes travel_leg/Tenure; emits compliance.given, travel.ordered) + loop/effects_migration.py:81-107 `_eff_comply` | in: the writ -> out
+126:- OWNER: effects_migration.py (OWNER-FIT y: relocation is migration's; the performing hop of B1 is not). LAYER 2. Ruling A-24 binds the lawful-no-op; B1's fix changes what a writ names, not A-24.
+135:- FIX: none here — A1 (stakes) and A8 make both ends choosable. CARRIER: B44.05. EST 0.
+148:- FIX: A1/A8 (a seat's business valued). CARRIER: B44.05. EST 0.
+155:- FIX: A8 stakes term (a vacant seat he may claim valued in regard units) + formation filter on `vacancies`-shaped "seat I may claim" (reuse `claimable_seats` in questions_for instead of every told-of Office; ~5 lines) to stop
+161:- ROLE: (a) appointment/foundation/removal; (b) the subsystem's seat-turnover outputs; (c) CONSUMED by every remit-gated verb across subsystems (G3 arrest/interrogate, G5 march/declare/recruit, G6 requisition/found) — a seat
+162:- FIX: A1/A8 + ship `confer_fit_weight` (B98.01) after it. CARRIER: B44.05; B98.01; H-207(A) closes revoke only (K3 D2.2: establish/confer/requisition/dispatch/convene NOT closed). EST 0 beyond A1.
+168:- ROLE: (a) the commons' request; (b) the subsystem's bottom rung of strife; (c) SUPPLIED by G6 cohorts (`from` = settlement) and G2 regard; CONSUMED by G2 social contest (`carry` -> docket -> `determine`, arrangements.yaml) a
+183:- FIX: A1's stakes term reads the plot's target seat for the plot's members (a plot member values the target's seat's fall). CARRIER: B44.05. EST in A1.
+212:- FIX: none here (A1). CARRIER: H-207, B44.05. EST 0.
+221:- RUN (control): run4 vs `o2w/run4s.py` with `SWEEP=stamp_flow_stakes=False` (seed 0, 4 seasons; the swept world reads `False`, the default `True`, verified by build this session): IDENTICAL behaviour — 1872 resolved acts, p
+224:- ROLE: (a) strife -> decision hand-off; (b) the only place the strife reading re-enters the game; (c) SUPPLIED by every subsystem's opens kinds (G4/G5 field, G3 arrest, G6 requisition/site) — all at 0, so the hand-off is st
+237:- FIX: A1 (the stakes term reads the goal's object as a stamped occasion). CARRIER: B44.05, B98.14. EST 0.
+281:- ROLE: (a) strife reading; (b) the subsystem's escalation view; (c) SUPPLIED by every subsystem's kinds (G4/G5 field/death, G3 arrest, G6 requisition/site, G1 petition/claim/decree); CONSUMED in game only via `flow_stakes` (v
+306:**O2-B13 | verb_table.yaml `requisition` (remit:issue + presence; requires purview + stores >= amount; writes Rung.stores x2; emits requisition.taken) + effects_governance.py:617 | in: a Rung's stores -> out: stores moved to t
+307:- EVIDENCE: x_aperture: elig 17, formed 14, offered 14, att 0; gov1: 43 instances, rank med 177, gap 8.13, pursuit med -0.062, stance 0 (Rung subject). `requisition.taken` would feed: `person_q.stability` unrest signs (harness
+308:- NERS: R: taxation/requisition is the ruler's core lever and the commons' core grievance; neither occurs. S: G6 larders move by MATTER (stores.changed 267, yield.taken 148 in run4) but never by a ruler's act.
+309:- OWNER-FIT y. LAYER 2 (04 §C.2 Rung.stores row MAT/RES/ENC). ROLE: (c) would SUPPLY G6 settlements (larder loss -> hunger -> shortfall claims -> petitions with content) and the strife opener; today one-way silent.
+310:- FIX: A1/A8 (stakes reads the believed stores of a `Rung` referent and the seat's need). CARRIER: K3 D2.2 (requisition not closed by H-207/ED-FA-0056); B44.05. EST in A1.
+317:- FIX: A1/A8 (a convening's value: the matters awaiting at that rung — `matters_awaiting` already stamps them). CARRIER: B44.05; K3 D2.2. EST in A1.
+345:1. **A8 — seat/place verbs are dominated by construction.** `stance` reads 0 on an Office/Rung/Record subject and up to ~8 on a person; seat/place verbs carry |cell|<=1. succeed/confer/establish/revoke/requisition/convene/di
+346:2. **A1 — the score values WHOM, never WHAT.** No term reads vacancy, rank, stores, force, legitimacy, recall count. New lean stakes term on regard's scale (licensed; no Layer-1 amendment; +1 line in score_parts.ATTRIBUTED_T
+359:| any seat/place verb vs any act on a person (succeed, confer, establish, revoke, requisition, convene, dispatch, retain, determine, open_case, carry, pardon) | stance gap 6-8 (regard of persons; 0 for seats) | a STAKES term o
+377:| IN | settlement need (hunger, shortfall) | G6 `world_q.hunger`, shortfall claims | MISSING as a decision value; petitions do not carry it |
+387:| OUT | requisitioned stores | G6 larders; strife `opens` | 0 (B13) |
+398:COMPANIONS: G2 social contest (proceedings, regard, sigma, survey), G5 mass battle (sides, remit-gated war verbs), G6 settlements (cohorts, larders, travel), G7 world clock (deaths, calendar), G8 characters (pursuits, odds), G
+=== o3
+11:- The social roll is the ENGINE'S GENERIC TASK ROLL, not only the social contest's: `rosters.yaml: graded_tasks` routes 22 verbs to `social_contest.roll` (4 `form: inquiry` — research, examine, surveil, reconstruct; 18 `form:
+28:**SC-01 — composition role `social_contest.roll` (verb_call), the single roll** | `seam/wrappers/sigma.py:1499` (`resolve`) -> `modules/social_contest/roll.py:199` (`roll`) -> `seam/contest.py:92` (`_returned`) -> `seam/ladde
+30:**SC-02 — the seven advantage sources (`levels`/`leverage`)** | `sigma.py:449` (`ADVANTAGE_SOURCES`: effort, capability, proofs, favour, office, church_reach, wounds); `:454` `advantage_levels`; `:618-625` (room-gated reads) 
+34:**SC-04 — composition role `social_contest.obstacle` (query): believed odds** | `sigma.py:1197` (`_composed_obstacle`) <- `:1207 _odds_of_input` <- `:1373 odds_of` / `:1452 believed_chance` <- `loop/deliberate.py:150` (`View.
+40:**SC-07 — the proceeding's CONTEXT carriers (era / regime / strife)** | `sigma.py:1683` `ERA, REGIME, STRIFE = "plain", "crown", "peace"`; read `:1958` (`CONTEXT["eras"][ERA]`, `["regimes"][REGIME]`, `["strife"][STRIFE]`) | I
+52:**SC-13 — `argue`'s output -> the hearer's next decision ("does a won argument change what he does?")** | `verb_table.yaml: argue` writes `Person.pursuits` at Success/Overwhelming; `effects_information.py:825 _eff_argue` -> `
+94:2. **SC-13 — talk changes no one's behaviour.** Paired run (pursuit_shift 0.1 vs 0): 8 hearers moved; 3/8 changed course vs 24/74 bystanders. Root: K1 #2 term scale (B98.07 after B44.05) + SC-08; a won argument also reaches n
+98:6. **SC-07 — courts are deaf to the realm.** Era/regime/strife hard-wired `plain/crown/peace`; war, famine, schism rows read by nothing although `world_q.at_war` and the strife reading exist (~25 lines). Uncarried.
+110:| whether a persuaded hearer then acts differently | stance-led tops + draw (K1 #2) | adequate pursuit weight (B98.07 after B44.05); failing that a `persuaded` score term on candidates acting on the argued Proposition | `decis
+113:| a proceeding's rules (admits, gravity, turns, unrest) | constants `plain/crown/peace` | `strife_row(place)` from `at_war`/hunger/open era | `queries/world_q.py` -> sigma.py:1958 |
+133:| OUT | degree for 32 rolled verbs | settlements (build/work/restore/found/raze/tend), mass battle (recruit/marshal), economy (requisition/carry), epistemics (forge/conceal/survey/thread_read), fieldwork (research/examine/surv
+=== o4
+36:| P1 the five-channel fan-out (`co_located`, `document_key`, `witness_key`, `post_remit`, `reach`) + `observers_for` | epistemic.py:395-626, :779; witness.py:603-606 | Event (kind, changes, causes) + presence index -> (pid, eve
+41:| P6 seat-purview actorless reads (larder shortfall -> governor) | witness.py:753-786 | MATTER `observed` reads -> `governors_of` -> `inferred` deposit | (a) office learns of its land. (c) SUPPLIED by `loop/matter.py` (larder p
+77:| M1 stored stance rows `Person.stance` (the grudge/loyalty store) — writers `forgive` (removes held_against rows) and `march` (field morale rows); reader `stance_toward` | verb rows `forgive`, `march` (writes `Person.stance`
+93:| T1 tied tops sampled at `choice_temperature` 0.05 | choose.py:839-962 (`_sample_order`), :968 (`score_order`) | equal scores -> Gumbel draw per candidate | (a) breaks ties. (b) where information SHOULD decide and doesn't. (c)
+147:| IN | larder shortfalls | `loop/matter.py` observed reads -> `world_q.governors_of` | supplied |
+=== o5
+77:**PC-26 _eff_capture: detain edge (prisoners)** | effects_combat.py:431-490; consumers world_q.py:2343 `restrained` (effects_migration.py:46,102,256; loop/sides.py:163) | yield of the subject under `capture: yield` -> Tenure de
+97:**DEC-01 accept's score: the danger to the acceptor is not an input** | choose.py:514-544 `risk_term` (exactly 0.0 at `risk_gain` 0, fixtures.py:1620); choose.py:323 `odds_weight` (the only reader of the believed figure); choos
+99:**DEC-02 challenge's score: stance = -regard toward the disputant** | choose.py:85-139 `stance_term`; rosters.yaml:3422-3434 `opposed_without_prize: [challenge]`; options.py:665 | grievance -> challenge score | **WORKS** in sig
+156:- Challenge choice (DEC-02): reads the right sign but a grudge of hundredths against draw noise (K1 #2, whole-game; B44.05).
+164:| IN | carried wound (body, body_ceiling) | PC itself + settlements MATTER (hunger, matter.py:803) | SUPPLIED |
+180:| OUT | custody (capture) | world_q.restrained -> effects_migration, loop/sides, pardon/release | CONSUMED (rare) |
+=== o6
+11:- **S1** `s1_levy.py` — `build_realm(0)`, one `march` folded (`test_cr_24` Crown marshal `p_npc_036` via `off_royal_marshal` on `set_s_036`), marcher/defender weights swept: troops handed the module **(8, 8) at 30v12, 100v12,
+12:- **S1b** (inline probe, logged in this transcript) — of 18 territories only 2 hold grain (80 each), 16 hold none; **Sites sit only on settlements (80) and hearths (211) — 0 on any territory, duchy or realm rung**, so `sett
+25:**O6-01 · levy-to-field feed · `provision_input`/`_fed` :367-413, `_seat_treasury`/`_defender_treasury` :350-364, `modules/settlements/provision.py:31-40`, `fixtures.py:960` + `REALM_SWEEP` `:2094` · Σ weight, treasury `Run
+26:| **ARBITRARY** | S1: 8v8 at 30v12/100v12/10v36 = `80 // 10` on two DIFFERENT treasuries (terr_T1, terr_T9); control off → 30v12, Won. S1b: grain on 2/18 territories + 3 duchies; defender treasury of 33/38 settlements holds n
+66:**O6-01 addendum (S7, `s7_twice.py`)** — same seat, same target, shipped realm: field 1 troops (8, 8) → `field.drawn`, and the debit takes **all 80 grain from both treasuries** (both keys popped at 0); field 2 next tick: tr
+80:| **WORKS mechanically; DEFICIENT hand-off** | S7: one field takes the whole 80-grain store of both treasuries; the debited rungs are territory/duchy treasuries, not the settlement larders people eat from (`loop/matter.py` subs
+91:| **ARBITRARY (a decision made on no input the war supplies)** | S4: 256 candidates, **pursuit the only non-zero term on every one (−0.244..−0.114)**, fit/aim/risk/duty 0, stance ≤0.161; top median 10 (stance-led `argue`/
+128:Layer-1 conformance: no STRUCTURAL or MECHANICAL finding in this slice. One CONVENTION-grade declared departure (O6-31, 04 §C.12 "no ambient selector", documented in `variant.py`). Every proposed fix is Layer 2. One placement
+132:2. **O6-01 (+S7) — authored grain sets a force's size, not the levy.** Under the shipped provisioning, troops = treasury grain ÷ 10. Only 2 of 18 territories and 3 duchies hold any grain, and nothing refills them. The defen
+140:10. **O6-18 / O6-15 — a battle reaches nothing anyone lives on.** The ration comes out of treasuries, not larders, so a war causes no hunger. Nobody can die on the shipped casualty arm, so no seat ever empties because of a b
+145:- **How many fight on each side (O6-01).** Set by which rung was authored grain, and never by the levy. MISSING: stores the economy actually fills (the settlement's own larder) as the provision source, or the documented revert
+157:| IN | supply | `Rung.stores` at seat rung / `governing_hold` ← `loop/matter.py` produce/subsist (settlements, hearths only), `_eff_requisition` (never attempted) | **MISSING refill**: nothing credits the rungs read (O6-01, 
+175:| OUT | ration debit | `provision` (next field) | **never reaches hunger** (O6-18) |
+182:| COMPANIONS | factions & governance (declare, `at_war`, seats, `opinion_of`); settlements & economy (stores, provision, larder); characters & personal combat (body, skill, duel felling chances); decision layer (`score_terms`)
+187:2. 8v8 isolated. It comes from authored grain ÷ ration on two separate treasuries; K1's shared-treasury cause is false. 33/38 defences sit at the crash floor, and one field empties both treasuries; the second march is refused
+192:Layer: all fixes are Layer 2. Jordan ratifies LF-2 (treasury source) and the rival-creed seed. The one Layer-1 note is CONVENTION (variant).
+=== o8
+35:| G-07 rows whose ONLY writers are never chosen | Office.exists, Office.remit_acts (establish), ConveningCondition.attached + Date.due_at (convene), Rung.exists (found; raze ex 0), Site.exists (build: att 2, ref 2), Record.subj
+48:| D-04 CENSUS demand input | driver.py:400 -> census.py:28-105 | `person.demanded` Events (this tick) -> `(Person, exists)` individuation | UNREACHED | census.py:38 reads only `PERSON_DEMANDED` Events; its one supplier is `disp
+70:R3 exercised 10 of 26 roles in one realm season (seed 0; hash 07563b79.. = R1): housing 40, larder_draw 18, drawn_under 36, subsist 1, produce 1, social_contest.obstacle 6873, social_contest.roll 91, social_contest.proceeding 5
+74:| C-01 roles exercised | module_contracts.yaml composition_roles: settlements.{housing, larder_draw, drawn_under, subsist, produce}; social_contest.{obstacle, roll, proceeding}; fieldwork.find; combat.fight; combat.duel_terms (
+76:| C-03 roles blocked by an unchosen verb | mass_battle.resolve_field, mass_battle.army_order, settlements.provision, settlements.fortification (march); settlements.exposure (move/migrate); settlements.fabric (work/restore); soc
+90:| F-03 occasion dials (the world clock's shocks) | age_step 0.0, illness_rate 0.0 (1 read each), regrow_seasons 0 (1), famine_loss 0 (0), season_spell_draw () (106), season_endurance 0 (53), territory_yield_scale () (16), body_
+94:| F-07 travel/notice/report dials | route_pricing 'off' (387), road_hazard 'off' (1), arrival_report 'off' (1), notice_arm 'off' (5), lattice_coupling 0 (2) | travel/news -> cost/claims | DEFICIENT | R1 | S: distance costs noth
+118:(G-06 also holds, thin: Person.travel_leg — comply ex 2 in AP4, move/migrate never; DocketItem.arrangement/petition — carry ex 2, open_case ex 1.)
+119:(G-06 correction from R2's 54 kinds: LIVE this season = scar, claim_ledger, pursuits, capability, body, body_ceiling, exists(no death this run: QUIET), stores, yield, condition, record exists/stages/forgery, Tenure since/until
+131:| **GOV** | — | LIVE: benches/seat bodies/Office.modifier -> audience & level (sigma.py:298-348, 1752, 1885; obstacle 6873) | LIVE: duty.taken 164, covenant.offered 18 witnessed | — | † UNREACHED: arrest/capture contest 
+137:| **SET** | EMPTY by dial: territory_yield_scale () (yield never reaches a realm treasury); UNREACHED: seat treasury pays a march | — | LIVE: stores.changed 67, yield.taken 37 witnessed | — | QUIET: hunger -> body (subsist
+139:| **CHO** | LIVE-thin: oblige 166, covenant 18, petition 8, pardon 2; † response verbs never (succeed/confer/establish/revoke/convene/dispatch/requisition att 0; K1 #1) | LIVE: argue 41, lie 5, tell 6 | LIVE: conceal 8, cove
+148:| GOV | choices to act on seats (succeed, confer, establish, revoke, convene, dispatch, requisition); deaths/vacancies; verdicts; war declarations | choices MISSING (no achievement term, K1 #1); vacancies MISSING (CLK dials, P
+154:| SET | MATTER clock; person labour/building/trade verbs | clock LIVE; person verbs MISSING (work/build/found/move/migrate never chosen) | stores, yield, wear, hunger, housing, fabric, provision, fortification | stores/yield -
+156:| CHO | interior, View, questions, odds, budget; score terms | interior/odds LIVE; 20 decision dials at control, most read 1.5k-83k times a season (F-01); no achievement term (K1 #1); hunger/vacancies/places not read | Scene[]
+179:2. **Every upward hand-off's supplier is a verb the chooser never picks (G-07, D-04, C-03, CHO row).** 28 verbs attempted 0 in four seasons; the matrix rows they write (offices, dates, rungs, sites, armies, verdict degrees) an
+183:6. **The world cannot change by itself (F-03, D-04).** age_step/illness_rate 0.0, regrow 0, spells (), endurance 0, wear/ending draws off; CENSUS individuates only on `dispatch` (never chosen). The cast is closed, seats never 
+193:| which act an NPC takes when its office/rank/faction should matter | decision/choose.py score (F-01) | regard (stored + judged + told) and a per-candidate draw at choice_temperature 0.05 (K1 #2) | an ACHIEVEMENT term valuing 
+196:| whether a settlement's hunger moves anyone | `world_q.hunger` (fixtures.py:528 "a report the loop never reads") | nothing — no reader in `decision/` | hunger as a question/term input for the residents and the seat holding 
+=== c_war
+26:| L10 | SUPPLY: each side feeds its army from its own stores; a bigger army eats more; hunger weakens or scatters it | L8 |
+70:- MUSTER/SUPPLY: each side bounded by `min(Σweight, treasury grain // ration)` from its own rung (LF-2/LF-3; g7 SU, O6-01).
+83:Disagreements inside N: `_fed`'s "ONE TREASURY FOR BOTH SIDES" vs per-side treasuries — settled per side by g7/O6 runs. `test_dispatch_sends`
+=== p2_C3
+15:C3-12 | module_contracts.yaml `modules: settlement_layer` wiring {build: design, godot: no-oracle}, sim_module: none, note "its code (systems/settlements/sim/) deleted at 29c" | modules/settlements/ = 9 .py files; 9 composition
+30:modules/settlements     | 9 (larder_draw,drawn_under,subsist,produce,exposure,housing,fabric,provision,fortification) | yes (MATTER each season + world_q + mass_battle adapter) | 5 test files (test_settlements_module.py et al.)
+=== p3a1
+41:| B12c.02 .. .22 (BUILD verbs: tend, restore, sabotage, transfer, requisition, exchange/migrate, found/build, work) | SALIENCY (dependency, not a cut) | R-05.b and the batch gate count a verb BUILT OUT only with a clean executi
+45:| all other B12c rows | HOLDS | checked the WHERE paths and the EXISTS-IN-TREE tokens by script (`git ls-files` + grep for `path::symbol`): every cited path resolves except the NEW test files; every `::symbol` resolves somewher
+81:| B37.10 | SALIENCY (ordering, already half-answered) | ships natural death ON (`part32.md` B37.10 step 4: fixture comment "SHIPPED DARK" -> "SHIPPED ON (A-15)"). K1 #3: occasion dials vacate seats with nothing to refill them; 
+105:| B37p.01-.05 | SALIENCY | ADVANCES "none of the nine"; REQUIREMENT none (carried CP-T10-04,-06,-07,-09 serving A-15, A-75 and "the world's no-player half: holdings follow kin; the wounded mend"). The no-player half is K1 #6 (
+=== p3a2
+12:| X1 | B43.04(d) vs B44.05 | (c) second owner / ordering | B43.04 step 2 (d) says: if the cause is "a ranking weight" the item STOPS ("C3-L10 ... and the shipped `duty_weight` already own it", v13_part3.md:70). B44.05 (v13_part
+13:| X2 | B37.10 (batch 9, outside my range, checked per brief) | ordering gap (K1#3) | B37.10 sets natural death live (`illness_rate`/`age_step`, A-15; v12_part32.md:254-270). B37's GATE list (x_plan 158-167) = B00,B01,B02,B05,B1
+14:| X3 | B98.07 vs B44.05 | ordering holds (K1#2) with two caveats | B98 as a batch is gated on B44w (v12_part44.md:82), so B98.07 (stance_scale) cannot open before B44.05's batch closes: K1's ordering HOLDS at batch level. Cavea
+17:| X6 | B23, B30, B31, B33 (response-side reach) | (d) saliency / ordering vs K1#1 | `aperture 4 0` (x_aperture_4_0.txt:290) FOUGHT FIELDS 0, unopposed 0; `march.declared`, `field.won/lost/drawn`, `rung.seized`, `place.surrender
+26:- B23 | (d)/ordering | see X5, X6. REQUIREMENT line (v12_part37.md:31) is R-05 contributor + "line read with its reason", so the batch can close without a march ever being chosen; B23.R1 asks `seize_place` following `field.won`
+39:- B33.04 (`requisition` terms/bands), B33.07 (`carry` at a hand): `requisition` is formed 11, attempted 0 (x_registers; K1#1 list) - same X6 reach issue.
+67:- Flip positions are the cheapest form already (one fixture/roster value + a probe, 0 code). Checked the SETTING dials against fixtures.py: B98.01 `confer_fit_weight` 0.0, .06 `connection_chance` 0.0, .09 `regard_unit` "raw", .
+70:- B98.07/.31/.14 ordering: see X3, X2 (B98.31 flips `hunger_loss`/`famine_loss`, which can vacate seats; ordered after B44w by the batch edge).
+79:- HOLDS (a)/(b): B47.01's eight rows verified against code: `epistemic.py:270` `holds_trail` exists; `effects_migration.py:64-71` the `home_of(w).get(a.actor)==dest` NO_CHANGE exists (H-140 closed in code); `loop/predicates.py:
+80:- B47.07 | HOLDS | READING only, "no code, not kept", rejects a standing instrument (consistent with CLAUDE.md §0.1 pt 5); K1#1 route fits. Its own measure duplicates B44.04's re-measure for `move`/`migrate` (same wrapper, sam
+100:### B44w-wr-motive (WR, 4 rows) — design 1 (B44.04), builds 2 (B44.07 ~+20 code +35 test; B44.05 ~+10 code +30 test, STOPS IF), close 1
+101:- HOLDS (a)/(b): `draw_tension` is at `boot/realm.py:1376` (move to `data/tensions.py` is real), `_SCENARIO_ROWS` (`data/goals.py:695`), `goals_data.plant` call (`boot/realm.py:1479`), 18 non-test `goal(` call sites (counted: 
+102:- B44.04 | (c) merge | The design is "WHERE: NEW the design file; no code; net lines 0" and the build is "edit an existing slot reader" (K1#1's cheapest form, already the plan's text). A separate design position (+ `opus` and 
+=== p3a3
+24:| iv-X (W-era assumption rows) | 24 | H-27 H-32 H-33 H-65 H-73 H-74 H-77 H-78 H-79 H-88 H-97 H-122 H-128 H-150 H-166 H-170 H-175 H-184 H-189 H-199 H-435 H-436 H-528 H-529: design-shape assumptions already built; H-528/H-529 are
+26:| iii (needs a position) | 4 | H-207 H-289 H-253 H-290: no motive refills a vacated seat (section 3, row F1) | extend B44.04's design + B47.07's table; no new batch |
+35:| F1 B44.04 / B47.07 (new reading, no position) | iii (vacancy motive) | H-207 `absent`, ruled by Jordan 2026-10-12: "a computed `revoke` is NOT driven ... What remains is a design-first motive, a VACANCY read as a `need`". H-2
+36:| F2 B43.04 step 2 (d) vs v13 §3.2 / B47.07 GATE | plan contradiction (R-04.a, R-04.c2) | v13_part3.md:62 (d): "the block is a ranking weight ... STOP: C3-L10 ... the item closes as READING". v13.md:586 and B47.07 GATE: "If ev
+38:| F4 R-05.a/.b/.c | conjunct not reachable by the named batches | aperture 4 0: `built out 25 of 70`; 45 unbuilt. REQUIREMENT / BUILT OUT lines in the plan name: B12c (restore, work, sabotage, exchange, requisition, found, buil
+39:| F5 R-06.a / R-08.a (B45.01) | conjunct moved, gate partly observes | B45's REQUIREMENT command is `corpus_run --seasons 2` ("RANKING EXCLUDES no longer names conceal, interview, sabotage, tend, train"). x_registers: corpus_ru
+52:Intersection of the 359 ids with ids named in p1_A1..A5: 48 rows. Tagged IMPROVE/EDIT at the line: H-49, H-150, H-155, H-160, H-170, H-251, H-270, H-308, H-337, H-477, H-568. Verified carriers: H-337 -> B98.16 (stance_polarity)
+58:| R-04.a (9 verbs via >= 1) | `open_case` B25 (already via 1 at aperture 4 0); `determine`,`convene` B32 (+B24a re-read); `establish`,`confer`,`revoke`,`requisition`,`dispatch` B43.04 only, conditional (F2) | B43.04 quotes `ape
+70:| R-08 tie-share | B98.07 `stance_scale` after B44.05 (K1 #2) | B98 gate reads settings, not the tie share | note |
+79:| ED-SE-0065 (2) | Half stale, half step-5: "a short pool is fed in cohort-pid order" is superseded: `modules/settlements/larder.py` docstring (THE WALK): "A short rung is SHARED in proportion to want ... never given to whoever
+95:- **M-p1 (measured; named in a Part 1 slice)** (18): H-49 H-160 H-234 H-264 H-266 H-271 H-282 H-303 H-304 H-307 H-308 H-317 H-322 H-333 H-338 H-340 H-348 H-349
+96:- **M-rest (measured; no carrier named, no premise)** (70): H-64 H-82 H-104 H-107 H-109 H-112 H-113 H-114 H-115 H-116 H-117 H-118 H-120 H-129 H-131 H-135 H-136 H-152 H-157 H-172 H-225 H-231 H-233 H-237 H-238 H-240 H-257 H-260 H
+=== p3b
+18:TRUE (read-after-write or plan-stated; item cites in parentheses): B11F1->B11F2 (5/12); B11F2->B38 (4/44); B12c->B22 (6/36, sym 11); B12c->B37 (4/19); B19->B20 (11/24; the plan itself reduces it to item B19.68->B20.23, v13.md V
+25:K1-1 B47.07 -> B44.04, "one design for every class-A verb" | PRESENT as a gate, PARTIAL as scope | Gate: `GATE: Batch B47-plan-repair` on B43 (v13_part3.md:20) and B44w (v13_part4.md:173); B47.07's GATE sentence says "If every 
+26:K1-2 B98.07 after B44.05 | PRESENT, structurally, for a different stated reason | `B98` carries `GATE: Batch B44w-wr-motive` (v12_part44.md:82), stated as "B44.07 ... the precondition of B98.28" and repeated at v12_part44_cont3
+27:K1-3 B37.10 gated on the motive build | ABSENT | B37's GATE lines name only closed batches and B12c (v12_part32.md:18-24); B37.10 ships natural death ON ("SHIPPED ON (A-15)", v12_part32.md:254-262; DEPENDS ON B37.04, .06, .09 o
+37:verb_table.yaml (2787 lines, one `verbs` list of 70 rows) | 17 batches; 58 concurrent pairs share it, 10 share a row (`determine`: B24a, B25, B27; `open_case`/`carry`/`speak`: B25, B27; `requisition`: B12c, B24a; `forge`: B24a,
+40:hole_register.yaml (9063 lines; `rows` list of 540, NOT sorted by id; new rows go at the tail) | 25 open batches; 191 concurrent pairs, only 3 share a key. Plan appends 104 new rows in total (sum of the declared new-row counts,
+=== ledger_claims
+16:| D-34 | ED-SE-0065(2) closed | F4; Opus audit | PARTIAL | four-season larder reading exists in x_aperture_4_0.txt (one seed) | PENDING |
+=== x_registers
+6:APERTURE 4 0 (full stdout in x_aperture_4_0.txt): realm seed0 4 seasons, 86 persons, 33 seated; control hash equal. Seat-gated remit verbs 'built out 25 of 70'; via counts: accept 4, covenant 144, issue 17, open_case 1, transfer
+=== x2
+31:- `season_terms.illness` (rosters.yaml:2430-2447, "read by CP-T10-05"): no reader (`git grep` for the key outside the loader's key
+=== x3
+26:| `standing_ration`, leaderless thinning, grievance march | none in fixtures/rosters/troops | — | army abroad eats the treasury; leaderless army thins; grievance opens a march | no key | **DEAD → SWITCH-ON-AFTER B22 / B22.2

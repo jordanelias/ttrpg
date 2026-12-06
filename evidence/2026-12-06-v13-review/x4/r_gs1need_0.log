@@ -1,0 +1,8 @@
+gs1need 0 wall 1743 hash a368298bc54e det None viol 0 deaths 0
+  s 0 {'events': 9697, 'short_obs': 0, 'cohort_w': 113, 'min_cbody': 1000, 'low_cbody': 0, 'grain': 1704, 'salt': 710, 'treas_grain': 0, 'site_mean': 998.5}
+  s 1 {'events': 12271, 'short_obs': 11, 'cohort_w': 125, 'min_cbody': 700, 'low_cbody': 10, 'grain': 2079, 'salt': 895, 'treas_grain': 0, 'site_mean': 997.0}
+  s 2 {'events': 15012, 'short_obs': 2, 'cohort_w': 134, 'min_cbody': 400, 'low_cbody': 12, 'grain': 2303, 'salt': 1021, 'treas_grain': 0, 'site_mean': 995.6}
+  s 3 {'events': 13664, 'short_obs': 4, 'cohort_w': 141, 'min_cbody': 100, 'low_cbody': 12, 'grain': 2396, 'salt': 1112, 'treas_grain': 0, 'site_mean': 994.1}
+  attempted {'accept': 5, 'argue': 706, 'carry': 4, 'challenge': 11, 'commit': 39, 'conceal': 17, 'conspire': 235, 'covenant': 119, 'create_record': 118, 'declare': 3, 'determine': 4, 'examine': 18, 'exchange': 69, 'forge': 34, 'give': 3, 'interview': 18, 'issue': 28, 'lie': 82, 'migrate': 22, 'move': 38, 'oblige': 495, 'pardon': 3, 'petition': 32, 'raze': 4, 'reconstruct': 95, 'release': 5, 'requisition': 1, 'research': 24, 'seize': 2, 'speak': 35, 'surveil': 13, 'survey': 38, 'tell': 67, 'tend': 198, 'train': 44, 'transfer': 101, 'utter': 67}
+  executed {'accept': 3, 'argue': 141, 'carry': 1, 'challenge': 11, 'commit': 21, 'conceal': 9, 'conspire': 235, 'covenant': 119, 'create_record': 118, 'examine': 6, 'forge': 13, 'give': 1, 'interview': 13, 'issue': 13, 'lie': 28, 'migrate': 1, 'move': 9, 'oblige': 379, 'petition': 32, 'reconstruct': 93, 'release': 5, 'research': 22, 'surveil': 4, 'survey': 17, 'tell': 21, 'tend': 1, 'train': 2, 'transfer': 6, 'utter': 67}
+  reads {'hunger_loss': 4, 'famine_loss': 60, 'body_mend': 4, 'regrow_seasons': 4}

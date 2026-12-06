@@ -1,0 +1,33 @@
+combat-verb acts: [('9896e3c49c1a84eb', 'challenge', 'p_npc_007', 'p_npc_010', None), ('1fd6e10eef304662', 'accept', 'p_npc_010', 'rec:9896e3c49c1a84eb', None), ('5bd0faa4c470f6dc', 'challenge', 'p_npc_086', 'p_npc_010', None), ('fd2c8e6840953076', 'challenge', 'p_npc_007', 'p_npc_086', None), ('942392f115c98282', 'challenge', 'p_npc_033', 'p_npc_006', None), ('50a6cb68106a133a', 'accept', 'p_npc_010', 'rec:9896e3c49c1a84eb', None), ('12e9470d41f4247b', 'challenge', 'p_npc_033', 'p_npc_006', None)]
+EV 951c121d scar.taken None causes ['9896e3c4'] emitted_at 0 changes [('p_npc_086', 'scar'), ('p_npc_010', 'scar'), ('p_npc_007', 'scar')]
+EV 881a2ece challenge.issued None causes ['9896e3c4'] emitted_at 0 changes [('rec:9896e3c49c1a84eb', 'exists')]
+EV 4ed7b62c scar.taken None causes ['5bd0faa4'] emitted_at 0 changes [('p_npc_086', 'scar'), ('p_npc_010', 'scar'), ('p_npc_007', 'scar')]
+EV 2545d899 scar.taken None causes ['fd2c8e68'] emitted_at 0 changes [('p_npc_086', 'scar'), ('p_npc_010', 'scar'), ('p_npc_007', 'scar')]
+EV 5c987602 scar.taken None causes ['942392f1'] emitted_at 0 changes [('p_npc_033', 'scar'), ('p_npc_006', 'scar'), ('p_npc_035', 'scar'), ('p_npc_072', 'scar')]
+EV aad6faf0 scar.taken None causes ['1fd6e10e'] emitted_at 0 changes [('p_npc_086', 'scar'), ('p_npc_010', 'scar'), ('p_npc_007', 'scar'), ('p_npc_074', 'scar')]
+EV b1100d56 accept.declared Declared causes ['1fd6e10e'] emitted_at 0 changes []
+EV a20f04a8 challenge.issued None causes ['5bd0faa4', '55a4421f'] emitted_at 0 changes [('rec:5bd0faa4c470f6dc', 'exists')]
+EV 0c96690f challenge.issued None causes ['fd2c8e68'] emitted_at 0 changes [('rec:fd2c8e6840953076', 'exists')]
+EV e64a21a9 challenge.issued None causes ['942392f1'] emitted_at 0 changes [('rec:942392f115c98282', 'exists')]
+EV a1eeff03 body.changed Wounded causes ['1fd6e10e'] emitted_at 0 changes [('p_npc_010', 'body')]
+EV de0b00f7 duel.yielded Wounded causes ['1fd6e10e'] emitted_at 0 changes [('p_npc_010', 'body')]
+EV 245b672d capability.raised Wounded causes ['1fd6e10e'] emitted_at 0 changes [('p_npc_010', 'body'), ('p_npc_007', 'body')]
+EV 781394c2 scar.taken None causes ['12e9470d'] emitted_at 1 changes [('p_npc_033', 'scar'), ('p_npc_006', 'scar'), ('p_npc_035', 'scar'), ('p_npc_072', 'scar')]
+EV 0e980aad scar.taken None causes ['50a6cb68'] emitted_at 1 changes [('p_npc_086', 'scar'), ('p_npc_010', 'scar'), ('p_npc_007', 'scar'), ('p_npc_074', 'scar')]
+EV 817ad154 accept.declared Declared causes ['50a6cb68'] emitted_at 1 changes []
+EV 4c8959f0 challenge.issued None causes ['12e9470d'] emitted_at 1 changes [('rec:12e9470d41f4247b', 'exists')]
+EV 0279bd54 body.changed Wounded causes ['50a6cb68'] emitted_at 1 changes [('p_npc_010', 'body')]
+EV 6b07f9a8 duel.yielded Wounded causes ['50a6cb68'] emitted_at 1 changes [('p_npc_010', 'body')]
+EV fdc8755e capability.raised Wounded causes ['50a6cb68'] emitted_at 1 changes [('p_npc_010', 'body'), ('p_npc_007', 'body')]
+parties {'p_npc_086', 'rec:9896e3c49c1a84eb', 'p_npc_033', 'p_npc_007', 'p_npc_006', 'p_npc_010'}
+p_npc_086 body 1000 -> 1000 | stance 0 -> 0 | scar {} -> {'altonian_civics': 1, 'community': 8, 'doctrine': 1, 'einhir_restoration': 1, 'family': 7, 'happiness': 11, 'honour': 5, 'individuality': 16, 'justice': 16, 'liberty': 19, 'love': 18, 'reputation': 4, 'scholastics': 9, 'solmund_orthodoxy': 1, 'stability': 10, 'stewardship': 7, 'virtue': 1, 'wealth': 11} | ledger 78 -> 326
+p_npc_033 body 1000 -> 1000 | stance 2 -> 2 | scar {} -> {'community': 8, 'doctrine': 2, 'family': 6, 'happiness': 10, 'honour': 6, 'individuality': 19, 'justice': 21, 'liberty': 21, 'love': 21, 'reputation': 4, 'scholastics': 8, 'stability': 10, 'stewardship': 8, 'virtue': 2, 'wealth': 12} | ledger 85 -> 470
+p_npc_007 body 1000 -> 1000 | stance 0 -> 0 | scar {} -> {'altonian_civics': 1, 'community': 8, 'doctrine': 1, 'einhir_restoration': 1, 'family': 7, 'happiness': 11, 'honour': 5, 'individuality': 16, 'justice': 16, 'liberty': 19, 'love': 18, 'reputation': 4, 'scholastics': 9, 'solmund_orthodoxy': 1, 'stability': 10, 'stewardship': 7, 'virtue': 1, 'wealth': 11} | ledger 72 -> 319
+p_npc_006 body 1000 -> 1000 | stance 3 -> 3 | scar {} -> {'community': 8, 'doctrine': 2, 'family': 6, 'happiness': 9, 'honour': 6, 'individuality': 18, 'justice': 20, 'liberty': 20, 'love': 20, 'reputation': 4, 'scholastics': 8, 'stability': 10, 'stewardship': 8, 'virtue': 2, 'wealth': 11} | ledger 78 -> 412
+p_npc_010 body 1000 -> 209 | stance 0 -> 0 | scar {} -> {'altonian_civics': 1, 'community': 8, 'doctrine': 1, 'einhir_restoration': 1, 'family': 7, 'happiness': 11, 'honour': 5, 'individuality': 16, 'justice': 16, 'liberty': 19, 'love': 18, 'reputation': 4, 'scholastics': 9, 'solmund_orthodoxy': 1, 'stability': 10, 'stewardship': 7, 'virtue': 1, 'wealth': 11} | ledger 67 -> 323
+persons holding a claim of the duel events (best-effort field names): 0
+parties' acts across two seasons: [('covenant', 12), ('oblige', 6), ('challenge', 5), ('argue', 5), ('create_record', 4), ('forge', 3), ('reconstruct', 3), ('interview', 3)]
+new stance rows pointing at duel parties: {}
+deed/regard fields: ['attributes', 'body', 'body_ceiling', 'born', 'capability', 'conviction', 'heritage', 'id', 'is_cohort', 'ledger', 'manner_offset', 'name', 'pursuits', 'scar', 'stance', 'tenures', 'thread_sensitivity', 'traits', 'travel_leg', 'weight']
+claims about duel parties' fight events held by non-parties: {'challenge.issued': 4, 'body.changed': 8} holders: 4
+deaths in run: 0

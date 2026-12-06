@@ -1,0 +1,36 @@
+v12_part28.md:59:| B12c.01 | one grain for Prosperity: `starting_pros` deleted | CR-40 (intake `:312`) | BUILD | EQUAL | Batch B12b @19ba197c9 |
+v12_part28.md:60:| B12c.02 | hands make the yield: `labour`, `site_crew`, `labour_mode` off | CP-T08-01 (intake `:313`) as AM-E-12 repairs it | BUILD | EQUAL; BARRIER (reads a probe) | Batch B12b @19ba197c9 |
+v12_part28.md:61:| B12c.03 | stores spoil, all rates 0 | CP-T08-03 (intake `:314`) | BUILD | EQUAL; BARRIER (reads a probe) | B12c.02 |
+v12_part28.md:62:| B12c.04 | the family's draw: `_fall` takes `res` (the ladder's one reader is `effects_shared._scaled`), the shapes note, three obstacle members, four classes | `14_VERBS_MATERIAL_A` §2 rows 2 (`watch_step`), 3–7 | BUILD | EQUAL | Batch B12b @19ba197c9 (B07's `graded_tasks`, `task_fraction`; B05's `obstacle_terms`) |
+v12_part28.md:63:| B12c.05 | a wear of zero emits nothing | `14_VERBS_MATERIAL_A` §7 step 2 (`07_SE_kernel_repairs` §3) | POINTER | — | — |
+v12_part28.md:64:| B12c.06 | `tend` is offered to a believer and drawn | `14_VERBS_MATERIAL_A` §6 | BUILD | MOVER(behaviour) | B12c.04 |
+v12_part28.md:65:| B12c.07 | `restore` is offered at a fabric known worn, and drawn | `14_VERBS_MATERIAL_A` §3 | BUILD | MOVER(behaviour) | B12c.06 |
+v12_part28.md:66:| B12c.08 | `sabotage` at the works of a man resented, contested | `14_VERBS_MATERIAL_A` §5 | BUILD | MOVER(behaviour) | B12c.07; Batch B11 (`holders_named`) |
+v12_part28.md:67:| B12c.09 | whether a sabotage is seen is the notice draw's | `IS-B3-SE-05` | BUILD | EQUAL (MOVER if `notice_arm` is on at the batch's open) | B12c.08; Batch B11 (`notice`) |
+v12_part28.md:68:| B12c.10 | finding what is hidden: the place half's build | `IS-B3-SE-06` (A-109; H-325, H-326 (r)) | BUILD (HELD if B11.01's design is unmerged) | EQUAL (MOVER if `notice_arm` is on at the batch's open: step 5's `effort` term) | B12c.09; B11.01 |
+v12_part28.md:69:| B12c.11 | the `distinct` column and its loader check | `14_VERBS_MATERIAL_B` §5 step 1 (§2 "Formation") | BUILD | EQUAL | B12c.04 |
+v12_part28.md:70:| B12c.12 | `transfer` toward a place in need, drawn | `14_VERBS_MATERIAL_B` §2 | BUILD | MOVER(behaviour) | B12c.11 |
+v12_part28.md:71:| B12c.13 | `requisition` on a larder the seat may take from, drawn | `14_VERBS_MATERIAL_B` §4 | BUILD | MOVER(behaviour) | B12c.12 |
+v12_part28.md:72:| B12c.14 | `exchange` names another place; `migrate` a settlement | `14_VERBS_MATERIAL_B` §3 with CR-49 (intake `:322`) and `U5d_SE_owed_edits` §2 | BUILD | MOVER(behaviour) | B12c.13 |
+v12_part28.md:73:| B12c.15 | the kinds a trade is formed on | `U5d_SE_owed_edits` §7 | BUILD | MOVER(behaviour) | B12c.14 |
+v12_part28.md:74:| B12c.16 | a price read off the place | CP-T08-05 (intake `:316`) items 1–3, as AM-E-16 repairs it | BUILD | MOVER(behaviour) | B12c.15 |
+v12_part28.md:75:| B12c.17 | consent to trade: the `offer` Record | CP-T08-05 item 4 | HELD (a computed producer of `offer`, H-165) | — | B12c.16 |
+v12_part28.md:76:| B12c.18 | the upkeep payment gets a question | CP-T08-08 (intake `:318`) as AM-E-19 repairs it | BUILD | EQUAL (`upkeep_lead: none`) | B12c.12 |
+v12_part28.md:77:| B12c.19 | `found` and `build` form only on their own works | `14_VERBS_MATERIAL_C` §3 (a)(i), (b), the class (its §4 step 2) | BUILD | MOVER(behaviour) | B12c.04 |
+v12_part28.md:78:| B12c.20 | a master of an unmade works is asked about it | `14_VERBS_MATERIAL_C` §3 (a)(ii) (§4 step 3) | BUILD | MOVER(behaviour) | B12c.19 |
+v12_part28.md:79:| B12c.21 | the founding and the building are drawn | `14_VERBS_MATERIAL_C` §3 (c), (d), (e) (§4 step 4) | BUILD | MOVER(behaviour) | B12c.20 |
+v12_part28.md:80:| B12c.22 | `work` raises a works and a worn fabric, drawn | `14_VERBS_MATERIAL_A` §4 (MAT_C §4 step 5) | BUILD | MOVER(behaviour) | B12c.21 |
+v12_part28.md:81:| B12c.23 | a founding and a building by a computed actor | G-05 (intake `:175`) | READING | — | B12c.22 |
+v12_part28.md:82:| B12c.24 | `found` and `build` leave "only refused" | `17_CENSUS_C1A_02` W2 (its `_works_named`, `_made_by` row) | READING | — | B12c.22 |
+v12_part28.md:83:| B12c.25 | `craft`: goods made from goods, withheld | CP-T08-04 (intake `:319`) as AM-E-15 resequences it | BUILD | EQUAL (withheld) | B12c.21 |
+v12_part28.md:84:| B12c.26 | a skill's rate on an untested magnitude | `07_SE_capability_rate_B` §4 (a), (c) | BUILD | EQUAL | B12c.02, B12c.22 |
+v12_part28.md:85:| B12c.27 | the NPC and chooser surface | `07_SE_capability_and_chooser_surface` §5–§6 | POINTER | — | B12c.26 |
+v12_part28.md:86:| B12c.28 | the valley: three towns, one granary, one seat | `07_SE_valley_scenario` | BUILD | EQUAL | B12c.27 |
+v12_part28.md:87:| B12c.29 | the valley is a row of the scenario registry | `IS-B3-SE-01` | BUILD | EQUAL | B12c.28; Batch B11 (`scenarios.py`) |
+v12_part28.md:88:| B12c.30 | a seat's larder reach is a data key: `larder_reach: report \| residence` | A-116 (J-02); the intake `:326` (AM-E-21) | BUILD | EQUAL | B12c.13 |
+v12_part28.md:89:| B12c.31 | the settlement layer moved by play | `IS-B3-SE-03`'s closing arm (B12a.01) | READING | — | B12c.28 |
+v12_part28.md:90:| B12c.32 | a requisition is aimed at the stock the seat-holder was told of | A-116 (option A) | BUILD | EQUAL (at `larder_stock_read: world`) | B12c.30 |
+v12_part28.md:91:| B12c.33 | a seat set to `residence` reaches the larders under the place it holds | A-116 (option B, selectable) | BUILD | EQUAL | B12c.32 |
+v12_part28.md:92:| B12c.34 | the report goes up every season and the lord aims at it: `requisition` in computed play | A-116; the intake `:326`; H-163 limit 3(a) | BUILD | MOVER(behaviour) | B12c.33; B12b.19 |
+v12_part28.md:93:| B12c.35 | the report as the seat-holder's own word | A-116 (option A's lie and hidden grain); E-14 | DESIGN-FIRST | EQUAL | B12c.34; Batch B34 |
+v12_part28.md:94:| B12c.99 | re-pin and close readings | `_part4` E-1 | BUILD | MOVER (the re-pin) | B12c.01 to B12c.35 |

@@ -1,0 +1,1032 @@
+[
+ {
+  "id": "K1.1",
+  "kind": 1,
+  "group": 2,
+  "name": "role social_contest.roll",
+  "loc": "references/module_contracts.yaml:53",
+  "into": "target modules/social_contest/roll.py:199; entry=verb_call verb=tell",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "NOTICE_ROLL": {
+     "core": 5
+    }
+   },
+   "yaml_rows": 27,
+   "json_module_entry_rows": 27,
+   "target_fn_refs": {
+    "harness": 6,
+    "test": 54,
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/epistemic.py:834, engine/season/harness/pairs.py:195, engine/season/harness/scene.py:223, engine/season/harness/scene.py:90; needed_by files: engine/season/seam/wrappers/sigma.py"
+ },
+ {
+  "id": "K1.2",
+  "kind": 1,
+  "group": 2,
+  "name": "role social_contest.proceeding",
+  "loc": "references/module_contracts.yaml:58",
+  "into": "target modules/social_contest/proceeding.py:1271; entry=verb_call verb=determine",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "PROCEEDING_ROLE": {
+     "harness": 4,
+     "core": 8,
+     "test": 9
+    }
+   },
+   "yaml_rows": 1,
+   "json_module_entry_rows": 1,
+   "target_fn_refs": {
+    "test": 40
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/harness/scenarios.py:573, engine/season/seam/wrappers/sigma.py:1117; needed_by files: engine/season/seam/wrappers/sigma.py"
+ },
+ {
+  "id": "K1.3",
+  "kind": 1,
+  "group": 2,
+  "name": "role social_contest.bench_read",
+  "loc": "references/module_contracts.yaml:63",
+  "into": "target modules/social_contest/proceeding.py:819; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "BENCH_READ_ROLE": {
+     "core": 3
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/seam/wrappers/sigma.py:1192; needed_by files: engine/season/seam/wrappers/sigma.py"
+ },
+ {
+  "id": "K1.4",
+  "kind": 1,
+  "group": 2,
+  "name": "role social_contest.p_carried",
+  "loc": "references/module_contracts.yaml:67",
+  "into": "target modules/social_contest/proceeding.py:1172; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "P_CARRIED_ROLE": {
+     "core": 3,
+     "test": 2
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "test": 7,
+    "core": 4
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/seam/wrappers/sigma.py:1193; needed_by files: engine/season/seam/wrappers/sigma.py"
+ },
+ {
+  "id": "K1.5",
+  "kind": 1,
+  "group": 2,
+  "name": "role social_contest.obstacle",
+  "loc": "references/module_contracts.yaml:71",
+  "into": "target modules/social_contest/roll.py:83; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "OBSTACLE_ROLE": {
+     "core": 4
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 41,
+    "test": 83
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/seam/wrappers/sigma.py:1191; needed_by files: engine/season/seam/wrappers/sigma.py"
+ },
+ {
+  "id": "K1.6",
+  "kind": 1,
+  "group": 2,
+  "name": "role social_contest.proof_levels",
+  "loc": "references/module_contracts.yaml:75",
+  "into": "target modules/social_contest/roll.py:170; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "PROOF_LEVELS_ROLE": {
+     "core": 3,
+     "test": 2
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "test": 6,
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/seam/wrappers/sigma.py:883; needed_by files: engine/season/seam/wrappers/sigma.py, modules/social_contest/evidence.py"
+ },
+ {
+  "id": "K1.7",
+  "kind": 1,
+  "group": 4,
+  "name": "role combat.resolve",
+  "loc": "references/module_contracts.yaml:80",
+  "into": "target modules/combat/core.py:108; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "MARK_ROLE": {
+     "core": 5
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 28,
+    "harness": 7,
+    "test": 282,
+    "tools": 19
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/loop/effects_combat.py:504; needed_by files: engine/season/loop/effects_combat.py, engine/season/loop/resolve.py"
+ },
+ {
+  "id": "K1.8",
+  "kind": 1,
+  "group": 4,
+  "name": "role combat.fight",
+  "loc": "references/module_contracts.yaml:85",
+  "into": "target modules/combat/fight.py:313; entry=verb_call verb=fight",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "DECIDE_ROLE": {
+     "core": 4,
+     "test": 5
+    }
+   },
+   "yaml_rows": 1,
+   "json_module_entry_rows": 1,
+   "target_fn_refs": {
+    "test": 98,
+    "core": 15,
+    "tools": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/harness/scene.py:88, engine/season/queries/inputs.py:968; needed_by files: engine/season/seam/wrappers/combat.py"
+ },
+ {
+  "id": "K1.9",
+  "kind": 1,
+  "group": 4,
+  "name": "role combat.round",
+  "loc": "references/module_contracts.yaml:91",
+  "into": "target modules/combat/fight.py:266; entry=(none)",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": [],
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "test": 15,
+    "core": 1,
+    "tools": 1
+   }
+  },
+  "writers": null,
+  "flags": [
+   "zero-reader(role string; `fight_round` has core refs=1)"
+  ],
+  "note": "role-literal sites: ; needed_by files: engine/season/tests/test_combat_module.py, modules/combat/fight.py"
+ },
+ {
+  "id": "K1.10",
+  "kind": 1,
+  "group": 4,
+  "name": "role combat.duel_terms",
+  "loc": "references/module_contracts.yaml:95",
+  "into": "target modules/combat/wrapper.py:596; entry=(none); kind=value",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "closed": null
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "test": 4,
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/harness/pairs.py:477, engine/season/seam/wrappers/combat.py:265; needed_by files: engine/season/harness/pairs.py, engine/season/seam/wrappers/combat.py"
+ },
+ {
+  "id": "K1.11",
+  "kind": 1,
+  "group": 5,
+  "name": "role mass_battle.resolve_field",
+  "loc": "references/module_contracts.yaml:100",
+  "into": "target modules/mass_battle/massbattle.py:570; entry=verb_call verb=march",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "_FIELD_ROLE": {
+     "core": 2
+    }
+   },
+   "yaml_rows": 2,
+   "json_module_entry_rows": 1,
+   "target_fn_refs": {
+    "test": 30,
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/seam/wrappers/mass_battle.py:96; needed_by files: engine/season/seam/wrappers/mass_battle.py"
+ },
+ {
+  "id": "K1.12",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.larder_draw",
+  "loc": "references/module_contracts.yaml:106",
+  "into": "target modules/settlements/larder.py:45; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "LARDER_DRAW": {
+     "core": 5
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 2
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1832; needed_by files: engine/season/queries/world_q.py"
+ },
+ {
+  "id": "K1.13",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.drawn_under",
+  "loc": "references/module_contracts.yaml:110",
+  "into": "target modules/settlements/larder.py:110; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "DRAWN_UNDER": {
+     "core": 4
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1833; needed_by files: engine/season/queries/world_q.py"
+ },
+ {
+  "id": "K1.14",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.subsist",
+  "loc": "references/module_contracts.yaml:114",
+  "into": "target modules/settlements/subsist.py:50; entry=step_call",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "SUBSIST": {
+     "core": 3,
+     "test": 1
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/loop/matter.py:46; needed_by files: engine/season/loop/matter.py"
+ },
+ {
+  "id": "K1.15",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.produce",
+  "loc": "references/module_contracts.yaml:118",
+  "into": "target modules/settlements/produce.py:34; entry=step_call",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "PRODUCE": {
+     "core": 3
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/loop/matter.py:47; needed_by files: engine/season/loop/matter.py"
+ },
+ {
+  "id": "K1.16",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.exposure",
+  "loc": "references/module_contracts.yaml:123",
+  "into": "target modules/settlements/exposure.py:26; entry=step_call",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "EXPOSURE": {
+     "core": 3,
+     "test": 1
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "test": 2,
+    "core": 6
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/loop/matter.py:50; needed_by files: engine/season/loop/matter.py"
+ },
+ {
+  "id": "K1.17",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.housing",
+  "loc": "references/module_contracts.yaml:128",
+  "into": "target modules/settlements/housing.py:27; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "HOUSING": {
+     "core": 4
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1836; needed_by files: engine/season/queries/world_q.py"
+ },
+ {
+  "id": "K1.18",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.fabric",
+  "loc": "references/module_contracts.yaml:132",
+  "into": "target modules/settlements/fabric.py:29; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "FABRIC": {
+     "core": 4
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 5
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1837; needed_by files: engine/season/queries/world_q.py"
+ },
+ {
+  "id": "K1.19",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.provision",
+  "loc": "references/module_contracts.yaml:136",
+  "into": "target modules/settlements/provision.py:31; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "PROVISION": {
+     "core": 3,
+     "test": 1
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1842; needed_by files: engine/season/seam/wrappers/mass_battle.py"
+ },
+ {
+  "id": "K1.20",
+  "kind": 1,
+  "group": 5,
+  "name": "role mass_battle.army",
+  "loc": "references/module_contracts.yaml:140",
+  "into": "target modules/mass_battle/armyrecord.py:351; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "ARMY": {
+     "core": 5
+    }
+   },
+   "yaml_rows": 1,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 11,
+    "harness": 3,
+    "test": 44
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1854; needed_by files: engine/season/loop/effects_army.py"
+ },
+ {
+  "id": "K1.21",
+  "kind": 1,
+  "group": 5,
+  "name": "role mass_battle.army_order",
+  "loc": "references/module_contracts.yaml:144",
+  "into": "target modules/mass_battle/armyrecord.py:461; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "ARMY_ORDER": {
+     "core": 3
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 6,
+    "test": 2,
+    "tools": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1856; needed_by files: engine/season/seam/wrappers/mass_battle.py"
+ },
+ {
+  "id": "K1.22",
+  "kind": 1,
+  "group": 5,
+  "name": "role mass_battle.army_options",
+  "loc": "references/module_contracts.yaml:148",
+  "into": "target modules/mass_battle/armyrecord.py:411; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "ARMY_OPTIONS": {
+     "harness": 1,
+     "core": 2
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 12,
+    "harness": 4,
+    "test": 57
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1858; needed_by files: engine/season/harness/military_menu.py"
+ },
+ {
+  "id": "K1.23",
+  "kind": 1,
+  "group": 5,
+  "name": "role mass_battle.army_preset",
+  "loc": "references/module_contracts.yaml:152",
+  "into": "target modules/mass_battle/troop_types/presets.py:53; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "ARMY_PRESET": {
+     "harness": 1,
+     "core": 2
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 39,
+    "test": 20
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1860; needed_by files: engine/season/harness/army_presets.py"
+ },
+ {
+  "id": "K1.24",
+  "kind": 1,
+  "group": 5,
+  "name": "role mass_battle.terrain_type_at",
+  "loc": "references/module_contracts.yaml:156",
+  "into": "target modules/mass_battle/terrain.py:109; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "TERRAIN_TYPE_AT": {
+     "core": 5
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {
+    "core": 1
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/data/geography.py:83; needed_by files: engine/season/queries/world_q.py"
+ },
+ {
+  "id": "K1.25",
+  "kind": 1,
+  "group": 6,
+  "name": "role settlements.fortification",
+  "loc": "references/module_contracts.yaml:160",
+  "into": "target modules/settlements/fortification.py:23; entry=query",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": {
+    "FORTIFICATION": {
+     "core": 3
+    }
+   },
+   "yaml_rows": 0,
+   "json_module_entry_rows": 0,
+   "target_fn_refs": {}
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: engine/season/queries/world_q.py:1838; needed_by files: engine/season/queries/world_q.py"
+ },
+ {
+  "id": "K1.26",
+  "kind": 1,
+  "group": 3,
+  "name": "role fieldwork.find",
+  "loc": "references/module_contracts.yaml:165",
+  "into": "target modules/fieldwork/find.py:28; entry=step_call",
+  "out": "callable result per needed_by (see module_contracts.yaml row)",
+  "readers": {
+   "role-literal-const": [],
+   "yaml_rows": 2,
+   "json_module_entry_rows": 2,
+   "target_fn_refs": {
+    "harness": 1,
+    "core": 6,
+    "test": 6,
+    "tools": 3
+   }
+  },
+  "writers": null,
+  "flags": [],
+  "note": "role-literal sites: ; needed_by files: engine/season/seam/contest.py, engine/season/seam/wrappers/fieldwork.py"
+ },
+ {
+  "id": "K1.27",
+  "kind": 1,
+  "group": 1,
+  "name": "module faction_state [deterministic_accounting]",
+  "loc": "references/module_contracts.yaml:172",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.28",
+  "kind": 1,
+  "group": 1,
+  "name": "module npc_behavior [deterministic_accounting]",
+  "loc": "references/module_contracts.yaml:184",
+  "into": "IN: (none declared); state rows=4",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {'state': 4, 'loops': 1, 'gates': 2}"
+ },
+ {
+  "id": "K1.29",
+  "kind": 1,
+  "group": 2,
+  "name": "module npc_memory [state_reader]",
+  "loc": "references/module_contracts.yaml:230",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.30",
+  "kind": 1,
+  "group": 8,
+  "name": "module piety_track [deterministic_accounting]",
+  "loc": "references/module_contracts.yaml:252",
+  "into": "IN: (none declared); state rows=1",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "systems/characters/sim/conviction.py"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=unwired; wiring.godot=python-oracle; sub-lists {'state': 1, 'gates': 2}"
+ },
+ {
+  "id": "K1.31",
+  "kind": 1,
+  "group": 8,
+  "name": "module territorial_piety [deterministic_accounting]",
+  "loc": "references/module_contracts.yaml:288",
+  "into": "IN: (none declared); state rows=2",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {'state': 2, 'gates': 2}"
+ },
+ {
+  "id": "K1.32",
+  "kind": 1,
+  "group": 8,
+  "name": "module threadwork [dice_pool]",
+  "loc": "references/module_contracts.yaml:324",
+  "into": "IN: (none declared); state rows=2",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "systems/threadwork/sim/operations.py"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=unwired; wiring.godot=python-oracle; sub-lists {'state': 2, 'transitions': 3}"
+ },
+ {
+  "id": "K1.33",
+  "kind": 1,
+  "group": 3,
+  "name": "module fieldwork [dice_pool]",
+  "loc": "references/module_contracts.yaml:353",
+  "into": "IN: fieldwork_input; state rows=0",
+  "out": "OUT: Findings",
+  "readers": {
+   "composition_rows_prefixed": [
+    "fieldwork.find"
+   ],
+   "sim_module": "modules/fieldwork/"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=gated; wiring.godot=python-oracle; sub-lists {'transitions': 1, 'entries': 1, 'unplugged': 3}"
+ },
+ {
+  "id": "K1.34",
+  "kind": 1,
+  "group": 7,
+  "name": "module scene_slate [manifest]",
+  "loc": "references/module_contracts.yaml:409",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=deferred; wiring.godot=no-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.35",
+  "kind": 1,
+  "group": 7,
+  "name": "module game_director [manifest]",
+  "loc": "references/module_contracts.yaml:432",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=deferred; wiring.godot=no-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.36",
+  "kind": 1,
+  "group": 7,
+  "name": "module scene_timer [state_reader]",
+  "loc": "references/module_contracts.yaml:453",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=deferred; wiring.godot=no-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.37",
+  "kind": 1,
+  "group": 9,
+  "name": "module audit [state_reader]",
+  "loc": "references/module_contracts.yaml:474",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=deferred; wiring.godot=no-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.38",
+  "kind": 1,
+  "group": 2,
+  "name": "module social_contest [d_sigma]",
+  "loc": "references/module_contracts.yaml:495",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [
+    "social_contest.roll",
+    "social_contest.proceeding",
+    "social_contest.bench_read",
+    "social_contest.p_carried",
+    "social_contest.obstacle",
+    "social_contest.proof_levels"
+   ],
+   "sim_module": "modules/social_contest/"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=live; wiring.godot=python-oracle; sub-lists {'transitions': 1, 'loops': 1}"
+ },
+ {
+  "id": "K1.39",
+  "kind": 1,
+  "group": 5,
+  "name": "module mass_battle [d_sigma]",
+  "loc": "references/module_contracts.yaml:518",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [
+    "mass_battle.resolve_field",
+    "mass_battle.army",
+    "mass_battle.army_order",
+    "mass_battle.army_options",
+    "mass_battle.army_preset",
+    "mass_battle.terrain_type_at"
+   ],
+   "sim_module": "modules/mass_battle/"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=gated; wiring.godot=python-oracle; sub-lists {'transitions': 3}"
+ },
+ {
+  "id": "K1.40",
+  "kind": 1,
+  "group": 7,
+  "name": "module peninsular_strain [deterministic_accounting]",
+  "loc": "references/module_contracts.yaml:545",
+  "into": "IN: (none declared); state rows=3",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "systems/overview/sim/"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=deferred; wiring.godot=no-oracle; sub-lists {'state': 3, 'gates': 4}"
+ },
+ {
+  "id": "K1.41",
+  "kind": 1,
+  "group": 6,
+  "name": "module settlement_layer [deterministic_accounting]",
+  "loc": "references/module_contracts.yaml:598",
+  "into": "IN: (none declared); state rows=4",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {'state': 4, 'loops': 1, 'gates': 3, 'derivations': 7}"
+ },
+ {
+  "id": "K1.42",
+  "kind": 1,
+  "group": 1,
+  "name": "module ci_political [deterministic_accounting]",
+  "loc": "references/module_contracts.yaml:672",
+  "into": "IN: (none declared); state rows=3",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {'state': 3}"
+ },
+ {
+  "id": "K1.43",
+  "kind": 1,
+  "group": 7,
+  "name": "module victory [state_reader]",
+  "loc": "references/module_contracts.yaml:697",
+  "into": "IN: (none declared); state rows=1",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {'state': 1, 'gates': 4}"
+ },
+ {
+  "id": "K1.44",
+  "kind": 1,
+  "group": 7,
+  "name": "module engine_clock [clock_advance]",
+  "loc": "references/module_contracts.yaml:743",
+  "into": "IN: (none declared); state rows=1",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "engine/season/loop/driver.py"
+  },
+  "writers": null,
+  "flags": [
+   "wiring.build=live but no composition row prefixed engine_clock."
+  ],
+  "note": "wiring.build=live; wiring.godot=python-oracle; sub-lists {'state': 1}"
+ },
+ {
+  "id": "K1.45",
+  "kind": 1,
+  "group": 1,
+  "name": "module faction_politics [deterministic_accounting]",
+  "loc": "references/module_contracts.yaml:768",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=unwired; wiring.godot=python-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.46",
+  "kind": 1,
+  "group": 7,
+  "name": "module miraculous_event [state_reader]",
+  "loc": "references/module_contracts.yaml:780",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.47",
+  "kind": 1,
+  "group": 7,
+  "name": "module scenario_authoring [manifest]",
+  "loc": "references/module_contracts.yaml:801",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=no-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.48",
+  "kind": 1,
+  "group": 7,
+  "name": "module clock_registry [manifest]",
+  "loc": "references/module_contracts.yaml:822",
+  "into": "IN: (none declared); state rows=0",
+  "out": "OUT: (none declared)",
+  "readers": {
+   "composition_rows_prefixed": [],
+   "sim_module": "none"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=design; wiring.godot=python-oracle; sub-lists {}"
+ },
+ {
+  "id": "K1.49",
+  "kind": 1,
+  "group": 4,
+  "name": "module combat [d_sigma]",
+  "loc": "references/module_contracts.yaml:842",
+  "into": "IN: ['scene.combat_strike']; ['scene.combat_hit']; None; None; None; None; None; None; None; None; None; state rows=6",
+  "out": "OUT: ['scene.combat_hit']; ['scene.combat_felled']; None; None; None; None; None; None; None; None; None",
+  "readers": {
+   "composition_rows_prefixed": [
+    "combat.resolve",
+    "combat.fight",
+    "combat.round",
+    "combat.duel_terms"
+   ],
+   "sim_module": "modules/combat/"
+  },
+  "writers": null,
+  "flags": [],
+  "note": "wiring.build=gated; wiring.godot=typed-exported; sub-lists {'state': 6, 'transitions': 1, 'loops': 1, 'derivations': 1, 'modules': 11}; sub-entry statuses ['PENDING', 'PENDING', 'RETIRED', 'PENDING', 'PENDING', 'PENDING', 'PARTIAL', 'PENDING', 'PENDING', 'PENDING', 'FOLDED']"
+ }
+]

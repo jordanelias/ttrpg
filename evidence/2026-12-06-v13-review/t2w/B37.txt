@@ -1,0 +1,137 @@
+### B37.01 — the spell's fixtures, at the control, with their register rows · `HAP_A` edit 5 · BUILD · HASH EQUAL
+  INS: - INSTRUCTION: 1. `engine/season/data/fixtures.py`, beside `age_step` / `illness_rate` / `age_at_build` (the IN-34 block), the new fixtures at their control, copied from the table ("Durations are in seasons; the years beside them are a gloss at the declared year"): `age_onset=180` (45 years; read only when a rate is above 0), `spell_age_every=60` (15 years), `spell_step=200` ("one band of `band_floors["body"]`"), `spell_season_factor=()` ("`()` is 1 in every season (the control)"), `spell_want_factor={}` ("`{}` is 1 (the control)"); and the key `spell` in `mortal_wound_ob` at `0` (the table's `mortal_ob["spell"]`, P-13's name). `illness_rate` and `age_
+- ADVANCES: none of the nine; A-15's carrier at its control.
+- WHERE: `engine/season/data/fixtures.py` (the IN-34 block; the fixture checks); `engine/season/hole_register.yaml` (five rows; the `mortal_wound_ob` row's `sweep:`); `unified/U1_GLOSSARY.md` (*spell*).
+- GATE: `python tools/ci_sim_fabrication_check.py` → exit 0; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); `python -m pytest engine/season/tests/test_in34_bodies_cloc
+- DEPENDS ON: EXISTS-IN-TREE `data/fixtures.py` `age_step`, `illness_rate`, `age_at_build`; V12 B15.06 (`mortal_wound_ob`, its NUMBER row); V12 B12b.03 (the *spell* glossary row, the length-check precedent).
+- COST and TIER: edit; `sonnet`, `high`.
+
+### B37.02 — the chance a spell strikes, read from state · `HAP_A` edit 2 with `WR_C`'s exposure terms · BUILD · HASH EQUAL
+  INS: - INSTRUCTION: "`queries/world_q.py::body_hazard` — the chance a spell strikes, from state. Same name, same one caller, same refusal of a rate outside [0, 1]. Returns ``` min(1, illness_rate × season_term × want_term + age_step × max(0, age_of(w, pid) − age_onset)) ``` - `season_term`: `Fixtures.spell_season_factor[season_of_year(w)]`, a tuple with one multiplier per season of the year …; `()` is 1 in every season (the control). Winter above 1. - `want_term`: `Fixtures.spell_want_factor[band]` for `world_q.hunger` of the person's home settlement (`home_of`); `{}` is 1 (the control). Sickness follows dearth in the town, though a named person does not ea
+- ADVANCES: none of the nine; "state sets the odds" for illness.
+- WHERE: `engine/season/queries/world_q.py` (`body_hazard`, its docstring).
+- GATE: `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q` → pass; seed-0 hash (`HASH READING`) equal to B37.01's reading.
+- DEPENDS ON: EXISTS-IN-TREE `queries/world_q.py::body_hazard`, `age_of`, `season_of_year`, `hunger`, `state/containment.py::home_of`; V12 B37.01; V12 Batch B12c (the year roster `seasons_of_year`, `20_NARRATIVE_E` edit 1, D-U1-10, as its batch landed it).
+- COST and TIER: small build; `sonnet`, `high`.
+
+### B37.03 — how hard a body is to keep alive through a spell: `mortal_terms`' spell branch · `HAP_A` edit 3 (its B37 half) · BUILD · HASH EQUAL
+  INS: - INSTRUCTION: in `engine/season/queries/world_q.py::mortal_terms`, replace B15.06's refusal for `cause == "spell"` with the branch: `obstacle = Fixtures.mortal_wound_ob["spell"] + max(0, age_of(w, pid) − age_onset) // spell_age_every` (one step per `spell_age_every` seasons past `age_onset`). The pool is unchanged from B15.06 (its UNDECIDED (5): "the one pool rule on the untrained default", A-6; `endurance` the caller's `party_end`, the operand the caller turns into a level, A-7); the spell's caller (B37.04) passes the same four arguments the fight's caller does. Nothing new is imported (`queries/world_q.py`: "nothing here imports `shape`, `decision`,
+- ADVANCES: none of the nine; "a wound and an illness are one ladder for one quantity" (`HAP_A`, CLAUDE.md §0.06 S).
+- WHERE: `engine/season/queries/world_q.py` (`mortal_terms`).
+- GATE: `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q -k mortal_terms` → pass.
+- DEPENDS ON: V12 B15.06 (`mortal_terms`, `mortal_causes` with `spell`); V12 B37.01.
+- COST and TIER: small build; `sonnet`, `high`; the reconciliation with B15.06's reader read by `opus` (`HAP_A` tier line).
+
+### B37.04 — the bodies pass rolls the spell, graded, through a MATTER module entry · `HAP_A` edit 4 · BUILD · HASH EQUAL
+  INS: - INSTRUCTION: 1. The table, copied (the one body track `Person.body`, `band_floors["body"]`, one roller, one death owner `_die`; "an illness **is** a lowered body"): | band | what happens to him | writes | emits | |---|---|---|---| | Overwhelming | he shrugs it off | nothing | nothing | | Success | he ails for a season | `body` falls `spell_step` | `body.changed` | | Partial | he is gravely ill | `body` falls `2 × spell_step` | `body.changed` | | Failure, body at or above the top floor | he is brought low | `body` falls to one below the last floor | `body.changed` | | Failure, body already below the top floor | he dies | `_die(…, cause=<his last `body
+- ADVANCES: none of the nine; the standing rule for illness ("a probabilistic roll with a graded, recoverable result; state sets the odds; the draw sets the outcome").
+- WHERE: `engine/season/loop/matter.py` (the bodies pass; `SPELL`, `STEP_CALLS`); NEW `modules/bodies/__init__.py`, NEW `modules/bodies/spell.py`; `references/module_contracts.yaml` (`composition_roles:`, `bodies.spell`); `engine/season/rosters.yaml` (`observation_terms`, if a member the spell's terms name is absent `[ASSUMPTION: the members exist or are added here — basis: D-U1-06 names the roster; the item's first step lists them]`); `engine/season/tests/test_in34_bodies_clock.py`.
+- GATE: `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q` → pass; `python tools/export_composition.py --check` → exit 0; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, 
+- DEPENDS ON: EXISTS-IN-TREE `loop/matter.py` (the bodies pass, the hunger write, `_crossings`, `STEP_CALLS`, `_step_call`), `seam/wrappers/combat.py::party_end`, `manifest/registrar.py::require_entries`, `engine/dice_engine/dice_engine.py::degree_from_net`, `sigma_leverage.roll_net_continuous`; V12 B12b.41 (`_die(…, cause=)`); 
+- COST and TIER: small build; `sonnet`, `high`.
+
+### B37.05 — the death census says what he died of, whether he was warned, and who took his seat · `HAP_A` edit 6 · BUILD · HASH EQUAL
+  INS: - INSTRUCTION: "`harness/aperture.py::death_census` — three columns. Per death: `cause` (the verb of the killing act, else the first `causes[]` kind walked back from the death: `spell`, `hunger`, `wound`); `warned` (a `body.changed` naming the victim in an earlier season of the run); `refilled` (for each seat he held: the season a `tenure.opened` or `succession.claimed` names it, and the new holder, else `vacant`). `report` prints them in the existing DEATH CENSUS block and its pooled form (`--seeds`)."
+- ADVANCES: none of the nine; the instrument the illness and violence readings of this batch quote.
+- WHERE: `engine/season/harness/aperture.py` (`death_census`, `report`).
+- GATE: `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q -k census` → pass; `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 1 0` → the DEATH CENSUS block prints the three columns (seed 0, one season).
+- DEPENDS ON: EXISTS-IN-TREE `harness/aperture.py::death_census` (`:432`); V12 B37.04.
+- COST and TIER: small build; `sonnet`, `high`.
+
+### B37.06 — illness's two readings in the bodies-clock tests · `WR_C` · BUILD · HASH EQUAL
+  INS: - INSTRUCTION: "This file's readings are asserted there [in `test_in34_bodies_clock.py`], beside HAP_A's three arms: `test_dearth_raises_the_spell_share` and `test_no_individual_dies_in_a_season_entered_at_full_body`." The readings, on `build_realm`, test arms, rewritten at two seasons (UNDECIDED (3)): - "with exposure at 0.5 over eight seasons at seeds 0 and 1" → at two seasons over seeds 0 to 7: "`body.changed` Events from the pass carry at least two distinct falls; **no individual dies in a season he entered at full body**; the set of the dead differs between the seeds" (asserted only where both seeds hold a death; the count of seeds compared is ass
+- ADVANCES: none of the nine; "no individual dies in a season he entered at full body".
+- WHERE: `engine/season/tests/test_in34_bodies_clock.py` (two tests).
+- GATE: `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q -k "dearth or full_body"` → pass.
+- DEPENDS ON: V12 B37.04; V12 Batch B12c (`14_VERBS_MATERIAL_A` §6, `tend`; `U5d-WR` §3 in B12).
+- COST and TIER: edit (two assertions); `sonnet`, `high`.
+
+### B37.07 — the ages land before any rate leaves zero · `U5d-WR` §2 (c) · POINTER
+  INS: 
+
+### B37.08 — an age is authored in years; one writer of `Person.born` · `HAP_A` edit 1 · BUILD · HASH MOVER(behaviour)
+  INS: - INSTRUCTION: 1. Open the loader of `npcs.yaml` rows at the item's open (`boot/realm.py`'s `from_roster` path after B03c; at `2ae5e32` `harness/populated.py` reads `ROSTER = "engine/season/npcs.yaml"` and refuses undeclared fields, `:354-377`) and record in the commit body where the row's fields are validated (UNDECIDED (1)). 2. "A new optional key `age_years:` on a cast row, an int in **years** (how an age is authored). The builder sets `Person.born = -(age_years × len(SEASONS_OF_YEAR))`, the year read from its one owner (`rosters.yaml: seasons_of_year`, `20_NARRATIVE_E` edit 1; D-U1-10), so `world_q.age_of` keeps returning seasons; a row without the
+- ADVANCES: none of the nine; "a king and a page" no longer "age from the same zero".
+- WHERE: `engine/season/npcs.yaml` (the key's schema line, no values: B37.09); `engine/season/boot/realm.py` (the builder's `born`; the row loader's refusal); `engine/season/data/fixtures.py` (`age_at_build`, its comment); `engine/season/hole_register.yaml` (H-208); `engine/season/tests/test_in34_bodies_clock.py`; `unified/U1_GLOSSARY.md` (*age*).
+- GATE: `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q -k age_years` → pass; `python -m engine.season.harness.register --check` → each check's violation count (R2, G6 and any other that reports) does not rise from the reading taken at the batch's opening (quote both, `reading @<sha>`); seed-0 realm hash (`HAS
+- DEPENDS ON: EXISTS-IN-TREE `state/carriers.py::Person.born`, `data/fixtures.py` `age_at_build`, `world_q.age_of`; V12 Batch B03c-boot @51f3afe00 (`boot/realm.py`); V12 Batch B12c (`seasons_of_year`, `SEASONS_OF_YEAR`); V12 B37.04.
+- COST and TIER: small build; `sonnet`, `high`.
+
+### B37.09 — the 46 ages, drafted · `HAP_A` edit 1 (INCOMPLETE: the values) · CONTENT · HASH MOVER(behaviour)
+  INS: - INSTRUCTION: 1. Draft, before any engine work of the batch (D-19: "drafted early"; it costs no engine time and may start at the batch's open), a table of the 46 cast rows: `case`, name, `age_years`, provenance. Provenance per row, in order: a line of `canon/` (`git grep -n -i "age\|born\|years old" canon/` and the person's name), else a line of `references/npc_registry.yaml` (`role`, `notes`, `arc_trajectory`, `birthplace`), else `[ASSUMPTION; medium; Jordan to correct]` with one clause of reasoning. Kin read from `npcs.yaml`'s `tie` and the registry: a child is younger than each parent named for him. At `2ae5e32` the registry carries no age on any r
+- ADVANCES: none of the nine; the condition A-15 sets on natural death.
+- WHERE: `engine/season/npcs.yaml` (46 rows, `age_years:`).
+- GATE: `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q -k age` → pass; seed-0 realm hash (`HASH READING`) after one season → moved, tallies equal.
+- DEPENDS ON: V12 B37.08.
+- COST and TIER: content; drafting `opus`, `high` (authorship with competing considerations, CLAUDE.md §10); landing `sonnet`, `medium`.
+
+### B37.10 — natural death goes live: the spell's settings chosen by a two-season calibration · `HAP_A` edit 5 (shipped column), `WR_C`, `U5d-WR` §2 (c) · BUILD · HASH MOVER(behaviour)
+  INS: - INSTRUCTION: 1. The arms: the four rate and step values swept on the table's grid, `illness_rate` {0, 0.02, 0.04, 0.08} × `age_step` {0, 0.0005, 0.001, 0.002}, with `age_onset` 180, `spell_age_every` 60, `spell_step` 200, `mortal_wound_ob["spell"]` 0, `spell_season_factor` (1, 1, 1, 2), `spell_want_factor` by hunger band 1 to 3 (the "proposed when on" values) held; then, at the chosen pair, `spell_step` over {100, 200, 300} and `mortal_wound_ob["spell"]` over {0, 1}. Each arm on `boot.realm.build_realm(s)` for s = 0 to 7, **two seasons** (A-114; the source's figures are twelve- to forty-season figures), `PYTHONHASHSEED=0`, one process per arm, sized 
+- ADVANCES: none of the nine; A-15 ("natural death on") executes.
+- WHERE: `engine/season/data/fixtures.py` (`illness_rate`, `age_step`, `age_onset`, `spell_age_every`, `spell_step`, `mortal_wound_ob["spell"]`, `spell_season_factor`, `spell_want_factor`, the IN-34 comment); `engine/season/hole_register.yaml` (H-208; B37.01's five rows; the `mortal_wound_ob` row).
+- GATE: the arm table in the commit body; at the pick, `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 --seeds 0 1 2` → DEATH CENSUS with `cause` `spell` rows (if any) each `warned` or below the top floor at the season's start, quoted; `python -m pytest engine/season/tests/test_in34_bodies_clock.py -q` → pass; `pyth
+- DEPENDS ON: V12 B37.04, B37.06, B37.09 (A-15's condition: the ages first, B37.07).
+- COST and TIER: calibration; producer `sonnet`, `high`; the pick read by `opus` (the batch's judgment node).
+
+### B37.11 — one roster of who guards a place: `guards_at` · `HAP_C` edit 7 · BUILD · HASH EQUAL
+  INS: - INSTRUCTION: "`engine/season/queries/world_q.py`: `guards_at(w, rung_id) -> list[str]`, the person set `guard_weight` builds …, in `sworn_to`'s order and each person once; `guard_weight` becomes the sum of `w.persons[p].weight` over it (the value unchanged, so every existing hash stands). The roster has one owner; edit 4 reads its first member." The set is "the persons present at the target's rung who owe a live, sworn, not imposed `oblige` to a seat held by a person also present there"; `sworn_to` is `state/gate.py::sworn_to`, "returns in that order" (`w.tenures` order).
+- ADVANCES: none of the nine; the roster B37.14's draw and formed act read once.
+- WHERE: `engine/season/queries/world_q.py` (`guards_at`; `guard_weight`).
+- GATE: `python -m pytest engine/season/tests/test_cr87_violence_contexts.py -q -k guards_at` → pass; seed-0 hash (`HASH READING`) after one season equal to the previous commit's recorded reading (`reading @<sha>`, P14/P17 (3)).
+- DEPENDS ON: EXISTS-IN-TREE `queries/world_q.py::guard_weight` (`:1543`), `state/gate.py::sworn_to` (`:473`), `boot/realm.py::build_realm(…, guards=…)` (B03c; the parameter exists at `harness/populated.py:1016`).
+- COST and TIER: small build; `opus`, `high` (`HAP_C` tier line: edits 4, 7, 8).
+
+### B37.12 — the `detention` basis: the one detain an access-draw Failure admits · `HAP_C` edit 8 (8.1–8.3, 8b) · BUILD · HASH EQUAL
+  INS: - INSTRUCTION ("`may_warrant` … and the `warrant` clause … are **not edited**. In order:"): 1. "`engine/season/state/gate.py`: a constant `DETENTION = "detention"` beside `WARRANT`; `tenure_write_basis` gains the keyword-only `stopped: frozenset = frozenset()` (the persons whose access draw this same encounter ended in a Failure; empty by default, so every caller that predates it is judged as before, `born`'s shape) and, immediately AFTER the `warrant` clause so that a write `warrant` admits keeps its name, one clause: `opened and t.kind == DETAIN_KIND and t.subject in stopped and via is not None and t.object == via and t.object in w.offices and` the a
+- ADVANCES: none of the nine; the gate admits the formed `capture`'s one `detain` and nothing more.
+- WHERE: `engine/season/state/gate.py` (`DETENTION`, `tenure_write_basis`, `refuse_unauthored`, `not_yours`); `engine/season/state/world.py` (`World.write`); `engine/season/loop/effects_combat.py` (`_eff_capture`, `_stopped`); the fold's call of `World.write` if the hop is needed; `engine/season/tests/test_u7_remit.py`.
+- GATE: `python -m pytest engine/season/tests/test_u7_remit.py -q` → pass; seed-0 hash (`HASH READING`) after one season equal to the previous commit's recorded reading (`reading @<sha>`, P14/P17 (3)).
+- DEPENDS ON: EXISTS-IN-TREE `state/gate.py::WARRANT` (`:283`), `sworn_to`, `may_warrant` (`:980`), `tenure_write_basis` (`:1137`, keyword-only `born`, `rehomed`, `revoked`), `refuse_unauthored` (`:1484`), `state/world.py::World.write` (`:1138`), `loop/effects_combat.py::_eff_capture` (`:334`), `_yielder` (`:52`), `data/rosters.
+- COST and TIER: small build; `opus`, `high` (`HAP_C` tier line).
+
+### B37.13 — the `enmity` context, its terms and its two fixtures, at the control · `HAP_C` edits 1, 2, 3, 5 · BUILD · HASH EQUAL
+  INS: - INSTRUCTION ("`enmity` holds between actor `p` and subject `r` when **both**: 1. *a reason*: `p` holds a dispute against `r` (`person_q.holds_dispute`, the reader `challenge` uses …), **or** `r` holds a seat that a title `p` holds may claim (`SUCCESSIONS`, in HAPPENINGS-B's list form: a rival for the seat); 2. *hostility*: `p`'s own stance toward `r` is against him (`person_q.held_against`, the reader `own_stance_declines` uses) at or below the fixture threshold `enmity_floor`. No new relation is stored."). Grouped as one commit (E-13: the four edits share the context's files and one gate; the source orders no commits): 1. "`engine/season/rosters.yam
+- ADVANCES: none of the nine; A-16's context, dormant.
+- WHERE: `engine/season/rosters.yaml` (`violence_contexts`' `fight:` line and note; `context_terms`); `engine/season/decision/options.py` (`VIOLENCE_CONTEXT_READERS`, the `enmity` reader); `engine/season/data/fixtures.py` (`enmity_floor`, `guard_ob`); `engine/season/hole_register.yaml` (two rows); `unified/U1_GLOSSARY.md` (*enmity*).
+- GATE: `python -m pytest engine/season/tests/test_cr87_violence_contexts.py -q -k "enmity or rival"` → pass; `python tools/ci_sim_fabrication_check.py` → exit 0; seed-0 hash (`HASH READING`) equal to the previous commit's recorded reading (`reading @<sha>`, P14/P17 (3)).
+- DEPENDS ON: EXISTS-IN-TREE `decision/options.py::VIOLENCE_CONTEXT_READERS` (`:437`), `queries/person_q.py::holds_dispute` (`:148`), `held_against` (`:85`), `rosters.yaml: violence_contexts` (`:2743`); V12 Batch B15 (`context_terms`, PHY_A A3's `duel` drop); V12 Batch B21 (`22_HAPPENINGS_B` edit 2: `SUCCESSIONS` in list form, B
+- COST and TIER: small build; `sonnet`, `high`.
+
+### B37.14 — getting to the target is a draw; a Failure forms the guard's capture · `HAP_C` edits 4, 6 · BUILD · HASH EQUAL
+  INS: - INSTRUCTION: 1. The draw, copied: "Before the scene, where the target's place has a guard (`world_q.guard_weight(w, rung) > 0`, IN-60), the attacker makes one graded roll through the task route (`18_DETERMINISM_task_draw_for_uncontested_verbs.md`): pool his own covert skill (the skill `conceal` reads, through the one pool rule); obstacle composed by the one obstacle form (`U5c_SC_one_obstacle_form.md` §2), never a private sum: member 1 `difficulty` at the difficulty level `guard_ob` … and member 22 `watch` in its `guard` reading, `world_q.guard_weight(w, rung) × watch_step` at the target's place …; keyed `H(seed, tick, actor, "access:" + a.id)` (A-30
+- ADVANCES: none of the nine; A-16 and A-96 at the control.
+- WHERE: `engine/season/loop/encounter.py` (the declared-`fight` branch); `engine/season/verb_table.yaml` (row `fight`); `engine/season/tests/test_cr87_violence_contexts.py`.
+- GATE: `python -m pytest engine/season/tests/test_cr87_violence_contexts.py engine/season/tests/test_u7_remit.py -q -k "not test_control_the_block_empty_and_every_value_at_its_revert_reproduce_the_pre_item_hash and not test_the_shipped_build_differs_from_the_base_so_the_control_is_not_vacuous"` → pass (the two deselected tests 
+- DEPENDS ON: EXISTS-IN-TREE `loop/encounter.py`, `queries/world_q.py::restrained` (`:1766`), `guard_weight`; V12 B37.11, B37.12, B37.13; V12 Batch B07 (`18_DETERMINISM_task_draw_for_uncontested_verbs`, the task route); V12 Batch B05 (`U5c_SC_one_obstacle_form` §2, member 1); V12 Batch B12c (`14_VERBS_MATERIAL_A`, member 22 `wat
+- COST and TIER: small build; `opus`, `high` (`HAP_C` tier line: the engine-formed act).
+
+### B37.15 — the opener of an unexpected attack has an edge on his first exchange, at the control · UPR §6 (edits 1–4) · BUILD · HASH EQUAL
+  INS: - INSTRUCTION ("Measured today: who acts first is worth nothing (A felled 50.7% first, 50.1% second, 6,000 fights), so 'the opener goes first' would change nothing; the edge is a level on his first exchange."): 0. First, "the step first writes its first-mover arm as `systems/combat/combat_engine_v1/workbench/opener_edge_probe.py`, expected output the opener's felled share against the mirror control at 6,000 fights per arm" (the source's scratch `pL_misc.py` restated, §5.8); read at the control before edit 4. 1. "`engine/season/decision/options.py` (owner of `VIOLENCE_CONTEXT_READERS`): one pure function `expected_by(target: PersonInterior, actor_id) ->
+- ADVANCES: none of the nine; an ambush is not a fair duel, behind a setting at its control.
+- WHERE: NEW `systems/combat/combat_engine_v1/workbench/opener_edge_probe.py`; `engine/season/decision/options.py` (`expected_by`); `engine/season/seam/wrappers/combat.py` (`combat_input`); `engine/season/queries/inputs.py` (`PersonalCombatInput.opener_edge`); `engine/season/data/fixtures.py` (`surprise_level`); `engine/season/hole_register.yaml` (one row); `modules/combat/wrapper.py` (`engagement`) and `modules/combat/fight.py` (`fight_round`'s first-round flag); NEW `engine/season/tests/test_season_opener_edge.py`.
+- GATE: `python -m pytest engine/season/tests/test_season_opener_edge.py -q` → pass; `python systems/combat/combat_engine_v1/workbench/opener_edge_probe.py` → at `None` the two arms equal; at `moderate` (probe arm only) the opener's felled share below the mirror control by more than the interval, quoted (UPR's live gate; the shi
+- DEPENDS ON: EXISTS-IN-TREE `modules/combat/wrapper.py::engagement` (`:76`), `modules/combat/combat_systems.py::assemble_net_sigma` (`:1097`), `engine/dice_engine/sigma_leverage.py::LEVEL_SIGMA` (`:103`), `queries/inputs.py::PersonalCombatInput` (`:114`), `seam/wrappers/combat.py::combat_input` (`:197`); V12 Batch B03 (`U5a_COR
+- COST and TIER: small build; `sonnet`, `high` (UPR "*Tier (W3-1):* §1, §2, §3, §6 `sonnet`").
+
+### B37.16 — where the seat-holders live · `HAP_D` §3 · CONTENT · HASH MOVER(behaviour)
+  INS: - INSTRUCTION: "`engine/season/npcs.yaml`, the `home:` key of those five rows: the King (NPC-020) and the Queen (NPC-032) → `b_s_001_court`; the Duchess of Hafenmark (NPC-050) → `b_s_018_hall` (Gransol, S-018, in `terr_T8`, the territory PES-FA-A edit 2 names as Hafenmark's seat); the Duke of Varfell (NPC-052) → `b_s_031_court` (Sigurdshelm, S-031, in `terr_T12`, Varfell's); the Confessor (NPC-021) → `b_s_036_cathedral`." Each value `[ASSUMPTION; medium; Jordan to correct]` (the source: "content, so each value is …"); "[ASSUMPTION: medium; the seat's hall or court is the ducal residence — basis: the building kinds read above; Jordan to correct]". "Noth
+- ADVANCES: none of the nine; who witnesses and who guards whom follows where the realm's heads live.
+- WHERE: `engine/season/npcs.yaml` (five `home:` values); NEW `engine/season/tests/test_seat_holders_live_on_their_ground.py`.
+- GATE: `PYTHONHASHSEED=0 python -m engine.season.boot.realm` builds `[ASSUMPTION: the builder's module entry after B03c — basis: the source's `python -m engine.season.harness.populated`]`; `python -m pytest engine/season/tests/test_seat_holders_live_on_their_ground.py -q` → three pass; seed-0 realm hash (`HASH READING`) after o
+- DEPENDS ON: EXISTS-IN-TREE `engine/season/npcs.yaml` `home:`, `state/gate.py::purview_reaches`, `state/containment.py::home_of`, `world_q.capacity`; V12 Batch B21 (`16_PESSIMIST_FA_A` edit 2: the duchies' seat territories); V12 Batch B29-pc-custody (PHY_A A1-A2); V12 B37.14.
+- COST and TIER: edit (data), one large declared mover; `sonnet`, `high` (`HAP_D` tier line).
+
+### B37.17 — four gate readings owed to other batches' items, re-read at two seasons · `HAP_D` §2 · READING
+  INS: 
+
+### B37.18 — the integrated combat reading · `IS-PC-03` · READING
+  INS: 
+
+### B37.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+  INS: - INSTRUCTION: (1) re-record, once, the pins the batch moved: the realm pins in `engine/season/tests/_realm_goldens.py`, `BASE_BUILD` and `BASE_SEASON` in `test_cr87_violence_contexts.py`, and every pin the covering suites read red for the declared reason only, each against the after-reading of the last batch merged before B37 in S16 (`reading @<sha>`); a pin red for any other reason stops the item. (2) take the batch gate's readings (seeds 0 to 2; the Readings block R1, R2) and write them in this commit body with the measured wall time; no `reading:` record (no conjunct named). The commit says "re-pin" and names the four movers.
+- ADVANCES: the batch's close record.
+- WHERE: `engine/season/tests/_realm_goldens.py`; `engine/season/tests/test_cr87_violence_contexts.py` (`BASE_BUILD`, `BASE_SEASON`); the other pin files the covering suites name.
+- GATE: the BATCH GATE above, read once.
+- DEPENDS ON: V12 B37.01 to B37.18.
+- COST and TIER: edit; `sonnet`, `high`; readings run by `haiku` (`valoria-measure`) where batched.
+

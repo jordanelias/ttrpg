@@ -1,0 +1,3 @@
+withheld: ('destroy_record', 'disband_unit', 'form_unit', 'order_unit', 'discharge_troops', 'assign_troops', 'recruit', 'marshal', 'surrender') ARMY_VERBS: frozenset({'disband_unit', 'form_unit', 'order_unit', 'discharge_troops', 'assign_troops', 'recruit'})
+ARM shipped seed 0: formed {'march': 111, 'retain': 10, 'declare': 81} | distinct formers {'march': 6, 'retain': 4, 'declare': 11} | attempted {} | in resolvable_verbs: ['assign_troops', 'declare', 'disband_unit', 'discharge_troops', 'form_unit', 'march', 'marshal', 'order_unit', 'recruit', 'retain', 'surrender']
+kinds: Counter() (473s)

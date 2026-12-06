@@ -1,0 +1,17 @@
+# x_code.md — measured @ f22bdda1f (Haiku M3; transcribed by orchestrator; line counts are .py unless noted)
+## Size (py files / lines)
+engine/season: boot 3/2381; data 14/12796; decision 8/4277; harness 36/18400; loop 20/11501; manifest 4/991; queries 7/13361; seam 12/4785; state 10/6500; top-level 4/1447; tests 279/88291 (cases/, runs/: 0 py)
+engine/substrate 8/668; engine/dice_engine 5/983; engine/engine_params 0 py
+modules: combat 16/6215; fieldwork 2/36; mass_battle 35/19168; settlements 9/486; social_contest 4/1653
+systems/*/sim: characters 2/257; fieldwork 2/393; mass_battle 16/4451; overview 2/107; threadwork 7/1598
+engine/season yaml: 104 files/32323 lines (89 under cases/ = 9227; 15 non-case = 23096). tests/valoria: 100 py.
+## Top .py (engine/season+modules)
+test_season_shape 10277; queries/world_q 7709; mass_battle/core/contact_table_data 7083; queries/person_q 3534; data/verbs 3160; test_governance_build 3117; data/rosters 3050; harness/probes 2902; mass_battle/hierarchy/units 2759; seam/wrappers/sigma 2465; boot/realm 2335; test_told_by_channel 2275; state/gate 2205; data/fixtures 2169; state/world 1987; loop/resolve 1962; decision/options 1867; loop/effects_information 1619; queries/inputs 1557; decision/choose 1476; harness/aperture 1444; state/carriers 1413; test_march 1404; mass_battle/orchestration 1353; combat/combat_systems 1346
+## Import edges (statements; absolute only)
+tests->data 206,state 135,dice_engine 97,harness 92,loop 92,queries 85,substrate 63,decision 52,boot 43,seam 37. mass_battle->dice_engine 21,queries 1. seam->dice_engine 14,substrate 4. data->substrate 12,dice_engine 8. combat->dice_engine 10,queries 1. harness->dice_engine 7,substrate 6,data 1. loop->dice_engine 7,substrate 5. settlements->queries 8,dice_engine 3. queries->dice_engine 6,substrate 2. social_contest->dice_engine 5,queries 2. decision->dice_engine 4. state->dice_engine 1. fieldwork->queries 1. substrate->others: none. grep: 2 lines under engine/ import modules|systems (unverified as real).
+## Non-case yaml: every one is named by some .py (basename grep; not proof of runtime load)
+ENDINGS_CLASSIFIED 224L(1 non-test .py); arrangements 692(12); cohorts 190(10); goals 560(9); governance_spine 115(3); harness/strife_moves 144(2); hole_register 9063(22); npcs 445(1); offices 691(15); requirements 1206(5); rosters 6073(85); tensions 151(4); venues 198(2); verb_table 2787(47); write_matrix 557(15)
+## module_contracts.yaml
+composition_roles: 26 rows (social_contest.roll/proceeding/bench_read/p_carried/obstacle/proof_levels; combat.resolve/fight/round/duel_terms; mass_battle.resolve_field/army/army_order/army_options/army_preset/terrain_type_at; settlements.larder_draw/drawn_under/subsist/produce/exposure/housing/fabric/provision/fortification; fieldwork.find). Each has needed_by (host .py). modules: list = 23 entries (keys module,doc,sim_module,resolver,wiring); NO needed_by key on any module entry.
+doc: non-null for 17 modules, all pointing into .designs/ except combat (systems/combat/combat_engine_v1/); doc:null for npc_memory, scene_slate, game_director, scene_timer, audit, scenario_authoring.
+## 04_CODE_ARCHITECTURE.md (1640+ lines): §0 L66; §A.1 L105; §A.2 L127 (ten modules); §A.3 L184; §B.1-13 L208-536; §C.1 L536, C.2 write gate L559, C.3 L650, C.4 verb table L659, C.5 contest seam L771, C.6 L820, C.7 L839, C.11 L847, C.8-10 L892, C.12 Godot mapping L906; §E.1 L1135; §F.24a L1187, F.34 L1236, F.35 L1264; §G.1 L1309, G.2 L1352, G.3 L1445, G.4 L1518, G.5 L1640

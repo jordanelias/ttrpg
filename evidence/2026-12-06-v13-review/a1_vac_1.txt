@@ -1,0 +1,12 @@
+seats 34 held at start 34 vacant at start []
+season 0 held 34 newly vacant [] newly filled []
+season 1 held 34 newly vacant [] newly filled []
+season 2 held 34 newly vacant [] newly filled []
+season 3 held 34 newly vacant [] newly filled []
+seat-turnover acts [('cohort_set_s_019', 'release', {'subject': 'rec:9308bb4fc233ef12'}), ('cohort_set_s_034', 'release', {'subject': 'rec:ac636b0817d88a19'}), ('cohort_set_s_014', 'release', {'subject': 'rec:17b07da112f4c4cd'}), ('p_npc_086', 'release', {'subject': 'prop_npc_086'}), ('p_npc_039', 'release', {'subject': 'fac_church_of_solmund'})]
+deaths 0 tenure.closed [('tenure.closed', None), ('tenure.closed', None), ('tenure.closed', None), ('tenure.closed', None), ('tenure.closed', None)]
+ closed by release cohort_set_s_019 {'subject': 'rec:9308bb4fc233ef12'}
+ closed by release cohort_set_s_034 {'subject': 'rec:ac636b0817d88a19'}
+ closed by release cohort_set_s_014 {'subject': 'rec:17b07da112f4c4cd'}
+ closed by release p_npc_086 {'subject': 'prop_npc_086'}
+ closed by release p_npc_039 {'subject': 'fac_church_of_solmund'}

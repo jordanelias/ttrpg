@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/820534643000/scratchpad/c_justice/realm_chain.py", line 33, in <module>
+    and cl.when == e.tick})
+                   ^^^^^^
+AttributeError: 'Event' object has no attribute 'tick'

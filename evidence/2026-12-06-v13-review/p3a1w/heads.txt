@@ -1,0 +1,384 @@
+
+## B19-mb-field-calibration
+art26 72 B19.16 — the CellTable owner of the per-cell maps · ED-MB-0045 · HELD (trigger: a position adds a per-cell map in `modules/mass_battle`)
+_cont 9 B19.27 — the report's named draws and the per-bout report · 27_MB_C 27C-1 (the report half) with `26_MASS_BATTLE_cell_scale_and_time` §3 (`report` per bout) · POINTER (to B20.23; lane D4, E-8)
+art27 81 B19.52 — the window and lull actions go through `obey` · `27_MB_A` "Exact edits" (`massbattle.py`, `battle_loop.py`) · HELD (Batch B20: `04_MB_manager_battle_one_resolver.md` §4's `CommanderAction
+art27 86 B19.65 — one resolver, one fixture, one landing order · `U5b_MB_rulings_in_the_field` §4, §6 · POINTER · HASH —
+_cont 9 B19.71 — re-measure the duel table on the current duel engine · review D f3 · BUILD (instrument run) · HASH EQUAL (MOVER(conditional): only if a re-measured cell differs)
+_cont 25 B19.72 — the RULED nominal grid gets its ledger row · LEDGER · HASH EQUAL
+_cont 37 B19.73 — cut the four dead grid names · BUILD (cut) · HASH EQUAL
+_cont 50 B19.74 — a broken cell shakes the cells beside it by live position · BUILD · HASH MOVER(conditional)
+_cont 64 B19.75 — ranks close toward the live front · BUILD · HASH MOVER(conditional)
+_cont 82 B19.67 — the calibration read: exposure, the levels and the seeds against the targets · MBA-08 · BUILD (calibration) · HASH MOVER(behaviour)
+_cont 101 B19.68 — the multiplier leaves: the six-arm table, the criterion, the licensed commit · `27_MB_C` 27C-3 (and 27C-3′) · BUILD · HASH MOVER(behaviour)
+_cont 121 B19.69 — the targets, read last · `26_MASS_BATTLE_calibration_targets` §1, §2, gate · READING · HASH —
+_cont 153 B19.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1, E-2 · BUILD · HASH MOVER (the re-pin)
+
+## B12c-material-verbs-and-valley
+art28 98 B12c.01 — one grain for Prosperity: `starting_pros` deleted · CR-40 · BUILD · HASH EQUAL
+art28 113 B12c.02 — hands make the yield: `labour`, `site_crew`, `labour_mode` off · CP-T08-01 (AM-E-12) · BUILD · HASH EQUAL; BARRIER (reads a probe)
+art28 133 B12c.03 — stores spoil, all rates 0 · CP-T08-03 · BUILD · HASH EQUAL; BARRIER (reads a probe)
+art28 148 B12c.04 — the family's draw: one ladder reader, the effects by band, the two shapes, three obstacle members, four classes · `14_VERBS_MATERIAL_A` §2 · BUILD · HASH EQUAL
+art28 169 B12c.05 — a wear of zero emits nothing · `14_VERBS_MATERIAL_A` §7 step 2 · POINTER
+art28 172 B12c.06 — `tend` is offered to a believer and drawn · `14_VERBS_MATERIAL_A` §6 · BUILD · HASH MOVER(behaviour)
+art28 200 B12c.07 — `restore` is offered at a fabric known worn, and drawn · `14_VERBS_MATERIAL_A` §3 · BUILD · HASH MOVER(behaviour)
+art28 246 B12c.08 — `sabotage` at the works of a man resented, contested · `14_VERBS_MATERIAL_A` §5 · BUILD · HASH MOVER(behaviour)
+art28 292 B12c.09 — whether a sabotage is seen is the notice draw's, with the saboteur's band as a term · `IS-B3-SE-05` · BUILD · HASH EQUAL (MOVER if `notice_arm` is on at the batch's open; the conditional
+art28 306 B12c.10 — finding what is hidden: the place half's build · `IS-B3-SE-06` (A-109) · BUILD · HASH EQUAL (MOVER if `notice_arm` is on at the batch's open: step 5's `effort` term)
+art28 322 B12c.11 — the `distinct` column and its loader check · `14_VERBS_MATERIAL_B` §5 step 1 · BUILD · HASH EQUAL
+art28 336 B12c.12 — `transfer` toward a place in need, drawn · `14_VERBS_MATERIAL_B` §2 · BUILD · HASH MOVER(behaviour)
+art28 375 B12c.13 — `requisition` on a larder the seat may take from, drawn · `14_VERBS_MATERIAL_B` §4 · BUILD · HASH MOVER(behaviour)
+art28 393 B12c.14 — `exchange` names another place; `migrate` a settlement · `14_VERBS_MATERIAL_B` §3 with CR-49 and `U5d_SE_owed_edits` §2 · BUILD · HASH MOVER(behaviour)
+art28 414 B12c.15 — the kinds a trade is formed on · `U5d_SE_owed_edits` §7 · BUILD · HASH MOVER(behaviour)
+art28 428 B12c.16 — a price read off the place · CP-T08-05 items 1–3 (AM-E-16) · BUILD · HASH MOVER(behaviour)
+art28 446 B12c.17 — consent to trade: the `offer` Record · CP-T08-05 item 4 · HELD (trigger: a computed producer of an `offer` Record; H-165's shape)
+art28 450 B12c.18 — the upkeep payment gets a question · CP-T08-08 (AM-E-19) · BUILD · HASH EQUAL
+_cont 9 B12c.19 — `found` and `build` form only on their own works · `14_VERBS_MATERIAL_C` §3 (a)(i), (b), the class · BUILD · HASH MOVER(behaviour)
+_cont 42 B12c.20 — a master of an unmade works is asked about it · `14_VERBS_MATERIAL_C` §3 (a)(ii) · BUILD · HASH MOVER(behaviour)
+_cont 56 B12c.21 — the founding and the building are drawn · `14_VERBS_MATERIAL_C` §3 (c), (d), (e) · BUILD · HASH MOVER(behaviour)
+_cont 79 B12c.22 — `work` raises a works and a worn fabric, drawn · `14_VERBS_MATERIAL_A` §4 · BUILD · HASH MOVER(behaviour)
+_cont 96 B12c.25 — `craft`: goods made from goods, withheld · CP-T08-04 (AM-E-15) · BUILD · HASH EQUAL
+_cont 115 B12c.26 — a skill's rate on an untested magnitude · `07_SE_capability_rate_B` §4 (a), (c) · BUILD · HASH EQUAL
+_cont 147 B12c.27 — the NPC and chooser surface · `07_SE_capability_and_chooser_surface` §5–§6 · POINTER
+_cont 150 B12c.28 — the valley: three towns, one granary, one seat · `07_SE_valley_scenario` · BUILD · HASH EQUAL
+_cont 169 B12c.29 — the valley is a row of the scenario registry · `IS-B3-SE-01` · BUILD · HASH EQUAL
+_cont 185 B12c.30 — a seat's larder reach is a data key: `larder_reach: report | residence` · A-116 (J-02) · BUILD · HASH EQUAL
+_cont 203 B12c.32 — a requisition is aimed at the stock the seat-holder was told of · A-116 (option A) · BUILD · HASH EQUAL (at `larder_stock_read: world`)
+_cont 221 B12c.33 — a seat set to `residence` reaches the larders under the place it holds · A-116 (option B, selectable) · BUILD · HASH EQUAL
+_cont 235 B12c.34 — the report goes up every season, and the lord aims at it: `requisition` in computed play · A-116; the intake `:326` (AM-E-21); closes B10.79, H-163 limit 3(a) · BUILD · HASH MOVER(behavi
+_cont 249 B12c.35 — the report as the seat-holder's own word: shaded, withheld, each lap · A-116 (option A's "can be lied to", "a town can hide grain") · DESIGN-FIRST · HASH EQUAL
+_cont 270 B12c.99 — re-pin and close readings · `_part4` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B24a-sc-outside-the-room
+_cont 336 B24a.01 — some acts are admitted only on a council's count, and a refusal says why · CR-58 · BUILD · HASH MOVER(behaviour)
+_cont 350 B24a.02 — trade and levy: a market, a toll, a price, a tax · CR-67 · DESIGN-FIRST · HASH EQUAL
+_cont 364 B24a.03 — an appeal goes to another authority · CR-59 (A-39) · BUILD · HASH EQUAL
+_cont 378 B24a.04 — authority, scope and the rite's two values · CR-60 · BUILD · HASH MOVER(behaviour)
+_cont 393 B24a.05 — the case file is a Record of kind `case` · CR-61 · BUILD · HASH MOVER(behaviour)
+_cont 408 B24a.06 — a plea's concession reward goes through the obstacle · CR-62 · BUILD · HASH MOVER(behaviour; reads rates)
+_cont 423 B24a.07 — the forum is a stage of the same case · CR-64 · BUILD · HASH EQUAL
+_cont 437 B24a.08 — the five robust decisions as verb rows · CR-63 · BUILD · HASH MOVER(behaviour)
+_cont 452 B24a.99 — re-pin and close readings · `_part4` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B41-go-port-gate
+art29 89 B41.01 — the port gate's rules are this plan's own text · `IS-B3-GO-06` (1) · POINTER
+art29 95 B41.02 — one list of providers, a closed status roster, a missing contract refused · GO-12 (F2, F7, F8) · BUILD · HASH EQUAL
+art29 113 B41.03 — a refusal is a typed value; a defect names where it halts · GO-10, with the port gate §4 · BUILD · HASH EQUAL
+art29 132 B41.04 — the canonical encoder gets a public name · `16_PESSIMIST_GO_surface_pins` · BUILD · HASH EQUAL
+art29 146 B41.05 — the offer a seated person sees, digested per deliberation · `16_PESSIMIST_GO_surface_pins` §1 · BUILD · HASH EQUAL
+art29 175 B41.06 — the oracle pins export, its reader and its CI line · GO-08 (as amended) · BUILD · HASH EQUAL
+_cont 9 B41.07 — the `surface` block · `16_PESSIMIST_GO_surface_pins` §2 · BUILD · HASH EQUAL
+_cont 33 B41.08 — each module pinned at its own entry · `11_GO_port_gate_order_and_coverage` §3 · BUILD · HASH EQUAL
+_cont 60 B41.09 — the halt roster and its planted worlds · `11_GO_port_gate_order_and_coverage` §4 · BUILD · HASH EQUAL
+_cont 74 B41.10 — the scenario worlds are pinned · `IS-B3-GO-05` · BUILD · HASH EQUAL
+_cont 88 B41.11 — words for every verb and Event kind · `16_PESSIMIST_GO_surface_pins` §3 · CONTENT · HASH EQUAL
+_cont 104 B41.12 — no module reads the process environment · `11_GO_port_gate_order_and_coverage` §5, gate 1 · READING
+_cont 107 B41.13 — the contract freeze row · GO-15a · BUILD · HASH EQUAL
+_cont 122 B41.14 — the first behaviour pin and the exit lines · GO-15b · BUILD · HASH EQUAL
+_cont 150 B41.99 — re-pin and close readings: the EQUAL readings recorded · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH EQUAL
+
+## B11F1-flow-se
+_cont 216 B11F1.01 — the Church's buildings: three kinds, an owner table, one owner of ownership, a `site:` key · CR-106 (a)–(d) · BUILD · HASH EQUAL
+_cont 236 B11F1.02 — the Church's buildings placed in every settlement's venues · CR-106 CONTENT · CONTENT · HASH MOVER(behaviour)
+_cont 251 B11F1.03 — several cohorts a settlement: `label`, `heritage`, `conviction`, and the summed ceiling · CR-107 (the loader) · BUILD · HASH EQUAL
+_cont 267 B11F1.04 — the cohort rows · CR-107 CONTENT · CONTENT · HASH MOVER(behaviour)
+_cont 282 B11F1.05 — the Schoenland heritage engages Altonia · CR-107 (v11 part 16 head item 4) · BUILD · HASH MOVER(behaviour)
+_cont 296 B11F1.06 — territory caps on developments and their sizes: the design · part 16 §3.4 · DESIGN-FIRST · HASH EQUAL
+_cont 310 B11F1.07 — a cohort's faction commitment · CR-107b · HELD
+_cont 315 B11F1.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B20-mb-orders
+art30 105 B20.01 — standing orders on the unit row, from closed sets · MGR §2 · BUILD · HASH EQUAL
+art30 131 B20.02 — the strategy roster leaves the choice surface · MGR §3 · BUILD · HASH EQUAL
+art30 145 B20.03 — one commander's action at each window of the same call · MGR §4 · BUILD · HASH EQUAL
+art30 185 B20.04 — the interventions list: one slice at every depth · MGR §5 · BUILD · HASH EQUAL
+art30 199 B20.05 — the report: what each phase cost each side · SCN §D · BUILD · HASH MOVER(behaviour)
+art30 214 B20.06 — the report names the orders that fired and the actions taken · MGR §6 · BUILD · HASH MOVER(behaviour)
+art30 228 B20.07 — the troops past the fifth depth group are reported · RES §9 R-29 · BUILD · HASH EQUAL
+art30 242 B20.08 — a commander's order is obeyed by a draw, as a standing order is · MNV §1 · BUILD · HASH EQUAL
+art30 275 B20.09 — two triggers, three behaviours, three lull actions · MNV §2 · BUILD · HASH EQUAL
+art30 289 B20.10 — the manoeuvres as doctrine rows; the bait's own draw · MNV §3 and its exact-edit rows · BUILD · HASH EQUAL
+art30 319 B20.11 — the battle scenario and its instrument · SCN §A with `IS-MB-01` step 2 · BUILD · HASH EQUAL
+art30 337 B20.12 — the scenario's command line, its policies, its ending kinds · `IS-MB-01` steps 1, 3 · BUILD · HASH EQUAL
+art30 355 B20.13 — a commander may weigh a field by what he believes · RES §5 with SCN §F · BUILD · HASH MOVER(behaviour)
+art30 372 B20.14 — after a won field: the routed re-homed, a grudge eased · SCN §G · BUILD · HASH MOVER(behaviour)
+art30 386 B20.15 — the odds of one order, from the dice owner · CHO 27D-1 · BUILD · HASH EQUAL
+art30 400 B20.16 — what a commander is shown at a window · CHO 27D-2 · BUILD · HASH EQUAL
+art30 423 B20.17 — who commands each unit and where the commander rides · CHO 27D-3 · BUILD · HASH EQUAL
+art30 437 B20.18 — the unplayed commander's decider · CHO 27D-4 · POINTER
+art30 442 B20.19 — an unplayed commander acts at a window · `IS-MB-03` · BUILD · HASH EQUAL
+art30 462 B20.20 — `ally_at:D` has an ally · REST_2 W1 · BUILD · HASH EQUAL
+art30 496 B20.21 — the field as a scene fixture and a played scenario · `IS-MB-01` step 4 · BUILD · HASH EQUAL
+art30 510 B20.23 — the report's named draws and the per-bout report · 27_MB_C 27C-1 (the report half) with `26_MASS_BATTLE_cell_scale_and_time` §3 (`report` per bout) (moved from B19.27, lane D4, E-8) · BUI
+art30 525 B20.22 — mass battle's integrated reading at this close · `IS-MB-05` · READING
+art30 532 B20.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B25-fi-questioning
+_cont 88 B25.01 — the oracle fails loudly · FI08 §2 · BUILD · HASH EQUAL
+_cont 104 B25.02 — `interview` forms only on a person who is present · S2A edit 5 · BUILD · HASH MOVER(behaviour)
+_cont 118 B25.03 — a docket class: `speak` and `determine` form on a docketed matter · S2A edits 1, 3 · BUILD · HASH MOVER(behaviour)
+_cont 138 B25.04 — a person knows the seats over his home; swearing to a seat is drawn · S2B §4 · BUILD · HASH MOVER(behaviour)
+_cont 157 B25.05 — a petition goes to a seat-holder · S2B §3 · BUILD · HASH MOVER(behaviour)
+_cont 171 B25.06 — `utter` says what he holds, and whether he is believed is drawn · S2B §1 · BUILD · HASH MOVER(behaviour)
+_cont 215 B25.07 — the moved B11.74 arm · READING
+_cont 218 B25.08 — the person questioned answers by his own act · CP-T06-05 · POINTER
+_cont 224 B25.09 — the case file carries the charge · S2C §1 · BUILD · HASH MOVER(behaviour)
+_cont 243 B25.10 — a confession on file, by degree · S2C §5 · BUILD · HASH MOVER(behaviour)
+_cont 262 B25.11 — `interrogate` asks whose custody and whose duchy · H-313 · BUILD · HASH EQUAL
+_cont 276 B25.12 — `speak`: evidence sets the odds, the band sets what enters · S2C §2 · POINTER
+_cont 281 B25.13 — a telling's odds the hearer sets · S2C §4 · BUILD · HASH EQUAL
+_cont 295 B25.14 — `interview`: a draw to engage, then the questioned answers · S2C §3 · BUILD · HASH MOVER(behaviour)
+_cont 319 B25.15 — a Record sub-kind class; `research` keeps its bare pair · S2A edit 2 with MC's `research` pair · BUILD · HASH MOVER(behaviour)
+_cont 338 B25.16 — `construe`: a reading of an order, drawn · S2B §2 · BUILD · HASH MOVER(behaviour)
+_cont 357 B25.17 — a construal is citable beside the terms · `IS-B2-SC-07` step (1) · BUILD · HASH EQUAL
+_cont 371 B25.18 — the reader first, then the producer · FI08 §3 · POINTER
+_cont 376 B25.19 — `tie`: a chosen bond, drawn for; `knot` handed on · S2D edits 1–3, 6 · BUILD · HASH MOVER(behaviour)
+_cont 443 B25.20 — a tie weighs the teller, behind `tie_gain` at 0 · S2D edit 4 · BUILD · HASH EQUAL
+_cont 457 B25.21 — the verb table's count · READING
+_cont 466 B25.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B27-sc-proceedings
+art31 92 B27.01 — a failed determination is counted on the case file and dismisses; one asking per sitting; nothing re-opened without something new · ACQ edits 0–4 with PRES §4 items 1–6 · BUILD · HASH MOV
+art31 116 B27.02 — a verdict's degree chooses its consequence: `disposes:` may be a map from band to kind · ARR edits 1–3 (edit 4 is no edit) · BUILD · HASH EQUAL
+art31 135 B27.03 — a sentence is witnessed as done to someone: a restraint or an imposed edge is read as its two ends · SC_C edits 1–2 (one commit) · BUILD · HASH MOVER(behaviour)
+art31 157 B27.04 — a sentence is the judge's word about the party, credited as the judge is credited (behind a setting at 0) · SC_C edits 3–4 · BUILD · HASH EQUAL
+art31 175 B27.05 — `argued_pursuits` takes a number of steps, and `_eff_argue` chooses who moves · SC_D edits 2–3 · BUILD · HASH EQUAL
+art31 203 B27.06 — the size of the arguer's backward step is a setting · SC_D edit 4 · BUILD · HASH EQUAL
+art31 218 B27.07 — a lost argument moves the arguer; a half-landed one is called held · SC_D edit 1 · BUILD · HASH MOVER(behaviour)
+art31 233 B27.08 — no regard moves by the rename: `deed:argument.held` beside every `deed:argument.won` · SC_D edit 5 · BUILD · HASH MOVER(behaviour)
+art31 247 B27.09 — nobody opens a case on himself · PRES §5 item 1 · BUILD · HASH MOVER(behaviour)
+art31 261 B27.10 — a won argument over an agreeing hearer is "moot", not "refused" · PRES §7 · BUILD · HASH MOVER(behaviour)
+art31 275 B27.11 — a verdict serves the petitioner, or a seat he names · PRES §8 part 1 with SC_C resolution item 4 · BUILD · HASH MOVER(behaviour)
+art31 289 B27.12 — a sitting that cannot decide leaves a `voided` stage (mistrial); the three bands re-read · VERD R-19-06, R-19-07 (edits 1–3) · BUILD · HASH MOVER(behaviour)
+art31 307 B27.13 — a finding can be appealed above on new grounds: the `reverse` row and `appeal_basis`'s reader · VERD R-19-08 (edits 4–5) · BUILD · HASH MOVER(behaviour)
+art31 327 B27.14 — one act, several matters: the bundle's design · PRES §3 · DESIGN-FIRST · HASH EQUAL
+art31 347 B27.15 — a remedy to the petitioner's person: the `damages` disposal's design · PRES §8 part 2 with SC_C resolution item 4 · DESIGN-FIRST · HASH EQUAL
+art31 366 B27.16 — arrangement keys nothing reads leave · ARR edit 5 · BUILD · HASH EQUAL
+art31 380 B27.17 — a construal that contradicts the terms loses at the bench · `IS-B2-SC-07` step 2 · HELD (Batch B25-fi-questioning closed) · HASH EQUAL
+_cont 9 B27.18 — a crossing of what a judge holds against one doer raises his question (the threshold-raised docket matter), behind floors at `()` · TL-B4.1 (CL-THRUST B4.1) · BUILD · HASH EQUAL
+_cont 29 B27.19 — the legitimacy index: its design, argued against F8 · CR-65 · DESIGN-FIRST · HASH EQUAL
+_cont 44 B27.20 — membership contests: admission, expulsion, precedence · CR-66 · DESIGN-FIRST · HASH EQUAL
+_cont 58 B27.21 — three digest recommendations given their carriers: a vetoed motion is a citable record; a learned skill changes a choice; `survey` and `surveil` glossed · SC-07 · BUILD · HASH EQUAL
+_cont 75 B27.22 — a writer of person-predicate claims through the channels: its design · A1-87 with H-222 · DESIGN-FIRST · HASH EQUAL
+_cont 89 B27.23 — a failure's severity by who saw it: its design · H-219 · DESIGN-FIRST · HASH EQUAL
+_cont 103 B27.24 — a witness commits to the charge a petition he holds names · H-227 · BUILD · HASH MOVER(behaviour)
+_cont 123 B27.25 — three fixtures nothing reads are deleted · H-153 with H-154 · BUILD · HASH EQUAL
+_cont 137 B27.26 — what a sentence shares with a job: the four `oblige` consequences, measured now that `determine` executes · H-173 · BUILD · HASH EQUAL
+_cont 151 B27.27 — `church_standing` has readers and no producer · GV-G12 · READING · HASH EQUAL
+_cont 158 B27.28 — a proceeding's writes to regard and pursuits are bounded and fade; the acts around a sitting write the docket and the season loop convenes it · V2 p2 §E, §H, §J; p4 §H item 19 · BUILD · H
+_cont 178 B27.29 — a failed impeachment costs the impeacher in the room: the judges who witness it hold it against him · H-672 (B24.44, RULED by Jordan); B24.25's FI (d) reading (60 of 60) · BUILD · HASH MO
+_cont 204 B27.99 — re-pin and close readings · the batch's one re-pin (E-1) · BUILD · HASH MOVER (the re-pin)
+
+## B37-happenings
+art32 94 B37.01 — the spell's fixtures, at the control, with their register rows · `HAP_A` edit 5 · BUILD · HASH EQUAL
+art32 114 B37.02 — the chance a spell strikes, read from state · `HAP_A` edit 2 with `WR_C`'s exposure terms · BUILD · HASH EQUAL
+art32 136 B37.03 — how hard a body is to keep alive through a spell: `mortal_terms`' spell branch · `HAP_A` edit 3 (its B37 half) · BUILD · HASH EQUAL
+art32 150 B37.04 — the bodies pass rolls the spell, graded, through a MATTER module entry · `HAP_A` edit 4 · BUILD · HASH EQUAL
+art32 181 B37.05 — the death census says what he died of, whether he was warned, and who took his seat · `HAP_A` edit 6 · BUILD · HASH EQUAL
+art32 195 B37.06 — illness's two readings in the bodies-clock tests · `WR_C` · BUILD · HASH EQUAL
+art32 214 B37.07 — the ages land before any rate leaves zero · `U5d-WR` §2 (c) · POINTER
+art32 218 B37.08 — an age is authored in years; one writer of `Person.born` · `HAP_A` edit 1 · BUILD · HASH MOVER(behaviour)
+art32 237 B37.09 — the 46 ages, drafted · `HAP_A` edit 1 (INCOMPLETE: the values) · CONTENT · HASH MOVER(behaviour)
+art32 254 B37.10 — natural death goes live: the spell's settings chosen by a two-season calibration · `HAP_A` edit 5 (shipped column), `WR_C`, `U5d-WR` §2 (c) · BUILD · HASH MOVER(behaviour)
+art32 273 B37.11 — one roster of who guards a place: `guards_at` · `HAP_C` edit 7 · BUILD · HASH EQUAL
+art32 288 B37.12 — the `detention` basis: the one detain an access-draw Failure admits · `HAP_C` edit 8 (8.1–8.3, 8b) · BUILD · HASH EQUAL
+art32 306 B37.13 — the `enmity` context, its terms and its two fixtures, at the control · `HAP_C` edits 1, 2, 3, 5 · BUILD · HASH EQUAL
+art32 325 B37.14 — getting to the target is a draw; a Failure forms the guard's capture · `HAP_C` edits 4, 6 · BUILD · HASH EQUAL
+art32 351 B37.15 — the opener of an unexpected attack has an edge on his first exchange, at the control · UPR §6 (edits 1–4) · BUILD · HASH EQUAL
+art32 372 B37.16 — where the seat-holders live · `HAP_D` §3 · CONTENT · HASH MOVER(behaviour)
+art32 387 B37.17 — four gate readings owed to other batches' items, re-read at two seasons · `HAP_D` §2 · READING
+art32 390 B37.18 — the integrated combat reading · `IS-PC-03` · READING
+art32 393 B37.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B11F2-flow-in
+_cont 71 B11F2.01 — the rules that bind every flow position · P16 §3.1, §3.5 · POINTER
+_cont 75 B11F2.02 — how far an office's institution reaches: `influence_rung` · CR-104 · BUILD · HASH EQUAL
+_cont 90 B11F2.03 — measure plot points and office influence · CR-97 · BUILD · HASH EQUAL
+_cont 117 B11F2.04 — the corrections owed by part 16 · P16 §3.6 · POINTER
+_cont 121 B11F2.05 — declare the loops as rows, with sign and bound · CR-98 with H-25, H-106 · BUILD · HASH EQUAL
+_cont 146 B11F2.06 — the strife guard as a function, with a positive control · CR-99 · BUILD · HASH EQUAL
+_cont 160 B11F2.07 — the unaware's field: the within-stamp, shipped off · CR-100 · BUILD · HASH EQUAL
+_cont 182 B11F2.08 — the field's order: flow salience in `attention_key`, at gain 0 · CR-101 · BUILD · HASH EQUAL
+_cont 200 B11F2.09 — office influence on the within-stake, if its gate holds · CR-102 · BUILD · HASH EQUAL
+_cont 218 B11F2.10 — evaluate the field route under a rule fixed in advance · CR-103 · HELD (Batch B21s-strife-supply and Batch B21b-fa-war closed) · HASH MOVER only if an arm ships
+_cont 235 B11F2.11 — a choice-score bias toward what is at stake · CR-105 · HELD (B11F2.10 ships OFF under "none lifts", and Jordan's AX-2 hunk applied) · HASH EQUAL at 0
+_cont 251 B11F2.99 — re-pin and close readings: the EQUAL readings recorded (nothing re-pinned) · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH EQUAL
+
+## B22-mb-armies
+art33 126 B22.01 — which military and physical obstacle terms join the obstacle roster, and which levels join the leverage roster · `U5b_VERBS_military_physical_residue` §1 rule 3, `IS-MB-B1` · DESIGN-FIRST
+art33 147 B22.02 — the unit row holds what the army lost, by kind · `27_MB_E` 27E-1 · BUILD · HASH EQUAL
+art33 165 B22.03 — the battle returns the stamina each unit ended with; a second battle in a lap starts from it · `27_MB_E` 27E-2 · BUILD · HASH EQUAL
+art33 185 B22.04 — a battle's losses are written on the unit row by kind, and counted once · `27_MB_E` 27E-3 · BUILD · HASH EQUAL
+art33 218 B22.05 — the strength a reader sees adds the men who came back, by a draw; an act writes them · `27_MB_E` 27E-4 · BUILD · HASH EQUAL
+art33 255 B22.06 — `move` forms only on places · `14_VERBS_MILITARY_A` Edits 1 (the class), 2 · BUILD · HASH MOVER(behaviour)
+art33 286 B22.07 — the journey's Event says where the mover went · `14_VERBS_MILITARY_A` Edit 3 · BUILD · HASH MOVER(behaviour)
+art33 300 B22.08 — a journey is one draw, written by band · `14_VERBS_MILITARY_A` Edits 1 (the bands), 4, 5 · BUILD · HASH MOVER(behaviour)
+art33 362 B22.09 — a refusal on `with` teaches the actor · `14_VERBS_MILITARY_A` Edit 6 · BUILD · HASH MOVER(behaviour)
+art33 376 B22.10 — the siege instruction of `IS-A-09` is carried by B22.11 and B22.12 · `IS-A-09` · POINTER · HASH —
+art33 379 B22.11 — a siege that wears nothing still writes; the scenario offers besiege then storm · `IS-MB-02` steps 1, 3, 4, 5, 6 (the policy) · BUILD · HASH EQUAL
+art33 399 B22.12 — `besiege` joins the march's postures · `IS-MB-02` step 2, step 6 (the override's deletion) · BUILD · HASH MOVER(behaviour)
+art33 416 B22.13 — `train` is a lesson that may or may not take · `14_VERBS_MILITARY_B` Edits 1–4 · BUILD · HASH MOVER(behaviour)
+art33 463 B22.14 — the army module answers how many men each cohort has under arms; who is away · `07_SE_campaign_supply_and_muster` (a), (b) · BUILD · HASH EQUAL
+art33 487 B22.15 — a soldier is not a farmer while he is a soldier · `07_SE_campaign_supply_and_muster` (c) · BUILD · HASH EQUAL
+art33 501 B22.16 — an army away from home eats from its holder's treasury · `07_SE_campaign_supply_and_muster` (d), (e), (g) · BUILD · HASH EQUAL
+art33 518 B22.17 — a fortress trains foot; training Sites stand where the realm's venues name them · `07_SE_campaign_supply_and_muster` (f) with `U5b_MB_residue` §3 · BUILD · HASH EQUAL
+art33 545 B22.18 — the army record carries a doctrine and a footing, and steps toward them · `14_VERBS_MILITARY_C` Edit 1 · BUILD · HASH EQUAL
+art33 565 B22.19 — one reader of an army's state as its commander may command it · `14_VERBS_MILITARY_C` Edit 2 · BUILD · HASH EQUAL
+art33 589 B22.20 — a held Record forms only the rows that ask for its kind · `14_VERBS_MILITARY_C` Edit 3 · BUILD · HASH MOVER(behaviour)
+art33 603 B22.21 — `recruit` and `discharge_troops` are task rows on `command` · `14_VERBS_MILITARY_C` Edits 4, 5 · BUILD · HASH EQUAL
+art33 655 B22.22 — the roll outlives its holder; a leaderless army thins when read · `14_VERBS_MILITARY_C` Edit 6 · BUILD · HASH EQUAL
+art33 675 B22.23 — the fixture for armies at build; the levy verbs leave the withheld list · `14_VERBS_MILITARY_C` Edit 7 · BUILD · HASH EQUAL
+_cont 11 B22.24 — the unit row gains `raw`; the module steps the four organising ops by band · `14_VERBS_MILITARY_D` Edit 1 · BUILD · HASH EQUAL
+_cont 37 B22.25 — four stems answered by the army's state · `14_VERBS_MILITARY_D` Edit 2 · BUILD · HASH EQUAL
+_cont 51 B22.26 — `form_unit`, `assign_troops`, `disband_unit`, `order_unit` are task rows on `command` · `14_VERBS_MILITARY_D` Edits 3, 4, 5 · BUILD · HASH EQUAL
+_cont 127 B22.27 — the four leave the withheld list; the preset arm says what it draws · `14_VERBS_MILITARY_D` Edits 6, 7 · BUILD · HASH EQUAL
+_cont 143 B22.28 — `occupying_faction` moves to its query owner · `14_VERBS_PHYSICAL_B` B2 (first row) · BUILD · HASH EQUAL
+_cont 157 B22.29 — `march` forms only on a `Field`; one owner says who defends · `14_VERBS_PHYSICAL_B` B1 · BUILD · HASH MOVER(behaviour)
+_cont 182 B22.30 — `raze` forms only on a town its seat may ruin · `14_VERBS_PHYSICAL_B` B2 (the class) · BUILD · HASH MOVER(behaviour)
+_cont 209 B22.31 — `raze` is one draw over four bands · `14_VERBS_PHYSICAL_B` B2 (the grading) · BUILD · HASH MOVER(behaviour)
+_cont 231 B22.32 — armies at build, doctrines as data, `marshal` fans its fall-back point only · `04_MB_playable_field_scenario` §E · BUILD · HASH EQUAL
+_cont 251 B22.33 — armies are mustered at realm build · `04_MB_playable_field_scenario` §E (the `armies_at_build` flip) · BUILD · HASH MOVER(behaviour)
+_cont 265 B22.34 — `marshal` and `surrender` leave the withheld list · `04_MB_playable_field_scenario` §E (the `withheld_verbs` flip) · BUILD · HASH MOVER(behaviour)
+_cont 279 B22.35 — a detained man musters nowhere; the batch's one re-pin · `U5b_VERBS_military_physical_residue` §4 · BUILD · HASH MOVER(behaviour)
+_cont 323 B22.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1; B22.35 step 3, moved · BUILD · HASH MOVER (the re-pin)
+
+## B26-fi-inquiry
+_cont 407 B26.01 — questioning has an approach and a cost; the questioned learn they were asked · `19_LACUNA_questioning_has_an_approach_and_a_cost` · BUILD · HASH MOVER(behaviour)
+_cont 426 B26.02 — one reader says which papers a person doubts · `16_PESSIMIST_FI_B` edit 1 · BUILD · HASH EQUAL
+_cont 440 B26.03 — a doubted paper's content answers no operand · `16_PESSIMIST_FI_B` edit 2 · BUILD · HASH EQUAL
+_cont 454 B26.04 — a name known only from a doubted paper is not a name heard · `16_PESSIMIST_FI_B` edit 3 · BUILD · HASH EQUAL
+_cont 468 B26.05 — an empty sheet key forms no bag · `16_PESSIMIST_FI_B` edit 4 · BUILD · HASH MOVER(behaviour)
+_cont 482 B26.06 — the inquiry rows with no product leave formation until they have one · `16_PESSIMIST_FI_D` edits 1, 3 · BUILD · HASH MOVER(behaviour)
+_cont 499 B26.07 — `create_record` writes an account, and its holder learns it with the writer on the chain · `14_VERBS_MATERIAL_D` §2 · BUILD · HASH MOVER(behaviour)
+_cont 536 B26.08 — `survey` can come back thin · `14_VERBS_MATERIAL_D` §4 · BUILD · HASH MOVER(behaviour)
+_cont 566 B26.09 — `forge` is a false copy of a held paper · `14_VERBS_MATERIAL_D` §3 · BUILD · HASH MOVER(behaviour)
+_cont 604 B26.10 — `destroy_record` is released, on a paper that names its holder · `14_VERBS_MATERIAL_D` §5 · BUILD · HASH MOVER(behaviour)
+_cont 644 B26.11 — `seize` takes a warranted person's papers · `14_VERBS_MATERIAL_D` §6 (the Record half) · BUILD · HASH MOVER(behaviour)
+_cont 683 B26.12 — `research` teaches what it read · `14_VERBS_MATERIAL_E` §2 · BUILD · HASH MOVER(behaviour)
+_cont 727 B26.13 — `reconstruct` concludes · `14_VERBS_MATERIAL_E` §3 · BUILD · HASH MOVER(behaviour)
+_cont 776 B26.14 — `examine` forms where the person stands and can name a saboteur · `14_VERBS_PHYSICAL_C` C1 · BUILD · HASH MOVER(behaviour)
+_cont 793 B26.15 — `surveil` makes the watcher an observer, by a draw · `14_VERBS_PHYSICAL_C` C2 · BUILD · HASH MOVER(behaviour)
+_cont 814 B26.16 — what bounds a survey's content · H-169 · DESIGN-FIRST · HASH EQUAL
+_cont 833 B26.17 — a survey is bounded by the seats whose remit covers the subject; the batch's one re-pin · H-169 · BUILD · HASH MOVER(behaviour)
+_cont 850 B26.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1; B26.17 step 3, moved · BUILD · HASH MOVER (the re-pin)
+
+## B32-inst-kit
+art34 102 B32.01 — the instruments registry, empty, and its one loader · COL_A edits 1–2 with SYN_A §1 · BUILD · HASH EQUAL
+art34 148 B32.02 — the sixteen forms · COL_A's ten rows with SYN_A's changed cells, and SYN_A's six rows · BUILD · HASH EQUAL
+art34 175 B32.03 — a dispensation may name a form; `debt` is a Record kind · COL_A edit 3; SYN_A §2 rows 1–5 · BUILD · HASH EQUAL
+art34 195 B32.04 — the readers of an instrument · COL_A edits 5–7; SYN_A §4 rows 1–4 · BUILD · HASH EQUAL
+art34 232 B32.05 — `issue` and `covenant` may name a form · COL_A edit 4; SYN_A §2 `choice_sourced` · BUILD · HASH MOVER(behaviour)
+art34 247 B32.06 — one closed key set over a seat row · SYN_A §3 · BUILD · HASH EQUAL
+art34 261 B32.07 — standing passes down the seat, at a discount · SYN_B edit 1 · BUILD · HASH EQUAL
+art34 289 B32.08 — the four seeded Records · SYN_B edit 3; SYN_A §1 `seeded:` · BUILD · HASH MOVER(behaviour)
+art34 308 B32.09 — a certificate recites deeds · SYN_B edit 4 (the writing half) · BUILD · HASH EQUAL
+art34 322 B32.10 — a cited certificate files one item per deed · SYN_B edit 4 (the request, built at its owner; lane D4) · BUILD · HASH EQUAL
+art34 336 B32.11 — a seat row may name no holder: it builds vacant · BYZ_A (the vacant-row build edit) · BUILD · HASH EQUAL
+art34 351 B32.12 — dignities: the key, six vacant rows, `dignity_grades` · BYZ_A edits 3, 4 · BUILD · HASH MOVER(behaviour)
+art34 370 B32.13 — `confer` on a dignity: oath, cited deed, terms · BYZ_A edit 7 · BUILD · HASH MOVER(behaviour)
+art34 387 B32.14 — `succeed` and `revoke` read the room; the deed race's odds · BYZ_E edits 1, 3; HAP_B edit 4 · BUILD · HASH MOVER(behaviour)
+art34 404 B32.15 — the `acclamation` row · BYZ_E edit 4 · BUILD · HASH EQUAL
+art34 419 B32.16 — the Confessor at Himmelenger; the Templars' command; a comment · PAP_A edits 1, 2, 4 · BUILD · HASH MOVER(behaviour)
+art34 438 B32.17 — three Church benches judge realm-wide · PAP_A edit 3 · BUILD · HASH MOVER(behaviour)
+art34 453 B32.18 — the Church strife signature · PAP_A edit 5 · POINTER · HASH —
+art34 459 B32.19 — who may fill a seat for somebody else · PAP_B edits 1–3, 5 · BUILD · HASH MOVER(behaviour)
+art34 478 B32.20 — the conclave, the share and the graded count · PAP_B edits 6–8; SYN_A §6 · BUILD · HASH MOVER(behaviour)
+art34 497 B32.21 — the head of a faction may strip an officer · PAP_B edit 9 with `U5d_FA_owed_edits` §3 · BUILD · HASH MOVER(behaviour)
+_cont 9 B32.22 — one convening per seat · BIND_B commit B1 · BUILD · HASH MOVER(behaviour)
+_cont 23 B32.23 — `convene` asks purview over the venue; no past date · H-278 (with H-297's remainder) · BUILD · HASH MOVER(behaviour)
+_cont 37 B32.24 — `determine` forms only on a party before the bench · BIND_B commit B2 · BUILD · HASH MOVER(behaviour)
+_cont 56 B32.25 — `pardon` forms only on a person restrained on the asker's seat · BIND_B commit B3 · BUILD · HASH MOVER(behaviour)
+_cont 74 B32.26 — `pardon` is drawn · BIND_B commit B4 · BUILD · HASH MOVER(behaviour)
+_cont 108 B32.27 — the list kept by warrant: roster, tables, loader, `audit_at_exit` · VEN_C edits 1–3 · BUILD · HASH MOVER(encoding)
+_cont 127 B32.28 — `may_seat`, with `may_sit` its first conjunct; `selection_of` · VEN_C edit 4; PES_FA_B decision 1 · BUILD · HASH EQUAL
+_cont 143 B32.29 — the warrant clause and the eligibility ask · VEN_C edit 5 · BUILD · HASH EQUAL
+_cont 157 B32.30 — the lot · VEN_C edit 6 · BUILD · HASH EQUAL
+_cont 171 B32.31 — the audit at exit, read when asked · VEN_C edit 7; SYN_A §4 `audits_due` · BUILD · HASH EQUAL
+_cont 185 B32.32 — the convening condition is read before a sitting fires · REST_2 W5 · BUILD · HASH MOVER(behaviour)
+_cont 199 B32.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B37p-wr-kin-and-life
+_cont 266 B37p.01 — kin: a releasable `kin` kind and its authored edges · CP-T10-06 · BUILD · HASH MOVER(behaviour)
+_cont 286 B37p.02 — harm to a man's kin weighs on him as harm to himself · CP-T10-09 · BUILD · HASH MOVER(behaviour)
+_cont 300 B37p.03 — an estate passes by its heir's claim · CP-T10-07 · BUILD · HASH MOVER(encoding)
+_cont 318 B37p.04 — `tend` heals a share of the headroom; its refusal names its clause · CP-T10-04 items 3, 4 · BUILD · HASH MOVER(behaviour)
+_cont 333 B37p.05 — the wounded mend over seasons, and the mend is seen · CP-T10-04 items 0–2; `U5d_WR_owed_edits` §3 (the recovery half) · BUILD · HASH MOVER(behaviour)
+_cont 353 B37p.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B28-social-verbs
+art35 121 B28.01 — how an ask for an audience reaches its host as a `commit` referent · `IS-B2-CORE-05` (BLOCKED (DESIGN)); 28B "INCOMPLETE" item 2 · DESIGN-FIRST · HASH EQUAL
+art35 141 B28.02 — a document reaches its addressee: the `give` occasion, a drawn hand-over, service · S1-B §1 · BUILD · HASH MOVER(behaviour)
+art35 169 B28.03 — an order is obeyed, botched, evaded or defied by a draw · S1-B §2 · BUILD · HASH MOVER(behaviour)
+art35 213 B28.04 — a petition is carried to a named room by a draw · S1-D §1 · BUILD · HASH MOVER(behaviour)
+art35 235 B28.05 — forgiveness is a drawn mark the grievance reader honours · S1-D §2 · BUILD · HASH MOVER(behaviour)
+art35 260 B28.06 — a challenge is drawn, names its stakes, and is answered or reads as declined · S1-D §3 · BUILD · HASH MOVER(behaviour)
+art35 286 B28.07 — an accepted challenge is spent by the fight it licensed · S1-D edit 6a · BUILD · HASH MOVER(behaviour)
+art35 300 B28.08 — a commitment is drawn and its band is its strength · S1-D §4 · BUILD · HASH MOVER(behaviour)
+art35 323 B28.09 — a covenant is in force while both keep their word; a breach is judged · S1-B §3 · BUILD · HASH MOVER(behaviour)
+art35 347 B28.10 — a hearer's contrary commitment stands against an argument · S1-C §1 · BUILD · HASH MOVER(behaviour)
+art35 368 B28.11 — a lie's bands differ: confidence by band, a caught liar exposed · S1-C §2, with U4c's corpus edit · BUILD · HASH MOVER(behaviour)
+art35 389 B28.12 — a cover is drawn and has a quality · S1-C §3 · BUILD · HASH MOVER(behaviour)
+art35 409 B28.13 — the negotiation is opened by `covenant` · `IS-B2-SC-05` · BUILD · HASH MOVER(behaviour), at `sitting_exchanges` above 0 only
+art35 432 B28.14 — a negotiated exchange of stores · `IS-B2-SC-06` · DESIGN-FIRST, then BUILD (lane D4: SE names the act at B12c.14) · HASH MOVER(behaviour)
+art35 449 B28.15 — scene access in order; its two blocked parts placed · `IS-B2-CORE-05` · POINTER · HASH —
+_cont 9 B28.16 — which rows engage their counterparty, read off the cell · 28A commit 1 · BUILD · HASH EQUAL
+_cont 27 B28.17 — the `engagement` setting and the driver's lap-local seat, deferral and receipt sets · 28A commit 2 · BUILD · HASH EQUAL
+_cont 47 B28.18 — a call on an engaged person is refused; a received person's own scene waits · 28A commit 3 · BUILD · HASH EQUAL
+_cont 67 B28.19 — the kept-waiting claim is about the host · 28A commit 4 · BUILD · HASH EQUAL
+_cont 81 B28.20 — a received scene costs the host one scene action · 28A commit 5 · BUILD · HASH EQUAL
+_cont 100 B28.21 — office rank, and a precedence draw over the claims on one person's lap · 28A commit 6 · BUILD · HASH EQUAL
+_cont 122 B28.22 — the access instrument · 28A commit 7 · BUILD · HASH EQUAL
+_cont 137 B28.23 — the termed-promise table and the `appointments` setting · 28B commit 1 · BUILD · HASH EQUAL
+_cont 153 B28.24 — a commit to an ask carries a term · 28B commit 2 · BUILD · HASH EQUAL
+_cont 168 B28.25 — the appointment reads, and the precedence draw's second level · 28B commit 3 · BUILD · HASH EQUAL
+_cont 193 B28.26 — a person kept waiting can ask for an audience · 28B commit 4, with B28.01's design · BUILD · HASH EQUAL
+_cont 208 B28.27 — the chronicle tells what became of an appointment · 28B commit 5 · BUILD · HASH EQUAL
+_cont 222 B28.28 — arguing a proposition one does not hold stays allowed · H-286 · BUILD · HASH EQUAL
+_cont 236 B28.29 — scene access measured; engagement and precedence switched on if the rows pass · 28A commit 8 · BUILD · HASH MOVER(behaviour), if the flip fires
+_cont 256 B28.30 — appointments measured; switched on if asks reach hosts · 28B commit 6 · BUILD · HASH MOVER(behaviour), if the flip fires
+_cont 274 B28.31 — does `covenant` (and `determine`) now execute in computed play · G-14 · READING · HASH —
+_cont 282 B28.32 — a party to a covenant forms no attack on what it names until he releases his word · TL-B4.2 · BUILD · HASH MOVER(behaviour)
+_cont 299 B28.33 — a citation is a dispensation to the party, served by `give`; unanswered, it lapses in sight · CR-61's citation clause · BUILD · HASH MOVER(behaviour) · Patched: P-28
+_cont 315 B28.34 — what the teller brings and what the hearer weighs: the persuasion terms, and who opposes a self-plea · `2026-11-13-verb-governing-attributes` §2.6, §2.7 · DESIGN-FIRST · HASH EQUAL
+_cont 330 B28.35 — the persuasion terms at control, and the self-plea opposed by its accuser · B28.34 · BUILD · HASH MOVER(behaviour)
+_cont 351 B28.36 — how `open_case` on a person competes with the effort acts aimed at an institution · B24.40 (STOPPED in B24, carried here by B28.31) · BUILD · HASH MOVER(behaviour)
+_cont 371 B28.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)
+
+## B21s-strife-supply
+_cont 423 B21s.01 — a natural shock is a low draw that bites · CR-73 · BUILD · HASH EQUAL
+_cont 441 B21s.02 — a religious sanction is a restraint opened through a church seat · CR-74 with PAP-A edit 5 · BUILD · HASH EQUAL
+_cont 459 B21s.99 — re-pin (none) and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH EQUAL
+
+## B35-wr-thread
+art36 117 B35.01 — the Thread ground operation's band amounts and difficulty, designed · `12_ARCS_substrate_as_ground` · DESIGN-FIRST · HASH EQUAL
+art36 131 B35.02 — a knot's strain: the kinds and the threshold, designed · `08_FI_08` §4 · DESIGN-FIRST · HASH EQUAL
+art36 145 B35.03 — a Leap is not charged for failing; the depth gate's reader; `ts_minimum` honoured · CR-13 with ED-WR-0005, ER-GF10 · BUILD · HASH EQUAL
+art36 164 B35.04 — the session on the dataclasses: `Practitioner`, `WorkingInput`, `WorkingOutcome` · `09_WR_B…` edit 1 with `09_WR_threadwork_module` edit 1 · BUILD · HASH EQUAL
+art36 217 B35.05 — the oracle moves to `modules/threadwork/`; one cost rule over `direction` · `09_WR_B…` edit 2 (module side) with `09_WR_threadwork_module` edit 2 (the kept move) · BUILD · HASH EQUAL
+art36 238 B35.06 — the practitioner cannot read himself · `09_WR_B…` edit 3 points 1 and 3 · BUILD · HASH EQUAL
+art36 255 B35.07 — `thread_read` stage 1: a graded reading of another person · `14_VERBS_PHYSICAL_D` stage 1 · BUILD · HASH MOVER(behaviour)
+art36 273 B35.08 — a thread-substrate claim is held only by a sensitive hearer · `17_CENSUS_REST_2` W3 · BUILD · HASH MOVER(behaviour)
+art36 310 B35.09 — a person witnesses through a knot he owns · `08_FI_08` §1 · BUILD · HASH EQUAL
+_cont 5 B35.10 — the one working host and the one writer of `Person.coherence` · `IS-B3-WR-01`; CP-T07-02 with H-47, H-62 (AM-E-02, HR-6, HR-7) · BUILD · HASH MOVER(encoding)
+_cont 41 B35.11 — `weave` and `lock` on Sites · CP-T07-03 (AM-E-03) · BUILD · HASH MOVER(encoding)
+_cont 71 B35.12 — in equilibrium is decided by place · CP-T07-05 (AM-E-05) · BUILD · HASH MOVER(behaviour)
+_cont 85 B35.13 — every thread row is a witnessable, celled deed · CP-T07-09 (AM-E-09) · BUILD · HASH MOVER(behaviour)
+_cont 99 B35.14 — `mend`: a locked Site, another person, oneself; a price on self-repair · CP-T07-04 (AM-E-04) · BUILD · HASH MOVER(behaviour)
+_cont 121 B35.15 — recovery as a projection, written at the next seam write · CP-T07-06 (AM-E-06) · BUILD · HASH MOVER(behaviour)
+_cont 135 B35.16 — a permanent set narrows the season · CP-T07-07 (AM-E-07) · BUILD · HASH EQUAL (shipped `()`)
+_cont 150 B35.17 — what `thread_read` finds; its every-band cost · CP-T07-10 (AM-E-10) with `14_VERBS_PHYSICAL_D` stage 2 · BUILD · HASH MOVER(behaviour)
+_cont 176 B35.18 — the crossing is drawn, and a breach is witnessed · CP-T07-08 (AM-E-08; `09_WR_B…` edit 2's last paragraph) · BUILD · HASH MOVER(behaviour)
+_cont 192 B35.19 — `ward` routes a working into a contest · CP-T07-11 (AM-E-11) · BUILD · HASH MOVER(behaviour)
+_cont 206 B35.20 — the practitioner's resilience reaches the season · WR-01 · BUILD · HASH EQUAL (gain 0)
+_cont 220 B35.21 — healing the Calamity has no act until a source exists · G-21 · POINTER · —
+_cont 224 B35.22 — the Warden's season is a row of the scenario registry · `IS-B3-WR-02` with `09_WR_B…` edit 4 · BUILD · HASH EQUAL
+_cont 239 B35.23 — a played working is a suspended scene: go on, or stop · `IS-B3-WR-03` · BUILD · HASH EQUAL
+_cont 253 B35.24 — a knot's strain is a reading; a rupture is the owner's `release` · `08_FI_08` §4 · BUILD · HASH EQUAL (no `knot` producer)
+_cont 267 B35.25 — at zero coherence a person cannot be understood · `U5d_WR_zero_coherence_unknowable` with `IS-B3-WR-04` · BUILD · HASH EQUAL (curve `()`)
+_cont 286 B35.26 — each territory's Thread ground, its drawn motion, the operation on it, perceived by a draw · `12_ARCS_substrate_as_ground` · BUILD · HASH MOVER(encoding and behaviour)
+_cont 307 B35.27 — the wound at Askeheim is T15's Thread ground · `IS-B3-WR-05` · BUILD · HASH MOVER(behaviour)
+_cont 322 B35.30 — `knot`'s formation and effect, designed · `H2_DECISIONS.md` HD-25; `08_FI_08` §1, §4 · DESIGN-FIRST · HASH EQUAL
+_cont 336 B35.28 — `knot` gets an effect · `IS_A_NINE.md` §6 row B35 · HELD (B35.30 merged) · —
+_cont 344 B35.29 — R-05 re-taken at B35 · `IS_A_NINE_part2.md` §12.2 row B35; `IS-A-08` · READING · —
+_cont 351 B35.99 — re-pin and close readings · part 4 E-1 · BUILD · HASH MOVER (the re-pin)
+_cont 365 Serial edges and file census of B35 (written last, part 4 E-11)

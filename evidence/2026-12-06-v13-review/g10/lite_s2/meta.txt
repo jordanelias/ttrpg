@@ -1,0 +1,9 @@
+mode=lite seed=2 max=10 PYTHONHASHSEED=0 pid=5321
+build 5.0s persons=86 offices=34 log=0
+ckpt 2: strife 0s cpu, chronicle 0s cpu
+ckpt 4: strife 0s cpu, chronicle 0s cpu
+ckpt 6: strife 1s cpu, chronicle 1s cpu
+ckpt 8: strife 1s cpu, chronicle 1s cpu
+ckpt 10: strife 1s cpu, chronicle 1s cpu
+STOP after season 10: cpu 1125s wall 3372s (max reached)
+done cpu 1125s wall 3372s

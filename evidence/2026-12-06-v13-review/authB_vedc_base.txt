@@ -1,0 +1,25 @@
+WARNING: 7 editorial-archive file(s) failed YAML parse; IDs salvaged via regex fallback (fix the source YAML to silence this):
+  - registers/archive/editorial_ledger_archive_1001_1200.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 120 id(s))
+  - registers/archive/editorial_ledger_archive_801_1000.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 45 id(s))
+  - registers/archive/editorial_ledger_archive_601_800.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 93 id(s))
+  - registers/archive/editorial_ledger_archive_2026-04_b.yaml: while scanning a simple key (salvaged 56 id(s))
+  - registers/archive/editorial_ledger_archive_001_200.yaml: while parsing a block collection (salvaged 136 id(s))
+  - registers/archive/editorial_ledger_archive_401_600.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 39 id(s))
+  - registers/archive/editorial_ledger_archive_201_400.yaml: expected '<document start>', but found '<block sequence start>' (salvaged 64 id(s))
+ED universe: 1490 ids loaded (active + archives)
+Mandate: canonical surfaces only — audits/workplans excluded (designs/audit/, workplans/, *workplan*); provenance registers reported as INFO, not basis.
+Scanning 316 doc(s) for ED citations...
+
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:585 cites ED-IN-0014 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1260 cites ED-IN-0014 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1264 cites ED-IN-0014 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1264 cites ED-IN-0091 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1266 cites ED-IN-0014 (status=open)
+[BURN-DOWN] .designs/systems/_architecture/reference/key_type_registry_v30.md:1266 cites ED-IN-0091 (status=open)
+[BURN-DOWN] .designs/systems/articulation/reference/articulation_layer_v30.md:85 cites ED-IN-0004 (status=open)
+[BURN-DOWN] .designs/systems/articulation/reference/articulation_layer_v30.md:117 cites ED-IN-0004 (status=open)
+[BURN-DOWN] .designs/systems/articulation/reference/articulation_layer_v30.md:117 cites ED-IN-0091 (status=open)
+
+[BURN-DOWN] 9 pre-existing open-ED-as-basis finding(s) in systems/, .designs/systems/ (ceiling 9, ED-IN-0117). Not gating.
+
+0 citation-integrity violation(s); 9 deferred; 320 open-reference info.

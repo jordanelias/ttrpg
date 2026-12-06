@@ -6,7 +6,7 @@ The batch block's head, its position table and B19.01 to B19.16 are in `valoria_
 
 ---
 
-### B19.27 — the report's named draws and the per-bout report · 27_MB_C 27C-1 (the report half) with `26_MASS_BATTLE_cell_scale_and_time` §3 (`report` per bout) · POINTER (to B20.23; lane D4, E-8)
+### B19.27 — the report's named draws and the per-bout report (retired at v14, D-30; duplicate of B20.23) · 27_MB_C 27C-1 (the report half) with `26_MASS_BATTLE_cell_scale_and_time` §3 (`report` per bout) · POINTER (to B20.23; lane D4, E-8)
 - What it points at (E-5): 27C-1's report half ("`_grade` collects [the draw trace events] into `report.draws`"; `_eff_march` writes the draws that changed the end state as `draw:<kind>` Observations on the band Event) and cell scale's per-bout `report` with its duration line. Its one dependency, `FieldOutcome.report`, is declared by V12 B20.05 (`04_MB_manager_battle_one_resolver.md` §6 via SCN §D, D-U1-11e); B20 (S16) lands after B19 (S15), so the item joins B20 as **B20.23** (E-8: the dependency wins), where its INSTRUCTION, TESTS and GATE are written.
 - Targets: `modules/mass_battle/massbattle.py::_grade`; `engine/season/queries/inputs.py::FieldReport.draws`; `engine/season/loop/effects_combat.py::_eff_march`; `engine/season/rosters.yaml: observation_terms`. GATE: B20.23's (`test_report_draws_lists_every_named_draw_that_fired`; 27_MB_C gate 6). No commit in B19.
 

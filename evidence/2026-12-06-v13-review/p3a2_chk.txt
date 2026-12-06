@@ -1,0 +1,434 @@
+v12_part37|B23.19|path|engine/season/harness/governance_spine.py|NEW|ALREADY EXISTS
+v12_part37|B23.19|sym|play|NEW|ALREADY EXISTS
+v12_part37|B23.19|sym|situated|NEW|ALREADY EXISTS
+v12_part37|B23.19|sym|ending|NEW|ALREADY EXISTS
+v12_part37|B23.19|path|engine/season/tests/test_governance_spine_play.py|NEW|ALREADY EXISTS
+v12_part37|B23.01|path|proposals/2026-11-12-subsystem-audit-suite/proposals/U5d_FA_entry_draw_levels.md|NEW|MISSING
+v12_part37|B23.02|path|engine/season/loop/effects_information.py|NEW|ALREADY EXISTS
+v12_part37|B23.02|sym|_take_hold|NEW|ALREADY EXISTS
+v12_part37|B23.02|path|engine/season/tests/test_march.py|NEW|ALREADY EXISTS
+v12_part37|B23.02|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part37|B23.04|path|engine/season/queries/world_q.py|NEW|ALREADY EXISTS
+v12_part37|B23.04|sym|questions_for|NEW|ALREADY EXISTS
+v12_part37|B23.04|path|engine/season/verb_table.yaml|NEW|ALREADY EXISTS
+v12_part37|B23.04|path|engine/season/loop/effects_information.py|NEW|ALREADY EXISTS
+v12_part37|B23.04|path|engine/season/tests/test_vm_mat_d_paper.py||MISSING
+v12_part37|B23.04|path|valoria_master_workplan_v12_part2_cont2.md||elsewhere:workplans/valoria_master_workplan_v12_part2_cont2.md
+v12_part37|B23.04|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part37|B23.05|path|engine/season/queries/world_q.py|NEW|ALREADY EXISTS
+v12_part37|B23.05|sym|occupies|NEW|ALREADY EXISTS
+v12_part37|B23.05|path|engine/season/data/fixtures.py|NEW|ALREADY EXISTS
+v12_part37|B23.05|path|engine/season/hole_register.yaml|NEW|ALREADY EXISTS
+v12_part37|B23.05|path|engine/season/tests/test_b23_land.py|NEW|MISSING
+v12_part37|B23.05|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part37|B23.07|sym|entry_draw||MISSING
+v12_part37|B23.08|sym|places_occupied||MISSING
+v12_part37|B23.08|path|engine/season/tests/test_b23_land.py||MISSING
+v12_part37|B23.10|sym|field_defender||MISSING
+v12_part37|B23.10|path|engine/season/tests/test_resv_field_defender.py||MISSING
+v12_part37|B23.10|path|engine/season/tests/test_v14_raze_after_occupation.py||MISSING
+v12_part37|B23.13|sym|FRONT_CLASS||MISSING
+v12_part37|B23.13|path|engine/season/queries/world_q.py|NEW|ALREADY EXISTS
+v12_part37|B23.13|sym|questions_for|NEW|ALREADY EXISTS
+v12_part37|B23.13|path|engine/season/verb_table.yaml|NEW|ALREADY EXISTS
+v12_part37|B23.13|sym|marshal|NEW|ALREADY EXISTS
+v12_part37|B23.13|path|engine/season/tests/test_vb_e_war_seats.py|NEW|MISSING
+v12_part37|B23.13|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part37|B23.14|sym|BESIEGED_CLASS||MISSING
+v12_part37|B23.14|path|engine/season/queries/world_q.py|NEW|ALREADY EXISTS
+v12_part37|B23.14|sym|questions_for|NEW|ALREADY EXISTS
+v12_part37|B23.14|path|engine/season/verb_table.yaml|NEW|ALREADY EXISTS
+v12_part37|B23.14|path|engine/season/tests/test_vb_e_war_seats.py||MISSING
+v12_part37|B23.14|path|engine/season/tests/test_cp_t04_07_surrender.py||MISSING
+v12_part37|B23.14|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part37|B23.17|path|engine/season/queries/world_q.py|NEW|ALREADY EXISTS
+v12_part37|B23.17|sym|questions_for|NEW|ALREADY EXISTS
+v12_part37|B23.17|path|engine/season/decision/options.py|NEW|ALREADY EXISTS
+v12_part37|B23.17|path|engine/season/hole_register.yaml|NEW|ALREADY EXISTS
+v12_part37|B23.17|path|engine/season/tests/test_h229_give_rung.py|NEW|MISSING
+v12_part37|B23.99|path|test_cp_t04_07_surrender.py||MISSING
+v12_part37_cont|B30.01|path|proposals/2026-11-12-subsystem-audit-suite/proposals/04_MB_squad_row_rule.md|NEW|MISSING
+v12_part37_cont|B30.02|path|engine/season/seam/contest.py|NEW|ALREADY EXISTS
+v12_part37_cont|B30.02|sym|nested_entry|NEW|ALREADY EXISTS
+v12_part37_cont|B30.02|path|engine/season/data/fixtures.py|NEW|ALREADY EXISTS
+v12_part37_cont|B30.02|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part37_cont|B30.02|path|unified/U1_OWNERS_AND_VOCABULARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_OWNERS_AND_VOCABULARY.md
+v12_part37_cont|B30.04|path|engine/season/queries/inputs.py|NEW|ALREADY EXISTS
+v12_part37_cont|B30.04|path|tests/valoria/test_export_troops.py|NEW|ALREADY EXISTS
+v12_part37_cont|B30.04|path|tests/valoria/test_export_battle_orders.py|NEW|MISSING
+v12_part37_cont|B30.05|path|modules/mass_battle/squad.py|NEW|MISSING
+v12_part37_cont|B30.05|sym|SquadInput||MISSING
+v12_part37_cont|B30.05|sym|field_estimate|NEW|ALREADY EXISTS
+v12_part37_cont|B30.05|path|engine/season/tests/test_squad_field.py|NEW|MISSING
+v12_part37_cont|B30.07|path|engine/season/tests/test_squad_field.py||MISSING
+v12_part37_cont|B30.08|path|engine/season/tests/test_squad_field.py||MISSING
+v12_part38|B33.01|path|S/offices.yaml||elsewhere:engine/season/offices.yaml
+v12_part38|B33.01|sym|off_king|NEW|ALREADY EXISTS
+v12_part38|B33.01|path|S/tests/test_inst_byz_b.py|NEW|MISSING
+v12_part38|B33.02|path|S/queries/world_q.py||elsewhere:engine/season/queries/world_q.py
+v12_part38|B33.02|sym|upkeep_owed||MISSING
+v12_part38|B33.02|path|S/loop/effects_economy.py||elsewhere:engine/season/loop/effects_economy.py
+v12_part38|B33.02|path|S/tests/test_inst_byz_b.py||MISSING
+v12_part38|B33.03|path|S/queries/world_q.py||elsewhere:engine/season/queries/world_q.py
+v12_part38|B33.03|sym|bills_due||MISSING
+v12_part38|B33.03|path|S/tests/test_inst_byz_b.py||MISSING
+v12_part38|B33.04|path|S/verb_table.yaml||elsewhere:engine/season/verb_table.yaml
+v12_part38|B33.04|path|S/data/verbs.py||elsewhere:engine/season/data/verbs.py
+v12_part38|B33.04|path|S/seam/wrappers/sigma.py||elsewhere:engine/season/seam/wrappers/sigma.py
+v12_part38|B33.04|path|S/tests/test_inst_byz_b.py||MISSING
+v12_part38|B33.05|path|S/loop/effects_information.py||elsewhere:engine/season/loop/effects_information.py
+v12_part38|B33.05|path|S/state/carriers.py||elsewhere:engine/season/state/carriers.py
+v12_part38|B33.05|path|S/data/rosters.py||elsewhere:engine/season/data/rosters.py
+v12_part38|B33.05|path|S/tests/test_inst_byz_c.py|NEW|MISSING
+v12_part38|B33.06|path|S/queries/world_q.py||elsewhere:engine/season/queries/world_q.py
+v12_part38|B33.06|sym|hands_open||MISSING
+v12_part38|B33.06|sym|hand_returned||MISSING
+v12_part38|B33.06|path|S/tests/test_inst_byz_c.py||MISSING
+v12_part38|B33.07|path|S/verb_table.yaml||elsewhere:engine/season/verb_table.yaml
+v12_part38|B33.07|path|S/data/requires.py||elsewhere:engine/season/data/requires.py
+v12_part38|B33.07|path|S/loop/effects_information.py||elsewhere:engine/season/loop/effects_information.py
+v12_part38|B33.07|path|S/data/verbs.py||elsewhere:engine/season/data/verbs.py
+v12_part38|B33.07|path|S/write_matrix.yaml||elsewhere:engine/season/write_matrix.yaml
+v12_part38|B33.07|path|S/tests/test_inst_byz_c.py||MISSING
+v12_part38|B33.08|path|S/offices.yaml||elsewhere:engine/season/offices.yaml
+v12_part38|B33.08|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part38|B33.08|path|S/tests/test_inst_byz_c.py||MISSING
+v12_part38|B33.09|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part38|B33.09|path|S/data/rosters.py||elsewhere:engine/season/data/rosters.py
+v12_part38|B33.09|path|S/boot/realm.py||elsewhere:engine/season/boot/realm.py
+v12_part38|B33.09|path|S/tests/test_inst_byz_d.py|NEW|MISSING
+v12_part38|B33.10|path|S/offices.yaml||elsewhere:engine/season/offices.yaml
+v12_part38|B33.10|sym|off_altonian_court||MISSING
+v12_part38|B33.10|sym|off_doux||MISSING
+v12_part38|B33.10|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part38|B33.10|path|S/tests/test_inst_byz_d.py||MISSING
+v12_part38|B33.11|path|S/offices.yaml||elsewhere:engine/season/offices.yaml
+v12_part38|B33.11|path|S/tests/test_inst_byz_d.py||MISSING
+v12_part38|B33.12|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part38|B33.12|path|S/tests/test_inst_byz_d.py||MISSING
+v12_part38|B33.14|path|S/queries/world_q.py||elsewhere:engine/season/queries/world_q.py
+v12_part38|B33.14|sym|root_of||MISSING
+v12_part38|B33.14|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part38|B33.14|sym|border_hops||MISSING
+v12_part38|B33.14|path|S/hole_register.yaml||elsewhere:engine/season/hole_register.yaml
+v12_part38|B33.14|path|S/tests/test_remove.py|NEW|MISSING
+v12_part38|B33.15|path|S/queries/inputs.py||elsewhere:engine/season/queries/inputs.py
+v12_part38|B33.15|path|S/seam/wrappers/sigma.py||elsewhere:engine/season/seam/wrappers/sigma.py
+v12_part38|B33.15|path|S/tests/test_remove.py||MISSING
+v12_part38|B33.16|path|S/epistemic.py||elsewhere:engine/season/epistemic.py
+v12_part38|B33.16|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part38|B33.16|path|S/data/rosters.py||elsewhere:engine/season/data/rosters.py
+v12_part38|B33.16|path|S/tests/test_remove.py||MISSING
+v12_part38|B33.17|path|S/goals.yaml||elsewhere:engine/season/goals.yaml
+v12_part38|B33.17|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part38|B33.17|path|S/tests/test_inst_byz_d.py||MISSING
+v12_part38|B33.18|path|S/arrangements.yaml||elsewhere:engine/season/arrangements.yaml
+v12_part38|B33.18|sym|audit|NEW|ALREADY EXISTS
+v12_part38|B33.18|path|S/tests/test_audit_and_charter.py|NEW|MISSING
+v12_part38|B33.19|path|S/queries/world_q.py||elsewhere:engine/season/queries/world_q.py
+v12_part38|B33.19|sym|audits_due||MISSING
+v12_part38|B33.19|path|S/offices.yaml||elsewhere:engine/season/offices.yaml
+v12_part38|B33.19|path|S/tests/test_audit_and_charter.py||MISSING
+v12_part38|B33.20|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part38|B33.20|sym|prescription_seasons||MISSING
+v12_part38|B33.20|sym|prescription_cap||MISSING
+v12_part38|B33.20|path|S/hole_register.yaml||elsewhere:engine/season/hole_register.yaml
+v12_part38|B33.20|path|S/tests/test_audit_and_charter.py||MISSING
+v12_part39|B36.01|sym|edge_null||MISSING
+v12_part39|B36.04|sym|CLOSE_CELLS||MISSING
+v12_part39|B36.06|sym|lines|NEW|ALREADY EXISTS
+v12_part39|B36.06|sym|render|NEW|ALREADY EXISTS
+v12_part39|B36.06|sym|main|NEW|ALREADY EXISTS
+v12_part39|B36.07|path|engine/season/harness/chronicle.py|NEW|ALREADY EXISTS
+v12_part39|B36.07|path|engine/season/tests/test_in37_chronicle.py|NEW|ALREADY EXISTS
+v12_part39|B36.08|path|engine/season/queries/person_q.py|NEW|ALREADY EXISTS
+v12_part39|B36.08|sym|journal|NEW|ALREADY EXISTS
+v12_part39|B36.08|path|skills/prose-writer/SKILL.md|NEW|ALREADY EXISTS
+v12_part39|B36.08|path|engine/season/tests/test_journal.py|NEW|MISSING
+v12_part39|B36.11|path|engine/season/harness/storybar.py|NEW|ALREADY EXISTS
+v12_part39|B36.11|sym|turns|NEW|ALREADY EXISTS
+v12_part39|B36.13|path|engine/season/harness/storybar.py|NEW|ALREADY EXISTS
+v12_part39|B36.13|sym|overlaps|NEW|ALREADY EXISTS
+v12_part39|B36.13|sym|noconv||MISSING
+v12_part39|B36.13|sym|basis_off||MISSING
+v12_part39|B36.14|path|engine/season/harness/storybar.py|NEW|ALREADY EXISTS
+v12_part39|B36.14|sym|Beat|NEW|ALREADY EXISTS
+v12_part39|B36.14|sym|Shape|NEW|ALREADY EXISTS
+v12_part39|B36.14|sym|SHAPES|NEW|ALREADY EXISTS
+v12_part39|B36.14|sym|stories|NEW|ALREADY EXISTS
+v12_part39|B36.16|path|engine/season/harness/arc.py|NEW|ALREADY EXISTS
+v12_part39|B36.16|sym|main|NEW|ALREADY EXISTS
+v12_part39|B36.16|sym|__main__|NEW|ALREADY EXISTS
+v12_part39_cont|B31.01|path|proposals/2026-11-12-mb-drill-step.md|NEW|MISSING
+v12_part39_cont|B31.04|sym|pace_for||MISSING
+v12_part39_cont|B31.05|path|tests/valoria/test_mass_battle_terrain.py||MISSING
+v12_part39_cont|B31.07|path|engine/season/seam/wrappers/mass_battle.py|NEW|ALREADY EXISTS
+v12_part39_cont|B31.07|sym|field_input|NEW|ALREADY EXISTS
+v12_part39_cont|B31.07|path|tests/valoria/test_mass_battle_entry_stamina.py|NEW|ALREADY EXISTS
+v12_part39_cont|B31.10|sym|veterancy||MISSING
+v12_part39_cont|B31.15|path|modules/mass_battle/troop_types/table.py|NEW|ALREADY EXISTS
+v12_part39_cont|B31.15|sym|readout|NEW|ALREADY EXISTS
+v12_part39_cont|B31.15|path|tests/valoria/test_mass_battle_order_of_battle.py|NEW|ALREADY EXISTS
+v12_part40|B38.51|path|proposals/2026-11-12-riot-row-design.md|NEW|MISSING
+v12_part40|B38.01|sym|held_reading||MISSING
+v12_part40|B38.01|sym|held_readings||MISSING
+v12_part40|B38.01|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part40|B38.03|sym|held_reading||MISSING
+v12_part40|B38.04|sym|seed_holders||MISSING
+v12_part40|B38.04|sym|believed_holder||MISSING
+v12_part40|B38.04|path|engine/season/tests/test_held_by.py|NEW|MISSING
+v12_part40|B38.04|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part40|B38.05|sym|deposit_holder||MISSING
+v12_part40|B38.05|sym|deposit_holders||MISSING
+v12_part40|B38.05|path|engine/season/tests/test_held_by.py||MISSING
+v12_part40|B38.06|sym|holder_gain||MISSING
+v12_part40|B38.06|path|engine/season/tests/test_held_by.py||MISSING
+v12_part40|B38.07|sym|dues_unmet||MISSING
+v12_part40|B38.07|sym|dues_valence||MISSING
+v12_part40|B38.07|path|engine/season/hole_register.yaml|NEW|ALREADY EXISTS
+v12_part40|B38.07|path|engine/season/tests/test_narrative_dues.py|NEW|MISSING
+v12_part40|B38.07|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part40|B38.08|sym|REBUFF_KINDS||MISSING
+v12_part40|B38.08|sym|rebuff_kinds||MISSING
+v12_part40|B38.08|sym|rebuffs||MISSING
+v12_part40|B38.08|sym|petition_state||MISSING
+v12_part40|B38.08|path|engine/season/tests/test_scene_access_waiting.py|NEW|MISSING
+v12_part40|B38.08|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part40|B38.09|sym|kept_waiting||MISSING
+v12_part40|B38.09|sym|waiting_valence||MISSING
+v12_part40|B38.09|path|engine/season/tests/test_scene_access_waiting.py||MISSING
+v12_part40|B38.10|sym|dues_unmet||MISSING
+v12_part40|B38.10|path|engine/season/tests/test_scene_access_waiting.py||MISSING
+v12_part40|B38.11|path|U5c_SC_one_obstacle_form.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/proposals/U5c_SC_one_obstacle_form.md
+v12_part40|B38.11|sym|waiting_level||MISSING
+v12_part40|B38.11|path|engine/season/tests/test_scene_access_waiting.py||MISSING
+v12_part40|B38.12|path|engine/season/harness/access.py||MISSING
+v12_part40|B38.12|path|engine/season/tests/test_scene_access_waiting.py||MISSING
+v12_part40|B38.13|sym|waiting_valence||MISSING
+v12_part40|B38.13|sym|waiting_level||MISSING
+v12_part40|B38.14|path|engine/season/queries/world_q.py|NEW|ALREADY EXISTS
+v12_part40|B38.14|sym|engaged_poles|NEW|ALREADY EXISTS
+v12_part40|B38.14|path|engine/season/tests/test_own_side.py|NEW|MISSING
+v12_part40|B38.14|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part40|B38.15|sym|occasion_grounds||MISSING
+v12_part40|B38.15|sym|OCCASION_GROUNDS||MISSING
+v12_part40|B38.15|path|engine/season/tests/test_question_grounds.py|NEW|MISSING
+v12_part40|B38.15|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part40|B38.16|path|engine/season/tests/test_question_grounds.py||MISSING
+v12_part40|B38.17|sym|CreedBody||MISSING
+v12_part40|B38.17|sym|creed_bodies||MISSING
+v12_part40|B38.17|sym|creed_relation||MISSING
+v12_part40|B38.17|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part41|B38.53|path|S/queries/world_q.py|NEW|elsewhere:engine/season/queries/world_q.py
+v12_part41|B38.53|sym|questions_for|NEW|ALREADY EXISTS
+v12_part41|B38.53|sym|added|NEW|ALREADY EXISTS
+v12_part41|B38.53|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part41|B38.53|sym|occasion_grounds||MISSING
+v12_part41|B38.53|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part41|B38.53|sym|stamp_own_side||MISSING
+v12_part41|B38.53|path|S/tests/test_own_side.py||MISSING
+v12_part41|B38.55|path|engine/dice_engine/fmath.py|NEW|ALREADY EXISTS
+v12_part41|B38.55|sym|round_half_up|NEW|ALREADY EXISTS
+v12_part41|B38.55|path|modules/mass_battle/massbattle.py|NEW|ALREADY EXISTS
+v12_part41|B38.55|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part41|B38.55|sym|sway_gain||MISSING
+v12_part41|B38.55|sym|sway_level||MISSING
+v12_part41|B38.55|sym|sway_hold||MISSING
+v12_part41|B38.55|sym|sway_link||MISSING
+v12_part41|B38.55|path|S/queries/person_q.py|NEW|elsewhere:engine/season/queries/person_q.py
+v12_part41|B38.55|path|S/loop/resolve.py||elsewhere:engine/season/loop/resolve.py
+v12_part41|B38.55|path|S/hole_register.yaml||elsewhere:engine/season/hole_register.yaml
+v12_part41|B38.55|path|S/tests/test_sway.py|NEW|MISSING
+v12_part41|B38.56|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part41|B38.56|sym|cohort_convictions||MISSING
+v12_part41|B38.56|path|S/cohorts.yaml||elsewhere:engine/season/cohorts.yaml
+v12_part41|B38.56|path|S/tests/test_territorial_subsistence.py||elsewhere:engine/season/tests/test_territorial_subsistence.py
+v12_part41|B38.57|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part41|B38.57|sym|era_rule_standings||MISSING
+v12_part41|B38.57|sym|era_conditions||MISSING
+v12_part41|B38.57|path|S/data/rosters.py||elsewhere:engine/season/data/rosters.py
+v12_part41|B38.57|sym|ERA_RULE_STANDINGS||MISSING
+v12_part41|B38.57|sym|ERA_CONDITIONS||MISSING
+v12_part41|B38.57|path|S/queries/world_q.py|NEW|elsewhere:engine/season/queries/world_q.py
+v12_part41|B38.57|sym|Turn|NEW|ALREADY EXISTS
+v12_part41|B38.57|sym|_eras|NEW|ALREADY EXISTS
+v12_part41|B38.57|sym|open_era|NEW|ALREADY EXISTS
+v12_part41|B38.57|path|S/harness/strife.py|NEW|elsewhere:engine/season/harness/strife.py
+v12_part41|B38.57|path|S/tests/test_strife_flows.py||elsewhere:engine/season/tests/test_strife_flows.py
+v12_part41|B38.58|path|S/queries/person_q.py|NEW|elsewhere:engine/season/queries/person_q.py
+v12_part41|B38.58|path|S/tests/test_strife_flows.py|NEW|elsewhere:engine/season/tests/test_strife_flows.py
+v12_part41|B38.59|path|S/queries/world_q.py|NEW|elsewhere:engine/season/queries/world_q.py
+v12_part41|B38.59|path|S/harness/strife.py||elsewhere:engine/season/harness/strife.py
+v12_part41|B38.59|path|S/tests/test_strife_flows.py||elsewhere:engine/season/tests/test_strife_flows.py
+v12_part41|B38.60|path|S/queries/world_q.py||elsewhere:engine/season/queries/world_q.py
+v12_part41|B38.60|sym|flows_in|NEW|ALREADY EXISTS
+v12_part41|B38.60|sym|CONCLUDING_KINDS|NEW|ALREADY EXISTS
+v12_part41|B38.60|path|S/tests/test_strife_flows.py||elsewhere:engine/season/tests/test_strife_flows.py
+v12_part41|B38.61|path|S/queries/world_q.py||elsewhere:engine/season/queries/world_q.py
+v12_part41|B38.61|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part41|B38.61|sym|era_mandatory_vacancy||MISSING
+v12_part41|B38.61|path|S/tests/test_strife_flows.py||elsewhere:engine/season/tests/test_strife_flows.py
+v12_part41|B38.62|path|S/queries/world_q.py|NEW|elsewhere:engine/season/queries/world_q.py
+v12_part41|B38.62|sym|_Chain|NEW|ALREADY EXISTS
+v12_part41|B38.62|sym|subject|NEW|ALREADY EXISTS
+v12_part41|B38.62|sym|subject_parents||MISSING
+v12_part41|B38.62|path|S/harness/strife.py||elsewhere:engine/season/harness/strife.py
+v12_part41|B38.62|path|S/rosters.yaml||elsewhere:engine/season/rosters.yaml
+v12_part41|B38.62|sym|strand_link_rules||MISSING
+v12_part41|B38.62|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part41|B38.62|sym|strand_links||MISSING
+v12_part41|B38.62|path|S/tests/test_strife_flows.py||elsewhere:engine/season/tests/test_strife_flows.py
+v12_part41|B38.63|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part41|B38.63|sym|strand_links||MISSING
+v12_part41|B38.64|path|S/harness/strife.py|NEW|elsewhere:engine/season/harness/strife.py
+v12_part41|B38.64|sym|strands_block|NEW|ALREADY EXISTS
+v12_part41|B38.64|path|S/harness/storybar.py|NEW|elsewhere:engine/season/harness/storybar.py
+v12_part41|B38.64|sym|on_season|NEW|ALREADY EXISTS
+v12_part41|B38.64|path|S/tests/test_strife_instrument.py||MISSING
+v12_part41|B38.65|path|S/data/rosters.py|NEW|elsewhere:engine/season/data/rosters.py
+v12_part41|B38.65|sym|DEGREE_STEP|NEW|ALREADY EXISTS
+v12_part41|B38.65|path|S/tests/test_stake.py|NEW|MISSING
+v12_part41|B38.66|path|S/rosters.yaml|NEW|elsewhere:engine/season/rosters.yaml
+v12_part41|B38.66|sym|stakes|NEW|ALREADY EXISTS
+v12_part41|B38.66|path|S/data/rosters.py|NEW|elsewhere:engine/season/data/rosters.py
+v12_part41|B38.66|sym|stakes|NEW|ALREADY EXISTS
+v12_part41|B38.66|path|S/data/fixtures.py||elsewhere:engine/season/data/fixtures.py
+v12_part41|B38.66|sym|shortfall_scale||MISSING
+v12_part41|B38.66|sym|stake_body||MISSING
+v12_part41|B38.66|sym|stake_stores||MISSING
+v12_part41|B38.66|sym|stake_standing||MISSING
+v12_part41|B38.66|path|S/hole_register.yaml||elsewhere:engine/season/hole_register.yaml
+v12_part41|B38.66|path|S/tests/test_stake.py||MISSING
+v12_part41|B38.67|path|S/data/verbs.py|NEW|elsewhere:engine/season/data/verbs.py
+v12_part41|B38.67|path|S/loop/witness.py||elsewhere:engine/season/loop/witness.py
+v12_part41|B38.67|path|S/tests/test_stake.py||MISSING
+v12_part41|B38.68|path|S/harness/corpus_run.py|NEW|elsewhere:engine/season/harness/corpus_run.py
+v12_part41|B38.68|path|S/harness/chronicle.py|NEW|elsewhere:engine/season/harness/chronicle.py
+v12_part41|B38.68|path|S/tests/test_storybar.py||elsewhere:engine/season/tests/test_storybar.py
+v12_part41|B38.70|path|S/hole_register.yaml||elsewhere:engine/season/hole_register.yaml
+v12_part41|B38.70|path|S/harness/loops.py||elsewhere:engine/season/harness/loops.py
+v12_part41|B38.71|path|S/harness/storybar.py||elsewhere:engine/season/harness/storybar.py
+v12_part41|B38.71|sym|entrenched||MISSING
+v12_part41|B38.71|sym|SHAPES|NEW|ALREADY EXISTS
+v12_part41|B38.71|path|S/tests/test_storybar.py||elsewhere:engine/season/tests/test_storybar.py
+v12_part41|B38.73|path|S/hole_register.yaml||elsewhere:engine/season/hole_register.yaml
+v12_part41|B38.73|path|S/harness/loops.py||elsewhere:engine/season/harness/loops.py
+v12_part41|B38.73|path|S/harness/storybar.py||elsewhere:engine/season/harness/storybar.py
+v12_part41|B38.73|path|S/tests/test_storybar.py||elsewhere:engine/season/tests/test_storybar.py
+v12_part42|B39.01|path|engine/season/worldgen.yaml|NEW|MISSING
+v12_part42|B39.01|path|engine/season/data/worldgen.py|NEW|MISSING
+v12_part42|B39.01|path|engine/season/boot/realm.py|NEW|ALREADY EXISTS
+v12_part42|B39.01|path|engine/season/harness/worldgen.py|NEW|MISSING
+v12_part42|B39.01|path|engine/season/tests/test_worldgen_switch.py|NEW|MISSING
+v12_part42|B39.02|path|engine/season/worldgen.yaml||MISSING
+v12_part42|B39.02|sym|climate||MISSING
+v12_part42|B39.02|path|engine/season/data/worldgen.py||MISSING
+v12_part42|B39.02|path|engine/season/tests/test_worldgen_switch.py||MISSING
+v12_part42|B39.03|path|engine/season/worldgen.yaml||MISSING
+v12_part42|B39.03|sym|faction_kinds||MISSING
+v12_part42|B39.03|path|engine/season/data/worldgen.py||MISSING
+v12_part42|B39.03|sym|Slot||MISSING
+v12_part42|B39.03|sym|PersonPlan||MISSING
+v12_part42|B39.03|sym|generate_person||MISSING
+v12_part42|B39.03|path|engine/season/tests/test_worldgen_switch.py||MISSING
+v12_part42|B39.03|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part42|B39.04|path|engine/season/tests/test_census_generated_arrival.py|NEW|MISSING
+v12_part42|B39.05|path|engine/season/worldgen.yaml||MISSING
+v12_part42|B39.05|sym|local_seats||MISSING
+v12_part42|B39.05|sym|pedigrees||MISSING
+v12_part42|B39.05|path|engine/season/data/worldgen.py||MISSING
+v12_part42|B39.05|path|engine/season/tests/test_worldgen_switch.py||MISSING
+v12_part42|B39.06|path|engine/season/tests/test_worldgen_switch.py||MISSING
+v12_part42|B39.07|path|proposals/2026-11-12-subsystem-audit-suite/proposals/21_PROCEDURAL_F_lifepath_hooks.md|NEW|MISSING
+v12_part42|B39.08|path|engine/season/worldgen_names.yaml|NEW|MISSING
+v12_part42|B39.08|path|engine/season/data/worldgen.py||MISSING
+v12_part42|B39.08|sym|reserved_names||MISSING
+v12_part42|B39.08|sym|name_for||MISSING
+v12_part42|B39.08|sym|enumerate_names||MISSING
+v12_part42|B39.08|sym|generate_person||MISSING
+v12_part42|B39.08|path|engine/season/harness/worldgen.py|NEW|MISSING
+v12_part42|B39.08|path|engine/season/tests/test_worldgen_names.py|NEW|MISSING
+v12_part42|B39.09|path|engine/season/worldgen_names.yaml||MISSING
+v12_part42|B39.09|sym|patronymic_suffix||MISSING
+v12_part42|B39.09|sym|byname||MISSING
+v12_part42|B39.10|sym|prologue||MISSING
+v12_part42|B39.10|path|engine/season/worldgen.yaml||MISSING
+v12_part42|B39.10|sym|prologue_years||MISSING
+v12_part42|B39.10|path|engine/season/data/worldgen.py||MISSING
+v12_part42|B39.10|path|engine/season/harness/worldgen.py||MISSING
+v12_part42|B39.10|path|engine/season/tests/test_prologue.py|NEW|MISSING
+v12_part42|B39.11|sym|build_case||MISSING
+v12_part42|B39.11|path|engine/season/tests/test_case_setup_and_beats.py|NEW|MISSING
+v12_part42|B39.12|sym|build_case||MISSING
+v12_part42|B39.12|path|engine/season/tests/test_case_on_the_realm.py|NEW|MISSING
+v12_part42|B39.14|path|NPC-005.yaml||elsewhere:engine/season/cases/exercises/NPC-005.yaml
+v12_part42|B39.14|path|NPC-010.yaml||elsewhere:engine/season/cases/exercises/NPC-010.yaml
+v12_part42|B39.14|path|NPC-012.yaml||elsewhere:engine/season/cases/exercises/NPC-012.yaml
+v12_part42|B39.14|path|NPC-075.yaml||elsewhere:engine/season/cases/exercises/NPC-075.yaml
+v12_part42|B39.14|path|NPC-086.yaml||elsewhere:engine/season/cases/exercises/NPC-086.yaml
+v12_part42|B39.14|path|NPC-087.yaml||elsewhere:engine/season/cases/exercises/NPC-087.yaml
+v12_part42|B39.37|path|engine/season/cases/exercises/ARC-47.yaml|NEW|ALREADY EXISTS
+v12_part42|B39.15|path|engine/season/harness/variety.py|NEW|MISSING
+v12_part42|B39.15|path|engine/season/world_cards.yaml|NEW|MISSING
+v12_part42|B39.15|path|engine/season/rosters.yaml|NEW|ALREADY EXISTS
+v12_part42|B39.15|sym|card_clauses||MISSING
+v12_part42|B39.15|path|engine/season/data/rosters.py|NEW|ALREADY EXISTS
+v12_part42|B39.15|path|engine/season/data/world_cards.py|NEW|MISSING
+v12_part42|B39.15|path|engine/season/boot/realm.py|NEW|ALREADY EXISTS
+v12_part42|B39.15|sym|cards|NEW|ALREADY EXISTS
+v12_part42|B39.15|path|engine/season/tests/test_world_cards.py|NEW|MISSING
+v12_part42|B39.17|path|engine/season/world_cards.yaml||MISSING
+v12_part42|B39.17|path|engine/season/worldgen.yaml||MISSING
+v12_part42|B39.17|sym|case_seeds_per_realm||MISSING
+v12_part42|B39.17|sym|max_chain||MISSING
+v12_part42|B39.17|path|engine/season/data/worldgen.py||MISSING
+v12_part42|B39.17|sym|reachable_deeds||MISSING
+v12_part42|B39.17|sym|generated_case||MISSING
+v12_part42|B39.17|path|engine/season/tests/test_prologue.py||MISSING
+v12_part43|B40.01|sym|build_case||MISSING
+v12_part43|B40.01|path|engine/season/harness/governance_spine.py|NEW|ALREADY EXISTS
+v12_part43|B40.01|sym|situated|NEW|ALREADY EXISTS
+v12_part43|B40.01|sym|play|NEW|ALREADY EXISTS
+v12_part43|B40.01|path|engine/season/tests/test_case_on_the_realm.py||MISSING
+v12_part43|B40.01|path|unified/U1_GLOSSARY.md||elsewhere:proposals/2026-11-12-subsystem-audit-suite/unified/U1_GLOSSARY.md
+v12_part43|B40.02|path|engine/season/harness/institution.py|NEW|MISSING
+v12_part43|B40.03|path|engine/season/cases/exercises/INST-01.yaml|NEW|MISSING
+v12_part43|B40.03|sym|CASE_ENDS||MISSING
+v12_part43|B40.04|path|engine/season/cases/exercises/INST-BYZ-ROGA.yaml|NEW|MISSING
+v12_part43|B40.04|sym|CASE_ENDS||MISSING
+v12_part43|B40.05|path|engine/season/cases/exercises/INST-BYZ-CHANCERY.yaml|NEW|MISSING
+v12_part43|B40.06|path|engine/season/cases/exercises/INST-COLONIAL-01.yaml|NEW|MISSING
+v12_part43|B40.06|sym|CASE_ENDS||MISSING
+v12_part43|B40.06|sym|farm_audited||MISSING
+v12_part43|B40.06|sym|farm_closed_early||MISSING
+v12_part43|B40.07|path|engine/season/cases/exercises/INST-COLONIAL-02.yaml|NEW|MISSING
+v12_part43|B40.07|sym|CASE_ENDS||MISSING
+v12_part43|B40.08|path|engine/season/cases/exercises/INST-PAPACY-01.yaml|NEW|MISSING
+v12_part43|B40.08|sym|CASE_ENDS||MISSING
+v12_part43|B40.29|path|engine/season/cases/exercises/INST-VENICE-01.yaml|NEW|MISSING
+v12_part43|B40.29|path|engine/season/harness/institution.py||MISSING
+v12_part43|B40.29|sym|CASE_ENDS||MISSING
+v12_part43|B40.10|path|engine/season/harness/institution.py||MISSING
+v12_part43|B40.11|path|engine/season/tests/test_inst_byz_g.py|NEW|MISSING
+v12_part43|B40.13|path|engine/season/tests/test_inst_byz_g.py||MISSING
+v12_part43|B40.14|path|engine/season/instruments.yaml||MISSING
+v12_part43|B40.15|path|engine/season/instruments.yaml||MISSING
+v12_part43|B40.15|sym|capitulation||MISSING
+v12_part43|B40.16|path|engine/season/tests/test_inst_ven_e.py|NEW|MISSING
+v12_part43|B40.17|path|engine/season/instruments.yaml||MISSING
+v12_part43|B40.18|path|engine/season/instruments.yaml||MISSING
+v12_part43|B40.18|path|engine/season/data/instruments.py||MISSING
+v12_part43|B40.18|sym|clauses_binding||MISSING
+v12_part43|B40.18|path|engine/season/tests/test_inst_ven_e.py||MISSING
+v12_part43|B40.19|sym|guild_debt_suit||MISSING
+v12_part43|B40.19|path|engine/season/tests/test_inst_ven_e.py||MISSING
+v12_part43|B40.20|sym|off_guild_roll||MISSING
+v13_part2|B42.04|sym|ROUND_CHOICE_TEXT||MISSING
+v13_part3|B43.02|path|engine/season/tests/test_in48_delegation.py|NEW|ALREADY EXISTS
+v13_part3|B43.02|path|engine/season/hole_register.yaml|NEW|ALREADY EXISTS
+v13_part4|B44.01|path|engine/season/tests/test_rumour.py|NEW|ALREADY EXISTS
+v13_part4|B44.01|path|engine/season/hole_register.yaml|NEW|ALREADY EXISTS
+v13_part4|B44.02|path|engine/season/tests/test_playable_inquiry.py|NEW|ALREADY EXISTS
+v13_part4|B44.02|path|engine/season/hole_register.yaml|NEW|ALREADY EXISTS
+v13_part4|B44.07|sym|world_rows||MISSING
+v13_part4|B44.07|path|engine/season/tests/test_tensions.py|NEW|ALREADY EXISTS

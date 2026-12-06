@@ -1,0 +1,28 @@
+  run 0 field.drawn
+  run 1 field.lost
+  run 2 field.lost
+  run 3 field.lost
+  run 4 field.lost
+  run 5 field.lost
+rich=False marchers 6 vs defenders 2: {'field.drawn': 1, 'field.lost': 5} mean body lost att 88 def 34 10s
+  run 0 field.won
+  run 1 field.lost
+  run 2 field.lost
+  run 3 field.lost
+  run 4 field.lost
+  run 5 field.lost
+rich=True marchers 6 vs defenders 2: {'field.won': 1, 'field.lost': 5} mean body lost att 33 def 5 138s
+  run 0 field.lost
+  run 1 field.lost
+  run 2 field.lost
+  run 3 field.lost
+  run 4 field.lost
+  run 5 field.won
+rich=True marchers 2 vs defenders 6: {'field.lost': 5, 'field.won': 1} mean body lost att 83 def 20 115s
+  run 0 field.lost
+  run 1 field.lost
+  run 2 field.lost
+  run 3 field.lost
+  run 4 field.lost
+  run 5 field.lost
+rich=True marchers 6 vs defenders 6: {'field.lost': 6} mean body lost att 27 def 18 175s

@@ -1,0 +1,16 @@
+chronicle seed=0 seasons=10 acts=7706 depth=3 consequence_acts=1834 PYTHONHASHSEED=0
+1. season 0 | Gerik Strand transfer | emitted transfer.made (decided by: pursuit+stance) | opens the chain
+2. season 1 | Almud Almqvist open_case | emitted case.opened (decided by: draw) | answers 1. Gerik Strand transfer
+3. season 1 | the people of Goldenfurt petition | emitted petition.filed (decided by: draw) | answers 2. Almud Almqvist open_case
+1f73ce184cdfccd3 | for: claim_landed c_acq_p_npc_009_p_npc_020
+e3328537529b4058 | for: claim_landed 49ae0aa7b653367d
+4a9df1fc2c4e5a62 | for: claim_landed b83988c8ef117e87
+chains seed=0 min_depth=2 consequence_acts=1834 chain_ends=120
+kinds on the ends' consequence Events: body.tended=1, challenge.issued=3, cover.assumed=1, duty.taken=3, faction.surveyed=7, petition.filed=38, record.created=61, record.forged=4, transfer.made=2
+chains seed=0 min_depth=3 consequence_acts=1834 chain_ends=5
+kinds on the ends' consequence Events: petition.filed=2, record.created=3
+chains seed=0 min_depth=4 consequence_acts=1834 chain_ends=0
+kinds on the ends' consequence Events: (none)
+storybar ALL acts: {"acts": 7706, "classes": {"cross": 1269, "own": 881, "world": 460, "none": 5096}, "cross_share": 0.16467687516221127, "depth": {"1": 6437, "2": 662, "3": 201, "4": 99, "5": 61, "6": 42, "7": 33, "8": 36, "9": 30, "10": 25, "11": 18, "12": 6, "13": 14, "14": 19, "15": 15, "16": 7, "17": 1}, "max_depth": 17}
+storybar CONSEQUENCE-executed acts (cls approximated cross/none): {"acts": 1834, "classes": {"cross": 122, "own": 0, "world": 0, "none": 1712}, "cross_share": 0.06652126499454744, "depth": {"1": 1712, "2": 117, "3": 5}, "max_depth": 3}
+all-acts depth by season: {"0:1": 549, "0:2": 90, "0:3": 13, "0:4": 1, "1:1": 599, "1:2": 60, "1:3": 32, "1:4": 8, "2:1": 679, "2:2": 62, "2:3": 26, "2:4": 20, "2:5": 14, "2:6": 10, "2:7": 2, "3:1": 640, "3:2": 96, "3:3": 30, "3:4": 8, "3:5": 7, "3:6": 11, "3:7": 5, "3:8": 4, "3:9": 2, "3:10": 1, "4:1": 743, "4:2": 76, "4:3": 17, "4:4": 3, "4:6": 3, "4:7": 3, "4:8": 3, "4:9": 5, "4:10": 2, "5:1": 675, "5:2": 70, "5:3": 17, "5:4": 11, "5:5": 14, "5:6": 1, "5:10": 3, "5:11": 2, "5:12": 1, "5:13": 2, "5:14": 1, "6:1": 596, "6:2": 94, "6:3": 11, "6:4": 13, "6:5": 7, "6:6": 13, "6:7": 10, "6:8": 8, "6:9": 10, "6:10": 9, "6:11": 3, "7:1": 651, "7:2": 60, "7:3": 11, "7:4": 8, "7:5": 3, "7:8": 9, "7:9": 3, "7:10": 3, "7:11": 6, "7:12": 5, "7:13": 9, "7:14": 10, "7:15": 6, "8:1": 657, "8:2": 27, "8:3": 24, "8:4": 14, "8:5": 10, "8:6": 3, "8:7": 1, "8:8": 2, "8:13": 3, "8:14": 5, "8:15": 6, "8:16": 4, "9:1": 648, "9:2": 27, "9:3": 20, "9:4": 13, "9:5": 6, "9:6": 1, "9:7": 12, "9:8": 10, "9:9": 10, "9:10": 7, "9:11": 7, "9:14": 3, "9:15": 3, "9:16": 3, "9:17": 1}

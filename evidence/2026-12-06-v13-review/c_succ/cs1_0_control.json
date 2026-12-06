@@ -1,0 +1,294 @@
+{
+ "seed": 0,
+ "arm": "control",
+ "king": "p_npc_020",
+ "claimants": {
+  "off_heir": "p_npc_031",
+  "off_widow_regent": "p_npc_032",
+  "off_princess": "p_npc_030",
+  "off_duchess_hafenmark": "p_npc_050",
+  "off_duke_varfell": "p_npc_052"
+ },
+ "duke_valorsmark": "p_npc_020",
+ "n_sworn_to_king": 4,
+ "n_persons": 86,
+ "seated": 33,
+ "sworn_regard": {
+  "cohort_guard_off_king": {
+   "off_heir": 0.0,
+   "off_widow_regent": 0.0,
+   "off_princess": 0.0,
+   "off_duchess_hafenmark": 0.0,
+   "off_duke_varfell": 0.0
+  },
+  "p_npc_050": {
+   "off_heir": 0.0,
+   "off_widow_regent": 0.0,
+   "off_princess": 0.0,
+   "off_duchess_hafenmark": 0.0,
+   "off_duke_varfell": 0.0
+  },
+  "p_npc_052": {
+   "off_heir": 0.0,
+   "off_widow_regent": 0.0,
+   "off_princess": 0.0,
+   "off_duchess_hafenmark": -4.0,
+   "off_duke_varfell": 0.0
+  },
+  "p_npc_070": {
+   "off_heir": 0.0,
+   "off_widow_regent": 0.0,
+   "off_princess": 0.0,
+   "off_duchess_hafenmark": 0.0,
+   "off_duke_varfell": 0.0
+  }
+ },
+ "throne_holder_after_plant": "p_npc_020",
+ "know_after_plant": {
+  "n_believe_throne_vacant": 0,
+  "claimants_believe": {
+   "off_heir": false,
+   "off_widow_regent": false,
+   "off_princess": false,
+   "off_duchess_hafenmark": false,
+   "off_duke_varfell": false
+  },
+  "sworn_believe": 0,
+  "vacancies_view_nonempty": [],
+  "throne_in_any_vacancies_view": []
+ },
+ "know_end": {
+  "n_believe_throne_vacant": 0,
+  "claimants_believe": {
+   "off_heir": false,
+   "off_widow_regent": false,
+   "off_princess": false,
+   "off_duchess_hafenmark": false,
+   "off_duke_varfell": false
+  },
+  "sworn_believe": 0,
+  "vacancies_view_nonempty": [],
+  "throne_in_any_vacancies_view": []
+ },
+ "throne_holder_end": "p_npc_020",
+ "formed": {
+  "open_case": {
+   "formed": 25,
+   "on_vacant_seat": 0,
+   "on_own_held_seat": 0,
+   "rank_frac_med": 0.352
+  },
+  "confer": {
+   "formed": 9148,
+   "on_vacant_seat": 0,
+   "on_own_held_seat": 448,
+   "rank_frac_med": 0.508
+  },
+  "determine": {
+   "formed": 52,
+   "on_vacant_seat": 0,
+   "on_own_held_seat": 28,
+   "rank_frac_med": 0.516
+  },
+  "revoke": {
+   "formed": 765,
+   "on_vacant_seat": 0,
+   "on_own_held_seat": 35,
+   "rank_frac_med": 0.793
+  },
+  "convene": {
+   "formed": 116,
+   "on_vacant_seat": 0,
+   "on_own_held_seat": 104,
+   "rank_frac_med": 0.819
+  },
+  "succeed": {
+   "formed": 38,
+   "on_vacant_seat": 0,
+   "on_own_held_seat": 0,
+   "rank_frac_med": 0.593
+  }
+ },
+ "succeed_rows": [
+  {
+   "p": "p_npc_050",
+   "subj": "off_king",
+   "rank": 98,
+   "n": 535,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  },
+  {
+   "p": "p_npc_032",
+   "subj": "off_king",
+   "rank": 106,
+   "n": 109,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "surveil"
+  },
+  {
+   "p": "p_npc_030",
+   "subj": "off_king",
+   "rank": 78,
+   "n": 101,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "forge"
+  },
+  {
+   "p": "p_npc_050",
+   "subj": "off_king",
+   "rank": 137,
+   "n": 736,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  },
+  {
+   "p": "p_npc_032",
+   "subj": "off_king",
+   "rank": 117,
+   "n": 120,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "utter"
+  },
+  {
+   "p": "p_npc_030",
+   "subj": "off_king",
+   "rank": 105,
+   "n": 136,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "forge"
+  },
+  {
+   "p": "p_npc_050",
+   "subj": "off_king",
+   "rank": 108,
+   "n": 767,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  },
+  {
+   "p": "p_npc_032",
+   "subj": "off_king",
+   "rank": 80,
+   "n": 111,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  },
+  {
+   "p": "p_npc_030",
+   "subj": "off_king",
+   "rank": 120,
+   "n": 151,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "forge"
+  },
+  {
+   "p": "p_npc_050",
+   "subj": "off_king",
+   "rank": 138,
+   "n": 843,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  },
+  {
+   "p": "p_npc_032",
+   "subj": "off_king",
+   "rank": 94,
+   "n": 137,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  },
+  {
+   "p": "p_npc_030",
+   "subj": "off_king",
+   "rank": 91,
+   "n": 182,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  },
+  {
+   "p": "p_npc_050",
+   "subj": "off_king",
+   "rank": 109,
+   "n": 844,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  },
+  {
+   "p": "p_npc_032",
+   "subj": "off_king",
+   "rank": 142,
+   "n": 159,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "surveil"
+  },
+  {
+   "p": "p_npc_030",
+   "subj": "off_king",
+   "rank": 108,
+   "n": 182,
+   "held_by_self": false,
+   "seat_held": true,
+   "tick": 0,
+   "top": "argue"
+  }
+ ],
+ "release_own_seat_rows": [],
+ "resolved_seat_verbs": {
+  "confer": 0,
+  "convene": 0,
+  "determine": 0,
+  "establish": 0,
+  "open_case": 0,
+  "petition": 8,
+  "release": 3,
+  "revoke": 0,
+  "seize": 0,
+  "succeed": 0
+ },
+ "kinds": {
+  "person.died": 0,
+  "tenure.closed": 3,
+  "tenure.opened": 0,
+  "succession.claimed": 0,
+  "succession.contested": 0,
+  "succession.refused": 0,
+  "confer.refused": 0,
+  "revocation.resisted": 0,
+  "release.refused": 0,
+  "date.scheduled": 0,
+  "matter.determined": 0
+ },
+ "n_resolved": 457,
+ "n_log": 11388,
+ "hash": "07563b7938c77f16938c9bb4f0bc6723",
+ "secs": 456
+}

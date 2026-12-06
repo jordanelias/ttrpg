@@ -1,0 +1,306 @@
+== recruit
+    eligibility = ('remit:dispatch',)
+    requires = the subject is an army record, and the actor holds it -- the commander's standing
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='army'), Relation(of='subject', relation='held_by'))), names=('exists', 'held'))
+    emits = ('army.recruited',)
+    emits_on_refusal = ('recruit.refused',)
+    writes = ('Record.subject_matter',)
+    governing = ('attr.social.charisma', 'attr.social.grace')
+== form_unit
+    eligibility = ('own',)
+    requires = the subject is an army record, and the actor holds it -- the commander's standing
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='army'), Relation(of='subject', relation='held_by'))), names=())
+    emits = ('army.formed',)
+    emits_on_refusal = ('form_unit.refused',)
+    writes = ('Record.subject_matter',)
+== assign_troops
+    eligibility = ('own',)
+    requires = the subject is an army record, and the actor holds it -- the commander's standing
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='army'), Relation(of='subject', relation='held_by'))), names=())
+    emits = ('army.assigned',)
+    emits_on_refusal = ('assign_troops.refused',)
+    writes = ('Record.subject_matter',)
+== convene
+    eligibility = ('remit:convene',)
+    requires = rank(subject.kind) > rank(person) -- an ordinal floor above the person tier, or subject is NONE (§6.2)
+    emits = ('date.scheduled',)
+    emits_on_refusal = ('convene.refused',)
+    writes = ('Date.due_at', 'ConveningCondition.attached')
+    public = True
+    referent_class = Rung
+== march
+    eligibility = ('remit:dispatch',)
+    requires = the subject is an existing Rung
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='Rung'), ScalarThreshold(of='subject', scalar='march.nth', comparator='<=', key='', threshold='', threshold_predicate='march.cap'))), names=())
+    emits = ('march.declared', 'field.won', 'army.arrived', 'person.died', 'tenure.closed', 'field.lost', 'field.unopposed', 'siege.pressed', 'field.drawn')
+    emits_on_refusal = ('march.refused',)
+    emits_by_degree = {'Declared': ['march.declared'], 'Won': ['field.won', 'army.arrived', 'person.died', 'tenure.closed'], 'Lost': ['field.lost', 'person.died', 'tenure.closed'], 'Unopposed': ['field.unopposed', 'army.arrived'], 'Invested': ['siege.pressed'], 'Drawn': ['field.drawn', 'person.died', 'tenure.closed']}
+    writes = ('Person.body', 'Person.stance', 'Tenure.until', 'Tenure.since', 'Person.travel_leg', 'Rung.stores', 'Site.condition')
+    contests = a field
+    public = True
+    referent_class = Rung
+== fight
+    eligibility = ('own',)
+    requires = the subject is a living person, present where the actor is
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='Person'), Relation(of='subject', relation='with'), Relation(of='subject', relation='individual'), Relation(of='actor', relation='individual'))), names=())
+    emits = ('fight.declared', 'person.died', 'tenure.closed', 'body.changed', 'capability.raised', 'duel.yielded', 'contest.undecided')
+    emits_on_refusal = ('kill.refused',)
+    emits_by_degree = {'Declared': ['fight.declared'], 'Felled': ['person.died', 'tenure.closed', 'body.changed', 'capability.raised'], 'Wounded': ['body.changed', 'duel.yielded', 'capability.raised'], 'Untouched': ['contest.undecided']}
+    writes = ('Person.body', 'Person.exists', 'Tenure.until', 'Person.capability', 'Person.body_ceiling')
+    contests = the body
+== raze
+    eligibility = ('remit:dispatch',)
+    requires = the subject is an existing Rung
+    requires_typed = TypedRequires(requirement=Existence(of='subject', kind='Rung'), names=('exists',))
+    emits = ('rung.razed',)
+    emits_on_refusal = ('raze.refused',)
+    writes = ('Rung.exists',)
+    governing = ('attr.social.charisma',)
+== seize
+    eligibility = ('remit:issue',)
+    requires = the exercised seat's purview reaches where the subject is (a Record or a settlement)
+    requires_typed = TypedRequires(requirement=Basis(of='subject', basis='purview'), names=('authority',))
+    emits = ('record.seized', 'rung.seized')
+    emits_on_refusal = ('seize.unauthorized', 'seize.refused')
+    writes = ('Tenure.until', 'Tenure.since')
+    governing = ('attr.social.charisma',)
+== evade / defy
+    eligibility = ('own',)
+    requires = as comply
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='dispensation'), OwnLedger(of='subject'))), names=())
+    emits = ('compliance.withheld', 'scruple.overridden')
+    emits_on_refusal = ('compliance.impossible',)
+    referent_class = Record
+== sabotage
+    eligibility = ('own', 'presence:<site>')
+    requires = the site exists, the actor is present at it and the actor is an individual
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='site', kind='Site'), Relation(of='site', relation='present_at'), Relation(of='actor', relation='individual'))), names=('exists', 'present', 'individual'))
+    emits = ('site.damaged',)
+    emits_on_refusal = ('sabotage.refused',)
+    writes = ('Site.condition',)
+    governing = ('attr.body.agility', 'attr.mind.acuity')
+    referent_class = Site
+== requisition
+    eligibility = ('remit:issue', 'presence:<rung>')
+    requires = stores(...) >= amount
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Basis(of='subject', basis='purview'), ScalarThreshold(of='subject', scalar='stores', comparator='>=', key='kind', threshold='amount', threshold_predicate=''))), names=('authority', 'stores'))
+    emits = ('requisition.taken',)
+    emits_on_refusal = ('requisition.unauthorized', 'requisition.refused')
+    writes = ('Rung.stores', 'Rung.stores')
+    governing = ('attr.social.charisma',)
+    referent_class = Rung
+== establish
+    eligibility = ('remit:confer',)
+    requires = the establishing office's conferral basis, and a rung to establish it at
+    emits = ('office.established', 'remit.changed', 'tenure.payload_set', 'office.unrecognised')
+    emits_on_refusal = ('establish.refused', 'establish.no_office', 'establish.no_rung', 'establish.no_basis', 'establish.no_filler', 'establish.refounding', 'establish.unauthorized', 'establish.reduces_grant')
+    emits_by_degree = {'Overwhelming': ['office.established', 'remit.changed', 'tenure.payload_set'], 'Success': ['office.established', 'remit.changed', 'tenure.payload_set'], 'Partial': ['office.established', 'remit.changed', 'tenure.payload_set'], 'Failure': ['office.unrecognised']}
+    writes = ('Office.exists', 'Office.remit_acts', 'Tenure.payload')
+    contests = a seat
+    governing = ('attr.social.charisma',)
+    referent_class = Holding
+== found
+    eligibility = ('own',)
+    requires = the subject is a works, and the actor holds it -- the maker's standing
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='works'), Relation(of='subject', relation='held_by'))), names=('exists', 'held'))
+    emits = ('rung.founded',)
+    emits_on_refusal = ('found.refused',)
+    writes = ('Rung.exists', 'Tenure.since', 'Rung.stores')
+    governing = ('attr.mind.acuity', 'attr.social.charisma')
+    referent_class = Record
+== move
+    eligibility = ('own',)
+    requires = a contain path exists, and the actor may enter the destination
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(ContainPath(of='actor', to='to'), Relation(of='to', relation='audience'))), names=('path', 'audience'))
+    emits = ('travel.moved',)
+    emits_on_refusal = ('travel.blocked',)
+    writes = ('Person.travel_leg', 'Tenure.until', 'Tenure.since')
+    governing = ('attr.body.endurance',)
+    referent_class = Rung
+== migrate
+    eligibility = ('own',)
+    requires = a contain path exists, the actor may enter the destination, and the destination has room
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(ContainPath(of='actor', to='to'), Relation(of='to', relation='audience'), Relation(of='to', relation='room'))), names=('path', 'audience', 'room'))
+    emits = ('residence.changed',)
+    emits_on_refusal = ('travel.blocked', 'migrate.refused')
+    writes = ('Person.travel_leg', 'Tenure.until', 'Tenure.since')
+    governing = ('attr.body.endurance',)
+    referent_class = Rung
+== give
+    eligibility = ('own', 'hold:<record>')
+    requires = the actor holds the subject, and the receiver is present where the actor is
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Relation(of='subject', relation='held_by'), Relation(of='to', relation='with'))), names=())
+    emits = ('record.given', 'rung.ceded')
+    emits_on_refusal = ('give.refused',)
+    writes = ('Tenure.until', 'Tenure.since')
+    counterparty = to
+== covenant
+    eligibility = ('remit:issue',)
+    requires = the counterparty is a person, and the terms are an uttered Proposition
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='to', kind='Person'), Existence(of='subject', kind='Proposition'))), names=())
+    emits = ('covenant.offered',)
+    emits_on_refusal = ('covenant.refused',)
+    writes = ('Record.exists', 'Record.stages')
+    counterparty = to
+    referent_class = Proposition
+== release
+    eligibility = ('own',)
+    requires = a live tenure of a releasable kind, owned by the actor, toward the subject
+    emits = ('tenure.closed', 'commitment.ended')
+    emits_on_refusal = ('release.refused',)
+    writes = ('Tenure.until',)
+== commit
+    eligibility = ('own',)
+    requires = the Proposition exists (immutable, §14), and a commit to a rostered faction's Proposition is a joining the faction answers: the actor is already a member, or the faction has none, or an admission stands (B21.63)
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='Proposition'), Relation(of='subject', relation='admitted'))), names=())
+    emits = ('commitment.made',)
+    emits_on_refusal = ('commitment.refused',)
+    writes = ('Tenure.since',)
+    referent_class = Proposition
+== forgive
+    eligibility = ('own',)
+    requires = —
+    emits = ('stance.moved',)
+    emits_on_refusal = ('forgive.refused',)
+    writes = ('Person.stance',)
+== arrest
+    eligibility = ('remit:dispatch',)
+    requires = the subject is a person
+    requires_typed = TypedRequires(requirement=Existence(of='subject', kind='Person'), names=('party',))
+    emits = ('arrest.made', 'arrest.resisted')
+    emits_on_refusal = ('arrest.unauthorized', 'arrest.refused')
+    emits_by_degree = {'Overwhelming': ['arrest.made'], 'Success': ['arrest.made'], 'Partial': ['arrest.made'], 'Failure': ['arrest.resisted']}
+    writes = ('Tenure.since',)
+    counterparty = subject
+    contests = a standing
+    governing = ('attr.body.strength', 'attr.social.charisma')
+== tell
+    eligibility = ('own',)
+    requires = the teller holds a claim on the subject, and the person told is with the teller
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(OwnLedger(of='subject'), Relation(of='to', relation='with'))), names=('holds', 'hearer'))
+    emits = ('news.told', 'confidence.broken', 'news.untold')
+    emits_on_refusal = ('tell.refused',)
+    emits_by_degree = {'Overwhelming': ['news.told', 'confidence.broken'], 'Success': ['news.told', 'confidence.broken'], 'Partial': ['news.told', 'confidence.broken'], 'Failure': ['news.untold']}
+    counterparty = to
+    contests = a standing
+== determine
+    eligibility = ('remit:determine',)
+    requires = a fired Date with a DocketItem; judging_set — D11, absent
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='Person'), Existence(of='subject', kind='DocketItem'), Basis(of='subject', basis='bench'), ScalarThreshold(of='subject', scalar='bench.size', comparator='>=', key='', threshold='', threshold_predicate='quorum'))), names=('party', 'docket', 'bench', 'quorum'))
+    emits = ('determine.declared', 'matter.determined', 'pursuit.moved', 'matter.undetermined')
+    emits_on_refusal = ('determine.refused',)
+    emits_by_degree = {'Declared': ['determine.declared'], 'Overwhelming': ['matter.determined', 'pursuit.moved'], 'Success': ['matter.determined', 'pursuit.moved'], 'Partial': ['matter.determined'], 'Failure': ['matter.undetermined']}
+    writes = ('Tenure.since', 'DocketItem.matter', 'Tenure.degree', 'Record.stages', 'Person.pursuits', 'Record.exists')
+    counterparty = subject
+    contests = a verdict
+    public = True
+== dispatch
+    eligibility = ('remit:dispatch',)
+    requires = the named person exists, the seat he is sent by commands him, and a destination, where the order names one, lies inside its purview
+    emits = ('order.given',)
+    emits_on_refusal = ('dispatch.refused', 'person.demanded')
+    writes = ('Record.exists',)
+    referent_class = Person
+== order_unit
+    eligibility = ('own',)
+    requires = the subject is an army record, and the actor holds it -- the commander's standing
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='army'), Relation(of='subject', relation='held_by'))), names=())
+    emits = ('army.ordered',)
+    emits_on_refusal = ('order_unit.refused',)
+    writes = ('Record.subject_matter',)
+== capture
+    eligibility = ('remit:dispatch',)
+    requires = the subject is a living individual, present where the actor is
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='Person'), Relation(of='subject', relation='with'), Relation(of='subject', relation='individual'), Relation(of='actor', relation='individual'))), names=())
+    emits = ('capture.declared', 'person.died', 'tenure.closed', 'body.changed', 'capability.raised', 'person.captured')
+    emits_on_refusal = ('capture.refused',)
+    emits_by_degree = {'Declared': ['capture.declared'], 'Felled': ['person.died', 'tenure.closed', 'body.changed', 'capability.raised'], 'Wounded': ['body.changed', 'person.captured', 'capability.raised'], 'Untouched': ['person.captured']}
+    writes = ('Person.body', 'Person.exists', 'Tenure.until', 'Person.capability', 'Person.body_ceiling', 'Tenure.since')
+    counterparty = subject
+    contests = the body
+    referent_class = Person
+== surrender
+    eligibility = ('remit:dispatch',)
+    requires = the exercised seat's purview reaches the subject, a settlement
+    requires_typed = TypedRequires(requirement=Basis(of='subject', basis='purview'), names=('authority',))
+    emits = ('place.surrendered',)
+    emits_on_refusal = ('surrender.unauthorized', 'surrender.refused')
+    writes = ('Tenure.until', 'Tenure.since')
+    referent_class = Rung
+== declare
+    eligibility = ('remit:dispatch',)
+    requires = the target is an existing Proposition
+    requires_typed = TypedRequires(requirement=Existence(of='subject', kind='Proposition'), names=())
+    emits = ('war.declared',)
+    emits_on_refusal = ('declare.refused',)
+    writes = ('Proposition.exists', 'Tenure.since')
+    public = True
+    referent_class = Proposition
+== conspire
+    eligibility = ('own',)
+    requires = the target and the man invited exist, each one person and not a cohort
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='Person'), Existence(of='to', kind='Person'), Relation(of='to', relation='individual'))), names=('target', 'party', 'individual'))
+    emits = ('plot.laid', 'plot.joined', 'plot.refused')
+    emits_on_refusal = ('plot.refused',)
+    emits_by_degree = {'Overwhelming': ['plot.laid', 'plot.joined'], 'Success': ['plot.laid', 'plot.joined'], 'Partial': ['plot.laid', 'plot.joined'], 'Failure': ['plot.refused']}
+    writes = ('Tenure.since', 'Proposition.exists')
+    counterparty = to
+    contests = a standing
+    governing = ('attr.social.charisma',)
+    referent_class = Target
+== marshal
+    eligibility = ('remit:dispatch',)
+    requires = the exercised seat's purview reaches the subject, a settlement
+    requires_typed = TypedRequires(requirement=Basis(of='subject', basis='purview'), names=('authority',))
+    emits = ('order.marshaled',)
+    emits_on_refusal = ('marshal.unauthorized', 'marshal.refused')
+    writes = ('Record.exists',)
+    governing = ('attr.mind.acuity', 'attr.social.charisma')
+    referent_class = Rung
+== succeed
+    eligibility = ('own',)
+    requires = the seat has no live hold, its conferral basis is opened by the claim (`FILLED_BY`), and the actor holds the title `successions` names for it
+    emits = ('succession.claimed', 'tenure.closed', 'succession.contested')
+    emits_on_refusal = ('succession.refused',)
+    emits_by_degree = {'Overwhelming': ['succession.claimed', 'tenure.closed'], 'Success': ['succession.claimed', 'tenure.closed'], 'Partial': ['succession.claimed', 'tenure.closed'], 'Failure': ['succession.contested']}
+    writes = ('Tenure.until', 'Tenure.since', 'Tenure.term')
+    contests = a seat
+    governing = ('attr.social.charisma',)
+    referent_class = Office
+== pardon
+    eligibility = ('remit:determine',)
+    requires = the subject is a person over whom the exercised seat sits as a bench
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='Person'), Basis(of='subject', basis='bench'))), names=())
+    emits = ('detention.ended', 'ban.ended')
+    emits_on_refusal = ('pardon.refused',)
+    writes = ('Tenure.until',)
+== accept
+    eligibility = ('own',)
+    requires = the subject is a challenge Record naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='challenge'), Relation(of='subject', relation='names:to'), Relation(of='subject', relation='names:actor'), Relation(of='to', relation='with'), Relation(of='to', relation='individual'), Relation(of='actor', relation='individual'))), names=())
+    emits = ('accept.declared', 'person.died', 'tenure.closed', 'body.changed', 'capability.raised', 'duel.yielded', 'contest.undecided')
+    emits_on_refusal = ('accept.refused',)
+    emits_by_degree = {'Declared': ['accept.declared'], 'Felled': ['person.died', 'tenure.closed', 'body.changed', 'capability.raised'], 'Wounded': ['body.changed', 'duel.yielded', 'capability.raised'], 'Untouched': ['contest.undecided']}
+    writes = ('Person.body', 'Person.exists', 'Tenure.until', 'Person.capability', 'Person.body_ceiling')
+    counterparty = to
+    contests = the body
+    referent_class = Record
+== challenge
+    eligibility = ('own',)
+    requires = the challenged is a living person other than the challenger, present where the challenger is
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='subject', kind='Person'), Relation(of='subject', relation='with'), Relation(of='subject', relation='dispute'), Relation(of='subject', relation='individual'), Relation(of='actor', relation='individual'))), names=())
+    emits = ('challenge.issued',)
+    emits_on_refusal = ('challenge.refused',)
+    writes = ('Record.exists',)
+    counterparty = subject
+    referent_class = Disputant
+== petition
+    eligibility = ('own',)
+    requires = a petition has two sides and both exist: the person it is addressed to, and the place it rises from
+    requires_typed = TypedRequires(requirement=AllOf(clauses=(Existence(of='to', kind='Person'), Existence(of='from', kind='Rung'))), names=())
+    emits = ('petition.filed',)
+    emits_on_refusal = ('petition.refused',)
+    writes = ('Record.exists',)
+    counterparty = to
+    public = True
+    referent_class = Person

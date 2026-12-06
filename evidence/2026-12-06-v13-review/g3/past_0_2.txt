@@ -1,0 +1,29 @@
+drive done 343.4 s; persons 86 events 23444 acts 972
+P6 hash before readers==after chronicle? True ==after strife? True log len 23444 23444 23444
+P6 consequence acts 521 of 1352 deepest chain depth 3
+P6 chain ends depth>=3 {'consequence_acts': 521, 'chain_ends': 1, 'kinds': {'petition.filed': 1}} 
+   NULL (shuffled causes) {'consequence_acts': 521, 'chain_ends': 161, 'kinds': {'challenge.issued': 2, 'commitment.made': 5, 'covenant.offered': 9, 'cover.assumed': 2, 'duty.taken': 107, 'faction.surveyed': 3, 'petition.filed': 6, 'plot.joined': 3, 'plot.laid': 2, 'record.created': 16, 'record.forged': 5, 'transfer.made': 1}} 
+   depth>=2 {'consequence_acts': 521, 'chain_ends': 26, 'kinds': {'challenge.issued': 1, 'faction.surveyed': 1, 'petition.filed': 13, 'record.created': 9, 'record.forged': 1, 'transfer.made': 1}}
+P6 deepest chain render:
+1. season 0 | Gerik Strand transfer | emitted transfer.made (decided by: pursuit+stance) | opens the chain
+2. season 1 | Almud Almqvist open_case | emitted case.opened (decided by: draw) | answers 1. Gerik Strand transfer
+3. season 1 | the people of Goldenfurt petition | emitted petition.filed (decided by: draw) | answers 2. Almud Almqvist open_case
+P5 strands 3 eras 1 open era True [('18edc6e5c3', 16, 2, False)]
+STRANDS (seed 0): 3 strands, 1 era(s)
+  per rung kind: realm 2, settlement 1
+  concluded 1 of 3
+  era 18edc6e5c3e74136: 16 moves, 2 strands, OPEN; opening kinds beneath: petition.filed
+    18edc6e5c3e7 realm      r_valoria            moves   8 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-CO/CP-PT-PT
+    ac291421d248 realm      r_valoria            moves   8 opening petition.filed     concluded incompatible-span False  PT-PT-PT-PT-PT-PT-PT-CO/CP
+    01aa6c36c430 settlement set_alt_1            moves   2 opening petition.filed     open      incompatible-span True  PT-PT
+  open referents over the strands, by arm (an arm at 0 is vacuous in this world): detain 0, ban 0, at_war 0, docketed 1
+  presented: 1 in 1 rung(s); grouped 1
+  adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+    PT->PT  observed  12  control  12.00
+  the study's 16 drawn links, windowed (3 coded moves): strands showing each, of 3 with a coded move, against the shuffled-order control; every count is an UPPER BOUND where an end code needs side, office or context (a side-suffixed link is read at its base code):
+    WA>CA-R    robust observed   0  control   0.00  study 22 of 66 cases  no strand shows a then b, in its order or any shuffle
+    CA-R>XE-R  robust observed   0  control   0.00  study 19 of 35 cases  no strand shows a then b, in its order or any shuffle
+P2 persons stance moved 0 of 86 ; records 2 -> 171 ; propositions 70 -> 129
+P2 tenure changes by cause {'death': 0, 'term': 0, 'revocation': 0, 'claim': 0, 'conquest': 0, 'other': 4}
+P2 story-bearing kinds {'tenure.closed': 4, 'record.created': 55, 'duel.yielded': 2, 'petition.filed': 19, 'claim.deposited': 21216}
+wall 352.0 s PYTHONHASHSEED 0

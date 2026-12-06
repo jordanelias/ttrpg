@@ -1,0 +1,16 @@
+chronicle seed=0 seasons=4 acts=2969 depth=3 consequence_acts=937 PYTHONHASHSEED=0
+1. season 0 | Gerik Strand transfer | emitted transfer.made (decided by: pursuit+stance) | opens the chain
+2. season 1 | Almud Almqvist open_case | emitted case.opened (decided by: draw) | answers 1. Gerik Strand transfer
+3. season 1 | the people of Goldenfurt petition | emitted petition.filed (decided by: draw) | answers 2. Almud Almqvist open_case
+1f73ce184cdfccd3 | for: claim_landed c_acq_p_npc_009_p_npc_020
+e3328537529b4058 | for: claim_landed 49ae0aa7b653367d
+4a9df1fc2c4e5a62 | for: claim_landed b83988c8ef117e87
+chains seed=0 min_depth=2 consequence_acts=937 chain_ends=58
+kinds on the ends' consequence Events: challenge.issued=1, faction.surveyed=3, petition.filed=21, record.created=29, record.forged=2, transfer.made=2
+chains seed=0 min_depth=3 consequence_acts=937 chain_ends=5
+kinds on the ends' consequence Events: petition.filed=2, record.created=3
+chains seed=0 min_depth=4 consequence_acts=937 chain_ends=0
+kinds on the ends' consequence Events: (none)
+storybar ALL acts: {"acts": 2969, "classes": {"cross": 502, "own": 404, "world": 79, "none": 1984}, "cross_share": 0.16908049848433815, "depth": {"1": 2467, "2": 308, "3": 101, "4": 37, "5": 21, "6": 21, "7": 7, "8": 4, "9": 2, "10": 1}, "max_depth": 10}
+storybar CONSEQUENCE-executed acts (cls approximated cross/none): {"acts": 937, "classes": {"cross": 60, "own": 0, "world": 0, "none": 877}, "cross_share": 0.064034151547492, "depth": {"1": 877, "2": 55, "3": 5}, "max_depth": 3}
+all-acts depth by season: {"0:1": 549, "0:2": 90, "0:3": 13, "0:4": 1, "1:1": 599, "1:2": 60, "1:3": 32, "1:4": 8, "2:1": 679, "2:2": 62, "2:3": 26, "2:4": 20, "2:5": 14, "2:6": 10, "2:7": 2, "3:1": 640, "3:2": 96, "3:3": 30, "3:4": 8, "3:5": 7, "3:6": 11, "3:7": 5, "3:8": 4, "3:9": 2, "3:10": 1}

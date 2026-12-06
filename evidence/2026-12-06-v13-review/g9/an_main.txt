@@ -1,0 +1,98 @@
+persons 86 seats {'king': 'p_npc_020', 'settlement': 'cohort_set_s_001', 'guard': 'cohort_guard_off_king', 'unseated': 'p_npc_088'}
+SEASONS [{'acts': 653, 'events': 816, 'hash': '07563b7938c77f16938c9bb4f0bc6723', 'endings': [], 'near': []}, {'acts': 699, 'events': 928, 'hash': 'fab1b4f3039253541749f9168e825d4d', 'endings': [], 'near': []}]
+t0: choose calls 388; budget at lap 0 distribution [(5, 53), (6, 27), (7, 3), (10, 2), (14, 1)]
+   calls with no question 1; calls returning nothing 1; returned-scenes hist [(0, 1), (1, 166), (2, 105), (3, 99), (4, 12), (5, 3), (6, 1), (7, 1)]
+   spent per person hist [(3, 1), (4, 16), (5, 24), (6, 22), (7, 11), (8, 8), (9, 2), (10, 2)]; persons with spent 0 (absent from _spent): 0
+   spent == min(budget,5 laps): 69/86; under: 17 e.g. [('p_npc_075', (5, 4)), ('p_npc_001', (5, 4)), ('cohort_set_s_004', (5, 4)), ('cohort_set_s_007', (5, 4)), ('cohort_set_s_008', (5, 4)), ('cohort_set_s_009', (5, 4))]
+   budget above the 5 releasable laps: {'p_npc_005': (6, 9), 'p_npc_004': (6, 5), 'p_npc_033': (6, 8), 'p_npc_008': (6, 10), 'p_npc_038': (6, 8), 'p_npc_013': (6, 6), 'p_npc_007': (6, 7), 'p_npc_071': (6, 7), 'p_npc_034': (6, 6), 'p_npc_020': (14, 10), 'p_npc_021': (7, 8), 'p_npc_050': (10, 8), 'p_npc_052': (10, 9), 'p_npc_070': (6, 7), 'p_npc_003': (6, 6), 'p_npc_032': (6, 8), 'p_npc_031': (6, 6), 'p_npc_030': (6, 8), 'p_npc_009': (7, 7), 'p_npc_035': (6, 7), 'p_npc_036': (6, 6), 'p_npc_037': (6, 7), 'p_npc_039': (6, 6), 'p_npc_040': (6, 6), 'p_npc_072': (6, 6), 'p_npc_073': (6, 7), 'p_npc_074': (6, 6), 'p_npc_080': (6, 6), 'p_npc_081': (6, 5), 'p_npc_082': (6, 8), 'p_npc_084': (6, 7), 'p_npc_089': (7, 8), 'p_npc_090': (6, 5)}
+   calls where choose returned >1 scene (more wanted than one lap releases): 221/388
+t1: choose calls 402; budget at lap 0 distribution [(4, 1), (5, 29), (6, 21), (7, 18), (8, 5), (9, 4), (10, 4), (11, 1), (14, 1), (15, 1), (17, 1)]
+   calls with no question 2; calls returning nothing 2; returned-scenes hist [(0, 2), (1, 122), (2, 107), (3, 86), (4, 47), (5, 20), (6, 8), (7, 2), (8, 4), (9, 4)]
+   spent per person hist [(3, 7), (4, 14), (5, 12), (6, 23), (7, 9), (8, 4), (9, 6), (10, 11)]; persons with spent 0 (absent from _spent): 0
+   spent == min(budget,5 laps): 66/86; under: 20 e.g. [('p_npc_001', (5, 3)), ('cohort_set_s_004', (6, 4)), ('cohort_set_s_007', (5, 3)), ('cohort_set_s_009', (6, 4)), ('cohort_set_s_010', (5, 3)), ('cohort_set_s_011', (7, 4))]
+   budget above the 5 releasable laps: {'p_npc_088': (6, 6), 'p_npc_087': (6, 7), 'p_npc_086': (7, 7), 'p_npc_075': (6, 6), 'p_npc_005': (10, 9), 'p_npc_012': (7, 7), 'p_npc_004': (6, 6), 'p_npc_033': (9, 9), 'p_npc_083': (6, 5), 'p_npc_008': (17, 10), 'p_npc_038': (14, 6), 'p_npc_013': (6, 8), 'p_npc_007': (8, 7), 'p_npc_071': (7, 7), 'p_npc_034': (7, 6), 'p_npc_020': (15, 10), 'p_npc_021': (8, 7), 'p_npc_050': (10, 10), 'p_npc_052': (11, 10), 'p_npc_070': (7, 7), 'p_npc_003': (6, 6), 'p_npc_032': (9, 10), 'p_npc_031': (6, 6), 'p_npc_030': (9, 7), 'p_npc_006': (8, 10), 'p_npc_009': (10, 10), 'p_npc_011': (8, 10), 'p_npc_035': (7, 6), 'p_npc_036': (7, 8), 'p_npc_037': (7, 9), 'p_npc_039': (7, 7), 'p_npc_040': (7, 8), 'p_npc_041': (6, 6), 'p_npc_072': (7, 8), 'p_npc_073': (7, 10), 'p_npc_074': (6, 6), 'p_npc_080': (6, 9), 'p_npc_081': (7, 6), 'p_npc_082': (8, 10), 'p_npc_084': (9, 9), 'p_npc_089': (10, 10), 'p_npc_090': (7, 5), 'cohort_set_s_003': (6, 6), 'cohort_set_s_004': (6, 4), 'cohort_set_s_005': (7, 5), 'cohort_set_s_008': (6, 5), 'cohort_set_s_009': (6, 4), 'cohort_set_s_011': (7, 4), 'cohort_set_s_013': (6, 6), 'cohort_set_s_016': (6, 4), 'cohort_set_s_022': (7, 4), 'cohort_set_s_025': (6, 4), 'cohort_set_s_031': (6, 6), 'cohort_set_s_033': (6, 6), 'cohort_set_s_035': (6, 6), 'cohort_set_s_036': (7, 9)}
+   calls where choose returned >1 scene (more wanted than one lap releases): 278/402
+t0: watched rankings 387; sources {'claim_landed': 333, 'need': 54}; mandatory 0; with stamped occasions 384; stamped ids by class (summed) {'Office': 10657, 'Person': 181, 'Proposition': 941, 'Target': 254, 'Record': 30, 'Holding': 70, 'Site': 5, 'Disputant': 119, 'Rung': 53}
+   mean stamped per ranking 31.8; mean plain referents 1.0; mean candidates 109.4
+   n=387: chosen share vs mean candidate share, by where the candidate's subject/operands sit:
+     other      chosen 0.52%  candidates 1.28%
+     plain      chosen 5.17%  candidates 4.96%
+     stamped    chosen 94.32%  candidates 93.75%
+     stamped:Disputant            chosen 1.55%  candidates 1.19%
+     stamped:Holding              chosen 0.00%  candidates 0.35%
+     stamped:Office               chosen 40.57%  candidates 54.29%
+     stamped:Person               chosen 17.31%  candidates 12.84%
+     stamped:Proposition          chosen 29.72%  candidates 19.53%
+     stamped:Record               chosen 1.03%  candidates 0.75%
+     stamped:Rung                 chosen 0.00%  candidates 0.98%
+     stamped:Site                 chosen 0.00%  candidates 0.02%
+     stamped:Target               chosen 4.13%  candidates 3.80%
+   rankings whose top score is exactly 0: 15; chosen not the rank-0 candidate: 246/387
+   verbs chosen on a stamped occasion: [('oblige', 157), ('argue', 76), ('create_record', 37), ('conspire', 14), ('utter', 13), ('covenant', 9), ('forge', 7), ('petition', 7), ('transfer', 6), ('speak', 5)]
+t1: watched rankings 400; sources {'claim_landed': 372, 'need': 28}; mandatory 0; with stamped occasions 397; stamped ids by class (summed) {'Office': 11029, 'Person': 111, 'Proposition': 1941, 'Disputant': 244, 'Target': 406, 'Record': 134, 'Rung': 145, 'Holding': 70, 'Site': 5, 'Founder': 4}
+   mean stamped per ranking 35.2; mean plain referents 1.0; mean candidates 137.9
+   n=400: chosen share vs mean candidate share, by where the candidate's subject/operands sit:
+     other      chosen 1.00%  candidates 1.45%
+     plain      chosen 10.75%  candidates 7.23%
+     stamped    chosen 88.25%  candidates 91.33%
+     stamped:Disputant            chosen 2.75%  candidates 1.89%
+     stamped:Founder              chosen 0.00%  candidates 0.00%
+     stamped:Holding              chosen 0.00%  candidates 0.25%
+     stamped:Office               chosen 33.25%  candidates 46.47%
+     stamped:Person               chosen 8.50%  candidates 5.51%
+     stamped:Proposition          chosen 27.25%  candidates 28.31%
+     stamped:Record               chosen 4.75%  candidates 2.19%
+     stamped:Rung                 chosen 0.25%  candidates 1.40%
+     stamped:Site                 chosen 0.00%  candidates 0.02%
+     stamped:Target               chosen 11.50%  candidates 5.29%
+   rankings whose top score is exactly 0: 16; chosen not the rank-0 candidate: 237/400
+   verbs chosen on a stamped occasion: [('oblige', 132), ('argue', 67), ('conspire', 43), ('create_record', 32), ('covenant', 15), ('commit', 10), ('reconstruct', 7), ('utter', 7), ('issue', 6), ('research', 5)]
+INTERFACE
+{"seat": "unseated", "pid": "p_npc_088", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "unseated", "pid": "p_npc_088", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "unseated", "pid": "p_npc_088", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 0, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "unseated", "pid": "p_npc_088", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "unseated", "pid": "p_npc_088", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "unseated", "pid": "p_npc_088", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "settlement", "pid": "cohort_set_s_001", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "king", "pid": "p_npc_020", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+{"seat": "guard", "pid": "cohort_guard_off_king", "t": 1, "err": "Unspecified('[UNSPECIFIED] the choice draw  @H-96  needs: `make_chooser(fx, mint, verbs, draw)` with a draw at choice_temperature=0.05')"}
+NULL SCENES {'total': 1352, 'null': {}}
+null_scenes keys ['total', 'null']
+consequence acts 521 depth hist (all acts) [(1, 1148), (2, 150), (3, 45), (4, 9)]
+chain_all len 4 chain_cons len 3
+CCHAINS {"1": {"consequence_acts": 521, "chain_ends": 504, "kinds": {"argument.won": 12, "capability.raised": 2, "challenge.issued": 5, "commitment.ended": 3, "commitment.made": 15, "covenant.offered": 58, "cover.assumed": 6, "dispensation.issued": 3, "duty.taken": 276, "faction.surveyed": 10, "petition.filed": 19, "plot.joined": 17, "plot.laid": 14, "pursuit.moved": 12, "record.created": 53, "record.forged": 6, "tenure.closed": 4, "transfer.made": 4}}, "2": {"consequence_acts": 521, "chain_ends": 26, "kinds": {"challenge.issued": 1, "faction.surveyed": 1, "petition.filed": 13, "record.created": 9, "record.forged": 1, "transfer.made": 1}}, "3": {"consequence_acts": 521, "chain_ends": 1, "kinds": {"petition.filed": 1}}}
+MOVED vs nobody-acts {'persons': 0, 'seat holds': 0, 'site conditions': 0, 'rungs': 0, 'stores': 7, 'stance rows': 0, 'pursuits': 141, 'convictions': 11, 'tenure.death': 0, 'tenure.term': 0, 'tenure.revocation': 0, 'tenure.claim': 0, 'tenure.conquest': 0, 'tenure.other': 4}
+TERMINALS played {'person.died': [0, 0], 'tenure.closed': [4, 1], 'field.won': [0, 0], 'field.lost': [0, 0], 'matter.determined': [0, 0], 'news.told': [9, 1], 'body.changed': [2, 0]}
+TERMINALS null {'person.died': [0, 0], 'tenure.closed': [0, 0], 'field.won': [0, 0], 'field.lost': [0, 0], 'matter.determined': [0, 0], 'news.told': [0, 0], 'body.changed': [0, 0]}
+NULL-ARM event kinds {'stores.changed': 134, 'yield.taken': 74, 'condition.worn': 86, 'term.matured': 2}
+RENDER (consequence acts)
+ 1. season 0 | Gerik Strand transfer | emitted transfer.made (decided by: pursuit+stance) | opens the chain
+2. season 1 | Almud Almqvist open_case | emitted case.opened (decided by: draw) | answers 1. Gerik Strand transfer
+3. season 1 | the people of Goldenfurt petition | emitted petition.filed (decided by: draw) | answers 2. Almud Almqvist open_case

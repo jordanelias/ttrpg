@@ -1,0 +1,7 @@
+T9 uphill fort=0.0 walls_dr=0 2v2            n=20 {'Drawn': 3, 'Won': 1, 'Lost': 16} ended={'rout': 20} meanshare A=785 B=875 taps={} hash=cbfb6a8ee6 (79s)
+T9 uphill fort=0.2 walls_dr=0 2v2            n=20 {'Won': 8, 'Lost': 11, 'Drawn': 1} ended={'rout': 20} meanshare A=820 B=832 taps={} hash=3b68099eb4 (74s)
+T9 uphill fort=0.4 walls_dr=1 2v2            n=20 {'Drawn': 4, 'Won': 2, 'Lost': 14} ended={'rout': 20} meanshare A=791 B=856 taps={} hash=6c0bea9ce3 (84s)
+T9 uphill fort=0.7 walls_dr=2 2v2            n=20 {'Lost': 20} ended={'rout': 20} meanshare A=782 B=897 taps={} hash=db7ae29b72 (82s)
+T9 uphill fort=1.0 walls_dr=3 2v2            n=20 {'Lost': 20} ended={'rout': 20} meanshare A=786 B=935 taps={} hash=4692a9d786 (81s)
+T1 open fort=0 2v2 (control)                 n=20 {'Won': 8, 'Lost': 11, 'Drawn': 1} ended={'rout': 20} meanshare A=820 B=832 taps={} hash=3b68099eb4 (89s)
+wall 488 s

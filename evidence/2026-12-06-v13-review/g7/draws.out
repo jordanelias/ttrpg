@@ -1,0 +1,8 @@
+T1 open 1v1 person                           n=20 {'Lost': 4, 'Drawn': 9, 'Won': 7} ended={'rout': 20} meanshare A=757 B=765 taps={} hash=a4d01794b6 (23s)
+T1 open 2v2 person                           n=20 {'Drawn': 4, 'Won': 10, 'Lost': 6} ended={'rout': 20} meanshare A=805 B=823 taps={} hash=dedacbeda0 (74s)
+T1 open 5v5 person                           n=20 {'Lost': 11, 'Won': 7, 'Drawn': 2} ended={'rout': 20} meanshare A=849 B=845 taps={} hash=60b9e167ff (282s)
+T1 open 8v8 person                           n=20 {'Won': 12, 'Lost': 5, 'Drawn': 3} ended={'rout': 20} meanshare A=929 B=923 taps={} hash=3fbea4f783 (581s)
+T1 open 2v2 units=side                       n=20 {'Drawn': 4, 'Won': 10, 'Lost': 6} ended={'rout': 20} meanshare A=805 B=823 taps={} hash=cb384a225f (65s)
+T1 open 4v2 (control: 2:1)                   n=20 {'Won': 17, 'Lost': 3} ended={'rout': 20} meanshare A=951 B=874 taps={} hash=4e9f7cf3ac (94s)
+T1 open 2v4 (swap)                           n=20 {'Lost': 14, 'Won': 4, 'Drawn': 2} ended={'rout': 20} meanshare A=777 B=897 taps={} hash=4cd27a0b25 (126s)
+wall 1245 s

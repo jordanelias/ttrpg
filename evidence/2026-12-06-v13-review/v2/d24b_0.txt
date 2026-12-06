@@ -1,0 +1,7 @@
+season 0 army records: 0 march acts resolved: 0 oob calls so far: 0
+season 1 army records: 0 march acts resolved: 0 oob calls so far: 0
+season 2 army records: 0 march acts resolved: 0 oob calls so far: 0
+season 3 army records: 0 march acts resolved: 0 oob calls so far: 0
+Counter()
+verbs create_record(kind=army) acts: 0
+fields fought: 0

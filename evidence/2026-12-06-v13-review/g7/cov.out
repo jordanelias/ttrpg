@@ -1,0 +1,40 @@
+defs 479 lines-in-defs 8604
+ARM import: 23 defs reached (4s) info=import+build_realm(0)+driver
+ARM march_shipped: 250 defs reached (2s) info=['march.declared', 'field.drawn']
+ARM march_person_rich: 256 defs reached (55s) info=['march.declared', 'field.won', 'army.arrived']
+ARM army_sites_advance: 338 defs reached (20s) info=('Won', [('heavy_infantry', 'heavy_infantry', 2700.0), ('crossbow', 'crossbow', 1500.0), ('cavalry', 'cavalry', 960.0), ('levy', 'levy', 240.0)])
+ARM army_levy_only: 278 defs reached (4s) info=('Lost', [('levy', 'levy', 3600.0)])
+ARM army_sites_envelop_roles: 328 defs reached (17s) info=('Lost', [('heavy_infantry', 'heavy_infantry', 2700.0), ('crossbow', 'crossbow', 1500.0), ('cavalry', 'cavalry', 960.0), ('levy', 'levy', 240.0)])
+ARM army_sites_refused_shock: 313 defs reached (37s) info=('Drawn', [('heavy_infantry', 'heavy_infantry', 2700.0), ('crossbow', 'crossbow', 1500.0), ('cavalry', 'cavalry', 960.0), ('levy', 'levy', 240.0)])
+ARM headcount_feint_pursue: 272 defs reached (101s) info=('rout', 950, 995)
+UNION reached 366 of 479
+file                                                 defs union march import
+modules/mass_battle/hierarchy/units.py                101    80    74     0
+modules/mass_battle/troop_types/table.py               56    39    20    14
+modules/mass_battle/orchestration.py                   46    41    34     0
+modules/mass_battle/core/contact.py                    29    11    11     0
+modules/mass_battle/massbattle.py                      27    26    21     0
+modules/mass_battle/armyrecord.py                      26    18     0     0
+modules/mass_battle/geometry.py                        25    16    16     0
+modules/mass_battle/percell.py                         21    19    18     0
+modules/mass_battle/equipment/_base.py                 16     6     3     4
+modules/mass_battle/resolution.py                      15    10     5     0
+modules/mass_battle/core/contact_draw.py               15    15    12     0
+modules/mass_battle/core/contact_table.py              14    13    10     3
+modules/mass_battle/orderofbattle.py                   13    12     7     0
+modules/mass_battle/troop_types/registry.py            11    11     6     0
+modules/mass_battle/core/volley.py                     10    10     2     0
+modules/mass_battle/terrain.py                          7     7     1     0
+modules/mass_battle/battle_loop.py                      7     6     5     0
+modules/mass_battle/perimeter.py                        5     0     0     0
+modules/mass_battle/equipment/weapons.py                5     1     0     1
+modules/mass_battle/core/state.py                       5     5     5     0
+modules/mass_battle/core/exchange.py                    5     4     4     0
+modules/mass_battle/armies.py                           4     4     3     0
+modules/mass_battle/equipment/armour.py                 4     2     1     1
+modules/mass_battle/troop_types/presets.py              3     3     0     0
+modules/mass_battle/troop_types/recruitment.py          3     3     1     0
+modules/mass_battle/config.py                           2     0     0     0
+modules/mass_battle/rngsource.py                        2     2     2     0
+modules/mass_battle/equipment/__init__.py               1     1     1     0
+modules/mass_battle/core/attrition.py                   1     1     1     0

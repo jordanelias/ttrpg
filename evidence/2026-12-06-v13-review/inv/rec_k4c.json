@@ -1,0 +1,3637 @@
+[
+ {
+  "id": "K4c.1",
+  "kind": 4,
+  "group": null,
+  "cls": "Term",
+  "field": "matures_at",
+  "name": "carrier Term.matures_at",
+  "loc": "engine/season/state/carriers.py:66",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 8,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 4,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.2",
+  "kind": 4,
+  "group": null,
+  "cls": "Term",
+  "field": "declared_by",
+  "name": "carrier Term.declared_by",
+  "loc": "engine/season/state/carriers.py:67",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 1,
+   "getattr(core)": 0,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 4,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.3",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "id",
+  "name": "carrier Tenure.id",
+  "loc": "engine/season/state/carriers.py:78",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 39,
+   "harness": 53
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.4",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "subject",
+  "name": "carrier Tenure.subject",
+  "loc": "engine/season/state/carriers.py:79",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 478,
+   "getattr(core)": 0,
+   "harness": 95,
+   "tools": 4
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 39,
+   "harness": 53
+  },
+  "flags": [],
+  "shared": 5
+ },
+ {
+  "id": "K4c.5",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "object",
+  "name": "carrier Tenure.object",
+  "loc": "engine/season/state/carriers.py:80",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 303,
+   "getattr(core)": 0,
+   "harness": 50,
+   "tools": 1
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 37,
+   "harness": 53
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.6",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "kind",
+  "name": "carrier Tenure.kind",
+  "loc": "engine/season/state/carriers.py:81",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 415,
+   "getattr(core)": 4,
+   "harness": 167,
+   "tools": 2
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 37,
+   "harness": 53
+  },
+  "flags": [],
+  "shared": 3
+ },
+ {
+  "id": "K4c.7",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "since",
+  "name": "carrier Tenure.since",
+  "loc": "engine/season/state/carriers.py:82",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 10,
+   "getattr(core)": 0,
+   "harness": 8,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 16,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 53
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.8",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "until",
+  "name": "carrier Tenure.until",
+  "loc": "engine/season/state/carriers.py:83",
+  "ann": "Optional[int]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 17,
+   "getattr(core)": 0,
+   "harness": 11,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 14,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 8
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.9",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "degree",
+  "name": "carrier Tenure.degree",
+  "loc": "engine/season/state/carriers.py:89",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 49,
+   "getattr(core)": 0,
+   "harness": 14,
+   "tools": 2
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 4,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.10",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "payload",
+  "name": "carrier Tenure.payload",
+  "loc": "engine/season/state/carriers.py:90",
+  "ann": "Any",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 114,
+   "getattr(core)": 11,
+   "harness": 25,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.11",
+  "kind": 4,
+  "group": null,
+  "cls": "Tenure",
+  "field": "term",
+  "name": "carrier Tenure.term",
+  "loc": "engine/season/state/carriers.py:98",
+  "ann": "Optional[Term]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 15,
+   "getattr(core)": 0,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 5,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.12",
+  "kind": 4,
+  "group": null,
+  "cls": "StateChange",
+  "field": "subject",
+  "name": "carrier StateChange.subject",
+  "loc": "engine/season/state/carriers.py:194",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 478,
+   "getattr(core)": 0,
+   "harness": 95,
+   "tools": 4
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 5
+ },
+ {
+  "id": "K4c.13",
+  "kind": 4,
+  "group": null,
+  "cls": "StateChange",
+  "field": "mode",
+  "name": "carrier StateChange.mode",
+  "loc": "engine/season/state/carriers.py:195",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 2,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 1
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.14",
+  "kind": 4,
+  "group": null,
+  "cls": "StateChange",
+  "field": "driver",
+  "name": "carrier StateChange.driver",
+  "loc": "engine/season/state/carriers.py:196",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 1,
+   "getattr(core)": 0,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.15",
+  "kind": 4,
+  "group": null,
+  "cls": "StateChange",
+  "field": "field",
+  "name": "carrier StateChange.field",
+  "loc": "engine/season/state/carriers.py:197",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 8,
+   "getattr(core)": 0,
+   "harness": 6,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "zero-writer(no attr-store/kwarg-ctor/replace/setattr in core)"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.16",
+  "kind": 4,
+  "group": null,
+  "cls": "StateChange",
+  "field": "delta",
+  "name": "carrier StateChange.delta",
+  "loc": "engine/season/state/carriers.py:198",
+  "ann": "Any",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 6,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "zero-writer(no attr-store/kwarg-ctor/replace/setattr in core)"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.17",
+  "kind": 4,
+  "group": null,
+  "cls": "StateChange",
+  "field": "spec",
+  "name": "carrier StateChange.spec",
+  "loc": "engine/season/state/carriers.py:199",
+  "ann": "Any",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 0,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "zero-reader",
+   "zero-writer(no attr-store/kwarg-ctor/replace/setattr in core)"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.18",
+  "kind": 4,
+  "group": null,
+  "cls": "Receipt",
+  "field": "serial",
+  "name": "carrier Receipt.serial",
+  "loc": "engine/season/state/carriers.py:232",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 5,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.19",
+  "kind": 4,
+  "group": null,
+  "cls": "Event",
+  "field": "id",
+  "name": "carrier Event.id",
+  "loc": "engine/season/state/carriers.py:258",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 8,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 6
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.20",
+  "kind": 4,
+  "group": null,
+  "cls": "Event",
+  "field": "kind",
+  "name": "carrier Event.kind",
+  "loc": "engine/season/state/carriers.py:259",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 415,
+   "getattr(core)": 4,
+   "harness": 167,
+   "tools": 2
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 8,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 6
+  },
+  "flags": [],
+  "shared": 3
+ },
+ {
+  "id": "K4c.21",
+  "kind": 4,
+  "group": null,
+  "cls": "Event",
+  "field": "changes",
+  "name": "carrier Event.changes",
+  "loc": "engine/season/state/carriers.py:260",
+  "ann": "list[StateChange]",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 33,
+   "getattr(core)": 0,
+   "harness": 20,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 8,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 6
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.22",
+  "kind": 4,
+  "group": null,
+  "cls": "Event",
+  "field": "causes",
+  "name": "carrier Event.causes",
+  "loc": "engine/season/state/carriers.py:261",
+  "ann": "list[str]",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 26,
+   "getattr(core)": 0,
+   "harness": 37,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 8,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 6
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.23",
+  "kind": 4,
+  "group": null,
+  "cls": "Event",
+  "field": "emitted_at",
+  "name": "carrier Event.emitted_at",
+  "loc": "engine/season/state/carriers.py:262",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 23,
+   "getattr(core)": 0,
+   "harness": 17,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 8,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 6
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.24",
+  "kind": 4,
+  "group": null,
+  "cls": "Event",
+  "field": "degree",
+  "name": "carrier Event.degree",
+  "loc": "engine/season/state/carriers.py:263",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 49,
+   "getattr(core)": 0,
+   "harness": 14,
+   "tools": 2
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 2,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.25",
+  "kind": 4,
+  "group": null,
+  "cls": "Event",
+  "field": "observed",
+  "name": "carrier Event.observed",
+  "loc": "engine/season/state/carriers.py:285",
+  "ann": "tuple",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 15,
+   "getattr(core)": 1,
+   "harness": 5,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 2,
+   "replace-kw(core)": 4,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.26",
+  "kind": 4,
+  "group": null,
+  "cls": "Event",
+  "field": "ending",
+  "name": "carrier Event.ending",
+  "loc": "engine/season/state/carriers.py:317",
+  "ann": "tuple",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 5,
+   "getattr(core)": 2,
+   "harness": 6,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 1,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.27",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "id",
+  "name": "carrier Claim.id",
+  "loc": "engine/season/state/carriers.py:347",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.28",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "holder",
+  "name": "carrier Claim.holder",
+  "loc": "engine/season/state/carriers.py:348",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 8,
+   "getattr(core)": 0,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.29",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "subject",
+  "name": "carrier Claim.subject",
+  "loc": "engine/season/state/carriers.py:349",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 478,
+   "getattr(core)": 0,
+   "harness": 95,
+   "tools": 4
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 5
+ },
+ {
+  "id": "K4c.30",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "predicate",
+  "name": "carrier Claim.predicate",
+  "loc": "engine/season/state/carriers.py:350",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 201,
+   "getattr(core)": 0,
+   "harness": 25,
+   "tools": 1
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.31",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "value",
+  "name": "carrier Claim.value",
+  "loc": "engine/season/state/carriers.py:351",
+  "ann": "Any",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 188,
+   "getattr(core)": 0,
+   "harness": 22,
+   "tools": 32
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 12
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.32",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "when",
+  "name": "carrier Claim.when",
+  "loc": "engine/season/state/carriers.py:352",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 82,
+   "getattr(core)": 0,
+   "harness": 12,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.33",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "source",
+  "name": "carrier Claim.source",
+  "loc": "engine/season/state/carriers.py:353",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 32,
+   "getattr(core)": 0,
+   "harness": 21,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.34",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "confidence",
+  "name": "carrier Claim.confidence",
+  "loc": "engine/season/state/carriers.py:354",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 24,
+   "getattr(core)": 0,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 2,
+   "positional-ctor(core)": 21,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.35",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "visibility",
+  "name": "carrier Claim.visibility",
+  "loc": "engine/season/state/carriers.py:361",
+  "ann": "str | tuple",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 2,
+   "getattr(core)": 0,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 21,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.36",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "lap",
+  "name": "carrier Claim.lap",
+  "loc": "engine/season/state/carriers.py:362",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 64,
+   "getattr(core)": 0,
+   "harness": 12,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 16,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.37",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "chain",
+  "name": "carrier Claim.chain",
+  "loc": "engine/season/state/carriers.py:375",
+  "ann": "tuple",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 54,
+   "getattr(core)": 0,
+   "harness": 9,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 3,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.38",
+  "kind": 4,
+  "group": null,
+  "cls": "Claim",
+  "field": "doer",
+  "name": "carrier Claim.doer",
+  "loc": "engine/season/state/carriers.py:385",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 19,
+   "getattr(core)": 0,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 11,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.39",
+  "kind": 4,
+  "group": null,
+  "cls": "Said",
+  "field": "subject",
+  "name": "carrier Said.subject",
+  "loc": "engine/season/state/carriers.py:422",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 478,
+   "getattr(core)": 0,
+   "harness": 95,
+   "tools": 4
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 6,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 5
+ },
+ {
+  "id": "K4c.40",
+  "kind": 4,
+  "group": null,
+  "cls": "Said",
+  "field": "predicate",
+  "name": "carrier Said.predicate",
+  "loc": "engine/season/state/carriers.py:423",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 201,
+   "getattr(core)": 0,
+   "harness": 25,
+   "tools": 1
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 6,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.41",
+  "kind": 4,
+  "group": null,
+  "cls": "Said",
+  "field": "value",
+  "name": "carrier Said.value",
+  "loc": "engine/season/state/carriers.py:424",
+  "ann": "Any",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 188,
+   "getattr(core)": 0,
+   "harness": 22,
+   "tools": 32
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.42",
+  "kind": 4,
+  "group": null,
+  "cls": "Said",
+  "field": "confidence",
+  "name": "carrier Said.confidence",
+  "loc": "engine/season/state/carriers.py:425",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 24,
+   "getattr(core)": 0,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 2,
+   "positional-ctor(core)": 5,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.43",
+  "kind": 4,
+  "group": null,
+  "cls": "Said",
+  "field": "chain",
+  "name": "carrier Said.chain",
+  "loc": "engine/season/state/carriers.py:426",
+  "ann": "tuple",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 54,
+   "getattr(core)": 0,
+   "harness": 9,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 4,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.44",
+  "kind": 4,
+  "group": null,
+  "cls": "Said",
+  "field": "pairing",
+  "name": "carrier Said.pairing",
+  "loc": "engine/season/state/carriers.py:427",
+  "ann": "Any",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 0,
+   "getattr(core)": 1,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.45",
+  "kind": 4,
+  "group": null,
+  "cls": "Question",
+  "field": "id",
+  "name": "carrier Question.id",
+  "loc": "engine/season/state/carriers.py:554",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 9,
+   "harness": 9
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.46",
+  "kind": 4,
+  "group": null,
+  "cls": "Question",
+  "field": "source",
+  "name": "carrier Question.source",
+  "loc": "engine/season/state/carriers.py:555",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 32,
+   "getattr(core)": 0,
+   "harness": 21,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 9,
+   "harness": 9
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.47",
+  "kind": 4,
+  "group": null,
+  "cls": "Question",
+  "field": "referents",
+  "name": "carrier Question.referents",
+  "loc": "engine/season/state/carriers.py:556",
+  "ann": "tuple",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 22,
+   "getattr(core)": 2,
+   "harness": 4,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 9,
+   "harness": 9
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.48",
+  "kind": 4,
+  "group": null,
+  "cls": "Question",
+  "field": "about",
+  "name": "carrier Question.about",
+  "loc": "engine/season/state/carriers.py:557",
+  "ann": "str",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 26,
+   "getattr(core)": 1,
+   "harness": 15,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 9,
+   "harness": 2
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.49",
+  "kind": 4,
+  "group": null,
+  "cls": "Question",
+  "field": "classes",
+  "name": "carrier Question.classes",
+  "loc": "engine/season/state/carriers.py:558",
+  "ann": "tuple",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 9,
+   "getattr(core)": 1,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 1,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.50",
+  "kind": 4,
+  "group": null,
+  "cls": "Question",
+  "field": "mandatory",
+  "name": "carrier Question.mandatory",
+  "loc": "engine/season/state/carriers.py:559",
+  "ann": "bool",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 1,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 1,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.51",
+  "kind": 4,
+  "group": null,
+  "cls": "Question",
+  "field": "bands",
+  "name": "carrier Question.bands",
+  "loc": "engine/season/state/carriers.py:560",
+  "ann": "tuple",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 7,
+   "getattr(core)": 3,
+   "harness": 5,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 1,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.52",
+  "kind": 4,
+  "group": null,
+  "cls": "Candidate",
+  "field": "verb",
+  "name": "carrier Candidate.verb",
+  "loc": "engine/season/state/carriers.py:608",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 189,
+   "getattr(core)": 8,
+   "harness": 104,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 7,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.53",
+  "kind": 4,
+  "group": null,
+  "cls": "Candidate",
+  "field": "subject",
+  "name": "carrier Candidate.subject",
+  "loc": "engine/season/state/carriers.py:609",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 478,
+   "getattr(core)": 0,
+   "harness": 95,
+   "tools": 4
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 7,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 5
+ },
+ {
+  "id": "K4c.54",
+  "kind": 4,
+  "group": null,
+  "cls": "Candidate",
+  "field": "operands",
+  "name": "carrier Candidate.operands",
+  "loc": "engine/season/state/carriers.py:610",
+  "ann": "dict",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 31,
+   "getattr(core)": 0,
+   "harness": 3,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 3,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 3,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.55",
+  "kind": 4,
+  "group": null,
+  "cls": "Scene",
+  "field": "id",
+  "name": "carrier Scene.id",
+  "loc": "engine/season/state/carriers.py:647",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 3,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.56",
+  "kind": 4,
+  "group": null,
+  "cls": "Scene",
+  "field": "actor",
+  "name": "carrier Scene.actor",
+  "loc": "engine/season/state/carriers.py:648",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 292,
+   "getattr(core)": 3,
+   "harness": 65,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 3,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.57",
+  "kind": 4,
+  "group": null,
+  "cls": "Scene",
+  "field": "acts",
+  "name": "carrier Scene.acts",
+  "loc": "engine/season/state/carriers.py:649",
+  "ann": "list",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 31,
+   "getattr(core)": 1,
+   "harness": 29,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 3,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.58",
+  "kind": 4,
+  "group": null,
+  "cls": "Scene",
+  "field": "occasion",
+  "name": "carrier Scene.occasion",
+  "loc": "engine/season/state/carriers.py:659",
+  "ann": "Optional['Question']",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 3,
+   "getattr(core)": 2,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.59",
+  "kind": 4,
+  "group": null,
+  "cls": "Scene",
+  "field": "decided",
+  "name": "carrier Scene.decided",
+  "loc": "engine/season/state/carriers.py:660",
+  "ann": "str",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 0,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "harness/tools-only reader"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.60",
+  "kind": 4,
+  "group": null,
+  "cls": "Scene",
+  "field": "forgone",
+  "name": "carrier Scene.forgone",
+  "loc": "engine/season/state/carriers.py:661",
+  "ann": "tuple",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 1,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.61",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "id",
+  "name": "carrier Act.id",
+  "loc": "engine/season/state/carriers.py:736",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 2,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 4,
+   "harness": 21
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.62",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "actor",
+  "name": "carrier Act.actor",
+  "loc": "engine/season/state/carriers.py:737",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 292,
+   "getattr(core)": 3,
+   "harness": 65,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 2,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 4,
+   "harness": 21
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.63",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "verb",
+  "name": "carrier Act.verb",
+  "loc": "engine/season/state/carriers.py:738",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 189,
+   "getattr(core)": 8,
+   "harness": 104,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 2,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 4,
+   "harness": 21
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.64",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "changes",
+  "name": "carrier Act.changes",
+  "loc": "engine/season/state/carriers.py:739",
+  "ann": "list[StateChange]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 33,
+   "getattr(core)": 0,
+   "harness": 20,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "zero-writer(no attr-store/kwarg-ctor/replace/setattr in core)"
+  ],
+  "shared": 1
+ },
+ {
+  "id": "K4c.65",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "reads",
+  "name": "carrier Act.reads",
+  "loc": "engine/season/state/carriers.py:740",
+  "ann": "list[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 2,
+   "getattr(core)": 0,
+   "harness": 4,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.66",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "contests",
+  "name": "carrier Act.contests",
+  "loc": "engine/season/state/carriers.py:741",
+  "ann": "list[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 44,
+   "getattr(core)": 3,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "zero-writer(no attr-store/kwarg-ctor/replace/setattr in core)"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.67",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "payload",
+  "name": "carrier Act.payload",
+  "loc": "engine/season/state/carriers.py:742",
+  "ann": "Any",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 114,
+   "getattr(core)": 11,
+   "harness": 25,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 5,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 18
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.68",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "stratum",
+  "name": "carrier Act.stratum",
+  "loc": "engine/season/state/carriers.py:756",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 11,
+   "getattr(core)": 6,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "zero-writer(no attr-store/kwarg-ctor/replace/setattr in core)"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.69",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "scene",
+  "name": "carrier Act.scene",
+  "loc": "engine/season/state/carriers.py:762",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 5,
+   "getattr(core)": 1,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.70",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "via",
+  "name": "carrier Act.via",
+  "loc": "engine/season/state/carriers.py:770",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 83,
+   "getattr(core)": 2,
+   "harness": 7,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 3,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 8
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.71",
+  "kind": 4,
+  "group": null,
+  "cls": "Act",
+  "field": "after",
+  "name": "carrier Act.after",
+  "loc": "engine/season/state/carriers.py:779",
+  "ann": "Optional[tuple]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 5,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.72",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "id",
+  "name": "carrier Person.id",
+  "loc": "engine/season/state/carriers.py:840",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 7
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.73",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "name",
+  "name": "carrier Person.name",
+  "loc": "engine/season/state/carriers.py:841",
+  "ann": "str",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 114,
+   "getattr(core)": 18,
+   "harness": 40,
+   "tools": 11
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 2,
+   "harness": 7
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.74",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "weight",
+  "name": "carrier Person.weight",
+  "loc": "engine/season/state/carriers.py:842",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 77,
+   "getattr(core)": 0,
+   "harness": 9,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 4,
+   "positional-ctor(core)": 0,
+   "harness": 2
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.75",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "capability",
+  "name": "carrier Person.capability",
+  "loc": "engine/season/state/carriers.py:843",
+  "ann": "dict",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 18,
+   "getattr(core)": 4,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.76",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "stance",
+  "name": "carrier Person.stance",
+  "loc": "engine/season/state/carriers.py:844",
+  "ann": "list[tuple]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 24,
+   "getattr(core)": 0,
+   "harness": 10,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.77",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "pursuits",
+  "name": "carrier Person.pursuits",
+  "loc": "engine/season/state/carriers.py:845",
+  "ann": "dict",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 22,
+   "getattr(core)": 0,
+   "harness": 11,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 5,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 9
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.78",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "ledger",
+  "name": "carrier Person.ledger",
+  "loc": "engine/season/state/carriers.py:848",
+  "ann": "list[Claim]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 159,
+   "getattr(core)": 0,
+   "harness": 39,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 1,
+   "positional-ctor(core)": 0,
+   "harness": 2
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.79",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "body",
+  "name": "carrier Person.body",
+  "loc": "engine/season/state/carriers.py:857",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 50,
+   "getattr(core)": 1,
+   "harness": 4,
+   "tools": 12
+  },
+  "writers": {
+   "attr-store(core)": 7,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.80",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "body_ceiling",
+  "name": "carrier Person.body_ceiling",
+  "loc": "engine/season/state/carriers.py:864",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 10,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.81",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "born",
+  "name": "carrier Person.born",
+  "loc": "engine/season/state/carriers.py:872",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 1,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.82",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "scar",
+  "name": "carrier Person.scar",
+  "loc": "engine/season/state/carriers.py:882",
+  "ann": "dict",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 17,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.83",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "conviction",
+  "name": "carrier Person.conviction",
+  "loc": "engine/season/state/carriers.py:891",
+  "ann": "dict",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 31,
+   "getattr(core)": 0,
+   "harness": 6,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.84",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "thread_sensitivity",
+  "name": "carrier Person.thread_sensitivity",
+  "loc": "engine/season/state/carriers.py:901",
+  "ann": "Optional[int]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 2,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.85",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "attributes",
+  "name": "carrier Person.attributes",
+  "loc": "engine/season/state/carriers.py:913",
+  "ann": "dict",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 15,
+   "getattr(core)": 3,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.86",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "heritage",
+  "name": "carrier Person.heritage",
+  "loc": "engine/season/state/carriers.py:921",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 4,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.87",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "traits",
+  "name": "carrier Person.traits",
+  "loc": "engine/season/state/carriers.py:927",
+  "ann": "frozenset",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 1,
+   "getattr(core)": 1,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.88",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "manner_offset",
+  "name": "carrier Person.manner_offset",
+  "loc": "engine/season/state/carriers.py:932",
+  "ann": "Mapping[str, float]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 2,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 2
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.89",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "travel_leg",
+  "name": "carrier Person.travel_leg",
+  "loc": "engine/season/state/carriers.py:933",
+  "ann": "list[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 7,
+   "getattr(core)": 0,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.90",
+  "kind": 4,
+  "group": null,
+  "cls": "Person",
+  "field": "tenures",
+  "name": "carrier Person.tenures",
+  "loc": "engine/season/state/carriers.py:941",
+  "ann": "list",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 171,
+   "getattr(core)": 0,
+   "harness": 31,
+   "tools": 1
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.91",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "id",
+  "name": "carrier PersonInterior.id",
+  "loc": "engine/season/state/carriers.py:976",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.92",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "name",
+  "name": "carrier PersonInterior.name",
+  "loc": "engine/season/state/carriers.py:977",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 114,
+   "getattr(core)": 18,
+   "harness": 40,
+   "tools": 11
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.93",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "capability",
+  "name": "carrier PersonInterior.capability",
+  "loc": "engine/season/state/carriers.py:978",
+  "ann": "Mapping",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 18,
+   "getattr(core)": 4,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.94",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "pursuits",
+  "name": "carrier PersonInterior.pursuits",
+  "loc": "engine/season/state/carriers.py:979",
+  "ann": "Mapping",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 22,
+   "getattr(core)": 0,
+   "harness": 11,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 5,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 9
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.95",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "conviction",
+  "name": "carrier PersonInterior.conviction",
+  "loc": "engine/season/state/carriers.py:980",
+  "ann": "Mapping",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 31,
+   "getattr(core)": 0,
+   "harness": 6,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.96",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "scar",
+  "name": "carrier PersonInterior.scar",
+  "loc": "engine/season/state/carriers.py:981",
+  "ann": "Mapping",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 17,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.97",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "attributes",
+  "name": "carrier PersonInterior.attributes",
+  "loc": "engine/season/state/carriers.py:982",
+  "ann": "Mapping",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 15,
+   "getattr(core)": 3,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.98",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "manner_offset",
+  "name": "carrier PersonInterior.manner_offset",
+  "loc": "engine/season/state/carriers.py:983",
+  "ann": "Mapping",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 2,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 2
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.99",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "body",
+  "name": "carrier PersonInterior.body",
+  "loc": "engine/season/state/carriers.py:984",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 50,
+   "getattr(core)": 1,
+   "harness": 4,
+   "tools": 12
+  },
+  "writers": {
+   "attr-store(core)": 7,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.100",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "thread_sensitivity",
+  "name": "carrier PersonInterior.thread_sensitivity",
+  "loc": "engine/season/state/carriers.py:985",
+  "ann": "Optional[int]",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 2,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.101",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "stance",
+  "name": "carrier PersonInterior.stance",
+  "loc": "engine/season/state/carriers.py:986",
+  "ann": "tuple",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 24,
+   "getattr(core)": 0,
+   "harness": 10,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.102",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "travel_leg",
+  "name": "carrier PersonInterior.travel_leg",
+  "loc": "engine/season/state/carriers.py:987",
+  "ann": "tuple",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 7,
+   "getattr(core)": 0,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.103",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "tenures",
+  "name": "carrier PersonInterior.tenures",
+  "loc": "engine/season/state/carriers.py:988",
+  "ann": "tuple",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 171,
+   "getattr(core)": 0,
+   "harness": 31,
+   "tools": 1
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.104",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "ledger",
+  "name": "carrier PersonInterior.ledger",
+  "loc": "engine/season/state/carriers.py:989",
+  "ann": "tuple",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 159,
+   "getattr(core)": 0,
+   "harness": 39,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 1,
+   "positional-ctor(core)": 1,
+   "harness": 2
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.105",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "weight",
+  "name": "carrier PersonInterior.weight",
+  "loc": "engine/season/state/carriers.py:990",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 77,
+   "getattr(core)": 0,
+   "harness": 9,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 2,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 4,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.106",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "heritage",
+  "name": "carrier PersonInterior.heritage",
+  "loc": "engine/season/state/carriers.py:991",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 4,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.107",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "tick",
+  "name": "carrier PersonInterior.tick",
+  "loc": "engine/season/state/carriers.py:999",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 209,
+   "getattr(core)": 1,
+   "harness": 66,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 5,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 13
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.108",
+  "kind": 4,
+  "group": null,
+  "cls": "PersonInterior",
+  "field": "claim_decay",
+  "name": "carrier PersonInterior.claim_decay",
+  "loc": "engine/season/state/carriers.py:1000",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 20,
+   "getattr(core)": 1,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.109",
+  "kind": 4,
+  "group": null,
+  "cls": "Site",
+  "field": "id",
+  "name": "carrier Site.id",
+  "loc": "engine/season/state/carriers.py:1034",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 7
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.110",
+  "kind": 4,
+  "group": null,
+  "cls": "Site",
+  "field": "rung",
+  "name": "carrier Site.rung",
+  "loc": "engine/season/state/carriers.py:1035",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 96,
+   "getattr(core)": 1,
+   "harness": 28,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 7
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.111",
+  "kind": 4,
+  "group": null,
+  "cls": "Site",
+  "field": "kind",
+  "name": "carrier Site.kind",
+  "loc": "engine/season/state/carriers.py:1036",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 415,
+   "getattr(core)": 4,
+   "harness": 167,
+   "tools": 2
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 7
+  },
+  "flags": [],
+  "shared": 3
+ },
+ {
+  "id": "K4c.112",
+  "kind": 4,
+  "group": null,
+  "cls": "Site",
+  "field": "condition",
+  "name": "carrier Site.condition",
+  "loc": "engine/season/state/carriers.py:1037",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 25,
+   "getattr(core)": 0,
+   "harness": 13,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 5,
+   "ctor-kwarg(core)": 5,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 8
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.113",
+  "kind": 4,
+  "group": null,
+  "cls": "Record",
+  "field": "id",
+  "name": "carrier Record.id",
+  "loc": "engine/season/state/carriers.py:1050",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 6
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.114",
+  "kind": 4,
+  "group": null,
+  "cls": "Record",
+  "field": "rung",
+  "name": "carrier Record.rung",
+  "loc": "engine/season/state/carriers.py:1051",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 96,
+   "getattr(core)": 1,
+   "harness": 28,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 6
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.115",
+  "kind": 4,
+  "group": null,
+  "cls": "Record",
+  "field": "kind",
+  "name": "carrier Record.kind",
+  "loc": "engine/season/state/carriers.py:1052",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 415,
+   "getattr(core)": 4,
+   "harness": 167,
+   "tools": 2
+  },
+  "writers": {
+   "attr-store(core)": 3,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 6
+  },
+  "flags": [],
+  "shared": 3
+ },
+ {
+  "id": "K4c.116",
+  "kind": 4,
+  "group": null,
+  "cls": "Record",
+  "field": "forgery_quality",
+  "name": "carrier Record.forgery_quality",
+  "loc": "engine/season/state/carriers.py:1053",
+  "ann": "int",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 8,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.117",
+  "kind": 4,
+  "group": null,
+  "cls": "Record",
+  "field": "subject_matter",
+  "name": "carrier Record.subject_matter",
+  "loc": "engine/season/state/carriers.py:1054",
+  "ann": "Any",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 57,
+   "getattr(core)": 1,
+   "harness": 4,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.118",
+  "kind": 4,
+  "group": null,
+  "cls": "Record",
+  "field": "stages",
+  "name": "carrier Record.stages",
+  "loc": "engine/season/state/carriers.py:1055",
+  "ann": "list[tuple]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 23,
+   "getattr(core)": 0,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 1,
+   "positional-ctor(core)": 0,
+   "harness": 2
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.119",
+  "kind": 4,
+  "group": null,
+  "cls": "Record",
+  "field": "matured",
+  "name": "carrier Record.matured",
+  "loc": "engine/season/state/carriers.py:1066",
+  "ann": "bool",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 2,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 1
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.120",
+  "kind": 4,
+  "group": null,
+  "cls": "Proposition",
+  "field": "id",
+  "name": "carrier Proposition.id",
+  "loc": "engine/season/state/carriers.py:1170",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 10
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.121",
+  "kind": 4,
+  "group": null,
+  "cls": "Proposition",
+  "field": "mood",
+  "name": "carrier Proposition.mood",
+  "loc": "engine/season/state/carriers.py:1171",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 19,
+   "getattr(core)": 0,
+   "harness": 6,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 10
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.122",
+  "kind": 4,
+  "group": null,
+  "cls": "Proposition",
+  "field": "subject",
+  "name": "carrier Proposition.subject",
+  "loc": "engine/season/state/carriers.py:1172",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 478,
+   "getattr(core)": 0,
+   "harness": 95,
+   "tools": 4
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 10
+  },
+  "flags": [],
+  "shared": 5
+ },
+ {
+  "id": "K4c.123",
+  "kind": 4,
+  "group": null,
+  "cls": "Proposition",
+  "field": "predicate",
+  "name": "carrier Proposition.predicate",
+  "loc": "engine/season/state/carriers.py:1173",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 201,
+   "getattr(core)": 0,
+   "harness": 25,
+   "tools": 1
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 10
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.124",
+  "kind": 4,
+  "group": null,
+  "cls": "Proposition",
+  "field": "value",
+  "name": "carrier Proposition.value",
+  "loc": "engine/season/state/carriers.py:1174",
+  "ann": "Any",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 188,
+   "getattr(core)": 0,
+   "harness": 22,
+   "tools": 32
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.125",
+  "kind": 4,
+  "group": null,
+  "cls": "Proposition",
+  "field": "when",
+  "name": "carrier Proposition.when",
+  "loc": "engine/season/state/carriers.py:1175",
+  "ann": "int",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 82,
+   "getattr(core)": 0,
+   "harness": 12,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 10
+  },
+  "flags": [],
+  "shared": 1
+ },
+ {
+  "id": "K4c.126",
+  "kind": 4,
+  "group": null,
+  "cls": "Proposition",
+  "field": "scope",
+  "name": "carrier Proposition.scope",
+  "loc": "engine/season/state/carriers.py:1176",
+  "ann": "Any",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 3,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 1,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.127",
+  "kind": 4,
+  "group": null,
+  "cls": "Proposition",
+  "field": "support",
+  "name": "carrier Proposition.support",
+  "loc": "engine/season/state/carriers.py:1177",
+  "ann": "tuple",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 0,
+   "getattr(core)": 0,
+   "harness": 1,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 1,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "harness/tools-only reader"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.128",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "id",
+  "name": "carrier Office.id",
+  "loc": "engine/season/state/carriers.py:1207",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 874,
+   "getattr(core)": 4,
+   "harness": 315,
+   "tools": 18
+  },
+  "writers": {
+   "attr-store(core)": 4,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 11
+ },
+ {
+  "id": "K4c.129",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "post",
+  "name": "carrier Office.post",
+  "loc": "engine/season/state/carriers.py:1208",
+  "ann": "str",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 20,
+   "getattr(core)": 0,
+   "harness": 2,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.130",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "rung",
+  "name": "carrier Office.rung",
+  "loc": "engine/season/state/carriers.py:1209",
+  "ann": "Optional[str]",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 96,
+   "getattr(core)": 1,
+   "harness": 28,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 5,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.131",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "remit_acts",
+  "name": "carrier Office.remit_acts",
+  "loc": "engine/season/state/carriers.py:1210",
+  "ann": "list[str]",
+  "hasdef": false,
+  "readers": {
+   "attr-load(core)": 7,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 1,
+   "positional-ctor(core)": 5,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.132",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "scope_rung",
+  "name": "carrier Office.scope_rung",
+  "loc": "engine/season/state/carriers.py:1211",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 3,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 2,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.133",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "binds",
+  "name": "carrier Office.binds",
+  "loc": "engine/season/state/carriers.py:1212",
+  "ann": "str",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 4,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "zero-writer(no attr-store/kwarg-ctor/replace/setattr in core)"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.134",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "conferral",
+  "name": "carrier Office.conferral",
+  "loc": "engine/season/state/carriers.py:1213",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 14,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 4,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.135",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "revocation",
+  "name": "carrier Office.revocation",
+  "loc": "engine/season/state/carriers.py:1214",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 10,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 4,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 3
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.136",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "upkeep",
+  "name": "carrier Office.upkeep",
+  "loc": "engine/season/state/carriers.py:1229",
+  "ann": "Optional[int]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 7,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 0,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [
+   "zero-writer(no attr-store/kwarg-ctor/replace/setattr in core)"
+  ],
+  "shared": 0
+ },
+ {
+  "id": "K4c.137",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "body",
+  "name": "carrier Office.body",
+  "loc": "engine/season/state/carriers.py:1234",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 50,
+   "getattr(core)": 1,
+   "harness": 4,
+   "tools": 12
+  },
+  "writers": {
+   "attr-store(core)": 7,
+   "ctor-kwarg(core)": 5,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 4
+  },
+  "flags": [],
+  "shared": 2
+ },
+ {
+  "id": "K4c.138",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "faction",
+  "name": "carrier Office.faction",
+  "loc": "engine/season/state/carriers.py:1235",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 31,
+   "getattr(core)": 4,
+   "harness": 8,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 1,
+   "ctor-kwarg(core)": 5,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 11
+  },
+  "flags": [],
+  "shared": 0
+ },
+ {
+  "id": "K4c.139",
+  "kind": 4,
+  "group": null,
+  "cls": "Office",
+  "field": "modifier",
+  "name": "carrier Office.modifier",
+  "loc": "engine/season/state/carriers.py:1242",
+  "ann": "Optional[str]",
+  "hasdef": true,
+  "readers": {
+   "attr-load(core)": 6,
+   "getattr(core)": 0,
+   "harness": 0,
+   "tools": 0
+  },
+  "writers": {
+   "attr-store(core)": 0,
+   "ctor-kwarg(core)": 2,
+   "replace-kw(core)": 0,
+   "positional-ctor(core)": 0,
+   "harness": 0
+  },
+  "flags": [],
+  "shared": 0
+ }
+]

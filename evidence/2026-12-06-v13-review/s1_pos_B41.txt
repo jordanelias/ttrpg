@@ -1,0 +1,16 @@
+v12_part29.md:71:| B41.01 | the port gate's rules are this plan's own text | `IS-B3-GO-06` (1) | POINTER | — | — |
+v12_part29.md:72:| B41.02 | one list of providers, a closed status roster, a missing contract refused | GO-12 (F2, F7, F8) | BUILD | EQUAL | Batch B06, Batch B03g @51f3afe00 |
+v12_part29.md:73:| B41.03 | a refusal is a typed value; a defect names where it halts | GO-10, with the port gate §4 | BUILD | EQUAL | B41.02 |
+v12_part29.md:74:| B41.04 | the canonical encoder gets a public name | `16_PESSIMIST_GO_surface_pins` (the rename) | BUILD | EQUAL | Batch B06 |
+v12_part29.md:75:| B41.05 | the offer a seated person sees, digested per deliberation | `16_PESSIMIST_GO_surface_pins` §1 | BUILD | EQUAL | B41.04; Batch B34 |
+v12_part29.md:76:| B41.06 | the oracle pins export, its reader and its CI line | GO-08 (as amended) | BUILD | EQUAL | B41.03, B41.04; Batch B06 |
+v12_part29.md:77:| B41.07 | the `surface` block | `16_PESSIMIST_GO_surface_pins` §2 | BUILD | EQUAL | B41.05, B41.06 |
+v12_part29.md:78:| B41.08 | each module pinned at its own entry | `11_GO_port_gate_order_and_coverage` §3 | BUILD | EQUAL | B41.06 |
+v12_part29.md:79:| B41.09 | the halt roster and its planted worlds | `11_GO_port_gate_order_and_coverage` §4 | BUILD | EQUAL | B41.03, B41.08 |
+v12_part29.md:80:| B41.10 | the scenario worlds are pinned | `IS-B3-GO-05` | BUILD | EQUAL | B41.08; Batch B34 |
+v12_part29.md:81:| B41.11 | words for every verb and Event kind | `16_PESSIMIST_GO_surface_pins` §3 | CONTENT | EQUAL | B41.06 |
+v12_part29.md:82:| B41.12 | no module reads the process environment | `11_GO_port_gate_order_and_coverage` §5, gate 1 | READING | — | B41.06 |
+v12_part29.md:83:| B41.13 | the contract freeze row | GO-15a | BUILD | EQUAL | B41.02 to B41.12 |
+v12_part29.md:84:| B41.14 | the first behaviour pin and the exit lines | GO-15b | BUILD | EQUAL | B41.13 |
+v12_part29.md:85:| B41.99 | re-pin and close readings: the EQUAL readings recorded | `V12_STRUCTURE_part4.md` E-1 | BUILD | EQUAL | B41.01 to B41.14 |
+v12_part2_cont2.md:358:| B41.03 | `04` §C.12, the Result-shape hunk (GO-10) | **hunk HELD** (repair lane V1): ED-IN-0300's ratified row names the positions whose holds it lifted, and GO-10 is not one; the paragraph adds a Layer 1 rule with no node, so its step 4 waits on J-07 or an `L1-A*` node; the code steps proceed |

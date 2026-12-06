@@ -1,0 +1,12 @@
+v12_part32_cont.md:56:| B11F2.01 | the rules that bind every flow position | the intake: P16 §3.1 rules, §3.5 decisions | POINTER | — | — |
+v12_part32_cont.md:57:| B11F2.02 | how far an office's institution reaches: `influence_rung` | CR-104 | BUILD | EQUAL | Batch B11F1 (CR-106's `owner_of`) |
+v12_part32_cont.md:58:| B11F2.03 | measure plot points and office influence | CR-97 | BUILD | EQUAL | B11F2.02 |
+v12_part32_cont.md:59:| B11F2.04 | the corrections owed by part 16 | the intake: P16 §3.6 | POINTER | — | — |
+v12_part32_cont.md:60:| B11F2.05 | declare the loops as rows, with sign and bound | CR-98 with H-25, H-106 (`U5a_CORE_owed_edits` §D) | BUILD | EQUAL | B11F2.03 |
+v12_part32_cont.md:61:| B11F2.06 | the strife guard as a function, with a positive control | CR-99 | BUILD | EQUAL | B11F2.03 |
+v12_part32_cont.md:62:| B11F2.07 | the unaware's field: the within-stamp, shipped off | CR-100 | BUILD | EQUAL | B11F2.03, .05, .06 |
+v12_part32_cont.md:63:| B11F2.08 | the field's order: flow salience in `attention_key`, at gain 0 | CR-101 | BUILD | EQUAL | B11F2.07 |
+v12_part32_cont.md:64:| B11F2.09 | office influence on the within-stake, if its gate holds | CR-102 (CONDITIONAL) | BUILD | EQUAL | B11F2.03, .07, .08, .02 |
+v12_part32_cont.md:65:| B11F2.10 | evaluate the field route under a rule fixed in advance | CR-103 | HELD (Batch B21s-strife-supply and Batch B21b-fa-war closed) | MOVER only if an arm ships | B11F2.03, .06–.09 |
+v12_part32_cont.md:66:| B11F2.11 | a choice-score bias toward what is at stake | CR-105 (CONDITIONAL) | HELD (B11F2.10 ships OFF under "none lifts", and Jordan's AX-2 hunk applied) | EQUAL at 0 | B11F2.10 |
+v12_part32_cont.md:67:| B11F2.99 | re-pin and close readings: the EQUAL readings recorded (nothing re-pinned) | `V12_STRUCTURE_part4.md` E-1 | BUILD | EQUAL | B11F2.01 to B11F2.09 |

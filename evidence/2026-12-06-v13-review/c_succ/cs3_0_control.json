@@ -1,0 +1,122 @@
+{
+ "seed": 0,
+ "arm": "control",
+ "king": "p_npc_020",
+ "new": "p_npc_020",
+ "n_enemies_old_king": 1,
+ "claim_landed_at_try": null,
+ "contested_before_landing": 0,
+ "new_seats": [
+  "off_duke_valorsmark",
+  "off_king"
+ ],
+ "vacant_after": [],
+ "new_holder_acts": [
+  [
+   "argue",
+   1
+  ],
+  [
+   "create_record",
+   1
+  ],
+  [
+   "interview",
+   1
+  ],
+  [
+   "pardon",
+   1
+  ]
+ ],
+ "new_holder_acts_via_throne": [
+  [
+   "pardon",
+   1
+  ]
+ ],
+ "newking_confer_formed": 4650,
+ "newking_confer_on_off_heir": [
+  [
+   "off_heir",
+   458,
+   1509
+  ],
+  [
+   "off_heir",
+   459,
+   1509
+  ],
+  [
+   "off_heir",
+   460,
+   1509
+  ],
+  [
+   "off_heir",
+   461,
+   1509
+  ],
+  [
+   "off_heir",
+   462,
+   1509
+  ]
+ ],
+ "off_heir_holder_end": "p_npc_031",
+ "conspire_vs_new_formed": 208,
+ "conspire_vs_new_resolved": 0,
+ "conspirators_vs_new": [],
+ "conspire_vs_new_by_rival_claimants": 0,
+ "acts_by_others_on_new": [
+  [
+   "tell",
+   2
+  ],
+  [
+   "utter",
+   1
+  ],
+  [
+   "survey",
+   1
+  ],
+  [
+   "petition",
+   1
+  ],
+  [
+   "forge",
+   1
+  ],
+  [
+   "conceal",
+   1
+  ],
+  [
+   "interview",
+   1
+  ]
+ ],
+ "regard_delta_season": {
+  "p_npc_031": 0.002,
+  "p_npc_032": 0.0,
+  "p_npc_030": -0.006,
+  "p_npc_050": 0.016,
+  "p_npc_052": 0.0
+ },
+ "enemies_now_negative_to_new": 1,
+ "succeed_formed_end": 38,
+ "kinds": {
+  "succession.claimed": 0,
+  "succession.contested": 0,
+  "tenure.opened": 0,
+  "tenure.closed": 3,
+  "plot.laid": 6,
+  "dispensation.issued": 0,
+  "confer.refused": 0,
+  "person.died": 0
+ },
+ "secs": 439,
+ "hash": "07563b7938c77f16938c9bb4f0bc6723"
+}

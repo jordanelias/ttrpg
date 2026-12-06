@@ -1,0 +1,289 @@
+{
+ "seed": 1,
+ "seasons": 2,
+ "build_s": 2.1,
+ "run_s": 381.2,
+ "persons": 86,
+ "acts": 995,
+ "hash": "e64518a15d8ea7b39746c573f1b43a26",
+ "verbs": {
+  "arrest": {
+   "formed_persons": 2,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "capture": {
+   "formed_persons": 0,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "interrogate": {
+   "formed_persons": 0,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "pardon": {
+   "formed_persons": 8,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "forgive": {
+   "formed_persons": 11,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "open_case": {
+   "formed_persons": 8,
+   "att": 2,
+   "ex": 1,
+   "ref": 1,
+   "ref_kinds": {
+    "case.refused": 1
+   }
+  },
+  "determine": {
+   "formed_persons": 8,
+   "att": 2,
+   "ex": 0,
+   "ref": 2,
+   "ref_kinds": {
+    "determine.refused": 2
+   }
+  },
+  "release": {
+   "formed_persons": 69,
+   "att": 3,
+   "ex": 3,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "create_record": {
+   "formed_persons": 46,
+   "att": 67,
+   "ex": 67,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "destroy_record": {
+   "formed_persons": 0,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "forge": {
+   "formed_persons": 46,
+   "att": 21,
+   "ex": 9,
+   "ref": 5,
+   "ref_kinds": {
+    "forge.refused": 5
+   }
+  },
+  "carry": {
+   "formed_persons": 27,
+   "att": 1,
+   "ex": 0,
+   "ref": 1,
+   "ref_kinds": {
+    "carry.refused": 1
+   }
+  },
+  "petition": {
+   "formed_persons": 79,
+   "att": 29,
+   "ex": 29,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "revoke": {
+   "formed_persons": 4,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "seize": {
+   "formed_persons": 5,
+   "att": 1,
+   "ex": 0,
+   "ref": 1,
+   "ref_kinds": {
+    "seize.unauthorized": 1
+   }
+  },
+  "raze": {
+   "formed_persons": 13,
+   "att": 3,
+   "ex": 0,
+   "ref": 1,
+   "ref_kinds": {
+    "raze.refused": 1
+   }
+  },
+  "issue": {
+   "formed_persons": 8,
+   "att": 17,
+   "ex": 3,
+   "ref": 14,
+   "ref_kinds": {
+    "issue.refused": 14
+   }
+  },
+  "requisition": {
+   "formed_persons": 11,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "exchange": {
+   "formed_persons": 86,
+   "att": 37,
+   "ex": 0,
+   "ref": 37,
+   "ref_kinds": {
+    "exchange.refused": 37
+   }
+  },
+  "fight": {
+   "formed_persons": 0,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "challenge": {
+   "formed_persons": 25,
+   "att": 3,
+   "ex": 3,
+   "ref": 0,
+   "ref_kinds": {}
+  },
+  "accept": {
+   "formed_persons": 3,
+   "att": 0,
+   "ex": 0,
+   "ref": 0,
+   "ref_kinds": {}
+  }
+ },
+ "kinds": {
+  "case.opened": 1,
+  "case.refused": 1,
+  "determine.refused": 2,
+  "tenure.closed": 3
+ },
+ "slice_acts": [
+  {
+   "verb": "determine",
+   "actor": "p_npc_038",
+   "via": "off_cardinal_justice",
+   "subject": "p_npc_003",
+   "made": false,
+   "refused": [
+    "determine.refused"
+   ],
+   "kinds": [
+    "determine.refused"
+   ]
+  },
+  {
+   "verb": "determine",
+   "actor": "p_npc_004",
+   "via": "off_senior_inquisitor",
+   "subject": "p_npc_003",
+   "made": false,
+   "refused": [
+    "determine.refused"
+   ],
+   "kinds": [
+    "determine.refused"
+   ]
+  },
+  {
+   "verb": "release",
+   "actor": "cohort_set_s_019",
+   "via": null,
+   "subject": "rec:9308bb4fc233ef12",
+   "made": true,
+   "refused": [],
+   "kinds": [
+    "scar.taken",
+    "tenure.closed"
+   ]
+  },
+  {
+   "verb": "open_case",
+   "actor": "p_npc_020",
+   "via": "off_king",
+   "subject": "p_npc_020",
+   "made": true,
+   "refused": [],
+   "kinds": [
+    "scar.taken",
+    "case.opened"
+   ]
+  },
+  {
+   "verb": "open_case",
+   "actor": "p_npc_020",
+   "via": "off_duke_valorsmark",
+   "subject": "p_npc_020",
+   "made": false,
+   "refused": [
+    "case.refused"
+   ],
+   "kinds": [
+    "case.refused"
+   ]
+  },
+  {
+   "verb": "release",
+   "actor": "cohort_set_s_034",
+   "via": null,
+   "subject": "rec:ac636b0817d88a19",
+   "made": true,
+   "refused": [],
+   "kinds": [
+    "scar.taken",
+    "tenure.closed"
+   ]
+  },
+  {
+   "verb": "release",
+   "actor": "cohort_set_s_014",
+   "via": null,
+   "subject": "rec:17b07da112f4c4cd",
+   "made": true,
+   "refused": [],
+   "kinds": [
+    "scar.taken",
+    "tenure.closed"
+   ]
+  }
+ ],
+ "restraints": [],
+ "docket": [
+  {
+   "date": null,
+   "matter": "p_npc_020",
+   "arrangement": null,
+   "petition": null,
+   "arranger": "p_npc_020",
+   "rig": "0.0",
+   "case": "rec:f54b78434c2a7ee4"
+  }
+ ],
+ "docket_len": 1
+}

@@ -1,0 +1,24 @@
+### B20.01 — standing orders on the unit row, from closed sets · MGR §2 · BUILD · HASH EQUAL
+### B20.02 — the strategy roster leaves the choice surface · MGR §3 · BUILD · HASH EQUAL
+### B20.03 — one commander's action at each window of the same call · MGR §4 · BUILD · HASH EQUAL
+### B20.04 — the interventions list: one slice at every depth · MGR §5 · BUILD · HASH EQUAL
+### B20.05 — the report: what each phase cost each side · SCN §D · BUILD · HASH MOVER(behaviour)
+### B20.06 — the report names the orders that fired and the actions taken · MGR §6 · BUILD · HASH MOVER(behaviour)
+### B20.07 — the troops past the fifth depth group are reported · RES §9 R-29 · BUILD · HASH EQUAL
+### B20.08 — a commander's order is obeyed by a draw, as a standing order is · MNV §1 · BUILD · HASH EQUAL
+### B20.09 — two triggers, three behaviours, three lull actions · MNV §2 · BUILD · HASH EQUAL
+### B20.10 — the manoeuvres as doctrine rows; the bait's own draw · MNV §3 and its exact-edit rows · BUILD · HASH EQUAL
+### B20.11 — the battle scenario and its instrument · SCN §A with `IS-MB-01` step 2 · BUILD · HASH EQUAL
+### B20.12 — the scenario's command line, its policies, its ending kinds · `IS-MB-01` steps 1, 3 · BUILD · HASH EQUAL
+### B20.13 — a commander may weigh a field by what he believes · RES §5 with SCN §F · BUILD · HASH MOVER(behaviour)
+### B20.14 — after a won field: the routed re-homed, a grudge eased · SCN §G · BUILD · HASH MOVER(behaviour)
+### B20.15 — the odds of one order, from the dice owner · CHO 27D-1 · BUILD · HASH EQUAL
+### B20.16 — what a commander is shown at a window · CHO 27D-2 · BUILD · HASH EQUAL
+### B20.17 — who commands each unit and where the commander rides · CHO 27D-3 · BUILD · HASH EQUAL
+### B20.18 — the unplayed commander's decider · CHO 27D-4 · POINTER
+### B20.19 — an unplayed commander acts at a window · `IS-MB-03` · BUILD · HASH EQUAL
+### B20.20 — `ally_at:D` has an ally · REST_2 W1 · BUILD · HASH EQUAL
+### B20.21 — the field as a scene fixture and a played scenario · `IS-MB-01` step 4 · BUILD · HASH EQUAL
+### B20.23 — the report's named draws and the per-bout report · 27_MB_C 27C-1 (the report half) with `26_MASS_BATTLE_cell_scale_and_time` §3 (`report` per bout) (moved from B19.27, lane D4, E-8) · BUILD · HASH MOVER(behaviour)
+### B20.22 — mass battle's integrated reading at this close · `IS-MB-05` · READING
+### B20.99 — re-pin and close readings · `V12_STRUCTURE_part4.md` E-1 · BUILD · HASH MOVER (the re-pin)

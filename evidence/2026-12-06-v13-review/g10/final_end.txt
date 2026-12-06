@@ -1,0 +1,450 @@
+## DETERMINISM (season-end content hash, first 12 hex)
+  season 1: plain(h12345) 07563b7938c7 chash-equal True | lite_s0(h0) 07563b7938c7 | equal True | {'smoke(inst,h0)': '07563b7938c7', 'abort2 inst_s0(h0)': '07563b7938c7'}
+  season 2: plain(h12345) fab1b4f30392 chash-equal True | lite_s0(h0) fab1b4f30392 | equal True | {'smoke(inst,h0)': '-', 'abort2 inst_s0(h0)': '-'}
+  season 3: plain(h12345) e0ce121c6952 chash-equal True | lite_s0(h0) e0ce121c6952 | equal True | {'smoke(inst,h0)': '-', 'abort2 inst_s0(h0)': '-'}
+  season 4: plain(h12345) 33e50ac8fa5d chash-equal True | lite_s0(h0) 33e50ac8fa5d | equal True | {'smoke(inst,h0)': '-', 'abort2 inst_s0(h0)': '-'}
+  season 5: plain(h12345) 85852edb44e2 chash-equal True | lite_s0(h0) 85852edb44e2 | equal True | {'smoke(inst,h0)': '-', 'abort2 inst_s0(h0)': '-'}
+  season 6: plain(h12345) 48d40ecf1710 chash-equal True | lite_s0(h0) 48d40ecf1710 | equal True | {'smoke(inst,h0)': '-', 'abort2 inst_s0(h0)': '-'}
+  season 7: plain(h12345) d404bf156717 chash-equal True | lite_s0(h0) d404bf156717 | equal True | {'smoke(inst,h0)': '-', 'abort2 inst_s0(h0)': '-'}
+  season 8: plain(h12345) 7336b0ea1764 chash-equal True | lite_s0(h0) 7336b0ea1764 | equal True | {'smoke(inst,h0)': '-', 'abort2 inst_s0(h0)': '-'}
+  s1 season 1: aborted2 9252a7f84d55 vs R4 9252a7f84d55 equal True
+  s1 season 2: aborted2 e64518a15d8e vs R4 e64518a15d8e equal True
+  s2 season 1: aborted2 a479693b3b2d vs R4 a479693b3b2d equal True
+  s2 season 2: aborted2 86ea234ffe7e vs R4 86ea234ffe7e equal True
+
+## SEED 0 — 13 seasons
+  season | cpu_s wall_s | events log | fold attempts | persons cohort_w | deaths | seats held/vacant chg | grain salt ore | claims claims/person | top fold verb share | distinct fold verbs
+  build  | | | | 86 82 | | 34/0 | 2160 1330 750 | 6246 73 |
+       1 |   23.9  221.9 |  11388   11388 |  457  653 | 86 82 | 0 | 34/0 [] | 2484 1370 1500 | 16566 193 | oblige 0.36 | 26
+       2 |   44.6  376.6 |  12056   23444 |  515  699 | 86 82 | 0 | 34/0 [] | 2774 1395 2235 | 27462 319 | oblige 0.30 | 28
+       3 |   62.8  461.1 |  14111   37555 |  512  813 | 86 82 | 0 | 34/0 [] | 3066 1420 2970 | 40235 468 | oblige 0.21 | 29
+       4 |   79.3  477.1 |  14046   51601 |  388  804 | 86 82 | 0 | 34/0 [] | 3323 1447 3690 | 52837 614 | conspire 0.18 | 32
+       5 |  141.4  588.7 |  54612  106213 |  367  855 | 86 82 | 0 | 34/0 [] | 3871 1678 4410 | 105731 1229 | conspire 0.25 | 30
+       6 |  176.4  477.9 |  30569  136782 |  382  797 | 77 64 | 9 | 34/0 [] | 4456 1910 5115 | 125842 1634 | conspire 0.25 | 29
+       7 |  188.5  273.3 |  23743  160525 |  379  774 | 74 58 | 3 | 34/0 [] | 4886 2140 5820 | 143859 1944 | conspire 0.28 | 29
+       8 |  183.5  240.0 |  17610  178135 |  380  784 | 73 58 | 1 | 33/1 ['off_guild_comptroller'] | 5224 2355 6510 | 150624 2063 | conspire 0.18 | 29
+       9 |  186.1  187.7 |  16565  194700 |  334  756 | 73 58 | 0 | 33/1 [] | 5702 2570 7200 | 158660 2173 | conspire 0.25 | 27
+      10 |  198.0  199.3 |  15197  209897 |  369  771 | 73 58 | 0 | 33/1 [] | 5927 2785 7875 | 165684 2270 | conspire 0.33 | 27
+      11 |  214.1  215.2 |  15692  225589 |  425  789 | 73 58 | 0 | 33/1 [] | 6211 3000 8550 | 172614 2365 | conspire 0.31 | 28
+      12 |  223.2  224.4 |  14434  240023 |  366  780 | 73 58 | 0 | 33/1 [] | 6659 3200 9210 | 178454 2445 | conspire 0.34 | 25
+      13 |  245.4  247.0 |  14687  254710 |  398  774 | 73 58 | 0 | 33/1 [] | 7112 3400 9870 | 184114 2522 | conspire 0.34 | 28
+  hunger bands by season: [(1, {'empty': 1, 'fed': 22, 'hungry': 13, 'lean': 2}), (2, {'empty': 1, 'fed': 22, 'hungry': 13, 'lean': 2}), (3, {'empty': 1, 'fed': 21, 'hungry': 12, 'lean': 2, 'starving': 2}), (4, {'empty': 1, 'fed': 12, 'starving': 25}), (5, {'empty': 1, 'fed': 12, 'starving': 25}), (6, {'empty': 10, 'fed': 13, 'starving': 15}), (7, {'empty': 13, 'fed': 13, 'starving': 12}), (8, {'empty': 13, 'fed': 13, 'starving': 12}), (9, {'empty': 13, 'fed': 15, 'starving': 10}), (10, {'empty': 13, 'fed': 15, 'starving': 10}), (11, {'empty': 13, 'fed': 14, 'starving': 11}), (12, {'empty': 13, 'fed': 14, 'starving': 11}), (13, {'empty': 13, 'fed': 13, 'starving': 12})]
+  eaters_short by season: [0, 0, 0, 3, 27, 28, 17, 14, 14, 10, 10, 12, 12]
+  settlement_motion last: {'stores_moved_between_settlements': 0, 'hunger_bands_standing': 3, 'larder_draws_from_another_rung': 6, 'bands_crossed': 54, 'settlements_empty': 0}
+  tenures live build -> last: {'contain': 414, 'reside': 86, 'oblige': 7, 'commit': 148, 'hold': 52} -> {'reside': 73, 'oblige': 38, 'commit': 244, 'hold': 1751, 'contain': 401}
+  removed: [(6, ['cohort_set_s_007', 'cohort_set_s_008', 'cohort_set_s_016', 'cohort_set_s_017', 'cohort_set_s_022', 'cohort_set_s_023', 'cohort_set_s_025', 'cohort_set_s_027', 'cohort_set_s_036']), (7, ['cohort_set_s_021', 'cohort_set_s_024', 'cohort_set_s_026']), (8, ['p_npc_007'])]  added: []
+  vacant by season: [(8, ['off_guild_comptroller']), (9, ['off_guild_comptroller']), (10, ['off_guild_comptroller']), (11, ['off_guild_comptroller']), (12, ['off_guild_comptroller']), (13, ['off_guild_comptroller'])]
+  the 18 'formed, never attempted at 4 seasons' verbs, attempts (verb, season): n -> {('evade / defy', 5): 1, ('evade / defy', 6): 1, ('evade / defy', 7): 1, ('evade / defy', 8): 1, ('move', 5): 1, ('move', 6): 1, ('move', 9): 4, ('move', 10): 1, ('move', 11): 1, ('move', 12): 1, ('move', 13): 4}
+  per-season counts:
+    person.died            [0, 0, 0, 0, 0, 9, 3, 1, 0, 0, 0, 0, 0] total 13
+    tenure.closed          [3, 1, 2, 1, 165, 113, 55, 25, 20, 13, 12, 11, 12] total 433
+    petition.filed         [8, 11, 45, 46, 47, 50, 57, 55, 58, 48, 47, 48, 51] total 571
+    petition.carried       [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0] total 2
+    challenge.issued       [4, 1, 2, 2, 2, 2, 2, 3, 2, 1, 2, 3, 4] total 30
+    accept.declared        [1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0] total 8
+    duel.yielded           [1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] total 3
+    plot.laid              [6, 8, 1, 0, 4, 0, 2, 0, 2, 0, 0, 0, 0] total 23
+    plot.joined            [2, 15, 11, 3, 2, 4, 5, 1, 2, 2, 5, 1, 2] total 55
+    case.opened            [0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0] total 3
+    dispensation.issued    [0, 5, 1, 1, 2, 0, 1, 1, 0, 1, 3, 0, 1] total 16
+    compliance.given       [0, 0, 0, 2, 2, 0, 1, 0, 0, 0, 0, 0, 0] total 5
+    covenant.offered       [18, 40, 69, 17, 26, 55, 40, 36, 18, 39, 61, 25, 45] total 489
+    travel.moved           [0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0] total 4
+    transfer.made          [2, 3, 3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0] total 10
+    argument.won           [16, 10, 14, 10, 7, 4, 4, 7, 6, 5, 5, 6, 4] total 98
+    news.told              [6, 3, 6, 4, 2, 5, 5, 6, 8, 6, 6, 5, 3] total 65
+    claim.deposited        [10320, 10896, 12773, 12602, 52894, 28957, 22256, 16135, 15096, 13793, 14268, 13030, 13278] total 236298
+  kinds first seen after season 4: ['accept.refused', 'compliance.impossible', 'compliance.withheld', 'condition.band_crossed', 'matter.advanced', 'matter.lapsed', 'person.died', 'thread_read.failed', 'travel.blocked', 'travel.ended', 'travel.failed', 'travel.moved']
+  strife@2: OBSERVED 1  UNOBSERVED 11  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['IM KIND-ONLY 282', 'BR KIND-ONLY 4', 'PT OBSERVED 19', 'SP KIND-ONLY 15', 'NG KIND-ONLY 127', 'CO KIND-ONLY 10', 'CP KIND-ONLY 5', 'RV KIND-ONLY 4', 'DA KIND-ONLY 3', 'XA KIND-ONLY 9', 'XS KIND-ONLY 63', 'PC KIND-ONLY 5']
+      STRANDS (seed 0): 3 strands, 1 era(s)
+        concluded 1 of 3
+          18edc6e5c3e7 realm      r_valoria            moves   8 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-CO/CP-PT-PT
+          ac291421d248 realm      r_valoria            moves   8 opening petition.filed     concluded incompatible-span False  PT-PT-PT-PT-PT-PT-PT-CO/CP
+          01aa6c36c430 settlement set_alt_1            moves   2 opening petition.filed     open      incompatible-span True  PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed  12  control  12.00
+      strands that leave and rejoin the flow: 0 of 3 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 3 of 3
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed  12  control  12.00']
+      links observed>0: []
+  strife@4: OBSERVED 1  UNOBSERVED 11  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['IM KIND-ONLY 381', 'BR KIND-ONLY 7', 'PT OBSERVED 112', 'SP KIND-ONLY 28', 'NG KIND-ONLY 273', 'CO KIND-ONLY 16', 'CP KIND-ONLY 9', 'RV KIND-ONLY 7', 'DA KIND-ONLY 6', 'XA KIND-ONLY 19', 'XS KIND-ONLY 151', 'PC KIND-ONLY 7']
+      STRANDS (seed 0): 3 strands, 1 era(s)
+        concluded 0 of 3
+          18edc6e5c3e7 realm      r_valoria            moves 142 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-CO/CP-PT-PT-PT-CO
+          01aa6c36c430 settlement set_alt_1            moves   5 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT
+          54c9d3c23881 duchy      duchy_valorsmark     moves   4 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed  98  control  98.00
+      strands that leave and rejoin the flow: 0 of 3 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 3 of 3
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed  98  control  98.00']
+      links observed>0: []
+  strife@6: OBSERVED 2  UNOBSERVED 10  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 9', 'IM KIND-ONLY 412', 'BR KIND-ONLY 285', 'PT OBSERVED 209', 'RF KIND-ONLY 2', 'SP KIND-ONLY 31', 'NG KIND-ONLY 394', 'CO KIND-ONLY 19', 'CP KIND-ONLY 10', 'RU KIND-ONLY 2', 'RV KIND-ONLY 285', 'FA KIND-ONLY 1', 'RT KIND-ONLY 1', 'DA KIND-ONLY 7', 'XA KIND-ONLY 26', 'DN OBSERVED 9', 'XS KIND-ONLY 234', 'PC KIND-ONLY 9']
+      STRANDS (seed 0): 2 strands, 1 era(s)
+        concluded 0 of 2
+          18edc6e5c3e7 realm      r_valoria            moves 540 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-CO/CP-PT-PT-PT-PT
+          01aa6c36c430 settlement set_alt_1            moves  12 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-BR/RV-BR/RV-BR/RV-PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 186  control 186.00
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 186  control 186.00']
+      links observed>0: []
+  strife@8: OBSERVED 3  UNOBSERVED 9  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 13', 'IM KIND-ONLY 434', 'BR KIND-ONLY 365', 'PT OBSERVED 321', 'RF KIND-ONLY 4', 'SP KIND-ONLY 37', 'NG KIND-ONLY 511', 'CO KIND-ONLY 21', 'CP KIND-ONLY 10', 'RU KIND-ONLY 4', 'RV KIND-ONLY 365', 'FA KIND-ONLY 1', 'RT KIND-ONLY 1', 'DA KIND-ONLY 11', 'KL OBSERVED 1', 'XA KIND-ONLY 37', 'DN OBSERVED 12', 'XS KIND-ONLY 312', 'PC KIND-ONLY 11']
+      STRANDS (seed 0): 2 strands, 1 era(s)
+        concluded 0 of 2
+          18edc6e5c3e7 None       -                    moves 735 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-CO/CP-PT-PT-PT-PT
+          01aa6c36c430 settlement set_alt_1            moves  16 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-BR/RV-BR/RV-BR/RV-PT-PT-PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 290  control 289.14
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 290  control 289.14', 'PT->KL  observed   1  control   0.91']
+      links observed>0: []
+  strife@10: OBSERVED 3  UNOBSERVED 9  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 13', 'IM KIND-ONLY 453', 'BR KIND-ONLY 398', 'PT OBSERVED 427', 'RF KIND-ONLY 4', 'SP KIND-ONLY 39', 'NG KIND-ONLY 602', 'CO KIND-ONLY 22', 'CP KIND-ONLY 10', 'RU KIND-ONLY 4', 'RV KIND-ONLY 398', 'FA KIND-ONLY 3', 'RT KIND-ONLY 3', 'DA KIND-ONLY 14', 'KL OBSERVED 1', 'XA KIND-ONLY 51', 'DN OBSERVED 12', 'XS KIND-ONLY 370', 'PC KIND-ONLY 12']
+      STRANDS (seed 0): 2 strands, 1 era(s)
+        concluded 0 of 2
+          18edc6e5c3e7 None       -                    moves 880 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-CO/CP-PT-PT-PT-PT
+          01aa6c36c430 settlement set_alt_1            moves  21 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-BR/RV-BR/RV-BR/RV-PT-PT-PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 388  control 387.14
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 388  control 387.14', 'PT->KL  observed   1  control   0.91']
+      links observed>0: []
+  strife@12: OBSERVED 3  UNOBSERVED 9  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 13', 'IM KIND-ONLY 470', 'BR KIND-ONLY 421', 'PT OBSERVED 522', 'RF KIND-ONLY 4', 'SP KIND-ONLY 42', 'NG KIND-ONLY 728', 'CO KIND-ONLY 25', 'CP KIND-ONLY 10', 'RU KIND-ONLY 4', 'RV KIND-ONLY 421', 'FA KIND-ONLY 4', 'RT KIND-ONLY 4', 'DA KIND-ONLY 16', 'KL OBSERVED 1', 'XA KIND-ONLY 62', 'DN OBSERVED 12', 'XS KIND-ONLY 459', 'PC KIND-ONLY 15']
+      STRANDS (seed 0): 2 strands, 1 era(s)
+        concluded 0 of 2
+          18edc6e5c3e7 None       -                    moves 1009 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-CO/CP-PT-PT-PT-P
+          01aa6c36c430 settlement set_alt_1            moves  25 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-BR/RV-BR/RV-BR/RV-PT-PT-PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 474  control 473.14
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 474  control 473.14', 'PT->KL  observed   1  control   0.91']
+      links observed>0: []
+  strife@13: OBSERVED 3  UNOBSERVED 9  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 13', 'IM KIND-ONLY 482', 'BR KIND-ONLY 433', 'PT OBSERVED 573', 'RF KIND-ONLY 4', 'SP KIND-ONLY 44', 'NG KIND-ONLY 787', 'CO KIND-ONLY 26', 'CP KIND-ONLY 10', 'RU KIND-ONLY 4', 'RV KIND-ONLY 433', 'FA KIND-ONLY 4', 'RT KIND-ONLY 4', 'DA KIND-ONLY 16', 'KL OBSERVED 1', 'XA KIND-ONLY 65', 'DN OBSERVED 12', 'XS KIND-ONLY 505', 'PC KIND-ONLY 16']
+      STRANDS (seed 0): 2 strands, 1 era(s)
+        concluded 0 of 2
+          18edc6e5c3e7 None       -                    moves 1090 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-CO/CP-PT-PT-PT-P
+          01aa6c36c430 settlement set_alt_1            moves  27 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-BR/RV-BR/RV-BR/RV-PT-PT-PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 521  control 520.14
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 521  control 520.14', 'PT->KL  observed   1  control   0.91']
+      links observed>0: []
+  chronicle@2: chronicle seed=0 seasons=2 acts=1352 depth=3 consequence_acts=521 PYTHONHASHSEED=0
+      chains seed=0 min_depth=2 consequence_acts=521 chain_ends=26
+      chains seed=0 min_depth=3 consequence_acts=521 chain_ends=1
+      chains seed=0 min_depth=4 consequence_acts=521 chain_ends=0
+      storybar ALL acts: acts 1352 cross_share 0.151 depth {'1': 1148, '2': 150, '3': 45, '4': 9}
+      storybar CONSEQUENCE-executed acts (cls : acts 521 cross_share 0.052 depth {'1': 494, '2': 26, '3': 1}
+  chronicle@4: chronicle seed=0 seasons=4 acts=2969 depth=3 consequence_acts=937 PYTHONHASHSEED=0
+      chains seed=0 min_depth=2 consequence_acts=937 chain_ends=58
+      chains seed=0 min_depth=3 consequence_acts=937 chain_ends=5
+      chains seed=0 min_depth=4 consequence_acts=937 chain_ends=0
+      storybar ALL acts: acts 2969 cross_share 0.169 depth {'1': 2467, '2': 308, '3': 101, '4': 37, '5': 21, '6': 21, '7': 7, '8': 4, '9': 2, '10': 1}
+      storybar CONSEQUENCE-executed acts (cls : acts 937 cross_share 0.064 depth {'1': 877, '2': 55, '3': 5}
+  chronicle@6: chronicle seed=0 seasons=6 acts=4621 depth=3 consequence_acts=1260 PYTHONHASHSEED=0
+      chains seed=0 min_depth=2 consequence_acts=1260 chain_ends=90
+      chains seed=0 min_depth=3 consequence_acts=1260 chain_ends=5
+      chains seed=0 min_depth=4 consequence_acts=1260 chain_ends=0
+      storybar ALL acts: acts 4621 cross_share 0.159 depth {'1': 3885, '2': 454, '3': 135, '4': 51, '5': 35, '6': 25, '7': 10, '8': 7, '9': 7, '10': 6, '11': 2, '12': 1, '13': 2, '14': 1}
+      storybar CONSEQUENCE-executed acts (cls : acts 1260 cross_share 0.073 depth {'1': 1168, '2': 87, '3': 5}
+  chronicle@8: chronicle seed=0 seasons=8 acts=6179 depth=3 consequence_acts=1578 PYTHONHASHSEED=0
+      chains seed=0 min_depth=2 consequence_acts=1578 chain_ends=111
+      chains seed=0 min_depth=3 consequence_acts=1578 chain_ends=5
+      chains seed=0 min_depth=4 consequence_acts=1578 chain_ends=0
+      storybar ALL acts: acts 6179 cross_share 0.169 depth {'1': 5132, '2': 608, '3': 157, '4': 72, '5': 45, '6': 38, '7': 20, '8': 24, '9': 20, '10': 18, '11': 11, '12': 6, '13': 11, '14': 11, '15': 6}
+      storybar CONSEQUENCE-executed acts (cls : acts 1578 cross_share 0.072 depth {'1': 1465, '2': 108, '3': 5}
+  chronicle@10: chronicle seed=0 seasons=10 acts=7706 depth=3 consequence_acts=1834 PYTHONHASHSEED=0
+      chains seed=0 min_depth=2 consequence_acts=1834 chain_ends=120
+      chains seed=0 min_depth=3 consequence_acts=1834 chain_ends=5
+      chains seed=0 min_depth=4 consequence_acts=1834 chain_ends=0
+      storybar ALL acts: acts 7706 cross_share 0.165 depth {'1': 6437, '2': 662, '3': 201, '4': 99, '5': 61, '6': 42, '7': 33, '8': 36, '9': 30, '10': 25, '11': 18, '12': 6, '13': 14, '14': 19, '15': 15, '16': 7, '17': 1}
+      storybar CONSEQUENCE-executed acts (cls : acts 1834 cross_share 0.067 depth {'1': 1712, '2': 117, '3': 5}
+  chronicle@12: chronicle seed=0 seasons=12 acts=9275 depth=3 consequence_acts=2123 PYTHONHASHSEED=0
+      chains seed=0 min_depth=2 consequence_acts=2123 chain_ends=131
+      chains seed=0 min_depth=3 consequence_acts=2123 chain_ends=5
+      chains seed=0 min_depth=4 consequence_acts=2123 chain_ends=0
+      storybar ALL acts: acts 9275 cross_share 0.166 depth {'1': 7735, '2': 748, '3': 231, '4': 117, '5': 66, '6': 51, '7': 43, '8': 55, '9': 43, '10': 33, '11': 28, '12': 21, '13': 25, '14': 27, '15': 27, '16': 14, '17': 6, '18': 5}
+      storybar CONSEQUENCE-executed acts (cls : acts 2123 cross_share 0.063 depth {'1': 1990, '2': 128, '3': 5}
+  chronicle@13: chronicle seed=0 seasons=13 acts=10049 depth=3 consequence_acts=2276 PYTHONHASHSEED=0
+      chains seed=0 min_depth=2 consequence_acts=2276 chain_ends=135
+      chains seed=0 min_depth=3 consequence_acts=2276 chain_ends=6
+      chains seed=0 min_depth=4 consequence_acts=2276 chain_ends=0
+      storybar ALL acts: acts 10049 cross_share 0.166 depth {'1': 8381, '2': 781, '3': 245, '4': 123, '5': 70, '6': 57, '7': 45, '8': 55, '9': 49, '10': 35, '11': 31, '12': 27, '13': 31, '14': 28, '15': 30, '16': 14, '17': 9, '18': 13, '19': 4, '20': 10, '21': 6, '22': 5}
+      storybar CONSEQUENCE-executed acts (cls : acts 2276 cross_share 0.060 depth {'1': 2139, '2': 131, '3': 6}
+  soak grades on this run's per-season CPU costs and fold mixes (ceilings are G10's, stated: cost growth 2.0x, mix drift TV 0.2, top share 0.5)
+  cost: {"grade": "FAIL", "seasons": 13, "early_median": 71.03874881499999, "late_median": 206.06215334750004, "ratio": 2.900700769436828, "growth_ceiling": 2.0}
+  mix: {"grade": "PASS", "seasons": 13, "block": 3, "drift": 0.13399995495799832, "drift_ceiling": 0.2, "top_verb": "conspire", "top_share": 0.3313708999158957, "top_share_ceiling": 0.5, "distinct_verbs_last": 30, "reasons": []}
+  costs: [23.9, 44.6, 62.8, 79.3, 141.4, 176.4, 188.5, 183.5, 186.1, 198.0, 214.1, 223.2, 245.4]
+  
+
+## SEED 1 — 10 seasons
+  season | cpu_s wall_s | events log | fold attempts | persons cohort_w | deaths | seats held/vacant chg | grain salt ore | claims claims/person | top fold verb share | distinct fold verbs
+  build  | | | | 86 82 | | 34/0 | 2160 1330 750 | 6242 73 |
+       1 |   20.3  187.3 |   8936    8936 |  487  644 | 86 82 | 0 | 34/0 [] | 2574 1370 1500 | 14124 164 | oblige 0.34 | 23
+       2 |   38.4  328.0 |  11744   20680 |  508  720 | 86 82 | 0 | 34/0 [] | 3106 1395 2235 | 24635 286 | oblige 0.29 | 27
+       3 |   63.3  485.8 |  15623   36303 |  549  820 | 86 82 | 0 | 34/0 [] | 3344 1420 2970 | 38810 451 | oblige 0.24 | 28
+       4 |   84.3  521.1 |  13985   50288 |  401  821 | 86 82 | 0 | 34/0 [] | 3587 1467 3690 | 51279 596 | petition 0.18 | 30
+       5 |  147.3  613.5 |  54884  105172 |  387  866 | 86 82 | 0 | 34/0 [] | 4183 1708 4410 | 104364 1214 | conspire 0.21 | 29
+       6 |  200.4  512.7 |  39409  144581 |  389  812 | 80 70 | 6 | 34/0 [] | 4593 1950 5115 | 136383 1705 | conspire 0.19 | 29
+       7 |  208.3  299.2 |  24255  168836 |  390  766 | 74 58 | 6 | 34/0 [] | 4942 2192 5820 | 146744 1983 | conspire 0.18 | 30
+       8 |  204.8  243.4 |  15499  184335 |  407  800 | 74 58 | 0 | 34/0 [] | 5300 2419 6510 | 153760 2078 | conspire 0.20 | 28
+       9 |  219.2  221.0 |  15258  199593 |  372  793 | 73 54 | 1 | 34/0 [] | 5913 2647 7200 | 159067 2179 | conspire 0.29 | 28
+      10 |  246.0  247.5 |  16242  215835 |  392  778 | 73 54 | 0 | 34/0 [] | 6357 2882 7875 | 167304 2292 | conspire 0.21 | 26
+  hunger bands by season: [(1, {'empty': 1, 'fed': 20, 'hungry': 13, 'lean': 4}), (2, {'empty': 1, 'fed': 23, 'hungry': 13, 'lean': 1}), (3, {'empty': 1, 'fed': 14, 'hungry': 10, 'lean': 1, 'starving': 12}), (4, {'empty': 1, 'fed': 13, 'lean': 1, 'starving': 23}), (5, {'empty': 1, 'fed': 13, 'starving': 24}), (6, {'empty': 7, 'fed': 14, 'starving': 17}), (7, {'empty': 13, 'fed': 14, 'starving': 11}), (8, {'empty': 13, 'fed': 14, 'starving': 11}), (9, {'empty': 13, 'fed': 14, 'lean': 1, 'starving': 10}), (10, {'empty': 13, 'fed': 14, 'lean': 1, 'starving': 10})]
+  eaters_short by season: [0, 0, 0, 14, 25, 27, 19, 13, 13, 10]
+  settlement_motion last: {'stores_moved_between_settlements': 0, 'hunger_bands_standing': 4, 'larder_draws_from_another_rung': 5, 'bands_crossed': 53, 'settlements_empty': 0}
+  tenures live build -> last: {'contain': 414, 'reside': 86, 'oblige': 7, 'commit': 148, 'hold': 52} -> {'reside': 73, 'oblige': 57, 'commit': 218, 'contain': 401, 'hold': 1440}
+  removed: [(6, ['cohort_set_s_008', 'cohort_set_s_016', 'cohort_set_s_021', 'cohort_set_s_022', 'cohort_set_s_027', 'cohort_set_s_036']), (7, ['cohort_set_s_007', 'cohort_set_s_017', 'cohort_set_s_023', 'cohort_set_s_024', 'cohort_set_s_025', 'cohort_set_s_026']), (9, ['cohort_guard_off_king'])]  added: []
+  vacant by season: []
+  the 18 'formed, never attempted at 4 seasons' verbs, attempts (verb, season): n -> {('evade / defy', 5): 1, ('evade / defy', 8): 1, ('found', 2): 1, ('move', 2): 2, ('move', 3): 2, ('move', 5): 3, ('move', 8): 1, ('move', 9): 1, ('move', 10): 2}
+  per-season counts:
+    person.died            [0, 0, 0, 0, 0, 6, 6, 0, 1, 0] total 13
+    tenure.closed          [1, 2, 1, 1, 166, 129, 73, 15, 21, 20] total 429
+    petition.filed         [16, 13, 66, 72, 59, 59, 47, 41, 42, 50] total 465
+    petition.carried       [0, 0, 0, 0, 0, 0, 0, 0, 0, 1] total 1
+    challenge.issued       [0, 3, 4, 4, 4, 2, 3, 3, 3, 5] total 31
+    plot.laid              [9, 1, 1, 1, 3, 0, 3, 0, 0, 0] total 18
+    plot.joined            [5, 9, 3, 4, 4, 6, 2, 4, 0, 4] total 41
+    case.opened            [0, 1, 0, 0, 0, 0, 1, 0, 0, 0] total 2
+    dispensation.issued    [0, 0, 2, 0, 0, 2, 0, 0, 0, 0] total 4
+    compliance.given       [0, 0, 0, 1, 0, 0, 0, 0, 0, 0] total 1
+    covenant.offered       [48, 50, 31, 47, 36, 36, 26, 50, 20, 26] total 370
+    travel.moved           [0, 1, 0, 0, 0, 0, 0, 0, 1, 1] total 3
+    transfer.made          [4, 4, 1, 0, 0, 1, 0, 0, 0, 0] total 10
+    argument.won           [6, 13, 14, 8, 12, 9, 6, 4, 4, 8] total 84
+    news.told              [2, 2, 6, 3, 5, 7, 5, 10, 7, 7] total 54
+    claim.deposited        [7882, 10511, 14175, 12469, 53085, 37681, 22682, 14037, 13791, 14809] total 201122
+  kinds first seen after season 4: ['body.tended', 'build.refused', 'compliance.impossible', 'compliance.withheld', 'condition.band_crossed', 'matter.advanced', 'matter.lapsed', 'matter.turned', 'person.died', 'petition.carried', 'terms.distorted', 'thread_read.failed']
+  strife@2: OBSERVED 1  UNOBSERVED 11  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['IM KIND-ONLY 291', 'BR KIND-ONLY 3', 'PT OBSERVED 29', 'SP KIND-ONLY 12', 'NG KIND-ONLY 147', 'CO KIND-ONLY 8', 'CP KIND-ONLY 8', 'RV KIND-ONLY 3', 'FA KIND-ONLY 1', 'RT KIND-ONLY 1', 'XA KIND-ONLY 4', 'XS KIND-ONLY 98']
+      STRANDS (seed 1): 3 strands, 1 era(s)
+        concluded 0 of 3
+          022c8c7fb38f realm      r_valoria            moves  55 opening petition.filed     open      incompatible-span True  PT-PT-PT-CO/CP-PT-PT-PT-PT-PT-PT-PT-NG/XS-NG/XS-NG
+          15682eda2580 settlement set_alt_1            moves   2 opening petition.filed     open      incompatible-span True  PT-PT
+          db529b05ebd5 realm      r_valoria            moves   3 opening petition.filed     open      incompatible-span False  PT-PT-BR/RV
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed  16  control  16.00
+      strands that leave and rejoin the flow: 0 of 3 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 3 of 3
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed  16  control  16.00']
+      links observed>0: []
+  strife@4: OBSERVED 1  UNOBSERVED 11  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['IM KIND-ONLY 401', 'BR KIND-ONLY 5', 'PT OBSERVED 167', 'SP KIND-ONLY 16', 'NG KIND-ONLY 272', 'CO KIND-ONLY 11', 'CP KIND-ONLY 9', 'RV KIND-ONLY 5', 'FA KIND-ONLY 1', 'RT KIND-ONLY 1', 'DA KIND-ONLY 2', 'XA KIND-ONLY 13', 'XS KIND-ONLY 178', 'PC KIND-ONLY 2']
+      STRANDS (seed 1): 3 strands, 1 era(s)
+        concluded 1 of 3
+          022c8c7fb38f realm      r_valoria            moves 201 opening petition.filed     open      incompatible-span True  PT-PT-PT-CO/CP-PT-PT-PT-PT-PT-PT-PT-PT-PT-NG/XS-NG
+          15682eda2580 settlement set_alt_1            moves   3 opening petition.filed     concluded incompatible-span True  PT-PT-NG/XS
+          6cc58a531e62 settlement set_alt_1            moves   3 opening petition.filed     open      incompatible-span True  PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 150  control 150.00
+      strands that leave and rejoin the flow: 0 of 3 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 3 of 3
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 150  control 150.00']
+      links observed>0: []
+  strife@6: OBSERVED 2  UNOBSERVED 10  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 6', 'IM KIND-ONLY 446', 'BR KIND-ONLY 300', 'PT OBSERVED 285', 'RF KIND-ONLY 1', 'SP KIND-ONLY 18', 'NG KIND-ONLY 386', 'CO KIND-ONLY 14', 'CP KIND-ONLY 10', 'RU KIND-ONLY 1', 'RV KIND-ONLY 300', 'FA KIND-ONLY 1', 'RT KIND-ONLY 1', 'DA KIND-ONLY 4', 'XA KIND-ONLY 25', 'DN OBSERVED 6', 'XS KIND-ONLY 252', 'PC KIND-ONLY 4']
+      STRANDS (seed 1): 2 strands, 1 era(s)
+        concluded 1 of 2
+          022c8c7fb38f realm      r_valoria            moves 610 opening petition.filed     open      incompatible-span True  PT-PT-PT-CO/CP-PT-PT-PT-PT-PT-PT-PT-PT-PT-NG/XS-NG
+          15682eda2580 settlement set_alt_1            moves  10 opening petition.filed     concluded incompatible-span True  PT-PT-PT-NG/XS-PT-PT-BR/RV-BR/RV-PT-CO/IM/PC/XS
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 260  control 260.00
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 260  control 260.00']
+      links observed>0: []
+  strife@8: OBSERVED 2  UNOBSERVED 10  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 12', 'IM KIND-ONLY 471', 'BR KIND-ONLY 388', 'PT OBSERVED 373', 'RF KIND-ONLY 2', 'SP KIND-ONLY 21', 'NG KIND-ONLY 493', 'CO KIND-ONLY 14', 'CP KIND-ONLY 10', 'RU KIND-ONLY 2', 'RV KIND-ONLY 388', 'FA KIND-ONLY 1', 'RT KIND-ONLY 1', 'DA KIND-ONLY 6', 'XA KIND-ONLY 40', 'DN OBSERVED 12', 'XS KIND-ONLY 328', 'PC KIND-ONLY 4']
+      STRANDS (seed 1): 2 strands, 1 era(s)
+        concluded 0 of 2
+          022c8c7fb38f realm      r_valoria            moves 810 opening petition.filed     open      incompatible-span True  PT-PT-PT-CO/CP-PT-PT-PT-PT-PT-PT-PT-PT-PT-NG/XS-NG
+          15682eda2580 settlement set_alt_1            moves  14 opening petition.filed     open      incompatible-span True  PT-PT-PT-NG/XS-PT-PT-BR/RV-BR/RV-PT-CO/IM/PC/XS-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 336  control 336.00
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 336  control 336.00']
+      links observed>0: []
+  strife@10: OBSERVED 2  UNOBSERVED 10  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 13', 'IM KIND-ONLY 500', 'BR KIND-ONLY 429', 'PT OBSERVED 466', 'RF KIND-ONLY 2', 'SP KIND-ONLY 23', 'NG KIND-ONLY 571', 'CO KIND-ONLY 14', 'CP KIND-ONLY 10', 'RU KIND-ONLY 2', 'RV KIND-ONLY 429', 'FA KIND-ONLY 3', 'RT KIND-ONLY 3', 'DA KIND-ONLY 7', 'XA KIND-ONLY 54', 'DN OBSERVED 13', 'XS KIND-ONLY 374', 'PC KIND-ONLY 4']
+      STRANDS (seed 1): 2 strands, 1 era(s)
+        concluded 0 of 2
+          022c8c7fb38f realm      r_valoria            moves 942 opening petition.filed     open      incompatible-span True  PT-PT-PT-CO/CP-PT-PT-PT-PT-PT-PT-PT-PT-PT-PT-NG/XS
+          15682eda2580 settlement set_alt_1            moves  18 opening petition.filed     open      incompatible-span True  PT-PT-PT-NG/XS-PT-PT-BR/RV-BR/RV-PT-CO/IM/PC/XS-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 426  control 426.00
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 426  control 426.00']
+      links observed>0: []
+  chronicle@2: chronicle seed=1 seasons=2 acts=1364 depth=3 consequence_acts=575 PYTHONHASHSEED=0
+      chains seed=1 min_depth=2 consequence_acts=575 chain_ends=43
+      chains seed=1 min_depth=3 consequence_acts=575 chain_ends=6
+      chains seed=1 min_depth=4 consequence_acts=575 chain_ends=0
+      storybar ALL acts: acts 1364 cross_share 0.191 depth {'1': 1103, '2': 180, '3': 60, '4': 13, '5': 7, '6': 1}
+      storybar CONSEQUENCE-executed acts (cls : acts 575 cross_share 0.080 depth {'1': 529, '2': 40, '3': 6}
+  chronicle@4: chronicle seed=1 seasons=4 acts=3005 depth=3 consequence_acts=1034 PYTHONHASHSEED=0
+      chains seed=1 min_depth=2 consequence_acts=1034 chain_ends=73
+      chains seed=1 min_depth=3 consequence_acts=1034 chain_ends=7
+      chains seed=1 min_depth=4 consequence_acts=1034 chain_ends=0
+      storybar ALL acts: acts 3005 cross_share 0.211 depth {'1': 2371, '2': 382, '3': 133, '4': 49, '5': 32, '6': 16, '7': 12, '8': 4, '9': 2, '10': 1, '11': 3}
+      storybar CONSEQUENCE-executed acts (cls : acts 1034 cross_share 0.074 depth {'1': 958, '2': 69, '3': 7}
+  chronicle@6: chronicle seed=1 seasons=6 acts=4683 depth=3 consequence_acts=1395 PYTHONHASHSEED=0
+      chains seed=1 min_depth=2 consequence_acts=1395 chain_ends=91
+      chains seed=1 min_depth=3 consequence_acts=1395 chain_ends=8
+      chains seed=1 min_depth=4 consequence_acts=1395 chain_ends=0
+      storybar ALL acts: acts 4683 cross_share 0.209 depth {'1': 3706, '2': 471, '3': 196, '4': 67, '5': 49, '6': 36, '7': 35, '8': 33, '9': 26, '10': 19, '11': 22, '12': 5, '13': 6, '14': 4, '15': 4, '16': 4}
+      storybar CONSEQUENCE-executed acts (cls : acts 1395 cross_share 0.067 depth {'1': 1301, '2': 86, '3': 8}
+  chronicle@8: chronicle seed=1 seasons=8 acts=6249 depth=3 consequence_acts=1697 PYTHONHASHSEED=0
+      chains seed=1 min_depth=2 consequence_acts=1697 chain_ends=105
+      chains seed=1 min_depth=3 consequence_acts=1697 chain_ends=10
+      chains seed=1 min_depth=4 consequence_acts=1697 chain_ends=0
+      storybar ALL acts: acts 6249 cross_share 0.210 depth {'1': 4934, '2': 571, '3': 277, '4': 100, '5': 76, '6': 57, '7': 51, '8': 41, '9': 29, '10': 20, '11': 25, '12': 9, '13': 18, '14': 9, '15': 10, '16': 9, '17': 8, '18': 2, '19': 3}
+      storybar CONSEQUENCE-executed acts (cls : acts 1697 cross_share 0.064 depth {'1': 1588, '2': 99, '3': 10}
+  chronicle@10: chronicle seed=1 seasons=10 acts=7820 depth=4 consequence_acts=1957 PYTHONHASHSEED=0
+      chains seed=1 min_depth=2 consequence_acts=1957 chain_ends=115
+      chains seed=1 min_depth=3 consequence_acts=1957 chain_ends=12
+      chains seed=1 min_depth=4 consequence_acts=1957 chain_ends=2
+      storybar ALL acts: acts 7820 cross_share 0.212 depth {'1': 6159, '2': 656, '3': 349, '4': 130, '5': 105, '6': 85, '7': 74, '8': 73, '9': 52, '10': 39, '11': 27, '12': 9, '13': 18, '14': 9, '15': 10, '16': 9, '17': 8, '18': 2, '19': 3, '20': 3}
+      storybar CONSEQUENCE-executed acts (cls : acts 1957 cross_share 0.062 depth {'1': 1836, '2': 108, '3': 11, '4': 2}
+  soak grades on this run's per-season CPU costs and fold mixes (ceilings are G10's, stated: cost growth 2.0x, mix drift TV 0.2, top share 0.5)
+  cost: {"grade": "FAIL", "seasons": 10, "early_median": 63.300365357, "late_median": 208.31933168500007, "ratio": 3.290965707861642, "growth_ceiling": 2.0}
+  mix: {"grade": "PASS", "seasons": 10, "block": 2, "drift": 0.11843661111366578, "drift_ceiling": 0.2, "top_verb": "conspire", "top_share": 0.25, "top_share_ceiling": 0.5, "distinct_verbs_last": 29, "reasons": []}
+  costs: [20.3, 38.4, 63.3, 84.3, 147.3, 200.4, 208.3, 204.8, 219.2, 246.0]
+  
+
+## SEED 2 — 10 seasons
+  season | cpu_s wall_s | events log | fold attempts | persons cohort_w | deaths | seats held/vacant chg | grain salt ore | claims claims/person | top fold verb share | distinct fold verbs
+  build  | | | | 86 82 | | 34/0 | 2160 1330 750 | 6250 73 |
+       1 |   23.2  213.9 |  10193   10193 |  487  689 | 85 82 | 1 | 33/1 ['off_guild_comptroller'] | 2468 1370 1500 | 15196 179 | oblige 0.34 | 27
+       2 |   38.7  324.5 |  12093   22286 |  547  731 | 85 82 | 0 | 33/1 [] | 2752 1395 2235 | 26045 306 | oblige 0.28 | 28
+       3 |   54.0  412.9 |  13791   36077 |  546  780 | 84 82 | 1 | 33/1 [] | 3066 1420 2970 | 38183 455 | oblige 0.30 | 30
+       4 |   68.6  444.5 |  13986   50063 |  547  823 | 84 82 | 0 | 33/1 [] | 3400 1447 3690 | 50661 603 | oblige 0.25 | 26
+       5 |  120.4  570.1 |  53161  103224 |  480  868 | 84 82 | 0 | 33/1 [] | 3982 1678 4410 | 102091 1215 | conspire 0.18 | 27
+       6 |  166.4  523.9 |  39390  142614 |  388  805 | 80 74 | 4 | 33/1 [] | 4555 1910 5115 | 136002 1700 | conspire 0.20 | 26
+       7 |  163.4  277.2 |  31681  174295 |  401  781 | 74 60 | 6 | 33/1 [] | 4968 2142 5820 | 149264 2017 | conspire 0.17 | 27
+       8 |  162.1  226.4 |  24192  198487 |  388  770 | 72 56 | 2 | 33/1 [] | 5420 2367 6510 | 158434 2200 | conspire 0.24 | 25
+       9 |  156.8  177.4 |  18013  216500 |  346  744 | 72 56 | 0 | 33/1 [] | 5940 2592 7200 | 166994 2319 | conspire 0.24 | 24
+      10 |  161.7  163.3 |  18316  234816 |  395  769 | 72 56 | 0 | 33/1 [] | 6497 2817 7875 | 175582 2439 | conspire 0.20 | 25
+  hunger bands by season: [(1, {'empty': 1, 'fed': 17, 'hungry': 13, 'lean': 7}), (2, {'empty': 1, 'fed': 23, 'hungry': 13, 'lean': 1}), (3, {'empty': 1, 'fed': 24, 'hungry': 11, 'starving': 2}), (4, {'empty': 1, 'fed': 14, 'starving': 23}), (5, {'empty': 1, 'fed': 14, 'starving': 23}), (6, {'empty': 5, 'fed': 14, 'starving': 19}), (7, {'empty': 10, 'fed': 14, 'starving': 14}), (8, {'empty': 12, 'fed': 14, 'starving': 12}), (9, {'empty': 12, 'fed': 14, 'starving': 12}), (10, {'empty': 12, 'fed': 14, 'lean': 1, 'starving': 11})]
+  eaters_short by season: [0, 0, 0, 6, 27, 27, 23, 17, 15, 15]
+  settlement_motion last: {'stores_moved_between_settlements': 0, 'hunger_bands_standing': 4, 'larder_draws_from_another_rung': 6, 'bands_crossed': 45, 'settlements_empty': 0}
+  tenures live build -> last: {'contain': 414, 'reside': 86, 'oblige': 7, 'commit': 148, 'hold': 52} -> {'contain': 400, 'reside': 72, 'oblige': 71, 'commit': 235, 'hold': 1390}
+  removed: [(1, ['p_npc_007']), (3, ['p_npc_086']), (6, ['cohort_set_s_008', 'cohort_set_s_017', 'cohort_set_s_021', 'cohort_set_s_022']), (7, ['cohort_guard_off_king', 'cohort_set_s_016', 'cohort_set_s_024', 'cohort_set_s_026', 'cohort_set_s_027', 'cohort_set_s_036']), (8, ['cohort_set_s_023', 'cohort_set_s_025'])]  added: []
+  vacant by season: [(1, ['off_guild_comptroller']), (2, ['off_guild_comptroller']), (3, ['off_guild_comptroller']), (4, ['off_guild_comptroller']), (5, ['off_guild_comptroller']), (6, ['off_guild_comptroller']), (7, ['off_guild_comptroller']), (8, ['off_guild_comptroller']), (9, ['off_guild_comptroller']), (10, ['off_guild_comptroller'])]
+  the 18 'formed, never attempted at 4 seasons' verbs, attempts (verb, season): n -> {('evade / defy', 6): 1, ('evade / defy', 9): 1, ('found', 1): 1, ('move', 1): 1, ('move', 2): 1, ('move', 3): 1, ('move', 4): 1}
+  per-season counts:
+    person.died            [1, 0, 1, 0, 0, 4, 6, 2, 0, 0] total 14
+    tenure.closed          [4, 1, 1, 0, 163, 126, 99, 59, 23, 23] total 499
+    petition.filed         [8, 21, 12, 46, 53, 45, 38, 34, 32, 31] total 320
+    petition.carried       [0, 1, 0, 0, 0, 0, 0, 0, 0, 2] total 3
+    challenge.issued       [3, 0, 2, 1, 0, 0, 0, 0, 0, 0] total 6
+    accept.declared        [1, 1, 1, 0, 0, 0, 0, 0, 0, 0] total 3
+    duel.yielded           [0, 1, 0, 0, 0, 0, 0, 0, 0, 0] total 1
+    plot.laid              [5, 4, 1, 2, 2, 2, 0, 0, 0, 0] total 16
+    plot.joined            [5, 10, 1, 8, 5, 5, 3, 1, 1, 1] total 40
+    case.opened            [0, 1, 0, 0, 0, 0, 1, 0, 0, 0] total 2
+    dispensation.issued    [0, 1, 1, 1, 2, 0, 1, 0, 0, 2] total 8
+    compliance.given       [0, 0, 0, 0, 1, 0, 0, 0, 0, 0] total 1
+    covenant.offered       [43, 58, 38, 57, 73, 14, 36, 61, 11, 41] total 432
+    travel.moved           [0, 1, 1, 0, 0, 0, 0, 0, 0, 0] total 2
+    transfer.made          [1, 6, 4, 0, 1, 1, 1, 0, 0, 0] total 14
+    argument.won           [9, 10, 12, 8, 2, 10, 12, 8, 13, 14] total 98
+    news.told              [4, 6, 3, 6, 7, 7, 11, 12, 15, 10] total 81
+    claim.deposited        [9080, 10849, 12416, 12478, 51430, 37712, 30076, 22723, 16640, 16942] total 220346
+  kinds first seen after season 4: ['carry.refused', 'compliance.given', 'compliance.impossible', 'compliance.withheld', 'condition.band_crossed', 'declare.refused', 'matter.lapsed', 'record.given']
+  strife@2: OBSERVED 2  UNOBSERVED 10  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 1', 'IM KIND-ONLY 292', 'BR KIND-ONLY 5', 'PT OBSERVED 30', 'SP KIND-ONLY 11', 'NG KIND-ONLY 151', 'CO KIND-ONLY 8', 'CP KIND-ONLY 7', 'RV KIND-ONLY 5', 'FA KIND-ONLY 1', 'RT KIND-ONLY 1', 'DA KIND-ONLY 3', 'KL OBSERVED 1', 'XA KIND-ONLY 10', 'XS KIND-ONLY 102', 'PC KIND-ONLY 1']
+      STRANDS (seed 2): 3 strands, 1 era(s)
+        concluded 0 of 3
+          a9168345bcce realm      r_valoria            moves  34 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-PT-PT-PT-CO/CP-NG/XS-NG/XS-NG/XS
+          fd0a6bf61fbc None       -                    moves  16 opening person.died        open      incompatible-span True  KL-BR/RV-BR/RV-PT-PT-PT-PT-CO/CP-PT-PT-PT-PT-PT-PT
+          057c843a5c00 settlement set_alt_1            moves   2 opening petition.filed     open      incompatible-span True  PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed  19  control  19.00
+      strands that leave and rejoin the flow: 0 of 3 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 3 of 3
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed  19  control  19.00']
+      links observed>0: []
+  strife@4: OBSERVED 2  UNOBSERVED 10  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 2', 'IM KIND-ONLY 487', 'BR KIND-ONLY 6', 'PT OBSERVED 88', 'SP KIND-ONLY 23', 'NG KIND-ONLY 290', 'CO KIND-ONLY 14', 'CP KIND-ONLY 11', 'RV KIND-ONLY 6', 'FA KIND-ONLY 2', 'RT KIND-ONLY 2', 'DA KIND-ONLY 4', 'KL OBSERVED 2', 'XA KIND-ONLY 19', 'XS KIND-ONLY 199', 'PC KIND-ONLY 3']
+      STRANDS (seed 2): 2 strands, 1 era(s)
+        concluded 0 of 2
+          a9168345bcce None       -                    moves 128 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-KL-BR/RV-BR/RV-PT-PT-PT-CO/CP-PT
+          057c843a5c00 settlement set_alt_1            moves   5 opening petition.filed     open      incompatible-span True  PT-PT-PT-NG/XS-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed  68  control  66.77
+      strands that leave and rejoin the flow: 0 of 2 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 2 of 2
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed  68  control  66.77', 'PT->KL  observed   2  control   1.61']
+      links observed>0: []
+  strife@6: OBSERVED 3  UNOBSERVED 9  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 6', 'IM KIND-ONLY 537', 'BR KIND-ONLY 295', 'PT OBSERVED 186', 'RF KIND-ONLY 1', 'SP KIND-ONLY 28', 'NG KIND-ONLY 417', 'CO KIND-ONLY 18', 'CP KIND-ONLY 13', 'RU KIND-ONLY 1', 'RV KIND-ONLY 295', 'FA KIND-ONLY 2', 'RT KIND-ONLY 2', 'DA KIND-ONLY 4', 'KL OBSERVED 2', 'XA KIND-ONLY 33', 'DN OBSERVED 4', 'XS KIND-ONLY 288', 'PC KIND-ONLY 5']
+      STRANDS (seed 2): 4 strands, 1 era(s)
+        concluded 0 of 4
+          a9168345bcce None       -                    moves 507 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-KL-BR/RV-BR/RV-PT-PT-PT-CO/CP-PT
+          057c843a5c00 settlement set_alt_1            moves   9 opening petition.filed     open      incompatible-span True  PT-PT-PT-NG/XS-PT-BR/RV-PT-BR/RV-PT
+          a9b6521c8fed duchy      duchy_valorsmark     moves   2 opening petition.filed     open      incompatible-span True  PT-PT
+          87f24111407a hearth     b_s_001_court        moves   5 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 159  control 157.76
+      strands that leave and rejoin the flow: 0 of 4 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 4 of 4
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 159  control 157.76', 'PT->KL  observed   2  control   1.61']
+      links observed>0: []
+  strife@8: OBSERVED 3  UNOBSERVED 9  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 14', 'IM KIND-ONLY 572', 'BR KIND-ONLY 453', 'PT OBSERVED 258', 'RF KIND-ONLY 1', 'SP KIND-ONLY 33', 'NG KIND-ONLY 569', 'CO KIND-ONLY 20', 'CP KIND-ONLY 14', 'RU KIND-ONLY 1', 'RV KIND-ONLY 453', 'FA KIND-ONLY 2', 'RT KIND-ONLY 2', 'DA KIND-ONLY 4', 'KL OBSERVED 2', 'XA KIND-ONLY 56', 'DN OBSERVED 12', 'XS KIND-ONLY 386', 'PC KIND-ONLY 6']
+      STRANDS (seed 2): 3 strands, 1 era(s)
+        concluded 0 of 3
+          a9168345bcce None       -                    moves 773 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-KL-BR/RV-BR/RV-PT-PT-PT-PT-CO/CP
+          057c843a5c00 settlement set_alt_1            moves  12 opening petition.filed     open      incompatible-span True  PT-PT-PT-NG/XS-PT-BR/RV-PT-BR/RV-PT-BR/RV-BR/RV-PT
+          87f24111407a hearth     b_s_001_court        moves   6 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 225  control 223.74
+      strands that leave and rejoin the flow: 0 of 3 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 3 of 3
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 225  control 223.74', 'PT->KL  observed   2  control   1.60']
+      links observed>0: []
+  strife@10: OBSERVED 3  UNOBSERVED 9  KIND-ONLY 25  DARK 0  GAP 3 | n>0: ['DR KIND-ONLY 14', 'IM KIND-ONLY 606', 'BR KIND-ONLY 499', 'PT OBSERVED 323', 'RF KIND-ONLY 2', 'SP KIND-ONLY 40', 'NG KIND-ONLY 689', 'CO KIND-ONLY 23', 'CP KIND-ONLY 15', 'RU KIND-ONLY 2', 'RV KIND-ONLY 499', 'FA KIND-ONLY 2', 'RT KIND-ONLY 2', 'DA KIND-ONLY 4', 'KL OBSERVED 2', 'XA KIND-ONLY 81', 'DN OBSERVED 12', 'XS KIND-ONLY 440', 'PC KIND-ONLY 8']
+      STRANDS (seed 2): 3 strands, 1 era(s)
+        concluded 0 of 3
+          a9168345bcce None       -                    moves 885 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT-KL-BR/RV-BR/RV-PT-PT-PT-PT-CO/CP
+          057c843a5c00 settlement set_alt_1            moves  14 opening petition.filed     open      incompatible-span True  PT-PT-PT-NG/XS-PT-BR/RV-PT-BR/RV-PT-BR/RV-BR/RV-PT
+          87f24111407a hearth     b_s_001_court        moves   6 opening petition.filed     open      incompatible-span True  PT-PT-PT-PT-PT-PT
+      adjacent code pairs in strands, observed against the shuffled-order control (top 10):
+      PT->PT  observed 285  control 283.74
+      strands that leave and rejoin the flow: 0 of 3 (leave at all 0); mean share of coded moves on the flow 0%; strands ending off the flow 3 of 3
+      the study's own figures (reference): 74 of 102 cases leave and rejoin; mean share on the flow 23%; 93 end off the flow
+      top pairs: ['PT->PT  observed 285  control 283.74', 'PT->KL  observed   2  control   1.60']
+      links observed>0: []
+  chronicle@2: chronicle seed=2 seasons=2 acts=1420 depth=3 consequence_acts=576 PYTHONHASHSEED=0
+      chains seed=2 min_depth=2 consequence_acts=576 chain_ends=44
+      chains seed=2 min_depth=3 consequence_acts=576 chain_ends=3
+      chains seed=2 min_depth=4 consequence_acts=576 chain_ends=0
+      storybar ALL acts: acts 1420 cross_share 0.177 depth {'1': 1168, '2': 177, '3': 39, '4': 23, '5': 12, '6': 1}
+      storybar CONSEQUENCE-executed acts (cls : acts 576 cross_share 0.080 depth {'1': 530, '2': 43, '3': 3}
+  chronicle@4: chronicle seed=2 seasons=4 acts=3023 depth=4 consequence_acts=1062 PYTHONHASHSEED=0
+      chains seed=2 min_depth=2 consequence_acts=1062 chain_ends=108
+      chains seed=2 min_depth=3 consequence_acts=1062 chain_ends=4
+      chains seed=2 min_depth=4 consequence_acts=1062 chain_ends=2
+      storybar ALL acts: acts 3023 cross_share 0.214 depth {'1': 2375, '2': 387, '3': 66, '4': 55, '5': 37, '6': 29, '7': 27, '8': 30, '9': 11, '10': 5, '11': 1}
+      storybar CONSEQUENCE-executed acts (cls : acts 1062 cross_share 0.105 depth {'1': 951, '2': 106, '3': 3, '4': 2}
+  chronicle@6: chronicle seed=2 seasons=6 acts=4696 depth=4 consequence_acts=1415 PYTHONHASHSEED=0
+      chains seed=2 min_depth=2 consequence_acts=1415 chain_ends=143
+      chains seed=2 min_depth=3 consequence_acts=1415 chain_ends=4
+      chains seed=2 min_depth=4 consequence_acts=1415 chain_ends=2
+      storybar ALL acts: acts 4696 cross_share 0.219 depth {'1': 3668, '2': 486, '3': 140, '4': 106, '5': 73, '6': 51, '7': 43, '8': 41, '9': 20, '10': 9, '11': 18, '12': 16, '13': 13, '14': 7, '15': 5}
+      storybar CONSEQUENCE-executed acts (cls : acts 1415 cross_share 0.103 depth {'1': 1269, '2': 141, '3': 3, '4': 2}
+  chronicle@8: chronicle seed=2 seasons=8 acts=6247 depth=4 consequence_acts=1720 PYTHONHASHSEED=0
+      chains seed=2 min_depth=2 consequence_acts=1720 chain_ends=167
+      chains seed=2 min_depth=3 consequence_acts=1720 chain_ends=4
+      chains seed=2 min_depth=4 consequence_acts=1720 chain_ends=2
+      storybar ALL acts: acts 6247 cross_share 0.213 depth {'1': 4918, '2': 574, '3': 174, '4': 138, '5': 83, '6': 62, '7': 57, '8': 52, '9': 27, '10': 10, '11': 18, '12': 16, '13': 20, '14': 26, '15': 18, '16': 20, '17': 16, '18': 6, '19': 4, '20': 2, '21': 4, '22': 2}
+      storybar CONSEQUENCE-executed acts (cls : acts 1720 cross_share 0.099 depth {'1': 1550, '2': 165, '3': 3, '4': 2}
+  chronicle@10: chronicle seed=2 seasons=10 acts=7760 depth=4 consequence_acts=1968 PYTHONHASHSEED=0
+      chains seed=2 min_depth=2 consequence_acts=1968 chain_ends=179
+      chains seed=2 min_depth=3 consequence_acts=1968 chain_ends=4
+      chains seed=2 min_depth=4 consequence_acts=1968 chain_ends=2
+      storybar ALL acts: acts 7760 cross_share 0.213 depth {'1': 6109, '2': 676, '3': 217, '4': 154, '5': 91, '6': 64, '7': 64, '8': 54, '9': 31, '10': 21, '11': 29, '12': 24, '13': 27, '14': 36, '15': 24, '16': 20, '17': 22, '18': 7, '19': 4, '20': 2, '21': 10, '22': 12, '23': 15, '24': 10, '25': 6, '26': 6, '27': 7, '28': 8, '29': 6, '30': 4}
+      storybar CONSEQUENCE-executed acts (cls : acts 1968 cross_share 0.092 depth {'1': 1786, '2': 177, '3': 3, '4': 2}
+  soak grades on this run's per-season CPU costs and fold mixes (ceilings are G10's, stated: cost growth 2.0x, mix drift TV 0.2, top share 0.5)
+  cost: {"grade": "FAIL", "seasons": 10, "early_median": 53.97932344, "late_median": 162.07343794300004, "ratio": 3.002509620617061, "growth_ceiling": 2.0}
+  mix: {"grade": "PASS", "seasons": 10, "block": 2, "drift": 0.11568992677657879, "drift_ceiling": 0.2, "top_verb": "conspire", "top_share": 0.21997300944669365, "top_share_ceiling": 0.5, "distinct_verbs_last": 27, "reasons": []}
+  costs: [23.2, 38.7, 54.0, 68.6, 120.4, 166.4, 163.4, 162.1, 156.8, 161.7]
+  

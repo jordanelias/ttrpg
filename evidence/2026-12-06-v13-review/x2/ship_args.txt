@@ -1,0 +1,1 @@
+--tensions --set illness_rate=0.02 --set ci_pursuit_gain_on=True --set ci_mu_shift_on=True --set ci_theocratic_occasion_on=True --set ci_church_decline_on=True --set turmoil_violence_relief_on=True --set turmoil_vassal_war_on=True --set nation_functions_on=True

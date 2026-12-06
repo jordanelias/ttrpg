@@ -1,0 +1,29 @@
+EVENTS PER SEASON (excl claim.deposited)
+ s0: events=1287 kinds=54 new_kinds=54 top=[('scar.taken', 252), ('duty.taken', 164), ('stores.changed', 134), ('argument.refused', 131), ('condition.worn', 86), ('yield.taken', 74)]
+      new kinds: ['accept.declared', 'argument.lost', 'argument.refused', 'argument.won', 'body.changed', 'capability.raised', 'challenge.issued', 'commitment.ended', 'commitment.made', 'commitment.refused', 'conceal.failed', 'conclusion.reached', 'condition.worn', 'covenant.offered', 'cover.assumed', 'determine.refused', 'dispensation.ignored', 'duel.yielded', 'duty.own_seat', 'duty.taken', 'exchange.refused', 'faction.surveyed', 'finding.made', 'finding.none', 'forge.failed', 'forge.refused', 'inquiry.refused', 'news.told', 'news.untold', 'pardon.refused']
+ s1: events=1259 kinds=55 new_kinds=8 top=[('scar.taken', 232), ('term.matured', 171), ('argument.refused', 133), ('duty.taken', 113), ('plot.refused', 69), ('stores.changed', 67)]
+      new kinds: ['body.tended', 'carry.refused', 'case.opened', 'case.refused', 'dispensation.issued', 'duty.already', 'terms.distorted', 'train.failed']
+ s2: events=1498 kinds=54 new_kinds=4 top=[('term.matured', 329), ('scar.taken', 199), ('argument.refused', 131), ('tend.refused', 109), ('covenant.offered', 69), ('duty.taken', 68)]
+      new kinds: ['build.refused', 'carry.failed', 'give.refused', 'issue.refused']
+ s3: events=966 kinds=57 new_kinds=5 top=[('tend.refused', 185), ('scar.taken', 152), ('argument.refused', 141), ('plot.refused', 79), ('tell.refused', 50), ('petition.filed', 46)]
+      new kinds: ['compliance.given', 'declare.refused', 'migrate.refused', 'petition.carried', 'seize.unauthorized']
+RESOLVED ACTS PER SEASON BY VERB
+ s0: acts=457 verbs=26 entropy=3.53 top=[('oblige', 166), ('argue', 41), ('conspire', 31), ('transfer', 30), ('create_record', 29), ('reconstruct', 24), ('utter', 20), ('exchange', 18)]
+ s1: acts=515 verbs=28 entropy=3.62 top=[('oblige', 152), ('conspire', 80), ('covenant', 40), ('argue', 28), ('create_record', 26), ('reconstruct', 26), ('utter', 25), ('transfer', 23)]
+ s2: acts=512 verbs=29 entropy=3.82 top=[('oblige', 109), ('covenant', 69), ('conspire', 62), ('petition', 45), ('argue', 35), ('create_record', 32), ('reconstruct', 22), ('transfer', 17)]
+ s3: acts=388 verbs=32 entropy=4.05 top=[('conspire', 69), ('oblige', 50), ('petition', 46), ('create_record', 32), ('argue', 25), ('reconstruct', 22), ('utter', 19), ('covenant', 17)]
+REPETITION OF FIRST-SAMPLED CHOICES (same person, verb, subject done at an earlier season)
+ t0: choices=387 distinct=172 repeat_exact=0 (0%) repeat_person_verb=0 (0%)
+ t1: choices=400 distinct=150 repeat_exact=108 (27%) repeat_person_verb=260 (65%)
+ t2: choices=399 distinct=169 repeat_exact=144 (36%) repeat_person_verb=198 (50%)
+ t3: choices=419 distinct=134 repeat_exact=250 (60%) repeat_person_verb=272 (65%)
+HOSTILE PAIRS (tier>=1): 40; recurring in >=2 seasons: 17; tier rose: 0; flat/fell: 17
+HOSTILE CHOICES BY TIER PER SEASON {0: Counter({1: 30, 2: 3}), 1: Counter({1: 61, 2: 3}), 2: Counter({1: 43, 2: 8}), 3: Counter({1: 40, 2: 15})}
+  pair ('p_npc_088', 'p_npc_038') {0: 1, 1: 1, 2: 1, 3: 1}
+  pair ('p_npc_052', 'p_npc_050') {0: 1, 1: 1, 2: 1, 3: 1}
+  pair ('p_npc_007', 'b_s_006_guildhall') {0: 1, 1: 1, 2: 1, 3: 1}
+  pair ('p_npc_009', 'fac_valorsmark') {0: 1, 1: 1, 2: 1, 3: 1}
+  pair ('p_npc_087', 'p_npc_038') {1: 1, 2: 1, 3: 1}
+  pair ('p_npc_072', 'p_npc_021') {1: 1, 2: 1, 3: 1}
+  pair ('p_npc_085', 'p_npc_009') {1: 1, 2: 1, 3: 1}
+  pair ('p_npc_021', 'p_npc_003') {1: 1, 2: 1, 3: 1}

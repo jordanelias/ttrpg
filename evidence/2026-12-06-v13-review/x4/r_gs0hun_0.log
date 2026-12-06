@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/820534643000/scratchpad/x4/run.py", line 136, in <module>
+    w, out = run_once()
+             ~~~~~~~~^^
+  File "/tmp/claude-0/s/820534643000/scratchpad/x4/run.py", line 94, in run_once
+    d = SeasonDriver(w)
+  File "/home/user/ttrpg/engine/season/loop/driver.py", line 198, in __init__
+    raise Unspecified("`field_provisioning` is on and no treasury the field reads holds one ration", "H-241",
+                      needs="stock at a seat rung or a held rung (07_SE_treasury_granary_B R-SE-28)",
+                      law="IN-52: a levied treasury provisions a field")
+engine.season.gaps.Unspecified: [UNSPECIFIED] `field_provisioning` is on and no treasury the field reads holds one ration  @H-241  needs: stock at a seat rung or a held rung (07_SE_treasury_granary_B R-SE-28)

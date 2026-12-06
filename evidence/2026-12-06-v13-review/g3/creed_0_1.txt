@@ -1,0 +1,7 @@
+rows removed in OFF arm 35
+acts ON 457 OFF 529 differing keys only-ON 116 only-OFF 188
+verbs only-ON [('argue', 39), ('covenant', 18), ('utter', 12), ('create_record', 7), ('reconstruct', 7), ('petition', 6), ('transfer', 4), ('exchange', 3)]
+verbs only-OFF [('conspire', 103), ('oblige', 45), ('create_record', 7), ('reconstruct', 4), ('research', 4), ('commit', 4), ('challenge', 3), ('utter', 3)]
+acts whose subject is a faction creed: ON {'argue': 37, 'covenant': 17, 'pardon': 2, 'create_record': 8, 'utter': 3, 'reconstruct': 4, 'lie': 1, 'transfer': 2, 'issue': 2, 'interview': 2, 'conceal': 1, 'commit': 2} OFF {'argue': 1}
+tenure.closed touching a fac_ object: ON 0 OFF 0
+hash equal? False wall 297.5

@@ -1,0 +1,16 @@
+chronicle seed=0 seasons=6 acts=4621 depth=3 consequence_acts=1260 PYTHONHASHSEED=0
+1. season 0 | Gerik Strand transfer | emitted transfer.made (decided by: pursuit+stance) | opens the chain
+2. season 1 | Almud Almqvist open_case | emitted case.opened (decided by: draw) | answers 1. Gerik Strand transfer
+3. season 1 | the people of Goldenfurt petition | emitted petition.filed (decided by: draw) | answers 2. Almud Almqvist open_case
+1f73ce184cdfccd3 | for: claim_landed c_acq_p_npc_009_p_npc_020
+e3328537529b4058 | for: claim_landed 49ae0aa7b653367d
+4a9df1fc2c4e5a62 | for: claim_landed b83988c8ef117e87
+chains seed=0 min_depth=2 consequence_acts=1260 chain_ends=90
+kinds on the ends' consequence Events: challenge.issued=2, faction.surveyed=6, petition.filed=30, record.created=46, record.forged=4, transfer.made=2
+chains seed=0 min_depth=3 consequence_acts=1260 chain_ends=5
+kinds on the ends' consequence Events: petition.filed=2, record.created=3
+chains seed=0 min_depth=4 consequence_acts=1260 chain_ends=0
+kinds on the ends' consequence Events: (none)
+storybar ALL acts: {"acts": 4621, "classes": {"cross": 736, "own": 580, "world": 249, "none": 3056}, "cross_share": 0.15927288465700065, "depth": {"1": 3885, "2": 454, "3": 135, "4": 51, "5": 35, "6": 25, "7": 10, "8": 7, "9": 7, "10": 6, "11": 2, "12": 1, "13": 2, "14": 1}, "max_depth": 14}
+storybar CONSEQUENCE-executed acts (cls approximated cross/none): {"acts": 1260, "classes": {"cross": 92, "own": 0, "world": 0, "none": 1168}, "cross_share": 0.07301587301587302, "depth": {"1": 1168, "2": 87, "3": 5}, "max_depth": 3}
+all-acts depth by season: {"0:1": 549, "0:2": 90, "0:3": 13, "0:4": 1, "1:1": 599, "1:2": 60, "1:3": 32, "1:4": 8, "2:1": 679, "2:2": 62, "2:3": 26, "2:4": 20, "2:5": 14, "2:6": 10, "2:7": 2, "3:1": 640, "3:2": 96, "3:3": 30, "3:4": 8, "3:5": 7, "3:6": 11, "3:7": 5, "3:8": 4, "3:9": 2, "3:10": 1, "4:1": 743, "4:2": 76, "4:3": 17, "4:4": 3, "4:6": 3, "4:7": 3, "4:8": 3, "4:9": 5, "4:10": 2, "5:1": 675, "5:2": 70, "5:3": 17, "5:4": 11, "5:5": 14, "5:6": 1, "5:10": 3, "5:11": 2, "5:12": 1, "5:13": 2, "5:14": 1}

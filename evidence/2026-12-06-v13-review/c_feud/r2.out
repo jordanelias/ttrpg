@@ -1,0 +1,29 @@
+== 0 control (no wrong): dispute False grievance GrievanceParts(deeds=0.0, stance=0.0, creed=0.0, total=0.0) regard (0.0, 0.0, 0.0, 0.0) | disputes_held ()
+   0 candidates over 0 questions; top 5: []
+   verbs formed with A as subject: []
+== 1 learned grievance only: dispute True grievance GrievanceParts(deeds=0.38180177416060634, stance=0.0, creed=0.0, total=0.38180177416060634) regard (0.0, -0.45, 0.0, 0.0) | disputes_held ('p_mid',)
+   21 candidates over 1 questions; top 5: [('challenge', 'p_mid', 0.99), ('speak', 'p_mid', 0.9), ('speak', 'p_mid', 0.9), ('utter', 'p_mid', -0.48), ('surveil', 'p_mid', -0.54)]
+   ANSWER challenge on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.09, 0.9, 0.0, 0.0, 0.0, 0.0) total=0.99 rank 1/21 q=q:claim:c_feud_deed
+   ANSWER speak     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.0, 0.9, 0.0, 0.0, 0.0, 0.0) total=0.9 rank 2/21 q=q:claim:c_feud_deed
+   ANSWER speak     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.0, 0.9, 0.0, 0.0, 0.0, 0.0) total=0.9 rank 2/21 q=q:claim:c_feud_deed
+   ANSWER utter     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.42, -0.9, 0.0, 0.0, 0.0, 0.0) total=-0.48 rank 4/21 q=q:claim:c_feud_deed
+   ANSWER petition  on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(-0.48, -0.9, 0.0, 0.0, 0.0, 0.0) total=-1.38 rank 20/21 q=q:claim:c_feud_deed
+   verbs formed with A as subject: ['challenge', 'conceal', 'create_record', 'exchange', 'forge', 'interview', 'petition', 'reconstruct', 'release', 'speak', 'surveil', 'survey', 'tend', 'tie / knot', 'train', 'transfer', 'utter']
+== 2 learned + stored grudge -4: dispute True grievance GrievanceParts(deeds=0.38180177416060634, stance=1.0, creed=0.0, total=1.3818017741606063) regard (-4.0, -0.45, 0.0, 0.0) | disputes_held ('p_mid',)
+   22 candidates over 1 questions; top 5: [('challenge', 'p_mid', 8.99), ('speak', 'p_mid', 8.9), ('speak', 'p_mid', 8.9), ('utter', 'p_mid', -8.48), ('surveil', 'p_mid', -8.54)]
+   ANSWER challenge on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.09, 8.9, 0.0, 0.0, 0.0, 0.0) total=8.99 rank 1/22 q=q:claim:c_feud_deed
+   ANSWER speak     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.0, 8.9, 0.0, 0.0, 0.0, 0.0) total=8.9 rank 2/22 q=q:claim:c_feud_deed
+   ANSWER speak     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.0, 8.9, 0.0, 0.0, 0.0, 0.0) total=8.9 rank 2/22 q=q:claim:c_feud_deed
+   ANSWER utter     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.42, -8.9, 0.0, 0.0, 0.0, 0.0) total=-8.48 rank 4/22 q=q:claim:c_feud_deed
+   ANSWER forgive   on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.0, -8.9, 0.0, 0.0, 0.0, 0.0) total=-8.9 rank 7/22 q=q:claim:c_feud_deed
+   ANSWER petition  on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(-0.48, -8.9, 0.0, 0.0, 0.0, 0.0) total=-9.38 rank 21/22 q=q:claim:c_feud_deed
+   verbs formed with A as subject: ['challenge', 'conceal', 'create_record', 'exchange', 'forge', 'forgive', 'interview', 'petition', 'reconstruct', 'release', 'speak', 'surveil', 'survey', 'tend', 'tie / knot', 'train', 'transfer', 'utter']
+== 3 arm 2, B weak (End1/Str1) vs A strong (End6/Str6): dispute True grievance GrievanceParts(deeds=0.38180177416060634, stance=1.0, creed=0.0, total=1.3818017741606063) regard (-4.0, -0.45, 0.0, 0.0) | disputes_held ('p_mid',)
+   22 candidates over 1 questions; top 5: [('challenge', 'p_mid', 8.99), ('speak', 'p_mid', 8.9), ('speak', 'p_mid', 8.9), ('utter', 'p_mid', -8.48), ('surveil', 'p_mid', -8.54)]
+   ANSWER challenge on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.09, 8.9, 0.0, 0.0, 0.0, 0.0) total=8.99 rank 1/22 q=q:claim:c_feud_deed
+   ANSWER speak     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.0, 8.9, 0.0, 0.0, 0.0, 0.0) total=8.9 rank 2/22 q=q:claim:c_feud_deed
+   ANSWER speak     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.0, 8.9, 0.0, 0.0, 0.0, 0.0) total=8.9 rank 2/22 q=q:claim:c_feud_deed
+   ANSWER utter     on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.42, -8.9, 0.0, 0.0, 0.0, 0.0) total=-8.48 rank 4/22 q=q:claim:c_feud_deed
+   ANSWER forgive   on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(0.0, -8.9, 0.0, 0.0, 0.0, 0.0) total=-8.9 rank 7/22 q=q:claim:c_feud_deed
+   ANSWER petition  on p_mid terms(pursuit,stance,fit,aim,risk,duty)=(-0.48, -8.9, 0.0, 0.0, 0.0, 0.0) total=-9.38 rank 21/22 q=q:claim:c_feud_deed
+   verbs formed with A as subject: ['challenge', 'conceal', 'create_record', 'exchange', 'forge', 'forgive', 'interview', 'petition', 'reconstruct', 'release', 'speak', 'surveil', 'survey', 'tend', 'tie / knot', 'train', 'transfer', 'utter']

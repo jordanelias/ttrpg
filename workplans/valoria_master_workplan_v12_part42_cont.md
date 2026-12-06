@@ -67,21 +67,6 @@ The batch block's head, its position table and items B39.01 to B39.17 are in the
 - COST and TIER: edit; `sonnet`.
 - LANDS IT: B39's producer; `Item: B39.22`, `[skip ci]`.
 
-### B39.23 — both blows of one exchange land before the felling check · `U5d_STORY` §5 · BUILD · HASH MOVER(behaviour)
-- SOURCE: `U5d_STORY` §5 (R-21; "owed at PC's owner"); its head (`modules/combat/wrapper.py`: `if defender.felled: _emit_outcome(...); return defender, closed` follows the aggressor's blow; "the sibling checks … are read by the same edit"); `UNDECIDED` (4) of this block.
-- ADVANCES: none of the nine; S-28's double death.
-- INSTRUCTION: in `modules/combat/` exchange resolution (`modules/combat/wrapper.py`, the exchange loop; the three `if defender.felled:` checks, by symbol: the one after the aggressor's blow and its two siblings): "Both parties' blows drawn in one exchange are applied before the felling check, so a mutual felling is an outcome of draws already taken. No new draw." Re-derive `engine/engine_params/combat_engine_v1.json` with `tools/export_engine_params.py` only if a key changes (none expected; `--check` read).
-- WHERE: `modules/combat/wrapper.py` (the exchange's felling checks, `:395`, `:418`, `:440` at this read); NEW `tests/valoria/test_combat_mutual_felling.py` (the `test_combat_` prefix gives it the `combat` marker by `conftest.py::SUBSYSTEM_FILES`; beside `test_combat_duel_terms.py`, the fight's own tests of `wrapper.fight`) `[ASSUMPTION: the file name — basis: the source names none; R2d, CHK_K10 #3]`.
-- TESTS: `tests/valoria/test_combat_mutual_felling.py::test_both_blows_of_one_exchange_land_before_the_felling_check` ("a planted exchange in which each blow fells"), written first; red before.
-- FALSIFIER and CONTROL: "0 of 5,000 again." Control: an exchange in which only one blow fells reads as before.
-- GATE: `python -m pytest tests/valoria/test_combat_mutual_felling.py -q` → pass; "The PC pessimist's 5,000-duel reading shows mutual fellings above 0", read by `systems/combat/combat_engine_v1/workbench/balance.py` (the combat-balance instrument, CLAUDE.md §9) at 5,000 duels; `python -m pytest tests/valoria -q -m combat` → pass after the combat goldens' re-pin (B39.99); `python tools/export_engine_params.py --check` → exit 0.
-- EXPECTED RED UNTIL B39.99: the combat goldens and golden modes (`python tools/ci_golden_modes_check.py`, the combat suite's pins) read red from this commit to B39.99's re-pin, under `[skip ci]`; the `-m combat` arm of the GATE above is read at B39.99, not here (added by check lane K10, E-1, §5.8).
-- HASH MOVERS: "Every fight's log. Declared"; every season fight and the combat goldens; B39.99's one re-pin. B15's calibration readings (`reading @<sha>`) re-read at the close and any move reported.
-- DEPENDS ON: V12 Batch B15 (the PC calibration, A-31); V12 Batch B13 @acab52098d2a8ae6b145d84331e152a1cfd59daf (`modules.combat` as a package); EXISTS-IN-TREE `modules/combat/wrapper.py` (the exchange loop).
-- GLOSSARY: none (*exchange*, *felled* have rows).
-- COST and TIER: edit; `sonnet`, `high`; the 5,000-duel reading `opus` (a combat number other lanes calibrated).
-- LANDS IT: B39's producer; `Item: B39.23`, `[skip ci]`.
-
 ### B39.24 — a marriage is a form of instrument · `STORY_B` edit 1 · BUILD · HASH EQUAL
 - SOURCE: `STORY_B` "The resolution, decided", "Exact edits" 1; rulings A-75; composes on `15_INSTITUTIONS_COLONIAL_A_instruments.md` and `15_INSTITUTIONS_SYNTHESIS_A_one_kit.md` (B32).
 - ADVANCES: none of the nine; S-07 and S-05 (`audits/23_STORY_ENABLEMENT.md` §2).
@@ -288,8 +273,8 @@ Each READING position's text, copied from its source; read once on the closing t
 ### B39.99 — re-pin and close readings · E-1 · BUILD · HASH MOVER (the re-pin)
 - SOURCE: `V12_STRUCTURE_part4.md` E-1, E-2; `V12_STRUCTURE_part2.md` §5.9, §5.12; `IS-A-12`.
 - ADVANCES: the batch's requirement readings (R-06.e, R-09.b re-read).
-- INSTRUCTION: (1) re-record, once, the pins the batch's movers moved (B39.04, B39.19 to B39.23, B39.25, B39.28, B39.32): the realm pins in `engine/season/tests/_realm_goldens.py`; the combat goldens and golden modes moved by B39.23 (`python tools/ci_golden_modes_check.py`, the combat suite's pins; `python tools/export_engine_params.py --check` exit 0); old to new in the commit body, which says "re-pin" and lists the movers by handle; a pin only one item's own test file reads stayed in that item. (2) Write the conjuncts' `reading:` records in `engine/season/requirements.yaml` for R-06.e and R-09.b (both arms, with their tree); no `status:` edited (A-114). (3) Read the two `## Readings` positions and quote them. (4) Re-read B15's calibration readings (`reading @<sha>` of B15's close) on this tree and report any move B39.23 caused (`UNDECIDED` (4)). (5) The BATCH GATE, all of it, including the one full-suite run (CLAUDE.md §0.4) and seeds 0 to 2.
-- WHERE: `engine/season/tests/_realm_goldens.py`; the combat golden files `tools/ci_golden_modes_check.py` names; `engine/season/requirements.yaml` (`reading:` records of R-06.e, R-09.b).
+- INSTRUCTION: (1) re-record, once, the pins the batch's movers moved (B39.04, B39.19 to B39.22, B39.25, B39.28, B39.32): the realm pins in `engine/season/tests/_realm_goldens.py`; old to new in the commit body, which says "re-pin" and lists the movers by handle; a pin only one item's own test file reads stayed in that item. (2) Write the conjuncts' `reading:` records in `engine/season/requirements.yaml` for R-06.e and R-09.b (both arms, with their tree); no `status:` edited (A-114). (3) Read the two `## Readings` positions and quote them. (4) None here: B15's calibration re-read moved with B39.23 to B42.08 (`v13 part 2`). (5) The BATCH GATE, all of it, including the one full-suite run (CLAUDE.md §0.4) and seeds 0 to 2.
+- WHERE: `engine/season/tests/_realm_goldens.py`; `engine/season/requirements.yaml` (`reading:` records of R-06.e, R-09.b).
 - TESTS: every test the batch named; the suites `python tools/tests_for_diff.py --base <batch-start-sha>` names.
 - FALSIFIER and CONTROL: a hash that moves at a setting every item declared EQUAL (B39.01 to B39.03, B39.05 to B39.18, B39.24, B39.26, B39.27, B39.29 to B39.31 at control): the re-pin stops and the item that moved it is found before anything is re-recorded. Control: the shipped realm at `variable=False`, `prologue=0`, `cards=False`, `birth_rate` 0.0, `majority_age` as B39.28 left it, `abandonment_draw` `off`.
 - GATE: the BATCH GATE of the block's head.

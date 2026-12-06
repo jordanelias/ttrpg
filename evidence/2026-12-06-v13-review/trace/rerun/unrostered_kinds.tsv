@@ -1,0 +1,5 @@
+literal	site	cls	qual	ctx	snippet
+speech.made	engine/season/harness/probes.py:689	harness	p15	EMIT:Event()	Event(H(w.world_seed, w.tick, 'p_low', 'probe:p15'), 'speech.made', [about(w, 'p_low')], [ROOT], w.tick)
+theft.done	engine/season/harness/probes.py:473	harness	p5	EMIT:Event()	Ev(w, 'p_low', 'theft.done', 'site_harbour', [ROOT])
+thing.happened	engine/season/harness/probes.py:1873	harness	a1	EMIT:Event()	Event(H(1, 0, 'x', 'e'), 'thing.happened', [], [], 0)
+thing.happened	engine/season/harness/probes.py:2255	harness	a20	EMIT:Event()	Ev(w, 'S', 'thing.happened', 'S', [ROOT])

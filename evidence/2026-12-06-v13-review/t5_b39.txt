@@ -1,0 +1,324 @@
+===== part42.md 135 ### B39.01 — the world-generation switch, its tables file, the pure planner, the sheet, and the redraw rule · `PROC_A` PG-0 · BUILD · HASH EQUAL
+- SOURCE: `PROC_A` §3 items 1–6, §4 "PG-0" (a)–(e), §5 PG-0, §6; U3 §6.1 row `test_worldgen_switch.py` ("write it as the batch's first commit"); rulings A-50, A-53, A-55; closes R-21-02, R-21-13 (`audits/21_PROCEDURAL_GENERATION.md`).
+- ADVANCES: none of the nine by itself; the ground every later item of the batch draws on (A-50: some starting state is drawn, small and bounded).
+    - INSTRUCTION (the source's edits, in order; the test file first):
+      1. NEW `engine/season/tests/test_worldgen_switch.py`, written before step 2, each test executing the build: `test_variable_false_reproduces_the_pinned_hash` (`variable=False` reproduces the pinned realm hash: the owner is `_realm_goldens.BUILD[0]` at seed 0, and seeds 1 and 2 are read at the item's gate against the parent's bu
+      2. NEW `engine/season/worldgen.yaml` ("typed; the authoring surface; every value `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`. Empty tables ship; the file's presence changes nothing while `variable` is off"):
+         ```yaml
+         meta:
+           authority: "AUTHORED FOR PLAY. Not canon. Read by engine/season/data/worldgen.py and nothing else."
+           schema: 1
+===== part42.md 173 ### B39.02 — ground, endowment `drawn`, climate and points of interest from tables · `PROC_A` PG-1 · BUILD · HASH EQUAL
+- SOURCE: `PROC_A` §4 "PG-1" (f)–(j), §5 PG-1, §6; rulings A-50, A-54, A-55 ("the ground PG-1 draws is on the fixed map: no settlement node is added or removed"); closes R-21-03.
+- ADVANCES: none of the nine; scarcity that can differ by world (`audits/07_SE_audit.md` §0: no scarcity, so no exchange, requisition, hunger band crossing or migration in computed play).
+    - INSTRUCTION:
+      1. `engine/season/rosters.yaml: site_endowment` ("the SE lane's table; this edit extends each ground row, it does not add a table"): each `ground` row gains two optional keys, `optional:` ("NEW: at most one more kind, by keyed draw over integer weights", e.g. `{seam: 1, orchard: 2, none: 3}`) and `spread:` ("NEW: half-width, o
+      2. `engine/season/data/fixtures.py`: "`endowment_mode` gains the value `drawn` (swept `uniform / ground / drawn`). `endowment_for` is unchanged; `worldgen.draw` calls it for the fixed kinds and adds the `optional:` draw (`pick(seed, settlement_code, "endowment:optional")`)." The shipped value of `endowment_mode` is not changed
+      3. `engine/season/worldgen.yaml`: `ground`, `climate`, `bars`, copied:
+         ```yaml
+         ground:
+           stores_seasons_by_P: {1: [0, 1], 2: [1, 2], 3: [1, 3], 4: [2, 4]}   # canon stats[0] -> seasons of own yield in store, [lo, hi]
+===== part42.md 211 ### B39.03 — the person generator, its tables and the institution-kind roster · `PROC_B` PG-2 · BUILD · HASH EQUAL
+- SOURCE: `PROC_B` §3 items 1–8, §4 "PG-2" (a)–(c), (e), §5 PG-2, §6; rulings A-44 (D-1 answered: "about 94 generated persons plus kin, capped, with `cast_cap` the dial"; `ED-WR-0011` overwritten), A-15, A-41, A-42, A-19; closes R-21-04, R-21-12.
+- ADVANCES: R-06.e and R-09.b on the generated cast (read at B39.34); the supporting cast A-44 orders.
+    - INSTRUCTION:
+      1. `engine/season/worldgen.yaml`, the PG-2 tables, copied: `cast_cap: 120`; `cast_quota: {Seat: 6, City: 5, Cathedral-City: 5, Fortress-City: 4, Town: 3, Fortress: 2, Village: 1}` ("sums to 94 on the canon map"); `kin_slots: {heir: 600, spouse: 500, sibling: 400, parent: 250}` ("integers per thousand, keyed by (case id, slot)"
+      2. **Corrected to A-98 (said here, §5.11):** the source calls the keys of `adds:` "skill ids"; they are attributes. `worldgen.load` checks each `adds:` key against the attribute keys of `references/descriptor_registry.yaml: attributes` and each `practice:` key against `engine/substrate/descriptors.py::CAPABILITIES` (B04.02), r
+      3. **Formation keys are institution kinds.** "The kinds are a closed roster added in this commit, `rosters.yaml: faction_kinds: [guild, church, tradition, ruling_house, order, foreign_crown, movement]`, and a map `rosters.yaml: factions.kind` beside `head_seat` giving each faction its kind" `[ASSUMPTION: medium; the seven kind
+      4. `engine/season/data/worldgen.py`: frozen `Slot(key: str, role: str, home: str, institution: str | None, anchor: tuple[str, str] | None)` (key e.g. "`kin:NPC-020:heir`, `keeper:S-006:chapel`, `local:S-006:reeve`, `rival:off_x`, `census:<demand event id>`") and `PersonPlan(key, name, heritage, born: int, home, institution, at
+      5. `build_realm`, "after the authored cast and cohorts are seated and when `variable` is true: `plan.persons = [generate_person(…) for slot in slots(…)]` truncated at `cast_cap` in slot-priority order (kin, local seat claimants, keepers, rivals, creditors); then for each: the same minting the authored cast gets (`Person`, its 
+      6. V1 additions (`worldgen.invariants`): "no name equal to a canon name, a cast name or another generated name in the same settlement; `born` of a child at least `min_parent_age` after the parent's; every generated person has a resolvable home, at least one pursuit and at least one relation; no generated person is the `holder`
+===== part42.md 233 ### B39.04 — an arrival at CENSUS takes only his name and birth from the generator · `PROC_B` (d) with `PROC_D` PG-7 (g) · BUILD · HASH MOVER(behaviour)
+- SOURCE: `PROC_B` §4 (d), §5 (the census tests); `PROC_D` §4 (g) ("That is the whole of PG-7's unheld part"); `unified/U3_CONFLICT_LEDGER.md` C3-L13; `04` §A.2 (`:179`), inv. 5 (`:497`), `:244` as the sources cite them; rulings A-44.
+- ADVANCES: none of the nine; `04` PART E row 9's acceptance case (a person individuated on demand acts).
+    - INSTRUCTION: `engine/season/loop/census.py` (the individuation site; `_individuate`): "CENSUS individuates the demanded person as today (`Person(pid, …, born=…)`, the person rung, its `contain` edge, weight 1 from the envelope), i.e. the cells `04` §A.2 `:179` licenses it (`exists`, `weight`, `envelope`). Two of the minted tup
+    - WHERE: `engine/season/loop/census.py` (`_individuate`, its caller's demand id); NEW `engine/season/tests/test_census_generated_arrival.py`.
+    - TESTS: the new file, written before the edit: `test_arrival_carries_name_and_born_only`, `test_same_demand_same_seed_same_person`, `test_census_writes_no_pursuits_heritage_or_claims`, `test_arrival_acts_in_the_following_season` ("a `dispatch` to a post nobody holds individuates a person who acts next season, and `person.indivi
+    - FALSIFIER and CONTROL: an individuated person with a pursuit, heritage or claim written at CENSUS; two replays of one demand that individuate different persons. Control: a world with no `person.demanded` Event reads the same hash before and after.
+    - GATE: `python -m pytest engine/season/tests/test_census_generated_arrival.py -q` → four pass; the realm hash (`HASH READING`) at seed 0, one season → the realm hash moved if and only if the printed count is > 0, else equal to the parent's (`reading @<parent sha>`) (moves only where CENSUS individuates; the commit body names th
+    - HASH MOVERS: every seeded world in which CENSUS individuates a person (the minted `name` and `born` change). Declared; B39.99's re-pin.
+    - DEPENDS ON: V12 B39.03 (`generate_person`, `Slot`); EXISTS-IN-TREE `engine/season/loop/census.py::_individuate`; V12 Batch B37 (the one `born` writer).
+===== part42.md 247 ### B39.05 — local seats and pedigree Records · `PROC_B` PG-3 · BUILD · HASH EQUAL
+- SOURCE: `PROC_B` §4 "PG-3" (f)–(h), §5 PG-3, §6; rulings A-19, A-44; closes R-21-09.
+- ADVANCES: none of the nine; a villager's petition, a local inquiry and a contested small office have someone to hold them.
+    - INSTRUCTION:
+      1. `engine/season/worldgen.yaml`, copied:
+         ```yaml
+         local_seats:                       # role templates; one Office per (template, settlement of a listed type); vacant at build
+           reeve:   {types: [Village, Town], post: "Reeve", remit_acts: [convene, open_case, determine], conferral: appointed, conferred_by: territory_holder}
+           factor:  {types: [Town, City, Seat], post: "Guild Factor", remit_acts: [exchange, requisition], conferral: elected, body: guild_chapter}
+           curate:  {types: [Village, Town, Fortress], post: "Curate", remit_acts: [convene], conferral: appointed, conferred_by: church_seat}
+===== part42.md 278 ### B39.06 — a seat exists whether or not it is filled · `U5d_FA_owed_edits` §10 · BUILD · HASH EQUAL
+- SOURCE: `proposals/U5d_FA_owed_edits.md` §10 (F-PES-GAME-13); its head ("§10 in B39 (with `21_PROCEDURAL_B_cast_and_seats.md`, row 78)"); U3 §4.1 row 78.
+- ADVANCES: none of the nine; a capped or generated cast leaves seats vacant instead of absent.
+    - INSTRUCTION: "Every row of `offices.yaml: seats` is built as an `Office` at build, seated where its holder is in the cast and vacant where he is not (a cast cap, a generated cast that omits him, a death in the prologue). A vacant seat is offered by `world_q.vacancies` as any other." Owner: `build_realm`, where an `Office` is m
+    - WHERE: `engine/season/boot/realm.py` (`build_realm`'s Office minting); `engine/season/tests/test_worldgen_switch.py`.
+    - TESTS: `test_cap_zero_builds_every_seat_vacant` `[ASSUMPTION: test name; the item creates it]`, written first, red before ("`offices=0` today").
+    - FALSIFIER and CONTROL: "A seat row with no `Office` in any built world." Control: the shipped realm's hash at seeds 0 to 2 equal to B39.05's (every row has its holder).
+    - GATE: "`build_realm(0, cap=0)` holds one `Office` per `offices.yaml` row and no seat-`hold`"; `python -m pytest engine/season/tests/test_worldgen_switch.py -q` → pass.
+    - HASH MOVERS: "None at the shipped cast (every row has its holder); worlds built under a cap or by the generated cast (A-44) move, declared."
+    - DEPENDS ON: V12 B39.05; EXISTS-IN-TREE `queries/world_q.py::vacancies`; V12 Batch B32 (a `holder: null` row builds).
+===== part42.md 293 ### B39.07 — what a lifepath's hook is and where it is written: the design · CR-85 hooks half (ED-IN-0331) · DESIGN-FIRST · HASH EQUAL
+- SOURCE: the intake `:504` (CR-85 · STILL-NEEDED · rows E1:249, E2:35; carry-forward E1 §Carry-forward `:4181`, E2 `:310-322` "BLOCK CR-85b (the hooks half; … only ED-IN-0331 remains)"); E2's row CR-85b: "WR · B39-procgen-and-cases (design-first, beside `21_PROCEDURAL_B`/`_C`; needs `lifepath_templates`) · gate: a design file naming the carrier (no new field without its reader) and its falsifier (a lifepath's hook r
+- ADVANCES: none of the nine; ED-IN-0331 ("histories also grant narrative hooks").
+    - INSTRUCTION: write ONE design file under `proposals/` (no code), `## Status: PROPOSED`, stating, each with its falsifier:
+      (1) **the carrier.** A hook is one of the writes `proposals/2026-11-05-cr85-histories-hooks-and-combat-input.md` §2 already lists, made at world build onto a carrier that exists and has a reader in play, and no new noun: a skill key (now the skill table's row, B04; A-98), a goal row's commit (`seed_goals` through `cid_of`), a 
+      (2) **the goal-commit column**: `lifepath_templates`' goal ids (refused at build where the world minted no Proposition for them), "built only with its first authored value" (the CR-85 design §2); which lifepath carries which obligation is content for Jordan.
+      (3) **its falsifier**, executed at two seasons: a lifepath's hook reaches a person's `need` question or a told claim in a seeded run; the CR-85 design §2's FALSIFIER (2) copied (a row whose template names goal `g` builds a person holding a live `commit` to `g`; his next deliberation's questions include `goal_referents(g)`; the
+      (4) **what A-112 changed**: combat reads skill scores through the skill table and `faculty` is dropped; the design names no `faculty` input.
+      (5) **the build** it orders, as items in the form of `V12_STRUCTURE_part2.md` §5.3 (files, symbols, tests, movers), or "no build" with the reason.
+      What the design cannot settle by the five-step ladder (CLAUDE.md §0) ends the run `STOPPED` for Jordan (D-18).
+===== part42.md 313 ### B39.08 — names by grammar: the names file, the loader, its checks, the `--names` flag · `PROC_E` (a)–(d) · BUILD · HASH EQUAL
+- SOURCE: `PROC_E` §3 items 1–5, §4 (a)–(d), §5, §6; plan batch PG-8; closes the role-label naming of `PROC_B` (b).
+- ADVANCES: none of the nine; a generated person has a name a reader can hold.
+    - INSTRUCTION ("the loader and checks one commit (inert while the lists are empty)"):
+      1. NEW `engine/season/worldgen_names.yaml` (shape copied; every list empty here; B39.09 fills them):
+         ```yaml
+         meta: {authority: "AUTHORED FOR PLAY. Not canon. Read by engine/season/data/worldgen.py::name_for."}
+         max_attempts: 6
+         form_weights:                      # which second element a name takes, per heritage
+           northern_einhir: {patronymic: 5, toponym: 2, byname: 1}
+===== part42.md 352 ### B39.09 — the name lists and the house devices, drafted · `PROC_E` (a) INCOMPLETE (CONTENT) · CONTENT · HASH EQUAL
+- SOURCE: `PROC_E` §4 (a) "INCOMPLETE (the lists), blocked on content", §5 (the import-time and `--names 1000` gates, the perceptual check); `unified/U4_DOCUMENT_STATUS.md` §3.4 row PROCEDURAL `21_PROCEDURAL_E` (CONTENT: "the name lists (`given`, `patronymic_suffix`, `byname`, `device`)", owner "Jordan, or drafted for his correction"); D-19.
+- ADVANCES: none of the nine.
+    - INSTRUCTION: draft the `given`, `patronymic_suffix`, `byname` and `device` lists for the five heritages in `engine/season/worldgen_names.yaml`, "names in the setting's languages", each list long enough that `--names 1000 --seed 0`'s duplicate rate within one world is printed against the size of the name space; every entry mark
+    - WHERE: `engine/season/worldgen_names.yaml` (`given`, `patronymic_suffix`, `byname`, `device`).
+    - TESTS: `test_no_enumerable_name_is_reserved` now reads every heritage non-empty (`assert checked >= 5`).
+    - FALSIFIER and CONTROL: "More than a stated share of role-label fallbacks in a world: the grammar is too small for the cast" (the fallback share stated `[ASSUMPTION]` in the commit body before the run). The perceptual check, Jordan's to read: "the sheet prints twenty names per heritage side by side; if two heritages cannot be t
+    - GATE: `python -m pytest engine/season/tests/test_worldgen_names.py -q` → pass; `python -m engine.season.harness.worldgen --names 1000 --seed 0` → "1,000 drawn names, 0 collisions with the reserved set, 0 hits from `tools/ci_naming_check.py` run over the printed list, and the duplicate rate within one world printed"; "Same seed
+    - HASH MOVERS: none at ship.
+    - DEPENDS ON: V12 B39.08.
+===== part42.md 366 ### B39.10 — a past by simulation: the prologue, its cache and the history page · `PROC_C` PG-4 · BUILD · HASH EQUAL
+- SOURCE: `PROC_C` §3 items 1–2, 6, §4 "PG-4" (a)–(d), §5 PG-4, `test_prologue.py`'s PG-4 tests; `unified/U3_CONFLICT_LEDGER.md` C3-K11; D-U1-10; rulings A-51 ("the past is five years"), A-15; closes R-21-08.
+- ADVANCES: none of the nine; a world whose ledgers, stances, seats and records were made by its persons' acts.
+    - INSTRUCTION:
+      1. `build_realm` "gains `prologue: int = 0`. When positive, after the build completes: construct `SeasonDriver(w)` and the standard chooser (`P.chooser(w, verbs=resolvable_verbs())`) and call `d.season(…)` `prologue` times, exactly as `run` does (extract those four lines into `_tick(w, seasons)` and call it from both, so there
+      2. `worldgen.yaml`: `prologue_years: 5` (A-51) replaces the `prologue_seasons: 0` sketch line; "converted to seasons as `5 × len(SEASONS_OF_YEAR)` by the loader (the year's one owner, `20_NARRATIVE_E` edit 1; D-U1-10; 20 at four seasons); the parameter stays explicit so a test can pass 0." The shipped build passes `prologue=0`
+      3. "A world is saved after its prologue … in the oracle the harness caches by `(seed, table hash, prologue)` under the scratch directory, never in the tree, and every PG-4/PG-5 gate run reads that cache."
+      4. `worldgen.possibility(w)` gains post-prologue counts: "`seats_filled` (local seats with a holder whose `tenure.opened` cites an act), `stance_moved` (persons whose stored stance differs from build), `chains` (cross-person consequence chains of depth 3 or more, the CR-69 reading in `harness/storybar.py`, called, not copied),
+      5. Sheet: "`--sheet --prologue N` prints a *history page* per settlement: the Events of story-bearing kinds in order with their causes, who holds a claim of each, and which are tradition."
+    - WHERE: `engine/season/boot/realm.py` (`build_realm`'s `prologue`); `engine/season/harness/populated.py` (`run` → `_tick`); `engine/season/worldgen.yaml` (`prologue_years`); `engine/season/data/worldgen.py` (`possibility`, the year conversion); `engine/season/harness/worldgen.py` (`--prologue`, the history page, the cache); NEW
+===== part42.md 386 ### B39.11 — a case builds its own world and states its beats · `CORE_case` edits 1–4 · BUILD · HASH EQUAL
+- SOURCE: `CORE_case` "Resolution (decided)", "Edits, by owner" 1–4, "Gate", "Falsifier" (its `Reconciled:` line: `who:` by registry case id; `knows:` struck; the beat matcher's `actor_of` read lawful for a harness observer); closes F-CORE-02, F-CORE-04, F-CORE-05 (`audits/01_CORE_audit.md`).
+- ADVANCES: none of the nine; R's no-player half becomes judgeable on a case ("Without it no arc can be shown simulated").
+    - INSTRUCTION: two typed blocks in the existing overlay file `engine/season/cases/exercises/<CASE>.yaml`, the schema copied:
+      ```yaml
+      setup:
+        span_seasons: 6            # integer; `ongoing: true` beside it where the source says so
+        base: realm                # `realm` (cast cases) or `template` (12_ARCS_case_on_the_realm.md)
+        cast:                      # extends the existing `cast:` keys (corpus_run.CAST_KEYS); on `realm`, a delta only
+          - who: p_npc_088         # registry case id, never a name match
+===== part42.md 423 ### B39.12 — a case is a delta on the realm, with prehistory and three controls · `ARCS_case` · BUILD · HASH EQUAL
+- SOURCE: `ARCS_case` "Resolution (decided)" 1–5, "Edits, by owner", "Gate", "Falsifier"; its head (A-44, A-50, A-51: "the delta is applied to the world **after** generation and before the prologue where it states a standing fact, and after the prologue where it states the opening situation"; the year is `rosters.yaml: seasons_of_year`, C3-K11); closes `audits/12_ARCS_adjudication.md` §2.2.
+- ADVANCES: none of the nine; "it tests the half of R with no player in it on the world the game actually builds".
+    - INSTRUCTION:
+      1. `harness/corpus_run.py`: "`build_case(case, seed)` dispatches on `base`; `build_at` stays the template builder unchanged (hash EQUAL for unauthored cases); the realm arm calls `build_realm(seed)` then applies the delta with the constructors `build_at` already uses (`_seat_office`, `add_tenure`), validated at load as `_check
+      2. "`setup.prehistory:` is an ordered list of acts (`{actor, verb, subject}`) folded through the real RESOLVE and WITNESS before tick 0 with the case's seed; the claims that result are deposited by the engine. No `knows:` key. A prehistory act the fold refuses fails the build, naming the refusal." "The loader refuses any `setu
+      3. Beats as `CORE_case`, "plus three forms the cases need: `absent: true` (the beat must not occur); `any_of: [...]` (one of several person-chosen branches); `window: {from, to}` in seasons."
+      4. "Three controls, all required for a pass. (a) off-arm: one setup element withheld, the beat absent; (b) cast shuffle: creeds permuted between seated persons, an actor-keyed beat fails in the majority of permutations; (c) null: the matcher run over `arc.shuffled_causes(log, seed)` finds no `caused_by` beat." Each read on a f
+      5. `harness/arc.py::match_beats` (B39.11) reuses `_reach` for `caused_by`; its docstring states the `actor_of` read is a harness observer's (`04` §B.9).
+    - WHERE: `engine/season/harness/corpus_run.py` (`build_case`, the realm arm, the prehistory fold, the closed `setup` key set); `engine/season/harness/arc.py` (the three beat forms, the null control); NEW `engine/season/tests/test_case_on_the_realm.py`.
+===== part42.md 443 ### B39.13 — NPC-088's setup and beats on the realm · `CORE_case` edit 5 (first case), `ARCS_case` (NPC-088 first) · CONTENT · HASH EQUAL
+- SOURCE: `CORE_case` edit 5 ("author `setup:`/`beats:` for NPC-088 first"); `ARCS_case` "Edits, by owner" ("`cases/exercises/NPC-088.yaml` first") and "Gate" ("NPC-088 on the realm, seeds 0, 1, 2: `record.created` by `p_npc_088` and `term.matured` matched; the off-arm (her copying skill and workshop Record withheld) matches neither"); D-19.
+- ADVANCES: none of the nine.
+    - INSTRUCTION: in `engine/season/cases/exercises/NPC-088.yaml`, author `setup:` with `base: realm`, the delta NPC-088 needs that the realm lacks (her `copying` skill score and the workshop Record she holds, per the gate's off-arm), `span_seasons` (the case's own span; the gate reads two seasons, see GATE) and `beats:` `record.cr
+    - WHERE: `engine/season/cases/exercises/NPC-088.yaml` (`setup:`, `beats:`, `off_arm:`).
+    - TESTS: the three EXPECTED RED tests of B39.11 and B39.12 turn green.
+    - FALSIFIER and CONTROL: a beat that matches in the off-arm (`BEATS-UNCONTROLLED`); a beat keyed to her that still matches when creeds are shuffled in most permutations. Control: the null (shuffled causes) matches no causal beat.
+    - GATE: `python -m pytest engine/season/tests/test_case_on_the_realm.py engine/season/tests/test_case_setup_and_beats.py -q` → all pass; `python -m engine.season.harness.corpus_run --seasons 2` [v12: two seasons a case, D-17; the case's own span, to `MAX_SEASONS`, is B99's] at seeds 0, 1, 2 prints NPC-088 `BEATS 2/2` on-arm and 
+    - HASH MOVERS: none in the realm pins.
+    - DEPENDS ON: V12 B39.12.
+===== part42.md 457 ### B39.14 — the seven further cases' setups and beats, and integer spans · `CORE_case` edit 5 (the rest) · CONTENT · HASH EQUAL
+- SOURCE: `CORE_case` edit 5 ("then the seven other cases with overlay rows (NPC-002, -005, -010, -012, -075, -086, -087); other lanes author theirs from their §13 tables. Integer spans for the 86 prose rows are a data edit in the overlay, with `ongoing: true`"); `ARCS_case` "INCOMPLETE, not decidable here: the per-case `prehistory` lists and `beats` are content each lane authors"; `unified/U4_DOCUMENT_STATUS.md` §3.
+- ADVANCES: none of the nine.
+    - INSTRUCTION: (1) for NPC-002, -005, -010, -012, -075, -086, -087, author `setup:` (base `realm`; delta only) and `beats:` with an `off_arm:` each, from `audits/01_CORE_audit.md` §13's table for each case; (2) for the 86 cases whose span is prose (`corpus_run.py`'s two-season default), write the integer `span_seasons` with `ong
+    - WHERE: `engine/season/cases/exercises/NPC-002.yaml`, `NPC-005.yaml`, `NPC-010.yaml`, `NPC-012.yaml`, `NPC-075.yaml`, `NPC-086.yaml`, `NPC-087.yaml` (created where absent); the overlays of the 86 prose-span cases (`span_seasons`).
+    - TESTS: none new; `test_unauthored_cases_hash_as_before` re-reads the remaining unauthored set.
+    - FALSIFIER and CONTROL: any authored case's beat matching in its off-arm; a `setup` key outside the closed set (refused at load). Control: the cases left unauthored hash as before.
+    - GATE: `python -m engine.season.harness.corpus_run --seasons 2` [v12: two seasons a case, D-17; the case's own span, to `MAX_SEASONS`, is B99's] at seeds 0, 1, 2 → per authored case its `BEATS n/m` and off-arm reading printed, two seasons; `python -m pytest engine/season/tests/test_case_on_the_realm.py -q` → pass.
+    - HASH MOVERS: none in the realm pins (cases are harness worlds).
+    - DEPENDS ON: V12 B39.13.
+===== part42.md 471 ### B39.37 — ARC-47 on the realm: her resolve armed by news, starved of it, and armed by a lie · `12_ARCS_arcs_as_staged_goals` "Gate" (ARC-47 arm) · BUILD · HA
+- SOURCE: `proposals/12_ARCS_arcs_as_staged_goals.md` "Gate (execution artifact)", "Falsifier"; part 13's UNDECIDED 9 and B10.71's TESTS ("`test_arc47_on_arm_off_arm_and_lie_arm` is B39's"), §5.8 (a gate arm that reads a later batch's world moves there); ruling A-47; A-114 (two seasons). No part carried it before this patch (H2_NOTES, A13).
+- ADVANCES: R-07 (ARC-47's beat chosen when enough is heard), with B10.71 and B10.73.
+    - INSTRUCTION:
+      1. The gate, copied: "ARC-47 on the realm (`12_ARCS_case_on_the_realm.md`), seeds 0, 1, 2: with the three enabling claims delivered by prehistory and play, Ehrenwall's `issue` (or `petition`) toward the king's seat is chosen within the span; with one claim withheld (off-arm) it is not; with a false third claim planted by anoth
+      2. ARC-47's case file, `engine/season/cases/exercises/ARC-47.yaml` `[ASSUMPTION: path, beside B39.13's NPC-088 case — basis: B39.12's `cases/exercises/` layout]`: `setup:` with `base: realm`; `prehistory:` (B39.12's closed key, folded through RESOLVE and WITNESS) delivering the three claims B10.73's stage row names ("a seizure
+      3. In `engine/season/tests/test_staged_goals.py` (B10.71's file), `test_arc47_on_arm_off_arm_and_lie_arm`: the on-arm and the lie-arm choose the act at a share over seeds 0, 1, 2 with `assert checked >= 3`; the off-arm does not; the armed stage's question first on her slate at every seed.
+    - WHERE: NEW `engine/season/cases/exercises/ARC-47.yaml`; `engine/season/tests/test_staged_goals.py`.
+    - TESTS: `test_arc47_on_arm_off_arm_and_lie_arm`, written first, read red (no ARC-47 case on the realm before this item).
+    - FALSIFIER and CONTROL (copied): "Run the on-arm with the stage rows deleted: if the beat still occurs at the same rate, the stages decide nothing. Run with her pursuits shuffled to another officer: if he issues the demand as often, the beat is the seat's, not hers." Control: the realm pins (a case is a harness world).
+===== part42.md 488 ### B39.15 — one card schema, one loader, one draw; the variety instrument · `PROC_D` PG-6 · BUILD · HASH EQUAL
+- SOURCE: `PROC_D` §3 items 1–5, §4 "PG-6" (a)–(f), §6 PG-6 and "First step, the instrument", §7; rulings A-47, A-50, A-52; closes R-21-01, R-21-11; re-aims CL-EVENTS commits (3)–(4), CR-80's world-build seeds and CL-OPEN's set pieces at one receiver (`PROC_D` (e)).
+- ADVANCES: none of the nine; variety between worlds (A-50).
+    - INSTRUCTION:
+      1. **First, the instrument.** NEW `engine/season/harness/variety.py` "as `02_P1_templates.md` §1 defines it: run N world seeds for S seasons, sign every cross-person chain of depth 3 or more as (verb sequence, actor role classes, subject kind) keyed by role, reusing `harness/storybar.py::chains`, and print the mean pairwise Ja
+      2. NEW `engine/season/world_cards.yaml` (ships with empty pools): `meta: {authority: "AUTHORED FOR PLAY. Not canon. Read once by build_realm (engine/season/data/world_cards.py)."}`, `draw: {tension: 1, setpiece: 3, strife: 2, case: 4}`, `cards: []`. A row is `id, family, source, weight, attach, eligible, roles, goal_rows, seed
+      3. `engine/season/rosters.yaml: card_clauses` (new closed set): `relation`, `toward`, `stance_at_most`, `holds_seat`, `holds_seat_with_remit`, `goal_toward_seat`, `doer_holds_any`, `doer_capability_at_least`, `shared`, `seat_post`, `settlement_type`, `building`, `faction_role`. "Each maps to one existing query; a clause outsid
+      4. NEW `engine/season/data/world_cards.py`: frozen `Card(id, family, weight, attach, eligible, roles, goal_rows, seed_claim, opens_with, scenario)`, `BoundCard(card, binding)`; `load(text=None) -> tuple[Card, ...]` ("schema, clause set, verb names, pursuit names; each refusal names the row"); `bindings(w, card)` ("every way th
+      5. `build_realm` "gains `cards: bool = False`. When true, after the cast, seats and goals are seated and before the prologue: `world_cards.draw(…)`; each bound card's goal rows are expanded (roles replaced by the bound ids) and passed through the existing `seed_goals` path; the seed claim is appended to the named holder's ledg
+      6. (f): an authored arc enters as `setpiece` cards plus `goal_stages` rows; "the corpus's per-case `setup:` blocks (`01_CORE_case_setup_and_beats.md`, `12_ARCS_case_on_the_realm.md`) map onto `eligible` and `roles` one to one" — stated in `world_cards.py`'s docstring; no code beyond the schema.
+===== part42.md 509 ### B39.16 — arrivals take name and birth from the generator · `PROC_D` PG-7 (g) · POINTER · HASH —
+===== part42.md 512 ### B39.17 — case seeds, leaving patterns, fade, solvability, the inquiry scenario · `PROC_C` PG-5 · BUILD · HASH EQUAL
+- SOURCE: `PROC_C` §3 items 3–7, §4 "PG-5" (e)–(h), §5 (the PG-5 tests, "The two proxies of PG-5 (c)", PG-5 (a)–(e), PG-5a), §6; C3-K6 (`fade`'s divisor struck; `covert_kinds`' keys cover every member); rulings A-16, A-33, A-40, A-47; closes R-21-05, R-21-06, R-21-07.
+- ADVANCES: none of the nine; FW Q6's ruled solvability at generation ("a generation-time precondition + emergent erosion").
+    - INSTRUCTION ("PG-5 one commit (hash-equal with no `case` cards and `fade` at 0)"):
+      1. `engine/season/world_cards.yaml` (B39.15's file) gains the two `family: case` rows of `PROC_C` §4 (e), copied whole (`case_debt_past_term`: `eligible` doer `{relation: debtor, toward: wronged, stance_at_most: -1}`, wronged `{relation: creditor}`, means `{doer_holds_any: [record_access, office_with: [create_record, forge]]}`
+      2. `engine/season/worldgen.yaml` gains `case_seeds_per_realm: 4` ("drawn among the case cards whose `eligible` binds; pick weight = number of distinct bindings") and `bars: {reachable_deeds: 1}` ("after the prologue; a world under it is redrawn").
+      3. `engine/season/rosters.yaml: covert_kinds` gains `leaves:` and `fade:` keyed by the kinds in `values`, and `channels: [co_located, record_altered, stores_changed, body_changed, site_changed, tenure_closed]`: "a key not in `values` is refused at import; a kind in `values` with no entry takes the defaults, which are today's b
+      4. `epistemic.trail_of` reads `leaves` "to decide *where* the trail lies: `record_altered` is today's behaviour (the trail is on the Record); `site_changed` puts the trail on the Site …; `stores_changed` on the rung's stores; `body_changed` and `tenure_closed` on the person or seat written. One projection (`trail_of`), more me
+      5. `seam/wrappers/fieldwork.py::fieldwork_input`: "obstacle += `min(cap, per_season × (w.tick − e.emitted_at))`, `per_season` in difficulty levels per season (`w.tick` is the season index …). It is a named modifier on the task's difficulty, in the engine's obstacle unit, computed when read; the inquiry's draw still decides, so
+      6. `engine/season/data/worldgen.py::reachable_deeds(w) -> list[tuple[str, str]]` ("STRUCTURAL, run once after the prologue, by the generator, which may read truth. Never called by a loop step"): a deed `e` is reachable by seat `s` when "(1) `s`'s remit includes `open_case` or `determine` and its scope covers the rung `e` wrote
+===== part42_cont.md 9 ### B39.18 — the docket, and an arrival binding a card · `PROC_D` §5 and (g′) · HELD (PG-6's openings-per-season reading past season 8) · HASH —
+===== part42_cont.md 12 ### B39.19 — a besieged town's larder · `U5d_STORY` §1 · BUILD · HASH MOVER(behaviour)
+- SOURCE: `U5d_STORY` §1 (R-07; owed to SE and MB); its head (`besiege` "joins in CP-T04-06's own declared-mover commit, so this section waits on it"); `V12_STRUCTURE_part2.md` §5.7 DEP-NOCARRIER ("`besiege` is `IS-MB-02` (B22)"); `IS_B1_PC_MB_DICE_part2.md` row IS-MB-P7 ("unblocked by IS-MB-02 | B22, then B39").
+- ADVANCES: none of the nine; S-22's siege (`audits/23_STORY_ENABLEMENT.md`).
+    - INSTRUCTION:
+      1. **STOPS IF** `besiege` is not a member of `engine/season/rosters.yaml: march_postures` at the item's open (B22.12's mover commit "is not made" when besieging first wins at least as often at every seed, per `IS-MB-02`'s gate): then the item is `BLOCKED (MB: B22.12 did not add `besiege`)` and nothing below ships; the commit b
+      2. "While an `Invested` field stands on a rung, the walk for cohorts beneath it stops at that rung (eligibility: which rungs may feed whom). The besieger's ration is `07_SE_campaign_supply_and_muster.md`'s standing ration, once a season." Owner: "The larder ladder's walk in `modules/settlements/subsist.py` (the walk `07_SE_gro
+    - WHERE: `modules/settlements/subsist.py` (the larder walk); `engine/season/tests/test_endowment.py`.
+    - TESTS: in `engine/season/tests/test_endowment.py` (`07_SE_ground_and_granaries`' file, B12a), written before the edit: `test_an_invested_rung_stops_the_walk_for_the_cohorts_beneath_it`; red before (the walk climbs past the rung).
+    - FALSIFIER and CONTROL: "The besieged town drawing from above its rung." Control: "a twin town with the siege lifted eats from the duchy."
+    - GATE: `python -m pytest engine/season/tests/test_endowment.py -q` → pass; "a hand-built siege" of two seasons (four in the source; A-114): "the town's stores fall and its cohort's body is drawn down by the hunger draw (`09_WR_B_draws_not_thresholds.md` edit 2), while a twin town with the siege lifted eats from the duchy", read
+===== part42_cont.md 28 ### B39.20 — a burned granary: `sabotage` of a store · `U5d_STORY` §2 · BUILD · HASH MOVER(behaviour)
+- SOURCE: `U5d_STORY` §2 (R-08; owed to the MATERIAL lane's `sabotage` row).
+- ADVANCES: none of the nine; S-36's fire.
+    - INSTRUCTION: `engine/season/verb_table.yaml`, row `sabotage` ("its drawn form is `14_VERBS_MATERIAL_A_mending.md`'s"): "`sabotage`'s referent class gains a rung's store of a kind beside a Site; the loss is the band's (Overwhelming most of the store, Success half, Partial a tenth and the doer's trail is left, Failure nothing an
+    - WHERE: `engine/season/verb_table.yaml` (`sabotage`'s referent class and band writes); the `sabotage` effect (`loop/effects_economy.py`, by symbol at the open); `engine/season/rosters.yaml` (`covert_kinds`, if the kind is new); `engine/season/tests/test_vm_mat_a_mending.py` (the file `14_VERBS_MATERIAL_A_mending.md:10` names, "
+    - TESTS: `test_vm_mat_a_mending.py::test_sabotage_of_a_store_reaches_every_band_and_leaves_a_trail_below_success`, written first; red before (no store referent).
+    - FALSIFIER and CONTROL: "A store lost at Failure; a certain loss." Control: a `sabotage` on a Site reads as before.
+    - GATE: "All four bands occur across 20 dice seeds on one hand-built world" (`assert checked >= 20`); the covering test file → pass.
+    - HASH MOVERS: "Runs where a `sabotage` forms on a store. Declared"; B39.99.
+    - DEPENDS ON: V12 Batch B12c (`14_VERBS_MATERIAL_A`, B12c.04: the family's draw); V12 Batch B11 (B11.59, the trail); V12 B39.17 (`covert_kinds.leaves`).
+===== part42_cont.md 42 ### B39.21 — a lapse under an empty seat is laid on the believed filler · `U5d_STORY` §3 · BUILD · HASH MOVER(behaviour)
+- SOURCE: `U5d_STORY` §3 (R-11; "an amendment to `20_NARRATIVE_B_what_he_was_owed.md`"); rulings A-33.
+- ADVANCES: none of the nine; S-33's blame.
+    - INSTRUCTION: `queries/person_q.py::dues_unmet` (NARR-B's reader, B38.07): "A due that lapses while the owing seat is vacant is attributed to the person the wronged man **believes** holds a seat that may fill it (`may_fill`, read through his own `held_by` claims, `20_NARRATIVE_C`), else to nobody. Under A-33 he may still believ
+    - WHERE: `engine/season/queries/person_q.py` (`dues_unmet`); `engine/season/tests/test_narrative_dues.py`.
+    - TESTS: `test_a_lapse_under_a_vacant_seat_is_laid_on_the_believed_filler`, in `engine/season/tests/test_narrative_dues.py` ("the file `30_WR_D` and NARR-B open"), written first; red before.
+    - FALSIFIER and CONTROL: "Blame laid by reading World truth." Control: a due lapsing under a held seat is laid as B38's reader lays it.
+    - GATE: "NARR-F's clause for G2 on a hand-built vacancy: the blamed person is the believed filler"; `python -m pytest engine/season/tests/test_narrative_dues.py -q` → pass.
+    - HASH MOVERS: "None in the loop until NARR-B lands": NARR-B landed in B38 (B38.07, its valence shipped 0); declared a mover of every world with a lapsed due under a vacant seat once that valence is set; B39.99.
+    - DEPENDS ON: V12 Batch B38 (B38.07 `20_NARRATIVE_B`; `20_NARRATIVE_C`'s `held_by` claims); EXISTS-IN-TREE `state/gate.py::may_fill`.
+===== part42_cont.md 56 ### B39.22 — the opener's edge on an unready victim · `U5d_STORY` §4 · BUILD · HASH MOVER(behaviour)
+- SOURCE: `U5d_STORY` §4 (R-12; "the ladder's D-41, following A-16").
+- ADVANCES: none of the nine; S-09's ambush.
+    - INSTRUCTION: `rosters.yaml: context_terms` (`14_VERBS_PHYSICAL_A_custody_and_force.md` A3), contexts `enmity` (`22_HAPPENINGS_C`) and `war`: "One entry, `unready`: a named level for the attacker in the first exchange when the victim's notice draw (`18_DETERMINISM_notice_is_a_draw.md`) failed. It modulates one exchange and deci
+    - WHERE: `engine/season/rosters.yaml` (`context_terms`, `unready`); the reader of `context_terms` that A3 lands, `engine/season/seam/wrappers/combat.py::combat_input` (V12 B15.08, `valoria_master_workplan_v12_part18.md`: terms read `duel_terms[verb]` if present, else `context_terms[payload["context"]]`); `engine/season/tests/tes
+    - TESTS: `test_vm_phy_a_custody.py::test_an_unready_victim_gives_the_opener_one_level_in_the_first_exchange_only`, written first; red before.
+    - FALSIFIER and CONTROL: "An ambush that always kills." Control: a victim whose notice draw succeeded gives no level.
+    - GATE: "With the notice draw forced to each band on one hand-built attempt, the first exchange's pool differs by the level and the scene's outcome still varies across dice seeds" (seeds 0 to 19, `assert checked >= 20`); the covering test file → pass.
+    - HASH MOVERS: "Runs with an `enmity` or `war` scene. Declared"; B39.99.
+    - DEPENDS ON: V12 Batch B15 (`14_VERBS_PHYSICAL_A` A3, `context_terms`); V12 Batch B37 (`22_HAPPENINGS_C`, `enmity`); V12 Batch B11 (B11.66, the notice draw; B11.67, `notice_arm` on).
+===== part42_cont.md 70 ### B39.23 — both blows of one exchange land before the felling check · `U5d_STORY` §5 · BUILD · HASH MOVER(behaviour)
+- SOURCE: `U5d_STORY` §5 (R-21; "owed at PC's owner"); its head (`modules/combat/wrapper.py`: `if defender.felled: _emit_outcome(...); return defender, closed` follows the aggressor's blow; "the sibling checks … are read by the same edit"); `UNDECIDED` (4) of this block.
+- ADVANCES: none of the nine; S-28's double death.
+    - INSTRUCTION: in `modules/combat/` exchange resolution (`modules/combat/wrapper.py`, the exchange loop; the three `if defender.felled:` checks, by symbol: the one after the aggressor's blow and its two siblings): "Both parties' blows drawn in one exchange are applied before the felling check, so a mutual felling is an outcome o
+    - WHERE: `modules/combat/wrapper.py` (the exchange's felling checks, `:395`, `:418`, `:440` at this read); NEW `tests/valoria/test_combat_mutual_felling.py` (the `test_combat_` prefix gives it the `combat` marker by `conftest.py::SUBSYSTEM_FILES`; beside `test_combat_duel_terms.py`, the fight's own tests of `wrapper.fight`) `[AS
+    - TESTS: `tests/valoria/test_combat_mutual_felling.py::test_both_blows_of_one_exchange_land_before_the_felling_check` ("a planted exchange in which each blow fells"), written first; red before.
+    - FALSIFIER and CONTROL: "0 of 5,000 again." Control: an exchange in which only one blow fells reads as before.
+    - GATE: `python -m pytest tests/valoria/test_combat_mutual_felling.py -q` → pass; "The PC pessimist's 5,000-duel reading shows mutual fellings above 0", read by `systems/combat/combat_engine_v1/workbench/balance.py` (the combat-balance instrument, CLAUDE.md §9) at 5,000 duels; `python -m pytest tests/valoria -q -m combat` → pass
+    - EXPECTED RED UNTIL B39.99: the combat goldens and golden modes (`python tools/ci_golden_modes_check.py`, the combat suite's pins) read red from this commit to B39.99's re-pin, under `[skip ci]`; the `-m combat` arm of the GATE above is read at B39.99, not here (added by check lane K10, E-1, §5.8).
+    - HASH MOVERS: "Every fight's log. Declared"; every season fight and the combat goldens; B39.99's one re-pin. B15's calibration readings (`reading @<sha>`) re-read at the close and any move reported.
+===== part42_cont.md 85 ### B39.24 — a marriage is a form of instrument · `STORY_B` edit 1 · BUILD · HASH EQUAL
+- SOURCE: `STORY_B` "The resolution, decided", "Exact edits" 1; rulings A-75; composes on `15_INSTITUTIONS_COLONIAL_A_instruments.md` and `15_INSTITUTIONS_SYNTHESIS_A_one_kit.md` (B32).
+- ADVANCES: none of the nine; S-07 and S-05 (`audits/23_STORY_ENABLEMENT.md` §2).
+    - INSTRUCTION: `engine/season/instruments.yaml`, the form `marriage` ("a row in SYN-A's registry; the key names are that file's"):
+      ```yaml
+      marriage:
+        parties:   [Person, Person]          # each party's own act; for a party under majority_age, his guardian's
+        terms:     {bearer: <one of the parties>}   # authored at formation; the party the birth draw's costs fall on
+        dues:      []
+        kept:      "both parties live"
+===== part42_cont.md 109 ### B39.25 — the cast's marriages, drafted · `STORY_B` edit 1 (`spouse:` content) · CONTENT · HASH MOVER(behaviour)
+- SOURCE: `STORY_B` edit 1 ("Authored marriages of the cast are seeded as instruments by the builder from a `spouse:` key on the cast row `[content; Jordan's names]`"); `22_HAPPENINGS.md` §1.5 as `STORY_B` quotes it (a consort with standing; a house "unmarried, childless, heirless"); D-19.
+- ADVANCES: none of the nine.
+    - INSTRUCTION: add a `spouse:` key to the cast rows of `references/npc_registry.yaml` (the cast's registry; the row the builder reads through `data/cast.py`) only where canon or the registry already states a marriage between two of the cast; each `status: seed [ASSUMPTION; drafted for Jordan's correction]`; each `terms.bearer` d
+    - WHERE: `references/npc_registry.yaml` (cast rows' `spouse:`); `engine/season/data/cast.py` (the key read, if B39.24 did not add it).
+    - TESTS: none new; `test_spouse_of_reads_a_live_marriage` re-read on the realm.
+    - FALSIFIER and CONTROL: a marriage seeded between persons whose rows state none. Control: with the keys removed, B39.24's hash.
+    - GATE: `build_realm(0)`: the number of live `marriage` instruments equals the number of pairs written (printed); `python -m pytest engine/season/tests/test_births.py -q` → pass.
+    - HASH MOVERS: every seeded world (new instruments at build) when any key is written. Declared; B39.99.
+    - DEPENDS ON: V12 B39.24.
+===== part42_cont.md 123 ### B39.26 — a birth is drawn on the bodies clock; CENSUS individuates the child · `STORY_B` edits 2–3 · BUILD · HASH EQUAL
+- SOURCE: `STORY_B` "Exact edits" 2 and 3 (one commit, "hash-equal at `birth_rate` 0.0"); its `Reconciled:` lines (C3-L13; A-75; the birth as a `person.born` demand Event at MATTER, not a row on the instrument's `stages`; U6 R-C's `birth_level`, `birth_step`); rulings A-30, A-54, A-75.
+- ADVANCES: none of the nine.
+    - INSTRUCTION:
+      1. `engine/season/loop/matter.py` — `_births(w, token)`, on the bodies clock, "once a year (the tick the year roster of `20_NARRATIVE_E` edit 1 marks as the year's turn), for each live `marriage` whose parties share a `reside` object and whose `bearer` is of an age inside `fertile_ages`": "taken at all with chance `birth_rate`
+      2. `engine/season/data/fixtures.py`: `birth_rate = 0.0`, `birth_pool`, `birth_ob`, `birth_level`, `birth_step` ("starting points: `pool_default` and the `routine` difficulty level; `birth_level` and `birth_step` have none"), `fertile_ages`, `fertile_peak` ("authored in years and converted by `len(SEASONS_OF_YEAR)` … values are
+      3. `engine/season/loop/census.py` — for each `person.born`, CENSUS "individuates the child as it individuates any demanded person (the Person, its person rung and its `contain` edge, weight 1), with `born = w.tick` and its `contain` edge at the bearer's home [ASSUMPTION: a `reside` edge beside it is added only if `write_matrix
+    - WHERE: `engine/season/loop/matter.py` (`_births`); `engine/season/write_matrix.yaml` (the row that emits `person.born`); `engine/season/data/fixtures.py` (the seven settings); `engine/season/loop/census.py` (individuation on `person.born`); `engine/season/tests/test_births.py`.
+    - TESTS: in `test_births.py`, written first: `test_person_born_is_read_by_census_as_a_demand`, `test_child_has_born_and_contain_and_parents_hold_a_claim`, `test_census_writes_no_pursuits_or_conviction_for_a_child`; red before.
+    - FALSIFIER and CONTROL: "A birth with `birth_rate` 0.0 … The same couple bearing at every seed: the draw is not keyed on the tick, or `birth_rate` is read as a threshold." Control: `birth_rate` 0.0, the realm hash at seeds 0 to 2 equal to the last recorded reading.
+===== part42_cont.md 140 ### B39.27 — a majority, the regency it makes, and the era's `minority` standing · `STORY_B` edit 4 with `30_WR_A` commit 4's `minority` row · BUILD · HASH EQUA
+- SOURCE: `STORY_B` "Exact edits" 4 ("edit 4 one commit (hash-equal at `majority_age` 0)"); its head (A-47: a coming of age "opens a **mandatory scene** for the regent and the heir … and decides nothing"; A-19: the set of titles); `proposals/30_WR_A_the_era_is_a_named_period.md` "Commit 4 (EQUAL each)", row `minority` ("`tenure.opened` on the head seat by a holder under `majority_age` | his majority tick | `23_STORY_
+- ADVANCES: none of the nine; the minority that makes a regency; an era named "the minority of his son" (`30_WR_A`).
+    - INSTRUCTION:
+      1. `engine/season/data/fixtures.py`: `majority_age` ("seasons; 0 = nobody is a minor, the control until HAPP-A edit 1 authors the cast's ages, then on with them, A-15; proposed sixteen years, i.e. `16 × len(SEASONS_OF_YEAR)` read from the year's one owner, never a typed 64"), shipped 0 here. "The loader refuses `majority_age >
+      2. `decision/options.py`: "a person under `majority_age` is offered no row (the declared-aperture column of `02_CHAR_offer_what_can_be_done.md`, value `[]`), so a child costs no deliberation."
+      3. `loop/effects_governance.py::_eff_succeed`, `_eff_confer`: "while a living title in the seat's **set of titles** in `rosters.yaml: successions` (A-19; `22_HAPPENINGS_B` edit 2's shape) belongs to a person under `majority_age`, a hold opened on that seat by anyone else at Success or Partial is written with `_provisional_term
+      4. `loop/matter.py`: "at the tick a person reaches `majority_age`, `person.came_of_age` (a clock's tick, bookkeeping), deposited to his household. It **opens a mandatory scene** for him and for the regent and decides nothing (A-47): his own `succeed` becomes formable and is drawn against the regent as any claim is (VB-C), and 
+      5. `30_WR_A` commit 4's row, in `queries/world_q.py::ERA_CONDITION_READERS` (B38's table): `minority` opens on "`tenure.opened` on the head seat by a holder under `majority_age`" and closes at "his majority tick" (the `person.came_of_age` Event); a RULE standing of `era_rule_standings` (B38). (Patched: P-09) B38's author (B38.
+    - WHERE: `engine/season/data/fixtures.py` (`majority_age`, its loader refusal); `engine/season/decision/options.py`; `engine/season/loop/effects_governance.py` (`_eff_succeed`, `_eff_confer`); `engine/season/loop/matter.py` (`person.came_of_age`); `engine/season/write_matrix.yaml` (the row that emits `person.came_of_age`); `engi
+===== part42_cont.md 159 ### B39.28 — `majority_age` on with the authored ages · `STORY_B` head (A-15) · BUILD · HASH MOVER(behaviour)
+- SOURCE: `STORY_B` U5d `Reconciled:` line ("A-15 orders the cast's ages authored, which is the condition edit 4's loader refusal names …, so `majority_age` ships on with the ages"); its "What it changes" ("A-75 and A-15 turn both on behind their values, which are set in the batch that lands the authored ages (one re-pin, declared)"); `UNDECIDED` (5) of this block.
+- ADVANCES: none of the nine.
+    - INSTRUCTION: (1) **STOPS IF** the cast rows carry no ages at the item's open (`22_HAPPENINGS_A` edit 1's `age:` / `age_years:` key, authored in B37): then the item ships nothing, `majority_age` stays 0, and the setting goes to B98 under DIALS AT CONTROL. (2) Otherwise `data/fixtures.py`: `majority_age` = `16 × len(SEASONS_OF_Y
+    - WHERE: `engine/season/data/fixtures.py` (`majority_age`).
+    - TESTS: none new; `test_majority_age_above_zero_without_ages_is_refused_at_load` stays green (the ages are present).
+    - FALSIFIER and CONTROL: every holder read a minor (the ages are not read). Control: `majority_age` 0 reproduces B39.27's hash.
+    - GATE: on `build_realm(s)`, s = 0, 1, 2: the count of persons under majority printed with the ages that make them so; one season, `aperture 1 s`: no person under majority is offered a row (`assert checked >= 1` where any minor exists); `STORY_B` gate 4 on the valley fixture, seeds 0–19, two seasons, the minor heir planted to co
+    - HASH MOVERS: every seeded world with a person under majority (offered no row; holds over a minor's title provisional). Declared; B39.99.
+    - DEPENDS ON: V12 B39.27; V12 Batch B37 (the cast's authored ages, A-15).
+===== part42_cont.md 173 ### B39.29 — one owner for a rung ending · `STORY_C` edit 2 · BUILD · HASH EQUAL
+- SOURCE: `STORY_C` "Exact edits" 2 ("edit 2 (`_end_rung`, hash-equal) its own commit"); closes the second writer a rung ending would have.
+- ADVANCES: none of the nine.
+    - INSTRUCTION: `engine/season/loop/effects_founding.py`: "The `perform` body of `_eff_raze` (delete the Rung; set `until` on every live Tenure naming it) becomes `_end_rung(w, rid) -> Callable`, called by `_eff_raze` (no behaviour change; hash EQUAL) and by edit 3. The Layer 1 gap `_eff_raze`'s docstring records (Sites and Recor
+    - WHERE: `engine/season/loop/effects_founding.py` (`_eff_raze`, `_end_rung`); NEW `engine/season/tests/test_abandonment.py`.
+    - TESTS: `test_end_rung_extraction_is_hash_equal`, written first (green at control and after; red if `_eff_raze`'s write changes).
+    - FALSIFIER and CONTROL: any pinned hash moving. Control: the realm hash at seeds 0 to 2 equal to the last recorded reading.
+    - GATE: `python -m pytest engine/season/tests/test_abandonment.py -q` → pass; the realm hash (`HASH READING`) at seed 0, one season → equal to the last recorded reading.
+    - HASH MOVERS: none.
+    - DEPENDS ON: EXISTS-IN-TREE `loop/effects_founding.py::_eff_raze`; V12 Batch B22 (`raze` edits, `14_VERBS_PHYSICAL_B`).
+===== part42_cont.md 187 ### B39.30 — an empty founded place is put to a draw each season · `STORY_C` edits 1, 3, 3b, 4 · BUILD · HASH EQUAL
+- SOURCE: `STORY_C` "Exact edits" 1, 3, 3b, 4, "Where it meets Layer 1", "The gate", "The falsifier"; its `Reconciled:` lines (A-55: a fixed map; A-54: the four-band ladder; the vocabulary: "abandonment", not "lapse"); rulings A-30, A-54, A-55.
+- ADVANCES: none of the nine; S-38 (a founding has a second outcome).
+    - INSTRUCTION ("the matrix row, edits 1, 3, 4 one commit (hash-equal at `abandonment_draw: off`)"):
+      1. `rosters.yaml`: `abandonment_kinds: {source: "STORY-C: the Rung kinds an empty place of which may be abandoned. The kinds `found` makes under strict ascent (a hearth under a settlement, a community under a territory); never a `raze_target_kinds` member, never a registry settlement or anything above one.", values: ["hearth",
+      2. `loop/matter.py` — `_abandonment(w, token)`, "after the wear pass, skipped at `abandonment_draw == "off"`. For each Rung `r` of a `abandonment_kinds` kind with no live `reside` or `contain` edge of a Person naming it and no Site under it above condition 0: **Pool:** `abandonment_pool`, plus one for each whole `works_cost` p
+      3. `write_matrix.yaml`, the row `(Rung, exists)`: "`steps: [RES]` → `[RES, MAT]`; `class: "ACTS"` → `"MATTER/ACTS"` (`04` §B.13 inv. 5: a MAT step needs `world_or_act`, which is this class, on `(Rung, stores)`'s precedent); `emits` gains `rung.abandoned`; `by:` gains the sentence naming this pass and `_end_rung` as the one wri
+      4. `data/fixtures.py`: "`abandonment_draw = "off"` (control, SHIPPED) `/ "on"`; `abandonment_pool`, `abandonment_ob`, `abandonment_patience` (seasons), each with a hole-register row graded `assumption` and a sweep `[ASSUMPTION; medium; Jordan to correct]`, their values set at the calibration with the A-5 sampler (starting poin
+      5. "Nothing for growth, and nothing for the founder": no rule names the founder.
+    - WHERE: `engine/season/rosters.yaml` (`abandonment_kinds`); `engine/season/data/rosters.py` (its loader and the refusal); `engine/season/loop/matter.py` (`_abandonment`); `engine/season/write_matrix.yaml` (`(Rung, exists)`); `engine/season/data/fixtures.py` (four settings); `engine/season/hole_register.yaml` (three rows); `engi
+===== part42_cont.md 206 ### B39.31 — the lean year: rows, preset, endings, and its scenario row · `STORY_E` edits 1–3 · BUILD · HASH EQUAL
+- SOURCE: `STORY_E` "Exact edits" 1–3, "The gate", "The falsifier"; its `Reconciled:` lines (`age_years` converted through `22_HAPPENINGS_A` edit 1's writer; key names corrected to `07_SE_valley_scenario.md`'s `valley.yaml`; `p_seam_reeve`; `off_steward` gains one key); rulings A-15, A-50, A-51, A-54, A-56; `IS_B3_FA_SE_WR_GO.md` S1, S5, S6 rows ("`--lean-year … --play p_steward` in B39"; "six endings read as Queries
+- ADVANCES: none of the nine; the first playable for stories (chains K-1 and K-2 of `30_WR_E`).
+    - INSTRUCTION:
+      1. `engine/season/valley.yaml`, rows added (copied): `persons` `{id: p_lord, age_years: 68, lives: set_field}`, `{id: p_heir, age_years: 9, lives: set_field}`, `{id: p_mother, age_years: 31, lives: set_field}`, `{id: p_nephew, age_years: 34, lives: set_harbour}`, `{id: p_steward, age_years: 47}`, `{id: p_seam_reeve, age_years:
+      2. `engine/season/harness/valley.py` — `lean_year(seed, seasons, play=None)`: "`build(seed)` with the rows above, the prehistory folded by the function ARCS adds to `harness/corpus_run.py` (B39.12), then `run`. `sheet(w)` gains the lines a seat needs: who is believed to hold the seat and the granary, what the granary holds as 
+      3. The row in `harness/scenarios.py::SCENARIOS`: `lean_year`, `build` the lean-year build, `verbs=None`, `seat` `p_steward`, `ending` reading `endings(w, d)`, `kinds` from the steward's seat `[ASSUMPTION: held in full drawn; regency confirmed drawn, lapsed drawn; thinned lost; steward convicted lost, acquitted won, dead lost; 
+      4. "Three cuts, by what has landed": "A cut is the same world and command; the stories outside it print `n/a` in the story count." The cuts are read at B39.36.
+    - WHERE: `engine/season/valley.yaml` (rows); the valley loader's closed key set (`harness/valley.py`, B12c); `engine/season/harness/valley.py` (`lean_year`, `sheet`, `endings`, `--lean-year`); `engine/season/harness/scenarios.py` (`lean_year` row); NEW `engine/season/tests/test_lean_year.py`.
+    - TESTS: the new file, written first: `test_setup_that_plants_an_outcome_is_refused` ("plants an outcome in the setup (a `hold` for the nephew on `off_valley_lord` at tick 0) and must be refused"), `test_played_seat_with_own_pick_equals_unplayed_hash`, `test_endings_are_queries_over_tenures_and_log`, `test_age_years_converts_thr
+===== part42_cont.md 225 ### B39.32 — three founders and their deeds, before tick 0 · `SYN_B` §2 · BUILD · HASH MOVER(behaviour)
+- SOURCE: `SYN_B` "Exact edits" §2, "Gate" 1, 2 and 4, "Falsifier", "What it does not do"; its implementation block ("**B39** — edit 2 (the prehistory), with `12_ARCS_case_on_the_realm.md`"); U3 §4.1 row 84; rulings A-17, A-18 (Varfell's founding deed held realm-wide at the third confidence), A-19, A-43, A-51 ("everything older stays tradition and hearsay").
+- ADVANCES: none of the nine; Jordan's order of accomplishment ("the first king had the greatest accomplishment in the secession war, followed by the first Duke of Hafenmark and the first Duke of Varfell").
+    - INSTRUCTION:
+      1. `engine/season/rosters.yaml: prehistory` (new; "the owner of what happened in the realm before tick 0; `12_ARCS_case_on_the_realm.md`'s row shape, for the realm base"), copied:
+         ```yaml
+         prehistory:
+           source: "Jordan 2026-11-12 (the order of accomplishment); canon/03_canonical_timeline.md:78-90"
+           note: >-
+             ONLY THE ORDER IS JORDAN'S. The counts (3, 2, 1) carry the order and nothing else; the deed kind
+===== part42_cont.md 262 ### B39.33 — `foreign_kinds` beside `unrowed_acts` · `17_CENSUS_C1B_02` W-2 · POINTER (non-carry) · HASH —
+===== part42_cont.md 265 ### B39.35 — CR-85's hooks: the build · CR-85 (ED-IN-0331) · HELD (B39.07's design merged and naming a build) · HASH —
+===== part42_cont.md 288 ### B39.99 — re-pin and close readings · E-1 · BUILD · HASH MOVER (the re-pin)
+- SOURCE: `V12_STRUCTURE_part4.md` E-1, E-2; `V12_STRUCTURE_part2.md` §5.9, §5.12; `IS-A-12`.
+- ADVANCES: the batch's requirement readings (R-06.e, R-09.b re-read).
+    - INSTRUCTION: (1) re-record, once, the pins the batch's movers moved (B39.04, B39.19 to B39.23, B39.25, B39.28, B39.32): the realm pins in `engine/season/tests/_realm_goldens.py`; the combat goldens and golden modes moved by B39.23 (`python tools/ci_golden_modes_check.py`, the combat suite's pins; `python tools/export_engine_pa
+    - WHERE: `engine/season/tests/_realm_goldens.py`; the combat golden files `tools/ci_golden_modes_check.py` names; `engine/season/requirements.yaml` (`reading:` records of R-06.e, R-09.b).
+    - TESTS: every test the batch named; the suites `python tools/tests_for_diff.py --base <batch-start-sha>` names.
+    - FALSIFIER and CONTROL: a hash that moves at a setting every item declared EQUAL (B39.01 to B39.03, B39.05 to B39.18, B39.24, B39.26, B39.27, B39.29 to B39.31 at control): the re-pin stops and the item that moved it is found before anything is re-recorded. Control: the shipped realm at `variable=False`, `prologue=0`, `cards=Fal
+    - GATE: the BATCH GATE of the block's head.
+    - HASH MOVERS: the re-pin (above).
+    - DEPENDS ON: V12 B39.01 to B39.37 (B39.37 Patched: P-25).

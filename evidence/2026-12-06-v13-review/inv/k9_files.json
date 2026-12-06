@@ -1,0 +1,8875 @@
+[
+ {
+  "file": "modules/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/combat/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/combat/ability_primitives.py",
+  "n_public": 4,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "kit",
+    139,
+    "def",
+    1,
+    {
+     "engine_season": 9,
+     "same_subsystem": 6,
+     "other_core": 3,
+     "test": 7
+    },
+    false,
+    []
+   ],
+   [
+    "ability_bonus",
+    185,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "ability_factor",
+    196,
+    "def",
+    1,
+    {
+     "same_subsystem": 6,
+     "test": 17
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "eff_cw",
+    210,
+    "def",
+    0,
+    {
+     "same_subsystem": 31,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/attributes.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/combat/combat_systems.py",
+  "n_public": 79,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "lever_log_edge",
+    16,
+    "def",
+    3,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reach_base",
+    44,
+    "def",
+    4,
+    {
+     "same_subsystem": 7,
+     "other_core": 2,
+     "test": 9
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "forward_extent",
+    58,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "wield_heft",
+    71,
+    "def",
+    3,
+    {
+     "other_core": 2,
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "weapon_tempo",
+    84,
+    "def",
+    2,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "rear_clearance",
+    112,
+    "def",
+    3,
+    {
+     "same_subsystem": 2,
+     "other_core": 2,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "choke_counterbalance",
+    117,
+    "def",
+    1,
+    {
+     "other_core": 3,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "close_tempo",
+    134,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "carry_short",
+    151,
+    "def",
+    2,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "act_cost",
+    157,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reading",
+    167,
+    "def",
+    16,
+    {
+     "harness": 8,
+     "engine_season": 5,
+     "test": 63,
+     "other_core": 1
+    },
+    false,
+    []
+   ],
+   [
+    "reflex",
+    168,
+    "def",
+    2,
+    {
+     "same_subsystem": 2,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "str_demand",
+    171,
+    "def",
+    1,
+    {
+     "other_core": 2,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "handling_penalty",
+    175,
+    "def",
+    2,
+    {
+     "other_core": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "disp_lean",
+    178,
+    "def",
+    2,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "balance_eff",
+    182,
+    "def",
+    10,
+    {
+     "other_core": 1,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "anti_overcommit",
+    187,
+    "def",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "recoverability_factor",
+    230,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 11
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "close_unwieldiness",
+    263,
+    "def",
+    3,
+    {
+     "other_core": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "switch_wanted",
+    280,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "grip_target",
+    292,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "lunge_quality",
+    309,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stance_stability",
+    320,
+    "def",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "mode_sigma",
+    328,
+    "def",
+    1,
+    {
+     "other_core": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "adef_cap",
+    362,
+    "def",
+    4,
+    {
+     "same_subsystem": 1,
+     "other_core": 3,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "close_efficacy",
+    367,
+    "def",
+    1,
+    {
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "facing_target",
+    400,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 16
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "range_utilization",
+    410,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "element_afforded",
+    480,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "afforded_heads",
+    554,
+    "def",
+    2,
+    {
+     "other_core": 5,
+     "test": 13
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "selected_arm_magnitudes",
+    575,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "select_mode",
+    593,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 13
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "armor_defeat_sigma",
+    662,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reach_threat",
+    681,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "other_core": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "represent_measure_p",
+    695,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "leverage",
+    744,
+    "def",
+    6,
+    {
+     "other_core": 11,
+     "engine_season": 8,
+     "test": 88,
+     "same_subsystem": 4
+    },
+    false,
+    []
+   ],
+   [
+    "affords_halfsword",
+    761,
+    "def",
+    1,
+    {
+     "other_core": 2,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "base_form",
+    773,
+    "def",
+    1,
+    {
+     "test": 1,
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "halfsword_target",
+    779,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "other_core": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reach_sigma",
+    797,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "legibility",
+    813,
+    "def",
+    1,
+    {
+     "other_core": 1,
+     "test": 15
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "approach_displace",
+    853,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reopen_prob",
+    864,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "disengage_attempt_p",
+    876,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "disengage_clean_p",
+    897,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "contact_moment_edge",
+    903,
+    "def",
+    3,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "wound_impairment",
+    938,
+    "def",
+    4,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "bind_sigma",
+    945,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "other_core": 4,
+     "test": 17
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "initiative_sigma",
+    970,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "defence_sigma",
+    978,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "attack_sigma",
+    982,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "assemble_net_sigma",
+    986,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "commit_depth",
+    999,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "deep_commit",
+    1022,
+    "def",
+    1,
+    {
+     "same_subsystem": 4,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "lunge_commit",
+    1029,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "read_contest",
+    1035,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 4,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "indes_steal_amount",
+    1057,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "counter_select",
+    1065,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "overcommit_exposure",
+    1070,
+    "def",
+    0,
+    {
+     "same_subsystem": 7,
+     "other_core": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "clamp_initiative",
+    1080,
+    "def",
+    0,
+    {
+     "same_subsystem": 13
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "init_steal_factor",
+    1088,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "init_hold_decay",
+    1099,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "init_overcommit_loss",
+    1105,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "poise_factor",
+    1111,
+    "def",
+    2,
+    {
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "clamp_poise",
+    1118,
+    "def",
+    0,
+    {
+     "same_subsystem": 10
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "percussion_stagger",
+    1122,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "true_time_edge",
+    1181,
+    "def",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stophit_sigma",
+    1199,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "tempo_pressure",
+    1212,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 4,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "pursuit_sigma",
+    1239,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "close_rate",
+    1259,
+    "def",
+    1,
+    {
+     "same_subsystem": 4,
+     "other_core": 1,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "arrest_impulse",
+    1273,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "approach_step",
+    1300,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "init_emphasis_sigma",
+    1307,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "consistency",
+    1321,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "mental_fatigue",
+    1325,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "poise_regen",
+    1331,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "counter_success_prob",
+    1336,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "bind_dominance_p",
+    1343,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/combatant.py",
+  "n_public": 6,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "max_wounds",
+    30,
+    "def",
+    4,
+    {
+     "engine_season": 1,
+     "test": 30,
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ],
+   [
+    "wound_interval",
+    35,
+    "def",
+    2,
+    {
+     "test": 10
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "health_full",
+    40,
+    "def",
+    4,
+    {
+     "engine_season": 1,
+     "same_subsystem": 13,
+     "test": 16
+    },
+    false,
+    []
+   ],
+   [
+    "stamina_max",
+    45,
+    "def",
+    3,
+    {
+     "same_subsystem": 8,
+     "test": 21
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "WoundTracker",
+    50,
+    "class",
+    1,
+    {
+     "test": 23
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "Combatant",
+    101,
+    "class",
+    2,
+    {
+     "test": 192,
+     "same_subsystem": 2,
+     "other_core": 39,
+     "tools": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/config.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/combat/contact.py",
+  "n_public": 3,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "grab_available",
+    27,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "grab_sigma",
+    39,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "grab_outcome",
+    74,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/core.py",
+  "n_public": 18,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "logistic",
+    25,
+    "def",
+    0,
+    {
+     "same_subsystem": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "resolution_pool",
+    41,
+    "def",
+    0,
+    {
+     "test": 39,
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "roll_net",
+    49,
+    "def",
+    1,
+    {
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "degree",
+    54,
+    "def",
+    1,
+    {
+     "other_core": 36,
+     "engine_season": 91,
+     "harness": 21,
+     "test": 319,
+     "tools": 2
+    },
+    false,
+    []
+   ],
+   [
+    "band_floor",
+    65,
+    "def",
+    1,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "ob_from_defender",
+    86,
+    "def",
+    1,
+    {
+     "same_subsystem": 3,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "resolve",
+    108,
+    "def",
+    0,
+    {
+     "other_core": 2,
+     "engine_season": 21,
+     "harness": 7,
+     "test": 282,
+     "same_subsystem": 5,
+     "tools": 19
+    },
+    true,
+    []
+   ],
+   [
+    "heft_resp",
+    128,
+    "def",
+    1,
+    {
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "thrust_authority",
+    357,
+    "def",
+    2,
+    {
+     "same_subsystem": 2,
+     "other_core": 3,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "cut_thrust_arm",
+    362,
+    "def",
+    2,
+    {
+     "same_subsystem": 1,
+     "other_core": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "cut_thrust_impacts",
+    395,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "coupling",
+    401,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 19
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "adef_cap",
+    457,
+    "def",
+    1,
+    {
+     "same_subsystem": 4,
+     "other_core": 3,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "adef_deficit",
+    503,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "strike_impact",
+    519,
+    "def",
+    3,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "damage",
+    530,
+    "def",
+    1,
+    {
+     "same_subsystem": 4,
+     "other_core": 1,
+     "test": 14
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "bare_zone",
+    565,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "strike",
+    574,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 5,
+     "test": 11
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/fight.py",
+  "n_public": 4,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "scene_shape",
+    125,
+    "def",
+    1,
+    {
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "mortal_wound",
+    162,
+    "def",
+    1,
+    {
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "fight_round",
+    266,
+    "def",
+    1,
+    {
+     "test": 15,
+     "tools": 1
+    },
+    true,
+    []
+   ],
+   [
+    "fight",
+    313,
+    "def",
+    0,
+    {
+     "test": 98,
+     "other_core": 15,
+     "tools": 5
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/geometry.py",
+  "n_public": 6,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "gap_precision",
+    28,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "thrust_factor",
+    37,
+    "def",
+    1,
+    {
+     "other_core": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "cut_factor",
+    48,
+    "def",
+    1,
+    {
+     "other_core": 1,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "percussion_concentration",
+    56,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "can_halfsword_thrust",
+    61,
+    "def",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "bake",
+    66,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "other_core": 10,
+     "tools": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/tradition.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/combat/traditions.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "familiarity",
+    40,
+    "def",
+    0,
+    {
+     "same_subsystem": 5,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/vocabulary.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/combat/weapon_physics.py",
+  "n_public": 30,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "energy_credit",
+    79,
+    "def",
+    2,
+    {
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "derive",
+    142,
+    "def",
+    6,
+    {
+     "same_subsystem": 3,
+     "other_core": 1,
+     "test": 3,
+     "tools": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "grip_swing_ratio",
+    219,
+    "def",
+    1,
+    {
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "phi_grip",
+    228,
+    "def",
+    4,
+    {
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "phi_room_percussion",
+    247,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "hilt_assembly_mass",
+    256,
+    "def",
+    1,
+    {
+     "other_core": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reversed_grip_percussion",
+    287,
+    "def",
+    1,
+    {
+     "other_core": 2,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "delivered_strike",
+    322,
+    "def",
+    3,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "strike_point_lever",
+    366,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "percussion_authority",
+    404,
+    "def",
+    1,
+    {
+     "same_subsystem": 5,
+     "other_core": 2,
+     "test": 16
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "puncture_pressure",
+    435,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "percussion_element_authority",
+    443,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "armour_defeat_mode",
+    470,
+    "def",
+    0,
+    {
+     "test": 1
+    },
+    false,
+    [
+     "test-only-caller"
+    ]
+   ],
+   [
+    "agility",
+    482,
+    "def",
+    1,
+    {
+     "other_core": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "defense_affinities",
+    496,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 4,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "hand_guard",
+    552,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 3,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "blade_guard",
+    559,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 3,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "distraction",
+    576,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "facing_pref",
+    592,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "edge_vibration",
+    602,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "other_core": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "edge_lines",
+    627,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 12
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "spine",
+    641,
+    "def",
+    0,
+    {
+     "same_subsystem": 4,
+     "other_core": 2,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "grab_hazard",
+    651,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "heft_by_arm",
+    696,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "heft",
+    705,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "other_core": 2,
+     "test": 16
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "handling",
+    736,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 14
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "grip_travel_max",
+    769,
+    "def",
+    2,
+    {
+     "other_core": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "grip_choke_max",
+    773,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "at_circumstance",
+    786,
+    "def",
+    3,
+    {
+     "same_subsystem": 2,
+     "test": 10
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "at_grip",
+    820,
+    "def",
+    2,
+    {
+     "same_subsystem": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/combat/weapons.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/combat/wrapper.py",
+  "n_public": 14,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "traced",
+    28,
+    "def",
+    1,
+    {
+     "test": 2,
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "engagement",
+    99,
+    "def",
+    1,
+    {
+     "harness": 2,
+     "engine_season": 5,
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "Yield",
+    560,
+    "class",
+    0,
+    {
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "check_choice",
+    662,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "round_switchers",
+    670,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "switch_weapon",
+    679,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "fight_draw",
+    688,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "tools": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "round_draw",
+    696,
+    "def",
+    1,
+    {
+     "same_subsystem": 1,
+     "tools": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "check_terms",
+    703,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "keyed_first",
+    708,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "play_round",
+    712,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "settle_round",
+    723,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "recover",
+    749,
+    "def",
+    1,
+    {
+     "test": 6,
+     "same_subsystem": 1,
+     "other_core": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "fight",
+    757,
+    "def",
+    0,
+    {
+     "test": 98,
+     "other_core": 15,
+     "tools": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/fieldwork/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/fieldwork/find.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "find",
+    28,
+    "def",
+    0,
+    {
+     "harness": 1,
+     "engine_season": 3,
+     "test": 6,
+     "other_core": 3,
+     "tools": 3
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/mass_battle/armies.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "build_army",
+    113,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "other_core": 7,
+     "test": 68
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/armyrecord.py",
+  "n_public": 18,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "new",
+    53,
+    "def",
+    0,
+    {
+     "harness": 12,
+     "engine_season": 18,
+     "test": 89,
+     "same_subsystem": 21,
+     "other_core": 10,
+     "tools": 30
+    },
+    false,
+    []
+   ],
+   [
+    "by_type",
+    94,
+    "def",
+    2,
+    {
+     "test": 10
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "cohort_claims",
+    108,
+    "def",
+    2,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "raised",
+    119,
+    "def",
+    1,
+    {
+     "engine_season": 13,
+     "test": 32,
+     "same_subsystem": 9
+    },
+    false,
+    []
+   ],
+   [
+    "unassigned",
+    126,
+    "def",
+    2,
+    {
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "form",
+    145,
+    "def",
+    1,
+    {
+     "engine_season": 51,
+     "harness": 9,
+     "test": 52,
+     "other_core": 9,
+     "tools": 6
+    },
+    false,
+    []
+   ],
+   [
+    "assign",
+    163,
+    "def",
+    1,
+    {
+     "harness": 3,
+     "test": 26
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "release",
+    177,
+    "def",
+    1,
+    {
+     "engine_season": 3,
+     "harness": 3,
+     "test": 5
+    },
+    false,
+    []
+   ],
+   [
+    "disband",
+    187,
+    "def",
+    1,
+    {
+     "harness": 3,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "discharge",
+    200,
+    "def",
+    1,
+    {
+     "harness": 3,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "order",
+    228,
+    "def",
+    1,
+    {
+     "engine_season": 35,
+     "harness": 22,
+     "test": 65,
+     "same_subsystem": 40,
+     "other_core": 3
+    },
+    false,
+    []
+   ],
+   [
+    "set_strategy",
+    275,
+    "def",
+    1,
+    {
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "set_commander_post",
+    286,
+    "def",
+    1,
+    {
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "validate",
+    293,
+    "def",
+    3,
+    {
+     "same_subsystem": 1,
+     "test": 12
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "to_order_of_battle",
+    323,
+    "def",
+    1,
+    {
+     "other_core": 1,
+     "test": 12
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "apply",
+    351,
+    "def",
+    0,
+    {
+     "engine_season": 9,
+     "harness": 3,
+     "test": 44,
+     "other_core": 2
+    },
+    true,
+    []
+   ],
+   [
+    "options",
+    411,
+    "def",
+    0,
+    {
+     "other_core": 3,
+     "engine_season": 9,
+     "harness": 4,
+     "test": 57
+    },
+    true,
+    []
+   ],
+   [
+    "fielded",
+    461,
+    "def",
+    0,
+    {
+     "engine_season": 6,
+     "test": 2,
+     "tools": 3
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/battle_loop.py",
+  "n_public": 2,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "chase_step",
+    18,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "run_battle",
+    73,
+    "def",
+    0,
+    {
+     "test": 43,
+     "same_subsystem": 3,
+     "other_core": 17
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/config.py",
+  "n_public": 3,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "EngineConfig",
+    8,
+    "class",
+    2,
+    {
+     "other_core": 3,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "rebind",
+    103,
+    "def",
+    0,
+    {
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "cell_cap_for",
+    227,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "other_core": 2,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/core/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/mass_battle/core/attrition.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "engaged_files",
+    12,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/core/contact.py",
+  "n_public": 10,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "pool_terms",
+    138,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "command_roll",
+    145,
+    "def",
+    0,
+    {
+     "same_subsystem": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "obey",
+    167,
+    "def",
+    1,
+    {
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "enemy_broken",
+    187,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "chase_order",
+    194,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "check_orders",
+    238,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "test": 52
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "assign_targets",
+    401,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "resolve_cross_side_contention",
+    436,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "find_contacts",
+    529,
+    "def",
+    0,
+    {
+     "same_subsystem": 4,
+     "other_core": 3,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "count_engagements_per_atom",
+    618,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/core/contact_draw.py",
+  "n_public": 12,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "fighter",
+    97,
+    "def",
+    2,
+    {
+     "same_subsystem": 2,
+     "test": 20
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "fights",
+    112,
+    "def",
+    2,
+    {
+     "other_core": 12,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "commitment",
+    127,
+    "def",
+    2,
+    {
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "contact_z",
+    138,
+    "def",
+    2,
+    {
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "contact_vector",
+    147,
+    "def",
+    3,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "resolve_melee_pair",
+    185,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "pursuit_z",
+    339,
+    "def",
+    1,
+    {
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "pursuit_damage",
+    347,
+    "def",
+    0,
+    {
+     "same_subsystem": 4,
+     "other_core": 1,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "captured_share",
+    393,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "ContactVector",
+    411,
+    "class",
+    1,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "contact_mu_var",
+    432,
+    "def",
+    1,
+    {
+     "test": 11
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "contact_casualties",
+    446,
+    "def",
+    3,
+    {
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/core/contact_table.py",
+  "n_public": 9,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "rounds_k",
+    48,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "logit",
+    53,
+    "def",
+    2,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "expit",
+    58,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "felling_chance",
+    95,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "beta",
+    109,
+    "def",
+    0,
+    {
+     "engine_season": 2,
+     "test": 2,
+     "other_core": 1,
+     "same_subsystem": 1,
+     "tools": 2
+    },
+    false,
+    []
+   ],
+   [
+    "flags",
+    115,
+    "def",
+    0,
+    {
+     "test": 4,
+     "tools": 10
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "duel_arm",
+    127,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "value",
+    137,
+    "def",
+    0,
+    {
+     "other_core": 40,
+     "engine_season": 283,
+     "harness": 38,
+     "test": 722,
+     "same_subsystem": 47,
+     "tools": 77
+    },
+    false,
+    []
+   ],
+   [
+    "status",
+    146,
+    "def",
+    1,
+    {
+     "harness": 6,
+     "engine_season": 3,
+     "test": 8,
+     "same_subsystem": 1,
+     "other_core": 3,
+     "tools": 18
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/core/contact_table_data.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/mass_battle/core/exchange.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "clamp_command",
+    20,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/core/state.py",
+  "n_public": 3,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "morale_check_phase",
+    49,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "rout_resolution",
+    152,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "discipline_check_phase",
+    180,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/core/volley.py",
+  "n_public": 4,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "volley_z",
+    57,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "volley_mu_var",
+    95,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "volley_casualties",
+    106,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "volley_phase",
+    126,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/equipment/__init__.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "loadout_for",
+    19,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/equipment/_base.py",
+  "n_public": 2,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "EquipmentRecord",
+    15,
+    "class",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "Registry",
+    47,
+    "class",
+    0,
+    {
+     "same_subsystem": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/equipment/armour.py",
+  "n_public": 3,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "get",
+    45,
+    "def",
+    3,
+    {
+     "other_core": 412,
+     "engine_season": 1795,
+     "harness": 602,
+     "test": 1400,
+     "same_subsystem": 207,
+     "tools": 410
+    },
+    false,
+    []
+   ],
+   [
+    "dr_vs_piercing",
+    48,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "tiers",
+    53,
+    "def",
+    0,
+    {
+     "engine_season": 4,
+     "test": 17,
+     "same_subsystem": 7,
+     "other_core": 11
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/equipment/weapons.py",
+  "n_public": 4,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "get",
+    53,
+    "def",
+    2,
+    {
+     "other_core": 412,
+     "engine_season": 1795,
+     "harness": 602,
+     "test": 1400,
+     "same_subsystem": 208,
+     "tools": 410
+    },
+    false,
+    []
+   ],
+   [
+    "melee",
+    56,
+    "def",
+    0,
+    {
+     "test": 6
+    },
+    false,
+    [
+     "test-only-caller"
+    ]
+   ],
+   [
+    "ranged",
+    59,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "with_keyword",
+    62,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/geometry.py",
+  "n_public": 15,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "arrowhead_cells",
+    17,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "line_cells",
+    27,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "column_cells",
+    33,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "gapped_line_cells",
+    41,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "footprint_for",
+    107,
+    "def",
+    1,
+    {
+     "same_subsystem": 4,
+     "other_core": 2,
+     "test": 18
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "oriented_pattern",
+    135,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "octagon_angle",
+    150,
+    "def",
+    0,
+    {
+     "same_subsystem": 9
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "atom_max_width",
+    219,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "cell_speed",
+    234,
+    "def",
+    0,
+    {
+     "same_subsystem": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "CellBody",
+    306,
+    "class",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "cellbody_from",
+    320,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 2,
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "body_depth",
+    333,
+    "def",
+    1,
+    {
+     "other_core": 2,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "body_overlap",
+    339,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "reach_reaches",
+    354,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "engaged_frontage",
+    405,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/hierarchy/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/mass_battle/hierarchy/units.py",
+  "n_public": 14,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "unit_lures",
+    95,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "standoff_from_reach",
+    114,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "standoff",
+    120,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "cell_bodies_for",
+    139,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "Order",
+    259,
+    "class",
+    1,
+    {
+     "same_subsystem": 4,
+     "other_core": 2,
+     "test": 58
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "Unit",
+    336,
+    "class",
+    1,
+    {
+     "same_subsystem": 4,
+     "other_core": 8,
+     "test": 81
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "separate_all_bodies",
+    2250,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "turn_to_face_aggressors",
+    2293,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "resolve_toi_and_commit",
+    2338,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "command_span",
+    2457,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "link_span",
+    2463,
+    "def",
+    2,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "Officer",
+    2471,
+    "class",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "Army",
+    2492,
+    "class",
+    0,
+    {
+     "same_subsystem": 4,
+     "other_core": 7,
+     "test": 59
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "unit_conceded",
+    2748,
+    "def",
+    0,
+    {
+     "same_subsystem": 9
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/massbattle.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "resolve_field",
+    570,
+    "def",
+    0,
+    {
+     "test": 30,
+     "other_core": 1
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/orchestration.py",
+  "n_public": 22,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "rally_check",
+    137,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reform_check",
+    144,
+    "def",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "phase_boundary",
+    180,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "resolve_engagements",
+    386,
+    "def",
+    2,
+    {
+     "same_subsystem": 2,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "resolve_engagements_cascading",
+    686,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "attribute_hp_loss",
+    856,
+    "def",
+    1,
+    {
+     "same_subsystem": 5,
+     "other_core": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "between_turn_recovery",
+    902,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "other_core": 4,
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stand_draw",
+    1009,
+    "def",
+    3,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stand_apply",
+    1045,
+    "def",
+    3,
+    {
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "charge_of",
+    1084,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "charge_closes",
+    1097,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stand_sites",
+    1137,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stand_fall",
+    1155,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "may_pursue",
+    1173,
+    "def",
+    2,
+    {
+     "same_subsystem": 2,
+     "other_core": 2,
+     "test": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "recall_check",
+    1181,
+    "def",
+    0,
+    {
+     "other_core": 1,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "rally_roll",
+    1203,
+    "def",
+    1,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "feigned_retreat_recognized",
+    1217,
+    "def",
+    1,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "feigned_retreat_check",
+    1227,
+    "def",
+    1,
+    {
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "resolve_feigned_retreat",
+    1237,
+    "def",
+    1,
+    {
+     "other_core": 1,
+     "test": 10
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "rout_exits",
+    1260,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "captured_exits",
+    1308,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "discipline_check_cascade",
+    1344,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/orderofbattle.py",
+  "n_public": 9,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "formation_of",
+    64,
+    "def",
+    0,
+    {
+     "same_subsystem": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "UnitRow",
+    98,
+    "class",
+    2,
+    {
+     "test": 36,
+     "same_subsystem": 4,
+     "other_core": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "OrderOfBattle",
+    121,
+    "class",
+    4,
+    {
+     "test": 31,
+     "same_subsystem": 6,
+     "other_core": 9
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "class_of",
+    139,
+    "def",
+    3,
+    {
+     "harness": 1,
+     "engine_season": 16,
+     "test": 16,
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "validate",
+    147,
+    "def",
+    1,
+    {
+     "same_subsystem": 3,
+     "test": 12
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "cells_for",
+    185,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "place_posts",
+    253,
+    "def",
+    2,
+    {
+     "other_core": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "subformations",
+    339,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "build_unit",
+    385,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 11,
+     "test": 85
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/percell.py",
+  "n_public": 11,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "file_key",
+    32,
+    "def",
+    8,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "slot_of",
+    37,
+    "def",
+    1,
+    {
+     "same_subsystem": 14
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "file_keys",
+    45,
+    "def",
+    2,
+    {
+     "same_subsystem": 4,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "build_column_grid",
+    62,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "sync_col_grid",
+    68,
+    "def",
+    3,
+    {
+     "same_subsystem": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "distribute_casualties",
+    139,
+    "def",
+    0,
+    {
+     "same_subsystem": 6,
+     "other_core": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "distribute_casualties_cellwise",
+    188,
+    "def",
+    0,
+    {
+     "same_subsystem": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "apply_to_subunit",
+    216,
+    "def",
+    0,
+    {
+     "same_subsystem": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "column_stamina_share",
+    235,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "column_exhausted",
+    254,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "update_stamina",
+    301,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/perimeter.py",
+  "n_public": 2,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "Face",
+    13,
+    "class",
+    3,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "perimeter_faces",
+    52,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/resolution.py",
+  "n_public": 5,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "tracing",
+    20,
+    "def",
+    0,
+    {
+     "other_core": 5,
+     "test": 26
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "trace_event",
+    27,
+    "def",
+    0,
+    {
+     "same_subsystem": 23
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "tracing_on",
+    33,
+    "def",
+    0,
+    {
+     "same_subsystem": 4,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "roll_pool",
+    39,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "other_core": 11,
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "situation_of",
+    101,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/rngsource.py",
+  "n_public": 2,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "get",
+    31,
+    "def",
+    1,
+    {
+     "other_core": 412,
+     "engine_season": 1795,
+     "harness": 602,
+     "test": 1400,
+     "same_subsystem": 209,
+     "tools": 410
+    },
+    false,
+    []
+   ],
+   [
+    "using",
+    42,
+    "def",
+    0,
+    {
+     "test": 69,
+     "same_subsystem": 1,
+     "other_core": 11
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/terrain.py",
+  "n_public": 3,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "terrain_type_at",
+    109,
+    "def",
+    1,
+    {},
+    true,
+    []
+   ],
+   [
+    "terrain_row_for_territory",
+    128,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "river_crossed",
+    216,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/troop_types/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/mass_battle/troop_types/presets.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "plan",
+    53,
+    "def",
+    0,
+    {
+     "engine_season": 36,
+     "test": 20,
+     "other_core": 3
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/troop_types/recruitment.py",
+  "n_public": 3,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "training_site_for",
+    61,
+    "def",
+    2,
+    {
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "under_arms_cap",
+    67,
+    "def",
+    1,
+    {
+     "test": 34,
+     "same_subsystem": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "recruit_limit",
+    72,
+    "def",
+    0,
+    {
+     "same_subsystem": 5,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/troop_types/registry.py",
+  "n_public": 11,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "is_mounted",
+    21,
+    "def",
+    1,
+    {
+     "same_subsystem": 13,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "roles_for",
+    26,
+    "def",
+    2,
+    {
+     "same_subsystem": 11,
+     "other_core": 2,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "role_allowed",
+    30,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "other_core": 1,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stats_for",
+    50,
+    "def",
+    1,
+    {
+     "same_subsystem": 7,
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reach_for",
+    77,
+    "def",
+    0,
+    {
+     "same_subsystem": 7,
+     "test": 28
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "charge_for",
+    86,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "wheels_fast",
+    91,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "default_role_for",
+    96,
+    "def",
+    0,
+    {
+     "same_subsystem": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "support_ranks_for",
+    107,
+    "def",
+    1,
+    {
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "support_weight",
+    112,
+    "def",
+    0,
+    {
+     "same_subsystem": 4,
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "unit_type_for",
+    129,
+    "def",
+    0,
+    {
+     "same_subsystem": 4,
+     "other_core": 1,
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/troop_types/table.py",
+  "n_public": 36,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "TroopFileError",
+    127,
+    "class",
+    40,
+    {
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "combat_weapon_keys",
+    147,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "check",
+    323,
+    "def",
+    0,
+    {
+     "engine_season": 5,
+     "harness": 5,
+     "test": 21,
+     "tools": 16
+    },
+    false,
+    []
+   ],
+   [
+    "troop_types",
+    413,
+    "def",
+    1,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "row_of",
+    418,
+    "def",
+    0,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "test-only-caller"
+    ]
+   ],
+   [
+    "stats_table",
+    448,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stats_for",
+    453,
+    "def",
+    0,
+    {
+     "same_subsystem": 8,
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "mounted_types",
+    461,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "is_mounted",
+    466,
+    "def",
+    0,
+    {
+     "same_subsystem": 14,
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "role_menus",
+    471,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "roles_for",
+    479,
+    "def",
+    0,
+    {
+     "same_subsystem": 13,
+     "other_core": 2,
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "role_spec_table",
+    485,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "training_sites",
+    490,
+    "def",
+    1,
+    {
+     "harness": 1,
+     "engine_season": 1,
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ],
+   [
+    "training_site_for",
+    495,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "loadout_for_names",
+    500,
+    "def",
+    1,
+    {
+     "same_subsystem": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "cell_cap_of",
+    509,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "fatigue",
+    516,
+    "def",
+    0,
+    {
+     "other_core": 2,
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "deployment",
+    521,
+    "def",
+    0,
+    {
+     "test": 1,
+     "same_subsystem": 1,
+     "other_core": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "stand",
+    528,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "captured",
+    535,
+    "def",
+    0,
+    {
+     "harness": 5,
+     "engine_season": 2,
+     "test": 3,
+     "same_subsystem": 3
+    },
+    false,
+    []
+   ],
+   [
+    "rally_step_of",
+    542,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "formations",
+    550,
+    "def",
+    0,
+    {
+     "same_subsystem": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "formation",
+    555,
+    "def",
+    0,
+    {
+     "same_subsystem": 23
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "troop_class",
+    560,
+    "def",
+    0,
+    {
+     "same_subsystem": 2,
+     "test": 7
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "matchups",
+    576,
+    "def",
+    0,
+    {
+     "other_core": 2,
+     "test": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "matchup_row",
+    581,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "test": 11
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "depth_of",
+    594,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "charge_of",
+    600,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "wheels_fast",
+    607,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "default_role_of",
+    613,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "reach_of",
+    630,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "volley_arm",
+    649,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "volley_range",
+    655,
+    "def",
+    0,
+    {
+     "same_subsystem": 5,
+     "test": 6
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "volleys_of",
+    662,
+    "def",
+    0,
+    {
+     "same_subsystem": 4
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "missile_reach",
+    667,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "support_ranks_of",
+    674,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/mass_battle/troop_types/troops_data.py",
+  "n_public": 0,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/settlements/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/settlements/exposure.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "exposure",
+    26,
+    "def",
+    0,
+    {
+     "test": 2,
+     "other_core": 6
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/settlements/fabric.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "fabric",
+    29,
+    "def",
+    0,
+    {
+     "engine_season": 5
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/settlements/fortification.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "fortification",
+    23,
+    "def",
+    0,
+    {},
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/settlements/housing.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "housing",
+    27,
+    "def",
+    0,
+    {},
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/settlements/larder.py",
+  "n_public": 2,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "larder_draw",
+    45,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    true,
+    []
+   ],
+   [
+    "drawn_under",
+    110,
+    "def",
+    0,
+    {
+     "same_subsystem": 3
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/settlements/produce.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "produce",
+    34,
+    "def",
+    0,
+    {},
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/settlements/provision.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "provision",
+    31,
+    "def",
+    0,
+    {},
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/settlements/subsist.py",
+  "n_public": 1,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "subsist",
+    50,
+    "def",
+    0,
+    {},
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/social_contest/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "modules/social_contest/evidence.py",
+  "n_public": 4,
+  "reachable_via_season": true,
+  "is_role_file": false,
+  "rows": [
+   [
+    "band_of",
+    40,
+    "def",
+    2,
+    {
+     "engine_season": 2,
+     "same_subsystem": 3
+    },
+    false,
+    []
+   ],
+   [
+    "pair_of",
+    45,
+    "def",
+    3,
+    {
+     "same_subsystem": 3
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "standing",
+    60,
+    "def",
+    0,
+    {
+     "harness": 2,
+     "engine_season": 12,
+     "test": 28,
+     "same_subsystem": 4
+    },
+    false,
+    []
+   ],
+   [
+    "newly_owed",
+    132,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "modules/social_contest/proceeding.py",
+  "n_public": 42,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "DRAWS_PER_EXCHANGE",
+    50,
+    "def",
+    2,
+    {
+     "test": 8
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "who",
+    142,
+    "def",
+    6,
+    {
+     "engine_season": 180,
+     "harness": 63,
+     "test": 428,
+     "other_core": 13
+    },
+    false,
+    []
+   ],
+   [
+    "lead",
+    146,
+    "def",
+    8,
+    {
+     "engine_season": 16,
+     "harness": 4,
+     "test": 8,
+     "other_core": 7
+    },
+    false,
+    []
+   ],
+   [
+    "crowd",
+    177,
+    "def",
+    4,
+    {
+     "harness": 4,
+     "test": 9
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "mood",
+    319,
+    "def",
+    5,
+    {
+     "engine_season": 25,
+     "harness": 6,
+     "test": 35
+    },
+    false,
+    []
+   ],
+   [
+    "validation",
+    339,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "relevance",
+    347,
+    "def",
+    2,
+    {
+     "engine_season": 1,
+     "test": 2
+    },
+    false,
+    []
+   ],
+   [
+    "discern",
+    353,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "theatre",
+    361,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "awe",
+    366,
+    "def",
+    4,
+    {
+     "engine_season": 1
+    },
+    false,
+    []
+   ],
+   [
+    "heard",
+    384,
+    "def",
+    2,
+    {
+     "engine_season": 22,
+     "harness": 12,
+     "test": 65
+    },
+    false,
+    []
+   ],
+   [
+    "reason_tenths",
+    394,
+    "def",
+    1,
+    {
+     "engine_season": 1
+    },
+    false,
+    []
+   ],
+   [
+    "case_pool",
+    400,
+    "def",
+    4,
+    {
+     "engine_season": 1,
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "esteem",
+    412,
+    "def",
+    4,
+    {
+     "engine_season": 2,
+     "test": 2
+    },
+    false,
+    []
+   ],
+   [
+    "weary",
+    462,
+    "def",
+    1,
+    {
+     "engine_season": 1
+    },
+    false,
+    []
+   ],
+   [
+    "temper_of",
+    467,
+    "def",
+    2,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "heat",
+    490,
+    "def",
+    6,
+    {
+     "engine_season": 1,
+     "test": 2
+    },
+    false,
+    []
+   ],
+   [
+    "drift_of",
+    503,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "pressable",
+    508,
+    "def",
+    1,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "silence_cost",
+    513,
+    "def",
+    4,
+    {
+     "engine_season": 2
+    },
+    false,
+    []
+   ],
+   [
+    "burden",
+    526,
+    "def",
+    3,
+    {
+     "engine_season": 1
+    },
+    false,
+    []
+   ],
+   [
+    "insincerity",
+    534,
+    "def",
+    3,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "credit",
+    545,
+    "def",
+    1,
+    {
+     "other_core": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "landing",
+    549,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "fit",
+    557,
+    "def",
+    1,
+    {
+     "engine_season": 5,
+     "test": 7,
+     "other_core": 3
+    },
+    false,
+    []
+   ],
+   [
+    "aim",
+    570,
+    "def",
+    2,
+    {
+     "engine_season": 7,
+     "test": 4
+    },
+    false,
+    []
+   ],
+   [
+    "frame",
+    587,
+    "def",
+    6,
+    {
+     "engine_season": 2,
+     "test": 9,
+     "other_core": 19
+    },
+    false,
+    []
+   ],
+   [
+    "press_object",
+    605,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "speech",
+    617,
+    "def",
+    5,
+    {
+     "test": 9
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "perceived",
+    664,
+    "def",
+    8,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "menu",
+    701,
+    "def",
+    1,
+    {
+     "harness": 1,
+     "test": 23
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "accuracy",
+    813,
+    "def",
+    2,
+    {},
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "read_sign",
+    819,
+    "def",
+    0,
+    {},
+    true,
+    []
+   ],
+   [
+    "view",
+    827,
+    "def",
+    8,
+    {
+     "engine_season": 17,
+     "harness": 14,
+     "test": 59,
+     "other_core": 1
+    },
+    false,
+    []
+   ],
+   [
+    "exchange",
+    869,
+    "def",
+    0,
+    {
+     "test": 21,
+     "other_core": 1
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "start",
+    1097,
+    "def",
+    6,
+    {
+     "engine_season": 14,
+     "harness": 4,
+     "test": 55,
+     "other_core": 28,
+     "tools": 21
+    },
+    false,
+    []
+   ],
+   [
+    "policy",
+    1113,
+    "def",
+    1,
+    {
+     "test": 4,
+     "tools": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "close_record",
+    1162,
+    "def",
+    3,
+    {
+     "engine_season": 1,
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "p_carried",
+    1172,
+    "def",
+    4,
+    {
+     "test": 7
+    },
+    true,
+    []
+   ],
+   [
+    "view_odds",
+    1179,
+    "def",
+    1,
+    {
+     "test": 5
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "card_odds",
+    1187,
+    "def",
+    0,
+    {
+     "engine_season": 1,
+     "test": 7
+    },
+    false,
+    []
+   ],
+   [
+    "proceed",
+    1271,
+    "def",
+    0,
+    {
+     "test": 40
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "modules/social_contest/roll.py",
+  "n_public": 5,
+  "reachable_via_season": true,
+  "is_role_file": true,
+  "rows": [
+   [
+    "obstacle",
+    83,
+    "def",
+    1,
+    {
+     "engine_season": 6,
+     "test": 83,
+     "other_core": 27,
+     "same_subsystem": 7
+    },
+    true,
+    []
+   ],
+   [
+    "proof_levels",
+    170,
+    "def",
+    1,
+    {
+     "test": 6
+    },
+    true,
+    []
+   ],
+   [
+    "standing_levels",
+    181,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    [
+     "no-engine_season-ref(by name)"
+    ]
+   ],
+   [
+    "leverage",
+    190,
+    "def",
+    3,
+    {
+     "other_core": 13,
+     "engine_season": 8,
+     "test": 88,
+     "same_subsystem": 5
+    },
+    false,
+    []
+   ],
+   [
+    "roll",
+    199,
+    "def",
+    0,
+    {
+     "harness": 6,
+     "test": 54,
+     "other_core": 2
+    },
+    true,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/characters/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/characters/sim/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/characters/sim/conviction.py",
+  "n_public": 7,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "ScarRecord",
+    88,
+    "class",
+    6,
+    {},
+    false,
+    []
+   ],
+   [
+    "ConvictionState",
+    113,
+    "class",
+    3,
+    {},
+    false,
+    []
+   ],
+   [
+    "ConvictionThresholdState",
+    150,
+    "class",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "apply_conviction_scar",
+    165,
+    "def",
+    0,
+    {
+     "other_core": 2
+    },
+    false,
+    []
+   ],
+   [
+    "check_conviction_threshold",
+    232,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "get_state",
+    250,
+    "def",
+    0,
+    {
+     "other_core": 3,
+     "test": 2
+    },
+    false,
+    []
+   ],
+   [
+    "reset_all",
+    254,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/capabilities.py",
+  "n_public": 3,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "allowed",
+    71,
+    "def",
+    9,
+    {
+     "engine_season": 12,
+     "test": 20,
+     "other_core": 5,
+     "same_subsystem": 4,
+     "tools": 2
+    },
+    false,
+    []
+   ],
+   [
+    "capability_table",
+    76,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "markdown_table",
+    82,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/state_graph.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "injection_markdown",
+    141,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "reachable_from",
+    153,
+    "def",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "fired_states_from_events",
+    165,
+    "def",
+    5,
+    {},
+    false,
+    []
+   ],
+   [
+    "separation_reasons_from_events",
+    197,
+    "def",
+    4,
+    {},
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/armour_participation.py",
+  "n_public": 7,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "capability",
+    58,
+    "def",
+    1,
+    {
+     "engine_season": 32,
+     "harness": 5,
+     "test": 168
+    },
+    false,
+    []
+   ],
+   [
+    "participation",
+    90,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "strike_profile",
+    118,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "tier_table",
+    165,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "reference_table",
+    206,
+    "def",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "drift",
+    213,
+    "def",
+    1,
+    {
+     "harness": 11,
+     "engine_season": 1,
+     "test": 18,
+     "other_core": 6,
+     "tools": 67
+    },
+    false,
+    []
+   ],
+   [
+    "write_reference",
+    239,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/balance.py",
+  "n_public": 7,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "winrate",
+    58,
+    "def",
+    5,
+    {
+     "test": 6
+    },
+    false,
+    []
+   ],
+   [
+    "census",
+    98,
+    "def",
+    0,
+    {
+     "harness": 9,
+     "engine_season": 4,
+     "test": 47,
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ],
+   [
+    "weapon_matchup_table",
+    147,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "attribute_parity_table",
+    157,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "tradition_field_table",
+    169,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "tradition_context_matrix",
+    184,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "weapon_armour_matrix",
+    218,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/build_levers.py",
+  "n_public": 10,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "build",
+    58,
+    "def",
+    2,
+    {
+     "harness": 19,
+     "engine_season": 6,
+     "test": 117,
+     "same_subsystem": 2,
+     "tools": 20
+    },
+    false,
+    []
+   ],
+   [
+    "duel",
+    69,
+    "def",
+    4,
+    {},
+    false,
+    []
+   ],
+   [
+    "mirror",
+    103,
+    "def",
+    1,
+    {
+     "engine_season": 2,
+     "test": 5
+    },
+    false,
+    []
+   ],
+   [
+    "skills",
+    115,
+    "def",
+    1,
+    {
+     "engine_season": 3,
+     "other_core": 3,
+     "same_subsystem": 1,
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "abilities",
+    127,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "disposition",
+    154,
+    "def",
+    1,
+    {
+     "other_core": 2
+    },
+    false,
+    []
+   ],
+   [
+    "armour",
+    162,
+    "def",
+    1,
+    {
+     "engine_season": 2,
+     "other_core": 13,
+     "test": 9,
+     "tools": 7
+    },
+    false,
+    []
+   ],
+   [
+    "familiarity",
+    179,
+    "def",
+    1,
+    {
+     "other_core": 5
+    },
+    false,
+    []
+   ],
+   [
+    "archetypes",
+    192,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "ladders",
+    236,
+    "def",
+    1,
+    {
+     "engine_season": 7,
+     "other_core": 6
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/calibrate_generics.py",
+  "n_public": 8,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "teaching_tradition",
+    44,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "setup",
+    49,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "cell_seed",
+    63,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "run_cell",
+    67,
+    "def",
+    1,
+    {
+     "tools": 6
+    },
+    false,
+    []
+   ],
+   [
+    "ratio",
+    160,
+    "def",
+    3,
+    {
+     "harness": 3,
+     "test": 2,
+     "other_core": 3
+    },
+    false,
+    []
+   ],
+   [
+    "wilson_wins",
+    179,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "summarize",
+    189,
+    "def",
+    1,
+    {
+     "harness": 1
+    },
+    false,
+    []
+   ],
+   [
+    "analyze",
+    215,
+    "def",
+    3,
+    {},
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/catalogue.py",
+  "n_public": 6,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "roster",
+    51,
+    "def",
+    4,
+    {
+     "engine_season": 218,
+     "harness": 4,
+     "test": 61,
+     "tools": 8
+    },
+    false,
+    []
+   ],
+   [
+    "values",
+    173,
+    "def",
+    2,
+    {
+     "other_core": 59,
+     "engine_season": 165,
+     "harness": 164,
+     "test": 629,
+     "same_subsystem": 10,
+     "tools": 29
+    },
+    false,
+    []
+   ],
+   [
+    "coupling_matrix",
+    190,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "mechanics",
+    222,
+    "def",
+    1,
+    {
+     "tools": 12
+    },
+    false,
+    []
+   ],
+   [
+    "constants",
+    244,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "header",
+    268,
+    "def",
+    1,
+    {
+     "harness": 1,
+     "tools": 2
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/commentary.py",
+  "n_public": 2,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "commentate",
+    47,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "render_text",
+    177,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/export_parity_probe.py",
+  "n_public": 2,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "run",
+    103,
+    "def",
+    1,
+    {
+     "engine_season": 6,
+     "harness": 26,
+     "test": 184,
+     "same_subsystem": 1,
+     "other_core": 19,
+     "tools": 19
+    },
+    false,
+    []
+   ],
+   [
+    "main",
+    154,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "same_subsystem": 8,
+     "other_core": 12,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/fight_record.py",
+  "n_public": 5,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "party_of_spec",
+    28,
+    "def",
+    0,
+    {
+     "same_subsystem": 5
+    },
+    false,
+    []
+   ],
+   [
+    "party_of_combatant",
+    44,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "record_of",
+    53,
+    "def",
+    0,
+    {
+     "engine_season": 7,
+     "same_subsystem": 8
+    },
+    false,
+    []
+   ],
+   [
+    "result_of",
+    63,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ],
+   [
+    "fight_result",
+    69,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/fight_trace.py",
+  "n_public": 2,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "trace_record",
+    19,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "run_traced_fight",
+    26,
+    "def",
+    0,
+    {
+     "same_subsystem": 9,
+     "test": 4
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/narrate.py",
+  "n_public": 1,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "render",
+    30,
+    "def",
+    1,
+    {
+     "harness": 1,
+     "test": 9,
+     "tools": 6
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/presets.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "param_surface",
+    31,
+    "def",
+    1,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ],
+   [
+    "effective_cfg",
+    58,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "save_scratch",
+    73,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ],
+   [
+    "promote_diff",
+    81,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/probabilities.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "degree_distribution",
+    24,
+    "def",
+    5,
+    {
+     "same_subsystem": 3
+    },
+    false,
+    []
+   ],
+   [
+    "outcome_distribution",
+    38,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "beta_band_probs",
+    75,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "node_distribution",
+    89,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/round_probe.py",
+  "n_public": 3,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "play",
+    44,
+    "def",
+    1,
+    {
+     "harness": 9,
+     "test": 22,
+     "same_subsystem": 1,
+     "tools": 2
+    },
+    false,
+    []
+   ],
+   [
+    "rounds_of",
+    70,
+    "def",
+    1,
+    {
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "table",
+    109,
+    "def",
+    1,
+    {
+     "engine_season": 36,
+     "harness": 10,
+     "test": 169,
+     "other_core": 21,
+     "tools": 34
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/scale_census.py",
+  "n_public": 7,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "arm",
+    54,
+    "def",
+    2,
+    {
+     "engine_season": 67,
+     "harness": 54,
+     "test": 201,
+     "other_core": 57,
+     "tools": 15
+    },
+    false,
+    []
+   ],
+   [
+    "no_yield",
+    70,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "play",
+    86,
+    "def",
+    1,
+    {
+     "harness": 9,
+     "test": 22,
+     "same_subsystem": 1,
+     "tools": 2
+    },
+    false,
+    []
+   ],
+   [
+    "read",
+    97,
+    "def",
+    1,
+    {
+     "engine_season": 54,
+     "harness": 20,
+     "test": 276,
+     "other_core": 8,
+     "same_subsystem": 5,
+     "tools": 49
+    },
+    false,
+    []
+   ],
+   [
+    "Tally",
+    131,
+    "class",
+    2,
+    {
+     "test": 3
+    },
+    false,
+    []
+   ],
+   [
+    "success_vs_interval",
+    173,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "census",
+    181,
+    "def",
+    1,
+    {
+     "harness": 9,
+     "engine_season": 4,
+     "test": 47
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/server.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "do_trace",
+    48,
+    "def",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    []
+   ],
+   [
+    "do_montecarlo",
+    64,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "Handler",
+    91,
+    "class",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    []
+   ],
+   [
+    "main",
+    132,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "same_subsystem": 8,
+     "other_core": 12,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/combat/combat_engine_v1/workbench/structure_scan.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "zero_caller_functions",
+    70,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "exported_keys",
+    207,
+    "def",
+    2,
+    {
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "dead_exported_keys",
+    214,
+    "def",
+    1,
+    {
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "report",
+    222,
+    "def",
+    1,
+    {
+     "harness": 11,
+     "same_subsystem": 7,
+     "test": 1,
+     "tools": 26
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/fieldwork/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/fieldwork/sim/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/fieldwork/sim/knots.py",
+  "n_public": 7,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "Knot",
+    112,
+    "class",
+    4,
+    {},
+    false,
+    []
+   ],
+   [
+    "KnotState",
+    146,
+    "class",
+    10,
+    {},
+    false,
+    []
+   ],
+   [
+    "form_knot",
+    174,
+    "def",
+    0,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "test-only-caller"
+    ]
+   ],
+   [
+    "sustain_knot",
+    254,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "check_knot_rupture",
+    279,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "apply_knot_loss",
+    319,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "reset_knots",
+    387,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/mass_battle/sim/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/mass_battle/sim/bat.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "make_unit",
+    65,
+    "def",
+    2,
+    {
+     "test": 2
+    },
+    false,
+    []
+   ],
+   [
+    "trial_vector",
+    141,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "compute",
+    740,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "main",
+    798,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "other_core": 9,
+     "same_subsystem": 11,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/cells_probe.py",
+  "n_public": 3,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "preset_record",
+    36,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "readings",
+    48,
+    "def",
+    1,
+    {
+     "engine_season": 6,
+     "harness": 9,
+     "test": 21,
+     "same_subsystem": 4
+    },
+    false,
+    []
+   ],
+   [
+    "main",
+    59,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "other_core": 9,
+     "same_subsystem": 11,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/engine.py",
+  "n_public": 5,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "mechanics_selftest",
+    78,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "build_unit",
+    90,
+    "def",
+    0,
+    {
+     "other_core": 1,
+     "same_subsystem": 11,
+     "test": 85
+    },
+    false,
+    []
+   ],
+   [
+    "build_envelopment",
+    127,
+    "def",
+    0,
+    {
+     "same_subsystem": 6,
+     "test": 7
+    },
+    false,
+    []
+   ],
+   [
+    "build_refused_flank",
+    191,
+    "def",
+    0,
+    {
+     "same_subsystem": 6,
+     "test": 4
+    },
+    false,
+    []
+   ],
+   [
+    "resolve_battle",
+    231,
+    "def",
+    0,
+    {
+     "same_subsystem": 5,
+     "test": 10
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/lanchester_signature.py",
+  "n_public": 8,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "check_linear",
+    112,
+    "def",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "check_square",
+    124,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "check_no_annihilation",
+    147,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "check_law_exponents",
+    427,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "check_frontage_control",
+    472,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "check_partition",
+    518,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "check_planted_collapse",
+    562,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "run",
+    569,
+    "def",
+    1,
+    {
+     "engine_season": 6,
+     "harness": 26,
+     "test": 184,
+     "other_core": 2,
+     "same_subsystem": 18,
+     "tools": 19
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/mirror_probe.py",
+  "n_public": 3,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "one_field",
+    51,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "run",
+    59,
+    "def",
+    1,
+    {
+     "engine_season": 6,
+     "harness": 26,
+     "test": 184,
+     "other_core": 2,
+     "same_subsystem": 18,
+     "tools": 19
+    },
+    false,
+    []
+   ],
+   [
+    "main",
+    68,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "other_core": 9,
+     "same_subsystem": 11,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/multi.py",
+  "n_public": 7,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "reset_morale_between_battles",
+    24,
+    "def",
+    0,
+    {
+     "test": 6
+    },
+    false,
+    [
+     "test-only-caller"
+    ]
+   ],
+   [
+    "reset_positions",
+    74,
+    "def",
+    4,
+    {},
+    false,
+    []
+   ],
+   [
+    "run_multi_turn_battle",
+    108,
+    "def",
+    0,
+    {
+     "same_subsystem": 1,
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "unit_in_reserve",
+    167,
+    "def",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "freed_attacker_damage",
+    177,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "run_multi_unit_battle",
+    199,
+    "def",
+    0,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ],
+   [
+    "base_combat_pool",
+    507,
+    "def",
+    4,
+    {
+     "test": 6
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/pike_probe.py",
+  "n_public": 3,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "one_field",
+    47,
+    "def",
+    2,
+    {
+     "same_subsystem": 1
+    },
+    false,
+    []
+   ],
+   [
+    "run",
+    55,
+    "def",
+    1,
+    {
+     "engine_season": 6,
+     "harness": 26,
+     "test": 184,
+     "other_core": 2,
+     "same_subsystem": 18,
+     "tools": 19
+    },
+    false,
+    []
+   ],
+   [
+    "main",
+    70,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "other_core": 9,
+     "same_subsystem": 11,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/stress.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "analyse",
+    184,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "fight_one",
+    281,
+    "def",
+    1,
+    {
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "summary",
+    309,
+    "def",
+    1,
+    {
+     "harness": 5,
+     "test": 6
+    },
+    false,
+    []
+   ],
+   [
+    "main",
+    332,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "other_core": 9,
+     "same_subsystem": 11,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/validators.py",
+  "n_public": 9,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "v_cannae",
+    131,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "v_fixing",
+    149,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "v_shock",
+    169,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "v_brace",
+    188,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "v_envelop",
+    261,
+    "def",
+    1,
+    {
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "v_reform",
+    284,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "v_archer",
+    362,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "v_sweep",
+    407,
+    "def",
+    1,
+    {
+     "test": 2
+    },
+    false,
+    []
+   ],
+   [
+    "run_all",
+    430,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/variant.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "cfg_from_environ",
+    50,
+    "def",
+    0,
+    {
+     "same_subsystem": 7,
+     "test": 5
+    },
+    false,
+    []
+   ],
+   [
+    "install",
+    89,
+    "def",
+    1,
+    {
+     "harness": 1,
+     "test": 11,
+     "same_subsystem": 7
+    },
+    false,
+    []
+   ],
+   [
+    "restore",
+    100,
+    "def",
+    1,
+    {
+     "test": 13
+    },
+    false,
+    []
+   ],
+   [
+    "built",
+    126,
+    "def",
+    0,
+    {
+     "engine_season": 8,
+     "harness": 9,
+     "test": 60,
+     "other_core": 2,
+     "tools": 18
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/walkthrough.py",
+  "n_public": 4,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "fight",
+    128,
+    "def",
+    3,
+    {
+     "test": 98,
+     "other_core": 12,
+     "tools": 5
+    },
+    false,
+    []
+   ],
+   [
+    "table",
+    182,
+    "def",
+    1,
+    {
+     "engine_season": 36,
+     "harness": 10,
+     "test": 169,
+     "other_core": 15,
+     "same_subsystem": 6,
+     "tools": 34
+    },
+    false,
+    []
+   ],
+   [
+    "build_page",
+    203,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "main",
+    225,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "other_core": 9,
+     "same_subsystem": 11,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/workbench/rout_cascade_sweep.py",
+  "n_public": 1,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "main",
+    160,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "other_core": 9,
+     "same_subsystem": 11,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/workbench/server.py",
+  "n_public": 5,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "do_trace",
+    97,
+    "def",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    []
+   ],
+   [
+    "do_mode",
+    105,
+    "def",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "do_roster_options",
+    120,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "Handler",
+    130,
+    "class",
+    1,
+    {
+     "other_core": 1
+    },
+    false,
+    []
+   ],
+   [
+    "main",
+    168,
+    "def",
+    1,
+    {
+     "harness": 25,
+     "test": 39,
+     "other_core": 9,
+     "same_subsystem": 11,
+     "tools": 45
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/mass_battle/sim/workbench/trace.py",
+  "n_public": 1,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "run_traced_battle",
+    111,
+    "def",
+    1,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/overview/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/overview/sim/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/overview/sim/ms_track.py",
+  "n_public": 2,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "apply_ms_baseline_decay",
+    60,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "apply_ms_delta",
+    74,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "systems/settlements/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/social_contest/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/threadwork/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/threadwork/sim/__init__.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/threadwork/sim/coherence.py",
+  "n_public": 9,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "CoherenceLogEntry",
+    166,
+    "class",
+    3,
+    {},
+    false,
+    []
+   ],
+   [
+    "CoherenceState",
+    195,
+    "class",
+    6,
+    {},
+    false,
+    []
+   ],
+   [
+    "CoherenceFailureResult",
+    280,
+    "class",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "apply_coherence_delta",
+    298,
+    "def",
+    0,
+    {
+     "other_core": 2,
+     "same_subsystem": 2,
+     "test": 2
+    },
+    false,
+    []
+   ],
+   [
+    "recover",
+    341,
+    "def",
+    0,
+    {
+     "test": 6,
+     "other_core": 2,
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "mend_resting_point",
+    380,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "check_coherence_failure_transition",
+    411,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "get_state",
+    435,
+    "def",
+    0,
+    {
+     "same_subsystem": 3,
+     "test": 2
+    },
+    false,
+    []
+   ],
+   [
+    "reset_all",
+    442,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "systems/threadwork/sim/collective.py",
+  "n_public": 2,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "CollectiveResult",
+    47,
+    "class",
+    4,
+    {},
+    false,
+    []
+   ],
+   [
+    "attempt_collective_operation",
+    71,
+    "def",
+    0,
+    {
+     "test": 6
+    },
+    false,
+    [
+     "test-only-caller"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "systems/threadwork/sim/operations.py",
+  "n_public": 15,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "OperationResult",
+    93,
+    "class",
+    11,
+    {
+     "same_subsystem": 4
+    },
+    false,
+    []
+   ],
+   [
+    "resist_coherence_cost",
+    142,
+    "def",
+    1,
+    {},
+    false,
+    []
+   ],
+   [
+    "charge_working",
+    169,
+    "def",
+    1,
+    {
+     "same_subsystem": 4
+    },
+    false,
+    []
+   ],
+   [
+    "attempt_leap",
+    242,
+    "def",
+    0,
+    {
+     "same_subsystem": 2
+    },
+    false,
+    []
+   ],
+   [
+    "attempt_weaving",
+    266,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "attempt_pulling",
+    279,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "attempt_past_pulling",
+    288,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "attempt_locking",
+    308,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "attempt_dissolution",
+    325,
+    "def",
+    0,
+    {},
+    false,
+    [
+     "zero-reader"
+    ]
+   ],
+   [
+    "MendingPrice",
+    347,
+    "class",
+    3,
+    {},
+    false,
+    []
+   ],
+   [
+    "mending_priced_scale",
+    354,
+    "def",
+    1,
+    {
+     "same_subsystem": 4,
+     "test": 1
+    },
+    false,
+    []
+   ],
+   [
+    "price_mending",
+    362,
+    "def",
+    1,
+    {
+     "same_subsystem": 5,
+     "test": 3
+    },
+    false,
+    []
+   ],
+   [
+    "apply_mending_feedback",
+    385,
+    "def",
+    1,
+    {
+     "same_subsystem": 4
+    },
+    false,
+    []
+   ],
+   [
+    "attempt_mending",
+    403,
+    "def",
+    0,
+    {
+     "test": 2
+    },
+    false,
+    [
+     "test-only-caller"
+    ]
+   ],
+   [
+    "aims_at_own_configuration",
+    474,
+    "def",
+    1,
+    {
+     "same_subsystem": 5
+    },
+    false,
+    []
+   ]
+  ]
+ },
+ {
+  "file": "systems/threadwork/sim/opposing.py",
+  "n_public": 3,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": [
+   [
+    "OpposingResult",
+    66,
+    "class",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "opposing_engagement_modifier",
+    81,
+    "def",
+    2,
+    {},
+    false,
+    []
+   ],
+   [
+    "resolve_opposing_operations",
+    104,
+    "def",
+    0,
+    {
+     "test": 6
+    },
+    false,
+    [
+     "test-only-caller"
+    ]
+   ]
+  ]
+ },
+ {
+  "file": "systems/threadwork/sim/params.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ },
+ {
+  "file": "systems/threadwork/sim/rendering.py",
+  "n_public": 0,
+  "reachable_via_season": false,
+  "is_role_file": false,
+  "rows": []
+ }
+]

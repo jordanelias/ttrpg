@@ -1,0 +1,3557 @@
+[
+{
+"src": "from",
+"dst": "to",
+"sha": null,
+"reason": "stated reason (text after the handle, verbatim)",
+"loc": "file:line",
+"level": "level",
+"xline": 104
+},
+{
+"src": "B00-ids",
+"dst": "B19-mb-field-calibration",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:18",
+"level": "batch",
+"xline": 106
+},
+{
+"src": "B01-laneA",
+"dst": "B19-mb-field-calibration",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:19",
+"level": "batch",
+"xline": 107
+},
+{
+"src": "B02-tests",
+"dst": "B19-mb-field-calibration",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:20",
+"level": "batch",
+"xline": 108
+},
+{
+"src": "B16L-mb-words",
+"dst": "B19-mb-field-calibration",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:21",
+"level": "batch",
+"xline": 109
+},
+{
+"src": "B04-capability-home",
+"dst": "B19-mb-field-calibration",
+"sha": "74910ca78a3ed2afb8898679a8142031c974223b",
+"reason": "@74910ca78a3ed2afb8898679a8142031c974223b",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:22",
+"level": "batch",
+"xline": 110
+},
+{
+"src": "B05-one-roll",
+"dst": "B19-mb-field-calibration",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:23",
+"level": "batch",
+"xline": 111
+},
+{
+"src": "B06-keyed-draw",
+"dst": "B19-mb-field-calibration",
+"sha": "bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"reason": "@bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:24",
+"level": "batch",
+"xline": 112
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B19-mb-field-calibration",
+"sha": "9be2363f6ce742be117d8b0c20fda0cdb9c303a0",
+"reason": "@9be2363f6ce742be117d8b0c20fda0cdb9c303a0",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:25",
+"level": "batch",
+"xline": 113
+},
+{
+"src": "B16-pc-round",
+"dst": "B19-mb-field-calibration",
+"sha": "96f90bbc8",
+"reason": "@96f90bbc8",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:26",
+"level": "batch",
+"xline": 114
+},
+{
+"src": "B17-mb-scale",
+"dst": "B19-mb-field-calibration",
+"sha": "8a1c6eab363f7babcb89b11e697df143965f9f15",
+"reason": "@8a1c6eab363f7babcb89b11e697df143965f9f15",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:27",
+"level": "batch",
+"xline": 115
+},
+{
+"src": "B19a-mb-contact-instrument",
+"dst": "B19-mb-field-calibration",
+"sha": "28044a573",
+"reason": "@28044a573",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:28",
+"level": "batch",
+"xline": 116
+},
+{
+"src": "B29-pc-custody",
+"dst": "B19-mb-field-calibration",
+"sha": "474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"reason": "@474a84dc9d12e20dafa0d9edbca341d2e5f7a649   (added by H2: `H2_DECISIONS.md` HD-09, B19.60's named captives go into custody; no wave moves; `valoria_master_workplan_v12_part2.md` \u00a71)",
+"loc": "workplans/valoria_master_workplan_v12_part26.md:29",
+"level": "batch",
+"xline": 117
+},
+{
+"src": "B12b-weather-arcs-population",
+"dst": "B12c-material-verbs-and-valley",
+"sha": "19ba197c9",
+"reason": "@19ba197c9",
+"loc": "workplans/valoria_master_workplan_v12_part28.md:18",
+"level": "batch",
+"xline": 118
+},
+{
+"src": "B34-go-surface",
+"dst": "B12c-material-verbs-and-valley",
+"sha": "dd2333bd8",
+"reason": "@dd2333bd8",
+"loc": "workplans/valoria_master_workplan_v12_part28.md:19",
+"level": "batch",
+"xline": 119
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B12c-material-verbs-and-valley",
+"sha": "9be2363f6",
+"reason": "@9be2363f6",
+"loc": "workplans/valoria_master_workplan_v12_part28.md:20",
+"level": "batch",
+"xline": 120
+},
+{
+"src": "B21c-fa-seats",
+"dst": "B24a-sc-outside-the-room",
+"sha": "441d779c8",
+"reason": "@441d779c8",
+"loc": "workplans/valoria_master_workplan_v12_part28_cont.md:291",
+"level": "batch",
+"xline": 121
+},
+{
+"src": "B24p-sc-proceeding",
+"dst": "B24a-sc-outside-the-room",
+"sha": "5497f488b",
+"reason": "@5497f488b",
+"loc": "workplans/valoria_master_workplan_v12_part28_cont.md:292",
+"level": "batch",
+"xline": 122
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B24a-sc-outside-the-room",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part28_cont.md:293",
+"level": "batch",
+"xline": 123
+},
+{
+"src": "B01a-attributes-generated",
+"dst": "B24a-sc-outside-the-room",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py social`: the plea's dominance test and every even-match reading this batch takes are read as a curve over generated pairs, never one even-matchup number; `valoria_master_workplan_v13.md` \u00a73.B, \"generated attributes, and curves not centres\")",
+"loc": "workplans/valoria_master_workplan_v12_part28_cont.md:294",
+"level": "batch",
+"xline": 124
+},
+{
+"src": "B00-ids",
+"dst": "B41-go-port-gate",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part29.md:18",
+"level": "batch",
+"xline": 125
+},
+{
+"src": "B01-laneA",
+"dst": "B41-go-port-gate",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part29.md:19",
+"level": "batch",
+"xline": 126
+},
+{
+"src": "B02-tests",
+"dst": "B41-go-port-gate",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part29.md:20",
+"level": "batch",
+"xline": 127
+},
+{
+"src": "B03g-go-early-landings",
+"dst": "B41-go-port-gate",
+"sha": "51f3afe00",
+"reason": "@51f3afe00",
+"loc": "workplans/valoria_master_workplan_v12_part29.md:21",
+"level": "batch",
+"xline": 128
+},
+{
+"src": "B06-keyed-draw",
+"dst": "B41-go-port-gate",
+"sha": "bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"reason": "@bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"loc": "workplans/valoria_master_workplan_v12_part29.md:22",
+"level": "batch",
+"xline": 129
+},
+{
+"src": "B34-go-surface",
+"dst": "B41-go-port-gate",
+"sha": "dd2333bd8",
+"reason": "@dd2333bd8",
+"loc": "workplans/valoria_master_workplan_v12_part29.md:23",
+"level": "batch",
+"xline": 130
+},
+{
+"src": "B17-mb-scale",
+"dst": "B41-go-port-gate",
+"sha": "8a1c6eab3",
+"reason": "@8a1c6eab3",
+"loc": "workplans/valoria_master_workplan_v12_part29.md:24",
+"level": "batch",
+"xline": 131
+},
+{
+"src": "B20-mb-orders",
+"dst": "B41-go-port-gate",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part29.md:25",
+"level": "batch",
+"xline": 132
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B11F1-flow-se",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part29_cont.md:171",
+"level": "batch",
+"xline": 133
+},
+{
+"src": "B00-ids",
+"dst": "B20-mb-orders",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:20",
+"level": "batch",
+"xline": 134
+},
+{
+"src": "B01-laneA",
+"dst": "B20-mb-orders",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:21",
+"level": "batch",
+"xline": 135
+},
+{
+"src": "B02-tests",
+"dst": "B20-mb-orders",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:22",
+"level": "batch",
+"xline": 136
+},
+{
+"src": "B16L-mb-words",
+"dst": "B20-mb-orders",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:23",
+"level": "batch",
+"xline": 137
+},
+{
+"src": "B05-one-roll",
+"dst": "B20-mb-orders",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:24",
+"level": "batch",
+"xline": 138
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B20-mb-orders",
+"sha": "9be2363f6",
+"reason": "@9be2363f6",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:25",
+"level": "batch",
+"xline": 139
+},
+{
+"src": "B16-pc-round",
+"dst": "B20-mb-orders",
+"sha": "96f90bbc8",
+"reason": "@96f90bbc8",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:26",
+"level": "batch",
+"xline": 140
+},
+{
+"src": "B17-mb-scale",
+"dst": "B20-mb-orders",
+"sha": "8a1c6eab3",
+"reason": "@8a1c6eab3",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:27",
+"level": "batch",
+"xline": 141
+},
+{
+"src": "B19-mb-field-calibration",
+"dst": "B20-mb-orders",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:28",
+"level": "batch",
+"xline": 142
+},
+{
+"src": "B34-go-surface",
+"dst": "B20-mb-orders",
+"sha": "dd2333bd8",
+"reason": "@dd2333bd8",
+"loc": "workplans/valoria_master_workplan_v12_part30.md:29",
+"level": "batch",
+"xline": 143
+},
+{
+"src": "B00-ids",
+"dst": "B25-fi-questioning",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part30_cont.md:14",
+"level": "batch",
+"xline": 144
+},
+{
+"src": "B01-laneA",
+"dst": "B25-fi-questioning",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part30_cont.md:15",
+"level": "batch",
+"xline": 145
+},
+{
+"src": "B02-tests",
+"dst": "B25-fi-questioning",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part30_cont.md:16",
+"level": "batch",
+"xline": 146
+},
+{
+"src": "B11-fi-readers",
+"dst": "B25-fi-questioning",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part30_cont.md:17",
+"level": "batch",
+"xline": 147
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B25-fi-questioning",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part30_cont.md:18",
+"level": "batch",
+"xline": 148
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B25-fi-questioning",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part30_cont.md:19",
+"level": "batch",
+"xline": 149
+},
+{
+"src": "B00-ids",
+"dst": "B27-sc-proceedings",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part31.md:18",
+"level": "batch",
+"xline": 150
+},
+{
+"src": "B01-laneA",
+"dst": "B27-sc-proceedings",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part31.md:19",
+"level": "batch",
+"xline": 151
+},
+{
+"src": "B01a-attributes-generated",
+"dst": "B27-sc-proceedings",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py social`: the band shares this batch re-measures at A-79's centre are read as a curve over generated pairs, the centre its middle; `valoria_master_workplan_v13.md` \u00a73.B, \"generated attributes, and curves not centres\")",
+"loc": "workplans/valoria_master_workplan_v12_part31.md:20",
+"level": "batch",
+"xline": 152
+},
+{
+"src": "B02-tests",
+"dst": "B27-sc-proceedings",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part31.md:21",
+"level": "batch",
+"xline": 153
+},
+{
+"src": "B11-fi-readers",
+"dst": "B27-sc-proceedings",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part31.md:22",
+"level": "batch",
+"xline": 154
+},
+{
+"src": "B24p-sc-proceeding",
+"dst": "B27-sc-proceedings",
+"sha": "5497f488b",
+"reason": "@5497f488b",
+"loc": "workplans/valoria_master_workplan_v12_part31.md:23",
+"level": "batch",
+"xline": 155
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B27-sc-proceedings",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part31.md:24",
+"level": "batch",
+"xline": 156
+},
+{
+"src": "B24a-sc-outside-the-room",
+"dst": "B27-sc-proceedings",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part31.md:25",
+"level": "batch",
+"xline": 157
+},
+{
+"src": "B00-ids",
+"dst": "B37-happenings",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:18",
+"level": "batch",
+"xline": 158
+},
+{
+"src": "B01-laneA",
+"dst": "B37-happenings",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:19",
+"level": "batch",
+"xline": 159
+},
+{
+"src": "B02-tests",
+"dst": "B37-happenings",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:20",
+"level": "batch",
+"xline": 160
+},
+{
+"src": "B05-one-roll",
+"dst": "B37-happenings",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:21",
+"level": "batch",
+"xline": 161
+},
+{
+"src": "B10-character",
+"dst": "B37-happenings",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:22",
+"level": "batch",
+"xline": 162
+},
+{
+"src": "B11-fi-readers",
+"dst": "B37-happenings",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:23",
+"level": "batch",
+"xline": 163
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B37-happenings",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:24",
+"level": "batch",
+"xline": 164
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B37-happenings",
+"sha": "9be2363f6",
+"reason": "@9be2363f6",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:25",
+"level": "batch",
+"xline": 165
+},
+{
+"src": "B16-pc-round",
+"dst": "B37-happenings",
+"sha": "96f90bbc8",
+"reason": "@96f90bbc8",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:26",
+"level": "batch",
+"xline": 166
+},
+{
+"src": "B21-fa-governance",
+"dst": "B37-happenings",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:27",
+"level": "batch",
+"xline": 167
+},
+{
+"src": "B29-pc-custody",
+"dst": "B37-happenings",
+"sha": "474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"reason": "@474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"loc": "workplans/valoria_master_workplan_v12_part32.md:28",
+"level": "batch",
+"xline": 168
+},
+{
+"src": "B09-memory",
+"dst": "B11F2-flow-in",
+"sha": "2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"reason": "@2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"loc": "workplans/valoria_master_workplan_v12_part32_cont.md:14",
+"level": "batch",
+"xline": 169
+},
+{
+"src": "B10-character",
+"dst": "B11F2-flow-in",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"loc": "workplans/valoria_master_workplan_v12_part32_cont.md:15",
+"level": "batch",
+"xline": 170
+},
+{
+"src": "B11F1-flow-se",
+"dst": "B11F2-flow-in",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part32_cont.md:16",
+"level": "batch",
+"xline": 171
+},
+{
+"src": "B00-ids",
+"dst": "B22-mb-armies",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:17",
+"level": "batch",
+"xline": 172
+},
+{
+"src": "B01-laneA",
+"dst": "B22-mb-armies",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:18",
+"level": "batch",
+"xline": 173
+},
+{
+"src": "B02-tests",
+"dst": "B22-mb-armies",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:19",
+"level": "batch",
+"xline": 174
+},
+{
+"src": "B16L-mb-words",
+"dst": "B22-mb-armies",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:20",
+"level": "batch",
+"xline": 175
+},
+{
+"src": "B04-capability-home",
+"dst": "B22-mb-armies",
+"sha": "74910ca78a3ed2afb8898679a8142031c974223b",
+"reason": "@74910ca78a3ed2afb8898679a8142031c974223b",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:21",
+"level": "batch",
+"xline": 176
+},
+{
+"src": "B05-one-roll",
+"dst": "B22-mb-armies",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:22",
+"level": "batch",
+"xline": 177
+},
+{
+"src": "B07-task-draw",
+"dst": "B22-mb-armies",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:23",
+"level": "batch",
+"xline": 178
+},
+{
+"src": "B10-character",
+"dst": "B22-mb-armies",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:24",
+"level": "batch",
+"xline": 179
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B22-mb-armies",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:25",
+"level": "batch",
+"xline": 180
+},
+{
+"src": "B17-mb-scale",
+"dst": "B22-mb-armies",
+"sha": "8a1c6eab3",
+"reason": "@8a1c6eab3",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:26",
+"level": "batch",
+"xline": 181
+},
+{
+"src": "B19-mb-field-calibration",
+"dst": "B22-mb-armies",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:27",
+"level": "batch",
+"xline": 182
+},
+{
+"src": "B20-mb-orders",
+"dst": "B22-mb-armies",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:28",
+"level": "batch",
+"xline": 183
+},
+{
+"src": "B21-fa-governance",
+"dst": "B22-mb-armies",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:29",
+"level": "batch",
+"xline": 184
+},
+{
+"src": "B21b-fa-war",
+"dst": "B22-mb-armies",
+"sha": "fa040e476",
+"reason": "@fa040e476",
+"loc": "workplans/valoria_master_workplan_v12_part33.md:30",
+"level": "batch",
+"xline": 185
+},
+{
+"src": "B00-ids",
+"dst": "B26-fi-inquiry",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part33_cont.md:345",
+"level": "batch",
+"xline": 186
+},
+{
+"src": "B01-laneA",
+"dst": "B26-fi-inquiry",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part33_cont.md:346",
+"level": "batch",
+"xline": 187
+},
+{
+"src": "B02-tests",
+"dst": "B26-fi-inquiry",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part33_cont.md:347",
+"level": "batch",
+"xline": 188
+},
+{
+"src": "B10-character",
+"dst": "B26-fi-inquiry",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"loc": "workplans/valoria_master_workplan_v12_part33_cont.md:348",
+"level": "batch",
+"xline": 189
+},
+{
+"src": "B11-fi-readers",
+"dst": "B26-fi-inquiry",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part33_cont.md:349",
+"level": "batch",
+"xline": 190
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B26-fi-inquiry",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part33_cont.md:350",
+"level": "batch",
+"xline": 191
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B26-fi-inquiry",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part33_cont.md:351",
+"level": "batch",
+"xline": 192
+},
+{
+"src": "B25-fi-questioning",
+"dst": "B26-fi-inquiry",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part33_cont.md:352",
+"level": "batch",
+"xline": 193
+},
+{
+"src": "B00-ids",
+"dst": "B32-inst-kit",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:18",
+"level": "batch",
+"xline": 194
+},
+{
+"src": "B01-laneA",
+"dst": "B32-inst-kit",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:19",
+"level": "batch",
+"xline": 195
+},
+{
+"src": "B02-tests",
+"dst": "B32-inst-kit",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:20",
+"level": "batch",
+"xline": 196
+},
+{
+"src": "B04-capability-home",
+"dst": "B32-inst-kit",
+"sha": "74910ca78a3ed2afb8898679a8142031c974223b",
+"reason": "@74910ca78a3ed2afb8898679a8142031c974223b",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:21",
+"level": "batch",
+"xline": 197
+},
+{
+"src": "B05-one-roll",
+"dst": "B32-inst-kit",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:22",
+"level": "batch",
+"xline": 198
+},
+{
+"src": "B07-task-draw",
+"dst": "B32-inst-kit",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:23",
+"level": "batch",
+"xline": 199
+},
+{
+"src": "B20-mb-orders",
+"dst": "B32-inst-kit",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:24",
+"level": "batch",
+"xline": 200
+},
+{
+"src": "B21-fa-governance",
+"dst": "B32-inst-kit",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:25",
+"level": "batch",
+"xline": 201
+},
+{
+"src": "B21b-fa-war",
+"dst": "B32-inst-kit",
+"sha": "fa040e476",
+"reason": "@fa040e476",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:26",
+"level": "batch",
+"xline": 202
+},
+{
+"src": "B21c-fa-seats",
+"dst": "B32-inst-kit",
+"sha": "441d779c8",
+"reason": "@441d779c8",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:27",
+"level": "batch",
+"xline": 203
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B32-inst-kit",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:28",
+"level": "batch",
+"xline": 204
+},
+{
+"src": "B24a-sc-outside-the-room",
+"dst": "B32-inst-kit",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:29",
+"level": "batch",
+"xline": 205
+},
+{
+"src": "B25-fi-questioning",
+"dst": "B32-inst-kit",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:30",
+"level": "batch",
+"xline": 206
+},
+{
+"src": "B27-sc-proceedings",
+"dst": "B32-inst-kit",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part34.md:31",
+"level": "batch",
+"xline": 207
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B37p-wr-kin-and-life",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part34_cont.md:228",
+"level": "batch",
+"xline": 208
+},
+{
+"src": "B37-happenings",
+"dst": "B37p-wr-kin-and-life",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part34_cont.md:229",
+"level": "batch",
+"xline": 209
+},
+{
+"src": "B00-ids",
+"dst": "B28-social-verbs",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:20",
+"level": "batch",
+"xline": 210
+},
+{
+"src": "B01-laneA",
+"dst": "B28-social-verbs",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:21",
+"level": "batch",
+"xline": 211
+},
+{
+"src": "B01a-attributes-generated",
+"dst": "B28-social-verbs",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py social`: every obstacle, commitment or persuasion value this batch tunes against persons is read as a curve over generated pairs, never one even-matchup number; `valoria_master_workplan_v13.md` \u00a73.B, \"generated attributes, and curves not centres\")",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:22",
+"level": "batch",
+"xline": 212
+},
+{
+"src": "B02-tests",
+"dst": "B28-social-verbs",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:23",
+"level": "batch",
+"xline": 213
+},
+{
+"src": "B05-one-roll",
+"dst": "B28-social-verbs",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:24",
+"level": "batch",
+"xline": 214
+},
+{
+"src": "B07-task-draw",
+"dst": "B28-social-verbs",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:25",
+"level": "batch",
+"xline": 215
+},
+{
+"src": "B08-scene-order",
+"dst": "B28-social-verbs",
+"sha": "842026ea3",
+"reason": "@842026ea3",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:26",
+"level": "batch",
+"xline": 216
+},
+{
+"src": "B11-fi-readers",
+"dst": "B28-social-verbs",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:27",
+"level": "batch",
+"xline": 217
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B28-social-verbs",
+"sha": "9be2363f6",
+"reason": "@9be2363f6",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:28",
+"level": "batch",
+"xline": 218
+},
+{
+"src": "B21-fa-governance",
+"dst": "B28-social-verbs",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:29",
+"level": "batch",
+"xline": 219
+},
+{
+"src": "B24p-sc-proceeding",
+"dst": "B28-social-verbs",
+"sha": "5497f488b",
+"reason": "@5497f488b",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:30",
+"level": "batch",
+"xline": 220
+},
+{
+"src": "B25-fi-questioning",
+"dst": "B28-social-verbs",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:31",
+"level": "batch",
+"xline": 221
+},
+{
+"src": "B27-sc-proceedings",
+"dst": "B28-social-verbs",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:32",
+"level": "batch",
+"xline": 222
+},
+{
+"src": "B24a-sc-outside-the-room",
+"dst": "B28-social-verbs",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:33",
+"level": "batch",
+"xline": 223
+},
+{
+"src": "B45-settings-and-nine",
+"dst": "B28-social-verbs",
+"sha": null,
+"reason": "(B45.04 raises J-10 as ED-SC-0055: the seven verb-row inserts below ship its plan assumption (the five rows roll) and name the revert; B28 does not open until that row exists)",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:34",
+"level": "batch",
+"xline": 224
+},
+{
+"src": "B43-fa-governance-residue",
+"dst": "B28-social-verbs",
+"sha": null,
+"reason": "(B28.08 edits `queries/faction_q.py` beside B43.03's cut: one function away, a lane-order convenience)",
+"loc": "workplans/valoria_master_workplan_v12_part35.md:35",
+"level": "batch",
+"xline": 225
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B21s-strife-supply",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part35_cont.md:392",
+"level": "batch",
+"xline": 226
+},
+{
+"src": "B21-fa-governance",
+"dst": "B21s-strife-supply",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part35_cont.md:393",
+"level": "batch",
+"xline": 227
+},
+{
+"src": "B24a-sc-outside-the-room",
+"dst": "B21s-strife-supply",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part35_cont.md:394",
+"level": "batch",
+"xline": 228
+},
+{
+"src": "B29-pc-custody",
+"dst": "B21s-strife-supply",
+"sha": "474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"reason": "@474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"loc": "workplans/valoria_master_workplan_v12_part35_cont.md:395",
+"level": "batch",
+"xline": 229
+},
+{
+"src": "B00-ids",
+"dst": "B35-wr-thread",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:20",
+"level": "batch",
+"xline": 230
+},
+{
+"src": "B01-laneA",
+"dst": "B35-wr-thread",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:21",
+"level": "batch",
+"xline": 231
+},
+{
+"src": "B02-tests",
+"dst": "B35-wr-thread",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:22",
+"level": "batch",
+"xline": 232
+},
+{
+"src": "B03-hygiene",
+"dst": "B35-wr-thread",
+"sha": "a2ca6df04",
+"reason": "@a2ca6df04",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:23",
+"level": "batch",
+"xline": 233
+},
+{
+"src": "B05-one-roll",
+"dst": "B35-wr-thread",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:24",
+"level": "batch",
+"xline": 234
+},
+{
+"src": "B09-memory",
+"dst": "B35-wr-thread",
+"sha": "2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"reason": "@2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:25",
+"level": "batch",
+"xline": 235
+},
+{
+"src": "B11-fi-readers",
+"dst": "B35-wr-thread",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:26",
+"level": "batch",
+"xline": 236
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B35-wr-thread",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:27",
+"level": "batch",
+"xline": 237
+},
+{
+"src": "B32-inst-kit",
+"dst": "B35-wr-thread",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:28",
+"level": "batch",
+"xline": 238
+},
+{
+"src": "B34-go-surface",
+"dst": "B35-wr-thread",
+"sha": "dd2333bd8",
+"reason": "@dd2333bd8",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:29",
+"level": "batch",
+"xline": 239
+},
+{
+"src": "B43-fa-governance-residue",
+"dst": "B35-wr-thread",
+"sha": null,
+"reason": "(B43.01 edits `decision/budget.py::budget`, the function B35.16 edits; one function, so B43 lands first; v13 head chapter 15 V13 \u00a74)",
+"loc": "workplans/valoria_master_workplan_v12_part36.md:30",
+"level": "batch",
+"xline": 240
+},
+{
+"src": "B00-ids",
+"dst": "B23-land",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:18",
+"level": "batch",
+"xline": 241
+},
+{
+"src": "B01-laneA",
+"dst": "B23-land",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:19",
+"level": "batch",
+"xline": 242
+},
+{
+"src": "B02-tests",
+"dst": "B23-land",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:20",
+"level": "batch",
+"xline": 243
+},
+{
+"src": "B07-task-draw",
+"dst": "B23-land",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:21",
+"level": "batch",
+"xline": 244
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B23-land",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:22",
+"level": "batch",
+"xline": 245
+},
+{
+"src": "B17-mb-scale",
+"dst": "B23-land",
+"sha": "8a1c6eab3",
+"reason": "@8a1c6eab3",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:23",
+"level": "batch",
+"xline": 246
+},
+{
+"src": "B19-mb-field-calibration",
+"dst": "B23-land",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:24",
+"level": "batch",
+"xline": 247
+},
+{
+"src": "B20-mb-orders",
+"dst": "B23-land",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:25",
+"level": "batch",
+"xline": 248
+},
+{
+"src": "B21-fa-governance",
+"dst": "B23-land",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:26",
+"level": "batch",
+"xline": 249
+},
+{
+"src": "B21b-fa-war",
+"dst": "B23-land",
+"sha": "fa040e476",
+"reason": "@fa040e476",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:27",
+"level": "batch",
+"xline": 250
+},
+{
+"src": "B22-mb-armies",
+"dst": "B23-land",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:28",
+"level": "batch",
+"xline": 251
+},
+{
+"src": "B26-fi-inquiry",
+"dst": "B23-land",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part37.md:29",
+"level": "batch",
+"xline": 252
+},
+{
+"src": "B00-ids",
+"dst": "B30-mb-nested",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:12",
+"level": "batch",
+"xline": 253
+},
+{
+"src": "B01-laneA",
+"dst": "B30-mb-nested",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:13",
+"level": "batch",
+"xline": 254
+},
+{
+"src": "B02-tests",
+"dst": "B30-mb-nested",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:14",
+"level": "batch",
+"xline": 255
+},
+{
+"src": "B16L-mb-words",
+"dst": "B30-mb-nested",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:15",
+"level": "batch",
+"xline": 256
+},
+{
+"src": "B05-one-roll",
+"dst": "B30-mb-nested",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:16",
+"level": "batch",
+"xline": 257
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B30-mb-nested",
+"sha": "9be2363f6",
+"reason": "@9be2363f6",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:17",
+"level": "batch",
+"xline": 258
+},
+{
+"src": "B16-pc-round",
+"dst": "B30-mb-nested",
+"sha": "96f90bbc8",
+"reason": "@96f90bbc8",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:18",
+"level": "batch",
+"xline": 259
+},
+{
+"src": "B20-mb-orders",
+"dst": "B30-mb-nested",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:19",
+"level": "batch",
+"xline": 260
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B30-mb-nested",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:20",
+"level": "batch",
+"xline": 261
+},
+{
+"src": "B22-mb-armies",
+"dst": "B30-mb-nested",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part37_cont.md:21",
+"level": "batch",
+"xline": 262
+},
+{
+"src": "B00-ids",
+"dst": "B33-inst-economy-hands",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:20",
+"level": "batch",
+"xline": 263
+},
+{
+"src": "B01-laneA",
+"dst": "B33-inst-economy-hands",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:21",
+"level": "batch",
+"xline": 264
+},
+{
+"src": "B02-tests",
+"dst": "B33-inst-economy-hands",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:22",
+"level": "batch",
+"xline": 265
+},
+{
+"src": "B04-capability-home",
+"dst": "B33-inst-economy-hands",
+"sha": "74910ca78a3ed2afb8898679a8142031c974223b",
+"reason": "@74910ca78a3ed2afb8898679a8142031c974223b",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:23",
+"level": "batch",
+"xline": 266
+},
+{
+"src": "B05-one-roll",
+"dst": "B33-inst-economy-hands",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:24",
+"level": "batch",
+"xline": 267
+},
+{
+"src": "B07-task-draw",
+"dst": "B33-inst-economy-hands",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:25",
+"level": "batch",
+"xline": 268
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B33-inst-economy-hands",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:26",
+"level": "batch",
+"xline": 269
+},
+{
+"src": "B21-fa-governance",
+"dst": "B33-inst-economy-hands",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:27",
+"level": "batch",
+"xline": 270
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B33-inst-economy-hands",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:28",
+"level": "batch",
+"xline": 271
+},
+{
+"src": "B25-fi-questioning",
+"dst": "B33-inst-economy-hands",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:29",
+"level": "batch",
+"xline": 272
+},
+{
+"src": "B26-fi-inquiry",
+"dst": "B33-inst-economy-hands",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:30",
+"level": "batch",
+"xline": 273
+},
+{
+"src": "B27-sc-proceedings",
+"dst": "B33-inst-economy-hands",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:31",
+"level": "batch",
+"xline": 274
+},
+{
+"src": "B28-social-verbs",
+"dst": "B33-inst-economy-hands",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:32",
+"level": "batch",
+"xline": 275
+},
+{
+"src": "B32-inst-kit",
+"dst": "B33-inst-economy-hands",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:33",
+"level": "batch",
+"xline": 276
+},
+{
+"src": "B21d-fa-arc",
+"dst": "B33-inst-economy-hands",
+"sha": "ad84aab31",
+"reason": "@ad84aab31",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:34",
+"level": "batch",
+"xline": 277
+},
+{
+"src": "B21s-strife-supply",
+"dst": "B33-inst-economy-hands",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part38.md:35",
+"level": "batch",
+"xline": 278
+},
+{
+"src": "B00-ids",
+"dst": "B36-wr-story-instruments",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:18",
+"level": "batch",
+"xline": 279
+},
+{
+"src": "B01-laneA",
+"dst": "B36-wr-story-instruments",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:19",
+"level": "batch",
+"xline": 280
+},
+{
+"src": "B02-tests",
+"dst": "B36-wr-story-instruments",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:20",
+"level": "batch",
+"xline": 281
+},
+{
+"src": "B03-hygiene",
+"dst": "B36-wr-story-instruments",
+"sha": "a2ca6df04",
+"reason": "@a2ca6df04",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:21",
+"level": "batch",
+"xline": 282
+},
+{
+"src": "B09-memory",
+"dst": "B36-wr-story-instruments",
+"sha": "2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"reason": "@2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:22",
+"level": "batch",
+"xline": 283
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B36-wr-story-instruments",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:23",
+"level": "batch",
+"xline": 284
+},
+{
+"src": "B27-sc-proceedings",
+"dst": "B36-wr-story-instruments",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:24",
+"level": "batch",
+"xline": 285
+},
+{
+"src": "B34-go-surface",
+"dst": "B36-wr-story-instruments",
+"sha": "dd2333bd8",
+"reason": "@dd2333bd8",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:25",
+"level": "batch",
+"xline": 286
+},
+{
+"src": "B35-wr-thread",
+"dst": "B36-wr-story-instruments",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part39.md:26",
+"level": "batch",
+"xline": 287
+},
+{
+"src": "B00-ids",
+"dst": "B31-mb-loadout-economy",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:10",
+"level": "batch",
+"xline": 288
+},
+{
+"src": "B01-laneA",
+"dst": "B31-mb-loadout-economy",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:11",
+"level": "batch",
+"xline": 289
+},
+{
+"src": "B02-tests",
+"dst": "B31-mb-loadout-economy",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:12",
+"level": "batch",
+"xline": 290
+},
+{
+"src": "B16L-mb-words",
+"dst": "B31-mb-loadout-economy",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:13",
+"level": "batch",
+"xline": 291
+},
+{
+"src": "B17-mb-scale",
+"dst": "B31-mb-loadout-economy",
+"sha": "8a1c6eab3",
+"reason": "@8a1c6eab3",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:14",
+"level": "batch",
+"xline": 292
+},
+{
+"src": "B18-pc-content",
+"dst": "B31-mb-loadout-economy",
+"sha": "5daf448d7",
+"reason": "@5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:15",
+"level": "batch",
+"xline": 293
+},
+{
+"src": "B19-mb-field-calibration",
+"dst": "B31-mb-loadout-economy",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:16",
+"level": "batch",
+"xline": 294
+},
+{
+"src": "B20-mb-orders",
+"dst": "B31-mb-loadout-economy",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:17",
+"level": "batch",
+"xline": 295
+},
+{
+"src": "B22-mb-armies",
+"dst": "B31-mb-loadout-economy",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:18",
+"level": "batch",
+"xline": 296
+},
+{
+"src": "B42-pc-residue",
+"dst": "B31-mb-loadout-economy",
+"sha": null,
+"reason": "(B42 edits `modules/combat/*.py` and `combat_engine_v1.json`, which `engine_fingerprint` hashes (`tools/calibrate_mb_contact.py:95-110`); B31.20's re-measure must read the engine B42 leaves; a read-after-write edge, v13 head chapter 15 V13 \u00a74)",
+"loc": "workplans/valoria_master_workplan_v12_part39_cont.md:19",
+"level": "batch",
+"xline": 297
+},
+{
+"src": "B00-ids",
+"dst": "B38-narrative-regimes",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:18",
+"level": "batch",
+"xline": 298
+},
+{
+"src": "B01-laneA",
+"dst": "B38-narrative-regimes",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:19",
+"level": "batch",
+"xline": 299
+},
+{
+"src": "B02-tests",
+"dst": "B38-narrative-regimes",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:20",
+"level": "batch",
+"xline": 300
+},
+{
+"src": "B05-one-roll",
+"dst": "B38-narrative-regimes",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:21",
+"level": "batch",
+"xline": 301
+},
+{
+"src": "B07-task-draw",
+"dst": "B38-narrative-regimes",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:22",
+"level": "batch",
+"xline": 302
+},
+{
+"src": "B09-memory",
+"dst": "B38-narrative-regimes",
+"sha": "2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"reason": "@2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:23",
+"level": "batch",
+"xline": 303
+},
+{
+"src": "B10-character",
+"dst": "B38-narrative-regimes",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:24",
+"level": "batch",
+"xline": 304
+},
+{
+"src": "B11-fi-readers",
+"dst": "B38-narrative-regimes",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:25",
+"level": "batch",
+"xline": 305
+},
+{
+"src": "B11F1-flow-se",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:26",
+"level": "batch",
+"xline": 306
+},
+{
+"src": "B11F2-flow-in",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:27",
+"level": "batch",
+"xline": 307
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:28",
+"level": "batch",
+"xline": 308
+},
+{
+"src": "B21-fa-governance",
+"dst": "B38-narrative-regimes",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:29",
+"level": "batch",
+"xline": 309
+},
+{
+"src": "B22-mb-armies",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:30",
+"level": "batch",
+"xline": 310
+},
+{
+"src": "B23-land",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:31",
+"level": "batch",
+"xline": 311
+},
+{
+"src": "B27-sc-proceedings",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:32",
+"level": "batch",
+"xline": 312
+},
+{
+"src": "B28-social-verbs",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:33",
+"level": "batch",
+"xline": 313
+},
+{
+"src": "B32-inst-kit",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:34",
+"level": "batch",
+"xline": 314
+},
+{
+"src": "B34-go-surface",
+"dst": "B38-narrative-regimes",
+"sha": "dd2333bd8",
+"reason": "@dd2333bd8",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:35",
+"level": "batch",
+"xline": 315
+},
+{
+"src": "B36-wr-story-instruments",
+"dst": "B38-narrative-regimes",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part40.md:36",
+"level": "batch",
+"xline": 316
+},
+{
+"src": "B00-ids",
+"dst": "B39-procgen-and-cases",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:20",
+"level": "batch",
+"xline": 317
+},
+{
+"src": "B01-laneA",
+"dst": "B39-procgen-and-cases",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:21",
+"level": "batch",
+"xline": 318
+},
+{
+"src": "B01a-attributes-generated",
+"dst": "B39-procgen-and-cases",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: PROVISIONAL until re-read with `harness/pairs.py duel`: the 5,000-duel reading and the birth and abandonment draws this batch sets against persons are read as curves over generated pairs; a procgen person is minted through `state/carriers.py::generated_attributes` under any authored value; `valoria_master_workplan_v13.md` \u00a73.B, \"generated attributes, and curves not centres\")",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:22",
+"level": "batch",
+"xline": 319
+},
+{
+"src": "B02-tests",
+"dst": "B39-procgen-and-cases",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:23",
+"level": "batch",
+"xline": 320
+},
+{
+"src": "B04-capability-home",
+"dst": "B39-procgen-and-cases",
+"sha": "74910ca78a3ed2afb8898679a8142031c974223b",
+"reason": "@74910ca78a3ed2afb8898679a8142031c974223b",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:24",
+"level": "batch",
+"xline": 321
+},
+{
+"src": "B06-keyed-draw",
+"dst": "B39-procgen-and-cases",
+"sha": "bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"reason": "@bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:25",
+"level": "batch",
+"xline": 322
+},
+{
+"src": "B07-task-draw",
+"dst": "B39-procgen-and-cases",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:26",
+"level": "batch",
+"xline": 323
+},
+{
+"src": "B10-character",
+"dst": "B39-procgen-and-cases",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:27",
+"level": "batch",
+"xline": 324
+},
+{
+"src": "B11-fi-readers",
+"dst": "B39-procgen-and-cases",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:28",
+"level": "batch",
+"xline": 325
+},
+{
+"src": "B11F1-flow-se",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:29",
+"level": "batch",
+"xline": 326
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:30",
+"level": "batch",
+"xline": 327
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B39-procgen-and-cases",
+"sha": "9be2363f6",
+"reason": "@9be2363f6",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:31",
+"level": "batch",
+"xline": 328
+},
+{
+"src": "B21-fa-governance",
+"dst": "B39-procgen-and-cases",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:32",
+"level": "batch",
+"xline": 329
+},
+{
+"src": "B22-mb-armies",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:33",
+"level": "batch",
+"xline": 330
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B39-procgen-and-cases",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:34",
+"level": "batch",
+"xline": 331
+},
+{
+"src": "B25-fi-questioning",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:35",
+"level": "batch",
+"xline": 332
+},
+{
+"src": "B26-fi-inquiry",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:36",
+"level": "batch",
+"xline": 333
+},
+{
+"src": "B27-sc-proceedings",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:37",
+"level": "batch",
+"xline": 334
+},
+{
+"src": "B32-inst-kit",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:38",
+"level": "batch",
+"xline": 335
+},
+{
+"src": "B33-inst-economy-hands",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:39",
+"level": "batch",
+"xline": 336
+},
+{
+"src": "B36-wr-story-instruments",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:40",
+"level": "batch",
+"xline": 337
+},
+{
+"src": "B37-happenings",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:41",
+"level": "batch",
+"xline": 338
+},
+{
+"src": "B37p-wr-kin-and-life",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:42",
+"level": "batch",
+"xline": 339
+},
+{
+"src": "B38-narrative-regimes",
+"dst": "B39-procgen-and-cases",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part42.md:43",
+"level": "batch",
+"xline": 340
+},
+{
+"src": "B00-ids",
+"dst": "B40-inst-scenarios",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:18",
+"level": "batch",
+"xline": 341
+},
+{
+"src": "B01-laneA",
+"dst": "B40-inst-scenarios",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:19",
+"level": "batch",
+"xline": 342
+},
+{
+"src": "B02-tests",
+"dst": "B40-inst-scenarios",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:20",
+"level": "batch",
+"xline": 343
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B40-inst-scenarios",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:21",
+"level": "batch",
+"xline": 344
+},
+{
+"src": "B21-fa-governance",
+"dst": "B40-inst-scenarios",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:22",
+"level": "batch",
+"xline": 345
+},
+{
+"src": "B21b-fa-war",
+"dst": "B40-inst-scenarios",
+"sha": "fa040e476",
+"reason": "@fa040e476",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:23",
+"level": "batch",
+"xline": 346
+},
+{
+"src": "B21c-fa-seats",
+"dst": "B40-inst-scenarios",
+"sha": "441d779c8",
+"reason": "@441d779c8",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:24",
+"level": "batch",
+"xline": 347
+},
+{
+"src": "B32-inst-kit",
+"dst": "B40-inst-scenarios",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:25",
+"level": "batch",
+"xline": 348
+},
+{
+"src": "B33-inst-economy-hands",
+"dst": "B40-inst-scenarios",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:26",
+"level": "batch",
+"xline": 349
+},
+{
+"src": "B39-procgen-and-cases",
+"dst": "B40-inst-scenarios",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:27",
+"level": "batch",
+"xline": 350
+},
+{
+"src": "B21d-fa-arc",
+"dst": "B40-inst-scenarios",
+"sha": "ad84aab31",
+"reason": "@ad84aab31",
+"loc": "workplans/valoria_master_workplan_v12_part43.md:28",
+"level": "batch",
+"xline": 351
+},
+{
+"src": "B00-ids",
+"dst": "B98-dials",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:18",
+"level": "batch",
+"xline": 352
+},
+{
+"src": "B01-laneA",
+"dst": "B98-dials",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:19",
+"level": "batch",
+"xline": 353
+},
+{
+"src": "B01a-attributes-generated",
+"dst": "B98-dials",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B01a.05: every flip whose target reading is a contest between persons is read as a curve over generated pairs with `harness/pairs.py`, never one even-matchup number; `valoria_master_workplan_v13.md` \u00a73.B, \"generated attributes, and curves not centres\")",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:20",
+"level": "batch",
+"xline": 354
+},
+{
+"src": "B02-tests",
+"dst": "B98-dials",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:21",
+"level": "batch",
+"xline": 355
+},
+{
+"src": "B03-hygiene",
+"dst": "B98-dials",
+"sha": "a2ca6df04",
+"reason": "@a2ca6df04",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:22",
+"level": "batch",
+"xline": 356
+},
+{
+"src": "B03g-go-early-landings",
+"dst": "B98-dials",
+"sha": "51f3afe00",
+"reason": "@51f3afe00",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:23",
+"level": "batch",
+"xline": 357
+},
+{
+"src": "B03c-boot",
+"dst": "B98-dials",
+"sha": "51f3afe00",
+"reason": "@51f3afe00",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:24",
+"level": "batch",
+"xline": 358
+},
+{
+"src": "B16L-mb-words",
+"dst": "B98-dials",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:25",
+"level": "batch",
+"xline": 359
+},
+{
+"src": "B03a-prose",
+"dst": "B98-dials",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:26",
+"level": "batch",
+"xline": 360
+},
+{
+"src": "B13-pc-package",
+"dst": "B98-dials",
+"sha": "acab52098d2a8ae6b145d84331e152a1cfd59daf",
+"reason": "@acab52098d2a8ae6b145d84331e152a1cfd59daf",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:27",
+"level": "batch",
+"xline": 361
+},
+{
+"src": "B16M-mb-engine-words",
+"dst": "B98-dials",
+"sha": "bc1397322",
+"reason": "@bc1397322",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:28",
+"level": "batch",
+"xline": 362
+},
+{
+"src": "B04-capability-home",
+"dst": "B98-dials",
+"sha": "74910ca78a3ed2afb8898679a8142031c974223b",
+"reason": "@74910ca78a3ed2afb8898679a8142031c974223b",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:29",
+"level": "batch",
+"xline": 363
+},
+{
+"src": "B05-one-roll",
+"dst": "B98-dials",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:30",
+"level": "batch",
+"xline": 364
+},
+{
+"src": "B06-keyed-draw",
+"dst": "B98-dials",
+"sha": "bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"reason": "@bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:31",
+"level": "batch",
+"xline": 365
+},
+{
+"src": "B07-task-draw",
+"dst": "B98-dials",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:32",
+"level": "batch",
+"xline": 366
+},
+{
+"src": "B08-scene-order",
+"dst": "B98-dials",
+"sha": "842026ea3",
+"reason": "@842026ea3",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:33",
+"level": "batch",
+"xline": 367
+},
+{
+"src": "B09-memory",
+"dst": "B98-dials",
+"sha": "2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"reason": "@2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:34",
+"level": "batch",
+"xline": 368
+},
+{
+"src": "B10-character",
+"dst": "B98-dials",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:35",
+"level": "batch",
+"xline": 369
+},
+{
+"src": "BA1-cast-content",
+"dst": "B98-dials",
+"sha": "ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45",
+"reason": "@ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:36",
+"level": "batch",
+"xline": 370
+},
+{
+"src": "B11-fi-readers",
+"dst": "B98-dials",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:37",
+"level": "batch",
+"xline": 371
+},
+{
+"src": "B11F1-flow-se",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:38",
+"level": "batch",
+"xline": 372
+},
+{
+"src": "B11F2-flow-in",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:39",
+"level": "batch",
+"xline": 373
+},
+{
+"src": "B12a-world-motion-and-ground",
+"dst": "B98-dials",
+"sha": "602d737a2",
+"reason": "@602d737a2",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:40",
+"level": "batch",
+"xline": 374
+},
+{
+"src": "B12b-weather-arcs-population",
+"dst": "B98-dials",
+"sha": "19ba197c9",
+"reason": "@19ba197c9",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:41",
+"level": "batch",
+"xline": 375
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:42",
+"level": "batch",
+"xline": 376
+},
+{
+"src": "B14-pc-outcome",
+"dst": "B98-dials",
+"sha": "9f260ef5b6bd5cb98d4b996f66e93c5d386e18fa",
+"reason": "@9f260ef5b6bd5cb98d4b996f66e93c5d386e18fa",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:43",
+"level": "batch",
+"xline": 377
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B98-dials",
+"sha": "9be2363f6",
+"reason": "@9be2363f6",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:44",
+"level": "batch",
+"xline": 378
+},
+{
+"src": "B16-pc-round",
+"dst": "B98-dials",
+"sha": "96f90bbc8",
+"reason": "@96f90bbc8",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:45",
+"level": "batch",
+"xline": 379
+},
+{
+"src": "B17-mb-scale",
+"dst": "B98-dials",
+"sha": "8a1c6eab3",
+"reason": "@8a1c6eab3",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:46",
+"level": "batch",
+"xline": 380
+},
+{
+"src": "B18-pc-content",
+"dst": "B98-dials",
+"sha": "5daf448d7",
+"reason": "@5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:47",
+"level": "batch",
+"xline": 381
+},
+{
+"src": "B19a-mb-contact-instrument",
+"dst": "B98-dials",
+"sha": "28044a573",
+"reason": "@28044a573",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:48",
+"level": "batch",
+"xline": 382
+},
+{
+"src": "B19-mb-field-calibration",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:49",
+"level": "batch",
+"xline": 383
+},
+{
+"src": "B20-mb-orders",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:50",
+"level": "batch",
+"xline": 384
+},
+{
+"src": "B21-fa-governance",
+"dst": "B98-dials",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:51",
+"level": "batch",
+"xline": 385
+},
+{
+"src": "B21b-fa-war",
+"dst": "B98-dials",
+"sha": "fa040e476",
+"reason": "@fa040e476",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:52",
+"level": "batch",
+"xline": 386
+},
+{
+"src": "B21c-fa-seats",
+"dst": "B98-dials",
+"sha": "441d779c8",
+"reason": "@441d779c8",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:53",
+"level": "batch",
+"xline": 387
+},
+{
+"src": "B21d-fa-arc",
+"dst": "B98-dials",
+"sha": "ad84aab31",
+"reason": "@ad84aab31",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:54",
+"level": "batch",
+"xline": 388
+},
+{
+"src": "B21s-strife-supply",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:55",
+"level": "batch",
+"xline": 389
+},
+{
+"src": "B22-mb-armies",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:56",
+"level": "batch",
+"xline": 390
+},
+{
+"src": "B23-land",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:57",
+"level": "batch",
+"xline": 391
+},
+{
+"src": "B24p-sc-proceeding",
+"dst": "B98-dials",
+"sha": "5497f488b",
+"reason": "@5497f488b",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:58",
+"level": "batch",
+"xline": 392
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B98-dials",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:59",
+"level": "batch",
+"xline": 393
+},
+{
+"src": "B24a-sc-outside-the-room",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:60",
+"level": "batch",
+"xline": 394
+},
+{
+"src": "B25-fi-questioning",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:61",
+"level": "batch",
+"xline": 395
+},
+{
+"src": "B26-fi-inquiry",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:62",
+"level": "batch",
+"xline": 396
+},
+{
+"src": "B27-sc-proceedings",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:63",
+"level": "batch",
+"xline": 397
+},
+{
+"src": "B28-social-verbs",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:64",
+"level": "batch",
+"xline": 398
+},
+{
+"src": "B29-pc-custody",
+"dst": "B98-dials",
+"sha": "474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"reason": "@474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:65",
+"level": "batch",
+"xline": 399
+},
+{
+"src": "B30-mb-nested",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:66",
+"level": "batch",
+"xline": 400
+},
+{
+"src": "B31-mb-loadout-economy",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:67",
+"level": "batch",
+"xline": 401
+},
+{
+"src": "B32-inst-kit",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:68",
+"level": "batch",
+"xline": 402
+},
+{
+"src": "B33-inst-economy-hands",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:69",
+"level": "batch",
+"xline": 403
+},
+{
+"src": "B34-go-surface",
+"dst": "B98-dials",
+"sha": "dd2333bd8",
+"reason": "@dd2333bd8",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:70",
+"level": "batch",
+"xline": 404
+},
+{
+"src": "B35-wr-thread",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:71",
+"level": "batch",
+"xline": 405
+},
+{
+"src": "B36-wr-story-instruments",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:72",
+"level": "batch",
+"xline": 406
+},
+{
+"src": "B37-happenings",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:73",
+"level": "batch",
+"xline": 407
+},
+{
+"src": "B37p-wr-kin-and-life",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:74",
+"level": "batch",
+"xline": 408
+},
+{
+"src": "B38-narrative-regimes",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:75",
+"level": "batch",
+"xline": 409
+},
+{
+"src": "B39-procgen-and-cases",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:76",
+"level": "batch",
+"xline": 410
+},
+{
+"src": "B40-inst-scenarios",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:77",
+"level": "batch",
+"xline": 411
+},
+{
+"src": "B41-go-port-gate",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:78",
+"level": "batch",
+"xline": 412
+},
+{
+"src": "B42-pc-residue",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:79",
+"level": "batch",
+"xline": 413
+},
+{
+"src": "B43-fa-governance-residue",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:80",
+"level": "batch",
+"xline": 414
+},
+{
+"src": "B44f-fi-reach",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:81",
+"level": "batch",
+"xline": 415
+},
+{
+"src": "B44w-wr-motive",
+"dst": "B98-dials",
+"sha": null,
+"reason": "(B44.07: a tension's goal rows are carried per world, H-550 \u2014 the precondition of B98.28's in-process six-seed reading)",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:82",
+"level": "batch",
+"xline": 416
+},
+{
+"src": "B45-settings-and-nine",
+"dst": "B98-dials",
+"sha": null,
+"reason": "(B45.01's cells are read by B98.88's licence; B45.03's register text names B98.94 and B98.96)",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:83",
+"level": "batch",
+"xline": 417
+},
+{
+"src": "B47-plan-repair",
+"dst": "B98-dials",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44.md:84",
+"level": "batch",
+"xline": 418
+},
+{
+"src": "B00-ids",
+"dst": "B99-nine-retake",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:12",
+"level": "batch",
+"xline": 419
+},
+{
+"src": "B01-laneA",
+"dst": "B99-nine-retake",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:13",
+"level": "batch",
+"xline": 420
+},
+{
+"src": "B01a-attributes-generated",
+"dst": "B99-nine-retake",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:14",
+"level": "batch",
+"xline": 421
+},
+{
+"src": "B02-tests",
+"dst": "B99-nine-retake",
+"sha": "895dc07319e40f9723a5ad857e068c7bdbde145d",
+"reason": "@895dc07319e40f9723a5ad857e068c7bdbde145d",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:15",
+"level": "batch",
+"xline": 422
+},
+{
+"src": "B03-hygiene",
+"dst": "B99-nine-retake",
+"sha": "a2ca6df04",
+"reason": "@a2ca6df04",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:16",
+"level": "batch",
+"xline": 423
+},
+{
+"src": "B03g-go-early-landings",
+"dst": "B99-nine-retake",
+"sha": "51f3afe00",
+"reason": "@51f3afe00",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:17",
+"level": "batch",
+"xline": 424
+},
+{
+"src": "B03c-boot",
+"dst": "B99-nine-retake",
+"sha": "51f3afe00",
+"reason": "@51f3afe00",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:18",
+"level": "batch",
+"xline": 425
+},
+{
+"src": "B16L-mb-words",
+"dst": "B99-nine-retake",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:19",
+"level": "batch",
+"xline": 426
+},
+{
+"src": "B03a-prose",
+"dst": "B99-nine-retake",
+"sha": "ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"reason": "@ae7955b7ad09ccd08df79409bed53ac0cfafc05e",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:20",
+"level": "batch",
+"xline": 427
+},
+{
+"src": "B13-pc-package",
+"dst": "B99-nine-retake",
+"sha": "acab52098d2a8ae6b145d84331e152a1cfd59daf",
+"reason": "@acab52098d2a8ae6b145d84331e152a1cfd59daf",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:21",
+"level": "batch",
+"xline": 428
+},
+{
+"src": "B16M-mb-engine-words",
+"dst": "B99-nine-retake",
+"sha": "bc1397322",
+"reason": "@bc1397322",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:22",
+"level": "batch",
+"xline": 429
+},
+{
+"src": "B04-capability-home",
+"dst": "B99-nine-retake",
+"sha": "74910ca78a3ed2afb8898679a8142031c974223b",
+"reason": "@74910ca78a3ed2afb8898679a8142031c974223b",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:23",
+"level": "batch",
+"xline": 430
+},
+{
+"src": "B05-one-roll",
+"dst": "B99-nine-retake",
+"sha": "ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"reason": "@ca3f4bcf76a6b057013c85d1c466b83ef9446470",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:24",
+"level": "batch",
+"xline": 431
+},
+{
+"src": "B06-keyed-draw",
+"dst": "B99-nine-retake",
+"sha": "bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"reason": "@bcbe3ed5e595ff465e12dbe246c29f1216d14f3a",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:25",
+"level": "batch",
+"xline": 432
+},
+{
+"src": "B07-task-draw",
+"dst": "B99-nine-retake",
+"sha": "7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"reason": "@7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:26",
+"level": "batch",
+"xline": 433
+},
+{
+"src": "B08-scene-order",
+"dst": "B99-nine-retake",
+"sha": "842026ea3",
+"reason": "@842026ea3",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:27",
+"level": "batch",
+"xline": 434
+},
+{
+"src": "B09-memory",
+"dst": "B99-nine-retake",
+"sha": "2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"reason": "@2e95f6736718140bb817f325ec3ae5c2b90e5a23",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:28",
+"level": "batch",
+"xline": 435
+},
+{
+"src": "B10-character",
+"dst": "B99-nine-retake",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:29",
+"level": "batch",
+"xline": 436
+},
+{
+"src": "BA1-cast-content",
+"dst": "B99-nine-retake",
+"sha": "ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45",
+"reason": "@ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:30",
+"level": "batch",
+"xline": 437
+},
+{
+"src": "B11-fi-readers",
+"dst": "B99-nine-retake",
+"sha": "8142371d0",
+"reason": "@8142371d0",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:31",
+"level": "batch",
+"xline": 438
+},
+{
+"src": "B11F1-flow-se",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:32",
+"level": "batch",
+"xline": 439
+},
+{
+"src": "B11F2-flow-in",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:33",
+"level": "batch",
+"xline": 440
+},
+{
+"src": "B12a-world-motion-and-ground",
+"dst": "B99-nine-retake",
+"sha": "602d737a2",
+"reason": "@602d737a2",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:34",
+"level": "batch",
+"xline": 441
+},
+{
+"src": "B12b-weather-arcs-population",
+"dst": "B99-nine-retake",
+"sha": "19ba197c9",
+"reason": "@19ba197c9",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:35",
+"level": "batch",
+"xline": 442
+},
+{
+"src": "B12c-material-verbs-and-valley",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:36",
+"level": "batch",
+"xline": 443
+},
+{
+"src": "B14-pc-outcome",
+"dst": "B99-nine-retake",
+"sha": "9f260ef5b6bd5cb98d4b996f66e93c5d386e18fa",
+"reason": "@9f260ef5b6bd5cb98d4b996f66e93c5d386e18fa",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:37",
+"level": "batch",
+"xline": 444
+},
+{
+"src": "B15-pc-calibration",
+"dst": "B99-nine-retake",
+"sha": "9be2363f6",
+"reason": "@9be2363f6",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:38",
+"level": "batch",
+"xline": 445
+},
+{
+"src": "B16-pc-round",
+"dst": "B99-nine-retake",
+"sha": "96f90bbc8",
+"reason": "@96f90bbc8",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:39",
+"level": "batch",
+"xline": 446
+},
+{
+"src": "B17-mb-scale",
+"dst": "B99-nine-retake",
+"sha": "8a1c6eab3",
+"reason": "@8a1c6eab3",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:40",
+"level": "batch",
+"xline": 447
+},
+{
+"src": "B18-pc-content",
+"dst": "B99-nine-retake",
+"sha": "5daf448d7",
+"reason": "@5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:41",
+"level": "batch",
+"xline": 448
+},
+{
+"src": "B19a-mb-contact-instrument",
+"dst": "B99-nine-retake",
+"sha": "28044a573",
+"reason": "@28044a573",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:42",
+"level": "batch",
+"xline": 449
+},
+{
+"src": "B19-mb-field-calibration",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:43",
+"level": "batch",
+"xline": 450
+},
+{
+"src": "B20-mb-orders",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:44",
+"level": "batch",
+"xline": 451
+},
+{
+"src": "B21-fa-governance",
+"dst": "B99-nine-retake",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:45",
+"level": "batch",
+"xline": 452
+},
+{
+"src": "B21b-fa-war",
+"dst": "B99-nine-retake",
+"sha": "fa040e476",
+"reason": "@fa040e476",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:46",
+"level": "batch",
+"xline": 453
+},
+{
+"src": "B21c-fa-seats",
+"dst": "B99-nine-retake",
+"sha": "441d779c8",
+"reason": "@441d779c8",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:47",
+"level": "batch",
+"xline": 454
+},
+{
+"src": "B21d-fa-arc",
+"dst": "B99-nine-retake",
+"sha": "ad84aab31",
+"reason": "@ad84aab31",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:48",
+"level": "batch",
+"xline": 455
+},
+{
+"src": "B21s-strife-supply",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:49",
+"level": "batch",
+"xline": 456
+},
+{
+"src": "B22-mb-armies",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:50",
+"level": "batch",
+"xline": 457
+},
+{
+"src": "B23-land",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:51",
+"level": "batch",
+"xline": 458
+},
+{
+"src": "B24p-sc-proceeding",
+"dst": "B99-nine-retake",
+"sha": "5497f488b",
+"reason": "@5497f488b",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:52",
+"level": "batch",
+"xline": 459
+},
+{
+"src": "B24-sc-hearing",
+"dst": "B99-nine-retake",
+"sha": "fdfd350b6",
+"reason": "@fdfd350b6",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:53",
+"level": "batch",
+"xline": 460
+},
+{
+"src": "B24a-sc-outside-the-room",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:54",
+"level": "batch",
+"xline": 461
+},
+{
+"src": "B25-fi-questioning",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:55",
+"level": "batch",
+"xline": 462
+},
+{
+"src": "B26-fi-inquiry",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:56",
+"level": "batch",
+"xline": 463
+},
+{
+"src": "B27-sc-proceedings",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:57",
+"level": "batch",
+"xline": 464
+},
+{
+"src": "B28-social-verbs",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:58",
+"level": "batch",
+"xline": 465
+},
+{
+"src": "B29-pc-custody",
+"dst": "B99-nine-retake",
+"sha": "474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"reason": "@474a84dc9d12e20dafa0d9edbca341d2e5f7a649",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:59",
+"level": "batch",
+"xline": 466
+},
+{
+"src": "B30-mb-nested",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:60",
+"level": "batch",
+"xline": 467
+},
+{
+"src": "B31-mb-loadout-economy",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:61",
+"level": "batch",
+"xline": 468
+},
+{
+"src": "B32-inst-kit",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:62",
+"level": "batch",
+"xline": 469
+},
+{
+"src": "B33-inst-economy-hands",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:63",
+"level": "batch",
+"xline": 470
+},
+{
+"src": "B34-go-surface",
+"dst": "B99-nine-retake",
+"sha": "dd2333bd8",
+"reason": "@dd2333bd8",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:64",
+"level": "batch",
+"xline": 471
+},
+{
+"src": "B35-wr-thread",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:65",
+"level": "batch",
+"xline": 472
+},
+{
+"src": "B36-wr-story-instruments",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:66",
+"level": "batch",
+"xline": 473
+},
+{
+"src": "B37-happenings",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:67",
+"level": "batch",
+"xline": 474
+},
+{
+"src": "B37p-wr-kin-and-life",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:68",
+"level": "batch",
+"xline": 475
+},
+{
+"src": "B38-narrative-regimes",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:69",
+"level": "batch",
+"xline": 476
+},
+{
+"src": "B39-procgen-and-cases",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:70",
+"level": "batch",
+"xline": 477
+},
+{
+"src": "B40-inst-scenarios",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:71",
+"level": "batch",
+"xline": 478
+},
+{
+"src": "B41-go-port-gate",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:72",
+"level": "batch",
+"xline": 479
+},
+{
+"src": "B42-pc-residue",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:73",
+"level": "batch",
+"xline": 480
+},
+{
+"src": "B43-fa-governance-residue",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:74",
+"level": "batch",
+"xline": 481
+},
+{
+"src": "B44f-fi-reach",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:75",
+"level": "batch",
+"xline": 482
+},
+{
+"src": "B44w-wr-motive",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:76",
+"level": "batch",
+"xline": 483
+},
+{
+"src": "B45-settings-and-nine",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "(R-06.a, R-08.a read B45.01's cells; R-06 reads `of 4` after B45.02)",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:77",
+"level": "batch",
+"xline": 484
+},
+{
+"src": "B47-plan-repair",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:78",
+"level": "batch",
+"xline": 485
+},
+{
+"src": "B98-dials",
+"dst": "B99-nine-retake",
+"sha": null,
+"reason": "",
+"loc": "workplans/valoria_master_workplan_v12_part44_cont3.md:79",
+"level": "batch",
+"xline": 486
+},
+{
+"src": "B01a-attributes-generated",
+"dst": "B42-pc-residue",
+"sha": "cbca1ad4fcee656f908d8a75e99bf79213ddeeab",
+"reason": "@cbca1ad4fcee656f908d8a75e99bf79213ddeeab (B42.05 tunes a coefficient against attributes: its reading is a curve over generated pairs, `valoria_master_workplan_v13.md` \u00a73.B \"generated attributes, and curves not centres\")",
+"loc": "workplans/valoria_master_workplan_v13_part2.md:14",
+"level": "batch",
+"xline": 487
+},
+{
+"src": "B21-fa-governance",
+"dst": "B43-fa-governance-residue",
+"sha": "52f923a4a",
+"reason": "@52f923a4a",
+"loc": "workplans/valoria_master_workplan_v13_part3.md:16",
+"level": "batch",
+"xline": 488
+},
+{
+"src": "B21b-fa-war",
+"dst": "B43-fa-governance-residue",
+"sha": "fa040e476",
+"reason": "@fa040e476",
+"loc": "workplans/valoria_master_workplan_v13_part3.md:17",
+"level": "batch",
+"xline": 489
+},
+{
+"src": "B21c-fa-seats",
+"dst": "B43-fa-governance-residue",
+"sha": "441d779c8",
+"reason": "@441d779c8",
+"loc": "workplans/valoria_master_workplan_v13_part3.md:18",
+"level": "batch",
+"xline": 490
+},
+{
+"src": "B21d-fa-arc",
+"dst": "B43-fa-governance-residue",
+"sha": "ad84aab31",
+"reason": "@ad84aab31",
+"loc": "workplans/valoria_master_workplan_v13_part3.md:19",
+"level": "batch",
+"xline": 491
+},
+{
+"src": "B47-plan-repair",
+"dst": "B43-fa-governance-residue",
+"sha": null,
+"reason": "(B43.04 reads B47.07's funnel table instead of re-deriving it; the one edge v13 adds to this batch)",
+"loc": "workplans/valoria_master_workplan_v13_part3.md:20",
+"level": "batch",
+"xline": 492
+},
+{
+"src": "B25-fi-questioning",
+"dst": "B44f-fi-reach",
+"sha": null,
+"reason": "(one open batch per lane: B44f holds FI; and B44.03's one argument lands in `queries/world_q.py::questions_for`'s `added =` splice, which B25.03 edits (`docket_question`, the sitting loop) \u2014 a shared symbol: the same splice, so a gate is right (V13-3))",
+"loc": "workplans/valoria_master_workplan_v13_part4.md:19",
+"level": "batch",
+"xline": 493
+},
+{
+"src": "B26-fi-inquiry",
+"dst": "B44f-fi-reach",
+"sha": null,
+"reason": "(one open batch per lane; B26 edits `queries/person_q.py`, `decision/options.py` and `loop/witness.py`, which B44.01's falsifier reads through `said_of` and `_circle_of`; B44f reads B26's after-reading as its base)",
+"loc": "workplans/valoria_master_workplan_v13_part4.md:20",
+"level": "batch",
+"xline": 494
+},
+{
+"src": "B47-plan-repair",
+"dst": "B44w-wr-motive",
+"sha": null,
+"reason": "(B47.07 supplies the table B44.04 reads, `00_V13_HEAD.md` \u00a72.3; `data/goals.py` (B44.07) meets B38.79 by symbol, and B38 is WR so already serial by lane; no other gate)",
+"loc": "workplans/valoria_master_workplan_v13_part4.md:173",
+"level": "batch",
+"xline": 495
+},
+{
+"src": "BA1-cast-content",
+"dst": "B45-settings-and-nine",
+"sha": "ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45",
+"reason": "@ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45 (the alignment table's shape and the cast whose pursuits score the cells; landed)",
+"loc": "workplans/valoria_master_workplan_v13_part5.md:21",
+"level": "batch",
+"xline": 496
+},
+{
+"src": "B10-character",
+"dst": "B45-settings-and-nine",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640 (`celled_verbs`, the RANKING lines, the refusal axis the cells feed; landed)",
+"loc": "workplans/valoria_master_workplan_v13_part5.md:22",
+"level": "batch",
+"xline": 497
+},
+{
+"src": "BA1-cast-content",
+"dst": "B45-settings-and-nine",
+"sha": "ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45",
+"reason": "@ce61cbf3055cd6326cb2f9ea6330af4ce5d4fc45 (the alignment table's shape and the cast whose pursuits score the cells; landed)",
+"loc": "workplans/valoria_master_workplan_v13_part5.md:147",
+"level": "item",
+"xline": 498
+},
+{
+"src": "B10-character",
+"dst": "B45-settings-and-nine",
+"sha": "c21e451f19f778fcd80d8c15e712b9b86ef61640",
+"reason": "@c21e451f19f778fcd80d8c15e712b9b86ef61640 (`celled_verbs`, the RANKING lines, the refusal axis the cells feed; landed)",
+"loc": "workplans/valoria_master_workplan_v13_part5.md:148",
+"level": "item",
+"xline": 499
+}
+]

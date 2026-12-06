@@ -1,0 +1,1941 @@
+[
+ {
+  "content_hash": "fab1b4f3039253541749f9168e825d4d",
+  "elapsed_s": 141.7,
+  "kinds": {
+   "accept.declared": 2,
+   "argument.lost": 43,
+   "argument.refused": 264,
+   "argument.won": 26,
+   "body.changed": 2,
+   "body.tended": 1,
+   "capability.raised": 3,
+   "carry.refused": 1,
+   "case.opened": 1,
+   "case.refused": 1,
+   "challenge.issued": 5,
+   "claim.deposited": 21216,
+   "commitment.ended": 3,
+   "commitment.made": 15,
+   "commitment.refused": 11,
+   "conceal.failed": 5,
+   "conclusion.reached": 24,
+   "condition.worn": 86,
+   "covenant.offered": 58,
+   "cover.assumed": 6,
+   "determine.refused": 3,
+   "dispensation.ignored": 2,
+   "dispensation.issued": 5,
+   "duel.yielded": 2,
+   "duty.already": 39,
+   "duty.own_seat": 2,
+   "duty.taken": 277,
+   "exchange.refused": 33,
+   "faction.surveyed": 10,
+   "finding.made": 18,
+   "finding.none": 33,
+   "forge.failed": 4,
+   "forge.refused": 2,
+   "inquiry.refused": 15,
+   "news.told": 9,
+   "news.untold": 14,
+   "pardon.refused": 2,
+   "petition.filed": 19,
+   "plot.joined": 17,
+   "plot.laid": 14,
+   "plot.refused": 99,
+   "proposition.uttered": 45,
+   "pursuit.moved": 17,
+   "raze.failed": 1,
+   "raze.refused": 2,
+   "record.created": 55,
+   "record.forged": 8,
+   "scar.taken": 484,
+   "speech.unheard": 27,
+   "stores.changed": 134,
+   "survey.failed": 7,
+   "survey.refused": 5,
+   "tell.refused": 30,
+   "tend.failed": 2,
+   "tend.refused": 9,
+   "tenure.closed": 4,
+   "term.matured": 72,
+   "terms.distorted": 1,
+   "train.failed": 3,
+   "train.refused": 19,
+   "transfer.made": 5,
+   "transfer.refused": 48,
+   "yield.taken": 74
+  },
+  "kinds_witnessed": {
+   "accept.declared": 2,
+   "argument.lost": 43,
+   "argument.refused": 264,
+   "argument.won": 26,
+   "body.changed": 2,
+   "body.tended": 1,
+   "capability.raised": 3,
+   "carry.refused": 1,
+   "case.opened": 1,
+   "case.refused": 1,
+   "challenge.issued": 5,
+   "commitment.ended": 3,
+   "commitment.made": 15,
+   "commitment.refused": 11,
+   "conceal.failed": 5,
+   "conclusion.reached": 24,
+   "condition.worn": 86,
+   "covenant.offered": 58,
+   "cover.assumed": 6,
+   "determine.refused": 3,
+   "dispensation.ignored": 2,
+   "dispensation.issued": 5,
+   "duel.yielded": 2,
+   "duty.already": 39,
+   "duty.own_seat": 2,
+   "duty.taken": 277,
+   "exchange.refused": 33,
+   "faction.surveyed": 10,
+   "finding.made": 18,
+   "finding.none": 33,
+   "forge.failed": 4,
+   "forge.refused": 2,
+   "inquiry.refused": 15,
+   "news.told": 9,
+   "news.untold": 14,
+   "pardon.refused": 2,
+   "petition.filed": 19,
+   "plot.joined": 17,
+   "plot.laid": 14,
+   "plot.refused": 99,
+   "proposition.uttered": 45,
+   "pursuit.moved": 17,
+   "raze.failed": 1,
+   "raze.refused": 2,
+   "record.created": 55,
+   "record.forged": 8,
+   "speech.unheard": 27,
+   "stores.changed": 128,
+   "survey.failed": 7,
+   "survey.refused": 5,
+   "tell.refused": 30,
+   "tend.failed": 2,
+   "tend.refused": 9,
+   "tenure.closed": 4,
+   "term.matured": 72,
+   "terms.distorted": 1,
+   "train.failed": 3,
+   "train.refused": 19,
+   "transfer.made": 5,
+   "transfer.refused": 48,
+   "yield.taken": 74
+  },
+  "log_len": 23444,
+  "predicate_sources": {
+   "absent": {
+    "firsthand": 303
+   },
+   "accept.declared": {
+    "firsthand": 6
+   },
+   "argument.lost": {
+    "firsthand": 329
+   },
+   "argument.refused": {
+    "firsthand": 967
+   },
+   "argument.won": {
+    "firsthand": 345
+   },
+   "blows_landed": {
+    "firsthand": 4
+   },
+   "body": {
+    "firsthand": 3
+   },
+   "body.changed": {
+    "firsthand": 6,
+    "told_by": 8
+   },
+   "body.tended": {
+    "firsthand": 3
+   },
+   "bond:kin": {
+    "firsthand": 2
+   },
+   "bond:rivalry": {
+    "firsthand": 3
+   },
+   "bond:service": {
+    "firsthand": 1
+   },
+   "capability.raised": {
+    "firsthand": 15
+   },
+   "carry.refused": {
+    "firsthand": 1
+   },
+   "case.opened": {
+    "firsthand": 4,
+    "inferred": 20
+   },
+   "case.refused": {
+    "firsthand": 2,
+    "inferred": 5
+   },
+   "challenge.issued": {
+    "firsthand": 34
+   },
+   "commitment.ended": {
+    "firsthand": 35,
+    "told_by": 539
+   },
+   "commitment.made": {
+    "firsthand": 34
+   },
+   "commitment.refused": {
+    "firsthand": 11
+   },
+   "conceal.failed": {
+    "firsthand": 20
+   },
+   "conclusion.reached": {
+    "firsthand": 66
+   },
+   "condition": {
+    "firsthand": 1
+   },
+   "condition.worn": {
+    "firsthand": 86
+   },
+   "content:challenge": {
+    "firsthand": 11
+   },
+   "content:cover": {
+    "firsthand": 6
+   },
+   "content:dispensation": {
+    "firsthand": 121,
+    "told_by": 511
+   },
+   "content:faction_sheet": {
+    "firsthand": 19
+   },
+   "content:petition": {
+    "firsthand": 23
+   },
+   "covenant.offered": {
+    "firsthand": 562,
+    "inferred": 374
+   },
+   "cover.assumed": {
+    "firsthand": 78
+   },
+   "determine.refused": {
+    "firsthand": 18,
+    "inferred": 1
+   },
+   "dispensation.ignored": {
+    "firsthand": 36,
+    "told_by": 292
+   },
+   "dispensation.issued": {
+    "firsthand": 90,
+    "told_by": 730
+   },
+   "duel.yielded": {
+    "firsthand": 6
+   },
+   "duty.already": {
+    "firsthand": 54
+   },
+   "duty.own_seat": {
+    "firsthand": 4
+   },
+   "duty.taken": {
+    "firsthand": 703
+   },
+   "exchange.refused": {
+    "firsthand": 61
+   },
+   "exists:DocketItem": {
+    "firsthand": 23
+   },
+   "exists:Person": {
+    "firsthand": 552,
+    "told_by": 19
+   },
+   "exists:Proposition": {
+    "firsthand": 202,
+    "told_by": 3
+   },
+   "exists:Record": {
+    "firsthand": 12
+   },
+   "exists:Rung": {
+    "firsthand": 31
+   },
+   "exists:Site": {
+    "firsthand": 5
+   },
+   "exists:challenge": {
+    "firsthand": 2
+   },
+   "exists:dispensation": {
+    "firsthand": 1
+   },
+   "exists:petition": {
+    "firsthand": 1
+   },
+   "faction.surveyed": {
+    "firsthand": 52
+   },
+   "fight_rounds": {
+    "firsthand": 2
+   },
+   "finding.made": {
+    "firsthand": 51
+   },
+   "first_blood": {
+    "firsthand": 2
+   },
+   "forge.failed": {
+    "firsthand": 8
+   },
+   "forge.refused": {
+    "firsthand": 4
+   },
+   "held_by:cohort_set_s_004": {
+    "firsthand": 1
+   },
+   "held_by:cohort_set_s_005": {
+    "firsthand": 1
+   },
+   "held_by:cohort_set_s_006": {
+    "firsthand": 1
+   },
+   "held_by:cohort_set_s_025": {
+    "firsthand": 1
+   },
+   "held_by:cohort_set_s_031": {
+    "firsthand": 1
+   },
+   "held_by:p_npc_007": {
+    "firsthand": 1
+   },
+   "held_by:p_npc_011": {
+    "firsthand": 1
+   },
+   "held_by:p_npc_012": {
+    "firsthand": 1
+   },
+   "held_by:p_npc_084": {
+    "firsthand": 1
+   },
+   "hold": {
+    "firsthand": 12
+   },
+   "holds": {
+    "firsthand": 1
+   },
+   "lead_changes": {
+    "firsthand": 2
+   },
+   "news.told": {
+    "firsthand": 52
+   },
+   "news.untold": {
+    "firsthand": 61
+   },
+   "pardon.refused": {
+    "firsthand": 3,
+    "inferred": 9
+   },
+   "petition.filed": {
+    "firsthand": 122
+   },
+   "plot.joined": {
+    "firsthand": 86
+   },
+   "plot.laid": {
+    "firsthand": 183
+   },
+   "plot.refused": {
+    "firsthand": 397
+   },
+   "present_at:cohort_guard_off_duchess_hafenmark": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_004": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_005": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_012": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_013": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_018": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_020": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_025": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_029": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_031": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_037": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_010": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_011": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_012": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_030": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_032": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_033": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_081": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_084": {
+    "firsthand": 2
+   },
+   "present_at:p_npc_089": {
+    "firsthand": 1
+   },
+   "proposition.uttered": {
+    "firsthand": 150
+   },
+   "pursuit.moved": {
+    "firsthand": 273,
+    "told_by": 2761
+   },
+   "purview:off_duke_valorsmark": {
+    "firsthand": 1
+   },
+   "purview:off_king": {
+    "firsthand": 1
+   },
+   "raze.failed": {
+    "firsthand": 9
+   },
+   "raze.refused": {
+    "firsthand": 12
+   },
+   "record.created": {
+    "firsthand": 422
+   },
+   "record.forged": {
+    "firsthand": 72
+   },
+   "seen": {
+    "firsthand": 4904,
+    "inferred": 216,
+    "told_by": 2343
+   },
+   "self:community": {
+    "firsthand": 83
+   },
+   "self:doctrine": {
+    "firsthand": 83
+   },
+   "self:family": {
+    "firsthand": 83
+   },
+   "self:happiness": {
+    "firsthand": 83
+   },
+   "self:honour": {
+    "firsthand": 83
+   },
+   "self:individuality": {
+    "firsthand": 83
+   },
+   "self:justice": {
+    "firsthand": 83
+   },
+   "self:liberty": {
+    "firsthand": 83
+   },
+   "self:love": {
+    "firsthand": 83
+   },
+   "self:prac.thread_sensitivity": {
+    "firsthand": 9
+   },
+   "self:reputation": {
+    "firsthand": 83
+   },
+   "self:scholastics": {
+    "firsthand": 83
+   },
+   "self:stability": {
+    "firsthand": 82
+   },
+   "self:stewardship": {
+    "firsthand": 83
+   },
+   "self:virtue": {
+    "firsthand": 83
+   },
+   "self:wealth": {
+    "firsthand": 83
+   },
+   "sitting:conceded": {
+    "firsthand": 3
+   },
+   "sitting:hypocrite": {
+    "firsthand": 5
+   },
+   "sitting:rattled": {
+    "firsthand": 1
+   },
+   "sitting:shown": {
+    "firsthand": 52
+   },
+   "speech.unheard": {
+    "firsthand": 45
+   },
+   "stores.changed": {
+    "firsthand": 124,
+    "told_by": 4
+   },
+   "stores:arms_spear": {
+    "firsthand": 1
+   },
+   "stores:grain": {
+    "firsthand": 70
+   },
+   "stores:harness_light": {
+    "firsthand": 1
+   },
+   "stores:salt": {
+    "firsthand": 26
+   },
+   "survey.failed": {
+    "firsthand": 19
+   },
+   "survey.refused": {
+    "firsthand": 5
+   },
+   "tell.refused": {
+    "firsthand": 95
+   },
+   "tend.failed": {
+    "firsthand": 4
+   },
+   "tend.refused": {
+    "firsthand": 20
+   },
+   "tenure.closed": {
+    "firsthand": 37,
+    "told_by": 701
+   },
+   "tenure.opened": {
+    "told_by": 4728
+   },
+   "term.matured": {
+    "firsthand": 297
+   },
+   "terms.distorted": {
+    "firsthand": 9
+   },
+   "train.failed": {
+    "firsthand": 9
+   },
+   "train.refused": {
+    "firsthand": 90
+   },
+   "transfer.made": {
+    "firsthand": 59,
+    "inferred": 9,
+    "told_by": 6
+   },
+   "transfer.refused": {
+    "firsthand": 69,
+    "inferred": 1
+   },
+   "yield.taken": {
+    "firsthand": 74
+   }
+  },
+  "predicate_stems": {
+   "absent": 303,
+   "accept.declared": 6,
+   "argument.lost": 329,
+   "argument.refused": 967,
+   "argument.won": 345,
+   "blows_landed": 4,
+   "body": 3,
+   "body.changed": 14,
+   "body.tended": 3,
+   "bond": 6,
+   "capability.raised": 15,
+   "carry.refused": 1,
+   "case.opened": 24,
+   "case.refused": 7,
+   "challenge.issued": 34,
+   "commitment.ended": 574,
+   "commitment.made": 34,
+   "commitment.refused": 11,
+   "conceal.failed": 20,
+   "conclusion.reached": 66,
+   "condition": 1,
+   "condition.worn": 86,
+   "content": 691,
+   "covenant.offered": 936,
+   "cover.assumed": 78,
+   "determine.refused": 19,
+   "dispensation.ignored": 328,
+   "dispensation.issued": 820,
+   "duel.yielded": 6,
+   "duty.already": 54,
+   "duty.own_seat": 4,
+   "duty.taken": 703,
+   "exchange.refused": 61,
+   "exists": 851,
+   "faction.surveyed": 52,
+   "fight_rounds": 2,
+   "finding.made": 51,
+   "first_blood": 2,
+   "forge.failed": 8,
+   "forge.refused": 4,
+   "held_by": 9,
+   "hold": 12,
+   "holds": 1,
+   "lead_changes": 2,
+   "news.told": 52,
+   "news.untold": 61,
+   "pardon.refused": 12,
+   "petition.filed": 122,
+   "plot.joined": 86,
+   "plot.laid": 183,
+   "plot.refused": 397,
+   "present_at": 21,
+   "proposition.uttered": 150,
+   "pursuit.moved": 3034,
+   "purview": 2,
+   "raze.failed": 9,
+   "raze.refused": 12,
+   "record.created": 422,
+   "record.forged": 72,
+   "seen": 7463,
+   "self": 1253,
+   "sitting": 61,
+   "speech.unheard": 45,
+   "stores": 98,
+   "stores.changed": 128,
+   "survey.failed": 19,
+   "survey.refused": 5,
+   "tell.refused": 95,
+   "tend.failed": 4,
+   "tend.refused": 20,
+   "tenure.closed": 738,
+   "tenure.opened": 4728,
+   "term.matured": 297,
+   "terms.distorted": 9,
+   "train.failed": 9,
+   "train.refused": 90,
+   "transfer.made": 74,
+   "transfer.refused": 70,
+   "yield.taken": 74
+  },
+  "predicates": {
+   "absent": 303,
+   "accept.declared": 6,
+   "argument.lost": 329,
+   "argument.refused": 967,
+   "argument.won": 345,
+   "blows_landed": 4,
+   "body": 3,
+   "body.changed": 14,
+   "body.tended": 3,
+   "bond:kin": 2,
+   "bond:rivalry": 3,
+   "bond:service": 1,
+   "capability.raised": 15,
+   "carry.refused": 1,
+   "case.opened": 24,
+   "case.refused": 7,
+   "challenge.issued": 34,
+   "commitment.ended": 574,
+   "commitment.made": 34,
+   "commitment.refused": 11,
+   "conceal.failed": 20,
+   "conclusion.reached": 66,
+   "condition": 1,
+   "condition.worn": 86,
+   "content:challenge": 11,
+   "content:cover": 6,
+   "content:dispensation": 632,
+   "content:faction_sheet": 19,
+   "content:petition": 23,
+   "covenant.offered": 936,
+   "cover.assumed": 78,
+   "determine.refused": 19,
+   "dispensation.ignored": 328,
+   "dispensation.issued": 820,
+   "duel.yielded": 6,
+   "duty.already": 54,
+   "duty.own_seat": 4,
+   "duty.taken": 703,
+   "exchange.refused": 61,
+   "exists:DocketItem": 23,
+   "exists:Person": 571,
+   "exists:Proposition": 205,
+   "exists:Record": 12,
+   "exists:Rung": 31,
+   "exists:Site": 5,
+   "exists:challenge": 2,
+   "exists:dispensation": 1,
+   "exists:petition": 1,
+   "faction.surveyed": 52,
+   "fight_rounds": 2,
+   "finding.made": 51,
+   "first_blood": 2,
+   "forge.failed": 8,
+   "forge.refused": 4,
+   "held_by:cohort_set_s_004": 1,
+   "held_by:cohort_set_s_005": 1,
+   "held_by:cohort_set_s_006": 1,
+   "held_by:cohort_set_s_025": 1,
+   "held_by:cohort_set_s_031": 1,
+   "held_by:p_npc_007": 1,
+   "held_by:p_npc_011": 1,
+   "held_by:p_npc_012": 1,
+   "held_by:p_npc_084": 1,
+   "hold": 12,
+   "holds": 1,
+   "lead_changes": 2,
+   "news.told": 52,
+   "news.untold": 61,
+   "pardon.refused": 12,
+   "petition.filed": 122,
+   "plot.joined": 86,
+   "plot.laid": 183,
+   "plot.refused": 397,
+   "present_at:cohort_guard_off_duchess_hafenmark": 1,
+   "present_at:cohort_set_s_004": 1,
+   "present_at:cohort_set_s_005": 1,
+   "present_at:cohort_set_s_012": 1,
+   "present_at:cohort_set_s_013": 1,
+   "present_at:cohort_set_s_018": 1,
+   "present_at:cohort_set_s_020": 1,
+   "present_at:cohort_set_s_025": 1,
+   "present_at:cohort_set_s_029": 1,
+   "present_at:cohort_set_s_031": 1,
+   "present_at:cohort_set_s_037": 1,
+   "present_at:p_npc_010": 1,
+   "present_at:p_npc_011": 1,
+   "present_at:p_npc_012": 1,
+   "present_at:p_npc_030": 1,
+   "present_at:p_npc_032": 1,
+   "present_at:p_npc_033": 1,
+   "present_at:p_npc_081": 1,
+   "present_at:p_npc_084": 2,
+   "present_at:p_npc_089": 1,
+   "proposition.uttered": 150,
+   "pursuit.moved": 3034,
+   "purview:off_duke_valorsmark": 1,
+   "purview:off_king": 1,
+   "raze.failed": 9,
+   "raze.refused": 12,
+   "record.created": 422,
+   "record.forged": 72,
+   "seen": 7463,
+   "self:community": 83,
+   "self:doctrine": 83,
+   "self:family": 83,
+   "self:happiness": 83,
+   "self:honour": 83,
+   "self:individuality": 83,
+   "self:justice": 83,
+   "self:liberty": 83,
+   "self:love": 83,
+   "self:prac.thread_sensitivity": 9,
+   "self:reputation": 83,
+   "self:scholastics": 83,
+   "self:stability": 82,
+   "self:stewardship": 83,
+   "self:virtue": 83,
+   "self:wealth": 83,
+   "sitting:conceded": 3,
+   "sitting:hypocrite": 5,
+   "sitting:rattled": 1,
+   "sitting:shown": 52,
+   "speech.unheard": 45,
+   "stores.changed": 128,
+   "stores:arms_spear": 1,
+   "stores:grain": 70,
+   "stores:harness_light": 1,
+   "stores:salt": 26,
+   "survey.failed": 19,
+   "survey.refused": 5,
+   "tell.refused": 95,
+   "tend.failed": 4,
+   "tend.refused": 20,
+   "tenure.closed": 738,
+   "tenure.opened": 4728,
+   "term.matured": 297,
+   "terms.distorted": 9,
+   "train.failed": 9,
+   "train.refused": 90,
+   "transfer.made": 74,
+   "transfer.refused": 70,
+   "yield.taken": 74
+  },
+  "seasons": 2,
+  "seed": 0,
+  "verb_kinds": {
+   "accept": {
+    "accept.declared": 2,
+    "body.changed": 2,
+    "capability.raised": 2,
+    "duel.yielded": 2
+   },
+   "argue": {
+    "argument.lost": 43,
+    "argument.refused": 264,
+    "argument.won": 26,
+    "pursuit.moved": 17
+   },
+   "carry": {
+    "carry.refused": 1
+   },
+   "challenge": {
+    "challenge.issued": 5
+   },
+   "commit": {
+    "commitment.made": 15,
+    "commitment.refused": 11
+   },
+   "conceal": {
+    "conceal.failed": 5,
+    "cover.assumed": 6
+   },
+   "conspire": {
+    "plot.joined": 17,
+    "plot.laid": 14,
+    "plot.refused": 99
+   },
+   "construe": {
+    "terms.distorted": 1
+   },
+   "covenant": {
+    "covenant.offered": 58
+   },
+   "create_record": {
+    "record.created": 55
+   },
+   "determine": {
+    "determine.refused": 3
+   },
+   "examine": {
+    "finding.made": 1,
+    "finding.none": 4
+   },
+   "exchange": {
+    "exchange.refused": 33
+   },
+   "forge": {
+    "forge.failed": 4,
+    "forge.refused": 2,
+    "record.forged": 8
+   },
+   "interview": {
+    "finding.made": 8,
+    "inquiry.refused": 5
+   },
+   "issue": {
+    "dispensation.ignored": 2,
+    "dispensation.issued": 5
+   },
+   "lie": {
+    "news.told": 5,
+    "news.untold": 9,
+    "tell.refused": 21
+   },
+   "oblige": {
+    "duty.already": 39,
+    "duty.own_seat": 2,
+    "duty.taken": 277
+   },
+   "open_case": {
+    "case.opened": 1,
+    "case.refused": 1
+   },
+   "pardon": {
+    "pardon.refused": 2
+   },
+   "petition": {
+    "petition.filed": 19
+   },
+   "raze": {
+    "raze.failed": 1,
+    "raze.refused": 2
+   },
+   "reconstruct": {
+    "conclusion.reached": 24,
+    "finding.none": 26,
+    "inquiry.refused": 1
+   },
+   "release": {
+    "commitment.ended": 3,
+    "tenure.closed": 4
+   },
+   "research": {
+    "finding.made": 9,
+    "finding.none": 3
+   },
+   "speak": {
+    "speech.unheard": 27
+   },
+   "surveil": {
+    "inquiry.refused": 9
+   },
+   "survey": {
+    "faction.surveyed": 10,
+    "survey.failed": 7,
+    "survey.refused": 5
+   },
+   "tell": {
+    "news.told": 4,
+    "news.untold": 5,
+    "tell.refused": 9
+   },
+   "tend": {
+    "body.tended": 1,
+    "tend.failed": 2,
+    "tend.refused": 9
+   },
+   "train": {
+    "capability.raised": 1,
+    "train.failed": 3,
+    "train.refused": 19
+   },
+   "transfer": {
+    "transfer.made": 5,
+    "transfer.refused": 48
+   },
+   "utter": {
+    "proposition.uttered": 45
+   }
+  },
+  "verbs_resolved": {
+   "accept": 2,
+   "argue": 69,
+   "carry": 1,
+   "challenge": 5,
+   "commit": 26,
+   "conceal": 11,
+   "conspire": 111,
+   "construe": 1,
+   "covenant": 58,
+   "create_record": 55,
+   "examine": 5,
+   "exchange": 33,
+   "forge": 13,
+   "interview": 13,
+   "issue": 7,
+   "lie": 14,
+   "oblige": 318,
+   "open_case": 2,
+   "pardon": 2,
+   "petition": 19,
+   "raze": 3,
+   "reconstruct": 50,
+   "release": 4,
+   "research": 12,
+   "survey": 21,
+   "tell": 9,
+   "tend": 6,
+   "train": 4,
+   "transfer": 53,
+   "utter": 45
+  },
+  "writes": {
+   "DocketItem.arrangement@RESOLVE": 1,
+   "DocketItem.case@RESOLVE": 1,
+   "DocketItem.matter@RESOLVE": 1,
+   "DocketItem.petition@RESOLVE": 1,
+   "Person.body@ENCOUNTER": 2,
+   "Person.body@RESOLVE": 1,
+   "Person.body_ceiling@ENCOUNTER": 2,
+   "Person.capability@ENCOUNTER": 2,
+   "Person.capability@RESOLVE": 1,
+   "Person.claim_ledger@WITNESS": 21216,
+   "Person.conviction@RESOLVE": 1,
+   "Person.pursuits@RESOLVE": 17,
+   "Person.scar@ENCOUNTER": 2,
+   "Person.scar@RESOLVE": 482,
+   "Proposition.exists@RESOLVE": 76,
+   "Record.exists@RESOLVE": 169,
+   "Record.forgery_quality@RESOLVE": 8,
+   "Record.matured@MATTER": 72,
+   "Record.stages@RESOLVE": 114,
+   "Rung.stores@MATTER": 134,
+   "Rung.stores@RESOLVE": 10,
+   "Rung.yield@MATTER": 74,
+   "Site.condition@MATTER": 86,
+   "Tenure.since@RESOLVE": 323,
+   "Tenure.term@RESOLVE": 282,
+   "Tenure.until@RESOLVE": 4
+  }
+ },
+ {
+  "content_hash": "e64518a15d8ea7b39746c573f1b43a26",
+  "elapsed_s": 76.5,
+  "kinds": {
+   "argument.lost": 30,
+   "argument.refused": 213,
+   "argument.won": 19,
+   "capability.raised": 4,
+   "carry.refused": 1,
+   "case.opened": 1,
+   "case.refused": 1,
+   "challenge.issued": 3,
+   "claim.deposited": 18393,
+   "commitment.made": 12,
+   "commitment.refused": 11,
+   "conceal.failed": 10,
+   "conclusion.reached": 41,
+   "condition.worn": 86,
+   "covenant.offered": 98,
+   "cover.assumed": 3,
+   "determine.refused": 2,
+   "dispensation.ignored": 3,
+   "duty.already": 20,
+   "duty.taken": 291,
+   "exchange.refused": 37,
+   "faction.surveyed": 9,
+   "finding.made": 17,
+   "finding.none": 41,
+   "forge.failed": 7,
+   "forge.refused": 5,
+   "found.refused": 1,
+   "inquiry.refused": 10,
+   "issue.refused": 14,
+   "migrate.refused": 2,
+   "news.told": 4,
+   "news.untold": 11,
+   "petition.filed": 29,
+   "plot.joined": 14,
+   "plot.laid": 10,
+   "plot.refused": 92,
+   "proposition.uttered": 48,
+   "pursuit.moved": 12,
+   "raze.failed": 2,
+   "raze.refused": 1,
+   "record.created": 67,
+   "record.forged": 9,
+   "scar.taken": 508,
+   "seize.unauthorized": 1,
+   "speech.unheard": 14,
+   "stores.changed": 134,
+   "survey.failed": 6,
+   "survey.refused": 3,
+   "tell.refused": 50,
+   "tend.failed": 1,
+   "tend.refused": 16,
+   "tenure.closed": 3,
+   "term.matured": 109,
+   "train.refused": 32,
+   "transfer.made": 8,
+   "transfer.refused": 35,
+   "travel.blocked": 1,
+   "travel.moved": 1,
+   "yield.taken": 74
+  },
+  "kinds_witnessed": {
+   "argument.lost": 30,
+   "argument.refused": 213,
+   "argument.won": 19,
+   "capability.raised": 4,
+   "carry.refused": 1,
+   "case.opened": 1,
+   "case.refused": 1,
+   "challenge.issued": 3,
+   "commitment.made": 12,
+   "commitment.refused": 11,
+   "conceal.failed": 10,
+   "conclusion.reached": 41,
+   "condition.worn": 86,
+   "covenant.offered": 98,
+   "cover.assumed": 3,
+   "determine.refused": 2,
+   "dispensation.ignored": 3,
+   "duty.already": 20,
+   "duty.taken": 291,
+   "exchange.refused": 37,
+   "faction.surveyed": 9,
+   "finding.made": 17,
+   "finding.none": 41,
+   "forge.failed": 7,
+   "forge.refused": 5,
+   "found.refused": 1,
+   "inquiry.refused": 10,
+   "issue.refused": 14,
+   "migrate.refused": 2,
+   "news.told": 4,
+   "news.untold": 11,
+   "petition.filed": 29,
+   "plot.joined": 14,
+   "plot.laid": 10,
+   "plot.refused": 92,
+   "proposition.uttered": 48,
+   "pursuit.moved": 12,
+   "raze.failed": 2,
+   "raze.refused": 1,
+   "record.created": 67,
+   "record.forged": 9,
+   "seize.unauthorized": 1,
+   "speech.unheard": 14,
+   "stores.changed": 128,
+   "survey.failed": 6,
+   "survey.refused": 3,
+   "tell.refused": 50,
+   "tend.failed": 1,
+   "tend.refused": 16,
+   "tenure.closed": 3,
+   "term.matured": 109,
+   "train.refused": 32,
+   "transfer.made": 8,
+   "transfer.refused": 35,
+   "travel.blocked": 1,
+   "travel.moved": 1,
+   "yield.taken": 74
+  },
+  "log_len": 20680,
+  "predicate_sources": {
+   "absent": {
+    "firsthand": 289
+   },
+   "argument.lost": {
+    "firsthand": 218
+   },
+   "argument.refused": {
+    "firsthand": 768
+   },
+   "argument.won": {
+    "firsthand": 244
+   },
+   "bond:kin": {
+    "firsthand": 2
+   },
+   "bond:rivalry": {
+    "firsthand": 3
+   },
+   "bond:service": {
+    "firsthand": 1
+   },
+   "capability.raised": {
+    "firsthand": 15
+   },
+   "carry.refused": {
+    "firsthand": 3
+   },
+   "case.opened": {
+    "firsthand": 4,
+    "inferred": 12
+   },
+   "case.refused": {
+    "firsthand": 2,
+    "inferred": 2
+   },
+   "challenge.issued": {
+    "firsthand": 20
+   },
+   "commitment.made": {
+    "firsthand": 24
+   },
+   "commitment.refused": {
+    "firsthand": 11
+   },
+   "conceal.failed": {
+    "firsthand": 49
+   },
+   "conclusion.reached": {
+    "firsthand": 110
+   },
+   "condition": {
+    "firsthand": 2
+   },
+   "condition.worn": {
+    "firsthand": 86
+   },
+   "contain.path:b_s_001_court": {
+    "firsthand": 1
+   },
+   "contain.path:b_s_002_cottage": {
+    "firsthand": 1
+   },
+   "contain.path:terr_T1": {
+    "firsthand": 2
+   },
+   "content:challenge": {
+    "firsthand": 7
+   },
+   "content:cover": {
+    "firsthand": 3
+   },
+   "content:dispensation": {
+    "firsthand": 111,
+    "told_by": 233
+   },
+   "content:faction_sheet": {
+    "firsthand": 18
+   },
+   "content:petition": {
+    "firsthand": 32
+   },
+   "covenant.offered": {
+    "firsthand": 1200,
+    "inferred": 186
+   },
+   "cover.assumed": {
+    "firsthand": 20
+   },
+   "determine.refused": {
+    "firsthand": 16
+   },
+   "dispensation.ignored": {
+    "firsthand": 26,
+    "told_by": 466
+   },
+   "duty.already": {
+    "firsthand": 23
+   },
+   "duty.taken": {
+    "firsthand": 771
+   },
+   "exchange.refused": {
+    "firsthand": 67
+   },
+   "exists:DocketItem": {
+    "firsthand": 14
+   },
+   "exists:Person": {
+    "firsthand": 593,
+    "told_by": 18
+   },
+   "exists:Proposition": {
+    "firsthand": 174
+   },
+   "exists:Record": {
+    "firsthand": 15
+   },
+   "exists:Rung": {
+    "firsthand": 41,
+    "told_by": 2
+   },
+   "exists:Site": {
+    "firsthand": 3
+   },
+   "exists:petition": {
+    "firsthand": 1
+   },
+   "exists:works": {
+    "firsthand": 1
+   },
+   "faction.surveyed": {
+    "firsthand": 40
+   },
+   "finding.made": {
+    "firsthand": 35
+   },
+   "forge.failed": {
+    "firsthand": 19
+   },
+   "forge.refused": {
+    "firsthand": 13
+   },
+   "found.refused": {
+    "firsthand": 3
+   },
+   "held_by:cohort_set_s_031": {
+    "firsthand": 1
+   },
+   "held_by:p_npc_007": {
+    "firsthand": 1
+   },
+   "held_by:p_npc_011": {
+    "firsthand": 1
+   },
+   "held_by:p_npc_084": {
+    "firsthand": 1
+   },
+   "hold": {
+    "firsthand": 12
+   },
+   "holds": {
+    "firsthand": 1
+   },
+   "issue.refused": {
+    "firsthand": 32,
+    "inferred": 72
+   },
+   "migrate.refused": {
+    "firsthand": 2
+   },
+   "news.told": {
+    "firsthand": 24
+   },
+   "news.untold": {
+    "firsthand": 67
+   },
+   "petition.filed": {
+    "firsthand": 180
+   },
+   "plot.joined": {
+    "firsthand": 130
+   },
+   "plot.laid": {
+    "firsthand": 156
+   },
+   "plot.refused": {
+    "firsthand": 469
+   },
+   "present_at:cohort_set_s_005": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_012": {
+    "firsthand": 2
+   },
+   "present_at:cohort_set_s_020": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_022": {
+    "firsthand": 1
+   },
+   "present_at:cohort_set_s_031": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_001": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_007": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_010": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_011": {
+    "firsthand": 3
+   },
+   "present_at:p_npc_012": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_032": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_036": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_070": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_081": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_084": {
+    "firsthand": 3
+   },
+   "present_at:p_npc_085": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_086": {
+    "firsthand": 1
+   },
+   "present_at:p_npc_089": {
+    "firsthand": 2
+   },
+   "proposition.uttered": {
+    "firsthand": 170
+   },
+   "pursuit.moved": {
+    "firsthand": 182,
+    "told_by": 1786
+   },
+   "purview:off_duke_valorsmark": {
+    "firsthand": 1
+   },
+   "purview:off_king": {
+    "firsthand": 1
+   },
+   "purview:off_royal_marshal": {
+    "firsthand": 1
+   },
+   "raze.failed": {
+    "firsthand": 6
+   },
+   "raze.refused": {
+    "firsthand": 9,
+    "inferred": 1
+   },
+   "record.created": {
+    "firsthand": 472
+   },
+   "record.forged": {
+    "firsthand": 76,
+    "inferred": 2
+   },
+   "room:cohort_set_s_002": {
+    "firsthand": 1
+   },
+   "room:cohort_set_s_018": {
+    "firsthand": 1
+   },
+   "seen": {
+    "firsthand": 5258,
+    "inferred": 183,
+    "told_by": 1377
+   },
+   "seize.unauthorized": {
+    "firsthand": 9,
+    "inferred": 2
+   },
+   "self:community": {
+    "firsthand": 83
+   },
+   "self:doctrine": {
+    "firsthand": 83
+   },
+   "self:family": {
+    "firsthand": 83
+   },
+   "self:happiness": {
+    "firsthand": 83
+   },
+   "self:honour": {
+    "firsthand": 83
+   },
+   "self:individuality": {
+    "firsthand": 83
+   },
+   "self:justice": {
+    "firsthand": 83
+   },
+   "self:liberty": {
+    "firsthand": 83
+   },
+   "self:love": {
+    "firsthand": 83
+   },
+   "self:prac.thread_sensitivity": {
+    "firsthand": 9
+   },
+   "self:reputation": {
+    "firsthand": 83
+   },
+   "self:scholastics": {
+    "firsthand": 83
+   },
+   "self:stability": {
+    "firsthand": 82
+   },
+   "self:stewardship": {
+    "firsthand": 83
+   },
+   "self:virtue": {
+    "firsthand": 83
+   },
+   "self:wealth": {
+    "firsthand": 83
+   },
+   "sitting:conceded": {
+    "firsthand": 3
+   },
+   "sitting:hypocrite": {
+    "firsthand": 3
+   },
+   "sitting:rattled": {
+    "firsthand": 1
+   },
+   "sitting:shown": {
+    "firsthand": 51
+   },
+   "speech.unheard": {
+    "firsthand": 34
+   },
+   "stores.changed": {
+    "firsthand": 124,
+    "told_by": 4
+   },
+   "stores:arms_dagger": {
+    "firsthand": 1
+   },
+   "stores:arms_spear": {
+    "firsthand": 2
+   },
+   "stores:grain": {
+    "firsthand": 67
+   },
+   "stores:harness_light": {
+    "firsthand": 2
+   },
+   "stores:salt": {
+    "firsthand": 32
+   },
+   "survey.failed": {
+    "firsthand": 8
+   },
+   "survey.refused": {
+    "firsthand": 5
+   },
+   "tell.refused": {
+    "firsthand": 94
+   },
+   "tend.failed": {
+    "firsthand": 3
+   },
+   "tend.refused": {
+    "firsthand": 52
+   },
+   "tenure.closed": {
+    "firsthand": 6,
+    "told_by": 486
+   },
+   "tenure.opened": {
+    "told_by": 4724
+   },
+   "term.matured": {
+    "firsthand": 547
+   },
+   "train.refused": {
+    "firsthand": 164
+   },
+   "transfer.made": {
+    "firsthand": 69,
+    "inferred": 18,
+    "told_by": 12
+   },
+   "transfer.refused": {
+    "firsthand": 61
+   },
+   "travel.blocked": {
+    "firsthand": 1
+   },
+   "travel.moved": {
+    "firsthand": 3
+   },
+   "yield.taken": {
+    "firsthand": 74
+   }
+  },
+  "predicate_stems": {
+   "absent": 289,
+   "argument.lost": 218,
+   "argument.refused": 768,
+   "argument.won": 244,
+   "bond": 6,
+   "capability.raised": 15,
+   "carry.refused": 3,
+   "case.opened": 16,
+   "case.refused": 4,
+   "challenge.issued": 20,
+   "commitment.made": 24,
+   "commitment.refused": 11,
+   "conceal.failed": 49,
+   "conclusion.reached": 110,
+   "condition": 2,
+   "condition.worn": 86,
+   "contain.path": 4,
+   "content": 404,
+   "covenant.offered": 1386,
+   "cover.assumed": 20,
+   "determine.refused": 16,
+   "dispensation.ignored": 492,
+   "duty.already": 23,
+   "duty.taken": 771,
+   "exchange.refused": 67,
+   "exists": 862,
+   "faction.surveyed": 40,
+   "finding.made": 35,
+   "forge.failed": 19,
+   "forge.refused": 13,
+   "found.refused": 3,
+   "held_by": 4,
+   "hold": 12,
+   "holds": 1,
+   "issue.refused": 104,
+   "migrate.refused": 2,
+   "news.told": 24,
+   "news.untold": 67,
+   "petition.filed": 180,
+   "plot.joined": 130,
+   "plot.laid": 156,
+   "plot.refused": 469,
+   "present_at": 24,
+   "proposition.uttered": 170,
+   "pursuit.moved": 1968,
+   "purview": 3,
+   "raze.failed": 6,
+   "raze.refused": 10,
+   "record.created": 472,
+   "record.forged": 78,
+   "room": 2,
+   "seen": 6818,
+   "seize.unauthorized": 11,
+   "self": 1253,
+   "sitting": 58,
+   "speech.unheard": 34,
+   "stores": 104,
+   "stores.changed": 128,
+   "survey.failed": 8,
+   "survey.refused": 5,
+   "tell.refused": 94,
+   "tend.failed": 3,
+   "tend.refused": 52,
+   "tenure.closed": 492,
+   "tenure.opened": 4724,
+   "term.matured": 547,
+   "train.refused": 164,
+   "transfer.made": 99,
+   "transfer.refused": 61,
+   "travel.blocked": 1,
+   "travel.moved": 3,
+   "yield.taken": 74
+  },
+  "predicates": {
+   "absent": 289,
+   "argument.lost": 218,
+   "argument.refused": 768,
+   "argument.won": 244,
+   "bond:kin": 2,
+   "bond:rivalry": 3,
+   "bond:service": 1,
+   "capability.raised": 15,
+   "carry.refused": 3,
+   "case.opened": 16,
+   "case.refused": 4,
+   "challenge.issued": 20,
+   "commitment.made": 24,
+   "commitment.refused": 11,
+   "conceal.failed": 49,
+   "conclusion.reached": 110,
+   "condition": 2,
+   "condition.worn": 86,
+   "contain.path:b_s_001_court": 1,
+   "contain.path:b_s_002_cottage": 1,
+   "contain.path:terr_T1": 2,
+   "content:challenge": 7,
+   "content:cover": 3,
+   "content:dispensation": 344,
+   "content:faction_sheet": 18,
+   "content:petition": 32,
+   "covenant.offered": 1386,
+   "cover.assumed": 20,
+   "determine.refused": 16,
+   "dispensation.ignored": 492,
+   "duty.already": 23,
+   "duty.taken": 771,
+   "exchange.refused": 67,
+   "exists:DocketItem": 14,
+   "exists:Person": 611,
+   "exists:Proposition": 174,
+   "exists:Record": 15,
+   "exists:Rung": 43,
+   "exists:Site": 3,
+   "exists:petition": 1,
+   "exists:works": 1,
+   "faction.surveyed": 40,
+   "finding.made": 35,
+   "forge.failed": 19,
+   "forge.refused": 13,
+   "found.refused": 3,
+   "held_by:cohort_set_s_031": 1,
+   "held_by:p_npc_007": 1,
+   "held_by:p_npc_011": 1,
+   "held_by:p_npc_084": 1,
+   "hold": 12,
+   "holds": 1,
+   "issue.refused": 104,
+   "migrate.refused": 2,
+   "news.told": 24,
+   "news.untold": 67,
+   "petition.filed": 180,
+   "plot.joined": 130,
+   "plot.laid": 156,
+   "plot.refused": 469,
+   "present_at:cohort_set_s_005": 1,
+   "present_at:cohort_set_s_012": 2,
+   "present_at:cohort_set_s_020": 1,
+   "present_at:cohort_set_s_022": 1,
+   "present_at:cohort_set_s_031": 1,
+   "present_at:p_npc_001": 1,
+   "present_at:p_npc_007": 1,
+   "present_at:p_npc_010": 1,
+   "present_at:p_npc_011": 3,
+   "present_at:p_npc_012": 1,
+   "present_at:p_npc_032": 1,
+   "present_at:p_npc_036": 1,
+   "present_at:p_npc_070": 1,
+   "present_at:p_npc_081": 1,
+   "present_at:p_npc_084": 3,
+   "present_at:p_npc_085": 1,
+   "present_at:p_npc_086": 1,
+   "present_at:p_npc_089": 2,
+   "proposition.uttered": 170,
+   "pursuit.moved": 1968,
+   "purview:off_duke_valorsmark": 1,
+   "purview:off_king": 1,
+   "purview:off_royal_marshal": 1,
+   "raze.failed": 6,
+   "raze.refused": 10,
+   "record.created": 472,
+   "record.forged": 78,
+   "room:cohort_set_s_002": 1,
+   "room:cohort_set_s_018": 1,
+   "seen": 6818,
+   "seize.unauthorized": 11,
+   "self:community": 83,
+   "self:doctrine": 83,
+   "self:family": 83,
+   "self:happiness": 83,
+   "self:honour": 83,
+   "self:individuality": 83,
+   "self:justice": 83,
+   "self:liberty": 83,
+   "self:love": 83,
+   "self:prac.thread_sensitivity": 9,
+   "self:reputation": 83,
+   "self:scholastics": 83,
+   "self:stability": 82,
+   "self:stewardship": 83,
+   "self:virtue": 83,
+   "self:wealth": 83,
+   "sitting:conceded": 3,
+   "sitting:hypocrite": 3,
+   "sitting:rattled": 1,
+   "sitting:shown": 51,
+   "speech.unheard": 34,
+   "stores.changed": 128,
+   "stores:arms_dagger": 1,
+   "stores:arms_spear": 2,
+   "stores:grain": 67,
+   "stores:harness_light": 2,
+   "stores:salt": 32,
+   "survey.failed": 8,
+   "survey.refused": 5,
+   "tell.refused": 94,
+   "tend.failed": 3,
+   "tend.refused": 52,
+   "tenure.closed": 492,
+   "tenure.opened": 4724,
+   "term.matured": 547,
+   "train.refused": 164,
+   "transfer.made": 99,
+   "transfer.refused": 61,
+   "travel.blocked": 1,
+   "travel.moved": 3,
+   "yield.taken": 74
+  },
+  "seasons": 2,
+  "seed": 1,
+  "verb_kinds": {
+   "argue": {
+    "argument.lost": 30,
+    "argument.refused": 213,
+    "argument.won": 19,
+    "pursuit.moved": 12
+   },
+   "carry": {
+    "carry.refused": 1
+   },
+   "challenge": {
+    "challenge.issued": 3
+   },
+   "commit": {
+    "commitment.made": 12,
+    "commitment.refused": 11
+   },
+   "conceal": {
+    "conceal.failed": 10,
+    "cover.assumed": 3
+   },
+   "conspire": {
+    "plot.joined": 14,
+    "plot.laid": 10,
+    "plot.refused": 92
+   },
+   "covenant": {
+    "covenant.offered": 98
+   },
+   "create_record": {
+    "record.created": 67
+   },
+   "determine": {
+    "determine.refused": 2
+   },
+   "examine": {
+    "finding.made": 2,
+    "finding.none": 1
+   },
+   "exchange": {
+    "exchange.refused": 37
+   },
+   "forge": {
+    "forge.failed": 7,
+    "forge.refused": 5,
+    "record.forged": 9
+   },
+   "found": {
+    "found.refused": 1
+   },
+   "interview": {
+    "finding.made": 6,
+    "inquiry.refused": 2
+   },
+   "issue": {
+    "dispensation.ignored": 3,
+    "issue.refused": 14
+   },
+   "lie": {
+    "news.told": 4,
+    "news.untold": 10,
+    "tell.refused": 21
+   },
+   "migrate": {
+    "migrate.refused": 2
+   },
+   "move": {
+    "travel.blocked": 1,
+    "travel.moved": 1
+   },
+   "oblige": {
+    "duty.already": 20,
+    "duty.taken": 291
+   },
+   "open_case": {
+    "case.opened": 1,
+    "case.refused": 1
+   },
+   "petition": {
+    "petition.filed": 29
+   },
+   "raze": {
+    "raze.failed": 2,
+    "raze.refused": 1
+   },
+   "reconstruct": {
+    "conclusion.reached": 41,
+    "finding.none": 33
+   },
+   "release": {
+    "tenure.closed": 3
+   },
+   "research": {
+    "finding.made": 8,
+    "finding.none": 7
+   },
+   "seize": {
+    "seize.unauthorized": 1
+   },
+   "speak": {
+    "speech.unheard": 14
+   },
+   "surveil": {
+    "finding.made": 1,
+    "inquiry.refused": 8
+   },
+   "survey": {
+    "faction.surveyed": 9,
+    "survey.failed": 6,
+    "survey.refused": 3
+   },
+   "tell": {
+    "news.untold": 1,
+    "tell.refused": 29
+   },
+   "tend": {
+    "tend.failed": 1,
+    "tend.refused": 16
+   },
+   "train": {
+    "capability.raised": 4,
+    "train.refused": 32
+   },
+   "transfer": {
+    "transfer.made": 8,
+    "transfer.refused": 35
+   },
+   "utter": {
+    "proposition.uttered": 48
+   }
+  },
+  "verbs_resolved": {
+   "argue": 49,
+   "challenge": 3,
+   "commit": 23,
+   "conceal": 13,
+   "conspire": 99,
+   "covenant": 98,
+   "create_record": 67,
+   "examine": 3,
+   "exchange": 37,
+   "forge": 20,
+   "interview": 8,
+   "issue": 3,
+   "lie": 14,
+   "move": 2,
+   "oblige": 311,
+   "open_case": 2,
+   "petition": 29,
+   "raze": 3,
+   "reconstruct": 74,
+   "release": 3,
+   "research": 15,
+   "seize": 1,
+   "surveil": 1,
+   "survey": 18,
+   "tell": 1,
+   "tend": 1,
+   "train": 6,
+   "transfer": 43,
+   "utter": 48
+  },
+  "writes": {
+   "DocketItem.arrangement@RESOLVE": 1,
+   "DocketItem.case@RESOLVE": 1,
+   "DocketItem.matter@RESOLVE": 1,
+   "DocketItem.petition@RESOLVE": 1,
+   "Person.capability@RESOLVE": 4,
+   "Person.claim_ledger@WITNESS": 18393,
+   "Person.pursuits@RESOLVE": 12,
+   "Person.scar@RESOLVE": 508,
+   "Person.travel_leg@RESOLVE": 1,
+   "Proposition.exists@RESOLVE": 72,
+   "Record.exists@RESOLVE": 222,
+   "Record.forgery_quality@RESOLVE": 9,
+   "Record.matured@MATTER": 109,
+   "Record.stages@RESOLVE": 166,
+   "Rung.stores@MATTER": 134,
+   "Rung.stores@RESOLVE": 16,
+   "Rung.yield@MATTER": 74,
+   "Site.condition@MATTER": 86,
+   "Tenure.since@RESOLVE": 328,
+   "Tenure.term@RESOLVE": 299,
+   "Tenure.until@RESOLVE": 4
+  }
+ }
+]
