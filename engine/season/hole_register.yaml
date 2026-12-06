@@ -9034,6 +9034,19 @@ rows:
     cite:      "Read at the B12b batch close (Phase 1): `plant` writes `_SCENARIO_ROWS[g.id]` and `goal(id)` falls back to it; `goal_named_seats`, `expected` and `engaged_poles` iterate `goals()`, which holds `goals.yaml`'s rows only. No falsifier is written: the gap moves no shipped reading."
     source:    "workplan v12 B12b.45, B12b.46; B98.28"
 
+  - id:        H-637
+    tier:      1
+    hole:      "B25.02 IS FALSIFIED BY ITS OWN STOPPING RULE AND IS NOT BUILT. At the shipped `telling_hearers: known` arm, `interview` with `requires_typed` a `relation: with` conjunct `present` on `subject` (S2A edit 5) forms on absent known persons (formation drops nobody at `known`) and the fold then refuses them on `clause:present`: realm `aperture 1 s` executions of `interview` read 5, 3, 6 at seeds 0, 1, 2 on the base and 1, 0, 0 with the edit (attempted 8/3/6 to 7/6/19; refused 3/0/0 to 6/6/19). The item's gate (executions not lower than the base) cannot hold unless `seen_since_move` ships for this row. Also: `opening_set` stamps the `Person` class on `questions_for`'s first question only, so a `Person`-classed row is offered on that one person."
+    kind:      "RULING"
+    owner:     "the plan: ship `telling_hearers: seen_since_move` first (B98.89, conditional on `test_rumour.py`'s two-hop gate reading above 0, which B11.85 read as 0, 0, 0), or re-shape B25.02 so the `present` rule binds only under that arm, or accept the fall; a plan item decides it, not the builder"
+    grade:     "measured"
+    default:   "`interview` as shipped (no `Person` class, no `present` conjunct)"
+    site:      "`engine/season/verb_table.yaml` `interview`; `engine/season/decision/options.py::opening_set` (`with_subject`, `row.with_operands()`, the `known` arm keeps every subject); `engine/season/queries/person_q.py::present_persons`"
+    sweep:     ["telling_hearers known (SHIPPED): the fall above", "telling_hearers seen_since_move: executions with the row edit, not read"]
+    unblocks:  "B25.02 and, through the batch's serial edges, B25.03, B25.09 to B25.11, B25.14 to B25.21 (B25.03 gates on it; B25.14 reads its formation)"
+    cite:      "Attempt `1e15abf`, reverted `7aa1b96` (`Falsified: B25.02`); realm hash seed 0, 1 season, base 07563b7938c77f16938c9bb4f0bc6723 (reading @f22bdda, code-identical to cfa3252). The row edit and its two tests are recoverable from `1e15abf`; the tests were red on the base and green with the edit except the executions assert."
+    source:    "workplan v12 B25.02 (`valoria_master_workplan_v12_part30_cont.md`, S2A edit 5)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
