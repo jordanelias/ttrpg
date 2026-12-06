@@ -172,3 +172,40 @@ def test_per_cell_break_subsumes_the_body_level_one():
         f"per-cell breaks should already be doing this work (off {off:.1f} vs on {on:.1f}); if these "
         f"have separated again, the cell break-point has stopped firing before the body-level one")
     assert off < 45.0, f"cells alone must break the loser well short of the grind (got {off:.1f})"
+
+
+def test_contagion_reaches_the_cell_beside_it_after_a_deformation():
+    """[ED-MB-0102, B19.74] A broken cell shakes the cells BESIDE it, read on live positions, not the cells whose LABELS are adjacent.
+
+    Control: on the undeformed formation the shaken set is the label 8-neighbourhood (the move is conditional). Then a deformation: a
+    label-adjacent cell is set 3 pitches away and a label-distant cell 1 pitch from the broken one. The far label-neighbour is not
+    shaken; the label-distant near one is."""
+    su = build_army([{'shape': 'Line', 'tier': 3}], 'A', 'A', anchor_col=20).units[0]
+    su.seed_cell_morale()
+    start = dict(su.cell_morale)
+    b = (2, 2)
+
+    def shaken_after(setup=None):
+        su.cell_morale = dict(start)
+        su.cell_morale[b] = 0.0
+        if setup:
+            setup()
+        n = su.propagate_cell_breaks()
+        return {c for c, m in su.cell_morale.items() if c != b and m < start[c]}, n
+
+    label_nbrs = {(b[0] + dr, b[1] + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)}
+    assert label_nbrs <= set(start)
+    base_shaken, n = shaken_after()
+    checked = len(base_shaken)
+    assert checked >= 1 and base_shaken == label_nbrs and n == len(label_nbrs), "undeformed: shaken set must be the label 8-neighbourhood"
+
+    far_label_nb, near_label_distant = (2, 3), (4, 4)
+    br, bc = su._node_pos[b]
+
+    def deform():
+        su._node_pos[far_label_nb] = (br, bc + 3.0)             # label-adjacent, 3 pitches away
+        su._node_pos[near_label_distant] = (br + 0.6, bc + 0.8)  # label-distant, 1 pitch away
+
+    deformed, _ = shaken_after(deform)
+    assert near_label_distant in deformed, "a cell one pitch from the broken one stands beside it, whatever its label"
+    assert far_label_nb not in deformed, "a cell three pitches from the broken one does not, even with an adjacent label"

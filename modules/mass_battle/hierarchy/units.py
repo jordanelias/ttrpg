@@ -16,6 +16,7 @@ from modules.mass_battle.core.exchange import *
 from modules.mass_battle.troop_types.registry import *
 from modules.mass_battle.troop_types.table import volley_range, volleys_of   # [B19.21] a body's volley reach and stock are its arm's columns
 from modules.mass_battle.percell import *
+from modules.mass_battle.percell import ADJACENT_FILE   # "the next body" (1.5 pitches); not in percell's __all__, one owner there
 from modules.mass_battle.resolution import *
 
 # The maneuver, movement, contact and facing toggles this module reads (MB_ENVELOP_PATH, MB_SWEEP, FIELD_MOVEMENT,
@@ -2027,6 +2028,10 @@ inert today.
         shape — a gap in a deep column propagates differently from one in a thin line, without any
         shape-specific code.
 
+        The cells beside a broken one are the cells within one pitch and a half of it, on live positions (ED-MB-0102): after a
+        formation deforms or wheels the men beside the gap are not the cells whose labels are adjacent. On an undeformed lattice
+        that is exactly the label 8-neighbourhood (sqrt 2 < 1.5 < 2).
+
         Returns the number of cells newly shaken, so a caller can tell whether anything happened.
         """
         if not self.cell_morale:
@@ -2034,19 +2039,17 @@ inert today.
         broken = [cid for cid in self.cell_morale if self.cell_broken(cid)]
         if not broken:
             return 0
+        pos = self.cell_positions()
         shaken = 0
-        for (br, bc) in broken:
-            for dr in (-1, 0, 1):
-                for dc in (-1, 0, 1):
-                    if dr == 0 and dc == 0:
-                        continue
-                    nb = (br + dr, bc + dc)
-                    if nb in self.cell_morale and not self.cell_broken(nb):
-                        # scaled by the same per-phase cap the other morale paths use, and by the pull
-                        # rate, so contagion and cohesion are the same order of magnitude: a body can
-                        # hold a gap closed if it is disciplined enough, or lose the line if it is not.
-                        self.cell_morale[nb] -= MORALE_PHASE_CAP * CELL_MORALE_PULL
-                        shaken += 1
+        for b in broken:
+            bp = pos[b]
+            for nb in self.cell_morale:
+                if nb != b and nb in pos and not self.cell_broken(nb) and fmath.hypot(pos[nb][0] - bp[0], pos[nb][1] - bp[1]) < ADJACENT_FILE:
+                    # scaled by the same per-phase cap the other morale paths use, and by the pull
+                    # rate, so contagion and cohesion are the same order of magnitude: a body can
+                    # hold a gap closed if it is disciplined enough, or lose the line if it is not.
+                    self.cell_morale[nb] -= MORALE_PHASE_CAP * CELL_MORALE_PULL
+                    shaken += 1
         return shaken
 
     def get_cell_facing(self, orig_r, orig_c):
