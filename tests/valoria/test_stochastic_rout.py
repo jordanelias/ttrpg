@@ -209,3 +209,9 @@ def test_contagion_reaches_the_cell_beside_it_after_a_deformation():
     deformed, _ = shaken_after(deform)
     assert near_label_distant in deformed, "a cell one pitch from the broken one stands beside it, whatever its label"
     assert far_label_nb not in deformed, "a cell three pitches from the broken one does not, even with an adjacent label"
+
+    # a broken id the live shape no longer holds (`rekey_cells` leaves `cell_morale` alone after a drift) has no place to spread from: no crash
+    su.cell_morale = dict(start)
+    su.cell_morale[(0, 7)] = -1.0
+    assert (0, 7) not in su.cell_positions() and su.cell_broken((0, 7))
+    su.propagate_cell_breaks()

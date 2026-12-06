@@ -2027,10 +2027,9 @@ inert today.
 
         The same du Picq mechanism `ROUT_CASCADE_FRAC` applies between units, one level down: men
         break because the men beside them broke, and a gap in the line spreads outward from where it
-        opened rather than appearing uniformly across the body. Neighbours are lattice-adjacent cells
-        (the 8-neighbourhood of the pattern coordinates), so the spread follows the formation's actual
-        shape — a gap in a deep column propagates differently from one in a thin line, without any
-        shape-specific code.
+        opened rather than appearing uniformly across the body, so the spread follows the formation's
+        actual shape — a gap in a deep column propagates differently from one in a thin line, without
+        any shape-specific code.
 
         The cells beside a broken one are the cells within one pitch and a half of it, on live positions (ED-MB-0102): after a
         formation deforms or wheels the men beside the gap are not the cells whose labels are adjacent. On an undeformed lattice
@@ -2046,6 +2045,8 @@ inert today.
         pos = self.cell_positions()
         shaken = 0
         for b in broken:
+            if b not in pos:
+                continue   # an id the live shape no longer holds (`rekey_cells` leaves `cell_morale` alone): no place to spread from
             bp = pos[b]
             for nb in self.cell_morale:
                 if nb != b and nb in pos and not self.cell_broken(nb) and fmath.hypot(pos[nb][0] - bp[0], pos[nb][1] - bp[1]) < ADJACENT_FILE:

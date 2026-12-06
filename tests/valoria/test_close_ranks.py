@@ -100,9 +100,12 @@ def test_the_front_refilled_is_the_live_front(close_ranks_on):
     for pid in [p for p in su.cell_troops if p[0] == last]:      # the live front takes the casualties
         su.cell_troops[pid] -= 250 / 3
     su.close_ranks()
+    checked = 0
     for pid, t in su.cell_troops.items():
         if pid[0] == last:
+            checked += 1
             assert t == pytest.approx(100.0), "the cells now in front must be refilled to spawn density"
+    assert checked == 3
     assert sum(t for pid, t in su.cell_troops.items() if pid[0] == 0) < 3 * 100.0, \
         "the label-front rank, now the live rear, must have given up the loss"
 
