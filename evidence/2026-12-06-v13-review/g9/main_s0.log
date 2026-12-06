@@ -1,0 +1,3 @@
+seats {'king': 'p_npc_020', 'settlement': 'cohort_set_s_001', 'guard': 'cohort_guard_off_king', 'unseated': 'p_npc_088'}
+built 4.8
+season 0 t 166.4 acts 653 events 816 hash 07563b7938c77f16938c9bb4f0bc6723 endings []

@@ -184,13 +184,14 @@ def per_verb_and_reciprocity(r, label):
         reg = snaps[s]['reg']
         for a in acts:
             _, actor, verb, subj, to = a
+            if subj in persons and subj != actor:
+                R = sum(reg.get((actor, subj), (0, 0, 0, 0)))
+                pv[verb]['neg' if R < -0.05 else 'pos' if R > 0.05 else 'zero'] += 1
             x = subj if subj in persons and subj != actor else (to if to in persons and to != actor else None)
             if x is None: continue
-            R = sum(reg.get((actor, x), (0, 0, 0, 0)))
-            pv[verb]['neg' if R < -0.05 else 'pos' if R > 0.05 else 'zero'] += 1
             aimed[s].add((actor, x))
             first.setdefault((actor, x), s)
-    print(f"== per verb, acts aimed at a person by actor's prior regard ({label})")
+    print(f"== per verb, acts whose SUBJECT (what stance_term reads) is a person, by actor's prior regard of the subject ({label})")
     for v, c in sorted(pv.items(), key=lambda kv: -sum(kv[1].values())):
         sg = VERB_TABLE[v].regard_sign if v in VERB_TABLE else 0
         print(f"  {v:14s} sign {sg:+d} {dict(c)}")
@@ -209,8 +210,23 @@ def per_verb_and_reciprocity(r, label):
     print(f"  reciprocity: of {n} first X->Y aims (Y acts later), Y aims back at X later in {hit} ({hit/max(1,n):.3f}); "
           f"chance baseline (Y's later targets / persons) {base_hit/max(1,base_n):.3f}")
 
+
+def neg_sources(r):
+    snaps = r['snap']; persons = set(snaps[0]['persons'])
+    c = Counter(); targets = Counter()
+    for s, acts in enumerate(r['acts']):
+        reg = snaps[s]['reg']
+        for (_, actor, verb, subj, to) in acts:
+            if subj in persons and subj != actor:
+                v = reg.get((actor, subj), (0, 0, 0, 0)); R = sum(v)
+                if R < -0.05:
+                    part = max(range(4), key=lambda i: abs(v[i]) if v[i] < 0 else 0)
+                    c[(verb, ('stored', 'judged', 'told', 'heritage')[part])] += 1; targets[subj] += 1
+    print("== acts on a disliked subject: which regard part carries the dislike (largest negative addend)")
+    print("  ", dict(c)); print("   distinct disliked subjects acted on:", len(targets), targets.most_common(5))
+
 if __name__ == '__main__':
     r = load(sys.argv[1])
-    per_season(r); trajectories(r); acts_vs_regard(r, r['arm']); per_verb_and_reciprocity(r, r['arm']); distinctness(r)
+    per_season(r); trajectories(r); acts_vs_regard(r, r['arm']); per_verb_and_reciprocity(r, r['arm']); distinctness(r); neg_sources(r)
     if len(sys.argv) > 2:
-        c = load(sys.argv[2]); print('\n######## CONTROL'); per_season(c); trajectories(c); acts_vs_regard(c, c['arm']); per_verb_and_reciprocity(c, c['arm']); distinctness(c)
+        c = load(sys.argv[2]); print('\n######## CONTROL'); per_season(c); trajectories(c); acts_vs_regard(c, c['arm']); per_verb_and_reciprocity(c, c['arm']); distinctness(c); neg_sources(c)

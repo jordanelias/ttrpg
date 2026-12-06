@@ -1,0 +1,2 @@
+mode=plain seed=0 max=8 PYTHONHASHSEED=12345 pid=6303
+build 17.5s persons=86 offices=34 log=0

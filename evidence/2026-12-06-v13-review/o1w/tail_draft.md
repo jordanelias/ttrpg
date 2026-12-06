@@ -40,3 +40,21 @@ personal combat (disputes, wounds, grudges -> forgive); world clock (bands, occa
 WHAT THE OTHER SUBSYSTEMS NEED FROM THE CHOOSER THAT NO SITE PROVIDES: governance needs a chosen confer/succeed/revoke/establish (succession and
 appointment never happen: 0 tenure.opened at seeds 0-2); settlements need migrate/requisition/restore/work answering a shortfall or a crossing; mass battle
 needs march/declare answering a live war; personal combat needs forgive to close a feud (negative by construction); the court needs convene (0 date.scheduled).
+
+## NERS OF THE CHOOSER'S I/O, ALL SIX DIRECTIONS (definitions CLAUDE.md §0.06; E scored last as a ratio)
+- TOP-DOWN (premise "people want things and act to get them" -> code): the premise dies at one site — no term reads what an act achieves (A1-A6); every
+  link below it (occasion producers C6, formation B6/B7, fold, effects) is built and waits.
+- BOTTOM-UP (code -> premise): the most exercised outputs serve no premise a player reads: 166 obliges/season to a drawn seat (A18), argue to the
+  alphabetically-first known persons, 76% refused (A10, B5), ~9,000 confer candidates/season scored and discarded (B2).
+- VERTICAL (person <-> faction <-> realm): the person scale chooses; the faction scale (march, declare, establish, confer) is formed and never chosen,
+  so no vertical hand-off exists to zoom to.
+- LATERAL (across subsystems at one scale): epistemics -> chooser HOLDS (claims raise 85% of questions); settlements -> chooser NARROWED (a shortfall is
+  attended, not valued: C2/E3); governance -> chooser BROKEN (vacancies offered, not valued); combat -> chooser BROKEN on the closing side (forgive, B4).
+- HORIZONTAL (across seasons): nothing the chooser does accumulates into a threshold: 0 turnover Events at seeds 0-2, season 1.
+- DIAGONAL (a personal act -> another subsystem at another scale): a death closes a seat (tenure.closed 1-4/season) -> `vacancies` stamps it for the
+  conferrer -> confer scores ~0 -> nothing. Broken at the chooser.
+- N: the score layer is necessary (cut it and nothing chooses); the six terms are not each necessary: aim/fit/risk ship 0 (false N-lines until X1);
+  the stance term is a true N-line (A5 L2: cut it and oblige floods). R: the no-player half fails at the response side (0 turnover), and completeness fails
+  at the extremes (forgive negative by construction; a refused argue never discounted; a tie won by subject count). S: two ladders in one sum (stance
+  4-10, pursuit <= 2.04 by bound) and two pricings (odds/refusal on pursuit only) — calculations inconsistent in methodology. E (ratio, last): ~4,300
+  lines of decision/ plus the stamp yield, in 85% of deliberations, a draw among ties; overhead is high against what N and R found.

@@ -1,0 +1,6 @@
+mode=inst seed=0 max=1 PYTHONHASHSEED=0 pid=792
+build 3.8s persons=86 offices=34 log=0
+ckpt 1: strife 0s cpu, chronicle 0s cpu
+ckpt 1: aperture post 0s cpu, spine 0s cpu, realm hash 07563b7938c77f16938c9bb4f0bc6723
+STOP after season 1: cpu 36s wall 206s (max reached)
+done cpu 36s wall 206s

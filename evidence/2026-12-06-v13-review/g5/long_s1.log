@@ -1,4 +1,1 @@
-built seed 1 in 2s persons=86
-{"season": 1, "secs": 26, "events": 8936, "alive": 86, "strife_kinds": {"transfer.made": 4, "duty.taken": 164, "petition.filed": 16, "argument.lost": 17, "covenant.offered": 48, "argument.won": 6, "news.told": 2, "commitment.made": 2, "tenure.closed": 1}}
-{"season": 2, "secs": 69, "events": 11744, "alive": 86, "strife_kinds": {"duty.taken": 127, "petition.filed": 13, "argument.lost": 13, "argument.won": 13, "covenant.offered": 50, "commitment.made": 10, "news.told": 2, "tenure.closed": 2, "travel.moved": 1, "transfer.made": 4}}
-{"season": 3, "secs": 213, "events": 15623, "alive": 86, "strife_kinds": {"duty.taken": 92, "dispensation.issued": 2, "argument.lost": 17, "argument.won": 14, "news.told": 6, "petition.filed": 66, "covenant.offered": 31, "tenure.closed": 1, "commitment.ended": 1, "transfer.made": 1, "commitment.made": 2}}
+built seed 1 in 13s persons=86

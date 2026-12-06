@@ -6,7 +6,7 @@ from engine.season.data import rosters as R
 from engine.season.boot.realm import build_realm
 w, resolved, rows = pickle.load(open(sys.argv[1],'rb'))
 seed = int(sys.argv[2]) if len(sys.argv)>2 else 0
-CH = R.faction_prop_id(R.church_faction())
+CH = R.church_faction()
 print('church faction', R.church_faction(), CH)
 print('seasons', [(r['season'], r['ci'], r['turmoil'], r['endings'], r['near']) for r in rows])
 fac = {pid: Q.faction_holding(w, pid) for pid in w.persons}

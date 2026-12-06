@@ -1,0 +1,14 @@
+chronicle seed=0 seasons=1 acts=653 depth=2 consequence_acts=264 PYTHONHASHSEED=0
+1. season 0 | Joren Bergvall argue | emitted argument.won, pursuit.moved (decided by: draw) | opens the chain
+2. season 0 | Dalla Virke create_record | emitted record.created (decided by: pursuit) | answers 1. Joren Bergvall argue
+7008e7f6d2c8140c | for: claim_landed 85f696180ad88e6e
+d0d9c68ff7240c17 | for: claim_landed 7a5885e57fde98d4
+chains seed=0 min_depth=2 consequence_acts=264 chain_ends=10
+kinds on the ends' consequence Events: challenge.issued=1, petition.filed=6, record.created=3
+chains seed=0 min_depth=3 consequence_acts=264 chain_ends=0
+kinds on the ends' consequence Events: (none)
+chains seed=0 min_depth=4 consequence_acts=264 chain_ends=0
+kinds on the ends' consequence Events: (none)
+storybar ALL acts: {"acts": 653, "classes": {"cross": 104, "own": 61, "world": 33, "none": 455}, "cross_share": 0.15926493108728942, "depth": {"1": 549, "2": 90, "3": 13, "4": 1}, "max_depth": 4}
+storybar CONSEQUENCE-executed acts (cls approximated cross/none): {"acts": 264, "classes": {"cross": 10, "own": 0, "world": 0, "none": 254}, "cross_share": 0.03787878787878788, "depth": {"1": 254, "2": 10}, "max_depth": 2}
+all-acts depth by season: {"0:1": 549, "0:2": 90, "0:3": 13, "0:4": 1}

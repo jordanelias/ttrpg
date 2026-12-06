@@ -52,8 +52,8 @@ for i in range(n):
     # snapshot of stores before the season, for the 'short' test (admission reads the world the predecessors left; approximate)
     stores0 = {r: dict(w.rungs[r].stores or {}) for r in w.rungs}
     d.season(ch, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    for a in d.resolved[k0:]:
-        if a.verb in ECON:
+    for a in list(w.acts._acts):
+        if a.verb in ECON and a.id not in snap:
             snap[a.id] = (i, stores0)
     print('season', i, 'done', round(time.time() - t0, 1), 's', flush=True)
 # classify
@@ -67,7 +67,9 @@ for eid, act in d.act_of.items():
 place = lambda pid: world_q.place_of(w, pid)
 rows = []
 cls = defaultdict(Counter)
-for a in d.resolved:
+ALL = list(w.acts._acts) if hasattr(w.acts, '_acts') else list(d.resolved)
+print('act store', len(ALL), 'd.resolved', len(d.resolved))
+for a in ALL:
     if a.verb not in ECON: continue
     pl = a.payload if isinstance(a.payload, dict) else {}
     ok, rk, obs, extra = adm.get(a.id, (None, (), [], ''))

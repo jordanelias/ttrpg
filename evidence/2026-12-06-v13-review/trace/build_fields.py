@@ -44,9 +44,12 @@ DICT_KINDS = {"Date": ["id", "due_at", "fired", "venue", "holder"],
               "ConveningCondition": ["attached"]}
 MUTATORS = {"append", "extend", "insert", "remove", "pop", "clear", "update", "setdefault", "add", "discard", "sort",
             "reverse", "popitem", "__setitem__", "__delitem__"}
+# positional construction order where it is not the declared field list
+POSITIONAL = {"Rung": ["id", "kind"],
+              "Receipt": ["subject", "mode", "driver", "field", "delta", "spec", "serial"]}
 STORE_OF = {"persons": "Person", "rungs": "Rung", "offices": "Office", "sites": "Site", "records": "Record",
             "propositions": "Proposition"}
-ELEM_OF = {"tenures": "Tenure", "ledger": "Claim", "log": "Event", "acts": None, "_unowned": "Tenure"}
+ELEM_OF = {"tenures": "Tenure", "ledger": "Claim", "log": "Event", "acts": None, "_unowned": "Tenure", "changes": "StateChange"}
 NAME_HINT = {"w": "World", "world": "World", "p": "Person", "person": "Person", "t": "Tenure", "tenure": "Tenure",
              "e": "Event", "ev": "Event", "event": "Event", "c": "Claim", "claim": "Claim", "a": "Act", "act": "Act",
              "rec": "Record", "record": "Record", "rung": "Rung", "site": "Site", "off": "Office", "office": "Office",
@@ -71,6 +74,8 @@ def tracked_fields():
             fs = [s.lstrip("_") if s.startswith("_") and not s.startswith("__") else s for s in cls.__slots__]
         else:
             fs = []
+        if name == "Receipt":
+            fs = ["serial"]          # the rest are StateChange's (inherited); constructions credit StateChange
         out[name] = fs
         props[name] = sorted(k for k, v in vars(cls).items() if isinstance(v, property))
     # World: self.X assignments in __init__
@@ -235,11 +240,11 @@ def gate_status(fi, node, effect_quals):
     names_handed = set()
     for anc in fi.chain(node):
         if isinstance(anc, ast.Lambda):
-            p = fi.parent.get(anc)
-            if isinstance(p, ast.keyword):
-                p = fi.parent.get(p)
-            if isinstance(p, ast.Call) and lib.call_name(p) in ("write", "Change", "effect_body_observed"):
-                return "GATED"
+            for up in fi.chain(anc):
+                if isinstance(up, ast.Call) and lib.call_name(up) in ("write", "Change", "effect_body_observed"):
+                    return "GATED"
+                if isinstance(up, ast.stmt):
+                    break
         if isinstance(anc, (ast.FunctionDef, ast.AsyncFunctionDef)):
             scope = fi.enclosing_def(anc) or fi.tree
             for n in ast.walk(scope):
@@ -255,11 +260,74 @@ def gate_status(fi, node, effect_quals):
     return "UNGATED"
 
 
+def is_copy_receiver(fi, node) -> bool:
+    """The written object was made by `copy.copy`/`copy.deepcopy`/`replace` in the same def (not world state)."""
+    recv = node.value if isinstance(node, ast.Attribute) else (node.args[0] if isinstance(node, ast.Call) and node.args else None)
+    while isinstance(recv, ast.Subscript):
+        recv = recv.value
+    if not isinstance(recv, ast.Name):
+        return False
+    d = fi.enclosing_def(node)
+    if d is None:
+        return False
+    for n in ast.walk(d):
+        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == recv.id for t in n.targets) \
+                and isinstance(n.value, ast.Call) and lib.call_name(n.value) in ("copy", "deepcopy", "replace"):
+            return True
+    return False
+
+
+_VIA = {}
+CALL_INDEX: dict = defaultdict(list)
+
+
+def gated_via_callers(fi, node, idx, depth=0) -> str:
+    """For an UNGATED write inside def D: if EVERY call site of D's name in scope is itself GATED (inside a closure handed
+    to `.write(`/`Change(`) or recursively so (depth <= 3), the write runs under the gate: GATED-VIA-CALLER."""
+    d = fi.enclosing_def(node)
+    if d is None or depth > 3:
+        return ""
+    name = d.name
+    key = (fi.rel, fi._qual.get(d), depth)
+    if key in _VIA:
+        return _VIA[key]
+    _VIA[key] = ""
+    if not CALL_INDEX:
+        for f2 in idx:
+            if f2.cls == "harness":
+                continue
+            for n in ast.walk(f2.tree):
+                if isinstance(n, ast.Call):
+                    cn = lib.call_name(n)
+                    if cn:
+                        CALL_INDEX[cn].append((f2, n))
+    calls = [(f2, n) for f2, n in CALL_INDEX.get(name, ()) if not (f2 is fi and fi.enclosing_def(n) is d)]
+    if not calls:
+        return ""
+    ok = True
+    for f2, n in calls:
+        g = gate_status(f2, n, None)
+        if g in ("GATED", "STORE", "CTOR"):
+            continue
+        if g == "UNGATED" and gated_via_callers(f2, n, idx, depth + 1):
+            continue
+        ok = False
+        break
+    _VIA[key] = f"GATED-VIA-CALLER({len(calls)})" if ok else ""
+    return _VIA[key]
+
+
+CLASSES_IN_SCOPE: set = set()
+CALLERS: dict = defaultdict(set)
+IDX: list = []
+
+
 def main():
     ros = json.load(open(T / "rosters.json"))
     run = json.load(open(T / "run_probe.json")) if (T / "run_probe.json").exists() else []
     tracked, props = tracked_fields()
     idx = lib.all_indexes()
+    IDX.extend(idx)
     owners = defaultdict(set)
     for c, fs in tracked.items():
         for f in fs:
@@ -268,8 +336,15 @@ def main():
         for f in ps:
             owners[f].add(c)
     class_attrs = all_class_attr_names(idx)
+    for fi in idx:
+        for n in ast.walk(fi.tree):
+            if isinstance(n, ast.ClassDef):
+                CLASSES_IN_SCOPE.add(n.name)
     tracked_names = set(tracked) | {"World"}
     cg, reach, _ = graph.build()
+    for src, dsts in cg.edges.items():
+        for d in dsts:
+            CALLERS[d].add(src)
     effect_quals = sorted({(src.split(":")[0], src.split(" ", 1)[1]) for src in ros["effects"].values() if " " in src})
     eff_verbs = defaultdict(list)
     for v, src in ros["effects"].items():
@@ -297,10 +372,11 @@ def main():
                     sites.append(make_site(fi, node, f, cls, method, mode, owners, effect_quals, eff_verbs, reach))
                 # constructions
                 if cn in tracked and cn != "World":
-                    fs = tracked[cn]
-                    given = [fs[i] for i in range(min(len(node.args), len(fs)))] + [k.arg for k in node.keywords if k.arg in fs]
+                    order = POSITIONAL.get(cn, tracked[cn])
+                    given = [order[i] for i in range(min(len(node.args), len(order)))] + [k.arg for k in node.keywords if k.arg in order or k.arg in tracked[cn]]
                     for f in given:
-                        sites.append(make_site(fi, node, f, cn, "TYPED", ("INIT", f"{cn}()"), owners, effect_quals, eff_verbs, reach))
+                        owner = "StateChange" if cn == "Receipt" and f != "serial" else cn
+                        sites.append(make_site(fi, node, f, owner, "TYPED", ("INIT", f"{cn}()"), owners, effect_quals, eff_verbs, reach))
                 if cn == "replace" and node.args:
                     for k in node.keywords:
                         if k.arg in owners:
@@ -358,6 +434,11 @@ def main():
         w_ = [s for s in ss if s["mode"] in ("WRITE",) and s["fcls"] == "game"]
         init = [s for s in ss if s["mode"] in ("INIT", "REPLACE") and s["fcls"] == "game"]
         rd_rt = [s for s in ss if s["mode"] == "READ" and s["fcls"] == "game" and s["tier"] == "runtime"]
+        if c == "PersonInterior":
+            # decision/ annotates its person parameter `Person` and is handed a PersonInterior (carriers.interior_of):
+            # a Person-typed read in decision/ (or loop/deliberate.py) is a read of the interior's copy.
+            rd_rt += [s for s in by.get(("Person", f), []) if s["mode"] == "READ" and s["fcls"] == "game"
+                      and s["site"].startswith(("engine/season/decision/", "engine/season/loop/deliberate.py"))]
         rd_other = [s for s in ss if s["mode"] == "READ" and s["fcls"] == "game" and s["tier"] != "runtime"]
         hw = [s for s in ss if s["fcls"] == "harness"]
         mrow = matrix.get(f"{c}.{f}") or (matrix.get(f"{c}.exists") if f == "exists" else None)
@@ -368,7 +449,7 @@ def main():
         amb_cands = sorted({x for s in am for x in s["cands"]}) if am else []
         tpat = re.compile(rf"\.{re.escape(f)}\b") if kind != "dict-key" else re.compile(rf"['\"]{re.escape(f)}['\"]")
         ntest = sum(1 for s in tests_src.values() if tpat.search(s))
-        ungated = [s for s in w_ if s["gate"] == "UNGATED"]
+        ungated = [s for s in w_ if s["gate"] == "UNGATED" and s["tier"] == "runtime"]
         rows.append(dict(
             cls=c, field=f, kind=kind, subsystem=field_subsystem(c, f),
             matrix_row=mkey, matrix_line=(matrix[mkey]["line"] if mkey else ""), matrix_steps=(",".join(matrix[mkey]["steps"]) if mkey else ""),
@@ -384,7 +465,7 @@ def main():
             ungated_runtime_writes=len(ungated),
             matrix_row_unwritten="Y" if mkey and matrix[mkey]["steps"] and not gate_sites and not verb_writers and not w_ else "",
             writer_without_row="Y" if c in ("Person", "Rung", "Site", "Record", "Office", "Tenure", "Proposition") and kind == "field"
-                                      and not mkey and any(s["tier"] == "runtime" for s in w_) else "",
+                                      and not mkey and any(s["tier"] == "runtime" and s["gate"].startswith(("GATED", "UNGATED")) for s in w_) else "",
         ))
     header = ["cls", "field", "kind", "subsystem", "matrix_row", "matrix_line", "matrix_steps", "matrix_emits", "gate_write_sites",
               "verb_writers", "n_writers", "writer_sites", "n_init", "init_sites", "n_readers", "reader_sites",
@@ -392,7 +473,7 @@ def main():
               "run_gate_writes", "written_never_read", "read_never_written", "only_default", "ungated_runtime_writes",
               "matrix_row_unwritten", "writer_without_row"]
     lib.write_tsv(T / "fields.tsv", header, rows)
-    lib.write_tsv(T / "field_sites.tsv", ["cls", "field", "site", "mode", "sub", "method", "cands", "gate", "tier", "fcls", "qual", "steps", "row", "snippet"],
+    lib.write_tsv(T / "field_sites.tsv", ["cls", "field", "site", "mode", "sub", "method", "cands", "gate", "tier", "fcls", "qual", "steps", "row", "callers", "snippet"],
                   sorted(sites, key=lambda s: (s["cls"] or "~", s["field"], s["site"], s["mode"])))
     xrows = matrix_xcheck(ros, rows, gate_rows, idx, run_writes, tracked)
     lib.dump(T / "fields.json", rows)
@@ -404,7 +485,8 @@ def main():
 
 
 def fmt(s):
-    return f"{s['site']} [{s['mode']}:{s['sub']}|{s['gate']}|{s['method']}] {s['qual']}" + (f" row={s['row']}" if s["row"] else "")
+    return (f"{s['site']} [{s['mode']}:{s['sub']}|{s['gate']}|{s['method']}] {s['qual']}" + (f" row={s['row']}" if s["row"] else "")
+            + (f" callers={s['callers']}" if s.get("callers") else ""))
 
 
 def classify_access(fi, node):
@@ -415,6 +497,15 @@ def classify_access(fi, node):
         return ("WRITE", "assign")
     if isinstance(node.ctx, ast.Del):
         return ("WRITE", "del")
+    # a conditional receiver: `(a.tenures if x else b).append(t)` writes `a.tenures`
+    cur, up = node, p
+    while isinstance(up, (ast.IfExp, ast.BoolOp)) and (getattr(up, "body", None) is cur or getattr(up, "orelse", None) is cur
+                                                        or cur in getattr(up, "values", ())):
+        cur, up = up, fi.parent.get(up)
+    if cur is not node and isinstance(up, ast.Attribute) and up.value is cur:
+        gp = fi.parent.get(up)
+        if isinstance(gp, ast.Call) and gp.func is up and up.attr in MUTATORS:
+            return ("WRITE", f"mutate:{up.attr}(conditional receiver)")
     if isinstance(p, ast.Attribute) and p.value is node:
         gp = fi.parent.get(p)
         if isinstance(gp, ast.Call) and gp.func is p and p.attr in MUTATORS:
@@ -441,7 +532,9 @@ def attribute_class(fi, node, recv, owners, class_attrs, tracked_names, typers, 
         if d is not None:
             q = fi._qual.get(d, "")
             top = q.split(".")[0]
-            clsname = top if top in tracked_names else None
+            # `self` is typed to the enclosing class whatever it is: a tracked class gives TYPED, any other
+            # class (SeasonDriver, _Believed, ...) gives TYPED-OTHER and the site is attributed to no carrier.
+            clsname = top if (top in tracked_names or top in CLASSES_IN_SCOPE) else None
         ty = Typer(fi, d, tracked_names, clsname)
         typers[key] = ty
     c = ty.recv_class(recv)
@@ -451,6 +544,8 @@ def attribute_class(fi, node, recv, owners, class_attrs, tracked_names, typers, 
         return c, "TYPED"
     if c and c not in cands:
         return None, f"TYPED-OTHER:{c}"
+    if isinstance(recv, ast.Attribute) and isinstance(recv.value, ast.Name) and recv.value.id == "self" and recv.attr == "w":
+        return ("World", "TYPED") if "World" in cands else (None, "TYPED-OTHER:World")
     if len(cands) == 1:
         only = next(iter(cands))
         others = class_attrs.get(f, set()) - tracked_names - {only}
@@ -463,6 +558,10 @@ def attribute_class(fi, node, recv, owners, class_attrs, tracked_names, typers, 
 def make_site(fi, node, f, cls, method, mode, owners, effect_quals, eff_verbs, reach):
     m, sub = mode
     gate = gate_status(fi, node, effect_quals) if m == "WRITE" else ""
+    if gate == "UNGATED" and is_copy_receiver(fi, node):
+        gate = "COPY"
+    if gate == "UNGATED":
+        gate = gated_via_callers(fi, node, IDX) or gate
     row = ""
     if m == "WRITE" and gate == "GATED":
         row = enclosing_write_row(fi, node)
@@ -479,7 +578,11 @@ def make_site(fi, node, f, cls, method, mode, owners, effect_quals, eff_verbs, r
     elif fi.rel.startswith("engine/season/boot/"):
         tier = "boot"
     steps = graph.steps_of(reach, f"{fi.rel}:{q}")
-    return dict(cls=cls, field=f, site=lib.site(fi, node), mode=m, sub=sub, method=method,
+    callers = ""
+    if gate == "UNGATED":
+        cs = sorted(CALLERS.get(f"{fi.rel}:{q}", ()))
+        callers = ";".join(c.replace("engine/season/", "") for c in cs[:6]) + (f";+{len(cs)-6}" if len(cs) > 6 else "")
+    return dict(cls=cls, field=f, site=lib.site(fi, node), mode=m, sub=sub, method=method, callers=callers,
                 cands=sorted(owners.get(f, ())) if not cls else [], gate=gate, tier=tier, fcls=fi.cls, qual=q,
                 steps="/".join(s for s in steps if s != "SEASON_END"), row=row, snippet=fi.snippet(fi.stmt_of(node) or node, 120))
 

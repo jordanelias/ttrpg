@@ -74,6 +74,25 @@ elif arm == "war": plant_war(VARF)
 elif arm == "foreign": plant_war(KATE)
 elif arm == "unwithheld": unwithhold()
 elif arm == "all": plant_grievance(); plant_war(VARF); plant_war(KATE); unwithhold()
+elif arm == "proxy195":
+    # PROXY, labelled: H-195's absent `holder` operand stood in by WORLD TRUTH (not the person's own held_by claim, which
+    # the real carrier would read): a Rung subject's stance term reads regard toward the rung's holding faction and its
+    # holder person, signed by the row. In-process monkeypatch of decision/choose.py::_stance_arm; nothing in the repo changes.
+    plant_grievance(); plant_war(VARF); unwithhold()
+    import engine.season.decision.choose as CH
+    from engine.season.queries.person_q import regard as _regard
+    from engine.season.data.verbs import VERB_TABLE as _VT
+    _orig = CH._stance_arm
+    def _arm195(p, c, fx, memo):
+        sub = c.subject or ""
+        if sub in w.rungs and w.rungs[sub].kind not in ("person",) and sub not in w.persons:
+            fac = Q.holder_faction_of(w, sub); hf = Q.hold_force(w, sub)
+            r = (_regard(p, fac, fx) if fac else 0.0) + (_regard(p, hf.subject, fx) if hf is not None and hf.subject in w.persons else 0.0)
+            row = _VT.get(c.verb)
+            return (row.regard_sign * r) if row is not None else r
+        return _orig(p, c, fx, memo)
+    CH._stance_arm = _arm195
+    notes.append("PROXY H-195: Rung-subject stance = regard(holder faction)+regard(holder person), world truth, x regard_sign")
 elif arm != "control": raise SystemExit("arm?")
 
 rec = defaultdict(lambda: {"formed": 0, "delibs": 0, "actors": set(), "ranks": [], "scores": [], "top": 0, "terms": [0.0]*6, "subj": Counter()})
@@ -100,7 +119,8 @@ def watch(p, q, ranked, terms, sampled):
 
 ch = chooser(w, verbs=resolvable_verbs(), watch=watch)
 n0, a0 = len(w.log), len(d.resolved)
-d.season(ch, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+for _ in range(int(sys.argv[3]) if len(sys.argv) > 3 else 1):
+    d.season(ch, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
 new = w.log[n0:]
 res = Counter(a.verb for a in d.resolved[a0:])
 kinds = Counter(e.kind for e in new)
