@@ -3,3 +3,4 @@ build 5.7s persons=86 offices=34 log=0
 ckpt 2: strife 0s cpu, chronicle 0s cpu
 ckpt 4: strife 0s cpu, chronicle 0s cpu
 ckpt 6: strife 1s cpu, chronicle 0s cpu
+ckpt 8: strife 1s cpu, chronicle 1s cpu

@@ -1,2 +1,4 @@
 mode=plain seed=0 max=8 PYTHONHASHSEED=12345 pid=25110
 build 6.8s persons=86 offices=34 log=0
+STOP after season 8 (cap)
+done cpu 933s wall 3767s

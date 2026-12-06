@@ -1,0 +1,16 @@
+chronicle seed=1 seasons=8 acts=6249 depth=3 consequence_acts=1697 PYTHONHASHSEED=0
+1. season 0 | Peder Almstedt transfer | emitted transfer.made (decided by: draw) | opens the chain
+2. season 1 | Almud Almqvist open_case | emitted case.opened (decided by: pursuit) | answers 1. Peder Almstedt transfer
+3. season 1 | the people of Yrnastead petition | emitted petition.filed (decided by: pursuit+stance) | answers 2. Almud Almqvist open_case
+2bebedf472d6e463 | for: claim_landed c_acq_p_npc_008_p_npc_020
+f54b78434c2a7ee4 | for: claim_landed 02d04804b307ca2f
+4420eb680ee542cf | for: claim_landed 80faa296f108c0e2
+chains seed=1 min_depth=2 consequence_acts=1697 chain_ends=105
+kinds on the ends' consequence Events: capability.raised=3, challenge.issued=3, cover.assumed=5, faction.surveyed=7, petition.filed=33, plot.joined=3, record.created=39, record.forged=7, transfer.made=5
+chains seed=1 min_depth=3 consequence_acts=1697 chain_ends=10
+kinds on the ends' consequence Events: capability.raised=3, petition.filed=4, plot.joined=1, record.created=2
+chains seed=1 min_depth=4 consequence_acts=1697 chain_ends=0
+kinds on the ends' consequence Events: (none)
+storybar ALL acts: {"acts": 6249, "classes": {"cross": 1315, "own": 855, "world": 454, "none": 3625}, "cross_share": 0.21043366938710192, "depth": {"1": 4934, "2": 571, "3": 277, "4": 100, "5": 76, "6": 57, "7": 51, "8": 41, "9": 29, "10": 20, "11": 25, "12": 9, "13": 18, "14": 9, "15": 10, "16": 9, "17": 8, "18": 2, "19": 3}, "max_depth": 19}
+storybar CONSEQUENCE-executed acts (cls approximated cross/none): {"acts": 1697, "classes": {"cross": 109, "own": 0, "world": 0, "none": 1588}, "cross_share": 0.06423099587507367, "depth": {"1": 1588, "2": 99, "3": 10}, "max_depth": 3}
+all-acts depth by season: {"0:1": 533, "0:2": 81, "0:3": 26, "0:4": 2, "0:5": 2, "1:1": 570, "1:2": 99, "1:3": 34, "1:4": 11, "1:5": 5, "1:6": 1, "2:1": 638, "2:2": 119, "2:3": 42, "2:4": 11, "2:5": 2, "2:6": 2, "2:7": 4, "2:8": 2, "3:1": 630, "3:2": 83, "3:3": 31, "3:4": 25, "3:5": 23, "3:6": 13, "3:7": 8, "3:8": 2, "3:9": 2, "3:10": 1, "3:11": 3, "4:1": 703, "4:2": 42, "4:3": 36, "4:4": 12, "4:5": 13, "4:6": 8, "4:7": 9, "4:8": 13, "4:9": 14, "4:10": 6, "4:11": 6, "4:12": 4, "5:1": 632, "5:2": 47, "5:3": 27, "5:4": 6, "5:5": 4, "5:6": 12, "5:7": 14, "5:8": 16, "5:9": 10, "5:10": 12, "5:11": 13, "5:12": 1, "5:13": 6, "5:14": 4, "5:15": 4, "5:16": 4, "6:1": 598, "6:2": 66, "6:3": 43, "6:4": 12, "6:5": 9, "6:6": 1, "6:7": 1, "6:8": 3, "6:9": 3, "6:10": 1, "6:11": 3, "6:12": 3, "6:13": 9, "6:14": 5, "6:15": 3, "6:16": 3, "6:17": 3, "7:1": 630, "7:2": 34, "7:3": 38, "7:4": 21, "7:5": 18, "7:6": 20, "7:7": 15, "7:8": 5, "7:12": 1, "7:13": 3, "7:15": 3, "7:16": 2, "7:17": 5, "7:18": 2, "7:19": 3}

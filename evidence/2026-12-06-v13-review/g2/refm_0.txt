@@ -1,0 +1,10 @@
+seed 0 seasons 3 tick 3: (kind, subject) refusal memories 295, still operative 160 (0.54)
+  (1, 'operative') 119
+  (1, 'renewed by a later refusal') 238
+  (1, 'superseded by other news') 72
+  (2, 'operative') 32
+  (2, 'renewed by a later refusal') 247
+  (2, 'superseded by other news') 48
+  (3, 'operative') 9
+  (3, 'renewed by a later refusal') 186
+  (3, 'superseded by other news') 75
