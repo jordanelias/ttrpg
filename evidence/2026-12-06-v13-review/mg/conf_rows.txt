@@ -1,0 +1,94 @@
+## CHOOSER-002 CONFLICT ['CHOOSER-002'] FULL | Is a new score term licensed? Plan text says no seventh term; the evaluation briefs say Jordan overrode C3-L10
+   - workplans v13 (WP13:613,:663; part3:70) + k3.md/k5.md/f4.md D-2 + t4.md E4 :: No score term is added; B44.05/B43.04(d) are edits to an existing slot reader (goal_lean/duty_term) :: WP13:613 and :663 reopened by the digest; K3 and K5 both keep the ruling in force
+   - io_brief.md RULES, x_brief.md GOAL; o2.md O2-A1, o4.md T1, o6.md O6-21, o8.md li :: C3-L10 and ED-FA-0056(B) are overridden by Jordan; a new decision (score) term is licensed where decisions run on nothing :: quoted in the briefs ('if the choices require a new score term, so be it'); not found in the repo outside the evidence copy
+## CHOOSER-003 CONFLICT ['CHOOSER-003'] PARTIAL | Does a new score term need a Layer-1 amendment? o2/o4/o7 say no; g4 says it would be a Layer-1 question
+   - o2.md O2-A1; o4.md T1; o7.md D1 :: A stakes/information/need term reading only Question/PersonInterior is conformant: no Layer-1 amendment; +1 line in score_parts.ATTRIBUTED_TERMS :: 04 §A.2 decision/ row, §C.3 (cited); ATTRIBUTED_TERMS check at score_parts.py:90-91
+   - g4.md (row at line 77) :: A seventh term WOULD be a Layer-1 question ('no seventh term', WP13:663, B44.05; C3-L10) :: cites the plan text, not a 04 row; the digest's grep of 04 for 'seventh' finds only 04:751 (verb-table columns)
+## CHOOSER-040 CONFLICT ['CHOOSER-040', 'PLAN-056'] FULL | Does B98.16 carry H-337's polarity inversion? p3a3 says yes; s5 and s6 say it is a different arm
+   - p3a3.md (i-other row) :: H-337 is carried under another handle: B98.16 stance_polarity :: cites part44:434-444 and choose.py:86-92,208-210
+   - s6.md line 56; s5.md (B98.16 P/N) :: B98.16 row 18 stance_polarity=beneficiary is a different arm (who benefits), not H-337's hostile-act sign; no carrier for the polarity :: regard_sign -1 on 2 rows only per s6 (verb_table.yaml:562, :1750); g2 now counts 13 rows -1
+   - p3a3.md:§3 :: H-337 -> B98.16 (stance_polarity) is a verified carrier :: p3a3 section 3 intersection of gap ids with Part 1
+   - s6.md:gap 9 / ks_c.md:gap 9 :: 0 plan hits for H-337; A grudge lowers 12 of 13 hostile rows; B37.13/B98.50 and B98.61 inherit the inversion :: ks_c.md: upheld; fix softened (loader already gives -1; check loaded sign first; values are CHAR lane/Jordan p40:291)
+   - s5.md :: B98.16 reach P/N: not H-337 polarity :: s5.md tally row
+## CHOOSER-059 CONFLICT ['CHOOSER-059', 'PLAN-034'] FULL | Occasion dials vacate seats with nothing to refill them: does B37.10 gate on the motive build? Sources disagree
+   - k1.md #3; p3a2.md X2 :: B37.10 must gate its reading on the motive build; dials vacate seats with nothing to refill them :: x_registers STRIFE line (DN has no route); RUN L mortal arm
+   - f3.md K1 table; ks_c.md gap 4 :: No edge needed: the census refilled column is in B37's gate and A-15 is a ruling; a B44w edge is unjustified (travel, not refill) :: ks_c: 'upheld that it is not applied; softened'; the citation (v13p4:268) is really :263
+   - p3b.md:§3 :: ABSENT: add GATE Batch B44w (or STOPS IF) on B37.10; costs 0.4 h :: edge list p3b_edges.json; B37 gates v12 part32:18-24
+   - s6.md:gap 4 :: add GATE B43 and B44w to B37 block :: p32:18-28 no gate; v13p4:268 (really :263)
+   - ks_c.md:gap 4 :: B44w edge unjustified (travel, not refill); B43 edge orders confer refill but cannot save heir seats without a succeed carrier; refill is observed at p32:34 :: ks_c.md §3 K1 #3, §4 gap 4
+   - f4.md:D-31 :: no gate; B37.10 step 4 quotes vacated/filled before/after; "A seat emptied by a natural death may stay empty" stated at V13 §3.2 :: v13.md:613 (reopened)
+## GOVERN-014 CONFLICT ['GOVERN-014'] RAN | CONFLICT: petition share of strand moves is 142 of 146 (x_registers @ f22bdda1f) vs 109 of 151 (o2 @ 744ff2a92)
+   - x_registers.md STRIFE 4 0 (f22bdda1f) :: 142 of 146 strand moves are petition.filed :: strife --strands, realm seed 0, 4 seasons
+   - o2.md O2-F1 (744ff2a92) :: 109 of 151 strand moves are petition.filed (r_valoria strand 142 moves, of which petition.filed 101) :: o2w/run4.py 0 4 strands block
+## GOVERN-018 CONFLICT ['GOVERN-018'] FULL | CONFLICT: how many seats the successions roster covers: one (off_king -> off_heir) per A1/o2/H-253, vs two seats x five 
+   - p1_A1.md P2 + o2.md O2-D2 + hole_register.yaml H-253 :: rosters successions holds ONE mapping off_king -> off_heir :: A1 notes' reading; o2 D2 'one line of succession in a realm of 32 seats'
+   - c_succ.md STEP 2b + rosters.yaml:3966-3968 :: two inheritance seats (off_king, off_duke_valorsmark), each listing five titles :: rosters.yaml values block reopened
+## GOVERN-043 CONFLICT ['GOVERN-043'] RAN | CONFLICT: how often a plot lands: <=6 of 242 attempts (p1_A1) vs plot.laid 15 and joined 31 of 242-282 (o2/aperture)
+   - p1_A1.md summary 7 :: ~2.5% of conspire attempts succeed (<=6/242), seed 0, 4 seasons :: unrun upper bound, consumers [NULL: scope]
+   - o2.md O2-B11 / x_aperture_4_0.txt:103 :: plot.laid 15 + plot.joined 31 = 46 clean of 282 attempts (about 16-19%) :: run4 events; aperture clean column
+## WAR-021 CONFLICT ['WAR-021'] RAN | Does commander quality change a field? o6: <=2/150, g7: monotone 17/6/4 (n=30), x3: 6 of 30 at an extreme only
+   - o6.md:O6-05,M2 :: commander skill moves the bands by <=2/150: DEAD at shipped settings; command_roll effect nil :: m2_cmd.py n=150, 99/150 outcomes byte-identical, W36 v W37
+   - g7.md:AC :: HOLDS monotone at module scale: attacker commander score 1/default/7 gives W/L 11/17, 17/6, 19/4 (n=30); a bad commander costs more than a good one gains :: mod.py command 30, hashes 0d168d6279 / c1c01f19ee / 467414b7ca
+   - x3.md:OBEDIENCE :: the realm's best and worst commanders give identical fields (40/40); a trained general moves 6 of 30 :: obey.py N=30/40 paired seeds, outhash e649cd equal for weakR and strongR
+## WAR-033 CONFLICT ['WAR-033'] RAN | Season reach of mass_battle: C2 says 20 of 479 defs, A3 278 (201 unreached), g7 23 / 250-263 / 366 by entry
+   - p2_C2.md:C2-16 :: modules/mass_battle 20 of 479 functions called; seam/wrappers/mass_battle.py 21 functions, 0 called :: sys.setprofile, headless.run(2 seasons, seed 0) + populated.run(1 season); no field fought (g7 reproduced: 23)
+   - p1_A3.md:MB-reach :: 278 reached by one march fold, 201 unreached; C2's 20/479 NOT reproduced :: sys.setprofile over a real march fold on build_realm(1)
+   - g7.md:COVERAGE TRACE :: 23 (no field) / 250-263 (one march fold) / 366 (hand-built army arms); both earlier figures right for their entry :: 8 arms, per code object, 479 defs
+## WAR-068 CONFLICT ['WAR-068'] PARTIAL | H-264 says march resolved 96 and capture 7 (3 seeds x 4 seasons); at HEAD the same realm resolves march 0 and capture 0
+   - engine/season/hole_register.yaml:5377 (H-264) :: march 96 and capture 7 resolved over 3 seeds x 4 seasons (2026-11-07 tree) :: premise-check run, PR 578; author re-confirmed anchor facts only
+   - g5.md:CA row; x_aperture_4_0.txt:96,128 :: at HEAD march resolves 0 and capture 0 (seeds 0-1 x 4 seasons); march formed 11 offered 11 attempted 0 :: long.py seeds 0,1 4 seasons; aperture 4 0 realm seed 0
+## SOCIAL-057 CONFLICT ['SOCIAL-057'] RAN | pardon cannot lift a computed sentence: the imposed oblige is outside its domain, recorded as ruled in code (D-5, A-37)
+   - c_justice.md:J10,BS-7 :: pardon FAILS at EXECUTES for every computed sentence; domain should gain the imposed oblige and a kind for the remitted sentence :: walk3 (b): pardon.refused by the sentencing Duke and the King; release.refused (A-37)
+   - engine/season/loop/effects_governance.py:436; engine/season/loop/predicates.py:5 :: pardon closes only a restraint, never an oblige (D-5); an imposed service ends by its term maturing (A-37, B21.07) :: docstring and comment, reopened
+## EPISTEMIC-024 CONFLICT ['EPISTEMIC-024'] RAN | How many known (holder, person) pairs exist at seed 1 after two seasons, and how many carry deed regard: 2,917 or 365?
+   - p1_A2.md:S4a :: 166 of 2,917 pairs carry judged regard, 155 told; stored stance rows 39 -> 40 :: p1_A2.md S4 RUN FIRES (seed 1, 2 seasons, 86 persons)
+   - o4.md:PI-1(f) :: 152 of 365 pairs carry judged regard, 37 told, 30 stored; 85 stance rows at build and 85 after (0 of 86 persons changed) :: o4w/p_info2.py 1, reproduced by v4.md O4 row 1
+## COMBAT-024 CONFLICT ['COMBAT-024'] RAN | CONFLICT: does a duel CREATE the reverse dispute? realm run says yes; tiny_world at justice 3 does not reproduce it
+   - o5.md:PC-23 / R3 :: the duel CREATES the reverse dispute (loser's grievance against winner True after, False before) :: realm seed 0, one season, witness1.py; p_npc_007 -> p_npc_010 and back
+   - c_feud.md:R3 :: reverse dispute not reproduced at {justice: 3}; temperament-dependent, not claimed :: tiny_world n=10, A->B False before and after; B->A persists
+## COMBAT-059 CONFLICT ['COMBAT-059'] RAN | CONFLICT: B25.01 makes knots.py's conviction import load-bearing vs delete both lateral writes and cut conviction.py
+   - s2.md B25.01; s6.md; ks_c.md; t2.md; k1.md :: cull dropped: B25.01 deletes the try/except so the conviction.py import becomes load-bearing (the K1-correct disposal) :: p30c:96 step 1; knots.py:348/365,374/378 as read by s2
+   - g6.md CV-K/S8/S9; o5.md CH-01 :: B25.01 as written entrenches a lateral write into a second owner of the scar (the module-global store); delete both lateral writes instead, then cut conviction.py :: g6 R4 (3)/(4): un-cut path lands in conviction.py's private store that no season reads; B35.05's module rule forbids it for the sibling oracle
+## ECONOMY-014 CONFLICT ['ECONOMY-014'] FULL | regrow sweep: the fixture comment and H-49 say 0/1/2; B98.31 row 39 quotes the source's 0/4/8
+   - engine/season/data/fixtures.py:735-736 :: regrow_seasons is swept 0 / 1 / 2 (H-49) :: reopened
+   - workplans/valoria_master_workplan_v12_part44_cont.md:95 :: the source's regrow sweep is 0 / 4 / 8, so a target past two seasons (A-114) blocks the flip :: reopened
+## SWITCHES-115 PLAN-DEFECT ['SWITCHES-115', 'SWITCHES-050', 'SWITCHES-064', 'SWITCHES-105', 'ECONOMY-050'] GREP | 12 of 71 B98 BUILD flips target settings absent at HEAD; the plan calls them one-value edits (SWITCHES-115 lists the 12)
+   - p3a2.md:136; t5.md:191 :: the 71 B98 flips are one-value edits needing no new code (14 dials spot-checked at control) :: read-only spot check of dials at control; no run
+   - x2.md, x3.md, x4.md, x5.md :: flips B98.47/.54/.55/.56/.60/.61/.77/.84/.85 and B98.33/.35/.36 target settings with no code or key at HEAD :: grep 0 hits per key (reopened for 8 keys); troops.yaml:149-150 holds only lull_recover
+## ECONOMY-055 CONFLICT ['ECONOMY-055', 'HYGIENE-023'] FULL | module_contracts.yaml `settlement_layer` row: stale design pointer or false 'zero code'? Sources disagree
+   - p2_C3.md:C3-12 :: FALSE: a live, tested module (modules/settlements, 9 composition rows) has no row; the row for its design name says zero code; re-point or rename to the live module :: p2_C3.md:15 (reopened)
+   - k2.md:NARROWED + o7.md:K2 :: the row correctly says design/zero code for the old objects (Prosperity/Defense/Order, Accord, Mandate); no fix; K2 is later and checked the row's own `build: design` :: k2.md:3, o7.md K2 row
+   - p1_A4.md + k1.md :: same noun, two objects: a WORD hazard, EDIT (retire/rename the stale row at its owner); K1 KEPT small :: p1_A4.md:29,123; k1.md:12
+   - k2.md:NARROWED C3-12 :: settlement_layer row correctly says design/zero code; no fix :: K2's one-line transcription; the row names the design object, not modules/settlements
+   - p2_C3.md:C3-12 / k1.md:KEPT small / o8.md:C-05 / ks_c.md:144 :: row is FALSE/stale: a live tested module (modules/settlements, 9 composition rows) has no modules: row :: p2_C3.md:C3-12 (importlib+registrar require_entries; 5 test files); k1.md:12; ks_c.md:144 'upheld'
+## SEAMS-011 CONFLICT ['SEAMS-011'] FULL | Callers of standing_of: trace audit says one (MATTER); O2 and the code show two (MATTER and deliberate.sense)
+   - trace_audit.md:row 1 and row 23 :: standing_of's ONLY runtime caller is loop/matter.py::_standing_crossings; the dead input kills exactly one consumer chain :: audit's callers grep; matter.py:384-385
+   - o2.md:O2-A5; engine/season/loop/deliberate.py:416 :: standing_of is also called by loop/deliberate.py::sense to build Sensation(standing), which no term reads :: deliberate.py:414-416 (reopened by the digest)
+## PLAN-007 CONFLICT ['PLAN-007'] RAN | Makespan estimates disagree across instruments: 166.0 h (p3b list schedule) vs 177.0/164.6 (E-15 chain sums) vs withdraw
+   - p3b.md:§0 :: critical path 166.0 h of 363.7 h serial on filled-in hours (B19 13.3, B47 5.7, others 0.4h x positions + 2.5), lane rule on or off :: p3b_sim.py (scripts re-runnable); within 1.5 h of the plan's old 164.5
+   - f4.md:D-10 :: chain on part 2 section 1.3 column = 177.0 h, tail from B38 = 108.5 h; 164.6 / 91.6 after B39a split :: arithmetic re-summed by K3, K4, K5, V1; E-15 is a 0.4 h/position formula, not a measurement
+## PLAN-031 CONFLICT ['PLAN-031'] FULL | B43.04 (d): STOP replaced by an edit at the existing slot reader (rung 3); F3 producer fix overturned by K3/F4, later re
+   - k3.md :: B43.04(d) stays STOP on least-code grounds (C3-L10 bars a NEW term only; B44.05 itself edits a slot reader WP13.md:631) :: k3.md; f4.md:D-2
+   - k5.md:(i) :: STOP was wrongly kept: ED-FA-0056(B), H-207(A), C3-L10 cover only war verbs/revoke/new terms; B43.04 is R-04.a/R-04.c2 sole carrier and (d) is the branch Part 1 ranks predict (establish -0.13, confer +0.02 vs top 8.0) :: k5.md:(i); p1_A5.md:49-50; v13_part3.md:62
+   - tree at HEAD :: LEAST CODE line says (d) is an edit at the owner (rung 3), not a STOP; size unverified ("tens of lines", K1 ~60) :: workplans/valoria_master_workplan_v13_part3.md:LEAST CODE line (reopened)
+## PLAN-048 CONFLICT ['PLAN-048'] RAN | R-06.d reads yes at 0.506 per referent; Part 1 RUN L reads 85% of tops decided by the draw per deliberation: instruments
+   - requirements.yaml R-06.d :: holds: yes at strict-top share 261/516 = 0.506 vs bar 0.5 (per referent, built realm, no season played) :: engine/season/requirements.yaml:793,:802
+   - p1_A5.md RUN L0 :: decider table: draw decides 329 of 387 deliberations (85%) in played seasons :: p1_A5.md RUN L0; s5.md:F9
+## PLAN-088 CONFLICT ['PLAN-088'] FULL | B41 behaviour-pin family (.05-.10, .14, .99; .06 slice blocks; port_oracle): sources split on defer vs keep; only reader
+   - t1.md :: HOLD-DEFER .05-.10,.14,.99 until a port batch is scheduled or Jordan asks for the gate; est 250-400 lines :: consumer valoria-game parity job unavailable; CI line held back (v13.md:333)
+   - f4.md:D-14 :: REJECT: B41 is the port gate CLAUDE.md §6 names; HANDOFF_GO.md:8; p29:27,:42-47; deferral moves code, saves none :: f4.md table
+   - v3.md:(1) :: PARTIAL: CLAUDE.md §6 and 04 §C.12 name no pin; behaviour half goes stale at first hash mover after B41 and no B38/B39/B40/B98/B99 position re-runs --build; defer behaviour half (HELD with trigger), keep contract half (.02-.04, .0 :: v3.md (1) incl. comparable owner export_composition.py 286 + test 254 lines
+   - k5.md:(i) :: OVERREACH in basis but rejection defensible: nothing in this plan reads the pins; the port does; p29:43 obligation runs the other way :: k5.md B41 row
+## PLAN-115 CONFLICT ['PLAN-115'] PARTIAL | Saliency tallies of s1, s4, s5 use incompatible conventions: whether a position must touch the "broken half" and whether
+   - s4.md key (line 15) :: a position is SALIENT only if it touches the broken half of the premise (B33.21/.31 MAINT under that rule) :: ks_b.md:§6
+   - s_brief.md / s5.md :: a position serving an open conjunct or IMPROVE/EDIT premise is SALIENT (B39.06, B40.08, B98.60 SAL) :: ks_b.md:§6; s_brief.md
+   - ks_b.md :: same premise tagged differently: A1.P2 succession (s4 MAINT vs s5 SAL); R-04.c1 chronicle (s4 SAL vs s5 MAINT/UNANC); requisition formation (s1 SAL vs s4 UNANCHORED); money dials; unit learning; institution edits :: ks_b.md:§6 lists; reach-based demotion by s4 on B36.07 and s5 on B40.22 contradicts the brief
+## PLAN-117 CONFLICT ['PLAN-117'] RAN | Already-met grounds: s2/s3 call examine/train/surveil/thread_read/oblige/open_case "BUILT OUT at HEAD" from a 4-season s
+   - s2.md:cross-cutting 1 :: interview, utter, oblige, open_case, research, reconstruct, examine, surveil, survey, create_record, train are BUILT OUT at HEAD: rows whose only R-05 ground is one of these (B25.04, B26.07/.08/.12-.15, B22.13) are MAINTENANCE :: x_aperture_4_0.txt:218-290
+   - ks_a.md :: the high-count verbs and covenant are safe (req 690,699) but examine 5, train 2, surveil 3, thread_read 1 are not: instrument mismatch (4-season one seed vs 2 seasons seeds 0-2); B22.13, B26.14 -> SALIENT :: ks_a.md:verdict 3; RQ:699
+## EMERGENCE-046 CONFLICT ['EMERGENCE-046'] RAN | CONFLICT: eaters short at s4 seed 1: c_famine 2 (nobody acting) vs g10 14 (real chooser); do acts move stores?
+   - c_famine.md:STEP 3/4 L2 :: NOCHOOSE arm: short eaters seed 1 = 0,0,0,2,24,28,18 (s4 = 2); acts move stores negligibly (G4 R6) :: c_famine.md L2 row, R seeds 0/1, 7 seasons, 186 s each
+   - g10.md:SEASON 4 READING :: real chooser: eaters_short s4 = 3 / 14 / 6 (seeds 0/1/2); s5 27/25/27 :: g10.md R4 lite runs, hash-equal to plain arm at seed 0
+## EMERGENCE-123 CONFLICT ['EMERGENCE-123'] RAN | CONFLICT: spine plays' raw 'filled 1' lines (vacancy, succession seed 2) vs g10.md HZ-3 #3 (succession 0 of 3 filled)
+   - g10/spine/play_succession_2.txt :: loop: ordered 0, answered 1, responded 0, vacated 1 (release x1), filled 1 :: raw play output, 12 seasons, seed 2 (reopened)
+   - g10.md:HZ-3 #3 :: spine play 12 seasons: vacancy filled in 1 of 3 seeds (at t0), succession 0 of 3 :: g10.md prose reading of the same plays
