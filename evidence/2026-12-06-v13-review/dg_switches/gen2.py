@@ -6,13 +6,13 @@ S("illness_rate","illness_rate 0.02 [SWITCH-ON-AFTER a refill and an entry route
    "x2.md:hazard_curve.py schedule at 0.02: 22-24 of 46 dead, 19 seats emptied by season 40; at 0.004: 6-8 dead, 4-5 seats; 0.05: 39-40 dead"],
   "0-1",2,True,["x2.md:TABLE illness_rate","x2.md:RUN mort_ill02_s0","x2.md:RUN ship_s0"],["V4:CONFIRMED (illness_rate/age_step ship 0.0)"],
   "engine/season/loop/matter.py","NEW",
-  "Mortality only with a refill route (elected seats B98.41; confer purview to the vacated seat's superior; successions rows beyond off_king/off_duke_valorsmark) AND an entry route (births B39 / census entry), else a monotone decay. The RATE is Jordan's (H-208): 0.004 -> 6-8 dead by s40; 0.01 -> 12-15; 0.02 -> 22-24; 0.05 -> 39-40.",None,
-  co("B37.10"),["SWITCHES_age_at_build"],True,"Defect rows: GOVERN-019, ECONOMY-018. The instrument check: the exact keyed-draw schedule predicted deaths by s1/s2 and seats emptied before the run and the run matched.",scale=("subsystem","cross"))
+  "B37.10 turns it on (A-15). Measured: only with a refill route (elected seats B98.41; confer purview to the vacated seat's superior; successions rows beyond off_king/off_duke_valorsmark) AND an entry route (births B39 / census entry) is it not a monotone decay. Rate consequences by s40: 0.004 -> 6-8 dead; 0.01 -> 12-15; 0.02 -> 22-24; 0.05 -> 39-40.",None,
+  co("B37.10"),["SWITCHES_age_at_build"],False,"A-15 (Jordan) rules natural death ON; B37.10 picks the values by calibration and quotes vacated/filled as a reading. x2 flags the rate as Jordan's. Defect rows: GOVERN-019, ECONOMY-018.",scale=("subsystem","cross"))
 S("age_step","age_step 0.00025 [SWITCH-ON-AFTER the age_at_build fix]: every person is age 0 on the shipped build, so any age_step is near-inert",
   "UNREACHED","worldclock",["X2.age_step","H-208","O8-F-03"],["R"],"RAN",
   ["x2.md:RUN mort_age05_s0 (age_at_build 200 via the carriers patch, age_step 0.00025, seed 0, 2 seasons): deaths 2+3 = schedule; confer+seize newly attempted, refused; acts 972->890; DN 5",
    "x2.md:born_check: shipped build Person.born = {0: 46}"],"0",2,True,["x2.md:TABLE age_step","x2.md:RUN mort_age05_s0"],["V4:CONFIRMED (ships 0.0)"],
-  FX,"NONE","Fix the age_at_build reader first (B37.08 gives builder ages: age_at_build 140, age_years on the cast rows), then the refill/entry routes; the rate is Jordan's.",None,co("B37.08","B37.10"),["SWITCHES_age_at_build"],True,"Natural deaths never feed Turmoil (clock counts act-caused Events only), see the Turmoil row.")
+  FX,"NONE","Fix the age_at_build reader first (B37.08 gives builder ages: age_at_build 140, age_years on the cast rows), then the refill/entry routes; the rate is Jordan's.",None,co("B37.08","B37.10"),["SWITCHES_age_at_build"],False,"B37.07 (POINTER) orders the ages before any rate leaves zero; B37.10 sweeps age_step on build_realm arms. Natural deaths never feed Turmoil (see the Turmoil row).")
 S("age_at_build","age_at_build: a swept value never reaches Person.born on build_realm [SWITCH-ON-AFTER a one-line fix]; two readers disagree",
   "UNREACHED","worldclock",["X2.age_at_build","H-208","IN-34"],["S"],"RAN",
   ["x2.md:born_check.py (PYTHONHASHSEED=0 seed 0): build_realm(0, fixtures=REALM.sweep('age_at_build', 200)) -> w.fixtures.get = 200 but Counter(Person.born) = {0: 46}; patching DEFAULT_FIXTURES leaves {0: 46}",
@@ -20,7 +20,7 @@ S("age_at_build","age_at_build: a swept value never reaches Person.born on build
    "engine/season/loop/census.py:101 (reopened: reads w.fixtures.get('age_at_build')); boot/realm.py has no 'born' (grep reopened)"],
   "0",0,True,["x2.md:DEFECT age_at_build","x2.md:TABLE age_at_build"],[],RE,"CLOSE",
   "build_realm passes born=-fixtures.get('age_at_build') (or carriers reads the world's fixtures at construction), one line. Uniform age for all is itself content (npc_registry age null).",1,co("B37.08"),[],False,
-  "Same defect as GOVERN-020 (owner row); this is its switch verdict. B37.08 makes the builder the one writer of Person.born but does not name the swept-fixtures case.")
+  "Same defect as GOVERN-020 (owner row). B37.08 makes the builder the one writer of Person.born (age_years rows, else -age_at_build) and its control greps born= writers, but does not name the swept-fixtures case; B37.10 sweeps on build_realm.")
 S("season_terms_illness","season_terms.illness (rosters.yaml season_terms, 1.0 x4) has no reader: body_hazard reads illness_rate/age_step only",
   "DEAD","worldclock",["X2.season_terms.illness","CP-T10-05"],["N"],"GREP",
   ["x2.md:Static reads: git grep finds only the loader key check (data/rosters.py:1001) and the export",

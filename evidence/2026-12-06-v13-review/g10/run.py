@@ -43,7 +43,14 @@ class Stop(Exception):
 
 
 tb = time.time()
-w = build_realm(seed)
+_fx = os.environ.get("G10_FX")
+if _fx:
+    from engine.season.data.fixtures import REALM_FIXTURES
+    _n, _v = _fx.split("=")
+    w = build_realm(seed, fixtures=REALM_FIXTURES.sweep(_n, int(_v)))
+    meta(f"FIXTURE SWEEP {_n}={int(_v)} on REALM_FIXTURES")
+else:
+    w = build_realm(seed)
 meta(f"build {time.time()-tb:.1f}s persons={len(w.persons)} offices={len(w.offices)} log={len(w.log)}")
 
 

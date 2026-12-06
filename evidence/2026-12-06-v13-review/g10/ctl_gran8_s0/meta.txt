@@ -1,0 +1,5 @@
+mode=lite seed=0 max=10 PYTHONHASHSEED=0 pid=6189
+FIXTURE SWEEP granary_seasons=8 on REALM_FIXTURES
+build 0.6s persons=86 offices=34 log=0
+ckpt 2: strife 0s cpu, chronicle 0s cpu
+ckpt 4: strife 0s cpu, chronicle 0s cpu

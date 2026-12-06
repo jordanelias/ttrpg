@@ -71,7 +71,7 @@ S("absent_mb_keys","B98.53/.54/.55/.56/.61 flip keys that do not exist: fatigue.
 S("entry_stamina","entry_stamina (1.0, 1.0): reader exists (massbattle.py:706 _enter_tired), no host writer; a march never tires the army",
   "DEAD","massbattle",["X3.entry_stamina","O6-08","B98.54"],["N"],"GREP",
   ["x3.md:Rows verified by opening the code: inputs.py:1111, read massbattle.py:706; O6-08 grep"],None,None,False,["x3.md:rows entry_stamina"],[],"engine/season/queries/inputs.py","NEW",
-  "field_input writes it once fatigue.carry exists (B22/B31).",None,[],[],False,None,nv=True)
+  "field_input writes it once fatigue.carry exists (B22/B31).",None,[],[],False,"Defect row: WAR-058.",nv=True)
 S("field_decide","npc_decider_roles for the field (decide=): resolve_field never reads it; the wrapper never calls decides_for",
   "DEAD","massbattle",["X3.field_decide","B20","B98.91"],["N"],"GREP",
   ["x3.md:Rows verified: fixtures.py:1649 (); massbattle.py:570 takes decide, body never reads it; grep decides_for engine/season/seam/wrappers -> sigma.py only"],None,None,False,["x3.md:VERDICT TABLE field decide"],[],MB,"NEW",

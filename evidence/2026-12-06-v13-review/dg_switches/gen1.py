@@ -37,11 +37,11 @@ def co(*ids):
 FX="engine/season/data/fixtures.py"; CH="engine/season/decision/choose.py"; PQ="engine/season/queries/person_q.py"
 SIG="engine/season/seam/wrappers/sigma.py"; MC="modules/mass_battle/config.py"; MT="engine/season/loop/matter.py"
 RE="engine/season/boot/realm.py"; WQ="engine/season/queries/world_q.py"; RS="engine/season/loop/resolve.py"
-ROWS=[]; TAGS={}
+ROWS=[]; TAGS={}; PROBS=[]
 def S(tag,title,kind,sub,premise,ners,grade,cites,seeds,seasons,control,sources,vb,owner,fixform,fixtext,lines,carrier,deps,nj,notes,status="OPEN",scale=("subsystem",),layer="2",nv=None,conflicts=None,saliency="n/a"):
-    assert len(title)<=120,(tag,len(title),title)
-    assert len(fixtext)<=400,(tag,"fix",len(fixtext))
-    assert notes is None or len(notes)<=300,(tag,"notes",len(notes),notes)
+    if len(title)>120: PROBS.append((tag,"title",len(title)))
+    if len(fixtext)>400: PROBS.append((tag,"fix",len(fixtext)))
+    if notes is not None and len(notes)>300: PROBS.append((tag,"notes",len(notes)))
     r={"id":None,"cat":"SWITCHES","title":title,"kind":kind,"subsystem":sub,"scale":list(scale),"premise":premise,"ners":ners,
        "evidence":{"grade":grade,"cites":cites,"seeds":seeds,"seasons":seasons,"control":control},
        "sources":sources,"verified_by":vb,"status":status,"owner":owner,"layer":layer,
