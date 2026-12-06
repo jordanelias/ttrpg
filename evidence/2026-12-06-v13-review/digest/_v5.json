@@ -1,0 +1,1511 @@
+{
+ "CHOOSER-028": {
+  "id": "CHOOSER-028",
+  "cat": "CHOOSER",
+  "title": "The Sensation channel computes standing every deliberation and no term reads it",
+  "kind": "DEAD",
+  "subsystem": "chooser",
+  "scale": [
+   "subsystem"
+  ],
+  "premise": [
+   "REM-44",
+   "04 §B.10",
+   "NERS:E"
+  ],
+  "ners": [
+   "E",
+   "N"
+  ],
+  "evidence": {
+   "grade": "GREP",
+   "cites": [
+    "engine/season/decision/choose.py:1056 (reopened: 'the Sensation, which no term reads since REM-44')",
+    "o2.md O2-A5 (grep of decision/*.py for .standing / sensation.: 0 readers)",
+    "architecture/meta/04_CODE_ARCHITECTURE.md:455,171 (Sensation := (standing); named as a decision/ input)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "o2.md:O2-A5"
+  ],
+  "verified_by": [],
+  "status": "OPEN",
+  "owner": "engine/season/loop/deliberate.py",
+  "layer": "1-amend (retiring the channel); 2 (giving it a reader)",
+  "fix": {
+   "form": "REUSE",
+   "text": "Either give Sensation.standing a reader in the outcome term (a man whose standing gap is wide petitions/defies more; ~5 lines) or retire the channel by Layer-1 amendment (~10 lines); o2 prefers the reader.",
+   "est_lines": 5,
+   "grounded": false
+  },
+  "carrier": [],
+  "dependencies": [
+   "CHOOSER-001"
+  ],
+  "saliency": "IMPROVE",
+  "needs_jordan": true,
+  "notes": "Retiring the channel is a Layer-1 amendment (Jordan ratifies, CONVENTION grade per o2).",
+  "needs_verification": true,
+  "merged_from": [
+   "CHOOSER-028"
+  ],
+  "member_status": {
+   "CHOOSER-028": "OPEN"
+  },
+  "member_kind": {
+   "CHOOSER-028": "DEAD"
+  },
+  "xref": [
+   {
+    "id": "HYGIENE-048",
+    "why": "same fact (Sensation computed, unread); owner split deliberate.py vs 04 (Layer 1)"
+   },
+   {
+    "id": "SEAMS-011",
+    "why": "callers of standing_of"
+   }
+  ],
+  "flags": [
+   "SEE_CONFLICTS:D-31"
+  ]
+ },
+ "GOVERN-037": {
+  "id": "GOVERN-037",
+  "cat": "GOVERN",
+  "title": "The tension card's goal rows live in the process, not the world that drew them (H-550): a saved or resumed world loses t",
+  "kind": "DEFECT",
+  "subsystem": "governance",
+  "scale": [
+   "subsystem"
+  ],
+  "premise": [
+   "A1.P3",
+   "H-550",
+   "NERS:R"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "p1_A1.md P3 existing hole row H-550",
+    "s6.md A1 P3 row (B44.07 per-world rows, +20 code +35 test)",
+    "p3a2.md B44.07 HOLDS (draw_tension at boot/realm.py:1376; _SCENARIO_ROWS data/goals.py:695; goals_data.plant boot/realm.py:1479; 18 non-test goal( call sites)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "p1_A1.md:P3",
+   "s6.md:A1 P3",
+   "p3a2.md:B44.07"
+  ],
+  "verified_by": [],
+  "status": "OPEN",
+  "owner": "engine/season/data/goals.py",
+  "layer": "2",
+  "fix": {
+   "form": "CLOSE",
+   "text": "Per-world goal rows beside the world (B44.07, edit at the owner `goal`/`goal_named_seats`, reusing the pure draw_tension). ~20 code + 35 test.",
+   "est_lines": 55,
+   "grounded": true
+  },
+  "carrier": [
+   "B44.07 (workplans/valoria_master_workplan_v13_part4.md:210)"
+  ],
+  "dependencies": [],
+  "saliency": "EDIT",
+  "needs_jordan": false,
+  "notes": "Carried and correctness-shaped; digester did not reopen goals.py/realm.py lines.",
+  "merged_from": [
+   "GOVERN-037"
+  ],
+  "member_status": {
+   "GOVERN-037": "OPEN"
+  },
+  "member_kind": {
+   "GOVERN-037": "DEFECT"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "WAR-041": {
+  "id": "WAR-041",
+  "cat": "WAR",
+  "title": "Combined arms are no better than one arm and cavalry beats heavy infantry 14/1/3 at ~0% loss (J-19's question)",
+  "kind": "DEFECT",
+  "subsystem": "massbattle",
+  "scale": [
+   "subsystem"
+  ],
+  "premise": [
+   "CA",
+   "J-19",
+   "R-CHOICE"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "g7.md:CA + arms2 (SC=0.334 mod.py arms 6 / arms2 6, 2,000 a side, n=6 per cell, open T1: CAV v HI 16 W / 6 L over both orders; HI3 v CAV3 0/4/2, CAV3 v HI3 5/0/1; infantry routs on the charge at 0-0.6% loss, shares 999/1000; at equal unit count MIX and crossbow are even, 6 W each in 12)",
+    "registers/handoffs/HANDOFF_MB.md:12 (reopened: remaining Tier-3 call: the cavalry charge recoil (J-19)... ED-MB-0041, ED-MB-0045)"
+   ],
+   "seeds": "0",
+   "seasons": 1,
+   "control": true
+  },
+  "sources": [
+   "g7.md:CA,arms2,NERS #1"
+  ],
+  "verified_by": [
+   "G7:SELF-CORRECTED (first read 'mixed is worst' was the unit-size effect, arms2 control)"
+  ],
+  "status": "OPEN",
+  "owner": "modules/mass_battle/massbattle.py",
+  "layer": "2",
+  "fix": {
+   "form": "NONE",
+   "text": "Measured as evidence, not re-raised as a ruling: J-19 is held for Jordan (HANDOFF_MB). Calibration carriers are B19.67/B19.68 (B19.71 re-measure first).",
+   "est_lines": null,
+   "grounded": true
+  },
+  "carrier": [
+   "B19.67 (workplans/valoria_master_workplan_v12_part27_cont.md:82)",
+   "B19.68 (workplans/valoria_master_workplan_v12_part27_cont.md:101)"
+  ],
+  "dependencies": [
+   "HYGIENE-035"
+  ],
+  "saliency": "IMPROVE",
+  "needs_jordan": true,
+  "notes": "n=6 per cell, one strategy, one size: an instance, not a balance verdict (CLAUDE.md §7). Season scale UNREACHED (stand-in line is light infantry). g7 suggests re-run at n>=30 and 6,000 a side.",
+  "merged_from": [
+   "WAR-041"
+  ],
+  "member_status": {
+   "WAR-041": "OPEN"
+  },
+  "member_kind": {
+   "WAR-041": "DEFECT"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "COMBAT-049": {
+  "id": "COMBAT-049",
+  "cat": "COMBAT",
+  "title": "B35.03 swaps a uniform Leap charge for a uniform zero: the Leap stays uniformly risky whatever environment/type (P-15)",
+  "kind": "PLAN-DEFECT",
+  "subsystem": "plan",
+  "scale": [
+   "subsystem"
+  ],
+  "premise": [
+   "P-15",
+   "TW-B"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "workplans/valoria_master_workplan_v12_part36.md:145 (B35.03; HR-6: a Leap Failure writes no Coherence change)",
+    "systems/threadwork/sim/operations.py attempt_leap (Ob set by TS band alone)",
+    "canon/philosophy/10_constraints.md:39 (the violation test)",
+    "g6.md:canon guard P-15 row; B35.12's in_equilibrium Query exists in the same batch"
+   ],
+   "seeds": "0",
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "g6.md:S6,canon guard"
+  ],
+  "verified_by": [],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part36.md",
+  "layer": "0 (plan)",
+  "fix": {
+   "form": "NEW",
+   "text": "One Leap term reading B35.12's in_equilibrium Query and the working's depth (two existing reads); magnitude [EDITORIAL / OPEN - Jordan tuning].",
+   "est_lines": null,
+   "grounded": false
+  },
+  "carrier": [
+   "B35.03 (workplans/valoria_master_workplan_v12_part36.md:145)",
+   "B35.12 (workplans/valoria_master_workplan_v12_part36.md; in equilibrium decided by place)"
+  ],
+  "dependencies": [],
+  "saliency": "IMPROVE",
+  "needs_jordan": true,
+  "notes": "A proposal by g6, not run. Magnitudes are Jordan's.",
+  "needs_verification": false,
+  "merged_from": [
+   "COMBAT-049"
+  ],
+  "member_status": {
+   "COMBAT-049": "OPEN"
+  },
+  "member_kind": {
+   "COMBAT-049": "PLAN-DEFECT"
+  },
+  "xref": [],
+  "flags": []
+ },
+ "ECONOMY-040": {
+  "id": "ECONOMY-040",
+  "cat": "ECONOMY",
+  "title": "No price exists: exchange is 1:1 at every stock level (grain 1/8/1000 x salt 1/5/1000); price_of has no code",
+  "kind": "GAP",
+  "subsystem": "settlements",
+  "scale": [
+   "subsystem"
+  ],
+  "premise": [
+   "E2(g4)",
+   "R-04.c6",
+   "H-58"
+  ],
+  "ners": [
+   "R",
+   "S"
+  ],
+  "evidence": {
+   "grade": "GREP",
+   "cites": [
+    "g4.md E2 (g4/r2_hand.py tiny_world sweep: EVERY arm forms ('grain',1,'salt',1))",
+    "grep (reopened): price_of, price_base in engine/ and modules/ .py/.yaml: 0 files",
+    "workplans/valoria_master_workplan_v12_part28.md:428 (reopened: B12c.16 price_of ships price_base equal, price_horizon 0 = par barter)"
+   ],
+   "seeds": "0",
+   "seasons": 0,
+   "control": true
+  },
+  "sources": [
+   "g4.md:E2,N-6",
+   "o7.md:E3",
+   "x4.md:main table row 18",
+   "t1.md:B12c.16",
+   "s1.md:B12c.16"
+  ],
+  "verified_by": [],
+  "status": "OPEN",
+  "owner": "engine/season/queries/world_q.py",
+  "layer": "2",
+  "fix": {
+   "form": "NEW",
+   "text": "B12c.16 builds price_of = price_base*(need+1)//(stock+1) (~40-60 lines) but ships at par (inert) and its flip B98.34 is BLOCKED on B12c.17 (offer Record, HELD). Order-gated: build after B12c.14 makes exchange fire (g4); t1 recommends HOLD-DEFER until B12c.17's trigger.",
+   "est_lines": 50,
+   "grounded": false
+  },
+  "carrier": [
+   "B12c.16 (workplans/valoria_master_workplan_v12_part28.md:428)",
+   "B12c.17 (workplans/valoria_master_workplan_v12_part28.md:446, HELD)",
+   "B98.34 (workplans/valoria_master_workplan_v12_part44_cont.md:124, BLOCKED)"
+  ],
+  "dependencies": [
+   "ECONOMY-038"
+  ],
+  "saliency": "RETAIN",
+  "needs_jordan": false,
+  "notes": "Saliency sources differ (g4 RETAIN order-gated; t1 HOLD-DEFER; s1 UNANCHORED-in-effect). g4: B12c.16 instruction 3 needs no offer Record, the B98.34 block couples price to consent.",
+  "needs_verification": true,
+  "merged_from": [
+   "ECONOMY-040"
+  ],
+  "member_status": {
+   "ECONOMY-040": "OPEN"
+  },
+  "member_kind": {
+   "ECONOMY-040": "GAP"
+  },
+  "xref": [
+   {
+    "id": "SWITCHES-088",
+    "why": "price_of has no code"
+   },
+   {
+    "id": "PLAN-105",
+    "why": "B12c.16 price_of deferral rejected"
+   }
+  ],
+  "flags": []
+ },
+ "SWITCHES-115": {
+  "id": "SWITCHES-115",
+  "cat": "SWITCHES",
+  "title": "12 of 71 B98 BUILD flips target settings absent at HEAD; the plan calls them one-value edits (SWITCHES-115 lists the 12)",
+  "kind": "PLAN-DEFECT",
+  "subsystem": "plan",
+  "scale": [
+   "subsystem"
+  ],
+  "premise": [
+   "B98.33",
+   "B98.35",
+   "B98.36",
+   "B98.47",
+   "B98.54",
+   "B98.55",
+   "B98.56",
+   "B98.60",
+   "B98.61",
+   "B98.77",
+   "B98.84",
+   "B98.85",
+   "B98.53",
+   "X5.tie_gain",
+   "B25.20"
+  ],
+  "ners": [
+   "N",
+   "R"
+  ],
+  "evidence": {
+   "grade": "GREP",
+   "cites": [
+    "x2.md:TABLE absent settings; x3.md:VERDICT TABLE rows .54/.55/.56/.61; x4.md:MAIN TABLE rows 18,25,27; x5.md:tie_gain row: each key has 0 non-hole_register hits (reopened: tie_gain, era_mandatory_vacancy, birth_rate, fertile_ages, majority_age, presumption_gain, carry_laps, standing_ration -> 0)",
+    "p3a2.md:136 and t5.md:191 (reopened): '71 flips are one-value edits', '71 flips, 0 code: confirmed'",
+    "x2.md:TABLE absent settings: 0 occurrences in fixtures.py and 0 core readers",
+    "cmd: grep -rn era_mandatory_vacancy|birth_rate|fertile_ages|majority_age|presumption_gain engine modules (non-hole_register) -> 0 hits each (reopened)",
+    "x3.md:Rows verified by opening the code: troops.yaml:149-150 holds only lull_recover; grep carry_laps references engine/season -> 0",
+    "x3.md:VERDICT TABLE rows fatigue.carry... : no key, no reader",
+    "x5.md:0 Static: git grep -c tie_gain -- *.py *.yaml hits hole_register.yaml only; cmd: grep -rn tie_gain engine modules (non-hole_register) -> 0 (reopened)",
+    "grep (reopened): labour_mode, store_spoil, upkeep_lead, effect_rate_gain, price_of in engine/ and modules/ .py/.yaml: 0 files each",
+    "workplans/valoria_master_workplan_v12_part44_cont.md:113-122 (reopened: B98.33 DEPENDS ON V12 Batch B12c, B12c.02, B12c.03)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "x2.md:TABLE",
+   "x3.md:VERDICT TABLE",
+   "x4.md:MAIN TABLE",
+   "x5.md:THE TABLE",
+   "p3a2.md:136",
+   "t5.md:191",
+   "x2.md:TABLE absent settings",
+   "x3.md:Inventory",
+   "x5.md:rows 1 tie_gain",
+   "x5.md:THE TABLE tie_gain",
+   "x4.md:main table rows 18,25,27",
+   "s1.md:B12c.02/.03",
+   "g4.md:E10"
+  ],
+  "verified_by": [],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part44.md",
+  "layer": "2",
+  "fix": {
+   "form": "NONE",
+   "text": "Both readings can hold if each flip waits on the earlier position that builds its key (B25.20, B22, B38.61, B39.24-28, B32.07, B12c); the plan does not mark these 12 as waiting. Not adjudicated here.",
+   "est_lines": null,
+   "grounded": true
+  },
+  "carrier": [
+   "B98.47 (workplans/valoria_master_workplan_v12_part44_cont.md:249)",
+   "B98.54 (workplans/valoria_master_workplan_v12_part44_cont.md:315)",
+   "B98.55 (workplans/valoria_master_workplan_v12_part44_cont.md:327)",
+   "B98.56 (workplans/valoria_master_workplan_v12_part44_cont.md:338)",
+   "B98.61 (workplans/valoria_master_workplan_v12_part44_cont2.md:9)",
+   "B98.77 (workplans/valoria_master_workplan_v12_part44_cont2.md:188)",
+   "B98.84 (workplans/valoria_master_workplan_v12_part44_cont2.md:250)",
+   "B98.85 (workplans/valoria_master_workplan_v12_part44_cont2.md:261)",
+   "B98.60 (workplans/valoria_master_workplan_v12_part44_cont.md:385)",
+   "B38.61 (workplans/valoria_master_workplan_v12_part41.md:250)",
+   "B39.24 (workplans/valoria_master_workplan_v12_part42_cont.md:70)",
+   "B25.20 (workplans/valoria_master_workplan_v12_part30_cont.md:443)",
+   "B12c.02 (workplans/valoria_master_workplan_v12_part28.md:113)",
+   "B98.33 (workplans/valoria_master_workplan_v12_part44_cont.md:113)",
+   "B98.36 (workplans/valoria_master_workplan_v12_part44_cont.md:143)"
+  ],
+  "dependencies": [],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "Count of 12 is mine: BUILD ids of the table whose key x2-x5 report absent (x4 names B98.33/.35/.36 as unbuildable).",
+  "needs_verification": true,
+  "conflicts": [
+   {
+    "source": "p3a2.md:136; t5.md:191",
+    "claim": "the 71 B98 flips are one-value edits needing no new code (14 dials spot-checked at control)",
+    "evidence": "read-only spot check of dials at control; no run"
+   },
+   {
+    "source": "x2.md, x3.md, x4.md, x5.md",
+    "claim": "flips B98.47/.54/.55/.56/.60/.61/.77/.84/.85 and B98.33/.35/.36 target settings with no code or key at HEAD",
+    "evidence": "grep 0 hits per key (reopened for 8 keys); troops.yaml:149-150 holds only lull_recover"
+   }
+  ],
+  "adjudicated": "adjudicated: keys absent at HEAD: grep -rln over engine/ and modules/ (.py/.yaml, hole_register excluded) finds 0 files for presumption_gain, era_mandatory_vacancy, birth_rate, majority_age, carry_laps, recuperation, standing_ration, tie_gain, labour_mode, store_spoil, upkeep_lead, effect_rate_gain. 'One-value edit' holds only after each builder position lands (B25.20, B22/B31/B23, B38.61, B39.24-28, B32.07, B12c); the plan does not mark the 12 as waiting.",
+  "merged_from": [
+   "SWITCHES-115",
+   "SWITCHES-050",
+   "SWITCHES-064",
+   "SWITCHES-105",
+   "ECONOMY-050"
+  ],
+  "member_status": {
+   "SWITCHES-115": "OPEN",
+   "SWITCHES-050": "OPEN",
+   "SWITCHES-064": "OPEN",
+   "SWITCHES-105": "OPEN",
+   "ECONOMY-050": "NARROWED"
+  },
+  "member_kind": {
+   "SWITCHES-115": "CONFLICT",
+   "SWITCHES-050": "PLAN-DEFECT",
+   "SWITCHES-064": "PLAN-DEFECT",
+   "SWITCHES-105": "DEAD",
+   "ECONOMY-050": "DEAD"
+  },
+  "merge_note": "B98 flips on absent settings: the 12 BUILD flips of SWITCHES-115 are exactly .60/.77/.84/.85 (SWITCHES-050) + .54/.55/.56/.61 (SWITCHES-064) + .47 (SWITCHES-105) + .33/.35/.36 (ECONOMY-050)",
+  "owner_alternatives": [
+   "workplans/valoria_master_workplan_v12_part44_cont2.md",
+   "engine/season/data/fixtures.py",
+   "workplans/valoria_master_workplan_v12_part44_cont.md"
+  ],
+  "fix_alternatives": [
+   {
+    "from": "SWITCHES-050",
+    "form": "NONE",
+    "est_lines": null,
+    "text": "Each flip presupposes an unbuilt earlier position (B38.61, B39.24-28, B32.07); ordering, not a value edit. See the 'flips on absent settings' CONFLICT row."
+   },
+   {
+    "from": "SWITCHES-064",
+    "form": "NONE",
+    "est_lines": null,
+    "text": "Ordering, not a value edit: each flip waits on its build (B22/B31/B23). B98.53 is BLOCKED and consistent; .54/.55/.56/.61 are flips planned on keys not yet built."
+   },
+   {
+    "from": "SWITCHES-105",
+    "form": "NONE",
+    "est_lines": null,
+    "text": "Ordering: B98.47 waits on B25.20 (a tie weighs the teller, behind tie_gain at 0)."
+   },
+   {
+    "from": "ECONOMY-050",
+    "form": "NONE",
+    "est_lines": null,
+    "text": "Ordering, not a defect: B98 depends on B12c, which builds them; x4's 'cannot land' is true of HEAD only. B98.35 (craft) likewise rests on the unbuilt B12c.25."
+   }
+  ],
+  "member_notes": {
+   "SWITCHES-050": "B38/B39 unbuilt per x2.",
+   "SWITCHES-064": "entry_stamina (inputs.py:1111) has a reader and no writer: its own row.",
+   "SWITCHES-105": "Plan row, not a defect in code."
+  },
+  "xref": [
+   {
+    "id": "SWITCHES-088",
+    "why": "absent B98 settings"
+   }
+  ],
+  "flags": [
+   "TITLE_COMPOSED_FROM_MEMBERS",
+   "OWNER_SPLIT",
+   "STATUS_SPLIT",
+   "KIND_SPLIT"
+  ]
+ },
+ "SEAMS-008": {
+  "id": "SEAMS-008",
+  "cat": "SEAMS",
+  "title": "gaps.py and trace_log.py sit at the package root and are named by no 04 §A.2 row",
+  "kind": "MISOWNED",
+  "subsystem": "seams",
+  "scale": [
+   "engine"
+  ],
+  "premise": [
+   "04 §A.2",
+   "layer-conformance B4"
+  ],
+  "ners": [
+   "S"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "engine/season/trace_log.py:3 (reopened: 'This module is the TRACING AGENT'S instrument'; every step imports it: driver.py:33, census.py:24)",
+    "cmd: grep -n 'A\\.2' engine/season/gaps.py engine/season/trace_log.py -> 0 hits (reopened)",
+    "engine/season/epistemic.py:32-35 (the third root module, which does name its §A.2 row)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "o8.md:L-01"
+  ],
+  "verified_by": [],
+  "status": "OPEN",
+  "owner": "engine/season/trace_log.py",
+  "layer": "1 §A.2 (ten modules listed); CONVENTION per layer-conformance B4 disposition 3",
+  "fix": {
+   "form": "CLOSE",
+   "text": "Name each at its site against the §A.2 row it serves (trace_log: state/log and §C.11; gaps: the data/ refusals). Two docstring lines; no Layer-1 edit.",
+   "est_lines": 2,
+   "grounded": true
+  },
+  "carrier": [],
+  "dependencies": [],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "epistemic.py is already named at its site (C1 N-7, HYGIENE-056). trace_log is described as the tracing agent's instrument yet is imported by the game; it stores nothing the game reads (records only inside TRACE.recording()).",
+  "merged_from": [
+   "SEAMS-008"
+  ],
+  "member_status": {
+   "SEAMS-008": "OPEN"
+  },
+  "member_kind": {
+   "SEAMS-008": "MISOWNED"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-029": {
+  "id": "PLAN-029",
+  "cat": "PLAN",
+  "title": "B45.01 widening cannot move R-05.b (whole-table \"built out n of n\", 21/19/21 of 70); it supplies a reading only",
+  "kind": "GAP",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [
+   "R-05.b",
+   "K1-1"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "engine/season/requirements.yaml:657-668 (R-05.b text, n = len(VERB_TABLE))",
+    "engine/season/requirements.yaml:699 (reading 21/19/21 of 70; \"this conjunct is the whole table\")",
+    "workplans/valoria_master_workplan_v13_part5.md:25 (\"BUILT OUT is read after B98.07 and B98.14\")"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "ledger_claims.md:D-1b",
+   "k5.md:D-1 capability",
+   "v1.md:D-1b PARTIAL",
+   "f3.md:D5.1"
+  ],
+  "verified_by": [
+   "V1:PARTIAL (cannot move holds; B99 alone; clean 0 for the three, not merely att 0)",
+   "K5:CONFIRMED (plausible but unmeasured; at shipped stance cells cannot clear a stance-led top: argue/covenant up to 10 vs declare pursuit below 0 for 11 of 13)"
+  ],
+  "status": "OPEN",
+  "owner": "engine/season/requirements.yaml",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "NONE",
+   "text": "B45.01 + B98.07/.14 dials may lift the three verbs only in combination; plan states they may stay att 0 (v13.md:613). B99 reads the cause.",
+   "est_lines": null,
+   "grounded": true
+  },
+  "carrier": [
+   "B45.01",
+   "B98.07",
+   "B98.14",
+   "B99"
+  ],
+  "dependencies": [],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "Part 1 swept dials alone: 0-3 turnover acts. No run of cells+dials together exists.",
+  "merged_from": [
+   "PLAN-029"
+  ],
+  "member_status": {
+   "PLAN-029": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-029": "GAP"
+  },
+  "xref": [
+   {
+    "id": "CHOOSER-057",
+    "why": "B45.01 cannot move R-05.b"
+   },
+   {
+    "id": "EMERGENCE-050",
+    "why": "R-05.b reading only"
+   }
+  ],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-042": {
+  "id": "PLAN-042",
+  "cat": "PLAN",
+  "title": "R-05.b whole-table \"built out n of n\" cannot plausibly reach yes by the named batches; plan P5 \"yes\" unsupported",
+  "kind": "GAP",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [
+   "R-05.a",
+   "R-05.b",
+   "K1-1"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "engine/season/requirements.yaml:657-668",
+    "engine/season/requirements.yaml:699 (21/19/21 of 70)",
+    "x_registers.md (built out 25 of 70; 45 unbuilt)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "p3a3.md:F4",
+   "k5.md:(ii) R-05.a/.b/.c",
+   "s6.md:§2 R-05.b",
+   "ks_c.md:§3"
+  ],
+  "verified_by": [
+   "K5:whole table cannot plausibly reach n of n; P5:161 \"yes\" unsupported",
+   "KS-C:gate sees it (BUILT OUT block counts only chooser-formed acts)"
+  ],
+  "status": "OPEN",
+  "owner": "engine/season/requirements.yaml",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "CLOSE",
+   "text": "Name verbs no batch BUILT OUT line carries (succeed, arrest, fight, capture, forgive, restore/work/found choice) in V13 §3.2 non-carry and M3 risk line.",
+   "est_lines": 3,
+   "grounded": false
+  },
+  "carrier": [
+   "B43.04",
+   "B44.05",
+   "B45.01",
+   "B12c",
+   "B32.25",
+   "B22.30"
+  ],
+  "dependencies": [],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "p3a3 F4: six verbs named by no BUILT OUT line (capture, declare, retain, ...); declare/march/retain now carried by B45.01.",
+  "merged_from": [
+   "PLAN-042"
+  ],
+  "member_status": {
+   "PLAN-042": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-042": "GAP"
+  },
+  "xref": [
+   {
+    "id": "CHOOSER-057",
+    "why": "R-05.b cannot reach yes"
+   },
+   {
+    "id": "EMERGENCE-050",
+    "why": "R-05.b"
+   },
+   {
+    "id": "EMERGENCE-116",
+    "why": "R-05.b"
+   }
+  ],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-045": {
+  "id": "PLAN-045",
+  "cat": "PLAN",
+  "title": "R-04.c6 (valley + found/build/work built out): B12c own gate probably reads red; works route needs cells P11 bars",
+  "kind": "GAP",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [
+   "R-04.c6",
+   "R-05.b",
+   "K1-1"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "workplans/valoria_master_workplan_v12_part28.md:22,:25 (REQUIREMENT: restore, work, sabotage, requisition, found, build built out)",
+    "engine/season/requirements.yaml:602-609 (R-04.c6 text)",
+    "engine/season/requirements.yaml:697-699 (Jordan re-scoped declare/march/retain at B21b)",
+    "x_aperture_4_0.txt:95-160 (found/restore/sabotage/work formed 1-20, attempted 0)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "k5.md:R-04.c6 RISK",
+   "s6.md:gap 3",
+   "ks_c.md:gap 3 sharpened",
+   "t1.md:B12c"
+  ],
+  "verified_by": [
+   "K5:UNVERIFIED RISK",
+   "KS-C:B12c gate (IS-A-08) would fail today on the upkeep verbs; same pattern as B21b"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part28.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "CLOSE",
+   "text": "Re-scope B12c REQUIREMENT as Jordan re-scoped declare/march/retain at B21b, plus a V13 §3.2 line.",
+   "est_lines": 2,
+   "grounded": false
+  },
+  "carrier": [
+   "B12c.19",
+   "B12c.20",
+   "B12c.21",
+   "B12c.22",
+   "B12c.28"
+  ],
+  "dependencies": [],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "B12c is on the critical path (15-16.9 h).",
+  "merged_from": [
+   "PLAN-045"
+  ],
+  "member_status": {
+   "PLAN-045": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-045": "GAP"
+  },
+  "xref": [
+   {
+    "id": "EMERGENCE-049",
+    "why": "R-04.c6"
+   }
+  ],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-062": {
+  "id": "PLAN-062",
+  "cat": "PLAN",
+  "title": "P2 legitimacy (lawful heir over usurper), `revoke`, and G9 court-never-resumes premises missing from S6 premise index; c",
+  "kind": "GAP",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [
+   "A1.P2",
+   "A5.G9"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "ks_c.md:§1 A1 P2 link 7; A5 G9",
+    "s3.md:24,31; s5.md:228,270",
+    "engine/season/hole_register.yaml:4591 (revoke undriven)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "ks_c.md:§1,§7 verdict 5",
+   "s6.md:§1"
+  ],
+  "verified_by": [
+   "KS-C:omissions found"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v13_part3.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "NONE",
+   "text": "Carriers: legitimacy B32.07,B98.60,B44.R1,B32.14,B27.19; G9 court B25.03,B27.01/.18/.28,B32.22-.24,B28.31/.36. None reaches the choice (s5: B98.60 presumption_gain; no score reads legitimacy).",
+   "est_lines": null,
+   "grounded": false
+  },
+  "carrier": [
+   "B32.07",
+   "B98.60",
+   "B25.03",
+   "B27.18"
+  ],
+  "dependencies": [],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "KS-C: about 40 carrier mappings and 3 premises missing; completeness not verdicts.",
+  "merged_from": [
+   "PLAN-062"
+  ],
+  "member_status": {
+   "PLAN-062": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-062": "GAP"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-106": {
+  "id": "PLAN-106",
+  "cat": "PLAN",
+  "title": "Entry candidates (V13 §2.4) with an observed lower rung but unverified yield: B12c.04 step 4, .15; B20.15-.17, .19; B24a",
+  "kind": "DEAD",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [],
+  "ners": null,
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "workplans/valoria_master_workplan_v13.md:556-564 (§2.4 entry candidates; reopened)",
+    "workplans/valoria_master_workplan_v12_part30.md:386-461 (B20.15-.19; B98.44 \"window_responses stays empty ... BLOCKED\")",
+    "workplans/valoria_master_workplan_v12_part36.md(B35.16/.20/.25 ship () / gain 0 / legibility 1.0; B98 BLOCKED no target)",
+    "workplans/valoria_master_workplan_v12_part35.md(B28.32 STOPS IF Layer-1 Lens B and IF covenant executed 0)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "t1.md:B20.15-.19,B24a.06/.07",
+   "t2.md:B27.26,.28",
+   "t3.md:B35.16/.20/.25,B28.32",
+   "f4.md:D-14 entry candidates",
+   "s1..s3.md UNANCHORED lists",
+   "ks_a.md:B20.15/.16/.17,B24a.06,.07,B35.20,.24,B28.32,.33 UNANCHORED CONFIRMED"
+  ],
+  "verified_by": [
+   "F4:entry candidates, test at open by two greps",
+   "KS-A:UNANCHORED confirmed (B35.20 cites R-14 which does not exist in requirements.yaml p36c:208)"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v13.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "CUT",
+   "text": "Producer tests each at open (V13-1 at entry); hold where grep (ii) names no reader.",
+   "est_lines": -300,
+   "grounded": false
+  },
+  "carrier": [
+   "B20.15",
+   "B20.16",
+   "B20.17",
+   "B20.19",
+   "B24a.06",
+   "B24a.07",
+   "B35.16",
+   "B35.20",
+   "B35.25",
+   "B28.32"
+  ],
+  "dependencies": [],
+  "saliency": "CULL",
+  "needs_jordan": false,
+  "notes": "Line counts ungrounded (T1-T3 analogy: B20.15-.19 ~125-200; B35 knobs ~100-130; B28.32 ~40).",
+  "needs_verification": false,
+  "merged_from": [
+   "PLAN-106"
+  ],
+  "member_status": {
+   "PLAN-106": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-106": "DEAD"
+  },
+  "xref": [],
+  "flags": []
+ },
+ "PLAN-108": {
+  "id": "PLAN-108",
+  "cat": "PLAN",
+  "title": "B31 LOWER set and B23 LOWER set (merge flips into parents, fold test-only positions): .05+.17, .09, .13, .17-.19; B23.05",
+  "kind": "DEAD",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [],
+  "ners": null,
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "workplans/valoria_master_workplan_v12_part39_cont.md:161-162 (B31.05 no ruling),:346 (B31.17),:298 (B31.13)",
+    "workplans/valoria_master_workplan_v12_part37.md(B23.05 steps 2-3, .07 entry_draw flip, .08 docstring)",
+    "x_aperture_4_0.txt:290 (fought fields 0)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "t4.md:B31,B23 LOWER/HOLD",
+   "f4.md:D-14 entry candidates (B23.05 steps 2-3,.07,.08; B31.05,.09,.11-.13,.15,.17-.19)",
+   "s4.md:B31 UNANCHORED 5; B31 SALIENT 0",
+   "ks_b.md:B31.05/.17 -> UNANCHORED (no ruling)"
+  ],
+  "verified_by": [
+   "F4:entry candidates",
+   "KS-B:B31.05, B31.17 MAINT-weak WRONG -> UNANCHORED"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part39_cont.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "CUT",
+   "text": "Entry test at open; flips become B98 table rows; B31.09 test folds into B31.07.",
+   "est_lines": -80,
+   "grounded": false
+  },
+  "carrier": [
+   "B31.05",
+   "B31.09",
+   "B31.11",
+   "B31.12",
+   "B31.15",
+   "B31.17",
+   "B31.18",
+   "B31.19",
+   "B23.05",
+   "B23.07",
+   "B23.08"
+  ],
+  "dependencies": [],
+  "saliency": "CULL",
+  "needs_jordan": false,
+  "notes": "T4: ~55 lines (B31.11 ~23, .12 ~6, .15 ~25) plus ~30-50 (B23.05 steps 2-3). 89 of 122 s4 positions reach NO while fields 0.",
+  "needs_verification": false,
+  "merged_from": [
+   "PLAN-108"
+  ],
+  "member_status": {
+   "PLAN-108": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-108": "DEAD"
+  },
+  "xref": [],
+  "flags": []
+ },
+ "PLAN-121": {
+  "id": "PLAN-121",
+  "cat": "PLAN",
+  "title": "UNANCHORED (no premise break, open conjunct, ruling or Layer-1 row): B12c.09, .25; B24a.02, .07; B11F1.06; B20.15-.17 (+",
+  "kind": "PLAN-DEFECT",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [],
+  "ners": null,
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "s1.md:UNANCHORED rows",
+    "ks_a.md:B12c.09,.25,B24a.02,.07,B11F1.06,B20.15,.16,.17 CONFIRMED"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "s1.md",
+   "ks_a.md",
+   "p3a1.md:C1"
+  ],
+  "verified_by": [
+   "KS-A:CONFIRMED (B12c.16, B20.10, B20.19 -> SALIENT reach NO; B12c.09 -> MAINT-unjustified)"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part2.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "CUT",
+   "text": "Per-row: DESIGN-FIRST doc rows B24a.02 and B11F1.06 carry no build; F3/F4 D-18 kept them (design-first rule v13.md:133). B11F1.06: ED-IN-0352 (7) says caps out of scope, \"No build follows in v12\".",
+   "est_lines": null,
+   "grounded": false
+  },
+  "carrier": [
+   "B12c.09",
+   "B12c.25",
+   "B24a.02",
+   "B24a.07",
+   "B11F1.06",
+   "B20.15",
+   "B20.16",
+   "B20.17"
+  ],
+  "dependencies": [],
+  "saliency": "CULL",
+  "needs_jordan": false,
+  "merged_from": [
+   "PLAN-121"
+  ],
+  "member_status": {
+   "PLAN-121": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-121": "PLAN-DEFECT"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-122": {
+  "id": "PLAN-122",
+  "cat": "PLAN",
+  "title": "UNANCHORED in s2 (18): B25.08/.12/.18, B22.10 pointers; B27.14/.19/.20/.22, B26.16 design-first; B25.11, B27.13/.26/.27,",
+  "kind": "PLAN-DEFECT",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [],
+  "ners": null,
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "s2.md:THE UNANCHORED ROWS (18)",
+    "ks_a.md:B25.11,B27.19,.20,.22,.26,.27,B37.06,B37.16,B37p.02,B22.17,B26.16,.17 CONFIRMED; B27.13/.14 changed to MAINT justified; pointers follow target"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "s2.md",
+   "ks_a.md"
+  ],
+  "verified_by": [
+   "KS-A:CONFIRMED except B27.13 (A-39) and B27.14 (ED-SC-0038)"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part2.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "CUT",
+   "text": "B37.06 re-asserts B37.04 arm (b): keep only the dearth test; B37.16 duplicates B32.16 edit 1 (NPC-021 home -> b_s_036_cathedral, p32:377 vs p34:424).",
+   "est_lines": null,
+   "grounded": false
+  },
+  "carrier": [
+   "B25.11",
+   "B27.19",
+   "B27.20",
+   "B27.22",
+   "B27.26",
+   "B27.27",
+   "B37.06",
+   "B37.16",
+   "B37p.02",
+   "B22.17",
+   "B26.16",
+   "B26.17"
+  ],
+  "dependencies": [],
+  "saliency": "CULL",
+  "needs_jordan": false,
+  "notes": "KS-A missed defect: B37.16 and B32.16 edit the same fact (NPC-021 home). Pointers B25.08/.12/.18, B22.10 carry no saliency of their own.",
+  "merged_from": [
+   "PLAN-122"
+  ],
+  "member_status": {
+   "PLAN-122": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-122": "PLAN-DEFECT"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-124": {
+  "id": "PLAN-124",
+  "cat": "PLAN",
+  "title": "UNANCHORED in s3 (21): B32 (16: kit .01-.05,.09-.13,.15-.17,.28-.30,.19), B28.32/.33, B35.16/.20/.24; F4 rejects deferra",
+  "kind": "PLAN-DEFECT",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [],
+  "ners": null,
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "s3.md:UNANCHORED rows (21)",
+    "ks_a.md:B32.01-.05,.09-.13,.15-.17,.28-.30,B28.32/.33,B35.20,.24 CONFIRMED"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "s3.md",
+   "ks_a.md",
+   "t3.md"
+  ],
+  "verified_by": [
+   "KS-A:CONFIRMED (B32.19 added; B35.16 -> SALIENT-nominal)",
+   "F4:kit .01-.05/.08-.10 HOLD (readers B33/B39/B40)"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part2.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "NONE",
+   "text": "Anchor, if any, sits in downstream B33/B39/B40 rows (s3 caveat); not evaluated.",
+   "est_lines": null,
+   "grounded": true
+  },
+  "carrier": [
+   "B32.01",
+   "B32.12",
+   "B32.15",
+   "B32.16",
+   "B32.17",
+   "B28.32",
+   "B28.33",
+   "B35.16",
+   "B35.20",
+   "B35.24"
+  ],
+  "dependencies": [],
+  "saliency": "CULL",
+  "needs_jordan": false,
+  "merged_from": [
+   "PLAN-124"
+  ],
+  "member_status": {
+   "PLAN-124": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-124": "PLAN-DEFECT"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-125": {
+  "id": "PLAN-125",
+  "cat": "PLAN",
+  "title": "UNANCHORED in s4 (42): B33 (29), B36 (7), B31 (5), B23.15; each cites no ruling stating what it builds and none repairs ",
+  "kind": "PLAN-DEFECT",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [],
+  "ners": null,
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "s4.md:UNANCHORED ROWS AND WHY (42)",
+    "ks_b.md:§2 confirmed B33 UNANCHORED .01,.02,.11,.13,.15,.20,.24,.26-.28,.32,.33,.36-.41,.44-.46,.48,.50"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "s4.md",
+   "ks_b.md"
+  ],
+  "verified_by": [
+   "KS-B:CONFIRMED; B33.09, .43, B31.05, .17 added; B33.03/.35/.49 removed (SALIENT-dormant weak)"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part38.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "NONE",
+   "text": "Not demoted for lacking a premise: restore by trigger (a ruling, or its consumer executing). False-N-line check: the verb each feeds already exists and forms; the lost possibility is nothing that runs today (s4).",
+   "est_lines": null,
+   "grounded": true
+  },
+  "carrier": [
+   "B33.01",
+   "B33.02",
+   "B33.11",
+   "B33.24",
+   "B33.32",
+   "B36.05",
+   "B36.11",
+   "B36.13",
+   "B31.11",
+   "B31.12",
+   "B31.13",
+   "B31.15",
+   "B31.18",
+   "B23.15"
+  ],
+  "dependencies": [],
+  "saliency": "CULL",
+  "needs_jordan": false,
+  "merged_from": [
+   "PLAN-125"
+  ],
+  "member_status": {
+   "PLAN-125": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-125": "PLAN-DEFECT"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "PLAN-143": {
+  "id": "PLAN-143",
+  "cat": "PLAN",
+  "title": "B33.31 builds three seats VACANT and B23.04 adds a verb row while the loop executes confer/succeed 0 times; each new ver",
+  "kind": "PLAN-DEFECT",
+  "subsystem": "plan",
+  "scale": [
+   "cross"
+  ],
+  "premise": [
+   "K1-3",
+   "R-05.b"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "workplans/valoria_master_workplan_v12_part38_cont.md:183 (B33.31)",
+    "workplans/valoria_master_workplan_v12_part37.md(B23.04 seize_place row)",
+    "engine/season/requirements.yaml:R-05.b denominator n=len(VERB_TABLE)",
+    "x_aperture_4_0.txt:102,:145,:149 (confer/succeed/revoke att 0)"
+   ],
+   "seeds": null,
+   "seasons": null,
+   "control": false
+  },
+  "sources": [
+   "s4.md:§6.5",
+   "p3a2.md:B23.04,B38.84 note",
+   "t4.md:B33.31,B23.04"
+  ],
+  "verified_by": [
+   "KS-B:B33.31 anchors confirmed (MAINT rows .05-.08...)"
+  ],
+  "status": "OPEN",
+  "owner": "workplans/valoria_master_workplan_v12_part38_cont.md",
+  "layer": "0 (plan text; CLAUDE.md §2)",
+  "fix": {
+   "form": "CLOSE",
+   "text": "order B33.31 and B23.04 after B44.05 (text only); same for B38.84 (riot row)",
+   "est_lines": 1,
+   "grounded": true
+  },
+  "carrier": [
+   "B33.31",
+   "B23.04",
+   "B38.84",
+   "B44.05"
+  ],
+  "dependencies": [],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "s4 fact: mover code of B23/B30/B31 reaches nothing while fought fields 0 and march att 0; rejected as a gate edge (V13-3), see GATE row.",
+  "merged_from": [
+   "PLAN-143"
+  ],
+  "member_status": {
+   "PLAN-143": "OPEN"
+  },
+  "member_kind": {
+   "PLAN-143": "PLAN-DEFECT"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "EMERGENCE-086": {
+  "id": "EMERGENCE-086",
+  "cat": "EMERGENCE",
+  "title": "Emergence grade, social/epistemics: +1 link on argue; inquiry ends in 4 of 20 scenario runs; hearsay stays anonymous",
+  "kind": "GAP",
+  "subsystem": "epistemics",
+  "scale": [
+   "cross"
+  ],
+  "premise": [
+   "NERS:R",
+   "K1-6",
+   "strife"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "s6.md 4 EMERGENT NARRATIVE per slice (persuasion 2 links, inquiry 2-3, anonymous news 1)",
+    "ks_c.md 5 'Emergence' (every lift waits on B43.04(d)/B44.05; B38.08-.13 petition dynamics + chain gate p40:478-479, B98.06 gate 4, B39.15 depth>=3 instrument UNDER-claimed; MO lit by build-time musters possibly OVER-claimed, unverified)"
+   ],
+   "seeds": "0",
+   "seasons": 4,
+   "control": false
+  },
+  "sources": [
+   "s6.md:4",
+   "ks_c.md:5",
+   "p1_A5.md:G10"
+  ],
+  "verified_by": [
+   "KS-C:argue-refusal half OVERTURNED (B22.09/B98.89 carry it)"
+  ],
+  "status": "OPEN",
+  "owner": "engine/season/decision/choose.py",
+  "layer": "2",
+  "fix": {
+   "form": "NONE",
+   "text": "Plan adds (gate-observed only): B27.07: a lost argument moves the arguer; B44.02: the inquiry scenario can end (4/20). Stays dark: named teller/retell; argue 79% refused (carried only conditionally by B22.09/B98.89); use of a finding (H-317).",
+   "est_lines": null,
+   "grounded": true
+  },
+  "carrier": [
+   "B27.07",
+   "B44.02",
+   "B22.09",
+   "B98.89"
+  ],
+  "dependencies": [
+   "EPISTEMIC-001",
+   "EPISTEMIC-003",
+   "SOCIAL-017",
+   "SOCIAL-026",
+   "PLAN-044"
+  ],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "Reachable chain length: +1 on argue; realm inquiry ending not gated in the realm.",
+  "merged_from": [
+   "EMERGENCE-086"
+  ],
+  "member_status": {
+   "EMERGENCE-086": "OPEN"
+  },
+  "member_kind": {
+   "EMERGENCE-086": "GAP"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ },
+ "EMERGENCE-087": {
+  "id": "EMERGENCE-087",
+  "cat": "EMERGENCE",
+  "title": "Emergence grade, settlements: famine 5-6 links at micro scale (4 seasons); the realm turns physical at s5, unflipped",
+  "kind": "GAP",
+  "subsystem": "settlements",
+  "scale": [
+   "cross"
+  ],
+  "premise": [
+   "NERS:R",
+   "K1-6",
+   "strife"
+  ],
+  "ners": [
+   "R"
+  ],
+  "evidence": {
+   "grade": "PARTIAL",
+   "cites": [
+    "s6.md 4 EMERGENT NARRATIVE per slice (famine chain 5-6 links micro only; realm grain +42%, 0 short (3 seasons))",
+    "ks_c.md 5 'Emergence' (every lift waits on B43.04(d)/B44.05; B38.08-.13 petition dynamics + chain gate p40:478-479, B98.06 gate 4, B39.15 depth>=3 instrument UNDER-claimed; MO lit by build-time musters possibly OVER-claimed, unverified)"
+   ],
+   "seeds": "0",
+   "seasons": 4,
+   "control": false
+  },
+  "sources": [
+   "s6.md:4",
+   "ks_c.md:5",
+   "p1_A5.md:G10"
+  ],
+  "verified_by": [
+   "G10:SUPERSEDES the 3-4 season reading (famine fires at s5-s8)"
+  ],
+  "status": "OPEN",
+  "owner": "engine/season/decision/choose.py",
+  "layer": "2",
+  "fix": {
+   "form": "NONE",
+   "text": "Plan adds (gate-observed only): B98.29 spell, B98.33 spoil + labour, B98.31 per-head loss (gate reads grain falls, not deaths/flight). Stays dark: winter (B98.30 BLOCKED, Jordan's values); flight FA/RT if B44.05 STOPS on supply; upkeep choice.",
+   "est_lines": null,
+   "grounded": true
+  },
+  "carrier": [
+   "B98.29",
+   "B98.31",
+   "B98.33",
+   "B44.05"
+  ],
+  "dependencies": [
+   "ECONOMY-001",
+   "ECONOMY-002",
+   "SWITCHES-093",
+   "CHOOSER-034"
+  ],
+  "saliency": "n/a",
+  "needs_jordan": false,
+  "notes": "Superseded in part: s6 assumed 'possibly famine in realm via spoil/labour'; G10 shows famine deaths at s6-s8 at shipped values (3 seeds). B98.25/.27/.29/.31 two-season rules read nothing (ECONOMY-006..009).",
+  "merged_from": [
+   "EMERGENCE-087"
+  ],
+  "member_status": {
+   "EMERGENCE-087": "OPEN"
+  },
+  "member_kind": {
+   "EMERGENCE-087": "GAP"
+  },
+  "xref": [],
+  "needs_verification": false,
+  "flags": []
+ }
+}
