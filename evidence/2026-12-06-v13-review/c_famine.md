@@ -54,3 +54,37 @@ political consequence of the deaths (who rules, regard) and the record of it. Se
 | L8b | E4: regard toward the lord rises with relief, falls with neglect/force/deaths; E11: relief and neglect move regard in opposite directions; the regard is READ by later decisions (rising, loyalty, defection) — a regard nobody reads is dead (E12) |
 | L9 | E10: the log names harvest failure, hunger, petition, answer, deaths, regard change, with causes[] tracing death → hunger → shortfall |
 
+## STEP 2b — THE NOTES IN AGGREGATE (N), read after O
+Read: docstrings of `queries/world_q.py::subsistence_draw` (the cohort exemption), `harness/scarce.py` (module + `run`),
+`loop/effects_information.py::_eff_petition`, `loop/effects_governance.py::_eff_requisition`, `loop/matter.py::_die`,
+`queries/person_q.py::regard/legitimacy/stability/attributed_deeds`, `queries/world_q.py::plot_targets`, `harness/strife_moves.yaml`;
+hole_register rows H-57, H-160, H-168, H-186, H-195, H-234, H-280, H-299, H-304, H-305, H-338, H-527/528, H-548; and the evidence
+files o7.md (E1, D1, D3, M1, S2, M-b), g4.md (E7b R6/R7, E8 R4), x4.md (E-1, E-2), o2.md (petition), p1_A4.md.
+N says, in plain words:
+1. HARVEST: yield is per producing Site × condition × a per-territory weather band (Failure ×0.4); the season terms exist but ship
+   flat (B98.30 BLOCKED on Jordan's values); the regional drought (`season_spell_draw`) and the Feldmark famine card
+   (`tensions.yaml: tension_feldmark_famine`, `build_realm(tensions=False)`) ship off.
+2. STORES: non-producing towns eat by the larder walk up to the treasury above (`larder_walk: through`); every treasury is seeded once
+   with `granary_seasons` 4 seasons of its deficit (H-527); nothing refills it (04 F.18: a tax must be a verb, not a MATTER clock).
+3. HUNGER is a cohort's alone: RULED ED-IN-0255 (Jordan 2026-09-18) — "lords and guild members" do not eat; a cohort thinned to
+   weight 1 leaves the draw (H-548, RULED by precedent). A shortfall is reported ONCE (chronic dearth silent, D-69) as a claim to
+   those present, the holder (`hold`), and seat purview (v9 IN-22).
+4. CLAIM ON THE LORD: a petition is a Record addressed to `to`; "WHAT THIS DOES NOT BUILD: the two closers" (withdraw/deny);
+   H-280: every computed petition addresses the person it concerns; H-299: the addressee learns nothing, nothing returns, a petition
+   can go downward. Known limit.
+5. MIGRATE: H-168 — formed wherever `move` is, refused every time in shipped worlds; the destination channel (`places_named`) names
+   only places the ledger holds; the motive is B44.04/.05 (unbuilt).
+6. STEAL: no verb (none of the 70 rows is theft/raid/loot; `seize` takes a whole settlement and needs a seat).
+7. RISE: the strife instrument reads OP (rising) as march/seize by side R; `plot_targets` returns () for a cohort ("a population
+   plots nothing"); `challenge` likewise (world_q.py:5751); `stability` counts shortfall/unrest claims and is read only by
+   harness/storybar (H-234: degenerate); GD-3's insurgency trigger has its first condition only (H-186).
+8. LORD'S ANSWER: grain = `transfer`/`give`; tax = `requisition` (the only upward flow; amount `default_transfer_amount` 1);
+   force = `arrest` (needs a warrant) / `fight` (needs co-location); neglect = no act. The walk is "relief with no reliever"
+   (g4 N-4: SILENCE BEATS DECISION).
+9. DEATH: per_cohort loss scales with headcount (H-305); `famine_loss` 0 (whole cohort dies at once); `body_mend` False;
+   `tend` restores a starving cohort with no food (H-304).
+10. CONSEQUENCE: `_die` closes the dead person's seats (`death_subjects`); regard = stance + judged deeds + told + heritage, and an
+   unpaired deed is attributed to a person only when the claim's SUBJECT is that person (`attributed_deeds`); H-338 "no act raises
+   another person's regard; a gift moves it by hundredths"; H-195: nobody holds stance about a rung (no `held_by` claim).
+N's own latest word on the economy: a "need" score term is LICENSED by Jordan (the brief: C3-L10 and ED-FA-0056(B) overridden).
+

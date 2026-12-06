@@ -79,7 +79,10 @@ try:
                 tags = set()
                 for x in w_ref[0].persons.values():
                     tags |= set((x.conviction or {}).keys()) | set((x.pursuits or {}).keys())
-                kw['bears'] = {t: (AMP if int(hashlib.md5(f"{kw['topic']}|{t}".encode()).hexdigest(), 16) % 2 else -AMP) for t in sorted(tags)}
+                if arm == 'bears_synth_max':   # UPPER BOUND: every interest of every listener bears fully FOR the matter
+                    kw['bears'] = {t: 1.0 for t in sorted(tags)}
+                else:
+                    kw['bears'] = {t: (AMP if int(hashlib.md5(f"{kw['topic']}|{t}".encode()).hexdigest(), 16) % 2 else -AMP) for t in sorted(tags)}
                 C['bears_synth']['sittings'] += 1
             return _S(**kw)
         SG._Sitting = sitting_w

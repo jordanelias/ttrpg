@@ -24,5 +24,6 @@ ARMS = {
                     "gap_step": 0.0, "weary_step": 0.0, "awe_step": 0.0},
     # memory: does forgetting fire/break anything when the cap binds inside one season (shipped 3200 never binds in 2 seasons)
     "ledgercap100": {"ledger_cap": 100},
-    "bears_synth": {},   # consumer-liveness probe of the bears hook (patched in run.py), no fixture change
+    "bears_synth": {},
+    "bears_synth_max": {},   # upper bound: all interests bear +1 for the matter   # consumer-liveness probe of the bears hook (patched in run.py), no fixture change
 }

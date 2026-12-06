@@ -112,3 +112,54 @@ Machine load average 60 on 4 cores during the runs (other agents): no `build_rea
   pairs no doer to B's `(p_low, body.changed)` and the paired deed scores nothing. H-192 (a) records the general limit ("a single-emitter
   kind's patient is judged as its doer (a rung under transfer.made, a give receiver)"); the feud consequence (victim blamed 10/10) is
   named nowhere I found (register grep for fight.declared/declared+subject: none; B15.14 PROPOSED covers (ii) only, "no doer attributed").
+
+### R2 — L4: the choice to answer (`c_feud/r2_answer.py`, `r2b_answer.py`, `r2c_plot.py`)
+PLANTED PAST L2 (labelled PROXY): B holds `(A, fight.declared, True)` firsthand (the shape `test_b11a_duel_reach._grievance` plants), pursuits
+{justice: 3}. Every Candidate B forms over every question he is asked, with `choose.score_terms` (pursuit, stance, fit, aim, risk, duty).
+- Control (no deed): 0 questions, 0 candidates. Learned grievance only: dispute True, regard (stored 0, judged -0.45); B forms 21 candidates,
+  **`challenge` on A rank 1 (0.99 = pursuit 0.09 + stance 0.90), `speak` on A rank 2 (0.90 = stance 0.90)**: the challenge beats words by
+  a pursuit term of 0.09. Plus stored grudge row (A, -4, 1): challenge 8.99, speak 8.90 (stance 8.90 on both): the stored row is 9x the learned
+  half here (o4's 25-65x is the realm's figure, theirs).
+- **Relative strength is not an input**: B at End 1/Str 1 vs A at End 6/Str 6 scores challenge 8.99, identical to the even arm; risk 0.0,
+  fit/aim/duty 0.0 in every scoring (risk_gain ships 0; o5 DEC-01's 66/66 is the accept side, theirs).
+- Plot: `conspire` formed **0** times on A, including with A seated (off_dicastery), B's `legitimacy(A)` -4.9, `plot_targets(B) = (A,)` and a
+  third man known (C, via a `bond:oath` claim). Cause not isolated within budget; by construction a plot's occasion is a SEAT-HOLDER read
+  below 0 (`world_q.plot_targets` docstring), never a private wrongdoer. NOT OBSERVED at FORMS on this fixture.
+- Violence: `fight` formed 0 times on A (violence-context decline, ED-IN-0337 deliberate, H-264 known). The `defence` context
+  (`options._defence_context`: "he saw r do to him ... a deed of a kind a violent row emits") reads `attackers_of`, which needs the doer
+  pairing R1b shows missing: after a REAL attack with both wounded (r2b, 7 trials both alive), **B's `attackers_of` = () in 7/7, B forms only
+  `speak` on A (no challenge, no fight); the ATTACKER A forms `challenge` + `speak` on his victim B in 7/7.**
+
+### R3 — L5-L10 (`c_feud/r3_duel.py 10`), L2 planted past (B: planted deed of A + stored row (A,-4,1); all four at {justice: 3}; End 4/Str 4 both)
+- L5 CHALLENGE EXECUTES: `challenge.issued`; Record `{'terms': 'p_mid', 'to': ['p_mid'], 'stakes': None, 'challenger': 'p_low'}` (stakes None for a
+  payload with no `stakes`, as every computed challenge: o5's 11/11 realm Records, theirs). `challenge.issued` claims anchor on the challenger
+  (writes the Record, so `claim_subjects` keeps the actor): held by B, A and C. The Record reaches A (`challenges_heard(A) = ('rec:ch0',)`)
+  with no `give`: `challenge.writes_note`'s "no `accept` forms on it" is STALE (accept forms below; p1_A3/o5 saw it fire).
+- L6 ACCEPT FORMS but is not chosen: A's `accept` scores -0.81 (stance -0.90, pursuit 0.09), rank 76 of ~77 candidates (A's top: `utter` 0.51).
+  **Identical in all four arms: even, A End 1 vs B End 6, A End 6 vs B End 1, A at body 200/1000** (risk 0.0, fit/aim/duty 0.0): the danger
+  to the acceptor and the shame of refusing are both absent from the choice (o5 DEC-01 re-confirmed on tiny_world). Refusing costs nothing:
+  no event, no claim, no regard move (nothing reads an unanswered Record; B28.06 plans "reads as declined").
+- L7 THE DUEL (hand-built accept, n=10, equal sides): B prevailed/A yielded 4, A prevailed/B yielded 2, `undecided` for both 4 (each of the 4
+  had a `body.changed`: at `blood` a first wound with no yield is recorded as nobody's win, H-577's shape at duel scale). Module mirror
+  52/48 at n=300 and monotone in endurance/skill/kit is p1_A3's (theirs, not re-run: load).
+- L8 WHO KNEW: `body.changed` held by all four incl. D in the settlement (10/10); `duel.yielded` held by the three in the room only (6/6
+  yields), D 0. `accept.declared` is deposited about the RECORD (`rec:chN`, 10/10): no person is the doer of having accepted.
+- L9 SIDES: witness regard toward victor/loser moved in 3/10 (C's judged regard of A only), D's in 0/10; stance rows of C and D: 0 new in 10/10.
+- L10 SETTLEMENT FAILS: disputes (B->A, A->B) before (True, False), after (True, False) in **10/10, whoever won**; `challenges_heard(A)` still lists
+  the fought Record 10/10; A forms `accept` on it again 10/10; a second hand-built accept of the SAME Record resolves into a second duel 10/10
+  (one of them killed a man); B forms a fresh `challenge` on A 10/10. `forgive` forms on A for B (the stored row) at -8.9, near last (H-340).
+  (o5's "reverse dispute" A->B is NOT reproduced at {justice: 3}: it is temperament-dependent — whether the challenged's pursuits condemn
+  `challenge.issued` — so it is not claimed here.)
+
+### R4 — L9 values, L11, L12 (`c_feud/r4_kin.py 10`): a duel to the DEATH (challenge payload `stakes: death`), B weak (End 1 vs A End 6)
+Arms: k0 control (no bond); k1 C (present) and D (absent, settlement) each hold a `bond:kin` claim of B; k2 = k1 + a stored love row (B, +5, 1).
+- Stakes honoured when supplied: B died 9/10 in every arm (the `death` payload reaches the module: `combat_input` reads the Record's stakes).
+- **Kinship changes nothing**: C (present) holds a dispute with the killer in 9/9 in ALL THREE arms; regard part judged -0.18 in k0 and k1
+  (identical: `bond:kin` is read by no grievance or regard owner, as `rosters.yaml: relation_grounds` says: "nothing reads a ground as a rule"),
+  -0.216 in k2 (the love row enters only through `_bond`'s stored-stance factor: +20%).
+- **Absent kin learns nothing**: D holds no `person.died` claim of B in 9/9 (k1, k2 included), no dispute, regard 0.0.
+- L12 COMES BACK, for whoever stood in the room: C forms `challenge` + `speak` on the killer 9/9 in every arm, the stranger (k0) exactly as
+  the kinsman (k1). The quarrel passes to WITNESSES, not to kin and friends.
+- L9 sides (from R3 + R4): only the judged half of a present witness's regard moves (R3 3/10 yield duels; R4 9/9 deaths, -0.18); no stance row,
+  no standing, no regard toward the VICTOR as victor (the yield is valued 0 on all seven axes: `align_kind('duel.yielded', ax)` = 0.0 for every
+  axis, printed in this run's alignment dump; o5 PC-20 known).

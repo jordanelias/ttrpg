@@ -1,0 +1,6 @@
+ctl 0 wall 1853 hash fab1b4f30392 det True viol 0 deaths 0
+  s 0 {'events': 11388, 'short_obs': 0, 'cohort_w': 82, 'min_cbody': 1000, 'low_cbody': 0, 'grain': 2484, 'salt': 1370, 'treas_grain': 778, 'site_mean': 998.5}
+  s 1 {'events': 12056, 'short_obs': 0, 'cohort_w': 82, 'min_cbody': 1000, 'low_cbody': 0, 'grain': 2774, 'salt': 1395, 'treas_grain': 494, 'site_mean': 997.0}
+  attempted {'accept': 2, 'argue': 333, 'carry': 1, 'challenge': 5, 'commit': 26, 'conceal': 11, 'conspire': 130, 'construe': 1, 'covenant': 58, 'create_record': 55, 'determine': 3, 'examine': 5, 'exchange': 33, 'forge': 14, 'interview': 13, 'issue': 7, 'lie': 35, 'oblige': 318, 'open_case': 2, 'pardon': 2, 'petition': 19, 'raze': 3, 'reconstruct': 51, 'release': 4, 'research': 12, 'speak': 27, 'surveil': 9, 'survey': 22, 'tell': 18, 'tend': 12, 'train': 23, 'transfer': 53, 'utter': 45}
+  executed {'accept': 2, 'argue': 69, 'challenge': 5, 'commit': 15, 'conceal': 6, 'conspire': 130, 'construe': 1, 'covenant': 58, 'create_record': 55, 'examine': 5, 'forge': 8, 'interview': 8, 'issue': 7, 'lie': 14, 'oblige': 277, 'open_case': 1, 'petition': 19, 'reconstruct': 50, 'release': 4, 'research': 12, 'survey': 10, 'tell': 9, 'tend': 1, 'train': 1, 'transfer': 5, 'utter': 45}
+  reads {}

@@ -1,0 +1,55 @@
+=== (a) I-innocent arm: no crime; accused = copyist; judge = Duke; 60 drawn, same act ids as walk2
+   {('matter.determined',): 41, ('matter.undetermined',): 19}
+
+=== (b) SENTENCE -> PARDON / RELEASE (verdict PINNED Success on the forger)
+  verdict: ['matter.determined', 'pursuit.moved'] | clerk edges: [('oblige', 'off_duke', 1, None, True)]
+  the sentence edge: kind oblige object off_duke imposed True term Term(matures_at=5, declared_by='dt')
+  Duke pardons the convict (his own bench seat): ['pardon.refused'] | clerk edges after [('oblige', 'off_duke', 1, None, True)]
+  King pardons the convict: ['pardon.refused'] | clerk edges after [('oblige', 'off_duke', 1, None, True)]
+  convict releases his own sentence: ['release.refused'] | clerk edges after [('oblige', 'off_duke', 1, None, True)]
+
+=== (c) ARREST + INTERROGATION of a man a CASE (open_case) names: King's warrant, watch arrests (PINNED), Duke interrogates
+  warrant: ['dispensation.issued'] | arrest: ['arrest.made'] | detain: ['off_king']
+  interrogate by the Duke (case on docket, no petition) -> ['interrogation.refused']
+  interrogate by the King (custodian) -> ['interrogation.refused']
+   refusal observed: []
+   refusal observed: []
+  FORMS: after the case is docketed, is a warrant (`issue` naming the clerk) or `arrest` offered to the Duke / King?
+   p_high: verbs offered on the clerk ['challenge', 'conceal', 'create_record', 'determine', 'exchange', 'forge', 'give', 'interview', 'lie', 'pardon', 'raze', 'reconstruct', 'speak', 'surveil', 'survey', 'tell', 'tie / knot', 'train', 'transfer', 'utter']
+   p_king: verbs offered on the clerk ['conceal', 'create_record', 'determine', 'exchange', 'forge', 'interview', 'lie', 'pardon', 'raze', 'reconstruct', 'speak', 'surveil', 'survey', 'tell', 'tie / knot', 'train', 'transfer', 'utter']
+
+=== (d) MEMORY of the outcome: regard rows after the verdict vs controls (crime world throughout)
+  no case:
+      accused -> judge         {'stored': 0.0, 'judged': -0.1125, 'told': 0.0, 'grievance': 0.6599}
+      accused -> witness       {'stored': 0.0, 'judged': 0.0, 'told': 0.0, 'grievance': 0.0}
+      witness -> accused       {'stored': 0.0, 'judged': -0.3925, 'told': 0.0, 'grievance': 1.2202}
+      bystander -> accused     {'stored': 0.0, 'judged': -0.3925, 'told': 0.0, 'grievance': 1.2202}
+      absent King -> accused   {'stored': 0.0, 'judged': 0.0, 'told': 0.0, 'grievance': 0.0}
+      judge -> accused         {'stored': 0.0, 'judged': -0.3925, 'told': 0.0, 'grievance': 1.2202}
+      witness -> judge         {'stored': 0.0, 'judged': -0.1125, 'told': 0.0, 'grievance': 0.6599}
+      stored stance rows anywhere: {}
+      matter.determined claims: holders []; subjects []
+  case, undetermined (Failure):
+      accused -> judge         {'stored': 0.0, 'judged': 0.0775, 'told': 0.0, 'grievance': 0.6599}
+      accused -> witness       {'stored': 0.0, 'judged': 0.0, 'told': 0.0, 'grievance': 0.0}
+      witness -> accused       {'stored': 0.0, 'judged': -0.3925, 'told': 0.0, 'grievance': 1.2202}
+      bystander -> accused     {'stored': 0.0, 'judged': -0.3925, 'told': 0.0, 'grievance': 1.2202}
+      absent King -> accused   {'stored': 0.0, 'judged': 0.0, 'told': 0.0, 'grievance': 0.0}
+      judge -> accused         {'stored': 0.0, 'judged': -0.3925, 'told': 0.0, 'grievance': 1.2202}
+      witness -> judge         {'stored': 0.0, 'judged': 0.0775, 'told': 0.0, 'grievance': 0.6599}
+      stored stance rows anywhere: {}
+      matter.determined claims: holders []; subjects []
+  convicted (Success):
+      accused -> judge         {'stored': 0.0, 'judged': 0.2575, 'told': 0.0, 'grievance': 0.6599}
+      accused -> witness       {'stored': 0.0, 'judged': 0.0, 'told': 0.0, 'grievance': 0.0}
+      witness -> accused       {'stored': 0.0, 'judged': -0.3925, 'told': 0.0, 'grievance': 1.2202}
+      bystander -> accused     {'stored': 0.0, 'judged': -0.3925, 'told': 0.0, 'grievance': 1.2202}
+      absent King -> accused   {'stored': 0.0, 'judged': 0.0, 'told': 0.0, 'grievance': 0.0}
+      judge -> accused         {'stored': 0.0, 'judged': -0.4018, 'told': 0.0, 'grievance': 1.2134}
+      witness -> judge         {'stored': 0.0, 'judged': 0.2575, 'told': 0.0, 'grievance': 0.6599}
+      stored stance rows anywhere: {}
+      matter.determined claims: holders ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']; subjects ['60110fad58c8716a', 'p_high']
+
+=== (e) THE RECORD: matter.determined's causes chain (PINNED Success)
+   [('act', 'determine', 'p_high', 'p_mid')]
+  events citing the forgery (or its act) anywhere: ['scar.taken', 'record.forged', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited', 'claim.deposited']

@@ -1068,12 +1068,12 @@
  {
   "carried": "DocketItem.arrangement via World.write (gate)",
   "edge_id": "A0083",
-  "evidence": "field runtime readers=0",
+  "evidence": "field runtime readers=4",
   "family": "A",
   "frm": "engine/season/loop/effects_information.py:509 _eff_carry",
   "run": 2,
   "scale": "slice",
-  "status": "ONE-WAY",
+  "status": "LIVE",
   "subsystems": "epistemics",
   "test_files": 3,
   "to": "engine/season/write_matrix.yaml:136 DocketItem.arrangement"
@@ -1081,12 +1081,12 @@
  {
   "carried": "DocketItem.petition via World.write (gate)",
   "edge_id": "A0084",
-  "evidence": "field runtime readers=0",
+  "evidence": "field runtime readers=7",
   "family": "A",
   "frm": "engine/season/loop/effects_information.py:509 _eff_carry",
   "run": 2,
   "scale": "slice",
-  "status": "ONE-WAY",
+  "status": "LIVE",
   "subsystems": "epistemics",
   "test_files": 3,
   "to": "engine/season/write_matrix.yaml:143 DocketItem.petition"
@@ -5800,12 +5800,12 @@
  {
   "carried": "DocketItem.arrangement via World.write (gate)",
   "edge_id": "A0447",
-  "evidence": "field runtime readers=0",
+  "evidence": "field runtime readers=4",
   "family": "A",
   "frm": "engine/season/loop/effects_information.py:412 _eff_open_case",
   "run": 2,
   "scale": "slice",
-  "status": "ONE-WAY",
+  "status": "LIVE",
   "subsystems": "governance/factions",
   "test_files": 5,
   "to": "engine/season/write_matrix.yaml:136 DocketItem.arrangement"
@@ -5813,12 +5813,12 @@
  {
   "carried": "DocketItem.petition via World.write (gate)",
   "edge_id": "A0448",
-  "evidence": "field runtime readers=0",
+  "evidence": "field runtime readers=7",
   "family": "A",
   "frm": "engine/season/loop/effects_information.py:412 _eff_open_case",
   "run": 2,
   "scale": "slice",
-  "status": "ONE-WAY",
+  "status": "LIVE",
   "subsystems": "governance/factions",
   "test_files": 5,
   "to": "engine/season/write_matrix.yaml:143 DocketItem.petition"
@@ -5826,12 +5826,12 @@
  {
   "carried": "DocketItem.case via World.write (gate)",
   "edge_id": "A0449",
-  "evidence": "field runtime readers=0",
+  "evidence": "field runtime readers=1",
   "family": "A",
   "frm": "engine/season/loop/effects_information.py:412 _eff_open_case",
   "run": 2,
   "scale": "slice",
-  "status": "ONE-WAY",
+  "status": "LIVE",
   "subsystems": "governance/factions",
   "test_files": 8,
   "to": "engine/season/write_matrix.yaml:150 DocketItem.case"
@@ -11234,7 +11234,7 @@
  {
   "carried": "standing.band_crossed claims/Events",
   "edge_id": "E0052",
-  "evidence": "refs ['engine/season/queries/world_q.py:6477 READ:compare via STANDING_CROSSED(1)@data/rosters.py']; producers=1; fanned=yes",
+  "evidence": "refs ['engine/season/queries/world_q.py:6477 READ:compare via STANDING_CROSSED(1)@data/rosters.py']; producers=1; fanned=log-only",
   "family": "E",
   "frm": "(log/ledger) kind standing.band_crossed",
   "run": 0,

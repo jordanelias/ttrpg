@@ -1,0 +1,6 @@
+season 0 done 10.4 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
+season 1 done 11.2 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
+season 2 done 12.1 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
+ARM 0 resolved 25 verbs {'examine': 5, 'raze': 5, 'utter': 4, 'survey': 4, 'surveil': 3, 'conceal': 2, 'move': 1, 'interview': 1}
+disputes now: {}
+HASH cbe39891a0bf36f3060378482fc9dc40 elapsed 12.2

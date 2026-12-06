@@ -1,0 +1,18 @@
+=== arm k0
+   ('C forms on killer', ('challenge', 'speak')) 9
+   ('p_high', 'holds person.died of B', False, 'seen-on-B who', (), 'dispute with killer', False, 'regard', (0.0, 0.0, 0.0, 0.0)) 9
+   ('p_other', 'holds person.died of B', True, 'seen-on-B who', ('p_mid',), 'dispute with killer', True, 'regard', (0.0, -0.18, 0.0, 0.0)) 9
+   ('stakes', 'death', 'B died', False, 'A died', False) 1
+   ('stakes', 'death', 'B died', True, 'A died', False) 9
+=== arm k1
+   ('C forms on killer', ('challenge', 'speak')) 9
+   ('p_high', 'holds person.died of B', False, 'seen-on-B who', (), 'dispute with killer', False, 'regard', (0.0, 0.0, 0.0, 0.0)) 9
+   ('p_other', 'holds person.died of B', True, 'seen-on-B who', ('p_mid',), 'dispute with killer', True, 'regard', (0.0, -0.18, 0.0, 0.0)) 9
+   ('stakes', 'death', 'B died', False, 'A died', False) 1
+   ('stakes', 'death', 'B died', True, 'A died', False) 9
+=== arm k2
+   ('C forms on killer', ('challenge', 'speak')) 9
+   ('p_high', 'holds person.died of B', False, 'seen-on-B who', (), 'dispute with killer', False, 'regard', (0.0, 0.0, 0.0, 0.0)) 9
+   ('p_other', 'holds person.died of B', True, 'seen-on-B who', ('p_mid',), 'dispute with killer', True, 'regard', (0.0, -0.216, 0.0, 0.0)) 9
+   ('stakes', 'death', 'B died', False, 'A died', False) 1
+   ('stakes', 'death', 'B died', True, 'A died', False) 9

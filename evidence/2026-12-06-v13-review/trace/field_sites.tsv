@@ -2236,6 +2236,7 @@ Claim	when	engine/season/queries/world_q.py:6174	READ	load	TYPED			runtime	game	
 Claim	when	engine/season/seam/wrappers/sigma.py:1846	READ	load	HINT			runtime	game	_items_of	RESOLVE/ENCOUNTER			out.append(Item(c.id, kind, _clip01(present_confidence(c.confidence, c.when, w.tick, decay) / full), source=p.id, about…
 Claim	when	engine/season/state/ledgers.py:39	READ	load	HINT			runtime	game	evict_over_cap				ledger.sort(key=lambda c: eviction_key(present_confidence(c.confidence, c.when, tick, decay), c.when))
 Claim	when	engine/season/state/ledgers.py:39	READ	load	HINT			runtime	game	evict_over_cap				ledger.sort(key=lambda c: eviction_key(present_confidence(c.confidence, c.when, tick, decay), c.when))
+Date	convening_attached	engine/season/loop/effects_governance.py:531	WRITE	item	HEURISTIC		GATED	runtime	game	_eff_convene.perform		effect:convene		date['convening_attached'] = True
 Date	due_at	engine/season/harness/probes.py:1345	INIT	dict(kw)	HEURISTIC			runtime	harness	f7				w.dates['d_sitting'] = dict(due_at=99, holder='D', fired=False)
 Date	due_at	engine/season/harness/probes.py:1567	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_conf'] = dict(due_at=0, holder='D', fired=False, venue='D')
 Date	due_at	engine/season/harness/probes.py:1568	INIT	dict(kw)	HEURISTIC			runtime	harness	f13				w.dates['d_vacant'] = dict(due_at=0, holder=None, fired=False, venue='D')

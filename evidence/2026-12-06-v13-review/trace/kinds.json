@@ -2043,7 +2043,7 @@
   "emitted_never_folded": "",
   "emitter_sites": [
    "verb_table.yaml:1512 verb=open_case [emits] via engine/season/loop/resolve.py:1900 _act_events (resolvable)",
-   "engine/season/harness/probes.py:1820 [EMIT:Event()] w8 steps=- fanned=harness"
+   "engine/season/harness/probes.py:1820 [EMIT:Event()] w8 steps=- fanned=harness (UNKNOWN)"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "harness,yes",
@@ -5260,7 +5260,7 @@
   "emitted_never_folded": "",
   "emitter_sites": [
    "verb_table.yaml:875 verb=issue [emits,emits[Overwhelming],emits[Partial],emits[Success]] via engine/season/loop/resolve.py:1900 _act_events (resolvable)",
-   "engine/season/harness/scene.py:83 [EMIT:Event()] _roll_world steps=- fanned=harness"
+   "engine/season/harness/scene.py:83 [EMIT:Event()] _roll_world steps=- fanned=harness (UNKNOWN)"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "harness,yes",
@@ -9612,7 +9612,7 @@
   "emitted_never_folded": "",
   "emitter_sites": [
    "verb_table.yaml:62 verb=carry [emits] via engine/season/loop/resolve.py:1900 _act_events (resolvable)",
-   "engine/season/harness/probes.py:1884 [EMIT:Event()] a2 steps=- fanned=harness"
+   "engine/season/harness/probes.py:1884 [EMIT:Event()] a2 steps=- fanned=harness (UNKNOWN)"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "harness,yes",
@@ -9696,7 +9696,7 @@
   "emitted_never_folded": "",
   "emitter_sites": [
    "verb_table.yaml:1574 verb=petition [emits] via engine/season/loop/resolve.py:1900 _act_events (resolvable)",
-   "engine/season/harness/probes.py:1881 [EMIT:Event()] a2 steps=- fanned=harness"
+   "engine/season/harness/probes.py:1881 [EMIT:Event()] a2 steps=- fanned=harness (UNKNOWN)"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "harness,yes",
@@ -9897,7 +9897,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/harness/probes.py:1804 [EMIT:Event()] w6 steps=- fanned=harness"
+   "engine/season/harness/probes.py:1804 [EMIT:Event()] w6 steps=- fanned=harness (UNKNOWN)"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "harness",
@@ -12662,7 +12662,7 @@
   ],
   "emitted_never_folded": "Y",
   "emitter_sites": [
-   "engine/season/loop/resolve.py:1117 [EMIT:Event()] _scar_witnesses steps=RESOLVE/ENCOUNTER fanned=log-only (via SCAR_HEALED(1))"
+   "engine/season/loop/resolve.py:1117 [EMIT:Event()] _scar_witnesses steps=RESOLVE/ENCOUNTER fanned=log-only (LOG-ONLY) (via SCAR_HEALED(1))"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "log-only",
@@ -12711,7 +12711,7 @@
   ],
   "emitted_never_folded": "Y",
   "emitter_sites": [
-   "engine/season/loop/resolve.py:1151 [EMIT:Event()] _scar_witnesses steps=RESOLVE/ENCOUNTER fanned=log-only (via SCAR_TAKEN(1))"
+   "engine/season/loop/resolve.py:1151 [EMIT:Event()] _scar_witnesses steps=RESOLVE/ENCOUNTER fanned=log-only (LOG-ONLY) (via SCAR_TAKEN(1))"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "log-only",
@@ -13351,8 +13351,8 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/harness/probes.py:1887 [EMIT:Event()] a2 steps=- fanned=harness",
-   "engine/season/harness/probes.py:2664 [EMIT:Event()] p41 steps=- fanned=harness"
+   "engine/season/harness/probes.py:1887 [EMIT:Event()] a2 steps=- fanned=harness (UNKNOWN)",
+   "engine/season/harness/probes.py:2664 [EMIT:Event()] p41 steps=- fanned=harness (UNKNOWN)"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "harness",
@@ -13499,20 +13499,16 @@
   "claim_predicate_readers": [],
   "class": "event",
   "earn_sites": [],
-  "emitted_never_folded": "",
+  "emitted_never_folded": "Y",
   "emitter_sites": [
-   "engine/season/loop/matter.py:397 [EMIT:Event()] _standing_crossings steps=MATTER fanned=yes (via STANDING_CROSSED(1)@data/rosters.py)"
+   "engine/season/loop/matter.py:397 [EMIT:Event()] _standing_crossings steps=MATTER fanned=log-only (LOG-ONLY(return discarded by every caller)) (via STANDING_CROSSED(1)@data/rosters.py)"
   ],
   "emitter_unreachable": "",
-  "fanned_to_witness": "yes",
+  "fanned_to_witness": "log-only",
   "field_read_never_written": "",
   "field_written_never_read": "",
-  "fold_fields": [
-   "Person.claim_ledger"
-  ],
-  "fold_sites": [
-   "engine/season/loop/witness.py:912 witness [generic event-kind deposit: Claim(predicate=e.kind)] writes=Person.claim_ledger"
-  ],
+  "fold_fields": [],
+  "fold_sites": [],
   "folded_never_emitted": "",
   "generic_reader_refs": 7,
   "harness_only_emitter": "",
@@ -13521,7 +13517,7 @@
   "loader_derive_refs": [
    "engine/season/data/verbs.py:1798 <module> [ARG:derive_event_kinds|?] (via LOGGED_KINDS(1)@data/rosters.py) <derive>"
   ],
-  "log_only": "",
+  "log_only": "Y",
   "log_only_unread": "",
   "n_emitters": 1,
   "n_readers": 1,
@@ -14557,7 +14553,7 @@
   "emitted_never_folded": "",
   "emitter_sites": [
    "verb_table.yaml:284 verb=confer [emits,emits[Overwhelming],emits[Partial],emits[Success]] via engine/season/loop/resolve.py:1900 _act_events (resolvable)",
-   "engine/season/boot/realm.py:882 [EMIT:Event()] seed_seat_news steps=BOOT fanned=log-only"
+   "engine/season/boot/realm.py:882 [EMIT:Event()] seed_seat_news steps=BOOT fanned=log-only (LOG-ONLY)"
   ],
   "emitter_unreachable": "",
   "fanned_to_witness": "log-only,yes",
@@ -14739,7 +14735,7 @@
   "earn_sites": [],
   "emitted_never_folded": "",
   "emitter_sites": [
-   "engine/season/harness/probes.py:1823 [EMIT:Event()] w8 steps=- fanned=harness",
+   "engine/season/harness/probes.py:1823 [EMIT:Event()] w8 steps=- fanned=harness (UNKNOWN)",
    "engine/season/harness/probes.py:573 [EMIT:write] p10 steps=- fanned=harness",
    "engine/season/loop/matter.py:518 [EMIT:write] matter steps=MATTER fanned=yes"
   ],

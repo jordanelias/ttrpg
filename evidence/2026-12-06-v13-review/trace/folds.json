@@ -806,10 +806,12 @@
    "Act.actor",
    "Act.payload",
    "Act.via",
+   "DocketItem.rig",
    "World.tick",
    "World.world_seed"
   ],
   "fields_written": [
+   "Date.convening_attached",
    "Date.due_at",
    "World.dates"
   ],
@@ -1673,7 +1675,11 @@
   "fields_read": [
    "Act.actor",
    "Act.payload",
+   "DocketItem.arrangement",
+   "DocketItem.arranger",
    "DocketItem.date",
+   "DocketItem.petition",
+   "DocketItem.rig",
    "Record.kind",
    "World.dates",
    "World.records"
@@ -1696,10 +1702,14 @@
    "case.opened"
   ],
   "line": "engine/season/loop/effects_information.py:413",
-  "n_interference": 4,
+  "n_interference": 8,
   "same_step_reads_of_others_writes": [
+   "ENCOUNTER:DocketItem.arrangement<-1 other fold(s)",
+   "ENCOUNTER:DocketItem.petition<-1 other fold(s)",
    "ENCOUNTER:World.dates<-1 other fold(s)",
    "ENCOUNTER:World.records<-1 other fold(s)",
+   "RESOLVE:DocketItem.arrangement<-1 other fold(s)",
+   "RESOLVE:DocketItem.petition<-1 other fold(s)",
    "RESOLVE:World.dates<-1 other fold(s)",
    "RESOLVE:World.records<-1 other fold(s)"
   ],
@@ -2096,6 +2106,7 @@
   "fields_read": [
    "DocketItem.date",
    "DocketItem.matter",
+   "DocketItem.petition",
    "Event.causes",
    "Event.changes",
    "Event.emitted_at",

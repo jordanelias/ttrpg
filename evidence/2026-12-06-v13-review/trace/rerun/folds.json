@@ -1,0 +1,2505 @@
+[
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [
+   "date.fired"
+  ],
+  "fields_read": [
+   "Date.due_at",
+   "Date.holder",
+   "Date.venue",
+   "DocketItem.matter",
+   "World.dates",
+   "World.fixtures",
+   "World.log",
+   "World.step",
+   "World.tick"
+  ],
+  "fields_written": [
+   "Date.fired",
+   "World.docket",
+   "World.step"
+  ],
+  "fold_id": "engine/season/loop/calendar.py:calendar",
+  "gate_rows": [
+   "Date.fired@60",
+   "DocketItem.matter@100",
+   "DocketItem.matter@69"
+  ],
+  "idempotence": "accumulates (mutate:append)",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "date.fired",
+   "docket.formed"
+  ],
+  "line": "engine/season/loop/calendar.py:33",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "CALENDAR",
+  "write_modes": [
+   "assign",
+   "mutate:append",
+   "setitem"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [
+   "person.demanded"
+  ],
+  "fields_read": [
+   "Event.emitted_at",
+   "Event.id",
+   "Event.kind",
+   "Rung.kind",
+   "World.log",
+   "World.rungs",
+   "World.step",
+   "World.tick"
+  ],
+  "fields_written": [
+   "World.step"
+  ],
+  "fold_id": "engine/season/loop/census.py:census",
+  "gate_rows": [
+   "Person.exists@89"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "person.individuated"
+  ],
+  "line": "engine/season/loop/census.py:31",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "CENSUS",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "assign_troops"
+  ],
+  "event_kinds_consumed": [
+   "army.assigned"
+  ],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_army.py:_eff_assign_troops",
+  "gate_rows": [
+   "Record.subject_matter@verb:assign_troops"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "army.assigned"
+  ],
+  "line": "engine/season/loop/effects_army.py:106",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "disband_unit"
+  ],
+  "event_kinds_consumed": [
+   "army.disbanded"
+  ],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_army.py:_eff_disband_unit",
+  "gate_rows": [
+   "Record.subject_matter@verb:disband_unit"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "army.disbanded"
+  ],
+  "line": "engine/season/loop/effects_army.py:113",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "discharge_troops"
+  ],
+  "event_kinds_consumed": [
+   "army.discharged"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Act.via",
+   "Record.subject_matter"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_army.py:_eff_discharge_troops",
+  "gate_rows": [
+   "Record.subject_matter@verb:discharge_troops"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "army.discharged"
+  ],
+  "line": "engine/season/loop/effects_army.py:119",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Record.subject_matter<-5 other fold(s)",
+   "RESOLVE:Record.subject_matter<-5 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "form_unit"
+  ],
+  "event_kinds_consumed": [
+   "army.formed"
+  ],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_army.py:_eff_form_unit",
+  "gate_rows": [
+   "Record.subject_matter@verb:form_unit"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "army.formed"
+  ],
+  "line": "engine/season/loop/effects_army.py:100",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "order_unit"
+  ],
+  "event_kinds_consumed": [
+   "army.ordered"
+  ],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_army.py:_eff_order_unit",
+  "gate_rows": [
+   "Record.subject_matter@verb:order_unit"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "army.ordered"
+  ],
+  "line": "engine/season/loop/effects_army.py:131",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "recruit"
+  ],
+  "event_kinds_consumed": [
+   "army.recruited"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Act.via",
+   "Record.id",
+   "Record.subject_matter",
+   "World.fixtures",
+   "World.persons"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_army.py:_eff_recruit",
+  "gate_rows": [
+   "Record.subject_matter@verb:recruit"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "army.recruited"
+  ],
+  "line": "engine/season/loop/effects_army.py:69",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Record.subject_matter<-5 other fold(s)",
+   "RESOLVE:Record.subject_matter<-5 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "capture"
+  ],
+  "event_kinds_consumed": [
+   "person.captured",
+   "person.died"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.via",
+   "World.persons",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_combat.py:_eff_capture",
+  "gate_rows": [
+   "Person.body@verb:capture",
+   "Person.body_ceiling@verb:capture",
+   "Person.capability@verb:capture",
+   "Person.exists@verb:capture",
+   "Tenure.since@verb:capture",
+   "Tenure.until@verb:capture"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "body.changed",
+   "capability.raised",
+   "capture.declared",
+   "person.captured",
+   "person.died",
+   "tenure.closed"
+  ],
+  "line": "engine/season/loop/effects_combat.py:432",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "forgive"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Person.stance",
+   "World.persons"
+  ],
+  "fields_written": [
+   "Person.stance"
+  ],
+  "fold_id": "engine/season/loop/effects_combat.py:_eff_forgive",
+  "gate_rows": [
+   "Person.stance@verb:forgive"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "stance.moved"
+  ],
+  "line": "engine/season/loop/effects_combat.py:1036",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Person.stance<-1 other fold(s)",
+   "RESOLVE:Person.stance<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "accept",
+   "fight"
+  ],
+  "event_kinds_consumed": [
+   "capability.raised",
+   "duel.yielded"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Act.payload",
+   "Act.verb",
+   "World.fixtures",
+   "World.persons"
+  ],
+  "fields_written": [
+   "Person.body",
+   "Person.body_ceiling",
+   "Person.capability"
+  ],
+  "fold_id": "engine/season/loop/effects_combat.py:_eff_kill",
+  "gate_rows": [
+   "Person.body@verb:accept",
+   "Person.body@verb:fight",
+   "Person.body_ceiling@verb:accept",
+   "Person.body_ceiling@verb:fight",
+   "Person.capability@verb:accept",
+   "Person.capability@verb:fight",
+   "Person.exists@verb:accept",
+   "Person.exists@verb:fight",
+   "Tenure.until@verb:accept",
+   "Tenure.until@verb:fight"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "accept.declared",
+   "body.changed",
+   "capability.raised",
+   "contest.undecided",
+   "duel.yielded",
+   "fight.declared",
+   "person.died",
+   "tenure.closed"
+  ],
+  "line": "engine/season/loop/effects_combat.py:68",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "march"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.via",
+   "Person.body",
+   "Person.stance",
+   "World.fixtures",
+   "World.persons",
+   "World.rungs"
+  ],
+  "fields_written": [
+   "Person.body",
+   "Person.stance"
+  ],
+  "fold_id": "engine/season/loop/effects_combat.py:_eff_march",
+  "gate_rows": [
+   "Person.body@verb:march",
+   "Person.stance@verb:march",
+   "Person.travel_leg@verb:march",
+   "Rung.stores@verb:march",
+   "Site.condition@verb:march",
+   "Tenure.since@verb:march",
+   "Tenure.until@verb:march"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "army.arrived",
+   "field.drawn",
+   "field.lost",
+   "field.unopposed",
+   "field.won",
+   "march.declared",
+   "person.died",
+   "siege.pressed",
+   "tenure.closed"
+  ],
+  "line": "engine/season/loop/effects_combat.py:600",
+  "n_interference": 6,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Person.body<-3 other fold(s)",
+   "ENCOUNTER:Person.stance<-1 other fold(s)",
+   "ENCOUNTER:World.rungs<-2 other fold(s)",
+   "RESOLVE:Person.body<-3 other fold(s)",
+   "RESOLVE:Person.stance<-1 other fold(s)",
+   "RESOLVE:World.rungs<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "tend"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Person.body",
+   "Person.body_ceiling",
+   "World.persons"
+  ],
+  "fields_written": [
+   "Person.body"
+  ],
+  "fold_id": "engine/season/loop/effects_combat.py:_eff_tend",
+  "gate_rows": [
+   "Person.body@verb:tend"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "body.tended"
+  ],
+  "line": "engine/season/loop/effects_combat.py:964",
+  "n_interference": 4,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Person.body<-3 other fold(s)",
+   "ENCOUNTER:Person.body_ceiling<-2 other fold(s)",
+   "RESOLVE:Person.body<-3 other fold(s)",
+   "RESOLVE:Person.body_ceiling<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "train"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.verb",
+   "World.persons"
+  ],
+  "fields_written": [
+   "Person.capability"
+  ],
+  "fold_id": "engine/season/loop/effects_combat.py:_eff_train",
+  "gate_rows": [
+   "Person.capability@verb:train"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "capability.raised"
+  ],
+  "line": "engine/season/loop/effects_combat.py:999",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "exchange"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Rung.id",
+   "World.rungs"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_economy.py:_eff_exchange",
+  "gate_rows": [
+   "Rung.stores@verb:exchange"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "exchange.made"
+  ],
+  "line": "engine/season/loop/effects_economy.py:276",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.rungs<-2 other fold(s)",
+   "RESOLVE:World.rungs<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "restore"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Site.condition",
+   "World.fixtures",
+   "World.sites"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_economy.py:_eff_restore",
+  "gate_rows": [
+   "Site.condition@verb:restore"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "site.restored"
+  ],
+  "line": "engine/season/loop/effects_economy.py:178",
+  "n_interference": 4,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Site.condition<-3 other fold(s)",
+   "ENCOUNTER:World.sites<-1 other fold(s)",
+   "RESOLVE:Site.condition<-4 other fold(s)",
+   "RESOLVE:World.sites<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "sabotage"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.id",
+   "World.sites"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_economy.py:_eff_sabotage",
+  "gate_rows": [
+   "Site.condition@verb:sabotage"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "site.damaged"
+  ],
+  "line": "engine/season/loop/effects_economy.py:158",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.sites<-1 other fold(s)",
+   "RESOLVE:World.sites<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "transfer"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Rung.id",
+   "World.rungs"
+  ],
+  "fields_written": [
+   "Tenure.term"
+  ],
+  "fold_id": "engine/season/loop/effects_economy.py:_eff_transfer",
+  "gate_rows": [
+   "Rung.stores@verb:transfer",
+   "Tenure.term@verb:transfer"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "term.renewed",
+   "transfer.made"
+  ],
+  "line": "engine/season/loop/effects_economy.py:218",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.rungs<-2 other fold(s)",
+   "RESOLVE:World.rungs<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "work"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.changes",
+   "Act.id",
+   "Claim.subject",
+   "Site.kind",
+   "Site.rung",
+   "StateChange.delta",
+   "StateChange.field",
+   "World.sites"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_economy.py:_eff_work",
+  "gate_rows": [
+   "Site.condition@verb:work"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "site.worked"
+  ],
+  "line": "engine/season/loop/effects_economy.py:25",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.sites<-1 other fold(s)",
+   "RESOLVE:World.sites<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "build"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Rung.id",
+   "World.sites"
+  ],
+  "fields_written": [
+   "World.sites"
+  ],
+  "fold_id": "engine/season/loop/effects_founding.py:_eff_build",
+  "gate_rows": [
+   "Rung.stores@verb:build",
+   "Site.exists@verb:build"
+  ],
+  "idempotence": "accumulates (item)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "site.built"
+  ],
+  "line": "engine/season/loop/effects_founding.py:190",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "item"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "found"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "World.rungs",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "World.rungs"
+  ],
+  "fold_id": "engine/season/loop/effects_founding.py:_eff_found",
+  "gate_rows": [
+   "Rung.exists@verb:found",
+   "Rung.stores@verb:found",
+   "Tenure.since@verb:found"
+  ],
+  "idempotence": "accumulates (item)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "rung.founded"
+  ],
+  "line": "engine/season/loop/effects_founding.py:98",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.rungs<-1 other fold(s)",
+   "RESOLVE:World.rungs<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "item"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "raze"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.via",
+   "Rung.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "Tenure.subject",
+   "World.rungs",
+   "World.tenures",
+   "World.tick"
+  ],
+  "fields_written": [
+   "Tenure.until",
+   "World.rungs"
+  ],
+  "fold_id": "engine/season/loop/effects_founding.py:_eff_raze",
+  "gate_rows": [
+   "Rung.exists@verb:raze"
+  ],
+  "idempotence": "accumulates (item)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "rung.razed"
+  ],
+  "line": "engine/season/loop/effects_founding.py:251",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.rungs<-1 other fold(s)",
+   "RESOLVE:World.rungs<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign",
+   "item"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "confer"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.via",
+   "Office.conferral",
+   "Office.rung",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "Term.matures_at",
+   "World.offices",
+   "World.tenures",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Tenure.until"
+  ],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_confer",
+  "gate_rows": [
+   "Tenure.since@verb:confer",
+   "Tenure.term@verb:confer",
+   "Tenure.until@verb:confer"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "appointment.resisted",
+   "tenure.closed",
+   "tenure.opened"
+  ],
+  "line": "engine/season/loop/effects_governance.py:87",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.offices<-1 other fold(s)",
+   "RESOLVE:World.offices<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "convene"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.payload",
+   "Act.via",
+   "DocketItem.rig",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Date.convening_attached",
+   "Date.due_at",
+   "World.dates"
+  ],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_convene",
+  "gate_rows": [
+   "ConveningCondition.attached@verb:convene",
+   "Date.due_at@verb:convene"
+  ],
+  "idempotence": "accumulates (item,mutate:setdefault)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "date.scheduled"
+  ],
+  "line": "engine/season/loop/effects_governance.py:480",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "item",
+   "mutate:setdefault"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "dispatch"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.payload"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_dispatch",
+  "gate_rows": [
+   "Record.exists@verb:dispatch"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "order.given"
+  ],
+  "line": "engine/season/loop/effects_governance.py:45",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "establish"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Office.id",
+   "Office.remit_acts",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "World.offices",
+   "World.tenures"
+  ],
+  "fields_written": [
+   "Office.remit_acts",
+   "World.offices"
+  ],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_establish",
+  "gate_rows": [
+   "Office.exists@verb:establish",
+   "Office.remit_acts@verb:establish",
+   "Tenure.payload@verb:establish"
+  ],
+  "idempotence": "accumulates (item)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "office.established",
+   "office.unrecognised",
+   "remit.changed",
+   "tenure.payload_set"
+  ],
+  "line": "engine/season/loop/effects_governance.py:223",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign",
+   "item"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "oblige"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_oblige",
+  "gate_rows": [
+   "Tenure.since@verb:oblige",
+   "Tenure.term@verb:oblige"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "duty.taken"
+  ],
+  "line": "engine/season/loop/effects_governance.py:538",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "pardon"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.via",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "Tenure.subject",
+   "World.tenures",
+   "World.tick"
+  ],
+  "fields_written": [
+   "Tenure.until"
+  ],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_pardon",
+  "gate_rows": [
+   "Tenure.until@verb:pardon"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "ban.ended",
+   "detention.ended"
+  ],
+  "line": "engine/season/loop/effects_governance.py:437",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "release"
+  ],
+  "event_kinds_consumed": [
+   "tenure.closed"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "Tenure.subject",
+   "World.tenures"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_release",
+  "gate_rows": [
+   "Tenure.until@verb:release"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "commitment.ended",
+   "tenure.closed"
+  ],
+  "line": "engine/season/loop/effects_governance.py:294",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "requisition"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Rung.id",
+   "World.rungs"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_requisition",
+  "gate_rows": [
+   "Rung.stores@verb:requisition"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "requisition.taken"
+  ],
+  "line": "engine/season/loop/effects_governance.py:618",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.rungs<-2 other fold(s)",
+   "RESOLVE:World.rungs<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "retain"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.via",
+   "Office.binds",
+   "Office.rung",
+   "Person.is_cohort",
+   "Person.tenures",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "World.offices",
+   "World.persons",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_retain",
+  "gate_rows": [
+   "Tenure.since@verb:retain",
+   "Tenure.term@verb:retain"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "retain.accepted",
+   "retain.declined"
+  ],
+  "line": "engine/season/loop/effects_governance.py:585",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.offices<-1 other fold(s)",
+   "RESOLVE:World.offices<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "revoke"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.payload",
+   "Act.via",
+   "Office.revocation",
+   "Office.rung",
+   "Tenure.granted_acts",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "Tenure.subject",
+   "World.offices",
+   "World.persons",
+   "World.tenures",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Tenure.until"
+  ],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_revoke",
+  "gate_rows": [
+   "Tenure.payload@verb:revoke",
+   "Tenure.since@verb:revoke",
+   "Tenure.until@verb:revoke"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "revocation.resisted",
+   "tenure.closed"
+  ],
+  "line": "engine/season/loop/effects_governance.py:343",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.offices<-1 other fold(s)",
+   "RESOLVE:World.offices<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "succeed"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Office.rung",
+   "Tenure.object",
+   "World.offices",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Tenure.until"
+  ],
+  "fold_id": "engine/season/loop/effects_governance.py:_eff_succeed",
+  "gate_rows": [
+   "Tenure.since@verb:succeed",
+   "Tenure.term@verb:succeed",
+   "Tenure.until@verb:succeed"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "succession.claimed",
+   "succession.contested",
+   "tenure.closed"
+  ],
+  "line": "engine/season/loop/effects_governance.py:172",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.offices<-1 other fold(s)",
+   "RESOLVE:World.offices<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "argue"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "World.persons"
+  ],
+  "fields_written": [
+   "Person.pursuits"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_argue",
+  "gate_rows": [
+   "Person.pursuits@verb:argue"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "argument.lost",
+   "argument.won",
+   "pursuit.moved"
+  ],
+  "line": "engine/season/loop/effects_information.py:825",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "arrest"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.verb",
+   "Act.via",
+   "World.persons",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_arrest",
+  "gate_rows": [
+   "Tenure.since@verb:arrest"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "arrest.made",
+   "arrest.resisted"
+  ],
+  "line": "engine/season/loop/effects_information.py:1339",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "carry"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Record.kind",
+   "Record.stages",
+   "Record.subject_matter",
+   "World.records"
+  ],
+  "fields_written": [
+   "Record.stages",
+   "World.docket"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_carry",
+  "gate_rows": [
+   "DocketItem.arrangement@verb:carry",
+   "DocketItem.matter@verb:carry",
+   "DocketItem.petition@verb:carry",
+   "Record.stages@verb:carry"
+  ],
+  "idempotence": "accumulates (mutate:append)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "petition.carried"
+  ],
+  "line": "engine/season/loop/effects_information.py:510",
+  "n_interference": 6,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Record.stages<-5 other fold(s)",
+   "ENCOUNTER:Record.subject_matter<-6 other fold(s)",
+   "ENCOUNTER:World.records<-1 other fold(s)",
+   "RESOLVE:Record.stages<-5 other fold(s)",
+   "RESOLVE:Record.subject_matter<-6 other fold(s)",
+   "RESOLVE:World.records<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign",
+   "mutate:append"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "challenge"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.payload"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_challenge",
+  "gate_rows": [
+   "Record.exists@verb:challenge"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "challenge.issued"
+  ],
+  "line": "engine/season/loop/effects_information.py:354",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "commit"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_commit",
+  "gate_rows": [
+   "Tenure.since@verb:commit"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "commitment.made"
+  ],
+  "line": "engine/season/loop/effects_information.py:1575",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "conceal"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.payload"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_conceal",
+  "gate_rows": [
+   "Record.exists@verb:conceal"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "cover.assumed"
+  ],
+  "line": "engine/season/loop/effects_information.py:327",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "conspire"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "World.persons",
+   "World.propositions"
+  ],
+  "fields_written": [
+   "World.propositions"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_conspire",
+  "gate_rows": [
+   "Proposition.exists@verb:conspire",
+   "Tenure.since@verb:conspire"
+  ],
+  "idempotence": "accumulates (item)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "plot.joined",
+   "plot.laid",
+   "plot.refused"
+  ],
+  "line": "engine/season/loop/effects_information.py:1532",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.propositions<-2 other fold(s)",
+   "RESOLVE:World.propositions<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "item"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "covenant"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_covenant",
+  "gate_rows": [
+   "Record.exists@verb:covenant",
+   "Record.stages@verb:covenant"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "covenant.offered"
+  ],
+  "line": "engine/season/loop/effects_information.py:308",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "create_record"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.payload"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_create_record",
+  "gate_rows": [
+   "Record.exists@verb:create_record",
+   "Record.stages@verb:create_record"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "record.created"
+  ],
+  "line": "engine/season/loop/effects_information.py:61",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "declare"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.via",
+   "World.propositions"
+  ],
+  "fields_written": [
+   "World.propositions"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_declare",
+  "gate_rows": [
+   "Proposition.exists@verb:declare",
+   "Tenure.since@verb:declare"
+  ],
+  "idempotence": "accumulates (item)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "war.declared"
+  ],
+  "line": "engine/season/loop/effects_information.py:1494",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.propositions<-2 other fold(s)",
+   "RESOLVE:World.propositions<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "item"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "destroy_record"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.payload",
+   "Tenure.live",
+   "Tenure.object",
+   "World.records",
+   "World.tenures",
+   "World.tick"
+  ],
+  "fields_written": [
+   "Tenure.until",
+   "World.records"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_destroy_record",
+  "gate_rows": [
+   "Record.exists@verb:destroy_record"
+  ],
+  "idempotence": "accumulates (item)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "record.destroyed"
+  ],
+  "line": "engine/season/loop/effects_information.py:1378",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign",
+   "item"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "determine"
+  ],
+  "event_kinds_consumed": [
+   "pursuit.moved"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.payload",
+   "Act.verb",
+   "Act.via",
+   "Office.rung",
+   "Record.stages",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "Tenure.subject",
+   "World.fixtures",
+   "World.offices",
+   "World.persons",
+   "World.records",
+   "World.tenures"
+  ],
+  "fields_written": [
+   "Record.stages"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_determine",
+  "gate_rows": [
+   "DocketItem.matter@verb:determine",
+   "Person.pursuits@verb:determine",
+   "Record.exists@verb:determine",
+   "Record.stages@verb:determine",
+   "Tenure.degree@verb:determine",
+   "Tenure.since@verb:determine"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "determine.declared",
+   "matter.determined",
+   "matter.undetermined",
+   "pursuit.moved"
+  ],
+  "line": "engine/season/loop/effects_information.py:579",
+  "n_interference": 6,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Record.stages<-5 other fold(s)",
+   "ENCOUNTER:World.offices<-1 other fold(s)",
+   "ENCOUNTER:World.records<-1 other fold(s)",
+   "RESOLVE:Record.stages<-5 other fold(s)",
+   "RESOLVE:World.offices<-1 other fold(s)",
+   "RESOLVE:World.records<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "forge"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_forge",
+  "gate_rows": [
+   "Record.exists@verb:forge",
+   "Record.forgery_quality@verb:forge"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "record.forged",
+   "scruple.overridden"
+  ],
+  "line": "engine/season/loop/effects_information.py:1047",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "give"
+  ],
+  "event_kinds_consumed": [
+   "record.given",
+   "rung.ceded"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "World.records",
+   "World.rungs",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Tenure.until"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_give",
+  "gate_rows": [
+   "Tenure.since@verb:give",
+   "Tenure.until@verb:give"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "record.given",
+   "rung.ceded"
+  ],
+  "line": "engine/season/loop/effects_information.py:1092",
+  "n_interference": 4,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.records<-1 other fold(s)",
+   "ENCOUNTER:World.rungs<-2 other fold(s)",
+   "RESOLVE:World.records<-1 other fold(s)",
+   "RESOLVE:World.rungs<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "issue"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_issue",
+  "gate_rows": [
+   "Record.exists@verb:issue"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "dispensation.ignored",
+   "dispensation.issued"
+  ],
+  "line": "engine/season/loop/effects_information.py:275",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "marshal"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.payload"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_marshal",
+  "gate_rows": [
+   "Record.exists@verb:marshal"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "order.marshaled"
+  ],
+  "line": "engine/season/loop/effects_information.py:386",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "open_case"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.payload",
+   "DocketItem.arrangement",
+   "DocketItem.arranger",
+   "DocketItem.date",
+   "DocketItem.petition",
+   "DocketItem.rig",
+   "Record.kind",
+   "World.dates",
+   "World.records"
+  ],
+  "fields_written": [
+   "World.docket"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_open_case",
+  "gate_rows": [
+   "DocketItem.arrangement@verb:open_case",
+   "DocketItem.case@verb:open_case",
+   "DocketItem.matter@verb:open_case",
+   "DocketItem.petition@verb:open_case",
+   "Record.exists@verb:open_case",
+   "Record.stages@verb:open_case"
+  ],
+  "idempotence": "accumulates (mutate:append)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "case.opened"
+  ],
+  "line": "engine/season/loop/effects_information.py:413",
+  "n_interference": 8,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:DocketItem.arrangement<-1 other fold(s)",
+   "ENCOUNTER:DocketItem.petition<-1 other fold(s)",
+   "ENCOUNTER:World.dates<-1 other fold(s)",
+   "ENCOUNTER:World.records<-1 other fold(s)",
+   "RESOLVE:DocketItem.arrangement<-1 other fold(s)",
+   "RESOLVE:DocketItem.petition<-1 other fold(s)",
+   "RESOLVE:World.dates<-1 other fold(s)",
+   "RESOLVE:World.records<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "mutate:append"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "petition"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_petition",
+  "gate_rows": [
+   "Record.exists@verb:petition"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "petition.filed"
+  ],
+  "line": "engine/season/loop/effects_information.py:915",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "seize"
+  ],
+  "event_kinds_consumed": [
+   "record.seized"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Act.via",
+   "World.records"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_seize",
+  "gate_rows": [
+   "Tenure.since@verb:seize",
+   "Tenure.until@verb:seize"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "record.seized",
+   "rung.seized"
+  ],
+  "line": "engine/season/loop/effects_information.py:1185",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.records<-1 other fold(s)",
+   "RESOLVE:World.records<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "speak"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.id",
+   "Act.verb",
+   "Record.stages",
+   "World.records",
+   "World.tick"
+  ],
+  "fields_written": [
+   "Record.stages"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_speak",
+  "gate_rows": [
+   "Record.stages@verb:speak"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "matter.advanced",
+   "matter.carried",
+   "matter.held",
+   "matter.turned"
+  ],
+  "line": "engine/season/loop/effects_information.py:783",
+  "n_interference": 4,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Record.stages<-5 other fold(s)",
+   "ENCOUNTER:World.records<-1 other fold(s)",
+   "RESOLVE:Record.stages<-5 other fold(s)",
+   "RESOLVE:World.records<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "surrender"
+  ],
+  "event_kinds_consumed": [
+   "place.surrendered"
+  ],
+  "fields_read": [
+   "Act.actor",
+   "Act.via",
+   "Rung.kind",
+   "World.persons",
+   "World.rungs"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_surrender",
+  "gate_rows": [
+   "Tenure.since@verb:surrender",
+   "Tenure.until@verb:surrender"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "place.surrendered"
+  ],
+  "line": "engine/season/loop/effects_information.py:1281",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.rungs<-2 other fold(s)",
+   "RESOLVE:World.rungs<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "survey"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_survey",
+  "gate_rows": [
+   "Record.exists@verb:survey"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "faction.surveyed"
+  ],
+  "line": "engine/season/loop/effects_information.py:934",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "utter"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.payload",
+   "World.propositions"
+  ],
+  "fields_written": [
+   "World.propositions"
+  ],
+  "fold_id": "engine/season/loop/effects_information.py:_eff_utter",
+  "gate_rows": [
+   "Proposition.exists@verb:utter"
+  ],
+  "idempotence": "accumulates (item)",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "proposition.uttered"
+  ],
+  "line": "engine/season/loop/effects_information.py:1432",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:World.propositions<-2 other fold(s)",
+   "RESOLVE:World.propositions<-2 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "item"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "comply"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Record.subject_matter",
+   "World.records"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_migration.py:_eff_comply",
+  "gate_rows": [
+   "Person.travel_leg@verb:comply",
+   "Tenure.since@verb:comply",
+   "Tenure.until@verb:comply"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "compliance.given",
+   "travel.ordered"
+  ],
+  "line": "engine/season/loop/effects_migration.py:82",
+  "n_interference": 4,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Record.subject_matter<-6 other fold(s)",
+   "ENCOUNTER:World.records<-1 other fold(s)",
+   "RESOLVE:Record.subject_matter<-6 other fold(s)",
+   "RESOLVE:World.records<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [
+   "migrate"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.verb",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.subject",
+   "World.persons",
+   "World.tenures",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Tenure.until"
+  ],
+  "fold_id": "engine/season/loop/effects_migration.py:_eff_migrate",
+  "gate_rows": [
+   "Person.travel_leg@verb:migrate",
+   "Tenure.since@verb:migrate",
+   "Tenure.until@verb:migrate"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "residence.changed"
+  ],
+  "line": "engine/season/loop/effects_migration.py:192",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [
+   "move"
+  ],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.verb"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/effects_migration.py:_eff_move",
+  "gate_rows": [
+   "Person.travel_leg@verb:move",
+   "Tenure.since@verb:move",
+   "Tenure.until@verb:move"
+  ],
+  "idempotence": "-",
+  "kind": "EFFECT",
+  "kinds_emitted": [
+   "travel.moved"
+  ],
+  "line": "engine/season/loop/effects_migration.py:27",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [
+   "person.died"
+  ],
+  "fields_read": [],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/matter.py:_die",
+  "gate_rows": [
+   "Person.exists@420"
+  ],
+  "idempotence": "-",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "person.died"
+  ],
+  "line": "engine/season/loop/matter.py:408",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "MATTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [
+   "condition.worn"
+  ],
+  "fields_read": [
+   "Site.condition",
+   "Site.kind",
+   "World.sites",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Site.condition"
+  ],
+  "fold_id": "engine/season/loop/matter.py:_ruptures",
+  "gate_rows": [
+   "Site.condition@337"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "<'site.ruptured' if broke else\u2026>",
+   "condition.worn",
+   "site.ruptured"
+  ],
+  "line": "engine/season/loop/matter.py:316",
+  "n_interference": 1,
+  "same_step_reads_of_others_writes": [
+   "MATTER:Site.condition<-1 other fold(s)"
+  ],
+  "steps": "MATTER",
+  "write_modes": [
+   "setattr"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [
+   "body.changed",
+   "stores.changed"
+  ],
+  "fields_read": [
+   "World._emitted_by_write"
+  ],
+  "fields_written": [
+   "Person.body"
+  ],
+  "fold_id": "engine/season/loop/matter.py:_write_body",
+  "gate_rows": [
+   "Person.body@174"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "body.changed"
+  ],
+  "line": "engine/season/loop/matter.py:163",
+  "n_interference": 1,
+  "same_step_reads_of_others_writes": [
+   "MATTER:World._emitted_by_write<-1 other fold(s)"
+  ],
+  "steps": "MATTER",
+  "write_modes": [
+   "setattr"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [
+   "body.changed",
+   "condition.worn",
+   "stores.changed",
+   "term.matured",
+   "travel.moved",
+   "weight.changed",
+   "yield.taken"
+  ],
+  "fields_read": [
+   "DocketItem.date",
+   "DocketItem.matter",
+   "DocketItem.petition",
+   "Event.causes",
+   "Event.changes",
+   "Event.emitted_at",
+   "Event.id",
+   "Event.kind",
+   "Person.body",
+   "Person.body_ceiling",
+   "Person.is_cohort",
+   "Person.travel_leg",
+   "Person.weight",
+   "Record.stages",
+   "Site.condition",
+   "Site.id",
+   "Site.kind",
+   "StateChange.subject",
+   "Tenure.id",
+   "Tenure.kind",
+   "Tenure.live",
+   "Tenure.object",
+   "Tenure.subject",
+   "Tenure.term",
+   "Term.declared_by",
+   "Term.matures_at",
+   "World._emitted_by_write",
+   "World.docket",
+   "World.draw",
+   "World.fixtures",
+   "World.log",
+   "World.persons",
+   "World.records",
+   "World.rungs",
+   "World.sites",
+   "World.step",
+   "World.tenures",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Person.body",
+   "Person.travel_leg",
+   "Person.weight",
+   "Record.matured",
+   "Rung.stores",
+   "Rung.yield",
+   "Site.condition",
+   "Tenure.until",
+   "World._emitted_by_write",
+   "World._in_parallel_map",
+   "World._subsistence_shortfall",
+   "World.docket",
+   "World.frozen",
+   "World.log",
+   "World.step"
+  ],
+  "fold_id": "engine/season/loop/matter.py:matter",
+  "gate_rows": [
+   "DocketItem.matter@576",
+   "Person.body@1003",
+   "Person.travel_leg@1017",
+   "Person.weight@792",
+   "Person.weight@845",
+   "Record.matured@515",
+   "Rung.stores@895",
+   "Rung.stores@925",
+   "Rung.yield@914",
+   "Site.condition@1059",
+   "Tenure.until@554"
+  ],
+  "idempotence": "accumulates (mutate:__setitem__,mutate:append,mutate:clear,mutate:update)",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "body.changed",
+   "condition.worn",
+   "matter.lapsed",
+   "stores.changed",
+   "tenure.closed",
+   "term.matured",
+   "travel.delayed",
+   "travel.ended",
+   "weight.changed",
+   "yield.taken"
+  ],
+  "line": "engine/season/loop/matter.py:427",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "MATTER:Person.body<-1 other fold(s)",
+   "MATTER:Site.condition<-1 other fold(s)"
+  ],
+  "steps": "MATTER",
+  "write_modes": [
+   "assign",
+   "mutate:__setitem__",
+   "mutate:append",
+   "mutate:clear",
+   "mutate:update",
+   "setattr"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.via",
+   "Event.ending",
+   "Event.observed"
+  ],
+  "fields_written": [],
+  "fold_id": "engine/season/loop/resolve.py:_apply_write",
+  "gate_rows": [
+   "<kind>.<fld>@1617",
+   "<kind>.<fld>@1639"
+  ],
+  "idempotence": "-",
+  "kind": "GATE",
+  "kinds_emitted": [],
+  "line": "engine/season/loop/resolve.py:1578",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": []
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.via",
+   "Person.conviction",
+   "World.fixtures",
+   "World.persons"
+  ],
+  "fields_written": [
+   "Person.conviction"
+  ],
+  "fold_id": "engine/season/loop/resolve.py:_conviction_crisis",
+  "gate_rows": [
+   "Person.conviction@1205"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "GATE",
+  "kinds_emitted": [],
+  "line": "engine/season/loop/resolve.py:1158",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Person.conviction<-1 other fold(s)",
+   "RESOLVE:Person.conviction<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.verb",
+   "Act.via",
+   "Person.conviction",
+   "Person.scar",
+   "World.fixtures",
+   "World.persons",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Person.conviction",
+   "Person.scar"
+  ],
+  "fold_id": "engine/season/loop/resolve.py:_drawn_crisis",
+  "gate_rows": [
+   "Person.conviction@1292"
+  ],
+  "idempotence": "replace-in-place",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "conviction.moved"
+  ],
+  "line": "engine/season/loop/resolve.py:1255",
+  "n_interference": 4,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Person.conviction<-1 other fold(s)",
+   "ENCOUNTER:Person.scar<-1 other fold(s)",
+   "RESOLVE:Person.conviction<-1 other fold(s)",
+   "RESOLVE:Person.scar<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.actor",
+   "Act.id",
+   "Act.verb",
+   "Act.via",
+   "Event.causes",
+   "Event.id",
+   "Event.kind",
+   "Person.scar",
+   "World.fixtures",
+   "World.persons",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Person.scar",
+   "World.log"
+  ],
+  "fold_id": "engine/season/loop/resolve.py:_scar_witnesses",
+  "gate_rows": [
+   "Person.scar@1113",
+   "Person.scar@1134"
+  ],
+  "idempotence": "accumulates (mutate:append)",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "scar.healed",
+   "scar.taken"
+  ],
+  "line": "engine/season/loop/resolve.py:995",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "ENCOUNTER:Person.scar<-1 other fold(s)",
+   "RESOLVE:Person.scar<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE/ENCOUNTER",
+  "write_modes": [
+   "assign",
+   "mutate:append"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Act.verb",
+   "Event.observed",
+   "Site.condition",
+   "World.acts",
+   "World.fixtures",
+   "World.sites",
+   "World.step"
+  ],
+  "fields_written": [
+   "Site.condition",
+   "World.acts",
+   "World.frozen",
+   "World.step"
+  ],
+  "fold_id": "engine/season/loop/resolve.py:resolve",
+  "gate_rows": [
+   "Site.condition@1844"
+  ],
+  "idempotence": "accumulates (mutate:append)",
+  "kind": "GATE",
+  "kinds_emitted": [],
+  "line": "engine/season/loop/resolve.py:1665",
+  "n_interference": 2,
+  "same_step_reads_of_others_writes": [
+   "RESOLVE:Site.condition<-4 other fold(s)",
+   "RESOLVE:World.sites<-1 other fold(s)"
+  ],
+  "steps": "RESOLVE",
+  "write_modes": [
+   "assign",
+   "mutate:append"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [
+   "conclusion.reached",
+   "finding.none",
+   "inquiry.refused",
+   "news.told"
+  ],
+  "fields_read": [
+   "Claim.id",
+   "Claim.lap",
+   "Claim.source",
+   "Event.causes",
+   "Event.changes",
+   "Event.degree",
+   "Event.ending",
+   "Event.id",
+   "Event.kind",
+   "Event.observed",
+   "Person.id",
+   "Person.ledger",
+   "PersonInterior.claim_decay",
+   "Record.id",
+   "Record.kind",
+   "Record.subject_matter",
+   "Said.pairing",
+   "StateChange.subject",
+   "Tenure.since",
+   "World.fixtures",
+   "World.persons",
+   "World.records",
+   "World.step",
+   "World.tick",
+   "World.world_seed"
+  ],
+  "fields_written": [
+   "Person.ledger",
+   "World._in_parallel_map",
+   "World.step"
+  ],
+  "fold_id": "engine/season/loop/witness.py:witness",
+  "gate_rows": [
+   "Person.claim_ledger@810",
+   "Person.claim_ledger@818"
+  ],
+  "idempotence": "accumulates (mutate:append)",
+  "kind": "GATE",
+  "kinds_emitted": [
+   "claim.deposited"
+  ],
+  "line": "engine/season/loop/witness.py:547",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "WITNESS",
+  "write_modes": [
+   "assign",
+   "mutate:append"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [],
+  "fields_read": [
+   "Event.changes",
+   "Event.id",
+   "Event.kind",
+   "StateChange.subject",
+   "World._places_logged"
+  ],
+  "fields_written": [
+   "World._first_by_subject",
+   "World._last_by_anchor",
+   "World._last_by_place",
+   "World._last_by_subject"
+  ],
+  "fold_id": "engine/season/state/world.py:World._index_logged",
+  "gate_rows": [],
+  "idempotence": "accumulates (item,mutate:setdefault)",
+  "kind": "INDEX",
+  "kinds_emitted": [],
+  "line": "engine/season/state/world.py:1875",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "",
+  "write_modes": [
+   "item",
+   "mutate:setdefault"
+  ]
+ },
+ {
+  "acts_consumed": [],
+  "event_kinds_consumed": [
+   "body.changed",
+   "cover.assumed",
+   "person.captured",
+   "person.died",
+   "record.forged",
+   "site.damaged"
+  ],
+  "fields_read": [
+   "Event.id",
+   "Event.kind"
+  ],
+  "fields_written": [
+   "World._covers_logged",
+   "World._places_logged"
+  ],
+  "fold_id": "engine/season/state/world.py:World._on_logged",
+  "gate_rows": [],
+  "idempotence": "accumulates (item)",
+  "kind": "INDEX",
+  "kinds_emitted": [],
+  "line": "engine/season/state/world.py:1852",
+  "n_interference": 0,
+  "same_step_reads_of_others_writes": [],
+  "steps": "",
+  "write_modes": [
+   "item"
+  ]
+ }
+]

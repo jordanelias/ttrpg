@@ -12,7 +12,7 @@ R('D-1: ED-FA-0056 (i) "content pass for the cells" had no carrier; B45.01 widen
 
 R('B45.01 carrier defects: WHERE omits the declare/march/retain cells it may re-value; GATE omits the aperture rows; "seven cells" counts axes','PLAN-DEFECT','OPEN',v13(5),
   [v13(5)+':70 (reopened: WHERE lists uncelled keys and five verb keys per axis only)','engine/season/rosters.yaml tables.alignment.cells (declare numeric on 4 of 7 axes; march 4; retain 4; V1 read by yaml)',v13(5)+':72,:25 (GATE line vs REQUIREMENT)'],
-  ['v1.md:D-1 small defects (a)(b)(c)'],verified_by=['V1:WRONG for (a)-(c) wording; defects stand'],
+  ['v1.md:D-1 small defects (a)(b)(c)'],verified_by=['V1:small defects (a),(b),(c) found in the carrier'],
   fix=CL('add the three verbs cell keys to B45.01 WHERE; add aperture rows to GATE; say "seven axes", not seven authored cells. Text only.',3),carrier=['B45.01'])
 
 R('B45.01 widening cannot move R-05.b (whole-table "built out n of n", 21/19/21 of 70); it supplies a reading only','GAP','OPEN',RQ,

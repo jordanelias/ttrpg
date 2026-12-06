@@ -16,6 +16,10 @@ fx = S.DEFAULT_FIXTURES.sweep("hunger_loss", "per_head")
 w = S.governed(seed, fx); w.persons[S.POPULACE].weight = 2
 import os
 from engine.season.state.carriers import Site
+if os.environ.get("PURSUE"):
+    from engine.season.data.pursuits import temperament_pursuits
+    for pid,(a,b) in ((S.POPULACE,(0.7,0.3)),(S.STEWARD,(0.3,0.7)),(S.FAR_REEVE,(0.5,0.5)),(S.REEVE,(0.5,0.5))):
+        w.persons[pid].pursuits = temperament_pursuits(a,b)
 for i in range(int(os.environ.get("DWELL","0"))):
     w.sites[f"s_dwell_{i}"] = Site(f"s_dwell_{i}", S.GRANARY, "dwelling", condition=w.fixtures.get("condition_scale"))
 ARMS = {
@@ -67,6 +71,7 @@ for s in range(INJ + 1 + K):
         kinds = {o[0] for o in outs}
         holders = {pid: sorted({str(c.predicate) for c in p.ledger if str(c.predicate) in kinds}) for pid, p in w.persons.items()}
         print("   holders of its kinds:", {k: v for k, v in holders.items() if v})
+        print("   claim subjects of its kinds:", sorted({(pid, c.subject, str(c.predicate)) for pid, p in w.persons.items() for c in p.ledger if str(c.predicate) in kinds}))
     print("   read", read())
     k = Counter(e.kind for e in new)
     print("   kinds", {kk: vv for kk, vv in sorted(k.items()) if any(x in kk for x in ("transfer", "requisition", "petition", "migrat", "travel", "residence", "died", "body", "arrest", "fight", "seize", "compliance", "stance", "denied", "granted"))})

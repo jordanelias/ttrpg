@@ -56,7 +56,7 @@ for arm in arms:
     parts=arm.split('/'); ob,ordk,ca,cb=parts[:4]; tk=float(parts[4]) if len(parts)>4 else 0.0
     CFG.ORDER_OBEY['arm']='on' if ob.startswith('on') else 'off'
     CFG.ORDER_OBEY['in_contact']=1 if ob=='onC' else 0
-    orders=None if ordk=='none' else (FieldOrder(None,{'r50':'0.5','r25':'0.25','X':'X','F':'F'}[ordk]),)*2 if ordk in ('r50','r25','X') else (FieldOrder(None,'F'),None)
+    orders=None if ordk=='none' else (FieldOrder(None,{'r50':'0.5','r25':'0.25','X':'X','F':'F'}[ordk]),)*2 if ordk in ('r50','r25','X') else (FieldOrder(None,'X'),None) if ordk=='XA' else (FieldOrder(None,'F'),None)
     cnt.clear(); c=collections.Counter(); ended=collections.Counter(); sh=[0,0]; bf=collections.Counter(); bouts=0; outs=[]; t=time.time()
     for i in range(N):
         o=one(i,ca,cb,orders,OBEY_TASK+tk)
@@ -68,5 +68,5 @@ for arm in arms:
     same='-'
     if ob=='off' and (ca,cb)==('defrec','none'): base[ordk]=outs
     elif ordk in base: same=sum(1 for x,y in zip(outs,base[ordk]) if x==y)
-    print(f"{arm:28s} {dict(c)} ended={dict(ended)} meanshare A={sh[0]/N:.0f} B={sh[1]/N:.0f} bouts={bouts/N:.2f} broke={dict(bf)} draws={dict(cnt)} identical_to_off/defrec/none({ordk})={same} {time.time()-t:.0f}s"); sys.stdout.flush()
+    print(f"{arm:28s} {dict(c)} ended={dict(ended)} meanshare A={sh[0]/N:.0f} B={sh[1]/N:.0f} bouts={bouts/N:.2f} broke={dict(bf)} draws={dict(cnt)} identical_to_off/defrec/none({ordk})={same} outhash={hash(tuple(outs))&0xffffff:06x} {time.time()-t:.0f}s"); sys.stdout.flush()
 CFG.ORDER_OBEY['arm']='off'; CFG.ORDER_OBEY['in_contact']=0

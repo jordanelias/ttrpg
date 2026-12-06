@@ -6,7 +6,11 @@ from collections import Counter, defaultdict
 from engine.season.harness import scenarios as SC
 from engine.season.state.carriers import subject_of
 
+import dataclasses
 seed, seasons = int(sys.argv[1]), int(sys.argv[2])
+ARM = sys.argv[3] if len(sys.argv) > 3 else "ship"
+if ARM == "det":   # PROXY ARM: `determine` added to the Cut A verb set (H-497's diagnostic, re-run at 4 seasons)
+    SC.SCENARIOS["inquiry"] = dataclasses.replace(SC.SCENARIOS["inquiry"], verbs=SC.CUT_A_VERBS | {"determine"})
 res = SC.run("inquiry", seed, seasons)
 w = res["world"]
 premise = set(res["premise"])
@@ -20,7 +24,7 @@ for a in w.acts:
     if aid in premise:
         continue
     acts.append((a.tick if hasattr(a, "tick") else None, a.actor, a.verb, subject_of(a), (a.payload or {}).get("to"), evs.get(aid, [])[:3]))
-JUST = {"open_case", "petition", "carry", "determine", "tell", "lie", "research", "examine", "reconstruct", "surveil", "give", "speak", "create_record"}
+JUST = {"determine", "open_case", "petition", "carry", "determine", "tell", "lie", "research", "examine", "reconstruct", "surveil", "give", "speak", "create_record"}
 byv = Counter((a[1], a[2]) for a in acts)
 just_rows = [a for a in acts if a[2] in JUST]
 def claims(pid, pred=None):
@@ -38,5 +42,5 @@ out = {"seed": seed, "ending": res["ending"], "kind": res["kind"], "tick": res["
                      ("case", "matter", "petition", "finding", "conclusion", "speech", "record", "news", "determine", "inquiry", "carry", "tell"))),
        "docket": [{k: str(v) for k, v in it.items()} for it in (w.docket or [])],
        "disposed": SC.disposed(w)}
-json.dump(out, open(f"/tmp/claude-0/s/820534643000/scratchpad/c_justice/inq_{seed}_{seasons}.json", "w"), indent=1, default=str)
+json.dump(out, open(f"/tmp/claude-0/s/820534643000/scratchpad/c_justice/inq_{seed}_{seasons}_{ARM}.json", "w"), indent=1, default=str)
 print(seed, out["ending"], out["tick"], out["hash"][:12], "named:", out["named_and_actor"], "kinds:", out["kinds"])
