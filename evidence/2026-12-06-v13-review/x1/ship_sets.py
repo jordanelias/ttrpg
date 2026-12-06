@@ -14,3 +14,6 @@ SETS.update(shipB=SHIP_B, shipC=SHIP_C)
 # competence: CR-83's lie/truth separator absent)
 SHIP_REC = {k: v for k, v in SHIP_B.items() if k not in ("refusal_axis", "scruple_temperature", "competence_gain")}
 SETS.update(shipRec=SHIP_REC)
+# REC2: REC without scar_weight_shift (scars still reach 2 for 82/86 by season 2 under cap+floor+vindication, so the shift moves everyone)
+SHIP_REC2 = {k: v for k, v in SHIP_REC.items() if k != "scar_weight_shift"}
+SETS.update(shipRec2=SHIP_REC2)

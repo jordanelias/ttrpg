@@ -79,3 +79,101 @@ Row format: item | axis | verdict | evidence | correction
 | 43 | io_sites zero-reader `field.drawn`, `siege.pressed`, `travel.failed` | completeness | CONFIRMED trace is better | trace readers via MOVE_KINDS (12 members, `person_q.py:2624`, read `:2714`) and PAIRED_KINDS (14 members, `person_q.py:444`, read `:373`) -- membership tests in small derived rosters, real branches | none |
 | 44 | 4 matrix-declared kinds `record.staged`, `tenure.graded`, `coherence.changed`, `condition.attached`: n_emitters=0, n_readers=0, NO flag | completeness | MISSING (flag) | kinds.tsv rows have every flag column empty; only source is a `write_matrix.yaml` `emits:` cell (`:393`, `:459`, `:222`, `:107`); the gate emits only when `emits=` is passed (`world.py:1720-1756`) | add flag `declared_never_emitted` (4 kinds). They are the kind-side of the matrix drift rows already listed |
 | 45 | yaml-driven reader `rosters.yaml: tables.clocks.rows[].feeders[].kind` | completeness | MISSING (reader) | `data/rosters.py:2663-2674` builds ClockFeeder from yaml at call time (not a module constant, so `rosters_dump` identity matching cannot see it); read by `world_q.clock` (`:4397`) and `person_q.believed_clock` (`:1031`). Affects 3 kinds the trace calls field_written_never_read: `arrest.resisted`, `commitment.made`, `convene.refused` | low consequence: every clock consumer is behind a switch that ships off (`person_q.py:1036`, rosters.yaml triggers, H-636) |
+
+### Axis 1 -- batch 4: family A sample (15 verbs, seed 15: exchange, argue, train, build, disband_unit, form_unit, arrest, assign_troops, seize, research, order_unit, comply, revoke, pardon, establish; 139 A-edges read)
+
+| # | item | axis | verdict | evidence | correction |
+|---|---|---|---|---|---|
+| 46 | per-verb chain shape (row -> opening_set -> pack_scenes -> _admits -> resolver -> EFFECTS -> writes/emits) | logic/completeness | CONFIRMED | each verb's hops match rosters.json `effects`/`resolvable`; io_sites K2 rows agree on writes/emits (e.g. research: no effect, writes [] -- io flags `writes=[]`, `no-@effect_for`; trace has no EFFECTS hop) | none |
+| 47 | `run` column on "writes" edges | application | WRONG (misleading) | A0054 `_eff_build -> Rung.stores` run=294 while build resolved 0 times (A0049 run=0); A0037 `_eff_arrest -> Tenure.since` run=651 while arrest resolved 0. The figure is the FIELD's total gate writes (all writers), not this edge's | rename the column `field_run_writes` or attribute per verb (run_probe already has `verb_kinds`); Fable must not read it as the edge firing |
+| 48 | A "emits" edges with runtime_readers=0 rated LIVE | logic | CONFIRMED (by the README definition) | e.g. A0039-A0041 arrest.refused/resisted/unauthorized, A0245-A0252 establish.* all `fold_sites=1 runtime_readers=0` LIVE | see row 29: LIVE = reaches a ledger |
+| 49 | io vs trace on 30 random event kinds (seed 20261206) | completeness | CONFIRMED | 30/30 present with consistent verdicts; where io shows core refs and the trace 0 readers, the io ref is the emitter constant (scar.taken) or a yaml mention (argument.lost in `strife_kinds.lists.never`, which nothing reads: only opens/joins/concludes are read, `world_q.py:6931-6933`) | none |
+| 50 | io vs trace on 30 random state fields (seed 77) | completeness | CONFIRMED (with rows 38-39) | 139/139 io carrier fields present in fields.tsv (+68 dict keys/World fields io lacks); count gaps are io homonym inflation (`PersonInterior.name` io 114 vs trace 1; `Office.body` io 7 stores are Person.body) | none |
+| 51 | the five script defects the builder says it fixed | logic | CONFIRMED fixed (all five) / one residue | (1) scar.taken now log-only, earn classified; (2) standing.band_crossed now LOG-ONLY(return discarded); (3) DocketItem.* readers 4/7/1 via constant keys; (4) Rung.dates/records/sites n_init 0, only_default Y; (5) `SeasonDriver.lap` sites TYPED-OTHER, `matter.py:338` GATED, `_eff_kill._wound` GATED-VIA-CALLER. RESIDUE of (1): the fix is DEF-LOCAL ("an earn is an emitter only when ITS def's write carries emits="), so an earn built in a helper and handed to another def's write is missed: `state/gate.py:2096-2105 death_subjects` + `gate.py:2030 Subject.seat(... TENURE_CLOSED ...)` (positional, not `earns=`) ride `matter.py:420-424 _die`'s `emits=PERSON_DIED` write, and `world.py:1637-1638` emits the extra `tenure.closed` at MATTER (buffered, fanned). kinds.tsv tenure.closed lists matter.py:557 but not `_die` | add `_die` (and `_eff_kill`, `_eff_march` total arm) as tenure.closed emitters; no flag flips today (tenure.closed has other emitters), but the rule can hide a kind emitted only this way |
+| 52 | builder self-report counts | logic | WRONG (minor) | README says verification.md has 17 rows, summary §6 says 15, verification.md has 19; README §Determinism "15/15" vs verification "15 of 16" | cosmetic |
+
+### Axis 3 -- what the stated limits can hide (estimated from the data, not asserted)
+
+| # | item | axis | verdict | evidence | correction |
+|---|---|---|---|---|---|
+| 53 | 1,221 unattributed access sites | completeness | estimate | field_sites.tsv: 1,154 AMBIG (1,137 READ, 13 WRITE, 4 REPLACE) + 67 TYPED-OTHER; top names id 324, name 130, value 111, subject 96, verb 81, kind 61, weight 56. Being almost all READs, they can only HIDE READERS -> false `written_never_read`; they cannot create false `read_never_written`/`only_default` (none of the 17 ambiguous writes lands on Act.*/Office.*/Rung.*: listed by awk on field_sites). Measured damage: of 11 written_never_read rows, 2 are wrong (rows 38, 39); every `Y?` row is suspect (PersonInterior.weight 56 amb, .tick 21, Said.confidence 7 [proven wrong], Date.id 325) | treat written_never_read as a CANDIDATE list; hand-check every row before it drives work |
+| 54 | a second, uncounted hazard: TYPED-but-wrong receivers | completeness | MISSING (limit not stated) | `PersonInterior.manner_offset` has amb=0 yet is wrong: queries/person_q.py annotates `Person` but receives `PersonInterior` (`04` §A.2 row `queries/person_q`: "a `PersonInterior` snapshot only"); the crediting rule covers decision/ only | widen the crediting rule to queries/person_q (the 04 row says it only ever sees the interior) |
+| 55 | DYNAMIC claim predicates (5 sites) | completeness | estimate / MISSING families | run_probe.json predicates with NO static family in kinds.tsv: `hold`, `contain.path`, `room`, `purview`, `present_at` (they arrive through `gate.py:2030` t.kind and the observation/told pass-throughs). None has a reader/writer verdict. The code itself says `hold` is written-never-read ("no claim reader is keyed on a `hold` predicate", `gate.py:2026-2028`) | add run-observed predicate stems as families (the run is the only witness for dynamic predicates); `hold` joins field_written_never_read |
+| 56 | yaml-driven registries not closed | completeness | MISSING (bounded) | clocks feeders (row 45); `@_context` registry (row 24); module-attribute calls (`decision.assemble`, row 25). Kind-side impact measured: 3 kinds mis-flagged (switched-off consumers). Fixtures are OUT OF SCOPE entirely: io_sites Part B lists 34 zero-reader K8 rows (23 `fold_*` coefficients, `rosters.witness_channel_predicates`, `rosters.knowledge_kinds`, `ENDINGS_CLASSIFIED.yaml`), so the trace's `ORPHAN-INPUT = 0` is an artefact of scope, not a finding | state in summary that ORPHAN-INPUT covers fields/kinds only; take orphan Fixtures from io_sites Part B |
+| 57 | the unbuilt "fold" the two halves describe | completeness/saliency | MISSING (link) | `data/fixtures.py:1841-1842`: "THE FOLD'S TABLE (V2 p2 §K): twenty-four coefficients ... The module never reads one; the fold does, from B24p.24, B27.28 (regard and pursuits) and B33.51 (standing, legitimacy and strife)"; each row "revert: none needed, nothing reads it"; only `fold_rig_price` is read (`options.py:661`). `rosters.yaml:1013-1023` sitting_claims: "Regard, pursuits, standing and legitimacy are the fold's". So the trace's 20 unread claim families (sitting:*, field:*, ...) and io_sites' 23 unread fold_* fixtures are ONE missing consumer, already scheduled (B27.28, B33.51) | Fable should treat them as one plan-scheduled gap, not 43 asymmetries |
+
+## Axis 4 OWNERSHIP -- single right owner per asymmetry (CLAUDE.md §0.05 cl.3; `04` §A.2/§B/§C)
+
+| asymmetry | single right owner | two homes? | Layer-1 amendment? |
+|---|---|---|---|
+| standing input (FINDING A) | producer: `loop/witness.py` (§A.2: "claim deposits into each holder's own ledger"); vocabulary: `rosters.yaml: person_predicates` (one home, `data/rosters.py:1646`). `belief_contradicts` docstring already names the disjoint-vocabulary shape (H-116) | YES, latent: B33.51 schedules "standing" from the proceeding fold (`fixtures.py:1842`) while `person_q.agreement`/`standing_of` computes it from ledger pairs. Pick one owner BEFORE B33.51 builds | no (data + L2); Jordan only if §18.2's reading of standing changes |
+| person.individuated unwitnessed | `loop/census.py` emits (§A.2 census row lists `person.individuated`); fan-out rule `state/world.py:1779` (buffers `step is Step.MATTER`, not the MATTER token census holds) | no | moving CENSUS before WITNESS edits §C.1 (RATIFIED) -> Jordan. Buffering the census emission into next season's MATTER fan is L2-only |
+| conviction rule-arm silent vs row `emits: conviction.moved` | `loop/resolve.py::_conviction_crisis` + `rosters.yaml: crisis_arms` (H-472) | no | no |
+| scar.taken/healed log-only | `loop/resolve.py::_scar_witnesses` (intended, tested) | no | no |
+| battle -> headcount side | reader `seam/wrappers/mass_battle.py::field_input` (`weights`, `:310-311`) / `_fed` (`:409`); army-Record sides already read body via `_order_of_battle` (`:246-247`) | YES: field size is read two ways (Person.weight for headcount sides, cohort body fraction for army sides) -- an S "two ladders for one quantity" candidate | no |
+| Office.upkeep / Office.binds default-only | values: `boot/realm.py` (authored cast) and `_eff_establish` (new seats); default: `upkeep_of` + fixture `default_upkeep` (one reader) | no | deleting either field edits §B.7 (RATIFIED `Seat := ( …, remit(acts[], binds), …, upkeep, …)`) -> Jordan; authoring values does not |
+| Act.stratum/contests/changes/reads | delete from `state/carriers.py::Act` (`resolve.py:1675`: stratum comes from the verb table) | YES: Act.stratum vs VerbRow.stratum; Act.changes vs the fold's own returned changes | no -- §B.9's `Act` tuple has none of the four; deleting moves code TOWARD Layer 1 |
+| matrix row `Person.claim_ledger` vs field `Person.ledger` | rename the ROW (`write_matrix.yaml`, data/): §B.2 spells the field `ledger` | one fact, two names | no |
+| 4 declared-never-emitted kinds; `Rung.dates`, `Person.coherence`, `Act[].returned` rows unwritten | `engine/season/write_matrix.yaml` (data/); §A.2 `state/gate` row: the gate "emits the row's `emits` kinds" | no | no; but it is a `layer-conformance` Lens B candidate (both halves of the §A.2 gate row) |
+| Tenure.degree no reader / tenure.graded never emitted | consumer: a query over disposal edges (world_q/faction_q); hole_register already records it (`hole_register.yaml:3754`) | no | no |
+| bond.formed unreachable | `loop/driver.py::resolvable_verbs` / the `tie / knot` row | no | no |
+| sitting:* / field:* claims + 23 fold_* fixtures unread | the planned fold (B27.28 regard/pursuits, B33.51 standing/legitimacy/strife) | see standing row | no |
+| Rung.yield, Date.fired, Scene.decided, StateChange.spec, Proposition.support | already single-owned writers (matter, calendar, decision, gate, effects_information); readers are chronicle/harness | no | no |
+
+## Axis 5 SALIENCY -- the 20 most consequential asymmetries mapped to premises / conjuncts
+
+Sources: k1.md (K1 whole-game conclusions #1-#6), s6.md §0/§2/§3/§6, `engine/season/requirements.yaml` (THE NINE). N = matters for emergent narrative across scales; H = hygiene.
+
+| rank | asymmetry (trace row, as corrected here) | premise / conjunct it bears on | N/H |
+|---|---|---|---|
+| 1 | sitting:*/field:*/blows_landed/fight_rounds claims unread + 23 fold_* fixtures unread = the unbuilt proceeding/battle fold | K1 #6 (no-player R fails: "one feud w/o consequence"); s6 §3 "duel consequence (regard/dispute) ... SIL"; R-07.b/R-07.d (attitude changes a decision) | N |
+| 2 | FINDING A: standing gap has no input; standing.band_crossed can never fire (E0051/E0052 should be DEAD-BY-INPUT) | Part 1 A1 governance/standing; R-07.d; s6 §4 governance chain stops at 2-3 links | N |
+| 3 | scarcity -> shortfall claim -> decision never exercised in any run (E0013-E0018) | s6 §4 settlements: "famine 5-6 links MICRO ONLY; realm grain +42%, 0 short"; R-04.c6 | N |
+| 4 | battle -> next field: closed through body for army-Record sides, open for headcount sides (weight never falls; famine_loss 0) | K1 #4a/#5; s6 §3 "whether army-Record sides already scale by body is not stated" -- they do (`mass_battle.py:246-249`, `armyrecord.py:470-472`); R-04.c4, R-07.c | N |
+| 5 | bond.formed unreachable (tie / knot not resolvable): no relationship forms in play; bonds only from boot `seed_relations` | R-07 (relationships change decisions); K1 #6 | N |
+| 6 | person.individuated never witnessed | settlements <-> persons scale; K1 #6 no-player half | N |
+| 7 | Tenure.degree unread / tenure.graded never emitted: a disposal's degree changes nothing | s6 §3 petitions 142/146 strand, concluded 0/3; R-04.a (`determine`) | N |
+| 8 | 126 deposited kinds named by no reader (mostly refusals) occupying ledger capacity | K1 #2 (regard-or-draw), s6 §6 #10 (53% of attempts refused, churn); consequence through generic readers UNVERIFIED | N (if generic readers act on them) / H |
+| 9 | conviction rule-arm silent while the row declares `conviction.moved` | Part 1 A3 characters; R-06.c (convictions spread decisions) | N (design-documented) |
+| 10 | Office.upkeep never authored (all seats pay the fixture default) | Part 1 A4 upkeep ("upkeep choice" dark, s6 §4); R-04.a | N (weak) |
+| 11 | DYNAMIC families `hold`, `present_at`, `purview`, `room`, `contain.path` have no verdict; `hold` written-never-read by the code's own docstring | R-02.a (observation changes acts) | H->N unknown |
+| 12 | scar.taken/healed log-only | moral layer (#353 §9.3) -- intended | H (intended) |
+| 13 | E-family homonym hop E0041 (`mustered`) | evidence quality for R-04.c4 chain | H |
+| 14 | C-edges into score_parts (test-only) and sheet.py (host-only) rated LIVE | R-04.c1 (character sheet in the loop) -- sheet is host-side, not loop | H |
+| 15 | matrix drift: Person.claim_ledger/ledger, Person.coherence, Act[].returned, Rung.dates, 4 declared-never-emitted kinds | §B.2 `coherence?` unmodelled (prose-writer's coherence tiers have no season carrier) | H |
+| 16 | Office.binds default-only | governance variety | H |
+| 17 | Act.stratum/contests/changes/reads default-only | none | H |
+| 18 | Rung.yield, Date.fired, convening_attached, Scene.decided, StateChange.spec, Proposition.support write-only | chronicle output | H |
+| 19 | finding.none in PAIRED_KINDS, undeposited | none | H |
+| 20 | `_apply_write`/resolve accumulator "silent writes" | none (rows 26-27: recorded by the act's Events) | H |
+
+## Axis 6 RELEVANCE -- noise that should NOT drive plan work
+
+| item | why noise | evidence |
+|---|---|---|
+| harness_only_emitter (plague.struck, sitting.decided; claim families complied, grade, is_loyal, is_traitor, original_terms) and the 4 unrostered kinds | apparatus (`harness/probes.py`) | kinds.tsv, unrostered_kinds.tsv |
+| test_only_reader (98 kinds) | a test naming a kind the game ignores is a test-shape fact, not a game asymmetry | kinds.tsv column |
+| never_in_run (168 kinds / 24 claim families) | 2 seeds x 2 seasons on one world; most are sampling, as the builder says | summary §3 |
+| family B (27 LIVE) | LIVE by construction ("order: same season"); carried fields over-approximate | edges.tsv B rows |
+| same-step interference (35 of 71 folds) and accumulating folds (18) | over-approximate static read/write overlap; append is the log/ledger's nature | builder's own caveat, summary §2.5 |
+| UNGATED runtime writes (37 sites) | driver bookkeeping (`step`, `frozen`, `draw`, `tick`, `_in_parallel_map`) owned by `loop/driver` per §A.2, plus hand-built Event log appends; `_subsistence_shortfall` is ungated but serialized in the content hash (`world.py:451`, `:618`) | summary §2.3; world.py |
+| C0063-C0075 (score_parts, sheet.py) | test-only / host-only consumers | rows 21-22 |
+| written-only chronicle/receipt fields (row 41, Rung.yield, Date.fired) | outputs for a reader outside the loop | rows 10, 11, 41 |
+| scar.taken/healed, claim.deposited, standing.band_crossed log-only | stated designs (rows 2, 5, 6); only standing's upstream input matters | — |
+| `run` on A "writes" edges | field totals, not edge firings (row 47) | — |
+
+## Tally
+
+Rows re-derived by hand at file:line or by execution: 57 (rows 1-57; 41 logic, 7 application, 9 completeness/limits). CONFIRMED 33 · WRONG 14 (rows 2,3,5 framing; 16, 17, 18, 19-chain, 20, 21, 22, 23, 26, 38, 39, 47, 52) · MISSING 6 (44, 45, 51-residue, 54, 55, 56/57) · UNVERIFIED 1 (37).
+LIVE edges shown wrong: 17 (C0061, C0063-C0075, E0041, E0051, E0052). Rebuild: 17/17 outputs byte-identical. Probe: 1 season, seed 0, 108 s.
+
+## Verdict (≤12 lines)
+
+1. The trace is TRUSTWORTHY AS AN INVENTORY: it rebuilds byte-identically, its kind roster is imported (not grepped), its static fates agree with the run on every kind that ran, and it beats io_sites wherever the two disagree on kinds (it resolves constants and small derived rosters).
+2. It is NOT yet trustworthy AS A VERDICT LIST for Fable. Fix first, in this order:
+3. (a) Edge statuses: E0051/E0052 -> DEAD-BY-INPUT (FINDING A); C0063-C0075 -> TEST-/HOST-ONLY; C0061 refiled under MATTER; E-family `token` hops relabelled LINK-BY-NAME (substring test), E0041 -> LINK-UNVERIFIED.
+4. (b) Spot check 9's chain conclusion: battle losses DO shrink an army-Record side's next field through body (`mass_battle.py:246-249`); only headcount sides are open. K1 #4a/s6 inherit the error.
+5. (c) written_never_read is a candidate list: 2 of 11 rows are false (PersonInterior.manner_offset, Said.confidence); widen the Person->PersonInterior crediting to queries/person_q and hand-check every `Y?`.
+6. (d) Re-rank the "scariest" list: scar.taken, standing.band_crossed's log-only and the conviction rule-arm silence are stated, tested designs; the real top items are the unbuilt proceeding/battle fold (unread sitting:*/field:* claims + 23 unread fold_* fixtures, B27.28/B33.51), FINDING A's missing input, the never-exercised scarcity chain, and bond formation being unreachable.
+7. (e) Coverage gaps to state, not to chase: Fixtures are out of scope (ORPHAN-INPUT=0 is an artefact; use io_sites Part B), yaml clock feeders and the `@_context` registry are not closed, 5 run-observed claim families (`hold` etc.) have no verdict, and the A "writes" `run` column is a field total.
+8. With (a)-(d) applied the trace is fit input; (e) needs only a caveat line in summary.md, not more tooling.
