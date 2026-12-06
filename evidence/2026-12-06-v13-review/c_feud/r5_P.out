@@ -1,2 +1,12 @@
 season 0 done 112.7 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
 season 1 done 302.8 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
+season 2 done 485.9 alive ['p_high', 'p_king', 'p_low', 'p_mid', 'p_other']
+ARM P resolved 98 verbs {'commit': 31, 'argue': 20, 'utter': 17, 'surveil': 5, 'examine': 5, 'raze': 5, 'survey': 4, 'challenge': 3, 'interview': 3, 'conceal': 3, 'give': 1, 'move': 1}
+  ACT 12139c5d97ed87 p_low challenge {'subject': 'p_mid', 'to': 'p_mid'}
+  ACT 662cf245cc475c p_low challenge {'subject': 'p_mid', 'to': 'p_mid'}
+  ACT d4d575e41decc9 p_low challenge {'subject': 'p_mid', 'to': 'p_mid'}
+  EV challenge.issued causes ['12139c5d97ed87'] ending ()
+  EV challenge.issued causes ['662cf245cc475c'] ending ()
+  EV challenge.issued causes ['d4d575e41decc9'] ending ()
+disputes now: {('p_low', 'p_mid'): True}
+HASH ece2948fdcabc3f82aa888cf74f8e76a elapsed 486.0

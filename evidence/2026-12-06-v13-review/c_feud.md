@@ -354,7 +354,12 @@ deed (R2, R3, R7, R8); L11-L12 with planted `bond:kin` claims and love rows (R4)
 6. L7: duel resolves (season 4/2/4 undecided n=10; module 52/48 p1_A3's); L8: wound reaches the town 10/10, yield only the room 6/6.
 7. L10 FAILS: dispute survives 10/10 whoever won; same Record re-accepted and re-fought 10/10; challenger re-challenges 10/10.
 8. L11: `bond:kin` changes nothing (kin = stranger, -0.18/-0.18); the witness, not the kin, avenges (9/9); absent kin never hears (A-33, deliberate).
-9. FIRES on fixture (3 seasons): after the wrong, bystander and attacker challenge the victim; nobody challenges the attacker; control arm none.
+9. FIRES on fixture (3 seasons): after a real wrong, bystander and attacker challenge the victim, nobody the attacker; with L2 planted, the wronged challenges 3/3 seasons and is never accepted (0 duels, refusal free); control none.
 10. Build order: BS-1 claim_subjects (~5) -> BS-2 seen_subject (~2) -> BS-3 risk/opponent in choice (B98.15 + ~15) -> BS-4 B28.07 -> BS-5 duel mark on B28.05 (~8) -> BS-6 yield reach+cells -> BS-7 kin_bond (~15) -> BS-8 grounds (~8).
 11. Carried: B28.05/.06/.07, B98.15, B42.01, B15.14 (PROPOSED, partial). Uncarried: BS-1, BS-2 (victim half), BS-3 (b,c,e), BS-5 duel use, BS-6 reach/cells, BS-7, BS-8.
 12. No repo edits; realm not run (load avg ~50-60 on 4 cores); realm figures cited are p1_A3/o5's, labelled.
+- Arm P (L2 planted past: B holds a correctly attributed deed of A + stored row (A,-4,1)): 98 acts. **B challenges A once a season, 3/3
+  seasons; A never accepts (0 `accept`, 0 duels); the unanswered challenges cost nobody anything and nothing marks them declined.** Dispute at
+  the end: B->A only. Hash ece2948f... So with L2 repaired by hand the wronged DOES answer by challenge (FIRES on the fixture), and the chain
+  then stalls at L6: the challenged never takes it up (accept -0.81, near last, R3/R8) and refusing is free (B28.06 "reads as declined" is the
+  planned closer). L7-L12 are reached only by hand-built accepts.

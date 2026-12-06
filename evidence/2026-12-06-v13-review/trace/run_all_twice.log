@@ -41,3 +41,10 @@ event kinds 243 (roster 241, probe 2); claim families 54; refs 7253; unrostered 
   test_only_reader: event 98, claim 8
   harness_only_emitter: event 2, claim 5
   never_in_run: event 168, claim 24
+fields 207 (180 stored, 13 properties, 14 dict keys); access sites 10745; ambiguous-name sites 1221; matrix rows 46
+  written_never_read: 11
+  read_never_written: 5
+  only_default: 9
+  matrix_row_unwritten: 1
+  writer_without_row: 1
+  fields with ungated runtime writes: 15

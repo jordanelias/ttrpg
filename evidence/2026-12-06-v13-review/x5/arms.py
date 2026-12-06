@@ -16,6 +16,7 @@ ARMS = {
     # conviction crisis: the told arm (emits conviction.moved, resets the count)
     "crisis_drawn_r": {"crisis_arm": "drawn", "crisis_obstacle": "routine"},
     "crisis_drawn_d": {"crisis_arm": "drawn", "crisis_obstacle": "demanding"},
+    "crisis_drawn_p": {"crisis_arm": "drawn", "crisis_obstacle": "plain"},
     "scarcap_person": {"scar_season_cap": "person"},
     "said3": {"said_choices": 3},
     # PROCEEDING_SETTINGS liveness: the 15 B24p.04 left at control, set back to it (are V2's shipped values live in realm sittings?)
@@ -24,6 +25,8 @@ ARMS = {
                     "gap_step": 0.0, "weary_step": 0.0, "awe_step": 0.0},
     # memory: does forgetting fire/break anything when the cap binds inside one season (shipped 3200 never binds in 2 seasons)
     "ledgercap100": {"ledger_cap": 100},
+    "shipA": {"telling_hearers": "seen_since_move", "notice_arm": "on", "notice_ob": "plain", "crisis_arm": "drawn", "crisis_obstacle": "routine"},
+    "shipB": {"telling_hearers": "seen_since_move", "crisis_arm": "drawn", "crisis_obstacle": "routine"},
     "bears_synth": {},
     "bears_synth_max": {},   # upper bound: all interests bear +1 for the matter   # consumer-liveness probe of the bears hook (patched in run.py), no fixture change
 }
