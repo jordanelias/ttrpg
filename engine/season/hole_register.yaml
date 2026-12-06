@@ -7331,7 +7331,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "Perception 5 against 3 within four points of score, if that is wanted; the lever table already reports every lever outside the bound and gates none"
-    cite:      "`systems/combat/combat_engine_v1/workbench/build_levers.py` (the `ladders` sweep, B15.15) and the commit body of B15.15's `Item:` commit (the grid and the readings, seeds 0 and 1); B14.17's isolation reading is in the commit body of `9f260ef` (its `mode_sigma` read term arm: 87.7% to 69.6%). The producer's figures; the orchestrator re-ran none of them."
+    cite:      "B42.05 swept `READ_K` over 0.5 to 0.1 and no value met the bound (att +1 within one point of score +1 only below 0.1, off the grid); `READ_K` stays 0.5; ED-PC-0072 (needs_jordan) carries the sweep. `systems/combat/combat_engine_v1/workbench/build_levers.py` (the `ladders` sweep, B15.15) and the commit body of B15.15's `Item:` commit (the grid and the readings, seeds 0 and 1); B14.17's isolation reading is in the commit body of `9f260ef` (its `mode_sigma` read term arm: 87.7% to 69.6%). The producer's figures; the orchestrator re-ran none of them."
     source:    "workplan v12 B15.15 (`U5b_PC_residue` section 1 items 3 and 5; B15's H block spare slot), batch B15-pc-calibration, 2026-11-24"
 
   - id:        H-576
