@@ -874,7 +874,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # (`world_q.produce_input`, the stores read BEFORE this loop's debit writes, with E2's
     # `larder_after` handed in so the module credits the debited larder, as this loop's order did).
     # Its rows are ordered tuples; the writes stay here.
-    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, sub.larder_after))
+    # B12c.02: the hands ratio, ONE per rung (`world_q.labour_ratios`), read here and handed down unchanged; `()` at `labour_mode: off`, which
+    # `settlements.produce` reads as 1. It is read AFTER this season's body pass above, so a cohort that starved to its death this MATTER does not
+    # work this MATTER's yield, and a body it lost counts at what it was left.
+    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, sub.larder_after, world_q.labour_ratios(w)))
     yielded = {row.rung: (dict(row.produced), dict(row.credited)) for row in prod.rows}
 
     for rid in sorted(w.rungs):

@@ -132,7 +132,7 @@ from ..trace_log import TRACE
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_filed, is_first, written)
-from ..data.fixtures import SITE_YIELD, check_season_weather
+from ..data.fixtures import LABOUR_OFF, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
 
@@ -1668,6 +1668,41 @@ def _site_rungs(w: World) -> list:
     return sorted({s.rung for s in w.sites.values()} & w.rungs.keys())
 
 
+def labour(w: World, rung_id: str) -> float:
+    """B12c.02 (CP-T08-01, AM-E-12) -- THE HANDS AT A RUNG: the sum, over the persons `presence` lists at `rung_id` (the exact rung, as `share`
+    reads it), of `weight x body / body scale`, the body scale being `condition_scale` (a person at full body counts his whole weight, one at half
+    body half of it). *"Every person present counts ... nobody is assigned and nobody is refused. Stored nowhere"*: it is read off the live `contain`
+    edges and the bodies every call. It WEIGHTS where `share` counts: a cohort of twenty is twenty hands, not one.
+
+    ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): while `labour_mode` is `on`, the yield reads presence and bodies, so every writer of a `contain`
+    edge (`move`, `migrate`, `march`'s `_relocate`, `raze`'s cascade, the world's own placing) and of `Person.body` (`fight`, `tend`, MATTER's body
+    fall) now moves output. `labour_ratios` below is the one reader that turns it into a yield factor."""
+    scale = w.fixtures.get("condition_scale")
+    return sum(w.persons[pid].weight * w.persons[pid].body / scale for pid in presence(w, rung_id))
+
+
+def labour_ratios(w: World) -> tuple:
+    """B12c.02: THE YIELD'S HANDS FACTOR, ONE PER RUNG -- `((rung, ratio), ...)` for every rung a Site stands on (`_site_rungs`), `ratio` being
+    `min(1, labour(w, rung) / sum(site_crew[kind] for the rung's producing Sites))`, so a person's hands are spent once however many Sites the rung
+    holds. A producing Site is one whose kind has a `site_yield` cell; its crew is `rosters.yaml: site_crew.hands[kind]`, and a producing kind with no
+    crew row is REFUSED rather than read as no crew. A rung whose producing Sites ask for no hands (the sum is 0) reads 1. `labour_mode` `off`
+    returns `()`, which `settlements.produce` reads as 1 at every rung, and reads nothing, so the control is today's season to the byte.
+    `MATTER` calls it once a season and hands it to `produce_input`."""
+    if w.fixtures.get("labour_mode") == LABOUR_OFF:
+        return ()
+    crews = roster_map("site_crew", "hands")
+    crew_at: dict = {}
+    for s in sorted(w.sites.values(), key=lambda x: x.id):
+        if not SITE_YIELD.get(s.kind):
+            continue
+        if s.kind not in crews:
+            raise Unspecified(f"Site {s.id!r} is a {s.kind!r}, which `site_yield` produces from and `rosters.yaml: site_crew` gives no hands", "rosters.yaml: site_crew",
+                              needs="a `hands:` row for the kind, or no `site_yield` cell for it",
+                              law="B12c.02 -- a producing kind with no crew would read as no crew needed, and its yield would ignore the hands silently")
+        crew_at[s.rung] = crew_at.get(s.rung, 0) + crews[s.kind]
+    return tuple((rid, min(1, labour(w, rid) / crew_at[rid]) if crew_at.get(rid) else 1) for rid in _site_rungs(w))
+
+
 def season_factors_by_rung(w: World) -> tuple:
     """v10 CL-EVENTS (1): THE PER-RUNG FACTOR `ProduceInput.factor` carries -- `((rung, factor), ...)`,
     sorted by rung, one entry per rung a Site stands on (`_site_rungs`), each the `season_factor_of` of
@@ -1991,21 +2026,21 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
     return tuple(out)
 
 
-def produce_input(w: World, scale, factor, larder_after: tuple) -> ProduceInput:
+def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = ()) -> ProduceInput:
     """THE PROJECTION `settlements.produce` reads (v9 IN-07 E3): the `SITE_YIELD` table, every Site
     (sorted by id) with its kind, own `rung` and `condition`, and the stores as they stand of every
     rung some Site stands on (a rung with no Site yields nothing, and a Site's rung that is not in
     `w.rungs` was never iterated) -- read by MATTER BEFORE its per-rung loop writes this season's
     debit, so the module overlays `larder_after` (`SubsistOutcome.larder_after`, E2) itself. `scale`
     and `factor` are MATTER's own reads (`condition_scale`; `season_factors_by_rung`, the per-territory
-    draw of the season, v10 CL-EVENTS (1)), handed through unchanged. Read-only; it writes and traces
-    nothing."""
+    draw of the season, v10 CL-EVENTS (1)), handed through unchanged, and so is `labour` (`labour_ratios`, B12c.02: `()` at `labour_mode: off`).
+    Read-only; it writes and traces nothing."""
     return ProduceInput(
         tuple((site_kind, tuple((bases or {}).items())) for site_kind, bases in SITE_YIELD.items()),
         scale, factor,
         tuple((s.id, s.kind, s.rung, s.condition) for s in sorted(w.sites.values(), key=lambda x: x.id)),
         tuple((rid, tuple((w.rungs[rid].stores or {}).items())) for rid in _site_rungs(w)),
-        larder_after, GROWN_KINDS)
+        larder_after, GROWN_KINDS, labour)
 
 
 def _draw_dict(record: DrawRecord) -> dict:

@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 564,
-    "uncited": 439,
+    "total": 565,
+    "uncited": 440,
     "of_which_assumption_grade": 7
   },
-  "count": 564,
+  "count": 565,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 277,
+    "engine.season.settings": 278,
     "engine.season.realm": 10
   },
   "params": [
@@ -56139,6 +56139,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "B12b.02, swept off (control, SHIPPED) / on",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.labour_mode",
+      "name": "labour_mode",
+      "value": "off",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-551`, swept off (control, SHIPPED) / on / on with every `site_crew` 0",
       "citation": null,
       "citation_grade": null
     },

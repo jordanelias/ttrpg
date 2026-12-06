@@ -16,9 +16,11 @@ causes. Site WEAR stays host too (design A10).
 THE RULE:
   * THE YIELD: per rung in id order, per Site in id order whose own `rung` is that rung (the maintained
     side, never a back-reference), per `(kind, base)` in the Site kind's table order, add
-    `int(base * (max(0, condition) / scale) * f)` -- the float expression operand for operand, since
+    `int(base * (max(0, condition) / scale) * f * h)` -- the float expression operand for operand, since
     a reordering can move a truncation. `f` is the rung's factor for a kind in `ProduceInput.grown` (the
-    stores that come from fields, B12b.22) and 1 for any other: the weather bears on what is grown. A kind
+    stores that come from fields, B12b.22) and 1 for any other: the weather bears on what is grown. `h` is the
+    rung's hands ratio in `ProduceInput.labour` (B12c.02: the host's `min(1, labour / crew)`, one per rung) and 1 where the
+    rung is not listed, so `1` is `labour_mode: off` and `x * 1` leaves every truncation where it was. A kind
     the table does not list yields nothing.
   * Zero entries are dropped; a rung whose yield is empty has no row (MATTER writes nothing there).
   * THE CREDIT: `held + produced` per produced kind, where `held` is the rung's stores AFTER the same
@@ -36,16 +38,18 @@ def produce(inp: ProduceInput) -> ProduceOutcome:
     table = dict(inp.table)
     after = dict(inp.larder_after)
     factor = dict(inp.factor)     # `((rung, factor), ...)`: the rung's territory's draw (CL-EVENTS (1)); the same rungs as `stores`
+    hands = dict(inp.labour)  # `((rung, ratio), ...)`: the rung's one hands ratio (B12c.02); a rung it omits reads 1
     by_rung: dict = {}        # one pass over the Sites, not one per rung; each rung's list keeps id order
     for _sid, site_kind, site_rung, condition in inp.sites:
         by_rung.setdefault(site_rung, []).append((site_kind, condition))
     rows = []
     for rung, kinds in inp.stores:
         produced: dict = {}
+        h = hands.get(rung, 1)
         for site_kind, condition in by_rung.get(rung, ()):
             for k, base in table.get(site_kind) or ():
                 f = factor[rung] if k in inp.grown else 1
-                produced[k] = produced.get(k, 0) + int(base * (max(0, condition) / inp.scale) * f)
+                produced[k] = produced.get(k, 0) + int(base * (max(0, condition) / inp.scale) * f * h)
         produced = {k: v for k, v in produced.items() if v}
         if not produced:
             continue

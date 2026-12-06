@@ -175,6 +175,7 @@ suites:
     - in33_exchange
     - in35_lattice_coupling
     - in45_planned_works
+    - labour_yield
     - migrate_capacity
     - settlements_module
     - wear_draw

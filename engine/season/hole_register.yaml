@@ -9034,6 +9034,32 @@ rows:
     cite:      "Read at the B12b batch close (Phase 1): `plant` writes `_SCENARIO_ROWS[g.id]` and `goal(id)` falls back to it; `goal_named_seats`, `expected` and `engaged_poles` iterate `goals()`, which holds `goals.yaml`'s rows only. No falsifier is written: the gap moves no shipped reading."
     source:    "workplan v12 B12b.45, B12b.46; B98.28"
 
+  - id:        H-551
+    tier:      1
+    hole:      "WHETHER A RUNG'S YIELD IS MADE BY THE HANDS AT WORK. CP-T08-01 as AM-E-12 repairs it: `labour(w, rung)` is the sum of weight x body / body scale over the persons present at the rung, and the rung's Sites yield by `min(1, labour / the summed crew of its producing Sites)`. The arm is a switch, `off` shipped, so the season is today's; the flip is B98's and no document sets it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the arm; B98 sets it; the arithmetic is `queries/world_q.py::labour_ratios`'s (one owner) and `modules/settlements/produce.py`'s"
+    grade:     "assumption"
+    default:   "`off` [ASSUMPTION; medium; Jordan to correct; revert: `off`]"
+    site:      "`engine/season/data/fixtures.py::Fixtures` labour_mode; read by `queries/world_q.py::labour_ratios`, built in `loop/matter.py`, carried by `ProduceInput.labour` to `modules/settlements/produce.py`"
+    sweep:     ["off (the control, SHIPPED)", "on", "on with every `site_crew` 0 (the ratio is 1 at every rung: inert by construction)"]
+    unblocks:  "`07_SE_capability_rate_B` §4 (e)'s first half and `07_SE_campaign_supply_and_muster` (c) (B22.15), which compose on `labour`; R-04.c6 (a famine spiral to be felt) when the arm is set"
+    cite:      "B12c.02. CONTROL and FALSIFIER: `engine/season/tests/test_labour_yield.py::test_arm_off_is_byte_identical` (off ignores the crew, on does not); the planted mutation (count the persons present instead of weighting them) reds `::test_halving_weight_halves_yield`."
+    source:    "workplan v12 B12c.02 (B12c's H block slot 1; H-550 was already B12b.45's, so the block's slots 1 and 2 read H-551 and H-552)"
+
+  - id:        H-552
+    tier:      1
+    hole:      "HOW MANY HANDS A PRODUCING SITE ASKS FOR. `rosters.yaml: site_crew.hands`, per producing kind (`harbour`, `seam`, `field`): the hands at which the kind's yield reaches its condition-scaled base. The card sets no magnitude; the shipped number, 2 for each kind, is the smallest cohort weight (S9, and what `cohorts.yaml` ships), so one whole-bodied cohort is exactly one Site's crew, and the three kinds are not told apart by an invented difference."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B98 sets `labour_mode`, which is what reads them"
+    grade:     "assumption"
+    default:   "harbour 2, seam 2, field 2 [ASSUMPTION; JQ-6; Jordan to correct; revert: `labour_mode: off`, which reads none of them]"
+    site:      "`engine/season/rosters.yaml: site_crew` (`hands:`); read by `queries/world_q.py::labour_ratios` through `roster_map`"
+    sweep:     ["every crew 0 (the ratio is 1 at every rung: the control)", "2 for each kind (SHIPPED)", "a crew above the realm's cohort weight at every kind (a rung runs short of hands and yields less)"]
+    unblocks:  "the same readers as H-551"
+    cite:      "B12c.02. `engine/season/tests/test_labour_yield.py` sets the harbour's crew above and below the cohort's weight and reads the yield each way."
+    source:    "workplan v12 B12c.02 (B12c's H block slot 2)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

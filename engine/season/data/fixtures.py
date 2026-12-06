@@ -1978,6 +1978,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
     # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- the card ships route pricing off and rules no flip, so both arms are declared and swept off (the control, SHIPPED) / on]
     route_pricing="off",              # B12b.02, swept off (control, SHIPPED) / on
+    # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `off` (SHIPPED, the control) yields as today, the ratio below is
+    # 1 at every rung and nothing is read or traced; `on` multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
+    # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`. The flip is B98's.
+    # A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-551 -- `site: Fixtures labour_mode`, graded `assumption`; the card ships the arm `off` and sets no flip, so both arms are declared and swept off (the control, SHIPPED) / on / on with every crew 0]
+    labour_mode="off",                # `H-551`, swept off (control, SHIPPED) / on / on with every `site_crew` 0
     # B12b.08 (`16_PESSIMIST_WR_A_the_road_is_drawn` edit 1). WHETHER A JOURNEY THAT CROSSES A BORDER TAKES ONE DRAW ON HOW THE TRAVELLER ARRIVES: `off` (SHIPPED, the control)
     # draws nothing and every hash is what it was; `on` is the arm B12b.09 to .11 build behind (`world_q.road_input`, `_relocate`'s legs, the travel pass); B12b.12 calibrates the three
     # numbers below and flips it. A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
@@ -2079,7 +2086,10 @@ ROAD_HAZARD_OFF, ROAD_HAZARD_ON = ROAD_HAZARD_ARMS
 #: B12b.35: `hunger_loss`'s two arms, the control first (`per_cohort` is the body step times the units short, however heavy the cohort; `per_head` divides it by the eater's weight, `modules/settlements/subsist.py`).
 HUNGER_LOSS_ARMS = ("per_cohort", "per_head")
 HUNGER_LOSS_PER_COHORT, HUNGER_LOSS_PER_HEAD = HUNGER_LOSS_ARMS
-CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS}
+#: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
+LABOUR_ARMS = ("off", "on")
+LABOUR_OFF, LABOUR_ON = LABOUR_ARMS
+CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

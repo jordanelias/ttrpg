@@ -2270,6 +2270,24 @@ rosters:
       siege_workshop: 0
       field:          10
 
+  site_crew:
+    source: "B12c.02 (CP-T08-01 as AM-E-12 repairs it, `07_SE_capability_rate_B` §4 (e)'s first half): HANDS MAKE THE YIELD."
+    row: H-552
+    note: >-
+      PER PRODUCING SITE KIND, THE HANDS AT WHICH ITS YIELD REACHES ITS CONDITION-SCALED BASE (`hands:`), read by `queries/world_q.py::labour_ratios`
+      and by nothing else, and only while `Fixtures.labour_mode` is `on` (`off` is shipped; at `off` this roster is read by no yield). A rung's yield
+      factor is ONE per rung, `min(1, labour / the sum of `hands` over the rung's producing Sites)`, so a person's hands are spent once however many
+      Sites the rung holds. A kind with no row here (`dwelling`, `garrison` and the four training kinds) produces nothing and asks for no hands; a
+      producing kind (a `site_yield` row with a cell) with no row here is refused where the ratio is read. `labour` is `weight x body / body scale`
+      of the persons standing at the rung, so the unit is one whole-bodied person.
+      ALL THREE ARE `[ASSUMPTION; JQ-6]`: the card sets no magnitude, and none is derived. The one number, 2, is the smallest weight S9 calls a cohort (and the
+      weight `cohorts.yaml` ships at every row), so one whole-bodied cohort is exactly enough for one Site and the three kinds are not told apart by an
+      invented difference; `works_cost` and `wear_per_season` hold one number across their fabric rows in the same way. Jordan to correct; revert: `labour_mode: off`.
+    hands:
+      harbour: 2     # [ASSUMPTION; JQ-6]
+      seam:    2     # [ASSUMPTION; JQ-6]
+      field:   2     # [ASSUMPTION; JQ-6]
+
   capacity_floor:
     source: "`RULINGS.yaml` RR-2 (`ED-SE-0051`, ruled 2026-09-17): *\"a `capacity(w, rung)` QUERY over the rung's dwelling Sites, with a FLOOR — never a fixture table\"*; `01_THE_BUILD_ORDER.md` S10: *\"the floor is a table keyed on site kind, beside `band_floors`\"*. Plan position `24d-ii`, landed with its caller at `19c`."
     row: H-167
