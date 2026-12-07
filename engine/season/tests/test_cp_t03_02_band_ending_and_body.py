@@ -212,3 +212,37 @@ def test_a_blow_that_wrote_nothing_is_held_against_its_doer():
         assert not _dispute(w, ACTOR, SUBJECT) and not _dispute(w, BYSTANDER, SUBJECT), (i, "the struck man is blamed")
         checked += 1
     assert checked >= 10, checked
+
+
+def test_the_struck_man_names_who_struck_him():
+    """B42.10 (COMBAT-017): in a real attack where BOTH parties are wounded, the victim's `seen` anchored on the first changed
+    thing, which was the attacker's own body, so he never saw who struck him (`attackers_of` was empty). Through the real RESOLVE,
+    ENCOUNTER and WITNESS: over the trials where both live and both are wounded, the struck man's `attackers_of` names the
+    ACTOR in every one, and he forms `fight` on him in the `defence` context."""
+    from ..decision.options import _OPPONENT_DEED_KINDS, opening_set
+    from ..state.carriers import Question, View
+    checked = 0
+    for i in range(40):
+        w = P.tiny_world()
+        d = SeasonDriver(w)
+        d.matter(mint_token(w, WriteClass.MATTER), [])
+        for pid in (ACTOR, SUBJECT, BYSTANDER):
+            w.persons[pid].pursuits = {"justice": 3.0}
+        depth = w.fixtures.get("contest_max_depth")
+        w.step, w.frozen = Step.RESOLVE, False
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"sk{i}", actor=ACTOR, verb="fight", payload={"subject": SUBJECT})], depth)
+        out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+        w.log.extend(out)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        if ACTOR not in w.persons or SUBJECT not in w.persons:
+            continue
+        hurt = {o.subject for e in out if e.kind == "body.changed" for o in e.observed if o.predicate == "body"}
+        if not {ACTOR, SUBJECT} <= hurt:
+            continue
+        assert PQ.attackers_of(w.persons[SUBJECT].ledger, SUBJECT, _OPPONENT_DEED_KINDS) == {ACTOR}, (i, "the struck man did not see who struck him")
+        q = Question("q:sk", "need", (ACTOR,), ACTOR, classes=())
+        opened = [c for c in opening_set(w.persons[SUBJECT], View(SUBJECT, [], w.fixtures.get("view_k"), q), q, w.fixtures)
+                  if c.verb == "fight" and c.subject == ACTOR]
+        assert opened, (i, "no `fight` on his attacker in the defence context")
+        checked += 1
+    assert checked >= 7, checked

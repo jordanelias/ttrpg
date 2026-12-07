@@ -1104,8 +1104,9 @@ def seen_subject(w: "World", e: "Event", pid: str, mode: str) -> Optional[str]:
     changed thing among `pid`'s live Tenure objects (the same set `questions_for` calls `mine`,
     read the same way -- `w.persons[pid].tenures`, not a fresh scan of `w.tenures` filtered by
     subject, which is `O(fan size x |w.tenures|)` over a barrier's whole fan instead of the one
-    person's own list), else the first changed thing, else the rung. Still one claim per
-    (witness, event).
+    person's own list), else the first changed thing, else the rung -- and BEFORE ALL OF THESE
+    the witness himself when he is among the changed subjects (B42.10: the struck man, whose
+    body the blow changed, sees who struck him). Still one claim per (witness, event).
 
     ⚠ AND EACH CHANGED SUBJECT PASSES THROUGH `_hold_tenure_ends` FIRST, FOR THE SAME REASON
     `claim_subjects` ALREADY DOES (`H-71`). A `confer`/`revoke`/`release` on a `hold` Tenure
@@ -1147,6 +1148,8 @@ def seen_subject(w: "World", e: "Event", pid: str, mode: str) -> Optional[str]:
     if changed:
         if mode == "total":
             return changed[0]
+        if pid in changed:      # B42.10: the struck man's own body is the thing HE holds -- his `seen` pairs the doer to his wound
+            return pid
         mine = {t.object for t in w.persons[pid].tenures if t.live}
         return next((s for s in changed if s in mine), changed[0])
     return world_q.event_place(w, e)
