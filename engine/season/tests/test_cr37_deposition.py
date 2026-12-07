@@ -4,7 +4,7 @@
 A seat whose `revocation:` is `joint_concurrence` (`rosters.yaml: revocation_bases`; `off_king`'s row) is stripped by a `revoke` through a
 seat of a body named in `rosters.yaml: concurring_bodies` (the Holy See) -- the gate's rule (`state/gate.py::REVOCATION_RULES`) -- whose
 actor HOLDS a live `resolution` naming the seat (`terms`) and its current holder (`to`), made by a determination through a seat other than
-the revoking `via` (the record conjunct, `_req_revoke` and again `_eff_revoke`, read by `loop/predicates.py::confirming_resolutions`, the
+the revoking `via` (the record conjunct, `_req_revoke` and again `_eff_revoke`, read by `queries/world_q.py::confirming_resolutions`, the
 one reader CR-36 landed; the gate reads no Record, K-52). The `revoke` is drawn on its contested row as B21.14 made it: no second
 resolution and no branch on the basis in the effect. No ban opens (`REVOCATION_DISPOSAL["inheritance"]` is None); the throne falls vacant
 and goes by IN-61's claim. REACH 0 in the realm: no computed docket item names an arrangement (H-80) and no computed `give` delivers a
@@ -173,11 +173,15 @@ def test_deposition_refusals(arm, kind):
 
 
 @pytest.mark.usefixtures("seat_at_success")
-def test_a_planted_single_signer_is_refused():
+def test_a_planted_single_signer_is_refused(monkeypatch):
     """M8's gate arm, arm (v): ONE BODY CANNOT BOTH CARRY THE MOTION AND CONCUR. A resolution minted through `off_confessor` itself, held by
     the Confessor, and his `revoke` through the same seat -> refused (the two-seat clause). And a resolution PLANTED by hand (no logged act
     made it, so no creating seat is readable) -> refused. The King keeps the throne in both."""
-    w, d, rid = _carried(actor=HOLY, via=CONFESSOR, **JUDGE)
+    # B24a.04: the polity row's bench is a polity seat's; the church seat carries this motion under the row as a church row (a patched copy, in this process only)
+    from ..data.arrangements import ARRANGEMENTS
+    with monkeypatch.context() as patched:     # a nested patch scope: `undo()` on the shared instance would also drop `seat_at_success`'s patch
+        patched.setitem(ARRANGEMENTS, ROW, {**ARRANGEMENTS[ROW], "authority": "church"})
+        w, d, rid = _carried(actor=HOLY, via=CONFESSOR, **JUDGE)
     assert w.records[rid].subject_matter == {"terms": THRONE, "to": [KING]}
     assert _kinds(_fold(w, d, _revoke("r_single"))) == ["revoke.no_resolution"]
     assert _holders(w, THRONE) == [KING]

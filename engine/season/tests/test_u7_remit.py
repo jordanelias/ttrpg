@@ -36,6 +36,8 @@ from __future__ import annotations
 
 import pytest
 
+from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
+
 from ..data import verbs as _verbs
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
@@ -202,6 +204,7 @@ def test_19_a_flat_row_refuses_exactly_as_before():
 
 @pytest.mark.usefixtures("writ_at_success")   # B21.56: the seat's admission is read here; `issue`'s draw is D3's test
 @pytest.mark.parametrize("verb", REMIT)
+@pytest.mark.usefixtures("consent_waived")
 def test_19_none_of_the_four_executes_with_via_none(verb):
     """The same well-formed act, seated and seatless. Through the seat it EXECUTES (the control);
     with `via=None` it is refused at eligibility -- `remit:` admits only through the seat the act
@@ -227,6 +230,7 @@ def test_19_none_of_the_four_executes_with_via_none(verb):
 
 
 @pytest.mark.parametrize("verb", REMIT)
+@pytest.mark.usefixtures("consent_waived")
 def test_19_the_basis_conjunct_refuses_via_none_even_past_eligibility(verb, monkeypatch):
     """THE STRUCTURAL HALF, WHICH IS WHAT MAKES THE FALSIFIER THE FORM'S AND NOT ONLY ELIGIBILITY'S.
     Eligibility forced OPEN (`requisition`'s `presence:<rung>` alternative is the live case: the day it
@@ -254,6 +258,7 @@ def test_19_the_basis_conjunct_refuses_via_none_even_past_eligibility(verb, monk
 # 2 -- REQUISITION: THROUGH THE SEAT, CONSERVED, SCARCE
 # ======================================================================================
 
+@pytest.mark.usefixtures("consent_waived")
 def test_19_a_requisition_executes_with_via_set_and_moves_matter_into_the_seats_treasury():
     """THE OBSERVABLE, *"a `requisition` executes with `Act.via` set"* -- and where the matter goes: out of
     the requisitioned rung and into the treasury of the seat exercised (`off_duke`'s rung, `D`), the same
@@ -317,7 +322,7 @@ def test_19_open_case_puts_the_matter_on_the_docket_and_the_reader_now_sees_it()
                                            world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0,
                                            world_q.DOCKET_CASE: "rec:oc"}]    # B24p.24: who arranged the sitting, and how hard; B24.01: the case file
     case = w.records[out[0].changes[0].subject]
-    assert case.rung == TREASURY and case.kind == "text" and case.stages, case
+    assert case.rung == TREASURY and case.kind == "case" and case.stages, case
     assert _kinds(_fold(w, d, _open("oc2"))) == ["case.refused"]
     assert len(world_q.docketed(w, PARTY)) == 1
     assert _kinds(_fold(w, d, _open("oc3", subject=OUTSIDER))) == ["case.unauthorized"]
@@ -1034,6 +1039,7 @@ def _computed_requisitions(w, q=None):
     return [a for s in _pack(p, cands, 99, w.fixtures, mint) for a in s.acts]
 
 
+@pytest.mark.usefixtures("consent_waived")
 def test_in49_a_computed_requisition_of_a_larder_his_seat_reaches_executes_with_via_set():
     """THE OBSERVABLE U9 NAMED, *"a `requisition` executes with `Act.via` set"*, FROM A COMPUTED ACT. The
     Duke is told of `S` (his own town, inside `D`): `larders_in_purview` offers exactly `S`, the

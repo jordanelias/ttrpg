@@ -17,12 +17,12 @@ from typing import Optional
 
 from engine.substrate import composition
 
-from ..data.arrangements import ARRANGEMENTS
+from ..data.arrangements import ARRANGEMENTS, RITES
 from ..data.matrix import matrix_row
 from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
 from ..data.rosters import (
     DEGREE_STEP, task_share,
-    CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
+    CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
 )
@@ -34,14 +34,14 @@ from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    adjourned_by, case_file_for, faction_holding, filings, faction_of, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
+    adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, slot_for, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
 )
 from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
 from .predicates import _req_utter                       # B25.06: B21.62's and B21b.13's clauses, now this effect's decline
-from ..state.carriers import DETERMINED_BY
+from ..state.carriers import ARRANGEMENT, DETERMINED_BY
 from ..state.gate import (
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
     may_determine, may_seize,
@@ -75,9 +75,9 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     id always moves (absent -> present). The one no-op is an act naming an id that ALREADY holds
     an identical Record: the Record does not move, the gate refuses, and the `hold` the write
     opened beside it is PUT BACK with the refusal -- so the maker does not end up holding a second
-    edge on a record the act did not make. A differing Record on an existing id is still an
-    overwrite, as it was; whether a Record id may be re-made at all is not this position's to
-    decide (`utter` refuses the same case for a Proposition by immutability, S14).
+    edge on a record the act did not make. A DIFFERING Record on an existing id is DECLINED
+    since v12 B24a.05 (`_mint_document` declines any taken id, as `utter` refuses the same
+    case for a Proposition by immutability, S14); it was an overwrite before.
 
     ⚠ PLAN POSITION `15`: THE MINT IS `_mint_document`, SHARED BY `issue` AND `petition`. What this
     verb adds is only its own reading of the act: the kind the act declares (else `text`), the
@@ -181,8 +181,9 @@ def _makers_hold(w: "World", actor: str, obj: str) -> Tenure:
     return Tenure(H(w.world_seed, w.tick, actor, f"hold:{obj}"), actor, obj, "hold", since=w.tick)
 
 
-def _declared_stages(w: "World", a: "Act") -> list:
-    """THE STAGES AN ACT WINDS ON A DOCUMENT: the act's declared `stages`, else `H-80`'s default.
+def _declared_stages(w: "World", a: "Act", labels=None) -> list:
+    """THE STAGES AN ACT WINDS ON A DOCUMENT: the act's declared `stages`, else `H-80`'s default (`labels`, where given, replace the `stageN` names and
+    the count with theirs: a case file's are its rite's issues, `[]` winding none).
     The one owner of that rule -- `_mint_document` winds them on a Record it mints, and `carry` on
     the petition it puts before the room (IN-45).
 
@@ -194,10 +195,16 @@ def _declared_stages(w: "World", a: "Act") -> list:
     d = a.payload if isinstance(a.payload, dict) else {}
     stages = list(d.get("stages") or [])
     if not stages:
-        n = w.fixtures.get("record_stages_default")
+        if labels is None:
+            labels = [f"stage{i + 1}" for i in range(w.fixtures.get("record_stages_default"))]
         term = w.fixtures.get("record_stage_term")
-        stages = [(w.tick + (i + 1) * term, f"stage{i + 1}", a.id) for i in range(n)]
+        stages = [(w.tick + (i + 1) * term, label, a.id) for i, label in enumerate(labels)]
     return stages
+
+
+# v12 B24a.05 (CR-61): THE ROW A DOCKET ITEM NAMING NONE IS HEARD UNDER -- `determine`'s last `proceeds` entry (`verb_table.yaml`), whose rite is the default one; read off the
+# verb table so the fall-through is spelt once.
+_FALLBACK_ROW = VERB_TABLE["determine"].proceeds[-1][1]
 
 
 def _determinable(row_id: str) -> bool:
@@ -226,7 +233,7 @@ def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.
 
 
 def _mint_document(w: "World", a: "Act", kind: str, content, rung: str,
-                   forgery_quality: int = 0, earns: Optional[str] = None) -> Change:
+                   forgery_quality: int = 0, earns: Optional[str] = None, stages=None) -> Change:
     """THE ONE MINT: a `Record` of `kind` saying `content`, drawn up at `rung`, and the maker's
     `hold` on it -- `create_record`, `issue` and `petition` are three readings of an act onto this
     body, which is r2 `02` §A.6's *one function, three registrations* with the kind supplied by the
@@ -243,11 +250,16 @@ def _mint_document(w: "World", a: "Act", kind: str, content, rung: str,
     where the Record is made and nowhere else.
 
     `earns` (v12 B25.05): the one kind of the row's `emits:` the mint earns, `None` for all of them (`state/gate.py::Subject`'s contract) --
-    `petition` declares `petition.ignored`, which WITNESS reads later and the mint never earns."""
+    `petition` declares `petition.ignored`, which WITNESS reads later and the mint never earns.
+
+    v12 B24a.05 (CR-61): AN ID ALREADY TAKEN IS DECLINED (`NO_CHANGE`, no subjects), never overwritten -- the one decline, where `open_case` and `determine`'s Record disposal
+    each kept their own and `create_record` kept none. `stages` is the caller's list where it has one (a case file's is the rite's), else `_declared_stages`."""
     d = a.payload if isinstance(a.payload, dict) else {}
     rid = d.get("record") or f"rec:{a.id}"
+    if rid in w.records:
+        return NO_CHANGE
     content = _addressed(content)
-    rec = Record(rid, rung, kind, subject_matter=content, stages=_declared_stages(w, a),
+    rec = Record(rid, rung, kind, subject_matter=content, stages=_declared_stages(w, a) if stages is None else stages,
                  forgery_quality=forgery_quality)
     held = _makers_hold(w, a.actor, rid)
 
@@ -425,10 +437,8 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     WHAT IT WRITES, IN ONE `apply`:
       * THE CASE FILE -- `_mint_document`, the one mint (`create_record`/`issue`/`petition`'s), so
         the row's `Record.exists`/`Record.stages` are written exactly as `create_record` writes them:
-        the act's declared stages, else `H-80`'s default (*"its typed cell declares stages, as
-        `create_record`'s does"*). Kind `text`, with no content: a `case` kind with its own keys is
-        a `record_kinds` member with no reader yet (that roster's own note: a kind lands WITH the
-        reader that needs it), and the matter is carried where it is read -- on the docket.
+        the act's declared stages, else the RITE'S (`_declared_stages`, the rite's issues as its labels; v12 B24a.05, CR-61: the `H-80` labels are gone from this kind). Kind `case`, with no content: the matter is
+        carried where it is read, on the docket, and the kind's readers are `determine`'s `case` conjunct, `forge` and this body's restart (`rosters.yaml: record_kinds`).
       * THE DOCKET ITEM -- `{"date": ..., "matter": <subject>, DOCKET_ARRANGEMENT: ...,
         DOCKET_PETITION: ...}`, `World.docket`'s own shape. v9 SC-01 FIRED-SLOT STEP (#453 pass-1
         step 4): WHERE A SITTING WHOSE VENUE HOLDS THE MATTER HAS AN EMPTY SLOT (`world_q.slot_for`:
@@ -447,12 +457,12 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     SEQUENCE (`World._STATE_SEQUENCES`), which the gate has no `get()` for. So the append rides on
     the Record's receipt, the way `create_record`'s maker's `hold` does -- and, like that hold, a
     refused write would NOT put it back (the gate restores Tenures only). Two declines therefore come
-    FIRST, before anything is built: a matter ALREADY on the docket (`docketed`, the one owner --
-    it is before the room already, and a second item would let it be determined twice), and an act
-    naming a case-file id that already exists (the only way the mint could be a no-op).
+    FIRST, before anything is built: a matter whose docket item names a case file that is still there (`case_file_held`, the one owner --
+    it is before the room already, and a second item would let it be determined twice; an item whose file is gone is cleared and the matter restarts), and an id
+    already taken (`_mint_document`'s decline, the only way the mint could be a no-op).
 
-    Where it is drawn up: `_seat_rung`, as `issue`. `via.scope`'s purview reaching the matter is the
-    row's precondition (`Basis`, `purview`), asked before this runs.
+    Where it is drawn up: `_seat_rung`, as `issue`. `via.scope`'s ground (`Office.scope_rung`, B24a.04: `sits_over`)
+    holding the matter is the row's precondition (`Basis`, `scope`), asked before this runs.
 
     B24.01 (`IS-B2-SC-02`): THE ITEM ALSO NAMES THE CASE FILE IT WAS OPENED WITH (`DOCKET_CASE`, the minted Record's id), a filled slot and an
     appended item alike. Declared MOVER, SC-03a's precedent below: every world in which `open_case` executes gains the key.
@@ -467,7 +477,10 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     anything is built, so a docket never names what does not exist: an arrangement no
     `arrangements.yaml` row carries, and a petition that is not a Record of kind `petition`.
     ⚠ WHICH arrangement a computed case is heard under is NOT DERIVED here -- no source exists
-    (`queries/world_q.py::judging_set` records the gap); a hand-built act declares it."""
+    (`queries/world_q.py::judging_set` records the gap); a hand-built act declares it.
+
+    v12 B24a.05 (CR-61): A RESTART IS A NEW CASE. A matter whose docket item names a case file that is gone (burned: `case_file_held`) is not before the room -- the opening is
+    admitted, the dead item's matter is cleared as a determination clears one, and a new file is minted and named."""
     matter = _operand(a, "subject")
     d = a.payload if isinstance(a.payload, dict) else {}
     arrangement, petition = d.get(DOCKET_ARRANGEMENT), d.get(DOCKET_PETITION)
@@ -491,13 +504,18 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # is no number, is declined like a bad arrangement: the item would carry a rig no builder can read).
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
-    if docketed(w, matter) or d.get("record") in w.records:
+    items = docketed(w, matter)
+    if any(case_file_held(w, i) for i in items):
         return NO_CHANGE
-    made = _mint_document(w, a, "text", None, _seat_rung(w, a))
+    made = _mint_document(w, a, CASE_KIND, None, _seat_rung(w, a), stages=_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]))
+    if not made.subjects:             # the id is taken (`_mint_document`'s decline)
+        return NO_CHANGE
     case = made.subjects[0].id        # the minted Record's id: the item names the file it was opened with (B24.01, `IS-B2-SC-02`)
 
     def perform() -> None:
         made.apply()
+        for dead in items:            # a restart: the matter's items whose file is gone leave the docket, as a determination takes a matter off it
+            dead["matter"] = None
         slot = slot_for(w, matter)        # read at the write, so two cases never share one slot
         arranger, level = a.actor, float(rig)
         if slot is not None:              # the sitting's slot, filled where it stands (`date` kept)
@@ -729,14 +747,13 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         seat = petitioned_seat(w, party, RECORD_DISPOSAL)
         if seat is None or (res is not None and _MINTED not in VERB_TABLE[a.verb].writes_at(res.degree)):
             return NO_CHANGE
-        said = a.payload if isinstance(a.payload, dict) else {}
-        if (said.get("record") or f"rec:{a.id}") in w.records:      # `_mint_document`'s id: a taken one would be overwritten, as `open_case` and `create_record` decline
-            return NO_CHANGE
         made = _mint_document(w, a, RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat, RECORD_CONTENT["addressee"]: party}, _seat_rung(w, a))
+        if not made.subjects:                                       # `_mint_document` declines an id already taken
+            return NO_CHANGE
     elif any(t.kind == kind and t.subject == party and t.object == seat and t.live
              for t in w.tenures):
         return NO_CHANGE
-    nt = _disposal(w, a, party, seat, kind, res.degree if res is not None else None) if made is None else None
+    nt = _disposal(w, a, party, seat, kind, res.degree if res is not None else None, row) if made is None else None
     if nt is None and made is None:
         return NO_CHANGE
     items = docketed(w, party)
@@ -884,7 +901,7 @@ def _argued(w: "World", hearer, arguer, degree, topic) -> Optional[dict]:
 
 
 def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
-              degree: Optional[str] = None) -> Optional[Tenure]:
+              degree: Optional[str] = None, row: Optional[str] = None) -> Optional[Tenure]:
     """THE DISPOSAL EDGE OF `kind`, owned by `party` on `seat` -- one LITERAL `Tenure(...)` per
     disposable kind, because `data/verbs.py::_derive_openers_from_effects` reads an opener's kind off
     the literal (and walks this same-file helper as if inlined). `None` for any other kind -- a
@@ -897,18 +914,22 @@ def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
     writes both as lasting *"until pardon"* / *"until released"*, `oblige_term` is the length of a
     SERVICE (`H-159`), not of a sentence, and a restraint lapsing at MATTER would make the bench's
     custody a timer nobody declared; the arrangement's `term_required` key has no reader yet.
-    `degree` is the band the contest decided (`_eff_determine`), `None` for a hand-built call."""
+    `degree` is the band the contest decided (`_eff_determine`), `None` for a hand-built call.
+    B24a.03 (CR-59): a `detain` or `ban` opened under a docketed `row` carries its id (`ARRANGEMENT`), the one fact the gate's `appeal` basis
+    reads to find who may hear an appeal from it (`Tenure.arranged_under`); `None` (no row docketed, every computed `open_case`) writes none. B24a.04 (CR-60): so does an
+    `oblige`, the fact `may_determine`'s authority conjunct reads at the gate."""
     tid = H(w.world_seed, w.tick, party, f"{kind}:{seat}:{a.id}")
+    arranged = None if row is None else {ARRANGEMENT: row}
     if kind == UNDECLARED_DISPOSAL:
         # `payload={"determined_by": a.id}` marks the edge as IMPOSED, not sworn: `state/gate.py::
         # purview_reaches`' oblige clause reads an OATH and skips an edge carrying this key (a sentence
         # must not hand the bench the convict's own seat ground). `establishment_of` still lists him.
         return Tenure(tid, party, seat, "oblige", since=w.tick, term=_new_oblige_term(w, a),
-                      payload={DETERMINED_BY: a.id}, degree=degree)
+                      payload={DETERMINED_BY: a.id, **(arranged or {})}, degree=degree)
     if kind == DETAIN_KIND:
-        return Tenure(tid, party, seat, "detain", since=w.tick, degree=degree)
+        return Tenure(tid, party, seat, "detain", since=w.tick, degree=degree, payload=arranged)
     if kind == BAN_KIND:
-        return Tenure(tid, party, seat, "ban", since=w.tick, degree=degree)
+        return Tenure(tid, party, seat, "ban", since=w.tick, degree=degree, payload=arranged)
     if kind == SEAT_DISPOSAL:
         # v11 CR-35 (B21c.02) step 2, moved here from IN-61: the seat-`hold` an election or a contested succession opens -- `seat` is the
         # seat FILLED (the petition's `terms`), never the bench's; `World.add_tenure` stamps its grant; the gate's election arm admits it.
@@ -1088,7 +1109,16 @@ def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     ⚠ THE FORGER HOLDS IT, SO HE IS ITS FIRST HOLDER and the deposit hands him what it says, as it
     would any holder: the instrument does not know he wrote it (the deposit carries no attribution,
     r2 §A.9). His own petition on it would be addressed to himself and is declined person-side
-    (`counterparty:`), so the lie misleads others, not him, on the one decision that reads it."""
+    (`counterparty:`), so the lie misleads others, not him, on the one decision that reads it.
+
+    v12 B24a.05 (CR-61): FORGE ACCEPTS A CASE FILE -- where the subject is a `case` Record the forger HOLDS, the forgery is a copy of it: a new `case` Record at the same rung, in
+    his hand, carrying the band's `forge_quality` and winding no stage (a forged paper keeps no clock), which an examination reads as it reads any forged document's quality. It is
+    no docket item's file (`case_file_of` names only what `open_case` minted). [ASSUMPTION; medium; Jordan to correct; revert: the branch, and a case file is no forgery's subject.]"""
+    rec = w.records.get(_operand(a, "subject"))
+    if rec is not None and rec.kind == CASE_KIND and any(
+            t.subject == a.actor and t.object == rec.id and t.kind == "hold" and t.live for t in w.tenures):
+        quality = forge_quality_at(None if res is None else res.degree)
+        return NO_CHANGE if quality is None else _mint_document(w, a, CASE_KIND, None, rec.rung, forgery_quality=quality, stages=[])
     return _mint_sheet(w, a, forged=True, res=res)
 
 

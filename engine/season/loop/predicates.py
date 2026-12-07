@@ -25,10 +25,10 @@ from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_PETITION, WAR_MOOD,
                                founded_post, founds_over, members, opened_by_acts, restrained)
 # B21b.13 (CR-91 (1)): a claim to a territory's mood, the faction test, and the ground reader `_req_utter` asks.
 from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
+# v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
+# `loop/`); asked here by `_req_confer` and `_req_revoke`.
+from ..queries.world_q import confirming_resolutions
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
-# B21c.04 (CR-36): the resolution a `nominated` seat's confirmation reads, and the creating Act's seat (`_eff_arrest`'s reading).
-from ..data.rosters import RECORD_CONTENT, RESOLUTION_SEAT_KEY
-from ..queries.world_q import held_resolutions, issuing_seat
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
 # G3: THE SEAT-AUTHORITY RULES LIVE WITH THE GATE THAT ENFORCES THEM. The write gate's F3 clause
@@ -38,7 +38,7 @@ from ..trace_log import TRACE
 # here and the gate there cannot disagree (`CLAUDE.md` §8) -- and a `monkeypatch` of this module's
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
-    BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
+    CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
     may_claim, may_fill, may_revoke, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above)
 
 
@@ -111,34 +111,6 @@ def _refuse_at(clause: str, ids: str, said: Optional[str] = None) -> Answer:
 # faction's treasury is matter at the rung or office that holds it"*. Governance at a scale above
 # the person is A PERSON HOLDING AN OFFICE acting at a rung, which is what these four do.
 # ---------------------------------------------------------------------------
-
-
-# The verb whose act mints a `resolution` (`loop/effects_information.py::_eff_determine`'s Record disposal site): a `resolution` another
-# verb made -- a `create_record` declaring the kind -- is no body's decision and confirms nothing.
-_NOMINATING_VERBS = frozenset({BENCH_BASIS})
-
-
-def confirming_resolutions(w: "World", actor: Optional[str], via: Optional[str], seat: Optional[str], conferee: Optional[str]) -> tuple:
-    """v11 CR-36 (B21c.04) step 4: THE RESOLUTIONS THAT LICENSE `actor`'S `confer` OF `seat` ON `conferee` THROUGH `via` -- the ids, in tenure
-    order, of the `resolution` Records (`data/rosters.py::RESOLUTION_KIND`) on `actor`'s own live `hold` edges whose `terms` is `seat` and
-    whose addressee list names `conferee`, and whose CREATING ACT was a determination exercised through a seat other than `via` (the
-    two-seat clause: one body names, another seat confirms). The creating Act is read as `_eff_arrest` reads a warrant's
-    (`world_q.issuing_seat`: the `via` of the act that caused the Event first naming the Record), because a Record carries no field naming
-    its maker (the step-6 SITE check): a Record no logged Event names -- a hand-planted one -- has no readable creating Act and licenses
-    nothing. `warrants_for`'s shape (`warrant_sourced`), read world-side because the gate never reads a Record's content (K-52).
-    Asked by `_req_confer` (`nomination`) and again by `_eff_confer` (the decline), for a seat whose basis is in `CONFIRMED_BASES`; and
-    (v11 CR-37, B21c.05) by `_req_revoke` (`concurrence`) and again by `_eff_revoke`, `conferee` then the seat's current holder, for a seat
-    whose revocation basis is in `CONCURRED_BASES` (the carried motion a concurring body's `revoke` needs)."""
-    out = []
-    addressee = RECORD_CONTENT.get("addressee")
-    for rid in held_resolutions(w, actor):
-        said = w.records[rid].subject_matter
-        if said.get(RESOLUTION_SEAT_KEY) != seat or conferee not in (said.get(addressee) or ()):
-            continue
-        made_through = issuing_seat(w, rid, _NOMINATING_VERBS)
-        if made_through is not None and made_through != via:
-            out.append(rid)
-    return tuple(out)
 
 
 @requires_predicate("confer", clauses=("office", "basis", "term", "conferee", "purview", "nomination", "self_across_chains", "held",

@@ -105,12 +105,30 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 2
         behaviour: "a fought field's parts carry fight_loss as the share of the part's men lost and the other four loss fields at their defaults (test_mass_battle_module.py), and a march's captured men leave the loser's body while the count rides the event (test_march.py)"
+      - batch: B43-fa-governance-residue
+        added: 3
+        behaviour: >-
+          net of two retired (faction_q's set-form purview tests, whose equality test_in40_oblige_purview observes) and five
+          added: a two-seat lord writes to a seated man only through the seat that commands him (test_vb_d_orders); a partial
+          revoke leaves a title-holder seated with an empty grant while a governor seat carries the remit (test_in48_delegation);
+          every muster-seat holder knows each rival creed at build and war_targets follows (test_cp_t09_declare); a stance row on a
+          faction id lowers opinion_of it (test_cp_t09_declare); a declarer has fields in his own war while a third faction's seat
+          has none (test_cp_t09_declare).
+      - {batch: B24a-sc-outside-the-room, added: 4, behaviour: "a cession or a requisition of a rung of a listed kind is refused as unlicensed until the actor holds a resolution naming that rung, the refusal stamps the council's tier as a convene referent for the refused actor alone, and an act needing no count (a hearth, a handed Record) never convenes for one"}
+      - {batch: B24a-sc-outside-the-room, added: 4, behaviour: "a crown seat voids a church custody on a row that names appeal_to, is refused on a restraint under a row with none or naming none, the polity rows default to the crown, and within one faction's ladder an appeal goes up and never to a peer or a vassal"}
+      - {batch: B24a-sc-outside-the-room, added: 6, behaviour: "a church seat opens a case outside its own territory through its realm scope, the same accused under two rows gets two benches, the king neither sits nor judges a church row's matter, a seat the gate admits is a seat the sitting seats, and the gate opens a disposal only under the authority of the row it names"}
+      - {batch: B24a-sc-outside-the-room, added: 6, behaviour: "a case file is a Record of kind case with the rite's issues as its stages, burning it stalls determine, a restart is a new case, an overdue stage matures once when its holder returns, a taken record id is declined while a text mint still winds the H-80 stages, and a held case file is forged as a case"}
       - batch: B48-occasion-carrier
         added: 6
         behaviour: "test_occasion.py: an officer a warrant is addressed to ranks arrest on its man near the top of his slate once the occasion is worth a step and far down it at the control, and a warrant addressed to a third man forms none for him; a person whose own ledger names a seat vacant attempts confer through his seat once the occasion is worth a step and the term moves the draw off the control where he attempted none; a seat vacant in the World his ledger does not name carries no occasion; a person holding a writ addressed to him attempts comply or evade / defy at a worth and neither at 0"
       - batch: B25-fi-questioning
         added: 14
         behaviour: "test_vm_s2_a_formation.py: a person who knows a present person, an absent one, a rung and a Record is offered interview on the present one alone under telling_hearers seen_since_move (on the absent one too at known), never on himself; in a realm season at seeds 0 to 2 no interview is attempted on a non-person or on its actor and every admitted one is of a present other person. test_vm_s2_b_word.py: an oblige is a drawn standing against the seat (Success opens the edge as duty.taken, Partial opens half the term as duty.probation, Failure opens none as duty.refused) and a man the seat news never reached is offered none. test_vm_s2_b_word.py (petition): a petition goes to a seat that reaches the petitioner and never to its own subject; with the seat news stripped none forms; a short cohort petitions the reeve over its home and the far reeve is never an addressee; a witness petitions the judge against the accused; a petition its addressee holds and has not answered reads as petition.ignored and an answered one does not. test_vm_s2_a_formation.py (docket): speak forms on a docketed party and not on an undocketed person known to the same seat-holder, open_case on the undocketed person and not on the party; in a realm season no speak is attempted on an undocketed subject. test_vm_s2_b_word.py (utter): an utter carries the claim its speaker holds and the source's mood; belief is drawn (a planted Success deposits the told copy with the utterer on its chain, Partial and Failure mint the Proposition and deposit none); an utter whose claim was evicted is refused and mints nothing; a source with no mood row forms no utter"
+      - batch: B43-fa-governance-residue
+        added: 1
+        behaviour: >-
+          a claimant whose own ledger holds a seat he may claim empty carries the occasion `heir` on his question after the King
+          dies, and a claimant who has not heard of the death does not (test_cp_t02_01_death_names_seats).
   engine:
     base: 1043
     warrants:
@@ -158,6 +176,15 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 1
         behaviour: "the grid is nominal: two lines moved together by a quarter or a half of a pitch, along the rows or across the files, fight the same field, every seed's two hp equal to the unmoved field's (test_mass_battle_contact_draw.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a broken cell shakes the cells within one pitch and a half of it on live positions: after a formation deforms, a label-distant cell standing beside the break is shaken and a label-adjacent cell three pitches away is not, and an undeformed formation shakes exactly its 8-neighbourhood (test_stochastic_rout.py)"
+      - batch: B19-mb-field-calibration
+        added: 2
+        behaviour: "ranks close toward the live front: where the label-rear cells stand ahead, casualties among the cells now in front are refilled first; a block turned a quarter refills the rank that now leads it, and a block that set out on an oblique bearing still refills its front rank first, depth being read along the block's own front (test_close_ranks.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a body that drifts to a Line keeps its cell morale on the live ids: at the instant of the drift its broken men stand in the rearmost cells of the Line at the share they held and stay broken, every cell carries its group's troop-weighted morale and start-weighted break-point, no old id remains, and the next break check breaks nothing (test_stochastic_rout.py)"
   social_contest:
     base: 0
     warrants: []

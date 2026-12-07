@@ -2844,6 +2844,17 @@ if not CONVENING_REMIT_ACTS:
                     needs="the convening row's `writes:` and `remit:` eligibility, or `matters_awaiting` retired",
                     law="v11 CR-56 -- a stamp keyed on an act no row grants offers nothing in every world")
 
+# v12 B24a.01 (CR-58): THE REFUSAL KINDS OF A CONSENT-GATED ACT -- the kinds every row keys under its `licence` clause (`give.unlicensed`,
+# `requisition.unlicensed`), read off the rows as `DOCKETING_KINDS` is, so `queries/world_q.py::matters_awaiting` reads the owner's own claim of
+# being refused for want of a council's count and no kind literal lives at the stamp site. Refused at import if empty: the stamp would otherwise
+# offer nothing for ever and read as an honest absence.
+LICENCE_CLAUSE = "licence"
+UNLICENSED_KINDS = frozenset(k for row in VERB_TABLE.values() for k in row.refusals_by_clause.get(LICENCE_CLAUSE, ()))
+if not UNLICENSED_KINDS:
+    raise Forbidden("no verb-table row keys a refusal under its `licence` clause", "verb_table.yaml",
+                    needs="a consent-gated row's `licence` conjunct and its keyed `emits_on_refusal`, or `matters_awaiting`'s consent term retired",
+                    law="v12 B24a.01 -- a stamp keyed on a refusal no row makes offers nothing in every world")
+
 # B11 lane A (the duel chain's second link, [ASSUMPTION; medium; Jordan to correct; revert: drop the value and the
 # stamp, `challenge` declares `Person`]): A PERSON BESIDE THE ASKER WHOM HE HOLDS A DISPUTE WITH, `Enemy`'s shape -- no
 # collection, stamped by name by the standing occasion `queries/world_q.py::disputes_held`, refused at import off

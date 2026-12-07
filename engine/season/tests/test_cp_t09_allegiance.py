@@ -11,6 +11,8 @@ through the shipped `SeasonDriver.resolve`.
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
+import pytest
+
 from engine.season.data import rosters as R
 from engine.season.data.matrix import WriteClass
 from engine.season.decision.choose import _payload_of
@@ -19,6 +21,7 @@ from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q as Q
 from engine.season.state.carriers import Act, Claim, Tenure
 
+from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in53_vacancy_need import _formed
 
 OWN, OWN_HEAD = "fac_valorsmark", "p_npc_020"
@@ -164,6 +167,7 @@ def _gives_of_land(w):
     return [c for c in _formed(w, LORD, q) if c.verb == "give" and c.subject in w.rungs]
 
 
+@pytest.mark.usefixtures("consent_waived")
 def test_a_holder_with_a_sworn_man_beside_him_forms_give_of_his_territory():
     """The king, with `SWORN` live-obliged to `off_king` and standing beside him, answers a question about him: `give {subject: a territory he holds, to: SWORN}`
     forms, and folded the rung is `rung.ceded` and `SWORN` holds it."""

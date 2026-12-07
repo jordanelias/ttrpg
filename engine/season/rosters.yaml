@@ -239,9 +239,15 @@ rosters:
       # `loop/effects_information.py::_eff_determine` through `_mint_document`, the one mint, under a `disposes: Record` row
       # (`parliamentary_debate`, `council_of_state`) at Overwhelming or Success, into the DETERMINING actor's hand (ED-IN-0292 (1)):
       # `terms` is the docketed petition's `terms` (the seat) and `to` the party (the nominee), stored as an id list (`content.addressee`).
-      # Read by `loop/predicates.py::confirming_resolutions` (`confer` on a `nominated` seat). Not a `record_sourced_operands` kind: no
+      # Read by `queries/world_q.py::confirming_resolutions` (`confer` on a `nominated` seat). Not a `record_sourced_operands` kind: no
       # computed act forms on it (H-80, H-229). [ASSUMPTION; medium; Jordan to correct; revert: drop the kind and the mint site.]
       resolution:   [terms, to]
+      # THE CASE FILE (v12 B24a.05, CR-61): the Record `open_case` mints for a docketed matter, its stages the RITE'S (`loop/effects_information.py::_declared_stages`, the rite's issues as its labels), found through
+      # `world_q.case_file_of`. NO KEYS: the matter is on the docket item and nothing reads a content key of it (a kind lands with its readers; `text: []` is the shape, and a
+      # later position that reads one -- B25.09's `charge` -- adds it here). READERS: `determine`'s `case` conjunct (`world_q.case_file_held`: a burned file stalls the matter),
+      # `_mint_document`'s decline of an id taken, `forge` (a held case file is copied as a forgery) and `open_case`'s restart of a matter whose file is gone.
+      # [ASSUMPTION; medium; Jordan to correct; revert: `open_case` mints `text` again, the conjunct and the kind go.]
+      case:         []
     # HOW A MINTED DOCUMENT'S CONTENT IS READ OFF THE ACT, AND WHAT A HOLDER LEARNS FROM IT. One
     # owner for three facts the mint (`loop/effects.py::_mint_document`) and the deposit rule
     # (`loop/witness.py`) both read, so neither spells them.
@@ -3064,6 +3070,21 @@ rosters:
       seize: dispensation
       arrest: dispensation
 
+  consent_acts:
+    source: >-
+      v12 B24a.01 (CR-58; workplan v12 part 28 UNDECIDED (4) names this row the data owner, `warrant_sourced`'s shape). The discriminator of
+      *which acts need a council's count*, held here and read by no effect.
+    note: >-
+      WHICH OBJECTS AN OWNER MAY NOT CEDE OR TAKE ON HIS OWN SAY -- `rung_kinds:`, the `rosters.yaml: rung_kinds` members whose cession
+      (`give` of a rung `hold`) or requisition needs a held `resolution` naming the rung (`terms`, `data/rosters.py::RESOLUTION_SEAT_KEY`).
+      READ BY ONE STEM, `consent` (`data/requires.py`, a `relation` asked of the act's `subject` and the actor; `queries/world_q.py::consented`):
+      a row's cell carries the conjunct `licence` where the act is consent-gated (`give`, `requisition`), the conjunct is vacuously held for a
+      subject that is no rung of a listed kind (a handed Record, a seat), and a stem is blind to the verb, so the list says which OBJECTS and the
+      cell says which ACTS. A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the
+      owner the tier of the council that could license it. THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an
+      empty list reproduces the pre-item world (every act unlicensed-free). [ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`.]
+    rung_kinds: [settlement, territory, province, duchy, realm]
+
   terms_sourced:
     source: >-
       #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §10.1, *"What it unblocks: ... `commit`
@@ -4007,7 +4028,7 @@ rosters:
       body's held `resolution`"). A seat declaring it is filled by `confer` (`FILLED_BY["nominated"]`, the conferral basis), and
       `confer` on it is admitted only when the confirming actor HOLDS a live `resolution` (`record_kinds`, minted by a determination
       under a `disposes: Record` row) naming the seat and the conferee, made through a seat other than the conferring one
-      (`loop/predicates.py::confirming_resolutions`). Revoked, a confirmed nominee is banned as an appointee is
+      (`queries/world_q.py::confirming_resolutions`). Revoked, a confirmed nominee is banned as an appointee is
       (`REVOCATION_DISPOSAL["nominated"]`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, both mappings' keys,
       and `off_parliamentary_clerk` back to `appointed`.]
     values: [appointed, elected, annex, inheritance, nominated]
@@ -4082,7 +4103,7 @@ rosters:
       v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The
       revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the
       revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the
-      revoking one (`loop/predicates.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record,
+      revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record,
       K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the
       member, its rule and `concurring_bodies`, `off_king` back to null.]
     values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence]
@@ -4853,6 +4874,7 @@ rosters:
     crossed:     {answered_by: [restore]}
     holding:     {answered_by: [establish]}
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
+    heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
     # v12 B25.05 (v14 D-21 (d)): a petition addressed to him that he holds and has not answered (`queries/world_q.py::petitions_held`, his own ledger), its id the
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]

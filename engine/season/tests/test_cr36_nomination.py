@@ -2,7 +2,7 @@
 
 A `nominated` seat is filled by `confer` (`state/gate.py::FILLED_BY["nominated"]` is the conferral basis), and `confer` on it is admitted only
 when the CONFIRMING actor HOLDS a live `resolution` naming the seat (`terms`) and the conferee (`to`) whose creating Act exercised a seat
-OTHER than the conferring `via` (`loop/predicates.py::confirming_resolutions`, the creating Act read as `_eff_arrest` reads a warrant's,
+OTHER than the conferring `via` (`queries/world_q.py::confirming_resolutions`, the creating Act read as `_eff_arrest` reads a warrant's,
 `world_q.issuing_seat`). The `resolution` is minted by a determination under a `disposes: Record` row (`parliamentary_debate`) at
 Overwhelming or Success, held by the determining actor (`_eff_determine`'s Record disposal site; ED-IN-0292 (1) bars minting it into any
 other hand). REACH 0 in the realm: no computed docket item names an arrangement (H-80) and no computed `give` delivers a resolution (H-229).

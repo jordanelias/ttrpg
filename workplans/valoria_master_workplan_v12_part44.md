@@ -46,7 +46,7 @@ GATE: Batch B16-pc-round @96f90bbc8
 GATE: Batch B17-mb-scale @8a1c6eab3
 GATE: Batch B18-pc-content @5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
 GATE: Batch B19a-mb-contact-instrument @28044a573
-GATE: Batch B19-mb-field-calibration
+GATE: Batch B19-mb-field-calibration @8c054ba796f9646c33a311f87b22db011cb63fc3
 GATE: Batch B20-mb-orders
 GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B21b-fa-war @fa040e476
@@ -57,7 +57,7 @@ GATE: Batch B22-mb-armies
 GATE: Batch B23-land
 GATE: Batch B24p-sc-proceeding @5497f488b
 GATE: Batch B24-sc-hearing @fdfd350b6
-GATE: Batch B24a-sc-outside-the-room
+GATE: Batch B24a-sc-outside-the-room @74fc1c032
 GATE: Batch B25-fi-questioning
 GATE: Batch B26-fi-inquiry
 GATE: Batch B27-sc-proceedings
@@ -83,6 +83,7 @@ GATE: Batch B45-settings-and-nine (B45.01's cells are read by B98.88's licence; 
 GATE: Batch B47-plan-repair (B47.08, ex-B44.07 since v14: a tension's goal rows are carried per world, H-550 — the precondition of B98.28's in-process six-seed reading; B44w is dissolved)
 GATE: Batch B48-occasion-carrier @09d331a
 GATE: Batch B49-chooser-movers (v14: B98.07, B98.08, B98.14 and B98.42 read B49's closing tree and HZ-A's horizon log; B98.01, .09, .11, .13, .15 and .20 are POINTERs to the B49 positions that set their values)
+GATE: Batch B50-sc-licence-route (added 2026-12-07: every batch gates B98, part 2 §5; B98 ships no setting B50 owns)
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
 REQUIREMENT: none — the settings batch (`V12_STRUCTURE.md` §2.2: "none of its own: the mechanisms shipped dormant begin to run", CLAUDE.md §0.2). No conjunct's `reading:` record is written here and no `status:` is edited: B99 re-takes all nine on this batch's closing tree (D-22: "a reading and a mover in one close would make the re-take's tree the one being re-pinned"). The close quotes `register --requirements` and the `m1_acceptance` verdict line in its commit body only.
 BATCH GATE (read once, on the closing tree; `PYTHONHASHSEED=0` on every seeded command; nothing past two seasons, D-17, except the milestone horizon readings v14 names, U12):

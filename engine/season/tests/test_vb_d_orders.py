@@ -92,6 +92,33 @@ def _commanded_by_a_seat(w, pid, person):
     return any(world_q.commands(w, pid, t.object, person) for t in w.seat_holds(pid))
 
 
+def test_d2_a_two_seat_lord_writes_to_a_seated_man_through_the_seat_that_commands_him():
+    """B43.04 (H-615 part (1)): THE SEAT A WRIT IS FORMED THROUGH IS ONE THAT COMMANDS ITS ADDRESSEE. The built King of `build_realm(1)`
+    holds `off_king` (the realm) and `off_duke_valorsmark` (the duchy), and the build tells him who sits in the seats he may dismiss
+    (`seed_command_knowledge`): `p_npc_008` (`off_parliamentary_clerk`) and `p_npc_009` (`off_lord_steward`), both on `terr_T1`, which the
+    Duke's seat may dismiss and the King's may not (`rung_above_same_faction`). His `issue` Candidates formed through `off_king` (`VIA`) name
+    neither man, those through `off_duke_valorsmark` name both, and each such pair is one the fold's command basis admits; the men sworn to
+    `off_king` are still offered through it (the sworn class is unchanged). RED with the filter reverted: the realm seat's writs name both men,
+    and the fold refuses them at `clause:authority` (the seed-1 season's refused writs)."""
+    w = build_realm(1)
+    king = w.persons["p_npc_020"]
+    for i, a in enumerate(world_q.ambitions(w, king)):
+        king.ledger.append(Claim(f"c_b4304_amb_{i}", king.id, a, "proposition.uttered", True, w.tick, "firsthand", 100, "own",
+                                 doer="p_not_himself"))
+    pairs = set()
+    for q in world_q.questions_for(w, king):
+        for c in opening_set(king, assemble(king, q, 12), q, w.fixtures):
+            if c.verb == "issue":
+                pairs.add((c.operands.get("via"), c.operands["to"]))
+    through = {s: {to for via, to in pairs if via == s} for s in ("off_king", "off_duke_valorsmark")}
+    assert through["off_king"] and through["off_duke_valorsmark"], f"a seat formed no writ: the assertions below observe nothing {through}"
+    seated = {"p_npc_008", "p_npc_009"}
+    assert through["off_king"] & seated == set(), through["off_king"]
+    assert seated <= through["off_duke_valorsmark"], through["off_duke_valorsmark"]
+    assert all(world_q.commands(w, king.id, via, to) for via, to in pairs if to in seated), sorted(pairs)
+    assert {"p_npc_050", "p_npc_052", "p_npc_070"} <= through["off_king"], through["off_king"]
+
+
 def _forget_commands(w, pid):
     """Strip what the build told `pid` of whom his seats command (`boot/realm.py::seed_command_knowledge`'s `duty.taken` and
     `hold` claims), so a test reads the narrowing on the claims it plants alone."""

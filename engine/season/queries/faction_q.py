@@ -45,8 +45,7 @@ dataclass's fields and that roster row -- and `_check_sheet_keys` below REFUSES 
 differ, in either direction or in order. Without it a field added to `Faction` -- a stat vector, say,
 which `20-ii`'s own instruction still refuses (quoting `04:301`'s `NEVER:` list -- *"it never makes
 a faction stat vector a field of its own"*) -- would load clean and then crash the first season in which anyone surveyed,
-inside RESOLVE, as a `Forbidden` naming a Record rather than this class. `purview` below
-is a FUNCTION, never a field, so it does not touch this list. This is not a sixth member of the
+inside RESOLVE, as a `Forbidden` naming a Record rather than this class. This is not a sixth member of the
 module's scope: it is the constructor's own output, named as a document. Nothing here reads a
 Record.
 """
@@ -59,7 +58,6 @@ from .world_q import density, enclosing_territory, footprint, provinces_of, resi
 from .world_q import head  # noqa: F401 -- B21.65: MOVED to `world_q` (`opinion_of` regards the present head and this module imports `world_q`, so a definition here is a cycle); re-exported, the `at_war` precedent above, so `faction_q.head` is the one owner's function object
 from ..data.rosters import RECORD_KIND_KEYS, territory_id_of, territory_weight_of
 from ..gaps import Unspecified
-from ..state.containment import descendants
 # B21b.13 (CR-91 (4)): `civil_war` reads the sovereign's seats (the realm's rung kind) and the vassal oaths sworn to them.
 from .world_q import REALM_KIND
 from ..state.gate import is_sworn_to, seat_faction
@@ -148,31 +146,6 @@ def holdings(w: World, prop: str) -> list:
     `holdings` field, over `resolve` rather than re-derived: `resolve(w, prop).holdings` IS this
     answer, and duplicating the walk here would be `CLAUDE.md` §8's second copy of one rule."""
     return resolve(w, prop).holdings
-
-
-def purview(w: World, seat: str) -> list:
-    """Every rung `seat`'s purview reaches: its own rung plus every descendant. The SET form of
-    `state/gate.py::purview_reaches(w, off, rung) -> bool` -- `rung in purview(w, seat)` is that
-    predicate (⚠ SINCE v9 IN-40 ONLY WHERE NO SEAT-HOLDER HAS SWORN AN `oblige` TO `seat`: the
-    predicate's oblige clause adds the swearer's ground, and this set form does not see it; the set
-    form that does is `state/gate.py::purview_of`, B21b.21, which `world_q.own_purview` reads -- this
-    one has no game caller and is left, the plan's call), and both
-    compose on the identical `containment.descendants` walk
-    (`state/gate.py::purview_reaches`'s own docstring, and `world_q.own_purview`,
-    which unions the same two terms for the identical reason: `descendants` EXCLUDES
-    its own rung, so the seat's rung must be unioned in explicitly or a Duke seated at his own
-    duchy would never be reached by a claim about the duchy itself).
-
-    ⚠ A RUNGLESS SEAT (a cluster, S6.2) REACHES NOTHING -- `[]`, matching `purview_reaches`'s own
-    `seat.rung is None -> False`; a CONTENT fact about such a seat, not a refusal. An unknown seat
-    id answers the same way rather than raising, so a caller need not guard `seat in w.offices`
-    first -- `04 §B.7`: a seat "adds no verb and no modifier", so this asks the seat's declared
-    `rung` and nothing else, never a field."""
-    TRACE.query("purview", "resolver")
-    off = w.offices.get(seat)
-    if off is None or off.rung is None:
-        return []
-    return sorted({off.rung} | set(descendants(w, off.rung)))
 
 
 def subordinates(w: World, seat: str) -> list:

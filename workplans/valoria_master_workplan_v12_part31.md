@@ -22,7 +22,7 @@ GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
 GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B24p-sc-proceeding @5497f488b
 GATE: Batch B24-sc-hearing @fdfd350b6
-GATE: Batch B24a-sc-outside-the-room
+GATE: Batch B24a-sc-outside-the-room @74fc1c032
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
 REQUIREMENT: none — no conjunct of the nine is closed here (`V12_STRUCTURE.md` §2.2, B27 row: "none of its own (the proceedings B32 and B36 read)"); what the batch serves: the standing requirement that each subsystem plays alone (`IS_A_NINE_part2.md:363`, "B18, B27, B40"), the hearing's `dismissed` ending (`IS-B2` §1.0 step 8: "the dismissed ending exists; A-80's control in `test_arrangements.py`"), and rulings A-24, A-37, A-38, A-39, A-79, A-80, A-81. No `status:` is edited (A-114); the close quotes `register --requirements` as a reading only. v14 adds the justice supply (D-22; c_justice BS-1, BS-2b, BS-4, BS-6 (b), BS-9): B27.30 to B27.34, each gated on a hand-built world at one season (P9), and B27.35 (pardon of a computed sentence), BLOCKED on Jordan; their realm reading is HZ-B's (the supply milestone, v14 head).
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded command; no command runs past two seasons, A-114):
@@ -379,7 +379,7 @@ The items B27.01 to B27.17 follow; B27.18 to B27.35, B27.99, the `## Readings` b
 - FALSIFIER and CONTROL: a key kept with no reader outside its loader, or a key deleted that a landed item reads (`register --check` and the loader's import refuse first). Control: the realm content hash at seeds 0 to 2, one season, equal to the same reading on this item's parent commit (`reading @<parent sha>`) (unread keys change no behaviour "by construction", ARR).
 - GATE: `python -c "import engine.season.data.arrangements"` → no error; `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_arrangements.py -q` → pass; the realm hash at seeds 0 to 2, one season → equal to the same reading on this item's parent commit (`reading @<parent sha>`).
 - HASH MOVERS: none.
-- DEPENDS ON: V12 Batch B24a-sc-outside-the-room (its close; the readers CR-58 to CR-64 landed); V12 B27.01, B27.11, B27.13 (`ballots`, `disposes_to`, `appeal_basis`); V12 Batch B24-sc-hearing (`rite`, `proofs`' admission filter); V12 B24p.03, B24p.13 (the readers cited above).
+- DEPENDS ON: V12 Batch B24a-sc-outside-the-room (its close; the readers CR-58 to CR-61 landed; CR-62, CR-64 and two of CR-63's rows did not: part 2 §8 rows 82 and 84, and CR-64 at B50.04, `valoria_master_workplan_v14_part3.md`); V12 B27.01, B27.11, B27.13 (`ballots`, `disposes_to`, `appeal_basis`); V12 Batch B24-sc-hearing (`rite`, `proofs`' admission filter); V12 B24p.03, B24p.13 (the readers cited above).
 - GLOSSARY: none (a deleted key had no row; if a row names one, it is struck in this commit).
 - COST and TIER: edit; `sonnet`, `high`.
 - LANDS IT: B27's producer; `Item: B27.16`, `[skip ci]`.

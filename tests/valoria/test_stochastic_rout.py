@@ -172,3 +172,104 @@ def test_per_cell_break_subsumes_the_body_level_one():
         f"per-cell breaks should already be doing this work (off {off:.1f} vs on {on:.1f}); if these "
         f"have separated again, the cell break-point has stopped firing before the body-level one")
     assert off < 45.0, f"cells alone must break the loser well short of the grind (got {off:.1f})"
+
+
+def test_contagion_reaches_the_cell_beside_it_after_a_deformation():
+    """[ED-MB-0102, B19.74] A broken cell shakes the cells BESIDE it, read on live positions, not the cells whose LABELS are adjacent.
+
+    Control: on the undeformed formation the shaken set is the label 8-neighbourhood (the move is conditional). Then a deformation: a
+    label-adjacent cell is set 3 pitches away and a label-distant cell 1 pitch from the broken one. The far label-neighbour is not
+    shaken; the label-distant near one is."""
+    su = build_army([{'shape': 'Line', 'tier': 3}], 'A', 'A', anchor_col=20).units[0]
+    su.seed_cell_morale()
+    start = dict(su.cell_morale)
+    b = (2, 2)
+
+    def shaken_after(setup=None):
+        su.cell_morale = dict(start)
+        su.cell_morale[b] = 0.0
+        if setup:
+            setup()
+        n = su.propagate_cell_breaks()
+        return {c for c, m in su.cell_morale.items() if c != b and m < start[c]}, n
+
+    label_nbrs = {(b[0] + dr, b[1] + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)}
+    assert label_nbrs <= set(start)
+    base_shaken, n = shaken_after()
+    checked = len(base_shaken)
+    assert checked >= 1 and base_shaken == label_nbrs and n == len(label_nbrs), "undeformed: shaken set must be the label 8-neighbourhood"
+
+    far_label_nb, near_label_distant = (2, 3), (4, 4)
+    br, bc = su._node_pos[b]
+
+    def deform():
+        su._node_pos[far_label_nb] = (br, bc + 3.0)             # label-adjacent, 3 pitches away
+        su._node_pos[near_label_distant] = (br + 0.6, bc + 0.8)  # label-distant, 1 pitch away
+
+    deformed, _ = shaken_after(deform)
+    assert near_label_distant in deformed, "a cell one pitch from the broken one stands beside it, whatever its label"
+    assert far_label_nb not in deformed, "a cell three pitches from the broken one does not, even with an adjacent label"
+
+
+def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
+    """[ED-1032, ED-MB-0041] A body that drifts to a Line keeps its cell morale on the live ids. Its broken men stand in the rear
+    cells of the Line at the share they held and stay broken; the intact cells carry their troop-weighted morale and start-weighted
+    break-point; no old id remains; and the next break check breaks nothing, because a renumbering is not a casualty."""
+    with rngsource.using(draw.seeded(draw.H2("drift", 0))):
+        army = build_army([{'shape': 'Arrowhead', 'tier': 3}], 'A', 'A', anchor_col=20)
+        su = army.units[0]
+        assert su.cell_morale, "MB_CELL_MORALE ships ON: a built body has cell morale"
+        su.check_cell_breaks()                                   # draws every cell's break-point
+        held = [c for c in su.cell_ids() if su.cell_troops.get(c, 0.0) > 0]
+        assert len(held) >= 8
+        for c in held[3:5]:
+            su.cell_start_troops[c] *= 0.5                       # unequal start troops, so a start-weighted mean differs from a plain one
+        for c in held[:3]:
+            su.cell_troops[c] *= 0.9                             # a tenth lost: under every break-point
+        for c in held[-3:]:
+            su.cell_morale[c] = -1.0                             # broken, still holding men
+        s0, m0 = su.broken_cell_share(), su.eff_morale
+
+        def start_weighted_bp(ids):
+            return sum(su.cell_start_troops[c] * su.cell_breakpoint[c] for c in ids) / sum(su.cell_start_troops[c] for c in ids)
+        bp_intact0 = start_weighted_bp([c for c in held if su.cell_morale[c] > 0.0])
+        bp_broken0 = start_weighted_bp([c for c in held if su.cell_morale[c] <= 0.0])
+        fighting0 = sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c))
+        total0 = su.troop_total()
+        assert 0.0 < s0 < 1.0
+
+        su.discipline = C.MIN_DISCIPLINE['Arrowhead'] - 1      # below the shape's floor: it drifts
+        army.check_drift()
+        assert su.shape == 'Line'
+
+        live = set(su.cell_ids())
+        assert set(su.cell_morale) == set(su.cell_start_troops) == set(su.cell_breakpoint) == live == set(su.cell_troops)
+        broken = [c for c in live if su.cell_broken(c)]
+        checked = len(broken)
+        assert checked >= 1, "the broken men are still broken after the drift"
+        assert all(su.cell_morale[c] <= 0.0 for c in broken)
+        assert set(broken) == set(sorted(live)[len(live) - checked:]), "the broken men stand in the rearmost cells of the Line"
+        for c in live:                                           # each group's break-point is its start-weighted mean, drawn nothing new
+            assert su.cell_breakpoint[c] == pytest.approx(bp_broken0 if c in broken else bp_intact0, rel=1e-12, abs=0.0)
+        assert su.broken_cell_share() == pytest.approx(s0, rel=1e-12, abs=0.0)
+        assert su.eff_morale == pytest.approx(m0, rel=1e-12, abs=0.0)
+        assert sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c)) == pytest.approx(fighting0, rel=1e-12, abs=0.0)
+        assert su.troop_total() == pytest.approx(total0, rel=1e-12, abs=0.0)
+        assert su.check_cell_breaks() == 0, "a renumbering breaks no cell"
+
+        # the shipped grid path: an explicit width x depth footprint ignores the shape, so a drift to Line leaves the ids the SAME: the maps are
+        # already right and nothing is renumbered, so the broken men stay exactly where they stand (none healed in front, none broken behind)
+        grid_army = build_army([{'shape': 'Arrowhead', 'troop_type': 'infantry', 'unit_type': 'melee', 'width': 5, 'depth': 3,
+                                 'troops': 1500, 'starting_position': (SIDE_A_START_ROW, 25)}], 'A', 'A')
+        grid = grid_army.units[0]
+        ids0 = set(grid.cell_ids())
+        grid.check_cell_breaks()
+        front_ids = sorted(ids0)[:2]                                        # the front cells broke under contact
+        for c in front_ids:
+            grid.cell_morale[c] = -1.0
+        morale0, start0, bp0 = dict(grid.cell_morale), dict(grid.cell_start_troops), dict(grid.cell_breakpoint)
+        grid.discipline = C.MIN_DISCIPLINE['Arrowhead'] - 1
+        grid_army.check_drift()
+        assert grid.shape == 'Line' and set(grid.cell_ids()) == ids0, "the grid footprint is the same cells under either shape"
+        assert grid.cell_morale == morale0 and grid.cell_start_troops == start0 and grid.cell_breakpoint == bp0
+        assert [c for c in sorted(ids0) if grid.cell_broken(c)] == front_ids, "the same cells are broken: none healed, none newly broken"

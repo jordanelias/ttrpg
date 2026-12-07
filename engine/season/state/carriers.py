@@ -70,6 +70,9 @@ class Term:
 # THE PAYLOAD KEY THAT MARKS A DETERMINATION-IMPOSED `oblige` (`_eff_determine`'s `_disposal` writes it,
 # value the determining act's id): the edge is a SENTENCE, not an OATH. Read through `Tenure.imposed`.
 DETERMINED_BY = "determined_by"
+# THE PAYLOAD KEY THAT NAMES THE `arrangements.yaml` ROW A `detain` OR `ban` WAS OPENED UNDER (`_disposal` writes it, where the docket item named a row;
+# value the row id). The gate's `appeal` basis reads the row's `appeal_to` through `Tenure.arranged_under` (B24a.03, CR-59).
+ARRANGEMENT = "arrangement"
 
 
 @dataclass
@@ -121,6 +124,11 @@ class Tenure:
         return isinstance(self.payload, dict) and DETERMINED_BY in self.payload
 
     @property
+    def arranged_under(self) -> Optional[str]:
+        """The `arrangements.yaml` row a determination opened this restraint under, or `None` (no row was docketed). A `detain`, a `ban` or an `oblige` a determination opens carries it."""
+        return self.payload.get(ARRANGEMENT) if isinstance(self.payload, dict) else None
+
+    @property
     def granted_acts(self) -> tuple:
         """THE GRANT THIS TENURE CARRIES -- `H-71` arm 2, and the ONE owner of the payload's shape.
 
@@ -128,7 +136,8 @@ class Tenure:
         property and `seat_rung` below: §8 -- the shape of a payload is a
         rule, so it lives once. (An `oblige` a determination imposes carries one other key,
         `DETERMINED_BY`, read through `imposed` above, so that `purview_reaches` does not read it
-        as an oath.) A caller that reaches into `payload["remit_acts"]` itself has
+        as an oath; a `detain` or `ban` a docketed row opens carries `ARRANGEMENT`, the row, read through
+        `arranged_under` below: `may_appeal`'s and `tenure_write_basis`'s one reader.) A caller that reaches into `payload["remit_acts"]` itself has
         re-implemented it and will drift.
 
         WHAT IT IS, and it is NOT a mirror of the office. `H-71`'s ruled arm 2: *"THE GRANT RIDES
@@ -956,12 +965,12 @@ class Person:
     manner_offset: Mapping[str, float] = field(default_factory=dict)
     travel_leg: list[str] = field(default_factory=list)
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its
-    # SUBJECT (S15.1)." `budget : (Person, View) -> int` reads "own `hold` Tenures" WITH NO WORLD
-    # (#353 `:877`, `:912-913`; `H-28`), which a flat world list would make UNSATISFIABLE and would make
-    # `budget` a SECOND non-decision function taking a `World` -- breaking `:634`'s "the ONE
-    # non-decision function permitted a World". PLAN §3.3 takes the smaller amendment: #353 `:730` gives
-    # Person "every Tenure whose subject they are". `World.tenures` is a READ-ONLY VIEW over these; see
-    # `_TenureView`.
+    # SUBJECT (S15.1)." The person-side readers of it (`person_side_eligible`, `questions_for`) take no
+    # `World`, which a flat world list would make UNSATISFIABLE and would make them non-decision functions taking a
+    # `World` -- breaking `:634`'s "the ONE non-decision function permitted a World". (`budget` once read "own
+    # `hold` Tenures" here, #353 `:877`, `:912-913`; B43.01 deleted that read, `04` §A.3 row 15.) PLAN §3.3 takes the
+    # smaller amendment: #353 `:730` gives Person "every Tenure whose subject they are". `World.tenures` is a
+    # READ-ONLY VIEW over these; see `_TenureView`.
     tenures: list = field(default_factory=list)
 
     def __post_init__(self) -> None:

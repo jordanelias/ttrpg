@@ -8,7 +8,7 @@ the shipped `SeasonDriver.resolve`.
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
-from engine.season.data.rosters import SEEN_PREDICATE
+from engine.season.data.rosters import FACTION_BY_PROP, SEEN_PREDICATE
 from engine.season.epistemic import Seen
 from engine.season.data.matrix import WriteClass
 from engine.season.decision.choose import _payload_of
@@ -30,12 +30,16 @@ def _fold(w, d, *acts):
 
 
 def _declarer(w, told=True):
-    """A Valorsmark member holding a seat whose grant carries `dispatch`, read off `Tenure.granted_acts` and not by `gate.may_wage`; and (`told`) told of the
-    target's creed, so the creed is a Proposition his own ledger names (`propositions_heard`) and `declare` forms on it."""
+    """A Valorsmark member holding a seat whose grant carries `dispatch`, read off `Tenure.granted_acts` and not by `gate.may_wage`. The build has already told every seated person each rostered creed (`seed_creed_news`, B43.08), so
+    `told=True` (the default) leaves him as built and adds one more `told` claim naming the target; `told=False` REMOVES the build's creed claims from his ledger,
+    so no creed is in his own ledger (`propositions_heard` names none) and `declare` does not form on one."""
     pid = next(p for p in sorted(w.persons)
                if p in Q.members(w, OWN)
                and any(t.kind == "hold" and t.live and t.object in w.offices and gate.MUSTER_ACT in t.granted_acts
                        and gate.seat_faction(w, t.object) == OWN for t in w.persons[p].tenures))
+    if not told:                                   # B43.08: unhear the creeds the build told every seated person (`seed_creed_news`)
+        news = set(w._creed_news)
+        w.persons[pid].ledger[:] = [c for c in w.persons[pid].ledger if c.id not in news]
     if told:
         w.persons[pid].ledger.append(Claim(f"c_told_{pid}", pid, TARGET, "proposition.uttered", True, 0, "told", 100, "own", 0, doer="p_npc_052"))
     return pid
@@ -303,3 +307,81 @@ def test_a_peace_covenant_held_by_an_enemy_committer_forms_release():
     assert Q.at_war(w, OWN, FOE), "the declarer's own commit still keeps the war"
     _fold(w, d, Act("a_king_release", king, "release", payload={"subject": war}))
     assert not Q.at_war(w, OWN, FOE) and not Q.at_war(w, FOE, OWN), "every committer released, the war stands"
+
+
+def test_every_muster_holder_knows_each_rival_creed_at_build():
+    """B43.08 (c_war BS-1): `build_realm(0)` at tick 0, untouched -- every holder of a seat whose grant carries `dispatch` (read off
+    `Tenure.granted_acts`, not `gate.may_wage`) has heard (`propositions_heard`) the Proposition of each rostered faction the world minted that he
+    is not a member of, and `war_targets` names exactly the heard rivals he reads below indifference, for the ones that wage in their faction's
+    seat. Before `boot/realm.py::seed_creed_news` no muster-seat holder had heard one. [ASSUMPTION: test name]"""
+    w = build_realm(0)
+    assert w.tick == 0
+    holders = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
+                      and t.subject in w.persons and gate.MUSTER_ACT in t.granted_acts})
+    creeds = [f for f in sorted(FACTION_BY_PROP) if f in w.propositions]
+    pairs = 0
+    for pid in holders:
+        p = w.persons[pid]
+        heard, mine = Q.propositions_heard(w, p), Q.own_factions(w, p)
+        rivals = [f for f in creeds if f not in mine]
+        assert rivals and set(rivals) <= set(heard), (pid, sorted(set(rivals) - set(heard)))
+        below = [f for f in rivals if Q.opinion_of(w, p, f) < Q.INDIFFERENCE]
+        if any(gate.may_wage(w, pid, f) for f in mine):
+            assert list(Q.war_targets(w, p, heard)) == below, (pid, Q.war_targets(w, p, heard), below)
+            pairs += len(below)
+    assert len(holders) >= 13 and pairs >= 13, (len(holders), pairs)
+
+
+def test_a_grudge_against_a_faction_lowers_the_opinion_of_it():
+    """B43.09 (WAR-054, c_war BS-2): a stance row of -2.0 on a FACTION id (what a lost field writes; the build's creed-loyalty row and a loser's morale row are the same
+    shape) counts in `opinion_of`'s regard beside the persons he regards. This observes a faction with NO regarded person (`faction_regarded` empty): a muster-holder
+    who reads it just above indifference reads it below with the row; with its creed heard, `war_targets` then names it. Control: his reading of every other faction,
+    and of this one before the row, is untouched. NOT observed: a faction with a regarded person, where the row joins the mean and, if his existing regard is below
+    the row's value, RAISES it. (Before: the pair read equal.)"""
+    w = build_realm(0)
+    creeds = [f for f in sorted(FACTION_BY_PROP) if f in w.propositions]
+    holders = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
+                      and t.subject in w.persons and gate.MUSTER_ACT in t.granted_acts})
+    pairs = [(pid, f) for pid in holders for f in creeds
+             if f not in Q.own_factions(w, w.persons[pid]) and any(gate.may_wage(w, pid, o) for o in Q.own_factions(w, w.persons[pid]))
+             and Q.faction_regarded(w, w.persons[pid], f) == () and 0 < Q.opinion_of(w, w.persons[pid], f) < 0.08]
+    assert pairs, "no muster-holder reads a rival just above indifference: the fixture is gone"
+    pid, f = pairs[0]
+    p = w.persons[pid]
+    news = set(w._creed_news)                     # plant the creed explicitly: unhear what the build told him, then tell him this one
+    p.ledger[:] = [c for c in p.ledger if c.id not in news]
+    p.ledger.append(Claim(f"c_told_{pid}", pid, f, "proposition.uttered", True, 0, "told", 100, "own", 0, doer="p_npc_052"))
+    heard = Q.propositions_heard(w, p)
+    assert f in heard
+    others = {o: Q.opinion_of(w, p, o) for o in creeds if o != f}
+    before = Q.opinion_of(w, p, f)
+    assert f not in Q.war_targets(w, p, heard), "control failed -- he is already against it"
+    p.stance.append((f, -2.0, 1))
+    after = Q.opinion_of(w, p, f)
+    assert after < before and after < Q.INDIFFERENCE <= before, (before, after)
+    assert f in Q.war_targets(w, p, heard), "the grudge is not a motive"
+    assert {o: Q.opinion_of(w, p, o) for o in others} == others, "a grudge on one faction moved another's reading"
+
+
+def test_the_declarer_has_fields_in_his_own_war():
+    """B43.10 (GOVERN-048, c_war L7): Varfell's seated muster-holder declares on Valorsmark (a hand-built war); after the declaration `war_fields(declarer)` names
+    EVERY settlement Valorsmark holds -- his own faction is a party, so his seat's purview does not thin them (before: ()). A seat of a third faction (Hafenmark's)
+    with no covenant on the war still reads (). CONTROL: with a Varfell claim to one Valorsmark town uttered first, the claim branch's target set is that town
+    alone where his seat's purview reaches it (it keeps its own conjunct; here it does not, so ()), not all."""
+    var, crown = "fac_varfell", OWN
+    w = build_realm(0)
+    duke = _seated(w, var)
+    bystander = _seated(w, FOE)
+    towns = sorted(r.id for r in w.rungs.values() if r.kind == "settlement" and Q.holder_faction_of(w, r.id) == crown)
+    assert len(towns) > 1 and Q.war_fields(w, w.persons[duke]) == ()
+    w2 = build_realm(0)
+    claim = type(next(iter(w2.propositions.values())))(Q.claim_id(var, towns[0]), Q.CLAIM_MOOD, var, "claims", towns[0], 0)
+    w2.propositions[claim.id] = claim
+    for world in (w, w2):
+        _war(world, SeasonDriver(world), var, crown)
+        assert Q.at_war(world, var, crown)
+        assert Q.war_fields(world, world.persons[bystander]) == (), "a third faction's seat read fields in a war it has no covenant on"
+    assert Q.war_fields(w, w.persons[duke]) == tuple(towns), "the declarer's own war has not every enemy town for a field"
+    reached = tuple(towns[0] for t in w2.persons[duke].tenures if t.kind == "hold" and t.live and t.object in w2.offices
+                    and gate.MUSTER_ACT in t.granted_acts and gate.purview_reaches(w2, w2.offices[t.object], towns[0]))
+    assert Q.war_fields(w2, w2.persons[duke]) == tuple(dict.fromkeys(reached)), "the claim branch's targets moved off the claimed rung its purview reaches"

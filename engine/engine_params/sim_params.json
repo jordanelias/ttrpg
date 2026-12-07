@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 569,
-    "uncited": 444,
+    "total": 567,
+    "uncited": 442,
     "of_which_assumption_grade": 7
   },
-  "count": 569,
+  "count": 567,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 49,
-    "mass_battle": 163,
+    "mass_battle": 162,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 281,
+    "engine.season.settings": 280,
     "engine.season.realm": 10
   },
   "params": [
@@ -50663,17 +50663,6 @@
       "citation_grade": null
     },
     {
-      "key": "mass_battle.COL_WIDTH",
-      "name": "COL_WIDTH",
-      "value": 1.0,
-      "kind": "scalar",
-      "module": "mass_battle",
-      "file": "modules/mass_battle/hierarchy/units.py",
-      "note": "inter-file column pitch = 1 lattice unit; file = round(x/COL_WIDTH). At 1.0, round(int)==int -> OFF byte-exact.",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "mass_battle._BODY_TOL",
       "name": "_BODY_TOL",
       "value": 1e-09,
@@ -53802,17 +53791,6 @@
     {
       "key": "engine.season.settings.record_stage_term",
       "name": "record_stage_term",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.budget_office_bonus",
-      "name": "budget_office_bonus",
       "value": 1,
       "kind": "scalar",
       "module": "engine.season.settings",

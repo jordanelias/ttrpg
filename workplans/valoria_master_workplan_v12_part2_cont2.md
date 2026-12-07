@@ -175,13 +175,6 @@
 | `S/tests/test_cr89_clocks.py` | B21d.02 | S15 |
 | `S/tests/test_cr90_clock_marks.py` | B21d.04 | S15 |
 | `S/tests/test_cr88_duty_of_office.py` | B21d.05 | S15 |
-| `S/tests/test_sc_consent.py` | B24a.01 | S15 |
-| `S/tests/test_sc_appeal.py` | B24a.03 | S15 |
-| `S/tests/test_sc_authority_and_scope.py` | B24a.04 | S15 |
-| `S/tests/test_sc_case_file.py` | B24a.05 | S15 |
-| `S/tests/test_sc_plea.py` | B24a.06 | S15 |
-| `S/tests/test_sc_forum.py` | B24a.07 | S15 |
-| `S/tests/test_sc_five_decisions.py` | B24a.08 | S15 |
 | `S/tests/test_cr106_church_sites.py` | B11F1.01 | S16 |
 | `S/tests/test_cr107_cohort_identity.py` | B11F1.03 | S16 |
 | `S/tests/test_field_scene.py` | B20.05 | S16 |
@@ -461,6 +454,8 @@
 | 79 | `:272` | FA | CR-38's build (was `B21c.07`) | "Trigger: B21c's merge (the design ratified by ED-1094 unless the PR holds it back). Until then the interim two-seat bench stands." | `STOPPED (B21d closed without it)` | what it is: the bench reading `proposals/v12_B21c_court_parliament_bench.md` chooses and the `parliamentary_debate` flip to `close: declared` (the arrangement key the design names), a declared MOVER (either route moves every determination in the realm); the design's §6 OPEN QUESTION (whether the King's sealed `council_of_state` may carry a deposition) is held back for Jordan in the PR |
 | 80 | `:273` | FA | CR-39's promotion: an emerged creed earns parliamentary standing (was `B21c.08`) | "CR-38 lands a Court Parliament bench" (row 79's build); NEEDS IN-30 (`B21b.05`) | waits on a STOPPED row | `queries/world_q.py::promoted(w, creed)`: the creed's members hold live `hold`s on at least two territories (a count on demand, never stored); a creed whose members hold two territories sits on CR-38's bench, one holding one does not; CONTROL: CR-38's bench without the promotion term; a declared MOVER when built (H-186) |
 | 81 | `:317` | SE | CP-T08-06, the settlement's mood `unrest(w, S)` (was `B12b.26`) | "STOP RULE: if CP-T08-07's gate (H-163 limit 3(a), owned by CR-23) is not met … CP-T08-06 moves … as HELD with it, because alone it is a gauge whose only reader is a census line": CP-T08-07's gate met | CP-T08-07's build, B33.30 (HELD on B12c.34) | what it builds is E5 Block C16's override: `unrest(w, S)` sums `-stability(c, S, unrest_window)` over resident cohorts, an `unrest_band_floors` tuple shipped `()`, the census line `unrest_by_settlement`, `test_unrest.py`; part 2 §4 row 37 and B98.31 row 37 (`amount_shares`) stay BLOCKED on it |
+| 82 | `:437` | SC | CR-62's plea reward through the obstacle (was `B24a.06`) | the obstacle's ceiling bounds the opposing score only, or a `plea` operand is placed after it, so the reward survives a small pool (H-676: `modules/social_contest/roll.py::obstacle` clips the whole sum) | a ruling on the obstacle's composition, then B28 or a later SC batch | B24a.06 STOPPED at its first-step gate on the head after B24a.05, nothing built; the closed form held (2D Ob 1.0 .4298 against the sampler's .4329; 12D Ob 3.0 .742 against .7373) and the ceiling gate failed; the dominance sweep was not run; the case file records no `concede` stage today, so a build writes one; `obstacle_terms` has no member 10 `plea`; the cap route stays unbuilt |
+| 84 | `:439` | SC | CR-63's rows for self or advocate and for naming mortal enemies (was `B24a.08`); and the warrant's lapse binding | a counsel move in `proceeding_moves` with an advocate's dice in the sitting's reader; a picker of the `inquisitorial` rite (B40.26's step 2 reads it, `v12_part43_cont.md:112`); `world_q.warrants_for` skipping a warrant whose last stage has matured | B40.26 or a later SC batch | the other three choices are carried: proofs by `present`, the warrant-holder's duty by `arrest`, appear / evade / defy by `comply` and `evade / defy`; the writ-delivery leg (`give`'s delivery occasion, `14_VERBS_SOCIAL1_B` §1) is B28's; a warrant whose last stage matured is still served (`term.matured` is emitted, `arrest.made` follows): the lapse is visible and does not bind |
 
 Not held, though HD-33 lists them: `holders_named` and `notice` (B11 builds them) and `pool.py::score` (B01) are built by earlier batches (A28's note of what the tree lacked at its read); `world_q.passage_granted` (B23.05 builds it, checked by the patch lane).
 
@@ -482,7 +477,6 @@ Not held, though HD-33 lists them: `holders_named` and `notice` (B11 builds them
 | B22-mb-armies | MB | ED-MB-0095..0096 (0+2) | H-647..H-653 (2+5) | H shifted |
 | B23-land | FA | ED-FA-0048..0049 (0+2) | H-654..H-660 (2+5) | H shifted |
 | B24-sc-hearing | SC | ED-SC-0045..0047 (1+2) | H-661..H-675 (10+5) | H shifted |
-| B24a-sc-outside-the-room | SC | ED-SC-0048..0049 (0+2) | H-676..H-681 (1+5) | H shifted |
 | B25-fi-questioning | FI | ED-FI-0012..0013 (0+2) | H-682..H-686 (0+5) | H shifted |
 | B26-fi-inquiry | FI | ED-FI-0014..0015 (0+2) | H-687..H-693 (2+5) | H shifted |
 | B27-sc-proceedings | SC | ED-SC-0050..0051 (0+2) | H-694..H-701 (3+5) | H shifted |
@@ -622,7 +616,6 @@ The second table reads every batch's `REQUIREMENT:` line for `R-0n`, so it lists
 | 6 | B23 | B23.01 | "the file exists and states (1) to (5)" | `test -f` + `git diff --stat` |
 | 7 | B24 | B24.12 | "the file exists and states (1) to (4), each with a falsifier and a control" | the same |
 | 8 | B24 | B24.41 | "the file exists and states (1) to (6) …" | the same |
-| 9 | B24a | B24a.02 | "the file exists and states (1) to (4)" | the same |
 | 10 | B26 | B26.16 | `test -f <file> && grep -c -E 'remit\|members\|holdings\|seats' <file>` → states (1) to (5) (a keyword count) | `test -f` + its own `git diff --stat` arm (present); the keyword count dropped |
 | 11 | B28 | B28.01 | "the file exists and states (1) to (5)" | `test -f` + `git diff --stat` |
 | 12 | B30 | B30.01 | "the file exists and states (1) to (4)" | the same |

@@ -337,14 +337,14 @@ def test_a_contradicted_teller_becomes_a_question():
     """B11.78 (`08_FI_03` §4, "Gates" §4): when `record(p, teller)` is below neutral and the firsthand claim that contradicts the teller landed since `p` last deliberated, one
     `claim_landed` question exists whose referent is the teller and whose `about` is that claim -- no new source, deposit or Event kind. CONTROLS, one at a time, each leaving
     no such question: no contradiction (his own reading AGREES with the telling), no telling (the firsthand claim contradicts nobody), a contradiction that landed before he last
-    deliberated (`since`), and the teller's record at neutral (`record_gain` 0, where a contradicted teller reads 1.0). The question is the ordinary one: the unclassed row (`speak`) forms on the liar; the classed ones (`petition`, `challenge`, and `interview` since v12 B25.02) reach him only as a Person-classed referent of the question he answers first (`own_referents_of_class`)."""
+    deliberated (`since`), and the teller's record at neutral (`record_gain` 0, where a contradicted teller reads 1.0). The question is the ordinary one: the unclassed rows (`surveil`) form on the liar; the classed ones (`petition`, `challenge`, `interview` since v12 B25.02, `speak` since B25.03) reach him only as a Person-classed referent of the question he answers first (`own_referents_of_class`)."""
     w, _ = _world()
     mine = _caught(w)
     assert record(w.persons[LOOKER], LIAR, w.fixtures, w.tick) < 1.0
     (q,) = _liar_questions(w)
     assert (q.source, q.referents, q.about) == ("claim_landed", (LIAR,), mine.id), q
     formed = {c.verb for c in opening_set(w.persons[LOOKER], View(LOOKER, [], w.fixtures.get("view_k")), q, w.fixtures) if c.subject == LIAR}
-    assert "speak" in formed and "interview" not in formed, f"the unclassed row forms on the liar, the Person-classed one not on the bare question: {sorted(formed)}"
+    assert "surveil" in formed and not {"speak", "interview"} & formed, f"an unclassed row forms on the liar, the classed ones (`speak`, `Matter` since B25.03; `interview`, `Person` since B25.02) not on the bare question: {sorted(formed)}"
     for name, build in {"agreeing": lambda x: _caught(x, own_value=12), "untold": lambda x: _caught(x, told=False),
                         "no_own_claim": lambda x: _caught(x, own_value=None)}.items():
         ctl, _ = _world()

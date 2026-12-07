@@ -29,7 +29,7 @@ from ..data.arrangements import ARRANGEMENTS
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
-    BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
+    AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -168,6 +168,10 @@ HANDOVER = "handover"
 # C-1): read cold, *"the disposal basis"* is a licence to throw an edge away, which is the opposite of
 # what it admits (`CLAUDE.md` §4's idempotence test). See `may_determine`.
 DETERMINATION = "determination"
+# `appeal` (v12 B24a.03, CR-59, A-39): a PURE CLOSURE of a `detain` or `ban` by a bench that is NOT the edge's object -- the seat its arrangement row names
+# through `appeal_to`. Named for the thing it is, in the ordinary word (CLAUDE.md §4): *asking another authority, never the same bench, to void a
+# restraint*. See `may_appeal`. The basis admits the appeal; whether the grounds are new is `19_LACUNA_verdict_ladder_and_reversal`'s (B27), not this gate's.
+APPEAL = "appeal"
 # `founding` (`found`): an OPENING of a `contain` edge whose SUBJECT the
 # SAME write brought into existence -- `found`'s only exerciser is a newly founded Rung placed
 # in its parent, but the TEST ITSELF is not Rung-typed (`born` spans every store, `world.py`'s
@@ -346,7 +350,8 @@ def seat_hold(w: "World", actor: Optional[str], via: Optional[str]) -> Optional[
     (`seated_on_the_same_rung`). No relation other than a `hold` makes a person a seat's regent (`oblige`,
     `04 §B.7` call 2's council membership, seats nobody; ⚠ SINCE v9 IN-40 a live, non-imposed `oblige` to a
     seat IS read, by `purview_reaches`' oblige clause, as vassalage, not as a seat). The "puppet ruler"
-    (a title seat whose remit was conferred elsewhere) is NOT met on this route: `H-108`'s cite names it.
+    (a title seat whose remit was conferred elsewhere) is the same route composed: a partial `revoke` (`keeps: []`)
+    then a `confer` -- `test_in48_delegation.py::test_a_puppet_duke_keeps_his_title_seat_while_a_governor_holds_its_remit`.
     Returned as the Tenure, not the Office, because `_eligible`'s remit branch reads the GRANT the
     holder has (`Tenure.granted_acts`, the `13e` snapshot), not the office's live remit."""
     if not actor or not via or via not in w.offices:
@@ -457,8 +462,7 @@ def purview_of(w: "World", seat: Office) -> set:
     two disjuncts -- the seat's own ground (`_ground`) UNION the ground of each seat a sworn holder brings (`sworn_seats`, the oblige
     clause's walk, one edge deep, an imposed `oblige` skipped). So `rung in purview_of(w, seat) == purview_reaches(w, seat, rung)` for
     every rung, and the predicate and the set read one rule (`test_in40_oblige_purview.py` pins the equality over every rung of a
-    hand-built world). `queries/world_q.py::own_purview` (`reach`'s limb 4, `attention_key` tier 1) reads this; `faction_q.purview`
-    has no game caller and keeps its own-ground walk (the plan's call). Includes the CLAUSE'S OVER-REACH exactly as the predicate does
+    hand-built world). `queries/world_q.py::own_purview` (`reach`'s limb 4, `attention_key` tier 1) reads this; the interactions log reads it too. Includes the CLAUSE'S OVER-REACH exactly as the predicate does
     (`H-101` cite: a high seat's holder sworn to a low seat hands it his whole subtree)."""
     out = _ground(w, seat)
     for s in sworn_seats(w, seat):
@@ -568,8 +572,8 @@ def in_holdings(w: "World", actor: str, rung: Optional[str]) -> bool:
     office and over a Record (§13), and a `hold` WHOSE OBJECT IS A RUNG is a shape the tree already
     uses (probe `F2` writes one holding the settlement `S`; `test_r8_4_document_key_reaches_a_non_author_through_a_store`
     holds the hearth `Hh`), so `tenure_kinds` does not move (§8). It does not bound the READERS:
-    `decision/budget.py::budget` counts every live `hold` as an office, so a landholding buys scene actions, and
-    `_ch_document_key` makes a landholder a witness of every Event that changed their rung (`H-92`).
+    `_ch_document_key` makes a landholder a witness of every Event that changed their rung (`H-92`). (`decision/budget.py::budget` counted
+    every live `hold` as an office until B43.01; no hold buys a scene now.)
 
     ⚠ `_req_revoke` DOES NOT CALL THIS. Revocation is `ED-IN-0256` ruling (3), *"rung above of same
     faction"* (`seated_on_the_rung_above`, below), which is neither holdings nor purview. The
@@ -640,7 +644,7 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     "joint_concurrence": lambda w, actor, seat, off: seat.body in CONCURRING_BODIES}
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
-# (`loop/predicates.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
+# (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
 # and never a Record's content (K-52), so the conjunct is the precondition's and the effect's. Keyed by basis, `CONFIRMED_BASES`' shape.
 CONCURRED_BASES = frozenset({"joint_concurrence"})
 if not CONCURRED_BASES <= set(REVOCATION_BASES):
@@ -737,12 +741,12 @@ check_revocation_disposal()
 # an election (REACH 0), so neither the found-a-seat precondition nor the import check moves on it.
 # v11 CR-36 (B21c.04): `nominated` IS FILLED BY THE CONFERRAL BASIS -- the confirming seat's `confer`. The gate reads Tenures and never a
 # Record's content (K-52), so the confirmation (a held `resolution` naming seat and conferee, made through another seat) is the
-# precondition's and the effect's (`loop/predicates.py::confirming_resolutions`), not a conjunct here.
+# precondition's and the effect's (`queries/world_q.py::confirming_resolutions`), not a conjunct here.
 FILLED_BY = {"appointed": frozenset({CONFERRAL}), "elected": frozenset({CONFERRAL, DETERMINATION}),
              "annex": frozenset({CONFERRAL}), "inheritance": frozenset({CLAIM, DETERMINATION}),
              "nominated": frozenset({CONFERRAL}), None: frozenset()}
 # v11 CR-36 (B21c.04): THE CONFERRAL BASES WHOSE `confer` IS A CONFIRMATION -- admitted only on a `resolution` the confirming actor holds
-# (`loop/predicates.py::confirming_resolutions`, asked by `_req_confer` and again by `_eff_confer`). Keyed by basis, `_ELECTION_SKIPS_FACTION`'s
+# (`queries/world_q.py::confirming_resolutions`, asked by `_req_confer` and again by `_eff_confer`). Keyed by basis, `_ELECTION_SKIPS_FACTION`'s
 # shape; refused at import by `check_filled_by` unless every member is a rostered basis the conferral basis opens.
 CONFIRMED_BASES = frozenset({"nominated"})
 
@@ -1019,12 +1023,33 @@ def sits_over(w: "World", seat: Office, rung: Optional[str]) -> bool:
     return seat.scope_rung in ancestry(w, rung)
 
 
-def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: Optional[str]) -> bool:
+# v12 B24a.04 (CR-60): the authorities an OFFICE bears -- the members `rosters.yaml: authorities.by_faction` maps a faction to. The rest (`parties`, `none`) are
+# borne by no seat, so a row naming one asks nothing of the seat; DERIVED from the mapping, never a second list.
+OFFICE_AUTHORITIES = frozenset(AUTHORITY_BY_FACTION.values())
+
+
+def seat_has_authority(seat: Office, authority: Optional[str]) -> bool:
+    """THE AUTHORITY CONJUNCT, ONCE (CR-60, R-34): is `seat` one of the authority a row names (`arrangements.yaml: authority`)? A venue's force comes from the
+    parties, the polity or the church (`rosters.yaml: authorities`), and a seat's is its OWN faction's (`AUTHORITY_BY_FACTION`: the office's faction, never the
+    seat's proposition id). An authority no office bears (`parties`, `none`) and no authority named (`None`: a computed case, which docketed no row) ask nothing
+    of the seat. Asked by `may_determine` (the gate and the precondition's `bench` stem: RESOLVE admission) and by `sigma._bench_of` (the sitting's seating:
+    ENCOUNTER), so a seat one admits is a seat the other seats."""
+    return authority is None or authority not in OFFICE_AUTHORITIES or AUTHORITY_BY_FACTION.get(seat.faction) == authority
+
+
+def scope_reaches(w: "World", seat: Office, rung: Optional[str]) -> bool:
+    """`open_case`'s ground (v12 B24a.04, CR-60): the seat's bench ground where it has one (`sits_over`), else its purview -- a seat built outside the realm with no
+    `scope_rung` (`corpus_run._seat_office`, an untitled post) sits over nothing (`judging_set`'s warning) and keeps `purview_reaches`' reach."""
+    return purview_reaches(w, seat, rung) if seat.scope_rung is None else sits_over(w, seat, rung)
+
+
+def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: Optional[str], row: Optional[str] = None) -> bool:
     """THE DETERMINATION BASIS, AS ONE PREDICATE: may `actor`, exercising
     `via`, open (or, for a restraint, close) a disposal edge on that seat that `party` owns -- bind
     `party` to the bench? (An `oblige` when no arrangement is declared; see `DISPOSABLE_KINDS`.)
 
-    Three conjuncts, each the ONE owner of its rule:
+    Four conjuncts, each the ONE owner of its rule (the fourth, v12 B24a.04, only where `row` -- the arrangement row the matter is docketed under, or the one
+    the edge names (`Tenure.arranged_under`) -- is given; `None` is a computed matter, which docketed none):
       1. `via` is a JUDGING seat the actor SITS in: `seat_hold` (*"refused the instant the occupant
          is not seated"*, `04 §B.8`) and its GRANT carries `BENCH_BASIS` -- the snapshot on the
          hold (`Tenure.granted_acts`, `13e`), exactly what `judging_set` and the fold's `remit:`
@@ -1042,6 +1067,9 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
          bench's ground binds him, whether or not he LIVES there -- settled by J-17 (delegated-ruled
          2026-10-12, [ASSUMPTION; medium; Jordan to correct]): jurisdiction follows presence; the
          revert, `residence_of`, is in `hole_register.yaml` H-174.
+      4. `via` is a seat of the authority `row` names (`seat_has_authority`): the polity's seat does not judge a church row's matter, nor the church's a
+         polity row's (R-34). The sitting seats by the same test (`sigma._bench_of`), so a seat this admits at RESOLVE is never refused for want of a seat at
+         ENCOUNTER.
 
     ⚠ WHY A BASIS OF ITS OWN AND NOT A WIDER READING OF `conferral`: `conferral` admits an opening of a `hold` ON A SEAT OTHER THAN `via`, by `via`'s
     purview over that seat. This admits an opening of an `oblige` ON `via` ITSELF, by the bench's
@@ -1071,7 +1099,32 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    return sits_over(w, w.offices[via], home_of(w).get(party))
+    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], home_of(w).get(party))
+
+
+def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:
+    """THE APPEAL BASIS, AS ONE PREDICATE (v12 B24a.03, CR-59, A-39): may `actor`, exercising `via`, close the restraint `edge` -- a `detain` or `ban`
+    -- though `via` is not the seat it is on?
+
+    `may_determine`'s own three conjuncts (a judging seat the actor sits in; its owner a person other than the actor; the bench's ground holds the
+    owner's home), then the appellate ones: (4) `edge.object` is a seat other than `via` -- an appeal goes to ANOTHER authority, never back to the same
+    bench (that closure is `determination`'s); (5) the row the restraint was opened under (`Tenure.arranged_under`) names an `appeal_to`, and `via` is a
+    seat of that ladder's faction (`LADDERS`, `offices.yaml`), and where it is the seat's OWN faction that opened the restraint, a seat above it (the room it
+    sits over contains the other's, never the reverse). A restraint naming no row, or a row naming no `appeal_to`, has no appeal.
+    ⚠ WHAT IT DOES NOT DECIDE: whether the grounds are new (A-39: B27's, `19_LACUNA_verdict_ladder_and_reversal`) and what the appellate bench found; it
+    admits the closure, as `may_determine` admits a determination and leaves the contest to the fold. `_eff_pardon` asks it for which edges it closes."""
+    row = ARRANGEMENTS.get(edge.arranged_under)
+    ladder = LADDERS.get(row.get("appeal_to")) if row is not None else None
+    seat = w.offices.get(via)
+    if edge.kind not in RESTRAINT_KINDS or edge.object == via or edge.object not in w.offices or ladder is None or seat is None:
+        return False
+    if seat.faction != ladder.faction or not may_determine(w, actor, via, edge.subject):
+        return False
+    opened_on = w.offices[edge.object]
+    # "BELOW THE SOVEREIGN" (the plan's `appeal_to` default): within ONE faction's ladder the appeal goes UP -- the appellate seat sits over the room the seat the
+    # restraint is on sits in, and that seat does not sit over the appellate's -- so a peer or a vassal cannot void a superior's determination. Across authorities (the
+    # Crown's seat over the Church's custody) the two are separate powers and the order is none; two POLITY factions are one authority, so the test still holds.
+    return AUTHORITY_BY_FACTION.get(opened_on.faction) != AUTHORITY_BY_FACTION.get(seat.faction) or (sits_over(w, seat, opened_on.scope_rung) and not sits_over(w, opened_on, seat.scope_rung))
 
 
 # v11 CR-35 (B21c.02) step 1: THE CONFERRAL BASES WHOSE ELECTION SKIPS THE PARTY'S FACTION. An `elected` seat is filled from its own faction
@@ -1496,6 +1549,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   `hold` on a seat OTHER than `via`, by `may_elect` -- a bench of the seat's faction
                   filling it (`election`), or ruling between claimants to a vacant throne
                   (`succession`).
+      `appeal`    a PURE CLOSURE of a `detain` or `ban` on a seat OTHER than `via`, by `may_appeal` -- the
+                  bench `may_determine` admits, a seat of the faction the restraint's arrangement row
+                  names in `appeal_to` (`Tenure.arranged_under`). v12 B24a.03 (CR-59, A-39);
+                  AUTHORITY-BOUND on `via`. Closing only; the grounds are B27's.
       `warrant`   an OPENING of a `detain` whose OBJECT is a seat, owned by a person other than
                   the actor, by `may_warrant` -- `via` a seat the actor sits in, granted
                   `WARRANT_ACT`, whose purview reaches where the prisoner is. v9 SC-03a, K-52;
@@ -1651,8 +1708,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if (via is not None and t.object == via
             and ((opened and t.kind in DISPOSABLE_KINDS)
                  or (closed and t.kind in RESTRAINT_KINDS))
-            and may_determine(w, actor, via, t.subject)):
+            and may_determine(w, actor, via, t.subject, t.arranged_under)):
         return DETERMINATION
+    # v12 B24a.03 (CR-59, A-39): THE APPEAL -- a PURE CLOSURE of a `detain` or `ban` on ANOTHER seat than the one exercised, by the bench its row's
+    # `appeal_to` names (`may_appeal`). Closing only, as `determination`'s closure is; the closure of an edge ON `via` is `determination`'s above.
+    if closed and t.kind in RESTRAINT_KINDS and via is not None and t.object != via and may_appeal(w, actor, via, t):
+        return APPEAL
     # v11 CR-35 (B21c.02) step 1: THE ELECTION ARM -- the same basis, the other object. An OPENED `hold` on a SEAT OTHER THAN `via`, for a
     # person `may_elect` admits (the seat vacant but for this edge, its basis opened by the determination, `via` of the seat's faction, and,
     # for an `elected` seat, the party committed to that faction alone). Asked before `conferral` claims the seat-hold below, so a bench that
@@ -1847,7 +1908,9 @@ def not_yours(refused: list, actor: Optional[str], via: Optional[str], record_ki
               f"term has matured), {RENEWAL} (a live `oblige` edge's term pushed later, by "
               f"its seat's own seated holder exercising it), {DETERMINATION} (an edge of a "
               f"kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the "
-              f"judging seat exercised, for a person its bench's ground holds), {RETENTION} (a "
+              f"judging seat exercised, for a person its bench's ground holds), {APPEAL} (a "
+              f"`detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's "
+              f"`appeal_to` names), {RETENTION} (a "
               f"sworn `oblige` to the seat exercised opened for another person, by a holder "
               f"granted `{RETAIN_ACT}`), {RECRUITMENT} (a `commit` to a plot opened for "
               f"another person, by a plotter who holds and is committed to that plot), {WARRANT} (a "

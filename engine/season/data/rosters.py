@@ -768,7 +768,7 @@ ORDER_ROLES = roster("order_roles", ordered=True)
 ORDER_RETREAT_AT = roster("order_retreat_at", ordered=True)
 # v11 CR-36 (B21c.04): THE `record_kinds` MEMBER A BODY'S RESOLUTION IS -- `terms` the seat it names, the addressee key (`content.addressee`)
 # the person it names. Named once here, `ORDER_KIND`'s shape, for the mint (`loop/effects_information.py::_eff_determine`) and the read
-# (`loop/predicates.py::confirming_resolutions`). Refused at import if the roster stops carrying exactly those two keys: the mint would write a
+# (`queries/world_q.py::confirming_resolutions`). Refused at import if the roster stops carrying exactly those two keys: the mint would write a
 # key set the constructor refuses, and the confirmation would match nothing forever.
 RESOLUTION_KIND = "resolution"
 RESOLUTION_SEAT_KEY = "terms"
@@ -778,6 +778,11 @@ if set(RECORD_KIND_KEYS.get(RESOLUTION_KIND, ())) != {RESOLUTION_SEAT_KEY, RECOR
         f"({RECORD_KIND_KEYS.get(RESOLUTION_KIND)!r})", "rosters.yaml -- record_kinds",
         needs=f"a `{RESOLUTION_KIND}: [terms, to]` row, or the determination's Record disposal and `confer`'s confirmation retired",
         law="v11 CR-36 -- a resolution names the seat and the nominee, and nothing else")
+# v12 B24a.05 (CR-61): THE `record_kinds` MEMBER A CASE FILE IS, named once for the mint (`_eff_open_case`), `forge` and `world_q.case_file_held`. Refused at import if the roster drops it.
+CASE_KIND = "case"
+if CASE_KIND not in RECORD_KIND_KEYS:
+    raise Unspecified(f"`rosters.yaml: record_kinds` has no {CASE_KIND!r}", "rosters.yaml -- record_kinds",
+                      needs=f"a `{CASE_KIND}: []` row, or `open_case`, `forge` and `determine`'s `case` conjunct retired", law="v12 B24a.05 (CR-61) -- the case file is a Record of kind `case`")
 # THE TWO ROSTERS OF WHO LEARNS A DOCUMENT'S CONTENT WITHOUT HOLDING IT, one shape: `{record_kinds member: verbs whose mint of
 # that kind the roster covers}`. `read_to_addressee` (B11 lane A) is "put to the addressee's face": the content reaches a witness
 # the document is ADDRESSED TO. `proclaimed` (B21.17, A-21) is "made public": the content reaches EVERYONE who learns of the
@@ -996,6 +1001,15 @@ def check_logged_kinds(mapping: dict) -> dict:
 LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 RUNG_KINDS = roster("rung_kinds", ordered=True)
+# v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
+# `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
+CONSENT_RUNG_KINDS = frozenset(roster_list("consent_acts", "rung_kinds"))
+for _k in CONSENT_RUNG_KINDS:
+    if _k not in RUNG_KINDS:
+        raise Unspecified(
+            f"`rosters.yaml: consent_acts` names rung kind {_k!r}, which is no `rung_kinds` member ({list(RUNG_KINDS)})", "rosters.yaml -- consent_acts",
+            needs="a `rung_kinds` member, or the line removed",
+            law="v12 B24a.01 -- a consent row names a kind of rung the world holds")
 HUNGER_BANDS = roster("hunger_bands", ordered=True)
 SEASONS_OF_YEAR = roster("seasons_of_year", ordered=True)   # ED-IN-0332: its length IS the year
 
