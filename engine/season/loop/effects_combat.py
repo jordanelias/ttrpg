@@ -222,7 +222,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             # B14.03: THE FELLED PARTY'S OWN SUBJECT (the first `death_subjects` names; the seats follow) carries the
             # wound that felled him, a source and a weapon and no doer, on the death Event WITNESS deposits.
             dead = death_subjects(w, pid, own, fields=("body",))
-            # B14.16: A FELLED ACTOR'S death also names the party left standing (`hand_observed`).
+            # B14.16: A FELLED ACTOR'S death also names the party left standing (`hand_observed`); B42.13: a WOUNDED actor's wound names his opponent.
             named += (replace(dead[0], observed=fell_observed(pid, res.result.get("beat"))
                               + hand_observed(pid, a.actor, ending)),) + dead[1:]
             continue
@@ -234,7 +234,8 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         # (`bodies[pid] is None`) writes nothing and observes nothing.
         # [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
         named += (Subject.entity("persons", pid, earns=own, fields=(BODY_STEM, CEILING),
-                                 observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)),)
+                                 observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)
+                                 + hand_observed(pid, a.actor, ending)),)       # B42.13: a wounded ACTOR names who struck him
     # CP-T03-04 (iv): EACH GROWN PARTY IS ITS OWN SUBJECT ON `capability`, earning the `(Person, capability)` cell's
     # kind alone -- never a body subject's kind, and never on a party who did not grow (the filter above).
     named += tuple(Subject.entity("persons", pid, earns=GROWN_KINDS, fields=("capability",)) for pid in grown)
@@ -349,18 +350,22 @@ def fell_observed(pid: str, beat: "dict | None") -> tuple:
 
 
 def hand_observed(pid: str, actor: str, ending: tuple) -> tuple:
-    """B14.16 (D-U1-06; `16_PESSIMIST_PC_C` 2): the Observation a felled party's Subject carries where he is the act's ACTOR --
-    `(pid, "fell_to_hand", <the party left standing>)` -- or `()` for a felled subject (the `seen.who` pairing names the actor his
-    killer there), and where no party prevailed (both felled; a yield). `ending` is `fight_ending`'s `(party, ending)` pairs;
-    the standing party is the one it reads `prevailed`, the scene's own verdict, so no second reading of the bands is made here.
-    Unlike `fell_to` it NAMES A PERSON: `queries/person_q.py::deed_doer` reads it before the pairing, which cannot name the
-    killer of an attacker felled by his target (it sees the attacker as `who` of his own death). It rides `Event.observed` as
-    `fell_to` does, and which witness holds it is WITNESS's mode, not a filter here. [ASSUMPTION; medium; Jordan to correct;
-    revert: drop the Observation and `deed_doer`'s read]"""
+    """B14.16, B42.13 (D-U1-06; `16_PESSIMIST_PC_C` 2): the Observation the act's ACTOR's Subject carries, naming the HAND THAT STRUCK HIM --
+    `(pid, "struck_by", <the other party>)` -- or `()` for a subject who is not the actor (the `seen.who` pairing names the actor
+    his striker there: the one reading a subject's wound needs, and under `actor` mode a hand minted on him would reach the ACTOR's
+    ledger, not his). The other party of a two-party fight is the only man who can have struck him. A FELLED actor's hand is the party
+    left standing, the one `ending` reads `prevailed` (the scene's own verdict, so no second reading of the bands is made here), and `()`
+    where none prevailed (both felled; a yield). A WOUNDED actor's (B42.13, the survivor's grudge) is the other party whatever his
+    ending: a wounded man who prevailed or yielded was struck by the man he fought, so the standing rule would name nobody for him.
+    `ending` is `fight_ending`'s `(party, ending)` pairs. Unlike `fell_to` it NAMES A PERSON: `queries/person_q.py::deed_doer` reads it
+    before the pairing, which cannot name who struck an attacker (it sees him as `who` of his own death or wound). It rides
+    `Event.observed` as `fell_to` does, and which witness holds it is WITNESS's mode, not a filter here. [ASSUMPTION; medium; Jordan to
+    correct; revert: drop the Observation, its call in the Wounded branch of `_eff_kill`, and `deed_doer`'s read]"""
     if pid != actor:
         return ()
-    standing = [p for p, e in ending if e == ENDING_PREVAILED and p != pid]
-    return (Observation(pid, HAND_PREDICATE, standing[0]),) if len(standing) == 1 else ()
+    felled = (pid, ENDING_FELLED) in ending
+    others = [p for p, e in ending if p != pid and (e == ENDING_PREVAILED or not felled)]
+    return (Observation(pid, HAND_PREDICATE, others[0]),) if len(others) == 1 else ()
 
 
 # B14.15's four scene predicates, spelt once here (the writer) and read by `harness/chronicle.py`; none is an `observation_terms` member.

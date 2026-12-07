@@ -281,7 +281,7 @@ class Event:
     # not a claim that nothing was read, and it closes when the verb is typed.
     #
     # B14.03: and the outcomes an effect derives from the scene it wrote (a felling's source, a body that broke
-    # first, a named draw), as Observations WITNESS deposits. `fell_to` and the scene's numbers name no one as a doer; `fell_to_hand` (B14.16) names the standing party, and `first_blood` the one who struck first.
+    # first, a named draw), as Observations WITNESS deposits. `fell_to` and the scene's numbers name no one as a doer; `struck_by` (B14.16, B42.13) names who struck the act's actor (the party left standing where he fell, his opponent where he was wounded), and `first_blood` the one who struck first.
     observed: tuple = ()
     # CP-T03-02. HOW A FIGHT ENDED, PER PARTY -- a tuple of `(person id, "felled" | "yielded" |
     # "prevailed" | "undecided")` pairs, read off the scene's lifted `wound_state` and `surrender` by the effect that

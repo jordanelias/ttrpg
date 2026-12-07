@@ -191,8 +191,8 @@ def test_a_blow_that_wrote_nothing_is_held_against_its_doer():
     """B42.09 (COMBAT-016): a `fight`'s Declared-band Event wrote nothing, and its deposit was about the act's REFERENT, which
     `person_q.attributed_deeds` then reads as the doer -- the beaten man was the one everyone blamed. Through the real RESOLVE,
     ENCOUNTER and WITNESS: over the trials where both live, the struck man and the bystander dispute the ACTOR in every one,
-    and neither the actor nor the bystander disputes the struck man."""
-    checked = 0
+    and the bystander does not dispute the struck man; nor does the actor, unless he was himself wounded (B42.13, below)."""
+    checked = both = 0
     for i in range(20):
         w = P.tiny_world()
         d = SeasonDriver(w)
@@ -209,9 +209,14 @@ def test_a_blow_that_wrote_nothing_is_held_against_its_doer():
             continue
         assert any(e.kind == "fight.declared" for e in out), [e.kind for e in out]
         assert _dispute(w, SUBJECT, ACTOR) and _dispute(w, BYSTANDER, ACTOR), (i, "the doer is not held to account")
-        assert not _dispute(w, ACTOR, SUBJECT) and not _dispute(w, BYSTANDER, SUBJECT), (i, "the struck man is blamed")
+        assert not _dispute(w, BYSTANDER, SUBJECT), (i, "the struck man is blamed")
+        # B42.13: an actor WOUNDED in the same fight holds the hand that names the man who struck him, so HE disputes the struck man
+        # (a patient of his blow); an actor left unwounded, the one-way blow, does not.
+        hurt = (ACTOR, ACTOR, SUBJECT) in {(p.id, c.subject, c.value) for p in w.persons.values() for c in p.ledger if c.predicate == PQ.HAND_PREDICATE}
+        assert _dispute(w, ACTOR, SUBJECT) == hurt, (i, hurt, "the actor's grudge is not the hand's")
+        both += hurt
         checked += 1
-    assert checked >= 10, checked
+    assert checked >= 10 and 0 < both < checked, (checked, both)       # both halves of the clause were observed
 
 
 def test_the_struck_man_names_who_struck_him():
@@ -246,3 +251,40 @@ def test_the_struck_man_names_who_struck_him():
         assert opened, (i, "no `fight` on his attacker in the defence context")
         checked += 1
     assert checked >= 7, checked
+
+
+def _own_wound_doer(w, holder, pid):
+    """`deed_doer` on `holder`'s own, untold `body.changed` claim about `pid` -- the claim the holder judges the wound by -- read as
+    `suffered_deeds` and `attributed_deeds` ask it (`_seen_index` of the same ledger). Exactly one such claim, or the setup is wrong."""
+    mine = [c for c in w.persons[holder].ledger if c.predicate == PQ.BODY_KIND and c.subject == pid and not c.chain]
+    assert len(mine) == 1, (holder, pid, mine)
+    return PQ.deed_doer(mine[0], PQ._seen_index(w.persons[holder].ledger))
+
+
+def _hands(w):
+    """Every `struck_by` claim any ledger holds, `{(holder, subject, value)}`."""
+    return {(p.id, c.subject, c.value) for p in w.persons.values() for c in p.ledger if c.predicate == PQ.HAND_PREDICATE}
+
+
+def test_a_wounded_actor_names_his_opponent():
+    """B42.13 (B15.14 Stage 1, COMBAT-033): a two-party `fight` in which the ACTOR is the only wounded party. His own sighting names HIM as
+    the `who` of his own wound, so the `seen.who` pairing named nobody (`deed_doer` was `None`, the 3 actor cases of the proposal's
+    reading). Under the shipped `actor` mode the Event's `observed` reaches the actor, who holds `(actor, struck_by, opponent)`
+    and `deed_doer` names the man who struck him. Nobody holds a hand naming the OPPONENT as struck (he is not wounded here), and the
+    felled actor's `person.died` reading is `test_struck_by_names_the_prevailing_party` in `tests/valoria/test_combat_scene_shape.py`."""
+    w, out, _before = _fight(WOUNDED, UNTOUCHED)
+    assert [e.kind for e in out][0] == "body.changed", [e.kind for e in out]
+    assert _own_wound_doer(w, ACTOR, ACTOR) == SUBJECT          # red before the edit: `None`
+    assert _hands(w) == {(ACTOR, ACTOR, SUBJECT)}, _hands(w)
+
+
+def test_a_struck_and_struck_yielder_names_his_opponent():
+    """B42.13 (B15.14 Stage 1): both parties wounded in one lap, the SUBJECT the yielder. The ACTOR half is the one the edit repairs
+    (`deed_doer` on his own wound was `None`: the pairing names him `who` of it, and the struck-and-struck guard refuses a man seen
+    acting); the NON-ACTOR half named the opponent before the edit and is held (asserted, so the file cannot go green on the half
+    that never failed). No hand names a man as struck by himself or the non-actor as struck by the actor: the non-actor's wound
+    reaches the actor's ledger only as the sighting, and he holds no hand."""
+    w, _out, _before = _fight(WOUNDED, WOUNDED, yielder=SUBJECT)
+    assert _own_wound_doer(w, ACTOR, ACTOR) == SUBJECT          # the actor half: red before the edit (`None`)
+    assert _own_wound_doer(w, SUBJECT, SUBJECT) == ACTOR        # the non-actor half: held
+    assert _hands(w) == {(ACTOR, ACTOR, SUBJECT)}, _hands(w)    # one hand, the actor's own: none minted on the non-actor

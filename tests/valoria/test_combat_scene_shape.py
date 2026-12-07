@@ -6,7 +6,7 @@ The module folds its own trace into a `SceneShape` (`modules/combat/fight.py::sc
 scene `fight_rounds`, `first_blood` (when a blow landed) and `lead_changes`. They ride `Event.observed` as `fell_to` does
 (B14.03: `rosters.yaml: observation_terms` is `epistemic.Seen`'s field list, not a roster of observation predicates).
 
-B14.16 adds gate 2 (`test_fell_to_hand_names_the_prevailing_party`) and the `fell_to_hand` half of gate 5: a felled ACTOR's
+B14.16 adds gate 2 (`test_a_felled_actor_names_the_party_left_standing`) and the `struck_by` half of gate 5: a felled ACTOR's
 `person.died` Event names the standing party, and `person_q.deed_doer` reads it before the `seen.who` pairing.
 """
 from __future__ import annotations
@@ -238,7 +238,7 @@ def test_played_and_automated_scenes_carry_equal_observations():
 
 
 def test_bystanders_hold_no_scene_shape_under_the_shipped_deposit_mode():
-    """GATE 5, `first_blood` here and `fell_to_hand` in `test_the_hand_rides_the_death_and_reaches_only_who_it_was_deposited_to`.
+    """GATE 5, `first_blood` here and `struck_by` in `test_the_hand_rides_the_death_and_reaches_only_who_it_was_deposited_to`.
     WHAT THE TREE DOES, asserted: WITNESS deposits an
     Event's `observed` under `observation_deposit_mode` (shipped `actor`: the act's actor alone), and it does not look at the
     admitting channel for a predicate that is not a `Seen` field; so under the shipped mode the one ledger that holds
@@ -284,7 +284,7 @@ def test_the_chronicle_line_of_a_fight_names_its_shape():
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# THE HAND (B14.16; `16_PESSIMIST_PC_C` 2, gates 2 and 5's `fell_to_hand` half)
+# THE HAND (B14.16; `16_PESSIMIST_PC_C` 2, gates 2 and 5's `struck_by` half)
 # ---------------------------------------------------------------------------------------------------------------------
 def _scenes_where_the_actor_falls(want, obs="total", limit=None):
     """`want` scenes (`_fought`, act ids `h0`, `h1`, ...) in which the ACTOR `p_low` is felled and the subject `p_mid` stands,
@@ -314,8 +314,9 @@ def _killers(w, victim="p_low"):
     return out
 
 
-def test_fell_to_hand_names_the_prevailing_party(monkeypatch):
-    """GATE 2 (the S7 probe restated, U3 §6.2): over 100 fights in which the ACTOR is felled, `deed_doer` on a bystander's
+def test_a_felled_actor_names_the_party_left_standing(monkeypatch):
+    """GATE 2 (the S7 probe restated, U3 §6.2), and B42.13's CONTROL: a felled actor's `person.died` reading is B14.16's, its value the party
+    left standing, though the hand now also rides a WOUNDED actor's `body.changed`. Over 100 fights in which the ACTOR is felled, `deed_doer` on a bystander's
     `person.died` claim returns the standing party, `p_mid`. Before the change it returns `None` (the `seen.who` pairing
     refuses a subject seen acting in the lap) or the dead man. The `seen.who` pairing stands for every other case: where the
     SUBJECT is felled, the bystander's pairing still names the actor. CONTROL (observes the failure it excludes): with
@@ -327,7 +328,7 @@ def test_fell_to_hand_names_the_prevailing_party(monkeypatch):
         assert killers, "no bystander held the death: the scene proves nothing"
         assert set(killers.values()) == {"p_mid"}, killers
         died = [e for e in fought if e.kind == "person.died"]
-        assert [(o.subject, o.value) for e in died for o in e.observed if o.predicate == "fell_to_hand"] == [("p_low", "p_mid")]
+        assert [(o.subject, o.value) for e in died for o in e.observed if o.predicate == person_q.HAND_PREDICATE] == [("p_low", "p_mid")]
         checked += 1
     assert checked >= 100, (checked, fought_n)
     # the pairing stands for every other case: the subject felled, the bystander still names the actor
@@ -335,7 +336,9 @@ def test_fell_to_hand_names_the_prevailing_party(monkeypatch):
     for i in range(100):   # was 60: a failed yield roll ends a lethal fight with both alive (B15.10), so fewer scenes fell the subject
         w, _d, _declared, fought, _out = _fought(f"h{i}", fan="total", witness=True, obs="total")
         if "p_mid" not in w.persons and "p_low" in w.persons:
-            assert not [o for e in fought for o in e.observed if o.predicate == "fell_to_hand"], i
+            # no hand on the felled SUBJECT or on any death (his killer is named by the pairing); the actor, if wounded, holds his own (B42.13)
+            assert not [o for e in fought for o in e.observed
+                        if o.predicate == person_q.HAND_PREDICATE and (o.subject != "p_low" or e.kind == "person.died")], i
             got = _killers(w, "p_mid")
             assert got and set(got.values()) == {"p_low"}, (i, got)
             others += 1
@@ -351,8 +354,8 @@ def test_fell_to_hand_names_the_prevailing_party(monkeypatch):
 
 
 def test_the_hand_rides_the_death_and_reaches_only_who_it_was_deposited_to():
-    """GATE 5, THE `fell_to_hand` HALF. WHAT THE TREE DOES, asserted, and what it cannot assert, stated.
-    (1) The Observation `(p_low, fell_to_hand, p_mid)` rides the felled actor's `person.died` Event once and no other Event of
+    """GATE 5, THE `struck_by` HALF. WHAT THE TREE DOES, asserted, and what it cannot assert, stated.
+    (1) The Observation `(p_low, struck_by, p_mid)` rides the felled actor's `person.died` Event once and no other Event of
     the scene (not `body.changed`, the standing party's). (2) Under the shipped `observation_deposit_mode` (`actor`) it is
     deposited to the act's actor alone, and a felled actor is no longer a person: NO ledger holds it, and a bystander's
     `deed_doer` names nobody -- the hand is on the log and in no ledger until a mode deposits to witnesses. (3) Under `total`
@@ -367,12 +370,12 @@ def test_the_hand_rides_the_death_and_reaches_only_who_it_was_deposited_to():
     shipped, fought_s = shipped_scenes[0]
     died = [e for e in fought_s if e.kind == "person.died"]
     assert len(died) == 1
-    assert [e.kind for e in fought_s if any(o.predicate == "fell_to_hand" for o in e.observed)] == ["person.died"]
-    assert [(o.subject, o.value) for o in died[0].observed if o.predicate == "fell_to_hand"] == [("p_low", "p_mid")]
-    assert not [c for p in shipped.persons.values() for c in p.ledger if c.predicate == "fell_to_hand"]
+    assert [e.kind for e in fought_s if any(o.predicate == person_q.HAND_PREDICATE for o in e.observed)] == ["person.died"]
+    assert [(o.subject, o.value) for o in died[0].observed if o.predicate == person_q.HAND_PREDICATE] == [("p_low", "p_mid")]
+    assert not [c for p in shipped.persons.values() for c in p.ledger if c.predicate == person_q.HAND_PREDICATE]
     assert set(_killers(shipped).values()) <= {None}, "a bystander named a hand under the shipped mode"
     total, _fought_t = _scenes_where_the_actor_falls(1)[0][0]
-    held = {p.id: [c for c in p.ledger if c.predicate == "fell_to_hand"] for p in total.persons.values()}
+    held = {p.id: [c for c in p.ledger if c.predicate == person_q.HAND_PREDICATE] for p in total.persons.values()}
     held = {pid: cs for pid, cs in held.items() if cs}
     assert set(held) - {"p_mid"}, "no bystander held the hand under `total`"
     for pid, cs in held.items():

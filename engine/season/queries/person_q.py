@@ -69,10 +69,12 @@ from .inputs import SIDE_SIGN, Item
 from ..state.ledgers import present_confidence
 from ..trace_log import TRACE
 
-# B14.16: THE OBSERVATION THAT NAMES THE HAND OF A FELLED ACTOR'S DEATH. `loop/effects_combat.py::hand_observed` puts
-# `(actor, "fell_to_hand", <standing party>)` on the actor's `person.died` Event; WITNESS deposits it as an ordinary claim,
-# and `deed_doer` reads it. The one spelling; the writer imports it from here.
-HAND_PREDICATE = "fell_to_hand"
+# B14.16, B42.13: THE OBSERVATION THAT NAMES THE HAND THAT STRUCK THE ACT'S ACTOR -- who struck him, the other party of a two-party fight.
+# `loop/effects_combat.py::hand_observed` puts `(actor, "struck_by", <the other party>)` on the actor's `person.died` Event (the
+# party left standing) or, where he is only wounded, on his `body.changed` Event (his opponent); WITNESS deposits it as an ordinary
+# claim, and `deed_doer` reads it for both kinds. Was `fell_to_hand` (B14.16, for a felled man alone); renamed where it widened,
+# since a wounded man did not fall to anyone (CLAUDE.md §4). The one spelling; the writer imports it from here.
+HAND_PREDICATE = "struck_by"
 
 
 # THE READERS' CONTROL for `scar_hold` and `scar_primary_mass`, read off the one owner (`DEFAULT_FIXTURES`), never a literal here. A reader that holds the
@@ -462,7 +464,7 @@ _KIND_STRATA = {k: frozenset(r.stratum for r in _verbs.VERB_TABLE.values() if k 
 def _seen_index(ledger) -> tuple:
     """A holder's own, untold claims, indexed four times: `(subject, when, lap) -> [seen]` and
     `(when, lap) -> {(who, stratum)}` -- who the holder saw acting, and at what, in each lap -- and
-    `(subject, when, lap) -> {value}` for a `fell_to_hand` claim (B14.16: who stood when `subject`, the actor, fell), and
+    `(subject, when, lap) -> {value}` for a `struck_by` claim (B14.16, B42.13: who struck `subject`, the actor, when he fell or was wounded), and
     `(who, when, lap) -> {(subject, stratum)}` -- what the holder saw each actor act on, the inverse of the first (B10.20: `deed_counterparty`);
     and a FIFTH, the TOLD sightings, `(subject, when, lap, chain) -> [seen]` (B11.22): the sighting a telling carried beside a deed, deposited with the
     deed's own `when`, `lap` and chain, so a told deed is paired with the sighting of its own telling and never with the holder's own."""
@@ -504,7 +506,7 @@ def deed_doer(c, seen: tuple):
     lap is judged a patient by nobody that lap.
     THE ACTOR WHO DIED ATTACKING (B14.16; was this note's LIMIT, stated): the sighting names him as `who` of his
     own death, so the pairing below names no killer. A `person.died` claim is therefore read FIRST against the
-    holder's own `fell_to_hand` claim on the same subject, `when` and `lap` (`HAND_PREDICATE`, deposited from the
+    holder's own `struck_by` claim on the same subject, `when` and `lap` (`HAND_PREDICATE`, deposited from the
     felled actor's death Event by `loop/effects_combat.py::hand_observed`), and that value is the answer; the
     pairing stands for every other case. CLOSED: for a holder who holds that claim, the standing party is named.
     NOT CLOSED: a holder who does not hold it -- WITNESS deposits an Event's `observed` under
@@ -512,6 +514,11 @@ def deed_doer(c, seen: tuple):
     no longer a person to receive it, so under the shipped mode no ledger holds it and the limit stands in
     every ledger; a fight with no standing party (both felled, a yield) carries none; a told copy has none.
     Two different names held for one death are ambiguous, so `None`.
+    THE ACTOR WHO WAS WOUNDED ATTACKING (B42.13): the same limit, the same read. A `body.changed` claim is read first against the
+    holder's own `struck_by` claim as a `person.died` claim is, and the value is the OPPONENT, the man who struck him; the wounded
+    actor holds it (his own Event's `observed` reaches him under the shipped mode), so for HIM the struck-and-struck guard no
+    longer silences his wound. NOT CLOSED: a wounded NON-actor's wound still reads by the pairing (no hand is minted on him: under
+    `actor` mode it would reach the actor's ledger, not his), guard included.
     A `seen` on the same subject, `when` and `lap` that names NO `who` (a
     channel that withheld the actor) makes the pairing ambiguous, so `None`: an unnamed hand may be
     the one that did it. Holder-side and World-free: `Seen` is read by its fields, never imported
@@ -522,7 +529,7 @@ def deed_doer(c, seen: tuple):
     strata = _KIND_STRATA[c.predicate]
     if c.chain:
         return _named_hand(told.get((c.subject, c.when, c.lap, c.chain), ()), c.subject, strata)
-    if c.predicate == PERSON_DIED and (c.subject, c.when, c.lap) in hand:
+    if c.predicate in (PERSON_DIED, BODY_KIND) and (c.subject, c.when, c.lap) in hand:
         named = hand[(c.subject, c.when, c.lap)]
         return next(iter(named)) if len(named) == 1 else None
     if any(who == c.subject and st in strata for who, st in acting.get((c.when, c.lap), ())):
@@ -548,7 +555,7 @@ def _named_hand(sightings, subject: str, strata: frozenset):
 def paired_sighting(c, seen: tuple):
     """THE `Seen` VALUE THAT NAMES THE DOER `deed_doer` GIVES THE DEED `c`, as the holder holds it, or `None` (B11.22): the sighting a teller passes on beside the
     deed -- the holder's own for an untold `c`, the one told on `c`'s own chain for a told one (so a hand survives a retelling). `None` where the deed names no
-    doer, or where the doer is named by a `fell_to_hand` claim, which is no sighting."""
+    doer, or where the doer is named by a `struck_by` claim, which is no sighting."""
     doer = deed_doer(c, seen)
     if doer is None:
         return None
