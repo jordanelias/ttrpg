@@ -46,7 +46,7 @@ GATE: Batch B16-pc-round @96f90bbc8
 GATE: Batch B17-mb-scale @8a1c6eab3
 GATE: Batch B18-pc-content @5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
 GATE: Batch B19a-mb-contact-instrument @28044a573
-GATE: Batch B19-mb-field-calibration
+GATE: Batch B19-mb-field-calibration @8c054ba796f9646c33a311f87b22db011cb63fc3
 GATE: Batch B20-mb-orders
 GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B21b-fa-war @fa040e476
