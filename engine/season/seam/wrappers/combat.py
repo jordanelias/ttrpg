@@ -637,6 +637,6 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
                 shape=dataclasses.asdict(got.shape),
                 # PC-06 M-1: THE SCENE'S OWN TRACE, AS THE MODULE ENTRY CAPTURED IT, returned for a grid display or
                 # B-3's per-event measure. Nothing here or downstream folds it into `World`: `contest()` hands this
-                # dict to `_fold` as `Resolution.result`, whose effects read `wound_state`, `surrender`, `beat` and `shape`
+                # dict to `_fold` as `Resolution.result`, whose effects read `wound_state`, `mortal`, `surrender`, `beat` and `shape`
                 # (`loop/effects_combat.py`); `trace` is read by none, so this key moves no hash by itself.
                 trace=list(got.trace))

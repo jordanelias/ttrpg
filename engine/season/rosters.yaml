@@ -3678,7 +3678,7 @@ rosters:
     note: >-
       THE GROUNDS A CAST ROW'S `relations:` ENTRY MAY NAME, read by `data/cast.py::relations_of`, which refuses any other. A ground is what another
       person is to the holder, and it is the predicate suffix of the `bond:<ground>` claim `boot/realm.py::seed_relations` deposits in the holder's
-      own ledger (`queries/person_q.py::BOND_STEM`); nothing reads a ground as a rule (kin is no eligibility). [ASSUMPTION: the six names and their
+      own ledger (`queries/person_q.py::BOND_STEM`); no ELIGIBILITY reads a ground (kin is none); `queries/person_q.py::_bond`'s kin arm reads `bond:kin` as a weight on a judge's grievance (B42.12, `kin_bond`, H-942, at control). [ASSUMPTION: the six names and their
       closed set -- basis: the design's six edge types; Jordan to correct.]
     values: [kin, oath, service, patronage, rivalry, feud]
 
