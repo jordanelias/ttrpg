@@ -24,6 +24,7 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX
+from ..data.rosters import UTTER_MOOD_BY_SOURCE, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, VIA, ScalarThreshold, binding_of, evaluate,
@@ -388,6 +389,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # `issue`'s `terms`, which nothing reads `said` off -- the row's note); `survey` and
         # `reconstruct` share the form unnamed and carry nothing (telling workplan, "From Batch 1").
         ledger_of = row.requires_typed.named_own_ledger_operands() if row.requires_typed else ()
+        utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
         said_of_entity: dict = {}           # entity -> `said_of` (this row's own-ledger read, per entity)
@@ -547,6 +549,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # have known. Only the named conjunct declines; `survey` and
                 # `reconstruct` carry no `said` and are untouched.
                 saids: tuple = (None,)
+                # v12 B25.06 (S2B §1): A ROW THAT MINTS WHAT IT SAYS (`data/rosters.py::mints_what_it_says`: it carries `said` and writes `Proposition.exists`, read off its
+                # columns) CARRIES THE MOOD HE SAYS IT IN, `_derive_operand`'s `mood` -- `rosters.yaml: utter_mood_by_source`'s for this question's source -- and a source
+                # with no row forms no Candidate (S2B: *a source with no row forms no `utter`*). Like `said` it is no `requires_operands` member: `binding_of` drops it.
+                mood = None
+                if utters:
+                    mood = _derive_operand(p, MOOD_OPERAND, q, subject, fx)
+                    if mood is None:
+                        continue
                 if ledger_of:
                     # `said` depends on the entity alone, never on the hearer, so a subject's
                     # telling is read once however many hearers it fans to.
@@ -584,6 +594,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = {**ops, "said": said}
                         if len(saids) > 1:       # a real choice: the rank is what the act's id and score read (`data/verbs.py::choice_values`)
                             cand_ops[SAID_RANK_KEY] = said_rank
+                    if mood is not None:         # B25.06: the mood rides beside what he says (the creed's own mood overrides it below)
+                        cand_ops = {**cand_ops, MOOD_OPERAND: mood}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto
@@ -1511,6 +1523,10 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     alternative, `min` over every kind's floors, is a number nobody chose."""
     if name == "actor":
         return p.id
+    # v12 B25.06 (S2B §1): THE MOOD AN UTTERANCE IS SPOKEN IN is `rosters.yaml: utter_mood_by_source`'s for the question's source (`claim_landed` HOLDS, `need` OUGHT),
+    # and `None` -- this person cannot supply it, so no Candidate forms -- for a source with no row. No branch on the verb: any row carrying a `mood` gets it.
+    if name == MOOD_OPERAND:
+        return UTTER_MOOD_BY_SOURCE.get(q.source)
     # A HELD RECORD ANSWERS FIRST (IN-10), for every name its kind maps, `subject` included.
     if held is not None:
         v = _content_answer(held, name)
@@ -1591,6 +1607,8 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
 
 
 _REFERENT_OPERANDS = ("subject", "to")
+#: v12 B25.06: the payload key an utterance's mood rides under (`loop/effects_information.py::_eff_utter` reads `payload["mood"]`); no `requires_operands` member.
+MOOD_OPERAND = "mood"
 
 
 def operands_for(p: Person, row: "VerbRow", q: "Question", subject,

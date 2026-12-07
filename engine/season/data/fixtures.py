@@ -1469,6 +1469,20 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the member from `rosters.yaml: obstacle_terms` and this field]
     # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.04 -- site: Fixtures establishment_step; S2B §4 gives the step per five sworn men and no value, so it is injected at the control 0]
     establishment_step=0.0,            # B25.04, control 0 (SHIPPED); B98 sets the value from {0.5, 1.0, 2.0}
+    # B25.06 (S2B §1, OBS §2 member 13, OBS §4 step 6+). HOW MUCH THE HEARERS WHO HOLD THE CONTRARY WEIGH AGAINST AN UTTERANCE BEING BELIEVED, in obstacle: the term
+    # `dissent` is `dissent_step x` one per hearer the speaker's own ledger places with him and holds as believing the contrary (`sigma.py::_dissenters_of`), read for
+    # an utterance. `0` is the CONTROL ("equal at control"): the term reads nothing and is not listed. SHIPS NONZERO (Jordan, 2026-12-07: "don't ship at 0 weighting
+    # for stuff"): the smallest of {0.25, 0.5, 1.0} at which S2B §1's draw line holds (believed strictly between 0 and 1, the four bands all dealt), read once on
+    # `build_realm` seeds 0-2, two seasons: every arm read 25/96 = 0.26 believed, and 0 of 96 utterance rolls read a dissenter, so the four arms hash alike there.
+    # [ASSUMPTION; content; Jordan to correct; revert: 0 is the control]
+    # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.06 -- site: Fixtures dissent_step; S2B §1 gives one step per dissenting hearer and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
+    dissent_step=0.25,                 # B25.06, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
+    # B25.06 (S2B §1: "fixture `utter_content: off` is the control: ignore both, today's behaviour"). WHETHER `_eff_utter` MINTS WHAT THE ACT SAYS: `on` takes the
+    # Proposition's subject, predicate and value from the act's `said` and its mood from the act's `mood`; `off` ignores both and mints the defaults it minted before
+    # (`OUGHT`, the act's subject, `''`, `None`). ⚠ THE ARM COVERS THE MINT ONLY: the row's draw and its typed cell are not behind it (a verb row is not a fixture).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
+    # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.06 -- site: Fixtures utter_content; S2B §1 names the fixture and its two arms, `on` shipped]
+    utter_content="on",                # B25.06, swept off (control) / on (SHIPPED)
     # `H-611` (B21.12; `14_VERBS_BINDING_C` commit C1, edit 1). THE LENGTH, IN SEASONS, OF THE TERM A PARTIAL `succeed`/`revoke` OPENS A HOLD FOR (the one
     # `provisional_term`; the BYZANTINE files cite it and ship no second value). Read at ONE place, `loop/effects_shared.py::_provisional_term`.
     # `2` SHIPS since B21.73 (BIND_C's flip; UNDECIDED u-1 reading (a)): a Partial `confer` or `succeed` opens its hold for two seasons, and MATTER
@@ -2091,7 +2105,11 @@ ROAD_HAZARD_OFF, ROAD_HAZARD_ON = ROAD_HAZARD_ARMS
 #: B12b.35: `hunger_loss`'s two arms, the control first (`per_cohort` is the body step times the units short, however heavy the cohort; `per_head` divides it by the eater's weight, `modules/settlements/subsist.py`).
 HUNGER_LOSS_ARMS = ("per_cohort", "per_head")
 HUNGER_LOSS_PER_COHORT, HUNGER_LOSS_PER_HEAD = HUNGER_LOSS_ARMS
-CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS}
+#: B25.06: `utter_content`'s two arms, the control first (`off` mints the defaults; `on` mints the act's `said` in its `mood`, `loop/effects_information.py::_eff_utter`).
+UTTER_CONTENT_ARMS = ("off", "on")
+UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
+CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS,
+               "utter_content": UTTER_CONTENT_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

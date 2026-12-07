@@ -38,7 +38,9 @@ from ..queries.world_q import (
      siege_pressed_by, slot_for, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
 )
-from ..state.carriers import Proposition, Record, Tenure, is_clock_stage
+from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage
+from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
+from .predicates import _req_utter                       # B25.06: B21.62's and B21b.13's clauses, now this effect's decline
 from ..state.carriers import DETERMINED_BY
 from ..state.gate import (
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
@@ -1465,8 +1467,24 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     B21b.13 (CR-91 (1)): A CLAIM TO A TERRITORY (`CLAIM_MOOD`) IS MINTED UNDER ITS OWN ID, `claim:<faction>:<rung>` (`world_q.claim_id` of its subject and value),
     whatever the act names, so one claimant faction has one claim to a rung and a second utterance of it is declined as any id already uttered is. Its ground is
-    `loop/predicates.py::_req_utter`'s, asked before this effect runs. [ASSUMPTION; medium; Jordan to correct; revert: drop the `CLAIM_MOOD` branch.]"""
+    `loop/predicates.py::_req_utter`'s, asked before this effect runs. [ASSUMPTION; medium; Jordan to correct; revert: drop the `CLAIM_MOOD` branch.]
+
+    v12 B25.06 (S2B §1) -- AN UTTERANCE SAYS WHAT HE HOLDS. Typed in: the act's `said` (`Said | None`: what the row's named `holds` conjunct copied out of his own
+    ledger at CHOOSE) and `mood` (`str | None`: `rosters.yaml: utter_mood_by_source`'s for the question's source). At `Fixtures utter_content: on` (shipped) the
+    Proposition's subject, predicate and value are the `said`'s and its mood the act's; a payload key the act states outright (`predicate`, `value`, `mood`: the
+    founder's creed, `FACTION_CREED`, or a hand-built act) wins over the `said`, and the old defaults (`OUGHT`, the act's subject, `''`, `None`) stand only for an act
+    with neither. At `off` (the control) both are ignored, today's behaviour. Every band mints (that he said it is not in doubt); whether the room believes it is the
+    draw's, and the told deposit is WITNESS's (`rosters.yaml: told_on_kinds`). Out: `Change` naming the Proposition. The mint is `_mint_utterance`, the one mint
+    `_eff_declare` shares. AND B21.62's AND B21b.13's CLAUSES ARE ASKED HERE (`loop/predicates.py::_req_utter`, no longer a registered predicate now the row is typed):
+    a refused WAR or CLAIM utterance is declined (`NO_CHANGE`, `utter.refused` on the `write` clause)."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    if not _req_utter(w, a).ok:
+        return NO_CHANGE                  # a malformed WAR or CLAIM utterance (B21.62, B21b.13): declined, nothing minted
+    on = w.fixtures.get("utter_content") == UTTER_CONTENT_ON
+    said = d.get("said") if on and isinstance(d.get("said"), Said) else None
+    # AT `off` A COMPUTED ACT (one carrying `said`) IS READ AS ONE CARRYING NEITHER: its table mood is dropped too, unless the act states its content outright
+    # (`predicate`: the creed), so the mint is the one it was before B25.06. An act with no `said` (hand-built) is read as it always was, at either arm.
+    mood = d.get("mood") if on or "said" not in d or "predicate" in d else None
     pid = (claim_id(d.get("subject"), d.get("value")) if d.get("mood") == CLAIM_MOOD
            else d.get("proposition") or f"prop:{a.id}")
     if pid in w.propositions:
@@ -1474,8 +1492,10 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     support = _held_cites(w, a.actor, d.get(CITES_KEY))
     if support is None:
         return NO_CHANGE                  # a cite he does not hold: refused whole, before any write
-    prop, held = _mint_utterance(w, a.actor, pid, d.get("mood") or "OUGHT", d.get("subject") or a.actor,
-                                 d.get("predicate") or "", d.get("value"), support)
+    prop, held = _mint_utterance(w, a.actor, pid, mood or "OUGHT",
+                                 d.get("subject") or (said.subject if said is not None else None) or a.actor,
+                                 d.get("predicate") or (said.predicate if said is not None else ""),
+                                 d.get("value") if "value" in d or said is None else said.value, support)
 
     def perform() -> None:
         w.propositions[pid] = prop

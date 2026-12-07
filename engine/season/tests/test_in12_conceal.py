@@ -204,12 +204,13 @@ def test_control_the_same_convening_without_a_cover_anchors_on_the_actor_and_nam
 
 def test_a_knot_partner_stops_witnessing_by_key_while_the_cover_is_live():
     w, d = _world(knot=True)
-    out = _resolve(w, d, Act(id="u0", actor=DUKE, verb="utter"))
+    from ._utter_helpers import utter_logged          # B25.06: `utter` is typed (`holds`) and drawn -- the act names its subject (the speaker, the effect's default), holds a claim on it, and folds at the undrawn band
+    out = utter_logged(w, d, Act(id="u0", actor=DUKE, verb="utter", payload={"subject": DUKE}))
     (e0,) = [e for e in out if e.kind == "proposition.uttered"]
     w.discard_caches()
     assert _ch_witness_key(w, e0, FAR), "control: the knot-partner witnesses by key with no cover"
     _conceal(w, d)
-    out = _resolve(w, d, Act(id="u1", actor=DUKE, verb="utter"))
+    out = utter_logged(w, d, Act(id="u1", actor=DUKE, verb="utter", payload={"subject": DUKE}))
     (e1,) = [e for e in out if e.kind == "proposition.uttered"]
     w.discard_caches()
     assert anchor_of(w, e1) == COVER

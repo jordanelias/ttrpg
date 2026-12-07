@@ -1555,6 +1555,50 @@ _refusing_poles()      # CR-21 (H-146): refuse a typo'd or malformed refusing po
 # (`from_descriptor: affiliation_roster`); its intensity bounds are the leaf's.
 AFFILIATIONS = roster("affiliations")
 QUESTION_SOURCES = roster("question_sources", ordered=True)
+
+
+def _load_utter_mood_by_source(raw) -> dict:
+    """v12 B25.06 (S2B §1): `rosters.yaml: utter_mood_by_source` -> `{question source: mood}`, frozen. Refused at load: a table that is no mapping, a key that is
+    no `question_sources` member, a mood that is no non-empty string. A source with no row is absent here, and `decision/options.py::_derive_operand` answers
+    `None` for it, so a row that mints what it says forms no Candidate on its questions (S2B: *a source with no row forms no `utter`*)."""
+    where = "rosters.yaml -- utter_mood_by_source"
+    law = "v12 B25.06 (S2B §1) -- the mood an utterance is spoken in is the table's for the question's source, keyed by the closed sources"
+    if not isinstance(raw, dict):
+        raise Unspecified(f"`utter_mood_by_source` is {raw!r}, no mapping of question source to mood", where,
+                          needs="`<question source>: <mood>`", law=law)
+    for source, mood in raw.items():
+        require_member(source, QUESTION_SOURCES, f"`utter_mood_by_source` keys {source!r}, which is no question source", where, law=law)
+        if not isinstance(mood, str) or not mood:
+            raise Unspecified(f"`utter_mood_by_source` gives {source!r} the mood {mood!r}, no non-empty string", where,
+                              needs="a mood name, as `HOLDS` or `OUGHT`", law=law)
+    return dict(raw)
+
+
+#: v12 B25.06: THE MOOD A PERSON SPEAKS IN, BY THE SOURCE OF THE QUESTION HE ANSWERS (`rosters.yaml: utter_mood_by_source`).
+UTTER_MOOD_BY_SOURCE = _load_utter_mood_by_source(roster_map("utter_mood_by_source", "values"))
+#: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
+#: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
+TOLD_ON_KINDS = roster("told_on_kinds")
+
+
+def check_told_on_kinds(kinds, event_kinds) -> frozenset:
+    """v12 B25.06 (S2B §1: *checked against `EVENT_KINDS` at load*): each member of `told_on_kinds` must be an Event kind, else the told deposit would key on a
+    kind no Event carries and pass nothing on, silently. Returns `kinds` frozen; refuses the first member that is no Event kind."""
+    for k in sorted(kinds):
+        require_member(k, event_kinds, f"`told_on_kinds` names {k!r}, which is no Event kind", "rosters.yaml -- told_on_kinds",
+                       law="v12 B25.06 (S2B §1) -- the told deposit fires on a rostered Event kind; a kind no Event carries deposits nothing")
+    return frozenset(kinds)
+
+
+def mints_what_it_says(row) -> bool:
+    """v12 B25.06 (S2B §1): DOES A VERB ROW MINT WHAT ITS ACT SAYS -- its typed cell carries `said` (a NAMED `own_ledger` conjunct, `TypedRequires.
+    named_own_ledger_operands`, what `decision/options.py::opening_set` copies the said claim off) AND it writes `Proposition.exists`. Read off the row's
+    columns, never its name (`utter`, today the one such row): such a row's Candidate carries the mood of `utter_mood_by_source` (`decision/options.py`),
+    and its roll is opposed by the room, not by the person it is about (`seam/wrappers/sigma.py::_opposite_of`)."""
+    req = getattr(row, "requires_typed", None)
+    return bool(req is not None and req.named_own_ledger_operands() and "Proposition.exists" in (row.writes or ()))
+
+
 #: IN-53 (H-207, DECISION 2026-10-13 D1): THE CLASSES A QUESTION MAY CARRY A REFERENT AS -- the
 #: closed set a `Question.classes` pair and a verb row's `referent_class:` column may name. A classed
 #: referent is a partition beside the plain `referents` (`rosters.yaml: referent_classes`' note).

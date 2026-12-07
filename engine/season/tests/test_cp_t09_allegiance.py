@@ -99,8 +99,10 @@ def test_a_stranger_favouring_varfell_forms_commit_and_joins():
     (cand,) = _commit_on_rival(w, pid)
     assert pid not in Q.members(w, RIVAL)
     # the filter is formation; admission is the fold's own answer (`admitted`, B21.63): Varfell's head utters one naming him and commits to it
-    assert _fold(w, d, Act(id="a_adm", actor=RIVAL_HEAD, verb="utter", payload={"mood": "OUGHT", "subject": pid, "predicate": "is admitted to", "value": RIVAL}),
-                 ) == ["proposition.uttered"]
+    from ._utter_helpers import utter                   # B25.06: `utter` is typed and drawn -- the held claim planted, folded at the undrawn band
+    out = utter(w, d, Act(id="a_adm", actor=RIVAL_HEAD, verb="utter", payload={"mood": "OUGHT", "subject": pid, "predicate": "is admitted to", "value": RIVAL}))
+    w.log.extend(out)
+    assert [e.kind for e in out] == ["proposition.uttered"]
     assert _fold(w, d, Act(id="a_adm_yes", actor=RIVAL_HEAD, verb="commit", payload={"subject": "prop:a_adm"})) == ["commitment.made"]
     assert Q.admission_stands(w, pid, RIVAL), "fixture"
     assert "commitment.made" in _fold(w, d, _act(w, pid, cand, "a_join"))

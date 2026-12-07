@@ -7,7 +7,7 @@ the act and fold it through the real driver.
 """
 from __future__ import annotations
 
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import VERB_TABLE, WRITE_CLAUSE
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
@@ -45,7 +45,8 @@ def _utter(w, aid: str, cites):
     payload = {"proposition": f"prop_{aid}", "mood": "HOLDS", "subject": VICTIM, "predicate": CELL, "value": SUSPECT}
     if cites is not None:
         payload["cites"] = cites
-    evs = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=aid, actor=UTTERER, verb="utter", payload=payload)])
+    evs = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=aid, actor=UTTERER, verb="utter", payload=payload)],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))     # B25.06: `utter` is drawn (`contests: "a standing"`), and a contest takes the caller's depth cap
     return [e.kind for e in evs if e.causes and e.causes[0] == aid]
 
 
@@ -69,7 +70,7 @@ def test_a_cite_the_utterer_does_not_hold_leaves_no_support():
     w = _world()
     for aid, cites in (("u_his_claim", ["c_mine", "c_his"]), ("u_his_record", ["r_his"]), ("u_nothing", ["c_nowhere"])):
         kinds = _utter(w, aid, cites)
-        assert all(k in kinds for k in VERB_TABLE["utter"].emits_on_refusal) and "proposition.uttered" not in kinds, (aid, kinds)     # B21.16: `utter` refuses with its own kind
+        assert all(k in kinds for k in VERB_TABLE["utter"].refusal_for(WRITE_CLAUSE)) and "proposition.uttered" not in kinds, (aid, kinds)     # B21.16: `utter` refuses with its own kind; B25.06: keyed, a cite he does not hold is the effect's decline (`write`)
         assert f"prop_{aid}" not in w.propositions, aid
         assert not [t for t in w.persons[UTTERER].tenures if t.object == f"prop_{aid}"], aid
     assert "proposition.uttered" in _utter(w, "u_control", ["c_mine"])

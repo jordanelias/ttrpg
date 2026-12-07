@@ -71,7 +71,8 @@ def _world():
 
 
 def _utter(w, d, key="cv_u"):
-    assert _kinds(_resolve(w, d, Act(id=key, actor=DUKE, verb="utter"))) == ["proposition.uttered"]
+    from ._utter_helpers import utter_logged          # B25.06: `utter` is typed (`holds`) and drawn -- the act names its subject (the speaker, the effect's default), holds a claim on it, and folds at the undrawn band
+    assert _kinds(utter_logged(w, d, Act(id=key, actor=DUKE, verb="utter", payload={"subject": DUKE}))) == ["proposition.uttered"]
     return f"prop:{key}"
 
 

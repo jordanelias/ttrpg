@@ -32,6 +32,7 @@ from engine.dice_engine.sigma_leverage import MU_PER_DIE, OB_MIN, band_odds, eve
 from engine.substrate import descriptors
 
 from ..data import verbs as V
+from ..data.rosters import mints_what_it_says
 from ..data.fixtures import DEFAULT_FIXTURES, DIFFICULTY_OB_CONTROL
 from ..data.rosters import obstacle_bound, roster
 from ..gaps import Unspecified
@@ -52,7 +53,7 @@ def _fold(terms):
 
 
 ROSTER = obstacle_bound("host")                  # B24p.05: the members the HOST reads (`bound: host`); the module-bound four are `proceeding.py`'s own
-CONDITIONAL = ("standard", "stakes", "rank_gap", "regard", "cross_chain", "faction_power", "rival_tie", "opinion_of_faction", "invitee_tie_to_target", "regard_of_target", "establishment")      # B25.04: `establishment`. B21b.18: `invitee_tie_to_target`, `regard_of_target`. B05.21 (B21.09: `rank_gap`; B21.61: `cross_chain`; B21.69: `faction_power`; B21b.16: `rival_tie`, `opinion_of_faction`): members listed in an act's terms only where they weigh (the rest of the roster stands at 0.0)
+CONDITIONAL = ("standard", "stakes", "rank_gap", "regard", "cross_chain", "faction_power", "rival_tie", "opinion_of_faction", "invitee_tie_to_target", "regard_of_target", "establishment", "dissent")      # B25.06: `dissent`. B25.04: `establishment`. B21b.18: `invitee_tie_to_target`, `regard_of_target`. B05.21 (B21.09: `rank_gap`; B21.61: `cross_chain`; B21.69: `faction_power`; B21b.16: `rival_tie`, `opinion_of_faction`): members listed in an act's terms only where they weigh (the rest of the roster stands at 0.0)
 STANDING = tuple(n for n in ROSTER if n not in CONDITIONAL)
 LANE_A_STEPS = ("forgery",)                        # outside the roster (U-6); lane A's `room` step left it at B05.17 (the hostile half is the `reception` member, the rest leverage)
 BOUNDS = ("ceiling", "floor")
@@ -62,7 +63,8 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "issue",                                                                                                                # B21.56
           "retain",                                                                                                               # B21b.16
           "conspire",                                                                                                             # B21b.18
-          "oblige")                                                                                                               # B25.04
+          "oblige",                                                                                                               # B25.04
+          "utter")                                                                                                                # B25.06: drawn (`contests: "a standing"`)
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
@@ -262,6 +264,9 @@ def test_step_1a_composes_todays_obstacle_at_control():
         other.attributes = {row.opposed_attribute: 5} if row.opposed_attribute else {}
         inp = sigma.contest_input(w, ["p_low"], verb=verb, subject="p_other")
         ob, terms = _module().obstacle(inp)
+        if mints_what_it_says(row):                                              # B25.06: an utterance is opposed by the room, never the man it is about -- the stand-in exactly
+            assert inp.opposition is None and ob == level + 1.0 and dict(terms)["opposition"] == 1.0, (verb, inp.opposition, terms)
+            continue
         held = 5 if row.opposed_attribute else 0
         assert inp.opposition == held + default, (verb, inp.opposition)
         assert dict(terms)["opposition"] == 0.5 * (held + default), (verb, terms)

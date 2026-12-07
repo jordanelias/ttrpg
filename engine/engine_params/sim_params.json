@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 567,
-    "uncited": 442,
+    "total": 569,
+    "uncited": 444,
     "of_which_assumption_grade": 7
   },
-  "count": 567,
+  "count": 569,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 49,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 279,
+    "engine.season.settings": 281,
     "engine.season.realm": 10
   },
   "params": [
@@ -54885,6 +54885,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "B25.04, control 0 (SHIPPED); B98 sets the value from {0.5, 1.0, 2.0}",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dissent_step",
+      "name": "dissent_step",
+      "value": 0.25,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.06, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.utter_content",
+      "name": "utter_content",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.06, swept off (control) / on (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },

@@ -26,8 +26,10 @@ from ..data.rosters import (
     PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
+from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
+from ..data.verbs import EVENT_KINDS
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -58,6 +60,10 @@ from ..seam.wrappers.sigma import bench_reading
 
 # B11.66: THE KIND OF EVENT WHOSE HEARER'S DEPOSIT IS THE TOLD CHANNEL'S, `claim.held` of what was said -- not a deed SEEN, so no notice draw reaches it (the source's "a telling ... is unchanged").
 TELLING_KIND = "news.told"
+# v12 B25.06 (S2B §1; W3-4a, R4 §1.6): AND THE KINDS OF `rosters.yaml: told_on_kinds` (`proposition.believed`): an Event of one passes on the `said` its act carries, as a
+# telling's does, so the trigger keys on the roster and never on the verb. Each member is refused at import unless it is an Event kind (S2B: *checked against `EVENT_KINDS`
+# at load*); the kinds are derived in `data/verbs.py`, which imports `data/rosters.py`, so the check is called here, where both are bound.
+TOLD_KINDS = frozenset({TELLING_KIND}) | check_told_on_kinds(TOLD_ON_KINDS, EVENT_KINDS)
 # B11.66: the bands the notice draw's reading of one pair acts on, as labels of the one ladder, and the term a Partial withholds (`HAND_TERM`, defined below beside the found deposit).
 NOTICE_FAILURE, NOTICE_PARTIAL, NOTICE_OVERWHELMING = (DEGREE_LABEL[d] for d in (Degree.FAILURE, Degree.PARTIAL, Degree.OVERWHELMING))
 
@@ -141,7 +147,8 @@ def _told_items(w, e: Event, act, conf) -> tuple:
     (nothing was said), and an Event a later effect of the act emits (a conviction moved, a scar) is no telling and would deposit the same copy a second time.
     ⚠ Shape: `payload` is not always a dict (`_told_content`), and a `cites` that is not a tuple or list of ids is read as none."""
     items = []
-    said = _told_content(act) if e.kind == TELLING_KIND else None
+    # B25.06: `TELLING_KIND` or a `told_on_kinds` member (`TOLD_KINDS`) -- B24.24's "`said` or `cites`" arm keys the `said` on the Event's kind, and the roster arm is beside it.
+    said = _told_content(act) if e.kind in TOLD_KINDS else None
     if said is not None:
         items.append(said)
     pay = getattr(act, "payload", None)
@@ -618,7 +625,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
-            band = None if e.kind == TELLING_KIND else notice(w, pid, e, ch, notice_trail)
+            band = None if e.kind in TOLD_KINDS else notice(w, pid, e, ch, notice_trail)     # B25.06: a believed word is a telling, no deed SEEN
             if band is not None:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:

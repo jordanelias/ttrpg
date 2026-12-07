@@ -613,6 +613,31 @@ rosters:
       is still the last tiebreak.
     values: [claim_landed, need]
 
+  utter_mood_by_source:
+    source: "v12 B25.06 (`14_VERBS_SOCIAL2_B_a_word_with_content.md` §1): *a new closed table `utter_mood_by_source` (keys: `question_sources` members, validated at load): `claim_landed: HOLDS`, `need: OUGHT`. A source with no row forms no `utter`.*"
+    note: >-
+      THE MOOD A PERSON SPEAKS IN, BY WHAT RAISED THE QUESTION HE ANSWERS: a claim landing in his ledger is a thing he holds to be so (`HOLDS`); a need is a
+      thing he holds ought to be (`OUGHT`, the mood every computed utterance carried before B25.06). Read by `decision/options.py::_derive_operand` (operand
+      `mood`, the question's `source`) for a row that mints what it says (`data/rosters.py::mints_what_it_says`: it carries `said` and writes
+      `Proposition.exists`), never by a verb name; a source with no row here forms no such Candidate. Each key is refused at load unless it is a
+      `question_sources` member, and each value unless it is a non-empty string (`data/rosters.py::UTTER_MOOD_BY_SOURCE`). The founder's creed utterance
+      keeps the creed's own mood (`factions.creed`), which its Candidate carries explicitly. [ASSUMPTION; medium; Jordan to correct; revert: delete this table,
+      and every computed utterance is `OUGHT` again.]
+    values:
+      claim_landed: HOLDS
+      need:         OUGHT
+
+  told_on_kinds:
+    source: "v12 B25.06 (`14_VERBS_SOCIAL2_B_a_word_with_content.md` §1; W3-4a, R4 §1.6): *the told deposit fires for an Event whose kinds include a member of a new closed roster `rosters.yaml: told_on_kinds` (`values: [proposition.believed]`, checked against `EVENT_KINDS` at load)*"
+    note: >-
+      THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY ON THOSE PRESENT (the told channel, the utterer on its chain), beside the telling's
+      own `news.told` (`loop/witness.py::TELLING_KIND`, unchanged). An utterance the room BELIEVES (`proposition.believed`, Overwhelming and Success) passes on
+      its `said`; one it does not (Partial, Failure) lands only as the ordinary deposit of `proposition.uttered` about the speaker. The trigger keys on this
+      roster, never on the verb (a verb literal in a WITNESS body is `04` PART D 27's defect). Each member is refused at import unless it is an Event kind
+      (`data/rosters.py::check_told_on_kinds`, called by `loop/witness.py` with `data/verbs.py::EVENT_KINDS`). [ASSUMPTION; medium; Jordan to correct; revert:
+      `values: []`, and an utterance passes its `said` on to nobody.]
+    values: [proposition.believed]
+
   referent_classes:
     source: "v9 IN-53 (H-207 'VACANCY AS NEED', DECISION 2026-10-13 D1)"
     open: false
@@ -1608,7 +1633,7 @@ rosters:
     keys: [verb_table]
     values:
       create_record:    {why: "a person writes his own record; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      utter:            {why: "a word said aloud is recorded; its hearers' uptake is their own act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
+      # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       commit:           {why: "`brute: own` -- the row's `brute_note:` says what authorises the write"}
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -1948,6 +1973,10 @@ rosters:
       `establishment` -- how many men already stand sworn to the seat a joiner offers himself to (OBS §2 member 26; B25.04, S2B §4; the name is the source's): `establishment_step x` one
       per five men sworn (`world_q.establishment_of`, `sigma.py::_establishment_term`), read for an act whose subject is a seat; not listed at `establishment_step` 0
       (the control: "equal at control") or under five sworn men.
+      `dissent` -- the hearers present whom the speaker's own ledger holds as believing the contrary of what he says (OBS §2 member 13; B25.06, S2B §1; the name is
+      the source's): `dissent_step x` one per such hearer (`sigma.py::_dissenters_of`, the speaker's own-ledger read, F8: a person his ledger places with him who told him
+      another value of a cell he holds), read for an utterance (a row that mints what it says); not listed at `dissent_step` 0 (the control: "equal at control") or
+      where no hearer dissents.
       B24p.05: EVERY MEMBER IS BOUND (`bound:` below) to ONE reader, never both and never neither. `host` -- read by its function in
       `sigma.OBSTACLE_TERMS` (the eight above). `module` -- the proceeding's own, supplied by `modules/social_contest/proceeding.py` (its
       `TERMS`, B24p.07) as a raw operand and a step on the record the one composer (`roll.py::obstacle`) reads, so there is no second
@@ -1964,7 +1993,7 @@ rosters:
       its `answers` name), listed only where it weighs. One reader: the proceeding's `TERMS`; the single-roll host never composes it, the answering `speak` being an
       act that proceeds.
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, establishment, weary, standing, press, gravity, answer, first_heard]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, establishment, dissent, weary, standing, press, gravity, answer, first_heard]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -1984,6 +2013,7 @@ rosters:
       invitee_tie_to_target: host
       regard_of_target: host
       establishment: host
+      dissent: host
       weary: module
       standing: module
       press: module

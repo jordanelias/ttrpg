@@ -52,15 +52,15 @@ from ..boot.chooser import chooser
 from ..boot.realm import build_realm, place_person
 from ..data import files
 from ..data.matrix import Step, WriteClass, matrix_row
-from ..data.rosters import FACTION_BY_PROP, RESTRAINT_KINDS, SUCCESSIONS, load_yaml, remit_or_default
+from ..data.rosters import FACTION_BY_PROP, RESTRAINT_KINDS, SUCCESSIONS, UTTER_MOOD_BY_SOURCE, load_yaml, remit_or_default
 from ..data.verbs import REFUSAL_KINDS, VERB_TABLE
 from ..decision.sheet import development_space
 from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import faction_q, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, addressed_to
+from ..queries.person_q import COMPLIANCE_WITHHELD, addressed_to, said_of
 from ..state.attribution import causing_act
-from ..state.carriers import Act, Office, Person, Proposition, Rung, Site, Tenure, generated_attributes, is_clock_stage
+from ..state.carriers import Act, Claim, Office, Person, Proposition, Rung, Site, Tenure, generated_attributes, is_clock_stage
 from ..state.containment import parent_of
 from ..state.gate import TENURE_CLOSED
 from ..state.ids import H, draw_factory
@@ -398,8 +398,16 @@ def _opening(w: World, name: str, player: str) -> Iterator[Act]:
     elif name in ("order", "recall"):
         sov = _sovereign(w, seat)
         sovereign = _holder_of(w, sov.id)
-        # a writ's terms are something its issuer holds a claim on: he utters one first, as the engine's own acts do
-        yield Act(id="scn:order:terms", actor=sovereign, verb="utter")
+        # a writ's terms are something its issuer holds a claim on: he utters one first, as the engine's own acts do. B25.06 (S2B §1): `utter` is typed (`holds`:
+        # the speaker holds a claim on what he speaks of) and says what he holds, so the act names its subject (himself, the effect's old default) and carries the
+        # `said` his own ledger gives (`person_q.said_of`, as `opening_set` copies it); where he holds no claim on himself one is planted (a firsthand
+        # `exists:Person`, the existence read of a person). It is drawn, and every band mints (D-08: a drawn band is the opening, never a refusal).
+        sp = w.persons[sovereign]
+        said = said_of(sp.ledger, sovereign, w.fixtures, sp, tick=w.tick)
+        if said is None:
+            sp.ledger.append(Claim("scn:order:held", sovereign, sovereign, "exists:Person", True, w.tick, "firsthand", 100, "own"))
+            said = said_of(sp.ledger, sovereign, w.fixtures, sp, tick=w.tick)
+        yield Act(id="scn:order:terms", actor=sovereign, verb="utter", payload={"subject": sovereign, "said": said, "mood": UTTER_MOOD_BY_SOURCE["claim_landed"]})
         yield Act(id="scn:order:writ", actor=sovereign, verb="issue", via=sov.id,
                   payload={"subject": "prop:scn:order:terms", "to": player})
     elif name == SUCCESSION_SITUATION:

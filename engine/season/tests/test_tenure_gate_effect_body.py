@@ -28,12 +28,11 @@ from engine.season.loop.driver import mint_token
 from engine.season.state.carriers import Act, Tenure
 from engine.season.state.gate import Change, Subject
 
-from .test_g4_no_op_receipt import _driver, _plant
+from .test_g4_no_op_receipt import _driver, _fold_host, _plant
 
 
 def _run(w, aid):
-    return _driver(w).resolve(mint_token(w, WriteClass.ACTS),
-                              [Act(id=aid, actor="p_low", verb="utter")])
+    return _fold_host(w, aid)       # B25.06: the typed, drawn host folded at a planted Partial (`test_g4_no_op_receipt._fold_host`)
 
 
 def _grain(w):

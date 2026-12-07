@@ -74,7 +74,10 @@ def test_an_utter_of_mood_war_plus_a_commit_is_no_war():
     w = build_realm(0)
     d = SeasonDriver(w)
     pid = _declarer(w)
-    kinds = [e.kind for e in _fold(w, d, Act("a_utt", pid, "utter", payload={"mood": "WAR", "subject": OWN, "value": TARGET}))]
+    from ._utter_helpers import utter                   # B25.06: `utter` is typed and drawn -- the held claim planted, folded at the undrawn band
+    out = utter(w, d, Act("a_utt", pid, "utter", payload={"mood": "WAR", "subject": OWN, "value": TARGET}))
+    w.log.extend(out)
+    kinds = [e.kind for e in out]
     assert kinds == ["proposition.uttered"], kinds
     kinds = [e.kind for e in _fold(w, d, Act("a_utt_commit", pid, "commit", payload={"subject": "prop:a_utt"}))]
     assert kinds == ["commitment.made"], kinds

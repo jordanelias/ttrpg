@@ -757,7 +757,9 @@ def _req_dispatch(w: "World", a: "Act") -> bool:
     return True
 
 
-@requires_predicate("utter", clauses=("subject", "same_party", "parties", "declarer", "seat", "claimant", "rung", "ground"))
+# B25.06 (S2B §1): `_req_utter` IS NO LONGER A REGISTERED PREDICATE. `utter`'s row is typed (`own_ledger` of `subject`, named `holds`), and a row with a typed cell
+# has no predicate (`test_season_shape.py::test_wa_one_owner_...`, §8), so `loop/effects_information.py::_eff_utter` asks it before it mints and declines a refused
+# act (`NO_CHANGE`: `utter.refused` on the `write` clause, after the draw). Its clauses and what each asks are unchanged (the docstring is as B21 wrote it).
 def _req_utter(w: "World", a: "Act") -> Answer:
     """B21.62 (`16_PESSIMIST_FA_B` edit 4, G4, A-20): A WAR HAS TWO PARTIES AND A DECLARER WHO CAN WAGE IT. Every other mood is admitted
     as it was (`utter` admits a Proposition's creation and nothing else, §14); only a `WAR` utterance is asked, and only of its payload and

@@ -110,11 +110,12 @@ def test_self_conferral_across_chains_refused():
 
 
 HAFENMARK, VARFELL = "fac_hafenmark", "fac_varfell"
+from ._utter_helpers import utter as _held_utter       # B25.06: a hand-built `utter` holds a claim on its subject and folds at a planted band
 
 
 def _utter_war(w, d, actor, subject, value, aid):
     act = Act(id=aid, actor=actor, verb="utter", payload={"mood": "WAR", "subject": subject, "value": value})
-    return [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))]
+    return [e.kind for e in _held_utter(w, d, act)]       # B25.06: `utter` is typed and drawn -- the held claim planted, folded at the undrawn band
 
 
 def _wars(w):
@@ -159,7 +160,7 @@ def test_war_utterance_without_a_waging_seat_is_not_a_declaration():
         assert _utter_war(w, d, who, HAFENMARK, VARFELL, f"elig_war_{who}") == ["utter.refused"], who
     assert not _wars(w), "a refused utterance minted a WAR Proposition"
     ordinary = Act(id="elig_ordinary", actor=stranger, verb="utter", payload={"mood": "OUGHT", "subject": HAFENMARK, "value": VARFELL})
-    assert [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [ordinary])] == ["proposition.uttered"], "another mood was refused"
+    assert [e.kind for e in _held_utter(w, d, ordinary)] == ["proposition.uttered"], "another mood was refused"
     assert _utter_war(w, d, duchess, HAFENMARK, VARFELL, "elig_war_duchess") == ["proposition.uttered"], "the control: the Duchess's war"
     assert len(_wars(w)) == 1 and _wars(w)[0].subject == HAFENMARK
 
@@ -174,7 +175,7 @@ def _do(w, d, actor, verb, payload, aid):
 
 def _admission(w, d, who, joiner, tag):
     """`who` utters an `OUGHT` naming `joiner` and the Restoration Movement, then commits to it -- the admission, as a member makes it."""
-    said = _do(w, d, who, "utter", {"mood": "OUGHT", "subject": joiner, "value": RESTORATION}, f"elig_{tag}")
+    said = [e.kind for e in _held_utter(w, d, Act(id=f"elig_{tag}", actor=who, verb="utter", payload={"mood": "OUGHT", "subject": joiner, "value": RESTORATION}))]   # B25.06
     return said + _do(w, d, who, "commit", {"subject": f"prop:elig_{tag}"}, f"elig_{tag}_c")
 
 

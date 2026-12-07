@@ -218,3 +218,115 @@ def test_an_unanswered_petition_reads_as_ignored():
             assert ignored == [], "a petition the reeve answered reads as ignored"
         else:
             assert [(c.subject, c.value) for c in ignored] == [(S.REEVE, True)], ignored
+
+
+# v12 B25.06 (S2B §1): `utter` SAYS WHAT HE HOLDS, AND WHETHER HE IS BELIEVED IS DRAWN. Hand-built: `probes.tiny_world`, where the copyist (`p_low`) holds one claim
+# on the seam (`SAID`) and the clerk (`p_mid`) stands with him at the hearth; the copyist's `utter` is formed by the real chooser on a question of each source and
+# folded through the real fold and WITNESS. The realm readings of the gate's lines (seeds 0-2, two seasons) are commit-body readings, never assertions here.
+
+SPEAKER, HEARER, TOPIC = "p_low", "p_mid", "site_seam"
+SAID = ("condition", 12)                  # the one cell the copyist holds of the seam
+
+
+def _speaker_world():
+    from engine.season.harness import probes as P
+    from engine.season.state.carriers import Claim
+    w = P.tiny_world()
+    w.persons[SPEAKER].ledger.append(Claim("c_seam", SPEAKER, TOPIC, SAID[0], SAID[1], 0, "seen", 80, "own"))
+    return w, SeasonDriver(w)
+
+
+def _utters(w, source="claim_landed"):
+    from engine.season.state.carriers import Question
+    p = w.persons[SPEAKER]
+    q = Question(f"q:{source}:seam", source, (TOPIC,), "c_seam")
+    return [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "utter"]
+
+
+def _act(w, act_id="u_seam", source="claim_landed"):
+    from engine.season.decision.choose import _payload_of
+    (c,) = _utters(w, source)
+    return Act(act_id, SPEAKER, "utter", payload=_payload_of(c))
+
+
+def _fold_at(w, d, a, degree):
+    """`a` folded at a PLANTED band through the real fold, then WITNESS over its Events (the driver's `act_of` filled as `resolve` fills it)."""
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), a, Resolution(degree, {}))
+    d.act_of.update({e.id: a for e in out})
+    w.log.extend(out)
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return [e.kind for e in out]
+
+
+def _told(w, pid=HEARER):
+    return [(c.predicate, c.value, c.chain) for c in w.persons[pid].ledger if c.subject == TOPIC and c.chain]
+
+
+def test_utter_carries_what_he_holds():
+    """Gate §1 on a hand-built world: the `utter` the chooser forms carries the claim he holds (`said`) and the mood of the question's source (`claim_landed` HOLDS,
+    `need` OUGHT), and the fold mints a Proposition whose subject, predicate and value are that claim's, in that mood. Control: at `utter_content: off` the same act
+    mints the old empty word (`OUGHT`, predicate `''`, value `None`)."""
+    from engine.season.data.fixtures import UTTER_CONTENT_OFF
+    for source, mood in (("claim_landed", "HOLDS"), ("need", "OUGHT")):
+        w, d = _speaker_world()
+        a = _act(w, source=source)
+        assert (tuple(a.payload["said"][:3]), a.payload["mood"]) == ((TOPIC, *SAID), mood), a.payload
+        _fold_at(w, d, a, "Partial")
+        prop = w.propositions[f"prop:{a.id}"]
+        assert (prop.mood, prop.subject, prop.predicate, prop.value) == (mood, TOPIC, *SAID), prop
+        assert any((c.subject, c.predicate, c.value) == (prop.subject, prop.predicate, prop.value) for c in w.persons[SPEAKER].ledger), "minted a cell he did not hold"
+    w, d = _speaker_world()
+    w.fixtures = w.fixtures.sweep("utter_content", UTTER_CONTENT_OFF)
+    a = _act(w)
+    _fold_at(w, d, a, "Partial")
+    prop = w.propositions[f"prop:{a.id}"]
+    assert (prop.mood, prop.subject, prop.predicate, prop.value) == ("OUGHT", TOPIC, "", None), prop
+
+
+def test_belief_is_drawn():
+    """Gate §1, the draw: across act ids drawn on the real roll the room believes some utterances and not others (a fraction strictly between 0 and 1); planted, a
+    Success emits `proposition.believed` and the clerk standing by holds the told copy with the copyist on its chain, while a Partial and a Failure each mint the
+    Proposition and deposit no told copy (only the ordinary `proposition.uttered`)."""
+    from engine.season.harness.scenarios import step
+    believed = drawn = 0
+    for i in range(40):
+        w, d = _speaker_world()
+        kinds = [e.kind for e in step(w, d, _act(w, act_id=f"u_draw{i}"))]
+        assert "proposition.uttered" in kinds, kinds
+        drawn += 1
+        believed += "proposition.believed" in kinds
+    assert drawn == 40 and 0 < believed < drawn, (believed, drawn)
+    w, d = _speaker_world()
+    assert _fold_at(w, d, _act(w), "Success") == ["proposition.uttered", "proposition.believed"]
+    assert _told(w) == [(*SAID, (SPEAKER,))], _told(w)
+    for degree in ("Partial", "Failure"):
+        w, d = _speaker_world()
+        a = _act(w)
+        assert _fold_at(w, d, a, degree) == ["proposition.uttered"], degree
+        assert f"prop:{a.id}" in w.propositions, f"a {degree} minted no Proposition"
+        assert _told(w) == [], f"a {degree} deposited the told copy"
+
+
+def test_an_evicted_said_refuses_utterance_empty():
+    """The falsifier §1: an act whose `said` claim was evicted between formation and fold refuses `utterance.empty` and never mints the cell. Control: the same act with
+    the claim still held mints it."""
+    w, d = _speaker_world()
+    assert _fold_at(w, d, _act(w), "Success")[0] == "proposition.uttered", "control failed -- the held word was not uttered"
+    w, d = _speaker_world()
+    a = _act(w)
+    w.persons[SPEAKER].ledger[:] = [c for c in w.persons[SPEAKER].ledger if c.subject != TOPIC]
+    assert _fold_at(w, d, a, "Success") == ["utterance.empty"]
+    assert f"prop:{a.id}" not in w.propositions, "an evicted said minted the cell"
+
+
+def test_a_source_with_no_mood_row_forms_no_utter(monkeypatch):
+    """S2B §1: *a source with no row forms no `utter`*. With `utter_mood_by_source`'s `claim_landed` row taken out, the copyist forms no `utter` on a claim question and
+    still forms one on a `need` question. Control: with the row, he forms one on each."""
+    from engine.season.decision import options
+    w, _d = _speaker_world()
+    assert _utters(w, "claim_landed") and _utters(w, "need"), "control failed -- the copyist forms no utterance"
+    monkeypatch.setattr(options, "UTTER_MOOD_BY_SOURCE", {k: v for k, v in options.UTTER_MOOD_BY_SOURCE.items() if k != "claim_landed"})
+    assert _utters(w, "claim_landed") == [], "a source with no mood row formed an utterance"
+    assert _utters(w, "need"), "the `need` row stopped forming"

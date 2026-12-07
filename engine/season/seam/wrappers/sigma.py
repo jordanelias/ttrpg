@@ -82,6 +82,8 @@ from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridge
 from ...data.rosters import FAULT_LEVELS, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
+from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
+from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
@@ -651,7 +653,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     actor = w.persons[claimants[0]]
     rows = _social_rows()
     roles = {r.role for r in rows}
-    opposite = _opposite_of(w, claimants[0], subject)                           # B25.04: an act on a SEAT is opposed by the holder the actor's ledger names, else by the stand-in
+    opposite = _opposite_of(w, claimants[0], subject, verb)                     # B25.04: an act on a SEAT is opposed by the holder the actor's ledger names, else by the stand-in; B25.06: an utterance by the room
     opposition = None
     if "opposes" in roles and subject != claimants[0]:
         opposition = _opposing(w, opposite, verb)
@@ -668,6 +670,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
     counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
                   establishment=_sworn_men_of(w, subject),                      # the men already sworn to the seat the act names as its subject (B25.04, member 26)
+                  dissent=_dissenters_of(w, claimants[0], subject, verb),       # the hearers his own ledger holds as believing the contrary (B25.06, member 13)
                   cross_chain=int(across_chains(w, via, seat)),                 # the named seat is of another chain than the exercised one (B21.61)
                   faction_power=_faction_power_of(w, via, subject) if seat is not None else 0)     # the holder's faction against the host's, where the act names a seat (B21.69)
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
@@ -1127,11 +1130,44 @@ def _establishment_term(fx: Any, facts: dict) -> dict:
     return _weighing("establishment", float((facts.get("establishment") or 0) // ESTABLISHMENT_PER), fx.get("establishment_step"))
 
 
-def _opposite_of(w: Any, actor: str, subject: Optional[str]) -> Optional[str]:
+def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str) -> int:
+    """HOW MANY HEARERS PRESENT THE SPEAKER'S OWN LEDGER HOLDS AS BELIEVING THE CONTRARY (B25.06, OBS §2 member 13, S2B §1; F8: his own ledger, nobody else's). For a row
+    that mints what it says (`mints_what_it_says`) and a subject: each person `h` his ledger places with him (`person_q.telling_hearers`, the one reader of whom a speaker
+    speaks before; `known` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
+    the same cell contradicts (same subject and predicate, another value). His ledger alone says what `h` believes, and what he says is his own reading of that cell, so
+    a hearer on record for another value is one who holds the contrary. `0` for any other row, no subject, or a speaker no person.
+    [ASSUMPTION; medium; Jordan to correct -- basis: S2B names "hearers present whom the speaker's own ledger holds as believing the contrary" and no reading of
+    "believing"; a told copy is the one record in his ledger of what another holds. revert: `0`.]"""
+    row = VERB_TABLE.get(verb)
+    p = w.persons.get(actor)
+    if row is None or p is None or subject is None or not mints_what_it_says(row):
+        return 0
+    about = [c for c in p.ledger if c.subject == subject]
+    if not about:
+        return 0
+    present = set(telling_hearers(p.ledger, actor, w.fixtures)) - {actor}
+    return len({c.teller for c in about if c.teller in present
+                and any(o.predicate == c.predicate and o.value != c.value and o.teller != c.teller for o in about)})
+
+
+def _dissent_term(fx: Any, facts: dict) -> dict:
+    """`dissent`: the hearers present whom the speaker's own ledger holds as believing the contrary weigh against his being believed (OBS §2 member 13; B25.06, S2B §1):
+    `dissent_step x` one per such hearer (`facts["dissent"]`, `_dissenters_of`; 0 where the record's builder read none). Not listed at `dissent_step` 0 (the control:
+    "equal at control", OBS §4 step 6+) or where no hearer dissents."""
+    return _weighing("dissent", float(facts.get("dissent") or 0), fx.get("dissent_step"))
+
+
+def _opposite_of(w: Any, actor: str, subject: Optional[str], verb: str = "") -> Optional[str]:
     """WHO STANDS OPPOSITE AN ACT ON A SEAT (B25.04, S2B §4: "the seat's live holder as opponent where the joiner's ledger names one, else the composer's stand-in"). Where the
     roll's subject is a SEAT (an act of `a standing` on an Office: `oblige`'s joiner offers himself to it), the opponent is the live holder of it that the actor's OWN LEDGER names
     (`person_q.holders_named`, the one reader of who holds a seat as a person believes it; the first, newest, who is a person and still holds it), else the subject stays the seat, which
-    is no person and so brings the composer's stand-in (`opposed_ob(pool_default)`, no regard, no rank gap). Any other subject is its own opposite."""
+    is no person and so brings the composer's stand-in (`opposed_ob(pool_default)`, no regard, no rank gap). Any other subject is its own opposite.
+    B25.06 (S2B §1: *the opponent is the room -- the one composer's stand-in plus `dissent`*): AN UTTERANCE IS OPPOSED BY NOBODY IN PERSON. For a row that mints what it
+    says (`data/rosters.py::mints_what_it_says`, read off the row's columns), `None`: the person it is about is no party to whether the room believes it, so the stand-in
+    opposes, and the hearers who hold the contrary weigh as `dissent`."""
+    row = VERB_TABLE.get(verb)
+    if row is not None and mints_what_it_says(row):
+        return None
     if subject not in w.offices or actor not in w.persons:
         return subject
     for h in holders_named(w.persons[actor].ledger, subject):
@@ -1146,7 +1182,7 @@ def _opposite_of(w: Any, actor: str, subject: Optional[str]) -> Optional[str]:
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
-    _establishment_term)},
+    _establishment_term, _dissent_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)
@@ -1301,6 +1337,9 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
     ordinary = fx.get("believed_prior") == "ordinary"        # B05.62 (H-435): a person he holds no claim about is taken for an ordinary one
     key = VERB_CAPABILITY.get(verb)
     opposition = None
+    # B25.06: AN UTTERANCE IS OPPOSED BY THE ROOM, NOT BY THE PERSON IT IS ABOUT (`_opposite_of`), so the believer reads it as the dealt roll does: no person opposite.
+    if person_subject and VERB_TABLE.get(verb) is not None and mints_what_it_says(VERB_TABLE[verb]):
+        person_subject = False
     # THE TABLE'S TERMS, as the dealt roll reads them (`_read_social_roll`): no `opposes` row, no opposition term (and none to
     # be unknown about); no `dice` row, a pool of 0. A PERSON OPPOSITE BRINGS HIS SKILL SCORE PLUS HIS OPPOSING ATTRIBUTE (`_opposing`), and
     # BOTH ARE HIS TO KNOW ONLY BY A CLAIM IN THE BELIEVER'S OWN LEDGER: the skill's where the verb names one (a verb naming none, `lie`,

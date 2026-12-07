@@ -4683,7 +4683,10 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     # AND `reconstruct`'s `concluded` / `concluded_rank` / `cites` (B11.72-B11.74): payload keys the deposit reads, bound by no cell, in the same case.
     # B24.27: `cited` is `cites`' `Said`s (`speak`'s citing variant, copied at CHOOSE for the told deposit), bound by no cell, dropped by `binding_of`.
     from ..data.verbs import CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SAID_RANK_KEY
-    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY}
+    # B25.06 (S2B §1): `mood` is `said`'s case for an utterance -- the mood `rosters.yaml: utter_mood_by_source` gives the question's source, copied at CHOOSE
+    # (`decision/options.py::MOOD_OPERAND`), read by `_eff_utter` alone, bound by no cell, dropped by `binding_of`.
+    from ..decision.options import MOOD_OPERAND
+    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND}
     carried = {k for a in minted for k in (a.payload or {})}
     assert carried <= set(REQUIRES_OPERANDS) | carry_ok | set(CHOICE_RANGES), (
         f"a minted act carries "
@@ -6655,8 +6658,10 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
         "a person who believes the hearth holds NINE grain was denied `transfer`. The filter "
         "fires on the PRESENCE of a claim rather than on its contradicting the requirement, "
         "which is the control this arm exists to run")
-    assert full_granary == base, (
-        f"a satisfying claim changed the option set: {sorted(full_granary ^ base)}")
+    # B25.06 (S2B §1): AND `utter x Hh` JOINS, BY CONSTRUCTION -- `utter`'s typed cell is `own_ledger` of `subject` (named `holds`), so the planted claim on `Hh` is
+    # something he holds and can say (`said`), where the base ledger held none on it. It is the one row whose cell reads the plant as a held claim, not its value.
+    assert full_granary == base | {("utter", "Hh")}, (
+        f"a satisfying claim changed the option set beyond the held claim's utterance: {sorted(full_granary ^ (base | {('utter', 'Hh')}))}")
 
 
 def test_wa_the_fold_and_the_person_read_the_same_cell_with_opposite_polarities():
@@ -7649,13 +7654,14 @@ def test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits():
     assert typed and typed[0].observed, (
         "the priming act read nothing, so the leak this asserts against cannot happen and the "
         "assertion below is vacuous")
-    # B10.60 typed `create_record` (an `individual` conjunct, which reads one Observation of its own), so the untyped verb here is `utter`, which still has no cell.
-    assert VERB_TABLE["utter"].requires_typed is None, "`utter` is typed now; pick a verb whose row has no `requires_typed`"
-    untyped = d3._fold(w3, mint_token(w3, WriteClass.ACTS), Act(id="wb_cr", actor="p_low", verb="utter",
-                                 payload={"subject": "S"}))
-    assert untyped, "utter emitted nothing — the fixture changed"
+    # B10.60 typed `create_record` (an `individual` conjunct, which reads one Observation of its own), so the untyped verb here was `utter`; B25.06 typed `utter`
+    # (S2B §1), so it is `forgive`, the one other own-authorised brute row with no cell.
+    assert VERB_TABLE["forgive"].requires_typed is None, "`forgive` is typed now; pick a verb whose row has no `requires_typed`"
+    untyped = d3._fold(w3, mint_token(w3, WriteClass.ACTS), Act(id="wb_cr", actor="p_low", verb="forgive",
+                                 payload={"subject": "p_mid"}))
+    assert untyped, "forgive emitted nothing — the fixture changed"
     assert all(e.observed == () for e in untyped), (
-        f"`utter` carried {[len(e.observed) for e in untyped]} read(s) immediately after "
+        f"`forgive` carried {[len(e.observed) for e in untyped]} read(s) immediately after "
         "a `transfer` that read one. It is untyped, so nothing went through the `Observation` "
         "channel — a non-empty tuple here is the PREVIOUS act's reads leaking through a `verdict` "
         "that outlived its fold")
@@ -7751,7 +7757,11 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     # `exchange`'s first conjunct is `transfer`'s cell verbatim on the same `from`, so the one deposited belief
     # contradicts the same requirement in both rows; no other verb drops.
     dropped = sorted(c.verb for c in before if c not in after)
-    assert dropped == ["exchange", "transfer"] and len(after) == len(before) - 2, (
+    # B25.06 (S2B §1): AND ONE IS ADDED, BY CONSTRUCTION -- `utter` on the question's referent, whose typed cell is `own_ledger` of `subject` (named `holds`): the
+    # refusal's deposit is a claim he now holds and can say, where he held none before. Only `utter` may be added, and only on `S`.
+    added = sorted((c.verb, c.subject) for c in after if c not in before)
+    assert added == [("utter", "S")], added
+    assert dropped == ["exchange", "transfer"] and len(after) == len(before) - 2 + len(added), (
         f"{len(before)} -> {len(after)} candidates, dropped {dropped}. Exactly the two Candidates "
         "reading `stores(from, kind) >= amount` should go — a larger drop means the deposit "
         "contradicted a verb this test did not plant a belief about")
@@ -8421,12 +8431,13 @@ def test_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it():
         assert band in COMBAT_BANDS and got["degrees"] == {got["fight"]}, (band, got)
     # THE UNCONTESTED PATH. `utter` declares no `contests:`, so nothing graded it. ⚠ It was `speak`
     # until v9 SC-01 step 12 made `speak` contested (`contests: "a matter"`); `utter` executes here
-    # (asserted), so the `None` is read off an act that RAN, not off a refusal.
+    # (asserted), so the `None` is read off an act that RAN, not off a refusal. B25.06 made `utter` contested (`contests: "a standing"`, S2B §1), so the
+    # uncontested act that runs here is `create_record` (a person writes his own record: `bookkeeping_verbs`, no prize).
     w = _w(); w.step = Step.RESOLVE
     d = SeasonDriver(w)
-    assert not VERB_TABLE["utter"].contests
-    evs = d.resolve(mint_token(d.w, WriteClass.ACTS), [Act(id="we_sp", actor="p_low", verb="utter")], 2)
-    assert [e.kind for e in evs] == ["proposition.uttered"], [e.kind for e in evs]
+    assert not VERB_TABLE["create_record"].contests
+    evs = d.resolve(mint_token(d.w, WriteClass.ACTS), [Act(id="we_sp", actor="p_low", verb="create_record", payload={"subject": "Hh"})], 2)
+    assert [e.kind for e in evs] == ["record.created"], [e.kind for e in evs]
     assert evs and all(e.degree is None for e in evs), [(e.kind, e.degree) for e in evs]
 
 

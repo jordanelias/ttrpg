@@ -138,7 +138,7 @@ def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch)
     cases = (
         # B21.14: `confer` is drawn (`contests: a seat`), so the seat-authorised brute case is `convene`
         (gov, Act(id="b_convene", actor="p_high", verb="convene", payload={"subject": "S"}, via="off_duke")),
-        (low, Act(id="b_utter", actor="p_low", verb="utter")),
+        (low, Act(id="b_forgive", actor="p_low", verb="forgive", payload={"subject": "p_mid"})),     # B25.06: `utter` is drawn now; `forgive` is the own-authorised brute case
         (low, Act(id="b_transfer", actor="p_low", verb="transfer", payload={"from": "S", "to": "Hh", "kind": "grain", "amount": 3})),
         (gov, Act(id="b_dispatch", actor="p_high", verb="dispatch", via="off_duke", payload={"subject": "p_mid"})),
     )

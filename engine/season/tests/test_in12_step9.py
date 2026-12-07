@@ -233,7 +233,8 @@ def _argue_world(shift=None):
     a, b = sorted(PURSUITS)[:2]
     w.persons[ARGUER].pursuits = {a: 0.9, b: 0.1}
     w.persons[HEARER].pursuits = {a: 0.1, b: 0.9}
-    out = _resolve(w, d, Act(id="ar_u", actor=ARGUER, verb="utter"))
+    from ._utter_helpers import utter_logged          # B25.06: `utter` is typed (`holds`) and drawn -- the act names its subject (the speaker, the effect's default), holds a claim on it, and folds at the undrawn band
+    out = utter_logged(w, d, Act(id="ar_u", actor=ARGUER, verb="utter", payload={"subject": ARGUER}))
     assert _kinds(out) == ["proposition.uttered"]
     return w, d, "prop:ar_u", (a, b)
 
