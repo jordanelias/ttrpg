@@ -41,7 +41,7 @@ from ..data.rosters import (
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, MATTERS, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
-    RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
+    CONSENT_RUNG_KINDS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
+    UNLICENSED_KINDS, VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -4993,6 +4993,45 @@ def held_resolutions(w: World, person: Optional[str]) -> tuple:
         and w.records[t.object].kind == RESOLUTION_KIND and isinstance(w.records[t.object].subject_matter, dict)))
 
 
+# The verb whose act mints a `resolution` (`loop/effects_information.py::_eff_determine`'s Record disposal site): a `resolution` another
+# verb made -- a `create_record` declaring the kind -- is no body's decision and confirms nothing.
+_NOMINATING_VERBS = frozenset({BENCH_BASIS})
+
+
+def confirming_resolutions(w: World, actor: Optional[str], via: Optional[str], seat: Optional[str], conferee: Optional[str] = None) -> tuple:
+    """v11 CR-36 (B21c.04) step 4: THE RESOLUTIONS THAT LICENSE `actor`'S `confer` OF `seat` ON `conferee` THROUGH `via` -- the ids, in tenure
+    order, of the `resolution` Records (`data/rosters.py::RESOLUTION_KIND`) on `actor`'s own live `hold` edges whose `terms` is `seat` and
+    whose addressee list names `conferee`, and whose CREATING ACT was a determination exercised through a seat other than `via` (the
+    two-seat clause: one body names, another seat confirms). The creating Act is read as `_eff_arrest` reads a warrant's
+    (`issuing_seat`: the `via` of the act that caused the Event first naming the Record), because a Record carries no field naming
+    its maker (the step-6 SITE check): a Record no logged Event names -- a hand-planted one -- has no readable creating act and licenses
+    nothing. `warrants_for`'s shape (`warrant_sourced`), read world-side because the gate never reads a Record's content (K-52).
+    Asked by `_req_confer` (`nomination`) and again by `_eff_confer` (the decline), for a seat whose basis is in `CONFIRMED_BASES`; and
+    (v11 CR-37, B21c.05) by `_req_revoke` (`concurrence`) and again by `_eff_revoke`, `conferee` then the seat's current holder, for a seat
+    whose revocation basis is in `CONCURRED_BASES` (the carried motion a concurring body's `revoke` needs). v12 B24a.01 (CR-58): a `conferee`
+    of `None` asks no addressee, and a `via` of `None` (an owner's act through no seat) no two-seat clause -- `consented`'s reading of *a
+    resolution naming this object*; this moved here from `loop/predicates.py` so the `consent` stem and the preconditions read ONE reader."""
+    out = []
+    addressee = RECORD_CONTENT.get("addressee")
+    for rid in held_resolutions(w, actor):
+        said = w.records[rid].subject_matter
+        if said.get(RESOLUTION_SEAT_KEY) != seat or (conferee is not None and conferee not in (said.get(addressee) or ())):
+            continue
+        made_through = issuing_seat(w, rid, _NOMINATING_VERBS)
+        if made_through is not None and made_through != via:
+            out.append(rid)
+    return tuple(out)
+
+
+def consented(w: World, actor: Optional[str], obj) -> bool:
+    """v12 B24a.01 (CR-58): DOES THE ACTOR HOLD THE COUNCIL'S COUNT THE ACT ON `obj` NEEDS -- the `consent` stem's one answer. True for an `obj` that is
+    no rung of a kind `rosters.yaml: consent_acts` lists (a handed Record, a seat, a hearth: nothing to count), else true exactly when
+    `confirming_resolutions` finds a resolution naming it in the actor's hand. Which ACTS ask it is each verb row's `licence` conjunct; the empty list is
+    the pre-item world."""
+    r = w.rungs.get(obj) if isinstance(obj, str) else None
+    return r is None or r.kind not in CONSENT_RUNG_KINDS or bool(confirming_resolutions(w, actor, None, obj))
+
+
 def warrants_heard(w: World, p: Person) -> tuple:
     """THE PERSONS A WARRANT ADDRESSED TO `p` AND HEARD OF NAMES (B29.01, A1), sorted, each once: the about-key content
     (`person_q.ABOUT_KEYS`) of each `addressed_records(w, p, <the `arrest` warrant kind>)` that is a person (`World.class_of`) and not `p`
@@ -5547,7 +5586,12 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     with no rung (`Office.rung` None, the cluster seat) contains nothing. `()` for a person granted no such
     act, or while no person-matter waits undated."""
     items = undated_matters(w)
-    if not items:
+    # v12 B24a.01 (CR-58): A RUNG HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed`
+    # leaves with the actor, its subject the act's object) AND STILL LACKS (`consented`): the tier of a council that could license the act is stamped
+    # as a matter's is, the object's own place the start of the walk up. [ASSUMPTION; medium; Jordan to correct; revert: drop the term.]
+    lacking = [c.subject for c in p.ledger
+               if c.predicate in UNLICENSED_KINDS and c.subject in w.rungs and not consented(w, p.id, c.subject)]
+    if not items and not lacking:
         return ()
     rungs = {w.offices[t.object].rung for t in p.tenures
              if t.kind == "hold" and t.live and t.object in w.offices
@@ -5556,12 +5600,10 @@ def matters_awaiting(w: World, p: Person) -> tuple:
         return ()
     # v12 B11.08 (`08_FI_01` edit 5): A MATTER IS ADMITTED ONLY WHERE HIS OWN LEDGER HOLDS A CLAIM OF ITS DOCKETING EVENT (`docket_question`'s
     # gate): a man who has not heard it docketed is not offered a venue for it.
-    known = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
+    known = {m for _, ms in _docketed_in_ledger(w, p) for m in ms} if items else set()
     out: dict = {}
-    for item in items:
-        if item["matter"] not in known:
-            continue
-        place = place_of(w, item["matter"])
+    for matter in [i["matter"] for i in items if i["matter"] in known] + lacking:
+        place = place_of(w, matter)
         if place is None:
             continue
         lowest = next((r for r in ancestry(w, place) if r in rungs), None)
@@ -6688,6 +6730,11 @@ class WorldReader:
             # answers this (`WORLD_ONLY_STEMS`).
             p = w.persons.get(subject)
             return UNKNOWN if p is None else not p.is_cohort
+        if stem == "consent":
+            # v12 B24a.01 (CR-58): HAS THE ACTOR (`arg`) THE COUNCIL'S COUNT THE ACT ON `subject` NEEDS -- `consented`, the one owner (vacuously
+            # true off the rungs `rosters.yaml: consent_acts` lists). UNKNOWN for an actor who is no person (`ID-5`). The person side never answers
+            # this (`WORLD_ONLY_STEMS`): who holds which resolution NOW is the world's to decide.
+            return UNKNOWN if arg not in w.persons else consented(w, arg, subject)
         if stem == "stage_open":
             # v12 B11.17 (`08_FI_04` §4): HAS A DECLARED STAGE OF THE RECORD `subject` NOT YET MATURED --
             # `a_stage_unmatured`, the one owner of that reading. A writ ends when its last declared stage

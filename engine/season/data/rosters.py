@@ -990,6 +990,15 @@ def check_logged_kinds(mapping: dict) -> dict:
 LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 RUNG_KINDS = roster("rung_kinds", ordered=True)
+# v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
+# `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
+CONSENT_RUNG_KINDS = frozenset(roster_list("consent_acts", "rung_kinds"))
+for _k in CONSENT_RUNG_KINDS:
+    if _k not in RUNG_KINDS:
+        raise Unspecified(
+            f"`rosters.yaml: consent_acts` names rung kind {_k!r}, which is no `rung_kinds` member ({list(RUNG_KINDS)})", "rosters.yaml -- consent_acts",
+            needs="a `rung_kinds` member, or the line removed",
+            law="v12 B24a.01 -- a consent row names a kind of rung the world holds")
 HUNGER_BANDS = roster("hunger_bands", ordered=True)
 SEASONS_OF_YEAR = roster("seasons_of_year", ordered=True)   # ED-IN-0332: its length IS the year
 
