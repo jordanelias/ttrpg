@@ -25,7 +25,10 @@ from ..state.carriers import Claim, Person, Question
 #: seed 5 holds too (it failed against the end-of-season world, its `capture` having taken the target's faction).
 # B11 merge with main: re-read again on the merged tree (seeds 0 to 15, one season, `PYTHONHASHSEED=0`): seeds 0 and 5 audit a row whose chosen verb declares `contests:`
 # (two rows and three), seed 1 and seed 12 one row each with none chosen, nothing at the other twelve. Seed 0, the original reading, holds the finding again.
-FINDING_SEED = 0
+# B25 RE-PICK, seed 0 -> 2: B25.04 (`oblige` a draw against the seat) and B25.06 (`utter` against the room) moved the shipped season, and seed 0 audits no row at one season. THE SWEEP,
+# `I.run(s, 1)` then `I.audit`, seeds 0 to 15, `PYTHONHASHSEED=0`, run once and not kept: one audited row with a chosen candidate at seeds 2, 5 and 13, none elsewhere; the first is taken.
+# A selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 0, with B25.04 and B25.06 undone.]
+FINDING_SEED = 2
 
 
 @pytest.fixture(scope="module")

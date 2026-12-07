@@ -312,14 +312,20 @@ def test_a_negotiation_reaches_eff_oblige_the_opener_of_the_kind_it_disposes(mon
     C-1 reads that opener. CONTROL: with `oblige`'s opener map emptied C-1 names the row (a `consent` row
     asks for `oblige`'s opener alone; `arbitration`, which `determine` opens `oblige` for, is named too, and so is `audience`, which disposes `oblige` too),
     so its absence from the report is the opener's."""
+    from ..data.matrix import Step, WriteClass
     from ..data.verbs import _OPENERS_FROM_EFFECTS
     from ..harness import probes as P
+    from ..loop.driver import SeasonDriver, mint_token
+    from ..seam.contest import Resolution
     row = A.ARRANGEMENTS["negotiation"]
     assert row["close"] == "consent" and row["disposes"] == "oblige"
     assert "negotiation" not in _verbs.arrangements_without_a_disposal_opener()
     w = P.tiny_world()
-    P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "oblige", payload={"subject": "off_dicastery"})]
-                                    if p.id == "p_low" else []))
+    # swearing to a seat is a draw (B25.04): the fold is given a PLANTED Success band, so this observes the edge the act opens and not the dice
+    d = SeasonDriver(w)
+    w.step, w.frozen = Step.RESOLVE, False
+    w.log.extend(d._fold(w, mint_token(w, WriteClass.ACTS), P.Act_(w, w.persons["p_low"], "oblige", payload={"subject": "off_dicastery"}),
+                         Resolution("Success", {})))
     edges = [t for t in w.tenures if t.kind == row["disposes"] and t.subject == "p_low" and t.live]
     assert [t.object for t in edges] == ["off_dicastery"] and "duty.taken" in {e.kind for e in w.log}
     monkeypatch.setitem(_OPENERS_FROM_EFFECTS, "oblige", ())

@@ -9064,6 +9064,19 @@ rows:
     cite:      "`workplans/valoria_master_workplan_v14.md` section 16.3 (the occasion mechanism), failure mode (c) overshoot; `EV o1.md` X1 RESULT (its K = 4.5 and K = 8 arms, one season, an emulation and not this code)"
     source:    "workplan v14 B48.03 (instruction 6)"
 
+  - id:        H-942
+    tier:      1
+    hole:      "THREE B25 DIALS SHIP AS ASSUMED VALUES, NOT MEASURED ONES. `dissent_step` 0.25 (`utter`'s obstacle member: one step per hearer present whom the speaker's own ledger holds as believing the contrary) and `establishment_step` (the seat's crowd: one step per five men sworn; shipped 0 at B25.04 and moved off 0 at B25.25 under Jordan's ruling of 2026-12-07) are swept values nobody has calibrated: at the realm's two seasons no utterer has a present hearer who told him a contrary value, so the `dissent_step` sweep over 0, 0.25, 0.5 and 1.0 read identical hashes (the term reads nothing in play); `utter_content` is the arm of the mint, shipped `on`, its control `off` reproducing the parent's mint only."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the values (content, D-19); B98.46 reads the horizon"
+    grade:     "assumption"
+    default:   "dissent_step 0.25, establishment_step as B25.25 ships it, utter_content on [ASSUMPTION; medium; Jordan to correct; revert: dissent_step 0, establishment_step 0, utter_content off]"
+    site:      "Fixtures dissent_step, read by `seam/wrappers/sigma.py::_dissent_term`; Fixtures establishment_step, read by `seam/wrappers/sigma.py::_establishment_term`; Fixtures utter_content, read by `loop/effects_information.py::_eff_utter`"
+    sweep:     ["dissent_step 0 (the control)", "dissent_step 0.25 (SHIPPED)", "dissent_step 0.5", "dissent_step 1.0", "establishment_step 0 (the control, B25.04)", "establishment_step 1.0 and 2.0 (B25.25)", "utter_content off (the mint's control)", "utter_content on (SHIPPED)"]
+    unblocks:  "B25.25's sweep of `establishment_step`; B98.46's horizon read of `dissent_step`"
+    cite:      "`workplans/valoria_master_workplan_v12_part30_cont.md` B25.04, B25.06 and B25.25 (the sweeps and readings are in the item commits); OBS members 13 and 26 (`proposals/U5c_SC_one_obstacle_form.md`)."
+    source:    "workplan v12 B25.04, B25.06 (the dials' register row, which the fixture-site check requires)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

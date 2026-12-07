@@ -7136,7 +7136,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
-                          ("p_mid", "Complaint"), ("p_high", "Governor")))
+                          ("p_mid", "Complaint"), ("p_high", "Governor"),
+                          ("p_mid", "Matter")))   # v12 B25.03: `speak` forms only on a `Matter` (the docketed party), the same ground
     # B11 lane A: AND `p_mid` RIDES AS A `Disputant`, for `challenge` (typed, formed only on that class since the lane) on
     # the same ground; and the Record sub-kind rule (`options.RECORD_SUBKINDS_BY_VERB`: a document he holds no reading of
     # forms no `carry`/`found`/`build`) is a FORMATION rule, so the walk -- about binding -- reads with it emptied, as it
@@ -8678,7 +8679,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "arrest": "a standing", "interrogate": "a proposition",
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
-                         "issue": "a standing", "retain": "a standing", "conspire": "a standing"}, (
+                         "issue": "a standing", "retain": "a standing", "conspire": "a standing",
+                         # v12 B25.04 and B25.06: `oblige` and `utter` ARE contested (`a standing`, against the seat and against the room), the nineteenth and twentieth
+                         "oblige": "a standing", "utter": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "

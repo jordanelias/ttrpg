@@ -92,7 +92,10 @@ def _season_rolls(monkeypatch, seed) -> tuple:
 # none holds both halves (22, 32 and 73 roll for an authored holder with no untrained pair). Seeds 0..7 that hold the first half: 0, 2 and 7; 0 and 2 are taken. The
 # authored holder's reading above 8 is observed by the planted test below (a held key reads pool 11) and, on the post-season world, by `test_cp_t03_04_arms`.
 # [ASSUMPTION; medium; Jordan to correct; revert: restore `any(pool > 8 ...)` below and seeds [2, 4] once a season again samples an authored holder's roll.]
-@pytest.mark.parametrize("seed", [0, 2])
+# RE-PICKED AT B25, seeds [0, 2] -> [9, 2]: B25.04 (`oblige` a draw against the seat) and B25.06 (`utter` against the room) moved the season, and at seed 0 no roll is read (`{}`). THE SWEEP, this test's own body,
+# seeds 0 to 16, `PYTHONHASHSEED=0`, run once and not kept: it holds at 2, 9, 10 and 15 (no roll is read at the others); 2 is kept and the first new one, 9, replaces 0. A selected-seed existence claim, not a rate.
+# [ASSUMPTION; medium; Jordan to correct; revert: seed 0, with B25.04 and B25.06 undone.]
+@pytest.mark.parametrize("seed", [9, 2])
 def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authored_holder_is_party(seed, monkeypatch):
     """BA1.99 re-point (was: every roll reads pool 8 against Ob 1.0). On the world with no attribute seated (B11 lane A's persons-hold-scores
     at its revert: a drawn sheet moves a pool and an Ob by itself, and the falsifier is about the seam's read, not the sheets), a roll reads
