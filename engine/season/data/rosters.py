@@ -1872,6 +1872,10 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 # v9 FI-03: the deed kinds whose Events an inquiry can uncover (`epistemic.trail_of`). Checked against
 # the verb table's deed kinds at import, in `data/verbs.py::_check_covert_kinds` (the table loads there).
 COVERT_KINDS = roster("covert_kinds")
+# B42.11: the deed kinds whose claim's subject is the DOER though several rows emit them (a yield is earned by the yielder alone). Checked
+# against the verb table's deed kinds at import, in `data/verbs.py::_check_doer_subject_kinds`; read by `queries/person_q.py::PAIRED_KINDS`
+# and `epistemic.claim_subjects`.
+DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
 
 
 def _load_strife_kinds(lists: dict) -> dict:

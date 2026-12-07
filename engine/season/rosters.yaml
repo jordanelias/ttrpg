@@ -4521,6 +4521,22 @@ rosters:
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
     values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured"]
 
+  kinds_whose_subject_is_the_doer:
+    source: >-
+      B42 (c_feud R3, the duel's yield): the deed kinds a SEVERAL-ROW emitter shares (so `person_q.PAIRED_KINDS` would count them paired)
+      whose one earner is nonetheless the doer, so the claim's subject is the doer and the pairing (`seen.who`, the act's actor) is not read.
+    cite: "B42.11"
+    note: >-
+      `duel.yielded` is emitted by `fight` and `accept`, but EARNED BY THE YIELDER ALONE (`loop/effects_combat.py`: `own = ... (k != DUEL_YIELDED or
+      pid == yielder)`, the PC-10b comment above it), who is the act's actor when the accepter yields and the challenger when he does not.
+      Read as paired, the claim's doer was the act's actor (`epistemic._term_who`) and its bond was read on the yielder as patient, so a
+      yield moved nobody's regard of anyone (`align_kind` was 0.0 on every axis) and, were it celled, would have moved the VICTOR's.
+      Members leave `PAIRED_KINDS` (`queries/person_q.py`) and `epistemic.claim_subjects` stops adding the act's actor to their `both` deposit
+      unless a change names him, so the one subject is the doer and the claim reads as any unpaired deed's. Each member must be a deed kind
+      the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import, `data/verbs.py::_check_doer_subject_kinds`).
+      [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its three readers (`PAIRED_KINDS`, `claim_subjects`, the import check); a yield is paired again and its cells are read for the act's actor]
+    values: ["duel.yielded"]
+
   strife_kinds:
     source: >-
       CR-75 (workplan v11, batch B11-S3): which Event KINDS the person reading may count as a strife move.
@@ -5860,6 +5876,10 @@ tables:
         # H-205's vow-break, priced. `commitment.ended` has one emitter (`release`), so `align_kind` read it at `release`'s own cells; a
         # witnessed break of a live `commit` is a course left in the face of what it cost to keep: between `release`'s own +0.3 (the un-binding) and the +0.5 the cut `repudiate` carried (draft §3.5) -- the break of a binding, not a mere un-binding.
         "deed:commitment.ended": 0.4
+        # B42.11 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its `grandiose_humble` twin, a witnessed yield reads 0.0 again]:
+        # a witnessed yield is a course left in the face of what it cost to keep -- `deed:commitment.ended`'s own reading, above, at its magnitude.
+        # Read for the YIELDER alone (`rosters.yaml: kinds_whose_subject_is_the_doer`), so the man who stood his ground is no more flexible for it.
+        "deed:duel.yielded": 0.4
         seize:          null    # reasoned (IN-12 step 6): neither a course held nor one left -- considered, no lean
         construe:        0.7    # derived: bending the terms to fit
         comply:         -0.4    # derived: literal deference to the terms
@@ -5926,6 +5946,7 @@ tables:
         # `seen.who` pairing names (`PAIRED_KINDS`), never for a claim's subject.
         "deed:person.died":  -0.3   # derived: as `fight` -- the killing is done before witnesses
         "deed:body.changed": -0.3   # derived: as `fight` -- the wounding is done before witnesses
+        "deed:duel.yielded":  0.3   # B42.11 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its `rigid_flexible` twin]: giving way before witnesses reverses `fight`'s display cell (-0.3), at `petition`'s magnitude (+0.3); read for the yielder alone
         build:          -0.2    # reasoned: adds a fabric to the world -- `establish`'s reason, smaller: a site, not a seat
         found:          -0.3    # reasoned: adds a hearth to the world -- `establish`'s own reason and magnitude
         march:          -0.4    # reasoned: declared before the realm (`march.declared`) -- between `fight`'s -0.3 and `challenge`'s -0.6

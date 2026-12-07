@@ -238,7 +238,9 @@ def test_an_answered_challenge_is_no_aggression_against_the_accepter():
             assert not _dispute(w, ROOM, ACCEPTER), (i, "the bystander disputes the man who answered the challenge")
             unmarked += 1
         checked += 1
-    assert checked >= 10 and unmarked >= 10, (checked, unmarked)
+    # B42.11: a yield is its yielder's deed now (`rosters.yaml: kinds_whose_subject_is_the_doer`), so the accepter who gave way holds an attributed
+    # `duel.yielded` of his own and leaves the unmarked branch: 17 of 24 before, 8 now; the minimum is the 8 the walk observes.
+    assert checked >= 10 and unmarked >= 8, (checked, unmarked)
 
 
 def test_the_struck_man_names_who_struck_him():

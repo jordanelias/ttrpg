@@ -46,7 +46,7 @@ from engine.substrate import composition
 
 from .data.requires import Observation
 from .data.rosters import (
-    CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
@@ -223,6 +223,12 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
         # wrongdoer. Such an Event keeps the actor (`out` above), which is the doer.
         if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS):
             out = [r for r in (refs or ()) if r]
+    # ⚠ B42.11: A KIND WHOSE ONE EARNER IS ITS DOER (`rosters.yaml: kinds_whose_subject_is_the_doer`) IS ABOUT THE ONE WHO EARNED IT. `duel.yielded`
+    # is on `fight`'s and `accept`'s rows and earned by the yielder alone (`effects_combat.py`), so the `changes[]` name him; the anchor is the act's
+    # actor, who is the yielder only when the accepter gives way, and under `both` it made every hearer of a CHALLENGER's yield also hold "the
+    # accepting actor yielded". Dropped unless a change names him (the anchor is then the yielder, and kept). `actor` and every other kind untouched.
+    if rule == "both" and e.kind in DOER_SUBJECT_KINDS and anchor not in {c.subject for c in e.changes}:
+        out = [s for s in out if s != anchor]
     # ⚠ G1b: AN EVENT NOTHING ANCHORS IS DEPOSITED ABOUT NOTHING, NOT ABOUT `None`.
     # `anchor_of` answers `None` for an Event with no act, no change and
     # no anchored antecedent. The channel predicates already admit nobody for one, but the `total`
