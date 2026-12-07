@@ -902,7 +902,12 @@ class Unit:
         fr, fc = self.front()
         ar, ac = -fr, -fc
         rem = total
-        for pid in sorted(ct.keys(), key=lambda pid: (pos[pid][0] * ar + pos[pid][1] * ac, pid[0], pid[1])):
+
+        def _depth(pid):   # rounded so float noise between cells of one rank never outranks the label tie-break; a cell the live shape no longer holds fills last
+            p = pos.get(pid)
+            return round(p[0] * ar + p[1] * ac, 9) if p is not None else float('inf')
+        order = sorted(ct.keys(), key=lambda pid: (_depth(pid), pid[0], pid[1]))
+        for pid in order:
             tgt = targets.get(pid, 0.0)
             if tgt >= rem:
                 ct[pid] = rem
