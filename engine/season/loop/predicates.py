@@ -22,7 +22,7 @@ from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, 
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..queries.person_q import ABOUT_KEYS
 from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
-                               founded_post, founds_over, members, opened_by_acts, restrained)
+                               founded_post, founds_over, members, opened_by_acts, place_of, restrained)
 # B21b.13 (CR-91 (1)): a claim to a territory's mood, the faction test, and the ground reader `_req_utter` asks.
 from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
@@ -618,9 +618,12 @@ def _req_interrogate(w: "World", a: "Act") -> bool:
 
     THREE CLAUSES, EACH A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE:
       1. the subject is a person -- `w.persons`. A rung, a Record, a Proposition or nothing refuses.
-      2. CUSTODY: he owns a live `detain` (`world_q.restrained`, the restraint's one read, K-18: not a new
-         stem). ANY SEAT, `restrained`'s own [ASSUMPTION]: the predicate does not ask that the custody
-         is the interrogating seat's.
+      2. CUSTODY, AND IT IS THE SEAT EXERCISED'S OWN (B25.11, H-313): he owns a live `detain` (`world_q.restrained`, the restraint's
+         one read, K-18: not a new stem) whose object is `a.via`, the seat the act is exercised through (`04:332`: asked of the seat
+         exercised, not the actor; `_eligible`'s `remit:determine` branch has already required that the actor sits in it). A man held
+         for another seat is that seat's to question, so the act through this one is refused; an act naming no seat is refused too.
+         Then HE IS WITHIN THAT SEAT'S PURVIEW: `state/gate.py::purview_reaches` of where he is (`world_q.place_of`, the gate's one
+         walk), so a man outside the duchy is refused though the custody is the seat's. Each refusal is its own named clause.
       3. THE CHARGE: a docket item naming him (`world_q.docketed`, the one owner) names a petition
          (`world_q.DOCKET_PETITION`, K-55) OR A CASE FILE (`DOCKET_CASE`, B25.10, S2C §5: what
          `open_case` minted) whose `terms` -- what the document is ABOUT, `person_q.ABOUT_KEYS` for
@@ -636,6 +639,13 @@ def _req_interrogate(w: "World", a: "Act") -> bool:
         return _refuse("an interrogation of no person the world holds", f"{a.actor} on {subj!r}")
     if not restrained(w, subj, DETAIN_KIND):
         return _refuse("an interrogation of a man held in no custody", f"{a.actor} on {subj!r}")
+    seat = w.offices.get(a.via) if isinstance(a.via, str) else None
+    if seat is None:
+        return _refuse("an interrogation exercised through no seat the world holds", f"{a.actor} via {a.via!r} on {subj!r}")
+    if not any(t.kind == DETAIN_KIND and t.subject == subj and t.live and t.object == seat.id for t in w.tenures):
+        return _refuse("an interrogation of a man held in custody for another seat", f"{a.actor} via {a.via!r} on {subj!r}")
+    if not purview_reaches(w, seat, place_of(w, subj)):
+        return _refuse("an interrogation of a man outside the seat's purview", f"{a.actor} via {a.via!r} on {subj!r}")
     if charged_file(w, subj) is not None:
         return True
     return _refuse("an interrogation with no docketed petition or case file naming the prisoner",

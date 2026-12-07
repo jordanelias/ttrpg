@@ -5581,7 +5581,7 @@ def detainees_held(w: World, p: Person) -> tuple:
     there because no collection answers it), so only a row declaring that class forms on them; whether
     the act then passes is the fold's (`loop/predicates.py::_req_interrogate`: custody again, and the
     charge). THE SEAT IS THE CUSTODY'S OWN OBJECT: a man detained to another seat is not offered (the
-    predicate's custody clause is `restrained`'s, any seat). `()` for a person granted no such act, or
+    predicate's custody clause asks the same: the `detain`'s object is the seat the act is exercised through, B25.11). `()` for a person granted no such act, or
     whose seats hold nobody -- every person in the realm while no `detain` is open."""
     if not DETAINEE_REMIT_ACTS:
         return ()

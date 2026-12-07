@@ -21,11 +21,13 @@ from __future__ import annotations
 from ..data.matrix import Step
 from ..harness import scenarios
 from ..loop.predicates import _req_interrogate
-from ..queries import person_q
+from ..queries import person_q, world_q
+from ..queries.world_q import docketed
 from ..queries.inputs import is_filed
 from ..seam.wrappers.sigma import _exhibits_of
 from ..state.attribution import causing_act
 from ..state.carriers import Claim, Said
+from ..state.gate import purview_reaches
 from . import test_in12_arrest as ARREST
 from . import test_in12_interrogate as INTERROGATE
 from .test_u7_remit import DUKE, PARTY, _fold, _kinds, _open, _world
@@ -147,3 +149,60 @@ def test_a_confession_is_filed_by_degree():
     out, draws = INTERROGATE._fold_counting(w, d, act)
     assert _kinds(out) == ["interrogation.refused"] and draws == 0, (_kinds(out), draws)
 
+
+
+# ---- B25.11 (H-313; v14 D-22): `interrogate` asks WHOSE CUSTODY and WHOSE DUCHY; a case-borne charge is interrogable ----
+
+def _held_and_charged(who=ARREST.PRISONER, seat=ARREST.SEAT, holder=ARREST.WATCHMAN):
+    """The arrest world with `who` in a live `detain` at `seat`, charged by a carried petition naming him (what clause 3 admits), the barrier at RESOLVE as `_jailed_world`'s."""
+    w, d = ARREST._world(pool_default=30)
+    INTERROGATE._custody(w, who=who, seat=seat)
+    INTERROGATE._charge(w, accused=who, holder=holder)
+    w.step = Step.RESOLVE
+    return w, d, ARREST._act("i1", "interrogate", ARREST.DUKE, ARREST.SEAT, subject=who)
+
+
+def _refused_before_any_draw(w, d, act):
+    out, draws = INTERROGATE._fold_counting(w, d, act)
+    return _kinds(out) == ["interrogation.refused"] and draws == 0
+
+
+def test_interrogate_with_another_seats_custody_is_refused():
+    # the watch seat's custody (the same prisoner, charged) is not the Duke's seat's to question through
+    w, d, act = _held_and_charged(seat=ARREST.WATCH)
+    assert _req_interrogate(w, act) is False
+    assert _refused_before_any_draw(w, d, act), "refused in the fold's `requires` step, before the seam draws"
+    # CONTROL: the same act with the custody the Duke's own seat's executes
+    w, d, act = _held_and_charged(seat=ARREST.SEAT)
+    assert _req_interrogate(w, act) is True
+    assert _kinds(ARREST._fold_at(w, d, "Success", act)) == ["confession.made"]
+    # CONTROL: an act naming no seat (the actor as himself) is no seat's questioning
+    w, d, act = _held_and_charged(seat=ARREST.SEAT)
+    assert _req_interrogate(w, ARREST._act("i2", "interrogate", ARREST.DUKE, None, subject=ARREST.PRISONER)) is False
+
+
+def test_interrogate_of_a_subject_outside_the_duchy_is_refused():
+    # FAR lives at `R`, above the Duke's rung: the custody is the Duke's seat's and the charge is laid, and the seat's purview does not reach him
+    w, d, act = _held_and_charged(who=ARREST.FAR)
+    assert not purview_reaches(w, w.offices[ARREST.SEAT], world_q.place_of(w, ARREST.FAR)), "control: FAR is outside the Duke's purview"
+    assert _req_interrogate(w, act) is False
+    assert _refused_before_any_draw(w, d, act)
+    # CONTROL: the man inside the duchy, held and charged the same way, is admitted and executes
+    w, d, act = _held_and_charged(who=ARREST.PRISONER)
+    assert purview_reaches(w, w.offices[ARREST.SEAT], world_q.place_of(w, ARREST.PRISONER))
+    assert _req_interrogate(w, act) is True
+    assert _kinds(ARREST._fold_at(w, d, "Success", act)) == ["confession.made"]
+
+
+def test_a_case_borne_prisoner_is_interrogable():
+    # v14 D-22: the prisoner a case `open_case` opened names (docket item with a case file, no petition) is questioned through the real fold, one contest, to a `confession.*` kind
+    w, d, act = _jailed_world("case")
+    (item,) = [i for i in w.docket if i["matter"] == ARREST.PRISONER]
+    assert item.get("petition") is None and item.get("case"), "control: the charge is a case file alone"
+    assert _req_interrogate(w, act) is True
+    out, draws = INTERROGATE._fold_counting(w, d, act)
+    assert _kinds(out)[0].startswith("confession.") and draws >= 1, (_kinds(out), draws)
+    # CONTROL: a prisoner no docket item names is still refused before any draw
+    w, d, act = _jailed_world("none")
+    assert not docketed(w, ARREST.PRISONER) and _req_interrogate(w, act) is False
+    assert _refused_before_any_draw(w, d, act)
