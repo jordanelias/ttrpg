@@ -13,7 +13,6 @@ from typing import List, Tuple, Optional, Dict, Set
 from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
 from modules.mass_battle.core.exchange import *
-from modules.mass_battle.core.exchange import _contact_axis   # the advance axis `_pair_troops` projects on (not in __all__); one owner there
 from modules.mass_battle.troop_types.registry import *
 from modules.mass_battle.troop_types.table import volley_range, volleys_of   # [B19.21] a body's volley reach and stock are its arm's columns
 from modules.mass_battle.percell import *
@@ -870,7 +869,7 @@ class Unit:
     def close_ranks(self):
         """[ED-MB-0028, task #29; Jordan 2026-07-23] Cell-level closing-ranks — the internal-subunit
         version of rotating troops. After casualties, redistribute the subunit's LIVING troops so the
-        LEADING ranks (by live depth along the advance axis; on an undeformed block, orig_r ascending, r=0 the front/engaged edge) are refilled toward their spawn
+        LEADING ranks (by live depth along the block's front; on an undeformed block, orig_r ascending, r=0 the front/engaged edge) are refilled toward their spawn
         prescribed density (`_cell_target`) by pulling troops FORWARD from the rear; the rearmost cells
         deplete first. So a DEEP formation sustains full front-cell density — and thus full front combat
         pool, since `_pair_engaged_troops` weights the exchange by the actual troops in the engaged front
@@ -895,11 +894,13 @@ class Unit:
         if total <= 0:
             return
         targets = getattr(self, '_cell_target', None) or ct
-        # Fill priority: the live front first — a cell's depth along the advance axis, the projection `_pair_troops` reads (a label is
-        # never a depth; it is only the tie-break) — then label order; the frontage is held while depth is spent from the rear.
+        # Fill priority: the live front first — a cell's depth along the block's own front (`front()`, the way it is laid out, so its ranks
+        # are square to the axis wheeled or not; a label is never a depth, only the tie-break) — then label order; the frontage is held while
+        # depth is spent from the rear.
         # A cell is filled to its spawn target; the pool empties front-to-back.
         pos = self.cell_positions()
-        ar, ac = _contact_axis(self, pos, (), None, ())
+        fr, fc = self.front()
+        ar, ac = -fr, -fc
         rem = total
         for pid in sorted(ct.keys(), key=lambda pid: (pos[pid][0] * ar + pos[pid][1] * ac, pid[0], pid[1])):
             tgt = targets.get(pid, 0.0)

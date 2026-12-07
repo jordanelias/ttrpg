@@ -138,3 +138,18 @@ def test_full_depletion_safe(close_ranks_on):
         su.cell_troops[pid] = 0.0
     su.close_ranks()  # must not raise / divide-by-zero
     assert sum(su.cell_troops.values()) == 0.0
+
+
+def test_an_oblique_first_bearing_does_not_turn_the_fill_off_the_front():
+    """[B19.75] An undeformed block that set out on an oblique bearing (`_node_facing` the bearing to its target, not its front) still refills
+    its front rank first: depth is read along the block's own front (`front()`), which the ranks are square to."""
+    su = _deep_subunit(width=3, depth=5)
+    su._node_facing = su._node_facing0 = (0.8944, 0.4472)     # a first bearing 26.6 degrees off dead ahead; no wheel, positions untouched
+    last = max(pid[0] for pid in su.cell_troops)
+    front = [pid for pid in su.cell_troops if pid[0] == 0]
+    assert len(front) == 3
+    for pid in front:
+        su.cell_troops[pid] -= 250 / 3
+    su.close_ranks()
+    assert all(su.cell_troops[pid] == pytest.approx(100.0) for pid in front), "the front rank is refilled first"
+    assert all(su.cell_troops[pid] < 100.0 for pid in su.cell_troops if pid[0] == last), "the rear gave up the loss"
