@@ -651,8 +651,8 @@ def _yield_roll(c, terms, sigma, cfg, draw):
 #                  undecided, result 0, the ruled outcome). A `withdraw` trace event names the round.
 #   - 'switch'   : (B18.09) the fighters who carry a secondary change the weapon in hand, and pay one `ACT_THRESHOLD` of
 #                  readiness for it, in the closed phase (`engagement`'s `switching`); the round is otherwise fought. Open only to a fight in which
-#                  one of the parties carries a secondary (`check_choice`). `engage`, as a decider that answers none (`decide=None`), leaves each party to
-#                  the engine's own default, `S.switch_wanted` (`round_switchers`): only `switch` overrides it.
+#                  one of the parties carries a secondary (`check_choice`). `engage`, as a decider that answers none (`decide=None`), switches no one
+#                  (`round_switchers`): only `switch` does.
 # [ASSUMPTION; the set is {engage, withdraw, switch}, Jordan's "you choose to attack" (#445 `05:8-11`); PC's Plan layer (M-4) may
 # widen it, and whether `yield` joins it is #445 `05` §4.1 (J-15), not decided here.] The decider draws nothing from
 # `rng` and mutates nothing, so equal choices produce the identical draw sequence: AUTOMATED and PLAYABLE replay equal.
@@ -675,14 +675,15 @@ def check_choice(choice, A, B):
     if choice == SWITCH and A.secondary is None and B.secondary is None:
         raise ValueError(f"the decider returned {choice!r}, and neither party carries a secondary to put in hand")
 
-def round_switchers(choice, A, B, prev_closed, cfg):
-    """WHO CHANGES WEAPON AT THIS ROUND'S ENTRY (B18.09), a tuple of Combatants in `(A, B)` order: on a decider's `switch`, each party who carries a secondary; on
-    its `engage` and where no decider answers (`choice` is `None`) alike, each party `S.switch_wanted` says (the measure being `prev_closed`, the one the last
-    round ended in): `engage` is the engine's own default, so a decider that always answers it plays the identical fight to no decider (REM-31's
-    AUTOMATED and PLAYABLE replay equal), and only `switch` overrides it. A pure read: the caller hands the tuple to `engagement`."""
+def round_switchers(choice, A, B):
+    """WHO CHANGES WEAPON AT THIS ROUND'S ENTRY (B18.09), a tuple of Combatants in `(A, B)` order: on a decider's `switch`, each party who carries a secondary;
+    on its `engage` and where no decider answers (`choice` is `None`) alike, no one. The engine has NO trigger of its own: a person who carries a secondary
+    changes weapon only when a host says so (the default trigger it once had over-fired against longer weapons and made the spear fighter worse, H-590: measured,
+    not shipped). A decider that always answers `engage` plays the identical fight to no decider (REM-31's AUTOMATED and PLAYABLE replay equal). A pure read: the
+    caller hands the tuple to `engagement`."""
     if choice == SWITCH:
         return tuple(c for c in (A, B) if c.secondary is not None)
-    return tuple(c for c in (A, B) if S.switch_wanted(c, prev_closed, cfg))   # `None` and `engage`; `check_choice` has refused the rest and `withdraw` ends the fight before this is asked
+    return ()   # `None` and `engage`; `check_choice` has refused the rest and `withdraw` ends the fight before this is asked
 
 def switch_weapon(c):
     """THE SWITCH'S ONE WRITE (B18.09): the weapon in hand and the weapon carried change places, and the shortfall with them (`short` is what he is short
@@ -810,7 +811,7 @@ def _fight(A, B, cfg, rng, max_rounds, yield_decl, terms, decide, decisiveness=(
             if choice == WITHDRAW:
                 _emit('withdraw', round=turn+1)
                 break            # result is 0 here (a felling breaks with a result set): UNRESOLVED, no riposte draw
-        switching = round_switchers(choice, A, B, prev_closed, cfg)   # B18.09: who changes weapon in this round (a decider's `switch`, else the engine's default); `()` for every fighter with no secondary, whatever the answer
+        switching = round_switchers(choice, A, B)   # B18.09: who changes weapon in this round (a decider's `switch` only); `()` for every fighter with no secondary, whatever the answer
         rd = round_draw(fkey, turn+1) if keyed_rounds else rng   # `keyed_rounds` (B16.03): the HOST's law, the round on its own key (`round_draw`, A-30) with the coin a sub-draw of it; the round's other draws are positional on that `Draw` (hole_register H-581); the workbench's default stays one sequential stream
         first = keyed_first(A, B, rd) if keyed_rounds else (A if rd.random()<0.5 else B)
         loser, prev_closed, ended_by, wounds0 = play_round(A, B, first, cfg, rd, prev_closed, stop, turn+1, scene, switching)

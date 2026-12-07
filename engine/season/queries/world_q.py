@@ -5321,7 +5321,7 @@ def kit_of(w: World, pid: str) -> tuple:
     kind his rungs stock after the primary (his holdings' kinds best first, then his residence's: the order is by SOURCE, as the primary's fallback already is field by field, so a secondary the
     residence stocks can outrank a primary his holdings stock; ranking across both sources would change the primary, which "instead of one" rules out), `None` where he stocks one kind or none
     (and for the unarmed, and for the default kit): `weapon` is the kind it was before the secondary, so a person stocking one weapon kind
-    is the kit he was. B18.09's switch reads `secondary` (`wrapper.round_switchers`; only a fight whose party carries one), and the carry of it rides `PersonalCombatInput.short`.
+    is the kit he was. B18.09's switch reads `secondary` (`wrapper.round_switchers`: a host's `switch` answer puts it in hand, the engine has no trigger of its own; only a fight whose party carries one), and the carry of it rides `PersonalCombatInput.short`.
     PER COMBATANT FIELD, the HIGHEST-RANKED arms kind (`rosters.yaml: arms_kinds`) with a positive count in the stores
     of the rungs the person `hold`s (his HOLDINGS, `state/gate.py::holdings_of`: a live `hold` whose object is a rung),
     ELSE of the rung he `reside`s in (`lives_in`), else the Combatant's own default
