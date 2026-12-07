@@ -2738,7 +2738,8 @@
             "from_stratum": {
               "binding_decision": "realm"
             },
-            "from_unrest": "settlement"
+            "from_unrest": "settlement",
+            "duel.yielded": "settlement"
           }
         },
         "seat_news_kinds": {

@@ -418,9 +418,14 @@ rosters:
     #     records the signs are about, so nothing reads the deposit until FA-01 (B21b) decides the claim subject (H-234). A
     #     told copy takes ledger space (the cap evicts), so this row has a cost and no reader. [ASSUMPTION; medium; Jordan
     #     to correct; revert: an empty `from_unrest`, and the signs travel by presence and telling alone]
+    #   a duel's yield -> settlement: B42.11 (c_feud R3: `body.changed` reached the settlement in 10 of 10 and `duel.yielded`, the
+    #     outcome the crowd is meant to learn, only the room in 6 of 6). The yield is told where the wound already travels, so the
+    #     settlement that heard a man was hurt hears he gave way. [ASSUMPTION; medium; Jordan to correct; revert: drop the row,
+    #     and a yield is known by presence and telling alone]
     event_reach:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
+      duel.yielded: settlement
 
   seat_news_kinds:
     source: "v11 CR-29, A-32 (one reach row for seat changes)"

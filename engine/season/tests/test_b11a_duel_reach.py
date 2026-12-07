@@ -32,7 +32,8 @@ from ..harness import probes as P
 from ..loop import witness as WIT
 from ..loop.driver import mint_token
 from ..queries import world_q
-from ..state.carriers import Claim
+from ..state.carriers import Act, Claim
+from engine.substrate.descriptors import attribute_key
 from .test_in10_record_operands import _acts, _resolve
 from .test_in12_step9 import _world
 from .test_pc10b_challenge_record import _run
@@ -208,3 +209,50 @@ def test_falsifier_a_held_document_read_as_another_kind_declines_carry():
     assert (PETITION, "Record") in q.classes, "the held document still reaches his question"
     assert _carries(w, p, q) == [], "a held document he reads as a dispensation is no petition to carry"
 
+
+# ---- (5) the outcome travels (B42.11, c_feud R3's shape) -------------------------------------------------------
+
+YIELD = "duel.yielded"
+ROOM, ELSEWHERE = "p_other", FAR   # the hearth holds A, B and ROOM; the settlement holds D alone
+
+
+def _a_duel(i):
+    """One duel on `tiny_world`, R3's `setup`: B (the wronged man, justice 3, a planted deed of A's and a stored grudge) challenges A
+    with a subject-only payload, as a computed challenge carries; A accepts; the fold fights it and WITNESS deposits. Returns the
+    world and the scene's `(pid, label)` ending."""
+    w, d = _world()
+    for pid in (A, B, ROOM, ELSEWHERE):
+        w.persons[pid].pursuits = {"justice": 3.0}
+    for pid in (A, B):
+        w.persons[pid].attributes = {attribute_key("Endurance"): 4, attribute_key("Strength"): 4}
+    _grievance(w, holder=B, about=A)
+    w.persons[B].pursuits = {"justice": 3.0}
+    w.persons[B].stance = list(w.persons[B].stance) + [(A, -4.0, 1.0)]
+
+    def run(act):
+        out = _run(w, d, act)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        return out
+    run(Act(id=f"ch{i}", actor=B, verb="challenge", payload={"subject": A}))
+    out = run(Act(id=f"acc{i}", actor=A, verb="accept", payload={"subject": f"rec:ch{i}", "to": B}))
+    return w, next((e.ending for e in out if getattr(e, "ending", None)), ())
+
+
+def test_a_yield_reaches_the_settlement():
+    """c_feud R3's shape: D, in the settlement and NOT the room, holds `duel.yielded` about the yielder in every yield trial (today 0
+    of 6). CONTROL: the wound (`body.changed`) travelled before, so D holds it in every trial. The regard half of the entry's test
+    (the room's and the settlement's regard of the yielder moves) is not asserted: the cells and the doer rule it needs are held back
+    (B42.11's receipt). [ASSUMPTION: the test name and n = 10 act ids, B42.11's entry]"""
+    checked = wound_held = 0
+    for i in range(10):
+        w, ending = _a_duel(i)
+        wound_held += any(c.predicate == "body.changed" for c in w.persons[ELSEWHERE].ledger)
+        yielded = [p for p, label in ending if label == "yielded"]
+        if not yielded:
+            continue
+        (y,) = yielded
+        checked += 1
+        assert any(c.predicate == YIELD and c.subject == y for c in w.persons[ELSEWHERE].ledger), \
+            f"trial {i}: D, in the settlement and not the room, was never told {y} yielded"
+    assert checked >= 6, f"only {checked} yield trials of 10"
+    assert wound_held == 10, "CONTROL: the wound's reach (`body.changed`) reached D in every trial"
