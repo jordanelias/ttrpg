@@ -273,19 +273,23 @@ def test_the_heir_is_asked_about_the_seat_he_may_claim():
     w.persons[unheard].ledger[:] = [c for c in w.persons[unheard].ledger if c.subject != throne]
     assert not vacant_named(w.persons[unheard].ledger, throne), "fixture: the stripped claimant still names the throne empty"
     asked = {"heard": 0, "unheard": 0, "other": 0}
+    told_of_it = 0                                  # men who may NOT claim but have heard the throne empty: the claim gate, not the ledger, withholds `heir` from them
     for pid, p in sorted(w.persons.items()):
         qs = world_q.questions_for(w, p, None)
         has = bool(qs) and (throne, "heir") in qs[0].occasions
         if pid == unheard:
             kind = "unheard"
+            assert qs, "the unheard claimant has no question at all: an empty slate would read as 'no heir occasion'"
         elif pid in claimants:
             kind = "heard"
             assert vacant_named(p.ledger, throne), f"{pid} may claim the throne and holds no closing claim of it"
         else:
             kind = "other"
+            told_of_it += vacant_named(p.ledger, throne)
         assert has == (kind == "heard"), f"{pid} ({kind}): the `heir` occasion on his question is {has}"
         asked[kind] += 1
     assert asked["heard"] >= 1 and asked["unheard"] == 1 and asked["other"] >= 3, f"the loop checked too little: {asked}"
+    assert told_of_it >= 1, "no non-claimant has heard the throne empty: the 'may not claim' arm would pass vacuously"
 
 
 def test_c_control_a_scaled_won_with_no_death_publishes_what_it_did_before():

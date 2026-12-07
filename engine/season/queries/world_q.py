@@ -5846,10 +5846,11 @@ def plot_targets(w: World, p: Person) -> tuple:
 
 def heirs_named(w: World, p: Person) -> tuple:
     """THE SEATS `p` MAY TAKE BY THE CLAIM OF A TITLE HE HOLDS THAT HIS OWN LEDGER HOLDS EMPTY (v14 B43.07, c_succ BS-2), sorted: the seats
-    `state/gate.py::claimable_seats` names for the titles of his own live `hold`s (`may_claim`: the basis, a listed title, the seat's live
-    `hold`) for which `person_q.vacant_named` holds over his OWN ledger -- he has heard it empty (`vacancies`' belief rule; a man who wrongly
-    believes it empty forms `succeed` and the fold refuses him, one who has not heard forms none). `vacancies` serves a conferrer only, so no
-    claimant was named the seat he may claim. `()` for a man holding no seat. Resolver-side and read-only: it supplies seat IDS, which
+    `state/gate.py::claimable_seats` names for the titles of his own live `hold`s (`may_claim`: the basis, a listed title, and NO live `hold`
+    on the seat) for which `person_q.vacant_named` holds over his OWN ledger -- he has heard it empty. Both must hold: `claimable_seats` keeps
+    the store's vacancy test (`vacancies` dropped it on purpose), so a man who wrongly believes a HELD seat empty carries no `heir` (his
+    `succeed` still forms and the fold refuses it), and one who has not heard forms none. `vacancies` serves a conferrer only, so no producer
+    gave a claimant his seat as an occasion. `()` for a man holding no seat. Resolver-side and read-only: it supplies seat IDS, which
     `questions_for` stamps as the occasion `heir` (`rosters.yaml: rosters.occasion_answers`: `succeed` answers it)."""
     titles = {t.object for t in p.tenures if t.kind == "hold" and t.live}
     if not titles:
@@ -5858,13 +5859,13 @@ def heirs_named(w: World, p: Person) -> tuple:
 
 
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
-# fourteen producers B48.02's step 0 considered (four are rostered; `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
+# fourteen producers B48.02's step 0 considered (rostered ones: see `rosters.occasion_answers`; `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
 OCCASION_TERMS = (
     "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
-    "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally",
-    "detainee", "dispute", "plot_target", "founder", "enemy", "heir")
+    "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
+    "detainee", "dispute", "plot_target", "founder", "enemy")
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
