@@ -772,6 +772,11 @@ if set(RECORD_KIND_KEYS.get(RESOLUTION_KIND, ())) != {RESOLUTION_SEAT_KEY, RECOR
         f"({RECORD_KIND_KEYS.get(RESOLUTION_KIND)!r})", "rosters.yaml -- record_kinds",
         needs=f"a `{RESOLUTION_KIND}: [terms, to]` row, or the determination's Record disposal and `confer`'s confirmation retired",
         law="v11 CR-36 -- a resolution names the seat and the nominee, and nothing else")
+# v12 B24a.05 (CR-61): THE `record_kinds` MEMBER A CASE FILE IS, named once for the mint (`_eff_open_case`), `forge` and `world_q.case_file_held`. Refused at import if the roster drops it.
+CASE_KIND = "case"
+if CASE_KIND not in RECORD_KIND_KEYS:
+    raise Unspecified(f"`rosters.yaml: record_kinds` has no {CASE_KIND!r}", "rosters.yaml -- record_kinds",
+                      needs=f"a `{CASE_KIND}: []` row, or `open_case`, `forge` and `determine`'s `case` conjunct retired", law="v12 B24a.05 (CR-61) -- the case file is a Record of kind `case`")
 # THE TWO ROSTERS OF WHO LEARNS A DOCUMENT'S CONTENT WITHOUT HOLDING IT, one shape: `{record_kinds member: verbs whose mint of
 # that kind the roster covers}`. `read_to_addressee` (B11 lane A) is "put to the addressee's face": the content reaches a witness
 # the document is ADDRESSED TO. `proclaimed` (B21.17, A-21) is "made public": the content reaches EVERYONE who learns of the

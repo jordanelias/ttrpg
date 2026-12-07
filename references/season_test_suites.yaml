@@ -50,6 +50,7 @@ suites:
     - sc_appeal
     - sc_authority_and_scope
     - sc_calibration_targets
+    - sc_case_file
     - sc_consent
     - sc_hearing_admission
     - sc_hearing_ballots
