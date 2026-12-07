@@ -21,6 +21,7 @@ from ..data.matrix import Step, WriteClass
 from ..data.rosters import FELLED, UNTOUCHED, WOUNDED
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
+from ..queries import person_q as PQ
 from ..seam import Resolution, degree_of
 from ..state.carriers import Act
 from ._scar_helpers import party_state
@@ -175,3 +176,39 @@ def test_a_capture_yielded_at_the_untouched_band_stamps_the_ending_on_person_cap
     (e,) = out
     assert e.ending, "the Untouched capture's Event carries no ending"
     assert e.ending == ((C_ACTOR, "prevailed"), (CAPTIVE, "yielded")), e.ending      # B14.02: the actor is left standing
+
+
+BYSTANDER = "p_other"      # `tiny_world`: at the hearth with both, so he witnesses the blow
+
+
+def _dispute(w, holder, referent) -> bool:
+    fx = w.fixtures
+    return PQ.holds_dispute(w.persons[holder], referent, fx.get("scar_weight_shift"), fx.get("sworn_bond"),
+                            fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"))
+
+
+def test_a_blow_that_wrote_nothing_is_held_against_its_doer():
+    """B42.09 (COMBAT-016): a `fight`'s Declared-band Event wrote nothing, and its deposit was about the act's REFERENT, which
+    `person_q.attributed_deeds` then reads as the doer -- the beaten man was the one everyone blamed. Through the real RESOLVE,
+    ENCOUNTER and WITNESS: over the trials where both live, the struck man and the bystander dispute the ACTOR in every one,
+    and neither the actor nor the bystander disputes the struck man."""
+    checked = 0
+    for i in range(20):
+        w = P.tiny_world()
+        d = SeasonDriver(w)
+        d.matter(mint_token(w, WriteClass.MATTER), [])
+        for pid in (ACTOR, SUBJECT, BYSTANDER):
+            w.persons[pid].pursuits = {"justice": 3.0}
+        depth = w.fixtures.get("contest_max_depth")
+        w.step, w.frozen = Step.RESOLVE, False
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"bl{i}", actor=ACTOR, verb="fight", payload={"subject": SUBJECT})], depth)
+        out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+        w.log.extend(out)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        if ACTOR not in w.persons or SUBJECT not in w.persons:
+            continue
+        assert any(e.kind == "fight.declared" for e in out), [e.kind for e in out]
+        assert _dispute(w, SUBJECT, ACTOR) and _dispute(w, BYSTANDER, ACTOR), (i, "the doer is not held to account")
+        assert not _dispute(w, ACTOR, SUBJECT) and not _dispute(w, BYSTANDER, SUBJECT), (i, "the struck man is blamed")
+        checked += 1
+    assert checked >= 10, checked

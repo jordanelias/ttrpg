@@ -2689,6 +2689,11 @@ def _derive_violent_verbs(prizes) -> frozenset:
 
 VIOLENT_VERBS = _derive_violent_verbs(roster("violent_prizes"))
 
+# B42.09 (COMBAT-016): THE KINDS A VIOLENT ROW REPORTS AT ITS `Declared` BAND (`fight.declared`, `accept.declared`,
+# `capture.declared`), derived off the table, no kind named. `epistemic.py::claim_subjects` deposits one of these, when it
+# wrote nothing, about the act's ACTOR: a blow is not a telling, and its doer is the news.
+VIOLENT_DECLARED_KINDS = frozenset(k for v in VIOLENT_VERBS for k in VERB_TABLE[v].emits_by_degree.get("Declared", ()))
+
 
 # B10.31: THE PRIZES THE ACTOR HIMSELF STAKES IN BODY OR FIELD (`rosters.yaml: bodily_prizes`); `decision/choose.py::score_terms`' `risk` prices a
 # candidate whose row's `contests:` is one of them. Closed against the `contests:` values the verb table declares, so a prize no row contests

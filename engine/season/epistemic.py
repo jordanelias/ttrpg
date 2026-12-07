@@ -49,7 +49,7 @@ from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE
+from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, live_cover
 from .state.containment import ancestry
@@ -216,7 +216,12 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
         # three arms — the rate made inert by a fix, which is the `ID-10` defect class arriving
         # from the direction nobody watches. One claim per witnessed Event either way, so the
         # eviction pressure this sweep measures against is unchanged.
-        if not any(c.subject for c in e.changes) and any(refs or ()):
+        #
+        # ⚠ **EXCEPT A VIOLENT ROW'S DECLARED DEED (B42.09, COMBAT-016).** "A claim minted from a telling is about what was
+        # told" does not describe a blow: `fight.declared` wrote nothing, so its referent was the struck man, and
+        # `person_q.attributed_deeds` reads a claim's subject as the doer (H-192 (a)), so every witness held the VICTIM as the
+        # wrongdoer. Such an Event keeps the actor (`out` above), which is the doer.
+        if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS):
             out = [r for r in (refs or ()) if r]
     # ⚠ G1b: AN EVENT NOTHING ANCHORS IS DEPOSITED ABOUT NOTHING, NOT ABOUT `None`.
     # `anchor_of` answers `None` for an Event with no act, no change and
