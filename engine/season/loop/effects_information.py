@@ -22,13 +22,13 @@ from ..data.arrangements import ARRANGEMENTS, RITES
 from ..data.matrix import matrix_row
 from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
 from ..data.rosters import (
-    DEGREE_STEP, task_share,
+    DEGREE_STEP, MATTERS, task_share,
     CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
 )
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, VERB_TABLE
+from ..data.verbs import CITES_KEY, CONFESSION_MATTER, VERB_TABLE
 from ..queries import faction_q
 from ..queries.inputs import ADJOURNED_STAGE, ANSWERED_STAGE, EXCLUDED_STAGE, FILED_STAGE, ArmyCommand, Outcome, exchanges
 from ..seam.ladder import degree_of
@@ -36,12 +36,12 @@ from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
-     siege_pressed_by, slot_for, warrants_for, works_for, works_target, WAR_MOOD,
+     siege_pressed_by, side_of, slot_for, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
 )
 from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
-from .predicates import _req_utter                       # B25.06: B21.62's and B21b.13's clauses, now this effect's decline
+from .predicates import _req_utter, charged_file         # B25.06: B21.62's and B21b.13's clauses, now this effect's decline; B25.10: the file a charge is on
 from ..state.carriers import ARRANGEMENT, DETERMINED_BY
 from ..state.gate import (
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
@@ -846,6 +846,38 @@ def _eff_speak(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     def perform() -> None:
         w.records[f.case].stages = [*w.records[f.case].stages, *new]
     return Change((Subject.entity("records", f.case, earns=earns, fields=("stages",)),), perform)
+
+
+@effect_for("interrogate")
+def _eff_interrogate(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """B25.10 (S2C §5; H-226 route (b)) -- A CONFESSION IS FILED BY DEGREE. The fold runs this only at a band whose `writes:` is `Record.stages` (Overwhelming, Success, Partial); `Failure`
+    writes `[]`, so nothing is filed there and the Event it emits (`confession.withheld`) is no proof (`person_q.proof_kind`, B24.23). The questioner files ONE `filed` stage on the case file the
+    charge is on (`predicates.charged_file`, the one reading `_req_interrogate`'s clause 3 admitted the act on), in B24.25's shape (`queries/inputs.py`, the one owner; U-3: not S2C's literal
+    `proof:confession` tuple, which no reader reads):
+
+        `(tick, "filed", side, rung, ref, weight, origin, act)`
+            side    the speech's own (`world_q.side_of`: `for`, the questioner is not the accused)
+            rung    the issue rung the `confession` matter bears on (`rosters.yaml: matters`)
+            ref     the prisoner's `confession.*` deed at the band the draw gave (the kind the row emits there), as a `Said` of his, so `proof_kind` reads it as `confession`
+            weight  `task_fraction[degree]` (rosters.yaml): Overwhelming and Success 1.0, Partial 0.5
+            origin  the prisoner: the admission is his, so a second confession of his corroborates nothing
+
+    NO SECOND ROLL: the band is the one the interrogation drew (`res.degree`). The odds -- the `proofs` level (the standing weight already on the case file against him) and the `custody`
+    level (OBS §3) -- are the obstacle's terms the host composes (`seam/wrappers/sigma.py`), read before the draw; this effect reads neither. Declines (`NO_CHANGE`, refused at the fold,
+    F9) where no file names him, which a predicate-admitted act never reaches, and where there is no resolution (a hand-built call with no contest has no band to file at, and the kind is the band's).
+    [ASSUMPTION; medium; Jordan to correct; revert: S2C's tuple -- basis: origin the prisoner and the 8-cell shape with no first-heard mark (S2C names no origin, and `is_first` is a speech's)]"""
+    prisoner = a.payload.get("subject") if isinstance(a.payload, dict) else None
+    case = charged_file(w, prisoner) if isinstance(prisoner, str) else None
+    if case is None or res is None:
+        return NO_CHANGE
+    band = res.degree
+    kind = VERB_TABLE[a.verb].emits_at(band)[0]
+    said = Said(prisoner, kind, True, w.fixtures.get("confidence_default"))
+    stage = (w.tick, FILED_STAGE, side_of(a.actor, prisoner), MATTERS[CONFESSION_MATTER]["bears_on"], said, float(task_share(band)), prisoner, a.id)
+
+    def perform() -> None:
+        w.records[case].stages = [*w.records[case].stages, stage]
+    return Change((Subject.entity("records", case, earns=kind, fields=("stages",)),), perform)
 
 
 @effect_for("argue")

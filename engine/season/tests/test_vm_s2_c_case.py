@@ -8,14 +8,26 @@ Lane: the season loop's governance acts (game-state: each test observes the case
   * `test_an_opener_with_no_claim_on_the_party_opens_no_case` -- the falsifier: the opener's own ledger is the only one read, so a claim held by someone else gives
     him nothing to charge and `open_case` refuses (`case.refused`, the `charge` key) and mints nothing;
 
+  * `test_a_confession_is_filed_by_degree` (B25.10, S2C §5's gate line) -- with one planted `detain` and a case file `open_case` minted (no petition docketed), `interrogate` is admitted
+    (`_req_interrogate` clause 3's case-file arm) and at a PLANTED band the fold files one `confession` stage on that case file: Overwhelming and Success one `filed` stage at weight 1.0,
+    Partial one at 0.5, Failure none (`confession.withheld` is emitted and nothing is filed); the stage is B24.25's shape, so `person_q.proof_kind` reads its claim as `confession` and the
+    host's `_exhibits_of` takes it as an exhibit. CONTROL: the petition-only charge (clause 3's petition arm, as before) is still admitted and folds, its stage on the petition, its own
+    file (`world_q.case_file_of`); custody with neither is refused before any draw.
+
 The realm readings (the hash, `aperture`'s counts) are commit-body readings, never assertions here.
 """
 from __future__ import annotations
 
+from ..data.matrix import Step
 from ..harness import scenarios
+from ..loop.predicates import _req_interrogate
 from ..queries import person_q
+from ..queries.inputs import is_filed
+from ..seam.wrappers.sigma import _exhibits_of
 from ..state.attribution import causing_act
 from ..state.carriers import Claim, Said
+from . import test_in12_arrest as ARREST
+from . import test_in12_interrogate as INTERROGATE
 from .test_u7_remit import DUKE, PARTY, _fold, _kinds, _open, _world
 
 HEARING_SEEDS = range(3)
@@ -78,4 +90,60 @@ def test_an_opener_with_no_claim_on_the_party_opens_no_case():
     out = _fold(w, d, _open("oc", subject=PARTY))
     assert _kinds(out) == ["case.refused"], _kinds(out)
     assert "rec:oc" not in w.records and not [i for i in w.docket if i["matter"] == PARTY]
+
+
+def _jailed_world(charge):
+    """The arrest world with the prisoner in a live `detain` at the Duke's seat, and the charge laid as `charge` says: `"case"` the Duke's real `open_case` (a case file, no petition
+    on its docket item), `"petition"` a carried petition (no case file), `"none"` nothing."""
+    w, d = ARREST._world(pool_default=30)
+    INTERROGATE._custody(w)
+    if charge == "case":
+        said = person_q.said_of(w.persons[ARREST.DUKE].ledger, ARREST.PRISONER, w.fixtures, w.persons[ARREST.DUKE])
+        opened = ARREST._act("oc", "open_case", ARREST.DUKE, ARREST.SEAT, subject=ARREST.PRISONER, said=said)
+        assert _kinds(ARREST._fold(w, d, opened)) == ["case.opened"]
+    elif charge == "petition":
+        INTERROGATE._charge(w)
+    w.step = Step.RESOLVE                  # `_fold_at` is the fold's body alone: the barrier a write is classed at is the one the worlds above that folded an act had set
+    return w, d, ARREST._act("i1", "interrogate", ARREST.DUKE, ARREST.SEAT, subject=ARREST.PRISONER)
+
+
+def _confessions(w, rid):
+    return [st for st in w.records[rid].stages if is_filed(st) and person_q.proof_kind(st[4]) == person_q.CONFESSION_MATTER]
+
+
+def test_a_confession_is_filed_by_degree():
+    expect = {"Overwhelming": 1.0, "Success": 1.0, "Partial": 0.5, "Failure": None}
+    checked = 0
+    for band, weight in expect.items():
+        w, d, act = _jailed_world("case")
+        (item,) = [i for i in w.docket if i["matter"] == ARREST.PRISONER]
+        assert item.get("petition") is None, "control: the charge is a case file alone"
+        assert _req_interrogate(w, act) is True, "the case file is a charge (clause 3)"
+        file = item["case"]
+        assert not _confessions(w, file), "control: nothing filed before the questioning"
+        out = ARREST._fold_at(w, d, band, act)
+        assert _kinds(out) == list(ARREST.VERB_TABLE["interrogate"].emits_by_degree[band]), (band, _kinds(out))
+        got = _confessions(w, file)
+        if weight is None:
+            assert got == [] and not [st for st in w.records[file].stages if is_filed(st)], (band, w.records[file].stages)
+            checked += 1
+            continue
+        (st,) = got
+        tick, kind, side, rung, ref, wt, origin, act_id = st
+        assert (kind, side, wt, origin, act_id) == ("filed", "for", weight, ARREST.PRISONER, "i1"), (band, st)
+        assert isinstance(ref, Said) and ref.subject == ARREST.PRISONER and ref.value is True and ref.predicate == _kinds(out)[0], (band, ref)
+        (ex,) = [e for e in _exhibits_of(w, file) if e.kind == person_q.CONFESSION_MATTER]      # the host takes it as an exhibit of that kind, on the case file
+        assert ex.weight == weight and ex.side == "for", (band, ex)
+        checked += 1
+    assert checked == 4
+    # CONTROL: the petition-only charge still admits and folds (clause 3's petition arm); its stage lands on the petition, its own case file
+    w, d, act = _jailed_world("petition")
+    assert _req_interrogate(w, act) is True
+    assert _kinds(ARREST._fold_at(w, d, "Success", act)) == ["confession.made"]
+    (st,) = _confessions(w, INTERROGATE.PETITION)
+    assert st[5] == 1.0
+    # CONTROL: custody with neither a petition nor a case file is refused before any draw
+    w, d, act = _jailed_world("none")
+    out, draws = INTERROGATE._fold_counting(w, d, act)
+    assert _kinds(out) == ["interrogation.refused"] and draws == 0, (_kinds(out), draws)
 

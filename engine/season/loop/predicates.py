@@ -21,7 +21,7 @@ from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, 
                             RUNG_KINDS, is_season_count)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..queries.person_q import ABOUT_KEYS
-from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
+from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
                                founded_post, founds_over, members, opened_by_acts, restrained)
 # B21b.13 (CR-91 (1)): a claim to a territory's mood, the faction test, and the ground reader `_req_utter` asks.
 from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
@@ -592,6 +592,20 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
     return ADMITTED
 
 
+def charged_file(w: "World", subj: str) -> Optional[str]:
+    """B25.10 (S2C §5) -- THE RECORD A DOCKET ITEM NAMING `subj` CARRIES THE CHARGE ON, or `None`: the item's case file (`DOCKET_CASE`, what `open_case` minted) or its petition
+    (`DOCKET_PETITION`, what `carry` docketed; `world_q.case_file_of` calls it its own case file), whichever names `subj` as what the document is ABOUT (`person_q.ABOUT_KEYS` for its kind,
+    the one owner of that key; the case file first). The one reading of 'is he charged and on what file': `_req_interrogate`'s clause 3 asks it, and `_eff_interrogate` files the confession
+    on the Record it names, so what was admitted is what is written."""
+    for item in docketed(w, subj):
+        for rid in (item.get(DOCKET_CASE), item.get(DOCKET_PETITION)):
+            rec = w.records.get(rid)
+            said = rec.subject_matter if rec is not None and isinstance(rec.subject_matter, dict) else {}
+            if rec is not None and said.get(ABOUT_KEYS.get(rec.kind)) == subj:
+                return rid
+    return None
+
+
 @requires_predicate("interrogate")
 def _req_interrogate(w: "World", a: "Act") -> bool:
     """v10 IN-12 step 5, H-226 ROUTE (a) [ASSUMPTION; medium; Jordan to correct; revert: route (b), the
@@ -608,25 +622,23 @@ def _req_interrogate(w: "World", a: "Act") -> bool:
          stem). ANY SEAT, `restrained`'s own [ASSUMPTION]: the predicate does not ask that the custody
          is the interrogating seat's.
       3. THE CHARGE: a docket item naming him (`world_q.docketed`, the one owner) names a petition
-         (`world_q.DOCKET_PETITION`, K-55) whose `terms` -- what the document is ABOUT,
-         `person_q.ABOUT_KEYS` for its kind, the one owner of that key -- is he: the accusation
-         `carry` put before the room (K-35; #453 §8.1, Charge). THE `HOLDS`-PROPOSITION FORM (a
-         petition whose `terms` is a `HOLDS` Proposition whose `subject` is the prisoner) WAITS: a
-         computed `utter` mints `OUGHT` only (#453 §14.9's `mood` source), and the plan's decided
-         route reads the accused alone.
-    The record kind is not compared: a Record named under the docket's petition key is one `carry`
-    docketed, and `carry` docketed only a petition (`_eff_carry`)."""
+         (`world_q.DOCKET_PETITION`, K-55) OR A CASE FILE (`DOCKET_CASE`, B25.10, S2C §5: what
+         `open_case` minted) whose `terms` -- what the document is ABOUT, `person_q.ABOUT_KEYS` for
+         its kind, the one owner of that key -- is he: the accusation `carry` put before the room (K-35;
+         #453 §8.1, Charge) or the one `open_case` filed (`charged_file` is the one reading). THE
+         `HOLDS`-PROPOSITION FORM (a petition whose `terms` is a `HOLDS` Proposition whose `subject` is
+         the prisoner) WAITS: a computed `utter` mints `OUGHT` only (#453 §14.9's `mood` source), and
+         the plan's decided route reads the accused alone.
+    The record kind is not compared beyond the key it is about: a Record named under the docket's
+    petition key is one `carry` docketed, and `carry` docketed only a petition (`_eff_carry`)."""
     subj = subject_of(a)                   # a non-string `subject` reads as "": refused, never raised
     if subj not in w.persons:
         return _refuse("an interrogation of no person the world holds", f"{a.actor} on {subj!r}")
     if not restrained(w, subj, DETAIN_KIND):
         return _refuse("an interrogation of a man held in no custody", f"{a.actor} on {subj!r}")
-    for item in docketed(w, subj):
-        rec = w.records.get(item.get(DOCKET_PETITION))
-        said = rec.subject_matter if rec is not None and isinstance(rec.subject_matter, dict) else {}
-        if said.get(ABOUT_KEYS.get(rec.kind) if rec is not None else None) == subj:
-            return True
-    return _refuse("an interrogation with no docketed petition naming the prisoner",
+    if charged_file(w, subj) is not None:
+        return True
+    return _refuse("an interrogation with no docketed petition or case file naming the prisoner",
                    f"{a.actor} on {subj!r}")
 
 
