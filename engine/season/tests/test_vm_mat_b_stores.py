@@ -229,3 +229,141 @@ def test_transfer_distance_is_the_ladder_path_in_contain_edges_priced_by_distanc
     assert raw(ctl) == 0.0                                                    # `distance_step` 0.0 shipped: unlisted
     w.fixtures = w.fixtures.sweep("distance_step", 1.0)
     assert raw(w) == 2.0 and raw(w, verb="tend") == 0.0 and raw(w, verb="requisition") == 0.0   # and no other row reads it
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# B12c.13 -- `requisition` ON A LARDER THE SEAT MAY TAKE FROM, DRAWN (`14_VERBS_MATERIAL_B` §4, §6 "requisition", "Conservation")
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# The row is offered to `Larder` (`world_q.larders_to_requisition`: a seat of his granting the row's own act reaches it), is `routine` plus `stakes` (per third of the known stock asked) and `regard`
+# (of the one cohort that lives at the larder), and its lost draw is `requisition.resisted`, a dominance deed. The effect (`_eff_requisition`, `_scaled`) was already the band's share.
+
+from ..data.rosters import DOMINANCE_KINDS
+from ..data.verbs import CHOICE_RANGES, LARDER_REMIT_ACTS
+from ..queries import person_q as PQ
+from ..state.carriers import Person
+from .test_u7_remit import DUKE, SEAT, STOCK, _computed_requisitions, _fold, _kinds, _larder_world
+
+
+def _ask(amount, verb="requisition"):
+    return Act(id="a_r", actor=DUKE, verb=verb, via=SEAT, payload={"subject": "S", "kind": "grain", "amount": amount})
+
+
+def _terms(w, act=None, verb="requisition"):
+    """`{term: (raw, step)}` of the obstacle operands the host builder reads for the Duke's act on `S`."""
+    return {n: (v, s) for n, v, s in contest_input(w, [DUKE], verb=verb, subject="S", via=SEAT, act=act).obstacle_operands}
+
+
+def test_requisition_forms_only_on_a_larder_a_seat_granting_its_own_act_reaches():
+    """The stamp, twice: a larder his seat reaches is `Rung` for every row that was offered it and `Larder` where the seat grants the act `requisition` is eligible by, read off the row.
+    A seat granting `dispatch` and `convene` only still gets the `Rung` stamp (so `migrate`, `march` and `convene` do not move) and no `Larder` stamp, so no requisition forms for it
+    (the measured need: four of ten computed requisitions at seed 2 were refused `requisition.unauthorized`, each formed for such a seat)."""
+    w, _d = _larder_world()
+    duke = w.persons[DUKE]
+    assert LARDER_REMIT_ACTS == frozenset(a.partition(":")[2] for a in V.VERB_TABLE["requisition"].eligibility if a.startswith("remit:")) == {"issue"}
+    stamped = lambda: {c for q in world_q.questions_for(w, duke, since=(w.tick, 0)) for c in q.classes if c[0] == "S"}
+    assert world_q.larders_in_purview(w, duke) == world_q.larders_to_requisition(w, duke) == ("S",)
+    assert {("S", "Rung"), ("S", "Larder")} <= stamped() and [a.payload["subject"] for a in _computed_requisitions(w)] == ["S"]
+    (seat_hold,) = [t for t in duke.tenures if t.kind == "hold" and t.object == SEAT]
+    w._grant_remit(seat_hold, force=True, acts=("dispatch", "convene"))
+    assert world_q.larders_in_purview(w, duke) == ("S",) and world_q.larders_to_requisition(w, duke) == ()
+    got = stamped()
+    assert ("S", "Rung") in got and ("S", "Larder") not in got, got
+    assert _computed_requisitions(w) == []
+
+
+def test_requisition_amount_taken_varies_over_seeds(monkeypatch):
+    """`tiny_world`'s duke and larder with `amount_shares: [250, 1000]`: the quarter-share candidate asks 10 of the 40 he knows `S` holds, and over seeds 0 to 19 the amount that leaves `S` takes more
+    than one value, each the band's share of the ask (the whole at Overwhelming and Success, half at Partial, none at Failure, which is `requisition.resisted`), the same act at every seed.
+    CONTROL: what left `S` is what reached the seat's treasury, at every seed."""
+    monkeypatch.setitem(CHOICE_RANGES, "amount_share", ("250", "1000"))
+    moved, kinds = set(), set()
+    for seed in range(20):
+        w, d = _larder_world()
+        w.world_seed = seed
+        w.persons[DUKE].ledger.append(Claim("c_stock_s", DUKE, "S", "stores:grain", STOCK, w.tick, "firsthand", 100, "own"))
+        (quarter,) = [a for a in _computed_requisitions(w) if a.payload.get("amount_share") == "250"]
+        assert quarter.payload["amount"] == STOCK // 4 == 10
+        s0, d0 = w.rungs["S"].stores["grain"], (w.rungs["D"].stores or {}).get("grain", 0)
+        out = _kinds(_fold(w, d, quarter))
+        took = s0 - w.rungs["S"].stores["grain"]
+        assert w.rungs["D"].stores.get("grain", 0) - d0 == took and out in (["requisition.taken"], ["requisition.resisted"]), (seed, out)
+        assert (took == 0) == (out == ["requisition.resisted"])
+        moved.add(took)
+        kinds.update(out)
+    assert moved <= {0, 5, 10} and len(moved) > 1 and kinds == {"requisition.taken", "requisition.resisted"}, (moved, kinds)
+
+
+@pytest.mark.parametrize("band", ["Overwhelming", "Success", "Partial", "Failure"])
+def test_requisition_conserves_at_every_band(band):
+    """Total stores of each kind over all rungs are equal before and after, and what the seat's treasury gains is the band's share of the ask, floored (`_scaled`): 15 at Overwhelming and Success,
+    7 at Partial, nothing at Failure (which moves nothing)."""
+    w, _d = _larder_world()
+    before = {k: _total(w, k) for k in ("grain", "salt")}
+    s0, d0 = w.rungs["S"].stores["grain"], (w.rungs["D"].stores or {}).get("grain", 0)
+    ch = EFFECTS["requisition"](w, _ask(15), Resolution(band, {}))
+    if ch is not NO_CHANGE:
+        ch.apply()
+    want = {"Overwhelming": 15, "Success": 15, "Partial": 7, "Failure": 0}[band]
+    assert {k: _total(w, k) for k in before} == before
+    assert (s0 - w.rungs["S"].stores["grain"], w.rungs["D"].stores.get("grain", 0) - d0) == (want, want) and (ch is NO_CHANGE) == (want == 0)
+
+
+def test_requisition_at_the_control_arm_takes_the_whole_at_a_planted_partial(monkeypatch):
+    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`): a planted Partial takes the whole of the ask, as a Success does; the shipped table's Partial (half, floored) is the arm above."""
+    from fractions import Fraction
+    for band in ("Overwhelming", "Success", "Partial"):
+        monkeypatch.setitem(TASK_FRACTION, band, Fraction(1))
+    monkeypatch.setitem(TASK_FRACTION, "Failure", Fraction(0))
+    took = {}
+    for band in ("Success", "Partial"):
+        w, _d = _larder_world()
+        s0 = w.rungs["S"].stores["grain"]
+        EFFECTS["requisition"](w, _ask(15), Resolution(band, {})).apply()
+        took[band] = s0 - w.rungs["S"].stores["grain"]
+    assert took == {"Success": 15, "Partial": 15}
+
+
+def test_requisition_stakes_are_per_third_of_the_known_stock_asked():
+    """`stakes_ob.requisition` (0.5) per third of the stock he KNOWS the larder holds that the act asks, rounded up, listed only for the row offered to `Larder`: 10 of 40 is one third, 20 two, 40 (or
+    more) three; the stock he knows is his newest `stores:` claim, not what the rung holds (40 asked of a known 100 is two thirds). CONTROL: sized 0 the term is not listed, no act is no stake, and
+    another verb carries none."""
+    w, _d = _larder_world()
+    assert [_terms(w, _ask(n)).get("stakes") for n in (10, 20, 40, 200)] == [(1.0, 0.5), (2.0, 0.5), (3.0, 0.5), (3.0, 0.5)]
+    w.persons[DUKE].ledger.append(Claim("c_stock", DUKE, "S", "stores:grain", 100, w.tick, "firsthand", 100, "own"))
+    assert _terms(w, _ask(40))["stakes"] == (2.0, 0.5)
+    assert "stakes" not in _terms(w) and "stakes" not in _terms(w, _ask(40, "transfer"), verb="transfer")
+    free, _d = _larder_world()
+    free.fixtures = free.fixtures.sweep("stakes_ob", {**free.fixtures.get("stakes_ob"), "requisition": 0})
+    assert "stakes" not in _terms(free, _ask(40))
+
+
+def test_requisition_regard_is_the_stance_of_the_one_cohort_that_lives_at_the_larder():
+    """OBS member 7 for a requisition: the hostile half of the stance toward the actor of THE ONE COHORT whose `reside` edge is the larder, `regard_step` apiece. Absent where none lives there, where
+    several do, and for a friendly cohort (its favourable half is leverage, never a lower obstacle)."""
+    from ..harness.probes import plant_cohort
+    w, _d = _larder_world()
+    regard = lambda: _terms(w, _ask(10)).get("regard")
+    assert regard() is None                                                          # no cohort lives at S: nothing to read
+    plant_cohort(w, "p_crowd", "S")
+    w.persons["p_crowd"].stance[:] = [(DUKE, 5, 5)]
+    assert regard() is None                                                          # friendly: unlisted
+    w.persons["p_crowd"].stance[:] = [(DUKE, -3, 2)]
+    raw, step = regard()
+    assert raw == pytest.approx(6 / PQ.STANCE_MAX) and step == w.fixtures.get("regard_step")
+    w.persons["p_crowd"].stance[:] = [(DUKE, -5, 5)]
+    assert regard()[0] == 1.0                                                        # clamped at 1
+    plant_cohort(w, "p_crowd2", "S")
+    w.persons["p_crowd2"].stance[:] = [(DUKE, -5, 5)]
+    assert regard() is None                                                          # two cohorts: no one regard to read
+
+
+def test_a_resisted_requisition_is_a_deed_stability_counts_as_it_counts_a_taking():
+    """`requisition.resisted` is a member of the `dominance` roster beside `requisition.taken`, so the one reader of unrest (`person_q.stability`) counts a place that refused its lord.
+    CONTROL: a refusal kind (`requisition.refused`) is no unrest."""
+    assert {"requisition.taken", "requisition.resisted"} <= DOMINANCE_KINDS == PQ.UNREST_KINDS
+    assert "requisition.resisted" in V.VERB_TABLE["requisition"].draw_kinds
+    def seen(kind):
+        p = Person(id="p", name="p")
+        p.ledger = [Claim("c1", "h", "S", kind, True, 0, "firsthand", 100, "own")]
+        return PQ.stability(p, "S", 20)
+    assert seen("requisition.resisted") == seen("requisition.taken") == -1 and seen("requisition.refused") == 0

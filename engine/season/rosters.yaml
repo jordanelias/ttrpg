@@ -670,6 +670,8 @@ rosters:
       purview rather than whatever he was asked about. The class is shared, as `Office` is between
       `confer` and `oblige`: each row forms on both sources and the fold disposes. REVERT: `requisition`'s
       column (which removes `issue` from `RUNG_REMIT_ACTS`, the union over the `Rung` rows) and `larders_in_purview`'s splice.
+      B12c.13: `requisition` NOW DECLARES `Larder` (below), not `Rung`, so `RUNG_REMIT_ACTS` no longer holds `issue`; the larders are still stamped as `Rung` for the rows that remain
+      (`larders_in_purview` asks the seats granting `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS`, so the `Rung` stamp is what it was) and, a second time, as `Larder` for the seats granting `issue`.
       v11 CR-25 (CR-11's design, [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s column and
       `holdings_to_found`'s splice]): AND the holdings a seat may found an office over
       (`queries/world_q.py::holdings_to_found` -- a rung on one of his own live `hold` edges that
@@ -744,7 +746,11 @@ rosters:
       B12c.12 (`14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `transfer` declares `Rung` again and forms on a place named]): `Needy` -- A RUNG
       THE ASKER HAS A REASON TO SEND STORES TO, from his OWN ledger and OWN edges (`queries/world_q.py::places_in_need`), occasion-only and no collection (`Wounded`'s shape;
       `data/verbs.py::NEEDY_CLASS`); `transfer` alone declares it, so a store move is formed toward a place in need and no longer toward whatever his question is about.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy]
+      B12c.13 (`14_VERBS_MATERIAL_B` §4 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `requisition` declares `Rung` again and forms on a place named]): `Larder` -- A LARDER A SEAT OF HIS
+      GRANTING THE REQUISITION'S OWN ACT REACHES (`queries/world_q.py::larders_to_requisition`; `data/verbs.py::LARDER_CLASS`), occasion-only and no collection (`Holding`'s shape: the same rung is
+      ALSO stamped `Rung`, exactly as before, so `migrate`, `march` and `convene` do not move); `requisition` alone declares it, so a seat that grants `dispatch` or `convene` only is no longer
+      offered a requisition it could only be refused (`requisition.unauthorized`). The act is read off the row's own eligibility (`data/verbs.py::LARDER_REMIT_ACTS`), never spelt.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -774,8 +780,8 @@ rosters:
       no `comply`. REVERT: put `Record` back here (with `research`'s column).
       `Detainee`, `Enemy`, `Disputant` and `Target` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`) stamp them: no collection is named so, so
-      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12).
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy]
+      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13).
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder]
 
   flow_stake_classes:
     source: "v11 CR-78 (B11-S4, `strife-00` section 5, the stamp)"
@@ -4450,7 +4456,8 @@ rosters:
     note: >-
       THE PARTITION OF THE DEED KINDS BY THE ROUTE TO STANDING THE ACT TAKES, read by
       `queries/world_q.py::reception` and, since v9 IN-23, `queries/person_q.py::UNREST_KINDS`. `dominance` lists the COERCIVE kinds -- an act
-      that takes from, or forces, another (a death, a wound, a field won, a seizure, a requisition);
+      that takes from, or forces, another (a death, a wound, a field won, a seizure, a requisition, and since B12c.13 a requisition a place resisted: `requisition.resisted`, so a place that refused its lord is a deed
+      `stability` counts as a taking is -- and so, through the one roster, a deed `reception`'s called-bluff erosion and the `from_unrest` witness reach read as coercive too);
       `prestige` is EVERY OTHER deed kind, the complement, so it carries no list: the one behaviour
       step 20 rules (*a failure against a dominance-standing speaker zeroes that hearer's
       dominance-sourced weight: the single called bluff*) reads the coercive half only, and a second
@@ -4464,7 +4471,7 @@ rosters:
       `person_q.stability`'s deed half counts nothing.]
     values: [dominance, prestige]
     kinds:
-      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken]
+      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken, requisition.resisted]
 
   # ── v9 FI-02 + FI-03 (`SM-3`, `ED-FI-0002`): THE INQUIRY ROLE AND WHAT A FINDING UNCOVERS ─────────
   inquiry_modules:

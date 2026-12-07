@@ -2787,8 +2787,8 @@ def prize_step(contests: str) -> Optional[str]:
 def _derive_rung_remit_acts() -> frozenset:
     """v9 IN-49 `requisition` (H-163 limit 3, [ASSUMPTION; medium; Jordan to correct]): THE REMIT ACTS A
     SEAT EXERCISES ON A `Rung`-CLASSED REFERENT -- the act of every `remit:` eligibility alternative
-    on a row declaring `referent_class: Rung` (`requisition`: `issue`, `H-52`'s substitution, carried and not
-    decided here). Read off the rows, `RECORD_REFERENT_KINDS`' shape one class over, so the stamp
+    on a row declaring `referent_class: Rung` (until B12c.13 `requisition`: `issue`, `H-52`'s substitution, carried and not
+    decided here; since it, `requisition` declares `Larder` and `issue` is `LARDER_REMIT_ACTS`'). Read off the rows, `RECORD_REFERENT_KINDS`' shape one class over, so the stamp
     (`queries/world_q.py::larders_in_purview`, which offers a larder only to a holder of a seat
     granting one of these) and the fold's eligibility cannot name different acts, and no act literal
     lives at the stamp site. Empty when no `Rung` row is exercised through a seat (`migrate` is
@@ -2892,11 +2892,17 @@ if TARGET_CLASS not in REFERENT_CLASSES:
 # STAMPS ONE YET: `restore` declares `Worn`, `work` `Unfinished`, `sabotage` `Resented`, `tend` `Wounded`, each in the commit that builds the verb. B12c.12 adds `Needy` (`transfer`,
 # stamped by `queries/world_q.py::places_in_need`), `14_VERBS_MATERIAL_B` §2, the same shape.
 WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS = "Worn", "Unfinished", "Resented", "Wounded", "Needy"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS):
+# B12c.13 (`14_VERBS_MATERIAL_B` §4): `Larder` -- a larder a seat of his granting the requisition's own act reaches (`queries/world_q.py::larders_to_requisition`), `Holding`'s shape:
+# the same rung is also stamped `Rung`. `requisition` declares it.
+LARDER_CLASS = "Larder"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",
                         law="B12c.04 -- a class stamped by name must be one the roster declares")
+# B12c.13: THE REMIT ACTS THE ROWS DECLARING `Larder` ARE ELIGIBLE BY -- `requisition`'s `issue`, read off its own eligibility cell, never spelt. The `Rung` stamp of a larder asks
+# `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS` (what it asked while `requisition` was `Rung`-classed, so `migrate`, `march` and `convene` do not move); the `Larder` stamp asks this set alone.
+LARDER_REMIT_ACTS = _remit_acts_of_class(LARDER_CLASS)
 
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no

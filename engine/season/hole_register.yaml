@@ -6752,11 +6752,11 @@ rows:
 
   - id:        H-428
     tier:      1
-    hole:      "THE WEIGHT OF WHAT AN ACT WOULD TAKE OR IMPOSE -- `stakes_ob`, the obstacle each Tenure kind adds to the act that opens it (T13 T4; OBS §2 member 5), keyed on exactly the `tenure_kinds` roster (refused at load). `arrest` reads `detain`; `determine` the kind its docketed row `disposes:` (`oblige` where none is docketed). No document derives the sizes."
+    hole:      "THE WEIGHT OF WHAT AN ACT WOULD TAKE OR IMPOSE -- `stakes_ob`, the obstacle each Tenure kind adds to the act that opens it (T13 T4; OBS §2 member 5), keyed on exactly the `tenure_kinds` roster (refused at load), and since B12c.13 beside it a size keyed by a `graded_tasks` VERB that weighs a store taken (`requisition`: per third of the known stock asked, `world_q.stock_thirds_asked`). `arrest` reads `detain`; `determine` the kind its docketed row `disposes:` (`oblige` where none is docketed). No document derives the sizes."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.stakes_ob` the one home. READER: `engine/season/seam/wrappers/sigma.py::_stakes_term`, the `stakes` member of `OBSTACLE_TERMS`, which reads the kind off `data/verbs.py::_OPENERS_FROM_EFFECTS` and names no verb"
     grade:     "assumption"
-    default:   "0 for every Tenure kind -- SHIPPED, THE CONTROL (OBS §1: control 0): the term is not listed. LIVE `oblige` 0, `detain` 0.5, `ban` 1.0, the rest 0 (T13 T4), set by B05.23 [ASSUMPTION; medium; Jordan to correct; revert: every kind 0]"
+    default:   "0 for every Tenure kind -- SHIPPED, THE CONTROL (OBS §1: control 0): the term is not listed. LIVE `oblige` 0, `detain` 0.5, `ban` 1.0, the rest 0 (T13 T4), set by B05.23 [ASSUMPTION; medium; Jordan to correct; revert: every kind 0]. B12c.13: the verb row `requisition` ships 0.5 (the item's size, `14_VERBS_MATERIAL_B` §4), live, swept 0 / 0.5x / 1x / 2x with the rest [ASSUMPTION; medium; Jordan to correct; revert: 0]"
     site:      "Fixtures stakes_ob, read ONLY by `seam/wrappers/sigma.py::_stakes_kind` and `::_stakes_term` (through `obstacle_operands`, from `_frame`, for `contest_input` and `believed_input`)"
     sweep:     ["every kind 0 (control, SHIPPED)", "the live sizes at 0.5x", "the live sizes at 1x", "the live sizes at 2x"]
     unblocks:  "an arrest or a ban being harder to win than an obligation; the `stakes` member of `obstacle_terms`"

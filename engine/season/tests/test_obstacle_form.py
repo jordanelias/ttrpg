@@ -552,7 +552,7 @@ def test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row():
     effect's own reading). A kind sized 0 is not listed; sized above 0 it is the act's `stakes` term. CONTROL: every kind is 0 at the shipped
     arm. FALSIFIER: a size read for a kind the act does not open."""
     kinds = DEFAULT_FIXTURES.get("stakes_ob")
-    assert set(kinds) == set(roster("tenure_kinds")) and set(kinds.values()) == {0}, kinds
+    assert set(kinds) == set(roster("tenure_kinds")) | {"requisition"} and {v for k, v in kinds.items() if k != "requisition"} == {0}, kinds       # B12c.13: `requisition` is sized by VERB (0.5)
     sized = {**kinds, "detain": 0.5, "ban": 1.0, "oblige": 0.25}
     w = _world(stakes_ob=sized)
     arrest = dict(_module().obstacle(sigma.contest_input(w, ["p_low"], verb="arrest", subject="p_other"))[1])

@@ -1491,7 +1491,10 @@ DEFAULT_FIXTURES = Fixtures(
     # `tenure_kinds` roster (refused at load). `0` for every kind is the CONTROL (OBS §1: "control 0"): the term is not listed.
     # [ASSUMPTION; medium; Jordan to correct; revert: every kind 0.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-428 -- site: Fixtures stakes_ob, graded `assumption`; T13 T4 gives the live `oblige` 0, `detain` 0.5, `ban` 1.0 and no document derives them, so it is injected at the control and swept 0 / 0.5x / 1x / 2x of those]
-    stakes_ob={kind: 0 for kind in roster("tenure_kinds")},   # `H-428`, swept 0 (control, SHIPPED) / 0.5x / 1x / 2x
+    # B12c.13 (`14_VERBS_MATERIAL_B` §4): THE TABLE ALSO CARRIES A ROW OF `graded_tasks` THAT WEIGHS A STORE TAKEN, keyed by its VERB (`requisition`): the size of ONE THIRD of the stock the asker knows the larder
+    # holds (`world_q.stock_thirds_asked`; `sigma.py::_stakes_term`), `0.5` as the item writes it -- an ask of the whole larder weighs 1.5 in obstacle. Not a Tenure kind, so the load check below holds a verb
+    # key to `rosters.yaml: graded_tasks` and every Tenure kind to a size. Swept with the rest of the table under `H-428` (0 the control / 0.5x / 1x / 2x of 0.5).
+    stakes_ob={**{kind: 0 for kind in roster("tenure_kinds")}, "requisition": 0.5},   # `H-428`, swept 0 (control) / 0.5x / 1x / 2x; the Tenure kinds ship 0 (SHIPPED), `requisition` 0.5 (B12c.13)
     # `H-445` (B07.01; 18-A edit 7, UNDECIDED (11) (iii)). WHETHER THE LOOP TAKES A `graded_tasks` ROUTE THAT CARRIES `armed_by: task_draw_arm`
     # (`data/rosters.py::graded_route`, read by `loop/resolve.py` and `seam/wrappers/sigma.py::_rolled_as`): `off` -- each such verb (the 18 `task`
     # rows and `reconstruct`) folds flat, as before B07 (the control); `on` -- it is drawn through `seam.grade` and folded at its band. B07.05 flipped it (gate 5 read); the revert is the one value.
@@ -2185,7 +2188,8 @@ def load() -> None:
                         needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}, a number of obstacle that is not negative, and a body fall that is a positive whole number",
                         law="B12b.08 (`16_PESSIMIST_WR_A` edit 1) -- the road's difficulty is a level the ladder names (A-29: the step a declared float), never a number made up here")
     kinds, stakes = set(roster("tenure_kinds")), set(DEFAULT_FIXTURES.get("stakes_ob"))
-    if stakes != kinds:
+    verbs = stakes - kinds                 # B12c.13: a size keyed by a VERB that weighs a store taken (`requisition`), held to the `graded_tasks` roster
+    if stakes - verbs != kinds or not verbs <= set(roster_map("graded_tasks", "values")):
         raise Forbidden(f"`Fixtures stakes_ob` sizes {sorted(stakes)}, and `rosters.yaml: tenure_kinds` names {sorted(kinds)}", "data/fixtures.py",
-                        needs="one size per Tenure kind",
-                        law="T13 T4 -- stakes are keyed by Tenure kind; a kind with no size is read by nothing, a size for no kind is read by nothing")
+                        needs="one size per Tenure kind, and beside them a size per `graded_tasks` verb that weighs what it takes",
+                        law="T13 T4 -- stakes are keyed by Tenure kind; a kind with no size is read by nothing, a size for no kind is read by nothing (B12c.13: or for a verb that is no task)")

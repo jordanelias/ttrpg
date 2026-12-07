@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    NEEDY_CLASS, RESENTED_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
+    LARDER_CLASS, LARDER_REMIT_ACTS, NEEDY_CLASS, RESENTED_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -5238,6 +5238,23 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
     return held > 0 and held >= amount
 
 
+def stock_thirds_asked(w: World, p: Person, rung: str, kind: str, amount) -> int:
+    """HOW MANY THIRDS OF THE STOCK `p` KNOWS `rung` HOLDS AN ASK OF `amount` OF `kind` IS, `1..3`, and `0` for an ask of nothing (B12c.13; [ASSUMPTION; medium; Jordan to correct; revert:
+    drop `sigma.py`'s `stake_thirds` and `stakes_ob.requisition`]). THE KNOWN STOCK is the newest `stores:<kind>` claim in his OWN ledger about the rung, read at the world's tick through the one
+    comparator (`_reader_at`; CR-23's stock report is what deposits it, and `decision/options.py::_amount_of_share` reads the same claim to size a chosen share); where he holds none the rung's own stores
+    stand in (a hand-built act of a man who was never told), and a larder that holds nothing is asked of whole, `3`. Resolver-side and read-only. THE ASK IS ROUNDED UP: `ceil(3 x amount / known)`."""
+    thirds = 3         # [canonical: proposals/2026-11-12-subsystem-audit-suite/proposals/14_VERBS_MATERIAL_B_stores.md §4] "per third of the known stock asked": the word's own; the size of a third is `Fixtures stakes_ob`'s
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        return 0
+    known = _reader_at(w, p.ledger).read(rung, f"stores:{kind}")
+    if isinstance(known, bool) or not isinstance(known, int):
+        held = w.rungs.get(rung)
+        known = (held.stores or {}).get(kind, 0) if held is not None else 0
+    if known <= 0:
+        return thirds
+    return min(thirds, -(-thirds * amount // known))
+
+
 def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE LARDERS `p`'S SEAT MAY REQUISITION (v9 IN-49 `requisition`, H-163 limit 3, [ASSUMPTION; medium; Jordan
     to correct]), sorted by id: the Rungs among `person_q.ledger_names(p.ledger)` (he has been told of
@@ -5271,13 +5288,28 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     ground does not reach (the gate's walk, not a new one here). `()` for a person granted no such
     act, which is nearly everyone, so nothing else is read for him. REVERT: drop the term in
     `questions_for` (or `requisition`'s `referent_class`, which only removes `issue` from `RUNG_REMIT_ACTS`, the union over the `Rung` rows). `named` is
-    `ledger_names(p.ledger)` when the caller holds it already."""
-    if not RUNG_REMIT_ACTS:
+    `ledger_names(p.ledger)` when the caller holds it already.
+    B12c.13: THE SEATS ARE THOSE GRANTING `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS` -- `requisition` declares `Larder` now and `issue` left `RUNG_REMIT_ACTS` with it, so the union is what the
+    `Rung` stamp has always asked, and `migrate`, `march` and `convene` do not move. `larders_to_requisition` asks the same walk of `LARDER_REMIT_ACTS` alone."""
+    return _larders_reached(w, p, named, RUNG_REMIT_ACTS | LARDER_REMIT_ACTS)
+
+
+def larders_to_requisition(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
+    """THE LARDERS A SEAT OF `p`'S THAT GRANTS THE REQUISITION'S OWN ACT REACHES (B12c.13, `14_VERBS_MATERIAL_B` §4 "Stamp"; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `requisition`'s `referent_class: Rung`]): the subset of `larders_in_purview` reached through a seat granting an act of `data/verbs.py::LARDER_REMIT_ACTS` (read off the
+    rows that declare `Larder`, `requisition`'s own `eligibility`; never spelt here), stamped by `questions_for` as `Larder`. Measured need (the source): at seed 2 four of ten computed
+    requisitions were `requisition.unauthorized`, each formed for a seat granting `dispatch` or `convene` only. `()` where no such row, or no such seat."""
+    return _larders_reached(w, p, named, LARDER_REMIT_ACTS)
+
+
+def _larders_reached(w: World, p: Person, named: Optional[frozenset], acts: frozenset) -> tuple:
+    """`larders_in_purview`'s walk over the seats of `p` granting any of `acts`: the one body of the two stamps."""
+    if not acts:
         return ()
     seats = [w.offices[o] for o in dict.fromkeys(
         t.object for t in p.tenures
         if t.kind == "hold" and t.live and t.object in w.offices
-        and not RUNG_REMIT_ACTS.isdisjoint(t.granted_acts))]
+        and not acts.isdisjoint(t.granted_acts))]
     if not seats:
         return ()
     if named is None:
@@ -6549,6 +6581,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # term]): AND THE HOLDINGS HE MAY FOUND AN OFFICE OVER, AGAIN AS `Holding`, the class `establish` alone declares. The
     # `Rung` stamp above is kept, so `migrate`, `requisition`, `march` and `convene` form as they did.
     held += tuple((r, HOLDING_CLASS) for r in founding)
+    # B12c.13 (`14_VERBS_MATERIAL_B` §4 "Stamp"; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `requisition`'s `referent_class` to `Rung`]): AND THE LARDERS A SEAT OF HIS
+    # GRANTING THE REQUISITION'S OWN ACT REACHES (`larders_to_requisition`), AGAIN AS `Larder`, the class `requisition` alone declares. The `Rung` stamp above is kept, exactly as it was, so
+    # `migrate`, `march` and `convene` form as they did; the larder reached through a `dispatch`- or `convene`-only seat is no longer offered a requisition.
+    held += tuple((r, LARDER_CLASS) for r in larders_to_requisition(w, p, told))
     # v11 CR-87 ([ASSUMPTION; medium; Jordan to correct]): AND, AFTER THEM, THE ENEMIES OF A WAR HE KNOWS OF
     # (`enemies_heard`), as `Enemy` -- no row forms on it; the `fight` decline reads it as the war context. It
     # rides a question he already has and never raises one of its own (a war is a context, not a question). Empty

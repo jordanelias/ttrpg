@@ -1087,12 +1087,12 @@ def test_in49_an_empty_larder_raises_no_requisition():
 def test_in49_a_requisition_never_forms_on_a_plain_referent():
     """THE PARTITION: a question whose plain referent is the clerk (`p_mid`), with nothing stamped,
     forms no `requisition` -- before the class it formed one on him and the fold refused it. CONTROL: the
-    same question with `S` riding it as a `Rung` forms the requisition on `S` and nowhere else."""
+    same question with `S` riding it as a `Larder` (B12c.13: the class `requisition` declares; was `Rung`) forms the requisition on `S` and nowhere else."""
     w, _ = _world()
     plain = _Question("q:claim:c_knows_p_mid", "claim_landed", (PARTY,), f"c_knows_{PARTY}")
     assert _computed_requisitions(w, q=plain) == []
     classed = _Question(plain.id, plain.source, plain.referents, plain.about,
-                        classes=(("S", "Rung"),))
+                        classes=(("S", "Larder"),))
     assert [a.payload.get("subject") for a in _computed_requisitions(w, q=classed)] == ["S"]
 
 
@@ -1111,12 +1111,12 @@ def test_in49_a_claim_the_question_is_about_does_not_set_a_classed_levys_matter(
     p.ledger.append(Claim("c_short_S", DUKE, "S", "shortfall:salt", 5, w.tick, "firsthand", 100,
                           "own"))
     q = _Question("q:claim:c_short_R", "claim_landed", ("R",), "c_short_R",
-                  classes=(("S", "Rung"),))
+                  classes=(("S", "Larder"),))
     (lv,) = _computed_requisitions(w, q=q)
     assert (lv.payload.get("kind"), lv.payload.get("amount")) == (
         w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount")), lv.payload
     own = _Question("q:claim:c_short_S", "claim_landed", ("S",), "c_short_S",
-                    classes=(("S", "Rung"),))
+                    classes=(("S", "Larder"),))
     assert [(a.payload.get("kind"), a.payload.get("amount"))
             for a in _computed_requisitions(w, q=own)] == [
         (w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount"))]
@@ -1146,7 +1146,7 @@ def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matte
     w.persons[DUKE].ledger.append(Claim("c_short_S", DUKE, "S", "shortfall:salt", 5, w.tick,
                                         "firsthand", 100, "own"))
     q = _Question("q:claim:c_short_S", "claim_landed", ("S",), "c_short_S",
-                  classes=(("S", "Rung"),))
+                  classes=(("S", "Larder"),))
     fx = (w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount"))
     assert fx != ("salt", 5)                                     # anti-vacuity
     assert [(o.get("kind"), o.get("amount")) for o in _formed(w, "requisition", q)] == [fx]
@@ -1163,7 +1163,7 @@ def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(
     w, _ = _world()
     w.persons[DUKE].ledger.append(Claim("c_st_S", DUKE, "S", "stores:salt", 30, w.tick,
                                         "firsthand", 100, "own"))
-    q = _Question("q:claim:c_st_S", "claim_landed", ("S",), "c_st_S", classes=(("S", "Rung"),))
+    q = _Question("q:claim:c_st_S", "claim_landed", ("S",), "c_st_S", classes=(("S", "Larder"),))
     assert w.fixtures.get("default_store_kind") != "salt"        # anti-vacuity
     assert [o.get("kind") for o in _formed(w, "requisition", q)] == [w.fixtures.get("default_store_kind")]
     _plain_transfer(monkeypatch)
