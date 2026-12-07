@@ -391,3 +391,64 @@ def test_a_second_wound_in_the_lap_that_names_no_one_leaves_the_fights_wound_unn
     assert PQ.deed_doer(died, PQ._seen_index(led + [died])) == SUBJECT                      # CONTROL: his death with no other hand named
     killer = Claim("c_killer", ACTOR, ACTOR, PQ.SEEN_PREDICATE, Seen(stratum=sg.value.stratum, who="p_high"), sg.when, "firsthand", 100, "own", sg.lap)
     assert PQ.deed_doer(died, PQ._seen_index(led + [died, killer])) is None
+
+
+def _lap_wound_readings(i, strikers):
+    """One real lap (RESOLVE, ENCOUNTER, WITNESS on `tiny_world` with a second bystander): each of `strikers` fights `SUBJECT`. Returns
+    `{(role, answer): n}` over every untold `body.changed` claim any holder keeps of a man the lap wounded, `deed_doer` read as
+    `suffered_deeds` reads it; `answer` is `right` (a man the lap's Events made his wounder: the actor of the Event, or for the wounded
+    attacker his opponent), `none`, or `WRONG` (anyone else)."""
+    from collections import Counter
+    from ..state.attribution import causing_act
+    w = P.tiny_world()
+    P.place_person(w, "p_d", "a bystander", "Hh")
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    for pid in w.persons:
+        w.persons[pid].pursuits = {"justice": 3.0}
+    depth = w.fixtures.get("contest_max_depth")
+    w.step, w.frozen = Step.RESOLVE, False
+    acts = [Act(id=f"s{k}_{i}", actor=s, verb="fight", payload={"subject": SUBJECT}) for k, s in enumerate(strikers, 1)]
+    out = d.resolve(mint_token(w, WriteClass.ACTS), acts, depth)
+    out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+    w.log.extend(out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    truth: dict = {}
+    for e in out:
+        a = causing_act(w, e) if e.kind == "body.changed" else None
+        for o in e.observed if a is not None else ():
+            if o.predicate == "body":
+                truth.setdefault(o.subject, set()).add(a.payload["subject"] if o.subject == a.actor else a.actor)
+    tally = Counter()
+    for x, wounders in truth.items():
+        if x not in w.persons:
+            continue
+        for p in w.persons.values():
+            seen = PQ._seen_index(p.ledger)
+            for c in p.ledger:
+                if c.predicate == PQ.BODY_KIND and c.subject == x and not c.chain and c.value is True:
+                    doer = PQ.deed_doer(c, seen)
+                    role = "wounded" if p.id == x else ("fighter" if p.id in {ACTOR, SUBJECT, BYSTANDER} else "bystander")
+                    tally[(role, "none" if doer is None else "right" if doer in wounders else "WRONG")] += 1
+    return tally
+
+
+def test_a_holder_who_struck_in_the_lap_does_not_name_another_hand_for_a_wound_he_may_have_dealt():
+    """B42.13's pairing, the MEASURED EDGE (premise-check P3): ACTOR and BYSTANDER both fight SUBJECT in one lap. The striker's own sighting of
+    his blow is anchored on HIMSELF (`seen_subject`, B42.10: he is among the changed), so on SUBJECT's key the striker holds only the OTHER
+    striker's sighting, and `deed_doer` paired that one man as the doer of a wound the holder dealt himself (4 of 80 laps named the wrong man).
+    A holder seen acting at the kind's strata in the lap is a second hand on a wound he holds of another: the pairing is ambiguous, `None`.
+    n = 80 real laps: no holder names a man no Event made the wounder. CONTROL: one striker, the same 80 laps: each role's answers are the
+    counts taken before the edit."""
+    from collections import Counter
+    wrong = checked = 0
+    for i in range(80):
+        for (_role, answer), n in _lap_wound_readings(i, (ACTOR, BYSTANDER)).items():
+            wrong += n if answer == "WRONG" else 0
+            checked += n
+    assert checked >= 500 and wrong == 0, (checked, wrong)         # 617 readings, 4 WRONG before the edit
+    single = Counter()
+    for i in range(80):
+        single.update(_lap_wound_readings(i, (ACTOR,)))
+    assert dict(single) == {("bystander", "none"): 195, ("bystander", "right"): 3, ("fighter", "none"): 175,       # CONTROL: the single fight's
+                            ("fighter", "right"): 6, ("wounded", "right"): 99}, dict(single)                       # readings, as before the edit

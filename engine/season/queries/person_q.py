@@ -507,6 +507,11 @@ def deed_doer(c, seen: tuple):
     `both` anchors on the ACTOR (`(x, person.died)` for x's kill), and a third party's sighting on
     `s` would name the wrong doer of the wrong death. The price, stated: a person who both struck and was struck in one
     lap is judged a patient by nobody that lap.
+    ⚠ AND THE HOLDER MUST NOT HAVE BEEN SEEN DOING SUCH AN ACT EITHER, when the one `who` named is another man: a striker's own sighting of his blow is
+    anchored on HIMSELF (`seen_subject`, B42.10), so on `s`'s key he holds only a SECOND striker's sighting, and pairing that man as the doer would name
+    him for a wound the holder may have dealt. The holder is a second hand then; the pairing is ambiguous, `None`. It only refuses: a holder whose own sighting
+    names HIMSELF on `s`'s key still names himself, and a holder who named no one stays unnamed (never a guess). The price is the same, stated: a holder who
+    struck anyone in the lap names no other man the doer of a wound he holds.
     THE ACTOR WHO DIED ATTACKING (B14.16; was this note's LIMIT, stated): the sighting names him as `who` of his
     own death, so the pairing below names no killer. A `person.died` claim is therefore read FIRST against the
     holder's own `struck_by` claim on the same subject, `when` and `lap` (`HAND_PREDICATE`, deposited from the
@@ -543,7 +548,10 @@ def deed_doer(c, seen: tuple):
         return next(iter(named)) if len(named) == 1 else None
     if any(who == c.subject and st in strata for who, st in acting.get((c.when, c.lap), ())):
         return None
-    return _named_hand(by_subject.get((c.subject, c.when, c.lap), ()), c.subject, strata)
+    doer = _named_hand(by_subject.get((c.subject, c.when, c.lap), ()), c.subject, strata)
+    if doer is not None and doer != c.holder and any(who == c.holder and st in strata for who, st in acting.get((c.when, c.lap), ())):
+        return None             # the holder was seen acting at the kind's strata in this lap: his own sighting of his blow is anchored on HIMSELF, not on `s`, so he may be the second hand
+    return doer
 
 
 def _named_hand(sightings, subject: str, strata: frozenset):

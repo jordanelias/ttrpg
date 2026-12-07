@@ -122,6 +122,7 @@ lanes:
       - {batch: B42-pc-residue, added: 1, behaviour: "a duel.yielded Event reaches the settlement by the reach row as body.changed does, while the yielder's regard is held by the doer rule B42.11 left open"}
       - {batch: B42-pc-residue, added: 1, behaviour: "a yield is its yielder's deed: the room's man and the settlement's, who was never in the room, read the yielder differently with the two authored yield cells than with both at 0, no hearer holds the accepting actor as the yielder when the challenger yielded, and the victor's regard is equal with the cells and without whether or not a yield occurred"}
       - {batch: B42-pc-residue, added: 1, behaviour: "an accept.declared claim a bystander holds at a consented duel is attributed to no one: only a violent row contested against its subject (fight, capture) is held against its actor, so the accepter who answered a challenge is not disputed for it"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "two men who both fight one man in a lap: no holder names a man no Event made the wounder, because a striker's own sighting of his blow anchors on himself and he reads another striker as the doer of a wound he may have dealt, so a holder seen acting in the lap names no other man; a single fight's readings are unchanged"}
   engine:
     base: 1043
     warrants:
