@@ -86,14 +86,20 @@ def _season_rolls(monkeypatch, seed) -> tuple:
 
 # RE-PICKED AT THE B11 MERGE WITH MAIN, seed 1 -> 4: at seed 1 no untrained-against-untrained roll occurs in the merged tree's season (`{(8, 2.0): 1368, (11, 0.8): 1443}`), so the first half of
 # the assertion below, the one that observes the untrained reading, fails; of seeds 1 to 4 (`PYTHONHASHSEED=0`, one season) 2 and 4 hold both halves (3 reads pools outside the allowed set).
-@pytest.mark.parametrize("seed", [2, 4])
+# RE-PICKED AT B43.99, seeds [2, 4] -> [0, 2], and the authored half moved out of the season sample. B43.01 (a seat buys no scene: one-season realm acts 457 -> 348)
+# stopped every authored `arms` holder from rolling in a one-season season: seed 2 held at c32f7d2 and reads only untrained `{(8, 0.8): 4311}` from b8bb8dd; seed 4 read
+# `{(8, 0.8): 2562}` from c32f7d2 (B43.04 (c)) and reads no roll from b8bb8dd. Seeds 1..120 at one season, this test's own body (`PYTHONHASHSEED=0`, run once, not kept):
+# none holds both halves (22, 32 and 73 roll for an authored holder with no untrained pair). Seeds 0..7 that hold the first half: 0, 2 and 7; 0 and 2 are taken. The
+# authored holder's reading above 8 is observed by the planted test below (a held key reads pool 11) and, on the post-season world, by `test_cp_t03_04_arms`.
+# [ASSUMPTION; medium; Jordan to correct; revert: restore `any(pool > 8 ...)` below and seeds [2, 4] once a season again samples an authored holder's roll.]
+@pytest.mark.parametrize("seed", [0, 2])
 def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authored_holder_is_party(seed, monkeypatch):
     """BA1.99 re-point (was: every roll reads pool 8 against Ob 1.0). On the world with no attribute seated (B11 lane A's persons-hold-scores
     at its revert: a drawn sheet moves a pool and an Ob by itself, and the falsifier is about the seam's read, not the sheets), a roll reads
     pool 8 against Ob `MU_PER_DIE x 2` (0.8, B15.03) unless a party holds a key above the untrained score; BA1.01 authors `arms` on 11 persons (3 or 5), so such rolls
     exist and each reads `pool_of(attacker's score)` against `opposed_ob(defender's score)` for a score the build seats or one `_grown` raises
-    by one -- no other pool or Ob is read. Both halves are observed: the untrained reading (8, `MU_PER_DIE x 2`) still occurs for the persons who author
-    nothing, and a pool above 8 occurs for an authored holder. The realm's hash is `_realm_goldens.py`'s."""
+    by one -- no other pool or Ob is read. The season sample observes the untrained reading (8, `MU_PER_DIE x 2`) for the persons who author
+    nothing; a pool above 8 for an authored holder is observed by the planted test below (B43.99: no one-season season samples one any more). The realm's hash is `_realm_goldens.py`'s."""
     from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     from .test_b11a_scores_and_obstacle import revert_b11a_scores
@@ -106,7 +112,7 @@ def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authore
     allowed = {(pool_of(a, 0, pool_add, pool_floor), opposed_ob(b, MU_PER_DIE)) for a in scores for b in scores}    # the module's own rate (A-71, B15.03)
     seen, _ = _season_rolls(monkeypatch, seed)
     assert set(seen) <= allowed, sorted(set(seen) - allowed)
-    assert (8, MU_PER_DIE * 2) in seen and any(pool > 8 for pool, _ob in seen), dict(seen)
+    assert (8, MU_PER_DIE * 2) in seen, dict(seen)
 
 
 def test_planted_a_party_holding_the_combat_key_at_5_rolls_11_and_is_attacked_at_ob_2_5(monkeypatch):
