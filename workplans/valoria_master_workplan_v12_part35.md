@@ -30,7 +30,7 @@ GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B24p-sc-proceeding @5497f488b
 GATE: Batch B25-fi-questioning
 GATE: Batch B27-sc-proceedings
-GATE: Batch B24a-sc-outside-the-room @2786b0a99
+GATE: Batch B24a-sc-outside-the-room @74fc1c032
 GATE: Batch B45-settings-and-nine (B45.04 raises J-10 as ED-SC-0055: the seven verb-row inserts below ship its plan assumption (the five rows roll) and name the revert; B28 does not open until that row exists)
 GATE: B43.03 @eedc30d (B43.03's cut of `faction_q.purview` landed; B28.08 edits `queries/faction_q.py` one function away; the rest of Batch B43-fa-governance-residue is not this batch's gate)
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
