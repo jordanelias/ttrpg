@@ -2316,14 +2316,14 @@ rosters:
     row: H-552
     note: >-
       PER PRODUCING SITE KIND, THE HANDS AT WHICH ITS YIELD REACHES ITS CONDITION-SCALED BASE (`hands:`), read by `queries/world_q.py::labour_ratios`
-      and by nothing else, and only while `Fixtures.labour_mode` is `on` (`off` is shipped; at `off` this roster is read by no yield). A rung's yield
+      and by nothing else, and only while `Fixtures.labour_mode` is `on` (`on` is shipped; at `off`, the control, this roster is read by no yield). A rung's yield
       factor is ONE per rung, `min(1, labour / the sum of `hands` over the rung's producing Sites)`, so a person's hands are spent once however many
       Sites the rung holds. A kind with no row here (`dwelling`, `garrison` and the four training kinds) produces nothing and asks for no hands; a
       producing kind (a `site_yield` row with a cell) with no row here is refused where the ratio is read. `labour` is `weight x body / body scale`
       of the persons standing at the rung, so the unit is one whole-bodied person.
       ALL THREE ARE `[ASSUMPTION; JQ-6]`: the card sets no magnitude, and none is derived. The one number, 2, is the smallest weight S9 calls a cohort (and the
       weight `cohorts.yaml` ships at every row), so one whole-bodied cohort is exactly enough for one Site and the three kinds are not told apart by an
-      invented difference; `works_cost` and `wear_per_season` hold one number across their fabric rows in the same way. Jordan to correct; revert: `labour_mode: off`.
+      invented difference; `works_cost` and `wear_per_season` hold one number across their fabric rows in the same way. Jordan to correct; revert: `labour_mode: off`. Shipped `on` on the premise check's reading: at 2 hands a site, seeds 0 to 2 over 3 seasons, grain, ore and timber stocks fell 14 to 15% and no settlement's hunger band moved.
     hands:
       harbour: 2     # [ASSUMPTION; JQ-6]
       seam:    2     # [ASSUMPTION; JQ-6]
@@ -2334,15 +2334,15 @@ rosters:
     row: H-553
     note: >-
       PER MATTER KIND, THE PER-MILLE OF A RUNG'S STOCK THAT SPOILS EACH SEASON (`rates:`), read by `loop/matter.py::_spoilage` at MATTER's wear step and by
-      nothing else. A rung's stock of the kind falls by `stock x rate // 1000` (truncating, so a stock under `1000 / rate` loses none), through the
+      nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)` (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the
       existing `stores` write and its `stores.changed` kind: no new Event kind and no new carrier, and `hunger` sees the lower stock through the larder
       it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a
       rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so
       `effects_economy.py`'s conservation check is not asked of it.
-      ALL SHIP AT 0 `[ASSUMPTION; JQ-6's family]`: the card sets no magnitude and none is derived, so the season is today's exactly; B98 sets them. Jordan to
+      GRAIN SHIPS AT 5, THE REST AT 0 `[ASSUMPTION; JQ-6's family]`: the card sets no magnitude; 5 per-mille is the mildest rate that bites (premise check: seed 0, 3 seasons, hungry settlements 12 to 9 and starving 2 to 5 at 5; to 3 and 11 at 10; to 0 and 14 at 20 and at 50), so any rate worth shipping moves famine. Jordan to
       correct; revert: every rate 0.
     rates:
-      grain:  0     # [ASSUMPTION; JQ-6]
+      grain:  5     # [ASSUMPTION; JQ-6; the mildest nonzero rate: 5 per-mille of a granary a season]
       salt:   0     # [ASSUMPTION; JQ-6]
       timber: 0     # [ASSUMPTION; JQ-6]
       ore:    0     # [ASSUMPTION; JQ-6]

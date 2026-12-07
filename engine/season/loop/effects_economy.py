@@ -105,7 +105,7 @@ def _eff_work(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 
 
-def _rise(w: "World", site, res: "Resolution | None" = None) -> int:
+def _rise(w: "World", site, res: "Resolution | None" = None, *, ceil: bool = False) -> int:
     """HOW FAR ONE ACT RAISES A FABRIC -- the ONE owner of `restore`'s formula, which `work` also
     reads when it advances a works (plan position `24e`). `verb_table.yaml`'s `restore` row:
     `Δ = +(1 − condition) × f(degree) × share` (§54 item 7's mirror), in fixed point:
@@ -131,10 +131,11 @@ def _rise(w: "World", site, res: "Resolution | None" = None) -> int:
         return 0
     num, den = share(w, site)
     f = _share(res)
-    return (headroom * num * f.numerator) // (den * f.denominator)
+    top, bottom = headroom * num * f.numerator, den * f.denominator
+    return -(-top // bottom) if ceil else top // bottom       # `ceil`: a winning band moves at least one unit of a non-zero headroom (Failure, share 0, none)
 
 
-def _fall(w: "World", site, res: "Resolution | None" = None) -> int:
+def _fall(w: "World", site, res: "Resolution | None" = None, *, ceil: bool = False) -> int:
     """HOW FAR ONE ACT LOWERS A FABRIC -- `_rise`'s MIRROR (v9 IN-12 step 9, #453 §9.3: *"`Site.condition`,
     negative, by `_rise`'s mirror through the same accumulator"*), returned as the NON-NEGATIVE size of
     the fall (`_eff_sabotage` stages its negation):
@@ -153,7 +154,8 @@ def _fall(w: "World", site, res: "Resolution | None" = None) -> int:
     nothing and is `sabotage.refused` at its own write."""
     num, den = share(w, site)
     f = _share(res)
-    return (max(0, site.condition) * num * f.numerator) // (den * f.denominator)
+    top, bottom = max(0, site.condition) * num * f.numerator, den * f.denominator
+    return -(-top // bottom) if ceil else top // bottom
 
 
 @effect_for("sabotage")
@@ -171,7 +173,7 @@ def _eff_sabotage(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     site = w.sites.get(sid)
     if site is None:
         return NO_CHANGE
-    delta = -_fall(w, site, res)
+    delta = -_fall(w, site, res, ceil=True)
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 
@@ -211,7 +213,7 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                        chose="change nothing, so the fold emits the refusal",
                        alternatives=["raise the broken Site by `_rise` (the mortar the calamity's hole is not repaired with)"])
         return NO_CHANGE
-    delta = _rise(w, site, res)
+    delta = _rise(w, site, res, ceil=True)
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 

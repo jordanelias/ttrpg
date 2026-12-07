@@ -47,3 +47,12 @@ def test_a_zero_rate_kind_is_unchanged(monkeypatch):
     w, rates = _world(grain_rate=100, salt_rate=0)
     stores, _ = _matter(w, monkeypatch, rates)
     assert stores["salt"] == 200
+
+
+def test_a_small_stock_still_spoils(monkeypatch):
+    """Premise check: the loss rounds UP, so a nonzero stock of a spoiling kind always loses at least one and none is immune (9 grain at 10% once stalled at 9)."""
+    for stock, rate, want in ((9, 100, 8), (1, 1, 0), (200, 100, 180)):
+        w, rates = _world(grain_rate=rate)
+        w.rungs[LARDER].stores["grain"] = stock
+        stores, _ = _matter(w, monkeypatch, rates)
+        assert stores["grain"] == want, (stock, rate, stores)

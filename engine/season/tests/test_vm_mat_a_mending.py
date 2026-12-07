@@ -480,3 +480,18 @@ def test_watch_is_the_guard_weight_at_the_fabrics_rung():
     ctl, _d = _resented_world()
     guard(ctl)
     assert world_q.guard_weight(ctl, "S") == weight and raw(ctl) == 0.0       # `watch_step` 0.0 shipped: the term is not listed
+
+
+def test_a_partial_on_one_unit_of_headroom_still_moves_it(monkeypatch):
+    """Premise check: a winning band moves at least one unit of a non-zero headroom. A tend on a man one short of his ceiling and a restore on a fabric one short of its
+    ceiling, at a planted Partial, land that unit (they read 'refused' when half of one floored to 0)."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Partial")
+    w, d = _hurt_world()
+    scale = w.fixtures.get("condition_scale")
+    w.persons[PATIENT].body = scale - 1
+    out = _resolve(w, d, *_tend_on_patient(w))
+    assert [e.kind for e in out] == ["body.tended"] and w.persons[PATIENT].body == scale
+    w, d = _worn_world()
+    w.sites[SITE].condition = scale - 1
+    out = _resolve(w, d, *_restore_on_harbour(w))
+    assert [e.kind for e in out] == ["site.restored"] and w.sites[SITE].condition == scale
