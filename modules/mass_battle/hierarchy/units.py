@@ -16,7 +16,6 @@ from modules.mass_battle.core.exchange import *
 from modules.mass_battle.troop_types.registry import *
 from modules.mass_battle.troop_types.table import volley_range, volleys_of   # [B19.21] a body's volley reach and stock are its arm's columns
 from modules.mass_battle.percell import *
-from modules.mass_battle.percell import ADJACENT_FILE   # "the next body" (1.5 pitches); not in percell's __all__, one owner there
 from modules.mass_battle.resolution import *
 
 # The maneuver, movement, contact and facing toggles this module reads (MB_ENVELOP_PATH, MB_SWEEP, FIELD_MOVEMENT,
@@ -100,7 +99,7 @@ def unit_lures(unit):
                                         for k in getattr(a, 'instructions', ()))
 
 
-__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'command_span', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 
+__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'command_span', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT',
            'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT',
            'MB_ROLE_INSTRUCTIONS', 'ROLE_INSTRUCTION_PRIMITIVES', 'unit_lures',
            'CELL_RADIUS', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
@@ -894,18 +893,15 @@ class Unit:
         if total <= 0:
             return
         targets = getattr(self, '_cell_target', None) or ct
-        # Fill priority: the live front first — a cell's depth along the block's own front (`front()`, the way it is laid out, so its ranks
-        # are square to the axis wheeled or not; a label is never a depth, only the tie-break) — then label order; the frontage is held while
-        # depth is spent from the rear.
-        # A cell is filled to its spawn target; the pool empties front-to-back.
+        # Fill priority: the live front first (depth along `front()`, which the ranks are square to; a label is only the tie-break), then
+        # label order. A cell is filled to its spawn target; the pool empties front-to-back, so depth is spent from the rear.
         pos = self.cell_positions()
         fr, fc = self.front()
-        ar, ac = -fr, -fc
         rem = total
 
-        def _depth(pid):   # rounded so float noise between cells of one rank never outranks the label tie-break; a cell the live shape no longer holds fills last
+        def _depth(pid):   # rounded so float noise inside one rank never outranks the label; an id the live shape lacks fills last
             p = pos.get(pid)
-            return round(p[0] * ar + p[1] * ac, 9) if p is not None else float('inf')
+            return round(-(p[0] * fr + p[1] * fc), 9) if p is not None else float('inf')
         order = sorted(ct.keys(), key=lambda pid: (_depth(pid), pid[0], pid[1]))
         for pid in order:
             tgt = targets.get(pid, 0.0)
@@ -959,8 +955,9 @@ PER-MAP POLICY:
 ⚠ DELIBERATELY NOT TOUCHED: `cell_morale`, `cell_start_troops`, `cell_breakpoint`. Drift has no old→new key
 bijection (arbitrary shape → Line, different cell count), and `cell_morale` (mean? troop-weighted?) and
 `cell_breakpoint` (a DRAWN value — redraw and shift the `_cell_random` stream, or inherit from which dead
-cell?) are RULINGS, not derivations. They are empty at the shipped `MB_CELL_MORALE=0`, so leaving them is
-inert today.
+cell?) are RULINGS, not derivations. `MB_CELL_MORALE` ships ON, so after a drift they are LIVE and STALE: the old
+ids linger, the new ids read as never broken (`cell_broken` defaults to unbroken), and `propagate_cell_breaks` skips
+a broken id the live shape no longer holds. An open defect, whose fix moves seeded output and needs the rulings above.
         """
         new_ids = list(new_ids)
         if not new_ids:
@@ -2052,7 +2049,7 @@ inert today.
         shaken = 0
         for b in broken:
             if b not in pos:
-                continue   # an id the live shape no longer holds (`rekey_cells` leaves `cell_morale` alone): no place to spread from
+                continue
             bp = pos[b]
             for nb in self.cell_morale:
                 if nb != b and nb in pos and not self.cell_broken(nb) and fmath.hypot(pos[nb][0] - bp[0], pos[nb][1] - bp[1]) < ADJACENT_FILE:
