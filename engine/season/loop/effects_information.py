@@ -446,8 +446,8 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     it is before the room already, and a second item would let it be determined twice), and an act
     naming a case-file id that already exists (the only way the mint could be a no-op).
 
-    Where it is drawn up: `_seat_rung`, as `issue`. `via.scope`'s purview reaching the matter is the
-    row's precondition (`Basis`, `purview`), asked before this runs.
+    Where it is drawn up: `_seat_rung`, as `issue`. `via.scope`'s ground (`Office.scope_rung`, B24a.04: `sits_over`)
+    holding the matter is the row's precondition (`Basis`, `scope`), asked before this runs.
 
     B24.01 (`IS-B2-SC-02`): THE ITEM ALSO NAMES THE CASE FILE IT WAS OPENED WITH (`DOCKET_CASE`, the minted Record's id), a filled slot and an
     appended item alike. Declared MOVER, SC-03a's precedent below: every world in which `open_case` executes gains the key.
@@ -894,14 +894,15 @@ def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
     custody a timer nobody declared; the arrangement's `term_required` key has no reader yet.
     `degree` is the band the contest decided (`_eff_determine`), `None` for a hand-built call.
     B24a.03 (CR-59): a `detain` or `ban` opened under a docketed `row` carries its id (`ARRANGEMENT`), the one fact the gate's `appeal` basis
-    reads to find who may hear an appeal from it (`Tenure.arranged_under`); `None` (no row docketed, every computed `open_case`) writes none."""
+    reads to find who may hear an appeal from it (`Tenure.arranged_under`); `None` (no row docketed, every computed `open_case`) writes none. B24a.04 (CR-60): so does an
+    `oblige`, the fact `may_determine`'s authority conjunct reads at the gate."""
     tid = H(w.world_seed, w.tick, party, f"{kind}:{seat}:{a.id}")
     if kind == UNDECLARED_DISPOSAL:
         # `payload={"determined_by": a.id}` marks the edge as IMPOSED, not sworn: `state/gate.py::
         # purview_reaches`' oblige clause reads an OATH and skips an edge carrying this key (a sentence
         # must not hand the bench the convict's own seat ground). `establishment_of` still lists him.
         return Tenure(tid, party, seat, "oblige", since=w.tick, term=_new_oblige_term(w, a),
-                      payload={DETERMINED_BY: a.id}, degree=degree)
+                      payload={DETERMINED_BY: a.id, **({} if row is None else {ARRANGEMENT: row})}, degree=degree)
     if kind == DETAIN_KIND:
         return Tenure(tid, party, seat, "detain", since=w.tick, degree=degree, payload=None if row is None else {ARRANGEMENT: row})
     if kind == BAN_KIND:

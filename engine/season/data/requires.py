@@ -513,7 +513,8 @@ class Basis(Requirement):
     `basis:` NAMES WHICH SEAT RULE IS ASKED, and the rule is the WRITE GATE'S OWN, never a copy
     (`state/gate.py` -- `_req_confer`/`may_fill`'s one-owner shape): `purview` is ruling (4),
     `purview_reaches` over the subject's place (`04:330`'s *"purview is asked of the seat exercised,
-    never the actor"*); `bench` is `may_determine`, the `determination` basis's own predicate.
+    never the actor"*); `scope` (v12 B24a.04, CR-60) is `sits_over` over the same place, the bench's ground (`Office.scope_rung`), which a church seat
+    carries wider than its rung (`open_case` asks it; `arrest`, `seize` and `issue` keep `purview`); `bench` is `may_determine`, the `determination` basis's own predicate.
     `command` (B21.20, A-22) is `world_q.commands`: whom the seat may order (the sworn, the holder of a seat it may
     revoke, an unseated person in its land), which is not the purview of the person's place. Each is
     a `REQUIRES_STEMS` member, so a misspelt rule refuses at load rather than reading UNKNOWN forever.
@@ -863,7 +864,7 @@ OWN_STATE_STEMS = SENSITIVITY_STEMS | frozenset({"held_by", "dispute", "individu
 # roster-exempt: MECHANISM. The grammar's own predicate stems (what a REQUIREMENT MAY ASK), not the game's vocabulary; `rosters.yaml` says what the world contains.
 REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "floor", "contain.path", "held_by", "present_at",
-    "claim.held", "rank", "purview", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
+    "claim.held", "rank", "purview", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
     "march.nth", "march.cap", "ration.asked", "ration.taken", "consent",
 }) | OWN_STATE_STEMS
