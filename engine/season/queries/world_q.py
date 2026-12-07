@@ -52,9 +52,9 @@ from ..data.rosters import clocks as clock_rows          # B21d.02: the clock ro
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
 from .clock import SittingEvent, sittings_failed_of      # B21d.03: the breaking point's count, and the Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
-from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction   # B21d.06: the bands the triggers read, and the Church
+from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
-from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds
+from .person_q import DUTY_TAKEN, SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
 # v9 IN-49: the remit acts a seat exercises on a `Rung`-classed referent, the same way.
 # v9 IN-27: `_OPENERS_FROM_EFFECTS` is which verbs open which Tenure kind, derived off the effects
@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS, NEEDY_CLASS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
+    LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS, NEEDY_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -5994,6 +5994,58 @@ def settlements_named(w: World, p: Person, named: Optional[frozenset] = None) ->
     return tuple(r for r in places_named(w, p, named) if w.rungs[r].kind in SETTLING_KINDS)
 
 
+#: THE KIND A PAYMENT OF UPKEEP RENEWS BY, as `transfer`'s row emits it beside `transfer.made` (`loop/effects_economy.py::_eff_transfer`, one per edge it renews).
+TERM_RENEWED = VERB_TABLE["transfer"].emits[1]
+
+
+def upkeep_due(w: World, p: Person) -> tuple:
+    """THE UPKEEP `p` IS ASKED TO PAY, as `((place, seat, amount), ...)` sorted (B12c.18, CP-T08-08 as AM-E-19 repairs it [ASSUMPTION; medium; Jordan to correct; revert: drop the call in `questions_for`,
+    `Question.owed` and `Fixtures.upkeep_lead`]). Built from his OWN held claims (AX-2): each `duty.taken` claim in his ledger, not told him, about an `oblige` edge to a seat he holds (an oath's second claim is
+    about the edge it opened, `epistemic.claim_subjects`' `per_change`; the World is asked which seat and who, since the claim itself names neither) whose claimed season plus `oblige_term` for every term he
+    holds a `term.renewed` claim on that edge to have wound on (one more per renewal, so the NEXT lapse is the one counted) falls within `upkeep_lead` seasons of his newest claim (the only clock he holds).
+    Grouped by where the obligee is (`home_map`, the owner of *where a person is*: the place `_renewals` clause 4 pays to, and not his residence -- H-174's other reading; the claim carries no place, so the world's
+    reading of where the man stands now is the last-known place), one entry per (seat, place): `amount` is obligees x `upkeep_of`, of the kind `default_store_kind` (at least 1: an upkeep of 0 renews every
+    obligee by any payment). A group is skipped where its place is the seat's own rung (`_renewals` clause 3 renews nothing there) and where that rung holds less than the amount of the kind (a bare treasury forms nothing).
+
+    The seats are those whose grant carries a remit act `transfer` declares on `Needy` (`NEEDY_REMIT_ACTS`) and which have a rung -- the seats a payment out of a treasury is exercised through. `()` while `upkeep_lead` is
+    `None`, as shipped (nothing is read past the fixture), while `oblige_term` is `None` (no term to run out), and for a man holding no claim of an oath. Resolver-side and read-only; stamped by `questions_for` as `Needy`
+    and carried on the question as `Question.owed`, which `decision/options.py::_derive_operand` reads for the amount."""
+    lead = w.fixtures.get("upkeep_lead")
+    if lead is None:
+        return ()
+    if not is_season_count(lead):
+        raise Forbidden(f"fixture upkeep_lead is {lead!r}", "B12c.18", needs="None (the source off) or a whole number of seasons >= 1 (H-559's sweep is None / 1 / 2)",
+                        law="CP-T08-08 as AM-E-19 repairs it -- a window of 0 seasons pays only a term that has already lapsed")
+    term = w.fixtures.get("oblige_term")
+    oaths = [c for c in p.ledger if c.predicate == DUTY_TAKEN and c.value is True and not c.chain]
+    seats = {t.object: t.seat_rung for t in p.tenures
+             if t.kind == "hold" and t.live and t.seat_rung and t.object in w.offices and NEEDY_REMIT_ACTS & set(t.granted_acts)}
+    if term is None or not oaths or not seats:
+        return ()
+    edges = {t.id: t for t in w.tenures if t.kind == "oblige" and t.live and t.term is not None and t.object in seats}
+    newest = max(c.when for c in p.ledger)
+    wound: dict = {}                                    # edge id -> the seasons he holds a renewal of it in
+    for c in p.ledger:
+        if c.predicate == TERM_RENEWED and c.subject in edges:
+            wound.setdefault(c.subject, set()).add((c.when, c.lap))
+    homes = home_map(w)
+    group: dict = {}
+    for c in oaths:
+        t = edges.get(c.subject)
+        if t is None or c.when + term * (1 + len(wound.get(t.id, ()))) - newest > lead:
+            continue
+        place = homes.get(t.subject)
+        if place is not None and place != seats[t.object]:
+            group.setdefault((place, t.object), set()).add(t.subject)
+    kind = w.fixtures.get("default_store_kind")
+    out = []
+    for (place, seat), men in sorted(group.items()):
+        amount = max(1, len(men) * upkeep_of(w, seat))
+        if getattr(w.rungs.get(seats[seat]), "stores", {}).get(kind, 0) >= amount:
+            out.append((place, seat, amount))
+    return tuple(out)
+
+
 def disputes_held(w: World, p: Person) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH (B11 lane A, the duel chain's second link [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for`]), sorted by id: each living person, other than `p`, whom his own
@@ -6687,6 +6739,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # (`places_in_need`: a shortfall or an empty larder he has heard of, an unmade works he holds, where a man obliged to his seat stands), as `Needy` -- no collection, `Wounded`'s shape; `transfer` alone declares
     # it, and never the rung he would give from. Empty for a man who has heard of no place in need, and then the output is byte-identical.
     held += tuple((r, NEEDY_CLASS) for r in places_in_need(w, p))
+    # B12c.18 (CP-T08-08 as AM-E-19 repairs it; [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, `Question.owed` and the `owed` read in `decision/options.py::_derive_operand`]): AND THE PLACES WHERE AN OBLIGEE OF A SEAT OF HIS
+    # IS DUE HIS UPKEEP (`upkeep_due`), as `Needy` -- `transfer` forms on them through the seat -- with the amount carried on the question (`Question.owed`). Empty while `upkeep_lead` is `None`, as shipped, and then the output is byte-identical.
+    owed = upkeep_due(w, p)
+    held += tuple((place, NEEDY_CLASS) for place, _seat, _amount in owed)
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines and `exchange`'s and `migrate`'s `referent_class` to `Rung`]): AND THE STOCKED
     # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
@@ -6710,6 +6766,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v12 B21d.06: AND THE BANDS HE BELIEVES THE REALM IN ride the question he answers (`Question.bands`), only while a trigger reading them person-side is on.
     if out and any(w.fixtures.get(s) for s in PERSON_SIDE_TRIGGERS):
         out[:1] = [replace(out[0], bands=believed_bands(w, p))]
+    # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`), as the bands do; `()` for every man while `upkeep_lead` is `None`.
+    if out and owed:
+        out[:1] = [replace(out[0], owed=owed)]
     return out
 
 

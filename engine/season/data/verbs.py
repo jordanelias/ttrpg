@@ -2918,6 +2918,9 @@ for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_
 # B12c.13: THE REMIT ACTS THE ROWS DECLARING `Larder` ARE ELIGIBLE BY -- `requisition`'s `issue`, read off its own eligibility cell, never spelt. The `Rung` stamp of a larder asks
 # `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS` (what it asked while `requisition` was `Rung`-classed, so `migrate`, `march` and `convene` do not move); the `Larder` stamp asks this set alone.
 LARDER_REMIT_ACTS = _remit_acts_of_class(LARDER_CLASS)
+# B12c.18 (CP-T08-08 as AM-E-19 repairs it): THE REMIT ACTS A SEAT PAYS UPKEEP THROUGH -- the act of every `remit:` alternative on a row declaring `Needy` (`transfer`'s `issue`), read off the row as `LARDER_REMIT_ACTS` is, so `queries/world_q.py::upkeep_due`
+# asks the seats the fold's eligibility admits and no act literal lives at the stamp site.
+NEEDY_REMIT_ACTS = _remit_acts_of_class(NEEDY_CLASS)
 
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no

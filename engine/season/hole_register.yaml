@@ -9138,6 +9138,19 @@ rows:
     cite:      "B12c.16. CONTROL: `engine/season/tests/test_price.py::test_equal_bases_and_horizon_zero_return_the_amount_offered`."
     source:    "workplan v12 B12c.16 (B12c's H block slot 8; H-551 to H-557 were slots 1 to 7)"
 
+  - id:        H-559
+    tier:      1
+    hole:      "HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP. CP-T08-08 (AM-E-19): `Fixtures.upkeep_lead`, the window of `world_q.upkeep_due`. The card names the dial and no value; `None` (the source off) is its control and ships. A whole number of seasons, at least 1, refused at the reader: a `0` would pay only a term that has already lapsed."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.upkeep_lead` the one home. READERS: `engine/season/queries/world_q.py::upkeep_due`, `engine/season/epistemic.py::_ch_post_remit`"
+    grade:     "assumption"
+    default:   "None -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: None]: no `upkeep_due` question forms and the oath's news reaches no seat-holder through the widened clause, so every hash is as before; 1 and 2 are sweep arms, set by B98"
+    site:      "Fixtures upkeep_lead, read by `world_q.upkeep_due` once per seat-holder's question and by `epistemic._ch_post_remit` once per `duty.taken` Event; at None neither reads past the fixture"
+    sweep:     ["None (the control, SHIPPED)", "1", "2"]
+    unblocks:  "a stocked treasury paying its establishment by a chooser's act (R-04): CP-T08-08's realm reading, `term.renewed` > 0, at B98"
+    cite:      "B12c.18. CONTROL: `engine/season/tests/test_upkeep_question.py::test_with_the_dial_off_the_source_forms_nothing` (and the seed-0 one-season hash equal at `None`)."
+    source:    "workplan v12 B12c.18 (B12c's H block slot 9; H-551 to H-558 were slots 1 to 8)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

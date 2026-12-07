@@ -1614,6 +1614,12 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         v = _from_shortfall_claim(p, q, name)
         if v is not None:
             return v
+    # B12c.18: THE UPKEEP HE IS ASKED TO PAY ANSWERS FIRST on the place it is owed at, through the seat the act is exercised through (`Question.owed`, `world_q.upkeep_due`: his own held claims, the amount
+    # computed where the World is). The kind is the fixture's `default_store_kind`, which `upkeep_due` read for the stock it checked. Not for a seat or a place the question does not carry.
+    if name in SHORTFALL_SOURCED_OPERANDS and shortfall_sourced:
+        owed = next((amount for place, via, amount in q.owed if place == subject and via == seat), None) if q is not None else None
+        if owed is not None:
+            return owed if name == "amount" else fx.get("default_store_kind")
     # B12c.12: AND A CLASSED ROW THAT DECLARES `shortfall_sourced` READS THE SAME TWO OPERANDS OFF THE NEWEST SHORTFALL CLAIM ABOUT ITS REFERENT, the rung it is formed on.
     if name in SHORTFALL_SOURCED_OPERANDS and shortfall_sourced:
         v = _from_shortfall_about(p, subject, name)

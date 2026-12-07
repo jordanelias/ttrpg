@@ -180,6 +180,7 @@ suites:
     - price
     - settlements_module
     - store_spoil
+    - upkeep_question
     - vm_mat_a_mending
     - vm_mat_b_stores
     - wear_draw

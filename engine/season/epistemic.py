@@ -58,7 +58,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .queries import cache, world_q
 from .queries.inputs import SocialContestInput
-from .queries.person_q import LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DUTY_TAKEN, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -566,11 +566,23 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
     named beats a saving nothing here is currently paying for)."""
     act = causing_act(w, e)
     seat = w.offices.get(act.via) if act is not None and act.via else None
-    if seat is None:
+    if seat is None or pid not in world_q.establishment_of(w, seat.id) or not purview_reaches(w, seat, world_q.place_of(w, pid)):
+        return _holds_sworn_seat(w, e, pid)
+    return True
+
+
+def _holds_sworn_seat(w: "World", e, pid) -> bool:
+    """THE OATH'S SEAT-HOLDER (B12c.18, CP-T08-08 as AM-E-19 repairs it [ASSUMPTION; medium; Jordan to correct; revert: drop this function and its call in `_ch_post_remit`]): `pid` holds the seat an `oblige` names, and the Event is
+    that oath (`duty.taken`) -- `_ch_post_remit` widened from *the obligees of the seat that acted* to *the holder of the seat an act names*. The seat is the object of the `oblige` edge the Event's changes touch (`_tenure_by_id`;
+    the act's own `via` is none, `oblige` being an `own` verb). He holds it `inferred`, as the channel mints: a seat-holder learns who swore to him from the business of the seat. READ ONLY WHILE `Fixtures.upkeep_lead` IS NOT `None` -- the
+    clause exists for `world_q.upkeep_due`, which reads the claim -- so every world at the shipped `None` deposits as it did. No place clause: the oath reaches its lord wherever he stands."""
+    if e.kind != DUTY_TAKEN or w.fixtures.get("upkeep_lead") is None:
         return False
-    if pid not in world_q.establishment_of(w, seat.id):
-        return False
-    return purview_reaches(w, seat, world_q.place_of(w, pid))
+    for c in e.changes:
+        t = _tenure_by_id(w, c.subject)
+        if t is not None and t.kind == "oblige":
+            return any(h.kind == "hold" and h.live and h.subject == pid and h.object == t.object for h in w.persons[pid].tenures) if pid in w.persons else False
+    return False
 
 
 def _seat_place(w: "World", e) -> "str | None":
