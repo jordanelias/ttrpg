@@ -379,7 +379,7 @@ The items B27.01 to B27.17 follow; B27.18 to B27.35, B27.99, the `## Readings` b
 - FALSIFIER and CONTROL: a key kept with no reader outside its loader, or a key deleted that a landed item reads (`register --check` and the loader's import refuse first). Control: the realm content hash at seeds 0 to 2, one season, equal to the same reading on this item's parent commit (`reading @<parent sha>`) (unread keys change no behaviour "by construction", ARR).
 - GATE: `python -c "import engine.season.data.arrangements"` → no error; `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_arrangements.py -q` → pass; the realm hash at seeds 0 to 2, one season → equal to the same reading on this item's parent commit (`reading @<parent sha>`).
 - HASH MOVERS: none.
-- DEPENDS ON: V12 Batch B24a-sc-outside-the-room (its close; the readers CR-58 to CR-61 landed; CR-62, CR-64 and two of CR-63's rows did not: part 2 §8 rows 82 to 84); V12 B27.01, B27.11, B27.13 (`ballots`, `disposes_to`, `appeal_basis`); V12 Batch B24-sc-hearing (`rite`, `proofs`' admission filter); V12 B24p.03, B24p.13 (the readers cited above).
+- DEPENDS ON: V12 Batch B24a-sc-outside-the-room (its close; the readers CR-58 to CR-61 landed; CR-62, CR-64 and two of CR-63's rows did not: part 2 §8 rows 82 and 84, and CR-64 at B50.04, `valoria_master_workplan_v14_part3.md`); V12 B27.01, B27.11, B27.13 (`ballots`, `disposes_to`, `appeal_basis`); V12 Batch B24-sc-hearing (`rite`, `proofs`' admission filter); V12 B24p.03, B24p.13 (the readers cited above).
 - GLOSSARY: none (a deleted key had no row; if a row names one, it is struck in this commit).
 - COST and TIER: edit; `sonnet`, `high`.
 - LANDS IT: B27's producer; `Item: B27.16`, `[skip ci]`.
