@@ -44,6 +44,8 @@ from __future__ import annotations
 
 import pytest
 
+from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
+
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.requires import (
@@ -253,7 +255,7 @@ def test_19d_an_acts_reads_still_reach_only_its_actor():
     the steward's `transfer.made` (`co_located`) and must NOT receive the fold's reads, which are the
     steward's (`H-122`'s `actor` arm). The same clerk DOES receive what MATTER read at his own
     larder, had it run dry; here it does not, so only the act half is asked."""
-    w = S.build(seed=4)   # seed re-picked at B06.99: the stream changed (was 0; seeds 1..8 scanned, 4 is the first where the steward transfers)
+    w = S.build(seed=7)   # seed re-picked at B43.01: the stream changed (was 4, was 0 at B06.99; seeds 0..12 scanned, 7 is the first where the steward transfers; c32f7d2 held at 4, b8bb8dd's `budget` dropping the office bonus broke it)
     w.persons["p_clerk"] = Person("p_clerk", "a clerk")
     w.rungs["p_clerk"] = Rung("p_clerk", "person")
     w.add_tenure(Tenure("t_clerk_in", "p_clerk", S.GRANARY, "contain", 0))
@@ -384,7 +386,7 @@ def test_19d_the_real_chooser_executes_the_claim_sourced_transfer_and_matter_is_
     """The season's question is named (the driver's probe override); everything else is shipped:
     `make_chooser`'s score and packing, the fold, the gate. WHICH question a person answers is
     `H-54`'s open rule, and `harness/scarce.py::run` states what happens when it is not named."""
-    treated, control = S.build(seed=4), S.build(seed=4)   # seed re-picked at B06.99: the stream changed (was 0)
+    treated, control = S.build(seed=7), S.build(seed=7)   # seed re-picked at B43.01: the stream changed (was 4, was 0 at B06.99; seeds 0..12 scanned, 7 is the first where the steward transfers; b8bb8dd's `budget` broke 4)
     d_t, d_c = _season(treated), _season(control)
     q = S.shortfall_question(treated, S.STEWARD)
     claim = next(c for c in treated.persons[S.STEWARD].ledger if c.id == q.about)
@@ -544,6 +546,7 @@ def test_two_members_fan_two_candidates_differing_only_in_amount(monkeypatch):
     assert len(bare) == 2 and {c.operands["amount"] for c in bare} == {w2.fixtures.get("default_transfer_amount")}
 
 
+@pytest.mark.usefixtures("consent_waived")
 def test_a_refused_requisition_leaves_a_claim_of_the_refusal():
     """A-81: a requisition asking more than the larder holds is refused at `stores`, and WITNESS leaves the requisitioner a firsthand claim `(larder, requisition.refused,
     doer = himself)`: the carrier `a_refusal_is_remembered` reads. CONTROL: a requisition within the stock is taken and leaves no such claim."""

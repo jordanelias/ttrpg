@@ -196,7 +196,26 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     scores = {untrained(w.fixtures)} | {s for pid, v in authored.items() for s in range(v, held[pid] + 1)}
     allowed = {(pool_of(a, 0, pool_add, pool_floor), opposed_ob(b, MU_PER_DIE)) for a in scores for b in scores}    # the module's own rate (A-71, B15.03)
     assert seen and set(seen) <= allowed and (8, MU_PER_DIE * 2) in seen, (dict(seen), sorted(allowed))
-    assert any(pool > 8 for pool, _ob in seen), dict(seen)       # an authored holder's roll reads above the untrained pool
+    # B43.01 RE-POINT: the season's sample no longer holds an authored holder's roll. MEASURED, seed 2, one season, `PYTHONHASHSEED=0`, `combat_input`
+    # calls by party: at c32f7d2 19 scenes among 5 persons, one of them authored (`p_npc_006`, seatless, 6 scenes against `p_npc_033`) and so the one roll
+    # above 8; at b8bb8dd (a seat buys no scene: logged acts 689 -> 532) 13 scenes among 3 persons, none authored, every roll (8, 0.8) -- and at neither
+    # sha did a SEATED authored holder fight (0 of 10). Seeds 0..15 at one season and 0..2 at two all read (8, 0.8) alone. So the authored half is observed
+    # by the entry itself, on the post-season world, through the same `combat_input` and spy: an authored holder against a person who authors none, who
+    # rolls his OWN held score's pool at the untrained score's Ob and is attacked at the Ob of his held score (a mutation that makes the seam ignore a held
+    # rank turns this red: `(8, 0.8)` alone is rolled).
+    a = min(pid for pid in held if pid in authored and pid in w.persons)
+    b = min(pid for pid in w.persons if pid not in authored and pid.startswith("p_"))    # a person, not a guard cohort (whose kit changes the scene)
+    mod, attr = entry_target("the body")[1].split(":", 1)
+    entry = getattr(importlib.import_module(mod), attr)
+    before = dict(seen)
+    inp = C.combat_input(w, [a, b], "fight")
+    for s in range(6, 12):          # the falsifier's seeds: a side that does not roll in one scene rolls in another
+        entry(inp, draw.seeded(draw.H2("test_cp_t03_04_arms", s)))
+    rolled = {k for k in seen if seen[k] > before.get(k, 0)}
+    base = untrained(w.fixtures)
+    assert rolled == {(pool_of(held[a], 0, pool_add, pool_floor), opposed_ob(base, MU_PER_DIE)),
+                      (pool_of(base, 0, pool_add, pool_floor), opposed_ob(held[a], MU_PER_DIE))}, (a, held[a], rolled)
+    assert max(pool for pool, _ob in rolled) > pool_of(base, 0, pool_add, pool_floor)       # an authored holder's roll reads above the untrained pool
 
 
 def test_control_with_the_item_off_the_same_holder_rolls_the_fallback(monkeypatch, _engine):

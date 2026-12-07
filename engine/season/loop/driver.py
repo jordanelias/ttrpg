@@ -345,7 +345,7 @@ class SeasonDriver:
             # Barrier 2 (04:509): the tenure store is made whole BEFORE the freeze, by the driver --
             # the owner of barrier lifetimes (04:155). DELIBERATE owns nothing (04:158). `_rehome`
             # exists so a Tenure added before its subject Person existed still reaches its owner;
-            # `budget`, `person_side_eligible` and `questions_for` read `p.tenures` directly.
+            # `person_side_eligible` and `questions_for` read `p.tenures` directly (`budget` reads none since B43.01).
             w._rehome()
             w.frozen = True
             scenes = self.deliberate(choose, question,

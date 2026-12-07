@@ -51,7 +51,7 @@ GATE: Batch B22-mb-armies
 GATE: Batch B23-land
 GATE: Batch B24p-sc-proceeding @5497f488b
 GATE: Batch B24-sc-hearing @fdfd350b6
-GATE: Batch B24a-sc-outside-the-room
+GATE: Batch B24a-sc-outside-the-room @74fc1c032
 GATE: Batch B25-fi-questioning
 GATE: Batch B26-fi-inquiry
 GATE: Batch B27-sc-proceedings
@@ -77,6 +77,7 @@ GATE: Batch B45-settings-and-nine (R-06.a, R-08.a read B45.01's cells; R-06 read
 GATE: Batch B47-plan-repair
 GATE: Batch B48-occasion-carrier @09d331a
 GATE: Batch B49-chooser-movers
+GATE: Batch B50-sc-licence-route
 GATE: Batch B98-dials
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
 REQUIREMENT: R-01 to R-09, every conjunct, re-taken once on B98's closing tree (A-114; `V12_STRUCTURE.md` §3, row "the settings, then the re-take": "all nine, on B98's closing tree (the settings as set)" → "`m1_acceptance --summary` row 3 reads what the readings say"). Expected, as `IS_A_NINE_part2.md` §12.1 states it for the last milestone before this one (M5: "all nine hold") and for each row's own milestone: R-01, R-02, R-03 hold (M0); R-03 with R-03.c, and R-09.a, .c, .d, .e (M1); R-06, R-08, R-09 `met`, R-07 `met` or one conjunct short (M2); R-05 `met`, `built out n of n` (M3); R-04 `met`, "`m1_acceptance` row 3 reads 9 of 9" (M4). These are expectations to be read, not results: a row moves only on its readings.
