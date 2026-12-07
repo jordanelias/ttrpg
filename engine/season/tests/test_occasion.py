@@ -1,0 +1,105 @@
+"""v14 B48.03 -- THE OCCASION TERM: a person weighs answering a named occasion on the same ladder he weighs people.
+
+`decision/choose.py::occasion_term` is `score_terms`' seventh element, read at `Fixtures.occasion_steps` valence steps (0.0 ships, and
+nothing is read there). Each test walks one occasion to the act that answers it on a hand-built world, one season, the real chooser
+(`boot/chooser.py`) narrowed to the one person, with its control at `occasion_steps` 0:
+
+  WT-1  a conferrer whose own ledger names a seat vacant attempts `confer` through his seat (`Act.via` set), and no seat is conferred
+        twice through one seat of his in one scene; controls: steps 0 -> none; a seat truly vacant in the World that his ledger does not
+        name -> no `vacancy` occasion, no `confer`.
+  WT-3  a person holding a writ addressed to him attempts `comply` or `evade / defy`; control: steps 0 -> neither.
+
+`occasion_steps` is swept to 8.0, `EV o1.md` X1's arm that clears a stance-led top. The seat and the writ are the shapes of
+`test_in53_vacancy_need.py` and `test_fa_decree_binds.py`. THE DRAW IS PART OF THE WORLD: on these small worlds a person with a handful of
+options draws `confer` or an answer to the writ at the control under some chooser draw seeds, so the term is read over `DRAW_SEEDS` (the
+chooser's own seam, `boot/chooser.py`'s `draw_seed`): attempted under every one at 8.0; and, under `CONTROL_SEED`, whose draw
+attempts neither at 0.0, the same seed at 0.0 against 8.0 differs in `occasion_steps` alone.
+"""
+from __future__ import annotations
+
+from collections import Counter
+
+import pytest
+
+from ..harness import probes as P
+from ..loop.driver import resolvable_verbs
+from ..queries import world_q
+from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
+from .test_fa_decree_binds import _issue_scene
+from .test_g3_not_yours import _gov_world
+from .test_in12_covenant import OTHER
+from .test_in53_vacancy_need import _heard_world
+
+pytestmark = pytest.mark.usefixtures("seat_at_success", "writ_at_success")   # the fold of a seat and of a writ is not the question here: the choice is
+
+KING, SEAT = "p_king", "off_reeve"
+STEPS = 8.0
+DRAW_SEEDS = range(6)
+CONTROL_SEED = 2        # at 0.0 this draw attempts no `confer` on `off_reeve` and neither answer to the writ; read off the six, and re-read if the fixtures move
+WRIT_ANSWERS = {"comply", "evade / defy"}
+
+
+def _season(mk, pid, steps, draw_seed):
+    """One season of a fresh `mk()` world with only `pid` choosing, `occasion_steps` at `steps`, the chooser's draw at `draw_seed`; the acts formed for him."""
+    w, _ = mk()
+    w.fixtures = w.fixtures.sweep("occasion_steps", steps)
+    w.named = {name for q in world_q.questions_for(w, w.persons[pid]) for _, name in q.occasions}      # the occasions his question carries at the season's open
+    P._run_d(w, P.chooser(w, only=pid, verbs=resolvable_verbs(), draw_seed=draw_seed), contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return w, [a for a in w.acts if a.actor == pid]
+
+
+def _confers(acts):
+    return [a for a in acts if a.verb == "confer" and a.payload.get("subject") == SEAT]
+
+
+def _answers(w, acts):
+    return [a for a in acts if a.verb in WRIT_ANSWERS and a.payload.get("subject") == w.records["rec:fa_is"].id]
+
+
+def test_a_conferrer_whose_ledger_names_a_seat_vacant_attempts_confer():
+    checked = 0
+    for ds in DRAW_SEEDS:
+        w, acts = _season(_heard_world, KING, STEPS, ds)
+        assert "vacancy" in w.named, "fixture: his own ledger names the seat vacant, so his question carries the occasion"
+        confers = _confers(acts)
+        assert confers, f"draw {ds}: no confer on {SEAT} attempted; he did {sorted(Counter(a.verb for a in acts).items())}"
+        assert all(a.via for a in confers), "a conferral is exercised through his seat"
+        per_scene = Counter((a.scene, a.via) for a in confers)   # one confer per seat of his per scene, whoever the conferee: `opportunity_key` adds `to`, so a second conferee through one seat would be a second act (failure mode (g))
+        assert max(per_scene.values()) == 1, f"draw {ds}: one seat of his conferred through more than once in one scene: {per_scene}"
+        checked += 1
+    assert checked == len(DRAW_SEEDS)
+
+
+def test_wt1_control_at_zero_steps_he_attempts_no_confer():
+    _, off = _season(_heard_world, KING, 0.0, CONTROL_SEED)
+    assert not _confers(off), "the control formed a confer: this draw is no control, re-read CONTROL_SEED"
+    _, on = _season(_heard_world, KING, STEPS, CONTROL_SEED)
+    assert _confers(on), "the same draw at 8.0 attempted none: the term did not move his choice"
+
+
+def test_wt1_control_a_seat_vacant_in_the_world_his_ledger_does_not_name_carries_no_occasion():
+    checked = 0
+    for ds in DRAW_SEEDS:
+        w, acts = _season(_gov_world, KING, STEPS, ds)   # `off_reeve` is unheld in the World; nobody has heard it empty
+        assert SEAT in w.offices and not any(t.live and t.object == SEAT for t in w.tenures), "fixture: truly vacant"
+        assert "vacancy" not in w.named
+        assert not _confers(acts), f"draw {ds}: he conferred a seat his ledger never named"
+        checked += 1
+    assert checked == len(DRAW_SEEDS)
+
+
+def test_an_addressed_writ_is_answered():
+    checked = 0
+    for ds in DRAW_SEEDS:
+        w, acts = _season(_issue_scene, OTHER, STEPS, ds)
+        assert "writ" in w.named, "fixture: the addressee's question carries the writ occasion"
+        assert _answers(w, acts), f"draw {ds}: the writ was not answered; he did {sorted(Counter(a.verb for a in acts).items())}"
+        checked += 1
+    assert checked == len(DRAW_SEEDS)
+
+
+def test_wt3_control_at_zero_steps_neither_answer_is_attempted():
+    w, off = _season(_issue_scene, OTHER, 0.0, CONTROL_SEED)
+    assert not _answers(w, off), "the control answered the writ: this draw is no control, re-read CONTROL_SEED"
+    w, on = _season(_issue_scene, OTHER, STEPS, CONTROL_SEED)
+    assert _answers(w, on), "the same draw at 8.0 answered nothing: the term did not move his choice"
