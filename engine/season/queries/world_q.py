@@ -5824,7 +5824,7 @@ def plot_targets(w: World, p: Person) -> tuple:
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 
-# v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice stands (the `added` terms, then the classed `held` terms): the
+# v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
 # fourteen producers B48.02's step 0 considered (four are rostered; `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
 OCCASION_TERMS = (
@@ -5833,8 +5833,9 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally",
     "detainee", "dispute", "plot_target", "founder", "enemy")
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
-if set(OCCASION_ANSWERS) - set(OCCASION_TERMS):
-    raise Unspecified(f"`rosters.occasion_answers` names {sorted(set(OCCASION_ANSWERS) - set(OCCASION_TERMS))!r}, which no term of `OCCASION_TERMS` writes",
+_OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
+if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
+    raise Unspecified(f"`rosters.occasion_answers` names {sorted(set(OCCASION_ANSWERS) - _OCCASION_TERM_SET)!r}, which no term of `OCCASION_TERMS` writes",
                       "rosters.yaml -- rosters.occasion_answers", needs=f"one of {OCCASION_TERMS!r}",
                       law="v14 B48.02 (D-5) -- an occasion row answers a name some producer writes")
 
@@ -5855,8 +5856,8 @@ def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tu
     `added`; the class is the term's, since `class_of` cannot answer it. Empty: the stamp is unchanged.
     `named` (v14 B48.01): `(id, name)` pairs, each id the `OCCASION_TERMS` term that named it; the stamp now keeps which producer named each id
     (`Question.occasions`, the same first-position dedup, so an id two terms name keeps both pairs), and nothing reads it while `occasion_steps` is 0."""
-    if {n for _, n in named} - set(OCCASION_TERMS):        # a splice literal no term of the tuple spells would match no roster row for ever
-        raise Unspecified(f"`_stamped` was given occasion names {sorted({n for _, n in named} - set(OCCASION_TERMS))!r}, which `OCCASION_TERMS` does not list",
+    if named and {n for _, n in named} - _OCCASION_TERM_SET:        # a splice literal no term of the tuple spells would match no roster row for ever
+        raise Unspecified(f"`_stamped` was given occasion names {sorted({n for _, n in named} - _OCCASION_TERM_SET)!r}, which `OCCASION_TERMS` does not list",
                           "queries/world_q.py -- OCCASION_TERMS", needs="the splice's names and the tuple's, spelled once each", law="v14 B48.01 -- an occasion name is one a roster row can match")
     return replace(q, classes=tuple(dict.fromkeys(
         q.classes + tuple((o, w.class_of(o)) for o in added) + tuple(classed))),

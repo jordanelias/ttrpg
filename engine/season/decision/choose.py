@@ -52,7 +52,7 @@ from ..queries.person_q import (
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
 )
-from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
+from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, is_nonneg_number, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
@@ -599,7 +599,7 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
     A score term, an input to the drawn choice (A-47), never a decline. Exactly `0.0` at `occasion_steps` 0 -- the CONTROL -- returned before anything is read, so a row's own
     `steps:` cannot bypass it; refused if not a finite number >= 0. [ASSUMPTION; medium; Jordan to correct; revert: `occasion_steps` 0.0.]"""
     steps = fx.get("occasion_steps")
-    if isinstance(steps, bool) or not (isinstance(steps, (int, float)) and 0.0 <= steps < float("inf")):    # `not (...)`, so a NaN is refused too; a bool is no number here (`is_season_count`)
+    if steps != 0.0 and not is_nonneg_number(steps):
         raise ValueError(f"occasion_steps {steps} is not a finite number >= 0: a negative worth would score the occasion's answer against it (H-941)")
     if steps == 0.0:
         return 0.0

@@ -19,9 +19,8 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data.verbs import VERB_TABLE, align, align_kind
 from ..queries.person_q import crisis_weights, is_deed, knows_self, regard_parts
 from ..state.carriers import Candidate, Claim, Question
-from .choose import _DAMP, TERM_NAMES, admission_weight, answers_challenge, choice_lean, chosen_values, odds_weight, score_terms
-from .choose import occasion_of                       # v14 B48.03: the occasion matcher, `occasion`'s owner
-from .choose import _AXIS_W, band_pursuit_gain      # B21d.06: the assertive band's gain, owned by the Church
+from .choose import _DAMP, TERM_NAMES, admission_weight, answers_challenge, choice_lean, chosen_values, occasion_of, odds_weight, score_terms     # `occasion_of` (v14 B48.03): `occasion`'s owner
+from .choose import _AXIS_W, band_pursuit_gain       # B21d.06: the assertive band's gain, owned by the Church
 from ..data.rosters import church_faction
 
 # The terms of `score_terms`' tuple that name an owner here, in the tuple's order. A term added to `score_terms` leaves this shorter than the

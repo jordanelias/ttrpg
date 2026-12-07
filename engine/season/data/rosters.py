@@ -125,6 +125,11 @@ _ROSTERS, _TABLES = _load_rosters()
 OFFICES_YAML = files.OFFICES_YAML
 
 
+def is_nonneg_number(x) -> bool:
+    """Is `x` a finite number >= 0? The one bound a worth in valence steps is held to (`occasion_steps`, a roster row's `steps:`); a bool and a NaN are none."""
+    return is_number(x) and _math.isfinite(x) and x >= 0
+
+
 def is_season_count(n) -> bool:
     """Is `n` a positive whole number of seasons? `True` is no whole number here (a bool is an int to Python and not to a term)."""
     return isinstance(n, int) and not isinstance(n, bool) and n >= 1
@@ -2763,7 +2768,7 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `slot:` {slot!r} is not a slot name")
         elif needs not in ("none", "shortfall"):
             bad.append(f"{occasion!r}: `needs:` {needs!r} is not `none` or `shortfall`")
-        elif steps is not None and (isinstance(steps, bool) or not isinstance(steps, (int, float)) or not _math.isfinite(steps) or steps < 0):
+        elif steps is not None and not is_nonneg_number(steps):
             bad.append(f"{occasion!r}: `steps:` {steps!r} is not a finite number >= 0")
         else:
             out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps)}

@@ -585,7 +585,7 @@ class Question:
                 law="a class is read by the verb rows that declare it; one no row may declare is "
                     "read by nothing and hides a stamping error")
         bad_occ = [oc for oc in self.occasions
-                   if not (isinstance(oc, tuple) and len(oc) == 2 and all(isinstance(x, str) for x in oc))]
+                   if not (isinstance(oc, tuple) and len(oc) == 2 and all(isinstance(x, str) for x in oc))] if self.occasions else ()
         if bad_occ or len(set(self.occasions)) != len(self.occasions):
             raise Forbidden(
                 f"question {self.id!r} carries an occasion that is no pair of two strings, or one twice: "
