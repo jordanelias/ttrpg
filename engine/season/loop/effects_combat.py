@@ -222,7 +222,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             # B14.03: THE FELLED PARTY'S OWN SUBJECT (the first `death_subjects` names; the seats follow) carries the
             # wound that felled him, a source and a weapon and no doer, on the death Event WITNESS deposits.
             dead = death_subjects(w, pid, own, fields=("body",))
-            # B14.16: A FELLED ACTOR'S death also names the party left standing (`hand_observed`); B42.13: a WOUNDED actor's wound names his opponent.
+            # B14.16: A FELLED ACTOR'S death also names the party left standing (`hand_observed`).
             named += (replace(dead[0], observed=fell_observed(pid, res.result.get("beat"))
                               + hand_observed(pid, a.actor, ending)),) + dead[1:]
             continue
@@ -231,7 +231,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         # (the item's mutation). It rides each Event this subject earns (`body.changed`; a yielder's
         # `duel.yielded`), so WITNESS deposits it as it deposits `stores:<kind>` and `condition`: by the shipped
         # `observation_deposit_mode` (`actor`: the act's actor alone), no new channel. A `none`-model party
-        # (`bodies[pid] is None`) writes nothing and observes nothing.
+        # (`bodies[pid] is None`) observes no body; a wounded ACTOR's subject also carries `hand_observed` (B42.13: who struck him).
         # [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
         named += (Subject.entity("persons", pid, earns=own, fields=(BODY_STEM, CEILING),
                                  observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)
@@ -354,8 +354,8 @@ def hand_observed(pid: str, actor: str, ending: tuple) -> tuple:
     `(pid, "struck_by", <the other party>)` -- or `()` for a subject who is not the actor (the `seen.who` pairing names the actor
     his striker there: the one reading a subject's wound needs, and under `actor` mode a hand minted on him would reach the ACTOR's
     ledger, not his). The other party of a two-party fight is the only man who can have struck him. A FELLED actor's hand is the party
-    left standing, the one `ending` reads `prevailed` (the scene's own verdict, so no second reading of the bands is made here), and `()`
-    where none prevailed (both felled; a yield). A WOUNDED actor's (B42.13, the survivor's grudge) is the other party whatever his
+    left standing, the one `ending` reads `prevailed`, `spared` or `left_for_dead` (the scene's own verdict, so no second reading of the bands is made here), and `()`
+    where none stood (both felled with neither let live; a yield). A WOUNDED actor's (B42.13, the survivor's grudge) is the other party whatever his
     ending: a wounded man who prevailed or yielded was struck by the man he fought, so the standing rule would name nobody for him.
     `ending` is `fight_ending`'s `(party, ending)` pairs. Unlike `fell_to` it NAMES A PERSON: `queries/person_q.py::deed_doer` reads it
     before the pairing, which cannot name who struck an attacker (it sees him as `who` of his own death or wound). It rides

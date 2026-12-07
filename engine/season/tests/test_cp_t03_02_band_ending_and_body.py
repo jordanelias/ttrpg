@@ -299,9 +299,10 @@ def test_a_kinsman_judges_a_killing_harder_than_a_stranger():
     bystander = w.persons[BYSTANDER]
     bystander.pursuits = {"justice": 3.0}
     conf = w.fixtures.get("confidence_default")
-    k0, k1, k_rival = (copy.deepcopy(bystander) for _ in range(3))
+    k0, k1, k_rival, k_told = (copy.deepcopy(bystander) for _ in range(4))
     k1.ledger.append(Claim("c_kin", BYSTANDER, SUBJECT, PQ.BOND_STEM + "kin", True, 0, "firsthand", conf, "own"))
     k_rival.ledger.append(Claim("c_rival", BYSTANDER, SUBJECT, PQ.BOND_STEM + "rivalry", True, 0, "firsthand", conf, "own"))
+    k_told.ledger.append(Claim("c_told", BYSTANDER, SUBJECT, PQ.BOND_STEM + "kin", True, 0, "told_by", conf, "own", chain=(SUBJECT,)))   # a TOLD kinship is the teller's, not his
 
     def read(p, fx):
         return PQ.regard(p, ACTOR, fx), PQ.grievance_against(p, ACTOR, fx).deeds
@@ -314,7 +315,7 @@ def test_a_kinsman_judges_a_killing_harder_than_a_stranger():
     prev = base
     for b in (0.5, 1.0):
         fx = w.fixtures.sweep("kin_bond", b)
-        assert read(k0, fx) == read(k_rival, fx) == base            # a stranger, and a bond that is no kinship, read nothing
+        assert read(k0, fx) == read(k_rival, fx) == read(k_told, fx) == base   # a stranger, a bond that is no kinship and a told kinship read nothing
         r, g = read(k1, fx)
         assert r < prev[0] and g > prev[1], (b, (r, g), prev)       # the kinsman's regard is lower and his grievance larger, more so as the dial rises
         prev = (r, g)
@@ -358,3 +359,8 @@ def test_a_second_wound_in_the_lap_that_names_no_one_leaves_the_fights_wound_unn
         assert PQ.deed_doer(wound, PQ._seen_index(led + [extra])) is None, who
         checked += 1
     assert checked == 2
+    # The hand is shared by both kinds (T-1): a later DEATH of the same man in the lap, seen by a third hand, is not the fight's either; his own hand's sighting is.
+    died = Claim("c_died", ACTOR, ACTOR, PQ.PERSON_DIED, True, wound.when, "firsthand", 100, "own", wound.lap)
+    assert PQ.deed_doer(died, PQ._seen_index(led + [died])) == SUBJECT                      # CONTROL: his death with no other hand named
+    killer = Claim("c_killer", ACTOR, ACTOR, PQ.SEEN_PREDICATE, Seen(stratum=sg.value.stratum, who="p_high"), sg.when, "firsthand", 100, "own", sg.lap)
+    assert PQ.deed_doer(died, PQ._seen_index(led + [died, killer])) is None
