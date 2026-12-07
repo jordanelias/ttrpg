@@ -3770,13 +3770,13 @@ rows:
   - id:        H-164
     tier:      1
     kind:      "NUMBER"
-    hole:      "HOW FAR ONE ACT RAISES A FABRIC -- `restore`'s formula, `Δ = +(1 − condition) × f(degree) × share` (`verb_table.yaml`, §54 item 7's mirror), BUILT AT PLAN POSITION `24e` AS `loop/effects_economy.py::_rise` (the one owner `work` also reads when it advances a works) WITH TWO TERMS NOT AS THE CONTENT OWNER WROTE THEM. (a) `f(degree)`: r2 `04` §A.6.5 reads it off `res.degree`, *'the existing degree ladder, not a new one'* -- and `restore`/`work` are UNCONTESTED (no `contests:`), so `loop/resolve.py::_fold` hands them `resolution=None` (*'`None` on every uncontested act, which is honest: no contest graded it'*) and r2's own body would raise on `None.degree`. So there is no degree to read, and no document says what an ungraded repair is worth. (b) `share`: r2 §A.6.4 RULES the shape (one over those standing at the fabric) and DECLARES a sweep, `[presence_reciprocal, holders_reciprocal, one]`, with `one` as the control that deletes the commons -- and a sweep is a fixture with arms, which no measurement here needed yet."
+    hole:      "HOW FAR ONE ACT RAISES (OR LOWERS) A FABRIC, NARROWED AT B12c.04 TO THE UNBUILT `share` SWEEP -- `Δ = +(1 − condition) × f(degree) × share`, `loop/effects_economy.py::_rise` and its mirror `_fall`. (a) `f(degree)` IS BUILT (B07.02 for `_rise`, B12c.04 for `_fall`): `rosters.yaml: task_fraction` read off `res.degree` through `effects_shared._share`, the one table; an act with no `res` (the arm `off`, a flat act) is taken whole. What stays open here is (b) `share`: r2 §A.6.4 RULES the shape (one over those standing at the fabric) and DECLARES a sweep, `[presence_reciprocal, holders_reciprocal, one]`, with `one` as the control that deletes the commons -- and a sweep is a fixture with arms, which no measurement here needed yet."
     owner:     "loop/effects_economy.py -- `_rise` (the formula); queries/world_q.py -- `share` (the commons) and `ceiling` (the headroom's bound)"
     grade:     "assumption"
-    default:   "(a) THE IDENTITY -- an act no contest graded is taken whole, so one hand alone at a fabric raises it to its ceiling in one act, and the pace of a works is its TERMS (the ceiling) and its COMMONS (the share), never a rate. (b) `presence_reciprocal` -- `(1, max(1, len(presence(w, site.rung))))`. Both SHIPPED; neither is a fixture, so neither is read through `Fixtures.get` and neither has a `site:`. REJECTED for (a): a fixture factor (an invented number standing where the design puts a degree) and routing `restore` through a contest (a prize no `contest_subsystems` row claims)"
+    default:   "(b) `presence_reciprocal` -- `(1, max(1, len(presence(w, site.rung))))`, SHIPPED; not a fixture, so not read through `Fixtures.get` and with no `site:`. (a) is no longer a default of this row: the band's share is `task_fraction`'s (`H-164` named it as the hook)"
     site:      ""
     sweep:     []
-    unblocks:  "a repair that is better or worse by how the work went -- the day `restore` is contested (a siege's repair under fire, r2 §A.9's negative delta on the same channel) its degree arrives on the Resolution and (a) becomes the ladder's factor at this one site; and `share`'s control arm (`one`), which must BREAK a commons claim over a many-drawer harbour to be a control at all (r2 §A.6.4's `MW-8`)"
+    unblocks:  "`share`'s control arm (`one`), which must BREAK a commons claim over a many-drawer harbour to be a control at all (r2 §A.6.4's `MW-8`)"
     cite:      "r2 `proposals/2026-09-17-governance-and-holdings-r2/04_MATTER_AND_WORKS.md` §A.6.4 (share RULED, sweep declared) and §A.6.5 (the body, `degree_factor(res.degree)`); `architecture/holonic_ARCHITECTURE.md:600` declares `share(w, ...)` in §17's resolver-side roster; `loop/resolve.py::_fold`'s `_degree = resolution.degree if resolution is not None else None`. MEASURED at `24e` in `engine/season/tests/test_works_founding.py`: one person at the harbour restores 500 -> 1000; two present restorers each stage 250 and the one clamp lands 1000 in either fold order. CLAUDE.md §0's ladder: not superseded; not irrelevant (the formula is `restore`'s row); no design document gives an ungraded repair's worth; the precedent is `_fold`'s own honesty rule (an uncontested act carries no degree) -- so the identity is taken and recorded, not a ruling request"
     source:    "plan position `24e` (WORKS & FOUNDING), 2026-09-29"
 
@@ -9072,6 +9072,19 @@ rows:
     unblocks:  "REM-50's `hunger`, which sees a spoiled larder through the stock it already reads; a famine that does not need a bad harvest"
     cite:      "B12c.03. CONTROL and FALSIFIER: `engine/season/tests/test_store_spoil.py::test_grain_at_100_per_mille_loses_a_tenth` and `::test_a_zero_rate_kind_is_unchanged`; the planted mutation (the rate applied to `yield` instead of `stores`) reds the first; every rate 0 reproduces the one-season seed-0 realm hash."
     source:    "workplan v12 B12c.03 (B12c's H block slot 3; H-551 and H-552 were slots 1 and 2)"
+
+  - id:        H-554
+    tier:      1
+    hole:      "WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT. `Fixtures.watch_step`, the obstacle one counted watcher is worth in the term `watch` (OBS §2 member 22, `U5c_SC_one_obstacle_form.md`: who is there to see or stop it -- the presence at the act's place less the actor, or the sworn weight there where the row says `guard`). The source proposes 0.5, swept 0 / 0.5 / 1, and shipped at its control 0; a member lands with its first reader, which is `sabotage` (B12c.08), and no row names a raw before it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.watch_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_watch_term`, the `watch` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: 0]: the term is not listed and no record changes; the proposed 0.5 is a sweep arm, set by the verb that first reads the raw (B12c.08) or by B98"
+    site:      "Fixtures watch_step, read by `seam/wrappers/sigma.py::_watch_term` once per social-roll record; at 0, or with no raw carried, the member is unlisted"
+    sweep:     ["0 (the control, SHIPPED)", "0.5 (the source's proposal)", "1"]
+    unblocks:  "`sabotage`'s `watch` difficulty (B12c.08); `conceal`, `evade / defy`, `destroy_record` and `seize` of a Rung name the same member"
+    cite:      "B12c.04; `14_VERBS_MATERIAL_A` §2 row 2. CONTROL: at 0 no roll's `Margin.terms` lists `watch`, and no row carries a raw, so the one-season seed-0 realm hash is B12c.03's."
+    source:    "workplan v12 B12c.04 (B12c's H block slot 4; H-551 to H-553 were slots 1 to 3)"
 
 discharges:
   D1:   "row:H-01"

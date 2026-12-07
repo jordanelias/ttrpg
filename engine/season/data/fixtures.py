@@ -1978,6 +1978,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
     # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- the card ships route pricing off and rules no flip, so both arms are declared and swept off (the control, SHIPPED) / on]
     route_pricing="off",              # B12b.02, swept off (control, SHIPPED) / on
+    # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 2; OBS §2 member 22's fixture). WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT, in obstacle: the term `watch` is `watch_step x` the count the row reads
+    # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not
+    # listed, and no row names a raw until `sabotage`'s lands (B12c.08), so the proposed 0.5 is a sweep arm and not the shipped value.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
+    watch_step=0.0,                   # `H-554`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
     # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `off` (SHIPPED, the control) yields as today, the ratio below is
     # 1 at every rung and nothing is read or traced; `on` multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
     # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`. The flip is B98's.

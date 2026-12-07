@@ -53,11 +53,17 @@ def _share(res: "Resolution | None"):
     return task_share(None if res is None else res.degree)
 
 
-def _scaled(n: int, res: "Resolution | None") -> int:
+def _scaled(n: int, res: "Resolution | None", *, ceil: bool = False) -> int:
     """B07.02: `n` of a magnitude, as much of it as the band lets land, floored (`n * share`, whole units). Share 1 returns `n`
-    itself, so an act with no band, or a full band, writes what it always wrote."""
+    itself, so an act with no band, or a full band, writes what it always wrote.
+
+    B12c.04 (E-02): `ceil=True` rounds the share UP, so a winning band moves at least one unit of a non-zero `n` (a Partial on a unit-sized
+    `n` is 1, not 0) and Failure, share 0, still moves none. The floor is the default and B07's callers keep it (`train`'s one point lands
+    nothing at Partial); a material verb whose unit-sized full must move at a winning band passes it. ONE function, one table."""
     f = _share(res)
-    return n if f == 1 else (n * f.numerator) // f.denominator
+    if f == 1:
+        return n
+    return -((-n * f.numerator) // f.denominator) if ceil else (n * f.numerator) // f.denominator
 
 
 def _operand(a: "Act", name: str):

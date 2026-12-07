@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 565,
-    "uncited": 440,
+    "total": 567,
+    "uncited": 442,
     "of_which_assumption_grade": 7
   },
-  "count": 565,
+  "count": 567,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 48,
+    "engine.season": 49,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 278,
+    "engine.season.settings": 279,
     "engine.season.realm": 10
   },
   "params": [
@@ -593,6 +593,17 @@
       "module": "engine.season",
       "file": "engine/season/harness/strife.py",
       "note": "[JUSTIFIED: the study's own window for a windowed link, inherited and not fitted; magnitude is the study's]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.PER_MILLE",
+      "name": "PER_MILLE",
+      "value": 1000,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/loop/matter.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -56139,6 +56150,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "B12b.02, swept off (control, SHIPPED) / on",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.watch_step",
+      "name": "watch_step",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-554`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1",
       "citation": null,
       "citation_grade": null
     },

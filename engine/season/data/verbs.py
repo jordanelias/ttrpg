@@ -2843,6 +2843,16 @@ if TARGET_CLASS not in REFERENT_CLASSES:
                     needs="the plot-target class in the closed roster",
                     law="B21b.18 -- a class stamped by name must be one the roster declares")
 
+# B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb declares its plain class]): THE MATERIAL ACTS' FOUR CLASSES,
+# `Detainee`'s shape -- no collection, occasion-only (`rosters.yaml: occasion_only_classes`), each refused at import off `rosters.yaml: referent_classes`. NO ROW DECLARES ONE AND NO OCCASION
+# STAMPS ONE YET: `restore` declares `Worn`, `work` `Unfinished`, `sabotage` `Resented`, `tend` `Wounded`, each in the commit that builds the verb.
+WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS = "Worn", "Unfinished", "Resented", "Wounded"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS):
+    if _cls not in REFERENT_CLASSES:
+        raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                        needs="the material acts' class in the closed roster",
+                        law="B12c.04 -- a class stamped by name must be one the roster declares")
+
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no
 # collection, stamped by name by the standing occasion `queries/world_q.py::holdings_to_found` (through `questions_for`), and

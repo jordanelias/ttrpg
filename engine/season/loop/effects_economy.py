@@ -134,7 +134,7 @@ def _rise(w: "World", site, res: "Resolution | None" = None) -> int:
     return (headroom * num * f.numerator) // (den * f.denominator)
 
 
-def _fall(w: "World", site) -> int:
+def _fall(w: "World", site, res: "Resolution | None" = None) -> int:
     """HOW FAR ONE ACT LOWERS A FABRIC -- `_rise`'s MIRROR (v9 IN-12 step 9, #453 §9.3: *"`Site.condition`,
     negative, by `_rise`'s mirror through the same accumulator"*), returned as the NON-NEGATIVE size of
     the fall (`_eff_sabotage` stages its negation):
@@ -143,15 +143,17 @@ def _fall(w: "World", site) -> int:
         accumulator's own lower clamp, `loop/resolve.py`), so the footroom is the condition itself.
       * `× share`, the SAME commons `_rise` reads (`queries/world_q.py::share`): at a harbour forty stand
         at, one saboteur takes a fortieth of it. Multiply first, divide last, as `_rise` does.
-      * `× f(degree)` IS THE IDENTITY here: `_rise` reads the band's share since B07.02, `_fall` does not, because no item names `sabotage` and
-        it is not built out (UNDECIDED (4)); a day it draws, this and `_rise` read one fraction.
+      * `× f(degree)` (B12c.04) IS `rosters.yaml: task_fraction` read off `res.degree` through `effects_shared._share`, exactly as `_rise` reads it: one table,
+        no band named here. An act with no `res` -- `sabotage` folds flat until it joins `graded_tasks`, and `besiege`'s siege is no task and carries a `march`
+        band (`Invested`) that is not on the task ladder -- is taken whole (share 1), the identity it was.
 
     So one saboteur alone at a fabric brings it to 0 in one act, exactly as one hand alone raises it to
     its ceiling -- one formula, two signs (§0.06 S) [ASSUMPTION; medium; Jordan to correct; revert: a
     swept fraction of the footroom on both `_rise` and `_fall`]. A fabric at 0 falls by 0, which stages
     nothing and is `sabotage.refused` at its own write."""
     num, den = share(w, site)
-    return (max(0, site.condition) * num) // den
+    f = _share(res)
+    return (max(0, site.condition) * num * f.numerator) // (den * f.denominator)
 
 
 @effect_for("sabotage")
@@ -169,7 +171,7 @@ def _eff_sabotage(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     site = w.sites.get(sid)
     if site is None:
         return NO_CHANGE
-    delta = -_fall(w, site)
+    delta = -_fall(w, site, res)
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 

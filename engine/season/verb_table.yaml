@@ -30,6 +30,15 @@
 # field and no knowledge of the obstructor. Look for an `obstruct` verb here and you will not find
 # one, by design. Defined at both sites per `CLAUDE.md` §4; `T-g` is the prose home.
 #
+# THE TWO SHAPES OF A MATERIAL ACT (B12c.04; `14_VERBS_MATERIAL_A` §2 row 5; W3-4a, VRES §1). A material act takes one of two shapes. (a) a member of `graded_tasks` declares `difficulty:` (a
+# `difficulty_levels` member, D-U1-04), `capability:`, FLAT `writes:` and `emits:`, and its failed draw is the keyed `emits_on_refusal` clause `draw` (`<verb>.failed`), beside the clauses for an act
+# the world would not admit; the band reaches the effect through `effects_shared._scaled`, the one reader of `rosters.yaml: task_fraction`. (b) a row whose bands write different cells or emit different
+# kinds declares `contests: "a task"` with Degree-keyed `writes:`/`emits:`. The loader refuses a band-keyed column on a row with neither. KEYING THE REFUSALS (read at the tree, `data/verbs.py`'s
+# refusal-key derivation): a keyed row keys exactly its failable clauses, a set the loader derives (`eligibility` iff an alternative other than `own`; each named top-level typed conjunct, and a keyed
+# row with a precondition must name every conjunct; `write` iff the row writes; `counterparty` iff it names one). So each shape-(a) row writes `draw: [<verb>.failed]` beside today's flat refusal kind
+# under EACH DERIVED CLAUSE (written out at landing from the row, the list the loader derives and never a literal key `<each derived clause>`), and a shape-(b) row keeps one flat refusal kind (a
+# contested row keys one kind unless it keys `counterparty`).
+#
 # ELIGIBILITY IS ONE OF FOUR KINDS — `own`, `remit:<act>`, `hold:<object>`, `presence:<rung>` — AND
 # NEVER `capability`. #353 §9.2: "`capability` supplies dice and GATES NOTHING." An office makes an
 # ORDINARY verb eligible; no verb exists only for office-holders, and none carries a modifier.

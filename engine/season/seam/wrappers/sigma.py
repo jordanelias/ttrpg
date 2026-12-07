@@ -1107,11 +1107,32 @@ def _regard_of_target_term(fx: Any, facts: dict) -> dict:
     return _weighing("regard_of_target", float(facts.get("regard_of_target") or 0.0), fx.get("regard_step"))
 
 
+def _ruin_term(fx: Any, facts: dict) -> dict:
+    """`ruin`: the more worn the fabric, the harder it is to mend (OBS §2 member 27; B12c.04, `14_VERBS_MATERIAL_A` §2 row 6; `restore`'s [ASSUMPTION; medium; Jordan to correct;
+    revert: drop the member from `rosters.yaml: obstacle_terms`]): ONE STEP per `band_floors` floor of the site's kind above its condition, `facts["ruin"]` (a count; 0 where the
+    record's builder read none, and no row names it until `restore`'s lands). The step is 1, as `standard` and `stakes` read their sizes: the count is already in obstacle units."""
+    return _weighing("ruin", float(facts.get("ruin") or 0), 1.0)
+
+
+def _wound_term(fx: Any, facts: dict) -> dict:
+    """`wound`: the worse the PATIENT's injury, the harder it is to tend (OBS §2 member 28; B12c.04, row 6; `tend`'s [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
+    `rosters.yaml: obstacle_terms`]): ONE STEP per `band_floors.body` floor above the patient's body, `facts["wound"]` (a count; 0 where the builder read none). It is the patient's wound
+    and never the tender's own wound level, which is an A-8 level on his pool (`advantage_sources: wounds`), so no quantity is priced twice. Step 1, as `ruin`."""
+    return _weighing("wound", float(facts.get("wound") or 0), 1.0)
+
+
+def _watch_term(fx: Any, facts: dict) -> dict:
+    """`watch`: who is there to see or stop it (OBS §2 member 22; B12c.04, row 6; `sabotage`'s first; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
+    `rosters.yaml: obstacle_terms`]): `watch_step x` the count the row reads, `facts["watch"]` (0 where the builder read none). Not listed at `watch_step` 0 (the control, shipped)."""
+    return _weighing("watch", float(facts.get("watch") or 0), fx.get("watch_step"))
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
-    _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term)},
+    _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
+    _ruin_term, _wound_term, _watch_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)

@@ -179,6 +179,7 @@ suites:
     - migrate_capacity
     - settlements_module
     - store_spoil
+    - vm_mat_a_mending
     - wear_draw
     - works_founding
   wr:
