@@ -1997,7 +1997,7 @@ rows:
       events are about
     kind: ABSENT_RULE
     owner: the `factions` roster and `Office` -- ONE relation, asked at two scales
-    grade: absent
+    grade: measured
     default: ''
     site: ''
     sweep: []
@@ -2072,9 +2072,10 @@ rows:
       hand-built, each a driven `release`, drop the ground at both scales); CONTROL the pre-routing tree, all
       three red. Readers of the clause besides: governors_of -> loop/witness.py's purview deposit,
       epistemic._ch_post_remit (a vassal standing on his own ground counts as at his lord's seat), and the
-      WorldReader purview Basis (world_q.py: open_case, levy, issue). Still open: `faction_q.purview` (no game caller, left by the plan) re-derives the containment
-      walk and its claimed equivalence holds only with no sworn seat-holder; neither canon detachment is
-      expressible in build_realm(0) (above).
+      WorldReader purview Basis (world_q.py: open_case, levy, issue). Still open: neither canon detachment is expressible in `build_realm(0)` -- CONTENT, not
+      mechanism: seating the Grand Master or a Cardinal on ground outside the sworn seat's own ground is
+      an `offices.yaml` row edit (rung and `obligees`), Jordan's (ladder: it would overwrite authored
+      canon placement, `offices.yaml` `source:` lines).
     source: Jordan 2026-09-02 -- "the ability to be under", extended to offices
 
 
@@ -6534,12 +6535,12 @@ rows:
     hole:      "A SEAT'S FACTION AND A PERSON'S MEMBERSHIP COME FROM TWO RECORDS, SO A HOLDER CAN ACT FOR A FACTION WHILE OUTSIDE ITS MEMBERS (premise-check, factions). The gate reads `Office.faction` (`state/gate.py::seat_faction`) to say whose seat an act is exercised through; `world_q.members` reads live `commit` edges alone. On `tiny_world` the Duke holds a Valorsmark seat with no `commit`: his requisition executes, yet `faction_q.resolve` lists the faction's members without him and its seats as empty, and `world_q.leaders` is empty. With a `commit` added the same calls list him as a member, `off_duke` as a seat and him as the leader. LEAD, NOT RUN: `_eff_succeed` writes only `hold` edges and no effect I found mints a `commit` for a new holder, so an heir who never committed would act for a faction he is not a member of."
     kind:      "ABSENT_RULE"
     owner:     "`engine/season/loop/effects_governance.py` (`_eff_succeed` and the other effects that open an office `hold`); `engine/season/queries/world_q.py` (`members`, `leaders`)"
-    grade:     "measured"
+    grade:     "ruled"
     default:   "none"
     site:      ""
     sweep:     []
     unblocks:  "a faction whose seat-holders are always its members, or a ruling that they may differ"
-    cite:      "MEASURED by the author on `probes.tiny_world`, with and without a `commit` for the Duke (the control). `build_realm` mints a `commit` for every sitter: 34 of 34 office-holders were members at build, and after three seasons at seeds 0 and 1 the count of sitters who are not members stayed 0 (the Church lost one sitter and one member to a death at seed 1). `world_q.leaders` documents that an office-holder who has not committed is staff and not a leader, so the fixture half is documented; the open question is the heir, which was not run. Neighbour: H-253 (`succeed` forms for the throne only)."
+    cite:      "ANSWERED BY THE CODE'S DESIGN (ladder step 3): membership is `commit` alone (`world_q.members`) and a seat-holder who has not committed is staff (`world_q.leaders`), so a seat's faction and a person's membership are two facts by design; the heir case is unreachable at build (0 uncommitted sitters, B43.05's reading @eedc30d). A computed `confer` of a non-member makes staff, which the docstring already states. MEASURED by the author on `probes.tiny_world`, with and without a `commit` for the Duke (the control). `build_realm` mints a `commit` for every sitter: 34 of 34 office-holders were members at build, and after three seasons at seeds 0 and 1 the count of sitters who are not members stayed 0 (the Church lost one sitter and one member to a death at seed 1). `world_q.leaders` documents that an office-holder who has not committed is staff and not a leader, so the fixture half is documented; the open question is the heir, which was not run. Neighbour: H-253 (`succeed` forms for the throne only)."
     source:    "FILED UNDER FA (B05.19; the register carries no `lane:` key). premise-check run on factions, 2026-11-08, branch ccr-a68e30b5-6vwvdw (no PR number yet); the premise sentence is the user's choice among the author's renderings of one word [ASSUMPTION: 'factions' read as a body of people under its office-holders who act for it, whose holdings move with those acts, and whose members and rivals can tell]. Every figure was run by the author; the controls are named in `cite`."
 
   - id:        H-354
