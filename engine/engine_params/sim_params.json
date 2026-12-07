@@ -56167,11 +56167,11 @@
     {
       "key": "engine.season.settings.labour_mode",
       "name": "labour_mode",
-      "value": "off",
+      "value": "on",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-551`, swept off (control, SHIPPED) / on / on with every `site_crew` 0",
+      "note": "`H-551`, swept on (SHIPPED) / off (the control: yield as before the hands counted) / on with every `site_crew` 0",
       "citation": null,
       "citation_grade": null
     },

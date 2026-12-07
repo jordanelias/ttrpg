@@ -65,6 +65,15 @@ from ..state.ids import H, draw_factory
 X1 = X1_FIXTURES      # B12b.44: the tests that plant it are sized at the x1 arm (grain 2, salt 1)
 
 
+@pytest.fixture(autouse=True)
+def _no_spoilage(monkeypatch):
+    """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    from engine.season.data import rosters
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+    from engine.season.data.fixtures import DEFAULT_FIXTURES        # and the hands do not gate the yield here (`Fixtures labour_mode`'s control `off`; shipped `on`)
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
+
+
 def _want(weight: int, fixtures=DEFAULT_FIXTURES) -> dict:
     """What a person of this weight eats a season, recomputed from the fixture rather than copied."""
     return {k: wt * weight for k, wt in sorted(fixtures.get("subsistence_weight").items()) if wt * weight > 0}
