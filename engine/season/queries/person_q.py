@@ -1260,10 +1260,10 @@ def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx
         `sign * intensity / AFFILIATION_CEILING`: `p`'s held intensity on that pole (a held 0 and an
         absent pole read alike, 0) over the spine's ceiling. `0.0` for no pole. A
         MEAN, not a sum, so the term stays on `[-1, +1]` however many poles a faction engages.
-      * `regard` -- the mean, over the persons in `regarded` (the faction's head and the doers `p`'s
+      * `regard` -- the mean, over the referents in `regarded` (the faction's head and the doers `p`'s
         own ledger names who are live members of it; the caller reads them, and membership is world truth), of `clamp(regard(p, x, fx) / STANCE_MAX,
         -1, 1)` -- `regard`, the one owner, normalised exactly as `queries/person_q.py::teller_weight`
-        normalises it. `0.0` for nobody.
+        normalises it. Since B43.09 `world_q.opinion_of` may append the faction's own id (a stance row on it). `0.0` for nobody.
 
     PERSON-SIDE, NO WORLD (`04` §A.2: `person_q` reads a `PersonInterior` only): WHO the faction's head
     and members are, what it expects and which poles its goals engage are the caller's to read

@@ -4079,8 +4079,9 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
     expected, poles = (_goals.expected("faction", name), engaged_poles(name)) if name is not None else ({}, ())
     # B43.09 (WAR-054, c_war BS-2): A nonzero NET stance `p` holds on the faction's OWN id (rows that cancel read as none) counts in the regard mean beside the persons -- a lost field's grudge
     # (`field_grudge_weight`), a loser's own-faction morale row (`loop/effects_combat.py`) and the build's creed-loyalty row (`boot/realm.py`) alike -- one more regarded
-    # referent, read by `regard` like each of them (`stance_toward` over `STANCE_MAX`). Added only where he holds such a row, so a person with none reads exactly as before
-    # (the mean's length is unchanged); where his regard of the persons is below the row's value the mean can rise.
+    # referent, read by `regard` like each of them. The ADMISSION test reads the stored stance alone (`stance_toward`), but `regard` then reads all four of its addends for the faction id
+    # (stance, `judged_gain` x judged deeds, `told_valence_gain` x told deeds, heritage): a played `proposition.uttered` naming the faction is a deed about it. So a net-0 stance admits nothing
+    # while a 0.01 row admits the deed claims too (a step, Jordan's weight with B43.09). A person with no row reads exactly as before (the mean's length is unchanged); where his regard of the persons is below the row's value the mean can rise.
     regarded = faction_regarded(w, p, faction)
     if stance_toward(p, faction):
         regarded += (faction,)
@@ -4227,9 +4228,7 @@ def war_fields(w: World, p: Person) -> tuple:
     settlements the OTHER party holds (`holder_faction_of`), sorted by id -- EVERY one, for a seat whose own faction is a party (B43.10, GOVERN-048, f5 D-16;
     [ASSUMPTION; medium; Jordan to correct; revert: restore `gate.purview_reaches` for the parties' seats]); only those the seat's purview reaches
     (`gate.purview_reaches`), for an ally's seat. The seat decides the side, as
-    `sides_of` and `occupying_faction` do; for a seat of a THIRD faction whose holder accepted a covenant on the war (his own live `commit` to it) the side is `side_in`'s (B21b.14, CP-T09-03). `march` and the seat's warrant (`issue`) form on them as `Rung`,
-    and `seize` through `warrant_sourced`, whatever the marcher's ledger names: war widens a seat's targets from the towns it was told of to every enemy town it
-    reaches. When every committer has released the war `at_war` reads False and the term withdraws. Nothing is refused (a march needs no war). Computed when asked,
+    `sides_of` and `occupying_faction` do; for a seat of a THIRD faction whose holder accepted a covenant on the war (his own live `commit` to it) the side is `side_in`'s (B21b.14, CP-T09-03). As `Rung` referents they are read by EVERY row that forms on a Rung (B43.10, Phase 3): `march`, and also `requisition` (refused `requisition.unauthorized` where no seat of his reaches the rung) and `migrate`; `seize` forms only on a subject a warrant names (`warrant_sourced`), whatever the marcher's ledger names: war widens a seat's targets from the towns it was told of to every enemy town a party's seat holds against, or every one its purview reaches for an ally's. When every committer has released the war `at_war` reads False and the term withdraws. Nothing is refused (a march needs no war). Computed when asked,
     stored nowhere; `()` for a man in no such seat, which is nearly everyone, and in every world with no declared war.
     B21b.13 (CR-91 (2), A-103; [ASSUMPTION; medium; Jordan to correct; revert: drop the `claimed` branch]): A WAR DECLARED ON A CLAIM TO A TERRITORY HAS THE CLAIMED RUNGS
     FOR ITS TARGET SET -- for the declaring side's seats (the war's `subject`), where `claimed_rungs` names any, the target set from that war is those rungs (of any kind
@@ -6401,7 +6400,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
              # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
              + grievance_creeds(w, p, tuple(wound_doers))
-             # (c) THE ENEMY TOWNS HIS SEAT REACHES IN A LIVE WAR (`war_fields`), as `Rung` -- `march` and the seat's warrant form on them, `seize` through `warrant_sourced`. REVERT: drop the term.
+             # (c) THE ENEMY TOWNS OF A LIVE WAR (`war_fields`: every one for a party's seat since B43.10, those his purview reaches for an ally's), as `Rung` -- every Rung-forming row reads them, `seize` through `warrant_sourced`. REVERT: drop the term.
              + war_fields(w, p)
              # B21b.13 (CR-91 (2); [ASSUMPTION; medium; Jordan to correct]): AND THE CREEDS OF THE FACTIONS HOLDING THE RUNGS HE HOLDS A CLAIM TO (`claim_creeds`), as
              # `Proposition` -- a held claim to a territory is `declare`'s occasion. (c)'s branch for a war declared on a claim is inside `war_fields`. REVERT: drop the term.
