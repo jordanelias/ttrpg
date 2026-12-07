@@ -112,7 +112,7 @@ from ..state.containment import ancestry, home_map, home_of  # noqa: F401 -- re-
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import holdings_of, in_holdings, is_sworn_to, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -5844,6 +5844,19 @@ def plot_targets(w: World, p: Person) -> tuple:
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 
+def heirs_named(w: World, p: Person) -> tuple:
+    """THE SEATS `p` MAY TAKE BY THE CLAIM OF A TITLE HE HOLDS THAT HIS OWN LEDGER HOLDS EMPTY (v14 B43.07, c_succ BS-2), sorted: the seats
+    `state/gate.py::claimable_seats` names for the titles of his own live `hold`s (`may_claim`: the basis, a listed title, the seat's live
+    `hold`) for which `person_q.vacant_named` holds over his OWN ledger -- he has heard it empty (`vacancies`' belief rule; a man who wrongly
+    believes it empty forms `succeed` and the fold refuses him, one who has not heard forms none). `vacancies` serves a conferrer only, so no
+    claimant was named the seat he may claim. `()` for a man holding no seat. Resolver-side and read-only: it supplies seat IDS, which
+    `questions_for` stamps as the occasion `heir` (`rosters.yaml: rosters.occasion_answers`: `succeed` answers it)."""
+    titles = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    if not titles:
+        return ()
+    return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
+
+
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
 # fourteen producers B48.02's step 0 considered (four are rostered; `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
@@ -5851,7 +5864,7 @@ OCCASION_TERMS = (
     "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally",
-    "detainee", "dispute", "plot_target", "founder", "enemy")
+    "detainee", "dispute", "plot_target", "founder", "enemy", "heir")
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -6436,7 +6449,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # RAISED AT A BELIEVED BAND (`occasion_referents`: `nation_functions`' realm rung, as `Rung`), AND THE SOVEREIGN'S CREED WHERE A BAND OCCASIONS HIS
              # `declare` (`declare_occasion`, as `Proposition`) -- which also marks the question mandatory, below. `()` with every switch off.
              ("occasion_referent", occasion_referents(w, p, standing)), ("declare", occasion),
-             ("tally", reached))
+             ("tally", reached),
+             # v14 B43.07 (c_succ BS-2; [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `heir` row of `occasion_answers`]), APPENDED LAST:
+             # THE SEATS HE MAY CLAIM BY A TITLE HE HOLDS AND HAS HEARD EMPTY (`heirs_named`), as the class `World.class_of` gives each -- `succeed` forms on them already; the name is the occasion.
+             ("heir", heirs_named(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no

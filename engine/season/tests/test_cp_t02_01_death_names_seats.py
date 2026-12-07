@@ -32,6 +32,8 @@ from ._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03: t
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _die
 from ..queries import world_q
+from ..queries.person_q import vacant_named
+from ..state.gate import claimable_seats
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Person, Rung, Tenure
 from ._field_outcomes import field_outcome
@@ -247,6 +249,43 @@ def test_c_a_total_lost_emits_field_lost_and_a_person_died_naming_each_pid_remov
         assert sorted(c.subject for c in closed.changes if c.subject in w.offices) == seats
     else:
         assert "tenure.closed" not in kinds
+
+
+def test_the_heir_is_asked_about_the_seat_he_may_claim():
+    """v14 B43.07 (c_succ BS-2): the King dies at MATTER's death write and WITNESS tells the realm; each man whose own title the gate says may claim `off_king` AND whose own
+    ledger holds it empty carries `(off_king, heir)` on the question he answers (`Question.occasions`); a man who may not claim it carries none; a claimant who has NOT heard of
+    the death (his ledger stripped of the seat's news, the world's vacancy still true) carries none -- the AX-2 falsifier: the world's vacancy is not the person's.
+    MUTATION: `heirs_named` reading the store's vacancy for the seat names the unheard claimant."""
+    w = build_realm(0)
+    throne, king = "off_king", "p_npc_020"
+    assert throne in {t.object for t in w.seat_holds(king)}, "fixture moved: p_npc_020 does not hold the throne"
+    w.step = Step.MATTER
+    w._emitted_by_write = []
+    _die(w, mint_token(w, WriteClass.MATTER), king)
+    evs = list(w._emitted_by_write)
+    assert king not in w.persons and not [t for t in w.tenures if t.live and t.kind == "hold" and t.object == throne], "the throne is not vacant"
+    w.log.extend(evs)
+    _witness(w, SeasonDriver(w), evs)
+    titles = lambda p: {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    claimants = sorted(pid for pid, p in w.persons.items() if throne in claimable_seats(w, pid, titles(p)))
+    assert len(claimants) >= 2, f"fixture: fewer than two men may claim the throne: {claimants}"
+    unheard = claimants[0]
+    w.persons[unheard].ledger[:] = [c for c in w.persons[unheard].ledger if c.subject != throne]
+    assert not vacant_named(w.persons[unheard].ledger, throne), "fixture: the stripped claimant still names the throne empty"
+    asked = {"heard": 0, "unheard": 0, "other": 0}
+    for pid, p in sorted(w.persons.items()):
+        qs = world_q.questions_for(w, p, None)
+        has = bool(qs) and (throne, "heir") in qs[0].occasions
+        if pid == unheard:
+            kind = "unheard"
+        elif pid in claimants:
+            kind = "heard"
+            assert vacant_named(p.ledger, throne), f"{pid} may claim the throne and holds no closing claim of it"
+        else:
+            kind = "other"
+        assert has == (kind == "heard"), f"{pid} ({kind}): the `heir` occasion on his question is {has}"
+        asked[kind] += 1
+    assert asked["heard"] >= 1 and asked["unheard"] == 1 and asked["other"] >= 3, f"the loop checked too little: {asked}"
 
 
 def test_c_control_a_scaled_won_with_no_death_publishes_what_it_did_before():

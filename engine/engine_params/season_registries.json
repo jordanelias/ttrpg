@@ -6016,6 +6016,11 @@
             "answered_by": [
               "arrest"
             ]
+          },
+          "heir": {
+            "answered_by": [
+              "succeed"
+            ]
           }
         }
       },
