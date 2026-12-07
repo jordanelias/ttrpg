@@ -201,7 +201,7 @@ def test_in33_c_no_other_rows_formation_moves(monkeypatch):
 def test_in33_c_a_question_naming_the_return_kind_forms_no_exchange():
     """The like-for-like decline: when the question names the kind that would come back (here a
     held `stores:<kind>` claim about the referent, `store_kind_of`), `kind` and `return_kind` are
-    one kind and no `exchange` forms; `transfer` on the same question still forms (control)."""
+    one kind and no `exchange` forms; `transfer` on the same question, with its referent stamped `Needy` (B12c.12: the only class it forms on), still forms (control)."""
     w = P.tiny_world()
     p = w.persons["p_low"]
     back = w.fixtures.get("default_return_kind")
@@ -211,7 +211,9 @@ def test_in33_c_a_question_naming_the_return_kind_forms_no_exchange():
     q = Question("q:in33k", "claim_landed", ("S",), about="c_in33")
     got = opening_set(p, View("p_low", [], w.fixtures.get("view_k")), q, w.fixtures)
     assert not [x for x in got if x.verb == VERB], [x.operands for x in got if x.verb == VERB]
-    assert [x for x in got if x.verb == "transfer" and x.operands["kind"] == back], "control"
+    needy = Question("q:in33k", "claim_landed", ("S",), about="c_in33", classes=(("S", "Needy"),))
+    again = opening_set(p, View("p_low", [], w.fixtures.get("view_k")), needy, w.fixtures)
+    assert [x for x in again if x.verb == "transfer"] and not [x for x in again if x.verb == VERB], "control"
 
 
 # (e) AN AMOUNT IS A POSITIVE WHOLE NUMBER (H-306; 07_SE_kernel_repairs A) ------------------------------

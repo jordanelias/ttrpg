@@ -1984,6 +1984,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
     watch_step=0.0,                   # `H-554`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # B12c.12 (`14_VERBS_MATERIAL_B` §2; OBS §2 member 20's fixture). WHAT ONE `contain` EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE, in obstacle: the term `distance` is `distance_step x` the count of `contain`
+    # edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`; `sigma.py::_distance_term`, read for the row offered to `Needy`). `0` is the CONTROL and is SHIPPED:
+    # the term reads nothing and is not listed, so a `transfer` is the plain draw the item ships; the proposed 0.5 is a sweep arm, set by B98.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
+    distance_step=0.0,                # `H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
     # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `off` (SHIPPED, the control) yields as today, the ratio below is
     # 1 at every rung and nothing is read or traced; `on` multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
     # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`. The flip is B98's.

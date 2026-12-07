@@ -42,6 +42,8 @@ committed `runs/` did not move.
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
@@ -58,6 +60,8 @@ from ..harness import headless as HL
 from ..harness import probes as P
 from ..harness import scarce as S
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.effects_shared import _scaled
+from ..seam.contest import Resolution
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Person, Question, Rung, Tenure, View
 from ..state.ids import H, draw_factory
@@ -373,18 +377,25 @@ def test_19d_the_shortfall_question_forms_the_transfer_the_claim_describes_and_i
                  and by_id[q.about].subject == S.HUNGRY]
     assert len(shortfall_qs) == 2 and neighbour, [(q.about, by_id[q.about].predicate) for q in qs]
 
-    def transfer_ops(q):
+    def transfer_ops(q, to=S.HUNGRY):
+        # B12c.12: `transfer` forms on a `Needy`-classed referent only (`world_q.places_in_need`'s stamp, which rides the head question); the stamp is planted on `q` here
+        q = dataclasses.replace(q, classes=((to, "Needy"),))
         (c,) = [c for c in opening_set(st, View(st.id, [], 99, q), q, w.fixtures)
                 if c.verb == "transfer"]
         return c.operands
 
+    # B12c.12: one bag per rung, read off the NEWEST shortfall claim about it (`_from_shortfall_about`; one write's claims tie on `(when, lap)` and the larger shortfall is the newer need),
+    # so each question about the rung forms the same transfer -- the one its larger claim describes -- where it used to form the transfer of the claim it was about
+    claims = [by_id[q.about] for q in shortfall_qs]
+    claim = max(claims, key=lambda c: c.value)
+    assert len({(c.when, c.lap) for c in claims}) == 1 and len({c.value for c in claims}) == 2
     for q in shortfall_qs:
-        claim = by_id[q.about]
         ops = transfer_ops(q)
         assert (ops["to"], ops["from"]) == (S.HUNGRY, S.GRANARY)
         assert (f"{SHORTFALL_PREDICATE}:{ops['kind']}", ops["amount"]) == (claim.predicate,
                                                                           claim.value)
-    ops = transfer_ops(neighbour[0])
+    # B12c.12: the claim is read about the rung the act is formed on (`shortfall_sourced`), whatever question carries it, so the control is a rung NO shortfall claim names
+    ops = transfer_ops(neighbour[0], to="terr_march")
     assert (ops["kind"], ops["amount"]) == (w.fixtures.get("default_store_kind"),
                                             w.fixtures.get("default_transfer_amount"))
 
@@ -408,9 +419,10 @@ def test_19d_the_real_chooser_executes_the_claim_sourced_transfer_and_matter_is_
     ops = fed[0].payload
     assert ops["from"] == S.GRANARY
     assert (f"{SHORTFALL_PREDICATE}:{ops['kind']}", ops["amount"]) == (claim.predicate, claim.value)
-    # THE MATTER ARRIVED AND NONE WAS MINTED: the hungry larder holds what was sent, and the world's
-    # total is the no-act control's (both ran the identical MATTER; RESOLVE is the only difference).
-    assert treated.rungs[S.HUNGRY].stores.get(ops["kind"], 0) == ops["amount"]
+    # THE MATTER ARRIVED AND NONE WAS MINTED: the hungry larder holds what was sent -- the band's share of what was asked (B12c.12: the transfer is drawn; `_scaled`, floored) --
+    # and the world's total is the no-act control's (both ran the identical MATTER; RESOLVE is the only difference).
+    band = next(e.degree for e in treated.log if e.kind == "transfer.made" and e.causes and e.causes[0] == fed[0].id)
+    assert treated.rungs[S.HUNGRY].stores.get(ops["kind"], 0) == _scaled(ops["amount"], Resolution(band, {}))
     assert _mass(treated) == _mass(control)
 
 

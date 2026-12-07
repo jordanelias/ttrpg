@@ -741,7 +741,10 @@ rosters:
       `Unfinished` -- a works whose terms have not all ripened, what `work` advances.
       `Resented` -- a holder the asker holds a grievance against, what `sabotage` is aimed at.
       `Wounded` -- a person whose body stands below his ceiling, what `tend` raises.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded]
+      B12c.12 (`14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `transfer` declares `Rung` again and forms on a place named]): `Needy` -- A RUNG
+      THE ASKER HAS A REASON TO SEND STORES TO, from his OWN ledger and OWN edges (`queries/world_q.py::places_in_need`), occasion-only and no collection (`Wounded`'s shape;
+      `data/verbs.py::NEEDY_CLASS`); `transfer` alone declares it, so a store move is formed toward a place in need and no longer toward whatever his question is about.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -771,8 +774,8 @@ rosters:
       no `comply`. REVERT: put `Record` back here (with `research`'s column).
       `Detainee`, `Enemy`, `Disputant` and `Target` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`) stamp them: no collection is named so, so
-      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason.
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded]
+      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12).
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy]
 
   flow_stake_classes:
     source: "v11 CR-78 (B11-S4, `strife-00` section 5, the stamp)"
@@ -1558,6 +1561,7 @@ rosters:
       found:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       raze:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       forge:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       survey:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -1591,7 +1595,6 @@ rosters:
       comply:           {why: "`brute: own` -- the man's own going: he moves his own legs and no one else's (B21.57, A-24) [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       petition:         {why: "filing; the addressee's answer is his act"}
       give:             {why: "consent is each side's sampled choice; `brute: own` -- the row's `brute_note:`"}
-      transfer:         {why: "consent is each side's sampled choice; `brute: own` -- the row's `brute_note:`"}
       exchange:         {why: "consent is each side's sampled choice; `brute: counterparty` -- the row's `brute_note:`"}
       form_unit:        {why: "a commander records a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       assign_troops:    {why: "a commander records an assignment within his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -1957,8 +1960,12 @@ rosters:
       was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where
       it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `epistemic.py::notice`'s obstacle: no act's own roll carries it. A deed done
       well is noticed less often.
+      B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
+      a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
+      (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first, and `comply`, `move`
+      and `migrate` name the same member when their lanes land.
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -1987,6 +1994,7 @@ rosters:
       wound: host
       watch: host
       deed_band: host
+      distance: host
 
   lifepaths:
     source: >-
@@ -3559,6 +3567,10 @@ rosters:
       ⚠ THE PREDICATE STEM IS DATA, AND IT MAY NOT BE A WORD THE `requires` GRAMMAR READS: a claim
       whose stem `LedgerReader` answered would become a belief about a store LEVEL. It may not be
       the content stem either. `data/requires.py` refuses both collisions at import.
+      B12c.12 (`14_VERBS_MATERIAL_B` §2): A CLASSED ROW MAY ALSO DECLARE `shortfall_sourced: true` (`data/verbs.py::VerbRow`; `transfer`, offered to `Needy`). Its referent is not what a
+      claim is about, so `_from_shortfall_claim` answers it nothing; `decision/options.py::_from_shortfall_about` reads the NEWEST claim `(referent, "shortfall:<kind>", units)` in
+      the asker's own ledger for the same two names (the larger shortfall first among claims of one write). The loader refuses the column on a row that is unclassed or binds
+      neither name.
     claim:
       predicate: shortfall
     values: [kind, amount]

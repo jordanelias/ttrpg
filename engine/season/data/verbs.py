@@ -34,7 +34,7 @@ from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS
 from .matrix import MATRIX, Step
 from .requires import (
-    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, VIA, AllOf, Existence, Relation,
+    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, VIA, AllOf, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
@@ -276,6 +276,11 @@ class VerbRow:
     # absence (every row today). The loader requires exactly two different names, each an operand the row's `requires_typed:` cell BINDS, so the Candidate always
     # carries the pair compared (`counterparty:`'s rule one column over); an untyped row binds none and may not declare it.
     distinct: tuple = ()
+    # B12c.12 (`14_VERBS_MATERIAL_B` §2 "Formation"): A CLASSED ROW WHOSE `kind` AND `amount` ARE READ OFF THE NEWEST SHORTFALL CLAIM ABOUT ITS `to` -- `transfer` on a `Needy` rung.
+    # An unclassed row already reads the claim its question is about (`decision/options.py::_from_shortfall_claim`); a classed row's subject rides the question without being what
+    # it is about, so that reader answers it nothing and its operands are the fixtures'. `False` is the declared absence (every other row). The loader requires a classed row that
+    # binds both operands (`rosters.yaml: shortfall_sourced_operands`), or the column would read nothing.
+    shortfall_sourced: bool = False
 
     def referents_of(self, q) -> tuple:
         """THE REFERENTS OF QUESTION `q` A CANDIDATE OF THIS VERB MAY BE FORMED ON: `q`'s plain
@@ -1005,7 +1010,8 @@ def _load_verb_table() -> dict:
                       public=r["public"],
                       proceeds=_proceeds_entries(name, r.get("proceeds")),
                       domain=tuple(r.get("domain") or ()),
-                      distinct=tuple(r.get("distinct") or ()))
+                      distinct=tuple(r.get("distinct") or ()),
+                      shortfall_sourced=bool(r.get("shortfall_sourced")))
         row = replace(row, observes=_build_looks(name, r.get("observes"), row))
         # B10.11: THE `regard_sign:` COLUMN, A `regard_signs` MEMBER OR THE LOAD REFUSES (a `True` is no sign: it equals 1 in a set). An absent
         # cell is the declared default -- `-1` on a row done against its subject (`opposed_to_subject`), else `+1` -- the sign `_stance_arm` read before the column.
@@ -1043,6 +1049,14 @@ def _load_verb_table() -> dict:
                     f"verb_table.yaml: {name!r} declares `distinct: {list(row.distinct)}`. It names two different operands, each one its `requires_typed:` cell "
                     f"binds (this row's cell binds {sorted(bound) or 'nothing -- the row is untyped'}): a Candidate is declined when the two are equal, "
                     "and an operand no Candidate carries can never be compared.")
+        # B12c.12: `shortfall_sourced:` NAMES A CLASSED ROW THAT BINDS BOTH OPERANDS THE CLAIM ANSWERS, OR THE LOAD REFUSES. An unclassed row reads the claim already (its
+        # `on_referent` reading), and a row that binds neither `kind` nor `amount` would read nothing from the column.
+        if row.shortfall_sourced:
+            bound = row.requires_typed.operands() if row.requires_typed is not None else ()
+            if not row.referent_class or not SHORTFALL_SOURCED_OPERANDS <= set(bound):
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `shortfall_sourced: true`. It is a CLASSED row (`referent_class:`; an unclassed row reads the shortfall claim already) whose "
+                    f"`requires_typed:` cell binds {sorted(SHORTFALL_SOURCED_OPERANDS)} (this row's binds {sorted(bound) or 'nothing'}), or the column reads nothing.")
         # IN-53: A REFERENT CLASS IS A DECLARED ONE, OR THE LOAD REFUSES. A class the roster does not
         # name (a typo) would make the verb unformable from every question, silently -- the
         # always-false membership test `rosters.yaml`'s header refuses.
@@ -2875,9 +2889,10 @@ if TARGET_CLASS not in REFERENT_CLASSES:
 
 # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb declares its plain class]): THE MATERIAL ACTS' FOUR CLASSES,
 # `Detainee`'s shape -- no collection, occasion-only (`rosters.yaml: occasion_only_classes`), each refused at import off `rosters.yaml: referent_classes`. NO ROW DECLARES ONE AND NO OCCASION
-# STAMPS ONE YET: `restore` declares `Worn`, `work` `Unfinished`, `sabotage` `Resented`, `tend` `Wounded`, each in the commit that builds the verb.
-WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS = "Worn", "Unfinished", "Resented", "Wounded"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS):
+# STAMPS ONE YET: `restore` declares `Worn`, `work` `Unfinished`, `sabotage` `Resented`, `tend` `Wounded`, each in the commit that builds the verb. B12c.12 adds `Needy` (`transfer`,
+# stamped by `queries/world_q.py::places_in_need`), `14_VERBS_MATERIAL_B` §2, the same shape.
+WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS = "Worn", "Unfinished", "Resented", "Wounded", "Needy"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

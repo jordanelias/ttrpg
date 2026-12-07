@@ -39,6 +39,7 @@ from ..decision.budget import budget
 from ..decision.options import (containing_rung_of, exercised_seat, opening_set, operands_for,
                                 treasury_of)
 from ..harness import scarce as S
+from ..loop import resolve as _resolve_mod
 from ..loop.driver import resolvable_verbs
 from ..loop.witness import SEAT_CHANNEL
 from ..queries import world_q
@@ -210,11 +211,13 @@ def _paying_run(acting=(S.REEVE,), between=None):
     return w, q, d.resolved[n:], w.log[n_log:]
 
 
-def test_in22_the_governor_pays_the_shortfall_out_of_his_seats_rung_through_his_seat():
+def test_in22_the_governor_pays_the_shortfall_out_of_his_seats_rung_through_his_seat(monkeypatch):
     """THE FALSIFIER OF THE PAYING HALF, in a seeded run of the shipped chooser and fold: the reeve's
     computed `transfer` EXECUTES (`transfer.made`), exercised through his seat (`Act.via`), out of the
     seat's rung -- NOT his home, which holds nothing -- to the hungry town, carrying the claim's own
-    kind and amount; and the matter it moved is exactly the difference against the control twin."""
+    kind and amount; and the matter it moved is exactly the difference against the control twin.
+    B12c.12: the transfer is drawn, so the band is planted at `Success` (a whole delivery) for it and its twin."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     w, q, acts, events = _paying_run()
     claim = next(c for c in w.persons[S.REEVE].ledger if c.id == q.about)
     made = {e.causes[0] for e in events if e.kind == "transfer.made" and e.causes}
@@ -346,8 +349,10 @@ def test_in22_a_rungless_issue_seat_is_passed_over_and_via_and_from_agree():
     _rungless(w)
     _gives_as_himself(w, q)
     # THE ACT `pack_scenes` MINTS, in the seeded run of the shipped chooser and fold.
-    w2, _, acts, _ = _paying_run(between=_rungless)
-    mine = [a for a in acts if a.actor == S.REEVE and a.verb == "transfer"]
+    w2, _, _acts, events = _paying_run(between=_rungless)
+    # B12c.12: the act is refused at its `stores` clause and a drawn task refused there is not in the fold set (`SeasonDriver.resolved`), so it is read off the act store by the Events it caused
+    mine = list({a.id: a for a in (w2.acts.get(c) for e in events for c in (e.causes or ())) if a is not None
+                 and a.actor == S.REEVE and a.verb == "transfer"}.values())
     assert mine, "the reeve minted no transfer; nothing is observed"
     for a in mine:
         assert a.via is None and dict(a.payload)["from"] == S.REEVE_HEARTH, (a.via, a.payload)

@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    RESENTED_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
+    NEEDY_CLASS, RESENTED_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -926,6 +926,23 @@ def works_target(kind: Optional[str], content) -> tuple:
     if not isinstance(plan, str) or not isinstance(at, str):
         return (None, None)
     return (plan, at)
+
+
+def made_by(rec, plan: str) -> str:
+    """The id of what the works `rec` makes -- `<plan>:<works id>`, readable in a trace as *the hearth of works rec:...*, and the one owner for `found` and `build`
+    (`loop/effects_founding.py` imports it as `_made_by`) and for `places_in_need` (B12c.12: a works is unmade while this id names no rung and no site)."""
+    return f"{plan}:{rec.id}"
+
+
+def ladder_distance(w: World, a: Optional[str], b: Optional[str]) -> int:
+    """THE COUNT OF `contain` EDGES ON THE LADDER PATH FROM RUNG `a` TO RUNG `b` (B12c.12, OBS member 20's raw; U5c C-21): up from `a` to the lowest rung holding both, and down to
+    `b`. 0 for the same rung and where either is no rung (the term then weighs nothing). Two rungs on no common ladder are as far as their two walks to their roots, the longest
+    path the two trees give them. The walk is `containment.ancestry`, the one owner of the chain; it traces nothing."""
+    if a is None or b is None or a == b or a not in w.rungs or b not in w.rungs:
+        return 0
+    up_a, up_b = ancestry(w, a), ancestry(w, b)
+    pos = {r: i for i, r in enumerate(up_a)}
+    return next((pos[r] + j for j, r in enumerate(up_b) if r in pos), len(up_a) + len(up_b) - 2)
 
 
 def works_for(w: World, at: Optional[str], plan: Optional[str]) -> list:
@@ -5819,6 +5836,54 @@ def fabric_resented(w: World, p: Person) -> tuple:
     return ()
 
 
+def places_in_need(w: World, p: Person) -> tuple:
+    """THE RUNGS `p` HAS A REASON TO SEND STORES TO (B12c.12, `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
+    `transfer`'s `referent_class` to `Rung`]), sorted, each once, from his OWN ledger and OWN edges, never a rung he would give from (where he stands, `place_of`; or a held seat's
+    `seat_rung`, a seat's treasury: `decision/options.py::containing_rung_of` and `treasury_of`, which `queries/` may not import):
+
+      (a) a rung his newest claim of a `shortfall:<kind>` predicate is about (a positive amount short), or his newest `stores:<kind>` claim puts at 0 -- newest per
+          (rung, kind), by `(when, lap, ledger position)`, `wounded_with`'s rule (and its caveat: position is not arrival order);
+      (b) `Record.rung` of an unmade works on his own live `hold` -- the rung `loop/effects_founding.py::_cost` pays from: its made thing (`made_by`) is no rung and no site yet;
+      (c) where a person he knows to be obliged to a seat he holds stands: a live `oblige` on a seat of his live `hold`s, its subject among `ledger_names` of his ledger, at the
+          rung `home_of` gives it.
+
+    Only a rung the World classes `Rung` is stamped (`World.class_of`: a person's own `person`-kind rung is a Person). Stamped by `questions_for` as `Needy`
+    (`data/verbs.py::NEEDY_CLASS`, no collection): `transfer` alone declares it. Resolver-side and read-only. `()` for a man who has heard of no place short, holds no unmade
+    works and no seat with a known obligee, which is nearly everyone."""
+    held = [t for t in p.tenures if t.kind == "hold" and t.live]
+    out: set = set()
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if sep and kind and stem in (SHORTFALL_PREDICATE, "stores") and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
+            key = (c.when, c.lap, i)
+            if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
+                newest[(c.subject, c.predicate)] = (key, stem, c.value)
+    for (rung, _pred), (_key, stem, value) in newest.items():
+        if isinstance(value, int) and not isinstance(value, bool) and (value > 0 if stem == SHORTFALL_PREDICATE else value == 0):
+            out.add(rung)
+    for t in held:
+        rec = w.records.get(t.object)
+        plan, _at = works_target(rec.kind, rec.subject_matter) if rec is not None else (None, None)
+        if plan is not None:
+            made = made_by(rec, plan)
+            if made not in w.rungs and made not in w.sites:
+                out.add(rec.rung)
+    seats = {t.object for t in held if t.object in w.offices}
+    if seats:
+        known = ledger_names(p.ledger)
+        homes = home_map(w)
+        out.update(homes[t.subject] for t in w.tenures
+                   if t.kind == "oblige" and t.live and t.object in seats and t.subject in known and t.subject in homes)
+    if not out:
+        return ()
+    giving = {t.seat_rung for t in held if t.seat_rung}
+    here = place_of(w, p.id)
+    if here is not None:
+        giving.add(here)
+    return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung"))
+
+
 def disputes_held(w: World, p: Person) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH (B11 lane A, the duel chain's second link [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for`]), sorted by id: each living person, other than `p`, whom his own
@@ -6504,6 +6569,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B12c.08 (`14_VERBS_MATERIAL_A` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `sabotage`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG WHOSE HOLDER HE
     # RESENTS (`fabric_resented`), as `Resented` -- no collection, `Wounded`'s shape; `sabotage` alone declares it. Empty for a man with no grievance and no war, and then the output is byte-identical.
     held += fabric_resented(w, p)
+    # B12c.12 (`14_VERBS_MATERIAL_B` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `transfer`'s `referent_class` to `Rung`]): AND THE PLACES HE HAS A REASON TO SEND STORES TO
+    # (`places_in_need`: a shortfall or an empty larder he has heard of, an unmade works he holds, where a man obliged to his seat stands), as `Needy` -- no collection, `Wounded`'s shape; `transfer` alone declares
+    # it, and never the rung he would give from. Empty for a man who has heard of no place in need, and then the output is byte-identical.
+    held += tuple((r, NEEDY_CLASS) for r in places_in_need(w, p))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.

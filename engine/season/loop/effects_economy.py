@@ -17,7 +17,7 @@ from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
 
-from .effects_shared import (_decline_amount, _exercised_office, _oblige_term, _operand, _share, _shift, effect_for,
+from .effects_shared import (_decline_amount, _exercised_office, _oblige_term, _operand, _scaled, _share, _shift, effect_for,
                              whole_amount)
 
 
@@ -252,11 +252,16 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         return NO_CHANGE
     if not whole_amount(amount):
         return _decline_amount("transfer", amount)
+    # B12c.12 (`14_VERBS_MATERIAL_B` §2): WHAT ARRIVES IS THE BAND'S SHARE OF WHAT WAS ASKED (`task_fraction` through `_scaled`, FLOORED: whole at Overwhelming and Success, half at
+    # Partial, none at Failure; no `res`, or a full band, is the whole). What does not arrive never left: `_shift` moves `moved` and `_renewals` pays for `moved`. A share that floors to 0 is declined.
+    moved = _scaled(amount, res)
+    if not whole_amount(moved):
+        return _decline_amount("transfer", moved)
 
-    renewed = _renewals(w, a, src.id, dst.id, amount)
+    renewed = _renewals(w, a, src.id, dst.id, moved)
 
     def perform() -> None:
-        _shift(src, dst, kind, amount)
+        _shift(src, dst, kind, moved)
         for t, term in renewed:
             t.term = term
     # BOTH SIDES, because §E3 says `transfer` writes `(Rung, stores)` twice -- one per side -- and

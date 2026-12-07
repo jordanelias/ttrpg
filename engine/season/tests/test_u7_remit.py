@@ -1129,12 +1129,17 @@ def _formed(w, verb, q):
             if c.verb == verb]
 
 
-def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matter():
+def _plain_transfer(monkeypatch):
+    """`transfer` as it was before B12c.12: no referent class, so it forms on the question's plain referents and reads the claim the question is about."""
+    monkeypatch.setitem(VERB_TABLE, "transfer", dataclasses.replace(VERB_TABLE["transfer"], referent_class="", distinct=(), shortfall_sourced=False))
+
+
+def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matter(monkeypatch):
     """THE OVERLAP (B-K close, COR 4 / LOG 1): the head question is about a `shortfall:salt` claim of
     5 on `S`, and `S` is ALSO stamped `Rung` -- the common case, since the claim about the larder
     ranks first. The classed `requisition` of `S` carries the fixtures' grain and amount, what the stamp
-    checked. CONTROL, one change of ROW: the plain-row `transfer` on the same question and the same
-    rung still reads the claim (19d's `salt`, 5) -- so the rule is the row's class, not the id's.
+    checked. CONTROL, one change of ROW: `transfer` with its `Needy` class and `shortfall_sourced` taken off (B12c.12: it was the plain row until it was classed;
+    `_plain_transfer`) on the same question and the same rung still reads the claim (19d's `salt`, 5) -- so the rule is the row's class, not the id's.
     MUTATION (seen red, 2026-10-16): `on_referent = q is None or subject in q.referents` restored in
     `_derive_operand` -> the requisition reads `("salt", 5)`."""
     w, _ = _world()
@@ -1145,14 +1150,15 @@ def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matte
     fx = (w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount"))
     assert fx != ("salt", 5)                                     # anti-vacuity
     assert [(o.get("kind"), o.get("amount")) for o in _formed(w, "requisition", q)] == [fx]
+    _plain_transfer(monkeypatch)
     assert ("salt", 5) in [(o.get("kind"), o.get("amount")) for o in _formed(w, "transfer", q)
                            if o.get("to") == "S"]
 
 
-def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind():
+def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(monkeypatch):
     """`store_kind_of`'s guard made falsifiable: the head question is about a `stores:salt` level on
     `S`, `S` stamped `Rung`. The classed `requisition` carries the fixtures' kind; CONTROL, one change of
-    row: the plain `transfer` on the same question reads `salt`. MUTATION (seen red, 2026-10-16):
+    row: `transfer` made plain (B12c.12: `_plain_transfer`; it is classed `Needy` since) on the same question reads `salt`. MUTATION (seen red, 2026-10-16):
     `if on_referent` dropped from `_derive_operand`'s `kind` branch -> the requisition carries `salt`."""
     w, _ = _world()
     w.persons[DUKE].ledger.append(Claim("c_st_S", DUKE, "S", "stores:salt", 30, w.tick,
@@ -1160,6 +1166,7 @@ def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(
     q = _Question("q:claim:c_st_S", "claim_landed", ("S",), "c_st_S", classes=(("S", "Rung"),))
     assert w.fixtures.get("default_store_kind") != "salt"        # anti-vacuity
     assert [o.get("kind") for o in _formed(w, "requisition", q)] == [w.fixtures.get("default_store_kind")]
+    _plain_transfer(monkeypatch)
     assert "salt" in [o.get("kind") for o in _formed(w, "transfer", q) if o.get("to") == "S"]
 
 

@@ -1426,15 +1426,42 @@ def _from_shortfall_claim(p: Person, q: "Question", name: str):
     return None
 
 
+def _from_shortfall_about(p: Person, rung, name: str):
+    """AN OPERAND READ OFF THE NEWEST SHORTFALL CLAIM ABOUT `rung`, A PLACE STAMPED AS NEEDY (B12c.12, `14_VERBS_MATERIAL_B` §2 "Formation": *"`kind` and `amount` are read from the newest
+    shortfall claim about the bound `to`"*). `_from_shortfall_claim`'s reading, keyed on the rung instead of on the claim `q.about` names: a classed row's subject rides the question
+    without being what it is about, so that reader answers it nothing and its operands were the fixtures'. Newest by `(when, lap, ledger position)`, `wounded_with`'s rule, among the
+    claims `(rung, "shortfall:<kind>", n)` in `p`'s OWN ledger; `kind` is its predicate's argument and `amount` its value where that is a positive whole number. `None` is silent, as there:
+    no such claim (a rung stamped for a works or an obligee, or an empty larder), or an amount that is no positive whole number, and the caller falls through to the fixtures.
+    [ASSUMPTION; medium; Jordan to correct; revert: drop the amount from the key, which leaves ledger position -- the kinds' sorted order, so the LAST kind alphabetically -- to decide]
+    MATTER records every kind a larder ran short of in one write, so its claims share `(when, lap)` and "newest" alone cannot choose among them: THE LARGER SHORTFALL IS THE NEWER NEED,
+    then ledger position. Without it the scarce world's steward sends salt (8) every season and grain (15 short) never (F-SE-04's "one kind, once")."""
+    best = None
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if c.subject == rung and sep and kind and stem == SHORTFALL_PREDICATE:
+            n = c.value if isinstance(c.value, int) and not isinstance(c.value, bool) else 0
+            if best is None or (c.when, c.lap, n, i) > best[0]:
+                best = ((c.when, c.lap, n, i), kind, c.value)
+    if best is None:
+        return None
+    if name == "kind":
+        return best[1]
+    v = best[2]
+    return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
+
+
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",
                     seat: Optional[str] = None, held: Optional["Claim"] = None,
-                    on_referent: bool = True):
+                    on_referent: bool = True, shortfall_sourced: bool = False):
     """ONE OPERAND, FROM THE PERSON'S OWN STATE. `None` means THIS PERSON CANNOT SUPPLY IT.
 
     `on_referent` is False when the ROW forms on a classed referent (`not VerbRow.referent_class`,
     passed by `_operands`): such a row's subject rides the question without being what it is about,
     so the three readers of the claim `q.about` names (the document, the shortfall,
     `store_kind_of`) answer nothing for it -- even when the same id is ALSO one of `q.referents`.
+
+    `shortfall_sourced` (B12c.12; `VerbRow.shortfall_sourced`) is True for a CLASSED row that reads `kind` and `amount` off the newest shortfall claim about its referent
+    (`_from_shortfall_about`), the readers of `q.about` below being silent for it.
 
     `held` (plan position IN-10, #453 §10.1) is the content claim of a Record the person HOLDS
     (`held_record_claims`), or `None`. When given it answers FIRST, for every name its kind maps in
@@ -1546,6 +1573,11 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # a default that names neither.
     if name in SHORTFALL_SOURCED_OPERANDS and on_referent:
         v = _from_shortfall_claim(p, q, name)
+        if v is not None:
+            return v
+    # B12c.12: AND A CLASSED ROW THAT DECLARES `shortfall_sourced` READS THE SAME TWO OPERANDS OFF THE NEWEST SHORTFALL CLAIM ABOUT ITS REFERENT, the rung it is formed on.
+    if name in SHORTFALL_SOURCED_OPERANDS and shortfall_sourced:
+        v = _from_shortfall_about(p, subject, name)
         if v is not None:
             return v
     # What the act is ABOUT -- three cell-side names for the one thing the person was asked about
@@ -1821,7 +1853,7 @@ def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",
         if name == "actor":
             continue
         v = given[name] if name in given else _derive_operand(
-            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class))
+            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class), shortfall_sourced=row.shortfall_sourced)
         if v is None:
             if name not in bound:
                 # An operand the CELL does not read cannot make the act malformed -- it is simply

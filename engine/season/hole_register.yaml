@@ -9086,6 +9086,19 @@ rows:
     cite:      "B12c.04; `14_VERBS_MATERIAL_A` §2 row 2. CONTROL: at 0 no roll's `Margin.terms` lists `watch`, and no row carries a raw, so the one-season seed-0 realm hash is B12c.03's."
     source:    "workplan v12 B12c.04 (B12c's H block slot 4; H-551 to H-553 were slots 1 to 3)"
 
+  - id:        H-555
+    tier:      1
+    hole:      "WHAT ONE CONTAIN EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE. `Fixtures.distance_step`, the obstacle one `contain` edge on the ladder path from the giving rung to the receiving one is worth in the term `distance` (OBS §2 member 20, `U5c_SC_one_obstacle_form.md` C-21; `14_VERBS_MATERIAL_B` §2). The source proposes 0.5, swept 0 / 0.5 / 1, and shipped at its control 0; a member lands with its first reader, which is `transfer` (B12c.12), and `comply` (B28) and `move` / `migrate` (B22) name the same member."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.distance_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_distance_term`, the `distance` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: 0]: the term is not listed and no record changes; the proposed 0.5 is a sweep arm, set by B98"
+    site:      "Fixtures distance_step, read by `seam/wrappers/sigma.py::_distance_term` once per social-roll record; at 0, or with no raw carried, the member is unlisted"
+    sweep:     ["0 (the control, SHIPPED)", "0.5 (the source's proposal)", "1"]
+    unblocks:  "`transfer`'s `distance` difficulty (B12c.12); `comply` (B28) and `move` / `migrate` (B22) name the same member"
+    cite:      "B12c.12; `14_VERBS_MATERIAL_B` §2. CONTROL: at 0 no roll's `Margin.terms` lists `distance`, so a `transfer`'s obstacle is the plain level."
+    source:    "workplan v12 B12c.12 (B12c's H block slot 5; H-551 to H-554 were slots 1 to 4)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

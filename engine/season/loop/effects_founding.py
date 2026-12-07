@@ -13,7 +13,7 @@ adds `raze`, the closer of `H-166` limit 3: the one verb that ends a Rung (`w.ru
 from __future__ import annotations
 
 from ..data.rosters import RAZE_TARGET_KINDS, RUNG_KINDS, SITE_KINDS
-from ..queries.world_q import holder_faction_of, mustered, works_target
+from ..queries.world_q import holder_faction_of, made_by as _made_by, mustered, works_target   # B12c.12: `_made_by` lives in `queries/world_q.py` (`places_in_need` reads it too)
 from ..state.carriers import Rung, Site, Tenure
 from ..state.gate import NO_CHANGE, Change, Subject
 from ..state.ids import H
@@ -40,12 +40,6 @@ def _works_named(w: "World", a: "Act") -> tuple:
     if plan is None or at not in w.rungs:
         return (None, None, None)
     return (rec, plan, w.rungs[at])
-
-
-def _made_by(rec, plan: str) -> str:
-    """The id of what the works `rec` makes -- `<plan>:<works id>`, readable in a trace as *the
-    hearth of works rec:…*, and one owner for `found` and `build` (see `_works_named`)."""
-    return f"{plan}:{rec.id}"
 
 
 def _cost(w: "World", rec, plan: str):

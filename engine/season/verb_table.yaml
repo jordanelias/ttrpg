@@ -2733,21 +2733,40 @@ verbs:
     eligibility: ["remit:issue", "own", "hold:<store>"]
     eligibility_note: "`H-160` LIMIT 1, THROUGH `H-158`'s FIRST REMEDY -- *'an eligibility alternative that names a seat'* -- [ASSUMPTION; medium; Jordan to correct; revert: the other remedy, a ruling that an `own` verb may be exercised through a seat]. `remit:issue` is the existing grammar's way to name one (`decision/options.py::exercised_seat` returns the hold that grants it, `pack_scenes` puts it on `Act.via`, `loop/resolve.py::_eligible` admits through `seat_hold`), so no fifth eligibility kind and no new form. FIRST, because the first alternative that admits decides which one `via` reflects: a holder of a seat granting `issue` gives THROUGH it, and his `from` is the seat's rung, its treasury (`treasury_of`, off the grant's `seat_rung` snapshot); anyone else falls through to `own` exactly as before. The fold admits the same acts either way (`own` still follows), so WHO PAYS FROM WHERE moves, and with it what `Act.via` reaches: the seat's obligees at its rung witness the transfer (`epistemic._ch_post_remit`; `off_restoration_leader` grants `issue` and has one), `_renewals` clauses 1-2 become meetable, and the fold admits the withdrawal through `own` without re-asking the seat (a queued withdrawal survives a same-round revoke or re-stamp; `test_term_upkeep`'s `_ONE_CLAUSE_BROKEN` asserts such a transfer still executes, so no `_eff_transfer` guard); a rungless seat is passed over (`need_treasury`). ⚠ `issue` IS `requisition`'s SUBSTITUTION CARRIED ONE VERB OVER, not a ruling -- `transfer` is not a remit act (`rosters.yaml: remit_acts` is closed), and a payment out of a treasury is read as issued, the converse of a requisition into it (`H-52`'s neighbour; its `eligibility_substitution_note`). ⚠ AND A HOLDER OF SUCH A SEAT NO LONGER FORMS A TRANSFER AS HIMSELF: one alternative per row decides, so his gifts from his own home are not formed. A candidate per admitting alternative is where that choice would go if it ever matters."
     beneficiary: "to"
-    brute:       "own"
-    brute_note:  "his store covers it (`requires`)"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
-    requires:    "stores(hearth(giver), kind) >= amount (§54 it. 7)"
+    difficulty:  "plain"
+    difficulty_note: "B12c.12 (`14_VERBS_MATERIAL_B` §2: `plain`, PLUS the obstacle's `distance` term, OBS member 20): `Fixtures distance_step` per `contain` edge on the ladder path from `from` to `to` (`seam/wrappers/sigma.py::_distance_term`, read for the row offered to `Needy`). `distance_step` ships 0, the control, so the term is not listed and the draw is the plain one."
+    capability:  "none"
+    capability_note: "B12c.12 (`14_VERBS_MATERIAL_B` §2): moving one's own stores draws on no skill; the draw is whether it arrives. The untrained `pool_default` rolls (`seam/wrappers/pool.py::faculty`)."
+    governing:   [attr.body.endurance]
+    governing_note: "B12c.12 (`14_VERBS_MATERIAL_B` §2: the draw is whether it arrives; was `brute: own`, B05.25's `agree`) [ASSUMPTION; medium; Jordan to correct; revert: `brute: own` with `brute_note: \"his store covers it (`requires`)\"`, drop `governing:`, and `transfer` from `graded_tasks`]: `attr.body.endurance`, stamina on the road, the attribute `move` is ruled (AR-20); `distance` is what carriage costs. The source states no attribute for the row."
+    referent_class: Needy
+    referent_class_note: "B12c.12 (`14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `distinct:` and `shortfall_sourced:`, and the `Needy` term in `queries/world_q.py::questions_for`]): FORMED ONLY ON A `Needy`-CLASSED REFERENT -- the places `queries/world_q.py::places_in_need` stamps from the asker's OWN ledger and OWN edges, never the giver's own rung. It was `Rung`-classed through `places_named` (any place told of), which made 24 of 43 attempts a rung to itself, 13 a Person, Record or Proposition, and executed 2 (one grain into the giver's own person-rung)."
+    distinct:    [from, to]
+    shortfall_sourced: true
+    requires:    "the receiver is a rung, and stores(hearth(giver), kind) >= amount (§54 it. 7)"
     requires_typed:
-      form:      scalar_threshold
-      of:        from
-      scalar:    stores
-      key:       kind
-      threshold: amount
-      comparator: ">="
-    requires_typed_note: "§E3 `:418` — ***`stores(hearth(giver), kind) >= amount`*** (§54 it. 7), the scarcity predicate §27.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them; `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all."
+      all:
+        - form:      scalar_threshold
+          of:        from
+          scalar:    stores
+          key:       kind
+          threshold: amount
+          comparator: ">="
+          conjunct:  stores
+        - form:      existence
+          of:        to
+          kind:      Rung
+          conjunct:  exists
+    requires_typed_note: "§E3 `:418` — ***`stores(hearth(giver), kind) >= amount`*** (§54 it. 7), the scarcity predicate §27.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone."
     writes:      ["Rung.stores", "Rung.stores", "Tenure.term"]
     emits:       ["transfer.made", "term.renewed"]
-    emits_on_refusal: ["transfer.refused"]
+    emits_on_refusal:
+      eligibility: ["transfer.refused"]
+      exists:      ["transfer.refused"]
+      stores:      ["transfer.refused"]
+      write:       ["transfer.refused"]
+      draw:        ["transfer.failed"]
+      sequence:    ["transfer.refused"]
     grade:       "ruled"
     writes_note: "×2, ONE PER SIDE (§E3 `:418`). Both sides are declared: a ×1 declaration decremented only the giver, so grain left the world and arrived nowhere, in an economy where `yield` is the only source (#353 `:856`).  ||  ⚠ PLAN POSITION `17b`: `Tenure.term` ADDED, and `term.renewed` beside `transfer.made`. A transfer is a PAYMENT OF UPKEEP when it is exercised through a seat (`Act.via`) the actor sits in, out of that seat's own rung, to another rung that is the home of persons obliged to the seat: it then renews as many of their `oblige` terms as the amount covers at `upkeep_of(seat)` apiece (`loop/effects.py::_renewals` states the four clauses and why each is there; the gate admits each renewed edge under the `renewal` basis). This is `04 F.18`'s repair -- *'A MATTER payment would be a fourth clock, so the repair is a verb'* -- and the retirement plan's G2, *'payment = the existing `transfer` verb'*: no new verb, no new operand. The third pair is check-only, like the second. `term.renewed` is earned only by an edge whose term actually moved, and each rung earns `transfer.made` by name, so an ordinary transfer emits exactly what it did before `17b`. Since `H-160` limit 1 (`eligibility_note` above), a holder of a seat granting `issue` now gives through it, out of its rung, so a computed transfer CAN meet `_renewals`' clauses 1 and 2; whether one reaches an obligee's home is the chooser's and the world's."
     source:      "ARCHITECTURE_V2.md §E3, transcribed"

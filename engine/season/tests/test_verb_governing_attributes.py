@@ -81,7 +81,7 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
         checked += 1
     assert checked == len(VERB_TABLE) == 70, checked
     kinds = [k for r in VERB_TABLE.values() for k in _kinds_of(r)]
-    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (28, 32, 4, 6), kinds   # B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
+    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (27, 33, 4, 6), kinds   # B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
     assert _check() is None                                                    # the shipped table passes the loader's own check
 
 
@@ -103,7 +103,7 @@ def test_a_brute_row_carrying_governing_or_a_difficulty_is_refused():
 
 
 def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch):
-    """`convene` (B21.14: `confer` until it was drawn), `utter`, `transfer` and `dispatch`, hand-built, each resolved on two deep copies of one built world: the
+    """`convene` (B21.14: `confer` until it was drawn), `utter` and `dispatch` (`transfer` was a fourth until B12c.12 drew it), hand-built, each resolved on two deep copies of one built world: the
     Event lists and `content_hash()` are equal, and no `roll:` stream is minted (the counter wraps `draw_factory`'s returned `draw`,
     the one stream every roll at `loop/resolve.py`'s two `"roll:..."` sites comes from) with `faculty` and `score` patched to raise.
     `engine/season/state/draw.py` does not exist; B06's keyed draw owner (`engine/dice_engine/draw.py`) re-points this counter."""
@@ -139,7 +139,6 @@ def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch)
         # B21.14: `confer` is drawn (`contests: a seat`), so the seat-authorised brute case is `convene`
         (gov, Act(id="b_convene", actor="p_high", verb="convene", payload={"subject": "S"}, via="off_duke")),
         (low, Act(id="b_utter", actor="p_low", verb="utter")),
-        (low, Act(id="b_transfer", actor="p_low", verb="transfer", payload={"from": "S", "to": "Hh", "kind": "grain", "amount": 3})),
         (gov, Act(id="b_dispatch", actor="p_high", verb="dispatch", via="off_duke", payload={"subject": "p_mid"})),
     )
     checked = 0

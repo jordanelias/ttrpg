@@ -6614,15 +6614,17 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
     committed run artifacts move."""
     w = P.tiny_world()
     p = w.persons["p_low"]
-    q = Question("q:wa_contra", "need", ("Hh",))
+    # B12c.12: `transfer` forms on a `Needy`-classed referent and never on the rung it gives from (`distinct`), so it is offered toward `S`, the settlement above his hearth; the claim
+    # is still about `Hh`, the rung `from` binds to, and `exchange` (a plain row) still forms on the plain referent `Hh`
+    q = Question("q:wa_contra", "need", ("Hh",), classes=(("S", "Needy"),))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
 
     def offered():
         return {(c.verb, c.subject) for c in decision.opening_set(p, v, q, w.fixtures)}
 
     base = offered()
-    assert ("transfer", "Hh") in base, (
-        "`transfer x Hh` was never offered, so removing it proves nothing")
+    assert ("transfer", "S") in base, (
+        "`transfer x S` was never offered, so removing it proves nothing")
 
     def plant(value):
         p.ledger.clear()
@@ -6641,18 +6643,18 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
         return offered()
 
     empty_granary = plant(0)
-    assert ("transfer", "Hh") not in empty_granary, (
+    assert ("transfer", "S") not in empty_granary, (
         "a person who believes the hearth holds NO grain still offered themselves `transfer`. "
         "Clause 4 is not reading the verb's typed cell")
     # RE-RECORDED AT v10 REM-2B (restoring v9 IN-33, H-58): `exchange x Hh` goes too, BY CONSTRUCTION -- its first
     # conjunct is `transfer`'s cell verbatim (`stores(from, kind) >= amount`, `from` the same hearth), so the one
     # planted belief contradicts both rows' same requirement and nothing else.
-    assert base - empty_granary == {("transfer", "Hh"), ("exchange", "Hh")}, (
+    assert base - empty_granary == {("transfer", "S"), ("exchange", "Hh")}, (
         f"the plant removed {sorted(base - empty_granary)} -- more than the Candidates whose "
         "requirement it contradicts. A filter that removes everything is not a filter")
 
     full_granary = plant(9)
-    assert ("transfer", "Hh") in full_granary, (
+    assert ("transfer", "S") in full_granary, (
         "a person who believes the hearth holds NINE grain was denied `transfer`. The filter "
         "fires on the PRESENCE of a claim rather than on its contradicting the requirement, "
         "which is the control this arm exists to run")
@@ -6840,7 +6842,7 @@ def test_wc_the_amount_sweep_runs_all_three_points_and_zero_spends_nothing():
         fx = DEFAULT_FIXTURES.sweep("default_transfer_amount", amount)
         w = P.tiny_world(fx)
         p = w.persons["p_low"]
-        q = Question("q:wc_sweep", "need", ("S",))
+        q = Question("q:wc_sweep", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
         v = View(p.id, [], w.fixtures.get("view_k"), q)
         c = next((c for c in decision.opening_set(p, v, q, w.fixtures) if c.verb == "transfer"),
                  None)
@@ -6934,7 +6936,7 @@ def test_wc_the_store_kind_sweep_runs_all_three_arms_and_an_unstocked_kind_refus
         # `coin` would both refuse and the sweep would have two arms wearing three names.
         w.rungs["Hh"].stores = dict(w.rungs["Hh"].stores or {}, salt=5)
         p = w.persons["p_low"]
-        q = Question("q:wc_kind_sweep", "need", ("S",))
+        q = Question("q:wc_kind_sweep", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
         v = View(p.id, [], w.fixtures.get("view_k"), q)
         c = next((c for c in decision.opening_set(p, v, q, w.fixtures) if c.verb == "transfer"),
                  None)
@@ -7006,7 +7008,7 @@ def test_wc_a_candidate_declines_when_its_hearth_cannot_be_derived():
     set, and this goes RED on the first assertion. Unmutated it is GREEN."""
     w = P.tiny_world()
     p = w.persons["p_low"]
-    q = Question("q:wc_decline", "need", ("S",))
+    q = Question("q:wc_decline", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     base = {(c.verb, c.subject) for c in decision.opening_set(p, v, q, w.fixtures)}
     assert ("transfer", "S") in base, (
@@ -7100,7 +7102,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
-                          ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented")))
+                          ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("S", "Needy")))
+    # B12c.12: AND `S` RIDES AS `Needy` (`transfer`, formed on that class alone since the item), the settlement above his hearth, which is not the rung he gives from.
     # B12c.06 / B12c.07 / B12c.08: AND `p_mid` RIDES AS `Wounded` (`tend`), the harbour AS `Worn` (`restore`) AND AS `Resented` (`sabotage`), each typed and formed only on its own stamped class
     # since those items, on the same ground as `Disputant` (`challenge`): without them the three drop out of `cands`. The walk is about BINDING, not about who is told what
     # (`fabric_known`, `wounded_with`, `fabric_resented`).
@@ -7529,7 +7532,8 @@ def test_wc_the_matter_kind_comes_from_the_question_before_it_comes_from_the_fix
     it says."""
     w = P.tiny_world()
     p = w.persons["p_low"]
-    row = VERB_TABLE["transfer"]
+    # B12c.12: `transfer` is classed `Needy` now and a classed row's subject is not what a question's claim is about, so the reading under test is the PLAIN rows': the row as it was
+    row = dataclasses.replace(VERB_TABLE["transfer"], referent_class="", distinct=(), shortfall_sourced=False)
 
     p.ledger.append(Claim("c_kind", p.id, "Hh", "stores:salt", 4, 0, "firsthand", 100, "own"))
     q = Question("q:wc_kind", "claim_landed", ("Hh",), "c_kind")
@@ -7708,7 +7712,7 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     Restored, GREEN."""
     w = _wb_world("actor", grain=0)
     p, row = w.persons["p_low"], VERB_TABLE["transfer"]
-    q = Question("q:wb", "need", ("S",), "prop")
+    q = Question("q:wb", "need", ("S",), "prop", classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
     ops = operands_for(p, row, q, "S", w.fixtures)
 
     # ---- CONTROL: nothing in the ledger, so nothing is contradicted.
@@ -8858,7 +8862,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 18 and "reconstruct" in armed, sorted(armed)       # B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
+    assert len(armed) == 19 and "reconstruct" in armed, sorted(armed)       # B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0
