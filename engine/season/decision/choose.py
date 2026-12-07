@@ -48,13 +48,14 @@ from ..data.matrix import Step
 # imports `person_q` and `data/`); `_stance_arm` calls it, and `confliction` (IN-08 6f,
 # the derived Query's caller, ID-13).
 from ..queries.person_q import (
-    believed_capability, cited_support, confliction, deed_align, intent_named, intent_said, ledger_weigh, refused_before, regard, stance_toward,
+    believed_capability, cited_support, confliction, deed_align, intent_named, intent_said, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
 )
-from ..data.rosters import FACTION_BY_PROP, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
+from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, is_nonneg_number, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.fixtures import ROUTE_PRICING_ON
+from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..data.geography import leg_price
 from ..state.carriers import EFFORT, LEG, Act, Candidate, Person, Question, Scene, Sensation, View, fade_of
 from ..trace_log import TRACE
@@ -80,6 +81,26 @@ CHOICE_EXPOSURE = require_use_site("choice_exposure")
 
 
 _STANCE_SCALE_LOW = 0.2   # [canonical: engine/season/data/fixtures.py §stance_scale (H-464): the gentlest swept value; 0 and STANCE_MAX are the arm's off and its control]
+
+
+def stance_scalers(fx: "Fixtures") -> tuple:
+    """`(g, share)`: THE TWO SCALERS A PERSON'S REGARD IS READ THROUGH, the one owner of both refusals (v14 B48.03, D-7: `stance_term` and `occasion_term` call it, so a
+    later `stance_scale` retune rescales regard and occasion together, one quantity on one ladder).
+
+      * `g`, `Fixtures.stance_gain` (v9 IN-25, H-202): the term is read at `1 + g`; a negative or NaN `g` raises (below 0 the term is damped towards nothing and below -1 its
+        sign flips, which is G2's polarity and not this gain);
+      * `share`, `stance_scale / STANCE_MAX` (B10.04, `U5a_CHAR_owed_amendments` §2, H-464): regard read as a share of `STANCE_MAX`, applied BEFORE either gain. At the control
+        (`stance_scale == STANCE_MAX`) the quotient is `25 / 25 == 1.0` and `t * 1.0 == t` for every float, so the term is today's exactly. A `stance_scale` outside 0 and
+        `[_STANCE_SCALE_LOW, STANCE_MAX]` (or NaN) raises."""
+    g = fx.get("stance_gain")
+    if not g >= 0:                   # `not >=`, so a NaN is refused too
+        raise ValueError(f"stance_gain {g} is not >= 0: it would damp or invert §F2's stance "
+                         f"term, and inverting it is G2's polarity, not this gain (H-202)")
+    scale = fx.get("stance_scale")
+    if not (scale == 0 or _STANCE_SCALE_LOW <= scale <= STANCE_MAX):    # `not (...)`, so a NaN is refused too
+        raise ValueError(f"stance_scale {scale} is outside 0 and [{_STANCE_SCALE_LOW}, {STANCE_MAX}] (H-464): above the stance bound regard would outweigh itself, "
+                         "and between 0 and the gentlest swept value no sweep reads it")
+    return g, scale / STANCE_MAX
 
 
 def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None, q: Optional[Question] = None) -> float:
@@ -112,18 +133,8 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
     `q` (v12 B21d.06): the question answered; where it carries believed bands (`Question.bands`) the two stance triggers apply (`band_stance`). `None`, or
     a question with no bands -- every question while those switches are off -- returns the value above untouched."""
     # ABSENT: H-195 holder  (an `absent` hole row, read by harness/register.py; nothing reads this marker)
-    g = fx.get("stance_gain")
-    if not g >= 0:                   # `not >=`, so a NaN is refused too
-        raise ValueError(f"stance_gain {g} is not >= 0: it would damp or invert §F2's stance "
-                         f"term, and inverting it is G2's polarity, not this gain (H-202)")
-    # B10.04 (`U5a_CHAR_owed_amendments` §2, H-464): regard read as a share of `STANCE_MAX` times `Fixtures stance_scale`, applied to
-    # the arm's value BEFORE either gain. At the control (`stance_scale == STANCE_MAX`) the quotient is `25 / 25 == 1.0` and
-    # `t * 1.0 == t` for every float, so the term is today's exactly. The clamp to the bound is B10.10's (`stance_clamp`), inside `_stance_arm`, so this factor reads the clamped value.
-    scale = fx.get("stance_scale")
-    if not (scale == 0 or _STANCE_SCALE_LOW <= scale <= STANCE_MAX):    # `not (...)`, so a NaN is refused too
-        raise ValueError(f"stance_scale {scale} is outside 0 and [{_STANCE_SCALE_LOW}, {STANCE_MAX}] (H-464): above the stance bound regard would outweigh itself, "
-                         "and between 0 and the gentlest swept value no sweep reads it")
-    t = _stance_arm(p, c, fx, memo) * (scale / STANCE_MAX)
+    g, share = stance_scalers(fx)    # both refusals live there (v14 B48.03); the clamp to the bound is B10.10's (`stance_clamp`), inside `_stance_arm`, so `_stance_arm(...) * share` carries it
+    t = _stance_arm(p, c, fx, memo) * share
     # v11 CR-87 (THE GRUDGE'S BOUND): on a VIOLENT row (`data/verbs.py::VIOLENT_VERBS`, off `rosters.yaml:
     # violent_prizes`) whose subject is its opponent, the term is read at `Fixtures hostile_stance_gain` in place of
     # `1 + g`, so a grudge's pull on violence is bounded apart from its pull on every other act; `declared`'s sign
@@ -145,6 +156,11 @@ CI_GAIN_VERBS = TRIGGER_VERBS.get("ci_pursuit_gain_on", ())
 if set(CI_GAIN_VERBS) - set(VERB_TABLE):
     raise Unspecified(f"`tables.clocks.triggers.ci_pursuit_gain_on.verbs` names {sorted(set(CI_GAIN_VERBS) - set(VERB_TABLE))!r}, which the verb table does not hold",
                       "rosters.yaml -- tables.clocks.triggers", needs="verb rows of `verb_table.yaml`", law="B21d.06 -- a trigger leans a person toward rows that exist")
+#: v14 B48.02: THE VERBS `rosters.yaml: rosters.occasion_answers` NAMES, refused at import against the verb table (B48.03's `occasion_of` reads the roster).
+_OCCASION_VERBS = {v for row in OCCASION_ANSWERS.values() for v in row["answered_by"]}
+if _OCCASION_VERBS - set(VERB_TABLE):
+    raise Unspecified(f"`rosters.occasion_answers` names {sorted(_OCCASION_VERBS - set(VERB_TABLE))!r}, which the verb table does not hold",
+                      "rosters.yaml -- rosters.occasion_answers", needs="verb rows of `verb_table.yaml`", law="v14 B48.02 (D-5) -- an occasion is answered by verbs that exist")
 #: v12 B21d.06: ONE VALENCE STEP, the unit a band's weight is read in -- the stance row's step (`data/cast.py::MEMBER_BAND`, its one owner, as
 #: `person_q.grievance_against` reads it).
 VALENCE_STEP = 0.0 - MEMBER_BAND
@@ -546,10 +562,58 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
     return 0.0 - gain * (1.0 - float(chance)) * (1 + body_band_penalty(p, fx)) * nerve(p, fx)     # `0.0 -`: a sure chance reads 0.0, not -0.0
 
 
+def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") -> Optional[tuple]:
+    """THE ONE MATCHER OF A CANDIDATE TO THE OCCASION IT ANSWERS (v14 B48.03; `occasion_term` and `score_parts` both call it): the first `(id, name)` on `q.occasions` whose
+    `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
+    and, for a row with `needs: shortfall`, about whose id his OWN ledger holds a live shortfall claim (`data/requires.py::SHORTFALL_PREDICATE`, over the window
+    `Fixtures.estimate_window_seasons` that `stability`'s callers read: the claim about the candidate's own referent, never the question's). Returns `(id, name, steps)`,
+    `steps` the row's own `steps:` or else `Fixtures.occasion_steps`; `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
+    common worth are fixtures. Reads the person's own ledger only (AX-2)."""
+    if q is None or not q.occasions:
+        return None
+    for oid, name in q.occasions:
+        row = OCCASION_ANSWERS.get(name)
+        if row is None or c.verb not in row["answered_by"]:
+            continue
+        slot = c.subject if row["slot"] == "subject" else (c.operands or {}).get(row["slot"])
+        if slot != oid:
+            continue
+        if row["needs"] == "shortfall" and not any(
+                cl.subject == oid and str(cl.predicate).partition(":")[0] == SHORTFALL_PREDICATE
+                for cl in recent_claims(p.ledger, fx.get("estimate_window_seasons"))):
+            continue
+        return oid, name, fx.get("occasion_steps") if row["steps"] is None else row["steps"]
+    return None
+
+
+def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
+    """WHAT ANSWERING A NAMED OCCASION IS WORTH TO A CANDIDATE (v14 B48.03, D-3, D-7), at `Fixtures.occasion_steps` valence steps: `(1 + stance_gain) * (stance_scale /
+    STANCE_MAX) * VALENCE_STEP * steps * odds_weight * admission_weight`, where `occasion_of` finds the occasion the candidate answers, and `0.0` where it finds none. Stance
+    and occasion are ONE QUANTITY ON ONE LADDER: both read the same two scalers through `stance_scalers`, and the believed chance and remembered refusal that price pursuit
+    price it, so a person weighs answering the vacant seat as he weighs a person, and a later `stance_scale` retune rescales both. Pursuit stays temperament.
+
+    The occasion is a name a producer stamped on the question (`Question.occasions`, `queries/world_q.py::_stamped`): in its ordinary reading, a reason given by circumstance to
+    act. D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered through `regard_sign`
+    and is never rostered, so its worth is not counted twice.
+
+    A score term, an input to the drawn choice (A-47), never a decline. Exactly `0.0` at `occasion_steps` 0 -- the CONTROL -- returned before anything is read, so a row's own
+    `steps:` cannot bypass it; refused if not a finite number >= 0. [ASSUMPTION; medium; Jordan to correct; revert: `occasion_steps` 0.0.]"""
+    steps = fx.get("occasion_steps")
+    if (steps != 0.0 or isinstance(steps, bool)) and not is_nonneg_number(steps):
+        raise ValueError(f"occasion_steps {steps} is not a finite number >= 0: a negative worth would score the occasion's answer against it (H-941)")
+    if steps == 0.0:
+        return 0.0
+    hit = occasion_of(p, c, q, fx)
+    if hit is None:
+        return 0.0
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * hit[2] * odds_weight(p, c, fx, odds) * admission_weight(p, c, fx)
+
+
 def score_total(terms: tuple) -> float:
     """A candidate's score from its `score_terms`, the one sum (`make_chooser`, `harness/interactions.py` and
-    `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `risk` or a `duty` of `0.0` -- every candidate at the shipped
-    weight and gains but a seated officer's (B21d.05) -- adds nothing, not even a sign of zero, so the score is the two-term sum exactly."""
+    `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `risk`, a `duty` or an `occasion` of `0.0` -- every candidate at the shipped
+    weight and gains but a seated officer's (B21d.05), and every candidate at `occasion_steps` 0 -- adds nothing, not even a sign of zero, so the score is the two-term sum exactly."""
     s = terms[0] + terms[1]
     if terms[2]:
         s = s + terms[2]
@@ -557,7 +621,9 @@ def score_total(terms: tuple) -> float:
         s = s + terms[3]
     if terms[4]:
         s = s + terms[4]
-    return s + terms[5] if terms[5] else s
+    if terms[5]:
+        s = s + terms[5]
+    return s + terms[6] if terms[6] else s
 
 
 def chosen_values(c) -> tuple:
@@ -575,8 +641,8 @@ def choice_lean(key: str, value, axis: str) -> float:
 
 def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable] = None,
                 q: Optional[Question] = None) -> tuple:
-    """§F2's score, term by term: `(pursuit, stance, fit, aim, risk, duty)`, and `score(c)` is `score_total` of them (IN-62; the sum, `fit`
-    being `0.0` at `confer_fit_weight`'s shipped `0.0`, `aim` at `aim_gain`'s and `risk` at `risk_gain`'s). `aim` is appended after `fit`, not set before it:
+    """§F2's score, term by term: `(pursuit, stance, fit, aim, risk, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum, `fit`
+    being `0.0` at `confer_fit_weight`'s shipped `0.0`, `aim` at `aim_gain`'s, `risk` at `risk_gain`'s and `occasion` at `occasion_steps`'). `aim` is appended after `fit`, not set before it:
     `fit` was the tuple's third element before `aim` landed (B04.22), and every reader of it by index keeps it. `risk` follows `aim`, fifth, for the same reason
     (the entry's `(pursuit, stance, aim, risk)` cannot hold: slot 3 is `fit`); `TERM_NAMES` is this tuple's names in order.
     The ONE owner of the formula (`CLAUDE.md` §8): `make_chooser`'s `score` calls this and adds, and
@@ -594,7 +660,9 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
       * `aim` -- `aim_term(p, c, fx, memo, odds, q)`: the lean of the goal `q` was raised by, on that goal's own question only (B10.30);
       * `risk` -- `risk_term(p, c, fx, odds)`: what a bodily candidate might cost its doer, by the same `odds` query (B10.31; not asked at `risk_gain` 0);
       * `duty` -- `duty_term(p, c, fx, memo, odds, q)`: what holding an office adds, his faction's goal's lean on its own question and the price of
-        answering a challenge (B21d.05, CR-88; appended sixth, after `risk`, for the reason `risk` follows `aim`).
+        answering a challenge (B21d.05, CR-88; appended sixth, after `risk`, for the reason `risk` follows `aim`);
+      * `occasion` -- `occasion_term(p, c, fx, memo, odds, q)`: what answering a named occasion on `q` is worth, on stance's ladder (v14 B48.03; appended seventh, after `duty`, for
+        the same reason; exactly `0.0` at `occasion_steps` 0).
 
     `q` is the question being answered (`View.question`); `None` -- a reading that scores a person outside `choose` -- reads `aim` 0.0.
     `odds` is the believed-odds query a View carries (`View.odds`); a reading that scores a person outside
@@ -630,7 +698,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         _odds_arm(fx)           # a zero term is zero whatever the factor: the query is not asked (it scans the log), the arm is still checked.
                                 # Value-equal; the one difference is an error the query would raise on this candidate, which is no longer raised
     return (pursuit, stance_term(p, c, fx, memo, q), fit_term(p, c, fx), aim_term(p, c, fx, memo, odds, q), risk_term(p, c, fx, odds),
-            duty_term(p, c, fx, memo, odds, q))
+            duty_term(p, c, fx, memo, odds, q), occasion_term(p, c, fx, memo, odds, q))
 
 
 def _npc_effort_arm(fx: "Fixtures") -> str:
@@ -975,7 +1043,7 @@ def score_order(cands: list, scores: dict) -> list:
 
 # [JUSTIFIED: a float-tie tolerance for the attribution (two scores within it are a tie), an instrument constant and not a game number]
 ATTRIBUTION_EPS = 1e-9
-TERM_NAMES = ("pursuit", "stance", "fit", "aim", "risk", "duty")      # `score_terms`' tuple, in order: what `deciding_term` names
+TERM_NAMES = ("pursuit", "stance", "fit", "aim", "risk", "duty", "occasion")      # `score_terms`' tuple, in order: what `deciding_term` names
 
 
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:

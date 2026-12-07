@@ -222,6 +222,7 @@ suites:
     - interactions_log
     - management_orders
     - manner_offsets
+    - occasion
     - offer
     - play_surface
     - refusal_memory

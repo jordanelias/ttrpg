@@ -43,12 +43,12 @@ def _person():
     w = P.tiny_world()
     w.persons[p.id] = p
     seed_self_knowledge(w)      # B10.65: he recognises every pursuit he holds, as the realm builds him
-    return p, Question(f"q:need:{goal.id}", "need", (_SUBJECT,), goal.id)
+    return p, Question(f"q:need:{goal.id}", "need", (_SUBJECT,), goal.id, occasions=(("seat_vc", "vacancy"),))      # v14 B48.03: `confer` on `seat_vc` answers the vacancy, so `occasion` owns a part
 
 
 def _live():
-    """Every term live: the shipped gains' controls swept ON, the believed-odds arm, a conferrer's fit."""
-    return (DEFAULT_FIXTURES.sweep("aim_gain", 1.0).sweep("risk_gain", 1.0).sweep("confer_fit_weight", 1.0)
+    """Every term live: the shipped gains' controls swept ON, the believed-odds arm, a conferrer's fit, the occasion's worth."""
+    return (DEFAULT_FIXTURES.sweep("aim_gain", 1.0).sweep("occasion_steps", 8.0).sweep("risk_gain", 1.0).sweep("confer_fit_weight", 1.0)
             .sweep("odds_weighting", "believed").sweep("scar_weight_shift", 0.0))
 
 
