@@ -355,3 +355,27 @@ def test_a_grudge_against_a_faction_lowers_the_opinion_of_it():
     assert after < before and after < Q.INDIFFERENCE <= before, (before, after)
     assert f in Q.war_targets(w, p, heard), "the grudge is not a motive"
     assert {o: Q.opinion_of(w, p, o) for o in others} == others, "a grudge on one faction moved another's reading"
+
+
+def test_the_declarer_has_fields_in_his_own_war():
+    """B43.10 (GOVERN-048, c_war L7): Varfell's seated muster-holder declares on Valorsmark (a hand-built war); after the declaration `war_fields(declarer)` names
+    EVERY settlement Valorsmark holds -- his own faction is a party, so his seat's purview does not thin them (before: ()). A seat of a third faction (Hafenmark's)
+    with no covenant on the war still reads (). CONTROL: with a Varfell claim to one Valorsmark town uttered first, the claim branch's target set is that town
+    alone where his seat's purview reaches it (it keeps its own conjunct; here it does not, so ()), not all."""
+    var, crown = "fac_varfell", OWN
+    w = build_realm(0)
+    duke = _seated(w, var)
+    bystander = _seated(w, FOE)
+    towns = sorted(r.id for r in w.rungs.values() if r.kind == "settlement" and Q.holder_faction_of(w, r.id) == crown)
+    assert len(towns) > 1 and Q.war_fields(w, w.persons[duke]) == ()
+    w2 = build_realm(0)
+    claim = type(next(iter(w2.propositions.values())))(Q.claim_id(var, towns[0]), Q.CLAIM_MOOD, var, "claims", towns[0], 0)
+    w2.propositions[claim.id] = claim
+    for world in (w, w2):
+        _war(world, SeasonDriver(world), var, crown)
+        assert Q.at_war(world, var, crown)
+        assert Q.war_fields(world, world.persons[bystander]) == (), "a third faction's seat read fields in a war it has no covenant on"
+    assert Q.war_fields(w, w.persons[duke]) == tuple(towns), "the declarer's own war has not every enemy town for a field"
+    reached = tuple(towns[0] for t in w2.persons[duke].tenures if t.kind == "hold" and t.live and t.object in w2.offices
+                    and gate.MUSTER_ACT in t.granted_acts and gate.purview_reaches(w2, w2.offices[t.object], towns[0]))
+    assert Q.war_fields(w2, w2.persons[duke]) == tuple(dict.fromkeys(reached)), "the claim branch's targets moved off the claimed rung its purview reaches"

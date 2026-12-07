@@ -4219,7 +4219,9 @@ def war_fields(w: World, p: Person) -> tuple:
     """THE WAR'S TARGET SET, `at_war`'s FIRST PRODUCTION READER (B21b.12, CP-T09-02 (c); [ASSUMPTION; medium; Jordan to correct; revert: `questions_for` appends no
     `war_fields`: a seat's targets are the towns its own ledger names]): for each live `hold` of `p` on a seat granting `MUSTER_ACT` or `SEIZURE_ACT` (`dispatch`
     or `issue`), when the seat's own faction (`seat_faction`) is one of the two parties of a war that is LIVE (`at_war`: a declaration and a seated committer), the
-    settlements the OTHER party holds (`holder_faction_of`) that the seat's purview reaches (`gate.purview_reaches`), sorted by id. The seat decides the side, as
+    settlements the OTHER party holds (`holder_faction_of`), sorted by id -- EVERY one, for a seat whose own faction is a party (B43.10, GOVERN-048, f5 D-16;
+    [ASSUMPTION; medium; Jordan to correct; revert: restore `gate.purview_reaches` for the parties' seats]); only those the seat's purview reaches
+    (`gate.purview_reaches`), for an ally's seat. The seat decides the side, as
     `sides_of` and `occupying_faction` do; for a seat of a THIRD faction whose holder accepted a covenant on the war (his own live `commit` to it) the side is `side_in`'s (B21b.14, CP-T09-03). `march` and the seat's warrant (`issue`) form on them as `Rung`,
     and `seize` through `warrant_sourced`, whatever the marcher's ledger names: war widens a seat's targets from the towns it was told of to every enemy town it
     reaches. When every committer has released the war `at_war` reads False and the term withdraws. Nothing is refused (a march needs no war). Computed when asked,
@@ -4239,6 +4241,7 @@ def war_fields(w: World, p: Person) -> tuple:
     for s in seats:
         own = seat_faction(w, s.id)
         foes: set = set()
+        party_foes: set = set()          # B43.10: the foes of a war the seat's own faction is a party to
         for x in wars:
             if not at_war(w, x.subject, x.value):
                 continue
@@ -4253,10 +4256,11 @@ def war_fields(w: World, p: Person) -> tuple:
             if claimed:
                 out.update(r for r in claimed if purview_reaches(w, s, r))
             else:
-                foes.add(x.value if x.subject == side else x.subject)
-        if foes:
+                (party_foes if own in (x.subject, x.value) else foes).add(x.value if x.subject == side else x.subject)
+        if foes or party_foes:
             out.update(r.id for r in w.rungs.values()
-                       if r.kind == "settlement" and holder_faction_of(w, r.id) in foes and purview_reaches(w, s, r.id))
+                       if r.kind == "settlement" and (holder_faction_of(w, r.id) in party_foes
+                                                      or (holder_faction_of(w, r.id) in foes and purview_reaches(w, s, r.id))))
     return tuple(sorted(out))
 
 

@@ -73,7 +73,7 @@ def test_with_no_ground_the_claim_is_refused_naming_the_ground():
 def test_a_held_claim_is_declares_occasion_and_its_target_set_is_the_claimed_rung():
     """CR-91 (2): the Crown has seized two Hafenmark towns and the Duchess claims one. Holding the claim she forms `declare` on the Crown's creed (the town's
     holder), which no other occasion offered her (the control, read before the claim). Folded, the war is live, and her seat's war target set is the claimed town
-    alone, where the same war with no claim behind it offers both Crown towns her seat reaches."""
+    alone, where the same war with no claim behind it offers the Crown towns (a party's seat reaches every settlement the foe holds, B43.10)."""
     w = _seized()
     d = SeasonDriver(w)
     assert _declare_candidates(w, DUCHESS, CROWN) == [], "control failed -- declare forms on the Crown with no claim held"
@@ -91,7 +91,8 @@ def test_a_held_claim_is_declares_occasion_and_its_target_set_is_the_claimed_run
     pd = SeasonDriver(plain)
     _fold(plain, pd, Act("a_decl", DUCHESS, "declare", payload={"subject": CROWN}, via=DUCHY_SEAT))
     assert Q.at_war(plain, HAF, CROWN)
-    assert Q.war_fields(plain, plain.persons[DUCHESS]) == (TOWN, OTHER)
+    own_war = Q.war_fields(plain, plain.persons[DUCHESS])      # B43.10: a party's seat has every enemy town, purview or no
+    assert {TOWN, OTHER} < set(own_war) and all(Q.holder_faction_of(plain, r) == CROWN for r in own_war)
 
 
 def test_civil_war_reads_true_only_for_two_factions_whose_heads_are_sworn_to_the_sovereign():
