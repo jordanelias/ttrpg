@@ -23,10 +23,6 @@
 | B19.52 | the window and lull actions go through `obey` | `27_MB_A` "Exact edits" row `massbattle.py`, `battle_loop.py` | POINTER (to B20.08; retired here as its duplicate, v14: f5 D-30, PLAN-130) | — | — |
 | B19.65 | one resolver, one fixture, one landing order | `U5b_MB_rulings_in_the_field` §4, §6 | POINTER | — | — |
 | B19.71 | re-measure the duel table on the current duel engine, before the calibration reads it | review D f3; `export_mb_contact.py --check` REFUSED at HEAD (v13 MB §1.1) | BUILD (instrument run) | EQUAL (MOVER(conditional) if a cell differs) | — (opens with B19's remainder; precedes B19.67) |
-| B19.72 | the RULED nominal grid gets its ledger row | HANDOFF_MB Open row 2; `9dd9455b7` (v13 MB B46.01) | LEDGER | EQUAL | — |
-| B19.73 | cut the four dead grid names, and three zero-reader functions in the same commit (v14) | HANDOFF_MB Open row 2 (dead `CONTACT_REACH`, `COL_WIDTH`, `atom_max_width`, `role_at_contact`) (v13 MB B46.02); HYGIENE-063 (`body_overlap`, `units.standoff`, `orderofbattle.subformations`; f5 D-30) | BUILD (cut) | EQUAL | B19.72 |
-| B19.74 | a broken cell shakes the cells beside it by live position, not by label | HANDOFF_MB Open row 2 (`Unit.propagate_cell_breaks`) (v13 MB B46.03) | BUILD | MOVER(conditional) | B19.72 |
-| B19.75 | ranks close toward the live front, not the front label | HANDOFF_MB Open row 2 (`close_ranks` refills by label rank) (v13 MB B46.04) | BUILD | MOVER(conditional) | B19.72 |
 | B19.67 | the calibration read: exposure, the levels and the seeds against the targets | MBA-08 (with `26_MASS_BATTLE_calibration_targets` §3's sweeps) | BUILD (calibration) | MOVER(behaviour) | B19.51 to B19.64; B19.71, B19.72 to B19.75 (exit 0 of B19.71; B19.74, B19.75's moved readings as its baseline) |
 | B19.68 | the multiplier leaves: the six-arm table, the criterion, the licensed commit | `27_MB_C` 27C-3 (and 27C-3′, its other branch) | BUILD | MOVER(behaviour) | B19.66, B19.67 |
 | B19.69 | the targets, read last | `26_MASS_BATTLE_calibration_targets` §1, §2; MBA §4.2 | READING | — | B19.68 |
@@ -43,7 +39,7 @@
 - the matchup rows, `contact.levels`, `contact.exposure` and the `stand`, `rally_step` and `captured` tables ship `status: seed` and are read by this batch's own calibration (`B19.67`); a value MBA-08's reading leaves at `seed` is not a dial (it is in use at a stated value, not at a control), and the close lists it (D-19).
 - `orders.obey.arm` (`27_MB_A` §4, the first half's 27A-2): A26's line. This half needs to know its shipped value at `B19.68` (UNDECIDED 6).
 
-**IDS (this half):** ED-MB 1 (`ED-MB-0102`, B19.72's ledger row, `needs_jordan: false`; MB `next_free` 102 → 103 in the same commit); H 0. `B19.68` writes a superseding row on `ED-MB-0016` (the ledger's form: the same id, a later row; `registers/editorial_ledger_mb.jsonl` holds two `ED-MB-0016` rows at `09bb5a1`) and edits H-361's text; no new id.
+**IDS (this half):** ED-MB 1 (`ED-MB-0102`, B19.72's ledger row, landed at `de5cad760`); H 0. `B19.68` writes a superseding row on `ED-MB-0016` (the ledger's form: the same id, a later row; `registers/editorial_ledger_mb.jsonl` holds two `ED-MB-0016` rows at `09bb5a1`) and edits H-361's text; no new id.
 
 **UNDECIDED (this half; each written with the reading that changes less):**
 1. *27A-5's place.* U3 §1 item 19 lands "`27_MB_A` 27A-1 to 27A-4" in the first half and names no slot for 27A-5; `27_MB_A`'s `Lands in batch:` puts 27A-5 in B19 and its `Dependencies` make it wait on `26_…rout…` §1 (the per-unit stand draw replaces the army-wide morale zero). Placed after the stand draw (`B19.55`) and before the rally (`B19.57`, which `27_MB_A` §6 makes a draw on the commander's record). A26's part lists 27A-5 under "Not in this half" ("after the rout files, the second half"), so `B19.55` is its one item.
