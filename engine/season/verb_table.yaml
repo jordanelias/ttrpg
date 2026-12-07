@@ -2331,17 +2331,23 @@ verbs:
     source:      "systems/fieldwork/reference/investigation_systems_v30.md:217 names the six; systems/fieldwork/reference/fieldwork_v30.md:293 (§4.2) and :317 (§4.3) carry this row's content"
   - verb:        "interview"
     public:      false
+    difficulty:  "routine"
+    difficulty_note: "B25.14 (S2C §3) [ASSUMPTION; medium; Jordan to correct; revert: delete with `contests:`]: `routine`, the inquiries' level and `tell`'s; S2C names no level."
     stratum:     "social"
+    capability:  "inquiry"
+    capability_note: "B25.14 (S2C §3: *`rosters.yaml: verb_capability`: `interview: \"inquiry\"`*, written as the row's own cell since B04.04). [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill.]"
     eligibility: ["own"]
     beneficiary: "actor"
-    brute:       "counterparty"
-    brute_note:  "a prompt: the questioned person answers by his own `tell`, which is drawn (`rosters.yaml:1433-1434`, K-36)"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.attunement]
+    opposed_attribute: attr.spirit.will
+    governing_note: "B25.14 (S2C §3: whether the questioned man engages is drawn) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: `proposals/2026-11-05-verb-attribute-map.md`'s `interview` row names Attunement (primary, no secondary); the opposing Will is `issue`'s, `retain`'s and `oblige`'s, the man who may keep his own counsel. revert: `brute: counterparty` with its note, and no `contests:`, `difficulty:` or `capability:`]. It left B05.25's `brute: counterparty` here: a brute row never rolls."
+    contests:    "a standing"
+    contests_note: "B25.14 (S2C §3; A-30, A-81): A DRAW TO ENGAGE. The prize `a standing` (`rosters.yaml: contest_subsystems.prizes`, `tell`'s, `issue`'s and `oblige`'s; no new prize, no new provider), rolled by the social contest module on the draw key every contested roll takes (`roll:<prize>:<act id>`, `loop/resolve.py::_contest`; the source's `\"interview.standing\"` would be a second key for one prize, B21.56's and B25.04's reading), OPPOSED BY THE PERSON QUESTIONED (`counterparty: subject`). The obstacle is the one composer's: `difficulty` + `opposition` (his `inquiry` score and Will, `sigma.py::_opposing`) + `rank_gap` (member 6, `rank_step`) + `regard` (member 7, his hostile stance toward the asker, `regard_step`). NOT BUILT HERE, NAMED: a `tie` of the asker to him as a `favour` level (OBS §3) -- `sigma.py::_favour_levels` reads no tie (B25.19/B25.20's `tie` row and `tied` term); and the press of `interview.pressed` as the answering act's `approach` source (B26.01). The band says how far he engages; WHAT HE ANSWERS IS HIS OWN ACT (`queries/world_q.py::questions_for`'s `asked` question, `decision/options.py::operand_bags`' fan to the asker). [ASSUMPTION; medium; Jordan to correct; revert: the flat `writes:`/`emits:`, `brute: counterparty`, no `contests:`, `interview` back in `contest_owed`, the row before B25.14.]"
     requires:    "the person questioned exists and the actor is an individual"
     referent_class: Person
     referent_class_note: "v12 B25.02 (`14_VERBS_SOCIAL2_A` edit 5; [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `counterparty`, the `present` conjunct and its refusal key]): FORMED ONLY ON A `Person`-CLASSED REFERENT -- a rung, a Record or a Proposition is never questioned (the audit's 14 of 19 refused on a non-person)."
     counterparty: subject
-    counterparty_note: "v12 B25.02: THE PERSON QUESTIONED IS THE SECOND SIDE, so `opening_set`'s counterparty rule declines the person as his own interviewee (`VerbRow.self_counterparty_refused`; the audit's one self-interview). No `contests:`: `interview` is a prompt (K-36), the questioned answers by his own `tell`."
+    counterparty_note: "v12 B25.02: THE PERSON QUESTIONED IS THE SECOND SIDE, so `opening_set`'s counterparty rule declines the person as his own interviewee (`VerbRow.self_counterparty_refused`; the audit's one self-interview). Since B25.14 he is also the contest's opponent (`contests_note`); the questioned still answers by his own `tell` or `lie`."
     requires_typed:
       all:
         - form:      existence
@@ -2357,15 +2363,25 @@ verbs:
           relation:  individual
           conjunct:  individual
     requires_typed_note: "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, `fight`'s `individual` of `actor`): a population does not take an individual's acts (A-56), so a cohort forms no `interview` and a hand-built cohort act is refused with the row's one kind.`fieldwork_v30.md:294` -- *Interview · Attunement · Question a witness, informant, or subject*. ⚠ THE PRECONDITION CANON WOULD PREFER IS UNASKABLE BY CONSTRUCTION, and that is worth stating rather than leaving as a thin cell: a witness is someone who HOLDS a claim on the matter, and `04 §B.2`'s corrected `F8` carve-out admits a resolver-side ledger read for THE ACTOR'S OWN ledger and no other -- *'a Query taking a ledger and an asker who is not its holder still does not exist'*. So `own_ledger` cannot be pointed at the person being questioned, and existence is the strongest clause the grammar admits here. ⚠ A SECOND CONSEQUENCE, NAMED SO IT IS NOT DISCOVERED AS A SURPRISE: `questions_for`'s Q2 can raise a question whose referent is the asker themselves (`world_q.py:198` -- `c.subject == p.id`), so this cell would admit an act whose subject is its actor; v12 B25.02's `counterparty: subject` excludes it at formation (`opening_set`'s counterparty rule), which needs no eighth form (`rosters.yaml: requires_forms` rules one *'a design change, not a table edit'*)."
-    writes:      []
-    writes_note: "— (as `examine`)"
-    emits:       ["finding.made"]
+    writes:
+      Overwhelming: []
+      Success:      []
+      Partial:      []
+      Failure:      []
+    writes_note: "B25.14 (S2C §3): `[]` at every band -- the product is a deposit and a question; no world cell moves (`tell`'s shape, `04 §C.4`: a band that writes nothing still emits)."
+    emits:
+      Overwhelming: ["interview.asked", "interview.pressed"]
+      Success:      ["interview.asked"]
+      Partial:      ["interview.asked", "interview.disclosed"]
+      Failure:      ["interview.declined"]
+    emits_note: "B25.14 (S2C §3; A-81): `finding.made` left the row (the question is not a finding; the inquiry roster's `finding.made` now claims the graded inquiries only). Each kind deposits on those present like any Event (the questioned man among them, by the `present` conjunct); `interview.declined` reaches both parties so (A-81). `interview.asked` is what raises HIS question: `queries/world_q.py::questions_for` reads his own claim of it (`ASKED_KIND`, his own subject, this tick) as one `asked` question on the topic the act carried (`on`, `decision/options.py::_derive_operand`), the asker stamped as `Asker`. `interview.disclosed` is a `told_on_kinds` member: the act carries the asker's own question's `about` claim as `said` (fixed at CHOOSE), so the told channel deposits it on those present with the asker on its chain -- the interviewee learns why he was asked, and `loop/witness.py` is not edited. `interview.pressed` is declared and read by nothing until B26.01 (the press's `approach` source; its control). [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"finding.made\"]`.]"
     emits_on_refusal:
-      exists:      ["inquiry.refused"]
-      present:     ["inquiry.refused"]
-      individual:  ["inquiry.refused"]
-      counterparty: ["inquiry.refused"]
-      sequence:    ["inquiry.refused"]
+      exists:      ["interview.refused"]
+      present:     ["interview.refused"]
+      individual:  ["interview.refused"]
+      counterparty: ["interview.refused"]
+      sequence:    ["interview.refused"]
+    refusal_note: "B25.14 (S2C §3: *`emits_on_refusal: {present: [interview.refused]}`*): the row's ONE refusal kind, keyed on every conjunct the cell declares and the fold's own `counterparty` and `sequence` clauses (the loader asks a key per conjunct; one kind, so the seam's party-gap refusal emits exactly what each conjunct does, `tell`'s rule for a CONTESTED keyed row). In `rosters.yaml: undeposited_kinds` beside `inquiry.refused`, the kind it replaces, so a refused interview makes no event-kind claim, as before."
     grade:       "assumption"
     source:      "investigation_systems_v30.md:217; fieldwork_v30.md:294 (§4.2), :318 (§4.3). ⚠ THE SINGLE-ROLL INTERVIEW IS RETIRING AND THIS ROW IS ITS BASELINE, NOT A SECOND SPEC: `fieldwork_v30.md:300` (ED-FI-0004, 2026-07-08) folds it into the Dialogue Lattice -- *'the richer object wins'* -- and retains the bare-roll row as *the current mechanical baseline* only until ED-921 and ED-IN-0016 EP-8 settle. This row is that baseline; when the Lattice is built it replaces this row rather than sitting beside it."
   - verb:        "interrogate"

@@ -158,13 +158,15 @@ def test_a_witnessed_change_does_move_the_candidates():
     assert world_q.vacancies(heard, k) == (SEAT,)
     assert _candidates(heard, KING) != _candidates(base, KING)
     # refused the King: a falsy `exists:Person` claim newer than the acquaintance he holds of him (`when` 1 beats the build's 0, as a refusal
-    # deposited in play beats it), and the acts whose cell asks that the subject exist (`interview`) decline on him
+    # deposited in play beats it), and the acts whose cell asks that the subject exist (`tend`) decline on him
+    # v12 B25.14: read on `tend` (an `existence` of a `Person` subject, as `interview`'s cell). `interview` no longer forms on the King for this officer at all:
+    # drawn against the man questioned, it is an opponent-rule row, and B21d.05's duty decline holds it off his own faction's officer (`opening_set`).
     s = "p_npc_036"
     told = build_realm(0)
     told.persons[s].ledger.append(Claim("c_told_gone", s, KING, "exists:Person", False, 1, "firsthand", 100, "own"))
     before, after = _candidates(base, s), _candidates(told, s)
     on_king = lambda cs: {c[0] for c in cs if c[1] == KING}
-    assert "interview" in on_king(before) and "interview" not in on_king(after) and after != before
+    assert "tend" in on_king(before) and "tend" not in on_king(after) and after != before
 
 
 def test_the_realm_starts_with_seat_news():

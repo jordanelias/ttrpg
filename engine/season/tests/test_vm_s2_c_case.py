@@ -206,3 +206,89 @@ def test_a_case_borne_prisoner_is_interrogable():
     w, d, act = _jailed_world("none")
     assert not docketed(w, ARREST.PRISONER) and _req_interrogate(w, act) is False
     assert _refused_before_any_draw(w, d, act)
+
+
+# ---- B25.14 (S2C §3; CP-T06-05): `interview` -- A DRAW TO ENGAGE, THEN THE QUESTIONED ANSWERS ----
+#
+# A hand-built world (`probes.tiny_world`, both men at the hearth `Hh`): the copyist ASKER holds a claim on the seam TOPIC and is put to ask the clerk ASKED about it
+# (his question is about that claim and carries ASKED as a `Person`, so `_derive_operand`'s `on` is the seam); ASKED holds his own reading of the seam from tick 0, so
+# it raises no question of its own at tick 2. The interview is folded on the real draw (`scenarios.step`), and ASKED deliberates once more in the same tick on the
+# shipped chooser (`boot.chooser`, his own draw seed per act id): the question he answers first (`aggregate_questions`) and the acts he releases.
+# The realm readings (the hash, `aperture`'s counts) are commit-body readings, never assertions here.
+
+ASKER, ASKED, TOPIC = "p_low", "p_mid", "site_seam"
+
+
+def _asking_world():
+    from ..harness import probes as P
+    from ..loop.driver import SeasonDriver
+    w = P.tiny_world()
+    w.tick = 2
+    w.persons[ASKED].ledger.append(Claim("c_held", ASKED, TOPIC, "condition", 12, 0, "seen", 80, "own"))
+    w.persons[ASKER].ledger.append(Claim("c_about", ASKER, TOPIC, "condition", 3, 1, "seen", 80, "own"))
+    return w, SeasonDriver(w)
+
+
+def _interview_act(w, act_id):
+    """The `interview` ASKER forms on ASKED from his question about his claim on the seam (`opening_set`, the real formation), minted as `act_id`."""
+    from ..decision import assemble
+    from ..decision.choose import _payload_of
+    from ..decision.options import opening_set
+    from ..state.carriers import Act, Question
+    p = w.persons[ASKER]
+    q = Question("q:claim:c_about", "claim_landed", (TOPIC,), "c_about", classes=((ASKED, "Person"),))
+    (c,) = [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "interview"]
+    return Act(act_id, ASKER, "interview", payload=_payload_of(c))
+
+
+def _answers(w, seed):
+    """ASKED's next deliberation in the same tick, on the shipped chooser at draw seed `seed`: `(the question he answers, his `tell`/`lie` of the seam to ASKER)`."""
+    from .. import decision
+    from ..boot.chooser import chooser
+    from ..loop.driver import resolvable_verbs
+    from ..seam.wrappers.sigma import believed_odds_query
+    from ..state.carriers import interior_of
+    p = w.persons[ASKED]
+    qs = world_q.questions_for(w, p)
+    q = decision.aggregate_questions(qs, w.fixtures.get("question_aggregation_rule"))
+    me = interior_of(p, w.tick, w.fixtures.claim_decay())
+    v = decision.assemble(me, q, w.fixtures.get("view_k"), questions=qs, odds=believed_odds_query(w, p))
+    out = chooser(w, only=ASKED, verbs=resolvable_verbs(), draw_seed=seed)(
+        me, v, None, lambda: decision.budget(me, v, w.fixtures.get("scene_budget"), w.fixtures))
+    acts = [a for sc in out for a in getattr(sc, "acts", (sc,))]
+    return q, [a for a in acts if a.verb in ("tell", "lie") and (a.payload or {}).get("subject") == TOPIC and (a.payload or {}).get("to") == ASKER]
+
+
+def test_the_questioned_answer_or_decline():
+    """S2C Gate §3 on the hand-built world, act ids `iv0`-`iv9` (the seeds): the interview is formed on the topic of the asker's question (`on`, carrying the claim his
+    question is about as `said`); across the ten draws `interview.declined` occurs, and at some draw the man questioned is asked (his question is the `asked` one, on
+    the topic, carrying the asker) and in the same tick forms a `tell` or `lie` of the topic to the asker; folded, the asker holds the answer with him on its chain."""
+    a = _interview_act(_asking_world()[0], "iv")
+    assert a.payload["on"] == TOPIC and a.payload["said"].value == 3, a.payload
+    declined = answered = held = 0
+    for i in range(10):
+        w, d = _asking_world()
+        kinds = [e.kind for e in scenarios.step(w, d, _interview_act(w, f"iv{i}"))]
+        declined += kinds == ["interview.declined"]
+        if "interview.asked" not in kinds:
+            continue
+        q, answer = _answers(w, i)
+        assert q.source == "asked" and q.referents == (TOPIC,) and q.referents_for("Asker") == (ASKER,), q
+        answered += bool(answer)
+        for act in answer[:1]:
+            told = [e.kind for e in scenarios.step(w, d, act)]
+            held += any(c.subject == TOPIC and c.chain and c.chain[-1] == ASKED for c in w.persons[ASKER].ledger) and "news.told" in told
+    assert declined >= 1 and answered >= 1 and held >= 1, (declined, answered, held)
+
+
+def test_the_questioned_answers_the_asker_at_some_draw():
+    """CP-T06-05's falsifier (B25.08): across 40 act-id draws, the man questioned forms `tell(topic, to=asker)` (or `lie`) at his later deliberation that tick at a
+    share above zero. CONTROL, read at the parent tree (9470bf1, `interview` emitting `finding.made`): 0 of 40 -- he never answers the asker on the topic; equal
+    shares would mean the item does nothing. Read at the build without the asking act's deposits superseded (`world_q.asked_questions`): 0 of 40 too, the `seen` of
+    his home rung outranking the asked question every time."""
+    share = 0
+    for i in range(40):
+        w, d = _asking_world()
+        scenarios.step(w, d, _interview_act(w, f"iv{i}"))
+        share += bool(_answers(w, i)[1])
+    assert share > 0, share

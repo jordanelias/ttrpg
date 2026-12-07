@@ -41,6 +41,7 @@ from ..data.verbs import (
     TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     align,
 )
+from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
 from ..gaps import Forbidden
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
@@ -390,6 +391,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # `reconstruct` share the form unnamed and carry nothing (telling workplan, "From Batch 1").
         ledger_of = row.requires_typed.named_own_ledger_operands() if row.requires_typed else ()
         utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
+        asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
         said_of_entity: dict = {}           # entity -> `said_of` (this row's own-ledger read, per entity)
@@ -596,6 +598,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             cand_ops[SAID_RANK_KEY] = said_rank
                     if mood is not None:         # B25.06: the mood rides beside what he says (the creed's own mood overrides it below)
                         cand_ops = {**cand_ops, MOOD_OPERAND: mood}
+                    # v12 B25.14 (S2C §3): A ROW THAT ASKS CARRIES WHAT IT ASKS ABOUT -- `_derive_operand`'s `on`, no free choice -- and, as `said`, the claim of his own
+                    # the question is about (`asked_about_said`), which the told channel passes on at `interview.disclosed` (`rosters.yaml: told_on_kinds`). Like
+                    # `mood` neither is a `requires_operands` member: `binding_of` drops both. A question about no claim he holds carries no `said`, so nothing is disclosed.
+                    if asks:
+                        cand_ops = {**cand_ops, TOPIC_OPERAND: _derive_operand(p, TOPIC_OPERAND, q, subject, fx)}
+                        disclosed = asked_about_said(p, q)
+                        if disclosed is not None:
+                            cand_ops[SAID_KEY] = disclosed
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto
@@ -1527,6 +1537,11 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # and `None` -- this person cannot supply it, so no Candidate forms -- for a source with no row. No branch on the verb: any row carrying a `mood` gets it.
     if name == MOOD_OPERAND:
         return UTTER_MOOD_BY_SOURCE.get(q.source)
+    # v12 B25.14 (S2C §3): THE TOPIC AN INTERVIEW ASKS ABOUT (`on`) is the subject of the claim of his own his question is about (`q.about`), else the person
+    # questioned (`subject`). No free choice and no `requires_operands` member: the interviewee's `asked` question reads it off the act (`world_q.asked_questions`).
+    if name == TOPIC_OPERAND:
+        about = _about_claim(p, q)
+        return about.subject if about is not None and about.subject is not None else subject
     # A HELD RECORD ANSWERS FIRST (IN-10), for every name its kind maps, `subject` included.
     if held is not None:
         v = _content_answer(held, name)
@@ -1604,6 +1619,20 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
 # roster-exempt: MECHANISM, and under the guard's own threshold besides. These are two members of
 # `rosters.yaml: requires_operands` singled out by the argument above -- the roster is still the
 # declaration of WHAT AN OPERAND MAY BE; this names which two the person answers with the referent.
+
+
+def _about_claim(p: Person, q: "Question") -> Optional["Claim"]:
+    """v12 B25.14: THE CLAIM OF HIS OWN `q` IS ABOUT (`q.about`, a claim id for every `claim_landed` and `asked` question), or `None` -- a `need`
+    question is about a Proposition, a synthetic head about nothing. His own ledger only, no World."""
+    return next((c for c in p.ledger if c.id == q.about), None) if q.about else None
+
+
+def asked_about_said(p: Person, q: "Question") -> Optional["Said"]:
+    """v12 B25.14 (S2C §3): WHAT AN INTERVIEW DISCLOSES AT `interview.disclosed` -- the claim of his own the asker's question is about, as he holds it
+    (`person_q.cited_said`, the one construction of a carried copy), fixed at CHOOSE as `said` is, so WITNESS reads the act and never his ledger. `None` where he
+    holds no such claim."""
+    about = _about_claim(p, q)
+    return cited_said(about) if about is not None else None
 
 
 _REFERENT_OPERANDS = ("subject", "to")
@@ -1772,6 +1801,13 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # below only for an addressee in it.
     if row.counterparty_class:
         people = tuple(x for x in q.referents_for(row.counterparty_class) if x != subject)
+    # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW WHOSE FAN OPERAND MUST
+    # BE WITH HIM (`tell`, `lie`: `VerbRow.with_operands`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or
+    # does not). Read off the class and the cell, never a verb or source name; a question carrying no `Asker` is untouched. A held Record adds no other addressee.
+    askers = q.referents_for(ASKER_CLASS)
+    answering = bool(askers) and any(n in row.with_operands() for n in fan)
+    if answering:
+        people = askers
     if people is None:
         # B11.69 (`14_VERBS_SOCIAL1_A` edit 3): A FAN OPERAND THE CELL ASKS TO BE WITH THE ACTOR ranges over `telling_hearers`, as `opening_set`
         # hands it (which holds that answer once per call); a caller that hands none gets the same reading, never a wider one.
@@ -1797,7 +1833,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
             continue
         given = {n: _content_answer(c, n) for n in fan}
         key = tuple(given.values())
-        if None in key or key in formed or (row.counterparty_class and not set(key) <= set(people)):
+        if None in key or key in formed or ((row.counterparty_class or answering) and not set(key) <= set(people)):
             continue
         ops = _operands(p, row, q, subject, fx, given, seat, held=c)
         if ops is not None:

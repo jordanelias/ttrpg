@@ -65,6 +65,7 @@ from ..data.verbs import (
     HOLDING_CLASS, HOLDING_RECORD_KINDS, MATTER_CLASS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
     UNLICENSED_KINDS, VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
 )
+from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
 # the asker-first module (which may not import this one; this edge runs the other way).
@@ -6272,6 +6273,46 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     return out
 
 
+def asked_questions(w: World, p: Person) -> tuple:
+    """v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3; CP-T06-05 [ASSUMPTION; medium; Jordan to correct; revert: drop the call in `questions_for`]):
+    A PERSON ASKED A QUESTION ATTENDS TO IT. For each `interview.asked` claim (`ASKED_KIND`) his own ledger holds OF HIMSELF, deposited THIS TICK, firsthand and not
+    of his own act, one Question `q:asked:<claim id>` of source `asked`, about the claim, whose plain referent is the TOPIC the interview carried (`TOPIC_OPERAND`,
+    fixed at the asker's CHOOSE by `decision/options.py::_derive_operand`; else himself) and which carries the man who asked as `Asker` -- the act's actor -- so
+    a row whose `to` must be with him fans to the asker alone (`decision/options.py::operand_bags`): he answers him by his own `tell` or `lie`, each its own draw,
+    or keeps silent. The claim is the generic event-kind deposit (`(him, interview.asked, True)`, `loop/witness.py`, not edited), which names neither; the act it
+    reports names both, and is read as `standing_crossed` reads a crossing's causes: the claim's `claim.deposited` Event, the witnessed Event among its causes, the
+    act among that one's (`causing_act`). What he reads is what was put to his face -- who asked and about what -- never the asker's ledger.
+    RETURNS `(questions, superseded)`: `superseded` is the ids of every claim THE ASKING ACT'S EVENTS deposited in him (the `interview.asked` claim itself, the
+    `seen` of the rung he was asked at, an observation read, the `interview.pressed` or `interview.disclosed` beside it and the told copy the latter passes on), which
+    `questions_for` raises no `claim_landed` question on -- THE ACT THAT ASKED HIM RAISES ONE QUESTION IN HIM, THE ASKED ONE. Without it the `seen` of his own home rung, a tier-1 question (`attention_key`: his own tenure's object) the asking itself deposits,
+    outranks the asked question at every deliberation and he never answers (measured at the build: the CP-T06-05 world, 0 of 40 draws; S2C §3's own words, *a
+    person asked a question attends to it*). A bystander's questions are untouched. [ASSUMPTION; medium; Jordan to correct; revert: `superseded` empty -- the
+    asked question then takes its tier from its referent alone.] `([], frozenset())` for a person who was asked nothing this tick.
+    ⚠ READS HIS OWN LEDGER AND THE LOG, AND WRITES NOTHING."""
+    out: list = []
+    acts: set = set()
+    for c in p.ledger:
+        if c.predicate != ASKED_KIND or c.subject != p.id or c.when != w.tick or c.chain or c.doer == p.id:
+            continue
+        dep = w.last_emission_of("claim.deposited", c.id)
+        dep_ev = event_by_id(w, dep) if dep is not None else None
+        heard = next((e for e in (event_by_id(w, k) for k in dep_ev.causes) if e is not None), None) if dep_ev is not None else None
+        act = causing_act(w, heard) if heard is not None else None
+        if act is None or act.actor == p.id:
+            continue
+        pay = act.payload if isinstance(act.payload, dict) else {}
+        on = pay.get(TOPIC_OPERAND) or p.id
+        out.append(Question(f"q:asked:{c.id}", ASKED_SOURCE, (on,), c.id, classes=((act.actor, ASKER_CLASS),)))
+        acts.add(act.id)
+    if not out:
+        return out, frozenset()
+    heard_ids = {e.id for e in w.log if acts.intersection(e.causes)}
+    mine = {c.id for c in p.ledger}
+    superseded = frozenset(ch.subject for e in w.log if e.kind == "claim.deposited" and heard_ids.intersection(e.causes)
+                           for ch in e.changes if ch.subject in mine)
+    return out, superseded | {q.about for q in out}
+
+
 def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Question]:
     """§F1's `q` producer -- TWO sources, resolver-side, at the DELIBERATE barrier, plus the
     STANDING OCCASIONS stamped onto the first question as classed referents (`_stamped`, below the
@@ -6371,6 +6412,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     floor = landing_floor(w, since)
     gone = _believed_gone(p.ledger)
     known = frozenset(known_persons(p.ledger, p.id))
+    # v12 B25.14 (S2C §3): THE QUESTIONS HE WAS ASKED THIS TICK (`asked_questions`). The claim that raised each raises no `claim_landed` question beside it: one
+    # claim, one question, and the asked one is about the topic, not about himself. REVERT: drop `asked`, the skip below and the `extend` after Q2.
+    asked, asked_ids = asked_questions(w, p)
     opinions: dict = {}                    # `opinion_referents`' per-call memo of `opinion_of` by faction
     wound_doers: list = []                 # B21b.12 (b): the doers of the wounds that turned him toward a faction (`grievance_creeds`)
     for c in p.ledger:
@@ -6378,7 +6422,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             continue
         # B11.83: WHAT A REFUSED `with` TAUGHT HIM -- THAT A MAN WAS NOT WHERE HE STOOD (`rosters.yaml: absence_claim`) -- IS NOT NEWS TO DELIBERATE ABOUT HIM: a
         # question on the absent man is one he forms the same refused act on (`test_t4_a_with_read_is_observed_and_never_deposited...`'s own ground for the `with` read).
-        if c.predicate == ABSENT_PREDICATE:
+        if c.predicate == ABSENT_PREDICATE or c.id in asked_ids:
             continue
         if _is_person_subject(w, c.subject, known):
             admitted = c.subject not in gone or any(x in R for x in named(c))
@@ -6411,6 +6455,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v12 B11.78 (`08_FI_03` §4): ITS SIBLING -- A TELLER WHOSE WORD A FRESH FIRSTHAND CELL CONTRADICTS, AND WHOSE RECORD WITH HIM IS UNDER NEUTRAL, IS A QUESTION ABOUT HIM
     # (`contradicted_tellers`). Still `claim_landed`; no source added. REVERT: drop these two lines.
     out.extend(contradicted_tellers(w, p, since))
+    # v12 B25.14 (S2C §3): AND THE QUESTIONS PUT TO HIM THIS TICK, source `asked` (`asked_questions`, read above). `attention_key` gives each its tier by its
+    # referent, and the roster's order (after `claim_landed`, before `need`) breaks a tie within one. REVERT: drop this line.
+    out.extend(asked)
 
     # Q4 -- `need`. A live `commit` Tenure whose object is an OUGHT Proposition is a STANDING
     # question: it recurs every season until the commitment ends, which is what makes an NPC with

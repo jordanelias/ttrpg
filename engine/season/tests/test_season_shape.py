@@ -1626,11 +1626,14 @@ def test_invariant_12_refuses_a_degree_keyed_emits_with_nothing_to_key_it_on():
     # shipped shape and loads. `interview` is the prompt (K-36) and is graded by nothing, which is the
     # shape this arm exists to refuse. The routed rows' own two refusals (a route beside `contests:`,
     # a route with a flat `emits:`) are `test_fi01_graded_inquiries.py`'s.
+    # ⚠ RE-PINNED AT v12 B25.14 (S2C §3): `interview` is contested now (`a standing`), so a degree-keyed `emits:` there is its
+    # shipped shape. The arm plants on `evade / defy`, a row left of that shape (flat `writes: []` and `emits:`, no
+    # `contests:`, no route); `construe` shares it until B25.15+ makes it contested.
     def key_the_emits(doc):
-        row = next(r for r in doc["verbs"] if r["verb"] == "interview")
-        row["emits"] = {"Success": ["finding.made"], "Failure": ["finding.none"]}
+        row = next(r for r in doc["verbs"] if r["verb"] == "evade / defy")
+        row["emits"] = {"Success": ["compliance.withheld"], "Failure": ["compliance.withheld"]}
     msg = loads(key_the_emits)
-    assert "degree-keyed `emits:`" in msg and "interview" in msg, msg
+    assert "degree-keyed `emits:`" in msg and "evade / defy" in msg, msg
 
     # ARM 2 — the converse, which the `writes:` half has always refused: a contested verb whose
     # emissions are flat reports the same outcome whichever way the contest went (`ID-9`).
@@ -1936,12 +1939,19 @@ def test_w5_q_has_a_producer_across_both_sources():
             pr = Proposition("pr_t", "OUGHT", "rec_writ", "it should stand", True, 0)
             w.propositions[pr.id] = pr
             w.add_tenure(Tenure("t_t", p.id, pr.id, "commit", since=0))
+        elif src == "asked":
+            # v12 B25.14 (S2C §3): an `interview` of him by the copyist beside him, folded at a PLANTED Success through the real fold and WITNESS
+            # (`test_vm_s2_b_word._fold_at`), deposits `interview.asked` on him this tick -- the claim his asked question is raised from.
+            from engine.season.loop.driver import SeasonDriver
+            from engine.season.state.carriers import Act
+            from .test_vm_s2_b_word import _fold_at
+            _fold_at(w, SeasonDriver(w), Act("iv_w5", "p_low", "interview", payload={"subject": p.id}), "Success")
         else:
             pytest.fail(f"the roster grew a source this test does not exercise: {src!r}")
         qs = questions_for(w, p)
         seen[src] = [q.source for q in qs]
         assert src in seen[src], f"source {src!r} produced no question: {seen}"
-    assert len(seen) == 2, seen
+    assert len(seen) == 3, seen         # v12 B25.14: `asked` is the third source (`rosters.yaml: question_sources`)
 
 
 def test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_temperature_control():
@@ -8681,7 +8691,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
                          # v12 B25.04 and B25.06: `oblige` and `utter` ARE contested (`a standing`, against the seat and against the room), the nineteenth and twentieth
-                         "oblige": "a standing", "utter": "a standing"}, (
+                         "oblige": "a standing", "utter": "a standing",
+                         # v12 B25.14 (S2C §3): `interview` IS contested (`a standing`, against the man questioned), the twenty-first entry, with its own measurement:
+                         # `engine/season/tests/test_vm_s2_c_case.py::test_the_questioned_answer_or_decline` folds it on the real draw over ten act ids (declined and asked both occur)
+                         "interview": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -8720,7 +8733,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # SECOND, DISJOINT SET IS GRADED WITHOUT A PRIZE. `rosters.yaml: graded_inquiries` routes `research`,
     # `examine` and `surveil` (the place case) to the `social_contest` provider and module entry -- a
     # routing row, not a prize, so `contests:` stays empty on all six inquiries and the ruling that
-    # investigation must not be made a contest stands. `interview` (a prompt, K-36), `reconstruct` (K-37)
+    # investigation must not be made a contest stands. `interview` (a prompt, K-36; since v12 B25.14 a draw to engage, `contests:
+    # "a standing"`, in the contested set, never this route), `reconstruct` (K-37)
     # and `thread_read` (K-37, H-85) wait and are not graded. So the title's *only a verb that declares
     # contests* is now *only a verb that declares contests, or a route*; the name is kept because the
     # plan and `seam/ladder.py` cite the test by it.

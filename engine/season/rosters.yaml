@@ -618,7 +618,11 @@ rosters:
       q.id)` breaks ties inside a tier, so editing this order changes which question a
       budget-bounded person answers first only among questions of one tier. Within a tier `q.id`
       is still the last tiebreak.
-    values: [claim_landed, need]
+      `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and
+      `questions_for`'s asked loop]): A PERSON ASKED A QUESTION ATTENDS TO IT -- one question per `interview.asked` claim his own ledger holds of
+      himself this tick (`queries/world_q.py::questions_for`), about the topic the interview carried; ordered after `claim_landed` and before
+      `need`, which `attention_key` reads as the tiebreak within a tier (a source added later takes its tier from its referents).
+    values: [claim_landed, asked, need]
 
   utter_mood_by_source:
     source: "v12 B25.06 (`14_VERBS_SOCIAL2_B_a_word_with_content.md` §1): *a new closed table `utter_mood_by_source` (keys: `question_sources` members, validated at load): `claim_landed: HOLDS`, `need: OUGHT`. A source with no row forms no `utter`.*"
@@ -643,7 +647,9 @@ rosters:
       roster, never on the verb (a verb literal in a WITNESS body is `04` PART D 27's defect). Each member is refused at import unless it is an Event kind
       (`data/rosters.py::check_told_on_kinds`, called by `loop/witness.py` with `data/verbs.py::EVENT_KINDS`). [ASSUMPTION; medium; Jordan to correct; revert:
       `values: []`, and an utterance passes its `said` on to nobody.]
-    values: [proposition.believed]
+      B25.14 (S2C §3): `interview.disclosed` -- the interview's Partial band passes on the asker's own question's `about` claim, which the act carries as
+      `said`, so the man questioned learns why he was asked (the told channel; `loop/witness.py` is not edited).
+    values: [proposition.believed, interview.disclosed]
 
   referent_classes:
     source: "v9 IN-53 (H-207 'VACANCY AS NEED', DECISION 2026-10-13 D1)"
@@ -782,7 +788,11 @@ rosters:
       declare it: they form on a docketed matter only. The class decides formation alone: what the question is ABOUT still includes it (`question_own_classes`).
       LIMIT, read not fixed: `open_case` (`Person`) no longer forms on a docketed matter THROUGH THESE TWO QUESTIONS (`own_referents_of_class` reads plain referents),
       but still does through any other question naming the party as a plain referent (a claim about him), and the fold declines it (`docketed`).
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Complaint, Governor, Matter]
+      `Asker` (v12 B25.14, S2C §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and the `asked` loop's stamp]): THE MAN WHO ASKED HIM, stamped
+      by `queries/world_q.py::questions_for` on the `asked` question it raises from his own `interview.asked` claim (the act's actor), `Governor`'s shape (no
+      collection; named by `data/verbs.py::ASKER_CLASS`). No row declares it: `decision/options.py::operand_bags` fans a row whose `to` must be with him
+      (`tell`, `lie`) over it alone, so on the asked question he answers the asker or keeps silent.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Complaint, Governor, Matter, Asker]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -1689,7 +1699,7 @@ rosters:
       seize:     "14_VERBS_BINDING_E_war_seats"
       covenant:  "14_VERBS_SOCIAL1_A_formation"
       challenge: "14_VERBS_SOCIAL1_D_grievance_and_settlement"
-      interview: "14_VERBS_SOCIAL2_C_case_question_confession"
+      # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
 
   # B34.10 (`IS-B3-GO-07`, A-104): THE ORDERS A SEAT GIVES FROM ITS DESK, WHICH COST NO SCENE. A closed set of verb names, each a
   # `verb_table.yaml` row (refused at load by `data/verbs.py::_check_resolution_classes`). `Scene.cost` prices a scene whose every act is
@@ -1762,7 +1772,9 @@ rosters:
       correct] the six inquiry rows' `finding.none` and `inquiry.refused` only, not every refusal kind -- a widening would
       move every refusal-bearing row's deposits, which nothing here measured. Revert: set `finding_none_deposit` to `none`. Each member must be a kind some verb row
       declares (`data/verbs.py` refuses one that is not, so a misspelling cannot skip nothing).
-    values: ["finding.none", "inquiry.refused"]
+      B25.14: `interview.refused`, the refusal kind `interview` took in place of `inquiry.refused` when it became contested (S2C §3), so a
+      refused interview still makes no event-kind claim.
+    values: ["finding.none", "inquiry.refused", "interview.refused"]
 
   finding_none_deposit_arms:
     source: >-

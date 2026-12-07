@@ -2893,6 +2893,17 @@ if MATTER_CLASS not in REFERENT_CLASSES:
                     needs="the docketed-matter class in the closed roster",
                     law="v12 B25.03 -- a class stamped by name must be one the roster declares")
 
+# v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop these, the `asked` source and its loop in
+# `queries/world_q.py::questions_for`]): A PERSON ASKED A QUESTION ATTENDS TO IT. `ASKED_KIND` is the Event kind whose claim, held by the man it is about, raises his
+# `asked` question (`ASKED_SOURCE`, a `rosters.yaml: question_sources` member); a row that emits it carries the topic it asks about (`TOPIC_OPERAND`, no
+# `requires_operands` member: `decision/options.py::_derive_operand`); the man who asked rides that question as `ASKER_CLASS` (`Governor`'s shape, no collection),
+# over which a row whose `to` must be with him fans (`decision/options.py::operand_bags`). Each is refused at import if the table or a roster lacks it.
+ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND = "interview.asked", "asked", "Asker", "on"
+if ASKER_CLASS not in REFERENT_CLASSES or ASKED_SOURCE not in roster("question_sources") or KIND_VERB.get(ASKED_KIND) is None:
+    raise Forbidden(f"{ASKER_CLASS!r}, {ASKED_SOURCE!r} or {ASKED_KIND!r} is not a `referent_classes` value, a `question_sources` member or a kind a row emits",
+                    "rosters.yaml", needs="the asker class, the asked source and the asking kind, each where its owner declares it",
+                    law="v12 B25.14 -- a class, source or kind named in code must be one the roster or the table declares")
+
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no
 # collection, stamped by name by the standing occasion `queries/world_q.py::holdings_to_found` (through `questions_for`), and
