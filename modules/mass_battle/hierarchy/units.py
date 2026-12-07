@@ -901,7 +901,7 @@ class Unit:
 
         def _depth(pid):   # rounded so float noise inside one rank never outranks the label; an id the live shape lacks fills last
             p = pos.get(pid)
-            return round(-(p[0] * fr + p[1] * fc), 9) if p is not None else float('inf')
+            return round(-(p[0] * fr + p[1] * fc), 9) if p is not None else float('inf')   # [canonical: epsilon: float noise floor for rank ties]
         order = sorted(ct.keys(), key=lambda pid: (_depth(pid), pid[0], pid[1]))
         for pid in order:
             tgt = targets.get(pid, 0.0)
