@@ -4568,7 +4568,7 @@ def test_w8_a_worn_site_produces_less_and_a_dead_one_produces_nothing():
     assert dead == 0, f"a site at zero condition still produced {dead}"
 
 
-def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
+def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(monkeypatch):
     """⚠ `PLAN.md` `W8`'s PROOF IS **STILL NOT MET**, AND THIS TEST WENT RED WHEN `H-94` CLOSED,
     WHICH IS WHAT IT PROMISED TO DO. Its previous wording ended *"this test goes red when `H-94`
     closes, which is exactly when the proof clause becomes reachable and must be re-run rather
@@ -4631,6 +4631,10 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     an operand beyond `subject`; it now pins that some DO, and that they carry only names from the
     closed `requires_operands` vocabulary. Deleting it would have removed the only place this run
     observes the operand channel at all."""
+    from engine.season.data import rosters      # the test follows ONE hearth's larder for ten seasons: grain does not spoil here (`store_spoil`'s control; B12c premise check shipped grain at 5)
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+    from engine.season.data.fixtures import DEFAULT_FIXTURES      # and the hands do not gate the yield: with `labour_mode` on, who stands at `S` moves its yield, so the arms that differ in `move` no longer agree (B12c.02, by design)
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     w = P.tiny_world()
     hist, minted, d = _ten_seasons(w)
     hearth = [h["Hh"].get("grain", 0) for h in hist]
@@ -7103,7 +7107,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("S", "Needy"),
-                          ("S", "Market"), ("S", "Settlement")))
+                          ("S", "Market"), ("S", "Settlement"), ("S", "Larder")))
+    # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
     # B12c.12: AND `S` RIDES AS `Needy` (`transfer`, formed on that class alone since the item), the settlement above his hearth, which is not the rung he gives from.
     # B12c.06 / B12c.07 / B12c.08: AND `p_mid` RIDES AS `Wounded` (`tend`), the harbour AS `Worn` (`restore`) AND AS `Resented` (`sabotage`), each typed and formed only on its own stamped class
