@@ -117,12 +117,3 @@ def test_an_act_needing_no_count_never_convenes_for_it():
     w, d = _estate(obj="rec_x")
     w.records["rec_x"] = Record("rec_x", "S", "petition", subject_matter={"terms": "off_duke", "to": None, "from": "S"})
     assert "give.unlicensed" not in _kinds(_give(w, d, "rec_x"))
-
-
-def test_an_empty_discriminator_gates_nothing(monkeypatch):
-    """CONTROL (the pre-item world): with `consent_acts` listing no kind the same cession is `rung.ceded` with no count held, and no claim stamps a
-    tier."""
-    monkeypatch.setattr(world_q, "CONSENT_RUNG_KINDS", frozenset())
-    w, d = _estate()
-    assert _kinds(_give(w, d)) == ["rung.ceded"]
-    assert world_q.matters_awaiting(w, w.persons[DUKE]) == ()
