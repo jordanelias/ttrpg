@@ -138,9 +138,11 @@ def test_a_felled_party_the_draw_spares_reads_spared_and_his_opponent_prevailed(
             assert dict(e.ending) == {ACTOR: "prevailed", SUBJECT: "spared"}, (band, e.kind, e.ending)
             checked += 1
     assert checked >= 2
-    # CONTROL: a draw at Failure still reads felled (`felled` is read first)
-    _w, out, _b = _fight(WOUNDED, FELLED, mortal={SUBJECT: "failure"})
-    assert out and all(dict(e.ending) == {ACTOR: "prevailed", SUBJECT: "felled"} for e in out)
+    # CONTROL, the band filter: a WOUNDED man (not felled) whose draw stood at Failure -- `combat/core.py::_COMBAT_LABEL`'s `'fail'` -- is not a man
+    # the draw spared: neither `spared` nor `left_for_dead`, and with no one down, both parties read `undecided`. (The old control passed a FELLED
+    # state with `"failure"`, so `felled` was read first and the filter was never observed.)
+    _w, out, _b = _fight(WOUNDED, WOUNDED, mortal={SUBJECT: "fail"})
+    assert out and all(dict(e.ending) == {ACTOR: "undecided", SUBJECT: "undecided"} for e in out), [e.ending for e in out]
 
 
 def test_a_felled_party_left_for_dead_reads_left_for_dead():
@@ -321,5 +323,43 @@ def test_a_kinsman_judges_a_killing_harder_than_a_stranger():
         r, g = read(k1, fx)
         assert r < prev[0] and g > prev[1], (b, (r, g), prev)       # the kinsman's regard is lower and his grievance larger, more so as the dial rises
         prev = (r, g)
+        checked += 1
+    assert checked == 2
+
+
+def test_a_holder_witnessing_his_own_conferral_keeps_the_office_not_himself():
+    """B42.10 (R8.4): the struck man's own body is what HE holds, so his `seen` is about himself where the Event CHANGED him. A confer or give changes
+    a `hold` Tenure's own id, which `_hold_tenure_ends` expands to `(holder, office)`; the holder it names was not changed, and he keeps the office he holds
+    (R8.4's last row), as before B42.10 (the first held object). The RAW change subjects decide, not the expanded ones."""
+    from .. import epistemic as EP
+    from ..state.carriers import Event, Tenure
+    w = P.tiny_world()
+    w.add_tenure(Tenure("t_conf", ACTOR, "off_x", "hold", since=0))
+    e = Event("e_conf", "office.conferred", [P.about(w, "t_conf")], ["ROOT"], 0)
+    assert EP._hold_tenure_ends(w, "t_conf") == (ACTOR, "off_x")        # setup: the change names the edge, which expands to its holder
+    checked = 0
+    for mode in ("actor", "all_five"):
+        assert EP.seen_subject(w, e, ACTOR, mode) == "off_x", mode         # the holder-witness keeps the office, not himself
+        assert EP.seen_subject(w, e, SUBJECT, mode) == ACTOR, mode         # CONTROL: a witness who holds nothing named reads the first changed thing
+        checked += 1
+    assert checked == 2
+
+
+def test_a_second_wound_in_the_lap_that_names_no_one_leaves_the_fights_wound_unnamed():
+    """B42.13: `(subject, struck_by, opponent)` is keyed `(subject, when, lap)`, no Event id, so a wound of the same man in the same lap whose own sighting
+    names no one (a hunger wound: MATTER's `body.changed` has no act, so no `who`) or a different `who` (a second blow) makes the pairing ambiguous:
+    `deed_doer` is `None`, as before B42.13 widened the read. Real fight ledger for the actor, the second sighting hand-built as WITNESS deposits an actorless
+    or other-handed one (same subject, `when`, `lap` and stratum). The claims share one key, so the fight's own wound claim reads `None` with it."""
+    from ..epistemic import Seen
+    from ..state.carriers import Claim
+    w, _out, _before = _fight(WOUNDED, UNTOUCHED)
+    led = list(w.persons[ACTOR].ledger)
+    (wound,) = [c for c in led if c.predicate == PQ.BODY_KIND and c.subject == ACTOR and not c.chain]
+    sg = next(c for c in led if c.predicate == PQ.SEEN_PREDICATE and c.subject == ACTOR and not c.chain)
+    assert PQ.deed_doer(wound, PQ._seen_index(led)) == SUBJECT          # CONTROL: the fight's wound alone names the man who struck him
+    checked = 0
+    for who in (None, "p_high"):                                        # a hunger wound; a second blow by a third hand
+        extra = Claim(f"c_second_{checked}", ACTOR, ACTOR, PQ.SEEN_PREDICATE, Seen(stratum=sg.value.stratum, who=who), sg.when, "firsthand", 100, "own", sg.lap)
+        assert PQ.deed_doer(wound, PQ._seen_index(led + [extra])) is None, who
         checked += 1
     assert checked == 2
