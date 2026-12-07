@@ -1993,6 +1993,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
     distance_step=0.0,                # `H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of `return_amount` the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
+    # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
+    # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's
+    # `{Overwhelming 1500, Success 1000, Partial 500}`: a band that wins big gets half again, a poor one half. When CP-T08-05 gives a price, par is that price and this table scales it.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `1000` at all three bands.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- site: Fixtures exchange_terms, graded `assumption`; the source proposes {Overwhelming 1500, Success 1000, Partial 500} and no document derives it, so it is injected at the proposal and swept against par 1000/1000/1000]
+    exchange_terms={"Overwhelming": 1500, "Success": 1000, "Partial": 500},   # `H-556`, swept 1000/1000/1000 (the control) / the proposal / each band off par
     # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `off` (SHIPPED, the control) yields as today, the ratio below is
     # 1 at every rung and nothing is read or traced; `on` multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
     # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`. The flip is B98's.

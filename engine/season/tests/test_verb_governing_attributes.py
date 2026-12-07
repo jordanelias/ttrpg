@@ -81,7 +81,7 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
         checked += 1
     assert checked == len(VERB_TABLE) == 70, checked
     kinds = [k for r in VERB_TABLE.values() for k in _kinds_of(r)]
-    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (27, 33, 4, 6), kinds   # B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
+    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (26, 34, 4, 6), kinds   # B12c.14: `exchange` (a) -> (b), 27 / 33 -> 26 / 34. B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
     assert _check() is None                                                    # the shipped table passes the loader's own check
 
 

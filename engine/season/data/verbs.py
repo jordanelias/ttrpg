@@ -34,7 +34,7 @@ from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS
 from .matrix import MATRIX, Step
 from .requires import (
-    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, VIA, AllOf, Existence, Relation,
+    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
@@ -281,6 +281,9 @@ class VerbRow:
     # it is about, so that reader answers it nothing and its operands are the fixtures'. `False` is the declared absence (every other row). The loader requires a classed row that
     # binds both operands (`rosters.yaml: shortfall_sourced_operands`), or the column would read nothing.
     shortfall_sourced: bool = False
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3): THE OPERANDS A ROW READS OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT ITS TWO PLACES -- `exchange`'s `[kind, return_kind]` (`rosters.yaml:
+    # stock_sourced_operands`; `decision/options.py::_stock_kinds`). `()` is the declared absence (every other row). The loader requires the pair, in the roster's order, bound by the row's typed cell.
+    stock_sourced: tuple = ()
 
     def referents_of(self, q) -> tuple:
         """THE REFERENTS OF QUESTION `q` A CANDIDATE OF THIS VERB MAY BE FORMED ON: `q`'s plain
@@ -1011,7 +1014,8 @@ def _load_verb_table() -> dict:
                       proceeds=_proceeds_entries(name, r.get("proceeds")),
                       domain=tuple(r.get("domain") or ()),
                       distinct=tuple(r.get("distinct") or ()),
-                      shortfall_sourced=bool(r.get("shortfall_sourced")))
+                      shortfall_sourced=bool(r.get("shortfall_sourced")),
+                      stock_sourced=tuple(r.get("stock_sourced") or ()))
         row = replace(row, observes=_build_looks(name, r.get("observes"), row))
         # B10.11: THE `regard_sign:` COLUMN, A `regard_signs` MEMBER OR THE LOAD REFUSES (a `True` is no sign: it equals 1 in a set). An absent
         # cell is the declared default -- `-1` on a row done against its subject (`opposed_to_subject`), else `+1` -- the sign `_stance_arm` read before the column.
@@ -1057,6 +1061,14 @@ def _load_verb_table() -> dict:
                 raise SystemExit(
                     f"verb_table.yaml: {name!r} declares `shortfall_sourced: true`. It is a CLASSED row (`referent_class:`; an unclassed row reads the shortfall claim already) whose "
                     f"`requires_typed:` cell binds {sorted(SHORTFALL_SOURCED_OPERANDS)} (this row's binds {sorted(bound) or 'nothing'}), or the column reads nothing.")
+        # B12c.14: `stock_sourced:` NAMES THE ROSTER'S TWO OPERANDS, IN ITS ORDER, ON A CLASSED ROW WHOSE TYPED CELL BINDS BOTH, OR THE LOAD REFUSES (a name the cell does not bind is never carried, so the
+        # column would read nothing; an unclassed row's question is about the place it trades with and its readers answer `kind` already).
+        if row.stock_sourced:
+            bound = row.requires_typed.operands() if row.requires_typed is not None else ()
+            if (row.stock_sourced != STOCK_SOURCED_OPERANDS or not row.referent_class or not set(STOCK_SOURCED_OPERANDS) <= set(bound)):
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `stock_sourced: {list(row.stock_sourced)}`. It is the roster's pair {list(STOCK_SOURCED_OPERANDS)}, on a CLASSED row "
+                    f"(`referent_class:`) whose `requires_typed:` cell binds both (this row's binds {sorted(bound) or 'nothing'}), or the column reads nothing.")
         # IN-53: A REFERENT CLASS IS A DECLARED ONE, OR THE LOAD REFUSES. A class the roster does not
         # name (a typo) would make the verb unformable from every question, silently -- the
         # always-false membership test `rosters.yaml`'s header refuses.
@@ -2895,7 +2907,10 @@ WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS = "Worn
 # B12c.13 (`14_VERBS_MATERIAL_B` §4): `Larder` -- a larder a seat of his granting the requisition's own act reaches (`queries/world_q.py::larders_to_requisition`), `Holding`'s shape:
 # the same rung is also stamped `Rung`. `requisition` declares it.
 LARDER_CLASS = "Larder"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS):
+# B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2): `Market` -- a rung he has heard holds stores, `exchange`'s class (`queries/world_q.py::markets_known`) -- and `Settlement` -- a place he has been
+# told of that is a settlement rung, `migrate`'s (`queries/world_q.py::settlements_named`). `Larder`'s shape: the same rung is also stamped `Rung`.
+MARKET_CLASS, SETTLEMENT_CLASS = "Market", "Settlement"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

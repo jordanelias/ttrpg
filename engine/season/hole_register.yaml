@@ -9099,6 +9099,19 @@ rows:
     cite:      "B12c.12; `14_VERBS_MATERIAL_B` §2. CONTROL: at 0 no roll's `Margin.terms` lists `distance`, so a `transfer`'s obstacle is the plain level."
     source:    "workplan v12 B12c.12 (B12c's H block slot 5; H-551 to H-554 were slots 1 to 4)"
 
+  - id:        H-556
+    tier:      1
+    hole:      "WHAT AN EXCHANGE RETURNS AT EACH WINNING BAND. `Fixtures.exchange_terms`, per-mille of `return_amount` the actor receives for his `amount` (`14_VERBS_MATERIAL_B` §3, CR-49): a band that wins big gets half again, a poor one half. It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table (U1 §3 `cost / price`: a row that departs names its own per-mille table) and no second share table. The source proposes {Overwhelming 1500, Success 1000, Partial 500}, with par (1000 at every band) the control; no document derives the numbers. When CP-T08-05 gives a price, par is that price and this table scales it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.exchange_terms` the one home. READER: `engine/season/loop/effects_economy.py::_eff_exchange`, through the band `Resolution.degree` of the drawn act"
+    grade:     "assumption"
+    default:   "{Overwhelming 1500, Success 1000, Partial 500} -- SHIPPED, the source's proposal [ASSUMPTION; medium; Jordan to correct; revert: 1000 at all three bands]: the control reads the whole `return_amount` at every winning band"
+    site:      "Fixtures exchange_terms, read by `_eff_exchange` once per executed exchange: `back = min(held by the other side of return_kind, ceil(return_amount x terms[band] / 1000))`, at least 1; an act with no band (the arm `off`) returns `return_amount` whole"
+    sweep:     ["1000/1000/1000 (the control: par at every winning band)", "1500/1000/500 (the source's proposal, SHIPPED)", "each band off par in turn"]
+    unblocks:  "`exchange`'s drawn return (B12c.14); CP-T08-05's price, when one is given, is par here"
+    cite:      "B12c.14; `14_VERBS_MATERIAL_B` §3. CONTROL: at 1000/1000/1000 an exchange returns `return_amount` whole at every winning band, as the undrawn row did, and Failure moves nothing at either setting (the draw's)."
+    source:    "workplan v12 B12c.14 (B12c's H block slot 6; H-551 to H-555 were slots 1 to 5)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

@@ -750,7 +750,12 @@ rosters:
       GRANTING THE REQUISITION'S OWN ACT REACHES (`queries/world_q.py::larders_to_requisition`; `data/verbs.py::LARDER_CLASS`), occasion-only and no collection (`Holding`'s shape: the same rung is
       ALSO stamped `Rung`, exactly as before, so `migrate`, `march` and `convene` do not move); `requisition` alone declares it, so a seat that grants `dispatch` or `convene` only is no longer
       offered a requisition it could only be refused (`requisition.unauthorized`). The act is read off the row's own eligibility (`data/verbs.py::LARDER_REMIT_ACTS`), never spelt.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder]
+      B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop both values; `exchange` and `migrate` declare `Rung` again]): `Market` -- A RUNG THE
+      ASKER HAS HEARD HOLDS STORES, other than the one he would give from (`queries/world_q.py::markets_known`; `data/verbs.py::MARKET_CLASS`), what `exchange` is formed on; and `Settlement` -- A
+      PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what
+      `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before,
+      so `move`, `march` and `convene` gain no formations.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -780,8 +785,8 @@ rosters:
       no `comply`. REVERT: put `Record` back here (with `research`'s column).
       `Detainee`, `Enemy`, `Disputant` and `Target` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`) stamp them: no collection is named so, so
-      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13).
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder]
+      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement]
 
   flow_stake_classes:
     source: "v11 CR-78 (B11-S4, `strife-00` section 5, the stamp)"
@@ -1568,6 +1573,7 @@ rosters:
       raze:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      exchange:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       forge:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       survey:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -1601,7 +1607,6 @@ rosters:
       comply:           {why: "`brute: own` -- the man's own going: he moves his own legs and no one else's (B21.57, A-24) [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       petition:         {why: "filing; the addressee's answer is his act"}
       give:             {why: "consent is each side's sampled choice; `brute: own` -- the row's `brute_note:`"}
-      exchange:         {why: "consent is each side's sampled choice; `brute: counterparty` -- the row's `brute_note:`"}
       form_unit:        {why: "a commander records a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       assign_troops:    {why: "a commander records an assignment within his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       disband_unit:     {why: "a commander records the end of a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -3580,6 +3585,21 @@ rosters:
     claim:
       predicate: shortfall
     values: [kind, amount]
+
+  stock_sourced_operands:
+    source: >-
+      B12c.14, `14_VERBS_MATERIAL_B` §3 (CR-49): *"`_derive_operand`, for a row declaring `stock_sourced: [kind, return_kind]` (a roster line beside `shortfall_sourced_operands`)"*.
+    note: >-
+      [ASSUMPTION; medium; Jordan to correct; revert: drop the roster, `VerbRow.stock_sourced` and `_derive_operand`'s branch, so `exchange` reads its two fixtures again.]
+      THE OPERAND NAMES A ROW MAY DECLARE AS READ OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT THE TWO PLACES OF A TRADE, in the order a row declares them: `[kind, return_kind]`, `exchange`'s.
+      A subset of `requires_operands`, refused at import otherwise (`data/requires.py`). The claim is `(rung, "stores:<kind>", units)`, the namespace the `stores` form derives
+      (`decision/options.py::store_kind_of`'s own stem), and the stem is spelt here once. `decision/options.py::_stock_kinds` reads them: `kind` is the matter his newest claims about `from`
+      put highest; `return_kind` is the matter his claims about `to` put positive that his claims about `from` put lowest, and never `kind` (a kind traded for itself moves nothing); either
+      falls back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim. So a trader offers what his place has and asks for what it lacks. A row declares the
+      column as `stock_sourced: [kind, return_kind]` (`data/verbs.py::VerbRow.stock_sourced`), which the loader refuses on a row that is unclassed or whose typed cell does not bind both names.
+    claim:
+      predicate: stores
+    values: [kind, return_kind]
 
   known_person_operands:
     source: >-

@@ -26,7 +26,7 @@ from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
-    SHORTFALL_SOURCED_OPERANDS, VIA, ScalarThreshold, binding_of, evaluate,
+    SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
     CHALLENGE_KIND, COVERT_KINDS, PURSUIT_AXES, SUCCESSIONS,
@@ -1450,15 +1450,46 @@ def _from_shortfall_about(p: Person, rung, name: str):
     return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
 
 
+def _newest_stores(p: Person, rung) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, per kind: `{kind: units}` from the newest claim `(rung, "stores:<kind>", units)` for each kind, by `(when, lap, ledger position)` (`world_q.places_in_need`'s
+    rule, and its caveat: position is not arrival order). A value that is no whole number is left out (the claim says nothing a quantity can be read off). Person-side: his ledger and nothing else."""
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if c.subject == rung and sep and kind and stem == STOCK_PREDICATE:
+            key = (c.when, c.lap, i)
+            if kind not in newest or key > newest[kind][0]:
+                newest[kind] = (key, c.value)
+    return {k: v for k, (_key, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool)}
+
+
+def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
+    """`kind` AND `return_kind` OF A TRADE, READ OFF HIS OWN `stores:` CLAIMS ABOUT ITS TWO PLACES (B12c.14, `14_VERBS_MATERIAL_B` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop `stock_sourced` from
+    the row, which reads both fixtures]): `kind` is the matter his newest claims about `frm` put highest (a positive quantity; the first kind by name among equals); `return_kind` is the matter his claims
+    about `to` put positive that his claims about `frm` put lowest (a kind he holds no claim about at `frm` counts 0; the larger stock at `to`, then the name, among equals), and never `kind`. Either falls
+    back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim, so a trader with no news offers and asks what the fixtures name. So a trader offers what his place has
+    and asks for what it lacks. `name` is the operand asked for."""
+    here, there = _newest_stores(p, frm), _newest_stores(p, to)
+    stocked = sorted((k for k, v in here.items() if v > 0), key=lambda k: (-here[k], k))
+    kind = stocked[0] if stocked else fx.get("default_store_kind")
+    if name == "kind":
+        return kind
+    wanted = sorted((k for k, v in there.items() if v > 0 and k != kind), key=lambda k: (here.get(k, 0), -there[k], k))
+    return wanted[0] if wanted else fx.get("default_return_kind")
+
+
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",
                     seat: Optional[str] = None, held: Optional["Claim"] = None,
-                    on_referent: bool = True, shortfall_sourced: bool = False):
+                    on_referent: bool = True, shortfall_sourced: bool = False, stock_sourced: tuple = ()):
     """ONE OPERAND, FROM THE PERSON'S OWN STATE. `None` means THIS PERSON CANNOT SUPPLY IT.
 
     `on_referent` is False when the ROW forms on a classed referent (`not VerbRow.referent_class`,
     passed by `_operands`): such a row's subject rides the question without being what it is about,
     so the three readers of the claim `q.about` names (the document, the shortfall,
     `store_kind_of`) answer nothing for it -- even when the same id is ALSO one of `q.referents`.
+
+    `stock_sourced` (B12c.14; `VerbRow.stock_sourced`) names the operands of a CLASSED row read off his `stores:` claims about `from` and `to` (`_stock_kinds`): `kind` and `return_kind`, which would
+    otherwise fall to the fixtures.
 
     `shortfall_sourced` (B12c.12; `VerbRow.shortfall_sourced`) is True for a CLASSED row that reads `kind` and `amount` off the newest shortfall claim about its referent
     (`_from_shortfall_about`), the readers of `q.about` below being silent for it.
@@ -1580,6 +1611,9 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         v = _from_shortfall_about(p, subject, name)
         if v is not None:
             return v
+    # B12c.14: AND A CLASSED ROW THAT DECLARES `stock_sourced` READS `kind` AND `return_kind` OFF HIS CLAIMS ABOUT WHERE HE GIVES FROM AND THE PLACE HE TRADES WITH (`subject`, the referent rung).
+    if name in stock_sourced:
+        return _stock_kinds(p, name, treasury_of(p, seat) if seat is not None else containing_rung_of(p), subject, fx)
     # What the act is ABOUT -- three cell-side names for the one thing the person was asked about
     # (`subject` answered above, before the document the question is about could re-aim it).
     if name == "to":
@@ -1853,7 +1887,7 @@ def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",
         if name == "actor":
             continue
         v = given[name] if name in given else _derive_operand(
-            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class), shortfall_sourced=row.shortfall_sourced)
+            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class), shortfall_sourced=row.shortfall_sourced, stock_sourced=row.stock_sourced)
         if v is None:
             if name not in bound:
                 # An operand the CELL does not read cannot make the act malformed -- it is simply

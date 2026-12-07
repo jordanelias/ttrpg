@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.requires import (
-    KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
+    KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (
     ABSENT_PREDICATE, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    LARDER_CLASS, LARDER_REMIT_ACTS, NEEDY_CLASS, RESENTED_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
+    LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS, NEEDY_CLASS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -5909,11 +5909,58 @@ def places_in_need(w: World, p: Person) -> tuple:
                    if t.kind == "oblige" and t.live and t.object in seats and t.subject in known and t.subject in homes)
     if not out:
         return ()
+    giving = _giving_rungs(w, p, held)
+    return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung"))
+
+
+def _giving_rungs(w: World, p: Person, held: Optional[list] = None) -> set:
+    """THE RUNGS `p` WOULD GIVE FROM (B12c.12, `places_in_need`'s reading; one body with `markets_known`, B12c.14): where he stands (`place_of`) and the rung of each live seat he holds (`Tenure.seat_rung`, a seat's
+    treasury) -- `decision/options.py::containing_rung_of` and `treasury_of`, which `queries/` may not import. `held` is his live `hold` tenures where the caller has them."""
+    if held is None:
+        held = [t for t in p.tenures if t.kind == "hold" and t.live]
     giving = {t.seat_rung for t in held if t.seat_rung}
     here = place_of(w, p.id)
     if here is not None:
         giving.add(here)
+    return giving
+
+
+def markets_known(w: World, p: Person) -> tuple:
+    """THE RUNGS, OTHER THAN THE ONE HE WOULD GIVE FROM, ABOUT WHICH `p`'S NEWEST `stores:<kind>` CLAIM FOR SOME KIND IS POSITIVE (B12c.14, `14_VERBS_MATERIAL_B` §3, CR-49 [ASSUMPTION; medium; Jordan to
+    correct; revert: drop the term in `questions_for` and `exchange`'s `referent_class` to `Rung`]), sorted, each once -- a place he has heard holds stores, so one he could trade with. HIS OWN LEDGER ONLY:
+    the newest claim per `(rung, kind)` by `(when, lap, ledger position)`, `places_in_need`'s rule (and its caveat: position is not arrival order), positive meaning a whole number above 0. Never a rung he
+    would give from (`_giving_rungs`), and only a rung the World classes `Rung` (a person's own `person`-kind rung is a Person). Stamped by `questions_for` as `Market` (`data/verbs.py::MARKET_CLASS`,
+    no collection): `exchange` alone declares it, so a trade is formed with a place he knows has stock and no longer with whatever his question is about. Resolver-side and read-only. `()` for a man who
+    has heard of no stocked place beside his own."""
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if sep and kind and stem == STOCK_PREDICATE and c.subject in w.rungs:
+            key = (c.when, c.lap, i)
+            if (c.subject, kind) not in newest or key > newest[(c.subject, kind)][0]:
+                newest[(c.subject, kind)] = (key, c.value)
+    out = {rung for (rung, _kind), (_key, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool) and v > 0}
+    if not out:
+        return ()
+    giving = _giving_rungs(w, p)
     return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung"))
+
+
+SETTLEMENT_KIND = "settlement"        # the highest rung kind a cohort may settle in (B12c.14); `HUNGER_KIND`'s own spelling, a second reading of the one roster member
+require_member(SETTLEMENT_KIND, RUNG_KINDS, f"rung kind {SETTLEMENT_KIND!r} is not a `RUNG_KINDS` member", "rosters.yaml -- rung_kinds",
+               law="`migrate` settles in a rung of the settlement's scale or below it; a kind the roster does not carry would stamp nobody")
+SETTLING_KINDS = frozenset(RUNG_KINDS[:RUNG_KINDS.index(SETTLEMENT_KIND) + 1])      # `rung_kinds` is ordered low to high: person, hearth, community, settlement
+
+
+def settlements_named(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
+    """THE PLACES `p` HAS BEEN TOLD OF AND COULD SETTLE IN THAT ARE OF THE SETTLEMENT'S SCALE OR BELOW IT (B12c.14, `U5d_SE_owed_edits` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `migrate`'s `referent_class` to `Rung`; THE STRICT READING, rungs of kind `settlement` alone, is `SETTLING_KINDS` cut to it, and drops every hearth and community a person may settle
+    in, which the capacity throttle (`test_migrate_capacity`) was built on]), sorted: `places_named`, the one owner of *a place he could settle in*, read to the rungs of kind `settlement`, `community` and
+    `hearth` -- a cohort may not `migrate` into a territory, a duchy or the realm (485, 76 and 1 such open pairs, the pessimist's reading), and a province is no place to live either. The restriction is HERE,
+    at the stamper that forms it, never a test of a verb's name. Stamped by `questions_for` as `Settlement` (`data/verbs.py::SETTLEMENT_CLASS`, no collection), the same rung ALSO stamped `Rung` as before,
+    so `move` forms as it did. `places_named` already leaves out the rung he lives under, so a settler is never offered his own residence: `_eff_migrate`'s `already lives there` decline is a hand-built
+    act's alone."""
+    return tuple(r for r in places_named(w, p, named) if w.rungs[r].kind in SETTLING_KINDS)
 
 
 def disputes_held(w: World, p: Person) -> tuple:
@@ -6609,6 +6656,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # (`places_in_need`: a shortfall or an empty larder he has heard of, an unmade works he holds, where a man obliged to his seat stands), as `Needy` -- no collection, `Wounded`'s shape; `transfer` alone declares
     # it, and never the rung he would give from. Empty for a man who has heard of no place in need, and then the output is byte-identical.
     held += tuple((r, NEEDY_CLASS) for r in places_in_need(w, p))
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines and `exchange`'s and `migrate`'s `referent_class` to `Rung`]): AND THE STOCKED
+    # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
+    # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
+    held += tuple((r, MARKET_CLASS) for r in markets_known(w, p))
+    held += tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.

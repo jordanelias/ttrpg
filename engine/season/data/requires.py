@@ -131,6 +131,11 @@ SHORTFALL_SOURCED_OPERANDS = roster("shortfall_sourced_operands")
 _check_operand_subset(frozenset(SHORTFALL_SOURCED_OPERANDS), frozenset(REQUIRES_OPERANDS),
                            "shortfall_sourced_operands")
 SHORTFALL_PREDICATE = roster_map("shortfall_sourced_operands", "claim").get("predicate")
+# B12c.14 (`14_VERBS_MATERIAL_B` §3): the two operand names a row may read off the asker's own `stores:<kind>` claims (`stock_sourced: [kind, return_kind]`), and the stem those claims
+# carry. Unlike the shortfall stem, this one IS a `requires` stem (`stores`): the claim is the belief about a store level the `stores` form reads, so no collision check applies.
+STOCK_SOURCED_OPERANDS = tuple(roster("stock_sourced_operands"))
+_check_operand_subset(frozenset(STOCK_SOURCED_OPERANDS), frozenset(REQUIRES_OPERANDS), "stock_sourced_operands")
+STOCK_PREDICATE = roster_map("stock_sourced_operands", "claim").get("predicate")
 # Telling workplan `T4` (`ED-IN-0282`). The operand names a person answers with SOMEBODY THEY KNOW,
 # one Candidate per known person (`decision/options.py::operand_bags`), and the claim shapes that
 # make a person known (`queries/person_q.py::known_persons`). The subset rule is the siblings' rule,

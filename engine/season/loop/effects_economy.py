@@ -310,6 +310,19 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     for what, n in (("amount", amount), ("return_amount", back_amount)):
         if not whole_amount(n):
             return _decline_amount(f"exchange's {what}", n)
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3): WHAT COMES BACK IS THE BAND'S TERMS OF WHAT WAS ASKED -- `Fixtures exchange_terms[band]` per-mille of `return_amount`, rounded UP, at least 1, and never more
+    # than the other side holds. The actor's own side is the whole of `amount`: the band prices the rate, not his give. No band (the arm `off`, a hand-built call) is par, `return_amount` whole. A
+    # band the table names no terms for moves nothing (declined). Nothing else about the exchange scales, so what the other side gives up is what the actor receives: conserved at every band.
+    if res is not None:
+        terms = w.fixtures.get("exchange_terms").get(res.degree)
+        if terms is None:
+            TRACE.decision(f"exchange at band {res.degree!r}: `exchange_terms` names none", "B12c.14",
+                           chose="change nothing, so the fold emits the refusal", alternatives=["treat the band as par"])
+            return NO_CHANGE
+        # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- 1000 is the per-mille unit `exchange_terms` is stated in (a unit, not a tuned value)]
+        back_amount = min((dst.stores or {}).get(back, 0), max(1, -((-back_amount * terms) // 1000)))
+        if not whole_amount(back_amount):
+            return _decline_amount("exchange's return_amount at the band's terms", back_amount)
 
     def perform() -> None:
         _shift(src, dst, kind, amount)

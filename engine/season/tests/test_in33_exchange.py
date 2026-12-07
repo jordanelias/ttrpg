@@ -4,9 +4,10 @@ OPERANDS, `return_kind` AND `return_amount`.
 The row's cell is W3's own -- *both sides' stores cover their side of the exchange* -- as two
 `scalar_threshold` conjuncts: `stores(from, kind) >= amount` (the actor's side, `transfer`'s cell)
 and `stores(to, return_kind) >= return_amount` (the other side). `loop/effects_economy.py::
-_eff_exchange` moves both sides with `_shift`. The person derives `return_kind` from the fixture
-`default_return_kind` and `return_amount` from `default_transfer_amount` (`decision/options.py::
-_derive_operand`; DECISION at `hole_register.yaml` H-58).
+_eff_exchange` moves both sides with `_shift`. The person derives `return_kind` from his own `stores:` claims
+(B12c.14, `stock_sourced`; the fixture `default_return_kind` where he holds none) and `return_amount` from
+`default_transfer_amount` (`decision/options.py::_derive_operand`; DECISION at `hole_register.yaml` H-58). Since
+B12c.14 the row forms on a `Market`-classed referent alone, so the formation helper below stamps one.
 
   (a) THE CLOSURE STILL BINDS: a cell naming an operand outside `requires_operands` refuses at load.
   (b) THE FOLD, ON A HAND-BUILT WORLD WHERE THE CAUSE IS CONTROLLED: both sides move, each kind is
@@ -148,7 +149,8 @@ def test_in33_b_the_effect_declines_a_side_that_is_no_rung_when_it_is_called_dir
 # (c) FORMATION -----------------------------------------------------------------------------------
 
 def _formed(w, pid, referents):
-    q = Question("q:in33", "need", tuple(referents))
+    # B12c.14: `exchange` is offered to `Market`, so the rungs asked about ride the question as that class (the stamp `world_q.markets_known` makes in play)
+    q = Question("q:in33", "need", tuple(referents), classes=tuple(dict.fromkeys((r, "Market") for r in referents if r in w.rungs)))
     return opening_set(w.persons[pid], View(pid, [], w.fixtures.get("view_k")), q, w.fixtures)
 
 
@@ -198,10 +200,10 @@ def test_in33_c_no_other_rows_formation_moves(monkeypatch):
     assert checked >= len(w.persons), checked
 
 
-def test_in33_c_a_question_naming_the_return_kind_forms_no_exchange():
-    """The like-for-like decline: when the question names the kind that would come back (here a
-    held `stores:<kind>` claim about the referent, `store_kind_of`), `kind` and `return_kind` are
-    one kind and no `exchange` forms; `transfer` on the same question, with its referent stamped `Needy` (B12c.12: the only class it forms on), still forms (control)."""
+def test_in33_c_a_question_naming_a_stores_claim_binds_no_kind_and_a_market_reads_the_ledger():
+    """B12c.14 retires the old reading (the question's own `stores:<kind>` claim named `kind`, so a claim naming the return kind formed no `exchange`): the row is `Market`-classed, so a question about a claim
+    forms none unless the rung is stamped, and a stamped one reads `kind` and `return_kind` off the ledger (`stock_sourced`). Here the only claim is salt at `S`: salt is what it holds and `Hh` lacks,
+    so salt is asked in return; `transfer`, with its referent stamped `Needy`, still forms (control)."""
     w = P.tiny_world()
     p = w.persons["p_low"]
     back = w.fixtures.get("default_return_kind")
@@ -211,6 +213,9 @@ def test_in33_c_a_question_naming_the_return_kind_forms_no_exchange():
     q = Question("q:in33k", "claim_landed", ("S",), about="c_in33")
     got = opening_set(p, View("p_low", [], w.fixtures.get("view_k")), q, w.fixtures)
     assert not [x for x in got if x.verb == VERB], [x.operands for x in got if x.verb == VERB]
+    market = Question("q:in33k", "claim_landed", ("S",), about="c_in33", classes=(("S", "Market"),))
+    (ex,) = [x for x in opening_set(p, View("p_low", [], w.fixtures.get("view_k")), market, w.fixtures) if x.verb == VERB]
+    assert (ex.operands["kind"], ex.operands["return_kind"]) == (w.fixtures.get("default_store_kind"), back)
     needy = Question("q:in33k", "claim_landed", ("S",), about="c_in33", classes=(("S", "Needy"),))
     again = opening_set(p, View("p_low", [], w.fixtures.get("view_k")), needy, w.fixtures)
     assert [x for x in again if x.verb == "transfer"] and not [x for x in again if x.verb == VERB], "control"

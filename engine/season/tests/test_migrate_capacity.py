@@ -519,7 +519,7 @@ def test_in45_a_document_the_question_is_about_does_not_re_aim_a_classed_destina
     w.records["rec_p"] = Record("rec_p", HOME, "petition", subject_matter=sm)
     p.ledger.append(_Claim("c_pet", WHO, "rec_p", "content:petition", content_value(sm), 0,
                            "firsthand", 100, "own"))
-    q = Question("q:claim:c_pet", "claim_landed", ("rec_p",), "c_pet", classes=((THERE, "Rung"),))
+    q = Question("q:claim:c_pet", "claim_landed", ("rec_p",), "c_pet", classes=((THERE, "Rung"), (THERE, "Settlement")))     # B12c.14: `migrate` declares `Settlement`
     (mg,) = _computed_migrations(w, WHO, q=q)
     assert mg.payload.get("to") == THERE, mg.payload
     assert [c for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures)

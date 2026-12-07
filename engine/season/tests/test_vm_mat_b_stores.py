@@ -44,7 +44,7 @@ def _row(doc, verb):
 def test_distinct_member_not_an_operand_is_refused_at_load():
     # CONTROL: the shipped table loads, and no shipped row declares the column (the hash-equal premise)
     assert _loads(lambda doc: None) is None
-    assert [n for n, r in V.VERB_TABLE.items() if r.distinct] == ["transfer"], "B12c.12 ships `distinct` on `transfer` alone"
+    assert sorted(n for n, r in V.VERB_TABLE.items() if r.distinct) == ["exchange", "transfer"], "B12c.12 and B12c.14 ship `distinct` on `transfer` and `exchange`"
     # the column is read, not an unknown key: `exchange`'s cell binds both `from` and `to`
     assert _loads(lambda doc: _row(doc, "exchange").update(distinct=["from", "to"])) is None
     # `transfer`'s cell binds `from` and (B12c.12's `existence` conjunct) `to`, so the shipped column loads; a member it does not bind is refused naming the row and the member
@@ -66,9 +66,11 @@ def _formed(w, pid, referents, verb):
 def test_distinct_equal_operands_form_no_candidate(monkeypatch):
     import dataclasses
     w = P.tiny_world()
+    # B12c.14 made `exchange` a classed row that declares the column; the mechanism is tested on the row as it was (unclassed, no column), so the equal bag has a row to form on
+    monkeypatch.setitem(V.VERB_TABLE, "exchange", dataclasses.replace(V.VERB_TABLE["exchange"], referent_class="", distinct=(), stock_sourced=()))
     # p_low's own rung is `Hh` (`from`); asked about `Hh`, `to` is `Hh` too: the bag's two operands are equal
     base = _formed(w, "p_low", ("Hh",), "exchange")
-    assert base and all(c.operands["from"] == c.operands["to"] == "Hh" for c in base), "FALSIFIER's premise: the shipped row forms the equal bag"
+    assert base and all(c.operands["from"] == c.operands["to"] == "Hh" for c in base), "FALSIFIER's premise: the row without the column forms the equal bag"
     monkeypatch.setitem(V.VERB_TABLE, "exchange", dataclasses.replace(V.VERB_TABLE["exchange"], distinct=("from", "to")))
     assert _formed(w, "p_low", ("Hh",), "exchange") == []
     # CONTROL: a bag whose operands differ is still formed
@@ -367,3 +369,175 @@ def test_a_resisted_requisition_is_a_deed_stability_counts_as_it_counts_a_taking
         p.ledger = [Claim("c1", "h", "S", kind, True, 0, "firsthand", 100, "own")]
         return PQ.stability(p, "S", 20)
     assert seen("requisition.resisted") == seen("requisition.taken") == -1 and seen("requisition.refused") == 0
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# B12c.14 -- `exchange` NAMES ANOTHER PLACE, `migrate` A SETTLEMENT (`14_VERBS_MATERIAL_B` §3, §6 "exchange"; `U5d_SE_owed_edits` §2)
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# `exchange` is offered to `Market` (`world_q.markets_known`), `distinct: [from, to]`, reads `kind` and `return_kind` off his own `stores:` claims (`stock_sourced`) and is a drawn task whose
+# return is `Fixtures exchange_terms[band]` of `return_amount`; `migrate` is offered to `Settlement` (`world_q.settlements_named`), the places he was told of at the settlement's scale or below.
+
+
+def _stock(p, rung, kind, n, when=0):
+    p.ledger.append(Claim(f"cs_{rung}_{kind}_{when}_{len(p.ledger)}", p.id, rung, f"stores:{kind}", n, when, "firsthand", 100, "own"))
+
+
+def _exchanges(w, who, classes):
+    q = Question("q:b12c14", "need", (), classes=classes)
+    p = w.persons[who]
+    return [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "exchange"]
+
+
+def test_markets_are_the_stocked_places_he_has_heard_of_beside_his_own():
+    """`markets_known`: a rung his OWN newest `stores:<kind>` claim puts positive for some kind, never the rung he stands in, never a rung whose newest claim for every kind is 0, and a rung a
+    newer claim emptied is out. CONTROLS (each its own premise): another man's claim is not his; the rung he stands in is the one he gives from."""
+    w = S.build(seed=0, fixtures=X1)
+    st, other = w.persons[S.STEWARD], w.persons[S.POPULACE]
+    assert world_q.markets_known(w, st) == ()
+    _stock(st, S.HUNGRY, "salt", 4, when=1)
+    _stock(st, S.GRANARY, "grain", 60, when=1)                         # where he stands: the one he gives from
+    _stock(st, "terr_march", "grain", 0, when=1)                       # a place he knows to be bare
+    assert world_q.markets_known(w, st) == (S.HUNGRY,)
+    _stock(st, S.HUNGRY, "salt", 0, when=2)                            # a newer claim empties it
+    assert world_q.markets_known(w, st) == ()
+    _stock(st, S.HUNGRY, "grain", 2, when=2)                           # but some other kind there is stocked
+    assert world_q.markets_known(w, st) == (S.HUNGRY,)
+    assert world_q.markets_known(w, other) == ()                       # the populace holds none of his claims, and stands at the hungry town itself
+
+
+def test_exchange_forms_on_a_market_and_reads_kinds_off_his_claims():
+    """The class and the column. Claims put salt highest at his own larder and timber stocked at the place that lacks it: he offers `salt` and asks `timber`, which are neither fixture (grain, salt).
+    CONTROL: with no claim he offers and asks the fixtures; a rung that is no `Market` forms none; and the rung he stands in is never the other side."""
+    w = S.build(seed=0, fixtures=X1)
+    st = w.persons[S.STEWARD]
+    _stock(st, S.GRANARY, "salt", 50)
+    _stock(st, S.GRANARY, "grain", 10)
+    _stock(st, S.HUNGRY, "timber", 3)
+    _stock(st, S.HUNGRY, "grain", 2)
+    got = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
+    assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"]) for c in got] == [(S.GRANARY, S.HUNGRY, "salt", "timber")]
+    assert _exchanges(w, S.STEWARD, ((S.HUNGRY, "Needy"),)) == [] and _exchanges(w, S.STEWARD, ()) == []
+    assert _exchanges(w, S.STEWARD, ((S.GRANARY, "Market"),)) == []     # `distinct`: a rung trading with itself
+    fresh = S.build(seed=0, fixtures=X1)
+    _stock(fresh.persons[S.STEWARD], S.HUNGRY, "grain", 9)               # only the market is known; nothing about where he gives from
+    (bare,) = _exchanges(fresh, S.STEWARD, ((S.HUNGRY, "Market"),))
+    assert (bare.operands["kind"], bare.operands["return_kind"]) == (fresh.fixtures.get("default_store_kind"), fresh.fixtures.get("default_return_kind")) == ("grain", "salt")
+
+
+def test_return_kind_equal_to_kind_forms_nothing():
+    """§6's planted failure: bind `return_kind` to `kind` and no `exchange` may form -- a kind traded for itself. The place he trades with is stocked only in the kind he would give."""
+    w = S.build(seed=0, fixtures=X1.sweep("default_return_kind", "grain"))
+    _stock(w.persons[S.STEWARD], S.HUNGRY, "grain", 9)
+    assert _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),)) == []
+    ok = S.build(seed=0, fixtures=X1)                                    # CONTROL: the shipped return kind forms it
+    _stock(ok.persons[S.STEWARD], S.HUNGRY, "grain", 9)
+    assert len(_exchanges(ok, S.STEWARD, ((S.HUNGRY, "Market"),))) == 1
+
+
+def _trade(back_wanted=4, held=5):
+    w = S.build(seed=0, fixtures=X1)
+    w.rungs[S.HUNGRY].stores = {"grain": 5, "salt": held}
+    act = Act(id="a_x", actor=S.STEWARD, verb="exchange",
+              payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 3, "return_kind": "salt", "return_amount": back_wanted})
+    return w, act
+
+
+@pytest.mark.parametrize("band", ["Overwhelming", "Success", "Partial", "Failure"])
+def test_exchange_conserves_at_every_band_and_returns_the_bands_terms(band):
+    """Total stores of each kind over all rungs are equal before and after (the W3 audit's weighing), the actor's side is the whole of his `amount`, and what he receives is `exchange_terms[band]`
+    per-mille of `return_amount`, rounded up, never more than the other side holds: 4 asked is 6 at Overwhelming, 4 at Success, 2 at Partial; Failure moves nothing."""
+    w, act = _trade(back_wanted=4, held=9)
+    before = {k: _total(w, k) for k in ("grain", "salt")}
+    g0, s0 = w.rungs[S.GRANARY].stores.copy(), w.rungs[S.HUNGRY].stores.copy()
+    ch = EFFECTS["exchange"](w, act, Resolution(band, {}))
+    if ch is not NO_CHANGE:
+        ch.apply()
+    assert {k: _total(w, k) for k in before} == before
+    want = {"Overwhelming": 6, "Success": 4, "Partial": 2, "Failure": 0}[band]
+    assert (ch is NO_CHANGE) == (band == "Failure")
+    assert w.rungs[S.GRANARY].stores["salt"] - g0["salt"] == want == s0["salt"] - w.rungs[S.HUNGRY].stores["salt"]
+    assert g0["grain"] - w.rungs[S.GRANARY].stores["grain"] == (0 if band == "Failure" else 3)
+
+
+def test_exchange_return_is_at_least_one_and_never_more_than_the_other_side_holds():
+    """`max(1, ceil(...))` below and `min(held, ...)` above: a one-unit return at Partial is 1, not 0; and an Overwhelming return the other side cannot cover is what it holds."""
+    w, act = _trade(back_wanted=1, held=5)
+    EFFECTS["exchange"](w, act, Resolution("Partial", {})).apply()
+    assert w.rungs[S.HUNGRY].stores["salt"] == 4
+    w, act = _trade(back_wanted=4, held=5)
+    EFFECTS["exchange"](w, act, Resolution("Overwhelming", {})).apply()
+    assert w.rungs[S.HUNGRY].stores.get("salt", 0) == 0 and w.rungs[S.GRANARY].stores["salt"] == 35
+
+
+def test_exchange_terms_at_par_return_the_whole_at_every_winning_band():
+    """CONTROL (`exchange_terms` at 1000 / 1000 / 1000): par at every winning band, so the shipped 1500 and 500 are the whole of the spread above."""
+    par = {"Overwhelming": 1000, "Success": 1000, "Partial": 1000}
+    got = {}
+    for band in par:
+        w, act = _trade(back_wanted=4, held=9)
+        w.fixtures = w.fixtures.sweep("exchange_terms", par)
+        EFFECTS["exchange"](w, act, Resolution(band, {})).apply()
+        got[band] = 9 - w.rungs[S.HUNGRY].stores["salt"]
+    assert got == {"Overwhelming": 4, "Success": 4, "Partial": 4}, got
+    w, act = _trade(back_wanted=4, held=9)                               # and no band at all is par too
+    EFFECTS["exchange"](w, act, None).apply()
+    assert w.rungs[S.HUNGRY].stores["salt"] == 5
+
+
+def test_no_migrate_candidate_names_a_rung_above_the_settlement():
+    """U5d §2's gate, through the real formation: a man told of every rung of the governance spine is stamped `Settlement` on the places of the settlement's scale or below, and every `migrate`
+    he forms is one of them (the duchy, province and territory are named by `places_named` and refused here). FALSIFIER: with `migrate` declaring `Rung` again, a duchy, province or territory forms."""
+    import dataclasses
+    from ..harness import governance_spine as G
+    from . import test_migrate_capacity as M
+    w, _d = M._world(lambda: G.build(0))
+    M._told_of(w, M.WHO, *sorted(w.rungs))
+    p = w.persons[M.WHO]
+    named, settling = world_q.places_named(w, p), world_q.settlements_named(w, p)
+    assert {w.rungs[r].kind for r in named} >= {"duchy", "province", "territory"}, "premise: the channel names rungs above the settlement"
+    assert settling and {w.rungs[r].kind for r in settling} <= {"settlement", "community", "hearth"}
+    kinds = lambda: {w.rungs[a.payload["to"]].kind for a in M._computed_migrations(w, M.WHO)}
+    assert kinds() and kinds() <= {"settlement", "community", "hearth"}, kinds()
+    V.VERB_TABLE["migrate"], real = dataclasses.replace(V.VERB_TABLE["migrate"], referent_class="Rung"), V.VERB_TABLE["migrate"]
+    try:
+        assert kinds() & {"duchy", "province", "territory"}, kinds()
+    finally:
+        V.VERB_TABLE["migrate"] = real
+
+
+def test_a_loaded_stock_sourced_column_must_be_the_rosters_pair_on_a_classed_row():
+    """The loader's check: `stock_sourced` names `[kind, return_kind]` exactly, on a classed row whose cell binds both. `exchange` ships it; a wrong pair, or an unclassed row, is refused at load."""
+    assert V.VERB_TABLE["exchange"].stock_sourced == ("kind", "return_kind") and [n for n, r in V.VERB_TABLE.items() if r.stock_sourced] == ["exchange"]
+    assert _loads(lambda doc: None) is None
+    msg = _loads(lambda doc: _row(doc, "exchange").update(stock_sourced=["kind"]))
+    assert msg and "'exchange'" in msg and "stock_sourced" in msg, msg
+    assert "stock_sourced" in (_loads(lambda doc: _row(doc, "exchange").pop("referent_class")) or "")
+
+
+def test_exchange_between_unlike_settlements():
+    """§6 "exchange", at the one scale a hand-built world controls: the steward of the grain-rich granary has heard the hungry town holds salt; the exchange he forms from his own claims
+    (`kind` grain, the matter his granary has most of; `return_kind` salt, what the granary lacks and the town holds) goes through the real fold and executes, grain into the town and salt into the
+    granary, each kind conserved. The realm itself forms none (no ledger there holds a positive `stores:` claim about a place its holder does not stand in: `aperture 2 s`, seeds 0-2, `exchange` formed 0), so
+    this is not a realm test."""
+    from ..data.matrix import Step, WriteClass
+    from ..loop.driver import SeasonDriver, mint_token
+    w = S.build(seed=0, fixtures=X1)
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])          # the draw has eaten the town's stock; the larders are set by hand AFTER it, so no yield or draw moves them under the act
+    w.step = Step.RESOLVE
+    w.rungs[S.GRANARY].stores = {"grain": 60, "salt": 5}
+    w.rungs[S.HUNGRY].stores = {"salt": 12}
+    st = w.persons[S.STEWARD]
+    _stock(st, S.GRANARY, "grain", 60)
+    _stock(st, S.GRANARY, "salt", 5)
+    _stock(st, S.HUNGRY, "salt", 12)
+    (cand,) = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
+    ops = cand.operands
+    assert (ops["from"], ops["to"], ops["kind"], ops["return_kind"]) == (S.GRANARY, S.HUNGRY, "grain", "salt")
+    before = {r: dict(w.rungs[r].stores) for r in (S.GRANARY, S.HUNGRY)}
+    tot = {k: _total(w, k) for k in ("grain", "salt")}
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="ex_unlike", actor=S.STEWARD, verb="exchange", payload={**ops, "subject": ops["to"]}))
+    assert "exchange.made" in [e.kind for e in out], [e.kind for e in out]
+    assert w.rungs[S.HUNGRY].stores["grain"] - before[S.HUNGRY].get("grain", 0) == ops["amount"] == before[S.GRANARY]["grain"] - w.rungs[S.GRANARY].stores["grain"]
+    assert w.rungs[S.GRANARY].stores["salt"] - before[S.GRANARY]["salt"] == before[S.HUNGRY]["salt"] - w.rungs[S.HUNGRY].stores["salt"] > 0
+    assert {k: _total(w, k) for k in tot} == tot
