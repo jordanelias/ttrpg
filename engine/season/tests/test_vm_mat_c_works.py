@@ -87,3 +87,41 @@ def test_control_planned_works_empty_forms_no_found_or_build(monkeypatch):
     monkeypatch.setattr(boot_realm, "_load", lambda rel: {**real(rel), "planned_works": []} if rel == boot_realm.VENUES else real(rel))
     classes, plans, executed = _reading(0, 2, monkeypatch)
     assert not classes and not plans and not executed, (dict(classes), dict(executed))
+
+
+def test_a_master_of_an_unmade_works_holds_a_standing_question():
+    """B12c.20 (`14_VERBS_MATERIAL_C` §3 (a)(ii)), HAND-BUILT (the maker's real `create_record`, WITNESS's content deposit, `questions_for`): a maker who holds a hearth works and a dwelling works holds one
+    `claim_landed` question per works, `q:works:{rid}`, the works its one plain referent and `about` his OWN content claim on it. THE CONTROL: the same two Records declared `text` raise no such question
+    (a text is no works), and a works whose made thing now stands raises none (`works_unmade` no longer names it)."""
+    from .test_works_founding import ABSENT, _maker_declares_two_works
+    w, _d = _maker_declares_two_works(world_q.WORKS_KIND)
+    p = w.persons[ABSENT]
+    by_id = {q.id: q for q in world_q.questions_for(w, p)}
+    for rid in ("wh", "wd"):
+        q = by_id[f"q:works:{rid}"]
+        own = [c for c in p.ledger if c.subject == rid and c.predicate == f"content:{world_q.WORKS_KIND}"]
+        assert (q.source, q.referents, len(own)) == ("claim_landed", (rid,), 1) and q.about == own[0].id, (q, own)
+    assert not [i for i in by_id if i.startswith("q:need:w")], sorted(by_id)           # a claim-holding master has no `need` form
+    w.rungs["hearth:wh"] = next(iter(w.rungs.values()))                                  # the hearth stands: the works is made
+    assert "q:works:wh" not in {q.id for q in world_q.questions_for(w, p)} and "q:works:wd" in {q.id for q in world_q.questions_for(w, p)}
+    w, _d = _maker_declares_two_works("text")
+    assert not [q.id for q in world_q.questions_for(w, w.persons[ABSENT]) if q.id.startswith("q:works:")]
+
+
+def test_an_authored_works_with_no_claim_gets_the_need_form():
+    """B12c.20: THE REALM'S AUTHORED MASTERS (`p_npc_020`'s hearth, `p_npc_009`'s dwelling: minted with no Event, so no content claim in any ledger) are asked `q:need:{rid}`, `need`-sourced, the works the
+    one plain referent and `about` itself, and no `q:works:` question. FALSIFIER: a `q:works:` question for a works whose master holds no content claim of it (its `about` would name no claim)."""
+    w = build_realm(0)
+    got = {}
+    for pid in ("p_npc_020", "p_npc_009"):
+        p = w.persons[pid]
+        works = world_q.works_unmade(w, p)
+        assert len(works) == 1, (pid, works)
+        rid = works[0][0]
+        assert not [c for c in p.ledger if c.subject == rid and c.predicate.startswith("content:")]      # the premise: no claim of it
+        qs = {q.id: q for q in world_q.questions_for(w, p)}
+        assert not [i for i in qs if i.startswith("q:works:")], sorted(qs)
+        q = qs[f"q:need:{rid}"]
+        got[pid] = (q.source, q.referents, q.about)
+        assert got[pid] == ("need", (rid,), rid), got
+    assert len(got) == 2

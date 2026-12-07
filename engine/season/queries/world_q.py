@@ -5134,6 +5134,18 @@ def works_unmade(w: World, p: Person) -> tuple:
     return tuple(sorted(out.items()))
 
 
+def works_question(w: World, p: Person, rid: str) -> Question:
+    """THE STANDING QUESTION A MASTER OF AN UNMADE WORKS IS ASKED (B12c.20, `14_VERBS_MATERIAL_C` §3 (a)(ii); [ASSUMPTION; medium; Jordan to correct; revert: drop (ii) -- the call in
+    `questions_for` -- and the works waits on a referent coincidence]): `q:works:{rid}`, `claim_landed`, the works the one plain referent, `about` the newest content claim of it his OWN ledger holds
+    (`content_said`: the deposit WITNESS makes for a Record its holder has come to hold), the docket question's shape -- a matter that waits until it is disposed of, the works until it is made. A
+    master whose ledger holds no such claim (the authored works, minted with no Event) gets the `need` form `q:need:{rid}`, `about` the works itself, as a person with a vacancy and no question does.
+    No source is added. Which verb forms on it is `opening_set`'s (`Question.works`), never this question's."""
+    own = [c for c in p.ledger if c.subject == rid and content_said(c) is not None]
+    if not own:
+        return Question(f"q:need:{rid}", "need", (rid,), rid)
+    return Question(f"q:works:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id)
+
+
 def works_sites(w: World, p: Person) -> tuple:
     """THE SITES A WORKS `p` HOLDS NAMES (v10 IN-45 (ii), B10-06; M5 option (B), [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for`, and `work` forms only on a Site a question already names]),
@@ -6592,6 +6604,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if (dq := docket_question(w, p)) is not None:
         out.append(dq)
 
+    # B12c.20 (`14_VERBS_MATERIAL_C` §3 (a)(ii); [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, and the works waits on a referent coincidence]): A MASTER OF AN UNMADE WORKS IS ASKED ABOUT
+    # IT -- one standing question per works he holds that is not yet made (`works_unmade`, read once here and below for the plan carried on the head), `claim_landed` about his own content claim on it, or the `need`
+    # form where he holds none (the authored works; `works_question`). No source is added; `attention_key` sorts it (a held works is among his own live-tenure objects: tier 1).
+    works = works_unmade(w, p)
+    out.extend(works_question(w, p, rid) for rid, _plan in works)
+
     # v9 IN-57: the order is `attention_key`'s tiered read of the person's own state; the
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
     # B10.71 (A-47): a MANDATORY question sorts ahead of every other, `attention_key` ordering within each side; with none
@@ -6696,7 +6714,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     heard_props = propositions_heard(w, p)
     founding = holdings_to_found(w, p)
     occasion = declare_occasion(w, p)      # v12 B21d.06: the band-occasioned `declare`'s referent, `()` with both switches off
-    works = works_unmade(w, p)             # B12c.19: the works he holds that are not yet made, `((id, plan kind), ...)`
     added = (vacancies(w, p) + recalls(w, p) + seats_named(w, p, told) + writs_addressed(w, p) + challenges_heard(w, p, told) + warrants_heard(w, p)
              + records_held_for_holding_rows(w, p) + tuple(rid for rid, _plan in works)
              + places_named(w, p, told) + matters_awaiting(w, p) + larders_in_purview(w, p, told)
