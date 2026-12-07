@@ -127,27 +127,22 @@ def test_the_ending_per_party_on_every_band_event():
     assert checked >= 4
 
 
-def test_a_felled_party_the_draw_spares_reads_spared_and_his_opponent_prevailed():
+def test_a_felled_party_the_draw_lets_live_reads_spared_or_left_for_dead_and_his_opponent_prevailed():
     """B42.01 (H-577): the seam has overwritten the spared man's `wound_state` with the draw (`felled=False`), so the band
     he stood up at, lifted as `result["mortal"]`, is what says he was felled and spared."""
     checked = 0
-    for band in ("success", "overwhelming"):
+    for band, ending in (("success", "spared"), ("overwhelming", "spared"), ("partial", "left_for_dead")):
         _w, out, _b = _fight(WOUNDED, WOUNDED, mortal={SUBJECT: band})
         assert out
         for e in out:
-            assert dict(e.ending) == {ACTOR: "prevailed", SUBJECT: "spared"}, (band, e.kind, e.ending)
+            assert dict(e.ending) == {ACTOR: "prevailed", SUBJECT: ending}, (band, e.kind, e.ending)
             checked += 1
-    assert checked >= 2
+    assert checked >= 3
     # CONTROL, the band filter: a WOUNDED man (not felled) whose draw stood at Failure -- `combat/core.py::_COMBAT_LABEL`'s `'fail'` -- is not a man
     # the draw spared: neither `spared` nor `left_for_dead`, and with no one down, both parties read `undecided`. (The old control passed a FELLED
     # state with `"failure"`, so `felled` was read first and the filter was never observed.)
     _w, out, _b = _fight(WOUNDED, WOUNDED, mortal={SUBJECT: "fail"})
     assert out and all(dict(e.ending) == {ACTOR: "undecided", SUBJECT: "undecided"} for e in out), [e.ending for e in out]
-
-
-def test_a_felled_party_left_for_dead_reads_left_for_dead():
-    _w, out, _b = _fight(WOUNDED, WOUNDED, mortal={SUBJECT: "partial"})
-    assert out and all(dict(e.ending) == {ACTOR: "prevailed", SUBJECT: "left_for_dead"} for e in out), [e.ending for e in out]
 
 
 def test_an_untouched_fight_carries_no_ending_and_no_body():

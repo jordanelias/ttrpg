@@ -535,9 +535,10 @@ def deed_doer(c, seen: tuple):
         # The hand is keyed `(subject, when, lap)`, no Event: a death happens once, a wound does not. A `body.changed` claim of the same subject, `when` and `lap`
         # whose own sighting names no one (a hunger wound: MATTER's) or a hand the claim's hand set does not hold (a second blow, another fight) is not that fight's wound:
         # the pairing is ambiguous, so `None`, as before B42.13 widened this read.
-        if c.predicate == BODY_KIND and any(getattr(sg.value, "who", None) not in (named | {c.subject})
-                                            for sg in by_subject.get((c.subject, c.when, c.lap), ())):
-            return None
+        if c.predicate == BODY_KIND:
+            ours = named | {c.subject}
+            if any(getattr(sg.value, "who", None) not in ours for sg in by_subject.get((c.subject, c.when, c.lap), ())):
+                return None
         return next(iter(named)) if len(named) == 1 else None
     if any(who == c.subject and st in strata for who, st in acting.get((c.when, c.lap), ())):
         return None

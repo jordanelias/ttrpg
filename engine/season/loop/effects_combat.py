@@ -413,6 +413,10 @@ def carry_scene(named: tuple, obs: tuple) -> tuple:
     return tuple(out)
 
 
+# the mortal-draw bands a felled man lives at (B42.01): `core._COMBAT_LABEL`'s partial, success and overwhelming; its failure label is `fail`, a death
+_SURVIVOR_BANDS = (Degree.PARTIAL.value, Degree.SUCCESS.value, Degree.OVERWHELMING.value)
+
+
 def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
     """CP-T03-02 (i): `Event.ending` -- `(pid, <a member of `rosters.yaml: fight_endings`>)` for each party still a person,
     in party order, read off the scene's lifted `wound_state` (`party_degree`, the walk `_eff_kill` writes by) and
@@ -431,7 +435,7 @@ def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
     # Success and Overwhelming spared. `felled` and `yielded` are read first.
     mortal = res.result.get("mortal") or {}
     lived = {pid: ENDING_LEFT_FOR_DEAD if mortal[pid] == Degree.PARTIAL.value else ENDING_SPARED
-             for pid in held if pid in mortal and mortal[pid] in (Degree.PARTIAL.value, Degree.SUCCESS.value, Degree.OVERWHELMING.value)}
+             for pid in held if mortal.get(pid) in _SURVIVOR_BANDS}
     down = {pid: felled[pid] or pid == yielder or pid in lived for pid in held}
     out = []
     for pid in held:
