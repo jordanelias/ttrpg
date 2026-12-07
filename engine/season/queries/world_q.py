@@ -4057,7 +4057,11 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
         by the `seen.who` pairing, any other by its subject) who is a live member of it (`members`:
         membership is `commit`, a World read of other persons' edges: the `seat_holders` precedent it cited was reversed at v12 B11.08, and
         this read is `opinion_referents`' own and untouched, an open residual of `08_FI_01`'s R-03). `p` himself never;
-      * (B43.09) the faction's own id, as one more referent, when `p` holds a stance row on it (a lost field's grudge): `regard` reads it like a person.
+      * (B43.09) the faction's own id, as one more referent, when `p` holds ANY nonzero stance row on it (`stance_toward`): `regard` reads it like a person. Three
+        writers make such a row, and each now moves this opinion: a lost field's grudge (`loop/effects_combat.py`, the winner's faction), a loser's own-faction
+        morale row (the same site, the loser's faction) and the build's creed-loyalty row (`boot/realm.py`, `loyalty_toward_creed`). The readers moved with it:
+        `joinable`'s bar, `war_targets`, `leave_referents` and `seam/wrappers/sigma.py`'s hostility term (`_opinion_hostility_of`). Where his existing regard is below the
+        row's value the mean can RISE.
 
     `Unspecified` for an id that is no faction's Proposition (`faction_props`): a non-faction has no opinion,
     and none is guessed. An EMERGED creed (B21b.08) is one: it expects nothing and engages no pole, so its opinion
@@ -4073,9 +4077,10 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
                           law="v9 IN-70 -- an opinion is of a faction")
     # an EMERGED creed (B21b.08; `faction_props`) has no roster name, so it expects nothing and engages no pole: its opinion is the regard term alone
     expected, poles = (_goals.expected("faction", name), engaged_poles(name)) if name is not None else ({}, ())
-    # B43.09 (WAR-054, c_war BS-2): a stance row `p` holds on the faction's OWN id (a lost field's grudge, `field_grudge_weight`) counts in the regard mean beside
-    # the persons -- one more regarded referent, read by `regard` like each of them (`stance_toward` over `STANCE_MAX`): one reading of hostility to a faction.
-    # Added only where he holds such a row, so a person with none reads exactly as before (the mean's length is unchanged).
+    # B43.09 (WAR-054, c_war BS-2): ANY nonzero stance row `p` holds on the faction's OWN id counts in the regard mean beside the persons -- a lost field's grudge
+    # (`field_grudge_weight`), a loser's own-faction morale row (`loop/effects_combat.py`) and the build's creed-loyalty row (`boot/realm.py`) alike -- one more regarded
+    # referent, read by `regard` like each of them (`stance_toward` over `STANCE_MAX`). Added only where he holds such a row, so a person with none reads exactly as before
+    # (the mean's length is unchanged); where his regard of the persons is below the row's value the mean can rise.
     regarded = faction_regarded(w, p, faction)
     if stance_toward(p, faction):
         regarded += (faction,)
@@ -4258,9 +4263,12 @@ def war_fields(w: World, p: Person) -> tuple:
             else:
                 (party_foes if own in (x.subject, x.value) else foes).add(x.value if x.subject == side else x.subject)
         if foes or party_foes:
-            out.update(r.id for r in w.rungs.values()
-                       if r.kind == "settlement" and (holder_faction_of(w, r.id) in party_foes
-                                                      or (holder_faction_of(w, r.id) in foes and purview_reaches(w, s, r.id))))
+            for r in w.rungs.values():
+                if r.kind != "settlement":
+                    continue
+                h = holder_faction_of(w, r.id)
+                if h in party_foes or (h in foes and purview_reaches(w, s, r.id)):
+                    out.add(r.id)
     return tuple(sorted(out))
 
 
@@ -5148,7 +5156,8 @@ def propositions_heard(w: World, p: Person) -> tuple:
     Resolver-side and read-only: it supplies Proposition IDS, which `questions_for` adds to the question
     the person answers as CLASSED referents (`_stamped`), so only a row declaring `Proposition` (`commit`,
     `argue`) forms on them; whether the act then passes is the fold's (`commit`'s `existence` cell).
-    `()` for everyone at build: no ledger names a Proposition before a season is witnessed."""
+    `()` for an unseated person at build: no ledger names a Proposition before a season is witnessed, except that `boot/realm.py::seed_creed_news`
+    (B43.08) gives every SEATED person the claims naming each rostered faction's Proposition, so for him it names the creeds at build."""
     heard = ledger_names([c for c in p.ledger if c.doer != p.id])
     out = {o for o in heard if w.class_of(o) == "Proposition"}
     # B21.63 (`16_PESSIMIST_FA_B` edit 3): AN ADMISSION HE HAS HEARD OF -- an `OUGHT` naming him and a faction, which stands

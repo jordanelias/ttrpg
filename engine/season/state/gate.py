@@ -458,7 +458,7 @@ def purview_of(w: "World", seat: Office) -> set:
     two disjuncts -- the seat's own ground (`_ground`) UNION the ground of each seat a sworn holder brings (`sworn_seats`, the oblige
     clause's walk, one edge deep, an imposed `oblige` skipped). So `rung in purview_of(w, seat) == purview_reaches(w, seat, rung)` for
     every rung, and the predicate and the set read one rule (`test_in40_oblige_purview.py` pins the equality over every rung of a
-    hand-built world). `queries/world_q.py::own_purview` (`reach`'s limb 4, `attention_key` tier 1) reads this; The interactions log reads it too. Includes the CLAUSE'S OVER-REACH exactly as the predicate does
+    hand-built world). `queries/world_q.py::own_purview` (`reach`'s limb 4, `attention_key` tier 1) reads this; the interactions log reads it too. Includes the CLAUSE'S OVER-REACH exactly as the predicate does
     (`H-101` cite: a high seat's holder sworn to a low seat hands it his whole subtree)."""
     out = _ground(w, seat)
     for s in sworn_seats(w, seat):
@@ -568,8 +568,8 @@ def in_holdings(w: "World", actor: str, rung: Optional[str]) -> bool:
     office and over a Record (§13), and a `hold` WHOSE OBJECT IS A RUNG is a shape the tree already
     uses (probe `F2` writes one holding the settlement `S`; `test_r8_4_document_key_reaches_a_non_author_through_a_store`
     holds the hearth `Hh`), so `tenure_kinds` does not move (§8). It does not bound the READERS:
-    `decision/budget.py::budget` counts every live `hold` as an office, so a landholding buys scene actions, and
-    `_ch_document_key` makes a landholder a witness of every Event that changed their rung (`H-92`).
+    `_ch_document_key` makes a landholder a witness of every Event that changed their rung (`H-92`). (`decision/budget.py::budget` counted
+    every live `hold` as an office until B43.01; no hold buys a scene now.)
 
     ⚠ `_req_revoke` DOES NOT CALL THIS. Revocation is `ED-IN-0256` ruling (3), *"rung above of same
     faction"* (`seated_on_the_rung_above`, below), which is neither holdings nor purview. The

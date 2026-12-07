@@ -960,6 +960,15 @@ def test_r3_choose_asks_its_own_budget():
         "person-side budget.")
     assert any(n == base for pid, n in asked.items() if pid != legged), (
         "nobody else was asked the base, so the one-variable plant is not the only difference")
+    # THE UNPLANTED READING: the same tiny world and one season with no body plant asks `legged` the base, so the plant alone moved his number.
+    unplanted = {}
+    w0 = _w()
+    def choose0(p, v, s, ask_budget):
+        unplanted.setdefault(p.id, ask_budget())
+        return []
+    SeasonDriver(w0).season(choose0, None)
+    assert unplanted.get(legged) == base, (
+        f"without the plant {legged} was asked {unplanted.get(legged)!r}, not the base {base}: the plant is not the only difference")
 
 
 def test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions():
@@ -2812,10 +2821,9 @@ def test_w5_every_new_assumption_rows_sweep_is_actually_executed():
     fx = w.fixtures
     pp.body = 0
     pp.travel_leg = ["a"] * 20
-    # Same View length as the control pair above, kept identical so this floor test and that
-    # comparison share one instrument. The assertion is on `max(1, b)`, which is independent of
-    # the View's length. Pre-existing; surfaced by step 7's rename.
-    # [JUSTIFIED: same instrument as the control pair above; the floor assertion ignores it]
+    # The View length is arbitrary: the assertion is on `max(1, b)`, which is independent of
+    # the View's length (the control pair that once shared this length was deleted by B43.01).
+    # [JUSTIFIED: the floor assertion ignores the View's length]
     assert decision.budget(pp, View(pp.id, [], 12), fx.get("scene_budget"), fx) == 1, (
         "the floor of 1 never fires — `max(1, b)` is unreachable, so H-70's stated floor is "
         "declared and untested")
@@ -3627,8 +3635,9 @@ def test_w6_h33s_declared_sweep_runs_and_the_deposit_count_falls():
         f"the reduction is marginal: {got}. The fan-out narrowing should still take a third off `total`'s deposits "
         "(B09.01: the order of magnitude the decay Events supplied is gone), and less would mean the predicates are "
         "not the thing bounding the fan-out")
-    # AND THE TWO NARROW ARMS ARE NOT THE SAME ARM WEARING TWO NAMES. If `chronicle` matched
-    # everyone, `all_five` would BE `total` and the sweep would have a redundant point.
+    # HISTORY: this block once argued, from the deposit counts, that the two narrow arms are not one arm under two names (had `chronicle`
+    # matched everyone, `all_five` would have been `total`). Position `11a` (below) ended that reading: the arms are identical on every figure
+    # `test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links` reads, so what this block asserts now is channel admission read directly.
     #
     # ⚠ POSITION `11a`, 2026-09-29: THE DEPOSIT-COUNT PROXY STOPPED WORKING, AND THE CHANNELS ARE
     # NOT WHY. `reach`/`place_of` widen every person's Q2 candidate set, which crowds `move` out of
@@ -4055,7 +4064,7 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # thin `total`'s act mix (no context-free `fight`), so `total` reads [2824, 2825, 2827] against `L = 3200` (the base
     # tree, `d2847e7b` in a scratch export: [3196, 3200, 3200] -- already one ledger short), while the shipped arm reads
     # [0, 137, 139] (base [0, 150, 154]). The flood is intact (twenty times, on both trees); the proxy lapsed. The cap's
-    # exactness is `test_w6_h33s...`'s, read at `L = 200` there.
+    # exactness is `test_w6_h33s...`'s, read there at `L = 100` (B43.99: `L = 200` no longer binds).
     assert max(got["total"][1]) <= DEFAULT_FIXTURES.get("ledger_cap"), f"above the cap: {got['total'][1]}"
     assert max(got["total"][1]) > max(got["all_five"][1]), (       # B09.01: was `>= 10 *`; the decay Events' flood is gone
         f"the control's fullest ledger {max(got['total'][1])} is no fuller than the shipped arm's "

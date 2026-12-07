@@ -431,8 +431,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     w.discard_caches()
     # G2. THE TENURE STORE IS REHOMED HERE, AT THE LAST BARRIER BEFORE THE FREEZE, AND ONLY HERE.
     # `_rehome` routes a Tenure added before its subject Person existed onto that Person's own
-    # list, so `budget`, `person_side_eligible` and `questions_for` -- which read `p.tenures`
-    # directly -- see it. DELIBERATE owns nothing and holds no token (`04 §A.2`), so it cannot
+    # list, so `person_side_eligible` and `questions_for` -- which read `p.tenures`
+    # directly (`budget` reads none since B43.01) -- see it. DELIBERATE owns nothing and holds no token (`04 §A.2`), so it cannot
     # host it (`ED-IN-0206`). Here is sufficient because nothing between this line and any
     # DELIBERATE lap can create a Person -- no step does (every `Person(` construction in the
     # tree is in `harness/`; nothing in `loop/` or an effect constructs one). The world is NOT

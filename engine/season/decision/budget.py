@@ -22,8 +22,8 @@ def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
     ⚠ IT READS ITS OWN ARGUMENTS, NOT AN INJECTED FIXTURE (a returned fixture is the FIELD S26.3
     forbids). S26 types it with no `World`, and S26.3 says it varies by condition and distance
     (its "office" clause is superseded by `04` §A.3 row 15, below); none of those is
-    resolver-side. `(Person, body)` and `(Person, travel_leg)` are Part D rows on Person, and the
-    tenure store sits on its subject (see `_TenureView`). That is PLAN §3.3's SMALLER AMENDMENT,
+    resolver-side. `(Person, body)` and `(Person, travel_leg)` are Part D rows on Person, and it reads no
+    tenure (B43.01: no seat buys a scene). That is PLAN §3.3's SMALLER AMENDMENT,
     and taking it is what lets `:634`'s "the ONE non-decision function permitted a `World`" stay
     true -- V2 §F3 took the larger one and made `budget` a second such function.
 

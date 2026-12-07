@@ -30,8 +30,9 @@ def _fold(w, d, *acts):
 
 
 def _declarer(w, told=True):
-    """A Valorsmark member holding a seat whose grant carries `dispatch`, read off `Tenure.granted_acts` and not by `gate.may_wage`; and (`told`) told of the
-    target's creed, so the creed is a Proposition his own ledger names (`propositions_heard`) and `declare` forms on it."""
+    """A Valorsmark member holding a seat whose grant carries `dispatch`, read off `Tenure.granted_acts` and not by `gate.may_wage`. The build has already told every seated person each rostered creed (`seed_creed_news`, B43.08), so
+    `told=True` (the default) leaves him as built and adds one more `told` claim naming the target; `told=False` REMOVES the build's creed claims from his ledger,
+    so no creed is in his own ledger (`propositions_heard` names none) and `declare` does not form on one."""
     pid = next(p for p in sorted(w.persons)
                if p in Q.members(w, OWN)
                and any(t.kind == "hold" and t.live and t.object in w.offices and gate.MUSTER_ACT in t.granted_acts
@@ -329,9 +330,11 @@ def test_every_muster_holder_knows_each_rival_creed_at_build():
 
 
 def test_a_grudge_against_a_faction_lowers_the_opinion_of_it():
-    """B43.09 (WAR-054, c_war BS-2): a stance row of -2.0 on a FACTION id (what a lost field writes) counts in `opinion_of`'s regard beside the persons he regards.
-    A muster-holder who reads a rival faction just above indifference, regarding no one on its behalf, reads it below indifference with the row; with its creed
-    heard, `war_targets` then names it. Control: his reading of every other faction, and of this one before the row, is untouched. (Before: the pair read equal.)"""
+    """B43.09 (WAR-054, c_war BS-2): a stance row of -2.0 on a FACTION id (what a lost field writes; the build's creed-loyalty row and a loser's morale row are the same
+    shape) counts in `opinion_of`'s regard beside the persons he regards. This observes a faction with NO regarded person (`faction_regarded` empty): a muster-holder
+    who reads it just above indifference reads it below with the row; with its creed heard, `war_targets` then names it. Control: his reading of every other faction,
+    and of this one before the row, is untouched. NOT observed: a faction with a regarded person, where the row joins the mean and, if his existing regard is below
+    the row's value, RAISES it. (Before: the pair read equal.)"""
     w = build_realm(0)
     creeds = [f for f in sorted(FACTION_BY_PROP) if f in w.propositions]
     holders = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices

@@ -70,8 +70,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                         law="S26.2 -- the world is FROZEN from the end of MATTER to the start of RESOLVE. THIS IS WHAT MAKES THE MAP SAFE TO PARALLELISE")
     w.step = Step.DELIBERATE
     TRACE.step("DELIBERATE", "enter")
-    # ⚠ `w._rehome()` IS NOT CALLED HERE (G2, ED-IN-0206): `budget`, `person_side_eligible` and
-    # `questions_for` read `p.tenures` DIRECTLY, so a Tenure added before its subject existed must be
+    # ⚠ `w._rehome()` IS NOT CALLED HERE (G2, ED-IN-0206): `person_side_eligible` and
+    # `questions_for` read `p.tenures` DIRECTLY (`budget` reads none since B43.01), so a Tenure added before its subject existed must be
     # homed before any person-side read -- but the repair is a store mutation and this step owns no
     # store (04:158). MATTER runs it before the freeze (04:155). See the module docstring.
     # B09.16 (`04` §C.1: `scenes = deliberate(frozen)` is a MAP): the Scenes released this lap, `{scene id: Scene}` in

@@ -932,12 +932,12 @@ class Person:
     manner_offset: Mapping[str, float] = field(default_factory=dict)
     travel_leg: list[str] = field(default_factory=list)
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its
-    # SUBJECT (S15.1)." `budget : (Person, View) -> int` reads "own `hold` Tenures" WITH NO WORLD
-    # (#353 `:877`, `:912-913`; `H-28`), which a flat world list would make UNSATISFIABLE and would make
-    # `budget` a SECOND non-decision function taking a `World` -- breaking `:634`'s "the ONE
-    # non-decision function permitted a World". PLAN §3.3 takes the smaller amendment: #353 `:730` gives
-    # Person "every Tenure whose subject they are". `World.tenures` is a READ-ONLY VIEW over these; see
-    # `_TenureView`.
+    # SUBJECT (S15.1)." The person-side readers of it (`person_side_eligible`, `questions_for`) take no
+    # `World`, which a flat world list would make UNSATISFIABLE and would make them non-decision functions taking a
+    # `World` -- breaking `:634`'s "the ONE non-decision function permitted a World". (`budget` once read "own
+    # `hold` Tenures" here, #353 `:877`, `:912-913`; B43.01 deleted that read, `04` §A.3 row 15.) PLAN §3.3 takes the
+    # smaller amendment: #353 `:730` gives Person "every Tenure whose subject they are". `World.tenures` is a
+    # READ-ONLY VIEW over these; see `_TenureView`.
     tenures: list = field(default_factory=list)
 
     def __post_init__(self) -> None:

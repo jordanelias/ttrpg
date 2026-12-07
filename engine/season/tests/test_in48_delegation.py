@@ -255,8 +255,14 @@ def test_a_puppet_duke_keeps_his_title_seat_while_a_governor_holds_its_remit():
                                    conferral="appointed", revocation=None)
     assert _confer(w, d, oid="off_dgov", to=REGENT)[0] == ["tenure.opened"], "the King confers the remit's seat"
     assert _act_via(w, d, "pz_gov", REGENT, "off_dgov", "off_reeve2")[0] == ["tenure.opened"], "the governor holds the remit"
-    kinds, _ = _act_via(w, d, "pz_duke", "p_high", "off_duke", "off_reeve3")
+    # the recipient is `p_other`, who holds nothing from this test (`p_low` already holds `off_reeve` and `off_reeve2`): the refusal is the emptied grant's
+    kinds, _ = _act_via(w, d, "pz_duke", "p_high", "off_duke", "off_reeve3", to="p_other")
     assert kinds != ["tenure.opened"] and _hold(w, "off_reeve3") is None, (kinds, "the puppet's `confer` was admitted")
+    # SAME-STATE CONTROL: the same world and the same act with `keeps: ["confer"]` -- the duke's `confer` to `p_other` IS admitted, so the refusal above is the grant emptied
+    w2, d2 = _gov_world()
+    _fold(w2, d2, Act(id="pz_keep", actor=KING, verb="revoke", payload={"subject": "off_duke", "office": "off_duke", "keeps": ["confer"]}, via=VIA))
+    assert "confer" in _hold(w2, "off_duke").granted_acts, "the partial revocation with `keeps: [confer]` removed `confer`"
+    assert _act_via(w2, d2, "pz_duke_keeps", "p_high", "off_duke", "off_reeve3", to="p_other")[0] == ["tenure.opened"], "control: a duke who kept `confer` is admitted"
 
 
 # ======================================================================================
