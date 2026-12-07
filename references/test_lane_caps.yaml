@@ -105,6 +105,15 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 2
         behaviour: "a fought field's parts carry fight_loss as the share of the part's men lost and the other four loss fields at their defaults (test_mass_battle_module.py), and a march's captured men leave the loser's body while the count rides the event (test_march.py)"
+      - batch: B43-fa-governance-residue
+        added: 3
+        behaviour: >-
+          net of two retired (faction_q's set-form purview tests, whose equality test_in40_oblige_purview observes) and five
+          added: a two-seat lord writes to a seated man only through the seat that commands him (test_vb_d_orders); a partial
+          revoke leaves a title-holder seated with an empty grant while a governor seat carries the remit (test_in48_delegation);
+          every muster-seat holder knows each rival creed at build and war_targets follows (test_cp_t09_declare); a stance row on a
+          faction id lowers opinion_of it (test_cp_t09_declare); a declarer has fields in his own war while a third faction's seat
+          has none (test_cp_t09_declare).
   engine:
     base: 1043
     warrants:
