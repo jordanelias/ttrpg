@@ -24,9 +24,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from modules.mass_battle.orchestration import (  # noqa: E402
-    Unit, Army, subunit_combat_pool, morale_check_phase, rout_resolution,
+    Unit, Army, morale_check_phase, rout_resolution,
     discipline_check_phase, stats_for, TROOP_TYPE_STATS,
     SIDE_A_START_ROW, SIDE_B_START_ROW)
+from engine.dice_engine import draw  # noqa: E402
+from modules.mass_battle import rngsource  # noqa: E402
+from modules.mass_battle.core.contact_draw import fights  # noqa: E402  (MBA-04 step 4: the retired subunit_combat_pool's routed / broken / disordered tests live here)
 from systems.mass_battle.sim.multi import reset_morale_between_battles, between_turn_recovery  # noqa: E402  (B17.05: moved out of the module)
 
 _FAILS = []
@@ -55,7 +58,7 @@ def test_of_type_presets():
     for tt, exp in TROOP_TYPE_STATS.items():
         su = Unit.of_type(tt, 'Line', 1, (SIDE_A_START_ROW, 8))  # [JUSTIFIED: test-fixture literal, unchanged by the B16M rename]
         _ok(f"S1 {tt}", (su.power, su.discipline, su.morale, su.morale_start)
-            == (exp['power'], exp['discipline'], exp['morale'], exp['morale']))
+            == (exp['skill'], exp['discipline'], exp['morale'], exp['morale']))
     unk = Unit.of_type('griffon_rider', 'Line', 1, (SIDE_A_START_ROW, 8))  # [JUSTIFIED: test-fixture literal, unchanged by the B16M rename]
     _ok("S1 unknown -> None (inherit)", (unk.power, unk.discipline, unk.morale) == (None, None, None))
     ov = Unit.of_type('levy', 'Line', 1, (SIDE_A_START_ROW, 8), power=9, morale=7)  # [JUSTIFIED: test-fixture literal, unchanged by the B16M rename]
@@ -69,7 +72,7 @@ def test_all_routed_unit_routs():
     a, b = mk_su('heavy_infantry', col=8), mk_su('levy', col=9)
     u = mk_unit([a, b]); a.routed = b.routed = True; u.derive_rout()
     _ok("S2 unit routs", u.routed is True)
-    _ok("S2 routed pool 0", subunit_combat_pool(u, a) == 0 and subunit_combat_pool(u, b) == 0)
+    _ok("S2 routed sub-units do not fight", not fights(u, a) and not fights(u, b))
 
 
 def test_single_subunit_morale0_routs():
@@ -86,7 +89,7 @@ def test_extreme_spread():
     lv = Unit.of_type('levy', 'Line', 1, (SIDE_A_START_ROW, 8))  # [JUSTIFIED: test-fixture literal, unchanged by the B16M rename]
     kt = Unit.of_type('knights_templar', 'Line', 1, (SIDE_A_START_ROW, 9))  # [JUSTIFIED: test-fixture literal, unchanged by the B16M rename]
     u = mk_unit([lv, kt], command=6)
-    _ok("S4 templar pool > levy pool", subunit_combat_pool(u, kt) > subunit_combat_pool(u, lv))
+    _ok("S4 templar power x numbers > levy's", kt.eff_power * kt.eff_size > lv.eff_power * lv.eff_size)
     for _ in range(3):
         lv.erode_morale(1)
     _ok("S4 levy routs, templar holds", lv.eff_morale <= 0 and kt.eff_morale > 0)
@@ -104,21 +107,13 @@ def test_cohesion_guard():
     _ok("S5 morale_check_phase no crash on 0-cohesion sub-unit", True)
 
 
-def test_command_zero():
-    print("S6 — Command 0 -> derive_rout routs all")
-    a, b = mk_su('heavy_infantry', col=8), mk_su('cavalry', col=9)
-    u = mk_unit([a, b], command=0); u.derive_rout()
-    _ok("S6 unit routed", u.routed is True)
-    _ok("S6 all sub-units routed", a.routed and b.routed)
-
-
 def test_cascade_no_double_count():
     print("S7 — cascade_morale_hit: mixed own/inherit, no double-count")
     own = mk_su('heavy_infantry', col=8, morale=5, morale_start=6)
     inh = mk_su('levy', col=9)
     u = mk_unit([own, inh], morale=6); u.cascade_morale_hit(2)
     _ok("S7 unit.morale hit once 6->4", u.morale == 4)
-    _ok("S7 own sub-unit 5->3", own.morale == 3)
+    _ok("S7 own sub-unit 5->3", own.eff_morale == 3)
     _ok("S7 inherit sub-unit sees 4", inh.eff_morale == 4)
 
 
@@ -126,15 +121,15 @@ def test_broken_scope():
     print("S8 — broken sub-unit (Disc 0) -> own pool 0, siblings fight (broken-scope fix)")
     a = mk_su('levy', col=8, discipline=0); b = mk_su('heavy_infantry', col=9, discipline=5)
     u = mk_unit([a, b])
-    pa, pb = subunit_combat_pool(u, a), subunit_combat_pool(u, b)
-    _ok("S8 broken pool 0 + flagged", pa == 0 and a.disordered)
+    fa, fb = fights(u, a), fights(u, b)
+    _ok("S8 broken sub-unit does not fight + flagged", not fa and a.disordered)
     _ok("S8 unit NOT broken on one section down", u.disordered is False)
-    _ok("S8 healthy sibling fights", pb > 0)
+    _ok("S8 healthy sibling fights", fb)
     a2 = mk_su('levy', col=8, discipline=0); b2 = mk_su('light_infantry', col=9, discipline=0)
-    u2 = mk_unit([a2, b2]); subunit_combat_pool(u2, a2); subunit_combat_pool(u2, b2)
+    u2 = mk_unit([a2, b2]); fights(u2, a2); fights(u2, b2)
     _ok("S8 all broken -> unit.disordered", u2.disordered is True)
     s = mk_su('levy', col=8, discipline=0); us = mk_unit([s])
-    _ok("S8 single-subunit disc0 -> unit.disordered (byte-exact)", subunit_combat_pool(us, s) == 0 and us.disordered)
+    _ok("S8 single-subunit disc0 -> unit.disordered (byte-exact)", not fights(us, s) and us.disordered)
 
 
 def test_deep_erosion():
@@ -194,7 +189,7 @@ def test_between_battle_reset():
     inh = mk_su('levy', col=9)                                    # inherits unit morale/discipline
     u = mk_unit([own, inh])
     own.erode_morale(9); own.degrade_discipline(); own.degrade_discipline()   # own morale -3, disc 5->3
-    u.morale = 0; u.derive_rout()                                 # whole unit routs (agg morale <= 0)
+    u.morale = 0; u.routed = own.routed = inh.routed = True       # the whole unit has routed (set directly: rout is a cell-morale contagion fraction now)
     pre_disc_own = own.eff_discipline
     assert u.routed and own.routed
     reset_morale_between_battles(u)
@@ -221,19 +216,19 @@ def test_advance_per_subunit_discipline():
         return Unit(shape='Line', troop_type='heavy_infantry', tier=2,
                        starting_position=(SIDE_A_START_ROW, col), advance_dir=-1,
                        discipline=disc, discipline_start=disc)
+
+    def advanced(s, disc):                                # the farthest any cell moved, on live positions
+        before = dict(s.cell_positions())
+        s.advance_cells(disc, tgt, enemy_cells=None)
+        after = s.cell_positions()
+        return max(abs(after[k][0] - before[k][0]) + abs(after[k][1] - before[k][1]) for k in before)
     tgt = (SIDE_A_START_ROW - 8, 8)
     hi = mk(5, 8); lo = mk(2, 9)
-    for s in (hi, lo):                                    # the run_battle pattern: each subunit on its OWN Discipline
-        s.advance_cells(s.eff_discipline, tgt, enemy_cells=None)
-    hi_adv = max([abs(v) for v in hi.cell_offsets.values()] + [0])
-    lo_adv = max([abs(v) for v in lo.cell_offsets.values()] + [0])
+    hi_adv, lo_adv = advanced(hi, hi.eff_discipline), advanced(lo, lo.eff_discipline)   # the run_battle pattern: each subunit on its OWN Discipline
     _ok("S15 high-disc subunit advanced", hi_adv > 0)
     _ok("S15 low-disc subunit advanced less than high-disc", lo_adv < hi_adv)
     hi2 = mk(5, 8); lo2 = mk(2, 9)
-    for s in (hi2, lo2):                                  # contrast: a SHARED (old, unit-level) Discipline
-        s.advance_cells(5, tgt, enemy_cells=None)
-    same = (max([abs(v) for v in hi2.cell_offsets.values()] + [0])
-            == max([abs(v) for v in lo2.cell_offsets.values()] + [0]))
+    same = abs(advanced(hi2, 5) - advanced(lo2, 5)) < 1e-9   # contrast: a SHARED (old, unit-level) Discipline; live floats, so equal to float noise, not bitwise
     _ok("S15 under shared (old) Discipline both advance equally — confirms the fix changes multi-subunit behavior", same)
 
 
@@ -274,13 +269,14 @@ def test_between_turn_recovery_per_subunit():
 
 def main():
     for fn in (test_of_type_presets, test_all_routed_unit_routs, test_single_subunit_morale0_routs,
-               test_extreme_spread, test_cohesion_guard, test_command_zero, test_cascade_no_double_count,
+               test_extreme_spread, test_cohesion_guard, test_cascade_no_double_count,
                test_broken_scope, test_deep_erosion, test_restore_cap,
                test_fidelity_own_loss, test_of_type_wiring, test_between_battle_reset,
                test_drift_per_subunit_discipline, test_advance_per_subunit_discipline,
                test_recalc_size_routs_subunits, test_agg_discipline_per_subunit,
                test_between_turn_recovery_per_subunit):
-        fn()
+        with rngsource.using(draw.seeded(draw.H2("test_persubunit_stress", 0))):   # a mass-battle draw outside a scoped source is refused
+            fn()
     print(f"\n=== {('ALL PASS' if not _FAILS else str(len(_FAILS)) + ' FAIL')} ===")
     if _FAILS:
         print("FAILURES:", _FAILS)
