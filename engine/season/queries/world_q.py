@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
+    VERB_TABLE, WARRANT_SOURCED, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -5744,8 +5744,8 @@ def wounded_with(w: World, p: Person) -> tuple:
     executions on a man already whole by another person (one season / two): 1, 0, 0 / 1, 0, 1 before and after B12a.69,
     and no `tend` heals anybody in either arm (`body.tended` 0 at every seed), so the Observation is never written in the
     realm and the pairs forming `tend` on a healed man read 0 at every seed (the earlier 0, 3, 9 is not reproduced). Stamped by `questions_for`
-    as `Person` (`World.class_of`), so `tend` (`referent_class: Person`) forms on it -- and so do the other rows
-    declaring `Person` (the shared class; the fold disposes). Resolver-side and read-only. `()` for a whole man who
+    as `Wounded` (B12c.06; `data/verbs.py::WOUNDED_CLASS`, no collection), the class `tend` alone declares, so no other `Person`-classed row forms on a man because he is
+    hurt (it was `Person` before, and each of them formed on him). Resolver-side and read-only. `()` for a whole man who
     holds no belief of a wounded body beside him."""
     out = [p.id] if p.body < p.body_ceiling else []
     newest: dict = {}
@@ -6369,9 +6369,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # CL-THRUST B3.2 (R2; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, APPENDED LAST, THE
     # REFERENTS OF THE STAGES HE HAS NOT PASSED (`stage_referents`), through the same class test as a question's own
     # referent. `()` while `goal_stages` is `[]`, so with no ladder the output is byte-identical.
-    # v11 CP-T03-08 ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, APPENDED, THE WOUNDED HE MAY
-    # TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Person` -- `tend`
-    # forms on them, reading no other person's true body.
+    # v11 CP-T03-08: THE WOUNDED HE MAY TEND (`wounded_with`) were APPENDED HERE as `Person`; B12c.06 moves the term to the classed tuple below (`held`), as `Wounded`.
     # v12 B11.78 (`proposals/v12_B11_a_conclusion_acted_on.md` §1; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, APPENDED AFTER THEM, THE DOERS A
     # CONCLUSION HE HAS UTTERED NAMES (`conclusions_held`), as `Person` -- `petition` (the accusation, addressed to the accused), `capture`, `open_case`, `dispatch` and
     # `tend` form on them. `()` for everyone while no computed act makes a `HOLDS` Proposition (B25's typed `utter`), so the output is byte-identical.
@@ -6410,7 +6408,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              + uncontrolled_in_purview(w, p)
              + (own_referents_of_class(w, out[0]) if out else ())
              + works_sites(w, p) + crossed_sites(w, p, since) + joinable(w, p, heard_props) + war_targets(w, p, heard_props) + inherited_terms(w, p) + tuple(standing) + stage_referents(w, p, ambs)
-             + wounded_with(w, p) + conclusions_held(w, p)
+             + conclusions_held(w, p)
              + (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ())
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
              # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
@@ -6443,6 +6441,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # grievance beside him, and then the output is byte-identical. A grievance raises a question of its own when he
     # has none (the `need` head below), as a prisoner does: it is an occasion, not a context.
     held += tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))
+    # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
+    # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
+    # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
+    held += tuple((x, WOUNDED_CLASS) for x in wounded_with(w, p))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.

@@ -2086,18 +2086,18 @@ verbs:
     source:      "plan `workplans/2026-09-28-the-plan-one-order-mc-v18-retired.md` position `20-iii` (*'narrative #14 §F (D1-a) and the chain half of #7 (intelligence before action)'*); `proposals/2026-09-27-mc-v18-retirement-plan/PROPOSAL.md` D1-a; `proposals/2026-09-12-emergent-narrative-primitives-v2/01_THE_TEN.md` §F, proposal 14 (Jordan's) and 14.1 (Jordan's extension, NOT built -- `H-169`)"
   - verb:        "tend"
     public:      false
-    difficulty:  "plain"
-    difficulty_note: "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`)."
-    capability:  "none"
-    capability_note: "B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `tend`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it."
+    difficulty:  "routine"
+    difficulty_note: "B12c.06 (`14_VERBS_MATERIAL_A` §6; was `plain`, B07.01's default [ASSUMPTION; medium; Jordan to correct; revert: `plain`]): `routine`, PLUS the obstacle's `wound` term (OBS member 28): one step per `band_floors.body` floor above the PATIENT's body (`seam/wrappers/sigma.py::contest_input`, read for a row offered to `Wounded`), so a man nearer death is harder to mend. The tender's own wound is an A-8 level on his pool, never this term. Read by the draw only (`task_draw_arm` `on`)."
+    capability:  "healing"
+    capability_note: "B12c.06 (`14_VERBS_MATERIAL_A` §6: *'`healing` once its definition row lands'*; the row landed in B15.07, `descriptor_registry.yaml: capabilities`) [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`)]: the skill the tender's pool is rolled on. `train` now offers it as a vocation (`VOCATIONS` is the values of this column)."
     stratum:     "uncontested_material"
     eligibility: ["own"]
     beneficiary: "subject"
     governing:   [attr.mind.focus, attr.body.agility]
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
     beneficiary_note: "THE PERSON TENDED (#453 §9.4: *'beneficiary `subject`'*), whose body the act raises; self or another."
-    referent_class: Person
-    referent_class_note: "v11 CP-T03-08 ([ASSUMPTION; medium; Jordan to correct; revert: delete this column and the `wounded_with` term in `queries/world_q.py::questions_for`]): FORMED ONLY ON A `Person`-CLASSED REFERENT -- the wounded `queries/world_q.py::wounded_with` stamps (the asker himself when his own body is below his own `body_ceiling`, and each person with him whom his own ledger's newest `(person, \"body\", v)` claim -- CP-T03-02's Observation, or a told copy -- puts below `condition_scale`), and a question's own plain `Person` referent (REM-21's own-referent term; `Person` is not in `occasion_only_classes`). No other person's true body is read at formation. The fold is unchanged: a subject already whole is refused at the write (`NoOpReceipt`). Pinned by `engine/season/tests/test_cp_t03_08_tend_on_the_wounded.py::test_rem52s_fall_is_tended_by_30_of_37_while_the_seat_news_floods_oblige`."
+    referent_class: Wounded
+    referent_class_note: "B12c.06 (`14_VERBS_MATERIAL_A` §6; was `Person`, v11 CP-T03-08 [ASSUMPTION; medium; Jordan to correct; revert: `Person` here and `wounded_with` back into `queries/world_q.py::questions_for`'s `added` splice]): FORMED ONLY ON A `Wounded`-CLASSED REFERENT -- the wounded `queries/world_q.py::wounded_with` stamps (the asker himself when his own body is below his own `body_ceiling`, and each person with him whom his own ledger's newest `(person, \"body\", v)` claim -- CP-T03-02's Observation, or a told copy, or the mended body a tend itself deposits -- puts below `condition_scale`). A plain `Person` referent (a conclusion's doer, a warrant's addressee, a question's own person) no longer forms `tend`, so the offer is a belief that a man is hurt and nothing else. No other person's true body is read at formation. The fold is unchanged: a subject already whole is refused at the write (`NoOpReceipt`). Pinned by `engine/season/tests/test_cp_t03_08_tend_on_the_wounded.py::test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige` and `engine/season/tests/test_vm_mat_a_mending.py`."
     requires:    "the person tended exists and is with the actor"
     requires_typed:
       all:

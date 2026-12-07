@@ -395,7 +395,7 @@ def test_the_four_verb_capability_rows_resolve_and_are_the_vocation_range():
     from engine.substrate import descriptors
     # v11 CP-T03-04: `arms` (`fight`/`accept`/`capture`) joins the range, three -> four.
     assert VERBS.VOCATIONS == set(VERB_CAPABILITY.values()) and VERBS.VOCATIONS <= set(descriptors.CAPABILITIES)
-    assert len(VERBS.VOCATIONS) == 4
+    assert len(VERBS.VOCATIONS) == 5    # B12c.06: + `healing` (`tend`'s skill)
 
 
 def _train_kinds(w, pid):
@@ -407,11 +407,11 @@ def test_train_forms_one_candidate_per_vocation_including_argue_and_inquiry(monk
     keys the rows add are formed; with the `inquiry` rows removed (the planted failure) or the `argue` row
     removed, that kind is not formed and the others are."""
     w, _d = _npc088()
-    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(_train_kinds(w, CARIN)) == 4   # v11 CP-T03-04: + `arms`
+    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(_train_kinds(w, CARIN)) == 5   # v11 CP-T03-04: + `arms`; B12c.06: + `healing`
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"inquiry"})
-    assert _train_kinds(w, CARIN) == ["argue", "arms", "copying"]
+    assert _train_kinds(w, CARIN) == ["argue", "arms", "copying", "healing"]
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"argue"})
-    assert _train_kinds(w, CARIN) == ["arms", "copying", "inquiry"]
+    assert _train_kinds(w, CARIN) == ["arms", "copying", "healing", "inquiry"]
 
 
 def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_follows(monkeypatch):
@@ -463,7 +463,7 @@ def test_the_three_train_candidates_on_one_subject_get_three_act_ids():
     subject)` and `state/acts.py` refuses the second (the failure this test was written on, seed 0 season 1)."""
     w, d = _npc088()
     acts = _acts(w, CARIN, _formed(w, CARIN, "train", CARIN))
-    assert len(acts) == 4 and len({a.id for a in acts}) == 4, [a.id for a in acts]   # v11 CP-T03-04: four with `arms`
+    assert len(acts) == 5 and len({a.id for a in acts}) == 5, [a.id for a in acts]   # v11 CP-T03-04: four with `arms`; B12c.06: five with `healing`
     assert VERBS.act_key("train", CARIN, {"kind": "argue"}) != VERBS.act_key("train", CARIN, {"kind": "inquiry"})
     assert VERBS.act_key("tend", CARIN, {"kind": "argue"}) == CARIN, "another row's id is untouched"
     assert len(_resolve(w, d, *acts)) >= 3

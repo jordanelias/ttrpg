@@ -736,7 +736,7 @@ rosters:
       (`data/verbs.py::FOUNDING_VERB`, carrying `FACTION_CREED`).
       B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb that declares one declares its plain class]):
       FOUR CLASSES OF THE MATERIAL ACTS, each occasion-only and no collection (`Detainee`'s shape; `data/verbs.py::WORN_CLASS`, `UNFINISHED_CLASS`, `RESENTED_CLASS`,
-      `WOUNDED_CLASS`). No row declares one yet, and no standing occasion stamps one: each lands with the verb that declares it and the occasion that stamps it.
+      `WOUNDED_CLASS`). Each lands with the verb that declares it and the occasion that stamps it (`Wounded`: B12c.06, `tend` and `wounded_with`); the others wait on theirs.
       `Worn` -- a fabric whose condition has fallen below its ceiling, what `restore` mends.
       `Unfinished` -- a works whose terms have not all ripened, what `work` advances.
       `Resented` -- a holder the asker holds a grievance against, what `sabotage` is aimed at.
@@ -1939,7 +1939,7 @@ rosters:
       listed only where it weighs: `ruin` -- one step (1) per `band_floors` floor of the site's kind above its condition (`restore`'s difficulty); `wound` -- one step (1) per
       `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is
       there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the
-      row does not name it, and no row names one yet: each raw's reader lands with its first verb (B12c.06 `tend`, .07 `restore`, .08 `sabotage`).
+      row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin` .07 `restore`, `watch` .08 `sabotage`).
     ordered: true
     values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the

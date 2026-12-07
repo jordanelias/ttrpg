@@ -71,3 +71,126 @@ def test_fall_reads_the_ladder_as_rise_does():
     half = _fall(w, site, Resolution("Partial", {}))
     assert 0 < half < whole and half == whole // 2
     assert _fall(w, site, Resolution("Failure", {})) == 0
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# B12c.06 -- `tend` IS OFFERED TO A BELIEVER AND DRAWN (`14_VERBS_MATERIAL_A` §6, §8)
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# One wounded man (`p_mid`, at a quarter of the scale) and one tender (`p_low`, who believes him hurt), standing together: the tender's `questions_for` stamps the
+# patient `Wounded`, `tend` forms on him, the act is drawn on `H(seed, tick, actor, "task:<act id>")` and the band lands its share of the headroom. The arm is
+# the shipped one (`task_draw_arm` on).
+
+from dataclasses import replace
+
+from ..data.verbs import VERB_TABLE, WOUNDED_CLASS
+from ..decision import assemble
+from ..decision.options import opening_set
+from ..loop import resolve as _resolve_mod
+from ..queries import world_q
+from ..data.matrix import WriteClass
+from ..loop.driver import mint_token
+from .test_cp_t03_08_tend_on_the_wounded import A as TENDER, B as PATIENT, _believe, _tends
+from .test_in10_record_operands import _acts, _resolve
+
+
+def _hurt_world(seed: int = 0):
+    """`tiny_world` with the patient at a quarter of the scale and the tender holding the Observation of it (the newest `(patient, "body", v)` claim)."""
+    w, d = _world()
+    w.world_seed = seed
+    scale = w.fixtures.get("condition_scale")
+    w.persons[PATIENT].body = scale // 4
+    _believe(w, TENDER, PATIENT, scale // 4)
+    return w, d
+
+
+def _tend_on_patient(w):
+    cands = [c for c in _tends(w, TENDER) if c.subject == PATIENT]
+    assert cands, "no computed tend formed on the patient the tender believes hurt"
+    return _acts(w, TENDER, cands[:1])
+
+
+def test_tend_is_offered_on_the_wounded_class_and_on_no_plain_person():
+    assert VERB_TABLE["tend"].referent_class == WOUNDED_CLASS == "Wounded"
+    w, _d = _hurt_world()
+    p = w.persons[TENDER]
+    q = world_q.questions_for(w, p)[0]
+    assert (PATIENT, WOUNDED_CLASS) in q.classes, q.classes
+    def forms(classes):         # the same question, the patient carried as `classes` says
+        qq = replace(q, classes=classes)
+        return [c for c in opening_set(p, assemble(p, qq, 12), qq, w.fixtures) if c.verb == "tend" and c.subject == PATIENT]
+    assert forms(((PATIENT, WOUNDED_CLASS),)) and not forms(((PATIENT, "Person"),)), "tend forms on the Wounded stamp and on no plain Person"
+
+
+def test_tend_spreads_over_seeds():
+    """§8 `tend`: one wounded man, one tender, seeds 0 to 19: three or more distinct bodies after one act (a whole mending, a share of the headroom, a lost draw)."""
+    bodies, kinds, checked = set(), set(), 0
+    scale = None
+    for seed in range(20):
+        w, d = _hurt_world(seed)
+        scale = w.fixtures.get("condition_scale")
+        out = _resolve(w, d, *_tend_on_patient(w))
+        kinds.update(e.kind for e in out)
+        bodies.add(w.persons[PATIENT].body)
+        checked += 1
+    assert checked >= 20, checked
+    assert len(bodies) >= 3, (sorted(bodies), kinds)
+    assert {"body.tended", "tend.failed"} <= kinds, kinds
+    assert scale in bodies and scale // 4 in bodies, (sorted(bodies), scale)       # a whole mending and a lost draw are both among them
+
+
+def test_no_tend_after_a_whole_mending(monkeypatch):
+    """§8 `tend`: after a whole mending nobody forms `tend` on him. The mending is planted whole (a Success); the tender's claim of the wound is superseded by the claim
+    of the mended body that WITNESS deposits to him. CONTROL: before it, and with the deposit not made, he forms one."""
+    w, d = _hurt_world()
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    assert [c for c in _tends(w, TENDER) if c.subject == PATIENT], "control: the tender forms a tend on a man he believes hurt"
+    out = _resolve(w, d, *_tend_on_patient(w))
+    assert [e.kind for e in out] == ["body.tended"] and w.persons[PATIENT].body == w.fixtures.get("condition_scale")
+    assert [c for c in _tends(w, TENDER) if c.subject == PATIENT], "control: until WITNESS deposits the mended body, his claim still says hurt"
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert not [c for c in _tends(w, TENDER) if c.subject == PATIENT]
+
+
+def test_a_failed_tend_leaves_a_claim(monkeypatch):
+    """A-81: a planted `Failure` on `tend` emits `tend.failed`, moves no body, and is not a silent act: at least one ledger holds a new claim of it. Count of failed
+    acts with zero durable writes, expected 0."""
+    silent = failed = 0
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
+    for seed in range(5):
+        w, d = _hurt_world(seed)
+        held_before = {pid: len(p.ledger) for pid, p in w.persons.items()}
+        out = _resolve(w, d, *_tend_on_patient(w))
+        assert [e.kind for e in out] == ["tend.failed"] and w.persons[PATIENT].body == w.fixtures.get("condition_scale") // 4
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        failed += 1
+        silent += not any(len(p.ledger) > held_before[pid] for pid, p in w.persons.items())
+    assert failed == 5 and silent == 0, (failed, silent)
+    # an actor ALONE (`p_high`, at a rung nobody else stands at, tending himself): the deposit is his own firsthand `(self, tend.failed, True)`; `witness.py` already reaches him
+    w, d = _world()
+    alone = "p_high"
+    assert [pid for pid in w.persons if world_q.place_of(w, pid) == world_q.place_of(w, alone)] == [alone]
+    w.persons[alone].body = w.fixtures.get("condition_scale") // 4
+    (cand,) = [c for c in _tends(w, alone) if c.subject == alone][:1]
+    out = _resolve(w, d, *_acts(w, alone, [cand]))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert [e.kind for e in out] == ["tend.failed"]
+    assert [(c.subject, c.predicate, c.value, c.source) for c in w.persons[alone].ledger if c.predicate == "tend.failed"] == [(alone, "tend.failed", True, "firsthand")]
+
+
+def test_wound_is_one_step_per_body_floor_above_the_patient():
+    """The raw `wound` operand (OBS member 28): the count of `band_floors.body` floors above the patient's body, the patient's and not the tender's."""
+    from ..data.fixtures import BAND_FLOORS
+    from ..seam.wrappers.sigma import contest_input
+    floors = sorted(BAND_FLOORS["body"].values())
+    w, _d = _hurt_world()
+    scale = w.fixtures.get("condition_scale")
+    wound = lambda: dict((n, raw) for n, raw, _s in contest_input(w, [TENDER], verb="tend", subject=PATIENT, examined=PATIENT).obstacle_operands).get("wound", 0.0)     # a member that weighs nothing is not listed
+    seen = {}
+    for body in (scale, floors[-1], floors[-1] - 1, floors[0] - 1):
+        w.persons[PATIENT].body = body
+        seen[body] = wound()
+    assert seen == {scale: 0.0, floors[-1]: 0.0, floors[-1] - 1: 1.0, floors[0] - 1: float(len(floors))}, seen
+    # the tender's own wound is no part of it: a hurt tender, a whole patient
+    w.persons[PATIENT].body = scale
+    w.persons[TENDER].body = floors[0] - 1
+    assert wound() == 0.0

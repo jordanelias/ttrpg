@@ -85,7 +85,7 @@ from ...queries.person_q import believed_clock                              # B2
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, PROCEEDS_DOCKET, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, _OPENERS_FROM_EFFECTS
+from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, PROCEEDS_DOCKET, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -668,6 +668,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     counts = dict(rank_gap=_rank_gap_of(w, via, subject),                       # the subject's rank above the exercised seat (B21.09)
                   cross_chain=int(across_chains(w, via, seat)),                 # the named seat is of another chain than the exercised one (B21.61)
                   faction_power=_faction_power_of(w, via, subject) if seat is not None else 0)     # the holder's faction against the host's, where the act names a seat (B21.69)
+    if _mends_a_body(verb):                                                     # B12c.06: a tending is made harder by how far down the patient stands (OBS member 28)
+        counts.update(wound=_floors_above(fx, "body", getattr(w.persons.get(subject), "body", None)))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
         counts.update(rival_tie=_rival_tie_of(w, via, subject), opinion_of_faction=_opinion_hostility_of(w, via, subject))
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
@@ -1000,6 +1002,19 @@ def _faction_power_term(fx: Any, facts: dict) -> dict:
     the member reads nothing, as where it is the same, and the host's own faction is never priced. Not listed at `faction_power_step` 0 (the
     control: "equal at control", OBS §4 step 6+)."""
     return _weighing("faction_power", float(max(0, facts.get("faction_power") or 0)), fx.get("faction_power_step"))
+
+
+def _mends_a_body(verb: str) -> bool:
+    """DOES AN ACT OF `verb` MEND A PERSON'S BODY (B12c.06)? Read off the row's referent class, never a verb's name, as `_swears_to_exercised_seat` is: the row is offered
+    to `Wounded` (`data/verbs.py::WOUNDED_CLASS`), so `wound` (OBS member 28) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == WOUNDED_CLASS
+
+
+def _floors_above(fx: Any, kind: str, value: Any) -> int:
+    """HOW MANY OF `band_floors[kind]`'s FLOORS STAND ABOVE `value` (B12c.06, `14_VERBS_MATERIAL_A` §2 row 6): 0 for a value at or over the highest floor, and for none (`value` is
+    `None`: no person is the subject). The count is already in obstacle units (`_wound_term`, step 1); `ruin`'s reader (`restore`) counts a site's condition by the same function."""
+    return 0 if value is None else sum(1 for floor in fx.get("band_floors")[kind].values() if floor > value)
 
 
 def _swears_to_exercised_seat(verb: str) -> bool:

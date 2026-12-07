@@ -384,27 +384,22 @@ def test_a_refused_task_act_carries_no_band():  # [ASSUMPTION: test name]
     assert refused >= 1 and failed >= 1, (refused, failed)
 
 
-#: The skill gate 3 plants on `tend` for its own duration (UNDECIDED (12) (i)): any of the five registered skills; `tend` ships
-#: `capability: none` (a sixth skill moves the arm-off hashes; the skill is the `tend` lane's, B12c).
-#: [ASSUMPTION: `inquiry`, one the hearth's two persons hold none of -- basis: UNDECIDED (12) (i) names no member of the five.]
-PLANTED_SKILL = "inquiry"
+#: The skill 18-A gate 3 reads on `tend`: B12c.06 gave the row `capability: healing` (it shipped `none`, and the gate planted `inquiry` for its duration).
+SKILL = "healing"
 
 
 def test_trained_tender_fails_less_than_default_and_neither_is_zero(rank_trained=3):
-    """18-A gate 3, as UNDECIDED (12) (i) reads it: the odds respond to the pool the one rule reads. `tend` names no skill as
-    shipped, so the test PLANTS one for its own duration (`tend`'s row `capability:` and `VERB_CAPABILITY`, the map `pool.py`
-    reads, both monkeypatched to `PLANTED_SKILL`), with the arm `on` in the world's fixtures: a tender holding it at 3 against
-    the same tender untrained (his score `pool_default`, D-U1-11j), 200 planted `tend` acts each -- the trained tender's
-    Failure share is lower, and neither is 0. FALSIFIER: `rank_trained=0` (the plant reads nothing) fails the assertion."""
+    """18-A gate 3, as UNDECIDED (12) (i) reads it: the odds respond to the pool the one rule reads. `tend` names `healing` (B12c.06), so no plant is needed: a tender
+    holding it at 3 against the same tender untrained (his score `pool_default`, D-U1-11j), 200 planted `tend` acts each, with the arm `on` in the world's fixtures --
+    the trained tender's Failure share is lower, and neither is 0. FALSIFIER: `rank_trained=0` (the rank reads nothing above the default) fails the assertion."""
     from dataclasses import replace
 
     from .test_in10_record_operands import _resolve
     from .test_in12_step9 import PATIENT, TENDER, _tend_acts, _world
 
-    from ..seam.wrappers import pool as POOL   # patched WHERE IT IS READ: `test_governance_build` reloads `data.verbs`, rebinding `VERBS.VERB_CAPABILITY`
-    #                                            while `pool.py` keeps the dict it imported, so a patch on `VERBS` reads nothing in a worker that ran it first
-    assert VERB_TABLE["tend"].capability == "none" and "tend" not in POOL.VERB_CAPABILITY   # CONTROL: shipped, no skill
-    key = PLANTED_SKILL
+    from ..seam.wrappers import pool as POOL   # read WHERE IT IS READ: `test_governance_build` reloads `data.verbs`, rebinding `VERBS.VERB_CAPABILITY` while `pool.py` keeps the dict it imported
+    assert VERB_TABLE["tend"].capability == SKILL and POOL.VERB_CAPABILITY.get("tend") == SKILL   # the skill the pool reads
+    key = SKILL
     on = DEFAULT_FIXTURES.sweep("task_draw_arm", "on")
 
     def failure_share(rank) -> float:
@@ -423,9 +418,7 @@ def test_trained_tender_fails_less_than_default_and_neither_is_zero(rank_trained
         assert sum(bands.values()) == 200, bands
         return bands["Failure"] / 200
 
-    with mock.patch.dict(VERB_TABLE, {"tend": replace(VERB_TABLE["tend"], capability=key)}), \
-            mock.patch.dict(POOL.VERB_CAPABILITY, {"tend": key}):
-        trained, untrained = failure_share(rank_trained), failure_share(None)
+    trained, untrained = failure_share(rank_trained), failure_share(None)
     assert 0 < trained < untrained and untrained > 0, (trained, untrained)
 
 
