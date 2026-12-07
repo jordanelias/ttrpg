@@ -44,13 +44,15 @@ from typing import Optional, Any
 
 from engine.dice_engine import dice_engine
 from engine.dice_engine.dice_engine import roll_pool
+from engine.substrate import descriptors
 
 
 # §3.1 prerequisites
 # [canonical: §3.1 — "Disposition +5 with target NPC", "PC Bonds ≥ 5",
 #  "PC's current Knot count < floor(Bonds/2) + 1"]
 KNOT_DISPOSITION_MIN = 5
-KNOT_BONDS_MIN = 5
+# CR-92 (5): the gate reads Attunement (the ten's `attr.social.attunement`), not the retired Bonds.
+KNOT_ATTUNEMENT_MIN = 5  # [ASSUMPTION; medium; Jordan to correct — the old threshold's number kept on the 1-7 scale; revert: 4]
 KNOT_TS_MIN_PARTY = 30  # Either PC or NPC has TS ≥ 30
 
 # §3.2 formation roll
@@ -176,8 +178,8 @@ def form_knot(actor_a: str, actor_b: str, world=None,
               rng=None) -> Optional[Knot]:
     """§3 Formation. Returns Knot on success, None on prerequisite failure.
 
-    Caller supplies actor_a_obj / actor_b_obj for stat lookups (.bonds,
-    .spirit, .ts, .disposition_with_other).
+    Caller supplies actor_a_obj / actor_b_obj for stat lookups (.attributes
+    keyed by the ten's names, .ts, .disposition_with_other).
     """
     # A knot is between two actors; with oneself there is none.
     if actor_a == actor_b:
@@ -187,8 +189,9 @@ def form_knot(actor_a: str, actor_b: str, world=None,
     if actor_a_obj is None or actor_b_obj is None:
         return None
 
-    bonds_a = getattr(actor_a_obj, 'bonds', 0)
-    if bonds_a < KNOT_BONDS_MIN:
+    # No default: an actor without Attunement raises (KeyError / AttributeError), it is not read as 0.
+    attunement = actor_a_obj.attributes[descriptors.ATTRIBUTE_NAMES["attunement"]]
+    if attunement < KNOT_ATTUNEMENT_MIN:
         return None
 
     disp = getattr(actor_a_obj, f'disposition_with_{actor_b}', None)
@@ -203,7 +206,7 @@ def form_knot(actor_a: str, actor_b: str, world=None,
         return None
 
     current_knots = _count_knots_for_actor(actor_a, world)
-    knot_max = (bonds_a // 2) + 1
+    knot_max = (attunement // 2) + 1
     if current_knots >= knot_max:
         return None
 
@@ -216,8 +219,8 @@ def form_knot(actor_a: str, actor_b: str, world=None,
             return None
 
     # §3.2 Formation roll
-    spirit = getattr(actor_a_obj, 'spirit', 3)
-    pool = spirit * 2   # CR-85 (ED-IN-0330): the `history_relationships` addend is DELETED
+    # CR-92 (5): the season row draws on Attunement, so the pool does. [ASSUMPTION; medium; Jordan to correct; revert: spirit * 2]
+    pool = attunement * 2   # CR-85 (ED-IN-0330): the `history_relationships` addend is DELETED
 
     rng = rng if rng is not None else (world.rng if world is not None and hasattr(world, 'rng') else None)
     if rng is None:
@@ -348,25 +351,22 @@ def apply_knot_loss(actor: str, knot_id: str, mode: str = 'break',
         if knot.tier == TIER_CLOSE and knot.strain > 0:
             consequences['conviction_scar'] = 1
             # Late-import conviction
-            try:
-                from systems.characters.sim.conviction import apply_conviction_scar
-                # Which pursuit a broken Close Knot Scars: `honour` — "pledged oath, honour-code,
-                # standing kept as binding" (descriptor_registry.yaml:pursuit_roster; the old
-                # thirteen's `Honor`, carried to the fifteen by IN-08). A Close Knot IS a pledged
-                # bond, so breaking one is the honour-code case; no other pursuit covers a broken
-                # personal pledge.
-                #
-                # ⚠ THIS CALL WAS DEAD UNTIL 2026-08-24. It passed conviction='Loyalty', a name from
-                # npe.py's roster that conviction.py had never heard of, and that module's unknown-
-                # name branch returned a magnitude=0 ScarRecord. So ED-912 §6.1's Scar never landed
-                # while `consequences['conviction_scar']` below reported 1 — and the ED-912 test
-                # asserts on that dict, so it stayed green over a no-op. The roster is centralized
-                # now and an unknown name RAISES, which is why this is a real name and not a flag.
-                apply_conviction_scar(actor, f"Close Knot break (id={knot_id})",
-                                      magnitude=1, conviction='honour',
-                                      world=world)
-            except (ImportError, AttributeError):
-                pass
+            from systems.characters.sim.conviction import apply_conviction_scar
+            # Which pursuit a broken Close Knot Scars: `honour` — "pledged oath, honour-code,
+            # standing kept as binding" (descriptor_registry.yaml:pursuit_roster; the old
+            # thirteen's `Honor`, carried to the fifteen by IN-08). A Close Knot IS a pledged
+            # bond, so breaking one is the honour-code case; no other pursuit covers a broken
+            # personal pledge.
+            #
+            # ⚠ THIS CALL WAS DEAD UNTIL 2026-08-24. It passed conviction='Loyalty', a name from
+            # npe.py's roster that conviction.py had never heard of, and that module's unknown-
+            # name branch returned a magnitude=0 ScarRecord. So ED-912 §6.1's Scar never landed
+            # while `consequences['conviction_scar']` below reported 1 — and the ED-912 test
+            # asserts on that dict, so it stayed green over a no-op. The roster is centralized
+            # now and an unknown name RAISES, which is why this is a real name and not a flag.
+            apply_conviction_scar(actor, f"Close Knot break (id={knot_id})",
+                                  magnitude=1, conviction='honour',
+                                  world=world)
 
     elif mode == 'rupture':
         # §6.2 (ED-912)
@@ -374,12 +374,9 @@ def apply_knot_loss(actor: str, knot_id: str, mode: str = 'break',
         consequences['disposition_set_to'] = max(DISPOSITION_FLOOR, RUPTURE_DISPOSITION_CITATION)
         # [UNVERIFIED post-ED-912] mandatory −1 Coherence (see RUPTURE_COHERENCE_LOSS note)
         consequences['coherence_delta'] = RUPTURE_COHERENCE_LOSS
-        try:
-            from systems.threadwork.sim.coherence import apply_coherence_delta
-            apply_coherence_delta(actor, RUPTURE_COHERENCE_LOSS,
-                                  f"Knot rupture (id={knot_id})", world=world)
-        except (ImportError, AttributeError):
-            pass
+        from systems.threadwork.sim.coherence import apply_coherence_delta
+        apply_coherence_delta(actor, RUPTURE_COHERENCE_LOSS,
+                              f"Knot rupture (id={knot_id})", world=world)
 
     return consequences
 

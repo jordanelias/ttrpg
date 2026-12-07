@@ -52205,13 +52205,13 @@
       "citation_grade": null
     },
     {
-      "key": "fieldwork.KNOT_BONDS_MIN",
-      "name": "KNOT_BONDS_MIN",
+      "key": "fieldwork.KNOT_ATTUNEMENT_MIN",
+      "name": "KNOT_ATTUNEMENT_MIN",
       "value": 5,
       "kind": "scalar",
       "module": "fieldwork",
       "file": "systems/fieldwork/sim/knots.py",
-      "note": "",
+      "note": "[ASSUMPTION; medium; Jordan to correct — the old threshold's number kept on the 1-7 scale; revert: 4]",
       "citation": null,
       "citation_grade": null
     },

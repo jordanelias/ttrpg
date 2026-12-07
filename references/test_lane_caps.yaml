@@ -144,6 +144,9 @@ lanes:
       - batch: B34-go-surface
         added: 1
         behaviour: "every closed choice set is exported with a name and a line of text, and both exporters refuse a member with none (test_engine_params_bridge.py)"
+      - batch: B25-fi-questioning
+        added: 1
+        behaviour: "a Close Knot broken from positive strain lands a Conviction Scar on honour in the conviction record, none at strain 0 or below, and a lateral import that fails raises (test_knots_ed912.py)"
 
   combat:
     base: 497
