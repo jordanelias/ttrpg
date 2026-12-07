@@ -4250,8 +4250,9 @@ def war_fields(w: World, p: Person) -> tuple:
         for x in wars:
             if not at_war(w, x.subject, x.value):
                 continue
+            party = own in (x.subject, x.value)
             side = own
-            if own not in (x.subject, x.value):
+            if not party:
                 # B21b.14 (CP-T09-03 (a), (b); [ASSUMPTION; medium; Jordan to correct; revert: drop this branch]): AN ALLY FIGHTS ON THE SIDE THAT INVITED HIM -- a seat of a third
                 # faction whose holder ACCEPTED a covenant on the war (his own live `commit` to it) takes `side_in`'s party for his side.
                 side = side_in(w, p, x.id) if any(t.kind == "commit" and t.object == x.id and t.live for t in p.tenures) else None
@@ -4261,7 +4262,7 @@ def war_fields(w: World, p: Person) -> tuple:
             if claimed:
                 out.update(r for r in claimed if purview_reaches(w, s, r))
             else:
-                (party_foes if own in (x.subject, x.value) else foes).add(x.value if x.subject == side else x.subject)
+                (party_foes if party else foes).add(x.value if x.subject == side else x.subject)
         if foes or party_foes:
             for r in w.rungs.values():
                 if r.kind != "settlement":

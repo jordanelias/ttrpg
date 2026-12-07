@@ -2557,11 +2557,14 @@ def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
     if not seats:
         return frozenset()
 
+    hi = seat_rank(via) if via is not None else 0
+    between = [r for r in (seat_rank(o) for o in seats if o != via) if r] if via is not None else []     # his other seats' ranks, once
+
     def through_via(s: str) -> bool:
-        if via is None or s not in SEAT_ROW_BY_ID:
+        if not between or s not in SEAT_ROW_BY_ID:
             return True
-        lo, hi = seat_rank(s), seat_rank(via)
-        return not any(lo < seat_rank(o) < hi for o in seats if o != via)
+        lo = seat_rank(s)
+        return not any(lo < r < hi for r in between)
 
     out = set()
     for c in p.ledger:
