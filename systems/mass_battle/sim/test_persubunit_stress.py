@@ -218,7 +218,7 @@ def test_advance_per_subunit_discipline():
                        discipline=disc, discipline_start=disc)
 
     def advanced(s, disc):                                # the farthest any cell moved, on live positions
-        before = dict(s.cell_positions())
+        before = s.cell_positions()
         s.advance_cells(disc, tgt, enemy_cells=None)
         after = s.cell_positions()
         return max(abs(after[k][0] - before[k][0]) + abs(after[k][1] - before[k][1]) for k in before)

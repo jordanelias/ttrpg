@@ -1001,7 +1001,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         n = len(new_ids)
         old_troops = self.cell_troops
         seeded = bool(self.cell_morale)
-        broken = [cid for cid, t in old_troops.items() if t > 0 and self.cell_broken(cid)] if seeded else []
+        broken = [cid for cid, t in old_troops.items() if t > 0 and self.cell_broken(cid)]   # empty when nothing is seeded
         if not broken:
             per = sum(old_troops.values()) / n
             new_troops = {pid: per for pid in new_ids}
@@ -1019,18 +1019,19 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             new_troops = {pid: (per_b if pid in rear else per_u) for pid in new_ids}
             groups = [(new_intact, intact), (new_broken, broken)]
         if seeded:
-            body = self.eff_morale   # only a body with no men left at all has a group with no men: it keeps the body's morale
             morale, start, bp = {}, {}, {}
             for new_group, old_group in groups:
                 if not new_group:
                     continue
                 m = self._cell_morale_mean(old_group)
+                if m is None:   # a group with no men (only a body with none at all): it keeps the body's morale
+                    m = self.eff_morale
                 s_tot = sum(self.cell_start_troops.get(cid, 0.0) for cid in old_group)
                 drawn = [cid for cid in old_group if cid in self.cell_breakpoint]
                 w_bp = sum(self.cell_start_troops.get(cid, 0.0) for cid in drawn)
                 g_bp = sum(self.cell_start_troops.get(cid, 0.0) * self.cell_breakpoint[cid] for cid in drawn) / w_bp if w_bp > 0 else None
                 for pid in new_group:
-                    morale[pid] = body if m is None else m
+                    morale[pid] = m
                     start[pid] = s_tot / len(new_group)
                     if g_bp is not None:
                         bp[pid] = g_bp
@@ -2123,7 +2124,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         for b in broken:
             bp = pos[b]
             for nb in self.cell_morale:
-                if nb != b and not self.cell_broken(nb) and fmath.hypot(pos[nb][0] - bp[0], pos[nb][1] - bp[1]) < ADJACENT_FILE:
+                if nb != b and fmath.hypot(pos[nb][0] - bp[0], pos[nb][1] - bp[1]) < ADJACENT_FILE and not self.cell_broken(nb):
                     # scaled by the same per-phase cap the other morale paths use, and by the pull
                     # rate, so contagion and cohesion are the same order of magnitude: a body can
                     # hold a gap closed if it is disciplined enough, or lose the line if it is not.
