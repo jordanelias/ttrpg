@@ -599,7 +599,7 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
     A score term, an input to the drawn choice (A-47), never a decline. Exactly `0.0` at `occasion_steps` 0 -- the CONTROL -- returned before anything is read, so a row's own
     `steps:` cannot bypass it; refused if not a finite number >= 0. [ASSUMPTION; medium; Jordan to correct; revert: `occasion_steps` 0.0.]"""
     steps = fx.get("occasion_steps")
-    if steps != 0.0 and not is_nonneg_number(steps):
+    if (steps != 0.0 or isinstance(steps, bool)) and not is_nonneg_number(steps):
         raise ValueError(f"occasion_steps {steps} is not a finite number >= 0: a negative worth would score the occasion's answer against it (H-941)")
     if steps == 0.0:
         return 0.0
