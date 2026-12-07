@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 565,
-    "uncited": 440,
+    "total": 564,
+    "uncited": 439,
     "of_which_assumption_grade": 7
   },
-  "count": 565,
+  "count": 564,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 279,
+    "engine.season.settings": 278,
     "engine.season.realm": 10
   },
   "params": [
@@ -53780,17 +53780,6 @@
     {
       "key": "engine.season.settings.record_stage_term",
       "name": "record_stage_term",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.budget_office_bonus",
-      "name": "budget_office_bonus",
       "value": 1,
       "kind": "scalar",
       "module": "engine.season.settings",

@@ -39,7 +39,7 @@ RELATION FACTS (`relation`), each read through the owner the tree has, at decisi
   * offices held: the person's live `hold` Tenures on an `Office`, read through `World.seat_holds` (the one
     reader of the seats a person holds; `options.exercisable_seats` is per verb row);
   * office relation: `state/gate.py::seated_on_the_rung_above_structure` both ways (the rung-above rule the
-    revocation basis reads), same rung, `faction_q.purview` containment, and `faction_q.subordinates`'
+    revocation basis reads), same rung, `state/gate.py::purview_of` containment, and `faction_q.subordinates`'
     `oblige` edge both ways. Where none applies the row says `none the code reads`;
   * the actor holds an office whose `Office.faction` is the target's faction (ED-IN-0335's column);
   * the target is his faction's HEAD: the person a faction Proposition names as `subject` (the reading
@@ -77,7 +77,7 @@ from ..decision import choose as CH, make_chooser
 from ..decision.options import refusal_tolerance, scruple, subject_is_opponent
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries import faction_q, person_q, world_q
-from ..state.gate import seated_on_the_rung_above_structure
+from ..state.gate import purview_of, seated_on_the_rung_above_structure
 from ..state.ids import H, draw_factory
 from . import corpus_run
 from .chronicle import _kinds
@@ -122,7 +122,7 @@ def office_relation(w, a: str, t: str, A: list, T: list) -> list:
     for x in A:
         ox = w.offices[x]
         subs = subs_of[x]
-        reach = set(faction_q.purview(w, x))
+        reach = purview_of(w, ox)
         for y in T:
             oy = w.offices[y]
             if x == y:

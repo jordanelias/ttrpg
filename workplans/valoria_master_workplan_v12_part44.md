@@ -57,7 +57,7 @@ GATE: Batch B22-mb-armies
 GATE: Batch B23-land
 GATE: Batch B24p-sc-proceeding @5497f488b
 GATE: Batch B24-sc-hearing @fdfd350b6
-GATE: Batch B24a-sc-outside-the-room @2786b0a99
+GATE: Batch B24a-sc-outside-the-room @74fc1c032
 GATE: Batch B25-fi-questioning
 GATE: Batch B26-fi-inquiry
 GATE: Batch B27-sc-proceedings

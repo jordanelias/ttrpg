@@ -229,7 +229,9 @@ def test_a_heard_standing_admission_carries_the_faction_into_the_named_mans_ques
     other = next(p for p in world_q.members(w, "fac_valorsmark") if p != king and p not in ours)
     assert _admission(w, d, admitter, king, "heard") == ["proposition.uttered", "commitment.made"]
     assert world_q.admission_stands(w, king, RESTORATION), "fixture: the admission does not stand"
+    news = set(w._creed_news)                       # B43.08: unhear the creeds the build told every seated person (`seed_creed_news`), so the telling is the only hearing
     for who in (king, other):
+        w.persons[who].ledger[:] = [c for c in w.persons[who].ledger if c.id not in news]
         assert RESTORATION not in world_q.propositions_heard(w, w.persons[who]), "fixture: the faction was heard before the telling"
         w.persons[who].ledger.append(Claim(f"c_told_{who}", who, "prop:elig_heard", "proposition.uttered", True, w.tick, "told", 80, "own"))
     assert RESTORATION in world_q.propositions_heard(w, w.persons[king]), "the named man heard a standing admission and not its faction"
