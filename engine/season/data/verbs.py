@@ -270,6 +270,12 @@ class VerbRow:
     # `pardon`'s `[detain, ban]`); `()` for a row that closes nothing. The loader already read the column for loader invariant 6 and kept it
     # nowhere; `OWN_EDGE_DECLINES` is its first reader after the load, so the row carries it rather than a second parse of the file.
     domain: tuple = ()
+    # B12c.11 (`14_VERBS_MATERIAL_B` §2 "Formation"; CR-49's *read from a row column, never from the verb's name*): THE TWO OPERANDS A BAG MUST NOT BIND TO ONE
+    # THING -- `distinct: [from, to]`. `decision/options.py::opening_set` forms no Candidate whose bag carries the two named operands equal (a store moved or
+    # traded between a rung and itself: the fold would refuse it, and the refusal teaches nothing, the counterparty self-decline's reason). `()` is the declared
+    # absence (every row today). The loader requires exactly two different names, each an operand the row's `requires_typed:` cell BINDS, so the Candidate always
+    # carries the pair compared (`counterparty:`'s rule one column over); an untyped row binds none and may not declare it.
+    distinct: tuple = ()
 
     def referents_of(self, q) -> tuple:
         """THE REFERENTS OF QUESTION `q` A CANDIDATE OF THIS VERB MAY BE FORMED ON: `q`'s plain
@@ -998,7 +1004,8 @@ def _load_verb_table() -> dict:
                       regard_sign=r.get("regard_sign"),
                       public=r["public"],
                       proceeds=_proceeds_entries(name, r.get("proceeds")),
-                      domain=tuple(r.get("domain") or ()))
+                      domain=tuple(r.get("domain") or ()),
+                      distinct=tuple(r.get("distinct") or ()))
         row = replace(row, observes=_build_looks(name, r.get("observes"), row))
         # B10.11: THE `regard_sign:` COLUMN, A `regard_signs` MEMBER OR THE LOAD REFUSES (a `True` is no sign: it equals 1 in a set). An absent
         # cell is the declared default -- `-1` on a row done against its subject (`opposed_to_subject`), else `+1` -- the sign `_stance_arm` read before the column.
@@ -1026,6 +1033,16 @@ def _load_verb_table() -> dict:
                 "`requires_typed:` cell does not bind (or, on an untyped row, which is no "
                 "`requires_operands` member). A counterparty is compared with the person forming "
                 "the Candidate, and only a bound operand is always carried.")
+        # B12c.11: `distinct:` NAMES TWO DIFFERENT OPERANDS THE ROW'S TYPED CELL BINDS, OR THE LOAD REFUSES. A name the cell does not bind is absent from every
+        # Candidate, so `opening_set`'s comparison of the pair would never see a bag equal and the column would be one nothing enforced (the `counterparty:` rule above).
+        if row.distinct:
+            bound = row.requires_typed.operands() if row.requires_typed is not None else ()
+            if (len(row.distinct) != 2 or len(set(row.distinct)) != 2
+                    or not all(isinstance(m, str) and m in bound for m in row.distinct)):
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `distinct: {list(row.distinct)}`. It names two different operands, each one its `requires_typed:` cell "
+                    f"binds (this row's cell binds {sorted(bound) or 'nothing -- the row is untyped'}): a Candidate is declined when the two are equal, "
+                    "and an operand no Candidate carries can never be compared.")
         # IN-53: A REFERENT CLASS IS A DECLARED ONE, OR THE LOAD REFUSES. A class the roster does not
         # name (a typo) would make the verb unformable from every question, silently -- the
         # always-false membership test `rosters.yaml`'s header refuses.

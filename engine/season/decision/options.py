@@ -509,6 +509,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # (`VerbRow.self_counterparty_refused`, the one owner the fold asks too).
                 if row.counterparty and row.self_counterparty_refused(ops.get(row.counterparty), p.id):
                     continue
+                # B12c.11 (`14_VERBS_MATERIAL_B` §2): A BAG WHOSE TWO `distinct:` OPERANDS ARE ONE THING FORMS NO CANDIDATE -- a store moved or traded from a rung to
+                # itself. Declined here for the self-decline's reason (no read the fold makes can teach him anything by refusing it). The row's column, never a verb name;
+                # the loader guarantees both are bound, so a bag always carries the pair. `()` (every shipped row) reads nothing.
+                if row.distinct and ops.get(row.distinct[0]) == ops.get(row.distinct[1]):
+                    continue
                 # B21b.30: AND AN ACT DONE AGAINST ITS SUBJECT IS NOT ASKED OF THE SUBJECT AS ITS SECOND SIDE. A row whose `regard_sign` is `-1` and whose
                 # counterparty is an operand other than `subject` (`conspire`'s invitee `to`) forms no Candidate binding that operand to the subject's own id: a
                 # plotter is never offered his target as a backer, and the fold's refusal of it (`_eff_conspire`: the plotter, the invitee and the target are three

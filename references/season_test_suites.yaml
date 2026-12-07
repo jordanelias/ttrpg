@@ -180,6 +180,7 @@ suites:
     - settlements_module
     - store_spoil
     - vm_mat_a_mending
+    - vm_mat_b_stores
     - wear_draw
     - works_founding
   wr:
