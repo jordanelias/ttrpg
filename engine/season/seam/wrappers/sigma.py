@@ -107,7 +107,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
 from ...queries.faction_q import weight as faction_weight
 from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, hold_force, judging_set, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of
 from ...state.carriers import EFFORT, Said, effort_of
-from ...state.gate import BENCH_BASIS, UNDECLARED_DISPOSAL, across_chains, seat_faction, sits_over
+from ...state.gate import BENCH_BASIS, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
 from ...state.ledgers import present_confidence
 from ._entry import entry_for, played_by
@@ -1792,16 +1792,17 @@ def _rite_of(fx: Any, verb: str, row: dict, effort: int, regime: dict, strife: d
 def _bench_of(w: Any, venue: Optional[str], topic: Optional[str], authority: str) -> list:
     """Who may sit at `venue`: `judging_set`'s holders, each kept where a seat he holds that sits over the venue (the grant and the containment
     `judging_set` asks) has a faction the authority maps from (`AUTHORITY_BY_FACTION`: the office's own faction, never the seat's proposition
-    id); `parties` and `none` seat nobody by office. A holder who is gone sits empty.
+    id; `gate.seat_has_authority`, the ONE test `may_determine` asks of the same seat (B24a.04: what RESOLVE admits is what the sitting seats); an authority no
+    office bears (`parties`, `none`) seats whoever `judging_set` names. A holder who is gone sits empty.
     v11 CR-35 (B21c.02): A MATTER WHOSE DOCKETED PETITION NAMES A SEAT (`petitioned_seat`: an `election` or `succession`) SITS ITS ELECTORATE
     AS `judging_set` NAMES IT -- the seat's own faction's judging seats, with no containment walk -- and is not narrowed again here by the
     venue or by the row's authority, which would undo the electorate's rule."""
     ids = [p for p in dict.fromkeys(judging_set(w, venue, topic)) if p in w.persons]
-    if authority in ("parties", "none") or petitioned_seat(w, topic) is not None:
+    if petitioned_seat(w, topic) is not None:
         return ids
     return [p for p in ids if any(t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices
                                   and sits_over(w, w.offices[t.object], venue)
-                                  and AUTHORITY_BY_FACTION.get(w.offices[t.object].faction) == authority for t in w.persons[p].tenures)]
+                                  and seat_has_authority(w.offices[t.object], authority) for t in w.persons[p].tenures)]
 
 
 def _watchers(w: Any, here: list, floor: str, basis: Optional[str]) -> list:

@@ -117,6 +117,7 @@ STEM_READS = {
     "dispute":      (("Person.claim_ledger", "?"),) + _TENURE,
     "rank":         (("Rung.exists", "?"),),
     "purview":      (("Office.exists", "?"),) + _TENURE,
+    "scope":        (("Office.exists", "?"),) + _TENURE,   # B24a.04: `sits_over`, the bench's ground, over the matter's place
     "command":      (("Office.exists", "?"),) + _TENURE,   # B21.20: `world_q.commands`, over oaths, seat holds and place
     "bench":        (("Office.exists", "?"),) + _TENURE,
     "bench.size":   _TENURE,

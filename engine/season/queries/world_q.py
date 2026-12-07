@@ -6813,6 +6813,11 @@ class WorldReader:
             # Proposition) is reached by nothing, which `purview_reaches` answers `False`.
             seat = w.offices.get(arg)
             return UNKNOWN if seat is None else purview_reaches(w, seat, place_of(w, subject))
+        if stem == "scope":
+            # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
+            # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.
+            seat = w.offices.get(arg)
+            return UNKNOWN if seat is None else sits_over(w, seat, place_of(w, subject))
         if stem == "command":
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a
@@ -6829,7 +6834,8 @@ class WorldReader:
             elected = petitioned_seat(w, subject)
             if elected is not None:
                 return may_elect(w, self._actor, arg, subject, w.offices[elected])
-            return may_determine(w, self._actor, arg, subject)
+            row = docketed_row(w, subject)          # B24a.04: the authority of the row the matter is docketed under (None: a computed matter, asked none)
+            return may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None)
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct

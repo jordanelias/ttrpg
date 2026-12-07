@@ -27,7 +27,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data import files
 from ..data.matrix import MATRIX, Step, WriteClass
-from ..data.rosters import CONFERRAL_BASES, REVOCATION_BASES, RUNG_KINDS, TITLE_DOMAINS, title_domain
+from ..data.rosters import CONFERRAL_BASES, REVOCATION_BASES, RUNG_KINDS, SEAT_ROW_BY_ID, TITLE_DOMAINS, title_domain
 from ..data.verbs import VERB_TABLE, align
 from ..epistemic import CHANNEL_PREDICATES, observers_for
 from ..gaps import Forbidden, Unowned, Unspecified
@@ -2308,7 +2308,8 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
         if oid in cen["unauthored"]:
             assert off.rung is None and off.scope_rung is None, oid
             continue
-        assert off.rung is not None and off.scope_rung == off.rung, (
+        # B24a.04 (CR-60): a seat's `scope_rung` is its row's `scope:` where the row has one (the church's bench seats judge the realm they do not act in)
+        assert off.rung is not None and (off.scope_rung == off.rung or "scope" in SEAT_ROW_BY_ID[oid]), (
             f"{oid} ({off.post!r}): rung {off.rung!r}, scope {off.scope_rung!r}")
         anchored += 1
     assert anchored == len(cen["authored"]) > 0, (anchored, len(cen["authored"]))
