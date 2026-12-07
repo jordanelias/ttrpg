@@ -176,8 +176,8 @@ def test_a_bench_question_names_exactly_the_docketed_matters_of_a_sitting_its_ju
     got = world_q.sittings_before(w, duke)
     assert [(g[0], g[1].id, g[2]) for g in got] == [(did, heard.id, (PARTY,))], got
     q, = [q for q in world_q.questions_for(w, duke) if q.id == f"q:sitting:{did}:{PARTY}"]
-    assert (q.source, q.referents, q.about) == ("claim_landed", (PARTY,), heard.id), q
-    assert set(q.referents) <= {i["matter"] for i in w.docket if i["date"] is not None}
+    assert (q.source, q.referents, q.classes, q.about) == ("claim_landed", (), ((PARTY, "Matter"),), heard.id), q   # B25.03: a Matter, no plain referent
+    assert {m for m, _ in q.classes} <= {i["matter"] for i in w.docket if i["date"] is not None}
     # Off the bench: the King stands outside the duchy and holds no judging seat.
     assert world_q.sittings_before(w, w.persons["p_king"]) == []
     # Off the bench WITH the firing heard: the copyist lives inside the venue (`Hh` < `S`), holds no
@@ -276,7 +276,7 @@ def _w26_run():
                          world_q.DOCKET_PETITION: None,
                          world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc"}], "no `{'date': None}` item may be appended"
     # The bench member's COMPUTED question names the docketed party ...
-    q, = [q for q in world_q.questions_for(w, duke) if PARTY in q.referents and q.id.startswith("q:sitting:")]
+    q, = [q for q in world_q.questions_for(w, duke) if (PARTY, "Matter") in q.classes and q.id.startswith("q:sitting:")]
     # ... the person-side opening set forms the determination on it ...
     det, = [c for c in opening_set(duke, View(duke.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)
             if c.verb == "determine"]

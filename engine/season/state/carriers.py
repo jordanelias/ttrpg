@@ -30,7 +30,7 @@ from ..data import rosters
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (
-    BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KINDS,
+    BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KINDS,
     REFERENT_CLASSES, REMIT_ACTS, REVOCATION_BASES, RUNG_KINDS, office_faction, require_member,
     title_domain,
 )
@@ -572,6 +572,14 @@ class Question:
         if cls is None:
             return self.referents
         return tuple(r for r, c in self.classes if c == cls)
+
+    def asked_about(self) -> tuple:
+        """WHAT THE QUESTION IS ABOUT (v12 B25.03): its plain `referents`, then the ids it carries in a class it is RAISED with
+        (`rosters.yaml: question_own_classes`: `Matter`, which `docket_question` and the sitting question carry in place of plain
+        referents), in their order, never twice. A standing occasion the splice stamps (a vacancy, a writ) is not what the question
+        is about and is not here. The class partition decides which rows FORM on an id (`referents_for`); this decides what the
+        question is about, read by `attention_key`, `_occasion_ids`, `_occasion_claim` and `view_ids`' `question_relevant` arm."""
+        return tuple(dict.fromkeys(self.referents + tuple(r for r, c in self.classes if c in QUESTION_OWN_CLASSES)))
 
     def __post_init__(self) -> None:
         bad = [rc for rc in self.classes

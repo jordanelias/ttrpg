@@ -385,8 +385,10 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     # first kind `rosters.yaml: standing_occasion_opened_by` lists for the referent's class that was WRITTEN about it
     # (`World.last_emission_of`, the chaining primitive MATTER's clocks use). ONE id at most, so `causes[]` does not fan; none
     # where the log holds none (a seat vacant since the build). `standing_occasion_cause` False is the control: `[]`.
+    # v12 B25.03: "a plain referent" is read as WHAT THE QUESTION IS ABOUT (`Question.asked_about`), so a `Matter` the docket or
+    # sitting question carries in place of a plain referent keeps that question's occasion (the firing, the docketing). REVERT: `referents`.
     subj = subject_of(a)
-    if (subj and subj not in getattr(occ, "referents", ())
+    if (subj and subj not in (occ.asked_about() if occ is not None else ())
             and any(r == subj for r, _ in getattr(occ, "classes", ()))):
         if not w.fixtures.get("standing_occasion_cause"):
             return []

@@ -1023,7 +1023,7 @@ def _occasion_claim(w: "World", e: "Event", act, pid: str) -> Optional[str]:
     a = act if act is not None else causing_act(w, e)
     sc = w.acts.scene_of(a.id) if a is not None else None
     occ = getattr(sc, "occasion", None)
-    if occ is None or occ.source != "claim_landed" or subject_of(a) not in occ.referents:
+    if occ is None or occ.source != "claim_landed" or subject_of(a) not in occ.asked_about():     # v12 B25.03: a `Matter` is the question's own
         return None
     p = w.persons.get(pid)
     return occ.about if p is not None and any(c.id == occ.about for c in p.ledger) else None

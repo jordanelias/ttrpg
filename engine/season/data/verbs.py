@@ -2873,6 +2873,15 @@ if not {COMPLAINT_CLASS, GOVERNOR_CLASS} <= REFERENT_CLASSES:
                     needs="the petition's matter and addressee classes in the closed roster",
                     law="v12 B25.05 -- a class stamped by name must be one the roster declares")
 
+# v12 B25.03 (S2A edits 1 and 3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, plain referents in `docket_question` and the sitting question]):
+# A MATTER ON THE DOCKET (`Matter`) -- no collection, stamped by name by `queries/world_q.py::docket_question` and the sitting question (its own subject,
+# `rosters.yaml: question_own_classes`), and refused at import off `rosters.yaml: referent_classes`. `speak` and `determine` declare it.
+MATTER_CLASS = "Matter"
+if MATTER_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{MATTER_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the docketed-matter class in the closed roster",
+                    law="v12 B25.03 -- a class stamped by name must be one the roster declares")
+
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no
 # collection, stamped by name by the standing occasion `queries/world_q.py::holdings_to_found` (through `questions_for`), and

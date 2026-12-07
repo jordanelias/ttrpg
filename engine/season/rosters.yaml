@@ -743,7 +743,14 @@ rosters:
       HOLDER HIS OWN LEDGER NAMES OF A SEAT WHOSE PURVIEW REACHES WHERE HE STANDS, as a governor is the man over a place (`person_q.holders_named`, the one
       reader of who holds a seat as he believes it; `state/gate.py::purview_reaches`, the one owner of the reach), stamped by `queries/world_q.py::governors_named`
       only beside a `Complaint`. No row declares it as a referent class: `petition`'s `counterparty_class:` fans its `to` over it.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Complaint, Governor]
+      `Matter` (v12 B25.03, S2A edits 1 and 3 [ASSUMPTION; medium; Jordan to correct; revert: restore plain referents in `docket_question` and `questions_for`'s
+      sitting loop, delete the two `referent_class: Matter` columns, drop the value and `question_own_classes`]): A MATTER ON THE DOCKET THE PERSON SAW DOCKETED OR WAS
+      ASKED TO SIT ON; stamped by `queries/world_q.py::docket_question` and the sitting question (no collection, `data/verbs.py::MATTER_CLASS`; the question carries
+      `(m, "Matter")` and `referents` is `()`). The referent's id is the party (a person), so `determine`'s `party` conjunct reads it unchanged. `speak` and `determine`
+      declare it: they form on a docketed matter only. The class decides formation alone: what the question is ABOUT still includes it (`question_own_classes`).
+      LIMIT, read not fixed: `open_case` (`Person`) no longer forms on a docketed matter THROUGH THESE TWO QUESTIONS (`own_referents_of_class` reads plain referents),
+      but still does through any other question naming the party as a plain referent (a claim about him), and the fold declines it (`docketed`).
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Complaint, Governor, Matter]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -775,6 +782,22 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`) stamp them: no collection is named so, so
       the own-referent term could never match them.
     values: [Office, Rung, Detainee, Enemy, Disputant, Target]
+
+  question_own_classes:
+    source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
+    open: false
+    note: >-
+      THE REFERENT CLASSES A QUESTION IS RAISED CARRYING, as its own subject typed -- never a standing occasion
+      `questions_for`'s splice stamps onto the question a person answers. `Matter` is carried by `docket_question` and the
+      sitting question in place of plain referents, so only the rows declaring it form on the docketed matters; the class
+      decides FORMATION and nothing else. What the question is ABOUT is its plain referents and these
+      (`state/carriers.py::Question.asked_about`, the one reader), so `queries/world_q.py::attention_key` orders it by
+      them, `loop/resolve.py::_occasion_ids` keeps the question's own occasion for an act on one (the firing or the
+      docketing the question cites, not a standing occasion's opening Event), `epistemic.py::_occasion_claim` names its
+      claim, and `decision/questions.py::view_ids`' `question_relevant` arm brings the claims about it. A member must be a
+      `referent_classes` value (`data/rosters.py` refuses another at load).
+      [ASSUMPTION; medium; Jordan to correct; revert: with `Matter` (plain referents restored), the list goes.]
+    values: [Matter]
 
   flow_stake_classes:
     source: "v11 CR-78 (B11-S4, `strife-00` section 5, the stamp)"

@@ -1570,6 +1570,16 @@ for _c in sorted(OCCASION_ONLY_CLASSES):
                    law="v10 REM-21 -- the own-referent term holds back a declared class; a misspelt one "
                        "holds back nothing")
 del _c
+#: v12 B25.03: THE CLASSES A QUESTION IS RAISED CARRYING, never stamped (`rosters.yaml: question_own_classes`' note); read by
+#: `state/carriers.py::Question.asked_about`. A member that is no referent class would read nothing and hide a misspelling.
+QUESTION_OWN_CLASSES = roster("question_own_classes")
+for _c in sorted(QUESTION_OWN_CLASSES):
+    require_member(_c, REFERENT_CLASSES,
+                   f"`question_own_classes` names {_c!r}, which is no referent class",
+                   "rosters.yaml -- question_own_classes",
+                   law="v12 B25.03 -- a class a question is raised with is one a row may declare; a misspelt one "
+                       "makes its question about nothing")
+del _c
 #: v11 CR-78 (B11-S4): THE CLASSES A FLOW'S STAKE MAY BE STAMPED AS (`rosters.yaml: flow_stake_classes`' note).
 FLOW_STAKE_CLASSES = roster("flow_stake_classes")
 for _c in sorted(FLOW_STAKE_CLASSES):

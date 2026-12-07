@@ -435,6 +435,8 @@ verbs:
     capability_note: "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (lane A's row, D-U1-07)."
     eligibility: ["remit:determine"]
     beneficiary: "none"
+    referent_class: Matter
+    referent_class_note: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edit 3, [ASSUMPTION; medium; Jordan to correct; revert: delete this column and restore plain referents in `world_q.docket_question` and `questions_for`'s sitting loop]): FORMED ONLY ON A `Matter`-CLASSED REFERENT, the docketed matters (`docket_question`, the sitting question); the matter's id is the party, so the `party` conjunct reads `subject` unchanged."
     proceeds:
       - {row: docket, form: full}
       - {row: arbitration, form: full}
@@ -1985,6 +1987,8 @@ verbs:
     capability_note: "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability`; which skill a verb tests is stated nowhere in the design."
     eligibility: ["own"]
     beneficiary: "none"
+    referent_class: Matter
+    referent_class_note: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edit 3, [ASSUMPTION; medium; Jordan to correct; revert: delete this column and restore plain referents in `world_q.docket_question` and `questions_for`'s sitting loop]): FORMED ONLY ON A `Matter`-CLASSED REFERENT, the docketed matters the person saw docketed or sits on (`docket_question`, the sitting question), so `speak` no longer forms on every plain referent and meets `exists:DocketItem=0` (7 of 8 refusals at the audit; base `aperture 1 0..2`: 10, 5, 5 of 11, 5, 5). `subject_may_be_self` is unchanged: the accused's own docket question carries himself as `Matter`."
     proceeds:
       - {row: docket, form: abridged}
       - {row: audience, form: abridged}

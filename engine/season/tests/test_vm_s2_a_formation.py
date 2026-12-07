@@ -6,13 +6,19 @@ observes which Candidates a person forms and whom the season's admitted intervie
   * `test_interview_forms_only_on_a_present_person`: a person who knows a present person, an absent person, a rung and a Record is offered
     `interview` on the present one alone under `telling_hearers: seen_since_move`, and never on himself; the control arm `known` forms it on the
     absent one too (formation drops nobody there; the fold's world-only `with` refuses him);
+  * `test_speak_and_open_case_partition_the_docket` (B25.03, edits 1 and 3): of two persons a seat-holder knows, the docketed party P is a `Matter` of the docket
+    question and `speak` forms on P and not on the undocketed Q, while `open_case` forms on Q and not on P (S2A's Falsifier: red on the parent, where
+    `speak` formed on every plain referent and `open_case` on the docketed party the fold then refused). Each question is read as the one delivered
+    first, which is where `questions_for` stamps a question's own referents;
   * `test_s2a_refusals_and_executions`: the gate's reading (S2A "Gate", as amended at B25.02: the source's base counted the interviews of absent
     persons and of oneself that this item removes) at seeds 0-2, one season, read at the fold: no `interview` is attempted on a non-person or on
-    the actor himself, every admitted one is of a present other person, and the base's own count of those was 0, 0, 0 at the item's parent, so no floor is asserted. B25.03 and B25.15 extend it.
+    the actor himself, every admitted one is of a present other person, and the base's own count of those was 0, 0, 0 at the item's parent, so no floor is asserted. B25.03
+    extends it (no `speak` on an undocketed subject, no `open_case` on a docketed one, read at the fold), and B25.15 will.
 The realm hash is a commit-body reading, never an assertion here.
 """
 from __future__ import annotations
 
+import dataclasses
 from collections import Counter
 
 from engine.season.boot.realm import build_realm
@@ -23,6 +29,7 @@ from engine.season.queries import world_q
 from engine.season.state.carriers import Claim
 
 from .test_in53_vacancy_need import _formed, _know
+from .test_cp_t05_02_self_plea import _docketed_party
 from .test_works_founding import ABSENT, PRESENT, _world
 
 # The seeds of the gate's reading. The base's admitted `interview`s of a present person other than the actor, read at the fold at B25.02's
@@ -59,32 +66,65 @@ def test_interview_forms_only_on_a_present_person():
     assert any(r not in w.persons for q in world_q.questions_for(w, w.persons[PRESENT]) for r in q.referents), "no non-person question: nothing was excluded"
 
 
+def test_speak_and_open_case_partition_the_docket():
+    w, _ = _docketed_party()                                   # the Duke (`p_high`, holds `off_duke`) opened a case on P; P holds the docketing claim
+    duke, P, Q = "p_high", "p_mid", OTHER
+    _know(w, duke, P, Q)
+
+    def formed(q):
+        """What the Duke forms when `q` is the question delivered first: its own referents of a declared class stamped as that class (`questions_for`'s term)."""
+        q = dataclasses.replace(q, classes=tuple(dict.fromkeys(q.classes + tuple((r, w.class_of(r)) for r in world_q.own_referents_of_class(w, q)))))
+        out: dict = {}
+        for c in _formed(w, duke, q):
+            out.setdefault(c.verb, set()).add(c.subject)
+        return out
+
+    qs = world_q.questions_for(w, w.persons[duke])
+    docket = next(q for q in qs if q.id.startswith("q:docket:"))
+    assert docket.classes == ((P, "Matter"),) and docket.referents == (), docket
+    on_docket = formed(docket)
+    on_q = formed(next(q for q in qs if q.referents == (Q,)))
+    assert on_docket.get("speak") == {P} and Q not in on_docket.get("open_case", set()) and P not in on_docket.get("open_case", set()), on_docket
+    assert on_q.get("open_case") == {Q} and "speak" not in on_q, on_q
+
+
 def _interviews_at_fold(monkeypatch, seed):
-    """`{(kind, admitted): n}` over the `interview` acts the fold reads in one realm season at `seed`: `kind` is `self`, `non-person`, `present`
-    (an other person where the actor is, `place_of`, the `with` stem's own owner) or `absent`, read as the fold reads them. One count per act."""
+    """`({(kind, admitted): n}, {(verb, docketed): n})` over one realm season at `seed`, read as the fold reads each act. The first: the `interview`
+    acts, `kind` `self`, `non-person`, `present` (an other person where the actor is, `place_of`, the `with` stem's own owner) or `absent`. The second
+    (B25.03): the `speak` and `open_case` acts, `docketed` whether the subject is on the docket when the fold reads it (`world_q.docketed`, the one
+    owner): an undocketed `speak` is the `exists:DocketItem=0` refusal, a docketed `open_case` the `write` clause's (`_eff_open_case`'s `docketed`
+    decline). One count per act."""
     seen: dict = {}
+    docket: dict = {}
     admits = SeasonDriver._admits
 
     def reading(self, w, a, row):
         out = admits(self, w, a, row)
+        s = a.payload.get("subject") if isinstance(a.payload, dict) else None
         if a.verb == "interview" and a.id not in seen:
-            s = a.payload.get("subject") if isinstance(a.payload, dict) else None
             kind = ("self" if s == a.actor else "non-person" if s not in w.persons
                     else "present" if world_q.place_of(w, s) == world_q.place_of(w, a.actor) else "absent")
             seen[a.id] = (kind, bool(out[0]))
+        if a.verb in ("speak", "open_case") and a.id not in docket:
+            docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))
         return out
 
     monkeypatch.setattr(SeasonDriver, "_admits", reading)
     w = build_realm(seed)
     run(1, seed, w=w)
-    return Counter(seen.values())
+    return Counter(seen.values()), Counter(docket.values())
 
 
 def test_s2a_refusals_and_executions(monkeypatch):
+    # B25.03: the base (6ef9d90) attempted `speak` on an undocketed subject 10, 5, 5 times at seeds 0-2 (`aperture 1 s`: `exists:DocketItem=0`), so the
+    # first docket assert is red there; `open_case` on a docketed subject read 0, 0, 0 at the base (the audit's 3 of 11 no longer occurs at one season).
+    # Executions of `speak` and `open_case` were 0, 0, 0 at the base, so no floor is asserted (a `0 >= 0` observes nothing, CLAUDE.md §0.1 pt 2).
     checked = 0
     for seed in SEEDS:
-        tally = _interviews_at_fold(monkeypatch, seed)
+        tally, docket = _interviews_at_fold(monkeypatch, seed)
         assert not [k for k in tally if k[0] in ("self", "non-person")], (seed, tally)   # no non-person and no self-interview is attempted
         assert not [k for k in tally if k[1] and k[0] != "present"], (seed, tally)       # every admitted interview is of a present other person
+        assert not docket[("speak", False)], (seed, docket)                              # no `speak` on a matter not on the docket
+        assert not docket[("open_case", True)], (seed, docket)                           # no `open_case` on a matter already on it
         checked += 1
     assert checked == len(SEEDS)

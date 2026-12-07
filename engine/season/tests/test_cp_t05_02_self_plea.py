@@ -101,7 +101,7 @@ def _docketed_party():
 def _speak_formed(w, pid=PARTY):
     p = w.persons[pid]
     q = world_q.docket_question(w, p)
-    assert q is not None and pid in q.referents, q
+    assert q is not None and (pid, "Matter") in q.classes, q
     return [(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "speak"]
 
 

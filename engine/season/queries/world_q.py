@@ -62,7 +62,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 # v10 REM-21: `DECLARED_CLASSES`, the referent classes some row declares, the same way.
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, COMPLAINT_CLASS, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, GOVERNOR_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
-    HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
+    HOLDING_CLASS, HOLDING_RECORD_KINDS, MATTER_CLASS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
     VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -639,8 +639,8 @@ def _docketed_in_ledger(w: World, p: Person) -> list:
 
 def docket_question(w: World, p: Person) -> Optional[Question]:
     """THE QUESTION A DOCKETING EVENT'S WITNESS IS ASKED (v10 CP-T05-04, B10-05, home T05 §2 CP-T05-04
-    (b); [ASSUMPTION; medium; Jordan to correct]): ONE standing question per person, whose PLAIN
-    REFERENTS are the docketed matters whose docketing Event his OWN LEDGER holds a claim of
+    (b); [ASSUMPTION; medium; Jordan to correct]): ONE standing question per person, whose `Matter`-CLASSED
+    REFERENTS (v12 B25.03, below) are the docketed matters whose docketing Event his OWN LEDGER holds a claim of
     (`docketed_by`; `sittings_before`'s ledger test: ADMISSION is the claim in his own ledger, though the
     matters it names are read off `w.docket`), `None` when there is none. The sitting question's sibling (`questions_for`): the same
     `claim_landed` source, no source added, `about` the claim (the newest he holds, `LedgerReader`'s
@@ -648,17 +648,20 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     sitting question is: the matter waits on the docket until a determination clears it. WHAT IT
     REACHES THAT THE SITTING QUESTION DOES NOT: a matter docketed with no sitting (`open_case` and
     `carry` append a dateless item), to a person who need not sit on a bench -- the opener and the
-    others present at the opening -- so `speak` and `determine`, which form on plain referents, reach it
-    (`determine`'s own conjuncts still decide whether he may). Carried as plain referents, not as a
-    class: a class is a referent's own type (the matter is a person, or for a legacy item a rung), and
-    `determine`'s `party` conjunct needs the person. ⚠ THREE LIMITS, READ AT THE EXIT NOT FIXED
-    (`-08` AM-D-05): (1) `question_aggregation_rule="first"` (`data/fixtures.py`) delivers `out[0]`
-    alone, so this question reaches the person only when it sorts first by `attention_key`; (2) the
-    docketed persons are plain referents of every row that declares no `referent_class`, so those rows
-    form on them; (3) `Person` is a class `open_case` declares, so a seat-holder delivered this
-    question forms `open_case` on a matter that is already docketed and the fold refuses it
-    (`case.refused`, `_eff_open_case`'s `docketed` decline), pinned in `test_referent_class_stamps.py`.
-    REVERT: drop the call in `questions_for` (the two `referent_class` columns stay)."""
+    others present at the opening -- so `speak` and `determine` reach it (`determine`'s own conjuncts still
+    decide whether he may). CARRIED AS `classes` `(m, "Matter")`, not as plain referents (v12 B25.03, S2A
+    edits 1 and 3): `referents` is `()` and the matter's id is still the party (a person), so `determine`'s
+    `party` conjunct reads it unchanged, and only `speak` and `determine` (`referent_class: Matter`) form on
+    it -- a row declaring no class no longer forms on a docketed matter through this question, and
+    `open_case`'s `Person` stamp (`own_referents_of_class`, plain referents only) no longer reaches it here.
+    THE CLASS DECIDES FORMATION, NOT WHAT THE QUESTION IS ABOUT: `Matter` is a `rosters.yaml:
+    question_own_classes` member, so `Question.asked_about` still names the matters, and `attention_key`
+    orders this question by them exactly as it ordered the plain referents (the hearing's accuser, whose
+    charge is about the accused, answers it first), and an act on one keeps this question's occasion
+    (`_occasion_ids`, `_occasion_claim`). ⚠ ONE LIMIT, READ AT THE EXIT NOT FIXED (`-08` AM-D-05):
+    `question_aggregation_rule="first"` (`data/fixtures.py`) delivers `out[0]` alone, so this question reaches
+    the person only when it sorts first by `attention_key`.
+    REVERT: restore plain referents, delete the two `referent_class: Matter` columns and `question_own_classes`."""
     reached = _docketed_in_ledger(w, p)
     if not reached:
         return None
@@ -666,7 +669,8 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     matters = tuple(m for m in dict.fromkeys(d["matter"] for d in w.docket if d.get("matter") is not None)
                     if m in found)
     about = _reader_at(w, [c for c, _ in reached]).belief_among()
-    return Question(f"q:docket:{'|'.join(matters)}", "claim_landed", matters, about.id)
+    return Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
+                    classes=tuple((m, MATTER_CLASS) for m in matters))
 
 
 def lapsing_items(w: World, lapse: Optional[int]) -> list[tuple]:
@@ -6091,12 +6095,15 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
         # SPARES a tier-1 one -- a claim recording his own act on his own tenure's object or inside his
         # seat's purview is answered as tier 1.
-        if any(r in aims for r in q.referents):
+        # v12 B25.03: the tiers read what the question is ABOUT (`Question.asked_about`: its plain referents and the `Matter`s a
+        # docket or sitting question carries in place of them), not which rows form on it. REVERT: `q.referents` again.
+        about = q.asked_about()
+        if any(r in aims for r in about):
             if own:
                 return (4, 0.0) + tie
             return (0, -max(salience(pid) for pid, refs in refs_of.items()
-                            if any(r in refs for r in q.referents))) + tie
-        if any(r in mine for r in q.referents):
+                            if any(r in refs for r in about))) + tie
+        if any(r in mine for r in about):
             return (1, -unmet_need(held)) + tie
         if own or held is None:
             return (4, 0.0) + tie
@@ -6359,16 +6366,17 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # matter, and a determination needs a referent coincidence again (H-163 limit 2).
     # THE ID NAMES THE MATTERS: a slot emptied and refilled (even in one RESOLVE) is a new question.
     for did, c, matters in sittings_before(w, p):
-        out.append(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", matters, c.id))
+        # B25.03 (S2A edits 1, 3): the matters ride as `Matter`, so `referents` is `()`; REVERT: plain referents again.
+        out.append(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
+                            classes=tuple((m, MATTER_CLASS) for m in matters)))
 
     # v10 CP-T05-04 (B10-05, AM-D-05; [ASSUMPTION; medium; Jordan to correct]): THE SITTING QUESTION'S
     # SIBLING -- ONE STANDING QUESTION PER PERSON ABOUT THE DOCKETED MATTERS WHOSE DOCKETING EVENT HIS
     # OWN LEDGER HOLDS A CLAIM OF (`docket_question`), so a matter docketed with no sitting (`open_case`
     # and `carry` append a dateless item, which `sittings_before` never asks about) is a question's plain
     # referents for the people who saw it docketed. Same `claim_landed` source, no source added. THE
-    # LIMITS ARE THE SITTING QUESTION'S OWN, and are read at the exit, not lifted: `first` delivers it
-    # only when it sorts first, `attention_key` deciding; and its referents are plain, so every row with
-    # no `referent_class` forms on them. REVERT: drop this call -- no question names a matter docketed
+    # LIMIT IS THE SITTING QUESTION'S OWN, and is read at the exit, not lifted: `first` delivers it
+    # only when it sorts first, `attention_key` deciding (B25.03: its matters ride as `Matter`). REVERT: drop this call -- no question names a matter docketed
     # without a sitting, and `speak`/`determine` reach one by referent coincidence again.
     if (dq := docket_question(w, p)) is not None:
         out.append(dq)
