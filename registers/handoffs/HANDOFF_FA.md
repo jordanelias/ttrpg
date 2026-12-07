@@ -5,6 +5,7 @@
 ## Open
 | item | where it lives | next step |
 |---|---|---|
+| Batch B43.07 — IN FLIGHT | `workplans/valoria_master_workplan_v13_part3.md` B43.07; open c04f36f | built none · close none · remains B43.07 |
 | B43's remainder: B43.07 (the heir's occasion) and B43.04 step 2a (the after-reading) | `workplans/valoria_master_workplan_v13_part3.md` (v14 head §8.1, §16.4) | B43.07 waits on Batch B48 closed (its `STOPS IF`); step 2a is taken on Batch B49's closing tree; the batch's other positions landed (range `cfa325224..70306c0`) |
 | B21 acceptance not met at close | `python -m engine.season.harness.register --requirements` (R-04.a, R-04.c2); `engine/season/hole_register.yaml` H-615; `python tools/m1_acceptance.py --summary` | read H-615; the plan's B23 block / B21b own the follow-up |
 | At B12b.44's x5 `subsistence_weight` arm a short cohort's refused `examine` on its own id stands where `tend` stood at x1 (and B12b.42's `fed` conjunct refuses some) | the comment above the assertion in `engine/season/tests/test_cp_t03_08_tend_on_the_wounded.py::test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige`; control: the test's world swept to `SUBSISTENCE_X1` | B12b / B98 owner: read why a refused `examine` outranks `tend` at the shipped arm; not explained, not a ruling |
