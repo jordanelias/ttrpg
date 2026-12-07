@@ -1,8 +1,8 @@
 # Strife triggers, and era, regime and strife as inputs to seats, offices and factions
 
 ## Status: PROPOSED (design only; resolves nothing at runtime, CLAUDE.md §0.05). Nothing here is ratified by merging; each ruling below is Jordan's, stated in session 2026-12-07 and not yet written to a ledger row (one ED-WR row is owed before any position cites it, minted from `references/id_reservations.yaml` `next_free` at filing).
-## Lane: WR (one batch, `B50-wr-context-inputs`); the carrier it stamps through is IN's (B38.61's `mandatory` mark on `world_q._stamped`, B11F2.07's barrier).
-## Reconciled 2026-12-07 against workplan v14 (head chapter 16, §8; v12 parts 32_cont, 34, 35_cont, 40 to 41_cont), PR bodies #664, #665, #666, and the tree at `982b2ea`. The plan text is `workplans/valoria_master_workplan_v14_part3.md`; this file holds the design and the reasoning, not the positions.
+## Lane: WR (one batch, `B51-wr-context-inputs`); the carrier it stamps through is IN's (B38.61's `mandatory` mark on `world_q._stamped`, B11F2.07's barrier).
+## Reconciled 2026-12-07 against workplan v14 (head chapter 16, §8; v12 parts 32_cont, 34, 35_cont, 40 to 41_cont), PR bodies #664, #665, #666, and the tree at `982b2ea`. The plan text is `workplans/valoria_master_workplan_v14_part4.md`; this file holds the design and the reasoning, not the positions.
 
 **What this is.** The rulings of one session, the design they imply, and how that design was reconciled with what v14 already schedules, written once so the next session does not re-derive it. It adds no code.
 
@@ -47,10 +47,10 @@ A-84's held list (v14 §11.2: "five sentences of the strife master") gains R6, "
 
 - **State.** A constitution is a carried fact. One reader, `world_q.constitution_in_force(w)`, returns the row of `arrangements.yaml: context` that holds: the newest live Record of form `constitution` (B32's instruments, `in_force`, B32.04) or, with none, the authored default row. It replaces `seam/wrappers/sigma.py`'s `REGIME` constant. **Fixed at build and changed by a Record are both kept**: the default is authored, a later Record changes it. [ASSUMPTION; medium; Jordan to correct; revert: the authored default only, no Record read.]
 - **The word.** The table's key `regimes:` names a form of rule (crown, theocracy, commune). The strife master's R13 rules that a regime "is not a political regime"; v14 §4 keeps *regime* as Jordan's word for a camp of shared opinion (A-82, A-83), and its code name is `creed_bodies` (B38.17). J-1 supplies the word for the form of rule: **constitution**. So the key becomes `constitutions:`. Taken by ladder steps 3 and 4, listed for overrule.
-- **Availability, one owner.** `world_q.lawful(w, actor, verb, row)` decides: refused `unlawful` where the constitution in force, or a statute or decree in force under it, names the verb or row unlawful; it composes with B24a.01's licence (`unlicensed`, PR #666) rather than adding a second licence reader. `_lawful` (`sigma.py`, proceedings) becomes a caller. **Precedence:** constitution, then statute (a parliamentary decree), then decree, then a seat's own grant; a lower instrument may narrow what a higher one allows and never widen it. [ASSUMPTION; medium; precedent: rank and `appeal`; Jordan to correct.]
-- **A decree orders something.** B32.05's entry check owns whether a complied writ performs its form (v14 `D-27`); B50 reads the same Records as availability and builds no second order reader.
-- **Parliamentary licence in play.** PR #666's B24a.01 licenses `give` and `requisition` by a council's count, but no act mints the `resolution`, so both refuse as `unlicensed` in computed play. B40.06 and B12c.34 meet that gap; B50 reads `lawful` over whatever Record they land.
-- **Court strife and era.** The court table's strife and era deltas (`turns`, `unrest`, `standard`, `gravity`) act on a proceeding's difficulty. `ED-IN-0352` (3) bars a flow reading there "except where Jordan rules that a draw reads a strife level". Only Jordan can rule that exception, so the two carriers are one BLOCKED position (B50.06). The court table's `eras:` (faith, trade) is a third sense of *era*, not the period of rule `world_q.Era` reads: its carrier is part of the same call.
+- **Availability, one owner.** `world_q.lawful(w, actor, verb, row)` decides: refused `unlawful` where the constitution in force, or a statute or decree in force under it, names the verb or row unlawful; it sits beside B24a.01's licence (`world_q.consented`, the `licence` conjunct) and never re-tests it. `_lawful` (`sigma.py`, proceedings) becomes a caller. **Precedence:** constitution, then statute (a parliamentary decree), then decree, then a seat's own grant; a lower instrument may narrow what a higher one allows and never widen it. [ASSUMPTION; medium; precedent: rank and `appeal`; Jordan to correct.]
+- **A decree orders something.** B32.05's entry check owns whether a complied writ performs its form (v14 `D-27`); B51 reads the same Records as availability and builds no second order reader.
+- **Parliamentary licence in play.** B24a.01 (merged, `74fc1c0`) licenses `give` and `requisition` by a council's count (`world_q.consented`, the one owner), but no act mints the `resolution`. **That route is Batch B50-sc-licence-route** (v14 part 3, lane SC, Jordan's ask of 2026-12-07); this design points to it and builds none of it. A decree that makes an act available is that licence; `lawful` only bounds it (refusing first what the constitution forbids).
+- **Court strife and era.** The court table's strife and era deltas (`turns`, `unrest`, `standard`, `gravity`) act on a proceeding's difficulty. `ED-IN-0352` (3) bars a flow reading there "except where Jordan rules that a draw reads a strife level". Only Jordan can rule that exception, so the two carriers are one BLOCKED position (B51.06). The court table's `eras:` (faith, trade) is a third sense of *era*, not the period of rule `world_q.Era` reads: its carrier is part of the same call.
 
 ## 4. Receivers (J-3)
 
@@ -58,15 +58,15 @@ AX-1: a faction, office or seat receives an input through the persons who hold i
 
 | channel | era | regime (a camp of shared opinion) | strife | owner, v14 |
 |---|---|---|---|---|
-| 1 on the table (stamps) | a vacant head seat, mandatory for one who may claim | own-side creed | the trigger; the within-stamp | B38.61; B38.53; **B50.04**; B11F2.07 (CR-100) |
-| 2 order (`attention_key`) | the `mandatory` mark sorts first | — | the same mark | B38.61; **B50.04** |
+| 1 on the table (stamps) | a vacant head seat, mandatory for one who may claim | own-side creed | the trigger; the within-stamp | B38.61; B38.53; **B51.04**; B11F2.07 (CR-100) |
+| 2 order (`attention_key`) | the `mandatory` mark sorts first | — | the same mark | B38.61; **B51.04** |
 | 3 toward whom (`regard`) | — | the custom lean through `axis_w` | dues unmet, waiting | B38.23; B38.07, B38.09 |
 | 4 whose word (`_credit`) | — | `commensurate` or `accord`, one switch `credit_form` | — | built (`regime_gain`); B38.22 |
 | 5 manner (`projected_axes`) | — | the custom lean, the same vector as channel 3 | — | B38.23 (`30_WR_G` commit 2 was completed by `31_WR_A`: B38.20) |
-| 6 odds (`View.odds`, `refused_before`) | not designed | not designed | not designed | **B50.51**, DESIGN-FIRST |
-| court context | — (BLOCKED) | the constitution's `power` per authority, `unlawful` | — (BLOCKED) | **B50.01** to **B50.03**; B50.06 |
+| 6 odds (`View.odds`, `refused_before`) | not designed | not designed | not designed | **B51.51**, DESIGN-FIRST |
+| court context | — (BLOCKED) | the constitution's `power` per authority, `unlawful` | — (BLOCKED) | **B51.01** to **B51.03**; B51.06 |
 
-**One quantity, one reader.** Channels 3 and 5 already share one vector (`deliberation_memo`'s `_AXIS_W`, B38.23); channel 4 reads `commensurate` or `accord` behind one switch (B38.22): two ladders for one quantity are not built. The constitution reaches the court through one reader (B50.01). The dose of each channel is read once per channel (B50.07), a reading and not a standing instrument. `decision/` reads nothing new (AX-2): every input arrives as a stamp, a mark, a View slot B38 already adds, or an admission refusal.
+**One quantity, one reader.** Channels 3 and 5 already share one vector (`deliberation_memo`'s `_AXIS_W`, B38.23); channel 4 reads `commensurate` or `accord` behind one switch (B38.22): two ladders for one quantity are not built. The constitution reaches the court through one reader (B51.01). The dose of each channel is read once per channel (B51.07), a reading and not a standing instrument. `decision/` reads nothing new (AX-2): every input arrives as a stamp, a mark, a View slot B38 already adds, or an admission refusal.
 
 ## 5. Strand lapse (J-2)
 
@@ -88,15 +88,15 @@ A strand **lapses** when it is dormant (no living person holds it: B38.64's read
 | `world_q.regimes` (the first draft) | no such reader: B38.17 builds `creed_bodies`; the channels read `accord`, `commensurate` and `_AXIS_W` as B38.21 to B38.23 build them | 1, superseded by B38.17 |
 | "`30_WR_G` commit 2 INCOMPLETE" | completed by `31_WR_A` §4 (B38.20) | 1, superseded |
 | Two names for "regime" | *regime* = a camp of shared opinion (R13, A-82, A-83; code `creed_bodies`); the form of rule = *constitution* (J-1's word); the key renamed | 3 and 4; listed for overrule |
-| A second licence reader beside B24a.01's | one `lawful` owner composing with it | 5, one owner |
-| B32.05's "what a writ orders" against J-1's decree | B32.05 owns the order; B50 owns availability only | 4, precedent (v14 `D-27`) |
+| A second licence reader beside B24a.01's, and J-1's "parliamentary licence in play" rebuilt here | `lawful` refuses only what is forbidden; the licence stays `consented`'s and its computed route is Batch B50-sc-licence-route (lane SC), pointed to, not rebuilt | 1, superseded by B50-sc (Jordan's ask, 2026-12-07); 5, one owner |
+| B32.05's "what a writ orders" against J-1's decree | B32.05 owns the order; B51 owns availability only | 4, precedent (v14 `D-27`) |
 | Fixed at build against changed by a Record | both: an authored default, changed by a later Record | 5, architecture (no build-hash move; `T-c`: a change has a nameable act) |
 | A faction's goal rows written by a flow (J-3's reversed sentence) | through holders only | 5, AX-1 and AX-4; listed for overrule |
 | Court strife and era deltas | BLOCKED for Jordan | survives: `ED-IN-0352` (3) reserves the exception to him |
 
 ## 7. Controls and falsifiers
 
-Each is a hand-built world at one season (P9, P10): a reading just below the band stamps nothing, one above stamps the mandatory mark, and the same world with the band `null` reproduces the base hash; a planted crossing leaves the log unchanged until a person's chosen act writes it (`T-b`); the strife guard pooled with a test band on and off, no code lost and none above the off arm's per-seed spread (a trigger that cuts codes has become steering); the same act refused under one constitution and admitted under another, the second set by a Record; one move then silence for `strand_lapse` seasons, then a new move reads revived (a hand-built log: the two-season cap cannot observe a lapse in a realm run). The positions carry them: `workplans/valoria_master_workplan_v14_part3.md`.
+Each is a hand-built world at one season (P9, P10): a reading just below the band stamps nothing, one above stamps the mandatory mark, and the same world with the band `null` reproduces the base hash; a planted crossing leaves the log unchanged until a person's chosen act writes it (`T-b`); the strife guard pooled with a test band on and off, no code lost and none above the off arm's per-seed spread (a trigger that cuts codes has become steering); the same act refused under one constitution and admitted under another, the second set by a Record; one move then silence for `strand_lapse` seasons, then a new move reads revived (a hand-built log: the two-season cap cannot observe a lapse in a realm run). The positions carry them: `workplans/valoria_master_workplan_v14_part4.md`.
 
 ## 8. Not decided, and not verified
 
