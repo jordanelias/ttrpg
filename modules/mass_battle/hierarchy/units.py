@@ -963,7 +963,9 @@ PER-MAP POLICY:
 
 THE MEN AND THEIR MORALE (`cell_troops`, and when seeded `cell_morale`, `cell_start_troops`, `cell_breakpoint`). [ED-1032] The
 living troops re-inherit the new (Line) formation instead of orphaning the wings: total strength is preserved and the spread
-mirrors the spawn distribution, every new cell an equal share. Drift has no old→new key bijection, so the old cells are pooled
+mirrors the spawn distribution, every new cell an equal share. When the cell ids do NOT change (an explicit width x depth footprint ignores the shape: the shipped
+`deployment.arm: grid`) the three morale maps are already on the live ids and are left exactly as they are. When they do change (the tier
+patterns) there is no old→new key bijection, so the old cells are pooled
 in two GROUPS: BROKEN (`cell_broken`, still holding men) and INTACT (every other cell holding men). A cell with no men carries
 nothing across — no morale, start count or break-point — so a broken cell that has lost all its men drops out and its contagion
 stops. Per group, each over its own share of the new ids:
@@ -975,7 +977,7 @@ stops. Per group, each over its own share of the new ids:
   * `cell_breakpoint` — DERIVED, NEVER REDRAWN: the start-weighted mean of the break-points already drawn in the group, left
     out when none were (drawn lazily later, as for any cell). Start-weighted because `check_cell_breaks` measures loss as a
     fraction of start troops, so the group's new loss fraction is the start-weighted mean of its old ones and the drift on
-    its own breaks nothing. A redraw would take one draw per new cell from the trial's `rngsource` stream and shift every
+    its own breaks nothing, for cells the last break check found unbroken (casualties since are checked at the next one). A redraw would take one draw per new cell from the trial's `rngsource` stream and shift every
     later draw in a drifting trial.
 With n new cells, B broken and U intact troops, the BROKEN group takes k = 0 if B = 0, n if U = 0, else
 min(n-1, max(1, round(n*B/(B+U)))) new cells: the k REARMOST by sorted label `(orig_r, orig_c)` (front at r=0 on a fresh
@@ -1001,7 +1003,10 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         n = len(new_ids)
         old_troops = self.cell_troops
         seeded = bool(self.cell_morale)
-        broken = [cid for cid, t in old_troops.items() if t > 0 and self.cell_broken(cid)]   # empty when nothing is seeded
+        # An explicit width x depth footprint (the shipped `deployment.arm: grid`) ignores the shape: a drift then renumbers nothing, the
+        # three maps are already on the live ids, and pooling them would move broken men that have not moved.
+        identity = seeded and set(new_ids) == set(self.cell_morale)
+        broken = [] if identity else [cid for cid, t in old_troops.items() if t > 0 and self.cell_broken(cid)]   # empty when nothing is seeded
         if not broken:
             per = sum(old_troops.values()) / n
             new_troops = {pid: per for pid in new_ids}
@@ -1018,7 +1023,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             per_u = u_troops / len(new_intact) if new_intact else 0.0
             new_troops = {pid: (per_b if pid in rear else per_u) for pid in new_ids}
             groups = [(new_intact, intact), (new_broken, broken)]
-        if seeded:
+        if seeded and not identity:
             morale, start, bp = {}, {}, {}
             for new_group, old_group in groups:
                 if not new_group:

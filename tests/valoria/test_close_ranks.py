@@ -90,7 +90,7 @@ def test_front_refilled_from_rear(close_ranks_on):
 
 
 def test_the_front_refilled_is_the_live_front(close_ranks_on):
-    """B19.75: the fill order is the cells' live depth along the advance axis, not their label rank. The label-rear rank is moved
+    """B19.75: the fill order is the cells' live depth along the block's front, not their label rank. The label-rear rank is moved
     AHEAD of the label-front rank; the cells now in front are hit and refilled first, the label-front cells (now behind) give up the loss."""
     su = _deep_subunit(width=3, depth=5)
     last = max(pid[0] for pid in su.cell_troops)

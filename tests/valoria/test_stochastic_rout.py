@@ -256,3 +256,20 @@ def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
         assert sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c)) == pytest.approx(fighting0, rel=1e-12, abs=0.0)
         assert su.troop_total() == pytest.approx(total0, rel=1e-12, abs=0.0)
         assert su.check_cell_breaks() == 0, "a renumbering breaks no cell"
+
+        # the shipped grid path: an explicit width x depth footprint ignores the shape, so a drift to Line leaves the ids the SAME: the maps are
+        # already right and nothing is renumbered, so the broken men stay exactly where they stand (none healed in front, none broken behind)
+        grid_army = build_army([{'shape': 'Arrowhead', 'troop_type': 'infantry', 'unit_type': 'melee', 'width': 5, 'depth': 3,
+                                 'troops': 1500, 'starting_position': (SIDE_A_START_ROW, 25)}], 'A', 'A')
+        grid = grid_army.units[0]
+        ids0 = set(grid.cell_ids())
+        grid.check_cell_breaks()
+        front_ids = sorted(ids0)[:2]                                        # the front cells broke under contact
+        for c in front_ids:
+            grid.cell_morale[c] = -1.0
+        morale0, start0, bp0 = dict(grid.cell_morale), dict(grid.cell_start_troops), dict(grid.cell_breakpoint)
+        grid.discipline = C.MIN_DISCIPLINE['Arrowhead'] - 1
+        grid_army.check_drift()
+        assert grid.shape == 'Line' and set(grid.cell_ids()) == ids0, "the grid footprint is the same cells under either shape"
+        assert grid.cell_morale == morale0 and grid.cell_start_troops == start0 and grid.cell_breakpoint == bp0
+        assert [c for c in sorted(ids0) if grid.cell_broken(c)] == front_ids, "the same cells are broken: none healed, none newly broken"
