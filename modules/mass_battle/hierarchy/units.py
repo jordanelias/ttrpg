@@ -19,7 +19,7 @@ from modules.mass_battle.percell import *
 from modules.mass_battle.resolution import *
 
 # The maneuver, movement, contact and facing toggles this module reads (MB_ENVELOP_PATH, MB_SWEEP, FIELD_MOVEMENT,
-# FIELD_CONTACT, CONTACT_REACH, MB_FACING_*, MB_ROLE_INSTRUCTIONS) are EngineConfig fields (B17.12), star-imported from
+# FIELD_CONTACT, MB_FACING_*, MB_ROLE_INSTRUCTIONS) are EngineConfig fields (B17.12), star-imported from
 # config.py; the notes on their meaning stay here, beside the code that reads them.
 # [movement-substrate review 06 — finding 2] Continuous-speed toggle. ON: a per-cell fractional-speed
 # accumulator, so a discipline-degraded body advances at its TRUE average rate instead of flooring to 0
@@ -33,7 +33,6 @@ from modules.mass_battle.resolution import *
 # in _node_pos): the field toggle therefore UNIFIES with it — field-ON implies the node path is active. A
 # FIELD-ON / NODE-OFF run would silently half-migrate (legacy integer branch never emits floats), so
 # run_battle enforces FIELD_MOVEMENT ⇒ MB_NODE_COHESION at setup (see run_battle).
-COL_WIDTH = 1.0  # inter-file column pitch = 1 lattice unit; file = round(x/COL_WIDTH). At 1.0, round(int)==int -> OFF byte-exact.
 
 # ─── FACING PHYSICS (anti-hyper-reactivity; movement-substrate review 06, facing-heading cluster) ───
 # Cell-level facing STATE gating the octagon. Master toggle default OFF -> byte-exact (raw-movement-vector
@@ -100,30 +99,15 @@ def unit_lures(unit):
                                         for k in getattr(a, 'instructions', ()))
 
 
-__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'command_span', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'CONTACT_REACH', 'COL_WIDTH',
+__all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'command_span', 'unit_conceded', 'MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT',
            'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT',
            'MB_ROLE_INSTRUCTIONS', 'ROLE_INSTRUCTION_PRIMITIVES', 'unit_lures',
-           'CELL_RADIUS', 'standoff_from_reach', 'standoff', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
+           'CELL_RADIUS', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
 
 # [Stage A — true-adjacency halt] Per-cell physical-body radius, distinct from core.contact._cell_radius
 # (a whole-FORMATION bounding radius used by the FIELD_CONTACT centroid bound). Grounded the same way
-# that function already is: half the existing COL_WIDTH=1.0 lattice pitch.
+# that function already is: half the formation pitch, 1.0 (CELL_RADIUS x 2, geometry.py).
 # CELL_RADIUS (0.5, the body circle) is owned by geometry.py and arrives by the star import above.
-
-
-def standoff_from_reach(reach_a, reach_b):
-    """[Stage A] Stand-off distance (lattice units) from two already-resolved PP-290 reach values
-    (troop_types.registry.reach_for). Symmetric by construction."""
-    return (CELL_RADIUS + reach_a) + (CELL_RADIUS + reach_b)
-
-
-def standoff(troop_type_a, troop_type_b):
-    """[Stage A] True-adjacency stand-off distance (lattice units) between a cell of troop_type_a and
-    a cell of troop_type_b: (CELL_RADIUS + reach(a)) + (CELL_RADIUS + reach(b)). Two Short-Reach cells
-    stand off 2.0 lattice units apart; Long vs Short, 3.0. Used by find_contacts (core/contact.py) — a
-    generous, non-facing-gated outer bound (the facing-gated test is geometry.reach_reaches) — so contact never lags behind the
-    (tighter, facing-gated) movement halt below."""
-    return standoff_from_reach(reach_for(troop_type_a), reach_for(troop_type_b))
 
 
 def _cell_heading(atom, cid):
@@ -631,32 +615,41 @@ class Unit:
         Unseeded (the shipped default) falls through to the scalar exactly as before, so this is inert.
         """
         if self.cell_morale:
-            tot = 0.0; acc = 0.0
-            live = []
-            for cid, m in self.cell_morale.items():
-                w = self.cell_troops.get(cid, 0.0)
-                if w > 0:
-                    tot += w; acc += m * w; live.append(m)
-            if tot > 0:
-                # [ED-MB-0042] A UNIFORM body returns its cells' value EXACTLY. The weighted mean of N equal values is
-                # mathematically that value, but in floats it is off by an ulp (15 cells at 6.0 ->
-                # 5.999999999999999), and `_morale_sigma` divides by morale_start, so a body at full morale would
-                # report a sigma of -1.8e-16 instead of 0 -- enough to cross a degree-ladder boundary. This
-                # returns the arithmetically correct answer where the float mean cannot.
-                #
-                # [ED-MB-0051 / plan-v2 A2] Relation to the consumer-side guard: THIS is an EXACTNESS fix. Where
-                # the correct answer is derivable (a uniform body's weighted mean IS its cells' value) the
-                # producer must return it exactly; a tolerance downstream cannot recover information the producer
-                # threw away. The ladder's milli-unit quantisation (`dice_engine.MARGIN_SCALE`) and `resolution._snap_sigma`'s dust snap
-                # are a TOLERANCE protecting the degree boundaries against accumulated ulp from ANY producer,
-                # including the NON-uniform branch below, which has no exact answer to return. Exactness where
-                # exactness is derivable; tolerance only where it is not.
-                first = live[0]
-                if all(m == first for m in live):
-                    return first
-                return acc / tot
+            m = self._cell_morale_mean(self.cell_morale)
+            if m is not None:
+                return m
         if self.morale is not None: return self.morale
         return self._u().morale if self._u() else 0
+
+    def _cell_morale_mean(self, ids):
+        """The troop-weighted mean of `cell_morale` over `ids` (iterated in the order given), counting only cells that hold men;
+        None when they hold none. The one owner of the weighting `eff_morale` reads and `rekey_cells` carries across a drift."""
+        tot = 0.0; acc = 0.0
+        live = []
+        for cid in ids:
+            m = self.cell_morale[cid]
+            w = self.cell_troops.get(cid, 0.0)
+            if w > 0:
+                tot += w; acc += m * w; live.append(m)
+        if tot <= 0:
+            return None
+        # [ED-MB-0042] A UNIFORM body returns its cells' value EXACTLY. The weighted mean of N equal values is
+        # mathematically that value, but in floats it is off by an ulp (15 cells at 6.0 ->
+        # 5.999999999999999), and `_morale_sigma` divides by morale_start, so a body at full morale would
+        # report a sigma of -1.8e-16 instead of 0 -- enough to cross a degree-ladder boundary. This
+        # returns the arithmetically correct answer where the float mean cannot.
+        #
+        # [ED-MB-0051 / plan-v2 A2] Relation to the consumer-side guard: THIS is an EXACTNESS fix. Where
+        # the correct answer is derivable (a uniform body's weighted mean IS its cells' value) the
+        # producer must return it exactly; a tolerance downstream cannot recover information the producer
+        # threw away. The ladder's milli-unit quantisation (`dice_engine.MARGIN_SCALE`) and `resolution._snap_sigma`'s dust snap
+        # are a TOLERANCE protecting the degree boundaries against accumulated ulp from ANY producer,
+        # including the NON-uniform branch below, which has no exact answer to return. Exactness where
+        # exactness is derivable; tolerance only where it is not.
+        first = live[0]
+        if all(m == first for m in live):
+            return first
+        return acc / tot
 
     def seed_cell_morale(self):
         """[ED-MB-0041 phase 1] Give every live cell the body's current morale as its starting point.
@@ -884,7 +877,7 @@ class Unit:
     def close_ranks(self):
         """[ED-MB-0028, task #29; Jordan 2026-07-23] Cell-level closing-ranks — the internal-subunit
         version of rotating troops. After casualties, redistribute the subunit's LIVING troops so the
-        LEADING ranks (orig_r ascending; r=0 is the front/engaged edge) are refilled toward their spawn
+        LEADING ranks (by live depth along the block's front; on an undeformed block, orig_r ascending, r=0 the front/engaged edge) are refilled toward their spawn
         prescribed density (`_cell_target`) by pulling troops FORWARD from the rear; the rearmost cells
         deplete first. So a DEEP formation sustains full front-cell density — and thus full front combat
         pool, since `_pair_engaged_troops` weights the exchange by the actual troops in the engaged front
@@ -909,10 +902,17 @@ class Unit:
         if total <= 0:
             return
         targets = getattr(self, '_cell_target', None) or ct
-        # Fill priority: leading rank first (orig_r asc), then column order — the frontage is held while
-        # depth is spent from the rear. A cell is filled to its spawn target; the pool empties front-to-back.
+        # Fill priority: the live front first (depth along `front()`, which the ranks are square to; a label is only the tie-break), then
+        # label order. A cell is filled to its spawn target; the pool empties front-to-back, so depth is spent from the rear.
+        pos = self.cell_positions()
+        fr, fc = self.front()
         rem = total
-        for pid in sorted(ct.keys(), key=lambda pid: (pid[0], pid[1])):
+
+        def _depth(pid):   # rounded so float noise inside one rank never outranks the label
+            p = pos[pid]
+            return round(-(p[0] * fr + p[1] * fc), 9)   # [canonical: epsilon: float noise floor for rank ties]
+        order = sorted(ct.keys(), key=lambda pid: (_depth(pid), pid[0], pid[1]))
+        for pid in order:
             tgt = targets.get(pid, 0.0)
             if tgt >= rem:
                 ct[pid] = rem
@@ -956,23 +956,94 @@ PER-MAP POLICY:
     offset; the body's centroid does not move.
   * `cell_facing_vec` (a missing entry falls through to `(advance_dir, 0)`, discarding a committed facing) —
     every new id inherits the body's mean committed facing, normalized.
-  * `_cell_target` (the close-ranks fill prescription) — redistributed over the new ids exactly as
-    `cell_troops` is, because it IS a prescribed density and the prescription follows the shape.
+  * `_cell_target` (the close-ranks fill prescription) — redistributed evenly over the new ids, as `cell_troops`
+    is when nothing is broken, because it IS a prescribed density and the prescription follows the shape.
   * transient per-tick state (`halted_cells`, `cell_last_speed`, `_speed_accum`) — CLEARED: a body that has
     just re-formed holds no halt, merge or velocity accumulator belonging to a formation it no longer has.
 
-⚠ DELIBERATELY NOT TOUCHED: `cell_morale`, `cell_start_troops`, `cell_breakpoint`. Drift has no old→new key
-bijection (arbitrary shape → Line, different cell count), and `cell_morale` (mean? troop-weighted?) and
-`cell_breakpoint` (a DRAWN value — redraw and shift the `_cell_random` stream, or inherit from which dead
-cell?) are RULINGS, not derivations. They are empty at the shipped `MB_CELL_MORALE=0`, so leaving them is
-inert today.
+THE MEN AND THEIR MORALE (`cell_troops`, and when seeded `cell_morale`, `cell_start_troops`, `cell_breakpoint`). [ED-1032] The
+living troops re-inherit the new (Line) formation instead of orphaning the wings: total strength is preserved and the spread
+mirrors the spawn distribution, every new cell an equal share. When the cell ids do NOT change (an explicit width x depth footprint ignores the shape: the shipped
+`deployment.arm: grid`) the three morale maps are already on the live ids and are left exactly as they are. When they do change (the tier
+patterns) there is no old→new key bijection, so the old cells are pooled
+in two GROUPS: BROKEN (`cell_broken`, still holding men) and INTACT (every other cell holding men). A cell with no men carries
+nothing across — no morale, start count or break-point — so a broken cell that has lost all its men drops out and its contagion
+stops. Per group, each over its own share of the new ids:
+  * `cell_troops` — the group's troops spread evenly. With nothing broken that is exactly the old split (`total / n` over the
+    new ids, in their order), so a body with no broken cell re-keys bit for bit as before.
+  * `cell_morale` — the group's troop-weighted mean (`_cell_morale_mean`, the weighting `eff_morale` reads, with its exact
+    return for a uniform group), so the body's morale does not change across the drift.
+  * `cell_start_troops` — the group's start total over its new cells.
+  * `cell_breakpoint` — DERIVED, NEVER REDRAWN: the start-weighted mean of the break-points already drawn in the group, left
+    out when none were (drawn lazily later, as for any cell). Start-weighted because `check_cell_breaks` measures loss as a
+    fraction of start troops, so the group's new loss fraction is the start-weighted mean of its old ones and the drift on
+    its own breaks nothing, for cells the last break check found unbroken (casualties since are checked at the next one). A redraw would take one draw per new cell from the trial's `rngsource` stream and shift every
+    later draw in a drifting trial.
+With n new cells, B broken and U intact troops, the BROKEN group takes k = 0 if B = 0, n if U = 0, else
+min(n-1, max(1, round(n*B/(B+U)))) new cells: the k REARMOST by sorted label `(orig_r, orig_c)` (front at r=0 on a fresh
+block; node positions are re-keyed only after this returns, so labels, not positions, rank them). Their morale is a weighted
+mean of values <= 0, so they stay broken; the fighting men, the broken-troop share and the total are preserved, and k >= 1
+means renumbering alone can neither heal nor rout a body AT THE DRIFT. It does not last past the next tick on a shipped run:
+`close_ranks` moves men without their morale (ED-MB-0028) and refills front-first toward an even `_cell_target`, which drains the
+rear cells where the broken men now stand. An open defect of `close_ranks`, not of this re-key. The dicts are built in `new_ids`
+order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s pooling, `close_ranks`' front-first fill
+(ED-MB-0028); the start weighting and the refusal to redraw follow from `check_cell_breaks`' own arithmetic.
         """
         new_ids = list(new_ids)
         if not new_ids:
             self.cell_offsets = {}; self.cell_offsets_c = {}; self.cell_facing_vec = {}
             self.cell_last_speed = {}; self._speed_accum = {}; self._cell_target = {}
             self.halted_cells = set()
+            self.cell_troops = {}
+            if self.cell_morale:
+                self.cell_morale = {}; self.cell_start_troops = {}; self.cell_breakpoint = {}
             return
+
+        # Every group is read off the OLD maps before any map is overwritten.
+        n = len(new_ids)
+        old_troops = self.cell_troops
+        seeded = bool(self.cell_morale)
+        # An explicit width x depth footprint (the shipped `deployment.arm: grid`) ignores the shape: a drift then renumbers nothing, the
+        # three maps are already on the live ids, and pooling them would move broken men that have not moved.
+        identity = seeded and set(new_ids) == set(self.cell_morale)
+        broken = [] if identity else [cid for cid, t in old_troops.items() if t > 0 and self.cell_broken(cid)]   # empty when nothing is seeded
+        if not broken:
+            per = sum(old_troops.values()) / n
+            new_troops = {pid: per for pid in new_ids}
+            groups = [(new_ids, [cid for cid, t in old_troops.items() if t > 0])]
+        else:
+            intact = [cid for cid, t in old_troops.items() if t > 0 and not self.cell_broken(cid)]
+            b_troops = sum(old_troops[cid] for cid in broken)
+            u_troops = sum(old_troops[cid] for cid in intact)
+            k = n if not intact else min(n - 1, max(1, round(n * b_troops / (b_troops + u_troops))))
+            rear = set(sorted(new_ids)[n - k:])
+            new_broken = [pid for pid in new_ids if pid in rear]
+            new_intact = [pid for pid in new_ids if pid not in rear]
+            per_b = b_troops / k
+            per_u = u_troops / len(new_intact) if new_intact else 0.0
+            new_troops = {pid: (per_b if pid in rear else per_u) for pid in new_ids}
+            groups = [(new_intact, intact), (new_broken, broken)]
+        if seeded and not identity:
+            morale, start, bp = {}, {}, {}
+            for new_group, old_group in groups:
+                if not new_group:
+                    continue
+                m = self._cell_morale_mean(old_group)
+                if m is None:   # a group with no men (only a body with none at all): it keeps the body's morale
+                    m = self.eff_morale
+                s_tot = sum(self.cell_start_troops.get(cid, 0.0) for cid in old_group)
+                drawn = [cid for cid in old_group if cid in self.cell_breakpoint]
+                w_bp = sum(self.cell_start_troops.get(cid, 0.0) for cid in drawn)
+                g_bp = sum(self.cell_start_troops.get(cid, 0.0) * self.cell_breakpoint[cid] for cid in drawn) / w_bp if w_bp > 0 else None
+                for pid in new_group:
+                    morale[pid] = m
+                    start[pid] = s_tot / len(new_group)
+                    if g_bp is not None:
+                        bp[pid] = g_bp
+            self.cell_morale = {pid: morale[pid] for pid in new_ids}
+            self.cell_start_troops = {pid: start[pid] for pid in new_ids}
+            self.cell_breakpoint = {pid: bp[pid] for pid in new_ids if pid in bp}
+        self.cell_troops = new_troops
 
         def _mean(d, default=0.0):
             vals = [v for v in d.values()]
@@ -2038,10 +2109,13 @@ inert today.
 
         The same du Picq mechanism `ROUT_CASCADE_FRAC` applies between units, one level down: men
         break because the men beside them broke, and a gap in the line spreads outward from where it
-        opened rather than appearing uniformly across the body. Neighbours are lattice-adjacent cells
-        (the 8-neighbourhood of the pattern coordinates), so the spread follows the formation's actual
-        shape — a gap in a deep column propagates differently from one in a thin line, without any
-        shape-specific code.
+        opened rather than appearing uniformly across the body, so the spread follows the formation's
+        actual shape — a gap in a deep column propagates differently from one in a thin line, without
+        any shape-specific code.
+
+        The cells beside a broken one are the cells within one pitch and a half of it, on live positions (ED-MB-0102): after a
+        formation deforms or wheels the men beside the gap are not the cells whose labels are adjacent. On an undeformed lattice
+        that is exactly the label 8-neighbourhood (sqrt 2 < 1.5 < 2).
 
         Returns the number of cells newly shaken, so a caller can tell whether anything happened.
         """
@@ -2050,19 +2124,17 @@ inert today.
         broken = [cid for cid in self.cell_morale if self.cell_broken(cid)]
         if not broken:
             return 0
+        pos = self.cell_positions()
         shaken = 0
-        for (br, bc) in broken:
-            for dr in (-1, 0, 1):
-                for dc in (-1, 0, 1):
-                    if dr == 0 and dc == 0:
-                        continue
-                    nb = (br + dr, bc + dc)
-                    if nb in self.cell_morale and not self.cell_broken(nb):
-                        # scaled by the same per-phase cap the other morale paths use, and by the pull
-                        # rate, so contagion and cohesion are the same order of magnitude: a body can
-                        # hold a gap closed if it is disciplined enough, or lose the line if it is not.
-                        self.cell_morale[nb] -= MORALE_PHASE_CAP * CELL_MORALE_PULL
-                        shaken += 1
+        for b in broken:
+            bp = pos[b]
+            for nb in self.cell_morale:
+                if nb != b and fmath.hypot(pos[nb][0] - bp[0], pos[nb][1] - bp[1]) < ADJACENT_FILE and not self.cell_broken(nb):
+                    # scaled by the same per-phase cap the other morale paths use, and by the pull
+                    # rate, so contagion and cohesion are the same order of magnitude: a body can
+                    # hold a gap closed if it is disciplined enough, or lose the line if it is not.
+                    self.cell_morale[nb] -= MORALE_PHASE_CAP * CELL_MORALE_PULL
+                    shaken += 1
         return shaken
 
     def get_cell_facing(self, orig_r, orig_c):
@@ -2072,23 +2144,6 @@ inert today.
             fv = self.cell_facing_vec.get((orig_r, orig_c), (self.advance_dir, 0))
             return (-fv[0], -fv[1])
         return self.cell_facing_vec.get((orig_r, orig_c), (self.advance_dir, 0))
-
-    def role_at_contact(self, contact_col):
-        if self.shape == "Line": return "normal"
-        if self.shape == "Arrowhead":
-            pattern = CELL_PATTERN_FN[self.shape](self.tier)
-            for r, c in pattern:
-                if r == 0:
-                    abs_c = self.starting_position[1] + c + self.cell_offsets_c.get((r, c), 0)
-                    if abs(abs_c - contact_col) <= 0.5: return "tip"
-            return "flank"
-        if self.shape == "GappedLine":
-            # [canonical: v11 — updated to match equalized gapped_line_cells sizes]
-            sizes = {1: 2, 2: 3, 3: 4, 4: 4}
-            half_w = sizes.get(self.tier, 4)  # [canonical: geometry.py gapped_line_cells / §A.3b — half-width default]
-            if contact_col == half_w + self.starting_position[1]: return "gap"
-            return "flank_engaged"
-        return "normal"
 
 
 class _ToiCell:
@@ -2718,22 +2773,15 @@ class Army:
         # shape (consistent with the per-subunit Discipline model); single-subunit == unit -> byte-exact.
         for a in self.units:
             if a.eff_discipline < MIN_DISCIPLINE[a.shape] and a.shape != "Line":
-                # ED-1032: on drift, re-key cell_troops to the new shape's pattern so the sub-unit's
-                # troops re-inherit the (Line) formation instead of orphaning the wings -- preserves
-                # total strength (sum(cell_troops) == hp) and mirrors the spawn distribution (L629).
-                # Spatial-fidelity fix; identical for any sub-unit that does not drift (branch not entered).
-                total = sum(a.cell_troops.values())
                 a.shape = "Line"
-                new_ids = [(o_r, o_c) for o_r, o_c, _a2, _b2 in _oriented(a)]
-                per = total / len(new_ids) if new_ids else 0.0
-                a.cell_troops = {pid: per for pid in new_ids}
+                new_ids = a.cell_ids()
                 # [movement audit finding 1.5, ED-1096] The node-path position state (_node_pos/_node_rel, keyed by pattern
                 # id) is re-keyed too: left holding the OLD shape's ids, cells()/_node_advance's per-cell lookups
                 # (keyed by the NEW ids) would fall through to their (0.0,0.0)/anchor setdefaults and cells would teleport
                 # to the battlefield corner or collapse onto the anchor. Only reachable when node state exists at all
                 # (MB_NODE_COHESION); the legacy grid path has no _node_pos.
                 # [ED-MB-0054 / B1c] The grid-path containers (`Unit.rekey_cells`): runs on BOTH paths — the node path's
-                # position state is separately handled, but facing/halt/target live on both.
+                # position state is separately handled, but troops/morale/facing/halt/target live on both.
                 a.rekey_cells(new_ids)
                 if MB_NODE_COHESION and hasattr(a, '_node_pos'):
                     a._rekey_node_state(new_ids)

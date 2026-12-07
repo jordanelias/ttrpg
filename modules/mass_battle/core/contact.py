@@ -530,7 +530,7 @@ def find_contacts(unit_a, unit_b):
     # Toggles read at CALL TIME (not import-bound) so a runtime flag flip stays consistent across modules.
     # [movement-substrate review 06 — contact cluster]
     if _u.FIELD_MOVEMENT:
-        # [Stage A] The continuous-field halt (_node_advance) now stops cells at standoff() -- not at
+        # [Stage A] The continuous-field halt (_node_advance) now stops cells at the reach-and-body stand-off distance -- not at
         # Chebyshev<=1 -- so contact must fire at the SAME radius, or cells halt at 2-3 lattice units
         # while contact still only fires at <=1 (out of sync).
         return _find_contacts_standoff(unit_a, unit_b)
@@ -569,8 +569,8 @@ def _cell_radius(atom):
 
 
 def _find_contacts_standoff(unit_a, unit_b):
-    """[Stage A] FIELD_MOVEMENT ON: contact fires at the same standoff() radius the halt uses, on true floats (cells_float(), no
-    snapping) -- so contact and halt never drift out of sync. Each pair reports, per side, the engaged cell IDS (`a_cells` / `b_cells`,
+    """[Stage A] FIELD_MOVEMENT ON: contact fires when `reach_reaches` holds on the cells' true floats (one body's reach meets the other's body, either way round: the bodies the halt stops on)
+    (`cells_float()`, no snapping) -- so contact and halt never drift out of sync. Each pair reports, per side, the engaged cell IDS (`a_cells` / `b_cells`,
     sorted `(orig_r, orig_c)` labels): an id holds the cell's troops, facing, morale and stamina, and a reader that needs where the cell
     is reads its live position (`Unit.cell_positions`). "The grid is nominal" (Jordan): no engaged cell is binned to a lattice cell, so
     two cells never merge into one and a field translated by any fraction of a pitch is read identically."""
