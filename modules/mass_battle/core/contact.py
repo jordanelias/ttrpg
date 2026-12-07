@@ -569,7 +569,7 @@ def _cell_radius(atom):
 
 
 def _find_contacts_standoff(unit_a, unit_b):
-    """[Stage A] FIELD_MOVEMENT ON: contact fires when `reach_reaches` holds (two radii plus the longer reach, the bound the halt uses) on the cells' true floats
+    """[Stage A] FIELD_MOVEMENT ON: contact fires when `reach_reaches` holds on the cells' true floats (one body's reach meets the other's body, either way round: the bodies the halt stops on)
     (`cells_float()`, no snapping) -- so contact and halt never drift out of sync. Each pair reports, per side, the engaged cell IDS (`a_cells` / `b_cells`,
     sorted `(orig_r, orig_c)` labels): an id holds the cell's troops, facing, morale and stamina, and a reader that needs where the cell
     is reads its live position (`Unit.cell_positions`). "The grid is nominal" (Jordan): no engaged cell is binned to a lattice cell, so

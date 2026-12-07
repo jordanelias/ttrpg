@@ -221,12 +221,19 @@ def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
         assert su.cell_morale, "MB_CELL_MORALE ships ON: a built body has cell morale"
         su.check_cell_breaks()                                   # draws every cell's break-point
         held = [c for c in su.cell_ids() if su.cell_troops.get(c, 0.0) > 0]
-        assert len(held) >= 6
+        assert len(held) >= 8
+        for c in held[3:5]:
+            su.cell_start_troops[c] *= 0.5                       # unequal start troops, so a start-weighted mean differs from a plain one
         for c in held[:3]:
             su.cell_troops[c] *= 0.9                             # a tenth lost: under every break-point
         for c in held[-3:]:
             su.cell_morale[c] = -1.0                             # broken, still holding men
         s0, m0 = su.broken_cell_share(), su.eff_morale
+
+        def start_weighted_bp(ids):
+            return sum(su.cell_start_troops[c] * su.cell_breakpoint[c] for c in ids) / sum(su.cell_start_troops[c] for c in ids)
+        bp_intact0 = start_weighted_bp([c for c in held if su.cell_morale[c] > 0.0])
+        bp_broken0 = start_weighted_bp([c for c in held if su.cell_morale[c] <= 0.0])
         fighting0 = sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c))
         total0 = su.troop_total()
         assert 0.0 < s0 < 1.0
@@ -241,6 +248,9 @@ def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
         checked = len(broken)
         assert checked >= 1, "the broken men are still broken after the drift"
         assert all(su.cell_morale[c] <= 0.0 for c in broken)
+        assert set(broken) == set(sorted(live)[len(live) - checked:]), "the broken men stand in the rearmost cells of the Line"
+        for c in live:                                           # each group's break-point is its start-weighted mean, drawn nothing new
+            assert su.cell_breakpoint[c] == pytest.approx(bp_broken0 if c in broken else bp_intact0, rel=1e-12, abs=0.0)
         assert su.broken_cell_share() == pytest.approx(s0, rel=1e-12, abs=0.0)
         assert su.eff_morale == pytest.approx(m0, rel=1e-12, abs=0.0)
         assert sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c)) == pytest.approx(fighting0, rel=1e-12, abs=0.0)

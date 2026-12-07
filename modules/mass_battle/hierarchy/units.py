@@ -981,9 +981,11 @@ With n new cells, B broken and U intact troops, the BROKEN group takes k = 0 if 
 min(n-1, max(1, round(n*B/(B+U)))) new cells: the k REARMOST by sorted label `(orig_r, orig_c)` (front at r=0 on a fresh
 block; node positions are re-keyed only after this returns, so labels, not positions, rank them). Their morale is a weighted
 mean of values <= 0, so they stay broken; the fighting men, the broken-troop share and the total are preserved, and k >= 1
-means renumbering alone can neither heal nor rout a body. The dicts are built in `new_ids` order.
-Ladder: step 4, precedent (the `eff_morale` weighting, ED-MB-0041; `Army.check_drift`'s pooling; `close_ranks`'
-front-first fill, ED-MB-0028), and step 5 (start weighting; refusing to redraw).
+means renumbering alone can neither heal nor rout a body AT THE DRIFT. It does not last past the next tick on a shipped run:
+`close_ranks` moves men without their morale (ED-MB-0028) and refills front-first toward an even `_cell_target`, which drains the
+rear cells where the broken men now stand. An open defect of `close_ranks`, not of this re-key. The dicts are built in `new_ids`
+order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s pooling, `close_ranks`' front-first fill
+(ED-MB-0028); the start weighting and the refusal to redraw follow from `check_cell_breaks`' own arithmetic.
         """
         new_ids = list(new_ids)
         if not new_ids:

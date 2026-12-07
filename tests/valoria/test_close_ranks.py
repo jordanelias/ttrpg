@@ -140,11 +140,15 @@ def test_full_depletion_safe(close_ranks_on):
     assert sum(su.cell_troops.values()) == 0.0
 
 
-def test_an_oblique_first_bearing_does_not_turn_the_fill_off_the_front():
-    """[B19.75] An undeformed block that set out on an oblique bearing (`_node_facing` the bearing to its target, not its front) still refills
-    its front rank first: depth is read along the block's own front (`front()`), which the ranks are square to."""
+def test_the_fill_follows_the_blocks_front_not_its_first_bearing_or_its_advance_axis():
+    """[B19.75] Depth is read along `front()`, the way the block is laid out: its start front turned by its wheel. Two ways to get it wrong,
+    each a case here. (1) The first bearing to the target is not the front: a block that set out on an oblique bearing (`_node_facing` ==
+    `_node_facing0`, no wheel, so side A's front is still (-1, 0); the bearing here is about 153 degrees from it) still refills its front rank
+    first. (2) The advance axis `(advance_dir, 0)` is not the front once the block has wheeled: a block turned a quarter, its cells
+    rotated about their centroid by the wheel's own rotation, refills the rank that now leads (label rank 0), not the rank that has the
+    smallest row."""
     su = _deep_subunit(width=3, depth=5)
-    su._node_facing = su._node_facing0 = (0.8944, 0.4472)     # a first bearing 26.6 degrees off dead ahead; no wheel, positions untouched
+    su._node_facing = su._node_facing0 = (0.8944, 0.4472)
     last = max(pid[0] for pid in su.cell_troops)
     front = [pid for pid in su.cell_troops if pid[0] == 0]
     assert len(front) == 3
@@ -153,3 +157,20 @@ def test_an_oblique_first_bearing_does_not_turn_the_fill_off_the_front():
     su.close_ranks()
     assert all(su.cell_troops[pid] == pytest.approx(100.0) for pid in front), "the front rank is refilled first"
     assert all(su.cell_troops[pid] < 100.0 for pid in su.cell_troops if pid[0] == last), "the rear gave up the loss"
+
+    wh = _deep_subunit(width=3, depth=5)
+    wh._node_facing0, wh._node_facing = (float(wh.advance_dir), 0.0), (0.0, 1.0)      # a quarter turn
+    rc, rs = wh._wheel()
+    assert (round(rc, 9), round(rs, 9)) == (0.0, -1.0) and wh.front() != (float(wh.advance_dir), 0.0), "the block has wheeled"
+    cr = sum(p[0] for p in wh._node_pos.values()) / len(wh._node_pos)
+    cc = sum(p[1] for p in wh._node_pos.values()) / len(wh._node_pos)
+    for pid, (r, c) in list(wh._node_pos.items()):                                    # the cells stand where the wheel puts them
+        dr, dc = r - cr, c - cc
+        wh._node_pos[pid] = (cr + rc * dr - rs * dc, cc + rs * dr + rc * dc)
+    lead = [pid for pid in wh.cell_troops if pid[0] == 0]
+    assert len(lead) == 3
+    for pid in lead:
+        wh.cell_troops[pid] -= 250 / 3
+    wh.close_ranks()
+    assert all(wh.cell_troops[pid] == pytest.approx(100.0) for pid in lead), "the rank that leads the wheeled block is refilled first"
+    assert all(wh.cell_troops[pid] < 100.0 for pid in wh.cell_troops if pid[0] == last), "the trailing rank gave up the loss"
