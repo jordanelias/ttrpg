@@ -404,6 +404,27 @@ def test_an_examine_finds_the_hand(monkeypatch):
     assert [e.kind for e in step(w, d, Act(id="fnd_mv", actor=finder, verb="move", payload={"to": "S"}))] == ["travel.moved"]
     step(w, d, Act(id="ex_wall", actor=finder, verb="examine", payload={"site": WALL, "subject": WALL}))
     assert {c.subject for c in w.persons[finder].ledger if c.predicate == "site.damaged" and c.value is True} >= {DUKE, WALL}
+    # B12c.09, the co-located arm (`IS-B3-SE-05`): the same deed with a man standing at the Site, `notice_arm: on`. Over 200 world seeds he holds the attribution (a `site.damaged` claim
+    # naming the saboteur) on some and not others, and less often at Overwhelming than at Success; the control is the arm `off`, where he holds it at every seed. He is a keen-eyed man
+    # (`inquiry` 7: an untrained one holds it at no seed in 200, which would show nothing about the band).
+    bystander = "p_other"
+
+    def holds(seed: int, band: str, arm: str) -> bool:
+        monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: band)
+        w, d = _resented_world(seed)
+        w.fixtures = w.fixtures.sweep("notice_arm", arm)
+        w.persons[bystander].capability["inquiry"] = 7
+        assert [e.kind for e in step(w, d, Act(id="by_mv", actor=bystander, verb="move", payload={"to": "S"}))] == ["travel.moved"]
+        out = step(w, d, *_sabotage_on_wall(w))
+        assert [e.kind for e in out] == ["site.damaged"], [e.kind for e in out]
+        return any(c.subject == DUKE and c.predicate == "site.damaged" for c in w.persons[bystander].ledger)
+
+    seeds = range(200)
+    off = [holds(s, "Success", "off") for s in seeds]
+    success, overwhelming = ([holds(s, band, "on") for s in seeds] for band in ("Success", "Overwhelming"))
+    checked = len(success)
+    assert checked >= 200 and all(off), "at `notice_arm: off` the man at the Site did not hold the attribution at every seed"
+    assert 0 < sum(overwhelming) < sum(success) < checked, (sum(overwhelming), sum(success), checked)
 
 
 def test_a_sabotaged_town_is_weaker_to_a_march(monkeypatch):

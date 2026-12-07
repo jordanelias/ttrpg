@@ -79,7 +79,7 @@ from ...data.affiliations import AFFILIATION_CEILING
 from ...data.fixtures import CASE_FILE_ARM
 from ...decision.decider import decides_for, make_decider
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
-from ...data.rosters import FAULT_LEVELS, GRADED_TASKS, STANCE_MAX
+from ...data.rosters import DEED_BAND_STEP, FAULT_LEVELS, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock                              # B21d.06: the Church party's own believed CI
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
@@ -1162,12 +1162,21 @@ def _watch_term(fx: Any, facts: dict) -> dict:
     return _weighing("watch", float(facts.get("watch") or 0), fx.get("watch_step"))
 
 
+def _deed_band_term(fx: Any, facts: dict) -> dict:
+    """`deed_band`: a deed done well is noticed less often (OBS §2; B12c.09, `IS-B3-SE-05`; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from `rosters.yaml: obstacle_terms`
+    and `deed_band_step`]): the step of the band `facts["deed_band"]` names (`rosters.yaml: deed_band_step`: Overwhelming most, Failure none), one operand `("deed_band", 1, step)`. Read by the
+    notice draw's composer alone (`epistemic.py::notice`, for a deed Event whose own `degree` is a band of the ladder); no act's own roll carries the fact, so no record lists it. Not listed
+    where the step is 0 (Failure, or every band at the control)."""
+    band = facts.get("deed_band")
+    return {} if band is None else _weighing("deed_band", 1.0, float(DEED_BAND_STEP[band]))
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
-    _ruin_term, _wound_term, _watch_term)},
+    _ruin_term, _wound_term, _watch_term, _deed_band_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)

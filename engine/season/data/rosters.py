@@ -1780,6 +1780,8 @@ def _load_band_numbers(name: str, mapping: dict, bands, *, whole: bool, complete
 # `conceal` writes (`forge_quality`, a band with no row makes no document). Read through the two functions below, never by key.
 TASK_FRACTION = _load_band_numbers("task_fraction", roster_map("task_fraction", "bands"), DEGREE_BANDS, whole=False, complete=True)
 FORGE_QUALITY = _load_band_numbers("forge_quality", roster_map("forge_quality", "bands"), DEGREE_BANDS, whole=True, complete=False)
+# B12c.09 (`IS-B3-SE-05`): THE OBSTACLE A DEED'S OWN BAND ADDS TO A BYSTANDER'S NOTICE DRAW (`rosters.yaml: deed_band_step`, every band), read through the `deed_band` member of `obstacle_terms`.
+DEED_BAND_STEP = _load_band_numbers("deed_band_step", roster_map("deed_band_step", "bands"), DEGREE_BANDS, whole=False, complete=True)
 def _load_crisis_bands(mapping: dict, bands, kinds) -> dict:
     """B10.13: `rosters.yaml: tables.crisis_bands.bands` -- degree band -> an ordered tuple of typed writes `(kind, value)`, refused at import
     naming the row when a key is no band of the one ladder, a band has no row, a row is not a list of one-key mappings, a write's kind is outside

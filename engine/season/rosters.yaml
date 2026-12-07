@@ -1668,6 +1668,20 @@ rosters:
       Success:      1
       Overwhelming: 1
 
+  deed_band_step:
+    source: "B12c.09 (`IS-B3-SE-05`; `18_DETERMINISM_notice_is_a_draw` composer; `U5c_SC_one_obstacle_form.md` §2): what a deed's own band adds to the obstacle of a bystander's notice draw"
+    note: >-
+      THE OBSTACLE A DEED'S OWN BAND ADDS TO A BYSTANDER'S NOTICE DRAW, keyed by the ladder's four band names (`data/rosters.py::DEED_BAND_STEP`, whose load refuses a missing band, a band off
+      the ladder or a value that is no non-negative number). Read through the `deed_band` member of `obstacle_terms` (`sigma.py::_deed_band_term`), by `epistemic.py::notice`, for a deed Event
+      whose `degree` is one of the four. Overwhelming raises the obstacle most and Failure not at all. In obstacle units: `difficulty_ob` sizes one level at 0.8, so Success is one level and
+      Overwhelming a level and a half. `[ASSUMPTION; medium; Jordan to correct -- the source gives the ORDER (Overwhelming most, Failure none) and no figures; the steps are the producer's, set
+      at calibration (B98); revert: 0 on every band, the control, under which no notice draw lists `deed_band`.]`
+    bands:
+      Failure:      0
+      Partial:      0.4
+      Success:      0.8
+      Overwhelming: 1.2
+
   # B07.02 (18-A edit 1; UNDECIDED (9)): HOW GOOD THE DOCUMENT OR COVER A DRAWN `forge` / `conceal` MAKES IS, by band --
   # `Record.forgery_quality`, which the examining draw reads as obstacle (`seam/wrappers/sigma.py::contest_input`).
   # REPLACES `Fixtures.default_forgery_quality` (H-210). A band with no row makes no document (Failure).
@@ -1939,8 +1953,12 @@ rosters:
       `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is
       there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the
       row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung).
+      B12c.09 adds `deed_band` (host, last; OBS §2's closed roster admits it, `IS-B3-SE-05` [ASSUMPTION: the member's name -- basis: OBS §2 is the one roster of obstacle terms]): how well the deed
+      was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where
+      it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `epistemic.py::notice`'s obstacle: no act's own roll carries it. A deed done
+      well is noticed less often.
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -1968,6 +1986,7 @@ rosters:
       ruin: host
       wound: host
       watch: host
+      deed_band: host
 
   lifepaths:
     source: >-

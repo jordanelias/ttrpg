@@ -46,7 +46,7 @@ from engine.substrate import composition
 
 from .data.requires import Observation
 from .data.rosters import (
-    CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    CLAIM_SUBJECT_RULES, COVERT_KINDS, DEED_BAND_STEP, DIFFICULTY_LEVELS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE
@@ -853,7 +853,9 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     ODDS. His pool is `queries/cache.py::notice_pools`' and his net sigma `notice_edges`' (both barrier maps, built beside the presence index: WITNESS computes neither). The obstacle is
     composed by the one composer (`social_contest.roll`, which composes `modules/social_contest/roll.py::obstacle` and rolls `roll_net_continuous` on it): the difficulty of the
     level `Fixtures.notice_ob` names, raised ONE LEVEL (to the next member of `difficulty_levels`, the heaviest holding at the heaviest) where `ch` is not the precedence head and one
-    more where the kind is in `rosters.yaml: covert_kinds`, and the doer's live cover's `forgery_quality` (`conceal`'s band, as an examination of the cover reads it) where he holds one.
+    more where the kind is in `rosters.yaml: covert_kinds`, the doer's live cover's `forgery_quality` (`conceal`'s band, as an examination of the cover reads it) where he holds one, and
+    (B12c.09, `IS-B3-SE-05`) the `deed_band` member where the deed Event's own `degree` is a band of the ladder: `rosters.yaml: deed_band_step`'s step for it, Overwhelming most and Failure
+    not at all (a deed done well is noticed less often; a deed with no band, or a combat degree, lists no term).
     [ASSUMPTION; medium; Jordan to correct: "one level" is the next member of the ladder -- basis: `difficulty_levels` is the one ordered ladder, sized by `difficulty_ob`.]
     THE DRAW is keyed `H(world_seed, tick, pid, "notice:" + e.id)` (A-30): his own stream for this Event, so it moves no other draw. Nothing is written.
 
@@ -869,6 +871,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     if head and row is not None and row.public:
         return None
     from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
+    from .seam.wrappers.sigma import OBSTACLE_TERMS            # at the call, as above: the one host function of the `deed_band` member
     fx = w.fixtures
     levels = DIFFICULTY_LEVELS
     base = fx.get("notice_ob")
@@ -877,8 +880,10 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     cover = live_cover(w, act.actor) if act is not None else None
     quality = float(w.records[cover].forgery_quality) if cover is not None else 0.0
     pool = cache.notice_pools(w)[pid]
+    deed_band = e.degree if e.degree in DEED_BAND_STEP else None       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band
+    operands = OBSTACLE_TERMS["deed_band"](fx, {"deed_band": deed_band}).get("obstacle_operands", ())
     inp = SocialContestInput(
-        pool=pool, opposition=None, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
+        pool=pool, opposition=None, obstacle_operands=operands, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
         leverage=cache.notice_edges(w)[pid], difficulty=fx.get("difficulty_ob")[raised], pool_default=untrained(fx), pool_add=pool_pair(fx, cache.NOTICE_SITE)[0],
         opposition_rate=fx.get("opposition_rate"), forgery_quality=quality, ceiling_per_pool=fx.get("ceiling_per_pool"), ceiling_form=fx.get("ceiling_form"))
     margin = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(pid, f"notice:{e.id}"))
