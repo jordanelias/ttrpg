@@ -530,7 +530,6 @@ Each is also stated where it is invoked (the batch block's lines, the item's fie
 | B40-inst-scenarios | `valoria_master_workplan_v12_part43.md`, `_part43_cont.md` |
 | B98-dials, B99-nine-retake | `valoria_master_workplan_v12_part44.md`, `_part44_cont.md`, `_part44_cont2.md` (B98); `_part44_cont3.md` (B99) |
 | B47-plan-repair | `valoria_master_workplan_v13_part1.md` |
-| B42-pc-residue | `valoria_master_workplan_v13_part2.md` |
 | B43-fa-governance-residue | `valoria_master_workplan_v13_part3.md` |
 | B44f-fi-reach | `valoria_master_workplan_v13_part4.md` |
 | B45-settings-and-nine | `valoria_master_workplan_v13_part5.md` |
@@ -576,7 +575,6 @@ Hash class and counts are the authors' receipts; "net code" counts source lines 
 | batch | lane | positions | what it holds | hash | net code |
 |---|---|---|---|---|---|
 | **B47-plan-repair** (`v13 part 1`) | IN | 7 + `.99` | eight register rows say what the tree says; the held table's STOPPED rows; three ledger rows closed by the ladder and two re-stated; `rival_precedence` ships `hash`; the dangling `CURRENT.md` row; `architecture/PLAN.md` read and one `needs_jordan` row filed (never deleted by this plan); an empty part deleted; B47.07, the funnel reading (§3.2; **retired by v14**, `D-15`: the evidence holds the reading at higher strength; v14 adds B47.08, ex-B44.07) | EQUAL | ≈ 0 (one fixture value; deletes a file) |
-| **B42-pc-residue** (`v13 part 2`) | PC | 8 + `.99` | the fight's record carries spared / left-for-dead / shaken / rallied and who prevailed (H-576, H-577); the mortal draw's helper is named for what it is (H-578); the default switch reads reach (H-590); round-choice text exported (H-759); the Perception slope held inside A-31's bound (H-575); H-576, H-579, H-581 settled by the ladder; R-04.c5 (i) read | 3 movers (behaviour) | ≈ +36 |
 | **B43-fa-governance-residue** (`v13 part 3`) | FA | 6 + `.99` | `budget` drops the office-bonus term (H-92, H-10, H-70, H-330); a puppet ruler, executed (H-108 residue); `faction_q.purview` cut (H-101); the governance loop's break read, then one edit (H-615, R-04.a, R-04.c2); H-353 and H-101 closed; CR-38 and CR-39 read STOPPED | 1 mover (+1 if B43.04 edits) | ≈ −35 to −50 (+35 test) |
 | **B44-fi-wr-se-residue** (`v13 part 4`) | FI + WR; **split at adoption** (§2.3) | 8 + 2 readings + `.99` | a confidence told and broken in computed play (H-494, H-204); the inquiry can end by a predicate (H-497, H-176, R-04.c7); a silent death keeps its classed rows (H-492); a journey's motive, designed then built (H-545, H-168); a tension's goal rows per world (H-550); an unopposed inquiry's obstacle (H-429); five rows answered by the ladder (H-546, 547, 171, 191, 198) | 1 mover + conditional | ≈ +40 (+90 test) |
 | **B45-settings-and-nine** (`v13 part 5`) | IN | 4 + `.99` + 6 B98 positions | alignment cells for `conceal`, `interview`, `sabotage`, `tend`, `train` (R-06.a, R-08.a); R-06.c deleted and R-06.b's false sentence corrected; eight register rows stop promising "B98's sweep"; J-10 raised as one `needs_jordan` row; B98.91 to .96; the B28 row inserts (§2.2) | 1 mover (the cells) | 0 (YAML ≈ +20 −22) |

@@ -610,7 +610,7 @@ rows:
             27 / 27 / 4 / 4; `challenge.issued` 6, 3, 4; `duel.yielded` 2, 0, 1; the `accept` row, formed / offered /
             att / ex / ref: seed 0 3 / 3 / 2 / 2 / 0, seed 1 3 / 3 / 0 / 0 / 0, seed 2 2 / 2 / 4 / 3 / 1
           control: >-
-            the open reading, `challenge` ex 5 / 3 / 3 at `9dd9455b7` (workplan v13 part 2 B42.07); the counts
+            the open reading, `challenge` ex 5 / 3 / 3 at `9dd9455b7` (B42.07); the counts
             moved with the tree between the two readings (twenty batches of commits; the move is not bisected to an
             item) and `ex` stayed above 0
           does_not_show: >-

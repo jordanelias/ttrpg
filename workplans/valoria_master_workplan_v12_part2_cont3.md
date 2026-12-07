@@ -573,7 +573,6 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 511 | `engine/season/harness/variety.py` | harness module | B39.15 | — |
 | 512 | `engine/season/tests/test_world_cards.py` | test file | B39.15 | — |
 | 513 | `engine/season/world_cards.yaml` | data file | B39.15 | — |
-| 514 | `tests/valoria/test_combat_mutual_felling.py` | test file | B42.08 | — |
 | 515 | `engine/season/tests/test_births.py` | test file | B39.24 | — |
 | 516 | `engine/season/tests/test_abandonment.py` | test file | B39.29 | — |
 | 517 | `engine/season/tests/test_lean_year.py` | test file | B39.31 | — |
