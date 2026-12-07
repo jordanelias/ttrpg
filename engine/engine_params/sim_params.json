@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 565,
-    "uncited": 440,
+    "total": 567,
+    "uncited": 442,
     "of_which_assumption_grade": 7
   },
-  "count": 565,
+  "count": 567,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 48,
+    "engine.season": 49,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 278,
+    "engine.season.settings": 279,
     "engine.season.realm": 10
   },
   "params": [
@@ -727,6 +727,17 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.ESTABLISHMENT_PER",
+      "name": "ESTABLISHMENT_PER",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/seam/wrappers/sigma.py",
       "note": "",
       "citation": null,
       "citation_grade": null
@@ -54863,6 +54874,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-621`, swept 0 (control) / 1 (live, SHIPPED) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.establishment_step",
+      "name": "establishment_step",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.04, control 0 (SHIPPED); B98 sets the value from {0.5, 1.0, 2.0}",
       "citation": null,
       "citation_grade": null
     },

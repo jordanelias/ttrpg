@@ -1480,9 +1480,14 @@ verbs:
     stratum:     "social"
     eligibility: ["own"]
     beneficiary: "actor"
-    brute:       "seat"
-    brute_note:  "the seat's `binds` admits the joiner (`requires`; referent an Office)"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.charisma]
+    opposed_attribute: attr.spirit.will
+    governing_note: "B25.04 (S2B §4, D-31 taken A under A-24: swearing to a seat is a draw against the seat) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: no source names `oblige`'s attributes; `retain`'s cell (B21b.16), the sibling act that swears a man to a seat, read from the other side: the joiner's Presence leads an oath the seat's holder may refuse, and he opposes on his Will. revert: `brute: seat` with its note, and no `contests:` or `difficulty:`]. It left B05.25's `brute: seat` here: a brute row never rolls."
+    contests:    "a standing"
+    contests_note: "B25.04 (S2B §4, D-31, A-24): the prize `a standing` (`rosters.yaml: contest_subsystems.prizes`, `tell`'s, `issue`'s and `retain`'s; no new prize, no new provider), rolled by the social contest module on the draw key every contested roll takes (`roll:<prize>:<act id>`, A-30), OPPOSED BY THE SEAT'S LIVE HOLDER WHERE THE JOINER'S OWN LEDGER NAMES ONE (`person_q.holders_named`; `sigma.py::_opposite_of`), else by the composer's stand-in (`opposed_ob(pool_default)`) for a vacant or unknown holder (`counterparty: subject` resolves to the seat). The obstacle is the one composer's (`roll.py::obstacle`): `difficulty` `routine` + `opposition` (the holder's skill score plus his Will) + `regard` (his hostility to the joiner, `regard_step`, OBS member 7) + `rank_gap` (OBS member 6: how far the holder stands above the joiner, at `rank_step` 0 it reads nothing) + `establishment` (OBS member 26: `establishment_step` per five men already sworn to the seat, at the control 0 it reads nothing). [ASSUMPTION; medium; Jordan to correct; revert: delete this cell, restore `brute: seat` and the flat `writes:`/`emits:`.]"
+    difficulty:  "routine"
+    capability:  "none"
+    capability_note: "undeclared at authoring; every person rolls the untrained default (U-8: S2B §4 makes `oblige` contested and names no skill; no skill of `descriptor_registry.yaml: capabilities` is named for swearing to a seat by any source). [ASSUMPTION; Jordan to correct -- revert: Jordan names the skill.]"
     requires:    "the subject is a seat whose `binds` admits the joiner, the actor does not hold it, and the actor has no live `oblige` to it"
     requires_note: "PLAN POSITION `17a` (r2 item 9, `03_SEATS_AND_CONTENT.md` §A.9, `05` §A.1.5 RULED (b)). §E3's cell was `—`, and with no effect the verb was never folded; the moment it OPENS a Tenure it must name a real seat, or it is the fiat `ED-IN-0211` reverted (`einhir_texts`, a bare string). Evaluated by `loop/predicates.py::_req_oblige`, which states the four clauses and why each is there. ⚠ `03` §A.9 REFUSED reading `binds`; `05` RULED (b) reversed that on `ARCH F.17`'s own resolution, and the later ruling is the one built."
     requires_typed: none
@@ -1493,9 +1498,18 @@ verbs:
     requires_typed_note: "⚠ `none` FOR THE GRAMMAR'S REASON, ON `release`'s AND `give`'s ROUTE: a prose `requires:` read by the registered predicate `loop/predicates.py::_req_oblige`. Clause 1 would type (`existence` of `subject`, `kind: Office`), and the rest cannot: clause 2 reads a field OF the seat (`Office.binds`) against a roster, and no stem reads a seat's own field; clause 4 is a NEGATION (no live `oblige` from the actor to it already), and the grammar has no `not` -- the wall `release`'s disjunction hits from the other side. A typed cell AND a predicate on one row is what `test_wa_one_owner_...` forbids, so the whole cell is the predicate's."
     counterparty: subject
     counterparty_note: "THE SEAT IS THE SECOND SIDE, AND THE CHOOSER CANNOT NAME ONE (plan position `17a`, on `give`'s precedent, plan position 16). `ED-IN-0210` ruling 1 names this verb: *a fiat needs no counterparty, so nothing checked that the object of an `oblige` was an entity*. The row is UNTYPED, so the cell carries no operand; since v9 IN-10 (a) the row forms on a seat the person was TOLD OF (`referent_class: Office` above), the seat carried on `subject` (`decision/options.py::_operands`), so the counterparty clause sees it, and a person told of no seat forms none. An `oblige` executes from an act that names its seat on `subject`."
-    writes:      ["Tenure.since", "Tenure.term"]
+    writes:
+      Overwhelming: ["Tenure.since", "Tenure.term"]
+      Success:      ["Tenure.since", "Tenure.term"]
+      Partial:      ["Tenure.since", "Tenure.term"]
+      Failure:      []
     writes_note: "PLAN POSITION `17b`: `Tenure.term` ADDED, on `establish`'s `Tenure.payload` precedent -- the fold gates exactly the pairs a verb declares, and `_eff_oblige` now opens the edge WITH a declared term (`matures_at = tick + oblige_term`, `declared_by` this act; T-n, *'the opening act declares the terms'*), so undeclared, that write would ride under `Tenure.since`'s gate. The second pair is check-only (class, step, partition); the effect runs once, on the first. Under `H-159`'s control arm (`oblige_term: None`) the edge opens with no term, exactly as at `17a`."
-    emits:       ["duty.taken"]
+    emits:
+      Overwhelming: ["duty.taken"]
+      Success:      ["duty.taken"]
+      Partial:      ["duty.probation"]
+      Failure:      ["duty.refused"]
+    emits_note: "B25.04 (S2B §4; A-81): `duty.taken` at Overwhelming and Success, `duty.probation` at Partial (the edge opens at HALF `oblige_term`, `_eff_oblige`), `duty.refused` at Failure (the seat declined him: nothing opens). `duty.refused` is the kind the row's refusal clauses `write`, `counterparty` and `sequence` emit too; a refused act and a lost draw read one kind, as `issue`'s do, and the lost draw's Event carries the band Failure. A-81: it is a witnessed deed deposited to those present (the issuer, the seat's holder): `social`, so it reaches the places the act is done. [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"duty.taken\"]` and the flat `writes:`.]"
     emits_on_refusal:
       seat:         ["duty.no_seat"]
       binds:        ["duty.bad_binds"]

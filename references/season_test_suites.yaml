@@ -164,6 +164,7 @@ suites:
     - told_by_counter
     - told_pairing
     - vm_s1_a_formation
+    - vm_s2_b_word
   se:
     - cr08_census_weight
     - demand_delivery

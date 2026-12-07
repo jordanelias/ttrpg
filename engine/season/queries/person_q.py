@@ -2525,7 +2525,7 @@ def ledger_range(claims, key: str) -> tuple:
 
 #: THE OATH'S KIND, as `oblige`'s row emits it (`(sworn man, duty.taken, True)` is the claim a witness of an oath holds). The one
 #: spelling `commanded_read` reads and `boot/realm.py::seed_command_knowledge` writes, read off the row so a renamed emit moves both.
-DUTY_TAKEN, = _verbs.VERB_TABLE["oblige"].emits
+DUTY_TAKEN, = _verbs.VERB_TABLE["oblige"].emits_at("Success")      # B25.04: `oblige`'s `emits:` is keyed by band now (the oath that stands at full term; `duty.probation` is the Partial's)
 
 
 def commanded_read(p: Person) -> frozenset:

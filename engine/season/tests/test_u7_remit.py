@@ -47,6 +47,7 @@ from ..epistemic import belief_contradicts
 from ..harness import probes as P
 from ..loop import resolve as _resolve
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..seam.contest import Resolution
 from ..loop.effects_information import PURSUIT_MOVED
 from ..queries import world_q
 from ..queries.world_q import WorldReader
@@ -946,7 +947,8 @@ def test_sc03a_a_ban_holder_is_refused_service_and_seating():
     w, d = world(banned=False)
     assert "tenure.opened" in _kinds(_fold(w, d, confer))
     w, d = world(banned=False)
-    assert _kinds(_fold(w, d, oblige)) == ["duty.taken"]
+    w.step, w.frozen = Step.RESOLVE, False      # swearing to a seat is a draw (B25.04): the control plants a Success band, so it observes the admission and not the dice
+    assert _kinds(d._fold(w, mint_token(w, WriteClass.ACTS), oblige, Resolution("Success", {}))) == ["duty.taken"]
     w, d = world(banned=True)
     out = _kinds(_fold(w, d, confer))
     assert "tenure.opened" not in out and set(out) <= set(VERB_TABLE["confer"].emits_on_refusal), out

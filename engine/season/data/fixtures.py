@@ -1463,6 +1463,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-621 -- site: Fixtures tie_step, graded `assumption`; no document derives how hard a man's tie makes his retaining, so it is injected and swept 0 / 1 / 2, and ships at `regard_step`'s live 1.0]
     tie_step=1.0,                      # `H-621`, swept 0 (control) / 1 (live, SHIPPED) / 2
+    # B25.04 (S2B §4, OBS §2 member 26, OBS §4 step 6+). HOW MUCH THE MEN ALREADY SWORN TO A SEAT WEIGH AGAINST A JOINER'S OATH, in obstacle: the term `establishment` is
+    # `establishment_step x` one per five men sworn (`world_q.establishment_of`; `sigma.py::_establishment_term`), read for an act whose subject is a seat, so a crowded
+    # seat takes fewer. `0` is the CONTROL ("equal at control"): the term reads nothing and is not listed. SHIPPED at the control; a declared mover when the step ships.
+    # [ASSUMPTION; medium; Jordan to correct; revert: delete the member from `rosters.yaml: obstacle_terms` and this field]
+    # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.04 -- site: Fixtures establishment_step; S2B §4 gives the step per five sworn men and no value, so it is injected at the control 0]
+    establishment_step=0.0,            # B25.04, control 0 (SHIPPED); B98 sets the value from {0.5, 1.0, 2.0}
     # `H-611` (B21.12; `14_VERBS_BINDING_C` commit C1, edit 1). THE LENGTH, IN SEASONS, OF THE TERM A PARTIAL `succeed`/`revoke` OPENS A HOLD FOR (the one
     # `provisional_term`; the BYZANTINE files cite it and ship no second value). Read at ONE place, `loop/effects_shared.py::_provisional_term`.
     # `2` SHIPS since B21.73 (BIND_C's flip; UNDECIDED u-1 reading (a)): a Partial `confer` or `succeed` opens its hold for two seasons, and MATTER

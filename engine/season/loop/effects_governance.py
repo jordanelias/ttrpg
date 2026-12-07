@@ -26,7 +26,7 @@ from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CL
 from ..state.ids import H
 
 from .effects_information import _mint_document, _seat_rung
-from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
+from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
 
 
@@ -576,8 +576,13 @@ def _eff_oblige(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     is `F.18`'s *"no economic pressure on any office"* answered, and `release` is still the obligee's
     own way out before then."""
     seat = _operand(a, "subject")
+    # B25.04 (S2B §4): SWEARING TO A SEAT IS DRAWN, so the edge is opened AT THE BAND (`degree=res.degree`) and a PARTIAL oath is a probation: half the term, `oblige_term` (`H-159`,
+    # the one owner) read and halved, never a second constant, and never under one season (a `0` would lapse at the very next barrier, `_provisional_term`'s own floor). The two full
+    # bands open the whole term; Failure writes nothing (the row's `writes:` are empty there), so this body never runs at it. An undrawn act (no `res`: a hand-built one) is as before.
+    n = _oblige_term(w)
+    term = None if n is None else Term(w.tick + (max(1, n // 2) if _provisional(res) else n), a.id)
     nt = Tenure(H(w.world_seed, w.tick, a.actor, f"oblige:{seat}:{a.id}"), a.actor, seat, "oblige",
-                since=w.tick, term=_new_oblige_term(w, a))
+                since=w.tick, degree=getattr(res, "degree", None), term=term)
     return Change((Subject.edge(nt),), lambda: w.add_tenure(nt))
 
 

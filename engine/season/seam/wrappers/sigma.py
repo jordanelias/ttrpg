@@ -81,7 +81,7 @@ from ...decision.decider import decides_for, make_decider
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
 from ...data.rosters import FAULT_LEVELS, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
-from ...queries.person_q import believed_clock                              # B21d.06: the Church party's own believed CI
+from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
@@ -651,21 +651,23 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     actor = w.persons[claimants[0]]
     rows = _social_rows()
     roles = {r.role for r in rows}
+    opposite = _opposite_of(w, claimants[0], subject)                           # B25.04: an act on a SEAT is opposed by the holder the actor's ledger names, else by the stand-in
     opposition = None
     if "opposes" in roles and subject != claimants[0]:
-        opposition = _opposing(w, subject, verb)
+        opposition = _opposing(w, opposite, verb)
     pool = faculty(w, actor, verb) if "dice" in roles else 0
     # THE `capability` SOURCE'S ROWS (B05.10): each `edge` row of the site whose `when` holds, with the value its side holds. A subject
     # who is the actor, or is no person, is read for nothing (nobody opposes himself).
-    other = w.persons.get(subject) if subject and subject != claimants[0] else None
+    other = w.persons.get(opposite) if opposite and opposite != claimants[0] else None
     subject_read = lambda row, key: None if other is None else (other, _held_at(other, row, key, verb))
     edge = _edge_reads(verb, actor, subject_read)
     circumstance = _edge_reads(verb, actor, subject_read, CIRCUMSTANCE)         # the `capability` obstacle term's rows (B05.15)
     office = _seat_modifier(w, via, room)                                       # the seat's own level, where its bench is over the room (B05.20)
-    regard = _regard_of(w, claimants[0], subject, room)                         # the counterparty's stance toward the actor, signed, in the clamp unit (B05.21)
+    regard = _regard_of(w, claimants[0], opposite, room)                        # the counterparty's stance toward the actor, signed, in the clamp unit (B05.21)
     bodies = (_body_of(actor), _body_of(other))                                 # the `wounds` source's operands: his own body, and a person subject's (B05.60)
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
-    counts = dict(rank_gap=_rank_gap_of(w, via, subject),                       # the subject's rank above the exercised seat (B21.09)
+    counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
+                  establishment=_sworn_men_of(w, subject),                      # the men already sworn to the seat the act names as its subject (B25.04, member 26)
                   cross_chain=int(across_chains(w, via, seat)),                 # the named seat is of another chain than the exercised one (B21.61)
                   faction_power=_faction_power_of(w, via, subject) if seat is not None else 0)     # the holder's faction against the host's, where the act names a seat (B21.69)
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
@@ -1107,11 +1109,44 @@ def _regard_of_target_term(fx: Any, facts: dict) -> dict:
     return _weighing("regard_of_target", float(facts.get("regard_of_target") or 0.0), fx.get("regard_step"))
 
 
+#: ONE `establishment` STEP PER THIS MANY MEN SWORN TO THE SEAT (S2B §4: "`establishment_step` per 5 sworn men").
+# [JUSTIFIED: S2B §4 states the unit, per five sworn men; the step is `Fixtures establishment_step`, and the unit is the source's, not a tuned value]
+ESTABLISHMENT_PER = 5
+
+
+def _sworn_men_of(w: Any, seat: Optional[str]) -> int:
+    """HOW MANY MEN ARE SWORN TO THE SEAT AN ACT NAMES AS ITS SUBJECT (B25.04, OBS §2 member 26): `world_q.establishment_of`'s length, the one owner of who serves a
+    seat. `0` where the subject is no seat in the world."""
+    return len(_world_q.establishment_of(w, seat)) if seat in w.offices else 0
+
+
+def _establishment_term(fx: Any, facts: dict) -> dict:
+    """`establishment`: the men already sworn to the seat a joiner offers himself to weigh against his oath (OBS §2 member 26; B25.04, S2B §4): `establishment_step x` one per
+    `ESTABLISHMENT_PER` men sworn (`facts["establishment"]`, `_sworn_men_of`; 0 where the record's builder read none). Not listed at `establishment_step` 0 (the control:
+    "equal at control", OBS §4 step 6+) or under five men."""
+    return _weighing("establishment", float((facts.get("establishment") or 0) // ESTABLISHMENT_PER), fx.get("establishment_step"))
+
+
+def _opposite_of(w: Any, actor: str, subject: Optional[str]) -> Optional[str]:
+    """WHO STANDS OPPOSITE AN ACT ON A SEAT (B25.04, S2B §4: "the seat's live holder as opponent where the joiner's ledger names one, else the composer's stand-in"). Where the
+    roll's subject is a SEAT (an act of `a standing` on an Office: `oblige`'s joiner offers himself to it), the opponent is the live holder of it that the actor's OWN LEDGER names
+    (`person_q.holders_named`, the one reader of who holds a seat as a person believes it; the first, newest, who is a person and still holds it), else the subject stays the seat, which
+    is no person and so brings the composer's stand-in (`opposed_ob(pool_default)`, no regard, no rank gap). Any other subject is its own opposite."""
+    if subject not in w.offices or actor not in w.persons:
+        return subject
+    for h in holders_named(w.persons[actor].ledger, subject):
+        p = w.persons.get(h)
+        if p is not None and h != actor and any(t.kind == "hold" and t.live and t.object == subject for t in p.tenures):
+            return h
+    return subject
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
-    _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term)},
+    _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
+    _establishment_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)

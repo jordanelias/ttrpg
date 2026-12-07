@@ -1578,7 +1578,7 @@ rosters:
       create_record:    {why: "a person writes his own record; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       utter:            {why: "a word said aloud is recorded; its hearers' uptake is their own act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       commit:           {why: "`brute: own` -- the row's `brute_note:` says what authorises the write"}
-      oblige:           {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write"}
+      # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       declare:          {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write; a declaration opens a war and moves no one's body, holding or stores (B21b.11) [ASSUMPTION: the producer's sentence]"}
@@ -1913,6 +1913,9 @@ rosters:
       `cross_chain`, `faction_power`, `rival_tie`, `opinion_of_faction`, `invitee_tie_to_target` and `regard_of_target` are listed only where they weigh, so a world whose five are at their control sizes carries the terms it carried before them
       (the terms are folded into the Event's `ending` and so into the content hash). A member lands with its host
       function in `sigma.OBSTACLE_TERMS` and no other code; later members are those the verb lanes add (OBS §2's table).
+      `establishment` -- how many men already stand sworn to the seat a joiner offers himself to (OBS §2 member 26; B25.04, S2B §4; the name is the source's): `establishment_step x` one
+      per five men sworn (`world_q.establishment_of`, `sigma.py::_establishment_term`), read for an act whose subject is a seat; not listed at `establishment_step` 0
+      (the control: "equal at control") or under five sworn men.
       B24p.05: EVERY MEMBER IS BOUND (`bound:` below) to ONE reader, never both and never neither. `host` -- read by its function in
       `sigma.OBSTACLE_TERMS` (the eight above). `module` -- the proceeding's own, supplied by `modules/social_contest/proceeding.py` (its
       `TERMS`, B24p.07) as a raw operand and a step on the record the one composer (`roll.py::obstacle`) reads, so there is no second
@@ -1929,7 +1932,7 @@ rosters:
       its `answers` name), listed only where it weighs. One reader: the proceeding's `TERMS`; the single-roll host never composes it, the answering `speak` being an
       act that proceeds.
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, establishment, weary, standing, press, gravity, answer, first_heard]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -1948,6 +1951,7 @@ rosters:
       opinion_of_faction: host
       invitee_tie_to_target: host
       regard_of_target: host
+      establishment: host
       weary: module
       standing: module
       press: module
