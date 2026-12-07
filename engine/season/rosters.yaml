@@ -966,7 +966,10 @@ rosters:
       standing), `undecided` (neither party is felled or yielded). B42.01 (H-577) adds the two the mortal draw's band
       writes, read off the result's `mortal` (the band the seam lifted): `left_for_dead` (a felled man the draw left at
       Partial) and `spared` (one it let stand up at Success or Overwhelming); each counts as down for the other party,
-      who reads `prevailed`. The ORDER is the tuple's: felled, yielded, undecided, prevailed, left_for_dead, spared.
+      who reads `prevailed`. NOBODY CHOOSES either word: `spared` is the draw's band, not the opponent's mercy (an ordinary reader hears mercy),
+      and `spared` and `left_for_dead` differ only in the label (A-81, H-576: the body write of the two survivor bands is equal by design). The
+      words are kept; renaming them moves `World.content_hash()` for any log that holds them and is Jordan's. The ORDER is the tuple's: felled,
+      yielded, undecided, prevailed, left_for_dead, spared.
       [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
     values: [felled, yielded, undecided, prevailed, left_for_dead, spared]
 
