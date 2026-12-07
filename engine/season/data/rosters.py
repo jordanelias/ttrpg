@@ -2742,35 +2742,35 @@ PERSON_SIDE_TRIGGERS = ("ci_pursuit_gain_on", "ci_church_decline_on", "turmoil_v
 
 
 def _load_occasion_answers(raw) -> dict:
-    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, on, needs, steps}}`, the defaults applied (`on` `subject`,
-    `needs` `none`, `steps` `None`: the row carries no worth of its own). Refused at load: a row that is no mapping, a key beyond `answered_by`/`on`/
-    `needs`/`steps`, `answered_by:` that is not a non-empty list of names, `on:` that is not a string, `needs:` outside `none`/`shortfall`, `steps:` that
+    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps}}`, the defaults applied (`slot` `subject`,
+    `needs` `none`, `steps` `None`: the row carries no worth of its own). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
+    `needs`/`steps`, `answered_by:` that is not a non-empty list of names, `slot:` that is not a string, `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
     is read here, `_load_triggers`' rule). `{}` for no block."""
     out, bad = {}, []
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "on", "needs", "steps"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], on: ..., needs: ..., steps: ...}}`")
+        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps"} or "answered_by" not in row:
+            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ...}}`")
             continue
-        vs, on, needs, steps = row["answered_by"], row.get("on", "subject"), row.get("needs", "none"), row.get("steps")
+        vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
-        elif not isinstance(on, str):
-            bad.append(f"{occasion!r}: `on:` {on!r} is not a slot name")
+        elif not isinstance(slot, str):
+            bad.append(f"{occasion!r}: `slot:` {slot!r} is not a slot name")
         elif needs not in ("none", "shortfall"):
             bad.append(f"{occasion!r}: `needs:` {needs!r} is not `none` or `shortfall`")
         elif steps is not None and (isinstance(steps, bool) or not isinstance(steps, (int, float)) or not _math.isfinite(steps) or steps < 0):
             bad.append(f"{occasion!r}: `steps:` {steps!r} is not a finite number >= 0")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "on": on, "needs": needs, "steps": None if steps is None else float(steps)}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps)}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
-                          needs="`<occasion>: {answered_by: [verb, ...], on: subject, needs: none, steps: <number >= 0>}`",
+                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     return out
 
 
-#: v14 B48.02: WHICH VERBS ANSWER EACH OCCASION (`_load_occasion_answers`), `{occasion: {answered_by, on, needs, steps}}`: the one owner of the link from a
+#: v14 B48.02: WHICH VERBS ANSWER EACH OCCASION (`_load_occasion_answers`), `{occasion: {answered_by, slot, needs, steps}}`: the one owner of the link from a
 #: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
 #: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.
 OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))

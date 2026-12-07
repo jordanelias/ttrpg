@@ -5825,9 +5825,8 @@ def plot_targets(w: World, p: Person) -> tuple:
 
 
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice stands (the `added` terms, then the classed `held` terms): the
-# fourteen B48.02 rosters -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
+# fourteen producers B48.02's step 0 considered (four are rostered; `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
-# [ASSUMPTION: the name `OCCASION_TERMS`; the item creates it]
 OCCASION_TERMS = (
     "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
@@ -5856,6 +5855,9 @@ def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tu
     `added`; the class is the term's, since `class_of` cannot answer it. Empty: the stamp is unchanged.
     `named` (v14 B48.01): `(id, name)` pairs, each id the `OCCASION_TERMS` term that named it; the stamp now keeps which producer named each id
     (`Question.occasions`, the same first-position dedup, so an id two terms name keeps both pairs), and nothing reads it while `occasion_steps` is 0."""
+    if {n for _, n in named} - set(OCCASION_TERMS):        # a splice literal no term of the tuple spells would match no roster row for ever
+        raise Unspecified(f"`_stamped` was given occasion names {sorted({n for _, n in named} - set(OCCASION_TERMS))!r}, which `OCCASION_TERMS` does not list",
+                          "queries/world_q.py -- OCCASION_TERMS", needs="the splice's names and the tuple's, spelled once each", law="v14 B48.01 -- an occasion name is one a roster row can match")
     return replace(q, classes=tuple(dict.fromkeys(
         q.classes + tuple((o, w.class_of(o)) for o in added) + tuple(classed))),
         occasions=tuple(dict.fromkeys(q.occasions + tuple(named))))

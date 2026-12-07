@@ -133,7 +133,7 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
     `q` (v12 B21d.06): the question answered; where it carries believed bands (`Question.bands`) the two stance triggers apply (`band_stance`). `None`, or
     a question with no bands -- every question while those switches are off -- returns the value above untouched."""
     # ABSENT: H-195 holder  (an `absent` hole row, read by harness/register.py; nothing reads this marker)
-    g, share = stance_scalers(fx)    # both refusals live there (v14 B48.03); the clamp to the bound is B10.10's (`stance_clamp`), inside `_stance_arm`, so `share` reads the clamped value
+    g, share = stance_scalers(fx)    # both refusals live there (v14 B48.03); the clamp to the bound is B10.10's (`stance_clamp`), inside `_stance_arm`, so `_stance_arm(...) * share` carries it
     t = _stance_arm(p, c, fx, memo) * share
     # v11 CR-87 (THE GRUDGE'S BOUND): on a VIOLENT row (`data/verbs.py::VIOLENT_VERBS`, off `rosters.yaml:
     # violent_prizes`) whose subject is its opponent, the term is read at `Fixtures hostile_stance_gain` in place of
@@ -564,7 +564,7 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
 
 def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") -> Optional[tuple]:
     """THE ONE MATCHER OF A CANDIDATE TO THE OCCASION IT ANSWERS (v14 B48.03; `occasion_term` and `score_parts` both call it): the first `(id, name)` on `q.occasions` whose
-    `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `on` slot (`c.subject` for `subject`, else the operand of that name)
+    `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
     and, for a row with `needs: shortfall`, about whose id his OWN ledger holds a live shortfall claim (`data/requires.py::SHORTFALL_PREDICATE`, over the window
     `Fixtures.estimate_window_seasons` that `stability`'s callers read: the claim about the candidate's own referent, never the question's). Returns `(id, name, steps)`,
     `steps` the row's own `steps:` or else `Fixtures.occasion_steps`; `None` where nothing matches or `q` is `None`. `fx` is a fourth parameter because the window and the
@@ -575,7 +575,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") 
         row = OCCASION_ANSWERS.get(name)
         if row is None or c.verb not in row["answered_by"]:
             continue
-        slot = c.subject if row["on"] == "subject" else (c.operands or {}).get(row["on"])
+        slot = c.subject if row["slot"] == "subject" else (c.operands or {}).get(row["slot"])
         if slot != oid:
             continue
         if row["needs"] == "shortfall" and not any(
@@ -599,7 +599,7 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
     A score term, an input to the drawn choice (A-47), never a decline. Exactly `0.0` at `occasion_steps` 0 -- the CONTROL -- returned before anything is read, so a row's own
     `steps:` cannot bypass it; refused if not a finite number >= 0. [ASSUMPTION; medium; Jordan to correct; revert: `occasion_steps` 0.0.]"""
     steps = fx.get("occasion_steps")
-    if not (isinstance(steps, (int, float)) and 0.0 <= steps < float("inf")):    # `not (...)`, so a NaN is refused too
+    if isinstance(steps, bool) or not (isinstance(steps, (int, float)) and 0.0 <= steps < float("inf")):    # `not (...)`, so a NaN is refused too; a bool is no number here (`is_season_count`)
         raise ValueError(f"occasion_steps {steps} is not a finite number >= 0: a negative worth would score the occasion's answer against it (H-941)")
     if steps == 0.0:
         return 0.0
