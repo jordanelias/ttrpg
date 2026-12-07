@@ -4483,7 +4483,7 @@ def test_the_revocation_branch_executes_in_the_fold_and_not_only_as_a_predicate(
         "the tenure survived a revocation the fold accepted")
 
 
-def _ten_seasons(w, seasons=10, verbs=None):
+def _ten_seasons(w, seasons=10, verbs=None, yields=None):
     """Run a world under the COMPUTED chooser and return per-season stores, the acts minted, and
     the driver. One owner, because three `W8` tests need the same run and a second copy would let
     them drift into describing different worlds.
@@ -4492,7 +4492,10 @@ def _ten_seasons(w, seasons=10, verbs=None):
     `W-C` adversarial pass found it did not have: `transfer` and `move` went live in the SAME run
     and a store movement was attributed to one of them by reading. Suppressing one verb re-runs
     the identical world with one variable removed, which is the only way to say which moved it
-    (§0.1 point 4). `None` means the full set, so the measured arm is unchanged."""
+    (§0.1 point 4). `None` means the full set, so the measured arm is unchanged.
+
+    `yields`, when a list is passed, receives each season's `{rung: yield map}` as MATTER left it
+    (`Rung.yield` is overwritten each season, so a total over the run is read nowhere else)."""
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     ch = make_chooser(w.fixtures, mint,
@@ -4511,6 +4514,8 @@ def _ten_seasons(w, seasons=10, verbs=None):
         d.season(spy, question=None,
                  contest_max_depth=w.fixtures.get("contest_max_depth"))
         hist.append({r: dict(w.rungs[r].stores) for r in w.rungs})
+        if yields is not None:
+            yields.append({r: dict(getattr(w.rungs[r], "yield") or {}) for r in w.rungs})
     return hist, minted, d
 
 
@@ -4636,7 +4641,8 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     from engine.season.data.fixtures import DEFAULT_FIXTURES      # and the hands do not gate the yield: with `labour_mode` on, who stands at `S` moves its yield, so the arms that differ in `move` no longer agree (B12c.02, by design)
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     w = P.tiny_world()
-    hist, minted, d = _ten_seasons(w)
+    y_full: list = []
+    hist, minted, d = _ten_seasons(w, yields=y_full)
     hearth = [h["Hh"].get("grain", 0) for h in hist]
     settle = [h["S"].get("grain", 0) for h in hist]
     # ⚠⚠ PLAN POSITION `24f`, 2026-09-30: THIS ASSERTED THE HEARTH STARVES, AND ITS OWN MESSAGE WAS
@@ -4742,7 +4748,8 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # moved the larder — the confound this whole block exists to exclude. What is lost at zero is
     # only the ability to see the drain's MAGNITUDE attributed, and the `no_move` arm supplies it.
     # [GROUNDED: measured 2026-09-11 under `U1`, `tiny_world`, ten seasons, control from a worktree at 2ebab0c -- full-arm granted out-of-S drain 5 -> 0 while the `no_move` arm still drains 2; `tell` 32 -> 25 acts of which 20 now fail]
-    no_transfer, _, no_transfer_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"transfer"})
+    y_nt: list = []
+    no_transfer, _, no_transfer_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"transfer"}, yields=y_nt)
     # ⚠⚠ PLAN POSITION `24e`, 2026-09-29: `requisition` IS A SECOND ACT THAT MOVES `S`'s LARDER, AND IT HAD
     # BEEN HIDING INSIDE THIS EQUALITY SINCE POSITION `19` BY A COINCIDENCE. `19` made `requisition`
     # execute: the duke, exercising `off_duke`, `_shift`s grain out of `S` into his seat's treasury
@@ -4781,6 +4788,24 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
                 net += int(pl.get("amount", 0)) * (1 if pl.get("to") == "S" else -1)
         return net
     exchanged, nt_exchanged = _exchanged_into_s(d), _exchanged_into_s(no_transfer_d)
+    # ⚠⚠ B12c.14 RE-ATTRIBUTION: `restore` IS A FOURTH CHANNEL, THROUGH THE YIELD. The arms agreed on `S`'s production while every
+    # `restore` failed; since `restore` is DRAWN (B12c.07) a different scene mix can land one: at B12c.14 (`a10c836`, exchange names another
+    # place) the full and `no_transfer` arms land one `site.restored` (season 5, `site_harbour` 800 -> 960) and the `no_move` arm fails every
+    # attempt, so its harbour stays at 800 and its yield is 6, 8, 8, 8 lower in seasons 6-9. Measured, `tiny_world`, ten seasons, grain
+    # spoilage and `labour_mode` pinned off: S_end full 380 / no_transfer 380 / no_move 350, requisition 0, transfer out 0, lost draws 0,
+    # exchange 0 in all three; the 30 is that yield alone. Not a minted or destroyed grain: it is `season_factor` x condition over a site a
+    # granted `restore` repaired. Each arm's own season-by-season yield is read from `Rung.yield` and taken off its end state, as its other
+    # channels are, and the difference in yield is asserted to come from a difference in `site.restored`, not from anything else.
+    def _yielded_into_s(ys) -> int:
+        return sum(int(y["S"].get("grain", 0)) for y in ys)
+    def _restored(drv) -> int:
+        return sum(1 for e in drv.w.log if e.kind == "site.restored")
+    yielded, nt_yielded = _yielded_into_s(y_full), _yielded_into_s(y_nt)
+    assert min(yielded, nt_yielded) > 0 and len(y_full) == len(y_nt) == len(hist), (
+        "an arm recorded no yield into `S`: the yield term below would be 0 and attribute nothing")
+    assert yielded == nt_yielded or _restored(d) != _restored(no_transfer_d), (
+        f"the full and `no_transfer` arms produced {yielded} and {nt_yielded} into `S` with the same number of restored sites: "
+        "something other than `restore` is moving the yield")
     # ⚠⚠ AND THE POPULATION CHANNEL, BACK AGAIN AT `24e` AND NOW ACCOUNTED FOR RATHER THAN PINNED
     # ABSENT. `found` and `build` joining `resolvable_verbs()` move scene competition once more, and
     # `fight` wins a slot in the two suppression arms again (below). Once `Hh`'s larder is empty
@@ -4804,8 +4829,8 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
                 for c in e.changes if c.subject in eaters_at_build}
         return sum((len(hist) - 1 - k) * eaters_at_build[pid] for pid, k in died.items())
     lost, nt_lost = _lost_draws_on_s(d), _lost_draws_on_s(no_transfer_d)
-    gap = ((no_transfer[-1]["S"].get("grain", 0) - nt_exchanged + nt_requisitioned - grain_draw * nt_lost)
-           - (settle[-1] - exchanged + requisitioned - grain_draw * lost))
+    gap = ((no_transfer[-1]["S"].get("grain", 0) - nt_exchanged + nt_requisitioned - grain_draw * nt_lost - nt_yielded)
+           - (settle[-1] - exchanged + requisitioned - grain_draw * lost - yielded))
     assert gap == drained, (
         f"the settlement ends at {settle[-1]} (requisitioned {requisitioned}, {lost} lost draws) and at "
         f"{no_transfer[-1]['S'].get('grain', 0)} (requisitioned {nt_requisitioned}, {nt_lost} lost draws) with "
@@ -4830,7 +4855,8 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # That is competition for slots, not a second economy — so the assertion moves from "the
     # number does not change" (which was true of one arm by accident) to "whatever the number is,
     # `transfer` accounts for all of it", which is the claim the docstring actually makes.
-    no_move, _, no_move_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"move"})
+    y_nm: list = []
+    no_move, _, no_move_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"move"}, yields=y_nm)
     nm_ids = {e.id for e in no_move_d.w.log}
     nm_drained = sum(int((a.payload or {}).get("amount", 0))
                      for a in no_move_d.resolved
@@ -4911,9 +4937,14 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # [GROUNDED: measured 2026-09-30 at plan position `24f`, scratch script over `_ten_seasons`]
     nm_requisitioned, nm_lost = _requisitioned_from_s(no_move_d), _lost_draws_on_s(no_move_d)
     nm_exchanged = _exchanged_into_s(no_move_d)
+    nm_yielded = _yielded_into_s(y_nm)
+    assert nm_yielded > 0 and (nm_yielded == nt_yielded or _restored(no_move_d) != _restored(no_transfer_d)), (
+        f"the `no_move` and `no_transfer` arms produced {nm_yielded} and {nt_yielded} into `S` with the same number of restored sites: "
+        "something other than `restore` is moving the yield")
     undrained_nm = (no_move[-1]["S"].get("grain", 0) - nm_exchanged + nm_requisitioned + nm_drained
-                    - grain_draw * nm_lost)
-    undrained_nt = no_transfer[-1]["S"].get("grain", 0) - nt_exchanged + nt_requisitioned - grain_draw * nt_lost
+                    - grain_draw * nm_lost - nm_yielded)
+    undrained_nt = (no_transfer[-1]["S"].get("grain", 0) - nt_exchanged + nt_requisitioned - grain_draw * nt_lost
+                    - nt_yielded)
     assert undrained_nm == undrained_nt, (
         f"`S` ends at {no_move[-1]['S'].get('grain', 0)} (requisitioned {nm_requisitioned}, transferred out "
         f"{nm_drained}, {nm_lost} lost draws, "
