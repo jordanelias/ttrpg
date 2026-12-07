@@ -216,6 +216,31 @@ def test_a_blow_that_wrote_nothing_is_held_against_its_doer():
     assert checked >= 10 and 0 < both < checked, (checked, both)       # both halves of the clause were observed
 
 
+def test_an_answered_challenge_is_no_aggression_against_the_accepter():
+    """B42.09's derivation kept `accept` among the violent Declared kinds, so a bystander at a CONSENTED duel (a challenge, then
+    `accept`) held `accept.declared` against the man who answered it: 38/38 disputed the accepter, 0/38 the challenger. A violent row
+    deposits about its actor only where it is CONTESTED AGAINST its `subject` (`fight`, `capture`); `accept`'s opponent is `to`. Through
+    the real challenge then accept walk (`test_b11a_duel_reach::_a_duel`), both alive: the bystander holds the `accept.declared` claim
+    (so its absence about the accepter is not an absent claim) yet attributes it to no one; and where the duel's own wound is not
+    held against the accepter either (the hand that wounds is a separate deed, B42.10), he does not dispute him.
+    CONTROL: `test_a_blow_that_wrote_nothing_is_held_against_its_doer`, above, keeps `fight.declared` held against its doer."""
+    from .test_b11a_duel_reach import A as ACCEPTER, B as CHALLENGER, ROOM, _a_duel
+    checked = unmarked = 0
+    for i in range(24):
+        w, _ = _a_duel(i)
+        if ACCEPTER not in w.persons or CHALLENGER not in w.persons:
+            continue
+        ledger = w.persons[ROOM].ledger
+        assert any(c.predicate == "accept.declared" for c in ledger), (i, "the bystander holds no accept.declared claim")
+        attributed = list(PQ.attributed_deeds(ledger, ACCEPTER))
+        assert not any(c.predicate == "accept.declared" for c in attributed), (i, "held against the accepter")
+        if not attributed:       # no wound of his making is held against him: nothing is left to dispute
+            assert not _dispute(w, ROOM, ACCEPTER), (i, "the bystander disputes the man who answered the challenge")
+            unmarked += 1
+        checked += 1
+    assert checked >= 10 and unmarked >= 10, (checked, unmarked)
+
+
 def test_the_struck_man_names_who_struck_him():
     """B42.10 (COMBAT-017): in a real attack where BOTH parties are wounded, the victim's `seen` anchored on the first changed
     thing, which was the attacker's own body, so he never saw who struck him (`attackers_of` was empty). Through the real RESOLVE,

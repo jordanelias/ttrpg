@@ -2689,10 +2689,13 @@ def _derive_violent_verbs(prizes) -> frozenset:
 
 VIOLENT_VERBS = _derive_violent_verbs(roster("violent_prizes"))
 
-# B42.09 (COMBAT-016): THE KINDS A VIOLENT ROW REPORTS AT ITS `Declared` BAND (`fight.declared`, `accept.declared`,
-# `capture.declared`), derived off the table, no kind named. `epistemic.py::claim_subjects` deposits one of these, when it
-# wrote nothing, about the act's ACTOR: a blow is not a telling, and its doer is the news.
-VIOLENT_DECLARED_KINDS = frozenset(k for v in VIOLENT_VERBS for k in VERB_TABLE[v].emits_by_degree.get("Declared", ()))
+# B42.09 (COMBAT-016): THE KINDS A VIOLENT ROW REPORTS AT ITS `Declared` BAND (`fight.declared`, `capture.declared`), derived off
+# the table, no kind named. `epistemic.py::claim_subjects` deposits one of these, when it wrote nothing, about the act's ACTOR: a
+# blow is not a telling, and its doer is the news. ONLY A ROW CONTESTED AGAINST ITS `subject` (`contested_against_subject`) is a
+# blow struck AT someone: `accept` is violent too, but its opponent is `to` and its subject a `challenge` Record, so an answered
+# challenge is no aggression and its `accept.declared` is not held against the man who answered (ED-IN-0336: a duel settles a dispute).
+VIOLENT_DECLARED_KINDS = frozenset(k for v in VIOLENT_VERBS if VERB_TABLE[v].contested_against_subject()
+                                   for k in VERB_TABLE[v].emits_by_degree.get("Declared", ()))
 if not VIOLENT_DECLARED_KINDS:      # a renamed band would empty the set and silently turn B42.09 off: refused here, as `_derive_violent_verbs` refuses its own
     raise Forbidden("no violent row reports a `Declared` band", "verbs.py", needs="a violent row whose `emits` carries a `Declared` band",
                     law="B42.09 -- a blow that wrote nothing is held against its doer")
