@@ -2888,9 +2888,9 @@ def p42():
     p.body = 1000
     p.travel_leg = ["a", "b"]
     travelled = decision.budget(p, v, k, fx)
-    assert with_office > base > wounded and base > travelled, (
+    assert with_office == base > wounded and base > travelled, (
         base, with_office, wounded, travelled)
-    return (f"PASS BY CONSTRUCTION: {base} at rest · {with_office} holding an office · {wounded} "
+    return (f"PASS BY CONSTRUCTION: {base} at rest · {with_office} holding an office (B43.01: no seat buys a scene) · {wounded} "
             f"wounded to the bottom band · {travelled} after two travel legs. ⚠ REVISIONS 1-4 "
             "RAISED A `Collision` HERE, and it was real at the time: S26 types `budget : (Person, "
             "View) -> int` with NO World while S26.3 says it varies by office, condition and "

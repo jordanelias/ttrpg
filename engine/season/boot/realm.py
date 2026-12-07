@@ -28,7 +28,7 @@ from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, ancestry, capacity, dema
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for
-from ..data.rosters import (BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
+from ..data.rosters import (BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
                             remit_or_default, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -36,6 +36,7 @@ from ..data.geography import geography
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..data.requires import KNOWN_PERSON_CLAIM
+from ..data.verbs import VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Rung, Site, StateChange, Tenure,
                               generated_attributes)
@@ -899,6 +900,35 @@ def seed_seat_news(w: World) -> list:
                 continue
             for n, subject in enumerate(subjects):
                 cid = f"c_seat_{pid}_{seat}_{n}"
+                w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", lap))
+                written.append(cid)
+    return written
+
+
+def seed_creed_news(w: World) -> list:
+    """THE REALM DOES NOT START BLIND TO ITS PARTIES EITHER (v14 B43.08, c_war BS-1; A-32 by precedent): FOR EACH ROSTERED FACTION'S
+    PROPOSITION THE WORLD MINTED (`FACTION_BY_PROP`, the set `world_q.war_targets` reads), EVERY SEATED PERSON (a live `hold` on an Office)
+    HOLDS THE CLAIMS A WITNESS OF ITS UTTERANCE WOULD -- `seed_seat_news`' shape: the Event is the one WITNESS would deposit for an
+    `utter` (the kind read off its row, the change the Proposition itself), the subjects are `epistemic.claim_subjects`' own (`per_change`:
+    the Proposition), the source the `reach` channel's (`told_by`, an empty chain), `when` one season before the first floor, `value` `1`
+    (not a deed), `lap` the creed's own index. `propositions_heard` then names the creed, so `joinable` and `war_targets` can read it.
+    ⚠ WHO HEARS IS NOT THE `reach` CHANNEL'S ANSWER, AND CANNOT BE: `rosters.yaml: witness_channels.event_reach` gives the utterance's kind
+    no reach (`utter` is of stratum `social`) and a Proposition has no place, so the channel admits nobody. [ASSUMPTION; medium; Jordan to
+    correct; revert: delete the build step, and every muster-seat holder again starts with no rival creed heard] the seated persons
+    (c_war BS-1's "every seated person"), which holds every muster-seat holder. No draw; a member is told of his own creed as any witness
+    would be. Returns the claim ids written, in creed then person order."""
+    conf = w.fixtures.get("confidence_default")
+    when = landing_floor(w)[0] - 1
+    source = CHANNEL_CLAIM_SOURCE["reach"]
+    kind, = VERB_TABLE["utter"].emits
+    seated = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons})
+    written = []
+    for lap, fid in enumerate(f for f in sorted(FACTION_BY_PROP) if f in w.propositions):
+        e = Event(f"e_creed_{fid}", kind, [StateChange(fid, "set", "Event")], [ROOT], 0)
+        subjects = claim_subjects(w, e, "per_change")
+        for pid in seated:
+            for n, subject in enumerate(subjects):
+                cid = f"c_creed_{pid}_{fid}_{n}"
                 w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", lap))
                 written.append(cid)
     return written
@@ -2324,6 +2354,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         w._acquaintances = seed_acquaintances(w, acquaintance_pairs(w, seat_rows, w._office_census["authored"]))
     # v12 B11.08 (`08_FI_01` edit 6; A-32): WHO HOLDS WHICH SEAT AS THE REALM HEARD IT, beside the acquaintances and after the last seat is seated.
     w._seat_news = seed_seat_news(w)
+    # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
+    w._creed_news = seed_creed_news(w)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and
     # acquaintance exists, so only the sworn men he does not already know are made known.
     seed_command_knowledge(w)

@@ -1381,7 +1381,8 @@ class World:
 
         Without this, ordering decides ownership: a fixture that appends the Tenure and then
         creates the Person leaves `p.tenures` empty while `w.tenures` still shows it -- so
-        `budget` would read zero offices for a duke the world agrees is a duke. That is a
+        `person_side_eligible` would read zero seats for a duke the world agrees is a duke (`budget` read zero offices
+        for him until B43.01 deleted its tenure read). That is a
         read/write asymmetry of exactly the shape §0.1 point 1 describes, and it would be
         invisible because both surfaces are individually correct.
 
