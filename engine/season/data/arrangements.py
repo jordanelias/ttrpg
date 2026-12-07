@@ -84,7 +84,6 @@ _ARRANGEMENT_KEYS = frozenset({
     "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "records_dissent",
     "venue_min_rank", "term_required", "appeal_basis", "appeal_to", "interposed", "disposes", "disposal_reach", "quorum", "standard",
 })
-_POLITY_APPEAL_TO = "crown"     # B24a.03: the `appeal_to` a `polity` row takes when it names none (a `ladders` key; `_load_arrangement`)
 _RITE_KEYS = frozenset({"id", "genre", "live", "bears", "reply", "silence", "issues", "concede", "moves", "faults", "disclosed"})
 # B24.09 (the hearing's cells, HEAR_B edit 3): a rite that has no hearing states neither, and reads as no faults and nothing disclosed.
 _RITE_HEARING_KEYS = frozenset({"faults", "disclosed"})
@@ -383,9 +382,9 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     if appeal_basis != "none":
         _refuse_not_in(name, "appeal_basis", appeal_basis, REMIT_ACTS, "`none` or a `remit_acts` member")
     # B24a.03 (CR-59, A-39): WHO MAY HEAR AN APPEAL FROM A RESTRAINT THIS ROW'S DETERMINATION OPENS -- an `offices.yaml: ladders` key (a faction's rank ladder; the
-    # appellate bench is a seat of that ladder's faction, `state/gate.py::may_appeal`). Optional: a row naming none has no appeal, except that a `polity` row's
-    # default is `crown` (P4 critic finding 9). [ASSUMPTION; medium; Jordan to correct; revert: no default -- `appeal_to` authored on each row.]
-    appeal_to = row.get("appeal_to", _POLITY_APPEAL_TO if authority == "polity" else None)
+    # appellate bench is a seat of that ladder's faction, `state/gate.py::may_appeal`). Optional: a row naming none has no appeal; the polity rows
+    # author `crown` (P4 critic finding 9), in `arrangements.yaml`, where Jordan reads it. [ASSUMPTION; medium; Jordan to correct; revert: delete the key on a row.]
+    appeal_to = row.get("appeal_to")
     if appeal_to is not None:
         _refuse_not_in(name, "appeal_to", appeal_to, LADDERS, "an `offices.yaml: ladders` key")
     interposed = list(need("interposed") or ())

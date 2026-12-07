@@ -107,7 +107,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
 from ...queries.faction_q import weight as faction_weight
 from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, hold_force, judging_set, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of
 from ...state.carriers import EFFORT, Said, effort_of
-from ...state.gate import BENCH_BASIS, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
+from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
 from ...state.ledgers import present_confidence
 from ._entry import entry_for, played_by
@@ -1798,11 +1798,11 @@ def _bench_of(w: Any, venue: Optional[str], topic: Optional[str], authority: str
     AS `judging_set` NAMES IT -- the seat's own faction's judging seats, with no containment walk -- and is not narrowed again here by the
     venue or by the row's authority, which would undo the electorate's rule."""
     ids = [p for p in dict.fromkeys(judging_set(w, venue, topic)) if p in w.persons]
-    if petitioned_seat(w, topic) is not None:
+    if petitioned_seat(w, topic) is not None or authority not in OFFICE_AUTHORITIES:      # `judging_set` already asked every conjunct below for an authority no office bears
         return ids
     return [p for p in ids if any(t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices
-                                  and sits_over(w, w.offices[t.object], venue)
-                                  and seat_has_authority(w.offices[t.object], authority) for t in w.persons[p].tenures)]
+                                  and seat_has_authority(w.offices[t.object], authority)
+                                  and sits_over(w, w.offices[t.object], venue) for t in w.persons[p].tenures)]
 
 
 def _watchers(w: Any, here: list, floor: str, basis: Optional[str]) -> list:

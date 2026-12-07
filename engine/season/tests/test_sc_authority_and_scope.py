@@ -87,14 +87,12 @@ def test_a_seat_admitted_by_may_determine_is_seated_by_the_sitting():
     """B24.10's open point: ONE authority conjunct. Over every row, each seat the gate admits is a seat the sitting seats, and a church-row matter the Crown's seat
     determines is refused at RESOLVE (`determine.refused`) -- the sitting is never reached to refuse it for want of a seat."""
     w, d = _church_world(scope=True)
-    venue, checked = world_q.place_of(w, PARTY), 0
-    for row in sorted(ARRANGEMENTS):
-        for holder, seat in ((DUKE, SEAT), (CLERIC, CHURCH)):
-            if G.may_determine(w, holder, seat, PARTY, row):
-                assert holder in _bench_of(w, venue, PARTY, ARRANGEMENTS[row]["authority"]), (row, seat)
-            checked += 1
-    assert checked == 2 * len(ARRANGEMENTS)
-    admitted = {(r, s) for r in ARRANGEMENTS for h, s in ((DUKE, SEAT), (CLERIC, CHURCH)) if G.may_determine(w, h, s, PARTY, r)}
+    venue = world_q.place_of(w, PARTY)
+    admitted = {(r, s) for r in sorted(ARRANGEMENTS) for h, s in ((DUKE, SEAT), (CLERIC, CHURCH)) if G.may_determine(w, h, s, PARTY, r)}
+    assert admitted
+    for row, seat in admitted:
+        holder = DUKE if seat == SEAT else CLERIC
+        assert holder in _bench_of(w, venue, PARTY, ARRANGEMENTS[row]["authority"]), (row, seat)
     assert (CHURCH_ROW, SEAT) not in admitted and (CHURCH_ROW, CHURCH) in admitted and (CROWN_ROW, SEAT) in admitted and (CROWN_ROW, CHURCH) not in admitted
     _opened_under(CHURCH_ROW, w, d)
     assert _kinds(_fold(w, d, _determine("dt"))) == ["determine.refused"]               # the Crown's seat: refused where the gate asks, at RESOLVE

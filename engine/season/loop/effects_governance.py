@@ -18,8 +18,8 @@ from typing import Optional
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
-from ..loop.predicates import KEEPS_KEY, TERM_KEY, confirming_resolutions, office_founded_by, office_named_by
-from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, restrained
+from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
+from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained
 from ..state.carriers import Tenure, Term, subject_of
 from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claimable_seats,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)

@@ -28,7 +28,7 @@ COUNCIL_SEAT = "off_dicastery"          # a seat other than the owner's (`confir
 HOLD = "hold_S"
 
 
-def _estate(obj="S", kind=None):
+def _estate(obj="S"):
     """The Duke holds `obj` and `p_other` stands beside him in `S`: a cession's receiver must be present (`give`'s `with` conjunct)."""
     w, d = _world()
     for t in w.tenures:
@@ -110,7 +110,7 @@ def test_an_act_needing_no_count_never_convenes_for_it():
     handed Record needs no count either."""
     w, d = _estate(obj="Hh")
     out = _give(w, d, "Hh")
-    assert _kinds(out) != ["give.unlicensed"] and "give.unlicensed" not in _kinds(out), _kinds(out)
+    assert "give.unlicensed" not in _kinds(out), _kinds(out)
     _witnessed(w, d, out)
     assert not any(c.predicate in world_q.UNLICENSED_KINDS for c in w.persons[DUKE].ledger)
     assert world_q.matters_awaiting(w, w.persons[DUKE]) == ()

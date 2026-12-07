@@ -26,8 +26,8 @@ from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_PETITION, WAR_MOOD,
 # B21b.13 (CR-91 (1)): a claim to a territory's mood, the faction test, and the ground reader `_req_utter` asks.
 from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
-# `loop/`); asked here by `_req_confer` and `_req_revoke`, and re-exported for `effects_governance`.
-from ..queries.world_q import confirming_resolutions  # noqa: F401
+# `loop/`); asked here by `_req_confer` and `_req_revoke`.
+from ..queries.world_q import confirming_resolutions
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE

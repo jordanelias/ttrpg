@@ -4,7 +4,7 @@
 A seat whose `revocation:` is `joint_concurrence` (`rosters.yaml: revocation_bases`; `off_king`'s row) is stripped by a `revoke` through a
 seat of a body named in `rosters.yaml: concurring_bodies` (the Holy See) -- the gate's rule (`state/gate.py::REVOCATION_RULES`) -- whose
 actor HOLDS a live `resolution` naming the seat (`terms`) and its current holder (`to`), made by a determination through a seat other than
-the revoking `via` (the record conjunct, `_req_revoke` and again `_eff_revoke`, read by `loop/predicates.py::confirming_resolutions`, the
+the revoking `via` (the record conjunct, `_req_revoke` and again `_eff_revoke`, read by `queries/world_q.py::confirming_resolutions`, the
 one reader CR-36 landed; the gate reads no Record, K-52). The `revoke` is drawn on its contested row as B21.14 made it: no second
 resolution and no branch on the basis in the effect. No ban opens (`REVOCATION_DISPOSAL["inheritance"]` is None); the throne falls vacant
 and goes by IN-61's claim. REACH 0 in the realm: no computed docket item names an arrangement (H-80) and no computed `give` delivers a

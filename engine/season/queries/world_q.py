@@ -112,7 +112,7 @@ from ..state.containment import ancestry, home_map, home_of  # noqa: F401 -- re-
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import holdings_of, in_holdings, is_sworn_to, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -4697,7 +4697,7 @@ def vacancies(w: World, p: Person) -> tuple:
     a no-op by `_req_confer` (conferring a seat on its own holder).
     v11 CR-36: A SEAT WHOSE BASIS IS IN `CONFIRMED_BASES` (`nominated`) is offered only to a conferrer who HOLDS a live `resolution` whose `terms`
     is that seat (`RESOLUTION_KIND`, `RESOLUTION_SEAT_KEY`), so no `confer` forms that `_req_confer`'s `nomination` conjunct refuses for want of
-    any resolution; which resolution licenses which conferee is the fold's (`loop/predicates.py::confirming_resolutions`)."""
+    any resolution; which resolution licenses which conferee is the fold's (`confirming_resolutions`, below)."""
     seats = [t.object for t in p.tenures
              if t.kind == "hold" and t.live and t.object in w.offices and "confer" in t.granted_acts]
     if not seats:
@@ -4992,7 +4992,7 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
 def held_resolutions(w: World, person: Optional[str]) -> tuple:
     """THE RESOLUTIONS `person` HOLDS (v11 CR-36, B21c.04) -- the ids, in tenure order and each once, of the Records of `RESOLUTION_KIND` on
     his own live `hold` edges whose content is a dict (`RESOLUTION_SEAT_KEY` names the seat). `()` for no such person. Read by `vacancies`
-    (the seats a conferrer may confirm) and `loop/predicates.py::confirming_resolutions` (which of them licenses a conferee)."""
+    (the seats a conferrer may confirm) and `confirming_resolutions`, below (which of them licenses a conferee)."""
     p = w.persons.get(person)
     if p is None:
         return ()
@@ -5594,6 +5594,11 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     REM-28's stamp convened at. A MATTER OUTSIDE EVERY SEAT OF HIS IS NOT STAMPED: nothing contains it. A seat
     with no rung (`Office.rung` None, the cluster seat) contains nothing. `()` for a person granted no such
     act, or while no person-matter waits undated."""
+    rungs = {w.offices[t.object].rung for t in p.tenures
+             if t.kind == "hold" and t.live and t.object in w.offices
+             and not CONVENING_REMIT_ACTS.isdisjoint(t.granted_acts)} - {None}
+    if not rungs:
+        return ()
     items = undated_matters(w)
     # v12 B24a.01 (CR-58): A RUNG HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed`
     # leaves with the actor, its subject the act's object) AND STILL LACKS (`consented`): the tier of a council that could license the act is stamped
@@ -5602,11 +5607,6 @@ def matters_awaiting(w: World, p: Person) -> tuple:
                                         if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs)
                if not consented(w, p.id, s)]
     if not items and not lacking:
-        return ()
-    rungs = {w.offices[t.object].rung for t in p.tenures
-             if t.kind == "hold" and t.live and t.object in w.offices
-             and not CONVENING_REMIT_ACTS.isdisjoint(t.granted_acts)} - {None}
-    if not rungs:
         return ()
     # v12 B11.08 (`08_FI_01` edit 5): A MATTER IS ADMITTED ONLY WHERE HIS OWN LEDGER HOLDS A CLAIM OF ITS DOCKETING EVENT (`docket_question`'s
     # gate): a man who has not heard it docketed is not offered a venue for it.
@@ -6831,10 +6831,7 @@ class WorldReader:
             # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
             # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.
             seat = w.offices.get(arg)
-            if seat is None:
-                return UNKNOWN
-            # a seat built outside the realm with no `scope_rung` (`corpus_run._seat_office`, an untitled post) sits over nothing (`judging_set`'s warning): it keeps `purview`'s reach
-            return purview_reaches(w, seat, place_of(w, subject)) if seat.scope_rung is None else sits_over(w, seat, place_of(w, subject))
+            return UNKNOWN if seat is None else scope_reaches(w, seat, place_of(w, subject))
         if stem == "command":
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a

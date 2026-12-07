@@ -644,7 +644,7 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     "joint_concurrence": lambda w, actor, seat, off: seat.body in CONCURRING_BODIES}
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
-# (`loop/predicates.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
+# (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
 # and never a Record's content (K-52), so the conjunct is the precondition's and the effect's. Keyed by basis, `CONFIRMED_BASES`' shape.
 CONCURRED_BASES = frozenset({"joint_concurrence"})
 if not CONCURRED_BASES <= set(REVOCATION_BASES):
@@ -741,12 +741,12 @@ check_revocation_disposal()
 # an election (REACH 0), so neither the found-a-seat precondition nor the import check moves on it.
 # v11 CR-36 (B21c.04): `nominated` IS FILLED BY THE CONFERRAL BASIS -- the confirming seat's `confer`. The gate reads Tenures and never a
 # Record's content (K-52), so the confirmation (a held `resolution` naming seat and conferee, made through another seat) is the
-# precondition's and the effect's (`loop/predicates.py::confirming_resolutions`), not a conjunct here.
+# precondition's and the effect's (`queries/world_q.py::confirming_resolutions`), not a conjunct here.
 FILLED_BY = {"appointed": frozenset({CONFERRAL}), "elected": frozenset({CONFERRAL, DETERMINATION}),
              "annex": frozenset({CONFERRAL}), "inheritance": frozenset({CLAIM, DETERMINATION}),
              "nominated": frozenset({CONFERRAL}), None: frozenset()}
 # v11 CR-36 (B21c.04): THE CONFERRAL BASES WHOSE `confer` IS A CONFIRMATION -- admitted only on a `resolution` the confirming actor holds
-# (`loop/predicates.py::confirming_resolutions`, asked by `_req_confer` and again by `_eff_confer`). Keyed by basis, `_ELECTION_SKIPS_FACTION`'s
+# (`queries/world_q.py::confirming_resolutions`, asked by `_req_confer` and again by `_eff_confer`). Keyed by basis, `_ELECTION_SKIPS_FACTION`'s
 # shape; refused at import by `check_filled_by` unless every member is a rostered basis the conferral basis opens.
 CONFIRMED_BASES = frozenset({"nominated"})
 
@@ -1035,6 +1035,12 @@ def seat_has_authority(seat: Office, authority: Optional[str]) -> bool:
     of the seat. Asked by `may_determine` (the gate and the precondition's `bench` stem: RESOLVE admission) and by `sigma._bench_of` (the sitting's seating:
     ENCOUNTER), so a seat one admits is a seat the other seats."""
     return authority is None or authority not in OFFICE_AUTHORITIES or AUTHORITY_BY_FACTION.get(seat.faction) == authority
+
+
+def scope_reaches(w: "World", seat: Office, rung: Optional[str]) -> bool:
+    """`open_case`'s ground (v12 B24a.04, CR-60): the seat's bench ground where it has one (`sits_over`), else its purview -- a seat built outside the realm with no
+    `scope_rung` (`corpus_run._seat_office`, an untitled post) sits over nothing (`judging_set`'s warning) and keeps `purview_reaches`' reach."""
+    return purview_reaches(w, seat, rung) if seat.scope_rung is None else sits_over(w, seat, rung)
 
 
 def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: Optional[str], row: Optional[str] = None) -> bool:

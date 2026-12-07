@@ -381,6 +381,7 @@ arrangements:
     venue_min_rank:     duchy
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [procedure]
     admits:             []
     disposes:           Record
@@ -407,6 +408,7 @@ arrangements:
     venue_min_rank:     duchy
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [procedure]
     admits:             []
     disposes:           Record
@@ -443,6 +445,7 @@ arrangements:
     venue_min_rank:     settlement
     term_required:      true
     appeal_basis:       determine
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [person, procedure]
     admits:             [record, testimony, oath]
     disposes:           detain
@@ -470,6 +473,7 @@ arrangements:
     venue_min_rank:     settlement
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [office, procedure]
     admits:             [record, testimony, oath]
     disposes:           ban
@@ -492,6 +496,7 @@ arrangements:
     venue_min_rank:     hearth
     term_required:      false
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         []
     admits:             [testimony, confession]
     disposes:           detain
@@ -671,6 +676,7 @@ arrangements:
     venue_min_rank:     hearth
     term_required:      false
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         []
     admits:             [record, debt, title, oath, precedent, law]
     disposes:           oblige
@@ -699,6 +705,7 @@ arrangements:
     venue_min_rank:     hearth
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [procedure]
     admits:             []
     disposes:           hold
@@ -718,6 +725,7 @@ arrangements:
     venue_min_rank:     hearth
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [procedure]
     admits:             []
     disposes:           hold

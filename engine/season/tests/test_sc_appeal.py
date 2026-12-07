@@ -29,6 +29,7 @@ from .test_u7_remit import JUDGE, PARTY, SEAT, _act, _fold, _kinds, _sentenced, 
 CHURCH_SEAT = "off_dicastery"            # `tiny_world`'s Church seat, no holder: the seat the restraint is ON
 CHURCH_ROW = "inquisition_hearing"       # a `church` row; no `appeal_to` of its own until a test gives it one
 NO_APPEAL_ROW = "arbitration"            # `authority: parties`: no `appeal_to`
+REFUSED = list(VERB_TABLE["pardon"].refusal_for(WRITE_CLAUSE))
 
 
 def _church_custody(w, row):
@@ -55,7 +56,7 @@ def test_a_crown_seat_voids_a_church_detain():
 
 
 def test_a_restraint_under_a_row_with_no_appeal_to_is_refused():
-    refused = list(VERB_TABLE["pardon"].refusal_for(WRITE_CLAUSE))
+    refused = REFUSED
     for row in (NO_APPEAL_ROW, CHURCH_ROW, None):          # no `appeal_to`; the church row as shipped; a restraint naming no row
         assert ARRANGEMENTS.get(row, {}).get("appeal_to") is None
         w, d = _world(**JUDGE)
@@ -86,7 +87,7 @@ def _crown_seat_restraint(scope):
 
 
 def test_within_one_ladder_an_appeal_goes_up_never_to_a_peer_or_a_vassal():
-    refused = list(VERB_TABLE["pardon"].refusal_for(WRITE_CLAUSE))
+    refused = REFUSED
     w, d = _crown_seat_restraint("R")                       # the restraint is on a realm-wide Crown seat; the Duke sits over a duchy: a vassal
     assert _crown_pardons(w, d) == refused
     w, d = _crown_seat_restraint("D")                       # a peer (the same duchy)

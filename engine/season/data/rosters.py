@@ -762,7 +762,7 @@ ORDER_ROLES = roster("order_roles", ordered=True)
 ORDER_RETREAT_AT = roster("order_retreat_at", ordered=True)
 # v11 CR-36 (B21c.04): THE `record_kinds` MEMBER A BODY'S RESOLUTION IS -- `terms` the seat it names, the addressee key (`content.addressee`)
 # the person it names. Named once here, `ORDER_KIND`'s shape, for the mint (`loop/effects_information.py::_eff_determine`) and the read
-# (`loop/predicates.py::confirming_resolutions`). Refused at import if the roster stops carrying exactly those two keys: the mint would write a
+# (`queries/world_q.py::confirming_resolutions`). Refused at import if the roster stops carrying exactly those two keys: the mint would write a
 # key set the constructor refuses, and the confirmation would match nothing forever.
 RESOLUTION_KIND = "resolution"
 RESOLUTION_SEAT_KEY = "terms"

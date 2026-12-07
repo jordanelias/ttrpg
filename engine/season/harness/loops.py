@@ -111,7 +111,7 @@ STEM_READS = {
     "admitted":     _TENURE + (("Proposition.exists", "?"), ("Office.exists", "?")),
     # v12 B24a.01 (CR-58): `world_q.consented` -- the actor's held `resolution` (his `hold` edges) and the Event that minted it (its creating act)
     "consent":      (("Record.exists", "?"), (EVENT, "?")) + _TENURE,
-    # v12 B24a.05 (CR-61): `world_q.case_file_held` -- the case file the docket item names, and the `hold` edges on it
+    # v12 B24a.05 (CR-61): `world_q.case_file_held` -- the case file the docket item names, by existence (`case_file_held`; a holder's death leaves it standing)
     "case_file":    (("Record.exists", "?"),) + _TENURE,
     "claim.held":   (("Person.claim_ledger", "+"),),
     # v11 CR-87: `person_q.holds_dispute` -- the actor's own deed claims, judged by his own pursuits; B21d.05 (CR-88 (4)): the deed half of
