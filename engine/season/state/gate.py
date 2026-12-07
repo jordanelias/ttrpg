@@ -1122,9 +1122,9 @@ def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenur
         return False
     opened_on = w.offices[edge.object]
     # "BELOW THE SOVEREIGN" (the plan's `appeal_to` default): within ONE faction's ladder the appeal goes UP -- the appellate seat sits over the room the seat the
-    # restraint is on sits in, and that seat does not sit over the appellate's -- so a peer or a vassal cannot void a superior's determination. Across factions (the
-    # Crown's seat over the Church's custody) the ladders are two authorities and the order is none.
-    return opened_on.faction != seat.faction or (sits_over(w, seat, opened_on.scope_rung) and not sits_over(w, opened_on, seat.scope_rung))
+    # restraint is on sits in, and that seat does not sit over the appellate's -- so a peer or a vassal cannot void a superior's determination. Across authorities (the
+    # Crown's seat over the Church's custody) the two are separate powers and the order is none; two POLITY factions are one authority, so the test still holds.
+    return AUTHORITY_BY_FACTION.get(opened_on.faction) != AUTHORITY_BY_FACTION.get(seat.faction) or (sits_over(w, seat, opened_on.scope_rung) and not sits_over(w, opened_on, seat.scope_rung))
 
 
 # v11 CR-35 (B21c.02) step 1: THE CONFERRAL BASES WHOSE ELECTION SKIPS THE PARTY'S FACTION. An `elected` seat is filled from its own faction

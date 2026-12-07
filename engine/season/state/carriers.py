@@ -125,7 +125,7 @@ class Tenure:
 
     @property
     def arranged_under(self) -> Optional[str]:
-        """The `arrangements.yaml` row a determination opened this restraint under, or `None` (no row was docketed, or the edge is no restraint)."""
+        """The `arrangements.yaml` row a determination opened this restraint under, or `None` (no row was docketed). A `detain`, a `ban` or an `oblige` a determination opens carries it."""
         return self.payload.get(ARRANGEMENT) if isinstance(self.payload, dict) else None
 
     @property
