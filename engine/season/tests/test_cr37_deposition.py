@@ -173,11 +173,15 @@ def test_deposition_refusals(arm, kind):
 
 
 @pytest.mark.usefixtures("seat_at_success")
-def test_a_planted_single_signer_is_refused():
+def test_a_planted_single_signer_is_refused(monkeypatch):
     """M8's gate arm, arm (v): ONE BODY CANNOT BOTH CARRY THE MOTION AND CONCUR. A resolution minted through `off_confessor` itself, held by
     the Confessor, and his `revoke` through the same seat -> refused (the two-seat clause). And a resolution PLANTED by hand (no logged act
     made it, so no creating seat is readable) -> refused. The King keeps the throne in both."""
+    # B24a.04: the polity row's bench is a polity seat's; the church seat carries this motion under the row as a church row (a patched copy, in this process only)
+    from ..data.arrangements import ARRANGEMENTS
+    monkeypatch.setitem(ARRANGEMENTS, ROW, {**ARRANGEMENTS[ROW], "authority": "church"})
     w, d, rid = _carried(actor=HOLY, via=CONFESSOR, **JUDGE)
+    monkeypatch.undo()
     assert w.records[rid].subject_matter == {"terms": THRONE, "to": [KING]}
     assert _kinds(_fold(w, d, _revoke("r_single"))) == ["revoke.no_resolution"]
     assert _holders(w, THRONE) == [KING]
