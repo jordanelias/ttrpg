@@ -41,7 +41,7 @@ from ..data.rosters import (
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, MATTERS, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
-    RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
+    CONSENT_RUNG_KINDS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
+    UNLICENSED_KINDS, VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -112,7 +112,7 @@ from ..state.containment import ancestry, home_map, home_of  # noqa: F401 -- re-
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import holdings_of, in_holdings, is_sworn_to, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -302,6 +302,15 @@ def case_file_for(w: World, matter: Optional[str]) -> Optional[str]:
     """THE CASE FILE A MATTER'S DOCKET ITEM NAMES (`case_file_of`) where the world still holds that Record, else `None`: a computed or calendar item names none. The one reading of
     'the case file of this matter' for the speech that files an item (`filings`), the sitting that is written on it (`_eff_determine`) and the host that reads its exhibits (`sigma`)."""
     return next((c for c in (case_file_of(w, i) for i in docketed(w, matter)) if c in w.records), None)
+
+
+def case_file_held(w: World, item: dict) -> bool:
+    """v12 B24a.05 (CR-61): IS THE FILE A DOCKET ITEM NAMES STILL THERE -- true for an item naming none (a hand-built or calendar-formed item: nothing to lose), else exactly when
+    the Record `case_file_of` names is in the world (`destroy_record` removes it; a holder's death closes his `hold` and leaves the file standing, the same meaning
+    `case_file_for` reads, so the speeches that file onto it and the `determine` that sits on it agree). Read by `determine`'s `case` conjunct and by `_eff_open_case`,
+    which restarts a matter whose file is gone."""
+    rid = case_file_of(w, item)
+    return rid is None or rid in w.records
 
 
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
@@ -1067,9 +1076,9 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
     office-cluster case (S6.2, `off.rung is None`, which has no ground to be contained on):
     `carriers.py::Office.__post_init__` auto-sets `scope_rung` ONLY for a TITLED post
     (`title_domain(self.post)` non-`None`), so a seated, RANKED, non-titled office gets none from
-    the constructor, and `offices.yaml` has no scope key to supply one. A seat's `scope_rung` is
-    set by whoever BUILDS it: the realm (`boot/realm.py`) sets `scope_rung = rung` for every
-    authored row, and `corpus_run._seat_office` leaves an untitled seat at the titled-only default.
+    the constructor, and `offices.yaml`'s optional `scope:` key (v12 B24a.04: the three church seats that grant `determine`) is what supplies a
+    `scope_rung` other than the row's own `rung`. A seat's `scope_rung` is set by whoever BUILDS it: the realm (`boot/realm.py::seat_scope`) sets it
+    to the row's `scope:` anchor where it has one and to `rung` otherwise, and `corpus_run._seat_office` leaves an untitled seat at the titled-only default.
     This function excludes a seat left at `None` from EVERY bench, silently.
     `state/gate.py::purview_reaches` asks the same containment question of `off.rung` (always set
     for a seated office) and would not exclude it. This function reads `scope_rung` rather than
@@ -4688,7 +4697,7 @@ def vacancies(w: World, p: Person) -> tuple:
     a no-op by `_req_confer` (conferring a seat on its own holder).
     v11 CR-36: A SEAT WHOSE BASIS IS IN `CONFIRMED_BASES` (`nominated`) is offered only to a conferrer who HOLDS a live `resolution` whose `terms`
     is that seat (`RESOLUTION_KIND`, `RESOLUTION_SEAT_KEY`), so no `confer` forms that `_req_confer`'s `nomination` conjunct refuses for want of
-    any resolution; which resolution licenses which conferee is the fold's (`loop/predicates.py::confirming_resolutions`)."""
+    any resolution; which resolution licenses which conferee is the fold's (`confirming_resolutions`, below)."""
     seats = [t.object for t in p.tenures
              if t.kind == "hold" and t.live and t.object in w.offices and "confer" in t.granted_acts]
     if not seats:
@@ -4983,7 +4992,7 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
 def held_resolutions(w: World, person: Optional[str]) -> tuple:
     """THE RESOLUTIONS `person` HOLDS (v11 CR-36, B21c.04) -- the ids, in tenure order and each once, of the Records of `RESOLUTION_KIND` on
     his own live `hold` edges whose content is a dict (`RESOLUTION_SEAT_KEY` names the seat). `()` for no such person. Read by `vacancies`
-    (the seats a conferrer may confirm) and `loop/predicates.py::confirming_resolutions` (which of them licenses a conferee)."""
+    (the seats a conferrer may confirm) and `confirming_resolutions`, below (which of them licenses a conferee)."""
     p = w.persons.get(person)
     if p is None:
         return ()
@@ -4991,6 +5000,45 @@ def held_resolutions(w: World, person: Optional[str]) -> tuple:
         t.object for t in p.tenures
         if t.kind == "hold" and t.live and t.subject == person and t.object in w.records
         and w.records[t.object].kind == RESOLUTION_KIND and isinstance(w.records[t.object].subject_matter, dict)))
+
+
+# The verb whose act mints a `resolution` (`loop/effects_information.py::_eff_determine`'s Record disposal site): a `resolution` another
+# verb made -- a `create_record` declaring the kind -- is no body's decision and confirms nothing.
+_NOMINATING_VERBS = frozenset({BENCH_BASIS})
+
+
+def confirming_resolutions(w: World, actor: Optional[str], via: Optional[str], seat: Optional[str], conferee: Optional[str] = None) -> tuple:
+    """v11 CR-36 (B21c.04) step 4: THE RESOLUTIONS THAT LICENSE `actor`'S `confer` OF `seat` ON `conferee` THROUGH `via` -- the ids, in tenure
+    order, of the `resolution` Records (`data/rosters.py::RESOLUTION_KIND`) on `actor`'s own live `hold` edges whose `terms` is `seat` and
+    whose addressee list names `conferee`, and whose CREATING ACT was a determination exercised through a seat other than `via` (the
+    two-seat clause: one body names, another seat confirms). The creating Act is read as `_eff_arrest` reads a warrant's
+    (`issuing_seat`: the `via` of the act that caused the Event first naming the Record), because a Record carries no field naming
+    its maker (the step-6 SITE check): a Record no logged Event names -- a hand-planted one -- has no readable creating act and licenses
+    nothing. `warrants_for`'s shape (`warrant_sourced`), read world-side because the gate never reads a Record's content (K-52).
+    Asked by `_req_confer` (`nomination`) and again by `_eff_confer` (the decline), for a seat whose basis is in `CONFIRMED_BASES`; and
+    (v11 CR-37, B21c.05) by `_req_revoke` (`concurrence`) and again by `_eff_revoke`, `conferee` then the seat's current holder, for a seat
+    whose revocation basis is in `CONCURRED_BASES` (the carried motion a concurring body's `revoke` needs). v12 B24a.01 (CR-58): a `conferee`
+    of `None` asks no addressee, and a `via` of `None` (an owner's act through no seat) no two-seat clause -- `consented`'s reading of *a
+    resolution naming this object*; this moved here from `loop/predicates.py` so the `consent` stem and the preconditions read ONE reader."""
+    out = []
+    addressee = RECORD_CONTENT.get("addressee")
+    for rid in held_resolutions(w, actor):
+        said = w.records[rid].subject_matter
+        if said.get(RESOLUTION_SEAT_KEY) != seat or (conferee is not None and conferee not in (said.get(addressee) or ())):
+            continue
+        made_through = issuing_seat(w, rid, _NOMINATING_VERBS)
+        if made_through is not None and made_through != via:
+            out.append(rid)
+    return tuple(out)
+
+
+def consented(w: World, actor: Optional[str], obj) -> bool:
+    """v12 B24a.01 (CR-58): DOES THE ACTOR HOLD THE COUNCIL'S COUNT THE ACT ON `obj` NEEDS -- the `consent` stem's one answer. True for an `obj` that is
+    no rung of a kind `rosters.yaml: consent_acts` lists (a handed Record, a seat, a hearth: nothing to count), else true exactly when
+    `confirming_resolutions` finds a resolution naming it in the actor's hand. Which ACTS ask it is each verb row's `licence` conjunct; the empty list is
+    the pre-item world."""
+    r = w.rungs.get(obj) if isinstance(obj, str) else None
+    return r is None or r.kind not in CONSENT_RUNG_KINDS or bool(confirming_resolutions(w, actor, None, obj))
 
 
 def warrants_heard(w: World, p: Person) -> tuple:
@@ -5546,22 +5594,26 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     REM-28's stamp convened at. A MATTER OUTSIDE EVERY SEAT OF HIS IS NOT STAMPED: nothing contains it. A seat
     with no rung (`Office.rung` None, the cluster seat) contains nothing. `()` for a person granted no such
     act, or while no person-matter waits undated."""
-    items = undated_matters(w)
-    if not items:
-        return ()
     rungs = {w.offices[t.object].rung for t in p.tenures
              if t.kind == "hold" and t.live and t.object in w.offices
              and not CONVENING_REMIT_ACTS.isdisjoint(t.granted_acts)} - {None}
     if not rungs:
         return ()
+    items = undated_matters(w)
+    # v12 B24a.01 (CR-58): A RUNG HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed`
+    # leaves with the actor, its subject the act's object) AND STILL LACKS (`consented`): the tier of a council that could license the act is stamped
+    # as a matter's is, the object's own place the start of the walk up. [ASSUMPTION; medium; Jordan to correct; revert: drop the term.]
+    lacking = [s for s in dict.fromkeys(c.subject for c in p.ledger
+                                        if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs)
+               if not consented(w, p.id, s)]
+    if not items and not lacking:
+        return ()
     # v12 B11.08 (`08_FI_01` edit 5): A MATTER IS ADMITTED ONLY WHERE HIS OWN LEDGER HOLDS A CLAIM OF ITS DOCKETING EVENT (`docket_question`'s
     # gate): a man who has not heard it docketed is not offered a venue for it.
-    known = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
+    known = {m for _, ms in _docketed_in_ledger(w, p) for m in ms} if items else set()
     out: dict = {}
-    for item in items:
-        if item["matter"] not in known:
-            continue
-        place = place_of(w, item["matter"])
+    for matter in [i["matter"] for i in items if i["matter"] in known] + lacking:
+        place = place_of(w, matter)
         if place is None:
             continue
         lowest = next((r for r in ancestry(w, place) if r in rungs), None)
@@ -6718,6 +6770,15 @@ class WorldReader:
             # answers this (`WORLD_ONLY_STEMS`).
             p = w.persons.get(subject)
             return UNKNOWN if p is None else not p.is_cohort
+        if stem == "case_file":
+            # v12 B24a.05 (CR-61): IS THE CASE FILE THE MATTER'S DOCKET ITEM NAMES STILL HELD -- `case_file_held`, the one owner, over every item docketed for `subject` (a matter on
+            # no docket reads true: `determine`'s `docket` conjunct is the one that asks it). The actor `arg` is not asked: the file is held by whoever holds it. WORLD-ONLY.
+            return all(case_file_held(w, i) for i in docketed(w, subject))
+        if stem == "consent":
+            # v12 B24a.01 (CR-58): HAS THE ACTOR (`arg`) THE COUNCIL'S COUNT THE ACT ON `subject` NEEDS -- `consented`, the one owner (vacuously
+            # true off the rungs `rosters.yaml: consent_acts` lists). UNKNOWN for an actor who is no person (`ID-5`). The person side never answers
+            # this (`WORLD_ONLY_STEMS`): who holds which resolution NOW is the world's to decide.
+            return UNKNOWN if arg not in w.persons else consented(w, arg, subject)
         if stem == "stage_open":
             # v12 B11.17 (`08_FI_04` §4): HAS A DECLARED STAGE OF THE RECORD `subject` NOT YET MATURED --
             # `a_stage_unmatured`, the one owner of that reading. A writ ends when its last declared stage
@@ -6796,6 +6857,11 @@ class WorldReader:
             # Proposition) is reached by nothing, which `purview_reaches` answers `False`.
             seat = w.offices.get(arg)
             return UNKNOWN if seat is None else purview_reaches(w, seat, place_of(w, subject))
+        if stem == "scope":
+            # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
+            # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.
+            seat = w.offices.get(arg)
+            return UNKNOWN if seat is None else scope_reaches(w, seat, place_of(w, subject))
         if stem == "command":
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a
@@ -6812,7 +6878,8 @@ class WorldReader:
             elected = petitioned_seat(w, subject)
             if elected is not None:
                 return may_elect(w, self._actor, arg, subject, w.offices[elected])
-            return may_determine(w, self._actor, arg, subject)
+            row = docketed_row(w, subject)          # B24a.04: the authority of the row the matter is docketed under (None: a computed matter, asked none)
+            return may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None)
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct
