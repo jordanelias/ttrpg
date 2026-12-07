@@ -541,3 +541,44 @@ def test_exchange_between_unlike_settlements():
     assert w.rungs[S.HUNGRY].stores["grain"] - before[S.HUNGRY].get("grain", 0) == ops["amount"] == before[S.GRANARY]["grain"] - w.rungs[S.GRANARY].stores["grain"]
     assert w.rungs[S.GRANARY].stores["salt"] - before[S.GRANARY]["salt"] == before[S.HUNGRY]["salt"] - w.rungs[S.HUNGRY].stores["salt"] > 0
     assert {k: _total(w, k) for k in tot} == tot
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# B12c.15 -- THE KINDS A TRADE IS FORMED ON (`U5d_SE_owed_edits` §7): `return_kind` is what his own rung was SHORT of at the last MATTER
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+
+
+def test_a_short_town_asks_for_what_it_lacks():
+    """`harness/scarce.py`'s short town after one real season: the cohort holds its larder's shortfall as a firsthand claim (grain 15 short, salt 8). It knows the granary holds timber (40) and grain (6)
+    and that it has salt left at home. Read off its stores claims alone it would ask for the larger stock, timber; it asks for GRAIN, the kind its own larder ran short of. CONTROLS (each its own
+    premise): the same cohort without that claim asks timber (so the shortfall moved it, not the stores); the steward at the granary holds the same shortfall about the OTHER town, not his rung, and
+    reads his stores; a shortfall kind that is the kind offered is never the return (`kind`, as before), so it falls to the stores."""
+    from .test_demand_delivery import _season, _held
+    w = S.build(seed=0, fixtures=X1)
+    _season(w)
+    pop = w.persons[S.POPULACE]
+    short = {k.split(":")[1]: v for k, (v, _) in _held(w, S.POPULACE).items()}
+    assert short.get("grain", 0) > short.get("salt", 0) > 0, short                 # the premise: the claims exist, grain the larger
+    _stock(pop, S.HUNGRY, "salt", 3, when=5)                                      # what is left at home: `kind` is salt
+    _stock(pop, S.GRANARY, "timber", 40, when=5)
+    _stock(pop, S.GRANARY, "grain", 6, when=5)
+    got = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))
+    assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"]) for c in got] == [(S.HUNGRY, S.GRANARY, "salt", "grain")]
+    # CONTROL 1: no shortfall claim of his own about his rung -> the stores reading (timber), not the fixture default
+    bare = S.build(seed=0, fixtures=X1)
+    for k, rung, v in (("salt", S.HUNGRY, 3), ("timber", S.GRANARY, 40), ("grain", S.GRANARY, 6)):
+        _stock(bare.persons[S.POPULACE], rung, k, v, when=5)
+    (b,) = _exchanges(bare, S.POPULACE, ((S.GRANARY, "Market"),))
+    assert (b.operands["kind"], b.operands["return_kind"]) == ("salt", "timber")
+    # CONTROL 2: the steward holds the cohort's shortfall about the hungry town, which is not his rung
+    st = w.persons[S.STEWARD]
+    assert set(_held(w, S.STEWARD)) == {f"shortfall:{k}" for k in short}
+    _stock(st, S.GRANARY, "salt", 50, when=5)
+    _stock(st, S.HUNGRY, "timber", 40, when=5)
+    _stock(st, S.HUNGRY, "grain", 6, when=5)
+    (s_,) = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
+    assert (s_.operands["from"], s_.operands["kind"], s_.operands["return_kind"]) == (S.GRANARY, "salt", "timber")
+    # CONTROL 3: the shortfall kind is the kind offered -> the stores reading, which never names `kind`
+    _stock(pop, S.HUNGRY, "grain", 9, when=6)                                     # grain is now what is left at home: `kind` is grain
+    (c,) = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))
+    assert (c.operands["kind"], c.operands["return_kind"]) == ("grain", "timber")

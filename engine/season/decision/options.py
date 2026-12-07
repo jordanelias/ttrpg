@@ -1466,7 +1466,7 @@ def _newest_stores(p: Person, rung) -> dict:
 def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
     """`kind` AND `return_kind` OF A TRADE, READ OFF HIS OWN `stores:` CLAIMS ABOUT ITS TWO PLACES (B12c.14, `14_VERBS_MATERIAL_B` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop `stock_sourced` from
     the row, which reads both fixtures]): `kind` is the matter his newest claims about `frm` put highest (a positive quantity; the first kind by name among equals); `return_kind` is the matter his claims
-    about `to` put positive that his claims about `frm` put lowest (a kind he holds no claim about at `frm` counts 0; the larger stock at `to`, then the name, among equals), and never `kind`. Either falls
+    about `to` put positive that his claims about `frm` put lowest (a kind he holds no claim about at `frm` counts 0; the larger stock at `to`, then the name, among equals), and never `kind` -- UNLESS his own newest `shortfall:<kind>` claim about `frm` names a kind other than `kind` (B12c.15, below), which comes first. Either falls
     back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim, so a trader with no news offers and asks what the fixtures name. So a trader offers what his place has
     and asks for what it lacks. `name` is the operand asked for."""
     here, there = _newest_stores(p, frm), _newest_stores(p, to)
@@ -1474,6 +1474,14 @@ def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
     kind = stocked[0] if stocked else fx.get("default_store_kind")
     if name == "kind":
         return kind
+    # B12c.15 (`U5d_SE_owed_edits` §7, R-PES-SE-09): A KIND HIS OWN RUNG WAS SHORT OF AT THE LAST MATTER NAMES `return_kind` BEFORE THE `stores:` COMPARISON DOES. It is his own newest `shortfall:<kind>`
+    # claim about `frm` (`_from_shortfall_about`, B12c.12's reader: the larger shortfall, then ledger position, among the kinds one write recorded), never `World._subsistence_shortfall`, which is census-only.
+    # [ASSUMPTION; medium; Jordan to correct; revert: delete this branch, which leaves B12c.14's reading] The order is §7's "a kind its ladder was short of" being the more specific reading; the rung is `frm`,
+    # the one claim MATTER writes on a larder, so a person standing in a hearth under a short settlement holds none about his own rung and reads the stores. It is never `kind` (a kind traded for itself
+    # is declined), so then it falls through to the comparison below.
+    short = _from_shortfall_about(p, frm, "kind")
+    if short is not None and short != kind:
+        return short
     wanted = sorted((k for k, v in there.items() if v > 0 and k != kind), key=lambda k: (here.get(k, 0), -there[k], k))
     return wanted[0] if wanted else fx.get("default_return_kind")
 
