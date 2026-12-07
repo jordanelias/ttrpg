@@ -4136,6 +4136,18 @@
             "coin": 0
           }
         },
+        "price_base": {
+          "source": "B12c.16 (CP-T08-05 item 2, AM-E-16, `14_VERBS_MATERIAL_B` \u00a73): A PRICE READ OFF THE PLACE.",
+          "row": "H-557",
+          "note": "PER MATTER KIND, WHAT ONE UNIT IS WORTH BEFORE A PLACE'S NEED AND STOCK ARE COUNTED (`bases:`), read by `queries/world_q.py::price_of` and by nothing else: `price_of = base x (need + 1) // (stock + 1)`, which `loop/effects_economy.py::_eff_exchange` reads as a RATIO of two kinds' prices at the other side. Only the ratio of two bases matters, so equal values are par between kinds (before stock and need count) and the value itself is a unit. 1000 is the per-mille unit and keeps the floor division from reading 0 at any stock under a thousand. A kind with no row here has no price and is refused where it is read; a `matter_kinds` member should have one. EVERY KIND SHIPS EQUAL `[ASSUMPTION; JQ-6's family]`: the card gives \"one value per matter kind\" and no value, and its control is every base equal, so the five kinds are not told apart by an invented difference. Jordan to correct; revert: equal bases (the shipped values).",
+          "bases": {
+            "grain": 1000,
+            "salt": 1000,
+            "timber": 1000,
+            "ore": 1000,
+            "coin": 1000
+          }
+        },
         "capacity_floor": {
           "source": "`RULINGS.yaml` RR-2 (`ED-SE-0051`, ruled 2026-09-17): *\"a `capacity(w, rung)` QUERY over the rung's dwelling Sites, with a FLOOR \u2014 never a fixture table\"*; `01_THE_BUILD_ORDER.md` S10: *\"the floor is a table keyed on site kind, beside `band_floors`\"*. Plan position `24d-ii`, landed with its caller at `19c`.",
           "row": "H-167",

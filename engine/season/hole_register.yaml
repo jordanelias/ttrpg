@@ -9106,11 +9106,37 @@ rows:
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.exchange_terms` the one home. READER: `engine/season/loop/effects_economy.py::_eff_exchange`, through the band `Resolution.degree` of the drawn act"
     grade:     "assumption"
     default:   "{Overwhelming 1500, Success 1000, Partial 500} -- SHIPPED, the source's proposal [ASSUMPTION; medium; Jordan to correct; revert: 1000 at all three bands]: the control reads the whole `return_amount` at every winning band"
-    site:      "Fixtures exchange_terms, read by `_eff_exchange` once per executed exchange: `back = min(held by the other side of return_kind, ceil(return_amount x terms[band] / 1000))`, at least 1; an act with no band (the arm `off`) returns `return_amount` whole"
+    site:      "Fixtures exchange_terms, read by `_eff_exchange` once per executed exchange: `back = min(held by the other side of return_kind, ceil(a2 x terms[band] / 1000))`, at least 1, where `a2` is what the other side's prices give for the offer (`world_q.price_of`, B12c.16; B12c.14 scaled `return_amount`); an act with no band (the arm `off`) returns `a2` whole"
     sweep:     ["1000/1000/1000 (the control: par at every winning band)", "1500/1000/500 (the source's proposal, SHIPPED)", "each band off par in turn"]
     unblocks:  "`exchange`'s drawn return (B12c.14); CP-T08-05's price, when one is given, is par here"
     cite:      "B12c.14; `14_VERBS_MATERIAL_B` §3. CONTROL: at 1000/1000/1000 an exchange returns `return_amount` whole at every winning band, as the undrawn row did, and Failure moves nothing at either setting (the draw's)."
     source:    "workplan v12 B12c.14 (B12c's H block slot 6; H-551 to H-555 were slots 1 to 5)"
+
+  - id:        H-557
+    tier:      1
+    hole:      "WHAT ONE UNIT OF A KIND IS WORTH BEFORE A PLACE'S NEED AND STOCK ARE COUNTED. CP-T08-05 item 2 (AM-E-16): `rosters.yaml: price_base.bases`, one value per matter kind, the `price_base` of `world_q.price_of = price_base[kind] x (need + 1) // (stock + 1)`. The card sets no value and its control is every base equal, so every kind ships at 1000 (the per-mille unit); only the ratio of two bases is read, so the number is a unit and the equality is the content."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body); B98 sets them"
+    grade:     "assumption"
+    default:   "grain 1000, salt 1000, timber 1000, ore 1000, coin 1000 -- SHIPPED, every base equal, the control [ASSUMPTION; JQ-6; Jordan to correct; revert: every base equal]"
+    site:      "`engine/season/rosters.yaml: price_base` (`bases:`); read by `queries/world_q.py::price_of` and, through it, `loop/effects_economy.py::_eff_exchange`"
+    sweep:     ["every base 1000 (the control, SHIPPED)", "grain 2000, the rest 1000", "salt 2000, the rest 1000"]
+    unblocks:  "`exchange`'s return from the other side's prices (B12c.16); CP-T08-05's falsifier, once B12c.17's `offer` has a producer"
+    cite:      "B12c.16. CONTROL: `engine/season/tests/test_price.py::test_equal_bases_and_horizon_zero_return_the_amount_offered` (equal stocks at the other side, every base equal, `price_horizon` 0: `a2 = a1`)."
+    source:    "workplan v12 B12c.16 (B12c's H block slot 7; H-551 to H-556 were slots 1 to 6)"
+
+  - id:        H-558
+    tier:      1
+    hole:      "HOW MANY SEASONS OF A PLACE'S PEOPLE'S WANT COUNT AS ITS NEED IN A PRICE. CP-T08-05 item 2 (AM-E-16): `Fixtures.price_horizon`, the factor on `demanded(w, rung)[kind]` in `price_of`'s `need`. The card names the dial and no value; shipped at its control 0, where the need term is 1 and a place's prices differ only by its stocks. A whole, non-negative number: a fraction or a negative would price a hungry place below its base."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.price_horizon` the one home. READER: `engine/season/queries/world_q.py::price_of`"
+    grade:     "assumption"
+    default:   "0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: 0]: the need term is 1, so no place prices a kind higher for the mouths under it; 1 and 2 are sweep arms, set by B98"
+    site:      "Fixtures price_horizon, read by `world_q.price_of` once per priced kind per executed exchange; at 0 `demanded` is not read"
+    sweep:     ["0 (the control, SHIPPED)", "1", "2"]
+    unblocks:  "a price that rises with the need under a place's roof (`test_price.py::test_a_short_town_prices_grain_higher`'s need arm); CP-T08-05's falsifier at B98.34"
+    cite:      "B12c.16. CONTROL: `engine/season/tests/test_price.py::test_equal_bases_and_horizon_zero_return_the_amount_offered`."
+    source:    "workplan v12 B12c.16 (B12c's H block slot 8; H-551 to H-557 were slots 1 to 7)"
 
 discharges:
   D1:   "row:H-01"

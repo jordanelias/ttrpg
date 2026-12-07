@@ -12,7 +12,7 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 
 from __future__ import annotations
 
-from ..queries.world_q import ceiling, home_of, share, upkeep_of, works_for
+from ..queries.world_q import ceiling, home_of, price_of, share, upkeep_of, works_for
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
@@ -285,7 +285,7 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v9 IN-33 (H-58), restored at v10 REM-2B: BOTH SIDES' STORES MOVE, EACH ONE WAY -- `_shift` twice,
     `transfer`'s one body. The actor's side gives `amount` of `kind` from `from` to `to`; the other side
-    gives `return_amount` of `return_kind` from `to` back to `from`. Matter is conserved per kind.
+    gives `a2` of `return_kind` from `to` back to `from` -- `a2` what its prices give (`world_q.price_of`, B12c.16), scaled by the band's terms (B12c.14). Matter is conserved per kind.
 
     WHAT IT NAMES: both rungs, giver first, each earning `exchange.made` (`_eff_transfer`'s G4
     contract). A rung trading with ITSELF moves nothing (each shift lands on the one store and
@@ -310,8 +310,18 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     for what, n in (("amount", amount), ("return_amount", back_amount)):
         if not whole_amount(n):
             return _decline_amount(f"exchange's {what}", n)
-    # B12c.14 (`14_VERBS_MATERIAL_B` §3): WHAT COMES BACK IS THE BAND'S TERMS OF WHAT WAS ASKED -- `Fixtures exchange_terms[band]` per-mille of `return_amount`, rounded UP, at least 1, and never more
-    # than the other side holds. The actor's own side is the whole of `amount`: the band prices the rate, not his give. No band (the arm `off`, a hand-built call) is par, `return_amount` whole. A
+    # B12c.16 (CP-T08-05 item 3, AM-E-16): PAR IS THE OTHER SIDE'S PRICES, NOT THE OPERAND. For an offer of `amount` of `kind` for `return_kind`, the counterparty (`dst`) gives
+    # `a2 = amount x price_of(dst, kind) // price_of(dst, return_kind)`; an `a2` of 0, a return kind it prices at 0 (a glut: no ratio) or an `a2` it cannot cover is declined, and nothing moves. `return_amount`
+    # is the ask the row's second `scalar_threshold` conjunct checks the other side can meet; it is no longer what comes back. The band's terms below scale THIS `a2`, never a second rate.
+    price_given, price_asked = price_of(w, dst.id, kind), price_of(w, dst.id, back)
+    par = amount * price_given // price_asked if price_asked else 0
+    if par == 0 or par > (dst.stores or {}).get(back, 0):
+        TRACE.decision(f"exchange of {amount} {kind!r} for {back!r} at {dst.id!r}: its prices ({price_given} for {kind!r}, {price_asked} for {back!r}) give {par}, which is 0 or more than it holds",
+                       "B12c.16", chose="change nothing, so the fold emits the refusal", alternatives=["return `return_amount` regardless of the place's prices"])
+        return NO_CHANGE
+    back_amount = par
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3): WHAT COMES BACK IS THE BAND'S TERMS OF PAR -- `Fixtures exchange_terms[band]` per-mille of `a2`, rounded UP, at least 1, and never more
+    # than the other side holds. The actor's own side is the whole of `amount`: the band prices the rate, not his give. No band (the arm `off`, a hand-built call) is par, `a2` whole. A
     # band the table names no terms for moves nothing (declined). Nothing else about the exchange scales, so what the other side gives up is what the actor receives: conserved at every band.
     if res is not None:
         terms = w.fixtures.get("exchange_terms").get(res.degree)

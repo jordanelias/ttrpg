@@ -2642,6 +2642,37 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
 
 
+def price_of(w: World, rung_id: str, kind: str, draw: Optional[dict] = None) -> int:
+    """WHAT A PLACE ASKS OF ONE KIND, as a whole number in the unit `price_base` is stated in: `price_base[kind] x (need + 1) // (stock + 1)` (B12c.16, CP-T08-05 items 1-2 as AM-E-16
+    repairs it [ASSUMPTION; medium; Jordan to correct; revert: equal `price_base` and `price_horizon` 0, then the Query]). HIGHER WHERE IT HAS LITTLE AND NEEDS MUCH. A price is a ratio
+    between two kinds and only the ratio is read (`effects_economy._eff_exchange`), so the unit cancels; STORED NOWHERE (EC M10's shape), read when asked.
+
+        need  = demanded(w, rung_id, draw)[kind] x Fixtures.price_horizon     the seasons of the people's want the place counts as need (0: the term is `1`)
+        stock = the stores of `kind` at `rung_id` and every rung beneath it (`_subtree`), the sum `hunger` reads as A, restricted to the one kind
+        base  = `rosters.yaml: price_base` (`bases:`), one value per matter kind
+
+    ONE OWNER OF THE READS, NO SECOND RATIO: `demanded` and `Rung.stores` over the `_subtree` are what `hunger` reads (REM-50), and `draw` is the same optional record `hunger` takes, so a caller
+    with one pays for one walk. Integer floor division: a price is 0 only where the stock outweighs `base x (need + 1)`, and a caller dividing by it reads that (`_eff_exchange` refuses).
+    A ZERO STOCK IS NOT A DIVISION BY ZERO: `stock + 1`. The recipe-input term the source adds is dropped (CP-T08-04 is held).
+
+    ⚠ AT `price_horizon` 0 THE NEED TERM IS 1 BUT THE STOCK TERM STANDS: two kinds are equally priced at a place only where it holds equal stocks of them. `exchange_terms` is par when scaled by
+    1000; this Query is what par is made of. A kind `price_base` names no row for, or a rung the World does not hold, RAISES (`hunger`'s refusal), never reads 0."""
+    TRACE.query("price_of", "resolver")
+    if rung_id not in w.rungs:
+        raise InstrumentDefect(f"`price_of` asked of {rung_id!r}, which is not a rung")
+    bases = roster_map("price_base", "bases")
+    if kind not in bases:
+        raise Unspecified(f"`price_of` asked of {kind!r}, which `rosters.yaml: price_base` names no base for", "rosters.yaml: price_base",
+                          needs="a `bases:` row for the matter kind")
+    horizon = w.fixtures.get("price_horizon")
+    if isinstance(horizon, bool) or not isinstance(horizon, int) or horizon < 0:
+        raise Forbidden(f"fixture price_horizon is {horizon!r}", "B12c.16", needs="a whole, non-negative number of seasons (H-558's sweep is 0 / 1 / 2)",
+                        law="a need counted in fractions or in negative seasons would price a place below its base where it is hungry")
+    need = demanded(w, rung_id, draw).get(kind, 0) * horizon if horizon else 0
+    stock = sum((w.rungs[rid].stores or {}).get(kind, 0) for rid in _subtree(w, rung_id) if rid in w.rungs)
+    return bases[kind] * (need + 1) // (stock + 1)
+
+
 # ===========================================================================
 # §14.2 -- THE POLITY QUERIES. "A faction IS a Proposition plus its `commit` edges."
 #

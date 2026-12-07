@@ -102,13 +102,13 @@ def _stores(w):
 
 
 def test_in33_b_an_exchange_moves_both_sides_and_conserves_each_kind():
-    w, d = _at_resolve()
+    w, d = _at_resolve(s={"grain": 32, "salt": 40})                      # B12c.16: what comes back is the other side's prices' (`price_of`, over S and the hearth under it: 40 grain with Hh's 8, 40 salt), equal, so 2 grain is 2 salt
     before = _stores(w)
     kinds = _fold(w, d)
     assert MADE in kinds and REFUSED not in kinds, kinds
     after = _stores(w)
-    assert after["Hh"] == {"grain": 6, "salt": 1}, after
-    assert after["S"] == {"grain": 42, "salt": 4}, after
+    assert after["Hh"] == {"grain": 6, "salt": 2}, after
+    assert after["S"] == {"grain": 34, "salt": 38}, after
     for k in ("grain", "salt"):
         assert (sum(s.get(k, 0) for s in before.values())
                 == sum(s.get(k, 0) for s in after.values())), k

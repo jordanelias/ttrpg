@@ -434,11 +434,11 @@ def test_return_kind_equal_to_kind_forms_nothing():
     assert len(_exchanges(ok, S.STEWARD, ((S.HUNGRY, "Market"),))) == 1
 
 
-def _trade(back_wanted=4, held=5):
-    w = S.build(seed=0, fixtures=X1)
+def _trade(back_wanted=4, held=5, amount=3):
+    w = S.build(seed=0, fixtures=X1.sweep("price_horizon", 0))      # these tests isolate `exchange_terms` from the price (`price_horizon` shipped 1; its own file is test_price.py)
     w.rungs[S.HUNGRY].stores = {"grain": 5, "salt": held}
     act = Act(id="a_x", actor=S.STEWARD, verb="exchange",
-              payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 3, "return_kind": "salt", "return_amount": back_wanted})
+              payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": amount, "return_kind": "salt", "return_amount": back_wanted})
     return w, act
 
 
@@ -461,7 +461,7 @@ def test_exchange_conserves_at_every_band_and_returns_the_bands_terms(band):
 
 def test_exchange_return_is_at_least_one_and_never_more_than_the_other_side_holds():
     """`max(1, ceil(...))` below and `min(held, ...)` above: a one-unit return at Partial is 1, not 0; and an Overwhelming return the other side cannot cover is what it holds."""
-    w, act = _trade(back_wanted=1, held=5)
+    w, act = _trade(back_wanted=1, held=5, amount=1)                      # B12c.16: par is the other side's prices (grain 5 against salt 5: equal), so one grain offered is one salt, and half of it rounds up to the one
     EFFECTS["exchange"](w, act, Resolution("Partial", {})).apply()
     assert w.rungs[S.HUNGRY].stores["salt"] == 4
     w, act = _trade(back_wanted=4, held=5)
@@ -526,7 +526,7 @@ def test_exchange_between_unlike_settlements():
     d.matter(mint_token(w, WriteClass.MATTER), [])          # the draw has eaten the town's stock; the larders are set by hand AFTER it, so no yield or draw moves them under the act
     w.step = Step.RESOLVE
     w.rungs[S.GRANARY].stores = {"grain": 60, "salt": 5}
-    w.rungs[S.HUNGRY].stores = {"salt": 12}
+    w.rungs[S.HUNGRY].stores = {"grain": 9, "salt": 12}    # B12c.16: a town holding none of the grain offered prices it past all its salt (`price_of`), so it holds some
     st = w.persons[S.STEWARD]
     _stock(st, S.GRANARY, "grain", 60)
     _stock(st, S.GRANARY, "salt", 5)

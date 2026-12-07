@@ -177,6 +177,7 @@ suites:
     - in45_planned_works
     - labour_yield
     - migrate_capacity
+    - price
     - settlements_module
     - store_spoil
     - vm_mat_a_mending
