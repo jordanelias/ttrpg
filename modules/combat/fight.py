@@ -137,10 +137,13 @@ def scene_shape(trace, claimants: tuple, health_full: Mapping[str, int]) -> Scen
     blows = {pid: 0 for pid in claimants}
     cumulative = {pid: 0 for pid in claimants}
     rounds, first_blood, changes, ahead = 0, None, 0, None
+    yield_roll = {"shaken": {}, "rallied": {}}      # B42.01: the yield roll's two events, counted by the party they befell
     for e in trace:
         kind = e.get("kind")
         if kind == "round_start":
             rounds += 1
+        elif kind in yield_roll:
+            yield_roll[kind][e["by"]] = yield_roll[kind].get(e["by"], 0) + 1
         elif kind == "wound":
             by, victim = e["by"], e["victim"]
             blows[by] = blows.get(by, 0) + 1
@@ -156,10 +159,6 @@ def scene_shape(trace, claimants: tuple, health_full: Mapping[str, int]) -> Scen
                         changes += 1
                     ahead = lead
     nearest = {pid: max(0, health_full[pid] - cumulative[pid]) for pid in claimants if pid in health_full}
-    yield_roll = {"shaken": {}, "rallied": {}}      # B42.01: the yield roll's two events, counted by the party they befell
-    for e in trace:
-        if e.get("kind") in yield_roll:
-            yield_roll[e["kind"]][e["by"]] = yield_roll[e["kind"]].get(e["by"], 0) + 1
     return SceneShape(rounds=rounds, blows=blows, first_blood=first_blood, lead_changes=changes, nearest=nearest,
                       shaken=yield_roll["shaken"], rallied=yield_roll["rallied"])
 
