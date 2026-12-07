@@ -1629,6 +1629,12 @@ DEFAULT_FIXTURES = Fixtures(
     # `0` is the CONTROL and SHIPS. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-480 -- site: Fixtures nerve_gain, graded `assumption`; the design names no live value to ship, so it is injected at the control and swept 0 / -0.25 / -0.5]
     nerve_gain=0.0,                    # `H-480`, swept 0 (control, SHIPPED) / -0.25 / -0.5
+    # `H-941` (v14 B48.03). THE COMMON WORTH OF ANSWERING A NAMED OCCASION, in valence steps: `decision/choose.py::score_terms` returns `occasion` as the tuple's seventh element,
+    # `(1 + stance_gain) * (stance_scale / STANCE_MAX) * VALENCE_STEP * steps * odds_weight * admission_weight` on a candidate whose verb a rostered occasion on the question
+    # names (`rosters.yaml: rosters.occasion_answers`), so a person weighs answering an occasion on the ladder he weighs people. Must be a finite number >= 0. `0.0` is the CONTROL
+    # and SHIPS: `occasion` is exactly 0.0 for every candidate and nothing is read. The flip is B49.08's, after the sweep. [ASSUMPTION; medium; Jordan to correct; revert: 0.0, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-941 -- site: Fixtures occasion_steps, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 4.5 / 8]
+    occasion_steps=0.0,                # `H-941`, swept 0 (control, SHIPPED) / 4.5 / 8 (B49.08's sweep)
     # `H-472` (B10.13; `16_PESSIMIST_CHAR_A` "The resolution, decided" 3; U1 F-43). HOW A CRISIS OF FAITH COMES OUT: `rule` is the CONTROL and SHIPS (today's
     # `person_q.conviction_after_crisis`: the branch is chosen by a rule over state the crisis already reads, nothing is rolled); `drawn` rolls one draw per
     # scarring act and reads the band from `rosters.yaml: tables.crisis_bands` (B10.14, B10.15). A value outside `rosters.yaml: crisis_arms` is refused at load.

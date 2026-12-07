@@ -9047,6 +9047,19 @@ rows:
     cite:      "Attempt `1e15abf`, reverted `7aa1b96` (`Falsified: B25.02`); realm hash seed 0, 1 season, base 07563b7938c77f16938c9bb4f0bc6723 (reading @f22bdda, code-identical to cfa3252). The row edit and its two tests are recoverable from `1e15abf`; the tests were red on the base and green with the edit except the executions assert."
     source:    "workplan v12 B25.02 (`valoria_master_workplan_v12_part30_cont.md`, S2A edit 5)"
 
+  - id:        H-941
+    tier:      1
+    hole:      "HOW MUCH ANSWERING A NAMED OCCASION COUNTS IN A PERSON'S CHOICE -- `occasion_steps` (v14 B48.03). `decision/choose.py::score_terms` returns `occasion` as the tuple's seventh element: on a candidate whose verb a rostered occasion on the question names (`rosters.yaml: rosters.occasion_answers`, matched by `choose.occasion_of`), `(1 + stance_gain) * (stance_scale / STANCE_MAX) * VALENCE_STEP * steps * odds_weight * admission_weight`, and 0.0 on every other. The worth is on stance's ladder, so a person weighs answering the vacant seat as he weighs a person. No document gives the number of valence steps; the emulation's arms are K = 4.5 and K = 8."
+    kind:      "NUMBER"
+    owner:     "B49.08 -- the carrier of the worth's sweep and its flip (v14 part 2); `decision/choose.py::occasion_term` reads it"
+    grade:     "assumption"
+    default:   "0.0 -- THE CONTROL, SHIPPED: `occasion` is exactly 0.0 for every candidate and nothing is read (a row's own `steps:` cannot bypass it), so every score is the six-term sum bit for bit [ASSUMPTION; medium; Jordan to correct; revert: 0.0]"
+    site:      "Fixtures occasion_steps, read by `decision/choose.py::occasion_term` once per scored candidate (`score_terms`' seventh element); a value that is not a finite number >= 0 raises"
+    sweep:     ["0.0 (control, SHIPPED)", "4.5", "8.0"]
+    unblocks:  "B49.08's sweep and flip of `occasion_steps`: `EV o1.md` X1's arms, one season, an emulation (`tenure.opened` and `office.established` 2/6/3 and 2/7/3 at seeds 0 to 2 against 0/0/0 at K = 8), re-read on this code; WT-7's no-flood bands (`challenge`, `conspire`, `plot.refused`, `oblige`)"
+    cite:      "`workplans/valoria_master_workplan_v14.md` section 16.3 (the occasion mechanism), failure mode (c) overshoot; `EV o1.md` X1 RESULT (its K = 4.5 and K = 8 arms, one season, an emulation and not this code)"
+    source:    "workplan v14 B48.03 (instruction 6)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
