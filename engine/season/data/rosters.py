@@ -2748,6 +2748,10 @@ def _load_occasion_answers(raw) -> dict:
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
     is read here, `_load_triggers`' rule). `{}` for no block."""
     out, bad = {}, []
+    if raw is not None and not isinstance(raw, dict):
+        raise Unspecified(f"`rosters.yaml: rosters.occasion_answers` refused: {raw!r} is no mapping of occasion to row", "rosters.yaml -- rosters.occasion_answers",
+                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
+                          law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
         if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps"} or "answered_by" not in row:
             bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ...}}`")
