@@ -331,6 +331,102 @@
             "irrelevance"
           ],
           "disclosed": true
+        },
+        {
+          "id": "accusatorial",
+          "genre": "judicial",
+          "live": "charge",
+          "bears": {
+            "procedure": "for",
+            "fact": "for",
+            "definition": "for",
+            "justification": "against"
+          },
+          "reply": {
+            "for": "must",
+            "against": "must"
+          },
+          "silence": "refusal",
+          "issues": [
+            "fact",
+            "definition",
+            "justification"
+          ],
+          "concede": "descends",
+          "moves": {
+            "for": [
+              "argue",
+              "press",
+              "concede",
+              "rest",
+              "present",
+              "impugn",
+              "answer"
+            ],
+            "against": [
+              "argue",
+              "press",
+              "concede",
+              "rest",
+              "present",
+              "impugn",
+              "answer"
+            ],
+            "bench": [
+              "rule",
+              "adjourn"
+            ]
+          },
+          "faults": [
+            "self_contradiction",
+            "silence",
+            "forgery_found",
+            "irrelevance"
+          ],
+          "disclosed": true
+        },
+        {
+          "id": "inquisitorial",
+          "genre": "judicial",
+          "live": "charge",
+          "bears": "for",
+          "reply": {
+            "for": "may",
+            "against": "must"
+          },
+          "silence": "admits",
+          "issues": [
+            "fact",
+            "justification"
+          ],
+          "concede": "descends",
+          "moves": {
+            "for": [
+              "argue",
+              "press",
+              "rest",
+              "present",
+              "answer"
+            ],
+            "against": [
+              "argue",
+              "rest",
+              "concede",
+              "present",
+              "answer"
+            ],
+            "bench": [
+              "rule",
+              "adjourn"
+            ]
+          },
+          "faults": [
+            "self_contradiction",
+            "silence",
+            "forgery_found",
+            "irrelevance"
+          ],
+          "disclosed": false
         }
       ],
       "context": {
@@ -646,6 +742,7 @@
           "venue_min_rank": "duchy",
           "term_required": true,
           "appeal_basis": "none",
+          "appeal_to": "crown",
           "interposed": [
             "procedure"
           ],
@@ -670,6 +767,7 @@
           "venue_min_rank": "duchy",
           "term_required": true,
           "appeal_basis": "none",
+          "appeal_to": "crown",
           "interposed": [
             "procedure"
           ],
@@ -680,7 +778,7 @@
         },
         {
           "id": "legal_trial",
-          "rite": "default",
+          "rite": "accusatorial",
           "turns": [
             2,
             5
@@ -694,6 +792,7 @@
           "venue_min_rank": "settlement",
           "term_required": true,
           "appeal_basis": "determine",
+          "appeal_to": "crown",
           "interposed": [
             "person",
             "procedure"
@@ -723,6 +822,7 @@
           "venue_min_rank": "settlement",
           "term_required": true,
           "appeal_basis": "none",
+          "appeal_to": "crown",
           "interposed": [
             "office",
             "procedure"
@@ -752,6 +852,7 @@
           "venue_min_rank": "hearth",
           "term_required": false,
           "appeal_basis": "none",
+          "appeal_to": "crown",
           "interposed": [],
           "admits": [
             "testimony",
@@ -763,7 +864,7 @@
         },
         {
           "id": "inquisition_hearing",
-          "rite": "inquisition",
+          "rite": "inquisitorial",
           "turns": [
             2,
             5
@@ -946,6 +1047,7 @@
           "venue_min_rank": "hearth",
           "term_required": false,
           "appeal_basis": "none",
+          "appeal_to": "crown",
           "interposed": [],
           "admits": [
             "record",
@@ -976,6 +1078,7 @@
           "venue_min_rank": "hearth",
           "term_required": true,
           "appeal_basis": "none",
+          "appeal_to": "crown",
           "interposed": [
             "procedure"
           ],
@@ -1001,6 +1104,7 @@
           "venue_min_rank": "hearth",
           "term_required": true,
           "appeal_basis": "none",
+          "appeal_to": "crown",
           "interposed": [
             "procedure"
           ],
@@ -2190,6 +2294,9 @@
           "rung": {
             "territory": "T9"
           },
+          "scope": {
+            "realm": true
+          },
           "body": "Holy See",
           "faction": null,
           "remit_acts": [
@@ -2231,6 +2338,9 @@
           "post": "Cardinal of Justice",
           "rung": {
             "territory": "T9"
+          },
+          "scope": {
+            "realm": true
           },
           "body": "Cardinal of Justice",
           "faction": null,
@@ -2289,6 +2399,9 @@
           "post": "Senior Inquisitor",
           "rung": {
             "territory": "T9"
+          },
+          "scope": {
+            "realm": true
           },
           "body": "Cardinal of Justice",
           "faction": null,
@@ -2656,7 +2769,8 @@
             "resolution": [
               "terms",
               "to"
-            ]
+            ],
+            "case": []
           },
           "content": {
             "read_from": {
@@ -4550,6 +4664,17 @@
             "arrest": "dispensation"
           }
         },
+        "consent_acts": {
+          "source": "v12 B24a.01 (CR-58; workplan v12 part 28 UNDECIDED (4) names this row the data owner, `warrant_sourced`'s shape). The discriminator of *which acts need a council's count*, held here and read by no effect.",
+          "note": "WHICH OBJECTS AN OWNER MAY NOT CEDE OR TAKE ON HIS OWN SAY -- `rung_kinds:`, the `rosters.yaml: rung_kinds` members whose cession (`give` of a rung `hold`) or requisition needs a held `resolution` naming the rung (`terms`, `data/rosters.py::RESOLUTION_SEAT_KEY`). READ BY ONE STEM, `consent` (`data/requires.py`, a `relation` asked of the act's `subject` and the actor; `queries/world_q.py::consented`): a row's cell carries the conjunct `licence` where the act is consent-gated (`give`, `requisition`), the conjunct is vacuously held for a subject that is no rung of a listed kind (a handed Record, a seat), and a stem is blind to the verb, so the list says which OBJECTS and the cell says which ACTS. A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the owner the tier of the council that could license it. THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an empty list reproduces the pre-item world (every act unlicensed-free). [ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`.]",
+          "rung_kinds": [
+            "settlement",
+            "territory",
+            "province",
+            "duchy",
+            "realm"
+          ]
+        },
         "terms_sourced": {
           "source": "#453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a710.1, *\"What it unblocks: ... `commit` (a covenant dispensation's `terms` answers `subject`)\"*, and \u00a710.4 step 7's falsifier, *\"the addressee's `commit` to the covenant's Proposition, formed from the held dispensation after a `give`\"*; plan position IN-12 step 7 (`workplans/valoria_master_workplan_v9_part5.md`), the route `hole_register.yaml` H-94 records as missing (*\"Proposition terms (a covenant, `commit`) have no route\"*).",
           "note": "WHICH VERBS MAY ALSO FORM ON WHAT A HELD DOCUMENT SAYS -- `verb: [record kinds]`. A verb named here forms, BESIDE its own referents, on the `terms` of each Record of a named kind that the question carries as a held writ (`queries/world_q.py::writs_held`: a Record on the person's own live `hold` whose addressee list names him, stamped `Record`-classed onto the question he answers), read off the person's OWN content claim on it (`decision/options.py:: held_record_claims`, answered through `record_sourced_operands`' `subject` key -- the one map of what a Record is about). The act is about what the document SAYS, as IN-10's held-Record channel reads it (`_derive_operand`'s `held=`); the writ is the referent, so \u00a7F1 clause 3 is not widened past the question -- a person holding no such writ, or answering a question that does not carry it, forms exactly what he formed before. \u26a0 WHY NOT IN-10's FAN: `operand_bags` fans held Records only on a row binding a known-person operand, and only where a Record's `terms` IS already the referent; `commit` binds `subject` alone, and nobody's question is ABOUT a Proposition he has only been handed, so the fan never reaches it. \u26a0 WHY NOT A `referent_class: Proposition` (the v9 reasoning; SUPERSEDED at v10 REM-23, B10-05, which gave `commit` that class under M19 and took the loss, `verb_table.yaml`'s `commit` note): a row declaring a class forms ONLY on that class (`Question.referents_for`), so `commit` would lose the plain referents IN-11's utterer route forms on. ONE LOADER, `data/verbs.py::TERMS_SOURCED`, refused at import when a line names a verb the table lacks, or a kind that is no record term's occasion (`RECORD_REFERENT_KINDS`, which `writs_held` stamps, or `HOLDING_RECORD_KINDS`, a held document a holding row asks for; v10 IN-12 step 5a) or whose `subject` no held Record answers -- either would form for nobody. Whether the act then passes is the fold's (`commit`'s own cell: the terms exist and are a Proposition; a writ whose terms name a person is refused there, `commitment.refused`). [ASSUMPTION; medium; Jordan to correct; revert: drop this roster, its loader and its reader in `opening_set`, and `commit` forms on its question's referents only -- a covenant's addressee then never accepts it.]",
@@ -5105,7 +5230,7 @@
         "conferral_bases": {
           "source": "JORDAN, ED-IN-0256 ruling (2), 2026-09-18, VERBATIM: *\"appointed, elected, annex\"* -- HOW A SEAT IS FILLED. Plan position `13d-i`.",
           "open": false,
-          "note": "\u26a0 THE VALUES ARE THE RULING'S, THE SHAPE IS r2's (`proposals/2026-09-17-governance-and-holdings-r2/03_SEATS_AND_CONTENT.md` \u00a7A.4). r2 spelled this roster `[confer, determine, succeed]`, keyed on the ACT that opens the hold; that list predates ED-IN-0256 and is superseded by it. The two vocabularies do not correspond by name, so no r2 seat's value carries over -- a seat's basis is authored against THIS list. `open: false`: a fourth way to fill a seat is a design change, not a table edit. READ BY: `Office.__post_init__`, which refuses a declared basis off this list (the `remit_acts` refusal's shape, so a typo is loud rather than a seat nobody can ever fill), and `state/gate.py::has_conferral_basis` (moved from `loop/predicates.py` by G3, since the gate asks it and may not import the loop; `predicates.py` re-imports the name), the ONE basis test `_req_confer` and `_req_establish` share, and `state/gate.py::REVOCATION_DISPOSAL` (v9 IN-31: what a revocation costs, by this basis). v11 CR-35 (B21c.02, H-217 closed) ANSWERS WHICH ACT FILLS AN `elected` SEAT: `determine`, under the `election` arrangement (`arrangements.yaml`), by a judging seat of the seat's own faction -- the gate's election arm, `state/gate.py::may_elect`, which `FILLED_BY` names for `elected` (and for `inheritance`: the contested succession, the `succession` row). `elected` KEEPS `conferral` beside it until CR-35 (8)'s measured narrowing (B21c.03). `annex` is still filled by `confer` alone: no annexation act exists, and none is ruled. v10 IN-61 (RS-27, B10-09) ADDS A FOURTH, `inheritance`: Jordan 2026-10-14, *\"designated heir is not a verb but a status or title. the heir still has to claim their throne\"*. A seat declaring it is filled by the claim of the holder of its `successions` title (below), never by `confer`. WHICH GATE BASIS MAY OPEN A HOLD ON A SEAT OF EACH CONFERRAL BASIS is `state/gate.py::FILLED_BY` (`inheritance`: `claim` and `determination`; `elected`: `conferral` and `determination`; `nominated`, `appointed` and `annex`: `conferral`), and what a revocation of one costs is `REVOCATION_DISPOSAL[\"inheritance\"]` (nothing); both are refused at import unless total over this list. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the two mappings' keys, `successions` and `off_king`'s basis (back to `null`).] v11 CR-36 (B21c.04) ADDS A FIFTH, `nominated` -- NAMED BY ONE BODY, THEN CONFIRMED BY ANOTHER SEAT. `open: false` admits it because this is the design change that note requires (E3 Block 1 item 3's DECISION: \"a `nominated` seat by `confer` on a body's held `resolution`\"). A seat declaring it is filled by `confer` (`FILLED_BY[\"nominated\"]`, the conferral basis), and `confer` on it is admitted only when the confirming actor HOLDS a live `resolution` (`record_kinds`, minted by a determination under a `disposes: Record` row) naming the seat and the conferee, made through a seat other than the conferring one (`loop/predicates.py::confirming_resolutions`). Revoked, a confirmed nominee is banned as an appointee is (`REVOCATION_DISPOSAL[\"nominated\"]`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, both mappings' keys, and `off_parliamentary_clerk` back to `appointed`.]",
+          "note": "\u26a0 THE VALUES ARE THE RULING'S, THE SHAPE IS r2's (`proposals/2026-09-17-governance-and-holdings-r2/03_SEATS_AND_CONTENT.md` \u00a7A.4). r2 spelled this roster `[confer, determine, succeed]`, keyed on the ACT that opens the hold; that list predates ED-IN-0256 and is superseded by it. The two vocabularies do not correspond by name, so no r2 seat's value carries over -- a seat's basis is authored against THIS list. `open: false`: a fourth way to fill a seat is a design change, not a table edit. READ BY: `Office.__post_init__`, which refuses a declared basis off this list (the `remit_acts` refusal's shape, so a typo is loud rather than a seat nobody can ever fill), and `state/gate.py::has_conferral_basis` (moved from `loop/predicates.py` by G3, since the gate asks it and may not import the loop; `predicates.py` re-imports the name), the ONE basis test `_req_confer` and `_req_establish` share, and `state/gate.py::REVOCATION_DISPOSAL` (v9 IN-31: what a revocation costs, by this basis). v11 CR-35 (B21c.02, H-217 closed) ANSWERS WHICH ACT FILLS AN `elected` SEAT: `determine`, under the `election` arrangement (`arrangements.yaml`), by a judging seat of the seat's own faction -- the gate's election arm, `state/gate.py::may_elect`, which `FILLED_BY` names for `elected` (and for `inheritance`: the contested succession, the `succession` row). `elected` KEEPS `conferral` beside it until CR-35 (8)'s measured narrowing (B21c.03). `annex` is still filled by `confer` alone: no annexation act exists, and none is ruled. v10 IN-61 (RS-27, B10-09) ADDS A FOURTH, `inheritance`: Jordan 2026-10-14, *\"designated heir is not a verb but a status or title. the heir still has to claim their throne\"*. A seat declaring it is filled by the claim of the holder of its `successions` title (below), never by `confer`. WHICH GATE BASIS MAY OPEN A HOLD ON A SEAT OF EACH CONFERRAL BASIS is `state/gate.py::FILLED_BY` (`inheritance`: `claim` and `determination`; `elected`: `conferral` and `determination`; `nominated`, `appointed` and `annex`: `conferral`), and what a revocation of one costs is `REVOCATION_DISPOSAL[\"inheritance\"]` (nothing); both are refused at import unless total over this list. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the two mappings' keys, `successions` and `off_king`'s basis (back to `null`).] v11 CR-36 (B21c.04) ADDS A FIFTH, `nominated` -- NAMED BY ONE BODY, THEN CONFIRMED BY ANOTHER SEAT. `open: false` admits it because this is the design change that note requires (E3 Block 1 item 3's DECISION: \"a `nominated` seat by `confer` on a body's held `resolution`\"). A seat declaring it is filled by `confer` (`FILLED_BY[\"nominated\"]`, the conferral basis), and `confer` on it is admitted only when the confirming actor HOLDS a live `resolution` (`record_kinds`, minted by a determination under a `disposes: Record` row) naming the seat and the conferee, made through a seat other than the conferring one (`queries/world_q.py::confirming_resolutions`). Revoked, a confirmed nominee is banned as an appointee is (`REVOCATION_DISPOSAL[\"nominated\"]`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, both mappings' keys, and `off_parliamentary_clerk` back to `appointed`.]",
           "values": [
             "appointed",
             "elected",
@@ -5147,7 +5272,7 @@
         "revocation_bases": {
           "source": "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`).",
           "open": false,
-          "note": "\u26a0 FOUR VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: no shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`loop/predicates.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.]",
+          "note": "\u26a0 FOUR VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: no shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.]",
           "values": [
             "rung_above_same_faction",
             "rung_above_in_holdings",
@@ -8512,10 +8637,16 @@
                 "scalar": "bench.size",
                 "threshold_predicate": "quorum",
                 "conjunct": "quorum"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "case_file",
+                "conjunct": "case"
               }
             ]
           },
-          "requires_typed_note": "FOUR CONJUNCTS, EACH NAMED FOR THE KEYED REFUSAL IT EMITS. `party` -- the matter is a person (only a person owns an `oblige`). `docket` -- somebody put the matter before the room (`open_case`, `19`'s other half), read through `world_q.docketed`. `bench` -- `Basis` (\u00a7F.24a form 7, `data/requires.py`) with the `bench` rule: the SAME predicate the write gate's `determination` basis asks, so the fold refuses (`determine.refused`) exactly what the gate would raise on. `quorum` -- `scalar_threshold` (form 2) of `bench.size` against the SECOND READ `quorum`, `work`'s `floor` shape: the bench's distinct seated members against the fixture, with NO operand added to `cardinality` (`21_RECONCILIATION.md` A.1) and NOTHING STORED (C-7: *'no stored tally'*). QUORUM IN ITS ORDINARY SENSE -- the members a bench needs to sit. B24.11: THE `vote` CONJUNCT (v11 CR-34: `declared.votes` against the declared row's `quorum:`) IS DELETED. A declared row's count is no longer a gate, it is the odds: each seat's signed live commits on the motion (`world_q.declared_votes_by_member`) are where his track starts (`sigma._present`), and the sitting's own close reads them (`sigma.act_band`: the quorum-th best seat's margin). `quorum` is the bench SITTING. AT THE SHIPPED `bench_quorum = 1` THE QUORUM CONJUNCT CANNOT REFUSE an actor the bench admitted (he is a member): the observable *below quorum, `determine.refused`* is run at 2 and 3 (`tests/test_u7_remit.py`).",
+          "requires_typed_note": "FIVE CONJUNCTS (v12 B24a.05, CR-61: THE FIFTH, `case`, is the case file the docket item names, still held -- `relation` `case_file`, `world_q.case_file_held`, true for an item naming none; a burned file stalls the matter and a new `open_case` restarts it), EACH NAMED FOR THE KEYED REFUSAL IT EMITS. `party` -- the matter is a person (only a person owns an `oblige`). `docket` -- somebody put the matter before the room (`open_case`, `19`'s other half), read through `world_q.docketed`. `bench` -- `Basis` (\u00a7F.24a form 7, `data/requires.py`) with the `bench` rule: the SAME predicate the write gate's `determination` basis asks, so the fold refuses (`determine.refused`) exactly what the gate would raise on. `quorum` -- `scalar_threshold` (form 2) of `bench.size` against the SECOND READ `quorum`, `work`'s `floor` shape: the bench's distinct seated members against the fixture, with NO operand added to `cardinality` (`21_RECONCILIATION.md` A.1) and NOTHING STORED (C-7: *'no stored tally'*). QUORUM IN ITS ORDINARY SENSE -- the members a bench needs to sit. B24.11: THE `vote` CONJUNCT (v11 CR-34: `declared.votes` against the declared row's `quorum:`) IS DELETED. A declared row's count is no longer a gate, it is the odds: each seat's signed live commits on the motion (`world_q.declared_votes_by_member`) are where his track starts (`sigma._present`), and the sitting's own close reads them (`sigma.act_band`: the quorum-th best seat's margin). `quorum` is the bench SITTING. AT THE SHIPPED `bench_quorum = 1` THE QUORUM CONJUNCT CANNOT REFUSE an actor the bench admitted (he is a member): the observable *below quorum, `determine.refused`* is run at 2 and 3 (`tests/test_u7_remit.py`).",
           "counterparty": "subject",
           "counterparty_note": "PLAN POSITION `19`: THE PARTY IS THE SECOND SIDE (`ED-IN-0210` ruling 1, *a real interaction has a COUNTERPARTY*), and a judge does not bind himself -- `may_determine` refuses it at the fold and the gate. Declined person-side here, on `petition`'s precedent, so a self-determination is never formed: no read the fold makes can teach a person *that is you*, so a refusal would only tax his scenes.",
           "contests": "a verdict",
@@ -8583,6 +8714,9 @@
               "determine.refused"
             ],
             "quorum": [
+              "determine.refused"
+            ],
+            "case": [
               "determine.refused"
             ],
             "write": [
@@ -9185,18 +9319,26 @@
           "brute_note": "he holds it and the receiver is present (`requires`)",
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "THE RECEIVER, who a gift is for -- the `to` operand, which this row's typed cell BINDS (the loader refuses `beneficiary: to` on a cell that binds none). `subject` is the Record.",
-          "requires": "the actor holds the subject, and the receiver is present where the actor is",
+          "requires": "the actor holds the subject, the receiver is present where the actor is, and a rung of a kind `rosters.yaml: consent_acts` lists is ceded only on a held council's count",
           "requires_typed": {
             "all": [
               {
                 "form": "relation",
                 "of": "subject",
-                "relation": "held_by"
+                "relation": "held_by",
+                "conjunct": "held"
               },
               {
                 "form": "relation",
                 "of": "to",
-                "relation": "with"
+                "relation": "with",
+                "conjunct": "with"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "consent",
+                "conjunct": "licence"
               }
             ]
           },
@@ -9212,9 +9354,30 @@
             "record.given",
             "rung.ceded"
           ],
-          "emits_on_refusal": [
-            "give.refused"
-          ],
+          "emits_on_refusal": {
+            "eligibility": [
+              "give.refused"
+            ],
+            "held": [
+              "give.refused"
+            ],
+            "with": [
+              "give.refused"
+            ],
+            "licence": [
+              "give.unlicensed"
+            ],
+            "counterparty": [
+              "give.refused"
+            ],
+            "write": [
+              "give.refused"
+            ],
+            "sequence": [
+              "give.refused"
+            ]
+          },
+          "refusal_note": "v12 B24a.01 (CR-58) [ASSUMPTION; medium; Jordan to correct; revert: the flat `give.refused` and the `licence` conjunct]: KEYED PER CLAUSE, the one new kind `give.unlicensed` the `licence` conjunct's alone -- the actor holds no `resolution` naming a rung of a kind `rosters.yaml: consent_acts` lists (a cession of land needs a council's count; a handed Record or a seat is none of it). It says WHY, so the refused owner's own ledger holds a claim `queries/world_q.py::matters_awaiting` reads to offer him the tier of a council that could license it. Every other clause keeps `give.refused`.",
           "emits_note": "v9 IN-12 (`give` + Rung): `rung.ceded` is the Rung half's kind (the cession of a rung `hold`), `seize`'s `rung.seized` beside it -- each half's subjects earn their own kind (`Subject.earns`), so a handed Record never publishes a ceded rung, and the dominance roster (`rosters.yaml`) lists the taking and not the gift. [ASSUMPTION; medium; Jordan to correct; revert: the Rung half emits `record.given`.] \u26a0 `record.given` IS A NEW KIND, AND IT MUST NOT BE `record.created` OR `tenure.opened`/`tenure.closed`. `epistemic.py::_ch_chronicle` broadcasts every kind a `binding_decision` row emits and `_ch_post_remit` every kind a `remit:`-eligible row emits, both by kind; `confer`, `revoke` and `release` emit the tenure kinds and `issue` shares `record.created`'s family, so reusing either would make every handover in the realm public. `record.given` is emitted by this row alone, `social` and `own`-eligible, so neither channel reads it.",
           "grade": "ruled",
           "grade_note": "RATIFIED PROGRAM POSITION 16 -- *one two-party verb ... `own` + `hold:<record>` eligibility, writing the holder's `hold` closed and the receiver's open* -- named against `architecture/VOCABULARY.md` (no row for give, grant, hand, convey or deliver; checked again at the build), and the gate's basis for the receiver's edge settled at G3's pre-flight (`ED-IN-0277`). `hold:<record>` is a PLACEHOLDER and declines on both sides (`H-75`); `own` admits first, as `transfer`'s `own | hold:<store>` does.",
@@ -9692,10 +9855,16 @@
                 "threshold": "amount",
                 "comparator": ">=",
                 "conjunct": "stores"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "consent",
+                "conjunct": "licence"
               }
             ]
           },
-          "requires_typed_note": "PLAN POSITION `19`: *'`requires: stores(...) >= amount` is untyped: author it as `transfer`'s own form-2 `stores >= amount` cell'* -- and it is, field for field, with `of: subject` where `transfer` has `of: from`: the requisitioned rung is THE SUBJECT. So `operands_for` carries `subject`, `kind` and `amount` for a computed requisition exactly as for a transfer (`kind`/`amount` from a held shortfall claim, else the fixtures, `H-94`). PLUS the conjunct the plan gives every remit verb, *'a predicate reading `via.scope`'*: `Basis` (\u00a7F.24a form 7, `data/requires.py`) with the `purview` rule, so the requisitioning seat's purview must reach the requisitioned rung (ruling (4), `04:330`) -- and a rungless seat, which reaches nothing, is refused before the effect could look for a treasury it lacks. ONE OWNER: the whole cell is typed, no predicate beside it (`test_wa_one_owner_...`).",
+          "requires_typed_note": "v12 B24a.01 (CR-58): THE LAST CONJUNCT, `licence`, is the council's count -- the actor holds a `resolution` naming the requisitioned rung where its kind is one `rosters.yaml: consent_acts` lists (`consent`, `data/requires.py`); asked after `stores`, so a bare larder is `requisition.refused` and not `unlicensed`. [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct and its key.] PLAN POSITION `19`: *'`requires: stores(...) >= amount` is untyped: author it as `transfer`'s own form-2 `stores >= amount` cell'* -- and it is, field for field, with `of: subject` where `transfer` has `of: from`: the requisitioned rung is THE SUBJECT. So `operands_for` carries `subject`, `kind` and `amount` for a computed requisition exactly as for a transfer (`kind`/`amount` from a held shortfall claim, else the fixtures, `H-94`). PLUS the conjunct the plan gives every remit verb, *'a predicate reading `via.scope`'*: `Basis` (\u00a7F.24a form 7, `data/requires.py`) with the `purview` rule, so the requisitioning seat's purview must reach the requisitioned rung (ruling (4), `04:330`) -- and a rungless seat, which reaches nothing, is refused before the effect could look for a treasury it lacks. ONE OWNER: the whole cell is typed, no predicate beside it (`test_wa_one_owner_...`).",
           "writes": [
             "Rung.stores",
             "Rung.stores"
@@ -9713,6 +9882,9 @@
             ],
             "stores": [
               "requisition.refused"
+            ],
+            "licence": [
+              "requisition.unlicensed"
             ],
             "write": [
               "requisition.refused"
@@ -10162,10 +10334,10 @@
           "requires_typed": {
             "form": "basis",
             "of": "subject",
-            "basis": "purview",
+            "basis": "scope",
             "conjunct": "authority"
           },
-          "requires_typed_note": "PLAN POSITION `19`: ONE CONJUNCT, `Basis` (\u00a7F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause).",
+          "requires_typed_note": "B24a.04 (CR-60, R-34): THE RULE IS `scope`, NOT `purview` -- `sits_over`, the bench's ground (`Office.scope_rung`), over the matter's place; a church seat's scope is the realm and its rung T9, so it opens a case on a resident outside T9 while `arrest`, `seize` and `issue` keep `purview` (`rung`) [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview` here, and no `scope:` key on the church seats -- P4 Q1]. PLAN POSITION `19`: ONE CONJUNCT, `Basis` (\u00a7F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause).",
           "writes": [
             "Record.exists",
             "Record.stages",

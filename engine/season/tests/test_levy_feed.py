@@ -32,6 +32,7 @@ from engine.season.tests._dispatch_realm import realm_seating_dispatch as build_
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
+from engine.season.tests._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 from engine.season.queries.inputs import ProvisionInput
 from engine.season.state.carriers import Act
 from engine.substrate import composition
@@ -343,6 +344,7 @@ def _requisition(act_id, amount):
                payload={"subject": LARDER, "kind": "grain", "amount": amount})
 
 
+@pytest.mark.usefixtures("consent_waived")
 def test_a_second_levy_into_the_same_treasury_raises_the_next_fields_troops(monkeypatch):
     """Two REAL `requisition` folds into `terr_T1` -- hand-built, because none executes in computed play
     (`H-163` limit 3(a)): the larder's grain and the treasury's salt are planted. Levy 1 (grain 2) provisions

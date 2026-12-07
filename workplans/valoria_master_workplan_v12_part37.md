@@ -21,7 +21,7 @@ GATE: Batch B02-tests @895dc07319e40f9723a5ad857e068c7bdbde145d
 GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B17-mb-scale @8a1c6eab3
-GATE: Batch B19-mb-field-calibration
+GATE: Batch B19-mb-field-calibration @8c054ba796f9646c33a311f87b22db011cb63fc3
 GATE: Batch B20-mb-orders
 GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B21b-fa-war @fa040e476

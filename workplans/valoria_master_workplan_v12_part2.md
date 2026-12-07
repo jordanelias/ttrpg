@@ -68,7 +68,7 @@ Three sources, as `H2_DECISIONS.md` Appendix A's script reads them, re-run here 
 | S0–S3 | B00 · B01 · B02 · B03, one each (IN); ⚠ 2026-11-14: B01a opens at S2, between B01 and B02, and every row from B02 down moves one step later (S2 → S3, …, S24 → S25), membership unchanged |
 
 | S13 | B21b (FA) |
-| S15 | B12c (SE+WR), B19 (MB), B24a (SC) — B41 no longer here |
+| S15 | B12c (SE+WR), B19 (MB) — B24a closed and B41 no longer here |
 | S16 | B11F1 (SE), B20 (MB), B25 (FI), B27 (SC), B37 (IN) |
 | S17 | B11F2 (IN), B22 (MB), B26 (FI), B28 (SC), B32 (FA), B37p (WR) |
 | S18 | B21s (IN), B23 (FA), B30 (MB), B35 (WR), **B41 (GO)** |
@@ -89,11 +89,10 @@ Columns: the wave and step as the structure had them, and now (a change in bold)
 | B19-mb-field-calibration | MB | W15 | S15 | 0 | 26, 26_cont, 27, 27_cont | 49 (B44 P1 R1 H2 BL1) | MOVER (behaviour 15; B19.60 counted, K6 F1) | 24.1 | B00, B01, B02, B16L, B04, B05, B06, B15, B16, B17, B19a, B29 +R |
 | B20-mb-orders | MB | W16 | S16 | 0 | 30 | 23 (B21 P1 R1) | MOVER (behaviour 4) | 11.7 | B00, B01, B02, B16L, B05, B15, B16, B17, B19, B34 +R |
 | S14 | B12b (SE+WR) |
-| S15 | B12c (SE+WR), B19 (MB), B24a (SC) — B41 no longer here |
+| S15 | B12c (SE+WR), B19 (MB) — B24a closed and B41 no longer here |
 | B21s-strife-supply | IN | W16 | S18 | 3 | 35_cont | 3 (B3) | **EQUAL** (§2.2: per entry) | 3.7 | B12c, B21, B24a +R, B29 +R |
 | B22-mb-armies | MB | W17 | S17 | 1 | 33, 33_cont | 36 (B34 P1 DF1) | MOVER (behaviour 15) | 16.9 | B00, B01, B02, B16L, B04, B05, B07, B10, B12c, B17, B19, B20, B21, B21b |
 | B23-land | FA | W18 | S18 | 1 | 37 | 19 (B14 P3 C1 DF1; H3: B23.07 "BUILD (HELD if …)" read as BUILD) | MOVER (behaviour 8, conditional 1) | 10.1 | B00, B01, B02, B07, B12c, B17, B19, B20, B21, B21b, B22, B26 +R1 |
-| B24a-sc-outside-the-room | SC | W15 | S15 | 0 | 28_cont | 9 (B8 DF1) | MOVER (behaviour 5) | 6.1 | B21c, B24, B01a (B01a.05), B24p @5497f488b |
 | B25-fi-questioning | FI | W16 | S16 | 0 | 30_cont | 22 (B17 P3 R2) | MOVER (behaviour 11) | 11.3 | B00, B01, B02, B11, B24; B12c narrowed by v14 to B25.15's `STOPS IF` (D-31: only B25.15 replaces B12c's interim works stamp) |
 | B26-fi-inquiry | FI | W17 | S17 | 1 | 33_cont | 18 (B17 DF1) | MOVER (behaviour 13) | 9.7 | B00, B01, B02, B10, B11, B12c, B24, B25 |
 | B27-sc-proceedings | SC | W16 | S16 | 0 | 31, 31_cont | 30 (B21 R1 H1 DF6; +B27.28 B, V2 fold; +B27.29 B) | MOVER (behaviour 12) | 14.5 | B00, B01, B01a (B01a.05), B02, B11, B24, B24a, B24p @5497f488b |
@@ -135,7 +134,6 @@ Every batch's boundary row with the part and line it sits on, whether its text i
 | B21s-strife-supply | 35_cont:456 | yes | 4 | yes | none | — |
 | B22-mb-armies | 33_cont:337 | yes | 14 | yes | none | — |
 | B23-land | 37:359 | yes | 12 | yes | none | —, R1: B26 |
-| B24a-sc-outside-the-room | 28_cont:465 | yes | 4 | yes | none | B01a (B01a.05); B24p (2026-11-14) |
 | B25-fi-questioning | 30_cont:475 | yes | 6 → 5 (v14: `GATE: Batch B12c` becomes B25.15's `STOPS IF`, D-31) | yes | none | — |
 | B26-fi-inquiry | 33_cont:863 | yes | 8 | yes | none | — |
 | B27-sc-proceedings | 31_cont:198 | yes | 8 | yes | none | B01a (B01a.05); B24p (2026-11-14) |
@@ -169,7 +167,6 @@ One row per batch in schedule order: the position handles (the part after the do
 | S13 | B21b | 01, 02, 04, 06, 08, 10, 11, 12, 13, 14, 16, 18, 21, 25, 26 | — | 05 | `B21b.99` | 4 of 5 movers |
 | S15 | B12c | 06, 07, 08, 12, 13, 14, 15, 16, 19, 20, 21, 22, 34 | — | 09 (R2c, K6 F14) | `B12c.99` | 1 of 5 movers |
 | S15 | B19 | 12, 13, 23, 24, 25, 26, 51, 58, 60, 61, 63, 64, 70, 67, 68 | — | — | `B19.99` | 3 of 5 movers |
-| S15 | B24a | 01, 04, 05, 06, 08 | — | — | `B24a.99` | 5 of 5 movers |
 | S16 | B11F1 | 02, 04, 05 | — | — | `B11F1.99` | 1 of 5 movers |
 | S16 | B20 | 05, 06, 13, 14 | — | — | `B20.99` | 2 of 5 movers |
 | S16 | B25 | 02, 03, 04, 05, 06, 09, 10, 14, 15, 16, 19 | — | — | `B25.99` | 3 of 5 movers |
@@ -323,12 +320,13 @@ The tables above are generated from the v12 parts and are not regenerated; v13's
 | batch | lane | file | positions | est. h | hash | gates on (open batches) | read by / gates |
 |---|---|---|---|---|---|---|---|
 | B49-chooser-movers (v14) | IN | `valoria_master_workplan_v14_part2.md` | 9 + `.99` | 8.5 (with `+ 2 h`: HZ-A, the horizon reading) | MOVER (behaviour) | B48 | B98 (B98.07, .14 and .42 read its closing tree); B43.04's after-reading |
+| B50-sc-licence-route (added 2026-12-07, Jordan) | SC | `valoria_master_workplan_v14_part3.md` | 4 + `.99` (B50.01 DF, B50.02 B, B50.03 and B50.04 R) | 6.5 (with `+ 2 h`: B50.03's eight-season reading) | MOVER (behaviour, B50.02) | B12c, B27, B28 | B98, B99 only (B12c.34, B12c.28, B33.30 and B40.06 read the licence's outcome, not a symbol B50 writes: its UNDECIDED (4)) |
 | B47-plan-repair | IN | `valoria_master_workplan_v13_part1.md` | 8 + `.99` (v14: B47.07 a POINTER, retired; + B47.08, ex-B44.07; B47.06's work is done by the adoption's `FORK:` row) | 6.1 | EQUAL | none | B98.28 (B47.08) |
 | B43-fa-governance-residue | FA | `…_v13_part3.md` | 10 + `.99` (v14: + B43.07 to B43.10; B43.04 a reading with at most edit (c)) | 6.9 | MOVER (behaviour) | none (v14: the gate on B47 is removed); B43.07 `STOPS IF` B48 is not closed | B35 and B28 gate on it |
 | B44f-fi-reach | FI | `…_v13_part4.md` | 8 + `.99` (v14: + B44.09, the named teller on reach, DESIGN-FIRST) | 6.1 | MOVER (behaviour) | B25, B26 | — |
 | (B44w-wr-motive, dissolved by v14) | WR | — | B44.04, B44.05 and B44w.99 retired (B48, B49 and the SE supply rows supersede them); B44.07 moves to the IN lane as B47.08 | — | — | — | — |
 | B45-settings-and-nine | IN | `…_v13_part5.md` | 5 + `.99` (v14: + B45.05) | 4.9 | MOVER (behaviour, B45.01, B45.05) | none | B28 gates on it (J-10's ledger row) |
 
-**Serial edges, as v14 leaves them:** B25, B26 → B44f; B42 → B31; B43 → B35; B43 → B28; B45 → B28; each of B42, B43, B44f, B45, B47, B49 → B98 and B99. Inside B19: B19.71 → B19.67 (B19.72 to B19.75 landed in PR #663). **Removed by v14** (D-31): B47 → B43 and B47 → B44w (B47.07 retired, B44w dissolved); f4 D-18's rejection of `GATE: Batch B47` on B23, B30, B31 and of `GATE: Batch B43` on B44w stands. **Added by v14**, each a shared symbol: B48 → B49 (`Question.occasions`, the `occasion_answers` roster and its loader, the `occasion` term); B48 → each position that appends an `occasion_answers` row (B43.07, B11F1's need rows, B27's warrant row, B26's lead rows), an item-level `STOPS IF`, not a batch gate; B49 → B98.07, B98.14, B98.42 and B43.04's after-reading, each of which reads B49's closing tree. **Narrowed by v14:** B12c → B25 becomes B25.15's `STOPS IF` (f4 D-11's true edge, kept at the one item that reads it). **Not an edge, by lane order:** refill (B49) before vacate (B37.10), both IN. **Not decided by v14:** P3b §2's other candidates (twelve TRUE-NARROW, four MERGE-ORDER and three UNSUPPORTED edges); f4 holds no row on them, so each `GATE` stands as written and is re-read at its dependent batch's open (V1). **Id blocks:** none reserved; the batches mint from `references/id_reservations.yaml` `next_free` at their open (head §12, "v13's ids"; v14's adoption files its own ledger rows at `next_free`, `ED-IN-0407` the adoption, and reserves no block).
+**Serial edges, as v14 leaves them:** B25, B26 → B44f; B42 → B31; B43 → B35; B43 → B28; B45 → B28; each of B42, B43, B44f, B45, B47, B49 → B98 and B99. Inside B19: B19.71 → B19.67 (B19.72 to B19.75 landed in PR #663). **Removed by v14** (D-31): B47 → B43 and B47 → B44w (B47.07 retired, B44w dissolved); f4 D-18's rejection of `GATE: Batch B47` on B23, B30, B31 and of `GATE: Batch B43` on B44w stands. **Added by v14**, each a shared symbol: B48 → B49 (`Question.occasions`, the `occasion_answers` roster and its loader, the `occasion` term); B48 → each position that appends an `occasion_answers` row (B43.07, B11F1's need rows, B27's warrant row, B26's lead rows), an item-level `STOPS IF`, not a batch gate; B49 → B98.07, B98.14, B98.42 and B43.04's after-reading, each of which reads B49's closing tree. **Added 2026-12-07** (B50, v14 part 3): B12c → B50 (read-after-write: B12c.34's computed `requisition`, read by B50.03); B27 → B50 (shared symbols in `loop/effects_information.py`; B27.28 step 4, read by B50.04); B28 → B50 (B28.04's `petition_venue`, B28.02's delivery occasion, composed on by B50.02); B50 → B98 and B99. **Narrowed by v14:** B12c → B25 becomes B25.15's `STOPS IF` (f4 D-11's true edge, kept at the one item that reads it). **Not an edge, by lane order:** refill (B49) before vacate (B37.10), both IN. **Not decided by v14:** P3b §2's other candidates (twelve TRUE-NARROW, four MERGE-ORDER and three UNSUPPORTED edges); f4 holds no row on them, so each `GATE` stands as written and is re-read at its dependent batch's open (V1). **Id blocks:** none reserved; the batches mint from `references/id_reservations.yaml` `next_free` at their open (head §12, "v13's ids"; v14's adoption files its own ledger rows at `next_free`, `ED-IN-0407` the adoption, and reserves no block).
 
 **Owed to B98 by the expunged B42-pc-residue** (the batch's `## B98 positions owed`, carried here until B98 writes them; its text is at `FORK:8206a83c8:workplans/valoria_master_workplan_v13_part2.md`): (1) `READ_K` against the attribute slope bound, `B98.<nn>` BLOCKED (design: `ED-PC-0072`; B42.05 stopped, `READ_K` ships 0.5); (2) `kin_bond` 0.0 to a drafted value (0.5; sweep 0.0 / 0.5 / 1.0), `B98.<nn>` BUILD (flip), the value Jordan's, gated on c_feud BS-7's walk (a kinsman's regard of the killer below a stranger's at the same seed; 0.0 reproduces today); read first how many `bond:kin` claims survive the ledger cap at the horizon (`hole_register.yaml` H-942); (3) `ceiling_form` `hard` to `soft`, `B98.<nn>` BLOCKED (design: C1 and C3 cannot both hold at any `routine` size; H-430's sweep; lane SC's roll, `modules/social_contest/roll.py::obstacle`).

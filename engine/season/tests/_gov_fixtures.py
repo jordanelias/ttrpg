@@ -4,7 +4,18 @@ replaced did, so no assertion moves with it.
 """
 from __future__ import annotations
 
+import pytest
+
+from engine.season.queries import world_q
 from engine.season.state.carriers import Office, Proposition, Tenure
+
+
+@pytest.fixture
+def consent_waived(monkeypatch):
+    """The world before v12 B24a.01 (CR-58): `rosters.yaml: consent_acts` lists no rung kind, so a cession or a requisition needs no council's count. A
+    test whose question is the act's fold -- its clauses, its write, who hears it -- and not the count asks for it; the count's own tests are
+    `test_sc_consent.py`'s and must NOT use it. Name the fixture at the site; the reason is here."""
+    monkeypatch.setattr(world_q, "CONSENT_RUNG_KINDS", frozenset())
 
 
 def seat(w, sid, post, rung, remit, holder, tenure=None, **office):

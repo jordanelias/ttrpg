@@ -352,6 +352,14 @@ def seat_anchor(w: World, anchors: dict, row: dict) -> str:
     return rid
 
 
+def seat_scope(w: World, anchors: dict, row: dict | None, rung: str | None) -> str | None:
+    """The rung a seat SITS IN JUDGMENT over (`Office.scope_rung`): its row's `scope:` anchor, resolved as `rung:` is, else its own rung. v12 B24a.04 (CR-60, P4 repair
+    m): the church's `determine` seats act in T9 (`rung`) and judge the realm (`scope`), so `scope_rung` is no longer always `rung`; a row with no `scope:` is as before."""
+    if row is None or "scope" not in row:
+        return rung
+    return resolve_anchor(w, anchors, row["scope"], f"{row['id']} ({row['post']!r}) scope")
+
+
 # ---------------------------------------------------------------------------
 # WHICH INSTITUTION A SEASON LOOP BELONGS TO.
 #
@@ -2076,7 +2084,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             unauthored.append(oid)
         w.offices[oid] = Office(
             oid, post, rung, remit,
-            scope_rung=rung,
+            scope_rung=seat_scope(w, anchors, _off_row, rung),
             body=body,
             faction=(over.get("faction") if over else None) or (None if body else fac_name),
             conferral=(_off_row or {}).get("conferral"),
@@ -2133,7 +2141,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 law="one seat per id -- a minted row that reuses an id overwrites the seat it "
                     "names without a sound")
         w.offices[row["id"]] = Office(
-            row["id"], row["post"], rung, authored_remit(row), scope_rung=rung,
+            row["id"], row["post"], rung, authored_remit(row), scope_rung=seat_scope(w, anchors, row, rung),
             body=row.get("body"), faction=row.get("faction"),
             conferral=row.get("conferral"), revocation=row.get("revocation"), modifier=row.get("modifier"))
         w.add_tenure(Tenure(f"t_{row['id']}_hold", pid, row["id"], "hold", 0))
