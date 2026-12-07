@@ -2693,6 +2693,9 @@ VIOLENT_VERBS = _derive_violent_verbs(roster("violent_prizes"))
 # `capture.declared`), derived off the table, no kind named. `epistemic.py::claim_subjects` deposits one of these, when it
 # wrote nothing, about the act's ACTOR: a blow is not a telling, and its doer is the news.
 VIOLENT_DECLARED_KINDS = frozenset(k for v in VIOLENT_VERBS for k in VERB_TABLE[v].emits_by_degree.get("Declared", ()))
+if not VIOLENT_DECLARED_KINDS:      # a renamed band would empty the set and silently turn B42.09 off: refused here, as `_derive_violent_verbs` refuses its own
+    raise Forbidden("no violent row reports a `Declared` band", "verbs.py", needs="a violent row whose `emits` carries a `Declared` band",
+                    law="B42.09 -- a blow that wrote nothing is held against its doer")
 
 
 # B10.31: THE PRIZES THE ACTOR HIMSELF STAKES IN BODY OR FIELD (`rosters.yaml: bodily_prizes`); `decision/choose.py::score_terms`' `risk` prices a

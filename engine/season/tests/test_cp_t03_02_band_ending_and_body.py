@@ -271,7 +271,7 @@ def test_a_wounded_actor_names_his_opponent():
     the `who` of his own wound, so the `seen.who` pairing named nobody (`deed_doer` was `None`, the 3 actor cases of the proposal's
     reading). Under the shipped `actor` mode the Event's `observed` reaches the actor, who holds `(actor, struck_by, opponent)`
     and `deed_doer` names the man who struck him. Nobody holds a hand naming the OPPONENT as struck (he is not wounded here), and the
-    felled actor's `person.died` reading is `test_struck_by_names_the_prevailing_party` in `tests/valoria/test_combat_scene_shape.py`."""
+    felled actor's `person.died` reading is `test_a_felled_actor_names_the_party_left_standing` in `tests/valoria/test_combat_scene_shape.py`."""
     w, out, _before = _fight(WOUNDED, UNTOUCHED)
     assert [e.kind for e in out][0] == "body.changed", [e.kind for e in out]
     assert _own_wound_doer(w, ACTOR, ACTOR) == SUBJECT          # red before the edit: `None`

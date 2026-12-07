@@ -364,7 +364,8 @@ def hand_observed(pid: str, actor: str, ending: tuple) -> tuple:
     if pid != actor:
         return ()
     felled = (pid, ENDING_FELLED) in ending
-    others = [p for p, e in ending if p != pid and (e == ENDING_PREVAILED or not felled)]
+    # a felled actor's hand is the party left standing: one the draw spared or left for dead (B42.01) stands as well as one who prevailed
+    others = [p for p, e in ending if p != pid and (e in (ENDING_PREVAILED, ENDING_SPARED, ENDING_LEFT_FOR_DEAD) or not felled)]
     return (Observation(pid, HAND_PREDICATE, others[0]),) if len(others) == 1 else ()
 
 
@@ -413,7 +414,7 @@ def carry_scene(named: tuple, obs: tuple) -> tuple:
 
 
 def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
-    """CP-T03-02 (i): `Event.ending` -- `(pid, felled | yielded | prevailed | undecided)` for each party still a person,
+    """CP-T03-02 (i): `Event.ending` -- `(pid, <a member of `rosters.yaml: fight_endings`>)` for each party still a person,
     in party order, read off the scene's lifted `wound_state` (`party_degree`, the walk `_eff_kill` writes by) and
     `surrender` (`_yielder`). Read BEFORE the write, which is right: it reports the scene, not the world.
 

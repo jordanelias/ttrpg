@@ -532,6 +532,12 @@ def deed_doer(c, seen: tuple):
         return _named_hand(told.get((c.subject, c.when, c.lap, c.chain), ()), c.subject, strata)
     if c.predicate in (PERSON_DIED, BODY_KIND) and (c.subject, c.when, c.lap) in hand:
         named = hand[(c.subject, c.when, c.lap)]
+        # The hand is keyed `(subject, when, lap)`, no Event: a death happens once, a wound does not. A `body.changed` claim of the same subject, `when` and `lap`
+        # whose own sighting names no one (a hunger wound: MATTER's) or a hand the claim's hand set does not hold (a second blow, another fight) is not that fight's wound:
+        # the pairing is ambiguous, so `None`, as before B42.13 widened this read.
+        if c.predicate == BODY_KIND and any(getattr(sg.value, "who", None) not in (named | {c.subject})
+                                            for sg in by_subject.get((c.subject, c.when, c.lap), ())):
+            return None
         return next(iter(named)) if len(named) == 1 else None
     if any(who == c.subject and st in strata for who, st in acting.get((c.when, c.lap), ())):
         return None
@@ -781,14 +787,15 @@ def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0, ki
     still `a = 1`. `0.0` (the control, and every caller holding no `fx`) reads no ledger and no tenure: the stored
     half exactly.
     THE KIN ARM (B42.12, `kin_bond`, H-941): for a judge whose own ledger holds a `bond:kin` claim of the counterparty (`BOND_STEM`, B10.62's ground),
-    `kin_bond` is ADDED to `a` before the clamp, exactly as the oath's is. `0.0` (the control) reads no ledger."""
+    `kin_bond` is ADDED to `a` before the clamp, exactly as the oath's is. `0.0` (the control) reads no ledger. A TOLD `bond:kin` claim (a `chain`)
+    is the teller's bond, not the judge's (as the rivalry ground's reader separates them), and is not read."""
     if counterparty == p.id:
         a = 1.0
     else:
         a = stance_toward(p, counterparty) / STANCE_MAX
         if sworn_bond and sworn_to_holder(p, counterparty):
             a += sworn_bond
-        if kin_bond and any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True for c in p.ledger):
+        if kin_bond and any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True and not c.chain for c in p.ledger):
             a += kin_bond
         a = max(-1.0, min(1.0, a))
     return 1.0 - a if lean > 0 else 1.0 + a

@@ -1148,8 +1148,8 @@ def seen_subject(w: "World", e: "Event", pid: str, mode: str) -> Optional[str]:
     if changed:
         if mode == "total":
             return changed[0]
-        if pid in changed:      # B42.10: the struck man's own body is the thing HE holds -- his `seen` pairs the doer to his wound
-            return pid
+        if any(c.subject == pid for c in e.changes):   # B42.10: the struck man's own body is the thing HE holds -- his `seen` pairs the doer to his wound.
+            return pid                                  # The RAW subjects, not `changed`: a confer or give changes a hold Tenure, which `_hold_tenure_ends` expands to its holder, and he keeps the office he holds (R8.4).
         mine = {t.object for t in w.persons[pid].tenures if t.live}
         return next((s for s in changed if s in mine), changed[0])
     return world_q.event_place(w, e)
