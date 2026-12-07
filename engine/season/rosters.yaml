@@ -2992,6 +2992,21 @@ rosters:
       seize: dispensation
       arrest: dispensation
 
+  consent_acts:
+    source: >-
+      v12 B24a.01 (CR-58; workplan v12 part 28 UNDECIDED (4) names this row the data owner, `warrant_sourced`'s shape). The discriminator of
+      *which acts need a council's count*, held here and read by no effect.
+    note: >-
+      WHICH OBJECTS AN OWNER MAY NOT CEDE OR TAKE ON HIS OWN SAY -- `rung_kinds:`, the `rosters.yaml: rung_kinds` members whose cession
+      (`give` of a rung `hold`) or requisition needs a held `resolution` naming the rung (`terms`, `data/rosters.py::RESOLUTION_SEAT_KEY`).
+      READ BY ONE STEM, `consent` (`data/requires.py`, a `relation` asked of the act's `subject` and the actor; `queries/world_q.py::consented`):
+      a row's cell carries the conjunct `licence` where the act is consent-gated (`give`, `requisition`), the conjunct is vacuously held for a
+      subject that is no rung of a listed kind (a handed Record, a seat), and a stem is blind to the verb, so the list says which OBJECTS and the
+      cell says which ACTS. A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the
+      owner the tier of the council that could license it. THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an
+      empty list reproduces the pre-item world (every act unlicensed-free). [ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`.]
+    rung_kinds: [settlement, territory, province, duchy, realm]
+
   terms_sourced:
     source: >-
       #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §10.1, *"What it unblocks: ... `commit`

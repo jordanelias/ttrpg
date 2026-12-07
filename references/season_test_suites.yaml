@@ -48,6 +48,7 @@ suites:
     - sc02_22b_consequence_and_forgery
     - sc02_reception
     - sc_calibration_targets
+    - sc_consent
     - sc_hearing_admission
     - sc_hearing_ballots
     - sc_hearing_capabilities

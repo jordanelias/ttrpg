@@ -109,6 +109,8 @@ STEM_READS = {
     "names":        (("Record.exists", "+"), ("Record.subject_matter", "?")),
     # B21.63: `admitted_to` -- the live commits to a faction and to the admission Proposition that names a joiner (an `OUGHT`), and the seats that admit
     "admitted":     _TENURE + (("Proposition.exists", "?"), ("Office.exists", "?")),
+    # v12 B24a.01 (CR-58): `world_q.consented` -- the actor's held `resolution` (his `hold` edges) and the Event that minted it (its creating act)
+    "consent":      (("Record.exists", "?"), (EVENT, "?")) + _TENURE,
     "claim.held":   (("Person.claim_ledger", "+"),),
     # v11 CR-87: `person_q.holds_dispute` -- the actor's own deed claims, judged by his own pursuits; B21d.05 (CR-88 (4)): the deed half of
     # `grievance_against`, which also reads his own live `hold` Tenures (a deed on what he holds is done to him)
