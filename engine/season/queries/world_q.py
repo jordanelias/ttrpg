@@ -5598,9 +5598,9 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     # v12 B24a.01 (CR-58): A RUNG HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed`
     # leaves with the actor, its subject the act's object) AND STILL LACKS (`consented`): the tier of a council that could license the act is stamped
     # as a matter's is, the object's own place the start of the walk up. [ASSUMPTION; medium; Jordan to correct; revert: drop the term.]
-    lacking = [c.subject for c in p.ledger
-               if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs
-               and not consented(w, p.id, c.subject)]
+    lacking = [s for s in dict.fromkeys(c.subject for c in p.ledger
+                                        if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs)
+               if not consented(w, p.id, s)]
     if not items and not lacking:
         return ()
     rungs = {w.offices[t.object].rung for t in p.tenures
@@ -6831,7 +6831,10 @@ class WorldReader:
             # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
             # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.
             seat = w.offices.get(arg)
-            return UNKNOWN if seat is None else sits_over(w, seat, place_of(w, subject))
+            if seat is None:
+                return UNKNOWN
+            # a seat built outside the realm with no `scope_rung` (`corpus_run._seat_office`, an untitled post) sits over nothing (`judging_set`'s warning): it keeps `purview`'s reach
+            return purview_reaches(w, seat, place_of(w, subject)) if seat.scope_rung is None else sits_over(w, seat, place_of(w, subject))
         if stem == "command":
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a
