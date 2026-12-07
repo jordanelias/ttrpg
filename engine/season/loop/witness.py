@@ -46,7 +46,7 @@ from ..epistemic import (SEEN_PREDICATE, _hold_tenure_ends, act_refs, changes_on
                          claim_subjects, deposit_anchor, held_claim_ids, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
-from ..queries.person_q import LedgerReader, addressed_to, conflict, content_value, drifted, ledger_weigh, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import LedgerReader, addressed_to, addressees_of, conflict, content_value, drifted, ledger_weigh, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -81,6 +81,11 @@ require_member(SEAT_CHANNEL, WITNESS_CHANNELS,
                "rosters.yaml -- witness_channels",
                law="v9 IN-22 -- the purview deposit takes the seat channel's source and switch; a "
                    "name the roster does not carry would leave it dead or unsourced")
+# v12 B25.05: THE CHANNEL A SENT DOCUMENT REACHES ITS ADDRESSEE BY -- the bureaucratic one (`epistemic._ch_document_key`), for its `told_by` source: he knows it by
+# a document's business, not by being there. Refused at import as `SEAT_CHANNEL` is.
+DELIVERY_CHANNEL = "document_key"
+require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_CHANNEL!r} is not a `witness_channels` member",
+               "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
 
 
 def addressee_reads(rec, pid: str, verb) -> bool:
@@ -784,6 +789,23 @@ def witness(self, token: Token, events: list[Event]) -> int:
                         reported.setdefault((pid, e.id), set()).add(o.subject)
         by_id = {e.id: e for e in events}
         fan = fan + [(pid, by_id[eid], SEAT_CHANNEL) for pid, eid in sorted(reported)]
+    # v12 B25.05 (S2B §3, v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop this block and `read_to_addressee`'s `petition` line]): A DOCUMENT
+    # SENT TO ITS ADDRESSEE REACHES HIM. For a document newly minted of a kind `rosters.yaml: read_to_addressee` lists, by a verb it lists whose row asks no operand
+    # present (`VerbRow.with_operands` empty: a petition is sent, a challenge is put to a man standing there), each addressee no channel admitted joins the
+    # Event's fan through `DELIVERY_CHANNEL` (`document_key`: he knows it by a document's business, `told_by`), so the content deposit below gives him what it
+    # says (`addressee_reads`). Appended after the fan and the purview append, so every earlier deposit lands as before; the Record stays in its maker's hand
+    # (ED-IN-0292 (1)). Not under `total`, where everyone is in the fan already.
+    if mode != "total":
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        for e in events:
+            for _h, rec in (newly_held.get(e.id) or {}).values():
+                verb = made_by.get(rec.id)
+                if rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands():
+                    continue
+                for aid in addressees_of(rec.subject_matter):
+                    if aid in w.persons and (aid, e.id) not in admitted:
+                        admitted.add((aid, e.id))
+                        fan.append((aid, e, DELIVERY_CHANNEL))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
@@ -828,6 +850,18 @@ def witness(self, token: Token, events: list[Event]) -> int:
     ended_cells = {(pid, entity, f"exists:{kind}")
                    for pid, e, _c in fan if reported.get((pid, e.id)) is None
                    for entity, kind in _ended_by_event.setdefault(e.id, tuple(_ended_entities(w, e)))}
+    # v12 B25.05 (v14 D-21 (e), H-57 [ASSUMPTION; medium; Jordan to correct; revert: drop this and the deposit below]): NEGLECT IS READ WHEN A PETITION'S FIRST STAGE
+    # MATURES -- `{Event id: (the petition's holder, the addressee who holds it and answered nothing)}` for each `term.matured` on a petition that is its first
+    # (`world_q.petition_ignored_by`), read here, before the parallel map, since it reads the addressee's ledger, which this pass may deposit into.
+    neglected = {}
+    for e in events:
+        rec = (next((w.records[c.subject] for c in e.changes if c.subject in w.records), None)
+               if e.kind == world_q.STAGE_MATURED_KIND else None)
+        if rec is None or any(x.kind == e.kind and x.id != e.id and any(c.subject == rec.id for c in x.changes) for x in w.log):
+            continue
+        h, lord = hold_force(w, rec.id), world_q.petition_ignored_by(w, rec.id)
+        if h is not None and lord is not None:
+            neglected[e.id] = (h.subject, lord)
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1128,6 +1162,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if refracting:
                 dc = _refract(dc, p, channel, gain, fx=cfx)
             _deposit(p, dc, e)
+        # v12 B25.05: THE HOLDER OF A NEGLECTED PETITION, WITNESSING ITS FIRST STAGE RIPEN, TAKES `(addressee, petition.ignored, True)` -- a deed of the
+        # addressee (`neglected`, above), at this channel's source, so neglect is remembered as a deed is and fades as no stored value does.
+        if neglected.get(e.id, (None,))[0] == pid and only is None:
+            ic = Claim(H(w.world_seed, w.tick, pid, f"ignored:{e.id}"), pid, neglected[e.id][1], world_q.PETITION_IGNORED_KIND, True,
+                       w.tick, src, conf, "own", self.lap)
+            if refracting:
+                ic = _refract(ic, p, channel, gain, fx=cfx)
+            _deposit(p, ic, e)
         # THE TOLD CHANNEL -- `claim_sources`' `told_by`, WHICH NOTHING WROTE.
         #
         # ⚠ WHAT WAS TOLD, NOT MERELY THAT A TELLING HAPPENED. The event-kind deposit above

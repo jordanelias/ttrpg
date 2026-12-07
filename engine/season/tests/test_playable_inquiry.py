@@ -281,18 +281,25 @@ def _holds_conclusion(w, mood="HOLDS", held=True, doer=KILLER):
 
 
 def _petitions_to(w, doer):
-    """The `petition` Candidates `p_low` forms on the first question `questions_for` gives him, those that name `doer`."""
+    """The `petition` Candidates `p_low` forms on the first question `questions_for` gives him, those that name `doer`. v12 B25.05: the accused is the petition's
+    `subject` (its terms) and its `to` a seat-holder his ledger names over where he stands, so the doer is read off `subject`, and the world is told who holds its seats
+    (`boot/realm.py::seed_seat_news`, `build_realm`'s step) -- else no petition has an addressee."""
+    from engine.season.boot.realm import seed_seat_news
+    if not any(c.predicate == "tenure.opened" for c in w.persons[CONCLUDER].ledger):
+        seed_seat_news(w)
     p = w.persons[CONCLUDER]
     (q, *_rest) = world_q.questions_for(w, p)
-    return [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "petition" and c.operands.get("to") == doer]
+    return [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "petition" and c.subject == doer]
 
 
 @pytest.mark.parametrize("variant", ["no_proposition", "mood_ought", "not_held"])
 def test_a_held_conclusion_forms_an_accusation(variant):
     """B11.78 (design §1): a person who holds a `concluded:` claim AND the `HOLDS` Proposition he made of it forms a `petition` naming the doer, and folding it through the
     real driver mints a petition Record whose `terms` is the doer. CONTROL (each variant, one at a time): the same claim without the Proposition, with it in mood `OUGHT`, or
-    with it uttered and no longer held forms none -- the conclusion is acted on once it is a committed assertion, not on the inference alone."""
-    w, d = _concluder()
+    with it uttered and no longer held forms none -- the conclusion is acted on once it is a committed assertion, not on the inference alone.
+    v12 B25.05: both worlds hold the death with NO sighting of the hand (`sighted=None`): a witnessed covert deed is a matter of its own since that item
+    (`world_q.complaints_held`), so a sighting naming the killer would accuse him without any conclusion and the control would no longer isolate it."""
+    w, d = _concluder(sighted=None)
     _holds_conclusion(w)
     assert world_q.conclusions_held(w, w.persons[CONCLUDER]) == (KILLER,)
     (c,) = _petitions_to(w, KILLER)
@@ -300,7 +307,7 @@ def test_a_held_conclusion_forms_an_accusation(variant):
     assert [e.kind for e in out] == ["petition.filed"], [e.kind for e in out]
     minted = [r for r in w.records.values() if r.kind == "petition" and r.id != REC]
     assert [r.subject_matter["terms"] for r in minted] == [KILLER], minted
-    ctl, _ = _concluder()
+    ctl, _ = _concluder(sighted=None)
     if variant == "no_proposition":
         ctl.persons[CONCLUDER].ledger.append(Claim("c_concluded", CONCLUDER, VICTIM, f"concluded:{DEED}", KILLER, 0, "inferred", 100, "own"))
     else:

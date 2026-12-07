@@ -46,7 +46,7 @@ from ..data.rosters import (
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
     remove_distance, require_member, require_mortal_cause,
-    roster_map, OCCASION_ANSWERS,
+    roster_map, OCCASION_ANSWERS, COVERT_KINDS,
 )
 from ..data.rosters import clocks as clock_rows          # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
@@ -61,7 +61,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 # (`OPENERS-DERIVE`); `endings_reached` evaluates the `ENDINGS` vocabulary imported above.
 # v10 REM-21: `DECLARED_CLASSES`, the referent classes some row declares, the same way.
 from ..data.verbs import (
-    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
+    ANSWERS_KEY, CITED_KEY, CITES_KEY, COMPLAINT_CLASS, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, GOVERNOR_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
     VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
 )
@@ -79,6 +79,8 @@ from .person_q import (
 from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import holders_named, vacant_named
+# v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
+from .person_q import addressees_of, content_kind, recent_claims
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
 from .person_q import ABOUT_KEYS
 # B21b.18: how one person reads a seat-holder's standing, `plot_targets`' first reader (it had no game caller before).
@@ -5153,8 +5155,8 @@ def conclusions_held(w: World, p: Person) -> tuple:
     """THE DOERS A CONCLUSION `p` HAS COMMITTED TO NAMES (v12 B11.78; `proposals/v12_B11_a_conclusion_acted_on.md` §1, option (c); [ASSUMPTION; medium; Jordan to correct;
     revert: drop the term in `questions_for`]), sorted: the `value` of each Proposition on `p`'s own live `hold` edges whose mood is `HOLDS` and whose predicate is a
     `concluded:<deed kind>` stem, where that value is a person the world holds other than `p` -- the one `reconstruct` named and his `utter` asserted. `questions_for` adds
-    them as `Person`-classed referents, `writs_held`'s shape one class over, so a computed `petition` (whose `subject` and `to` both bind its one Person referent, H-94's
-    limit) is addressed to the accused, `carry` dockets him and `determine`'s `party` admits him; every row declaring `Person` forms on him too (`dispatch`, `capture`,
+    them as `Person`-classed referents, `writs_held`'s shape one class over (and, since v12 B25.05, `complaints_held` as `Complaint`, so a computed `petition` names the
+    accused as its `subject` and a seat-holder over him as its `to`), `carry` dockets him and `determine`'s `party` admits him; every row declaring `Person` forms on him too (`dispatch`, `capture`,
     `open_case`, `tend`), the price of a class-wide stamp.
 
     WHAT IT IS KEYED ON IS THE COMMITMENT, NOT THE INFERENCE: the `concluded:` claim alone stamps nothing, so a person who reasons and does not utter keeps his inference
@@ -5824,6 +5826,91 @@ def plot_targets(w: World, p: Person) -> tuple:
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 
+def _stands_at(p: Person) -> Optional[str]:
+    """Where `p` stands: the object of his own live `contain` edge -- the place a petition of his rises from (`decision/options.py::containing_rung_of`'s
+    reading, which `decision/` owns and this module may not import), read off his own edge."""
+    return next((t.object for t in p.tenures if t.kind == "contain" and t.live), None)
+
+
+def complaints_held(w: World, p: Person) -> tuple:
+    """THE MATTERS `p` MAY PETITION ABOUT (v12 B25.05, v14 D-21 (a); c_famine BS-6 (a), c_justice BS-3), as `Complaint`: from his OWN ledger, the store asked only to
+    class an id (B48.02's D-6). Two kinds, in this order:
+      * WHERE HE STANDS, if his recent ledger (`person_q.recent_claims` over `Fixtures.estimate_window_seasons`, `occasion_of`'s window) holds a shortfall claim
+        about it (`data/requires.py::SHORTFALL_PREDICATE`): a short cohort complains of its town;
+      * EVERY PERSON HIS LEDGER NAMES AS THE DOER OF A COVERT DEED (`person_q.deed_doers` over `rosters.yaml: covert_kinds`, the investigator's suspects' reading,
+        `harness/scenarios.py::inquiry_goal`): a witness accuses the forger; and every doer a conclusion he has committed to names (`conclusions_held`, B11.78's
+        accusation, which formed `petition` on a `Person` stamp before this class). Persons only, never himself, each once.
+    [ASSUMPTION; medium; Jordan to correct; revert: drop the term and `petition` declares `Person`.] A burden writ and a grievance creed are not matters here (the
+    row's `referent_class_note`). Resolver-side and read-only."""
+    here = _stands_at(p)
+    short = here is not None and any(c.subject == here and str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE
+                                     for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
+    accused = tuple(dict.fromkeys(x for x in deed_doers(p.ledger, {"kinds": sorted(COVERT_KINDS)}, p.id) + conclusions_held(w, p)
+                                  if x in w.persons and x != p.id))
+    return ((here,) if short else ()) + accused
+
+
+def governors_named(w: World, p: Person) -> tuple:
+    """THE SEAT-HOLDERS `p` CAN PETITION (v12 B25.05, S2B §3 copied: *the holders `person_q.holders_named` gives for the seats over the petitioner's home*; v14
+    D-21 (b)), as `Governor`, sorted: for every seat whose purview reaches where he stands (`state/gate.py::purview_reaches`, the one owner; the store asked only to
+    gate a seat), the persons his OWN ledger names as holding it (`holders_named`, never the live `hold`: what he believes), less himself. `()` for a man whose
+    ledger names no such holder, and then he forms no petition (S2B's falsifier §3). [ASSUMPTION; medium; Jordan to correct; revert: drop the term.]"""
+    here = _stands_at(p)
+    if here is None:
+        return ()
+    return tuple(sorted({h for s, off in w.offices.items() if purview_reaches(w, off, here)
+                         for h in holders_named(p.ledger, s) if h in w.persons and h != p.id}))
+
+
+def _petition_terms(said) -> Optional[str]:
+    """What a petition SAYS it is about (`ABOUT_KEYS['petition']`, its `terms`), `None` for no dict."""
+    return said.get(ABOUT_KEYS[PETITION_RECORD_KIND]) if isinstance(said, dict) else None
+
+
+def _answered(ledger, pid: str, terms, since: int) -> bool:
+    """HAS `pid` ANSWERED A PETITION ON `terms` (v12 B25.05, `writs_addressed`' clause 3 shape): his own ledger holds a claim of his own doing (`Claim.doer`), at or
+    after `since`, about `terms`, of a kind a verb `rosters.yaml: occasion_answers.petition_held` names emits -- the roster row, the one owner of what answers it."""
+    kinds = {k for v in OCCASION_ANSWERS.get("petition_held", {}).get("answered_by", ()) for k in VERB_TABLE[v].emits}
+    return any(c.doer == pid and c.subject == terms and c.predicate in kinds and c.when >= since for c in ledger)
+
+
+def petitions_held(w: World, p: Person) -> tuple:
+    """THE PETITIONS ADDRESSED TO `p` THAT HE HOLDS AND HAS NOT ANSWERED (v12 B25.05, v14 D-21 (d); `writs_addressed`' shape, GOVERN-012), each as its TERMS -- the
+    matter a granting act is done on (`rosters.yaml: occasion_answers.petition_held` matches a candidate's `subject` to it), sorted, each once. From his OWN ledger:
+    a content claim of kind `petition` (WITNESS's delivery, `rosters.yaml: read_to_addressee`) whose addressee list names him, on a Record that still exists,
+    and no answer of his since he took it (`_answered`). A man who holds no claim of a petition is stamped nothing. Resolver-side and read-only."""
+    out = set()
+    for c in p.ledger:
+        terms = _petition_terms(content_said(c)) if content_kind(c) == PETITION_RECORD_KIND else None
+        if terms is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(p.ledger, p.id, terms, c.when):
+            out.add(terms)
+    return tuple(sorted(out))
+
+
+#: v12 B25.05: the kind a neglected petition is read as (`verb_table.yaml: petition`'s `emits_note`), and the kind MATTER ripens a Record's stage with
+#: (`loop/matter.py`'s spelling). Refused at import unless some verb row declares the first, so it is a deed kind (`data/verbs.py::DEED_KINDS`).
+PETITION_IGNORED_KIND, STAGE_MATURED_KIND = "petition.ignored", "term.matured"
+if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
+    raise Unspecified(f"no verb row declares {PETITION_IGNORED_KIND!r}", "verb_table.yaml -- petition", needs="the kind in `petition`'s `emits:`",
+                      law="v12 B25.05 -- a neglect read as a deed is a kind the table declares")
+
+
+def petition_ignored_by(w: World, rid: str) -> Optional[str]:
+    """THE ADDRESSEE WHO HOLDS THE PETITION `rid` AND HAS ANSWERED NOTHING (v12 B25.05, v14 D-21 (e)), or `None`: the first addressee in the Record's own list whose
+    ledger holds its content claim (`petitions_held`' reading) and no answer of his since (`_answered`). Read by WITNESS when the petition's first stage matures, so
+    `petition.ignored` is computed when read and stored nowhere but in the ledger of the man it reaches. Resolver-side and read-only."""
+    rec = w.records.get(rid)
+    terms = _petition_terms(rec.subject_matter) if rec is not None and rec.kind == PETITION_RECORD_KIND else None
+    if terms is None:
+        return None
+    for a in addressees_of(rec.subject_matter):
+        q = w.persons.get(a)
+        held = [c for c in q.ledger if c.subject == rid and content_kind(c) == PETITION_RECORD_KIND] if q is not None else []
+        if held and not _answered(q.ledger, a, terms, min(c.when for c in held)):
+            return a
+    return None
+
+
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
 # fourteen producers B48.02's step 0 considered (four are rostered; `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
@@ -5831,7 +5918,8 @@ OCCASION_TERMS = (
     "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally",
-    "detainee", "dispute", "plot_target", "founder", "enemy")
+    "detainee", "dispute", "plot_target", "founder", "enemy",
+    "complaint", "governor", "petition_held")      # v12 B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -6416,7 +6504,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # RAISED AT A BELIEVED BAND (`occasion_referents`: `nation_functions`' realm rung, as `Rung`), AND THE SOVEREIGN'S CREED WHERE A BAND OCCASIONS HIS
              # `declare` (`declare_occasion`, as `Proposition`) -- which also marks the question mandatory, below. `()` with every switch off.
              ("occasion_referent", occasion_referents(w, p, standing)), ("declare", occasion),
-             ("tally", reached))
+             ("tally", reached),
+             # v12 B25.05 (v14 D-21 (d) [ASSUMPTION; medium; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE PETITIONS
+             # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`petitions_held`), each as its terms, as the class `World.class_of` gives it -- the occasion
+             # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
+             ("petition_held", petitions_held(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -6440,6 +6532,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
     held_terms.append(("plot_target", tuple((h, TARGET_CLASS) for h in plot_targets(w, p))))
+    # v12 B25.05 (S2B §3; v14 D-21 (a), (b) [ASSUMPTION; medium; Jordan to correct; revert: drop these lines, `petition` declares `Person`]): AND THE MATTERS HE MAY
+    # PETITION ABOUT (`complaints_held`: a shortfall where he stands, the doer of a covert deed he holds), as `Complaint` -- `petition` forms on them -- and, only
+    # beside one, THE SEAT-HOLDERS HIS LEDGER NAMES OVER WHERE HE STANDS (`governors_named`), as `Governor` -- `petition`'s `to` fans over them. Empty for a man
+    # with no complaint, and then the output is byte-identical.
+    complaints = complaints_held(w, p)
+    held_terms.append(("complaint", tuple((x, COMPLAINT_CLASS) for x in complaints)))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints else ()))
     # B21b.08 (IN-30's occasion; CP-T09-01): AND, LAST, HIMSELF AS A FOUNDER where he has left a faction and holds a seat or land (`creed_occasion`), as `Founder` --
     # no collection, `Detainee`'s shape; `decision/options.py::opening_set` offers the creed `utter` on it. REVERT: drop these two lines.
     if creed_occasion(w, p):

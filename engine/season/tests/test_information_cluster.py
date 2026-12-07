@@ -495,8 +495,10 @@ def _petitions_on(w, holder, rec, claim, shipped):
     from ..decision import options as _options
     q = Question(f"q:claim:{claim.id}", "claim_landed", (rec.id,), claim.id)
     p = w.persons[holder]
+    # v12 B25.05: the REM-23 formation blanks `counterparty_class` too (`Governor`, which fans `to` over the seat-holders a question stamps), so `to` keeps the
+    # referent rule and the sheet's head as it did before the column.
     table = VERB_TABLE if shipped else {
-        **VERB_TABLE, "petition": dataclasses.replace(VERB_TABLE["petition"], referent_class="")}
+        **VERB_TABLE, "petition": dataclasses.replace(VERB_TABLE["petition"], referent_class="", counterparty_class="")}
     with mock.patch.object(_options, "VERB_TABLE", table):
         return [c.operands for c in opening_set(p, View(holder, [], w.fixtures.get("view_k")), q,
                                                 w.fixtures) if c.verb == "petition"]

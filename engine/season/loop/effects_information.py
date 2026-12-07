@@ -224,7 +224,7 @@ def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.
 
 
 def _mint_document(w: "World", a: "Act", kind: str, content, rung: str,
-                   forgery_quality: int = 0) -> Change:
+                   forgery_quality: int = 0, earns: Optional[str] = None) -> Change:
     """THE ONE MINT: a `Record` of `kind` saying `content`, drawn up at `rung`, and the maker's
     `hold` on it -- `create_record`, `issue` and `petition` are three readings of an act onto this
     body, which is r2 `02` §A.6's *one function, three registrations* with the kind supplied by the
@@ -238,7 +238,10 @@ def _mint_document(w: "World", a: "Act", kind: str, content, rung: str,
 
     `forgery_quality` (v9 SC-02 `22b` step 25, `H-210`): `0` for every document but a forgery, whose
     quality `_eff_forge` passes -- the one writer of `Record.forgery_quality`, so the field is written
-    where the Record is made and nowhere else."""
+    where the Record is made and nowhere else.
+
+    `earns` (v12 B25.05): the one kind of the row's `emits:` the mint earns, `None` for all of them (`state/gate.py::Subject`'s contract) --
+    `petition` declares `petition.ignored`, which WITNESS reads later and the mint never earns."""
     d = a.payload if isinstance(a.payload, dict) else {}
     rid = d.get("record") or f"rec:{a.id}"
     content = _addressed(content)
@@ -249,7 +252,7 @@ def _mint_document(w: "World", a: "Act", kind: str, content, rung: str,
     def perform() -> None:
         w.records[rid] = rec
         w.add_tenure(held)
-    return Change((Subject.entity("records", rid),), perform)
+    return Change((Subject.entity("records", rid, earns=earns),), perform)
 
 
 def _seat_rung(w: "World", a: "Act") -> str:
@@ -926,8 +929,12 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     WITHDRAW and DENY both close `(Record, exists)`, whose one closer is `destroy_record` -- which
     declines on both its eligibility alternatives today (`H-75`; the row's `formation_decline_note`), and which the receiver
     can only reach once `give` (position `16`) puts the petition in his hand. The fold makes both
-    sides NAMEABLE on the document; neither side can yet end it."""
-    return _mint_document(w, a, "petition", _content_of(a, "petition"), _operand(a, "from"))
+    sides NAMEABLE on the document; neither side can yet end it.
+
+    v12 B25.05: the mint earns the row's FIRST kind (`petition.filed`) alone; `petition.ignored` is read at WITNESS (the row's `emits_note`). Who learns what it
+    says -- the addressee too, H-299 -- is WITNESS's (`rosters.yaml: read_to_addressee`), never a deposit made here: an effect writes no ledger (`04` §A.2)."""
+    return _mint_document(w, a, "petition", _content_of(a, "petition"), _operand(a, "from"),
+                          earns=VERB_TABLE[a.verb].emits[0])
 
 
 @effect_for("survey")

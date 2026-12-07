@@ -734,7 +734,16 @@ rosters:
       A PERSON WHO HAS LEFT A FACTION AND HOLDS A SEAT OR LAND, stamped by `queries/world_q.py::creed_occasion` onto his own question, `Enemy`'s shape
       (no collection; named by `data/verbs.py::FOUNDER_CLASS`). No row declares it: `opening_set` offers the creed `utter` on it
       (`data/verbs.py::FOUNDING_VERB`, carrying `FACTION_CREED`).
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target]
+      `Complaint` (v12 B25.05, S2B §3 with v14 D-21 (a) [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `petition` declares `Person`]): A MATTER
+      THE ASKER HOLDS A CLAIM OF AND MAY PETITION HIS LORD ABOUT, as a complaint is brought to a lord -- a shortfall at his own home (the `Rung`) or the doer of a
+      covert deed his own ledger names (the `Person`, `person_q.deed_doers` over `covert_kinds`), stamped by the standing occasion
+      `queries/world_q.py::complaints_held` onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::COMPLAINT_CLASS`).
+      `petition` declares it, so its `subject` is the matter and never the man addressed.
+      `Governor` (v12 B25.05, S2B §3 with v14 D-21 (b) [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `petition`'s `counterparty_class:`]): A
+      HOLDER HIS OWN LEDGER NAMES OF A SEAT WHOSE PURVIEW REACHES WHERE HE STANDS, as a governor is the man over a place (`person_q.holders_named`, the one
+      reader of who holds a seat as he believes it; `state/gate.py::purview_reaches`, the one owner of the reach), stamped by `queries/world_q.py::governors_named`
+      only beside a `Complaint`. No row declares it as a referent class: `petition`'s `counterparty_class:` fans its `to` over it.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Complaint, Governor]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -2876,13 +2885,19 @@ rosters:
       document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads
       what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the
       addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him
-      in person; without this deposit `accept` could not tell it from any other document. A writ or a petition
-      is not listed: who learns what it says is `give`'s (`test_give.py`). Refused at import (`data/rosters.py::
+      in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who
+      learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
+      Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked.
+      Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's
+      fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the
+      terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there.
+      Refused at import (`data/rosters.py::
       check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key
       whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint
       that kind, and a kind also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.]
     values:
       challenge: [challenge]
+      petition: [petition]
 
   proclaimed:
     source: >-
@@ -4785,6 +4800,10 @@ rosters:
     crossed:     {answered_by: [restore]}
     holding:     {answered_by: [establish]}
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
+    # v12 B25.05 (v14 D-21 (d)): a petition addressed to him that he holds and has not answered (`queries/world_q.py::petitions_held`, his own ledger), its id the
+    # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
+    # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
+    petition_held: {answered_by: [transfer, open_case]}
 
 tables:
 
@@ -5627,6 +5646,7 @@ tables:
         dispatch:       -0.5    # carried: an order sent down the office to a named person
         open_case:      -0.5    # carried: opening a case invokes the remit's institution over the matter
         petition:       -0.4    # carried: the channel a subordinate has; using it works the hierarchy
+        "deed:petition.ignored": -0.6   # [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] v12 B25.05 (v14 D-21 (e)): `petition` is the kind's one emitter, so without its own cell the neglect would be judged at the PETITIONER's alignment; the lord who leaves a held petition unanswered asserts his rank over the asker
         surveil:         0.3    # carried: watching "without leave" is unauthorized by definition
         destroy_record:  0.4    # carried: defacing what an office's ruling produced
         convene:        -0.4    # derived: a `remit:convene` act that gathers a venue's rung -- the remit-act family `dispatch`/`issue` sit in
@@ -5757,6 +5777,7 @@ tables:
         move:           null
         oblige:         null
         petition:       null
+        "deed:petition.ignored": -0.3   # [ASSUMPTION; content; Jordan to correct] as `hierarchical_equal`'s cell: the asker's matter is not heard at all, the opposite of impartial treatment
         release:        null
         revoke:         null
         speak:          null
@@ -5895,6 +5916,7 @@ tables:
         fight:          -0.3    # derived: as `challenge`, without the declaration
         establish:      -0.3    # derived: founding a new office-seat -- adding a seat to the world
         petition:        0.3    # derived: the channel a subordinate has
+        "deed:petition.ignored": -0.4   # [ASSUMPTION; content; Jordan to correct] as `hierarchical_equal`'s cell: the lord above the asker, not answering him -- without this cell it would read `petition`'s humble +0.3
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.2
         # v9 IN-58 (RS-29: RATIFIED as authored cells; the numbers are authored here and revised in
         # the CELL-VALUE AND COSINE PASS) [ASSUMPTION; medium; Jordan to correct]. A `deed:<kind>`

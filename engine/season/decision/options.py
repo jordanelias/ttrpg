@@ -1746,6 +1746,12 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         if doc is not None and None not in given.values():
             ops = _operands(p, row, q, subject, fx, given, seat)
             return [] if ops is None else [ops]
+    # v12 B25.05 (S2B §3, v14 D-21 (b)): A ROW DECLARING `counterparty_class` (`petition`: `Governor`) FANS OVER THE IDS THE QUESTION CARRIES AS THAT CLASS -- the
+    # seat-holders his own ledger names over where he stands (`world_q.governors_named`) -- less the act's own `subject`: his matter is not the man he asks. Read off
+    # the row's column, never its name; the class is the whole range, so a question carrying none forms no bag (S2B's falsifier §3), and a held Record adds a bag
+    # below only for an addressee in it.
+    if row.counterparty_class:
+        people = tuple(x for x in q.referents_for(row.counterparty_class) if x != subject)
     if people is None:
         # B11.69 (`14_VERBS_SOCIAL1_A` edit 3): A FAN OPERAND THE CELL ASKS TO BE WITH THE ACTOR ranges over `telling_hearers`, as `opening_set`
         # hands it (which holds that answer once per call); a caller that hands none gets the same reading, never a wider one.
@@ -1771,7 +1777,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
             continue
         given = {n: _content_answer(c, n) for n in fan}
         key = tuple(given.values())
-        if None in key or key in formed:
+        if None in key or key in formed or (row.counterparty_class and not set(key) <= set(people)):
             continue
         ops = _operands(p, row, q, subject, fx, given, seat, held=c)
         if ops is not None:

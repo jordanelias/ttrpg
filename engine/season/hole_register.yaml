@@ -1174,8 +1174,11 @@ rows:
       either key -- ⚠ AMENDED AT v9 IN-10: they left the per-kind `record_sourced_operands` map for
       that reason, so today a document answers `to` and, HELD, `subject` (`_derive_operand`'s
       `held=`); and `issue` no longer binds `to` to the referent: it fans `to` over the persons the
-      issuer knows, so a writ's `terms` and its executor are two operands (the single-referent limit
-      stays on `petition`). A held SHORTFALL claim (`19d`, `_from_shortfall_claim`: `(rung,
+      issuer knows, so a writ's `terms` and its executor are two operands. ⚠ AMENDED AT v12 B25.05 (S2B §3,
+      v14 D-21): `to` and `subject` NO LONGER BIND ONE REFERENT on `petition` either -- `subject` is a matter he holds a claim of
+      (`Complaint`: a shortfall where he stands, or the doer of a covert deed) and `to` is fanned over the
+      seat-holders his ledger names over where he stands (`Governor`, the row's `counterparty_class:`), so
+      this row's single referent binds `subject` alone and no computed act now carries the limit. A held SHORTFALL claim (`19d`, `_from_shortfall_claim`: `(rung,
       "shortfall:<kind>", units)`, recorded by MATTER on a drained larder's write) names both.
       The fixtures stand in where the question names neither. IN-10 delivers the fanned ADDRESSEE
       (`to`) and, for Office/Rung/Record terms, `subject` through the classed stamps; Person terms
@@ -5589,7 +5592,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a grievance that can reach a bench without its object's cooperation, or a ruled reading that a petition is addressed to the accused"
-    cite:      "RE-COUNTED by the author from the event logs: 121 `petition.filed`, subject equal to `to` in all 121; 11 `petition.carried`; none of the 11 followed by a `matter.determined` on the same subject, matched by subject and tick; 2 of 29 `case.opened` followed by one. Four seasons over seeds 0, 1 and 2. Not observed is not inert: the window is short and only seed 1 had any ruling. Neighbours: H-163, H-169 (a petition addressed to a faction's head), H-203 (writ delivery)."
+    cite:      "RE-COUNTED by the author from the event logs: 121 `petition.filed`, subject equal to `to` in all 121; 11 `petition.carried`; none of the 11 followed by a `matter.determined` on the same subject, matched by subject and tick; 2 of 29 `case.opened` followed by one. Four seasons over seeds 0, 1 and 2. Not observed is not inert: the window is short and only seed 1 had any ruling. Neighbours: H-163, H-169 (a petition addressed to a faction's head), H-203 (writ delivery). CARRIER: v12 B25.05 (S2B §3, v14 D-21) -- a computed petition's `subject` is a matter its petitioner holds a claim of (`world_q.complaints_held`) and its `to` a seat-holder his ledger names over where he stands (`world_q.governors_named`), never its terms (`test_vm_s2_b_word.py::test_petition_goes_to_a_seat_holder`, `::test_a_witness_petitions_the_judge_against_the_accused`); the docket half (`carry` by its petitioner alone) is unchanged."
     source:    "premise-check run over the Proceedings (social contest) subsystem, 2026-11-07, branch ccr-9207f975-dylpas (jordanelias/ttrpg), slice S5 of a seven-premise run [ASSUMPTION: the premise sentences were rendered from plain words by the author, and the user confirmed the subject is Proceedings and not the legacy kernel]. MEASURED by read-only agents; the author re-confirmed only the anchor facts named in the cite. Reproduce by the call described, not by any scratch script."
 
   - id:        H-281
@@ -5836,7 +5839,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a petition that has an addressee above the petitioner and an answer that comes back"
-    cite:      "MEASURED by the S3 agent at EXECUTES depth on the ladder fixture; not re-run by the author. Related: H-280 (who a computed petition is addressed to), H-203 (no writ reaches the person who would act on it), H-168."
+    cite:      "MEASURED by the S3 agent at EXECUTES depth on the ladder fixture; not re-run by the author. Related: H-280 (who a computed petition is addressed to), H-203 (no writ reaches the person who would act on it), H-168. CARRIER: v12 B25.05 (S2B §3, v14 D-21 (c)-(e)) -- the addressee now learns what he is asked (WITNESS delivers the petition to him, `rosters.yaml: read_to_addressee`), a held petition is his occasion (`world_q.petitions_held`, `occasion_answers.petition_held`), and one he leaves unanswered by its first stage reads as `petition.ignored` to its holder (`test_vm_s2_b_word.py::test_a_short_cohort_petitions_its_lord_about_its_home`, `::test_an_unanswered_petition_reads_as_ignored`); the direction of the word is now upward (the addressee holds a seat over where the petitioner stands); no answer RETURNS a document to the petitioner."
     source:    "FILED UNDER FA (B11.07; the register carries no `lane:` key; filed by path under FI, re-filed as the first FI audit's §6a lists it). premise-check run, 2026-11-07, slice S3 orders of the governance/settlement subsystem (a slice the user named, not a PR claim), premise: an officer issues an order and those beneath it receive it, comply or defy, and what follows shows [ASSUMPTION: rendered from the user's word 'governance/settlement']. MEASURED by a read-only agent run; the author re-confirmed only what the cite names. Reproduce by the call described, not by any scratch script."
 
   - id:        H-300

@@ -2668,8 +2668,11 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # ⚠ RE-RECORDED AT v10 CR-21 (M14), THE SAME TRIPWIRE FIRED AS DESIGNED: `commitment.ended` is a single-emitter
     # kind (`release`) and the pass authors its two `deed:` cells (H-205's vow-break: `rigid_flexible` and
     # `deontological_instrumental`), reviewed in `test_cr21_cells.py`; every other axis falls back to `release`'s own cell.
+    # ⚠ RE-RECORDED AT v12 B25.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `petition.ignored` is a single-emitter kind (`petition`) and the item authors
+    # its three `deed:` cells (`hierarchical_equal`, `partisan_equitable`, `grandiose_humble`; [ASSUMPTION; content]), so the neglect is not judged at the
+    # petitioner's own alignment; every other axis falls back to `petition`'s cell (null on each).
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "commitment.ended"}, (
+        "matter.undetermined", "commitment.ended", "petition.ignored"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -6492,7 +6495,10 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     w0 = P.tiny_world()
     p0 = w0.persons["p_low"]
     subj = "a_subject_nobody_has_a_claim_about"
-    q0 = Question("q:wa_empty", "need", (subj,))
+    # v12 B25.05: `petition`'s `to` ranges over the question's `Governor` stamp (`counterparty_class:`), so the question carries one -- a seat-holder is a
+    # stamp, not a claim, and the verdicts below are still read off `empty`.
+    from ..data.verbs import GOVERNOR_CLASS
+    q0 = Question("q:wa_empty", "need", (subj,), classes=(("p_mid", GOVERNOR_CLASS),))
     # `T4`: `tell`'s `to` is a person the teller KNOWS (`operand_bags`), so the person deriving the
     # operands knows one. The verdicts below are read off `empty`, a reader over NO claims, so the
     # arm still observes an empty ledger.
@@ -7090,9 +7096,12 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # `test_b11a_duel_reach._grievance` shape, so `challenge` stays in the walk instead of sitting in `WALK_EXCLUDES`.
     p.ledger.append(Claim("c_wc_deed", p.id, "p_mid", "fight.declared", True, 0, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}
+    # v12 B25.05: AND `p_mid` RIDES AS A `Complaint` AND `p_high` AS A `Governor`, for `petition` (formed only on a `Complaint` since that item, its `to`
+    # fanned over the `Governor`s) on REM-24's ground: without them `petition` drops out of `cands`.
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
-                          ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant")))
+                          ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
+                          ("p_mid", "Complaint"), ("p_high", "Governor")))
     # B11 lane A: AND `p_mid` RIDES AS A `Disputant`, for `challenge` (typed, formed only on that class since the lane) on
     # the same ground; and the Record sub-kind rule (`options.RECORD_SUBKINDS_BY_VERB`: a document he holds no reading of
     # forms no `carry`/`found`/`build`) is a FORMATION rule, so the walk -- about binding -- reads with it emptied, as it
@@ -10179,12 +10188,18 @@ def test_t4_petition_and_issue_bind_to_and_contest_exactly_as_before():
         p.ledger.append(Claim(f"c_sw{i}", p.id, k, "duty.taken", True, 0, "firsthand", 100, "own"))
     q = Question("q:t4c", "need", ("p_mid",))
     checked = 0
+    # v12 B25.05 (S2B §3): `petition`'s `to` NO LONGER KEEPS THE REFERENT RULE. Its cell still binds no `subject` (so it stays out of `fanned`, above), and its
+    # `counterparty_class: Governor` fans `to` over the seat-holders the question stamps, less the subject: none stamped, no bag; two stamped, one bag per
+    # holder other than the subject. The referent rule is still `_derive_operand`'s answer, which the fan no longer asks.
+    from ..data.verbs import GOVERNOR_CLASS
     for verb in ("petition",):
         row = VERB_TABLE[verb]
-        bags = operand_bags(p, row, q, "p_mid", w.fixtures)
-        assert len(bags) == 1, (verb, bags)
-        assert bags[0]["to"] == _derive_operand(p, "to", q, "p_mid", w.fixtures) == "p_mid", (verb, bags)
-        assert operands_for(p, row, q, "p_mid", w.fixtures) == bags[0]
+        assert operand_bags(p, row, q, "p_mid", w.fixtures) == [], verb
+        assert _derive_operand(p, "to", q, "p_mid", w.fixtures) == "p_mid"
+        qg = Question("q:t4g", "need", ("p_mid",), classes=(("p_high", GOVERNOR_CLASS), ("p_mid", GOVERNOR_CLASS)))
+        bags = operand_bags(p, row, qg, "p_mid", w.fixtures)
+        assert [b["to"] for b in bags] == ["p_high"] and bags[0]["subject"] == "p_mid", (verb, bags)
+        assert operands_for(p, row, qg, "p_mid", w.fixtures) == bags[0]
         assert row.counterparty == "to" and not row.contests, verb
         checked += 1
     issue_bags = operand_bags(p, VERB_TABLE["issue"], q, "p_mid", w.fixtures)

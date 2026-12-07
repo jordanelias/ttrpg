@@ -215,6 +215,12 @@ class VerbRow:
     # `counterparty_may_be_self`, which waives the COUNTERPARTY operand's self-exclusion (`confer`). The
     # loader admits it only on a row `subject_is_opponent` reads as contested against its subject.
     subject_may_be_self: bool = False
+    # v12 B25.05 (S2B §3, v14 D-21 (b)): WHOM THE COUNTERPARTY IS FANNED OVER -- a `rosters.yaml: referent_classes` value. `""` (every row but one) fans the
+    # counterparty over the persons the actor knows (`decision/options.py::operand_bags`). Named (`petition`: `Governor`), it fans over the ids the question
+    # carries as that class, less the act's own `subject` -- the seat-holders his ledger names over where he stands -- so none, and the act is not formed.
+    # It puts the counterparty in `known_person_operands` (the fan, `act_key`). The loader admits it only on a classed row whose counterparty is a
+    # `rosters.yaml: known_person_operands` member other than `subject`.
+    counterparty_class: str = ""
     # B03.68 (`09_WR_threadwork_module` edit 3): WHICH THREAD OPERATION THE ROW PERFORMS, a `thread_operations`
     # member (`rosters.yaml`; leap, weave, pull, ...). `""` is the declared absence, every row today: the thread
     # rows that name an operation are B35's (CP-T07-03, -04, -11). The loader refuses a value outside the roster,
@@ -329,7 +335,12 @@ class VerbRow:
         `subject`). Any other untyped counterparty (`oblige`'s `subject`) is filled by no known
         person -- no fan; since IN-10 (a) `oblige`'s seat is the classed referent the Candidate is
         formed on (`decision/options.py::_operands`). Read off the row's columns and the roster; no
-        verb name."""
+        verb name.
+
+        v12 B25.05: A ROW DECLARING `counterparty_class` (`petition`) answers its counterparty, typed or not: the class it ranges over is stamped
+        beside the `subject` its referent class carries, so the two are separate operands and the act's id keys both (`act_key`)."""
+        if self.counterparty_class and self.counterparty:
+            return (self.counterparty,)
         if self.requires_typed is not None:
             return self.requires_typed.known_person_operands()
         return ((self.counterparty,)
@@ -988,6 +999,7 @@ def _load_verb_table() -> dict:
                       counterparty_may_be_self=r.get("counterparty_may_be_self", False),
                       referent_named=r.get("referent_named", False),
                       subject_may_be_self=r.get("subject_may_be_self", False),
+                      counterparty_class=str(r.get("counterparty_class") or "").strip(),
                       operation=str(r.get("operation") or "").strip(),
                       capability=str(r.get("capability") or "").strip(),
                       governing=tuple(r.get("governing") or ()),
@@ -1090,6 +1102,14 @@ def _load_verb_table() -> dict:
                 f"({list(row.known_person_operands())}). The column adds the person to that fan "
                 "(`decision/options.py::operand_bags`); on any other row it would only waive the "
                 "fold's self-exclusion.")
+        # v12 B25.05: `counterparty_class` IS A DECLARED CLASS, ON A CLASSED ROW WHOSE COUNTERPARTY A PERSON FILLS (`KNOWN_PERSON_OPERANDS`) AND IS NOT ITS
+        # SUBJECT -- else the fan would range over the subject itself, or over ids no person is.
+        if row.counterparty_class and (row.counterparty_class not in REFERENT_CLASSES or not row.referent_class
+                                       or row.counterparty not in KNOWN_PERSON_OPERANDS or row.counterparty == "subject"):
+            raise SystemExit(
+                f"verb_table.yaml: {name!r} declares counterparty_class {row.counterparty_class!r}; it must be a "
+                f"`rosters.yaml: referent_classes` value ({sorted(REFERENT_CLASSES)}) on a row declaring a `referent_class:` whose "
+                f"counterparty {row.counterparty!r} is a `known_person_operands` member other than `subject`.")
         # CP-T05-02 (iii): `subject_may_be_self` ONLY ON A ROW CONTESTED AGAINST ITS SUBJECT. On any other
         # row `opening_set` makes no self-subject decline (`decision/options.py::subject_is_opponent`:
         # `tell`'s subject is a topic), so the column would waive nothing -- a column read by nothing.
@@ -2842,6 +2862,16 @@ if TARGET_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{TARGET_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the plot-target class in the closed roster",
                     law="B21b.18 -- a class stamped by name must be one the roster declares")
+
+# v12 B25.05 (S2B §3, v14 D-21 (a), (b) [ASSUMPTION; medium; Jordan to correct; revert: drop both values and stamps, `petition` declares `Person`]): A MATTER THE
+# ASKER HOLDS A CLAIM OF (`Complaint`: a shortfall at his home, the doer of a covert deed he holds), and A SEAT-HOLDER HIS LEDGER NAMES OVER WHERE HE STANDS
+# (`Governor`) -- `Target`'s shape, no collection, stamped by name by the standing occasions `queries/world_q.py::complaints_held` and `::governors_named`, and
+# refused at import off `rosters.yaml: referent_classes`. `petition` declares the first and fans its `to` over the second (`counterparty_class:`).
+COMPLAINT_CLASS, GOVERNOR_CLASS = "Complaint", "Governor"
+if not {COMPLAINT_CLASS, GOVERNOR_CLASS} <= REFERENT_CLASSES:
+    raise Forbidden(f"{COMPLAINT_CLASS!r} or {GOVERNOR_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the petition's matter and addressee classes in the closed roster",
+                    law="v12 B25.05 -- a class stamped by name must be one the roster declares")
 
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no
