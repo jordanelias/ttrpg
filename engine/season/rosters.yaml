@@ -4769,6 +4769,26 @@ rosters:
       # [ASSUMPTION; medium; Jordan to correct; revert: delete this member and NSC-08's overlay file]
       military_failures: {counts: [field.lost, place.surrendered], about: person, at: 3}
 
+  # v14 B48.02 (D-5, D-6, D-38): WHICH VERBS ANSWER EACH OCCASION. An occasion, in its ordinary reading, is a circumstance that gives a person a
+  # reason to act; here, the name of the producer (`queries/world_q.py::OCCASION_TERMS`) that put an id on his question (`Question.occasions`,
+  # B48.01). A key is an occasion name; `answered_by:` the verb rows that answer it; `slot:` the slot of a candidate that must hold the occasion's id
+  # (`subject`, else an operand key); `needs:` `none` or `shortfall` (the occasion counts only where his own ledger holds a shortfall claim about the id);
+  # `steps:` (optional) this occasion's worth in place of `Fixtures.occasion_steps`. Loaded by `data/rosters.py::_load_occasion_answers`; a verb the
+  # verb table does not hold is refused at `decision/choose.py`'s import, a key that names no term at `queries/world_q.py`'s. Order carries no meaning;
+  # rows are appended at the end of the block. Only the two import refusals read it while `occasion_steps` is 0; the term (B48.03) returns 0.0 first.
+  # D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered
+  # through `regard_sign`, never rostered here. D-6: a producer is rostered only if its ids come from his own ledger or his own edges (the store
+  # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`,
+  # `works_sites`, `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
+  # "no date yet" test) and `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
+  # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
+  occasion_answers:
+    vacancy:     {answered_by: [confer]}
+    writ:        {answered_by: [comply, "evade / defy"]}
+    crossed:     {answered_by: [restore]}
+    holding:     {answered_by: [establish]}
+    warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
+
 tables:
 
   # B04.05 (MAP §C, U1 §3): the uses table -- today's rules restated, one row per place a skill changes an outcome. Read by

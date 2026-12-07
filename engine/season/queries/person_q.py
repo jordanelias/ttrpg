@@ -158,7 +158,7 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     (`deed_term` itself reads the control: `reception` and this sum part when it is non-zero).
     `counterparty_arm` is `Fixtures deed_counterparty` (B10.20, H-474; `None` is the control, `paired_only`): at `person_subject` a deed
     whose verb row takes a Person as its subject is weighed by the judge's bond to the one it was done to (`deed_term`).
-    `kin_bond` is `Fixtures kin_bond` (B42.12, H-941; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient."""
+    `kin_bond` is `Fixtures kin_bond` (B42.12, H-942; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient."""
     return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, counterparty_arm, hold, mass, kin_bond)
 
 
@@ -786,7 +786,7 @@ def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0, ki
     ADDED to `a` before the clamp, so an oath binds on the stance's own scale and a full stance plus an oath is
     still `a = 1`. `0.0` (the control, and every caller holding no `fx`) reads no ledger and no tenure: the stored
     half exactly.
-    THE KIN ARM (B42.12, `kin_bond`, H-941): for a judge whose own ledger holds a `bond:kin` claim of the counterparty (`BOND_STEM`, B10.62's ground),
+    THE KIN ARM (B42.12, `kin_bond`, H-942): for a judge whose own ledger holds a `bond:kin` claim of the counterparty (`BOND_STEM`, B10.62's ground),
     `kin_bond` is ADDED to `a` before the clamp, exactly as the oath's is. `0.0` (the control) reads no ledger. A TOLD `bond:kin` claim (a `chain`)
     is the teller's bond, not the judge's (as the rivalry ground's reader separates them), and is not read."""
     if counterparty == p.id:

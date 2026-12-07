@@ -46,7 +46,7 @@ from ..data.rosters import (
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
     remove_distance, require_member, require_mortal_cause,
-    roster_map,
+    roster_map, OCCASION_ANSWERS,
 )
 from ..data.rosters import clocks as clock_rows          # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
@@ -5824,7 +5824,23 @@ def plot_targets(w: World, p: Person) -> tuple:
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 
-def _stamped(q: Question, added: tuple, w: World, classed: tuple = ()) -> Question:
+# v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
+# fourteen producers B48.02's step 0 considered (four are rostered; `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
+# `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
+OCCASION_TERMS = (
+    "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
+    "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
+    "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally",
+    "detainee", "dispute", "plot_target", "founder", "enemy")
+# v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
+_OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
+if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
+    raise Unspecified(f"`rosters.occasion_answers` names {sorted(set(OCCASION_ANSWERS) - _OCCASION_TERM_SET)!r}, which no term of `OCCASION_TERMS` writes",
+                      "rosters.yaml -- rosters.occasion_answers", needs=f"one of {OCCASION_TERMS!r}",
+                      law="v14 B48.02 (D-5) -- an occasion row answers a name some producer writes")
+
+
+def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tuple = ()) -> Question:
     """`q` carrying the ids in `added` as CLASSED referents (IN-53, DECISION 2026-10-13 D1) -- the
     one stamp site. Each id's class is the collection the World holds it in (`World.class_of`:
     `Office` for a seat in `w.offices`, `Record` for a document in `w.records` since IN-09), never a
@@ -5837,9 +5853,15 @@ def _stamped(q: Question, added: tuple, w: World, classed: tuple = ()) -> Questi
     then `added` in splice order -- and never refused. REVERT: the concatenation, and every term
     pair that can overlap filters by hand again.
     `classed` (v10 IN-12): `(id, class)` pairs whose class is NO collection (`Detainee`), appended after
-    `added`; the class is the term's, since `class_of` cannot answer it. Empty: the stamp is unchanged."""
+    `added`; the class is the term's, since `class_of` cannot answer it. Empty: the stamp is unchanged.
+    `named` (v14 B48.01): `(id, name)` pairs, each id the `OCCASION_TERMS` term that named it; the stamp now keeps which producer named each id
+    (`Question.occasions`, the same first-position dedup, so an id two terms name keeps both pairs), and nothing reads it while `occasion_steps` is 0."""
+    if named and {n for _, n in named} - _OCCASION_TERM_SET:        # a splice literal no term of the tuple spells would match no roster row for ever
+        raise Unspecified(f"`_stamped` was given occasion names {sorted({n for _, n in named} - _OCCASION_TERM_SET)!r}, which `OCCASION_TERMS` does not list",
+                          "queries/world_q.py -- OCCASION_TERMS", needs="the splice's names and the tuple's, spelled once each", law="v14 B48.01 -- an occasion name is one a roster row can match")
     return replace(q, classes=tuple(dict.fromkeys(
-        q.classes + tuple((o, w.class_of(o)) for o in added) + tuple(classed))))
+        q.classes + tuple((o, w.class_of(o)) for o in added) + tuple(classed))),
+        occasions=tuple(dict.fromkeys(q.occasions + tuple(named))))
 
 
 _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
@@ -6368,37 +6390,43 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     heard_props = propositions_heard(w, p)
     founding = holdings_to_found(w, p)
     occasion = declare_occasion(w, p)      # v12 B21d.06: the band-occasioned `declare`'s referent, `()` with both switches off
-    added = (vacancies(w, p) + recalls(w, p) + seats_named(w, p, told) + writs_addressed(w, p) + challenges_heard(w, p, told) + warrants_heard(w, p)
-             + records_held_for_holding_rows(w, p)
-             + places_named(w, p, told) + matters_awaiting(w, p) + larders_in_purview(w, p, told)
-             + founding
-             + uncontrolled_in_purview(w, p)
-             + (own_referents_of_class(w, out[0]) if out else ())
-             + works_sites(w, p) + crossed_sites(w, p, since) + joinable(w, p, heard_props) + war_targets(w, p, heard_props) + inherited_terms(w, p) + tuple(standing) + stage_referents(w, p, ambs)
-             + wounded_with(w, p) + conclusions_held(w, p)
-             + (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ())
+    # v14 B48.01: THE SPLICE AS NAMED TERMS, in the order it stood (`OCCASION_TERMS`): `added` is their ids concatenated, so it, and `classes`, are unchanged;
+    # the pairs `(name, ids)` are what `_stamped` keeps as `Question.occasions`. Each term is read once, left to right, as the concatenation read it.
+    terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats_named(w, p, told)), ("writ", writs_addressed(w, p)),
+             ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
+             ("record", records_held_for_holding_rows(w, p)),
+             ("place", places_named(w, p, told)), ("matter", matters_awaiting(w, p)), ("larder", larders_in_purview(w, p, told)),
+             ("holding", founding),
+             ("territory", uncontrolled_in_purview(w, p)),
+             ("own_referent", own_referents_of_class(w, out[0]) if out else ()),
+             ("works", works_sites(w, p)), ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
+             ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
+             ("stage", stage_referents(w, p, ambs)),
+             ("wounded", wounded_with(w, p)), ("conclusion", conclusions_held(w, p)),
+             ("flow_stake", flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()),
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
              # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
-             + grievance_creeds(w, p, tuple(wound_doers))
+             ("grievance_creed", grievance_creeds(w, p, tuple(wound_doers))),
              # (c) THE ENEMY TOWNS HIS SEAT REACHES IN A LIVE WAR (`war_fields`), as `Rung` -- `march` and the seat's warrant form on them, `seize` through `warrant_sourced`. REVERT: drop the term.
-             + war_fields(w, p)
+             ("war_field", war_fields(w, p)),
              # B21b.13 (CR-91 (2); [ASSUMPTION; medium; Jordan to correct]): AND THE CREEDS OF THE FACTIONS HOLDING THE RUNGS HE HOLDS A CLAIM TO (`claim_creeds`), as
              # `Proposition` -- a held claim to a territory is `declare`'s occasion. (c)'s branch for a war declared on a claim is inside `war_fields`. REVERT: drop the term.
-             + claim_creeds(w, p)
+             ("claim_creed", claim_creeds(w, p)),
              # v12 B21d.06 (CR-89 (3); A-47, A-103; [ASSUMPTION; medium; Jordan to correct; revert: each switch off]): AND THE REFERENTS OF HIS AMBITIONS
              # RAISED AT A BELIEVED BAND (`occasion_referents`: `nation_functions`' realm rung, as `Rung`), AND THE SOVEREIGN'S CREED WHERE A BAND OCCASIONS HIS
              # `declare` (`declare_occasion`, as `Proposition`) -- which also marks the question mandatory, below. `()` with every switch off.
-             + occasion_referents(w, p, standing) + occasion
-             + reached)
+             ("occasion_referent", occasion_referents(w, p, standing)), ("declare", occasion),
+             ("tally", reached))
+    added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
     # collection; only `interrogate` declares it. Empty while no live `detain` names his seat, and then
     # the output is byte-identical. REVERT: drop the term.
-    held = tuple((d, DETAINEE_CLASS) for d in detainees_held(w, p))
+    held_terms = [("detainee", tuple((d, DETAINEE_CLASS) for d in detainees_held(w, p)))]
     # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop this
     # term]): AND THE HOLDINGS HE MAY FOUND AN OFFICE OVER, AGAIN AS `Holding`, the class `establish` alone declares. The
     # `Rung` stamp above is kept, so `migrate`, `requisition`, `march` and `convene` form as they did.
-    held += tuple((r, HOLDING_CLASS) for r in founding)
+    held_terms.append(("holding", tuple((r, HOLDING_CLASS) for r in founding)))
     # v11 CR-87 ([ASSUMPTION; medium; Jordan to correct]): AND, AFTER THEM, THE ENEMIES OF A WAR HE KNOWS OF
     # (`enemies_heard`), as `Enemy` -- no row forms on it; the `fight` decline reads it as the war context. It
     # rides a question he already has and never raises one of its own (a war is a context, not a question). Empty
@@ -6407,21 +6435,23 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # DISPUTE WITH (`disputes_held`), as `Disputant` -- `challenge` forms on them. Empty for a man who holds no
     # grievance beside him, and then the output is byte-identical. A grievance raises a question of its own when he
     # has none (the `need` head below), as a prisoner does: it is an occasion, not a context.
-    held += tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))
+    held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
-    held += tuple((h, TARGET_CLASS) for h in plot_targets(w, p))
+    held_terms.append(("plot_target", tuple((h, TARGET_CLASS) for h in plot_targets(w, p))))
     # B21b.08 (IN-30's occasion; CP-T09-01): AND, LAST, HIMSELF AS A FOUNDER where he has left a faction and holds a seat or land (`creed_occasion`), as `Founder` --
     # no collection, `Detainee`'s shape; `decision/options.py::opening_set` offers the creed `utter` on it. REVERT: drop these two lines.
     if creed_occasion(w, p):
-        held += ((p.id, FOUNDER_CLASS),)
-    if out or added or held:
-        held += tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))
+        held_terms.append(("founder", ((p.id, FOUNDER_CLASS),)))
+    if out or added or any(pcs for _, pcs in held_terms):
+        held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
+    held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
-        stamped = _stamped(head, added, w, held)
+        stamped = _stamped(head, added, w, held,
+                           tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs))
         out[:1] = [replace(stamped, mandatory=True) if reached or occasion else stamped]
     # v12 B21d.06: AND THE BANDS HE BELIEVES THE REALM IN ride the question he answers (`Question.bands`), only while a trigger reading them person-side is on.
     if out and any(w.fixtures.get(s) for s in PERSON_SIDE_TRIGGERS):

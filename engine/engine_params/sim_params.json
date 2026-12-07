@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 565,
-    "uncited": 440,
+    "total": 566,
+    "uncited": 441,
     "of_which_assumption_grade": 7
   },
-  "count": 565,
+  "count": 566,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 278,
+    "engine.season.settings": 279,
     "engine.season.realm": 10
   },
   "params": [
@@ -54983,7 +54983,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-941`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0",
+      "note": "`H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0",
       "citation": null,
       "citation_grade": null
     },
@@ -55116,6 +55116,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-480`, swept 0 (control, SHIPPED) / -0.25 / -0.5",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.occasion_steps",
+      "name": "occasion_steps",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-941`, swept 0 (control, SHIPPED) / 4.5 / 8 (B49.08's sweep)",
       "citation": null,
       "citation_grade": null
     },
