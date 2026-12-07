@@ -92,7 +92,7 @@ from ..data.pursuits import pursuit_cosine_axes, to_axes
 # v9 IN-67: `goal_referents` reads a goal's `object:` off the ONE loader and a `deed_doers` goal's
 # doers off the person-side family.
 from ..data import goals as _goals
-from .person_q import deed_doers
+from .person_q import deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
@@ -4056,7 +4056,8 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
         doer `p`'s OWN ledger names (`person_q.deed_doers` over every deed kind: a paired deed's doer
         by the `seen.who` pairing, any other by its subject) who is a live member of it (`members`:
         membership is `commit`, a World read of other persons' edges: the `seat_holders` precedent it cited was reversed at v12 B11.08, and
-        this read is `opinion_referents`' own and untouched, an open residual of `08_FI_01`'s R-03). `p` himself never.
+        this read is `opinion_referents`' own and untouched, an open residual of `08_FI_01`'s R-03). `p` himself never;
+      * (B43.09) the faction's own id, as one more referent, when `p` holds a stance row on it (a lost field's grudge): `regard` reads it like a person.
 
     `Unspecified` for an id that is no faction's Proposition (`faction_props`): a non-faction has no opinion,
     and none is guessed. An EMERGED creed (B21b.08) is one: it expects nothing and engages no pole, so its opinion
@@ -4072,7 +4073,13 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
                           law="v9 IN-70 -- an opinion is of a faction")
     # an EMERGED creed (B21b.08; `faction_props`) has no roster name, so it expects nothing and engages no pole: its opinion is the regard term alone
     expected, poles = (_goals.expected("faction", name), engaged_poles(name)) if name is not None else ({}, ())
-    return opinion(p, expected, poles, faction_regarded(w, p, faction), w.fixtures)
+    # B43.09 (WAR-054, c_war BS-2): a stance row `p` holds on the faction's OWN id (a lost field's grudge, `field_grudge_weight`) counts in the regard mean beside
+    # the persons -- one more regarded referent, read by `regard` like each of them (`stance_toward` over `STANCE_MAX`): one reading of hostility to a faction.
+    # Added only where he holds such a row, so a person with none reads exactly as before (the mean's length is unchanged).
+    regarded = faction_regarded(w, p, faction)
+    if stance_toward(p, faction):
+        regarded += (faction,)
+    return opinion(p, expected, poles, regarded, w.fixtures)
 
 
 def faction_regarded(w: World, p: Person, faction: str) -> tuple:

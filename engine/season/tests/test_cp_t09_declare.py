@@ -326,3 +326,32 @@ def test_every_muster_holder_knows_each_rival_creed_at_build():
             assert list(Q.war_targets(w, p, heard)) == below, (pid, Q.war_targets(w, p, heard), below)
             pairs += len(below)
     assert len(holders) >= 13 and pairs >= 13, (len(holders), pairs)
+
+
+def test_a_grudge_against_a_faction_lowers_the_opinion_of_it():
+    """B43.09 (WAR-054, c_war BS-2): a stance row of -2.0 on a FACTION id (what a lost field writes) counts in `opinion_of`'s regard beside the persons he regards.
+    A muster-holder who reads a rival faction just above indifference, regarding no one on its behalf, reads it below indifference with the row; with its creed
+    heard, `war_targets` then names it. Control: his reading of every other faction, and of this one before the row, is untouched. (Before: the pair read equal.)"""
+    w = build_realm(0)
+    creeds = [f for f in sorted(FACTION_BY_PROP) if f in w.propositions]
+    holders = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
+                      and t.subject in w.persons and gate.MUSTER_ACT in t.granted_acts})
+    pairs = [(pid, f) for pid in holders for f in creeds
+             if f not in Q.own_factions(w, w.persons[pid]) and any(gate.may_wage(w, pid, o) for o in Q.own_factions(w, w.persons[pid]))
+             and Q.faction_regarded(w, w.persons[pid], f) == () and 0 < Q.opinion_of(w, w.persons[pid], f) < 0.08]
+    assert pairs, "no muster-holder reads a rival just above indifference: the fixture is gone"
+    pid, f = pairs[0]
+    p = w.persons[pid]
+    news = set(w._creed_news)                     # plant the creed explicitly: unhear what the build told him, then tell him this one
+    p.ledger[:] = [c for c in p.ledger if c.id not in news]
+    p.ledger.append(Claim(f"c_told_{pid}", pid, f, "proposition.uttered", True, 0, "told", 100, "own", 0, doer="p_npc_052"))
+    heard = Q.propositions_heard(w, p)
+    assert f in heard
+    others = {o: Q.opinion_of(w, p, o) for o in creeds if o != f}
+    before = Q.opinion_of(w, p, f)
+    assert f not in Q.war_targets(w, p, heard), "control failed -- he is already against it"
+    p.stance.append((f, -2.0, 1))
+    after = Q.opinion_of(w, p, f)
+    assert after < before and after < Q.INDIFFERENCE <= before, (before, after)
+    assert f in Q.war_targets(w, p, heard), "the grudge is not a motive"
+    assert {o: Q.opinion_of(w, p, o) for o in others} == others, "a grudge on one faction moved another's reading"
