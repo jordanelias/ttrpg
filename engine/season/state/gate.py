@@ -29,7 +29,7 @@ from ..data.arrangements import ARRANGEMENTS
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
-    BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
+    BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -168,6 +168,10 @@ HANDOVER = "handover"
 # C-1): read cold, *"the disposal basis"* is a licence to throw an edge away, which is the opposite of
 # what it admits (`CLAUDE.md` §4's idempotence test). See `may_determine`.
 DETERMINATION = "determination"
+# `appeal` (v12 B24a.03, CR-59, A-39): a PURE CLOSURE of a `detain` or `ban` by a bench that is NOT the edge's object -- the seat its arrangement row names
+# through `appeal_to`. Named for the thing it is, in the ordinary word (CLAUDE.md §4): *asking another authority, never the same bench, to void a
+# restraint*. See `may_appeal`. The basis admits the appeal; whether the grounds are new is `19_LACUNA_verdict_ladder_and_reversal`'s (B27), not this gate's.
+APPEAL = "appeal"
 # `founding` (`found`): an OPENING of a `contain` edge whose SUBJECT the
 # SAME write brought into existence -- `found`'s only exerciser is a newly founded Rung placed
 # in its parent, but the TEST ITSELF is not Rung-typed (`born` spans every store, `world.py`'s
@@ -1074,6 +1078,24 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
     return sits_over(w, w.offices[via], home_of(w).get(party))
 
 
+def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:
+    """THE APPEAL BASIS, AS ONE PREDICATE (v12 B24a.03, CR-59, A-39): may `actor`, exercising `via`, close the restraint `edge` -- a `detain` or `ban`
+    -- though `via` is not the seat it is on?
+
+    `may_determine`'s own three conjuncts (a judging seat the actor sits in; its owner a person other than the actor; the bench's ground holds the
+    owner's home), then the appellate ones: (4) `edge.object` is a seat other than `via` -- an appeal goes to ANOTHER authority, never back to the same
+    bench (that closure is `determination`'s); (5) the row the restraint was opened under (`Tenure.arranged_under`) names an `appeal_to`, and `via` is a
+    seat of that ladder's faction (`LADDERS`, `offices.yaml`). A restraint naming no row, or a row naming no `appeal_to`, has no appeal.
+    ⚠ WHAT IT DOES NOT DECIDE: whether the grounds are new (A-39: B27's, `19_LACUNA_verdict_ladder_and_reversal`) and what the appellate bench found; it
+    admits the closure, as `may_determine` admits a determination and leaves the contest to the fold. `_eff_pardon` asks it for which edges it closes."""
+    row = ARRANGEMENTS.get(edge.arranged_under)
+    ladder = LADDERS.get(row.get("appeal_to")) if row is not None else None
+    seat = w.offices.get(via)
+    if edge.kind not in RESTRAINT_KINDS or edge.object == via or edge.object not in w.offices or ladder is None or seat is None:
+        return False
+    return seat.faction == ladder.faction and may_determine(w, actor, via, edge.subject)
+
+
 # v11 CR-35 (B21c.02) step 1: THE CONFERRAL BASES WHOSE ELECTION SKIPS THE PARTY'S FACTION. An `elected` seat is filled from its own faction
 # (the candidate holds a live `commit` to it, and to no second faction); an `inheritance` seat's contested succession drops the clause, so a
 # claimant of any faction may be judged (Baralta's claim, RS-23's contest). Every other basis the election arm does not open (`FILLED_BY`).
@@ -1496,6 +1518,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   `hold` on a seat OTHER than `via`, by `may_elect` -- a bench of the seat's faction
                   filling it (`election`), or ruling between claimants to a vacant throne
                   (`succession`).
+      `appeal`    a PURE CLOSURE of a `detain` or `ban` on a seat OTHER than `via`, by `may_appeal` -- the
+                  bench `may_determine` admits, a seat of the faction the restraint's arrangement row
+                  names in `appeal_to` (`Tenure.arranged_under`). v12 B24a.03 (CR-59, A-39);
+                  AUTHORITY-BOUND on `via`. Closing only; the grounds are B27's.
       `warrant`   an OPENING of a `detain` whose OBJECT is a seat, owned by a person other than
                   the actor, by `may_warrant` -- `via` a seat the actor sits in, granted
                   `WARRANT_ACT`, whose purview reaches where the prisoner is. v9 SC-03a, K-52;
@@ -1653,6 +1679,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                  or (closed and t.kind in RESTRAINT_KINDS))
             and may_determine(w, actor, via, t.subject)):
         return DETERMINATION
+    # v12 B24a.03 (CR-59, A-39): THE APPEAL -- a PURE CLOSURE of a `detain` or `ban` on ANOTHER seat than the one exercised, by the bench its row's
+    # `appeal_to` names (`may_appeal`). Closing only, as `determination`'s closure is; the closure of an edge ON `via` is `determination`'s above.
+    if closed and t.kind in RESTRAINT_KINDS and via is not None and t.object != via and may_appeal(w, actor, via, t):
+        return APPEAL
     # v11 CR-35 (B21c.02) step 1: THE ELECTION ARM -- the same basis, the other object. An OPENED `hold` on a SEAT OTHER THAN `via`, for a
     # person `may_elect` admits (the seat vacant but for this edge, its basis opened by the determination, `via` of the seat's faction, and,
     # for an `elected` seat, the party committed to that faction alone). Asked before `conferral` claims the seat-hold below, so a bench that
@@ -1847,7 +1877,9 @@ def not_yours(refused: list, actor: Optional[str], via: Optional[str], record_ki
               f"term has matured), {RENEWAL} (a live `oblige` edge's term pushed later, by "
               f"its seat's own seated holder exercising it), {DETERMINATION} (an edge of a "
               f"kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the "
-              f"judging seat exercised, for a person its bench's ground holds), {RETENTION} (a "
+              f"judging seat exercised, for a person its bench's ground holds), {APPEAL} (a "
+              f"`detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's "
+              f"`appeal_to` names), {RETENTION} (a "
               f"sworn `oblige` to the seat exercised opened for another person, by a holder "
               f"granted `{RETAIN_ACT}`), {RECRUITMENT} (a `commit` to a plot opened for "
               f"another person, by a plotter who holds and is committed to that plot), {WARRANT} (a "

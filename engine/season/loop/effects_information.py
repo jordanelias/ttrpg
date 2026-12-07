@@ -39,7 +39,7 @@ from ..queries.world_q import (
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
 )
 from ..state.carriers import Proposition, Record, Tenure, is_clock_stage
-from ..state.carriers import DETERMINED_BY
+from ..state.carriers import ARRANGEMENT, DETERMINED_BY
 from ..state.gate import (
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
     may_determine, may_seize,
@@ -731,7 +731,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     elif any(t.kind == kind and t.subject == party and t.object == seat and t.live
              for t in w.tenures):
         return NO_CHANGE
-    nt = _disposal(w, a, party, seat, kind, res.degree if res is not None else None) if made is None else None
+    nt = _disposal(w, a, party, seat, kind, res.degree if res is not None else None, row) if made is None else None
     if nt is None and made is None:
         return NO_CHANGE
     items = docketed(w, party)
@@ -879,7 +879,7 @@ def _argued(w: "World", hearer, arguer, degree, topic) -> Optional[dict]:
 
 
 def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
-              degree: Optional[str] = None) -> Optional[Tenure]:
+              degree: Optional[str] = None, row: Optional[str] = None) -> Optional[Tenure]:
     """THE DISPOSAL EDGE OF `kind`, owned by `party` on `seat` -- one LITERAL `Tenure(...)` per
     disposable kind, because `data/verbs.py::_derive_openers_from_effects` reads an opener's kind off
     the literal (and walks this same-file helper as if inlined). `None` for any other kind -- a
@@ -892,7 +892,9 @@ def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
     writes both as lasting *"until pardon"* / *"until released"*, `oblige_term` is the length of a
     SERVICE (`H-159`), not of a sentence, and a restraint lapsing at MATTER would make the bench's
     custody a timer nobody declared; the arrangement's `term_required` key has no reader yet.
-    `degree` is the band the contest decided (`_eff_determine`), `None` for a hand-built call."""
+    `degree` is the band the contest decided (`_eff_determine`), `None` for a hand-built call.
+    B24a.03 (CR-59): a `detain` or `ban` opened under a docketed `row` carries its id (`ARRANGEMENT`), the one fact the gate's `appeal` basis
+    reads to find who may hear an appeal from it (`Tenure.arranged_under`); `None` (no row docketed, every computed `open_case`) writes none."""
     tid = H(w.world_seed, w.tick, party, f"{kind}:{seat}:{a.id}")
     if kind == UNDECLARED_DISPOSAL:
         # `payload={"determined_by": a.id}` marks the edge as IMPOSED, not sworn: `state/gate.py::
@@ -901,9 +903,9 @@ def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
         return Tenure(tid, party, seat, "oblige", since=w.tick, term=_new_oblige_term(w, a),
                       payload={DETERMINED_BY: a.id}, degree=degree)
     if kind == DETAIN_KIND:
-        return Tenure(tid, party, seat, "detain", since=w.tick, degree=degree)
+        return Tenure(tid, party, seat, "detain", since=w.tick, degree=degree, payload=None if row is None else {ARRANGEMENT: row})
     if kind == BAN_KIND:
-        return Tenure(tid, party, seat, "ban", since=w.tick, degree=degree)
+        return Tenure(tid, party, seat, "ban", since=w.tick, degree=degree, payload=None if row is None else {ARRANGEMENT: row})
     if kind == SEAT_DISPOSAL:
         # v11 CR-35 (B21c.02) step 2, moved here from IN-61: the seat-`hold` an election or a contested succession opens -- `seat` is the
         # seat FILLED (the petition's `terms`), never the bench's; `World.add_tenure` stamps its grant; the gate's election arm admits it.
