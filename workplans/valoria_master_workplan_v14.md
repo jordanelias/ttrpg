@@ -440,7 +440,6 @@ No engine version is asserted anywhere in v12 (ED-GO-0002 is the owner).
 | B21s-strife-supply | IN | ED-IN-0395..0396 (0+2) | H-642..H-646 (0+5) |
 | B22-mb-armies | MB | ED-MB-0095..0096 (0+2) | H-647..H-653 (2+5) |
 | B23-land | FA | ED-FA-0048..0049 (0+2) | H-654..H-660 (2+5) |
-| B24a-sc-outside-the-room | SC | ED-SC-0048..0049 (0+2) | H-676..H-681 (1+5) |
 | B25-fi-questioning | FI | ED-FI-0012..0013 (0+2) | H-682..H-686 (0+5) |
 | B26-fi-inquiry | FI | ED-FI-0014..0015 (0+2) | H-687..H-693 (2+5) |
 | B27-sc-proceedings | SC | ED-SC-0050..0051 (0+2) | H-694..H-701 (3+5) |
@@ -505,7 +504,6 @@ Each is also stated where it is invoked (the batch block's lines, the item's fie
 |---|---|
 | B19-mb-field-calibration | `valoria_master_workplan_v12_part26.md`, `_part26_cont.md`, `_part27.md`, `_part27_cont.md` |
 | B12c-material-verbs-and-valley | `valoria_master_workplan_v12_part28.md`, `_part28_cont.md` |
-| B24a-sc-outside-the-room | `valoria_master_workplan_v12_part28_cont.md` |
 | B41-go-port-gate | `valoria_master_workplan_v12_part29.md`, `_part29_cont.md` |
 | B11F1-flow-se | `valoria_master_workplan_v12_part29_cont.md` |
 | B20-mb-orders | `valoria_master_workplan_v12_part30.md` |
