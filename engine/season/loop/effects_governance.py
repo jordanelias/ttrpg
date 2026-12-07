@@ -22,7 +22,7 @@ from ..loop.predicates import KEEPS_KEY, TERM_KEY, confirming_resolutions, offic
 from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, restrained
 from ..state.carriers import Tenure, Term, subject_of
 from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claimable_seats,
-                          has_revocation_disposal, passes_a_seat, revocation_disposal)
+                          has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
 from .effects_information import _mint_document, _seat_rung
@@ -446,6 +446,8 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     through the seat that is the edge's object, by a holder `may_determine` admits -- the row's `bench`
     conjunct asks that same predicate first, so the fold refuses what the gate would raise on. So a
     custody `arrest` opened on the ISSUING seat is pardoned by that seat's bench, not the arresting one.
+    B24a.03 (CR-59, A-39): AND THE APPEAL'S -- a restraint on ANOTHER seat that `gate.may_appeal` admits to this one (its arrangement row's `appeal_to`
+    names this seat's faction) ends too, the gate's `appeal` basis; the grounds are not asked here (B27's).
 
     EACH EDGE EARNS ITS OWN KIND (`_RESTRAINT_ENDED`): `detention.ended` for a custody, `ban.ended` for
     an exclusion, so one act ending both publishes both and a custody alone never an ended ban.
@@ -455,8 +457,8 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     party, seat = _operand(a, "subject"), a.via
     if seat is None:
         return NO_CHANGE
-    edges = [t for t in w.tenures if t.subject == party and t.object == seat
-             and t.kind in RESTRAINT_KINDS and t.live]
+    edges = [t for t in w.tenures if t.subject == party and t.kind in RESTRAINT_KINDS and t.live
+             and (t.object == seat or may_appeal(w, a.actor, seat, t))]
 
     def perform() -> None:
         for t in edges:

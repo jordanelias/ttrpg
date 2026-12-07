@@ -70,6 +70,9 @@ class Term:
 # THE PAYLOAD KEY THAT MARKS A DETERMINATION-IMPOSED `oblige` (`_eff_determine`'s `_disposal` writes it,
 # value the determining act's id): the edge is a SENTENCE, not an OATH. Read through `Tenure.imposed`.
 DETERMINED_BY = "determined_by"
+# THE PAYLOAD KEY THAT NAMES THE `arrangements.yaml` ROW A `detain` OR `ban` WAS OPENED UNDER (`_disposal` writes it, where the docket item named a row;
+# value the row id). The gate's `appeal` basis reads the row's `appeal_to` through `Tenure.arranged_under` (B24a.03, CR-59).
+ARRANGEMENT = "arrangement"
 
 
 @dataclass
@@ -119,6 +122,11 @@ class Tenure:
     def imposed(self) -> bool:
         """A determination imposed this edge (an `oblige` sentence); it is not an oath the holder swore."""
         return isinstance(self.payload, dict) and DETERMINED_BY in self.payload
+
+    @property
+    def arranged_under(self) -> Optional[str]:
+        """The `arrangements.yaml` row a determination opened this restraint under, or `None` (no row was docketed, or the edge is no restraint)."""
+        return self.payload.get(ARRANGEMENT) if isinstance(self.payload, dict) else None
 
     @property
     def granted_acts(self) -> tuple:
