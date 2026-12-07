@@ -114,6 +114,9 @@ lanes:
           every muster-seat holder knows each rival creed at build and war_targets follows (test_cp_t09_declare); a stance row on a
           faction id lowers opinion_of it (test_cp_t09_declare); a declarer has fields in his own war while a third faction's seat
           has none (test_cp_t09_declare).
+      - batch: B48-occasion-carrier
+        added: 6
+        behaviour: "test_occasion.py: an officer a warrant is addressed to ranks arrest on its man near the top of his slate once the occasion is worth a step and far down it at the control, and a warrant addressed to a third man forms none for him; a person whose own ledger names a seat vacant attempts confer through his seat once the occasion is worth a step and the term moves the draw off the control where he attempted none; a seat vacant in the World his ledger does not name carries no occasion; a person holding a writ addressed to him attempts comply or evade / defy at a worth and neither at 0"
   engine:
     base: 1043
     warrants:

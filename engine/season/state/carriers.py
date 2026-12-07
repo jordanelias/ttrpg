@@ -550,7 +550,13 @@ class Question:
     believed fold (`person_q.believed_clock`) at or above each band's threshold -- stamped by `questions_for` on the question he answers (the head, as the
     standing-occasion stamps are), and only while a trigger that reads it person-side is on (`data/rosters.py::TRIGGER_BANDS`); `()` otherwise, so with every
     trigger off nothing is read. A believed reading of his own claims (the `View.odds` precedent), never the true clock -- though the actor's faction each claim's Event carries is the world's attribution, not his ledger's (`person_q.believed_clock`'s named limit); the
-    `decision/choose.py` terms read it, since `decision/` holds no World to fold the log with."""
+    `decision/choose.py` terms read it, since `decision/` holds no World to fold the log with.
+
+    `occasions` (v14 B48.01): which producer named each stamped id, `((id, name), ...)` -- the occasion's name, in its ordinary reading the
+    circumstance that gives a person reason to act. Written at the one stamp site (`queries/world_q.py::_stamped`, from `questions_for`'s
+    named splice, each name an `OCCASION_TERMS` member) beside `classes`, unioned by `aggregate_questions` as `classes` is, never hashed (a
+    Question is not in `World._STATE_COLLECTIONS`); `()` carries none. Read by `decision/choose.py::occasion_of` (B48.03). Its names live in
+    `world_q`, which `state/` does not import, so `__post_init__` checks the pairs' shape and not the names."""
     id: str
     source: str
     referents: tuple
@@ -558,6 +564,7 @@ class Question:
     classes: tuple = ()
     mandatory: bool = False
     bands: tuple = ()
+    occasions: tuple = ()
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
@@ -577,6 +584,15 @@ class Question:
                       "`rosters.yaml: referent_classes` value",
                 law="a class is read by the verb rows that declare it; one no row may declare is "
                     "read by nothing and hides a stamping error")
+        bad_occ = [oc for oc in self.occasions
+                   if not (isinstance(oc, tuple) and len(oc) == 2 and all(isinstance(x, str) for x in oc))] if self.occasions else ()
+        if bad_occ or len(set(self.occasions)) != len(self.occasions):
+            raise Forbidden(
+                f"question {self.id!r} carries an occasion that is no pair of two strings, or one twice: "
+                f"{bad_occ or self.occasions}", "B48.01",
+                needs="`occasions` pairs `(id, name)` once each, both strings",
+                law="a name is read by the occasion term that rosters it; a malformed pair is read by "
+                    "nothing and hides a stamping error")
         if self.source not in QUESTION_SOURCES:
             raise Forbidden(
                 f"question source {self.source!r} is not in the question_sources roster",
