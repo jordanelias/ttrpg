@@ -71,7 +71,7 @@ def test_the_bench_is_three_church_seat_holders_and_the_row_is_declared_at_two()
     assert sorted(world_q.judging_set(w, "D", PARTY)) == sorted(SEATS.values())
     assert A.ARRANGEMENTS[ROW]["close"] == "declared" and A.ARRANGEMENTS[ROW]["quorum"] == 2
     assert "vote" not in VERB_TABLE["determine"].requires_typed.conjuncts()
-    assert set(VERB_TABLE["determine"].requires_typed.conjuncts()) == {"party", "docket", "bench", "quorum"}
+    assert set(VERB_TABLE["determine"].requires_typed.conjuncts()) == {"party", "docket", "bench", "quorum", "case"}
 
 
 def test_a_declared_determine_with_no_commit_at_all_is_admitted_and_sat():

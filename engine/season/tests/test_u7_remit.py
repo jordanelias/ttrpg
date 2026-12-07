@@ -321,7 +321,7 @@ def test_19_open_case_puts_the_matter_on_the_docket_and_the_reader_now_sees_it()
                                            world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0,
                                            world_q.DOCKET_CASE: "rec:oc"}]    # B24p.24: who arranged the sitting, and how hard; B24.01: the case file
     case = w.records[out[0].changes[0].subject]
-    assert case.rung == TREASURY and case.kind == "text" and case.stages, case
+    assert case.rung == TREASURY and case.kind == "case" and case.stages, case
     assert _kinds(_fold(w, d, _open("oc2"))) == ["case.refused"]
     assert len(world_q.docketed(w, PARTY)) == 1
     assert _kinds(_fold(w, d, _open("oc3", subject=OUTSIDER))) == ["case.unauthorized"]

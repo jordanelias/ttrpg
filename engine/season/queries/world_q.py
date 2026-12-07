@@ -304,6 +304,14 @@ def case_file_for(w: World, matter: Optional[str]) -> Optional[str]:
     return next((c for c in (case_file_of(w, i) for i in docketed(w, matter)) if c in w.records), None)
 
 
+def case_file_held(w: World, item: dict) -> bool:
+    """v12 B24a.05 (CR-61): IS THE FILE A DOCKET ITEM NAMES STILL HELD -- true for an item naming none (a hand-built or calendar-formed item: nothing to lose), else exactly when
+    the Record `case_file_of` names is in the world and on a live `hold` (`destroy_record` closes the holds with the Record). Read by `determine`'s `case` conjunct and by
+    `_eff_open_case`, which restarts a matter whose file is gone."""
+    rid = case_file_of(w, item)
+    return rid is None or (rid in w.records and any(t.object == rid and t.kind == "hold" and t.live for t in w.tenures))
+
+
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
     """The `arrangements.yaml` row the act's matter (its `subject`) is docketed under, or `None`: nothing docketed, an item naming no row (every
     computed `open_case`, H-80), or more than one row on one matter (a hand-planted docket, which `_eff_determine` declines rather than choosing
@@ -6730,6 +6738,10 @@ class WorldReader:
             # answers this (`WORLD_ONLY_STEMS`).
             p = w.persons.get(subject)
             return UNKNOWN if p is None else not p.is_cohort
+        if stem == "case_file":
+            # v12 B24a.05 (CR-61): IS THE CASE FILE THE MATTER'S DOCKET ITEM NAMES STILL HELD -- `case_file_held`, the one owner, over every item docketed for `subject` (a matter on
+            # no docket reads true: `determine`'s `docket` conjunct is the one that asks it). The actor `arg` is not asked: the file is held by whoever holds it. WORLD-ONLY.
+            return all(case_file_held(w, i) for i in docketed(w, subject))
         if stem == "consent":
             # v12 B24a.01 (CR-58): HAS THE ACTOR (`arg`) THE COUNCIL'S COUNT THE ACT ON `subject` NEEDS -- `consented`, the one owner (vacuously
             # true off the rungs `rosters.yaml: consent_acts` lists). UNKNOWN for an actor who is no person (`ID-5`). The person side never answers
