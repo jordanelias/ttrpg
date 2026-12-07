@@ -69,10 +69,16 @@ def _assert_finding(rows, at_act) -> None:
     assert r["relation"]["same_faction"] == (fa is not None and fa == ft), \
         "same_faction: the logged reading is not the world's for this pair at the act"
     assert r["relation"]["stance"] == world["stance"]
-    assert r["question"]["source"] == "claim_landed"
+    # B43.99: the literal `source == "claim_landed"` is retired. B43.01 (a seat buys no scene; `budget_office_bonus` removed) moved the shipped season's one audited row (seed 0, one season, `PYTHONHASHSEED=0`): at `c32f7d2` it is a `challenge`
+    # on a `claim_landed` question (claim origin `own:firsthand`), at `b8bb8dd` and after the same `challenge` on a `need` question, which names no claim. Seeds 0 to 15 at one season audit no other row (seed 0: one; 1 to 15: none), so no seed
+    # holds a claim-backed one. The source is read against the deliberation's own question list (the world's reading of the same row), and the claim arm is asserted where the question names a claim in the ledger: it is NOT observed on the shipped season now.
+    delib = rows[r["deliberation"]]
+    assert r["question"]["source"] == delib["question_sources"][delib["question_position"]], "the logged source is not the question's in the deliberation's own list"
     claim = r["question"]["claim"]
-    assert claim["id"] in world["ledger"], "the question's claim is not in the actor's ledger at the act"
-    assert claim["origin"].startswith("acquaintance") == (claim["id"] in world["acquaintances"])
+    assert (claim is not None) == (r["question"]["about"] in world["ledger"]), "a question about a claim in the actor's ledger logged no claim, or one not in it"
+    if claim is not None:
+        assert claim["id"] in world["ledger"], "the question's claim is not in the actor's ledger at the act"
+        assert claim["origin"].startswith("acquaintance") == (claim["id"] in world["acquaintances"])
     assert r["candidate"]["chosen"] and r["candidate"]["verb"] == r["verb"]
 
 

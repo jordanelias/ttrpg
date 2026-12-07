@@ -3671,10 +3671,13 @@ def test_w6_h33s_declared_sweep_runs_and_the_deposit_count_falls():
     assert max(got["total"][2]) > max(got["all_five"][2]), (       # B09.01: was `>= 10 *`; the decay Events' flood is gone (above)
         f"the control arm's fullest ledger {max(got['total'][2])} is no fuller than the shipped arm's "
         f"{max(got['all_five'][2])}: the flood this item exists to bound has gone away and the item should be re-argued")
-    w200, _ = _w6_run("total", cap=200)
-    assert max(len(p.ledger) for p in w200.persons.values()) == 200, (
-        f"`total` at `L = 200` holds {sorted(len(p.ledger) for p in w200.persons.values())}: above it the cap is not a "
-        "cap; below it the flood no longer reaches 200 and this arm needs a lower `L`")
+    # B43.99 re-pin: THE EXACTNESS ARM'S `L` 200 -> 100, THE UNIT B43.01 (a seat buys no scene; `budget_office_bonus` removed). The arm needs a flood above `L`, and `total`'s fullest ledger at `L = 200` fell
+    # [200, 200, 200] -> [177, 179, 183] (read at `c32f7d2` and at `b8bb8dd`, `PYTHONHASHSEED=0`; B43.02..B43.08 read the same as `b8bb8dd`), so the flood no longer reaches 200 and the cap never bound. At `L = 100`
+    # `total` reads [100, 100, 100] exactly (`L = 150` too); MUTATION, observed in process: the `while` turned back to `if` reads [137, 139, 143] there.
+    w_l, _ = _w6_run("total", cap=100)
+    assert max(len(p.ledger) for p in w_l.persons.values()) == 100, (
+        f"`total` at `L = 100` holds {sorted(len(p.ledger) for p in w_l.persons.values())}: above it the cap is not a "
+        "cap; below it the flood no longer reaches 100 and this arm needs a lower `L`")
 
 
 def test_w6_an_unrecognised_fan_out_mode_refuses_rather_than_falling_back():
@@ -3756,7 +3759,10 @@ def test_w6_every_named_channel_has_a_predicate_and_they_are_data():
     # (§0.1 pt 2).
     # [GROUNDED: measured 2026-09-11 at `build_world(0)`, 2 seasons -- under `release` alone `chronicle` fired once on a `tenure.closed`; under `U2` the executed verb set in this world is {create_record, move, reconstruct, research, transfer, work} and it admits nobody]
     # B24p merge with B21 re-pin: `reach` (which replaced `chronicle`, B11.04) fires in the merged world (a binding-decision verb executes here: the GAIN the message below names), so the one inert channel is `post_remit`.
-    assert inert == ["post_remit"], (
+    # B43.99 re-pin: ["post_remit"] -> ["post_remit", "reach"], THE UNIT B43.01 (a seat buys no scene; `budget_office_bonus` removed), read one sha at a time (`build_world(0)`, 2 seasons, `PYTHONHASHSEED=0`):
+    # at `c32f7d2` (B43.04, the parent) `reach` admits someone on 1 of 80 events (`co_located` 80, `document_key` 25, `witness_key` 47); at `b8bb8dd` (B43.01) it admits nobody (events 47, `document_key` 17, `witness_key` 39), and
+    # B43.02..B43.08 read the same. The one binding-decision event no longer wins a scene here: the U2 state above (a channel's liveness is a property of one small world's act mix), not a loss in the table.
+    assert inert == ["post_remit", "reach"], (
         f"the inert channels are {inert}, not the two this item published. `post_remit` needs an "
         "obligee standing at the seat an act was exercised through (since `17a`; before it, an "
         "office whose remit covers the emitting verb), and nobody in this world obliges. "
@@ -4263,8 +4269,12 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # ⚠⚠ RE-MEASURED AT THE B11 MERGE WITH MAIN (B24p and B21 landed while B11 was open; seed 0, three seasons, as above) it is THREE: `total` 23 acts, `presence_only` 18,
     # `all_five` 23, no two of the sets equal -- the proceeding's verbs and the command basis give the narrow pair different witnesses again, so the fan-out matters to ACTS between the
     # narrow arms too. Exactly three, for the reason above: `>= 2` passes on this state and the two-set one alike and observes neither.
-    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 3, (
-        f"the resolved-act sets by arm: {got}. Expected exactly three distinct sets (measured at the B11 merge) -- two would mean the narrow pair collapsed again, "
+    # ⚠⚠ 3 -> 2, B43.99 re-pin, THE UNIT B43.01 (a seat buys no scene; `budget_office_bonus` removed), seed 0, three seasons, `PYTHONHASHSEED=0`, read one sha at a time: at `c32f7d2` (B43.04) `total` / `presence_only` /
+    # `all_five` read deposits 890 / 429 / 500, ledgers [293, 298, 299] / [0, 209, 220] / [71, 209, 220], questions 299 / 176 / 209, acts 29 / 21 / 29 (three sets); at `b8bb8dd` (B43.01) 539 / 276 / 276, [177, 179, 183] / [0, 137, 139] x2,
+    # 178 / 109 / 109, acts 22 / 13 / 13 (two: the narrow pair identical on every figure), and B43.02..B43.08 read the same. It is the `11a` state above, back: the channel that separated `all_five` from `presence_only`
+    # (`reach`, inert here at the same sha, `test_w6_every_named_channel...`) admits nobody, so the pair is the same arm. What is asserted is that state by name, so `total` equal to a narrow arm (the fan-out stopped mattering) still fails.
+    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 2 and got["presence_only"][3] == got["all_five"][3] != got["total"][3], (
+        f"the resolved-act sets by arm: {got}. Expected exactly two distinct sets, the narrow pair equal and `total` apart (measured at B43.99) -- three would mean the narrow pair separated again (the B11-merge state), "
         "one that the fan-out stopped mattering to ACTS at all; re-measure rather than re-pin the count")
 
 
