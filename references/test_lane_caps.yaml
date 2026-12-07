@@ -158,6 +158,9 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 2
         behaviour: "ranks close toward the live front: after a wheel puts the label-rear cells ahead, casualties among the cells now in front are refilled first, ordered by depth along the block's own front; and a block that set out on an oblique bearing still refills its front rank first (test_close_ranks.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a body that drifts to a Line keeps its cell morale on the live ids: its broken men stand in the rear cells of the Line at the share they held and stay broken, the intact cells carry their troop-weighted morale and start-weighted break-point, no old id remains, and the next break check breaks nothing (test_stochastic_rout.py)"
   social_contest:
     base: 0
     warrants: []

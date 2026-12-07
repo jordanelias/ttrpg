@@ -210,8 +210,39 @@ def test_contagion_reaches_the_cell_beside_it_after_a_deformation():
     assert near_label_distant in deformed, "a cell one pitch from the broken one stands beside it, whatever its label"
     assert far_label_nb not in deformed, "a cell three pitches from the broken one does not, even with an adjacent label"
 
-    # a broken id the live shape no longer holds (`rekey_cells` leaves `cell_morale` alone after a drift) has no place to spread from: no crash
-    su.cell_morale = dict(start)
-    su.cell_morale[(0, 7)] = -1.0
-    assert (0, 7) not in su.cell_positions() and su.cell_broken((0, 7))
-    su.propagate_cell_breaks()
+
+def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
+    """[ED-1032, ED-MB-0041] A body that drifts to a Line keeps its cell morale on the live ids. Its broken men stand in the rear
+    cells of the Line at the share they held and stay broken; the intact cells carry their troop-weighted morale and start-weighted
+    break-point; no old id remains; and the next break check breaks nothing, because a renumbering is not a casualty."""
+    with rngsource.using(draw.seeded(draw.H2("drift", 0))):
+        army = build_army([{'shape': 'Arrowhead', 'tier': 3}], 'A', 'A', anchor_col=20)
+        su = army.units[0]
+        assert su.cell_morale, "MB_CELL_MORALE ships ON: a built body has cell morale"
+        su.check_cell_breaks()                                   # draws every cell's break-point
+        held = [c for c in su.cell_ids() if su.cell_troops.get(c, 0.0) > 0]
+        assert len(held) >= 6
+        for c in held[:3]:
+            su.cell_troops[c] *= 0.9                             # a tenth lost: under every break-point
+        for c in held[-3:]:
+            su.cell_morale[c] = -1.0                             # broken, still holding men
+        s0, m0 = su.broken_cell_share(), su.eff_morale
+        fighting0 = sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c))
+        total0 = su.troop_total()
+        assert 0.0 < s0 < 1.0
+
+        su.discipline = C.MIN_DISCIPLINE['Arrowhead'] - 1      # below the shape's floor: it drifts
+        army.check_drift()
+        assert su.shape == 'Line'
+
+        live = set(su.cell_ids())
+        assert set(su.cell_morale) == set(su.cell_start_troops) == set(su.cell_breakpoint) == live == set(su.cell_troops)
+        broken = [c for c in live if su.cell_broken(c)]
+        checked = len(broken)
+        assert checked >= 1, "the broken men are still broken after the drift"
+        assert all(su.cell_morale[c] <= 0.0 for c in broken)
+        assert su.broken_cell_share() == pytest.approx(s0, rel=1e-12, abs=0.0)
+        assert su.eff_morale == pytest.approx(m0, rel=1e-12, abs=0.0)
+        assert sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c)) == pytest.approx(fighting0, rel=1e-12, abs=0.0)
+        assert su.troop_total() == pytest.approx(total0, rel=1e-12, abs=0.0)
+        assert su.check_cell_breaks() == 0, "a renumbering breaks no cell"
