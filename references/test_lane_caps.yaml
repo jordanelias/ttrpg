@@ -105,6 +105,9 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 2
         behaviour: "a fought field's parts carry fight_loss as the share of the part's men lost and the other four loss fields at their defaults (test_mass_battle_module.py), and a march's captured men leave the loser's body while the count rides the event (test_march.py)"
+      - batch: B48-occasion-carrier
+        added: 5
+        behaviour: "test_occasion.py: a person whose own ledger names a seat vacant attempts confer through his seat once the occasion is worth a step and the term moves the draw off the control where he attempted none; a seat vacant in the World his ledger does not name carries no occasion; a person holding a writ addressed to him attempts comply or evade / defy at a worth and neither at 0"
   engine:
     base: 1043
     warrants:
