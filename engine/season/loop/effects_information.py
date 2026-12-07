@@ -12,6 +12,7 @@ for `effect_for`, `_operand` and the cross-file helper this file's `determine` c
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import asdict
 from typing import Optional
 
@@ -437,8 +438,8 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     WHAT IT WRITES, IN ONE `apply`:
       * THE CASE FILE -- `_mint_document`, the one mint (`create_record`/`issue`/`petition`'s), so
         the row's `Record.exists`/`Record.stages` are written exactly as `create_record` writes them:
-        the act's declared stages, else the RITE'S (`_declared_stages`, the rite's issues as its labels; v12 B24a.05, CR-61: the `H-80` labels are gone from this kind). Kind `case`, with no content: the matter is
-        carried where it is read, on the docket, and the kind's readers are `determine`'s `case` conjunct, `forge` and this body's restart (`rosters.yaml: record_kinds`).
+        the act's declared stages, else the RITE'S (`_declared_stages`, the rite's issues as its labels; v12 B24a.05, CR-61: the `H-80` labels are gone from this kind). Kind `case`, its content `{terms: <the matter>, charge: <the opener's `said`, as a dict>, arrangement:
+        <the row the act named, else None>}` (v12 B25.09, S2C §1; `rosters.yaml: record_kinds.case`). Opening is a remit act and is not drawn: whether the case is won is `determine`'s draw.
       * THE DOCKET ITEM -- `{"date": ..., "matter": <subject>, DOCKET_ARRANGEMENT: ...,
         DOCKET_PETITION: ...}`, `World.docket`'s own shape. v9 SC-01 FIRED-SLOT STEP (#453 pass-1
         step 4): WHERE A SITTING WHOSE VENUE HOLDS THE MATTER HAS AN EMPTY SLOT (`world_q.slot_for`:
@@ -507,7 +508,11 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     items = docketed(w, matter)
     if any(case_file_held(w, i) for i in items):
         return NO_CHANGE
-    made = _mint_document(w, a, CASE_KIND, None, _seat_rung(w, a), stages=_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]))
+    # v12 B25.09 (S2C §1): THE FILE CARRIES THE CHARGE -- the opener's own claim about the party, the `Said` the row's named `charge` conjunct copied out of his ledger at CHOOSE
+    # (`d["said"]`, as a dict; `None` for a hand-built act that carried none), beside the matter and the arrangement the act named (`None` for a computed case).
+    said = d.get("said")
+    content = {"terms": matter, "charge": said._asdict() if isinstance(said, Said) else None, "arrangement": arrangement}
+    made = _mint_document(w, a, CASE_KIND, content, _seat_rung(w, a), stages=_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]))
     if not made.subjects:             # the id is taken (`_mint_document`'s decline)
         return NO_CHANGE
     case = made.subjects[0].id        # the minted Record's id: the item names the file it was opened with (B24.01, `IS-B2-SC-02`)
@@ -1111,14 +1116,14 @@ def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     r2 §A.9). His own petition on it would be addressed to himself and is declined person-side
     (`counterparty:`), so the lie misleads others, not him, on the one decision that reads it.
 
-    v12 B24a.05 (CR-61): FORGE ACCEPTS A CASE FILE -- where the subject is a `case` Record the forger HOLDS, the forgery is a copy of it: a new `case` Record at the same rung, in
+    v12 B24a.05 (CR-61): FORGE ACCEPTS A CASE FILE -- where the subject is a `case` Record the forger HOLDS, the forgery is a copy of it (B25.09: of its content too, the kind's keys being exact): a new `case` Record at the same rung, in
     his hand, carrying the band's `forge_quality` and winding no stage (a forged paper keeps no clock), which an examination reads as it reads any forged document's quality. It is
     no docket item's file (`case_file_of` names only what `open_case` minted). [ASSUMPTION; medium; Jordan to correct; revert: the branch, and a case file is no forgery's subject.]"""
     rec = w.records.get(_operand(a, "subject"))
     if rec is not None and rec.kind == CASE_KIND and any(
             t.subject == a.actor and t.object == rec.id and t.kind == "hold" and t.live for t in w.tenures):
         quality = forge_quality_at(None if res is None else res.degree)
-        return NO_CHANGE if quality is None else _mint_document(w, a, CASE_KIND, None, rec.rung, forgery_quality=quality, stages=[])
+        return NO_CHANGE if quality is None else _mint_document(w, a, CASE_KIND, deepcopy(rec.subject_matter), rec.rung, forgery_quality=quality, stages=[])
     return _mint_sheet(w, a, forged=True, res=res)
 
 

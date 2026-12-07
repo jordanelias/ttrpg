@@ -1563,17 +1563,22 @@ verbs:
     requires:    "the act DECLARES the stages and their terms (§13.1)"
     requires_note: "⚠ THE PROSE IS §F.24a's WELL-FORMEDNESS CONSTRAINT, NOT A QUESTION OF THE WORLD (*'they belong in the `Act` schema and are refused at construction'*), and it is met the way `create_record` meets it: the act's declared stages, else `H-80`'s declared default, minted by `_mint_document`. PLAN POSITION `19` gives the row the precondition the plan gives every remit verb, *'a predicate reading `via.scope`'* -- the typed cell below -- which the prose does not state and which is attributed there rather than written into the transcribed cell."
     requires_typed:
-      form:      basis
-      of:        subject
-      basis:     scope
-      conjunct:  authority
-    requires_typed_note: "B24a.04 (CR-60, R-34): THE RULE IS `scope`, NOT `purview` -- `sits_over`, the bench's ground (`Office.scope_rung`), over the matter's place; a church seat's scope is the realm and its rung T9, so it opens a case on a resident outside T9 while `arrest`, `seize` and `issue` keep `purview` (`rung`) [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview` here, and no `scope:` key on the church seats -- P4 Q1]. PLAN POSITION `19`: ONE CONJUNCT, `Basis` (§F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause)."
+      all:
+        - form:      basis
+          of:        subject
+          basis:     scope
+          conjunct:  authority
+        - form:      own_ledger
+          of:        subject
+          conjunct:  charge
+    requires_typed_note: "B24a.04 (CR-60, R-34): THE RULE IS `scope`, NOT `purview` -- `sits_over`, the bench's ground (`Office.scope_rung`), over the matter's place; a church seat's scope is the realm and its rung T9, so it opens a case on a resident outside T9 while `arrest`, `seize` and `issue` keep `purview` (`rung`) [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview` here, and no `scope:` key on the church seats -- P4 Q1]. PLAN POSITION `19`: ONE CONJUNCT, `Basis` (§F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause). v12 B25.09 (S2C §1): A SECOND CONJUNCT, `charge` -- `own_ledger` of `subject`, `tell`'s `holds` shape: the opener's own ledger holds a claim on the party. Being NAMED is what `decision/options.py::opening_set` reads to carry `said` (the opener's own claim about the party, `person_q.said_of`, copied at CHOOSE) and to decline a Candidate with nothing to charge; `_eff_open_case` writes it on the case file under `charge`. Refused at the fold it is `case.refused` keyed `charge`. [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct and its refusal key, and the case file carries no charge.]"
     writes:      ["Record.exists", "Record.stages", "DocketItem.matter", "DocketItem.arrangement", "DocketItem.petition", "DocketItem.case"]
     writes_note: "PLAN POSITION `19` ADDED `DocketItem.matter`: *'`open_case` gains `writes: DocketItem.matter` ... a proceeding with zero authored acts needs somebody to have put the matter before the room, and no step did that'*. `loop/effects_information.py::_eff_open_case` draws the case file up at the opening seat's rung (`Record.exists`/`Record.stages`, `_mint_document`) and, in the same `apply`, dockets the matter with `_docket_item`'s keys (`matter`, `arrangement`, `petition`; v9 SC-03a): into the nearest open slot CALENDAR formed at a venue holding the matter, which keeps its `date` (v9 SC-01 fired-slot step, `world_q.slot_for`), else as an appended dateless item. That is the one write of these cells by an ACT; CALENDAR's is actorless and forms empty slots. Every pair after the first is check-only (each `DocketItem` cell admits RES in the ACTS class); `arrangement` and `petition` are declared because a filled slot gains them in an item CALENDAR created (`04` PART D row 3)."
     emits:       ["case.opened"]
     emits_on_refusal:
       eligibility: ["case.unauthorized"]
       authority:   ["case.unauthorized"]
+      charge:      ["case.refused"]
       write:       ["case.refused"]
       sequence:    ["case.refused"]
     refusal_note: "PLAN POSITION `19`: KEYED PER CLAUSE (`04 §B.13` invariant 4's per-conjunct half). `case.unauthorized` -- the SEAT: none exercised grants `determine` (this row's eligibility, `H-52`), or its purview does not reach the matter. `case.refused` -- the matter is already on a docket, or the mint moved nothing. The family is `case.*`, the row's own `case.opened`."

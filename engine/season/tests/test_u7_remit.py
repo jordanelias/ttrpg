@@ -99,6 +99,12 @@ def _world(**fx):
     return w, d
 
 
+def _knows(w, holder, subject, kind="Person"):
+    """v12 B25.09: AN OPENER CHARGES WHAT HE HOLDS -- `open_case`'s typed cell asks the opener's own ledger for a claim on the party (`charge`), so a test that has a man open a case on a
+    party he is not already told of first gives him the firsthand existence claim `_world` gives the Duke for `PARTY` and `OUTSIDER`."""
+    w.persons[holder].ledger.append(Claim(f"c_knows_{holder}_{subject}", holder, subject, f"exists:{kind}", 1, 0, "firsthand", 100, "own"))
+
+
 def _fold(w, d, *acts):
     """One RESOLVE pass over `acts` and then ENCOUNTER over what it declared, every Event logged as `SeasonDriver.season` logs them. B24.10: `determine` is
     the bench's own close, DECLARED at RESOLVE and sat at ENCOUNTER (`rosters.yaml: contest_subsystems` `a verdict`, `step: ENCOUNTER`), so a determination is

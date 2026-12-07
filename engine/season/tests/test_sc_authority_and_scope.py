@@ -23,7 +23,7 @@ from ..queries import world_q
 from ..seam.wrappers.sigma import _bench_of
 from ..state import gate as G
 from ..state.carriers import Office, Tenure
-from .test_u7_remit import DUKE, OUTSIDER, PARTY, SEAT, _act, _determine, _fold, _kinds, _open, _petition, _world
+from .test_u7_remit import DUKE, OUTSIDER, PARTY, SEAT, _act, _determine, _fold, _kinds, _knows, _open, _petition, _world
 
 CHURCH, CLERIC = "off_dicastery", "p_other"              # `tiny_world`'s Church seat, and the man given it
 CHURCH_ROW, CROWN_ROW = "inquisition_hearing", "legal_trial"
@@ -46,6 +46,7 @@ def test_a_church_seat_opens_a_case_outside_t9():
     w, d = _church_world(scope=True)
     seat = w.offices[CHURCH]
     assert not G.purview_reaches(w, seat, world_q.place_of(w, OUTSIDER)) and G.sits_over(w, seat, world_q.place_of(w, OUTSIDER))
+    _knows(w, CLERIC, OUTSIDER)                                                        # B25.09: an opener charges what he holds
     assert _kinds(_fold(w, d, _act("oc", "open_case", via=CHURCH, actor=CLERIC, subject=OUTSIDER))) == ["case.opened"]
     w, d = _church_world(scope=False)                                                  # CONTROL: no `scope:` key, no reach beyond the rung
     assert _kinds(_fold(w, d, _act("oc", "open_case", via=CHURCH, actor=CLERIC, subject=OUTSIDER))) == ["case.unauthorized"]

@@ -47,7 +47,7 @@ from ..decision.choose import pack_scenes
 from ..loop.driver import mint_token
 from ..queries import world_q
 from ..state.carriers import Claim, Rung, Tenure, View
-from .test_u7_remit import (DUKE, JUDGE, OPENS, PARTY, SEAT, _act, _determine, _fold, _kinds, _open,
+from .test_u7_remit import (DUKE, JUDGE, OPENS, PARTY, SEAT, _act, _determine, _fold, _kinds, _knows, _open,
                             _world)
 
 VENUE = "S"                     # where the Duke stands, inside his seat's scope `D`
@@ -150,6 +150,7 @@ def test_open_case_fills_the_nearest_fired_slot_holding_the_matter_and_appends_n
                       world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc"}, filled
     assert world_q.open_slots(w, "D") == [{"date": far, "matter": None}]
     # A second matter in the same duchy fills the far sitting's slot (`S`'s is taken).
+    _knows(w, DUKE, "p_low")
     assert _kinds(_fold(w, d, _open("oc2", subject="p_low"))) == ["case.opened"]
     assert world_q.docketed(w, "p_low")[0]["date"] == far and len(w.docket) == 2, w.docket
 
@@ -206,6 +207,7 @@ def test_a_matter_that_is_no_person_fills_no_slot_and_raises_no_bench_question()
     w, d = _world()
     duke = w.persons[DUKE]
     did = _sitting(w, d)
+    _knows(w, DUKE, "Hh", "Rung")
     assert _kinds(_fold(w, d, _open("oc_rung", subject="Hh"))) == ["case.opened"]
     assert world_q.open_slots(w, VENUE) == [{"date": did, "matter": None}], w.docket
     assert world_q.docketed(w, "Hh") == [{"date": None, "matter": "Hh", world_q.DOCKET_ARRANGEMENT: None,
@@ -227,6 +229,7 @@ def test_each_sitting_is_asked_on_its_own_firing_and_not_on_a_later_one():
     first = _sitting(w, d)
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     second = _sitting(w, d)
+    _knows(w, DUKE, "p_low")
     assert _kinds(_fold(w, d, _open("oc2", subject="p_low"))) == ["case.opened"]
     c1, c2 = sorted((c for c in duke.ledger if c.predicate == "date.fired" and c.subject == VENUE),
                     key=lambda c: c.when)
@@ -251,6 +254,7 @@ def test_a_slot_refilled_in_one_resolve_is_asked_under_a_new_question_id():
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     before = [q.id for q in world_q.questions_for(w, duke) if q.id.startswith("q:sitting:")]
     assert _kinds(_fold(w, d, _determine("dt"))) == ["matter.determined"]
+    _knows(w, DUKE, "p_low")
     assert _kinds(_fold(w, d, _open("oc2", subject="p_low"))) == ["case.opened"]
     assert world_q.docketed(w, "p_low")[0]["date"] == did, w.docket
     after = [q.id for q in world_q.questions_for(w, duke) if q.id.startswith("q:sitting:")]

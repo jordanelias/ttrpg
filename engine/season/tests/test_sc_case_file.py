@@ -41,7 +41,7 @@ def test_the_case_file_is_a_case_with_the_rites_stages():
     w, d = _world()
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     case = w.records[_file_of(w)]
-    assert case.kind == "case" and case.subject_matter is None
+    assert case.kind == "case" and case.subject_matter == {"terms": PARTY, "charge": None, "arrangement": None}   # B25.09: a hand-built act carries no `said`, so no charge
     assert [st[1] for st in case.stages] == list(RITES["default"]["issues"]) and all(is_clock_stage(st) for st in case.stages), case.stages
     w, d = _world()
     assert _kinds(_fold(w, d, _open("oc", arrangement="inquisition_hearing"))) == ["case.opened"]

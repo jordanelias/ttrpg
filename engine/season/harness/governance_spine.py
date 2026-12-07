@@ -771,7 +771,7 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
     premise is (`_open`: a refusal stops the build, naming the Event):
       * a SITTING THAT FIRED -- the Mayor of `HEARING_VENUE` `convene`s it, and CALENDAR and WITNESS run once, so a Date is due and fired, a slot is formed on the docket and the
         bench holds the claim that it fired (`world_q.sittings_before`);
-      * a CASE FILE and a DOCKET ITEM that names it (`DOCKET_CASE`) -- the Mayor `open_case`s `ACCUSED`, which fills the slot (a computed case: it is heard under the `default` rite);
+      * a CASE FILE and a DOCKET ITEM that names it (`DOCKET_CASE`) -- the Mayor `open_case`s `ACCUSED`, which fills the slot (a computed case: it is heard under the `default` rite), the case file carrying his charge (B25.09);
       * A BENCH -- the spine's own seats over the venue (each carries `determine` in the remit `remit_or_default` fills), and `ACCUSER`'s: a magistrate's seat scoped to the
         venue that may `determine`, so the accuser is a seat-holder who brings the matter and the presiding seat is another's (`sigma.proceeding_input`: the bearer is `for`);
       * TWO PARTIES holding `exhibits` Records each, `(accuser's, accused's)`, three apiece unless a caller asks for another hand (`create_record`, folded; FI is stubbed by
@@ -802,7 +802,11 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
         fired = d.calendar(mint_token(w, WriteClass.CALENDAR))                       # the Date is due this tick: it fires, and the bench is told
         w.log.extend(fired)
         d.witness(mint_token(w, WriteClass.INTERIOR), fired)
-        _open(w, d, Act(id="hear:case", actor=mayor, verb="open_case", via=seat, payload={"subject": ACCUSED}))
+        # v12 B25.09 (S2C §1): AN OPENER CHARGES WHAT HE HOLDS (`open_case`'s named `charge` conjunct): the mayor holds that the accused exists (a firsthand `exists:Person`, as the scenarios'
+        # `hear` plants one) and the opening act carries it as its `said`, `said_of`'s own read, so the case file he opens carries his charge.
+        mp = w.persons[mayor]
+        mp.ledger.append(Claim("hear:charge", mayor, ACCUSED, "exists:Person", 1, w.tick, "firsthand", 100, "own"))
+        _open(w, d, Act(id="hear:case", actor=mayor, verb="open_case", via=seat, payload={"subject": ACCUSED, "said": said_of(mp.ledger, ACCUSED, w.fixtures, mp)}))
         for who, held in zip((ACCUSER, ACCUSED), exhibits):
             for n in range(held):
                 _open(w, d, Act(id=f"hear:file:{who}:{n}", actor=who, verb="create_record", payload={"kind": "text"}))

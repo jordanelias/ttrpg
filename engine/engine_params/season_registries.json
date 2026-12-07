@@ -2770,7 +2770,11 @@
               "terms",
               "to"
             ],
-            "case": []
+            "case": [
+              "terms",
+              "charge",
+              "arrangement"
+            ]
           },
           "content": {
             "read_from": {
@@ -4677,6 +4681,9 @@
               "to": "challenger",
               "subject": "terms",
               "actor": "terms"
+            },
+            "case": {
+              "subject": "terms"
             }
           }
         },
@@ -10402,12 +10409,21 @@
           "requires": "the act DECLARES the stages and their terms (\u00a713.1)",
           "requires_note": "\u26a0 THE PROSE IS \u00a7F.24a's WELL-FORMEDNESS CONSTRAINT, NOT A QUESTION OF THE WORLD (*'they belong in the `Act` schema and are refused at construction'*), and it is met the way `create_record` meets it: the act's declared stages, else `H-80`'s declared default, minted by `_mint_document`. PLAN POSITION `19` gives the row the precondition the plan gives every remit verb, *'a predicate reading `via.scope`'* -- the typed cell below -- which the prose does not state and which is attributed there rather than written into the transcribed cell.",
           "requires_typed": {
-            "form": "basis",
-            "of": "subject",
-            "basis": "scope",
-            "conjunct": "authority"
+            "all": [
+              {
+                "form": "basis",
+                "of": "subject",
+                "basis": "scope",
+                "conjunct": "authority"
+              },
+              {
+                "form": "own_ledger",
+                "of": "subject",
+                "conjunct": "charge"
+              }
+            ]
           },
-          "requires_typed_note": "B24a.04 (CR-60, R-34): THE RULE IS `scope`, NOT `purview` -- `sits_over`, the bench's ground (`Office.scope_rung`), over the matter's place; a church seat's scope is the realm and its rung T9, so it opens a case on a resident outside T9 while `arrest`, `seize` and `issue` keep `purview` (`rung`) [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview` here, and no `scope:` key on the church seats -- P4 Q1]. PLAN POSITION `19`: ONE CONJUNCT, `Basis` (\u00a7F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause).",
+          "requires_typed_note": "B24a.04 (CR-60, R-34): THE RULE IS `scope`, NOT `purview` -- `sits_over`, the bench's ground (`Office.scope_rung`), over the matter's place; a church seat's scope is the realm and its rung T9, so it opens a case on a resident outside T9 while `arrest`, `seize` and `issue` keep `purview` (`rung`) [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview` here, and no `scope:` key on the church seats -- P4 Q1]. PLAN POSITION `19`: ONE CONJUNCT, `Basis` (\u00a7F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause). v12 B25.09 (S2C \u00a71): A SECOND CONJUNCT, `charge` -- `own_ledger` of `subject`, `tell`'s `holds` shape: the opener's own ledger holds a claim on the party. Being NAMED is what `decision/options.py::opening_set` reads to carry `said` (the opener's own claim about the party, `person_q.said_of`, copied at CHOOSE) and to decline a Candidate with nothing to charge; `_eff_open_case` writes it on the case file under `charge`. Refused at the fold it is `case.refused` keyed `charge`. [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct and its refusal key, and the case file carries no charge.]",
           "writes": [
             "Record.exists",
             "Record.stages",
@@ -10426,6 +10442,9 @@
             ],
             "authority": [
               "case.unauthorized"
+            ],
+            "charge": [
+              "case.refused"
             ],
             "write": [
               "case.refused"

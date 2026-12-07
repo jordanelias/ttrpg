@@ -13,7 +13,7 @@ observes which Candidates a person forms and whom the season's admitted intervie
   * `test_s2a_refusals_and_executions`: the gate's reading (S2A "Gate", as amended at B25.02: the source's base counted the interviews of absent
     persons and of oneself that this item removes) at seeds 0-2, one season, read at the fold: no `interview` is attempted on a non-person or on
     the actor himself, every admitted one is of a present other person, and the base's own count of those was 0, 0, 0 at the item's parent, so no floor is asserted. B25.03
-    extends it (no `speak` on an undocketed subject, no `open_case` on a docketed one, read at the fold), and B25.15 will.
+    extends it (no `speak` on an undocketed subject, read at the fold), and B25.15 will.
 The realm hash is a commit-body reading, never an assertion here.
 """
 from __future__ import annotations
@@ -125,6 +125,9 @@ def test_s2a_refusals_and_executions(monkeypatch):
         assert not [k for k in tally if k[0] in ("self", "non-person")], (seed, tally)   # no non-person and no self-interview is attempted
         assert not [k for k in tally if k[1] and k[0] != "present"], (seed, tally)       # every admitted interview is of a present other person
         assert not docket[("speak", False)], (seed, docket)                              # no `speak` on a matter not on the docket
-        assert not docket[("open_case", True)], (seed, docket)                           # no `open_case` on a matter already on it
+        # No assert on `open_case` attempts at a docketed subject: formation reads what a man believes and the fold reads the docket (as `with`: "a man who is
+        # wrong is still refused there"), so a man who never saw the docketing may attempt it and is refused at the `write` clause, by design. At B25.03's parent that
+        # read 0, 0, 0 only because no realm docket existed at one season; with B24a's docket in the realm it reads 0, 1, 0 (seed 1). The half of S2A's partition that
+        # is observable is the one above (`speak`) and the hand-built `test_speak_and_open_case_partition_the_docket` (a seat-holder who knows both).
         checked += 1
     assert checked == len(SEEDS)
