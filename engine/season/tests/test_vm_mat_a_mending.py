@@ -194,3 +194,118 @@ def test_wound_is_one_step_per_body_floor_above_the_patient():
     w.persons[PATIENT].body = scale
     w.persons[TENDER].body = floors[0] - 1
     assert wound() == 0.0
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# B12c.07 -- `restore` IS OFFERED AT A FABRIC KNOWN WORN, AND DRAWN (`14_VERBS_MATERIAL_A` §3, §8)
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# One worn harbour (`site_harbour`, at the Duke's rung) and the Duke, standing at it. `restore` forms on the harbour only where the Duke's OWN ledger holds news that it fell
+# (`fabric_known`): the Site's true condition is never read at formation (FI-01 R-03). The arm is the shipped one (`task_draw_arm` on).
+
+from ..state.carriers import Claim
+from ..data.verbs import WORN_CLASS
+from .test_in12_step9 import SABOTEUR as DUKE
+
+NEWS_KIND = "condition.worn"
+
+
+def _worn_world(seed: int = 0, news: bool = True, kind: str = NEWS_KIND):
+    """`tiny_world` with the harbour at a quarter of its scale (no Event made it so: the planted fall), and, with `news`, the Duke holding the claim `(harbour, kind, True)`."""
+    w, d = _world()
+    w.world_seed = seed
+    w.sites[SITE].condition = w.fixtures.get("condition_scale") // 4
+    if news:
+        _hear(w, DUKE, SITE, kind)
+    return w, d
+
+
+def _hear(w, holder, site, kind, cid="c_news", when=0, lap=0):
+    w.persons[holder].ledger.append(Claim(cid, holder, site, kind, True, when, "firsthand", 100, "own", lap=lap))
+
+
+def _restores(w, pid):
+    p = w.persons[pid]
+    qs = world_q.questions_for(w, p)
+    return [c for q in qs[:1] for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "restore"]
+
+
+def _restore_on_harbour(w):
+    cands = [c for c in _restores(w, DUKE) if c.operands.get("site") == SITE]
+    assert cands, "no computed restore formed on the fabric the Duke has heard fell"
+    return _acts(w, DUKE, cands[:1])
+
+
+def test_restore_formed_only_on_a_fall_he_heard_of():
+    """§8 `restore` falsifier: a `restore` formed on a Site whose fall no claim in the actor's ledger reports (plant: lower a Site with no Event) -- expected none. The Site is
+    worn and he stands at it either way; only the news differs. Then the newest-claim rule: a later `raises` claim ends the offer, a later `lowers` claim restores it."""
+    assert VERB_TABLE["restore"].referent_class == WORN_CLASS == "Worn"
+    w, _d = _worn_world(news=False)
+    assert w.sites[SITE].condition < w.fixtures.get("condition_scale") and w.sites[SITE].rung == world_q.place_of(w, DUKE)
+    assert not [c for c in _restores(w, DUKE) if c.operands.get("site") == SITE], "restore formed on a fall no claim of his reports"
+    assert (SITE, WORN_CLASS) not in world_q.fabric_known(w, w.persons[DUKE])
+    _hear(w, DUKE, SITE, NEWS_KIND, cid="c_fell", when=1)
+    assert world_q.fabric_known(w, w.persons[DUKE]) == ((SITE, WORN_CLASS),)
+    assert _restore_on_harbour(w)
+    _hear(w, DUKE, SITE, "site.restored", cid="c_rose", when=2)
+    assert world_q.fabric_known(w, w.persons[DUKE]) == () and not [c for c in _restores(w, DUKE) if c.operands.get("site") == SITE]
+    _hear(w, DUKE, SITE, "condition.band_crossed", cid="c_fell_again", when=3)
+    assert world_q.fabric_known(w, w.persons[DUKE]) == ((SITE, WORN_CLASS),)
+    _hear(w, DUKE, SITE, "site.built", cid="c_begun", when=4)
+    assert world_q.fabric_known(w, w.persons[DUKE]) == ((SITE, "Unfinished"),)       # a begun works is the other class, and no `restore` forms on it
+    assert not [c for c in _restores(w, DUKE) if c.operands.get("site") == SITE]
+
+
+def test_fabric_news_lowers_empty_forms_nothing(monkeypatch):
+    """CONTROL: with the claim held and `fabric_news.lowers` empty the Duke is told of no fall, so `restore` forms 0; with the shipped list it forms on the same world."""
+    w, _d = _worn_world()
+    assert [c for c in _restores(w, DUKE) if c.operands.get("site") == SITE], "control: the shipped list forms restore on the heard fall"
+    monkeypatch.setitem(rosters.FABRIC_NEWS, "lowers", frozenset())
+    assert world_q.fabric_known(w, w.persons[DUKE]) == () and not [c for c in _restores(w, DUKE) if c.operands.get("site") == SITE]
+
+
+def test_a_failed_restore_leaves_a_claim(monkeypatch):
+    """A-81: a planted `Failure` on `restore` emits `restore.failed`, raises nothing, and is not a silent act: at least one ledger holds a new claim of it. Count of failed acts
+    with zero durable writes, expected 0."""
+    silent = failed = 0
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
+    for seed in range(5):
+        w, d = _worn_world(seed)
+        before = w.sites[SITE].condition
+        held_before = {pid: len(p.ledger) for pid, p in w.persons.items()}
+        out = _resolve(w, d, *_restore_on_harbour(w))
+        assert [e.kind for e in out] == ["restore.failed"] and w.sites[SITE].condition == before
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        failed += 1
+        silent += not any(len(p.ledger) > held_before[pid] for pid, p in w.persons.items())
+    assert failed == 5 and silent == 0, (failed, silent)
+
+
+def test_restore_spreads_over_seeds():
+    """§8 `restore`: seeds 0 to 19 on one worn harbour, one act: at least two distinct degrees among the conditions it ends at (a lost draw, a share of the headroom, the whole)."""
+    after, kinds, checked = set(), set(), 0
+    for seed in range(20):
+        w, d = _worn_world(seed)
+        out = _resolve(w, d, *_restore_on_harbour(w))
+        kinds.update(e.kind for e in out)
+        after.add(w.sites[SITE].condition)
+        checked += 1
+    assert checked == 20 and len(after) >= 2 and {"site.restored", "restore.failed"} & kinds, (sorted(after), kinds)
+    assert max(after) <= w.fixtures.get("condition_scale") and max(after) > w.fixtures.get("condition_scale") // 4, sorted(after)
+
+
+def test_ruin_is_one_step_per_floor_of_the_site_kind_above_its_condition():
+    """The raw `ruin` operand (OBS member 27): the count of `band_floors[site.kind]` floors above the site's condition; 0 for a whole fabric and for a subject that is no Site."""
+    from ..data.fixtures import BAND_FLOORS
+    from ..seam.wrappers.sigma import contest_input
+    w, _d = _worn_world()
+    site = w.sites[SITE]
+    floors = sorted(BAND_FLOORS[site.kind].values())
+    scale = w.fixtures.get("condition_scale")
+    ruin = lambda subject=SITE, verb="restore": dict((n, raw) for n, raw, _s in contest_input(w, [DUKE], verb=verb, subject=subject, examined=subject).obstacle_operands).get("ruin", 0.0)
+    seen = {}
+    for cond in (scale, floors[-1], floors[-1] - 1, floors[0] - 1):
+        site.condition = cond
+        seen[cond] = ruin()
+    assert seen == {scale: 0.0, floors[-1]: 0.0, floors[-1] - 1: 1.0, floors[0] - 1: float(len(floors))}, seen
+    assert ruin(subject=None) == 0.0 and ruin(subject=TENDER) == 0.0         # an empty cell, and a person: no fabric to be ruined
+    assert ruin(verb="tend") == 0.0                                          # no other row reads it

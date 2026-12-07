@@ -39,7 +39,7 @@ from .requires import (
 )
 from .rosters import (
     AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
-    RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
+    RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, load_yaml, require_member, roster,
     roster_map,
@@ -2078,6 +2078,18 @@ def _check_strife_kinds(lists, event_kinds) -> dict:
     return lists
 
 
+def _check_fabric_news(lists, event_kinds) -> dict:
+    """B12c.07 (`rosters.yaml: fabric_news`): the three fabric-news lists are held to the Event-kind roster (`04` §B.13 invariant 7), or import refuses naming the members: a claim
+    of a kind no row emits is never in a ledger, and `fabric_known` would read as built and be reached by nobody. A function, so a test can plant a bad kind. Returns it."""
+    unknown = sorted({k for ks in lists.values() for k in ks if k not in event_kinds})
+    if unknown:
+        raise Unspecified(
+            f"`fabric_news` names {unknown}, which are not Event kinds the loop declares", "rosters.yaml -- fabric_news",
+            needs="name kinds in `data/verbs.py::EVENT_KINDS`",
+            law="04 §B.13 invariant 7 -- the Event-kind roster is derived from every emission column; a claim of a kind outside it is deposited from no one")
+    return lists
+
+
 def _check_standing_occasion_opened_by(by_class, event_kinds) -> dict:
     """B09.12 (`rosters.yaml: standing_occasion_opened_by`): every listed kind is an Event kind the loop declares
     (`EVENT_KINDS`: a verb row's `emits`, the fold's kinds, and the MATTER and CALENDAR kinds), by the same test
@@ -2114,6 +2126,7 @@ def _check_tally_axes(axes, event_kinds) -> dict:
 _check_covert_kinds(COVERT_KINDS, DEED_KINDS)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
+_check_fabric_news(FABRIC_NEWS, EVENT_KINDS)
 _check_standing_occasion_opened_by(STANDING_OCCASION_OPENED_BY, EVENT_KINDS)
 _check_dominance_kinds(DOMINANCE_KINDS, DEED_KINDS)
 

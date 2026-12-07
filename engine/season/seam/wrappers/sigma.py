@@ -85,7 +85,7 @@ from ...queries.person_q import believed_clock                              # B2
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, PROCEEDS_DOCKET, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, PROCEEDS_DOCKET, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -670,6 +670,9 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                   faction_power=_faction_power_of(w, via, subject) if seat is not None else 0)     # the holder's faction against the host's, where the act names a seat (B21.69)
     if _mends_a_body(verb):                                                     # B12c.06: a tending is made harder by how far down the patient stands (OBS member 28)
         counts.update(wound=_floors_above(fx, "body", getattr(w.persons.get(subject), "body", None)))
+    if _mends_a_fabric(verb):                                                   # B12c.07: a mending is made harder by how far down the fabric stands (OBS member 27)
+        site = w.sites.get(subject)
+        counts.update(ruin=0 if site is None else _floors_above(fx, site.kind, site.condition))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
         counts.update(rival_tie=_rival_tie_of(w, via, subject), opinion_of_faction=_opinion_hostility_of(w, via, subject))
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
@@ -1011,9 +1014,16 @@ def _mends_a_body(verb: str) -> bool:
     return row is not None and row.referent_class == WOUNDED_CLASS
 
 
+def _mends_a_fabric(verb: str) -> bool:
+    """DOES AN ACT OF `verb` MEND A SITE'S FABRIC (B12c.07)? `_mends_a_body`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Worn`
+    (`data/verbs.py::WORN_CLASS`), so `ruin` (OBS member 27) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == WORN_CLASS
+
+
 def _floors_above(fx: Any, kind: str, value: Any) -> int:
     """HOW MANY OF `band_floors[kind]`'s FLOORS STAND ABOVE `value` (B12c.06, `14_VERBS_MATERIAL_A` §2 row 6): 0 for a value at or over the highest floor, and for none (`value` is
-    `None`: no person is the subject). The count is already in obstacle units (`_wound_term`, step 1); `ruin`'s reader (`restore`) counts a site's condition by the same function."""
+    `None`: no person is the subject). The count is already in obstacle units (`_wound_term`, step 1); `ruin`'s reader (`restore`, B12c.07) counts a site's condition by the same function."""
     return 0 if value is None else sum(1 for floor in fx.get("band_floors")[kind].values() if floor > value)
 
 
@@ -1125,7 +1135,7 @@ def _regard_of_target_term(fx: Any, facts: dict) -> dict:
 def _ruin_term(fx: Any, facts: dict) -> dict:
     """`ruin`: the more worn the fabric, the harder it is to mend (OBS §2 member 27; B12c.04, `14_VERBS_MATERIAL_A` §2 row 6; `restore`'s [ASSUMPTION; medium; Jordan to correct;
     revert: drop the member from `rosters.yaml: obstacle_terms`]): ONE STEP per `band_floors` floor of the site's kind above its condition, `facts["ruin"]` (a count; 0 where the
-    record's builder read none, and no row names it until `restore`'s lands). The step is 1, as `standard` and `stakes` read their sizes: the count is already in obstacle units."""
+    record's builder read none; `contest_input` reads it for the row offered to `Worn`, `_mends_a_fabric`, B12c.07). The step is 1, as `standard` and `stakes` read their sizes: the count is already in obstacle units."""
     return _weighing("ruin", float(facts.get("ruin") or 0), 1.0)
 
 

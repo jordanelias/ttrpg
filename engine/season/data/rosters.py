@@ -1884,6 +1884,40 @@ def _load_strife_kinds(lists: dict) -> dict:
 #: person reading may count as a strife move, and which may conclude a strand at that reading. Nothing in the
 #: loop reads it yet; `data/verbs.py::_check_strife_kinds` holds it to `EVENT_KINDS` at import.
 STRIFE_KINDS = _load_strife_kinds(roster_map("strife_kinds", "lists"))
+
+
+def _load_fabric_news(lists: dict) -> dict:
+    """`rosters.yaml: fabric_news.lists`, SHAPE-CHECKED (`_load_strife_kinds`' shape, B12c.07): exactly the three lists (`lowers`, `raises`, `begun`), each a list of strings
+    with no kind twice in it, and no kind in two lists (a kind that lowers and raises a fabric would be read by `fabric_known` as both). EMPTY IS ALLOWED, where the strife
+    lists refuse it: `lowers: []` is the control arm (a person hears no fabric fall, so no `restore` forms), a decision and not an absent one. The check that needs the verb
+    table (a kind absent from `EVENT_KINDS`) is `data/verbs.py::_check_fabric_news`. Returns `{list name: frozenset}`. A function, so a test can plant a bad shape."""
+    names = roster("fabric_news", ordered=True)
+    if set(lists) != set(names):
+        raise Unspecified(
+            f"rosters.yaml `fabric_news.lists` has keys {sorted(lists)}, not {sorted(names)}", "rosters.yaml -- fabric_news",
+            needs=f"exactly the lists {list(names)}: a missing one is a decision nobody made, an extra one is read by no one",
+            law="04 §B.13 invariant 10 -- unknown keys are rejected at load, and an absent list is a refusal, never an empty set")
+    out = {}
+    for n in names:
+        kinds = lists[n]
+        if not isinstance(kinds, list) or not all(isinstance(k, str) for k in kinds) or len(set(kinds)) != len(kinds):
+            raise Unspecified(
+                f"rosters.yaml `fabric_news.lists.{n}` is not a list of distinct kind names", "rosters.yaml -- fabric_news",
+                needs="a list of Event kind names, each once (empty is the control arm)",
+                law="rosters.yaml's header -- a roster's shape is checked at load")
+        out[n] = frozenset(kinds)
+    twice = sorted(k for k in set().union(*out.values()) if sum(k in v for v in out.values()) > 1)
+    if twice:
+        raise Unspecified(
+            f"rosters.yaml `fabric_news` places {twice} in more than one list", "rosters.yaml -- fabric_news",
+            needs="move each kind to the one list it belongs in",
+            law="one decision per kind: a kind that lowers and raises a fabric has no reading")
+    return out
+
+
+#: `{list name: frozenset of Event kinds}` for `lowers`, `raises` and `begun` (B12c.07): which kinds tell a person a fabric fell, rose or was begun.
+#: Read by `queries/world_q.py::fabric_known`; `data/verbs.py::_check_fabric_news` holds it to `EVENT_KINDS` at import.
+FABRIC_NEWS = _load_fabric_news(roster_map("fabric_news", "lists"))
 # `W-E`. THE THREE BANDS PERSONAL COMBAT CAN DISTINGUISH, and HOW MUCH BODY A WOUND COSTS. Bound
 # here with every other roster rather than beside their reader in the S39 block below, because
 # that is where an absent roster's refusal is guaranteed to fire (`TITLE_DOMAINS`' lesson, above).

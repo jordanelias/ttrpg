@@ -3745,7 +3745,9 @@ def test_w6_every_named_channel_has_a_predicate_and_they_are_data():
     # (§0.1 pt 2).
     # [GROUNDED: measured 2026-09-11 at `build_world(0)`, 2 seasons -- under `release` alone `chronicle` fired once on a `tenure.closed`; under `U2` the executed verb set in this world is {create_record, move, reconstruct, research, transfer, work} and it admits nobody]
     # B24p merge with B21 re-pin: `reach` (which replaced `chronicle`, B11.04) fires in the merged world (a binding-decision verb executes here: the GAIN the message below names), so the one inert channel is `post_remit`.
-    assert inert == ["post_remit"], (
+    # ⚠⚠ B12c.07 RE-RECORD (`build_world(0)`, 2 seasons): `restore` forms only on a fabric the actor has heard fell, which moved the act mix, and no binding-decision verb executes in this
+    # world any more, so `reach` is inert beside `post_remit` -- a LOSS of the gain the B24p note above records, a property of this one world's mix and not of the table.
+    assert inert == ["post_remit", "reach"], (
         f"the inert channels are {inert}, not the two this item published. `post_remit` needs an "
         "obligee standing at the seat an act was exercised through (since `17a`; before it, an "
         "office whose remit covers the emitting verb), and nobody in this world obliges. "
@@ -4252,8 +4254,10 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # ⚠⚠ RE-MEASURED AT THE B11 MERGE WITH MAIN (B24p and B21 landed while B11 was open; seed 0, three seasons, as above) it is THREE: `total` 23 acts, `presence_only` 18,
     # `all_five` 23, no two of the sets equal -- the proceeding's verbs and the command basis give the narrow pair different witnesses again, so the fan-out matters to ACTS between the
     # narrow arms too. Exactly three, for the reason above: `>= 2` passes on this state and the two-set one alike and observes neither.
-    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 3, (
-        f"the resolved-act sets by arm: {got}. Expected exactly three distinct sets (measured at the B11 merge) -- two would mean the narrow pair collapsed again, "
+    # ⚠⚠ B12c.07 RE-RECORD, 3 -> 2 (seed 0, three seasons, as above): `restore` forms only on a fabric the actor has heard fell (`fabric_known`) and no longer on every Site referent,
+    # which moved the act mix; `presence_only` and `all_five` resolve the identical set again (389 resolved acts each, `total` 894 and a different set) -- the `11a` state. Exact, as above.
+    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 2, (
+        f"the resolved-act sets by arm: {got}. Expected exactly two distinct sets (measured at B12c.07) -- three would mean the narrow pair parted again, one that the fan-out stopped mattering to ACTS at all; re-measure rather than re-pin the count. Earlier: three (measured at the B11 merge) -- two would mean the narrow pair collapsed again, "
         "one that the fan-out stopped mattering to ACTS at all; re-measure rather than re-pin the count")
 
 
@@ -7092,7 +7096,10 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     p.pursuits = {"liberty": 1.0}
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
-                          ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant")))
+                          ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
+                          ("p_mid", "Wounded"), ("site_harbour", "Worn")))
+    # B12c.06 / B12c.07: AND `p_mid` RIDES AS `Wounded` (`tend`) AND the harbour AS `Worn` (`restore`), each typed and formed only on its own stamped class since those items, on the
+    # same ground as `Disputant` (`challenge`): without them the two drop out of `cands`. The walk is about BINDING, not about who is told what (`fabric_known`, `wounded_with`).
     # B11 lane A: AND `p_mid` RIDES AS A `Disputant`, for `challenge` (typed, formed only on that class since the lane) on
     # the same ground; and the Record sub-kind rule (`options.RECORD_SUBKINDS_BY_VERB`: a document he holds no reading of
     # forms no `carry`/`found`/`build`) is a FORMATION rule, so the walk -- about binding -- reads with it emptied, as it

@@ -1939,7 +1939,7 @@ rosters:
       listed only where it weighs: `ruin` -- one step (1) per `band_floors` floor of the site's kind above its condition (`restore`'s difficulty); `wound` -- one step (1) per
       `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is
       there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the
-      row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin` .07 `restore`, `watch` .08 `sabotage`).
+      row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch` .08 `sabotage`).
     ordered: true
     values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
@@ -4598,6 +4598,25 @@ rosters:
               duty.taken, news.told, order.given, residence.changed, stance.moved, travel.moved, travel.ordered]
       concludes: [army.arrived, petition.carried, covenant.offered, matter.determined, dispensation.issued,
                   rung.ceded, record.given, transfer.made, record.destroyed, tenure.opened]
+
+  fabric_news:
+    source: "14_VERBS_MATERIAL_A: which Event kinds tell a person that a fabric fell, rose or was begun."
+    cite: "B12c.07"
+    note: >-
+      B12c.07 (`14_VERBS_MATERIAL_A` §3 [ASSUMPTION; medium; Jordan to correct; revert: `lowers: []`, which forms `restore` and `work`'s `Unfinished` stamp on nothing]).
+      Read by `data/rosters.py::FABRIC_NEWS`; shape-checked there (`_load_fabric_news`: exactly the three lists, each a list of distinct strings, EMPTY ALLOWED -- `lowers: []`
+      is the control arm, and an empty list here is a decision, unlike `strife_kinds`') and held to `EVENT_KINDS` at import (`data/verbs.py::_check_fabric_news`). Read by
+      `queries/world_q.py::fabric_known`, which stamps the Sites at the rung a person stands in about which the NEWEST claim of one of these kinds in his OWN ledger is
+      a `lowers` kind (class `Worn`, what `restore` mends) or a `begun` kind (class `Unfinished`). `raises` is the kind that supersedes a `lowers` claim: a fabric he has
+      heard rose is no longer stamped. The Site's own condition is never read (FI-01 R-03: a fabric that fell with nobody to see it is stamped for nobody).
+        lowers   a kind that tells a person a fabric fell.
+        raises   a kind that tells him it rose or was worked.
+        begun    a kind that tells him a works was begun.
+    values: [lowers, raises, begun]
+    lists:
+      lowers: [condition.worn, condition.band_crossed, site.damaged]
+      raises: [site.restored, site.worked]
+      begun:  [site.built]
 
   foreign_factions:
     source: >-

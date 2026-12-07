@@ -52,7 +52,7 @@ from ..data.rosters import clocks as clock_rows          # B21d.02: the clock ro
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
 from .clock import SittingEvent, sittings_failed_of      # B21d.03: the breaking point's count, and the Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
-from ..data.rosters import PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction   # B21d.06: the bands the triggers read, and the Church
+from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction   # B21d.06: the bands the triggers read, and the Church
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
 from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    VERB_TABLE, WARRANT_SOURCED, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
+    UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -5767,6 +5767,33 @@ def wounded_with(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
+def fabric_known(w: World, p: Person) -> tuple:
+    """((site, class), ...) FOR THE SITES STANDING AT THE RUNG `p` STANDS IN (B12c.07, `14_VERBS_MATERIAL_A` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `restore`'s `referent_class`]) about which the NEWEST claim of a `fabric_news` kind (`rosters.yaml: fabric_news`) in his OWN ledger is a `lowers` kind
+    (class `Worn`: what `restore` mends) or a `begun` kind (class `Unfinished`: what `work` will advance). A `raises` kind newest stamps nothing: a fabric he has heard rose is
+    no longer known worn. Sorted by site id. Newest by `(when, lap, ledger position)`, `wounded_with`'s rule (and its caveat: position is not arrival order).
+
+    THE LAWFUL-INPUT RULE: IT READS NO SITE'S CONDITION -- only the ledger `p` holds and where he and the Site stand (`Site.rung`, the maintained side, against `place_of(p)`).
+    A fabric that fell with nobody to see it is stamped for nobody (FI-01 R-03), and one he heard of at another rung is stamped when he stands there. The claim must be
+    about a Site (`(site, kind, True)`, the deposit WITNESS makes of the Event's subject); a claim about anything else is no news of a fabric. Resolver-side and read-only.
+    `()` for a person who has heard of no fabric, and with `fabric_news.lowers` and `begun` empty (the control arm)."""
+    lowers, raises, begun = FABRIC_NEWS["lowers"], FABRIC_NEWS["raises"], FABRIC_NEWS["begun"]
+    news = lowers | raises | begun
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        if c.predicate not in news or c.subject not in w.sites:
+            continue
+        key = (c.when, c.lap, i)
+        if c.subject not in newest or key > newest[c.subject][0]:
+            newest[c.subject] = (key, c.predicate)
+    here = place_of(w, p.id) if newest else None       # `place_of` alone rebuilds `home_map` per call: asked only of a man who holds news
+    if here is None:
+        return ()
+    return tuple((sid, WORN_CLASS if kind in lowers else UNFINISHED_CLASS)
+                 for sid, (_key, kind) in sorted(newest.items())
+                 if kind not in raises and w.sites[sid].rung == here)
+
+
 def disputes_held(w: World, p: Person) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH (B11 lane A, the duel chain's second link [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for`]), sorted by id: each living person, other than `p`, whom his own
@@ -6445,6 +6472,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
     held += tuple((x, WOUNDED_CLASS) for x in wounded_with(w, p))
+    # B12c.07 (`14_VERBS_MATERIAL_A` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `restore`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG HE HAS HEARD FELL OR WERE
+    # BEGUN (`fabric_known`), as `Worn` and `Unfinished` -- no collection, `Wounded`'s shape; `restore` alone declares `Worn`, and no row declares `Unfinished` yet. Empty for a man who has heard of no
+    # fabric at his rung, and then the output is byte-identical.
+    held += fabric_known(w, p)
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
