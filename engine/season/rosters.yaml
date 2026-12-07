@@ -4771,7 +4771,7 @@ rosters:
   # rows are appended at the end of the block. Only the two import refusals read it while `occasion_steps` is 0; the term (B48.03) returns 0.0 first.
   # D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered
   # through `regard_sign`, never rostered here. D-6: a producer is rostered only if its ids come from his own ledger or his own edges (the store
-  # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`, `warrants_heard`,
+  # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`,
   # `works_sites`, `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
   # "no date yet" test) and `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
@@ -4780,6 +4780,7 @@ rosters:
     writ:        {answered_by: [comply, "evade / defy"]}
     crossed:     {answered_by: [restore]}
     holding:     {answered_by: [establish]}
+    warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
 
 tables:
 

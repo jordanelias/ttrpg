@@ -6011,6 +6011,11 @@
             "answered_by": [
               "establish"
             ]
+          },
+          "warrant": {
+            "answered_by": [
+              "arrest"
+            ]
           }
         }
       },

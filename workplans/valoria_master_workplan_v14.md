@@ -785,7 +785,7 @@ Jordan, in session 2026-12-06, verbatim: *"If the choices require a new score te
 | WT-1 | a conferrer whose ledger names a seat vacant attempts `confer` through his seat; controls: steps 0; a seat truly vacant that his ledger does not name (the AX-2 falsifier); a held, told-of seat forms no `confer` | B48.03; the third control B49.02 |
 | WT-2 | the heir claims: `succession.claimed` ≥ 1 and the throne held in ≥ 2 of 3 seeds after the King's death (`EV c_succ.md` cs1's shape); control: steps 0 → 0 claims | B43.07 (the heir's producer; B48 adds none) |
 | WT-3 | an addressed writ is answered; control steps 0 | B48.03 |
-| WT-4 | the warrant's holder attempts `arrest`; control: no warrant, none formed | not written at B48.03: step 0 left `warrant` without a roster row (a store reader); the row's owner writes it with the row |
+| WT-4 | the warrant's holder attempts `arrest`; control: no warrant, none formed | B48.03, by rank and not by draw (Jordan, 2026-12-07: "warrant should be a thing", over step 0's class (ii) reading): `arrest` on the man ranks second on the addressed officer's slate at the worth and 133rd at the control; his `comply` with the same paper outranks it by 0.2, so no draw (6 to 21) attempts it |
 | WT-5 | need → relief in the scarce fixture, and the fed are not offered migration into the famine | B49.08 where B11F1's need rows have merged; else B11F1's insert |
 | WT-6 | with the field estimate, the weaker target outranks the stronger | B49.08 where B22's estimate has merged; else that position |
 | WT-7 | no flood: `challenge`, `conspire` and `plot.refused` inside the control band, `oblige` not above control; red is STOP, never a cap in code | B49.08 |
