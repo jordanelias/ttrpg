@@ -8,7 +8,7 @@ its men wherever they stand; no block is keyed by a position."""
 from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
 
-__all__ = ['_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
+__all__ = ['ADJACENT_FILE', '_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
 
 class _ColBlock:
     """One file of a unit's formation: a depleting troop density + stamina + depth (live rank count). `col` is the file's key

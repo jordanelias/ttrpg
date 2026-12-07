@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 566,
-    "uncited": 441,
+    "total": 565,
+    "uncited": 440,
     "of_which_assumption_grade": 7
   },
-  "count": 566,
+  "count": 565,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
-    "mass_battle": 163,
+    "mass_battle": 162,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -50648,17 +50648,6 @@
       "module": "mass_battle",
       "file": "modules/mass_battle/geometry.py",
       "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "mass_battle.COL_WIDTH",
-      "name": "COL_WIDTH",
-      "value": 1.0,
-      "kind": "scalar",
-      "module": "mass_battle",
-      "file": "modules/mass_battle/hierarchy/units.py",
-      "note": "inter-file column pitch = 1 lattice unit; file = round(x/COL_WIDTH). At 1.0, round(int)==int -> OFF byte-exact.",
       "citation": null,
       "citation_grade": null
     },
