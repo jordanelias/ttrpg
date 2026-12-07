@@ -1065,6 +1065,23 @@ _check_scale_of_rung(SCALE_OF_RUNG, RUNG_KINDS)
 SITE_KINDS = roster("site_kinds")
 
 
+def _load_works_verbs(values: dict) -> dict:
+    """`rosters.yaml: works_verbs`' `values`, `{verb: the members of the roster it names}` (B12c.19, `14_VERBS_MATERIAL_C` §3 (b)): the plan kinds a row's works may plan, READ off the
+    named roster (`roster`, which refuses a name this file does not carry) and never spelt here. Refused where the value is no roster name; `data/verbs.py` refuses a verb its table lacks."""
+    out = {}
+    for verb, name in values.items():
+        if not isinstance(name, str):
+            raise Unspecified(
+                f"`rosters.yaml: works_verbs` maps {verb!r} to {name!r}", "rosters.yaml -- works_verbs",
+                needs="the name of a roster in this file (`rung_kinds`, `site_kinds`)",
+                law="14_VERBS_MATERIAL_C §3 (b) -- the plan kind is read off a roster, never spelt")
+        out[verb] = roster(name)
+    return out
+
+
+WORKS_VERBS = _load_works_verbs(roster_map("works_verbs", "values"))
+
+
 def _check_arms_kinds(mapping: dict, matter_kinds, fields: dict) -> dict:
     """`rosters.yaml: arms_kinds.kinds`, VALIDATED AT LOAD (v11 CP-T03-03): each arms kind a `matter_kinds` member,
     its `field` one of `fields`' names, its `key` a member of THAT FIELD'S closed set, its `rank` a whole number and

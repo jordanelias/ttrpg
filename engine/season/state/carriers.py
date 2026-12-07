@@ -554,7 +554,11 @@ class Question:
 
     `owed` (B12c.18, CP-T08-08 as AM-E-19 repairs it): the upkeep a seat-holder is asked to pay, `((place, seat, amount), ...)`, computed by `queries/world_q.py::upkeep_due` from his own held claims and
     stamped on the question he answers (the head, as `bands` is), so `decision/options.py` -- which holds no World -- reads the amount a `transfer` through `seat` to `place` is for. `()` while `Fixtures.upkeep_lead` is
-    `None` (shipped) or nothing falls due. Not hashed, as the rest of a Question is not."""
+    `None` (shipped) or nothing falls due. Not hashed, as the rest of a Question is not.
+
+    `works` (B12c.19, `14_VERBS_MATERIAL_C` §3): the works he holds that are not yet made, `((works id, plan kind), ...)` in id order, computed by `queries/world_q.py::works_unmade` and stamped on the question he
+    answers (the head), the ids also as `Record` in `classes`. The plan rides the question because the class pair has no room for it (the interim; `Record.works` replaces the stamp at B25): `decision/options.py` --
+    which holds no World -- forms `found` or `build` only on an id carried here whose plan the row's `rosters.yaml: works_verbs` roster holds. `()` for a man who holds no unmade works. Not hashed."""
     id: str
     source: str
     referents: tuple
@@ -563,6 +567,7 @@ class Question:
     mandatory: bool = False
     bands: tuple = ()
     owed: tuple = ()
+    works: tuple = ()
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row

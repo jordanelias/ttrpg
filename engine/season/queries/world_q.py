@@ -928,9 +928,9 @@ def works_target(kind: Optional[str], content) -> tuple:
     return (plan, at)
 
 
-def made_by(rec, plan: str) -> str:
+def made_id(rec, plan: str) -> str:
     """The id of what the works `rec` makes -- `<plan>:<works id>`, readable in a trace as *the hearth of works rec:...*, and the one owner for `found` and `build`
-    (`loop/effects_founding.py` imports it as `_made_by`) and for `places_in_need` (B12c.12: a works is unmade while this id names no rung and no site)."""
+    (`loop/effects_founding.py` calls it) and for `works_unmade` (B12c.19, which `places_in_need` reads: a works is unmade while this id names no rung and no site)."""
     return f"{plan}:{rec.id}"
 
 
@@ -5110,7 +5110,28 @@ def records_held_for_holding_rows(w: World, p: Person) -> tuple:
     `questions_for` (and the three rows' `referent_class`)."""
     return tuple(sorted({t.object for t in p.tenures
                          if t.kind == "hold" and t.live and t.object in w.records
-                         and w.records[t.object].kind in HOLDING_RECORD_KINDS}))
+                         and w.records[t.object].kind in HOLDING_RECORD_KINDS and w.records[t.object].kind != WORKS_KIND}))
+
+
+def works_unmade(w: World, p: Person) -> tuple:
+    """`((works id, plan kind), ...)` FOR THE WORKS RECORDS ON `p`'S OWN LIVE `hold` EDGES WHOSE MADE THING (`made_id`) IS NOT YET IN `w.rungs` / `w.sites` (B12c.19,
+    `14_VERBS_MATERIAL_C` §3 (a); [ASSUMPTION; medium; Jordan to correct; revert: `records_held_for_holding_rows` stamps the works kind again, drop this term in `questions_for` and
+    `rosters.yaml: works_verbs`]), in id order, each once. His own paper and what his own works has made: the own-edge clause of FI-01's R-03. A works whose plan is no plain id reads
+    as no works (`works_target`).
+
+    A STANDING OCCASION, `records_held_for_holding_rows`' shape, which it leaves the works kind to: `questions_for` stamps the ids as `Record` (`found` and `build` declare the class)
+    and carries each plan on the question (`Question.works`), so `decision/options.py::opening_set` forms `found` or `build` on a works whose plan the verb makes
+    (`rosters.yaml: works_verbs`), and on no other Record. ⚠ NO 'CAN THE RUNG PAY' DECLINE: a works whose paying rung holds less than the price is formed and refused by the fold's `write`
+    clause, the cost named and not prevented (B12c.20's question is what tells him). `places_in_need` reads the same pairs for the rung the works is paid from (B12c.12)."""
+    out = {}
+    for t in p.tenures:
+        if t.kind != "hold" or not t.live or t.object in out:
+            continue
+        rec = w.records.get(t.object)
+        plan = works_target(rec.kind, rec.subject_matter)[0] if rec is not None else None
+        if plan is not None and (made := made_id(rec, plan)) not in w.rungs and made not in w.sites:
+            out[t.object] = plan
+    return tuple(sorted(out.items()))
 
 
 def works_sites(w: World, p: Person) -> tuple:
@@ -5906,7 +5927,7 @@ def places_in_need(w: World, p: Person) -> tuple:
 
       (a) a rung his newest claim of a `shortfall:<kind>` predicate is about (a positive amount short), or his newest `stores:<kind>` claim puts at 0 -- newest per
           (rung, kind), by `(when, lap, ledger position)`, `wounded_with`'s rule (and its caveat: position is not arrival order);
-      (b) `Record.rung` of an unmade works on his own live `hold` -- the rung `loop/effects_founding.py::_cost` pays from: its made thing (`made_by`) is no rung and no site yet;
+      (b) `Record.rung` of an unmade works on his own live `hold` -- the rung `loop/effects_founding.py::_cost` pays from: its made thing (`made_id`) is no rung and no site yet (`works_unmade`);
       (c) where a person he knows to be obliged to a seat he holds stands: a live `oblige` on a seat of his live `hold`s, its subject among `ledger_names` of his ledger, at the
           rung `home_of` gives it.
 
@@ -5925,13 +5946,7 @@ def places_in_need(w: World, p: Person) -> tuple:
     for (rung, _pred), (_key, stem, value) in newest.items():
         if isinstance(value, int) and not isinstance(value, bool) and (value > 0 if stem == SHORTFALL_PREDICATE else value == 0):
             out.add(rung)
-    for t in held:
-        rec = w.records.get(t.object)
-        plan, _at = works_target(rec.kind, rec.subject_matter) if rec is not None else (None, None)
-        if plan is not None:
-            made = made_by(rec, plan)
-            if made not in w.rungs and made not in w.sites:
-                out.add(rec.rung)
+    out.update(w.records[rid].rung for rid, _plan in works_unmade(w, p))
     seats = {t.object for t in held if t.object in w.offices}
     if seats:
         known = ledger_names(p.ledger)
@@ -6606,7 +6621,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v10 REM-25 (AM-A-10, [ASSUMPTION; medium; Jordan to correct]): AND THE RECORDS HE HOLDS THAT A
     # ROW ASKING HIM TO HOLD THEM ANSWERS (`records_held_for_holding_rows`), directly after the writs,
     # as `Record` -- the same class, widened: `carry`, `found` and `build` declare it beside `comply`,
-    # so a held petition (or works) is a Record those rows form on. REVERT: drop the term.
+    # so a held petition is a Record those rows form on. B12c.19: THE WORKS KIND LEFT THIS TERM FOR `works_unmade`, stamped beside it as `Record` with the plan carried on the question
+    # (`Question.works`), so `found` and `build` form only on a works that plans their own family. REVERT: drop the term.
     # v9 IN-45 `migrate` (H-168 limit 1, [ASSUMPTION; medium; Jordan to correct]): AND SO DO THE
     # PLACES HE HAS BEEN TOLD OF AND COULD SETTLE IN (`places_named`), as `Rung`. REVERT: drop the term.
     # v11 CR-56 (reasons-to-convene RL1, [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND,
@@ -6680,8 +6696,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     heard_props = propositions_heard(w, p)
     founding = holdings_to_found(w, p)
     occasion = declare_occasion(w, p)      # v12 B21d.06: the band-occasioned `declare`'s referent, `()` with both switches off
+    works = works_unmade(w, p)             # B12c.19: the works he holds that are not yet made, `((id, plan kind), ...)`
     added = (vacancies(w, p) + recalls(w, p) + seats_named(w, p, told) + writs_addressed(w, p) + challenges_heard(w, p, told) + warrants_heard(w, p)
-             + records_held_for_holding_rows(w, p)
+             + records_held_for_holding_rows(w, p) + tuple(rid for rid, _plan in works)
              + places_named(w, p, told) + matters_awaiting(w, p) + larders_in_purview(w, p, told)
              + founding
              + uncontrolled_in_purview(w, p)
@@ -6769,6 +6786,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`), as the bands do; `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]
+    # B12c.19 (`14_VERBS_MATERIAL_C` §3 (a); [ASSUMPTION; medium; Jordan to correct; revert: drop this stamp, `Question.works` and the `works_verbs` read in `decision/options.py::opening_set`]): AND THE PLAN
+    # KIND OF EACH UNMADE WORKS HE HOLDS rides the question he answers (`Question.works`), as `bands` and `owed` do: the works are stamped `Record` above (the interim class, `Record.works` at B25), and
+    # `found` and `build` form only on those whose plan their `works_verbs` roster holds. `()` for every man who holds no unmade works.
+    if out and works:
+        out[:1] = [replace(out[0], works=works)]
     return out
 
 

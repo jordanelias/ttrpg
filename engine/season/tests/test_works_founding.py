@@ -620,11 +620,11 @@ def test_rem25_found_and_build_form_on_the_works_the_maker_holds_and_a_text_form
     head of `questions_for`) carries each he HOLDS as a `Record` -- `records_held_for_holding_rows`, kinds
     `HOLDING_RECORD_KINDS` -- so `found` and `build` form on both, and the real fold disposes exactly as
     the unclassed formation's did: `rung.founded` for the hearth under `found`, `site.built` for the
-    dwelling under `build`, each verb's other works refused by its own effect. A question merely ABOUT a
-    Record (a later question) carries no class and forms neither. THE CONTROL, the same body with the
-    Records declared `text`: a text is no holding kind, so the Record is no holding-record referent; since CR-10 the
-    maker's own tier-1 act claim about his text still stamps it (REM-21's kind-blind own-referent term), so a formation
-    can exist and is REFUSED by the fold (`found.refused` / `build.refused`), and nothing is founded or built."""
+    dwelling under `build`. RE-RECORDED AT B12c.19 (`rosters.yaml: works_verbs`): each verb forms only on the works that plans its own family -- `found` on the
+    hearth, `build` on the dwelling -- so the other verb's works is no longer formed on and refused by its own effect (was four formations, now two). A question merely
+    ABOUT a Record (a later question) carries no class and forms neither. THE CONTROL, the same body with the Records declared `text`: a text is no holding kind and
+    no works, so the Record is no holding-record referent; since CR-10 the maker's own tier-1 act claim about his text still stamps it (REM-21's kind-blind own-referent
+    term), and RE-RECORDED AT B12c.19 no formation is made on it at all (was `found.refused` / `build.refused`): the person-side decline stops the wrong-kind formation."""
     w, d = _maker_declares_two_works(kind)
     p = w.persons[ABSENT]
     qs = world_q.questions_for(w, p)
@@ -637,22 +637,21 @@ def test_rem25_found_and_build_form_on_the_works_the_maker_holds_and_a_text_form
         # this test pins (`records_held_for_holding_rows`) carries no text, and every formation on the text is
         # refused by the fold's own effect. [ASSUMPTION; medium; Jordan to correct; revert: restore the two
         # assertions and make `own_referents_of_class` kind-aware.]
-        assert not world_q.records_held_for_holding_rows(w, p)
-        formed = [a for q in qs for a in _formed_on(w, ABSENT, "wh", ("found", "build"), q=q)]
-        assert formed, "the own-referent route no longer reaches the text (re-read this control)"
-        assert all(_kinds(_fold(w, d, a)) in (["found.refused"], ["build.refused"]) for a in formed), formed
+        # B12c.19: THE FORMATION ITSELF NOW STOPS -- `opening_set` forms `found`/`build` only on a stamped unmade works (`Question.works`), so the text, which the
+        # own-referent route still carries as a `Record`, is formed on by neither.
+        assert not world_q.records_held_for_holding_rows(w, p) and not world_q.works_unmade(w, p)
+        assert any(("wh", "Record") in q.classes for q in qs), "the own-referent route no longer carries the text (re-read this control)"
+        assert not [a for q in qs for a in _formed_on(w, ABSENT, "wh", ("found", "build"), q=q)]
         return
     assert {("wd", "Record"), ("wh", "Record")} <= set(head.classes), head
     acts = _formed_on(w, ABSENT, "wh", ("found", "build"), q=head)
-    assert sorted((a.payload.get("subject"), a.verb) for a in acts) == [
-        ("wd", "build"), ("wd", "found"), ("wh", "build"), ("wh", "found")], acts
+    assert sorted((a.payload.get("subject"), a.verb) for a in acts) == [("wd", "build"), ("wh", "found")], acts      # B12c.19: was all four (the other verb's works, refused)
     got = {}
     for key in ("wh", "wd"):
         for a in sorted((a for a in acts if a.payload.get("subject") == key),
                         key=lambda a: a.verb != "found"):
             got[(key, a.verb)] = _kinds(_fold(w, d, a))
-    assert got == {("wh", "found"): ["rung.founded"], ("wh", "build"): ["build.refused"],
-                   ("wd", "found"): ["found.refused"], ("wd", "build"): ["site.built"]}, got
+    assert got == {("wh", "found"): ["rung.founded"], ("wd", "build"): ["site.built"]}, got
     assert "hearth:wh" in w.rungs and w.sites["dwelling:wd"].condition == 0
     about = [q for q in qs[1:] if {"wh", "wd"} & set(q.referents)]
     assert about and not [a for q in about for a in _formed_on(w, ABSENT, "wh", ("found", "build"), q=q)]
@@ -672,8 +671,10 @@ def test_in45_found_and_build_form_on_a_works_its_maker_is_asked_about_and_execu
     v10 REM-25 (B10-05): READ WITH `found`'S AND `build`'S `referent_class: Record` BLANKED IN-PROCESS
     (`_without_holding_class`) -- the formation of the REM-24 tree, which these assertions were written
     against; the shipped route (the held Record carried as a class by the head question) is the test above's.
-    The assertions are unchanged and still execute: a question ABOUT the Record forms the two verbs on it, the
-    fold executes the works arm and refuses the text arm."""
+    RE-RECORDED AT B12c.19 (`rosters.yaml: works_verbs`, `opening_set`): even with the class blanked, `found` and `build` form only on a works the question STAMPS
+    (`Question.works`, the head's), so a question about a text forms neither verb on it, the question about the hearth works that IS the head forms `found` on it alone (was
+    `found` and `build`, the second refused), and the later question about the dwelling works, which carries no stamp, forms neither (was both). The execution this test pinned (`rung.founded` on the hearth, `site.built` on
+    the dwelling) is the shipped route's, `test_rem25_...` above and `test_vm_mat_c_works.py`; nothing is folded here."""
     w, d = _maker_declares_two_works(kind)
     p = w.persons[ABSENT]
     asked = {}
@@ -681,20 +682,13 @@ def test_in45_found_and_build_form_on_a_works_its_maker_is_asked_about_and_execu
         for r in q.referents:
             asked.setdefault(r, q)
     assert {"wh", "wd"} <= set(asked), sorted(asked)          # the maker is asked about both
-    got = {}
+    formed = set()
     with _without_holding_class():
         for key in ("wh", "wd"):
-            acts = _formed_on(w, ABSENT, key, ("found", "build"), q=asked[key])
-            assert sorted(a.verb for a in acts) == ["build", "found"], (key, acts)
-            assert all(a.payload.get("subject") == key for a in acts), acts
-            for a in acts:
-                got[(key, a.verb)] = _kinds(_fold(w, d, a))
-    if kind == world_q.WORKS_KIND:
-        assert got == {("wh", "found"): ["rung.founded"], ("wh", "build"): ["build.refused"],
-                       ("wd", "found"): ["found.refused"], ("wd", "build"): ["site.built"]}, got
-        assert "hearth:wh" in w.rungs and w.sites["dwelling:wd"].condition == 0
-    else:
-        assert set(map(tuple, got.values())) == {("found.refused",), ("build.refused",)}, got
+            formed |= {(a.payload["subject"], a.verb) for a in _formed_on(w, ABSENT, key, ("found", "build"), q=asked[key])}
+    # the works arm: `wh`'s question is the head (it carries the stamp), `wd`'s is a later one (no stamp): `found` on the hearth and nothing on the dwelling's
+    assert formed == ({("wh", "found")} if kind == world_q.WORKS_KIND else set()), formed
+    assert "hearth:wh" not in w.rungs and "dwelling:wd" not in w.sites
 
 
 def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a_works_names(

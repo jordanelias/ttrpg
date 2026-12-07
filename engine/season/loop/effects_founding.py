@@ -3,8 +3,7 @@
 Holds the pair that grows the
 world rather than only wearing it down (`ARCH` F.20): `found` mints a Rung of whatever kind a works
 plans, `build` mints a Site at condition 0. `_works_named` (what a works names, plans and is placed
-at) and `_made_by` (the one id scheme so one works makes one thing) are this pair's own reading of
-their operand and stay local -- nothing outside `found`/`build` calls either; so does `_cost` (v9
+at) is this pair's own reading of their operand and stays local -- nothing outside `found`/`build` calls it; so does `_cost` (v9
 IN-28, `H-166`: what a plan costs the works' rung, `rosters.yaml: works_cost`). See `effects_shared.py`
 for `effect_for`, `_operand` and the shared §10-ladder refusal `_decline_ascent`. v9 IN-12 step 11
 adds `raze`, the closer of `H-166` limit 3: the one verb that ends a Rung (`w.rungs` shrinks).
@@ -13,7 +12,7 @@ adds `raze`, the closer of `H-166` limit 3: the one verb that ends a Rung (`w.ru
 from __future__ import annotations
 
 from ..data.rosters import RAZE_TARGET_KINDS, RUNG_KINDS, SITE_KINDS
-from ..queries.world_q import holder_faction_of, made_by as _made_by, mustered, works_target   # B12c.12: `_made_by` lives in `queries/world_q.py` (`places_in_need` reads it too)
+from ..queries.world_q import holder_faction_of, made_id, mustered, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
 from ..state.gate import NO_CHANGE, Change, Subject
 from ..state.ids import H
@@ -30,7 +29,7 @@ def _works_named(w: "World", a: "Act") -> tuple:
     IT makes. The precondition has already asked that the works exists and that the actor holds it
     (`verb_table.yaml`'s typed cells); this reads what the works SAYS, which no cell can.
 
-    ⚠ THE MADE THING'S ID IS DERIVED FROM THE WORKS, NOT FROM THE TARGET (`_made_by`), so ONE works
+    ⚠ THE MADE THING'S ID IS DERIVED FROM THE WORKS, NOT FROM THE TARGET (`world_q.made_id`), so ONE works
     makes ONE thing: a second `found`/`build` from the same works finds its id taken and declines.
     r2's `f"{at}:{plan}"` is not taken -- it would collide across two successive works for one
     target (a second dwelling at one hearth, after the first works ended) and refuse the second as
@@ -125,7 +124,7 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     DECLINES (`NO_CHANGE` -> `found.refused`), each a clause the grammar cannot spell: the subject is
     no works or its `at` is no rung (`_works_named`); the plan is not a `rung_kinds` member (a works
-    to build a Site is `build`'s); the works has already founded (`_made_by`'s id is taken); and the
+    to build a Site is `build`'s); the works has already founded (`made_id`'s id is taken); and the
     plan does not strictly ascend into `at` -- declined HERE, on `_eff_move`'s precedent, because
     `add_tenure` RAISES on it and a person attempting a founding the ladder will not seat is a
     refusal, not a crash. The rule is not re-implemented: `rung_kind_ascends` is the one owner
@@ -145,7 +144,7 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     rec, plan, parent = _works_named(w, a)
     if rec is None or plan not in RUNG_KINDS:
         return NO_CHANGE
-    rid = _made_by(rec, plan)
+    rid = made_id(rec, plan)
     if rid in w.rungs:
         return NO_CHANGE
     if not rung_kind_ascends(plan, parent.kind):
@@ -212,7 +211,7 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     DECLINES (`NO_CHANGE` -> `build.refused`): the subject is no works or its `at` is no rung
     (`_works_named`, `found`'s one reading); the plan is not a `site_kinds` member (a works to found
-    a Rung is `found`'s); the works has already built (`_made_by`'s id is taken); the plan has no
+    a Rung is `found`'s); the works has already built (`made_id`'s id is taken); the plan has no
     price or its rung cannot pay it (`_cost`). ⚠ `site_kinds` CARRIES `body`, WHICH ITS OWN NOTE SAYS
     *"IS NOT A SITE"*: since v9 IN-28 a works planning a `body` is refused because `works_cost`
     prices none -- the ROSTER refusing it, not a kind literal here (`H-166` limit 4, narrowed; the
@@ -222,7 +221,7 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     rec, plan, rung = _works_named(w, a)
     if rec is None or plan not in SITE_KINDS:
         return NO_CHANGE
-    sid = _made_by(rec, plan)
+    sid = made_id(rec, plan)
     if sid in w.sites:
         return NO_CHANGE
     paid = _cost(w, rec, plan)

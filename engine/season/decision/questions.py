@@ -76,8 +76,8 @@ def aggregate_questions(qs: list, rule: str):
     # IN-53: the classed referents (`Question.classes`, a partition beside `referents`) are UNIONED
     # like the referents -- a seat offered as an Office is still one. `first` returns `qs[0]` as is.
     classes = tuple(sorted({rc for q in qs for rc in q.classes}))
-    # v12 B21d.06: the believed bands ride the head question (`questions_for`), so the merge keeps the head's; B12c.18: so does the upkeep owed.
-    return Question(f"q:agg:{rule}:{qs[0].id}", qs[0].source, refs, qs[0].about, classes, bands=qs[0].bands, owed=qs[0].owed)
+    # v12 B21d.06: the believed bands ride the head question (`questions_for`), so the merge keeps the head's; B12c.18: so does the upkeep owed; B12c.19: and the plans of the works he holds.
+    return Question(f"q:agg:{rule}:{qs[0].id}", qs[0].source, refs, qs[0].about, classes, bands=qs[0].bands, owed=qs[0].owed, works=qs[0].works)
 
 
 def view_ids(p: Person, q: Any, k: int, rule: str) -> list:

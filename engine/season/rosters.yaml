@@ -3278,6 +3278,17 @@ rosters:
     values:
       train: kind
 
+  works_verbs:
+    source: "14_VERBS_MATERIAL_C: which verb makes which family of plan."
+    note: >-
+      B12c.19 (`14_VERBS_MATERIAL_C` §3 (b); [ASSUMPTION; medium; Jordan to correct; revert: drop the line, and `found` and `build` form on any held Record the question carries again).
+      WHICH VERB MAKES WHICH FAMILY OF PLAN -- `verb: roster`, each value the NAME of a roster in this file, so the plan kind is read and never spelt. `decision/options.py::opening_set` forms a
+      row named here only on a `Record` the question stamps as an UNMADE WORKS the person holds (`Question.works`, `queries/world_q.py::works_unmade`: `(works id, plan kind)`), and only where that
+      works' plan -- his own content claim on it where he holds one, else the stamp's -- is a member of the roster the row maps to: the person-side reading of `_eff_found`'s and `_eff_build`'s first
+      decline (a Rung kind is `found`'s, a Site kind `build`'s). `data/rosters.py::WORKS_VERBS` is the loader: each value must be a roster this file carries, and `data/verbs.py` refuses a verb the
+      table lacks. ⚠ THE CLASS IS STILL `Record` (the interim; `Record.works` replaces it when `14_VERBS_SOCIAL2_A` edit 2 lands, B25), so the plan rides the question rather than the class pair.
+    values: {found: rung_kinds, build: site_kinds}
+
   held_document_declines:
     source: >-
       #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.3, the `conceal` row's producer

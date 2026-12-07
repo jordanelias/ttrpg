@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX
+from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
@@ -336,6 +336,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 refs = tuple(r for r in refs if r not in read or read[r] & kinds_asked)
             else:
                 refs = tuple(r for r in refs if read.get(r, frozenset()) & kinds_asked)
+        # B12c.19 (`14_VERBS_MATERIAL_C` §3 (b), `rosters.yaml: works_verbs`; [ASSUMPTION; medium; Jordan to correct; revert: drop this block, and the row forms on any held Record again]): A ROW NAMED THERE FORMS ONLY ON
+        # AN UNMADE WORKS HE HOLDS (`Question.works`, `world_q.works_unmade`'s stamp: the id is carried with its plan) WHOSE PLAN IS A MEMBER OF THE ROSTER THE ROW MAPS TO -- `found` a Rung kind, `build` a Site kind: the
+        # person-side reading of `_eff_found`'s and `_eff_build`'s first decline, so a petition, a text, a cover, a sheet, a works already made and a works of the other verb's family are no referent of either.
+        # THE PLAN IS HIS OWN READING OF THE WORKS WHERE HE HOLDS ONE (his newest `content:<kind>` claim on it, `works_plan_read`), else the stamp's -- an authored works is minted with no Event and so no claim.
+        family = WORKS_VERBS.get(verb)
+        if family is not None and refs:
+            stamped = dict(q.works)
+            refs = tuple(r for r in refs if r in stamped and (works_plan_read(p, r, kinds_asked or frozenset(), tick, decay) or stamped[r]) in family)
         # v9 IN-12 step 9 (`rosters.yaml: vocation_sourced`): A VERB THAT CARRIES A VOCATION forms one
         # Candidate per vocation in the RANGE -- `verb_capability`'s values (`data/verbs.py::VOCATIONS`,
         # #453 K-20) -- the key riding on the roster's operand. ⚠ NEVER THE ACTOR'S OWN `capability`:
@@ -1348,6 +1356,19 @@ def documents_known_as(p: Person) -> dict:
         if k is not None:
             out[c.subject] = out.get(c.subject, frozenset()) | {k}
     return out
+
+
+_WORKS_PLAN_KEY = "plan"       # a works' content key naming what it makes (`rosters.yaml: record_kinds` `works: [plan, at]`; `world_q.works_target` reads the same)
+
+
+def works_plan_read(p: Person, rid: str, kinds: frozenset, tick: int = 0, decay: int = 0) -> Optional[str]:
+    """THE PLAN OF DOCUMENT `rid` AS `p`'S OWN LEDGER READS IT (B12c.19): the `plan` of his newest `content:<kind>` claim on it, for a `kind` in `kinds` (the row's own sub-kinds,
+    `RECORD_SUBKINDS_BY_VERB`), `LedgerReader`'s comparator as `document_read`'s; `None` where he holds no reading, or none that names a plan. Person-side and World-free (AX-2)."""
+    c = LedgerReader([c for c in p.ledger if c.subject == rid and content_kind(c) in kinds and content_said(c) is not None],
+                     tick=tick, decay=decay).belief_among()
+    said = content_said(c) if c is not None else None
+    plan = said.get(_WORKS_PLAN_KEY) if said else None
+    return plan if isinstance(plan, str) else None
 
 
 def holds_own_document(p: Person, kind: str) -> bool:

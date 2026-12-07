@@ -41,7 +41,7 @@ from .rosters import (
     AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
-    STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, load_yaml, require_member, roster,
+    STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, load_yaml, require_member, roster,
     roster_map,
     table,
     table_meta,
@@ -2239,6 +2239,15 @@ def _derive_holding_record_kinds() -> frozenset:
 
 
 HOLDING_RECORD_KINDS = _derive_holding_record_kinds()
+
+
+# B12c.19 (`rosters.yaml: works_verbs`): A VERB IT NAMES MUST BE A ROW THE TABLE CARRIES WHOSE CELL ASKS A HELD WORKS -- else `opening_set` reads a line no row answers, and a misspelt verb
+# would leave the verb it meant to narrow forming on every Record (the roster loader refuses the plan family; this is the verb half, which `data/rosters.py` cannot see).
+_works_unasked = sorted(v for v in WORKS_VERBS if v not in VERB_TABLE or not _asks_subject_held(VERB_TABLE[v]))
+if _works_unasked:
+    raise Forbidden(
+        f"`rosters.yaml: works_verbs` names {_works_unasked}, which the verb table lacks or whose cell asks no held `subject`", "rosters.yaml",
+        needs="a `verb_table.yaml` verb whose `requires_typed` asks `held_by` of `subject`", law="14_VERBS_MATERIAL_C §3 (b) -- a works verb is a holding row")
 
 # B11 lane A (the duel chain's reach): `{verb: record sub-kinds}` -- per `Record`-classed row, the sub-kinds its own
 # cell asks `existence` of on `subject` (`_record_subkinds_answered`, the one owner both derivations above read).
