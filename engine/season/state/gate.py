@@ -458,8 +458,7 @@ def purview_of(w: "World", seat: Office) -> set:
     two disjuncts -- the seat's own ground (`_ground`) UNION the ground of each seat a sworn holder brings (`sworn_seats`, the oblige
     clause's walk, one edge deep, an imposed `oblige` skipped). So `rung in purview_of(w, seat) == purview_reaches(w, seat, rung)` for
     every rung, and the predicate and the set read one rule (`test_in40_oblige_purview.py` pins the equality over every rung of a
-    hand-built world). `queries/world_q.py::own_purview` (`reach`'s limb 4, `attention_key` tier 1) reads this; `faction_q.purview`
-    has no game caller and keeps its own-ground walk (the plan's call). Includes the CLAUSE'S OVER-REACH exactly as the predicate does
+    hand-built world). `queries/world_q.py::own_purview` (`reach`'s limb 4, `attention_key` tier 1) reads this; The interactions log reads it too. Includes the CLAUSE'S OVER-REACH exactly as the predicate does
     (`H-101` cite: a high seat's holder sworn to a low seat hands it his whole subtree)."""
     out = _ground(w, seat)
     for s in sworn_seats(w, seat):

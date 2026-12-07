@@ -1,4 +1,4 @@
-"""`queries/faction_q.py` -- `resolve, holdings, purview, subordinates, at_war, head`.
+"""`queries/faction_q.py` -- `resolve, holdings, subordinates, at_war, head`.
 
 What each block proves, and the control that stops it passing vacuously:
 
@@ -15,10 +15,6 @@ What each block proves, and the control that stops it passing vacuously:
      `holdings`/`seats`, which a stub returning a fixed list could not do.
   5. `holdings(w, prop)` IS `resolve(w, prop).holdings` -- the standalone Query composes on the
      constructor rather than re-deriving the walk (`CLAUDE.md` §8).
-  6. `purview(w, seat)` IS THE SET FORM OF `state/gate.py::purview_reaches` -- asserted as an
-     IDENTITY over every rung in a real world, not merely "returns something": for every seat
-     that carries a rung, `rung in purview(w, seat)` must equal `purview_reaches(w, off, rung)`
-     for EVERY rung in the world, and the rungless/unknown-seat cases both answer `[]`.
   7. `subordinates` READS A HAND-BUILT `oblige` EDGE, and
      `subordinates` is asserted equal to `sorted(world_q.establishment_of(...))` -- an identity,
      not a coincidence, since the module composes on that function rather than re-deriving it.
@@ -48,7 +44,6 @@ from engine.season.data.matrix import WriteClass
 from engine.season.queries import faction_q, world_q
 from engine.season.state.carriers import Act, Tenure
 from engine.season.state import gate
-from engine.season.state.containment import descendants
 
 
 def test_resolve_returns_the_five_fields_with_proposition_echoed():
@@ -96,33 +91,6 @@ def test_holdings_standalone_is_resolve_dot_holdings():
     w = build_realm(0)
     assert faction_q.holdings(w, "fac_valorsmark") == faction_q.resolve(w, "fac_valorsmark").holdings
     assert faction_q.holdings(w, "fac_valorsmark"), "control is vacuous if Crown holds no territory"
-
-
-def test_purview_is_the_set_form_of_purview_reaches_over_every_seated_office():
-    """Test 6. Every office in `build_realm(0)` that carries a rung -- there are three, per this
-    corpus's own measured `16 of 19 seats have no rung` -- must agree with `state/gate.py::
-    purview_reaches` for EVERY rung in the world, not merely return a non-empty list."""
-    w = build_realm(0)
-    seated = [(oid, off) for oid, off in w.offices.items() if off.rung is not None]
-    assert seated, "no seated office carries a rung in this corpus -- the fixture changed"
-    for oid, off in seated:
-        pv = faction_q.purview(w, oid)
-        expect = sorted({off.rung} | set(descendants(w, off.rung)))
-        assert pv == expect, f"{oid}: purview(w, seat) is not `{{rung}} | descendants(rung)`, sorted"
-        for rung_id in w.rungs:
-            assert (rung_id in pv) == gate.purview_reaches(w, off, rung_id), (
-                f"{oid}/{rung_id}: purview(w, seat) and state/gate.py::purview_reaches disagree")
-
-
-def test_purview_of_a_rungless_or_unknown_seat_is_empty():
-    w = build_realm(0)
-    # B21.03: every shipped seat now has a row, so none is built rungless; plant the S6.2 cluster case on one.
-    # CONTROL: the seat's purview reaches its own rung before the plant.
-    rungless = next(oid for oid, off in w.offices.items() if off.rung is not None)
-    assert faction_q.purview(w, rungless) != []
-    w.offices[rungless].rung = None
-    assert faction_q.purview(w, rungless) == []
-    assert faction_q.purview(w, "no_such_seat_in_this_world") == []
 
 
 def test_superiors_and_subordinates_read_a_hand_built_oblige_in_both_directions():
