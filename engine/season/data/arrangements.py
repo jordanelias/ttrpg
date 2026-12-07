@@ -49,7 +49,7 @@ from typing import Any
 from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports nothing, so `data/` takes no cycle from it
 from . import files
 from .rosters import (
-    AUTHORITIES, DEGREE_BANDS, DIFFICULTY_LEVELS, DISPOSAL_WRITES, GENRES, GROUNDS, INTERPOSITION_KINDS, ISSUE_RUNGS, LADDER_RUNGS, MATTERS,
+    AUTHORITIES, DEGREE_BANDS, DIFFICULTY_LEVELS, DISPOSAL_WRITES, GENRES, GROUNDS, INTERPOSITION_KINDS, ISSUE_RUNGS, LADDER_RUNGS, LADDERS, MATTERS,
     PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, RUNG_KINDS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
 )
 
@@ -82,7 +82,7 @@ _IMPASSE = "impasse"          # the disposal table's band for a sitting that rea
 # identical shape `state/carriers.py::Rung._DECLARED` is exempted for. Not the game's vocabulary.
 _ARRANGEMENT_KEYS = frozenset({
     "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "records_dissent",
-    "venue_min_rank", "term_required", "appeal_basis", "interposed", "disposes", "disposal_reach", "quorum", "standard",
+    "venue_min_rank", "term_required", "appeal_basis", "appeal_to", "interposed", "disposes", "disposal_reach", "quorum", "standard",
 })
 _RITE_KEYS = frozenset({"id", "genre", "live", "bears", "reply", "silence", "issues", "concede", "moves", "faults", "disclosed"})
 # B24.09 (the hearing's cells, HEAR_B edit 3): a rite that has no hearing states neither, and reads as no faults and nothing disclosed.
@@ -381,6 +381,12 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     appeal_basis = need("appeal_basis")
     if appeal_basis != "none":
         _refuse_not_in(name, "appeal_basis", appeal_basis, REMIT_ACTS, "`none` or a `remit_acts` member")
+    # B24a.03 (CR-59, A-39): WHO MAY HEAR AN APPEAL FROM A RESTRAINT THIS ROW'S DETERMINATION OPENS -- an `offices.yaml: ladders` key (a faction's rank ladder; the
+    # appellate bench is a seat of that ladder's faction, `state/gate.py::may_appeal`). Optional: a row naming none has no appeal; the polity rows
+    # author `crown` (P4 critic finding 9), in `arrangements.yaml`, where Jordan reads it. [ASSUMPTION; medium; Jordan to correct; revert: delete the key on a row.]
+    appeal_to = row.get("appeal_to")
+    if appeal_to is not None:
+        _refuse_not_in(name, "appeal_to", appeal_to, LADDERS, "an `offices.yaml: ladders` key")
     interposed = list(need("interposed") or ())
     _refuse_any_not_in(name, "arrangement", "interposed kind(s)", interposed, INTERPOSITION_KINDS,
                        "`rosters.yaml: interposition_kinds`")
@@ -432,7 +438,7 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
         "admits": tuple(admits), "close": close, "bench_basis": bench_basis,
         "floor": floor_form, "floor_basis": floor_basis, "records_dissent": records_dissent,
         "venue_min_rank": venue_min_rank, "term_required": term_required,
-        "appeal_basis": appeal_basis, "interposed": tuple(interposed),
+        "appeal_basis": appeal_basis, "appeal_to": appeal_to, "interposed": tuple(interposed),
         "disposes": disposes, "disposal_reach": disposal_reach,
         "quorum": quorum, "standard": standard,
     }

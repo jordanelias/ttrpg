@@ -461,7 +461,11 @@ verbs:
           scalar:    "bench.size"
           threshold_predicate: quorum
           conjunct:  quorum
-    requires_typed_note: "FOUR CONJUNCTS, EACH NAMED FOR THE KEYED REFUSAL IT EMITS. `party` -- the matter is a person (only a person owns an `oblige`). `docket` -- somebody put the matter before the room (`open_case`, `19`'s other half), read through `world_q.docketed`. `bench` -- `Basis` (§F.24a form 7, `data/requires.py`) with the `bench` rule: the SAME predicate the write gate's `determination` basis asks, so the fold refuses (`determine.refused`) exactly what the gate would raise on. `quorum` -- `scalar_threshold` (form 2) of `bench.size` against the SECOND READ `quorum`, `work`'s `floor` shape: the bench's distinct seated members against the fixture, with NO operand added to `cardinality` (`21_RECONCILIATION.md` A.1) and NOTHING STORED (C-7: *'no stored tally'*). QUORUM IN ITS ORDINARY SENSE -- the members a bench needs to sit. B24.11: THE `vote` CONJUNCT (v11 CR-34: `declared.votes` against the declared row's `quorum:`) IS DELETED. A declared row's count is no longer a gate, it is the odds: each seat's signed live commits on the motion (`world_q.declared_votes_by_member`) are where his track starts (`sigma._present`), and the sitting's own close reads them (`sigma.act_band`: the quorum-th best seat's margin). `quorum` is the bench SITTING. AT THE SHIPPED `bench_quorum = 1` THE QUORUM CONJUNCT CANNOT REFUSE an actor the bench admitted (he is a member): the observable *below quorum, `determine.refused`* is run at 2 and 3 (`tests/test_u7_remit.py`)."
+        - form:      relation
+          of:        subject
+          relation:  case_file
+          conjunct:  case
+    requires_typed_note: "FIVE CONJUNCTS (v12 B24a.05, CR-61: THE FIFTH, `case`, is the case file the docket item names, still held -- `relation` `case_file`, `world_q.case_file_held`, true for an item naming none; a burned file stalls the matter and a new `open_case` restarts it), EACH NAMED FOR THE KEYED REFUSAL IT EMITS. `party` -- the matter is a person (only a person owns an `oblige`). `docket` -- somebody put the matter before the room (`open_case`, `19`'s other half), read through `world_q.docketed`. `bench` -- `Basis` (§F.24a form 7, `data/requires.py`) with the `bench` rule: the SAME predicate the write gate's `determination` basis asks, so the fold refuses (`determine.refused`) exactly what the gate would raise on. `quorum` -- `scalar_threshold` (form 2) of `bench.size` against the SECOND READ `quorum`, `work`'s `floor` shape: the bench's distinct seated members against the fixture, with NO operand added to `cardinality` (`21_RECONCILIATION.md` A.1) and NOTHING STORED (C-7: *'no stored tally'*). QUORUM IN ITS ORDINARY SENSE -- the members a bench needs to sit. B24.11: THE `vote` CONJUNCT (v11 CR-34: `declared.votes` against the declared row's `quorum:`) IS DELETED. A declared row's count is no longer a gate, it is the odds: each seat's signed live commits on the motion (`world_q.declared_votes_by_member`) are where his track starts (`sigma._present`), and the sitting's own close reads them (`sigma.act_band`: the quorum-th best seat's margin). `quorum` is the bench SITTING. AT THE SHIPPED `bench_quorum = 1` THE QUORUM CONJUNCT CANNOT REFUSE an actor the bench admitted (he is a member): the observable *below quorum, `determine.refused`* is run at 2 and 3 (`tests/test_u7_remit.py`)."
     counterparty: subject
     counterparty_note: "PLAN POSITION `19`: THE PARTY IS THE SECOND SIDE (`ED-IN-0210` ruling 1, *a real interaction has a COUNTERPARTY*), and a judge does not bind himself -- `may_determine` refuses it at the fold and the gate. Declined person-side here, on `petition`'s precedent, so a self-determination is never formed: no read the fold makes can teach a person *that is you*, so a refusal would only tax his scenes."
     contests:    "a verdict"
@@ -488,6 +492,7 @@ verbs:
       docket:      ["determine.refused"]
       bench:       ["determine.refused"]
       quorum:      ["determine.refused"]
+      case:        ["determine.refused"]
       write:       ["determine.refused"]
       counterparty: ["determine.refused"]
       sequence:    ["determine.refused"]
@@ -852,22 +857,36 @@ verbs:
     brute_note:  "he holds it and the receiver is present (`requires`)"
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
     beneficiary_note: "THE RECEIVER, who a gift is for -- the `to` operand, which this row's typed cell BINDS (the loader refuses `beneficiary: to` on a cell that binds none). `subject` is the Record."
-    requires:    "the actor holds the subject, and the receiver is present where the actor is"
+    requires:    "the actor holds the subject, the receiver is present where the actor is, and a rung of a kind `rosters.yaml: consent_acts` lists is ceded only on a held council's count"
     requires_typed:
       all:
         - form:      relation
           of:        subject
           relation:  held_by
+          conjunct:  held
         - form:      relation
           of:        to
           relation:  with
+          conjunct:  with
+        - form:      relation
+          of:        subject
+          relation:  consent
+          conjunct:  licence
     requires_typed_note: "v9 IN-12 (`give` + Rung, #453 §9.6): THE CELL HAS NO `existence` CONJUNCT; THE OBJECT'S KIND IS THE EFFECT'S, `seize`'s precedent (v9 IN-13): the typed grammar has no disjunction, and `existence` of `subject` kind `Record` refused every Rung, so *a Record or a Rung* cannot be spelt. The cell keeps the conjuncts that carry the licence (`held_by`, `with`); `_eff_give` declines a subject that is neither a Record nor a Rung (`give.refused`, the `write` clause), and the gate's `handover` still admits only a non-seat `hold`, so a seat handed over is `NotYours`. THAT LOOSENS FORMATION (#453 §9.6 says so): the cell no longer filters on what the subject IS, so the person-side reading of the `held_by` conjunct (`OwnStateReader`, B10.59; formerly `rosters.yaml: own_hold_declines`, deleted at B10.61) is what keeps a person from forming a gift of a referent he does not hold. [ASSUMPTION; medium; Jordan to correct; revert: restore the `existence` conjunct (`kind: Record`); the Rung half is then unformable.] The typed cell (plan position `14`, U7-own) is what makes a gift formable, in place of `loop/predicates.py::_req_give`. TWO CONJUNCTS, each on an existing form and stem: `relation` of `subject`, `held_by` (the actor holds it -- `succeed`'s and `found`'s cell; `hold_force`'s raise on two live holders is not asked here because the gate's `handover` makes two unreachable); `relation` of `to`, `with` (the receiver stands where the actor does, UNKNOWN for a receiver who is no person, so *a person* rides here too; `with` is the telling workplan's `T4` stem, `data/requires.py: REQUIRES_STEMS`, `relation` of `to` -- `tell`'s `hearer`). *A person other than the actor* is `ED-IN-0210` ruling 1's second party and is the FOLD's (`loop/resolve.py::_admits`, the `counterparty` clause), not this cell's: the grammar has no negation. THE CELL BINDS `to` BESIDE `subject`, so `TypedRequires.known_person_operands` names `to` and `decision/options.py::operand_bags` forms one Candidate per person the giver KNOWS (`known_persons`, `tell`'s primitive) -- the topic is the referent (the Record) and the receiver is somebody known, never the referent. `with` is WORLD-ONLY, so a giver forms the Candidate on whom he knows and the fold refuses an absent receiver."
     counterparty: to
     counterparty_note: "THE RECEIVER. The typed cell binds `to`, so every Candidate carries it (from `operand_bags`' known persons) and `opening_set` declines only a gift to oneself, as it does a petition; the FOLD refuses the same case for a hand-built act (`_admits`' `counterparty` clause)."
     writes:      ["Tenure.until", "Tenure.since"]
     writes_note: "ONE PER SIDE, `confer`'s pair: the giver's `hold` closes (`Tenure.until`) and the receiver's opens (`Tenure.since`), in ONE effect (`loop/effects.py::_eff_give`), so the fold never sees two live holders. The gate admits the close as `T-m` and the open as `handover` (`state/gate.py`), and the second requires the first IN THE SAME WRITE -- release-before-mint is the gate's condition, not the effect's habit (r2 `05` row 6, ⊕ R14). No `write_matrix.yaml` row is added: both pairs exist."
     emits:       ["record.given", "rung.ceded"]
-    emits_on_refusal: ["give.refused"]
+    emits_on_refusal:
+      eligibility: ["give.refused"]
+      held:        ["give.refused"]
+      with:        ["give.refused"]
+      licence:     ["give.unlicensed"]
+      counterparty: ["give.refused"]
+      write:       ["give.refused"]
+      sequence:    ["give.refused"]
+    refusal_note: "v12 B24a.01 (CR-58) [ASSUMPTION; medium; Jordan to correct; revert: the flat `give.refused` and the `licence` conjunct]: KEYED PER CLAUSE, the one new kind `give.unlicensed` the `licence` conjunct's alone -- the actor holds no `resolution` naming a rung of a kind `rosters.yaml: consent_acts` lists (a cession of land needs a council's count; a handed Record or a seat is none of it). It says WHY, so the refused owner's own ledger holds a claim `queries/world_q.py::matters_awaiting` reads to offer him the tier of a council that could license it. Every other clause keeps `give.refused`."
     emits_note: "v9 IN-12 (`give` + Rung): `rung.ceded` is the Rung half's kind (the cession of a rung `hold`), `seize`'s `rung.seized` beside it -- each half's subjects earn their own kind (`Subject.earns`), so a handed Record never publishes a ceded rung, and the dominance roster (`rosters.yaml`) lists the taking and not the gift. [ASSUMPTION; medium; Jordan to correct; revert: the Rung half emits `record.given`.] ⚠ `record.given` IS A NEW KIND, AND IT MUST NOT BE `record.created` OR `tenure.opened`/`tenure.closed`. `epistemic.py::_ch_chronicle` broadcasts every kind a `binding_decision` row emits and `_ch_post_remit` every kind a `remit:`-eligible row emits, both by kind; `confer`, `revoke` and `release` emit the tenure kinds and `issue` shares `record.created`'s family, so reusing either would make every handover in the realm public. `record.given` is emitted by this row alone, `social` and `own`-eligible, so neither channel reads it."
     grade:       "ruled"
     grade_note:  "RATIFIED PROGRAM POSITION 16 -- *one two-party verb ... `own` + `hold:<record>` eligibility, writing the holder's `hold` closed and the receiver's open* -- named against `architecture/VOCABULARY.md` (no row for give, grant, hand, convey or deliver; checked again at the build), and the gate's basis for the receiver's edge settled at G3's pre-flight (`ED-IN-0277`). `hold:<record>` is a PLACEHOLDER and declines on both sides (`H-75`); `own` admits first, as `transfer`'s `own | hold:<store>` does."
@@ -1251,7 +1270,11 @@ verbs:
           threshold: amount
           comparator: ">="
           conjunct:  stores
-    requires_typed_note: "PLAN POSITION `19`: *'`requires: stores(...) >= amount` is untyped: author it as `transfer`'s own form-2 `stores >= amount` cell'* -- and it is, field for field, with `of: subject` where `transfer` has `of: from`: the requisitioned rung is THE SUBJECT. So `operands_for` carries `subject`, `kind` and `amount` for a computed requisition exactly as for a transfer (`kind`/`amount` from a held shortfall claim, else the fixtures, `H-94`). PLUS the conjunct the plan gives every remit verb, *'a predicate reading `via.scope`'*: `Basis` (§F.24a form 7, `data/requires.py`) with the `purview` rule, so the requisitioning seat's purview must reach the requisitioned rung (ruling (4), `04:330`) -- and a rungless seat, which reaches nothing, is refused before the effect could look for a treasury it lacks. ONE OWNER: the whole cell is typed, no predicate beside it (`test_wa_one_owner_...`)."
+        - form:      relation
+          of:        subject
+          relation:  consent
+          conjunct:  licence
+    requires_typed_note: "v12 B24a.01 (CR-58): THE LAST CONJUNCT, `licence`, is the council's count -- the actor holds a `resolution` naming the requisitioned rung where its kind is one `rosters.yaml: consent_acts` lists (`consent`, `data/requires.py`); asked after `stores`, so a bare larder is `requisition.refused` and not `unlicensed`. [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct and its key.] PLAN POSITION `19`: *'`requires: stores(...) >= amount` is untyped: author it as `transfer`'s own form-2 `stores >= amount` cell'* -- and it is, field for field, with `of: subject` where `transfer` has `of: from`: the requisitioned rung is THE SUBJECT. So `operands_for` carries `subject`, `kind` and `amount` for a computed requisition exactly as for a transfer (`kind`/`amount` from a held shortfall claim, else the fixtures, `H-94`). PLUS the conjunct the plan gives every remit verb, *'a predicate reading `via.scope`'*: `Basis` (§F.24a form 7, `data/requires.py`) with the `purview` rule, so the requisitioning seat's purview must reach the requisitioned rung (ruling (4), `04:330`) -- and a rungless seat, which reaches nothing, is refused before the effect could look for a treasury it lacks. ONE OWNER: the whole cell is typed, no predicate beside it (`test_wa_one_owner_...`)."
     writes:      ["Rung.stores", "Rung.stores"]
     writes_note: "×2, ONE PER SIDE -- PLAN POSITION `19`, `transfer`'s shape and the W3 audit's reason (*'six grain left the world and arrived nowhere'*): the requisitioned rung goes down and the seat's treasury, the rung of `Act.via`, goes up by the same, in one effect (`loop/effects.py::_eff_requisition`, through `_shift`, the one body of every move between two rungs' stores). The second pair is check-only."
     emits:       ["requisition.taken"]
@@ -1259,6 +1282,7 @@ verbs:
       eligibility: ["requisition.unauthorized"]
       authority:   ["requisition.unauthorized"]
       stores:      ["requisition.refused"]
+      licence:     ["requisition.unlicensed"]
       write:       ["requisition.refused"]
       draw:        ["requisition.failed"]
       sequence:    ["requisition.refused"]
@@ -1525,9 +1549,9 @@ verbs:
     requires_typed:
       form:      basis
       of:        subject
-      basis:     purview
+      basis:     scope
       conjunct:  authority
-    requires_typed_note: "PLAN POSITION `19`: ONE CONJUNCT, `Basis` (§F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause)."
+    requires_typed_note: "B24a.04 (CR-60, R-34): THE RULE IS `scope`, NOT `purview` -- `sits_over`, the bench's ground (`Office.scope_rung`), over the matter's place; a church seat's scope is the realm and its rung T9, so it opens a case on a resident outside T9 while `arrest`, `seize` and `issue` keep `purview` (`rung`) [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview` here, and no `scope:` key on the church seats -- P4 Q1]. PLAN POSITION `19`: ONE CONJUNCT, `Basis` (§F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause)."
     writes:      ["Record.exists", "Record.stages", "DocketItem.matter", "DocketItem.arrangement", "DocketItem.petition", "DocketItem.case"]
     writes_note: "PLAN POSITION `19` ADDED `DocketItem.matter`: *'`open_case` gains `writes: DocketItem.matter` ... a proceeding with zero authored acts needs somebody to have put the matter before the room, and no step did that'*. `loop/effects_information.py::_eff_open_case` draws the case file up at the opening seat's rung (`Record.exists`/`Record.stages`, `_mint_document`) and, in the same `apply`, dockets the matter with `_docket_item`'s keys (`matter`, `arrangement`, `petition`; v9 SC-03a): into the nearest open slot CALENDAR formed at a venue holding the matter, which keeps its `date` (v9 SC-01 fired-slot step, `world_q.slot_for`), else as an appended dateless item. That is the one write of these cells by an ACT; CALENDAR's is actorless and forms empty slots. Every pair after the first is check-only (each `DocketItem` cell admits RES in the ACTS class); `arrangement` and `petition` are declared because a filled slot gains them in an item CALENDAR created (`04` PART D row 3)."
     emits:       ["case.opened"]

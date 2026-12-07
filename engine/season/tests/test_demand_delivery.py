@@ -44,6 +44,8 @@ from __future__ import annotations
 
 import pytest
 
+from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
+
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.requires import (
@@ -544,6 +546,7 @@ def test_two_members_fan_two_candidates_differing_only_in_amount(monkeypatch):
     assert len(bare) == 2 and {c.operands["amount"] for c in bare} == {w2.fixtures.get("default_transfer_amount")}
 
 
+@pytest.mark.usefixtures("consent_waived")
 def test_a_refused_requisition_leaves_a_claim_of_the_refusal():
     """A-81: a requisition asking more than the larder holds is refused at `stores`, and WITNESS leaves the requisitioner a firsthand claim `(larder, requisition.refused,
     doer = himself)`: the carrier `a_refusal_is_remembered` reads. CONTROL: a requisition within the stock is taken and leaves no such claim."""

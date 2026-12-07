@@ -391,7 +391,7 @@ INVOCATION: /methodology-execute Batch B21s-strife-supply
 IN-FLIGHT ROW: registers/handoffs/HANDOFF_IN.md, Open table
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B21-fa-governance @52f923a4a
-GATE: Batch B24a-sc-outside-the-room
+GATE: Batch B24a-sc-outside-the-room @2786b0a99
 GATE: Batch B29-pc-custody @474a84dc9d12e20dafa0d9edbca341d2e5f7a649
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
 REQUIREMENT: none — two readings of the strife instrument (`harness/strife.py`, which "reads the Event log and writes nothing, so it moves no hash"); they serve the strife design `CURRENT.md` names (ED-IN-0316) and v11's strife fold (CR-73, CR-74), no conjunct of the nine. v14 adds two positions: B21s.03 (the people of a starving town are asked about its governor: `person_q.stability` fed, D-33; a declared mover) and B21s.04 (the strife instrument reads the kinds the game emits, D-34; a harness reader, EQUAL), the second earning its place because milestone readings quote strife codes

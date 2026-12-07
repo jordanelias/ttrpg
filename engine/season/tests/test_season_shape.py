@@ -9730,10 +9730,12 @@ def test_the_populated_world_has_a_governance_ladder_and_scarce_seats():
     # deleted (r2 item 14); this check of the ruling was not.
     titled = [o for o in w.offices.values() if o.rung is not None]
     assert titled, "no office seated at a rung — no title ladder was built"
+    from ..data.rosters import SEAT_ROW_BY_ID
     for o in titled:
-        assert o.scope_rung == o.rung, (
+        # B24a.04 (CR-60): a row's `scope:` is the one thing that sets a bench's ground other than the rung it governs (the church's bench seats judge the realm)
+        assert o.scope_rung == o.rung or "scope" in SEAT_ROW_BY_ID[o.id], (
             f"{o.post} is seated at {o.rung} with scope {o.scope_rung}; a titled post's purview is "
-            "the rung it governs (`Office.__post_init__`)")
+            "the rung it governs (`Office.__post_init__`) unless its row carries `scope:`")
         path = ancestry(w, o.rung)
         assert path and path[0] == o.rung and path[-1] in w.rungs, (
             f"{o.post}: ancestry {path} does not start at its own rung and climb")
