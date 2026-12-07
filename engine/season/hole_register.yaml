@@ -9034,6 +9034,19 @@ rows:
     cite:      "Read at the B12b batch close (Phase 1): `plant` writes `_SCENARIO_ROWS[g.id]` and `goal(id)` falls back to it; `goal_named_seats`, `expected` and `engaged_poles` iterate `goals()`, which holds `goals.yaml`'s rows only. No falsifier is written: the gap moves no shipped reading."
     source:    "workplan v12 B12b.45, B12b.46; B98.28"
 
+  - id:        H-676
+    tier:      1
+    hole:      "WHERE THE OBSTACLE'S CEILING SITS: ON THE SCORE ONLY, OR ON THE WHOLE SUM. A plea's concession reward routed through the obstacle (CR-62, B24a.06) assumes the ceiling bounds the opposing score and nothing added after it; `modules/social_contest/roll.py::obstacle` sums the even match, the difficulty, the opposition and every operand and applies the ceiling to that whole sum, so an operand added to the sum is clipped away at small pools."
+    kind:      "RULING"
+    owner:     "`modules/social_contest/roll.py::obstacle` (the one composer; ED-SC-0033 clause 3, H-213); a ruling is Jordan's if the composition changes, because it moves the hash of every ceilinged roll"
+    grade:     "measured"
+    default:   "the ceiling on the whole sum -- SHIPPED; B24a.06 (the plea's reward) is STOPPED at its first-step gate and nothing reads the gap"
+    site:      "`modules/social_contest/roll.py::obstacle` (the hard and soft ceiling arms, `obstacle_ceiling` 2, `ceiling_per_pool`)"
+    sweep:     ["the ceiling on the whole sum (SHIPPED)", "the ceiling on the opposing score only, operands added after it", "no ceiling"]
+    unblocks:  "B24a.06 (a plea's concession reward through the obstacle; its dominance sweep), and any later operand that must survive a small pool"
+    cite:      "MEASURED at B24a.06's gate on the head after B24a.05: a +0.5 operand through `obstacle()` moves the roll by 0.500 at 2D at an opposing score of 0, then 0.063 at 4, 0.000 at 8 and 12; at 5D 0.500, 0.500, 0.500, 0.000; at 12D 0.500 throughout. The closed form `sigma_leverage.p_success` itself held (2D Ob 1.0 0.4298 against the sampler's 0.4329; 12D Ob 3.0 0.742 against 0.7373)."
+    source:    "workplan v12 B24a.06 (the item's first-step gate; the batch's H slot, H-676); needs_jordan false (the composition is the B05-ruled one; changing it is a design choice the plan holds back)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
