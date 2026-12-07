@@ -61,7 +61,8 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "confer", "revoke", "succeed",                                                                                          # B21.14
           "issue",                                                                                                                # B21.56
           "retain",                                                                                                               # B21b.16
-          "conspire")                                                                                                             # B21b.18
+          "conspire",                                                                                                             # B21b.18
+          "sabotage")                                                                                                             # B12c.08: the prize `a task`
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
@@ -169,7 +170,7 @@ def test_the_difficulty_levels_are_sized_and_closed():
     assert tuple(sizes) == levels, (sizes, levels)
     assert list(sizes.values()) == sorted(sizes.values()) and min(sizes.values()) == 0 and len(set(sizes.values())) == len(levels)
     assert ({v: r.difficulty for v, r in V.VERB_TABLE.items() if v in ROLLED}                     # T13 edit 7 (commit 2, B05.23): `interrogate`
-            == {v: ("demanding" if v in ("interrogate", "establish") else "routine") for v in ROLLED})   # and `establish` (B21.09) `demanding`, every other rolled row `routine`
+            == {v: ("demanding" if v in ("interrogate", "establish", "sabotage") else "routine") for v in ROLLED})   # and `establish` (B21.09) `demanding`, and `sabotage` (B12c.08), every other rolled row `routine`
 
 
 # ---------------------------------------------------------------------------------------------------------------------

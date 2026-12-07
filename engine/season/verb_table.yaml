@@ -1861,15 +1861,18 @@ verbs:
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "sabotage"
     public:      false
-    difficulty:  "plain"
-    difficulty_note: "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`)."
+    difficulty:  "demanding"
+    difficulty_note: "B12c.08 (`14_VERBS_MATERIAL_A` §5; was `plain`, B07.01's default [ASSUMPTION; medium; Jordan to correct; revert: `plain`]): `demanding`, PLUS the obstacle's `watch` term (OBS member 22): `Fixtures.watch_step` x `world_q.guard_weight` of the site's rung (`seam/wrappers/sigma.py::contest_input`, read for a row offered to `Resented`), so a fabric under guard is harder to break; `watch_step` ships 0.0 (H-554), so the term weighs nothing until B98 sets it."
     capability:  "none"
     capability_note: "B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `sabotage`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it."
     stratum:     "uncontested_material"
+    contests:    "a task"
+    contests_note: "B12c.08 (`14_VERBS_MATERIAL_A` §5; `U5c_VERBS_residue` §1 shape (b), edit 1): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells -- here Success and Partial lower the fabric and Failure does not, and Partial and Failure also emit `sabotage.seen` (a deed naming the saboteur, deposited to those present, A-81). Was a `graded_tasks` route of `form: task` (flat writes, a lost-draw `sabotage.failed`); a route beside `contests:` is refused at load, so the route row is gone and the draw is the prize's, armed by nothing: it is no longer folded flat while `task_draw_arm` reads `off`. [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the `graded_tasks` row back, `writes:`/`emits:` flat]"
     eligibility: ["own", "presence:<site>"]
     beneficiary: "actor"
     governing:   [attr.body.agility, attr.mind.acuity]
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    opposed_attribute: attr.spirit.will
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]. B12c.08: `opposed_attribute` is named because the loader asks it of every row on a `pool` prize (`data/verbs.py::_check_governing_attributes`); nobody stands opposite a `sabotage` (`a task`), so `sigma.py::_opposing` is never asked and the attribute is read by nothing. [ASSUMPTION; medium; Jordan to correct; basis: the corpus's default resisting attribute, `speak`'s and `revoke`'s]"
     beneficiary_note: "v9 IN-12 step 9 (#453 §9.3; K-04, K-09): THE SABOTEUR -- a damaged fabric benefits whoever wanted it damaged, and a Site cannot be held at all (`rosters.yaml: hold_object_kinds`), so *the fabric's holder* is nobody and the row names NO counterparty (K-04). Its sign and beneficiary are what separate it from `restore`/`work` (K-09)."
     requires:    "the site exists, the actor is present at it and the actor is an individual"
     requires_typed:
@@ -1887,21 +1890,27 @@ verbs:
           relation:  individual
           conjunct:  individual
     requires_typed_note: "v9 IN-12 step 9 -- #453 §9.3: *'requires: `restore`'s cell'*, copied whole: the site exists and the actor stands at it. B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the `individual` conjunct and its refusal key): ADDS `fight`'s `individual` conjunct of `actor`. A population's heavy moves are petition, migrate, work, tend, comply or refuse and riot (A-56); `riot` has no verb row, and the cohort-heavy-moves proposal names no riot on `sabotage` (checked, so `sabotage` stays in the set)."
-    writes:      ["Site.condition"]
+    writes:
+      Overwhelming: ["Site.condition"]
+      Success:      ["Site.condition"]
+      Partial:      ["Site.condition"]
+      Failure:      []
     writes_note: "v9 IN-12 step 9 (#453 §9.3, K-09): `loop/effects_economy.py::_eff_sabotage` LOWERS THE SITE BY `_rise`'s MIRROR THROUGH THE SAME ACCUMULATOR (`_fall`): the footroom to the scale's floor (the condition itself) shared among those standing at the fabric (`queries/world_q.py::share`), staged NEGATIVE on `(Site, condition)` and clamped ONCE at 0 by `resolve()` (S27.3). A fabric already at 0 stages nothing and is `sabotage.refused` (`NoOpReceipt`); one that a `restore` in the same fold cancels is refused after the fact, `work`'s G4 shape. LOWERS, NEVER ENDS: ending a Site is `raze`'s (IN-12 step 11). `work`'s declared delta is restricted to >= 0 in the same commit, so each verb owns one sign (K-09)."
-    emits:       ["site.damaged"]
-    referent_class: Site
-    referent_class_note: "B11.59 (CP-T06-01, AM-D-07; `16_PESSIMIST_FI_C` edit 1; [ASSUMPTION; medium; Jordan to correct]): FORMED ONLY ON A `Site`-CLASSED REFERENT, as `restore`'s and `examine`'s (REM-22: `queries/world_q.py::own_referents_of_class`, REM-21's term, stamps it through `_stamped`; `decision/options.py::opening_set` then forms on the classed ids alone, IN-53 D1's partition), so `site`, `subject` and `to` bind a Site and never a person, a Record or a rung. THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY: this row's cell, its eligibility and who is present at the site are unchanged, and it claims no execution. No question the realm delivers carries a Site among its referents, so the row forms nowhere there (a sideways move, declared, not progress; MEASURED at seed 0, one season: three `sabotage` acts formed on non-Site referents and each was `sabotage.refused`, none after): `site.damaged` has no producer in a seeded run, and CP-T06-01's Site half is credited on a hand-built world (`tests/test_fi03_trail.py`) until a `sabotage` executes in one. REVERT: delete this column."
+    emits:
+      Overwhelming: ["site.damaged"]
+      Success:      ["site.damaged"]
+      Partial:      ["site.damaged", "sabotage.seen"]
+      Failure:      ["sabotage.seen"]
+    referent_class: Resented
+    referent_class_note: "B12c.08 (`14_VERBS_MATERIAL_A` §5; was `Site`, B11.59 [ASSUMPTION; medium; Jordan to correct; revert: `Site` here and `fabric_resented` out of `queries/world_q.py::questions_for`]): FORMED ONLY ON A `Resented`-CLASSED REFERENT -- the Sites `queries/world_q.py::fabric_resented` stamps: those at the rung the actor stands in whose holder (the first rung of his place's ancestry of which his OWN ledger names a holder, `person_q.holders_named`) he holds a stance row against (`person_q.held_against`) or hears of at war with him (`enemies_heard`). `site`, `subject` and `to` bind a Site, as before (B11.59). Its cell, its eligibility and who stands at the site are unchanged."
     emits_on_refusal:
       eligibility: ["sabotage.refused"]
       exists:      ["sabotage.refused"]
       present:     ["sabotage.refused"]
       individual:  ["sabotage.refused"]
       write:       ["sabotage.refused"]
-      draw:        ["sabotage.failed"]
       sequence:    ["sabotage.refused"]
-    draw_note:   "B07.01 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- emitted at the Failure band once `task_draw_arm` is `on` (B07.05), with no typed write; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
-    refusal_note: "v9 IN-12 step 9, #453 §9.3: *'refusal `sabotage.refused`'* -- one flat kind, `restore`'s shape: the site is not a Site, the saboteur is not at it, or the write moved nothing."
+    refusal_note: "v9 IN-12 step 9, #453 §9.3: *'refusal `sabotage.refused`'* -- one flat kind: the site is not a Site, the saboteur is not at it, he is not an individual, or the write moved nothing. B12c.08: the lost draw is no refusal: it is the Failure band, which emits `sabotage.seen` (A-81)."
     grade:       "assumption"
     grade_note:  "an argued addition (#453 §10.4 step 9): the row and the mirror are v9 IN-12's, on #453 §9.3 `:1865-1890`, K-04 `:2600-2605`, K-09 `:2640-2646`."
     source:      "v9 IN-12 step 9 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.3 `:1865-1890`"

@@ -309,3 +309,153 @@ def test_ruin_is_one_step_per_floor_of_the_site_kind_above_its_condition():
     assert seen == {scale: 0.0, floors[-1]: 0.0, floors[-1] - 1: 1.0, floors[0] - 1: float(len(floors))}, seen
     assert ruin(subject=None) == 0.0 and ruin(subject=TENDER) == 0.0         # an empty cell, and a person: no fabric to be ruined
     assert ruin(verb="tend") == 0.0                                          # no other row reads it
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# B12c.08 -- `sabotage` AT THE WORKS OF A MAN RESENTED, CONTESTED (`14_VERBS_MATERIAL_A` §5, §8)
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# A town (`S`), its garrison (`site_wall`), a holder (the King, whom the Duke's OWN ledger names as holding `S`) and a man with a row against him (the Duke, `p_high`, who stands at `S`
+# alone). `sabotage` forms on the garrison only where the Duke's ledger names the holder AND he resents him (`fabric_resented`); it is a contest of the prize `a task`, so a band
+# decides what it writes. The arm is the shipped one; nobody else stands at the Site, so nothing here is co-located with the hand (B12c.09 decides whether a sabotage is seen).
+
+from ..data.verbs import RESENTED_CLASS
+from ..harness import probes as P
+from ..harness.scenarios import step
+from ..seam.wrappers.sigma import contest_input
+from ..state.carriers import Act, Site, Tenure
+
+HOLDER, WALL = "p_king", "site_wall"
+
+
+def _resented_world(seed: int = 0, named: bool = True, grudge: bool = True):
+    """`tiny_world` with a garrison at `S`; the Duke's ledger names `HOLDER` as the holder of `S` (`named`) and he holds a stance row against him (`grudge`)."""
+    w, d = _world()
+    w.world_seed = seed
+    w.sites[WALL] = Site(WALL, "S", "garrison", condition=w.fixtures.get("condition_scale") * 9 // 10)
+    if named:
+        for subject in ("S", HOLDER):
+            w.persons[DUKE].ledger.append(Claim(f"c_hold_{subject}", DUKE, subject, "tenure.opened", True, 0, "firsthand", 100, "own"))
+    if grudge:
+        w.persons[DUKE].stance = [(HOLDER, -20, 1)]
+    return w, d
+
+
+def _sabotages(w):
+    p = w.persons[DUKE]
+    return [c for q in world_q.questions_for(w, p)[:1] for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "sabotage"]
+
+
+def _sabotage_on_wall(w):
+    cands = [c for c in _sabotages(w) if c.operands.get("site") == WALL]
+    assert cands, "no computed sabotage formed on the garrison of a holder the Duke's ledger names and he resents"
+    return _acts(w, DUKE, cands[:1])
+
+
+def test_sabotage_is_offered_only_at_the_works_of_a_holder_he_resents():
+    """The falsifier: a `sabotage` formed on a Site whose holder the actor's ledger does not name -- expected none. CONTROLS, each the world with one thing removed: the Duke names
+    no holder (the King holds `S` and he has not heard), the Duke holds no row against him; and the nearest rung above, and a row against another man."""
+    assert VERB_TABLE["sabotage"].referent_class == RESENTED_CLASS == "Resented" and VERB_TABLE["sabotage"].contests == "a task"
+    w, _d = _resented_world()
+    resented = world_q.fabric_resented(w, w.persons[DUKE])
+    assert (WALL, RESENTED_CLASS) in resented and {s for s, _c in resented} == {sid for sid, s in w.sites.items() if s.rung == "S"}
+    assert _sabotage_on_wall(w)
+    for kwargs in (dict(named=False), dict(grudge=False), dict(named=False, grudge=False)):
+        w, _d = _resented_world(**kwargs)
+        assert world_q.fabric_resented(w, w.persons[DUKE]) == () and not _sabotages(w), kwargs
+    # the nearest rung above: the Duke's ledger names the King for `D`, not `S`
+    w, _d = _resented_world(named=False)
+    for subject in ("D", HOLDER):
+        w.persons[DUKE].ledger.append(Claim(f"c_hold_{subject}", DUKE, subject, "tenure.opened", True, 0, "firsthand", 100, "own"))
+    assert (WALL, RESENTED_CLASS) in world_q.fabric_resented(w, w.persons[DUKE])
+    # a grudge against another man than the holder: nothing is offered
+    w, _d = _resented_world()
+    w.persons[DUKE].stance = [("p_other", -20, 1)]
+    assert world_q.fabric_resented(w, w.persons[DUKE]) == ()
+
+
+def test_sabotage_spreads_over_seeds():
+    """§8 `sabotage`: seeds 0 to 19, one act: three or more distinct garrison conditions (the whole fabric, a share of it, none), and both bands' kinds among the Events."""
+    after, kinds, checked = set(), set(), 0
+    for seed in range(20):
+        w, d = _resented_world(seed)
+        out = _resolve(w, d, *_sabotage_on_wall(w))
+        kinds.update(e.kind for e in out)
+        after.add(w.sites[WALL].condition)
+        checked += 1
+    assert checked >= 20, checked
+    assert len(after) >= 3, (sorted(after), kinds)
+    assert {"site.damaged", "sabotage.seen"} <= kinds, kinds
+    assert max(after) == w.fixtures.get("condition_scale") * 9 // 10 and min(after) < max(after), sorted(after)     # a lost draw leaves the wall whole
+
+
+def test_an_examine_finds_the_hand(monkeypatch):
+    """§8: at `Success` no OTHER person's ledger names him (nobody else stands at the Site; B12c.09 owns whether a co-located person sees), and a planted-`Success` `examine`
+    by a man who was not there does: he holds `(saboteur, site.damaged, True)`. CONTROL: before the `examine` he holds nothing of it."""
+    from .test_fi03_trail import HAND_BANDS
+    assert "Success" in HAND_BANDS
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    w, d = _resented_world()
+    finder = "p_other"
+    out = step(w, d, *_sabotage_on_wall(w))
+    assert [e.kind for e in out] == ["site.damaged"] and w.sites[WALL].condition == 0
+    assert {pid for pid, p in w.persons.items() if any(c.predicate == "site.damaged" for c in p.ledger)} == {DUKE}, "a ledger other than the saboteur's names the deed"
+    assert not [c for c in w.persons[finder].ledger if c.predicate == "site.damaged"]
+    w.tick += 1
+    assert [e.kind for e in step(w, d, Act(id="fnd_mv", actor=finder, verb="move", payload={"to": "S"}))] == ["travel.moved"]
+    step(w, d, Act(id="ex_wall", actor=finder, verb="examine", payload={"site": WALL, "subject": WALL}))
+    assert {c.subject for c in w.persons[finder].ledger if c.predicate == "site.damaged" and c.value is True} >= {DUKE, WALL}
+
+
+def test_a_sabotaged_town_is_weaker_to_a_march(monkeypatch):
+    """§8: a `march` on the town reads lower `fortification_of` than the control. `fortification_of` is the reader the battle path hands the field as `fort_level`
+    (`seam/wrappers/mass_battle.py::resolve`); the control is the same world, the same Duke, no act."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    control, _d = _resented_world()
+    w, d = _resented_world()
+    step(w, d, *_sabotage_on_wall(w))
+    assert world_q.fortification_of(control, "S") > 0
+    assert world_q.fortification_of(w, "S") < world_q.fortification_of(control, "S")
+
+
+def test_a_failed_sabotage_is_a_deed_seen(monkeypatch):
+    """A-81: a planted `Failure` writes nothing and emits `sabotage.seen`, a deed naming him, deposited to those present: the saboteur's own ledger holds it, and so does the
+    ledger of a man who stands at the Site, with the `seen` claim naming the saboteur. Count of failed acts with zero durable writes, expected 0."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
+    silent = failed = 0
+    for seed in range(5):
+        w, d = _resented_world(seed)
+        before = w.sites[WALL].condition
+        held_before = {pid: len(p.ledger) for pid, p in w.persons.items()}
+        out = step(w, d, *_sabotage_on_wall(w))
+        assert [e.kind for e in out] == ["sabotage.seen"] and w.sites[WALL].condition == before
+        failed += 1
+        silent += not any(len(p.ledger) > held_before[pid] for pid, p in w.persons.items())
+    assert failed == 5 and silent == 0, (failed, silent)
+    assert any(c.predicate == "sabotage.seen" for c in w.persons[DUKE].ledger)
+    # and a man at the Site holds the deed naming him
+    monkeypatch.undo()                                                           # his walk to `S` is a task row drawn on its own: the band is planted for the sabotage alone
+    w, d = _resented_world()
+    acts = _sabotage_on_wall(w)
+    assert [e.kind for e in step(w, d, Act(id="by_mv", actor="p_other", verb="move", payload={"to": "S"}))] == ["travel.moved"]
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
+    step(w, d, *acts)
+    seen = w.persons["p_other"].ledger
+    assert any(c.predicate == "sabotage.seen" and c.subject == WALL for c in seen), "a man at the Site holds no claim of the deed"
+    assert any(c.predicate == "seen" and getattr(c.value, "who", None) == DUKE for c in seen), "the claim he holds does not name the saboteur"
+
+
+def test_watch_is_the_guard_weight_at_the_fabrics_rung():
+    """The raw `watch` operand (OBS member 22): `world_q.guard_weight` of the site's rung, for the row offered to `Resented` and no other, listed once `watch_step` weighs it.
+    CONTROL: at `watch_step` 0 (shipped) it is not listed, so the base difficulty reads as before; an unguarded rung weighs nothing even at a step that does."""
+    raw = lambda w, verb="sabotage": dict((n, v) for n, v, _s in contest_input(w, [DUKE], verb=verb, subject=WALL).obstacle_operands).get("watch", 0.0)
+    guard = lambda w: (P.plant_cohort(w, "c_guard", "S", weight=3), w.add_tenure(Tenure("t_guard_oath", "c_guard", "off_duke", "oblige", 0)))
+    w, _d = _resented_world()
+    w.fixtures = w.fixtures.sweep("watch_step", 1.0)
+    assert world_q.guard_weight(w, "S") == 0 and raw(w) == 0.0
+    guard(w)
+    weight = world_q.guard_weight(w, "S")
+    assert weight > 0 and raw(w) == float(weight)
+    assert raw(w, verb="restore") == 0.0 and raw(w, verb="tend") == 0.0      # no other row reads it
+    ctl, _d = _resented_world()
+    guard(ctl)
+    assert world_q.guard_weight(ctl, "S") == weight and raw(ctl) == 0.0       # `watch_step` 0.0 shipped: the term is not listed

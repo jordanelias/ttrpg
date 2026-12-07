@@ -85,7 +85,7 @@ from ...queries.person_q import believed_clock                              # B2
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, PROCEEDS_DOCKET, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, PROCEEDS_DOCKET, RESENTED_CLASS, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -105,7 +105,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
                                is_answered, is_filed, is_first, other_side)
 # The room's two resolver-side reads. The host READS them; the module composes the obstacle they move.
 from ...queries.faction_q import weight as faction_weight
-from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, hold_force, judging_set, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of
+from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, judging_set, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of
 from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, UNDECLARED_DISPOSAL, across_chains, seat_faction, sits_over
 from ...state.ids import draw_factory
@@ -673,6 +673,9 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _mends_a_fabric(verb):                                                   # B12c.07: a mending is made harder by how far down the fabric stands (OBS member 27)
         site = w.sites.get(subject)
         counts.update(ruin=0 if site is None else _floors_above(fx, site.kind, site.condition))
+    if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
+        site = w.sites.get(subject)
+        counts.update(watch=0 if site is None else guard_weight(w, site.rung))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
         counts.update(rival_tie=_rival_tie_of(w, via, subject), opinion_of_faction=_opinion_hostility_of(w, via, subject))
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
@@ -1019,6 +1022,13 @@ def _mends_a_fabric(verb: str) -> bool:
     (`data/verbs.py::WORN_CLASS`), so `ruin` (OBS member 27) is a term of its obstacle and no other row's."""
     row = VERB_TABLE.get(verb)
     return row is not None and row.referent_class == WORN_CLASS
+
+
+def _guards_a_fabric(verb: str) -> bool:
+    """DOES AN ACT OF `verb` BREAK A SITE'S FABRIC AGAINST ITS GUARD (B12c.08)? `_mends_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is offered to
+    `Resented` (`data/verbs.py::RESENTED_CLASS`), so `watch` (OBS member 22, `world_q.guard_weight` of the site's rung) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == RESENTED_CLASS
 
 
 def _floors_above(fx: Any, kind: str, value: Any) -> int:

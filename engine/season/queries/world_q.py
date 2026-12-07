@@ -63,7 +63,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
+    RESENTED_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -78,7 +78,7 @@ from .person_q import (
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import holders_named, vacant_named
+from .person_q import held_against, holders_named, vacant_named
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
 from .person_q import ABOUT_KEYS
 # B21b.18: how one person reads a seat-holder's standing, `plot_targets`' first reader (it had no game caller before).
@@ -5794,6 +5794,31 @@ def fabric_known(w: World, p: Person) -> tuple:
                  if kind not in raises and w.sites[sid].rung == here)
 
 
+def fabric_resented(w: World, p: Person) -> tuple:
+    """((site, class), ...) FOR THE SITES STANDING AT THE RUNG `p` STANDS IN whose holder `p`'s OWN ledger names and he resents (B12c.08, `14_VERBS_MATERIAL_A` §5 [ASSUMPTION; medium;
+    Jordan to correct; revert: drop the term in `questions_for` and `sabotage`'s `referent_class`]), as class `Resented` -- what `sabotage` is aimed at. The rung is the first of his place's
+    ancestry (the place itself, then the one above it) of which his ledger names a holder (`person_q.holders_named`, FI-01 edit 1; persons only, `_persons_named`); the holder is resented
+    where `p` holds a stance row against him (`person_q.held_against`) or he is among `enemies_heard`. Sorted by site id.
+
+    THE LAWFUL-INPUT RULE: IT READS NO SITE'S CONDITION and no live `hold` -- only the claims `p` holds, his own stance and where he and the Site stand (`Site.rung`, the maintained side,
+    against `place_of(p)`); the `enemies_heard` read is the world-read `Enemy` is stamped by, as `plot_targets`' is. A man who has not heard who holds the rung resents nobody there.
+    Resolver-side and read-only. `()` for a person with no grievance and no war, who stands at no Site, or who has heard no holder named, and then the output is byte-identical."""
+    foes = enemies_heard(w, p)
+    if not foes and not any(len(row) >= 3 and float(row[1]) < 0 for row in p.stance):
+        return ()
+    here = place_of(w, p.id)
+    sites = [] if here is None else sorted(sid for sid, s in w.sites.items() if s.rung == here)
+    if not sites:
+        return ()
+    for rung in ancestry(w, here):
+        named = tuple(h for h in _persons_named(w, holders_named(p.ledger, rung)) if h != p.id)
+        if named:
+            if any(held_against(p, h) or h in foes for h in named):
+                return tuple((sid, RESENTED_CLASS) for sid in sites)
+            return ()
+    return ()
+
+
 def disputes_held(w: World, p: Person) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH (B11 lane A, the duel chain's second link [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for`]), sorted by id: each living person, other than `p`, whom his own
@@ -6476,6 +6501,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # BEGUN (`fabric_known`), as `Worn` and `Unfinished` -- no collection, `Wounded`'s shape; `restore` alone declares `Worn`, and no row declares `Unfinished` yet. Empty for a man who has heard of no
     # fabric at his rung, and then the output is byte-identical.
     held += fabric_known(w, p)
+    # B12c.08 (`14_VERBS_MATERIAL_A` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `sabotage`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG WHOSE HOLDER HE
+    # RESENTS (`fabric_resented`), as `Resented` -- no collection, `Wounded`'s shape; `sabotage` alone declares it. Empty for a man with no grievance and no war, and then the output is byte-identical.
+    held += fabric_resented(w, p)
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.

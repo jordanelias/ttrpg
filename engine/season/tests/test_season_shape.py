@@ -4705,11 +4705,14 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     # attributed the settlement's fall to one of them by reading. These separate them, and they
     # are assertions rather than a paragraph because §0.1 point 4 is about what was RUN.
     ids = {e.id for e in w.log}
-    drained = sum(int((a.payload or {}).get("amount", 0))
+    # ⚠⚠ B12c.08 RE-RECORD: THE DRAIN IS NET OF A GRANTED TRANSFER *INTO* `S`. `sabotage` forms on a `Resented` Site and no longer on every Site referent, which moved the act mix: the full
+    # arm now grants one `transfer` carried INTO `S` (end 350 plus 1 requisitioned, against the suppressed arm's 350 with none), a channel this sum counted as 0 and the equality read as a
+    # -1 gap. Measured, `tiny_world`, ten seasons, full arm: `transfer.made` 1, `requisition.taken` 1, S_end 350; no_transfer arm: neither, S_end 350; (`S_end + requisition - inbound`
+    # == 350 in both). The sign is `_exchanged_into_s`'s, reversed: a transfer INTO `S` is a negative drain.
+    drained = sum(int((a.payload or {}).get("amount", 0)) * (1 if (a.payload or {}).get("from") == "S" else -1)
                   for a in d.resolved
                   if a.verb == "transfer"
-                  and (a.payload or {}).get("from") == "S"
-                  and (a.payload or {}).get("to") != "S"
+                  and ((a.payload or {}).get("from") == "S") != ((a.payload or {}).get("to") == "S")
                   and any(H(w.world_seed, t, a.actor, f"transfer.made:{a.id}") in ids
                           for t in range(len(hist) + 1)))
     # ASSERT THAT IT ASSERTED (§0.1 point 2): with nothing drained the equality below is 0 == 0
@@ -7097,9 +7100,10 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
-                          ("p_mid", "Wounded"), ("site_harbour", "Worn")))
-    # B12c.06 / B12c.07: AND `p_mid` RIDES AS `Wounded` (`tend`) AND the harbour AS `Worn` (`restore`), each typed and formed only on its own stamped class since those items, on the
-    # same ground as `Disputant` (`challenge`): without them the two drop out of `cands`. The walk is about BINDING, not about who is told what (`fabric_known`, `wounded_with`).
+                          ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented")))
+    # B12c.06 / B12c.07 / B12c.08: AND `p_mid` RIDES AS `Wounded` (`tend`), the harbour AS `Worn` (`restore`) AND AS `Resented` (`sabotage`), each typed and formed only on its own stamped class
+    # since those items, on the same ground as `Disputant` (`challenge`): without them the three drop out of `cands`. The walk is about BINDING, not about who is told what
+    # (`fabric_known`, `wounded_with`, `fabric_resented`).
     # B11 lane A: AND `p_mid` RIDES AS A `Disputant`, for `challenge` (typed, formed only on that class since the lane) on
     # the same ground; and the Record sub-kind rule (`options.RECORD_SUBKINDS_BY_VERB`: a document he holds no reading of
     # forms no `carry`/`found`/`build`) is a FORMATION rule, so the walk -- about binding -- reads with it emptied, as it
@@ -8629,13 +8633,16 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # v12 B21b.16 (CP-T09-07 (a), AM-F-15): `retain` IS contested (`a standing`, `tell`'s and `issue`'s prize, against the person offered service, `to`), the
     # seventeenth entry, with its own measurement: `engine/season/tests/test_cp_t09_retain.py` folds it through the real seam (a won offer opens his `oblige`,
     # a lost one is `retain.declined`, and over dice seeds 0-9 a man with a rival tie declines more of the same offers).
+    # v12 B12c.08 (`14_VERBS_MATERIAL_A` §5): `sabotage` IS contested (`a task`, the first verb to name the prize: U5c §1 shape (b), Success and Failure write different cells), the
+    # nineteenth entry, with its own measurement: `engine/season/tests/test_vm_mat_a_mending.py::test_sabotage_spreads_over_seeds` folds it through the real seam over seeds 0-19.
     assert contested == {"fight": "the body", "tell": "a standing", "march": "a field",
                          "accept": "the body", "speak": "a matter",
                          "determine": "a verdict", "argue": "a proposition",
                          "arrest": "a standing", "interrogate": "a proposition",
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
-                         "issue": "a standing", "retain": "a standing", "conspire": "a standing"}, (
+                         "issue": "a standing", "retain": "a standing", "conspire": "a standing",
+                         "sabotage": "a task"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -8851,7 +8858,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 19 and "reconstruct" in armed, sorted(armed)
+    assert len(armed) == 18 and "reconstruct" in armed, sorted(armed)       # B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0

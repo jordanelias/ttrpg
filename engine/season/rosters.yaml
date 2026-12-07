@@ -1557,7 +1557,6 @@ rosters:
       build:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       found:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       raze:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      sabotage:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       forge:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -1939,7 +1938,7 @@ rosters:
       listed only where it weighs: `ruin` -- one step (1) per `band_floors` floor of the site's kind above its condition (`restore`'s difficulty); `wound` -- one step (1) per
       `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is
       there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the
-      row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch` .08 `sabotage`).
+      row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung).
     ordered: true
     values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
@@ -2101,6 +2100,14 @@ rosters:
         heard_by: "residents"   # the persons residing at the act's place (`audience_of`).
         toward: "to"   # the residents' stance toward whoever would hold the place: the room is asked about the receiver, not the actor (`sigma.py::_read_social_roll`).
         cite:     "U5c_VERBS_residue §2 edits 3 and 4 (B07.04)."
+      # B12c.08 (`U5c_VERBS_residue` §1 edit 1, shape (b)): the prize of a drawn act with nobody opposite whose bands write different cells -- `sabotage`'s first (Success lowers the fabric,
+      # Failure does not and is seen). The module name is whose roll it is, not a claim that a task is social: the roll is the one pool-against-obstacle draw. No `heard_by`, no `step`.
+      "a task":
+        module:   "social_contest"
+        person_inputs: "pool"
+        provider: "social_contest"   # as `a standing`'s
+        module_entry: "social_contest.roll"   # as `a standing`'s
+        cite:     "U5c_VERBS_residue §1 edit 1 (B12c.08): the roll of an act nobody opposes; the first verb to name it is `sabotage`."
       # B24.03 (`U5c_VERBS_residue` §2's prize table, edit 3: "`a verdict` lands with the hearing, not here"; C-25, U1 ledger S-23): the prize `determine` will contest
       # (B24.08), the bench's own close: `determine` contests it since B24.08.
       "a verdict":
