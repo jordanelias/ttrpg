@@ -38,7 +38,9 @@ def test_the_thirteen_arrangements_load():
     # §E.2's own differences, each locatable in the row: an examination's subject cannot appeal
     # (B24p.03: `order`, which said "when scripted", is gone; both rows are the one `inquisition` rite); the inquisition hearing is the same
     # with a bench, an appeal and documents interposed; the tribunal is the trial with an admitted floor and no appeal.
-    assert A.ARRANGEMENTS["examination"]["rite"] == A.ARRANGEMENTS["inquisition_hearing"]["rite"] == "inquisition"
+    # (B24a.04: the hearing names `inquisitorial`, the `inquisition` rite's cells with `disclosed: false` written out; the examination keeps `inquisition`.)
+    assert A.ARRANGEMENTS["examination"]["rite"] == "inquisition" and A.ARRANGEMENTS["inquisition_hearing"]["rite"] == "inquisitorial"
+    assert {k: v for k, v in A.RITES["inquisitorial"].items() if k != "id"} == {k: v for k, v in A.RITES["inquisition"].items() if k != "id"} | {"disclosed": False}
     assert A.ARRANGEMENTS["examination"]["appeal_basis"] == "none" != \
         A.ARRANGEMENTS["inquisition_hearing"]["appeal_basis"]
     assert (A.ARRANGEMENTS["tribunal"]["floor"], A.ARRANGEMENTS["legal_trial"]["floor"]) == \

@@ -23,6 +23,7 @@ from ..data.arrangements import ARRANGEMENTS
 from ..data.rosters import DETAIN_KIND
 from ..data.verbs import VERB_TABLE, WRITE_CLAUSE
 from ..state.carriers import ARRANGEMENT, Tenure
+from ._gov_fixtures import seat
 from .test_u7_remit import JUDGE, PARTY, SEAT, _act, _fold, _kinds, _sentenced, _world
 
 CHURCH_SEAT = "off_dicastery"            # `tiny_world`'s Church seat, no holder: the seat the restraint is ON
@@ -74,3 +75,21 @@ def test_a_polity_row_defaults_to_the_crown_and_a_restraint_names_its_row():
     edge, = [t for t in w.tenures if t.kind == DETAIN_KIND and t.subject == PARTY]
     assert edge.arranged_under in polity and edge.object == SEAT
     assert _crown_pardons(w, d, "p2") == ["detention.ended"] and not edge.live
+
+
+def _crown_seat_restraint(scope):
+    """`PARTY` held in custody on a CROWN seat (the Duke's own faction) of rung `scope`, under the shipped polity default (`appeal_to: crown`)."""
+    w, d = _world(**JUDGE)
+    seat(w, "off_crown_other", "Other", scope, ["determine"], None, faction=w.offices["off_duke"].faction)
+    w.add_tenure(Tenure("t_crown", PARTY, "off_crown_other", DETAIN_KIND, since=0, payload={ARRANGEMENT: "legal_trial"}))
+    return w, d
+
+
+def test_within_one_ladder_an_appeal_goes_up_never_to_a_peer_or_a_vassal():
+    refused = list(VERB_TABLE["pardon"].refusal_for(WRITE_CLAUSE))
+    w, d = _crown_seat_restraint("R")                       # the restraint is on a realm-wide Crown seat; the Duke sits over a duchy: a vassal
+    assert _crown_pardons(w, d) == refused
+    w, d = _crown_seat_restraint("D")                       # a peer (the same duchy)
+    assert _crown_pardons(w, d) == refused
+    w, d = _crown_seat_restraint("Hh")                      # a seat below him: the appeal lies
+    assert _crown_pardons(w, d) == ["detention.ended"]

@@ -1103,7 +1103,8 @@ def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenur
     `may_determine`'s own three conjuncts (a judging seat the actor sits in; its owner a person other than the actor; the bench's ground holds the
     owner's home), then the appellate ones: (4) `edge.object` is a seat other than `via` -- an appeal goes to ANOTHER authority, never back to the same
     bench (that closure is `determination`'s); (5) the row the restraint was opened under (`Tenure.arranged_under`) names an `appeal_to`, and `via` is a
-    seat of that ladder's faction (`LADDERS`, `offices.yaml`). A restraint naming no row, or a row naming no `appeal_to`, has no appeal.
+    seat of that ladder's faction (`LADDERS`, `offices.yaml`), and where it is the seat's OWN faction that opened the restraint, a seat above it (the room it
+    sits over contains the other's, never the reverse). A restraint naming no row, or a row naming no `appeal_to`, has no appeal.
     ⚠ WHAT IT DOES NOT DECIDE: whether the grounds are new (A-39: B27's, `19_LACUNA_verdict_ladder_and_reversal`) and what the appellate bench found; it
     admits the closure, as `may_determine` admits a determination and leaves the contest to the fold. `_eff_pardon` asks it for which edges it closes."""
     row = ARRANGEMENTS.get(edge.arranged_under)
@@ -1111,7 +1112,13 @@ def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenur
     seat = w.offices.get(via)
     if edge.kind not in RESTRAINT_KINDS or edge.object == via or edge.object not in w.offices or ladder is None or seat is None:
         return False
-    return seat.faction == ladder.faction and may_determine(w, actor, via, edge.subject)
+    if seat.faction != ladder.faction or not may_determine(w, actor, via, edge.subject):
+        return False
+    opened_on = w.offices[edge.object]
+    # "BELOW THE SOVEREIGN" (the plan's `appeal_to` default): within ONE faction's ladder the appeal goes UP -- the appellate seat sits over the room the seat the
+    # restraint is on sits in, and that seat does not sit over the appellate's -- so a peer or a vassal cannot void a superior's determination. Across factions (the
+    # Crown's seat over the Church's custody) the ladders are two authorities and the order is none.
+    return opened_on.faction != seat.faction or (sits_over(w, seat, opened_on.scope_rung) and not sits_over(w, opened_on, seat.scope_rung))
 
 
 # v11 CR-35 (B21c.02) step 1: THE CONFERRAL BASES WHOSE ELECTION SKIPS THE PARTY'S FACTION. An `elected` seat is filled from its own faction

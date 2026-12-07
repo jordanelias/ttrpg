@@ -305,11 +305,12 @@ def case_file_for(w: World, matter: Optional[str]) -> Optional[str]:
 
 
 def case_file_held(w: World, item: dict) -> bool:
-    """v12 B24a.05 (CR-61): IS THE FILE A DOCKET ITEM NAMES STILL HELD -- true for an item naming none (a hand-built or calendar-formed item: nothing to lose), else exactly when
-    the Record `case_file_of` names is in the world and on a live `hold` (`destroy_record` closes the holds with the Record). Read by `determine`'s `case` conjunct and by
-    `_eff_open_case`, which restarts a matter whose file is gone."""
+    """v12 B24a.05 (CR-61): IS THE FILE A DOCKET ITEM NAMES STILL THERE -- true for an item naming none (a hand-built or calendar-formed item: nothing to lose), else exactly when
+    the Record `case_file_of` names is in the world (`destroy_record` removes it; a holder's death closes his `hold` and leaves the file standing, the same meaning
+    `case_file_for` reads, so the speeches that file onto it and the `determine` that sits on it agree). Read by `determine`'s `case` conjunct and by `_eff_open_case`,
+    which restarts a matter whose file is gone."""
     rid = case_file_of(w, item)
-    return rid is None or (rid in w.records and any(t.object == rid and t.kind == "hold" and t.live for t in w.tenures))
+    return rid is None or rid in w.records
 
 
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
@@ -1075,9 +1076,9 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
     office-cluster case (S6.2, `off.rung is None`, which has no ground to be contained on):
     `carriers.py::Office.__post_init__` auto-sets `scope_rung` ONLY for a TITLED post
     (`title_domain(self.post)` non-`None`), so a seated, RANKED, non-titled office gets none from
-    the constructor, and `offices.yaml` has no scope key to supply one. A seat's `scope_rung` is
-    set by whoever BUILDS it: the realm (`boot/realm.py`) sets `scope_rung = rung` for every
-    authored row, and `corpus_run._seat_office` leaves an untitled seat at the titled-only default.
+    the constructor, and `offices.yaml`'s optional `scope:` key (v12 B24a.04: the three church seats that grant `determine`) is what supplies a
+    `scope_rung` other than the row's own `rung`. A seat's `scope_rung` is set by whoever BUILDS it: the realm (`boot/realm.py::seat_scope`) sets it
+    to the row's `scope:` anchor where it has one and to `rung` otherwise, and `corpus_run._seat_office` leaves an untitled seat at the titled-only default.
     This function excludes a seat left at `None` from EVERY bench, silently.
     `state/gate.py::purview_reaches` asks the same containment question of `off.rung` (always set
     for a seated office) and would not exclude it. This function reads `scope_rung` rather than
@@ -5598,7 +5599,8 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     # leaves with the actor, its subject the act's object) AND STILL LACKS (`consented`): the tier of a council that could license the act is stamped
     # as a matter's is, the object's own place the start of the walk up. [ASSUMPTION; medium; Jordan to correct; revert: drop the term.]
     lacking = [c.subject for c in p.ledger
-               if c.predicate in UNLICENSED_KINDS and c.subject in w.rungs and not consented(w, p.id, c.subject)]
+               if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs
+               and not consented(w, p.id, c.subject)]
     if not items and not lacking:
         return ()
     rungs = {w.offices[t.object].rung for t in p.tenures

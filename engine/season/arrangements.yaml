@@ -219,9 +219,10 @@ rites:
     disclosed:        true
   # B24a.04 (CR-60; P4 §3.4 cut back to the two values its critic directed): THE TWO RITES A JUDICIAL ROW MAY PICK, in the closed key form above (the reader is not
   # touched). `accusatorial` is `default`'s cells (the accuser bears proof and definition and is liable if he finally fails, the respondent justification; names
-  # disclosed with a copy of the record) and `legal_trial` names it. `inquisitorial` is the same cells with `disclosed: false` (P4: names not disclosed, the
-  # mortal-enemy rule instead) and NO ROW PICKS IT YET (`inquisition_hearing` keeps the `inquisition` rite; a later position, v12 part43_cont.md:112, reads it); the bench is the accuser in P4's column, and `bears:` keeps the side that holds the accusing
-  # seat in this file's words (`for`), so the map is the default's in both. [ASSUMPTION; medium; Jordan to correct; revert: `legal_trial`
+  # disclosed with a copy of the record) and `legal_trial` names it. `inquisitorial` is the `inquisition` rite's cells (the plan's `questioned`: the evidence and bench moves) with `disclosed: false` written
+  # out (P4: names not disclosed, the mortal-enemy rule instead; the `inquisition` rite never wrote the key and reads false) and `inquisition_hearing` names it (the
+  # batch's orchestrator pass: a later position, v12 part43_cont.md:112, tests `under the inquisitorial rite` and needs a row on it); the bench is the accuser in P4's column, and `bears:` keeps the side that holds the accusing
+  # seat in this file's words (`for`). [ASSUMPTION; medium; Jordan to correct; revert: `legal_trial`
   # names `default` as before, and the two rows go -- basis: P4 §3.4's two columns (proposals/2026-10-29-parliament-and-debate/2026-11-01-social-
   # contest-proposal-4-authority-staged.md), of whose rows only `names disclosed` has a key in `_RITE_KEYS`: `bears:` names a side (`Exhibit.side`) and in both
   # columns the accusing side bears proof and definition and the respondent justification; `proceeding_moves` has no counsel move, so `moves:` is the default's in
@@ -241,12 +242,12 @@ rites:
   - id:               inquisitorial
     genre:            judicial
     live:             charge
-    bears:            {procedure: for, fact: for, definition: for, justification: against}
-    reply:            {for: must, against: must}
-    silence:          refusal
-    issues:           [fact, definition, justification]
+    bears:            for
+    reply:            {for: may, against: must}
+    silence:          admits
+    issues:           [fact, justification]
     concede:          descends
-    moves:            {for: [argue, press, concede, rest, present, impugn, answer], against: [argue, press, concede, rest, present, impugn, answer], bench: [rule, adjourn]}
+    moves:            {for: [argue, press, rest, present, answer], against: [argue, rest, concede, present, answer], bench: [rule, adjourn]}
     faults:           [self_contradiction, silence, forgery_found, irrelevance]
     disclosed:        false
 
@@ -502,7 +503,7 @@ arrangements:
   # interrogation WITH A BENCH"* -- says the same. Every other key transcribed. `records_dissent:
   # false` + old `withheld` AGREE.
   - id:               inquisition_hearing
-    rite:               inquisition
+    rite:               inquisitorial
     turns:              [2, 5]
     authority:          church
     reason_lean:        0.2    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `inquisition` rite (`sc2/host.py::RITES`)

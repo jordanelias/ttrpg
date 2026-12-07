@@ -452,7 +452,8 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     EACH EDGE EARNS ITS OWN KIND (`_RESTRAINT_ENDED`): `detention.ended` for a custody, `ban.ended` for
     an exclusion, so one act ending both publishes both and a custody alone never an ended ban.
     DECLINES (`NO_CHANGE` -> `pardon.refused`, the `write` clause): the subject holds no live restraint
-    on the exercised seat, or no seat is exercised.
+    that the exercised seat opened (`determination`) or that `may_appeal` admits it to close (v12 B24a.03,
+    `appeal_to`), or no seat is exercised.
     G4 -- WHAT IT NAMES: each closed edge, which always moves (live -> closed)."""
     party, seat = _operand(a, "subject"), a.via
     if seat is None:

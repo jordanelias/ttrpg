@@ -389,20 +389,14 @@
           "id": "inquisitorial",
           "genre": "judicial",
           "live": "charge",
-          "bears": {
-            "procedure": "for",
-            "fact": "for",
-            "definition": "for",
-            "justification": "against"
-          },
+          "bears": "for",
           "reply": {
-            "for": "must",
+            "for": "may",
             "against": "must"
           },
-          "silence": "refusal",
+          "silence": "admits",
           "issues": [
             "fact",
-            "definition",
             "justification"
           ],
           "concede": "descends",
@@ -410,19 +404,15 @@
             "for": [
               "argue",
               "press",
-              "concede",
               "rest",
               "present",
-              "impugn",
               "answer"
             ],
             "against": [
               "argue",
-              "press",
-              "concede",
               "rest",
+              "concede",
               "present",
-              "impugn",
               "answer"
             ],
             "bench": [
@@ -869,7 +859,7 @@
         },
         {
           "id": "inquisition_hearing",
-          "rite": "inquisition",
+          "rite": "inquisitorial",
           "turns": [
             2,
             5

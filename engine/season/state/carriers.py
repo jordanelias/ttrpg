@@ -136,7 +136,8 @@ class Tenure:
         property and `seat_rung` below: §8 -- the shape of a payload is a
         rule, so it lives once. (An `oblige` a determination imposes carries one other key,
         `DETERMINED_BY`, read through `imposed` above, so that `purview_reaches` does not read it
-        as an oath.) A caller that reaches into `payload["remit_acts"]` itself has
+        as an oath; a `detain` or `ban` a docketed row opens carries `ARRANGEMENT`, the row, read through
+        `arranged_under` below: `may_appeal`'s and `tenure_write_basis`'s one reader.) A caller that reaches into `payload["remit_acts"]` itself has
         re-implemented it and will drift.
 
         WHAT IT IS, and it is NOT a mirror of the office. `H-71`'s ruled arm 2: *"THE GRANT RIDES

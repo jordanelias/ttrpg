@@ -73,9 +73,9 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     id always moves (absent -> present). The one no-op is an act naming an id that ALREADY holds
     an identical Record: the Record does not move, the gate refuses, and the `hold` the write
     opened beside it is PUT BACK with the refusal -- so the maker does not end up holding a second
-    edge on a record the act did not make. A differing Record on an existing id is still an
-    overwrite, as it was; whether a Record id may be re-made at all is not this position's to
-    decide (`utter` refuses the same case for a Proposition by immutability, S14).
+    edge on a record the act did not make. A DIFFERING Record on an existing id is DECLINED
+    since v12 B24a.05 (`_mint_document` declines any taken id, as `utter` refuses the same
+    case for a Proposition by immutability, S14); it was an overwrite before.
 
     ⚠ PLAN POSITION `15`: THE MINT IS `_mint_document`, SHARED BY `issue` AND `petition`. What this
     verb adds is only its own reading of the act: the kind the act declares (else `text`), the
