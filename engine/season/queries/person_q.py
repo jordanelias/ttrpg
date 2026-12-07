@@ -113,7 +113,7 @@ def held_against(p: Person, referent: str) -> tuple:
 
 
 def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
-                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> tuple:
+                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
     """`(judged, told)`: WHAT `p` MAKES OF THE DEEDS THEY HOLD ABOUT `referent`, by `p`'s OWN
     pursuits (v9 IN-18 `G1`, telling workplan §3's `regard` row). A deed claim is an event-kind
     claim `(referent, <kind>, True)` -- WITNESS's first deposit, or a told copy of one -- with
@@ -157,13 +157,14 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     by remove and confidence, so the two readers cannot disagree on either at the shipped `sworn_bond` 0.0
     (`deed_term` itself reads the control: `reception` and this sum part when it is non-zero).
     `counterparty_arm` is `Fixtures deed_counterparty` (B10.20, H-474; `None` is the control, `paired_only`): at `person_subject` a deed
-    whose verb row takes a Person as its subject is weighed by the judge's bond to the one it was done to (`deed_term`)."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, counterparty_arm, hold, mass)
+    whose verb row takes a Person as its subject is weighed by the judge's bond to the one it was done to (`deed_term`).
+    `kin_bond` is `Fixtures kin_bond` (B42.12, H-941; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient."""
+    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, counterparty_arm, hold, mass, kin_bond)
 
 
 def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float, worth, counterparty_arm: Optional[str] = None,
-                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> tuple:
-    """`(judged, told)` OF `attributed_deeds(p.ledger, referent)`, each claim worth `worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of)` and split by
+                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
+    """`(judged, told)` OF `attributed_deeds(p.ledger, referent)`, each claim worth `worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, kin_bond=kin_bond)` and split by
     `firsthand`: the one walk `deeds_judged` (`worth` = `deed_term`, the raw sum) and `regard_steps` (`worth` = `deed_steps`, stance steps) share.
     `seen_of` is the holder's `_seen_index`, built once for the walk and only if a worth asks for it (B10.20)."""
     axis_w = None
@@ -172,7 +173,7 @@ def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float,
     for c in attributed_deeds(p.ledger, referent):
         if axis_w is None:
             axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
-        v = worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of)
+        v = worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, kin_bond=kin_bond)
         # FIRSTHAND only is judged (`dissents`' and `record`'s precedent, `decision/options.py`):
         # a `told_by` claim whose chain is empty is still hearsay, and lands in `told`.
         if c.firsthand:
@@ -183,14 +184,14 @@ def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float,
 
 
 def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
-                       hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> tuple:
+                       hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
     """`deeds_judged`' `(judged, told)` IN STANCE STEPS (`deed_steps` for `deed_term`; B10.09, `Fixtures regard_unit` `stance`): the same
     claims, the same `firsthand` split, each deed worth a cosine. `regard`'s `stance` arm is the one reader; `deeds_judged` is unchanged."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_steps, counterparty_arm, hold, mass)
+    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_steps, counterparty_arm, hold, mass, kin_bond)
 
 
 def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
-                  hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> bool:
+                  hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> bool:
     """v11 CR-87 (the DISPUTE, `challenge`'s conjunct; `data/requires.py`'s `dispute` stem): DOES `p` HOLD A WRONG `referent` DID HIM --
     the deed half of `grievance_against` above zero (B21d.05, CR-88 (4): re-pointed from `deeds_judged`' net sum below zero). AGAINST ONLY: a
     deed he approves cancels none he condemns, and one deed counts once however often it is told (`_deed_grievance`). The deed half and not
@@ -200,14 +201,14 @@ def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond:
     correct; revert: drop the conjunct from `challenge`'s cell.] `counterparty_arm` is `Fixtures deed_counterparty`, passed as `regard`
     passes it, so the dispute and the regard weigh the same deeds by one rule (B10.20, H-474; `None` is the control). It reads `p.tenures`
     too (a deed on a seat he holds is done to him: `harness/loops.py`'s `dispute` row declares it)."""
-    return _deed_grievance(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE) > 0.0
+    return _deed_grievance(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE, kin_bond) > 0.0
 
 
 _CONTROL_CONFIDENCE = DEFAULT_FIXTURES.get("confidence_default")     # [canonical: engine/season/data/fixtures.py §confidence_default]
 
 
 def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: float, counterparty_arm: Optional[str], hold: str, mass: float,
-                    confidence_default: float) -> float:
+                    confidence_default: float, kin_bond: float = 0.0) -> float:
     """B21d.05 (CR-88 (2), the deed half of `grievance_against`): `Σ over DISTINCT deed triples t of max(0, -steps(t)) · support(t)`, in stance steps.
 
     A triple is `(subject, predicate, value)` among `attributed_deeds(p.ledger, referent)`, in ledger order. `steps` is `deed_steps` (B10.09's
@@ -229,7 +230,7 @@ def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: flo
     total = 0.0
     for (subject, kind, _value), claims in groups.items():
         patient = p.id if kind in PAIRED_KINDS and subject in held else None
-        wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, patient=patient)) for c in claims)
+        wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, patient=patient, kin_bond=kin_bond)) for c in claims)
         if wrong:
             total += wrong * reader._support(claims)[0]
     return total
@@ -255,11 +256,11 @@ def grievance_against(p: Person, q: str, fx=None) -> GrievanceParts:
     Every build-time ingredient together reads at most 2.0, and `Fixtures betrayal_band` is refused below 2.0 where it is read
     (`decision/options.py`), so a betrayal needs deeds. NOT BUILT, the gap recorded: deeds by F's officers acting through `q`'s seat (no carrier
     says a deed was done through another man's seat; `Seen.why` ships at chance 0.0). `fx` supplies the readers' fixtures as `regard_parts`
-    reads them (`scar_weight_shift`, `sworn_bond`, `deed_counterparty`, `scar_hold`, `scar_primary_mass`) and `confidence_default`; `None`
+    reads them (`scar_weight_shift`, `sworn_bond`, `kin_bond`, `deed_counterparty`, `scar_hold`, `scar_primary_mass`) and `confidence_default`; `None`
     reads the controls. Person-side, no World (AX-2)."""
     get = (lambda k: DEFAULT_FIXTURES.get(k)) if fx is None else fx.get
-    shift, sworn, arm = (0.0, 0.0, None) if fx is None else (fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"))
-    deeds = _deed_grievance(p, q, shift, sworn, arm, get("scar_hold"), get("scar_primary_mass"), get("confidence_default"))
+    shift, sworn, arm, kin = (0.0, 0.0, None, 0.0) if fx is None else (fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("kin_bond"))
+    deeds = _deed_grievance(p, q, shift, sworn, arm, get("scar_hold"), get("scar_primary_mass"), get("confidence_default"), kin)
     stance = min(0.0 - MEMBER_BAND, max(0.0, 0.0 - stance_toward(p, q)))
     creed = 0.0
     shared = officers_named(p, office_factions(p)).get(q)
@@ -361,11 +362,11 @@ def attributed_deeds(ledger, referent: str):
         yield c
 
 
-def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None) -> float:
+def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None, *, kin_bond: float = 0.0) -> float:
     """WHAT ONE OF `attributed_deeds`' CLAIMS IS WORTH TO `p`, whose projected pursuits are `axis_w`:
     a paired deed `lean · bond` (`_lean`, `_bond` on the claim's patient, IN-58), any other
     `deed_valence`. The same numbers `paired_deed_term` and `deed_valence` give; `deeds_judged` and
-    `world_q.reception` both read it here. `sworn_bond` (B09.20, the control 0.0) is `deeds_judged`'s and reaches
+    `world_q.reception` both read it here. `sworn_bond` (B09.20, the control 0.0) and `kin_bond` (B42.12, the control 0.0) are `deeds_judged`'s and reach
     only a paired deed; `reception` and `legitimacy` read the control. Person-side (AX-2).
     `counterparty_arm` (B10.20, `Fixtures deed_counterparty`, H-474; `None` and `paired_only` are the control: the branch is today's, byte for
     byte) at `person_subject` multiplies an unpaired deed whose verb row takes a Person as its subject (`PERSON_SUBJECT_KINDS`) by
@@ -374,13 +375,13 @@ def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_
     `seen_of` is a zero-argument callable answering `_seen_index(p.ledger)`, called only where a counterparty is read."""
     if c.predicate in PAIRED_KINDS:
         lean = _lean(axis_w, c.predicate)
-        return _paired_weight(p, c, lean, sworn_bond) if lean else 0.0
+        return _paired_weight(p, c, lean, sworn_bond, kin_bond) if lean else 0.0
     lean = deed_valence(axis_w, c)
     return lean * _toward_counterparty(p, c, lean, counterparty_arm, seen_of) if lean else lean
 
 
 def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None, *,
-               patient: Optional[str] = None) -> float:
+               patient: Optional[str] = None, kin_bond: float = 0.0) -> float:
     """WHAT ONE OF `attributed_deeds`' CLAIMS IS WORTH TO `p` IN STANCE STEPS (B10.09, `Fixtures regard_unit` `stance`): `deed_term`'s
     sibling, the deed's alignment as a cosine -- `pursuit_cosine_axes` of the holder's projected pursuits `axis_w` against the deed
     kind's row on the axes (`align_kind`), in `[-1, +1]` -- so an unpaired deed is at most one valence step, the unit of a stance
@@ -396,7 +397,7 @@ def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty
     if not cos:
         return 0.0
     if c.predicate in PAIRED_KINDS:
-        return cos * _bond(p, c.subject if patient is None else patient, cos, sworn_bond)
+        return cos * _bond(p, c.subject if patient is None else patient, cos, sworn_bond, kin_bond)
     return cos * _toward_counterparty(p, c, cos, counterparty_arm, seen_of)
 
 
@@ -747,10 +748,10 @@ def paired_deed_term(p: Person, axis_w: dict, c, seen_of) -> tuple:
     return doer, _paired_weight(p, c, lean)
 
 
-def _paired_weight(p: Person, c, lean: float, sworn_bond: float = 0.0) -> float:
+def _paired_weight(p: Person, c, lean: float, sworn_bond: float = 0.0, kin_bond: float = 0.0) -> float:
     """A paired deed's term, `lean · bond` on the claim's patient: the one formula `deed_term` and
     `paired_deed_term` share (`CLAUDE.md` §8, the rule lives once)."""
-    return lean * _bond(p, c.subject, lean, sworn_bond)
+    return lean * _bond(p, c.subject, lean, sworn_bond, kin_bond)
 
 
 def sworn_to_holder(p: Person, patient: str) -> bool:
@@ -765,7 +766,7 @@ def sworn_to_holder(p: Person, patient: str) -> bool:
                                for c in p.ledger)
 
 
-def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0) -> float:
+def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0, kin_bond: float = 0.0) -> float:
     """v9 IN-58's FACTOR: how `p`'s allegiance to the deed's COUNTERPARTY (the one it was done to: a paired deed's patient, or at `deed_counterparty: person_subject` the Person an unpaired deed's row takes as subject) weighs the deed,
     `1 - a · sign(lean)`, `a = clamp(stance_toward(p, counterparty) / STANCE_MAX, -1, 1)` -- the stored
     half only, normalised as `teller_weight` normalises regard. In `[0, 2]`, and the deed term
@@ -778,13 +779,17 @@ def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0) ->
     THE SWORN-TO ARM (B09.20, `sworn_bond`, H-459): for a judge `sworn_to_holder` of the counterparty, `sworn_bond` is
     ADDED to `a` before the clamp, so an oath binds on the stance's own scale and a full stance plus an oath is
     still `a = 1`. `0.0` (the control, and every caller holding no `fx`) reads no ledger and no tenure: the stored
-    half exactly."""
+    half exactly.
+    THE KIN ARM (B42.12, `kin_bond`, H-941): for a judge whose own ledger holds a `bond:kin` claim of the counterparty (`BOND_STEM`, B10.62's ground),
+    `kin_bond` is ADDED to `a` before the clamp, exactly as the oath's is. `0.0` (the control) reads no ledger."""
     if counterparty == p.id:
         a = 1.0
     else:
         a = stance_toward(p, counterparty) / STANCE_MAX
         if sworn_bond and sworn_to_holder(p, counterparty):
             a += sworn_bond
+        if kin_bond and any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True for c in p.ledger):
+            a += kin_bond
         a = max(-1.0, min(1.0, a))
     return 1.0 - a if lean > 0 else 1.0 + a
 
@@ -915,7 +920,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
         if arm not in DEED_COUNTERPARTIES:
             raise ValueError(f"deed_counterparty {arm!r} is not in rosters.yaml: deed_counterparties {sorted(DEED_COUNTERPARTIES)} (H-474)")
         raw_judged, raw_told = (deeds_judged_steps if unit == "stance" else deeds_judged)(
-            p, referent, fx.get("scar_weight_shift"), fx.get("sworn_bond"), arm, fx.get("scar_hold"), fx.get("scar_primary_mass"))
+            p, referent, fx.get("scar_weight_shift"), fx.get("sworn_bond"), arm, fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"))
         judged, told = jg * raw_judged, tg * raw_told
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
@@ -2042,7 +2047,7 @@ class OwnStateReader:
                     if arg == me else UNKNOWN)
         if stem == "dispute":       # `WorldReader.read`'s own call, from the same `Fixtures`
             return (holds_dispute(self._p, subject, self._fx.get("scar_weight_shift"), self._fx.get("sworn_bond"),
-                                  self._fx.get("deed_counterparty"), self._fx.get("scar_hold"), self._fx.get("scar_primary_mass"))
+                                  self._fx.get("deed_counterparty"), self._fx.get("scar_hold"), self._fx.get("scar_primary_mass"), self._fx.get("kin_bond"))
                     if arg == me else UNKNOWN)
         if stem == "individual":    # `Person.is_cohort`, the carrier's own predicate, asked of the actor
             return (not self._p.is_cohort) if subject == me else UNKNOWN

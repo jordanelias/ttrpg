@@ -9034,6 +9034,19 @@ rows:
     cite:      "Read at the B12b batch close (Phase 1): `plant` writes `_SCENARIO_ROWS[g.id]` and `goal(id)` falls back to it; `goal_named_seats`, `expected` and `engaged_poles` iterate `goals()`, which holds `goals.yaml`'s rows only. No falsifier is written: the gap moves no shipped reading."
     source:    "workplan v12 B12b.45, B12b.46; B98.28"
 
+  - id:        H-941
+    tier:      1
+    hole:      "HOW FAR KINSHIP BINDS A JUDGE TO THE VICTIM -- `kin_bond`, the kin half of IN-58's grievance at read (B42.12; COMBAT-031, c_feud BS-7). `queries/person_q.py::_bond` is a judge's allegiance `a` to a deed's patient (`1 - a * sign(lean)`, `a = clamp(stance_toward / STANCE_MAX, -1, 1)`), and `deeds_judged`'s paired-deed term (`lean * bond`) is what a death adds to his regard for its doer. A judge whose own ledger holds a `bond:kin` claim of the patient (B10.62's `relation_grounds` ground, deposited by `boot/realm.py::seed_relations`) is KIN to him: `kin_bond` is added to `a` before the clamp, beside `sworn_bond`'s oath, so a kinsman weighs a deed done to his kin as the kin's ally does, on the stance's own scale. Before it, a kinsman and a stranger who both witnessed a killing read the same regard of the killer (-0.18 in both arms, c_feud R4)."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.kin_bond` the one home. READER: `engine/season/queries/person_q.py::_bond`, reached by `deeds_judged`, `deeds_judged_steps` and `holds_dispute` (through `_deed_grievance`, `grievance_against`) with the keyword `kin_bond`, passed by `regard_parts`, `harness/interactions.py::relation`, the person-side `dispute` read, `world_q`'s two `holds_dispute` callers and `seam/wrappers/sigma.py`, each from its own `fx`; `deed_term`'s other callers (`world_q.reception`, `person_q.legitimacy`) and `paired_deed_term` (`attention_key`) read the control"
+    grade:     "assumption"
+    default:   "0.0 -- THE CONTROL, SHIPPED (B42.12, the `sworn_bond` precedent, H-459; `[ASSUMPTION; medium; Jordan to correct; revert: 0.0]`; no source states a value): `_bond` is the stored half alone, no ledger is read for kinship, and every content hash is the one before this item. The flip is B98's. REVERT: 0.0"
+    site:      "Fixtures kin_bond, read ONLY by `person_q._bond`, per paired deed whose patient the judge holds a `bond:kin` claim of, and only while `kin_bond` is non-zero"
+    sweep:     [0.0, 0.5, 1.0]
+    unblocks:  "R-04.c5 (a contributor; c_feud BS-7's walk): a kinsman of the dead holds a larger grievance against the killer than a stranger at the same seed, so `challenge` forms on the killer from kin, not only from the killed. REACH, stated: kin who never learn of the death hold no deed claim to judge (A-33; a `tell` carries it)"
+    cite:      "[ASSUMPTION: the range [0, 1] and its three sweep points -- basis: the same bound and scale as `sworn_bond` (`stance_toward` normalised by `STANCE_MAX` is in [-1, 1]; `a` is clamped after the sum), kin ranked beside an oath; the drafted live value is 0.5, so that kin with no stored stance read a condemnation half again as hard (`bond` 1.5 against 1.0) and a kinsman already at full stance gains nothing the clamp does not cap; Jordan to correct.] FALSIFIER `engine/season/tests/test_cp_t03_02_band_ending_and_body.py::test_a_kinsman_judges_a_killing_harder_than_a_stranger` (the bystander's ledger as a stranger and as a kinsman at one seed: at 0.5 and 1.0 the kinsman's regard of the killer is lower and his grievance larger, more so at 1.0; a stranger and a `bond:rivalry` holder read the control); CONTROL the same test at the shipped 0.0 (all arms equal to the bit), and the realm content hash at seed 0, one season, equal to the reading before B42.12."
+    source:    "workplan v13 part 2 B42.12 (`evidence/2026-12-06-v13-review/c_feud.md` BS-7; f5 D-23; the `sworn_bond` precedent, H-459)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

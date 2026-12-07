@@ -288,3 +288,38 @@ def test_a_struck_and_struck_yielder_names_his_opponent():
     assert _own_wound_doer(w, ACTOR, ACTOR) == SUBJECT          # the actor half: red before the edit (`None`)
     assert _own_wound_doer(w, SUBJECT, SUBJECT) == ACTOR        # the non-actor half: held
     assert _hands(w) == {(ACTOR, ACTOR, SUBJECT)}, _hands(w)    # one hand, the actor's own: none minted on the non-actor
+
+
+def test_a_kinsman_judges_a_killing_harder_than_a_stranger():
+    """B42.12 (COMBAT-031, c_feud BS-7): a witness of a killing who holds a `bond:kin` claim of the dead man judged the killer exactly as a
+    stranger did (`_bond` read the stored stance alone: -0.18 in both arms). Through the real fold and WITNESS: the bystander's ledger
+    is copied into arm k0 (a stranger) and arm k1 (the same ledger plus `bond:kin` of the dead), at one seed. At `kin_bond` > 0 the kinsman's
+    regard of the killer, and his grievance against him, are the harder; at the shipped 0.0 the arms read the same, to the bit."""
+    import copy
+    from ..state.carriers import Claim
+    w, out, _before = _fight(UNTOUCHED, FELLED)
+    assert "person.died" in [e.kind for e in out] and SUBJECT not in w.persons
+    bystander = w.persons[BYSTANDER]
+    bystander.pursuits = {"justice": 3.0}
+    conf = w.fixtures.get("confidence_default")
+    k0, k1, k_rival = (copy.deepcopy(bystander) for _ in range(3))
+    k1.ledger.append(Claim("c_kin", BYSTANDER, SUBJECT, PQ.BOND_STEM + "kin", True, 0, "firsthand", conf, "own"))
+    k_rival.ledger.append(Claim("c_rival", BYSTANDER, SUBJECT, PQ.BOND_STEM + "rivalry", True, 0, "firsthand", conf, "own"))
+
+    def read(p, fx):
+        return PQ.regard(p, ACTOR, fx), PQ.grievance_against(p, ACTOR, fx).deeds
+
+    assert w.fixtures.get("kin_bond") == 0.0
+    base = read(k0, w.fixtures)
+    assert base[0] < 0 and base[1] > 0, base                       # the stranger condemns the killer: the arm below has something to deepen
+    assert read(k1, w.fixtures) == read(k_rival, w.fixtures) == base      # CONTROL: at 0.0 nobody's kin reads differently
+    checked = 0
+    prev = base
+    for b in (0.5, 1.0):
+        fx = w.fixtures.sweep("kin_bond", b)
+        assert read(k0, fx) == read(k_rival, fx) == base            # a stranger, and a bond that is no kinship, read nothing
+        r, g = read(k1, fx)
+        assert r < prev[0] and g > prev[1], (b, (r, g), prev)       # the kinsman's regard is lower and his grievance larger, more so as the dial rises
+        prev = (r, g)
+        checked += 1
+    assert checked == 2
