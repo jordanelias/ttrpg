@@ -2302,19 +2302,34 @@ verbs:
     brute_note:  "a prompt: the questioned person answers by his own `tell`, which is drawn (`rosters.yaml:1433-1434`, K-36)"
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
     requires:    "the person questioned exists and the actor is an individual"
+    referent_class: Person
+    referent_class_note: "v12 B25.02 (`14_VERBS_SOCIAL2_A` edit 5; [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `counterparty`, the `present` conjunct and its refusal key]): FORMED ONLY ON A `Person`-CLASSED REFERENT -- a rung, a Record or a Proposition is never questioned (the audit's 14 of 19 refused on a non-person)."
+    counterparty: subject
+    counterparty_note: "v12 B25.02: THE PERSON QUESTIONED IS THE SECOND SIDE, so `opening_set`'s counterparty rule declines the person as his own interviewee (`VerbRow.self_counterparty_refused`; the audit's one self-interview). No `contests:`: `interview` is a prompt (K-36), the questioned answers by his own `tell`."
     requires_typed:
       all:
         - form:      existence
           of:        subject
           kind:      Person
+          conjunct:  exists
+        - form:      relation
+          of:        subject
+          relation:  with
+          conjunct:  present
         - form:      relation
           of:        actor
           relation:  individual
-    requires_typed_note: "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, `fight`'s `individual` of `actor`): a population does not take an individual's acts (A-56), so a cohort forms no `interview` and a hand-built cohort act is refused with the row's one kind.`fieldwork_v30.md:294` -- *Interview · Attunement · Question a witness, informant, or subject*. ⚠ THE PRECONDITION CANON WOULD PREFER IS UNASKABLE BY CONSTRUCTION, and that is worth stating rather than leaving as a thin cell: a witness is someone who HOLDS a claim on the matter, and `04 §B.2`'s corrected `F8` carve-out admits a resolver-side ledger read for THE ACTOR'S OWN ledger and no other -- *'a Query taking a ledger and an asker who is not its holder still does not exist'*. So `own_ledger` cannot be pointed at the person being questioned, and existence is the strongest clause the grammar admits here. ⚠ A SECOND CONSEQUENCE, NAMED SO IT IS NOT DISCOVERED AS A SURPRISE: `questions_for`'s Q2 can raise a question whose referent is the asker themselves (`world_q.py:198` -- `c.subject == p.id`), so this cell admits an act whose subject is its actor. Excluding it needs a negation the closed seven forms do not carry, and `rosters.yaml: requires_forms` rules an eighth form *'a design change, not a table edit'*."
+          conjunct:  individual
+    requires_typed_note: "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, `fight`'s `individual` of `actor`): a population does not take an individual's acts (A-56), so a cohort forms no `interview` and a hand-built cohort act is refused with the row's one kind.`fieldwork_v30.md:294` -- *Interview · Attunement · Question a witness, informant, or subject*. ⚠ THE PRECONDITION CANON WOULD PREFER IS UNASKABLE BY CONSTRUCTION, and that is worth stating rather than leaving as a thin cell: a witness is someone who HOLDS a claim on the matter, and `04 §B.2`'s corrected `F8` carve-out admits a resolver-side ledger read for THE ACTOR'S OWN ledger and no other -- *'a Query taking a ledger and an asker who is not its holder still does not exist'*. So `own_ledger` cannot be pointed at the person being questioned, and existence is the strongest clause the grammar admits here. ⚠ A SECOND CONSEQUENCE, NAMED SO IT IS NOT DISCOVERED AS A SURPRISE: `questions_for`'s Q2 can raise a question whose referent is the asker themselves (`world_q.py:198` -- `c.subject == p.id`), so this cell would admit an act whose subject is its actor; v12 B25.02's `counterparty: subject` excludes it at formation (`opening_set`'s counterparty rule), which needs no eighth form (`rosters.yaml: requires_forms` rules one *'a design change, not a table edit'*)."
     writes:      []
     writes_note: "— (as `examine`)"
     emits:       ["finding.made"]
-    emits_on_refusal: ["inquiry.refused"]
+    emits_on_refusal:
+      exists:      ["inquiry.refused"]
+      present:     ["inquiry.refused"]
+      individual:  ["inquiry.refused"]
+      counterparty: ["inquiry.refused"]
+      sequence:    ["inquiry.refused"]
     grade:       "assumption"
     source:      "investigation_systems_v30.md:217; fieldwork_v30.md:294 (§4.2), :318 (§4.3). ⚠ THE SINGLE-ROLL INTERVIEW IS RETIRING AND THIS ROW IS ITS BASELINE, NOT A SECOND SPEC: `fieldwork_v30.md:300` (ED-FI-0004, 2026-07-08) folds it into the Dialogue Lattice -- *'the richer object wins'* -- and retains the bare-roll row as *the current mechanical baseline* only until ED-921 and ED-IN-0016 EP-8 settle. This row is that baseline; when the Lattice is built it replaces this row rather than sitting beside it."
   - verb:        "interrogate"
