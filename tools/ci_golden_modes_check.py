@@ -59,7 +59,7 @@ FIELD_PINS = {
     # determinism (empirically hash-order-independent per A1a's runs; pinned anyway)
     'PYTHONHASHSEED': '0',
     # _PINNED_OFF carry-over (lattice dict minus the two field-mode selectors)
-    'FIELD_CONTACT': '0', 'MB_FACING_MODEL': '0', 'CONTACT_REACH': '0.0',
+    'FIELD_CONTACT': '0', 'MB_FACING_MODEL': '0',
     'MB_OCTAGON_DMG': '1', 'MB_CELL_MORALE': '0',
     # Group A — unconditional in shared code (digest-relevant in all four modes)
     'SIGMA_HEAD': '1', 'MORALE_FIX': '1', 'MB_STOCHASTIC_ROUT': '1',

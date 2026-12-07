@@ -155,6 +155,15 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 1
         behaviour: "the grid is nominal: two lines moved together by a quarter or a half of a pitch, along the rows or across the files, fight the same field, every seed's two hp equal to the unmoved field's (test_mass_battle_contact_draw.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a broken cell shakes the cells within one pitch and a half of it on live positions: after a formation deforms, a label-distant cell standing beside the break is shaken and a label-adjacent cell three pitches away is not, and an undeformed formation shakes exactly its 8-neighbourhood (test_stochastic_rout.py)"
+      - batch: B19-mb-field-calibration
+        added: 2
+        behaviour: "ranks close toward the live front: where the label-rear cells stand ahead, casualties among the cells now in front are refilled first; a block turned a quarter refills the rank that now leads it, and a block that set out on an oblique bearing still refills its front rank first, depth being read along the block's own front (test_close_ranks.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a body that drifts to a Line keeps its cell morale on the live ids: at the instant of the drift its broken men stand in the rearmost cells of the Line at the share they held and stay broken, every cell carries its group's troop-weighted morale and start-weighted break-point, no old id remains, and the next break check breaks nothing (test_stochastic_rout.py)"
   social_contest:
     base: 0
     warrants: []
