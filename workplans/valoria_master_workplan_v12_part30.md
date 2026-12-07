@@ -25,7 +25,7 @@ GATE: Batch B05-one-roll @ca3f4bcf76a6b057013c85d1c466b83ef9446470
 GATE: Batch B15-pc-calibration @9be2363f6
 GATE: Batch B16-pc-round @96f90bbc8
 GATE: Batch B17-mb-scale @8a1c6eab3
-GATE: Batch B19-mb-field-calibration
+GATE: Batch B19-mb-field-calibration @8c054ba796f9646c33a311f87b22db011cb63fc3
 GATE: Batch B34-go-surface @dd2333bd8
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
   (Reached through those, not added as edges: B10 (`make_decider`, B10.57; B15 follows B10) and B11 (`harness/scenarios.py`, B11.05; B16 follows B11 by the edge part 23 states). B20.11, B20.12 and B20.19 name their items; no wave or step moves.)
