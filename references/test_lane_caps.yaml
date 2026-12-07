@@ -109,6 +109,9 @@ lanes:
       - {batch: B24a-sc-outside-the-room, added: 4, behaviour: "a crown seat voids a church custody on a row that names appeal_to, is refused on a restraint under a row with none or naming none, the polity rows default to the crown, and within one faction's ladder an appeal goes up and never to a peer or a vassal"}
       - {batch: B24a-sc-outside-the-room, added: 6, behaviour: "a church seat opens a case outside its own territory through its realm scope, the same accused under two rows gets two benches, the king neither sits nor judges a church row's matter, a seat the gate admits is a seat the sitting seats, and the gate opens a disposal only under the authority of the row it names"}
       - {batch: B24a-sc-outside-the-room, added: 6, behaviour: "a case file is a Record of kind case with the rite's issues as its stages, burning it stalls determine, a restart is a new case, an overdue stage matures once when its holder returns, a taken record id is declined while a text mint still winds the H-80 stages, and a held case file is forged as a case"}
+      - batch: B48-occasion-carrier
+        added: 6
+        behaviour: "test_occasion.py: an officer a warrant is addressed to ranks arrest on its man near the top of his slate once the occasion is worth a step and far down it at the control, and a warrant addressed to a third man forms none for him; a person whose own ledger names a seat vacant attempts confer through his seat once the occasion is worth a step and the term moves the draw off the control where he attempted none; a seat vacant in the World his ledger does not name carries no occasion; a person holding a writ addressed to him attempts comply or evade / defy at a worth and neither at 0"
   engine:
     base: 1043
     warrants:
