@@ -9060,6 +9060,19 @@ rows:
     cite:      "B12c.02. `engine/season/tests/test_labour_yield.py` sets the harbour's crew above and below the cohort's weight and reads the yield each way."
     source:    "workplan v12 B12c.02 (B12c's H block slot 2)"
 
+  - id:        H-553
+    tier:      1
+    hole:      "HOW MUCH OF A RUNG'S STOCK SPOILS EACH SEASON. CP-T08-03 (AM-E-14): `rosters.yaml: store_spoil.rates`, per matter kind, the per-mille of the stock lost per season; MATTER's wear step lowers each rung's stock of the kind by `stock x rate // 1000` through the existing `stores` write and its `stores.changed` kind. The card sets no magnitude, so every kind ships at 0 and the season is today's; a storehouse Site kind that halves spoilage is cut, not proposed."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B98 sets them"
+    grade:     "assumption"
+    default:   "grain 0, salt 0, timber 0, ore 0, coin 0 [ASSUMPTION; JQ-6; Jordan to correct; revert: every rate 0]"
+    site:      "`engine/season/rosters.yaml: store_spoil` (`rates:`); read by `loop/matter.py::_spoilage`, written in MATTER's wear step"
+    sweep:     ["every rate 0 (the control, SHIPPED)", "grain 100 per-mille, the rest 0", "every kind 100 per-mille"]
+    unblocks:  "REM-50's `hunger`, which sees a spoiled larder through the stock it already reads; a famine that does not need a bad harvest"
+    cite:      "B12c.03. CONTROL and FALSIFIER: `engine/season/tests/test_store_spoil.py::test_grain_at_100_per_mille_loses_a_tenth` and `::test_a_zero_rate_kind_is_unchanged`; the planted mutation (the rate applied to `yield` instead of `stores`) reds the first; every rate 0 reproduces the one-season seed-0 realm hash."
+    source:    "workplan v12 B12c.03 (B12c's H block slot 3; H-551 and H-552 were slots 1 and 2)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

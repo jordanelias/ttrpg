@@ -178,6 +178,7 @@ suites:
     - labour_yield
     - migrate_capacity
     - settlements_module
+    - store_spoil
     - wear_draw
     - works_founding
   wr:
