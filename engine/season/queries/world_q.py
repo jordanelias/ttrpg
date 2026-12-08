@@ -6750,6 +6750,11 @@ def occasioned_by(w: "World", q: Optional["Question"]) -> list:
             if ev is not None and ev.kind == STANDING_CROSSED:
                 return [about]
         return []
+    if q.source == ASKED_SOURCE:
+        # v12 B25.14: an asked question is about the `interview.asked` claim he holds, so its occasion is what caused that claim's deposit (the act that
+        # asked him, through the witnessed Event), as a `claim_landed` question's is the deposit's causes.
+        dep = w.last_emission_of("claim.deposited", about)
+        return [x for x in (dep.causes or []) if x != ROOT] if dep is not None else []
     # ⚠ NOT A BARE `else`, AND STILL DEFENCE IN DEPTH RATHER THAN THE FIRST GATE. An undeclared
     # source reaching here would otherwise need a branch nobody wrote, which the polarity `ID-5`
     # refuses: zero evidence maps to the verdict AGAINST the thing measured, never to a quiet
