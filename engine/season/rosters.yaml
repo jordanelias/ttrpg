@@ -1667,7 +1667,8 @@ rosters:
       discharge_troops: {why: "a commander records a discharge from his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       order_unit:       {why: "a commander records an order to his own unit; the field resolves it [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       forgive:          {why: "a person releases his own grievance; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      "tie / knot":     {why: "a person records a tie he holds himself [ASSUMPTION: the producer's sentence, 18-A gives none]"}
+      # `tie` left this class at B25.19 (S2D edit 1, U-6): whether the bond takes is drawn (`contests: "a standing"`), and a row is exactly one class.
+      knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
       open_case:        {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
       # `issue` left this class at B21.56 (BIND_D commit D3): it is drawn (`contests: "a standing"`), and a row is exactly one class.
       destroy_record:   {why: "`brute: own` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
@@ -3991,7 +3992,7 @@ rosters:
       contain_path:     [actor, subject, from, to]
       cardinality:      [subject, from, to]
       relation:         [actor, subject, site, from, to]
-      own_ledger:       [subject]
+      own_ledger:       [subject, to]    # B25.19 (S2D edit 1): `to` -- `tie`'s `known` conjunct reads the actor's own ledger on the PARTNER, the one operand a person-to-person row names beside no `subject`; the form is unchanged (still the actor's own ledger, `F8`)
       basis:            [subject, from, to]
 
   fan_out_modes:
@@ -5211,7 +5212,8 @@ tables:
     cells:
       sacred:
         utter:           0.8    # carried: the word once spoken becomes an immutable Proposition -- a vow's shape, not mere speech
-        tie / knot:      0.7    # carried: a bound tie is the marriage-and-fealty shape, the consecrated bond of the six kinds
+        tie:             0.7    # carried: a bound tie is the marriage-and-fealty shape, the consecrated bond of the six kinds
+        knot:            0.7    # B25.19: the `tie / knot` cell, carried to each half of the split
         commit:          0.7    # carried: a standing obligation is the vow's own form
         confer:          0.5    # carried: investiture into office carries the anointing/oath-of-office residue
         oblige:          0.4    # carried: duty-taken has the same vow-shape as `commit`, without the immutable Proposition behind it
@@ -5769,7 +5771,8 @@ tables:
         interview:      null
         research:       null
         reconstruct:    null
-        tie / knot:     null
+        tie:            null
+        knot:           null    # B25.19: the `tie / knot` cell, carried to each half of the split
         transfer:       null
         utter:          null
         work:           null
@@ -5784,7 +5787,8 @@ tables:
         create_record:  -0.8    # carried: the record IS what precedent is made of
         research:       -0.7    # carried: archives, oral histories, institutional records -- looking to prior cases
         succeed:        -0.6    # carried: the heir's claim is dynastic continuity in one act (since v10 IN-61 this cell also weighs `succession.claimed`)
-        tie / knot:     -0.5    # carried (a weaker fit, the draft flags it): the ancestral social technology
+        tie:            -0.5    # carried (a weaker fit, the draft flags it): the ancestral social technology
+        knot:           -0.5    # B25.19: the `tie / knot` cell, carried to each half of the split
         evade / defy:    0.5    # carried: breaks with the expected, established course
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
@@ -5879,7 +5883,8 @@ tables:
         research:       null
         surveil:        null
         reconstruct:    null
-        tie / knot:     null
+        tie:            null
+        knot:           null    # B25.19: the `tie / knot` cell, carried to each half of the split
         transfer:       null
         utter:          null
         work:           null
@@ -5934,7 +5939,8 @@ tables:
         research:       null
         surveil:        null
         reconstruct:    null
-        tie / knot:     null
+        tie:            null
+        knot:           null    # B25.19: the `tie / knot` cell, carried to each half of the split
         transfer:       null
         utter:          null
         work:           null
@@ -5955,7 +5961,8 @@ tables:
         release:         0.3    # derived: the un-binding
         oblige:         -0.3    # derived: duty-taken -- the vow's own form
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.3, "accepting the challenge as offered"
-        tie / knot:     -0.2    # derived: a bound tie
+        tie:            -0.2    # derived: a bound tie
+        knot:           -0.2    # B25.19: the `tie / knot` cell, carried to each half of the split
         migrate:         0.3    # reasoned: abandons the established hearth for another -- a deviation from one's course when circumstances press
         build:          null    # reasoned: the row says nothing about holding or leaving a course
         found:          null    # reasoned: as `build`
@@ -6053,7 +6060,8 @@ tables:
         research:       null
         surveil:        null
         reconstruct:    null
-        tie / knot:     null
+        tie:            null
+        knot:           null    # B25.19: the `tie / knot` cell, carried to each half of the split
         transfer:       null
         utter:          null
         work:           null
@@ -6082,7 +6090,8 @@ tables:
         work:            0.4    # carried: presence converted into yield
         research:        0.3    # carried: the lower-cost, calculated route to a finding
         oblige:         -0.3    # derived (re-homed from the old sacred cell): duty-taken has the vow-shape of `commit`
-        tie / knot:     -0.4    # derived (re-homed from the old sacred cell): the consecrated bond -- binding oneself, as `commit`
+        tie:            -0.4    # derived (re-homed from the old sacred cell): the consecrated bond -- binding oneself, as `commit`
+        knot:           -0.4    # B25.19: the `tie / knot` cell, carried to each half of the split
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was +0.3, "derived: the attempt (ED-IN-0261)"
         challenge:      -0.3    # derived: honour's act -- issued regardless of outcome
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.4, "accepting regardless of odds"

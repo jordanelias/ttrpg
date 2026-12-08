@@ -65,7 +65,8 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "conspire",                                                                                                             # B21b.18
           "oblige",                                                                                                               # B25.04
           "utter",                                                                                                                # B25.06: drawn (`contests: "a standing"`)
-          "interview")                                                                                                            # B25.14: drawn (`contests: "a standing"`, against the man questioned)
+          "interview",                                                                                                            # B25.14: drawn (`contests: "a standing"`, against the man questioned)
+          "tie")                                                                                                                  # B25.19: drawn (`contests: "a standing"`, against the partner)
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)

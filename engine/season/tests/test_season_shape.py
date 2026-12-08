@@ -812,12 +812,15 @@ def test_a_blocker_outranks_an_unaimed_row():
 
     ⚠ RE-RECORDED AT v10 IN-61: `succeed` -> `tie / knot`. IN-61 re-specified `succeed` as the heir's claim
     with an effect (`_eff_succeed`), so it is resolvable; `tie / knot` is now the one row `resolvable_verbs()`
-    excludes. Same guard, same assertion."""
+    excludes. Same guard, same assertion.
+
+    ⚠ RE-RECORDED AT v12 B25.19: `tie / knot` -> `knot`. The row was split (A-28): `tie` is built (`_eff_tie`) and resolvable, `knot` stays declined
+    (H-182's other half, the Thread lane's), so `knot` is the one row `resolvable_verbs()` excludes. Same guard, same assertion."""
     from engine.season.loop.driver import resolvable_verbs
-    assert "tie / knot" not in resolvable_verbs(), (
-        "`tie / knot` became resolvable: plant another verb `resolvable_verbs()` excludes")
+    assert "knot" not in resolvable_verbs(), (
+        "`knot` became resolvable: plant another verb `resolvable_verbs()` excludes")
     planted = {"T": {EX.need_sha("a declared row that gaps"): {
-        "need": "a declared row that gaps", "exercises": ["tie / knot"]}}}
+        "need": "a declared row that gaps", "exercises": ["knot"]}}}
     saved, R.OVERLAY = R.OVERLAY, planted
     try:
         got = R.grade({"id": "T", "season_requires": [
@@ -828,7 +831,7 @@ def test_a_blocker_outranks_an_unaimed_row():
         R.OVERLAY = saved
     assert got["verdict"] == "BLOCKED", got
     assert got["core_unmapped"] == 1, got          # the undeclared row is still reported
-    assert got["blockers"] == ["tie / knot"], got["blockers"]
+    assert got["blockers"] == ["knot"], got["blockers"]
 
 
 def test_no_declared_present_case_has_an_unmapped_core_row():
@@ -8694,7 +8697,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "oblige": "a standing", "utter": "a standing",
                          # v12 B25.14 (S2C §3): `interview` IS contested (`a standing`, against the man questioned), the twenty-first entry, with its own measurement:
                          # `engine/season/tests/test_vm_s2_c_case.py::test_the_questioned_answer_or_decline` folds it on the real draw over ten act ids (declined and asked both occur)
-                         "interview": "a standing"}, (
+                         "interview": "a standing",
+                         # v12 B25.19 (S2D edit 1): `tie` IS contested (`a standing`, against the partner), the twenty-second entry, with its own measurement:
+                         # `engine/season/tests/test_vm_s2_d_tie.py::test_tie_is_attempted_and_both_bands_occur` folds it on the real draw over twenty act ids (formed and refused both occur)
+                         "tie": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "

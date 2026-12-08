@@ -3626,8 +3626,8 @@
             "forgive": {
               "why": "a person releases his own grievance; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"
             },
-            "tie / knot": {
-              "why": "a person records a tie he holds himself [ASSUMPTION: the producer's sentence, 18-A gives none]"
+            "knot": {
+              "why": "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"
             },
             "open_case": {
               "why": "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"
@@ -5242,7 +5242,8 @@
               "to"
             ],
             "own_ledger": [
-              "subject"
+              "subject",
+              "to"
             ],
             "basis": [
               "subject",
@@ -6612,7 +6613,8 @@
           "cells": {
             "sacred": {
               "utter": 0.8,
-              "tie / knot": 0.7,
+              "tie": 0.7,
+              "knot": 0.7,
               "commit": 0.7,
               "confer": 0.5,
               "oblige": 0.4,
@@ -7180,7 +7182,8 @@
               "interview": null,
               "research": null,
               "reconstruct": null,
-              "tie / knot": null,
+              "tie": null,
+              "knot": null,
               "transfer": null,
               "utter": null,
               "work": null,
@@ -7194,7 +7197,8 @@
               "create_record": -0.8,
               "research": -0.7,
               "succeed": -0.6,
-              "tie / knot": -0.5,
+              "tie": -0.5,
+              "knot": -0.5,
               "evade / defy": 0.5,
               "reconstruct": -0.4,
               "confer": -0.4,
@@ -7286,7 +7290,8 @@
               "research": null,
               "surveil": null,
               "reconstruct": null,
-              "tie / knot": null,
+              "tie": null,
+              "knot": null,
               "transfer": null,
               "utter": null,
               "work": null,
@@ -7337,7 +7342,8 @@
               "research": null,
               "surveil": null,
               "reconstruct": null,
-              "tie / knot": null,
+              "tie": null,
+              "knot": null,
               "transfer": null,
               "utter": null,
               "work": null,
@@ -7354,7 +7360,8 @@
               "release": 0.3,
               "oblige": -0.3,
               "accept": -0.3,
-              "tie / knot": -0.2,
+              "tie": -0.2,
+              "knot": -0.2,
               "migrate": 0.3,
               "build": null,
               "found": null,
@@ -7445,7 +7452,8 @@
               "research": null,
               "surveil": null,
               "reconstruct": null,
-              "tie / knot": null,
+              "tie": null,
+              "knot": null,
               "transfer": null,
               "utter": null,
               "work": null
@@ -7468,7 +7476,8 @@
               "work": 0.4,
               "research": 0.3,
               "oblige": -0.3,
-              "tie / knot": -0.4,
+              "tie": -0.4,
+              "knot": -0.4,
               "fight": -0.3,
               "challenge": -0.3,
               "accept": -0.3,
@@ -12020,9 +12029,13 @@
           "source": "investigation_systems_v30.md:217; fieldwork_v30.md:298 (\u00a74.2), :256-280 (\u00a74.1), :323 (\u00a74.3)"
         },
         {
-          "verb": "tie / knot",
+          "verb": "tie",
           "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B25.19 (S2D edit 2) [ASSUMPTION; medium; Jordan to correct; revert: delete with `contests:`]: `routine`, the inquiries' and `tell`'s level; S2D names no level.",
           "stratum": "social",
+          "capability": "copying",
+          "capability_note": "B25.19 (S2D edit 2: *`verb_capability: tie: \"copying\"`*, written as the row's own cell since B04.04) [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill].",
           "eligibility": [
             "own"
           ],
@@ -12030,7 +12043,93 @@
           "governing": [
             "attr.social.attunement"
           ],
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
+          "opposed_attribute": "attr.spirit.will",
+          "governing_note": "B25.19 (S2D edit 2: whether the bond takes is a draw, `a standing`) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: B05.25's cell for the row it was split from (`tie / knot`, Attunement); the opposing Will is `interview`'s, `oblige`'s and `retain`'s, the partner who may refuse. revert: no `contests:`, `difficulty:` or `capability:`, and the `tie / knot` row's `governing:` alone].",
+          "contests": "a standing",
+          "contests_note": "B25.19 (S2D edit 2; A-28, A-30, A-81): A CHOSEN BOND, DRAWN FOR. The prize `a standing` (`rosters.yaml: contest_subsystems.prizes`, `tell`'s, `interview`'s and `oblige`'s; no new prize, no new provider), rolled by the social contest module on the draw key every contested roll takes (`roll:<prize>:<act id>`, `loop/resolve.py::_contest`; S2D's `\"tie.standing\"` would be a second key for one prize, B21.56's, B25.04's and B25.14's reading), OPPOSED BY THE PARTNER (`counterparty: to`). The obstacle is the one composer's: `difficulty` + `opposition` (his `copying` score and Will, `sigma.py::_opposing`) + `rank_gap` (member 6, `rank_step`) + `regard` (member 7, his hostile stance toward the actor); his FAVOURABLE stance is a `favour` level for the actor (`sigma.py::_favour_levels`, OBS \u00a73), not a -1. The edge is the actor's own and none is opened for the partner (directed, `04` \u00a7A.3 row 9). NOT BUILT HERE, NAMED: the `tied` term of `teller_weight` (B25.20, behind `tie_gain` 0). [ASSUMPTION; medium; Jordan to correct; revert: the row before B25.19, the one `tie / knot` row, declined.]",
+          "requires": "the partner is with him and known to him",
+          "referent_class": "Person",
+          "referent_class_note": "B25.19 (S2D edit 1; FI08 \u00a73 (b)) [ASSUMPTION; medium; Jordan to correct; revert: delete this column]: A BOND IS MADE TO A PERSON, so the row forms only on a `Person`-classed referent (`interview`'s column, B25.02); `to` is that referent (`decision/options.py::_derive_operand`), the cell binding `to` without `subject`, so no fan: the partner is the question's referent.",
+          "counterparty": "to",
+          "counterparty_note": "B25.19 (S2D edit 1): THE PARTNER IS THE SECOND SIDE, so `opening_set`'s counterparty rule declines the person as his own partner (`VerbRow.self_counterparty_refused`: a man does not bond himself) and the contest's opponent is `to` (`loop/resolve.py::_contest`).",
+          "requires_typed": {
+            "all": [
+              {
+                "form": "relation",
+                "of": "to",
+                "relation": "with",
+                "conjunct": "present"
+              },
+              {
+                "form": "own_ledger",
+                "of": "to",
+                "conjunct": "known"
+              }
+            ]
+          },
+          "requires_typed_note": "B25.19 (S2D edit 1): TWO NAMED CONJUNCTS, each keyed to its refusal. `present` -- `relation` (form 5) on the `with` stem: the partner and the actor share a place (`world_q.place_of`); world-only (`WORLD_ONLY_STEMS`), so the person forms the Candidate on whom he knows and the fold refuses an absent partner. `known` -- `own_ledger` of `to`: the actor's own ledger holds a claim on him (`F8`'s carve-out; held, never true), the clause that makes him known; being NAMED, `decision/options.py::opening_set` carries what the actor holds of him as `said` and declines a Candidate with nothing held (the `holds` shape of `tell`). Nothing reads `said` off a `tie`: WITNESS reads it on `told_on_kinds` kinds only, `bond.formed` is none. FI08 \u00a73 (b), the person-side decline: `to` ranges over the persons the actor knows, which is `Fixtures telling_hearers`' reading under the shipped arm (`known`); under `seen_since_move` the `with_operands` branch is `tell`'s, not widened here.",
+          "writes": {
+            "Overwhelming": [
+              "Tenure.since"
+            ],
+            "Success": [
+              "Tenure.since"
+            ],
+            "Partial": [
+              "Tenure.since"
+            ],
+            "Failure": []
+          },
+          "writes_note": "B25.19 (S2D edit 1): the actor's own `tie` edge opens at the three bands that take (`Tenure.degree` the band, S2D edit 3), and nothing at Failure; `_eff_tie` opens one edge, the actor's, and none for the partner (`04` \u00a7A.3 row 9).",
+          "emits": {
+            "Overwhelming": [
+              "bond.formed"
+            ],
+            "Success": [
+              "bond.formed"
+            ],
+            "Partial": [
+              "bond.formed"
+            ],
+            "Failure": [
+              "bond.refused"
+            ]
+          },
+          "emits_note": "B25.19 (S2D edit 1; A-81): `bond.formed` where the bond takes, `bond.refused` at Failure: a witnessed deed deposited to those present, so both parties hold it (a refused bond is a remembered deed). [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"bond.formed\"]`, the old row's.]",
+          "emits_on_refusal": {
+            "present": [
+              "tie.refused"
+            ],
+            "known": [
+              "tie.refused"
+            ],
+            "write": [
+              "tie.refused"
+            ],
+            "counterparty": [
+              "tie.refused"
+            ],
+            "sequence": [
+              "tie.refused"
+            ]
+          },
+          "refusal_note": "B25.19 (S2D edit 1: *`emits_on_refusal: {present: [tie.refused], known: [tie.refused]}`*): the row's ONE refusal kind, keyed on each conjunct the cell declares and on the fold's own `write`, `counterparty` and `sequence` clauses (the loader asks a key per conjunct and one per clause a contested keyed row has; one kind, so the seam's party-gap refusal emits what each conjunct does, `tell`'s and `interview`'s rule).",
+          "grade": "assumption",
+          "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed (the `tie / knot` row); `proposals/2026-11-12-subsystem-audit-suite/proposals/14_VERBS_SOCIAL2_D_tie.md` edits 1-3"
+        },
+        {
+          "verb": "knot",
+          "public": false,
+          "stratum": "social",
+          "stratum_note": "B25.19: S2D edit 1 writes `stratum: thread`, which is no member of `rosters.yaml: strata` (movement, binding_decision, contested_physical, uncontested_material, social; closed, refused at load); the row keeps the `tie / knot` row's `social` and the Thread lane (B35) names its own stratum if it wants one [ASSUMPTION; medium; Jordan to correct].",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "actor",
+          "governing": [
+            "attr.social.attunement"
+          ],
+          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]; carried over from the `tie / knot` row at B25.19.",
           "requires": "\u2014",
           "requires_note": "\u26a0 SUPERSEDED TRANSCRIPTION: *stored once, on the lower id (\u00a715.1)* is `holonic \u00a715.1`'s reading, which `architecture/meta/04_CODE_ARCHITECTURE.md` \u00a7A.3 row 9 (`:191`) overrides -- `tie`/`knot` are TWO DIRECTED EDGES, one owned by each party, and strain is a Query.",
           "writes": [
@@ -12041,8 +12140,8 @@
           ],
           "emits_on_refusal": [],
           "grade": "ruled",
-          "effect_decline_note": "PLAN POSITION `14` (U7-own) STOPPED ON IT (`H-182`). `tie` has NO production reader (`ID-13`, a carrier nobody reads): the only code naming the kind is `release`'s domain and `harness/probes.py`, so an executed `tie` would write an edge nothing reads; the reader that would make it live is `decision/options.py::teller_weight`'s `relation` term (the hearer's relation to the teller), which today reads `rank` and `regard` and no tie. `knot` HAS a reader, `epistemic.py::_ch_witness_key`, which reads the edge UNDIRECTED (either endpoint, either role), against 04 `:388` (*`tie`/`knot` are directed*) -- an observation for the `29f` lane, which owns the `firsthand_via_knot` channel, and not decided here. BOTH kinds also lack the operand: the row's cells bind the actor and no partner, so a computed act names nobody to bond with. Ownership is not the ground: `architecture/meta/04_CODE_ARCHITECTURE.md` \u00a7A.3 row 9 (`:191`) overrides `holonic \u00a715.1`'s tie stored once on the lower id -- `tie`/`knot` are TWO DIRECTED EDGES, one owned by each party, `state/gate.py`'s `T-m` (`:707-710`) admits the owner opening it, and `release`'s `domain:` includes `tie` and `knot`, so the owner can end it. The row still names two kinds for one opener. The decline stands.",
-          "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
+          "effect_decline_note": "H-182's `knot` half, B25.19 (A-28: `tie` and `knot` split, the `knot` the Thread lane's, FI08 \u00a71 and \u00a74, B35). `knot` HAS a production reader, `epistemic.py::_ch_witness_key`, which reads the edge UNDIRECTED (either endpoint, either role) against `architecture/meta/04_CODE_ARCHITECTURE.md` \u00a7A.3 row 9 (*`tie`/`knot` are directed*); and it has no producer: the row binds no partner, so a computed act names nobody to bond with, and no effect opens one. An executed `knot` would write an edge the Thread lane has not yet designed the strain and rupture of (FI08 \u00a74). The decline stands until that lane lands the producer; `tie` is built (B25.19) and `knot` never forms while this row is declined.",
+          "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed (the `tie / knot` row, split at B25.19)"
         },
         {
           "verb": "train",

@@ -60,7 +60,8 @@ from engine.season.state.carriers import Act, Claim, Question, View
 # the seat), and the heir is the actor, not an unbound operand; formed only on a seat whose `successions` title
 # he holds (`rosters.yaml: own_title_declines`), so it is not formed-and-refused in every world
 # (`engine/season/tests/test_in61_succession.py`).
-DECLINED = ("tie / knot",)
+# v12 B25.19 (A-28): the row was split -- `tie` is built (`_eff_tie`, resolvable) and `knot` stays declined, so `("tie / knot",)` -> `("knot",)`; re-recorded.
+DECLINED = ("knot",)
 
 
 def _view(w, pid):

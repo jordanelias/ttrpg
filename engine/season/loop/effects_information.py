@@ -1711,3 +1711,27 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     prop_id = _operand(a, "subject")
     nt = _commit_edge(w, a.actor, prop_id, a.id)
     return Change((Subject.edge(nt),), lambda: w.add_tenure(nt))
+
+
+@effect_for("tie")
+def _eff_tie(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """B25.19 (S2D edit 3): A CHOSEN BOND, THE ACTOR'S OWN. Opens one `tie` Tenure, subject the actor, object the partner `to`, `degree` the band the
+    draw reached (`Tenure.degree`, the field `determine`'s `_disposal` fills too); the contest that gave the band is the seam's (`contests: "a standing"`),
+    so the effect runs only where the bond took (`writes:` is empty at Failure, which folds as `bond.refused`).
+
+    THE EDGE IS HIS ALONE (`state/gate.py`'s `T-m`: the owner opens his own, as `_eff_commit`'s does), and NO EDGE IS OPENED FOR THE PARTNER: `tie` is
+    directed (`architecture/meta/04_CODE_ARCHITECTURE.md` §A.3 row 9), so a tie by A to B changes nothing B owns and nothing B holds of A.
+    `release`'s `domain:` closes it.
+
+    A live `tie` of his to the same partner is `NO_CHANGE`: he owns one already, and a second would be two edges for one bond.
+
+    THE ID SALTS ON THE PARTNER AND THE ACT, `_eff_commit`'s pattern: a man who releases a `tie` and ties again to the same partner in one tick would
+    otherwise mint the closed edge's id. The `"tie"` literal sits at this `Tenure(...)` call, where `data/verbs.py::_derive_openers_from_effects` walks
+    (it is not factored into a helper taking `kind`: the walker would lose the literal, `_eff_commit`'s note)."""
+    to = _operand(a, "to")
+    if res is None or to not in w.persons:
+        return NO_CHANGE
+    if any(t.kind == "tie" and t.subject == a.actor and t.object == to and t.live for t in w.tenures):
+        return NO_CHANGE
+    edge = Tenure(H(w.world_seed, w.tick, a.actor, f"tie:{to}:{a.id}"), a.actor, to, "tie", since=w.tick, degree=res.degree)
+    return Change((Subject.edge(edge),), lambda: w.add_tenure(edge))
