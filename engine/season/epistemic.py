@@ -46,9 +46,10 @@ from engine.substrate import composition
 
 from .data.requires import Observation
 from .data.rosters import (
-    CLAIM_SUBJECT_RULES, COVERT_KINDS, DEED_BAND_STEP, DIFFICULTY_LEVELS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
+from .data.rosters import deed_band_operands
 from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, live_cover
@@ -883,7 +884,6 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     if head and row is not None and row.public:
         return None
     from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
-    from .seam.wrappers.sigma import OBSTACLE_TERMS            # at the call, as above: the one host function of the `deed_band` member
     fx = w.fixtures
     levels = DIFFICULTY_LEVELS
     base = fx.get("notice_ob")
@@ -892,8 +892,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     cover = live_cover(w, act.actor) if act is not None else None
     quality = float(w.records[cover].forgery_quality) if cover is not None else 0.0
     pool = cache.notice_pools(w)[pid]
-    deed_band = e.degree if e.degree in DEED_BAND_STEP else None       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band
-    operands = OBSTACLE_TERMS["deed_band"](fx, {"deed_band": deed_band}).get("obstacle_operands", ())
+    operands = deed_band_operands(e.degree)       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band; the one owner is `data/rosters.py`
     inp = SocialContestInput(
         pool=pool, opposition=None, obstacle_operands=operands, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
         leverage=cache.notice_edges(w)[pid], difficulty=fx.get("difficulty_ob")[raised], pool_default=untrained(fx), pool_add=pool_pair(fx, cache.NOTICE_SITE)[0],
