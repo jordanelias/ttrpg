@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 570,
-    "uncited": 445,
+    "total": 571,
+    "uncited": 446,
     "of_which_assumption_grade": 7
   },
-  "count": 570,
+  "count": 571,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 49,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 282,
+    "engine.season.settings": 283,
     "engine.season.realm": 10
   },
   "params": [
@@ -56198,6 +56198,30 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-558`, swept 0 (control: a price that only falls with stock) / 1 (SHIPPED: one season's want) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.works_outlay",
+      "name": "works_outlay",
+      "value": {
+        "found": {
+          "Overwhelming": 0,
+          "Success": 350,
+          "Partial": 700,
+          "Failure": 350
+        },
+        "build": {
+          "Overwhelming": 700,
+          "Success": 1000,
+          "Partial": 1350,
+          "Failure": 500
+        }
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },

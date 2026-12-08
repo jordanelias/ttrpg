@@ -2013,6 +2013,17 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-559 -- site: Fixtures upkeep_lead, graded `assumption`; the card names the dial and no value, so it is injected and swept None / 1 / 2, shipped off]
     upkeep_lead=None,                 # `H-559`, swept None (control, SHIPPED) / 1 / 2
+    # B12c.21 (`14_VERBS_MATERIAL_C` §3 (d)). WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE, BY BAND: per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded UP to whole units
+    # (`loop/effects_founding.py::_cost`, the one reader). For `found` the share of the stake CONSUMED: at a winning band the rest is CARRIED two-sided into the new Rung, so the payer always puts down the
+    # whole price and the band decides how much of it arrives; at Failure the share is lost and nothing is founded. For `build` the share CONSUMED, one-sided: under 1000 a band that builds cheap,
+    # over it an overrun, at Failure a loss with no Site. A payer that cannot meet a band's total declines (`found.refused` / `build.refused`), except a `Partial` it cannot meet, which is priced as
+    # `Failure`. It scales the stake CONSUMED, a different quantity from `task_fraction`'s share of an effect (U1 §3 "cost / price"), so it is the rows' own content table, not a second share table.
+    # A band the table names no share for declines: THE CONTROL is `found` 0 and `build` 1000 at the three winning bands and no `Failure` row (refused), which is the arithmetic before the draw.
+    # [ASSUMPTION; medium; Jordan to correct; revert: the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- site: Fixtures works_outlay, graded `assumption`; the source proposes these two rows and no document derives them, so they are injected at the proposal and swept against the control]
+    works_outlay={"found": {"Overwhelming": 0,   "Success": 350,  "Partial": 700,  "Failure": 350},
+                  # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- the `build` row of the same table, the source's proposal, swept against the control 1000/1000/1000 and Failure refused]
+                  "build": {"Overwhelming": 700, "Success": 1000, "Partial": 1350, "Failure": 500}},   # `H-560`, swept the control (found 0, build 1000, Failure refused) / the proposal (SHIPPED) / each band at the control in turn
     # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `off` (SHIPPED, the control) yields as today, the ratio below is
     # 1 at every rung and nothing is read or traced; `on` multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
     # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`. The flip is B98's.

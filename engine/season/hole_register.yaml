@@ -9151,6 +9151,19 @@ rows:
     cite:      "B12c.18. CONTROL: `engine/season/tests/test_upkeep_question.py::test_with_the_dial_off_the_source_forms_nothing` (and the seed-0 one-season hash equal at `None`)."
     source:    "workplan v12 B12c.18 (B12c's H block slot 9; H-551 to H-558 were slots 1 to 8)"
 
+  - id:        H-560
+    tier:      1
+    hole:      "WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE AT EACH BAND. `Fixtures.works_outlay`, per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded up (`14_VERBS_MATERIAL_C` §3 (d)): for `found` the share of the stake CONSUMED, the rest carried two-sided into the new Rung at a winning band; for `build` the share consumed, one-sided (under the price a cheap build, over it an overrun); at `Failure` the share is lost and nothing is made. A `Partial` the payer cannot meet is priced as `Failure`. It scales the stake consumed, a different quantity from `task_fraction`'s share of an effect (U1 §3 `cost / price`), so it is the rows' own content table and no second share table. The source proposes found {Overwhelming 0, Success 350, Partial 700, Failure 350} and build {Overwhelming 700, Success 1000, Partial 1350, Failure 500}; no document derives the numbers."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.works_outlay` the one home. READER: `engine/season/loop/effects_founding.py::_cost` (`_outlay`), through the band `Resolution.degree` of the drawn `found` / `build`"
+    grade:     "assumption"
+    default:   "the source's two rows -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: the control, found 0 and build 1000 at the three winning bands and no `Failure` row]"
+    site:      "Fixtures works_outlay, read by `_cost` once per executed `found` / `build`: per kind `consumed = ceil(price x share / 1000)`, `carried = price - consumed` for a winning `found`, else 0; the payer's debit is consumed + carried; a band with no row declines (the control's `Failure`); an act with no band (outside the fold) is the control's arithmetic"
+    sweep:     ["the control: found 0/0/0, build 1000/1000/1000, Failure refused (the arithmetic before the draw)", "the source's proposal (SHIPPED)", "each band at the control in turn"]
+    unblocks:  "`found` and `build` drawn (B12c.21): a founding that eats its stake, a build that overruns, a lost draw that costs and can be tried again"
+    cite:      "B12c.21; `14_VERBS_MATERIAL_C` §3 (d), (e). CONTROL: `engine/season/tests/test_vm_mat_c_works.py::test_the_debit_is_consumed_plus_carried_at_every_band[control]` (a founding carries its whole stake and a building consumes its whole price at every winning band; a lost draw is refused), and `test_works_founding.py`, which runs at `Success` on the control."
+    source:    "workplan v12 B12c.21 (B12c's H block slot 10; H-551 to H-559 were slots 1 to 9)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

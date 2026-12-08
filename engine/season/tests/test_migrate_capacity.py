@@ -335,13 +335,16 @@ def test_19c_the_throttle_on_the_populated_realm_admits_an_empty_hearth_once():
 # 4 -- `capacity` (`24d-ii`): THE FLOOR, THE STEP, AND A CALLER
 # ======================================================================================
 
-def test_24d_ii_a_rung_with_no_dwelling_reads_exactly_the_floor_and_the_sweep_reaches_it():
+def test_24d_ii_a_rung_with_no_dwelling_reads_exactly_the_floor_and_the_sweep_reaches_it(monkeypatch):
     """`24d-ii`'s FALSIFIER: *a rung with zero dwellings returns exactly the floor, never 0* -- RR-2's
     stated reason for the floor. `tiny_world` stands no dwelling anywhere, so every rung's capacity
     IS the floor; and `H-167`'s three sweep arms are executed through `Fixtures.sweep`, so the floor is
     read through the fixture a sweep reaches (the `zero` arm is RR-2's refused reading, the control:
-    a dwelling-less rung then houses nobody, and a newcomer is refused where the default admits)."""
+    a dwelling-less rung then houses nobody, and a newcomer is refused where the default admits).
+    B12c.21: the `found` that makes the new rung is drawn (`a task`), so its band is planted at `Success` on `works_outlay`'s control."""
     from ..queries import world_q
+    from .test_works_founding import plant_band
+    plant_band(monkeypatch)
     for floor, expect in ((None, 1), (0, 0), (2, 2)):
         fx = {} if floor is None else {"capacity_floor": dict(DEFAULT_FIXTURES.get("capacity_floor"),
                                                               dwelling=floor)}

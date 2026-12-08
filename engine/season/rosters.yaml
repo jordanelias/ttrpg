@@ -1568,8 +1568,6 @@ rosters:
       recruit:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       work:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       restore:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      build:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      found:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       raze:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}

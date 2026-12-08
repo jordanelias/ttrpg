@@ -49,6 +49,8 @@ def _no_spoilage(monkeypatch):
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
     from engine.season.data.fixtures import DEFAULT_FIXTURES        # and the hands do not gate the yield here (`Fixtures labour_mode`'s control `off`; shipped `on`)
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
+    from .test_works_founding import plant_band                     # and `found`/`build`, drawn since B12c.21, fold at `Success` on `works_outlay`'s control (the whole price, as pinned here)
+    plant_band(monkeypatch)
 
 
 def _build(monkeypatch, rows):

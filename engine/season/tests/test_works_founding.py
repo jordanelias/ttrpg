@@ -33,6 +33,7 @@ import pytest
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..harness import probes as P
+from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.carriers import Act
@@ -41,6 +42,24 @@ pytestmark = pytest.mark.flat_fold
 
 HARBOUR, SETTLEMENT, HEARTH = "site_harbour", "S", "Hh"
 PRESENT, ABSENT = "p_high", "p_low"          # at `S`, the harbour's rung / at `Hh`, below it
+
+#: B12c.21: `Fixtures works_outlay` AT ITS CONTROL ARM -- `found` consumes none of its stake and `build` all of it at each winning band, and no `Failure` row (a lost draw is refused):
+#: the arithmetic before `found` and `build` were drawn (`14_VERBS_MATERIAL_C` §3 (d)).
+CONTROL_OUTLAY = {"found": {"Overwhelming": 0, "Success": 0, "Partial": 0}, "build": {"Overwhelming": 1000, "Success": 1000, "Partial": 1000}}
+
+
+def plant_band(monkeypatch, band="Success", outlay=CONTROL_OUTLAY):
+    """B12c.21: `found` and `build` contest the prize `a task` (they were folded flat), so their band is drawn; a test whose question is the FOLD plants the band (`sabotage`'s
+    precedent, B12c.08) and the outlay table, never a dice seed."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: band)
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "works_outlay", outlay)
+
+
+@pytest.fixture(autouse=True)
+def _control_outlay_at_success(monkeypatch):
+    """B12c.21: every test of this file asks what a founding or a building MAKES and PAYS, which is the control's arithmetic at a winning band, so each runs at `Success` on
+    `CONTROL_OUTLAY` -- and so reads the control: the payer's whole stake carried into a founded Rung, a build's whole price consumed."""
+    plant_band(monkeypatch)
 
 
 def _world(**fx):

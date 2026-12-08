@@ -57,13 +57,14 @@ def test_found_and_build_form_only_on_their_own_works(seed, monkeypatch):
     assert not [(v, pl) for (v, pl) in plans if pl not in _FAMILY[v]], dict(plans)
 
 
-@pytest.mark.flat_fold          # the hand-built fold asks the verbs' fold, not the task draw (`test_works_founding.py`'s mark): the draw is B12c.21's
-def test_a_found_never_forms_on_a_site_plan():
+@pytest.mark.flat_fold          # the hand-built fold asks the verbs' fold, not the task draw (`test_works_founding.py`'s mark); B12c.21's draw is planted at `Success`
+def test_a_found_never_forms_on_a_site_plan(monkeypatch):
     """THE FALSIFIER, HAND-BUILT (the maker's real `create_record`, WITNESS's content deposit, `questions_for`, `opening_set`, `pack_scenes`, the fold): a hearth works and a dwelling works are
     held by one maker. His question carries both as `Record` with the plan on `Question.works`; `found` forms on the hearth works alone and `build` on the dwelling works alone -- never a `found` on
     the Site plan, never a `build` on the Rung plan, and neither on a `text` he holds. THE CONTROL, `not yet made`: once the hearth is founded its works is no longer carried and `found`
     forms on nothing."""
-    from .test_works_founding import ABSENT, _fold, _formed_on, _kinds, _maker_declares_two_works
+    from .test_works_founding import ABSENT, _fold, _formed_on, _kinds, _maker_declares_two_works, plant_band
+    plant_band(monkeypatch)
     w, d = _maker_declares_two_works(world_q.WORKS_KIND)
     p = w.persons[ABSENT]
     head = world_q.questions_for(w, p)[0]
@@ -125,3 +126,125 @@ def test_an_authored_works_with_no_claim_gets_the_need_form():
         got[pid] = (q.source, q.referents, q.about)
         assert got[pid] == ("need", (rid,), rid), got
     assert len(got) == 2
+
+
+# ======================================================================================
+# B12c.21 -- THE FOUNDING AND THE BUILDING ARE DRAWN (`14_VERBS_MATERIAL_C` §3 (c), (d), (e))
+# ======================================================================================
+
+_BANDS = ("Overwhelming", "Success", "Partial", "Failure")
+
+
+def _one_works(verb: str, extra: int = 0, seed: int = 0):
+    """`tiny_world` with ONE works its maker holds -- a hearth at `S` for `found`, a harbour at `Hh` for `build` -- its rung stocked with the plan's `works_cost` plus `extra` of each
+    kind. Returns `(w, d, plan, payer rung, the act)`."""
+    from .test_works_founding import ABSENT, HEARTH, SETTLEMENT, _build, _declare, _found, _stock, _world
+    plan, at = ("hearth", SETTLEMENT) if verb == "found" else ("harbour", HEARTH)
+    w, d = _world()
+    w.world_seed = seed
+    _declare(w, d, "wk", plan, at, actor=ABSENT)
+    _stock(w, at, plan)
+    payer = w.rungs[at]
+    for k in w.fixtures.get("works_cost")[plan]:
+        payer.stores[k] += extra
+    return w, d, plan, payer, (_found if verb == "found" else _build)(f"{verb}_1", "wk")
+
+
+def _held(w, kind: str) -> int:
+    """Every rung's store of `kind`, summed: what the world holds of it."""
+    return sum((r.stores or {}).get(kind, 0) for r in w.rungs.values())
+
+
+@pytest.mark.parametrize("arm", ["shipped", "control"])
+def test_the_debit_is_consumed_plus_carried_at_every_band(arm, monkeypatch):
+    """THE FALSIFIER, *"stores of any kind created"*, AT EVERY BAND OF BOTH VERBS, read against arithmetic written here (ceil of per-mille), not `_cost`'s: the payer's debit is consumed plus
+    carried, a founded Rung holds exactly the carried part, and the world's store of the kind falls by exactly the consumed part (nothing minted). A `Partial` the rung cannot meet is
+    priced as `Failure` (nothing made, the `Failure` share lost). THE CONTROL (`arm` `control`, `works_outlay` found 0 / build 1000 and no `Failure` row): the arithmetic before the draw --
+    a founding carries its whole stake, a building consumes its whole price, at every winning band -- and a lost draw is refused with nothing moved."""
+    from .test_works_founding import CONTROL_OUTLAY, plant_band
+    from ..data.fixtures import DEFAULT_FIXTURES
+    table = CONTROL_OUTLAY if arm == "control" else DEFAULT_FIXTURES.get("works_outlay")
+    made = {"found": "rung.founded", "build": "site.built"}
+
+    def owed(verb, band, n):                       # `(consumed, carried)` of a price cell `n`: the per-mille share rounded up; the rest carried by a winning `found`
+        consumed = -((-n * table[verb][band]) // 1000)
+        return consumed, (n - consumed if verb == "found" and band != "Failure" else 0)
+    checked = 0
+    for verb in ("found", "build"):
+        # each band on a rung that can meet it; then a `Partial` on a rung that cannot (`build`: the bare price against the overrun; `found`: one short of the stake)
+        for band, extra in [(b, 10) for b in _BANDS] + [("Partial", 0 if verb == "build" else -1)]:
+            plant_band(monkeypatch, band, table)
+            w, d, plan, payer, act = _one_works(verb, extra)
+            (kind, n), = w.fixtures.get("works_cost")[plan].items()
+            before, world_before, rungs, sites = payer.stores[kind], _held(w, kind), set(w.rungs), set(w.sites)
+            priced = "Failure" if band == "Partial" and before < sum(owed(verb, band, n)) else band
+            out = [e.kind for e in _fold_of(w, d, act)]
+            if priced not in table[verb]:                                     # the control's lost draw: refused, nothing moved
+                assert out == [f"{verb}.refused"] and payer.stores[kind] == before and (set(w.rungs), set(w.sites)) == (rungs, sites), (verb, band, out)
+                checked += 1
+                continue
+            consumed, carried = owed(verb, priced, n)
+            assert out == ([made[verb]] if priced != "Failure" else [f"{verb}.failed"]), (arm, verb, band, extra, out)
+            assert before - payer.stores.get(kind, 0) == consumed + carried, (arm, verb, band, before, payer.stores)
+            assert world_before - _held(w, kind) == consumed, (arm, verb, band)
+            new = set(w.rungs) - rungs
+            if verb == "found":
+                assert [w.rungs[r].stores for r in new] == ([{kind: carried}] if priced != "Failure" else []), (arm, band, new)
+            else:
+                assert len(set(w.sites) - sites) == (priced != "Failure"), (arm, band)
+            if arm == "control":
+                assert (consumed, carried) == ((0, n) if verb == "found" else (n, 0)), (verb, band)
+            checked += 1
+    assert checked == 10, checked
+
+
+def _fold_of(w, d, act):
+    from .test_works_founding import _fold
+    return _fold(w, d, act)
+
+
+def test_one_works_founds_once(monkeypatch):
+    """THE FALSIFIER, *"a second `found` from one works executing"*: at a winning band a works founds once and a second `found` of it is refused, the rung count and the payer's stores
+    unmoved. A LOST draw does not spend the works: it stays unmade, and the master founds it on a later try (*"can be tried again"*, §1)."""
+    from .test_works_founding import ABSENT, _found, plant_band
+    from ..data.fixtures import DEFAULT_FIXTURES
+    shipped = DEFAULT_FIXTURES.get("works_outlay")
+    plant_band(monkeypatch, "Failure", shipped)
+    w, d, _plan, payer, act = _one_works("found", extra=10)
+    assert [e.kind for e in _fold_of(w, d, act)] == ["found.failed"]
+    assert [rid for rid, _p in world_q.works_unmade(w, w.persons[ABSENT])] == ["wk"], "a lost founding spent the works"
+    plant_band(monkeypatch, "Success", shipped)
+    assert [e.kind for e in _fold_of(w, d, _found("found_2", "wk"))] == ["rung.founded"]
+    rungs, stores = len(w.rungs), dict(payer.stores)
+    assert [e.kind for e in _fold_of(w, d, _found("found_3", "wk"))] == ["found.refused"]
+    assert (len(w.rungs), payer.stores) == (rungs, stores)
+
+
+def test_a_built_site_starts_at_condition_zero(monkeypatch):
+    """THE FALSIFIER, *"a fabric minted above condition 0"*: at every winning band -- the cheap `Overwhelming` build among them -- the Site stands at condition 0."""
+    from .test_works_founding import plant_band
+    from ..data.fixtures import DEFAULT_FIXTURES
+    got = {}
+    for band in _BANDS[:3]:
+        plant_band(monkeypatch, band, DEFAULT_FIXTURES.get("works_outlay"))
+        w, d, plan, _payer, act = _one_works("build", extra=10)
+        sites = set(w.sites)
+        assert [e.kind for e in _fold_of(w, d, act)] == ["site.built"], band
+        got[band] = [(w.sites[s].kind, w.sites[s].condition) for s in set(w.sites) - sites]
+    assert got == {b: [("harbour", 0)] for b in _BANDS[:3]}, got
+
+
+def test_the_payers_stores_spread_over_seeds():
+    """§5: ACROSS SEEDS 0 TO 19 ON A ONE-WORKS FIXTURE THE STORES LEFT AT THE PAYER TAKE THREE OR MORE VALUES, through the real draw (nothing planted; `w.world_seed` the dice). The
+    `build` works, stocked at its price plus 5: Overwhelming, Success, Partial and Failure each leave a different store (a `found`'s payer puts down the whole stake at every winning
+    band, so its store takes two values by construction and cannot show the spread). Both kinds, the made and the lost, are among the Events."""
+    left, kinds, checked = set(), set(), 0
+    for seed in range(20):
+        w, d, plan, payer, act = _one_works("build", extra=5, seed=seed)
+        (kind, _n), = w.fixtures.get("works_cost")[plan].items()
+        kinds.update(e.kind for e in _fold_of(w, d, act))
+        left.add(payer.stores.get(kind, 0))
+        checked += 1
+    assert checked >= 20, checked
+    assert len(left) >= 3, (sorted(left), kinds)
+    assert {"site.built", "build.failed"} <= kinds, kinds

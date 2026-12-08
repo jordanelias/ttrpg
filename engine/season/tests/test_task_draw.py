@@ -158,10 +158,11 @@ def test_a_contest_owed_row_that_declares_contests_is_refused():
 def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
     """Every converted row loads in shape (a): a `form: task` route with a flat `writes:` and `emits:` and a `draw` clause, or
     `reconstruct` a `form: inquiry` route. Shape (b) (`contests: "a task"`) is the first such verb's (UNDECIDED (6)): `sabotage`,
-    since B12c.08, carries it and so is no route row here (`TASKS` is 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
+    since B12c.08, carries it and so is no route row here (`TASKS` is 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
     band-keyed `writes:` on a route row, a flat `writes:` on a `contests:` row, a writing row in no class."""
-    assert len(TASKS) == 19 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
-    assert VERB_TABLE["sabotage"].contests == "a task" and "sabotage" not in GRADED_TASKS and VERB_TABLE["sabotage"].writes_by_degree
+    assert len(TASKS) == 17 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
+    for v in ("sabotage", "found", "build"):                                  # B12c.08, B12c.21: shape (b)
+        assert VERB_TABLE[v].contests == "a task" and v not in GRADED_TASKS and VERB_TABLE[v].writes_by_degree, v
     checked = 0
     for v in TASKS:
         row = VERB_TABLE[v]
@@ -169,7 +170,7 @@ def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
         assert row.draw_kinds and set(row.draw_kinds).isdisjoint(row.emits_on_refusal), v   # a lost draw is no refusal
         assert row.refusal_for(DRAW_CLAUSE) == row.draw_kinds and row.difficulty and row.capability, v
         checked += 1
-    assert checked == 19
+    assert checked == 17
     assert GRADED_TASKS["reconstruct"]["form"] == "inquiry" and not VERB_TABLE["reconstruct"].writes
     assert _load() is None                                                     # CONTROL: shape (a) rows load as shipped
 
