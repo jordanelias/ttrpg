@@ -42,7 +42,7 @@ from ..data.rosters import (
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, MATTERS, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
-    RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
+    RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
     remove_distance, require_member, require_mortal_cause,
@@ -2640,6 +2640,25 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     else:
         band = next((name for name, floor in zip(HUNGER_FLOOR_BANDS, floors) if A < floor * D), HUNGER_FED)
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
+
+
+def makeable(w: World, site_id, kind) -> int:
+    """HOW MANY UNITS OF `kind` THE SITE `site_id` CAN MAKE NOW (B12c.25, CP-T08-04), the ONE reading of `rosters.yaml: recipes` that `craft`'s typed cell asks (`scalar_threshold`, `makeable:<kind>` against
+    `amount`) and `_eff_craft` makes by: `0` where the subject is no Site, the kind has no recipe, the Site's kind is not the recipe's workshop, or its condition is under the recipe's floor; otherwise the
+    least, over the recipe's inputs, of what its RUNG holds divided by what one unit consumes. So `makeable >= amount` is the card's *'the Site's kind admits the recipe; its condition is at or above
+    the floor; its rung holds inputs x amount'*, in one stem. UNKNOWN for a subject that is no Site (`ID-5`). The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's."""
+    site = w.sites.get(site_id)
+    if site is None:
+        return UNKNOWN
+    recipe = RECIPES.get(kind)
+    if recipe is None:
+        return 0
+    inputs, site_kind, floor = recipe
+    rung = w.rungs.get(site.rung)
+    if site.kind != site_kind or site.condition < floor or rung is None:
+        return 0
+    held = rung.stores or {}
+    return min(held.get(k, 0) // n for k, n in inputs)
 
 
 def price_of(w: World, rung_id: str, kind: str, draw: Optional[dict] = None) -> int:
@@ -7098,6 +7117,10 @@ class WorldReader:
             if subject not in w.rungs:
                 return UNKNOWN
             return marches_into(w, subject)[0] if stem == "march.nth" else (w.fixtures.get("march_cap_per_territory") or 0)
+        if stem == "makeable":
+            # B12c.25 (CP-T08-04): WHAT THE SITE `subject` CAN MAKE OF `arg` -- `makeable`, the one owner (the recipe's workshop, floor and inputs in one read). UNKNOWN for a subject that is no Site.
+            # The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's to decide, not a belief.
+            return makeable(w, subject, arg)
         if stem in ("ration.asked", "ration.taken"):
             # v12 B12b.42 (`16_PESSIMIST_SE_A` edit 4): THE COHORT `subject`'S UNFED GAP, as `march.nth`/`march.cap`'s pair -- `cohort_ration`, the one owner, `(asked, taken)`
             # from `subsistence_draw`; `tend`'s `fed` conjunct holds `taken >= asked`. UNKNOWN for a subject that is no person (`ID-5`). The person side never answers either

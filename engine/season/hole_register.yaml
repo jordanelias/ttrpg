@@ -9164,6 +9164,19 @@ rows:
     cite:      "B12c.21; `14_VERBS_MATERIAL_C` §3 (d), (e). CONTROL: `engine/season/tests/test_vm_mat_c_works.py::test_the_debit_is_consumed_plus_carried_at_every_band[control]` (a founding carries its whole stake and a building consumes its whole price at every winning band; a lost draw is refused), and `test_works_founding.py`, which runs at `Success` on the control."
     source:    "workplan v12 B12c.21 (B12c's H block slot 10; H-551 to H-559 were slots 1 to 9)"
 
+  - id:        H-561
+    tier:      1
+    hole:      "WHAT A WORKSHOP MAKES, AND WHAT IT COSTS TO MAKE IT. `rosters.yaml: recipes`, `{product: {inputs: {kind: n}, site_kind, floor}}` (CP-T08-04, AM-E-15; `craft`): the card names `coin <- ore` at a mint and `arms <- ore + timber` at a smithy and no quantity or floor, and the two workshop kinds' `works_cost` (timber 10, ore 10: the military works' price) and `wear_per_season` (10: a harbour's) are as invented. One ore a coin, one ore and one timber an arms, a floor of 500 (half of `condition_scale`) at both; the quantities are JQ-6's family."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption (content: listed in the PR body); `engine/season/rosters.yaml: recipes`, `works_cost` and `wear_per_season` the one home of each. READER: `engine/season/queries/world_q.py::makeable` (the typed cell's stem) and `engine/season/loop/effects_economy.py::_eff_craft` (the debit), through `data/rosters.py::RECIPES`"
+    grade:     "assumption"
+    default:   "coin: ore 1 at a mint, floor 500; arms: ore 1 and timber 1 at a smithy, floor 500; each workshop costs timber 10 and ore 10 and wears 10 a season -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: withhold the verb (`Fixtures withheld_verbs`, which it ships in), then delete the recipes, the roster, the two kinds and `arms`]"
+    site:      "rosters.yaml recipes, read by `world_q.makeable` once per `craft` formation or fold and by `_eff_craft` once per executed craft: `makeable = min over inputs of (rung stores // n)`, 0 under the floor or at another workshop kind; what is made is `_scaled(amount, res)` and the inputs debited are `n x made`"
+    sweep:     ["the shipped quantities and floors", "every input and floor halved", "every input and floor doubled"]
+    unblocks:  "`craft` (B12c.25): goods made from goods at a workshop `build` raised; the arm that drops it from `withheld_verbs` is a declared mover, read for scene crowding"
+    cite:      "B12c.25; CP-T08-04. CONTROL: `engine/season/tests/test_craft.py::test_coin_is_crafted_from_ore_by_the_recipe` (inputs out equal recipe x made; dropping the debit reds it) and `test_craft_forms_for_nobody_while_withheld_and_forms_on_the_sink_arm`."
+    source:    "workplan v12 B12c.25 (B12c's H block slot 11; H-551 to H-560 were slots 1 to 10)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

@@ -166,6 +166,7 @@ suites:
     - vm_s1_a_formation
   se:
     - cr08_census_weight
+    - craft
     - demand_delivery
     - fortification_adds
     - endowment

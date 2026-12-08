@@ -12,12 +12,13 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 
 from __future__ import annotations
 
-from ..queries.world_q import ceiling, home_of, price_of, share, upkeep_of, works_for
+from ..data.rosters import RECIPES
+from ..queries.world_q import ceiling, home_of, makeable, price_of, share, upkeep_of, works_for
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
 
-from .effects_shared import (_decline_amount, _exercised_office, _oblige_term, _operand, _scaled, _share, _shift, effect_for,
+from .effects_shared import (_debit, _decline_amount, _exercised_office, _oblige_term, _operand, _scaled, _share, _shift, effect_for,
                              whole_amount)
 
 
@@ -220,6 +221,48 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     delta = _rise(w, site, res, ceil=True)
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
+
+
+@effect_for("craft")
+def _eff_craft(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """B12c.25 (CP-T08-04, AM-E-15; `rosters.yaml: recipes`) -- `craft` MAKES GOODS FROM GOODS AT ONE RUNG: the Site's rung's stores go down by the recipe's inputs for what is made and up by what is made, in ONE
+    write (`Rung.stores`), earning `goods.made`. Operands `site`, `kind` (the PRODUCT) and `amount` (how many units are asked).
+
+    THE PRECONDITION IS `world_q.makeable`'s, the row's typed cell reads the same function: the Site's kind is the recipe's workshop, its condition is at or above the recipe's floor, and its rung holds the
+    inputs for `amount` units. It is re-asked here for an act the cell did not see (a hand-built call), and a short rung declines WHOLE: `NO_CHANGE` -> `craft.refused`, nothing made, nothing spent (R-COMPLETE:
+    no partial product from a rung that cannot cover the ask). A product with no recipe, a non-whole amount, or a site that is no Site declines the same way.
+
+    DRAWN (`contests: "a task"`, `graded_tasks`): WHAT IS MADE IS THE BAND'S SHARE OF WHAT WAS ASKED -- `_scaled(amount, res)`, `transfer`'s rounding (FLOORED: whole at Overwhelming and Success, half at Partial,
+    none at Failure), and the inputs debited are the recipe's for what is MADE, never for the ask, so a Partial spends half. A share that floors to 0 is declined (`_decline_amount`). A lost draw
+    (Failure, share 0) is the fold's `craft.failed`, before this body; no `res` (the arm `off`) is the whole ask.
+
+    CONSERVED PER RECIPE, NOT PER KIND: the inputs leave the world and the product enters it, which is what a making is -- the store-mass check is that the inputs out equal `recipe x made` and the product in
+    equals `made`. The inputs are debited in the recipe's sorted order (`_check_recipes`), `_debit`'s one body; a kind a debit brings to 0 is dropped, as every act's debit does.
+
+    G4 -- WHAT IT NAMES: THE RUNG, whole, earning `goods.made`; it always moves (inputs fall, product rises)."""
+    site_id, kind, amount = _operand(a, "site"), _operand(a, "kind"), _operand(a, "amount")
+    site = w.sites.get(site_id)
+    recipe = RECIPES.get(kind)
+    if site is None or recipe is None or not whole_amount(amount):
+        TRACE.decision(f"craft of {amount!r} {kind!r} at {site_id!r}: no such Site, no recipe for the kind, or an amount that is no whole number", "B12c.25",
+                       chose="change nothing, so the fold emits the refusal", alternatives=["make the goods anyway (matter from nothing)"])
+        return NO_CHANGE
+    if makeable(w, site_id, kind) < amount:
+        TRACE.decision(f"craft of {amount} {kind!r} at {site_id!r}: the Site is not the recipe's workshop, is under its floor, or its rung holds the inputs for fewer", "B12c.25",
+                       chose="change nothing, so the fold emits the refusal", alternatives=["make what the inputs cover (a partial product)"])
+        return NO_CHANGE
+    made = _scaled(amount, res)
+    if not whole_amount(made):
+        return _decline_amount("craft", made)
+    rung = w.rungs[site.rung]
+    inputs = recipe[0]
+
+    def perform() -> None:
+        for input_kind, n in inputs:
+            _debit(rung, input_kind, n * made)
+        rung.stores = dict(rung.stores or {})
+        rung.stores[kind] = rung.stores.get(kind, 0) + made
+    return Change((Subject.entity("rungs", rung.id, "goods.made"),), perform)
 
 
 @effect_for("transfer")
