@@ -4729,7 +4729,10 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     # B25.06 (S2B §1): `mood` is `said`'s case for an utterance -- the mood `rosters.yaml: utter_mood_by_source` gives the question's source, copied at CHOOSE
     # (`decision/options.py::MOOD_OPERAND`), read by `_eff_utter` alone, bound by no cell, dropped by `binding_of`.
     from ..decision.options import MOOD_OPERAND
-    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND}
+    # B25.14 (S2C §3): `on` is the topic an `interview` carries (`data/verbs.py::TOPIC_OPERAND`), derived at CHOOSE from the asker's question's `about` claim and read by the
+    # `asked` question's producer alone (`world_q.asked_questions`), bound by no cell: `said`'s and `mood`'s case again.
+    from ..data.verbs import TOPIC_OPERAND
+    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND}
     carried = {k for a in minted for k in (a.payload or {})}
     assert carried <= set(REQUIRES_OPERANDS) | carry_ok | set(CHOICE_RANGES), (
         f"a minted act carries "
