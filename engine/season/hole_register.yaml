@@ -9177,6 +9177,19 @@ rows:
     cite:      "B12c.25; CP-T08-04. CONTROL: `engine/season/tests/test_craft.py::test_coin_is_crafted_from_ore_by_the_recipe` (inputs out equal recipe x made; dropping the debit reds it) and `test_craft_forms_for_nobody_while_withheld_and_forms_on_the_sink_arm`."
     source:    "workplan v12 B12c.25 (B12c's H block slot 11; H-551 to H-560 were slots 1 to 10)"
 
+  - id:        H-562
+    tier:      1
+    hole:      "HOW MUCH A HELD SKILL MOVES AN UNTESTED MAGNITUDE. `Fixtures.effect_rate_gain`, the `gain` of `descriptors.about_mid` that `seam/wrappers/pool.py::rate` reads for a verb row declaring `magnitude: rate` (`07_SE_capability_rate_B` §4 (c); D-U1-09): the factor is `1 + gain x (score - mid) / (mid - floor)` over the skill's own scale, so exactly 1 at the scale's mid-point and at gain 0, above 1 for a person trained past the mid-point and below it for one under. The source names the dial and no value; no document derives one."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.effect_rate_gain` the one home. READER: `engine/season/seam/wrappers/pool.py::rate`, which no effect reads yet (the labour weight, §4 (e), is BLOCKED; `_rise` and `_fall` read none)"
+    grade:     "assumption"
+    default:   "0 -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: 0, which is the control]"
+    site:      "Fixtures effect_rate_gain, read by `pool.rate` once per call and only for a row declaring `magnitude: rate` (none ships): the factor is `Fraction(about_mid(score, floor, ceiling, gain))`, exactly `Fraction(1)` at 0"
+    sweep:     ["0 (the control, SHIPPED)", "0.5", "1"]
+    unblocks:  "a skill on an untested magnitude (`07_SE_capability_rate_B` §4 (a), (c)); a reader that multiplies by `rate` is a later item's"
+    cite:      "B12c.26; D-U1-09. CONTROL: `engine/season/tests/test_works_founding.py::test_rate_is_one_without_magnitude_rate_or_at_gain_zero` (unequal factors at a non-zero gain and exactly 1 at 0 and on a row declaring no rate), and `test_a_task_row_declaring_magnitude_rate_is_refused_at_load`."
+    source:    "workplan v12 B12c.26 (the H block's slot 12: slot 11 was taken by H-561, `craft`'s recipes at B12c.25; H-551 to H-561 were slots 1 to 11)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

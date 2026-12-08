@@ -2024,6 +2024,12 @@ DEFAULT_FIXTURES = Fixtures(
     works_outlay={"found": {"Overwhelming": 0,   "Success": 350,  "Partial": 700,  "Failure": 350},
                   # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- the `build` row of the same table, the source's proposal, swept against the control 1000/1000/1000 and Failure refused]
                   "build": {"Overwhelming": 700, "Success": 1000, "Partial": 1350, "Failure": 500}},   # `H-560`, swept the control (found 0, build 1000, Failure refused) / the proposal (SHIPPED) / each band at the control in turn
+    # B12c.26 (`07_SE_capability_rate_B` §4 (c)). HOW MUCH A HELD SKILL MOVES AN UNTESTED MAGNITUDE: the `gain` of `descriptors.about_mid` that `seam/wrappers/pool.py::rate` reads for a verb row declaring
+    # `magnitude: rate` -- factor `1 + gain x (score - mid) / (mid - floor)` over the skill's own scale, EXACTLY 1 at `0`. `0` is the CONTROL and is SHIPPED: every factor is 1, so nothing moves and every
+    # hash is as before (no shipped row declares a rate; nothing yet multiplies by one). A number, at least 0 (a negative gain would pay the untrained more than the trained); the flip is B98's.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-562 -- site: Fixtures effect_rate_gain, graded `assumption`; the source names the dial and no value, so it is injected at the control and swept 0 / a half / 1]
+    effect_rate_gain=0,               # `H-562`, swept 0 (control, SHIPPED) / 0.5 / 1
     # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `off` (SHIPPED, the control) yields as today, the ratio below is
     # 1 at every rung and nothing is read or traced; `on` multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
     # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`. The flip is B98's.

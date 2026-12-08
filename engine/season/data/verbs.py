@@ -91,6 +91,10 @@ class Look:
     read: str
 
 
+#: B12c.26: the closed set of `VerbRow.magnitude`, `""` the declared absence.
+MAGNITUDES = ("", "rate")
+
+
 @dataclass(frozen=True)
 class VerbRow:
     verb: str
@@ -225,6 +229,11 @@ class VerbRow:
     # loader requires it on every contested or graded row (no default by omission), refuses a value that is neither a
     # skill nor `none`, and refuses `none` with no `capability_note:` saying why nobody has a skill there.
     capability: str = ""
+    # B12c.26 (`07_SE_capability_rate_B` §4 (a); D-U1-09): WHETHER A HELD SKILL SETS THE ROW'S UNTESTED MAGNITUDE -- a member of `MAGNITUDES`: `""`, the declared absence (every row today), or
+    # `rate`, where the skill the row names (`capability:`) scales how much the act makes without a test (`seam/wrappers/pool.py::rate`; a factor of exactly 1 at `Fixtures effect_rate_gain` 0).
+    # The loader admits `capability:` on a row that neither contests nor is graded only when this is `rate`, and refuses `rate` on a `graded_tasks` row (one skill, one reading there: the pool
+    # the task's draw already rolls, so a second factor on its effect would be a second ladder for the one skill). ⚠ LAYER 1, NAMED AT THE SITE, as `public` below: `04` §B.13 inv. 10 admits the key once the loader knows it; `04` is not edited.
+    magnitude: str = ""
     # B05.25 (B05.24's row shape, `proposals/2026-11-13-verb-governing-attributes.md` §0): ONE KIND PER ROW. (a) `brute` --
     # `seat`, `own` or `counterparty`, with `brute_note` saying what authorises the act: it never rolls, it happens when its
     # gate is met and is refused at formation when it is not. (b) `governing` -- one to three `descriptors.ATTRIBUTES` keys,
@@ -1004,6 +1013,7 @@ def _load_verb_table() -> dict:
                       subject_may_be_self=r.get("subject_may_be_self", False),
                       operation=str(r.get("operation") or "").strip(),
                       capability=str(r.get("capability") or "").strip(),
+                      magnitude=str(r.get("magnitude") or "").strip(),
                       governing=tuple(r.get("governing") or ()),
                       opposed_attribute=str(r["opposed_attribute"]).strip() if r.get("opposed_attribute") else None,
                       brute=str(r["brute"]).strip() if r.get("brute") else None,
@@ -1225,6 +1235,10 @@ def _load_verb_table() -> dict:
         # as `beneficiary:` is required below. "No default by omission; `none` is spelled": a missing key, a value that
         # is neither a `CAPABILITIES` id nor `none`, `none` with no `capability_note:`, and a column on a row nothing
         # rolls for (a column nothing reads) are each refused here, naming the row.
+        # B12c.26: a `magnitude:` outside `MAGNITUDES` is refused first (its other rules follow the capability rule below).
+        if row.magnitude not in MAGNITUDES:
+            raise SystemExit(
+                f"verb_table.yaml: {name!r} declares `magnitude: {row.magnitude!r}`, which is not one of {list(MAGNITUDES)}.")
         if row.contests or _graded:
             if "capability" not in r:
                 raise SystemExit(
@@ -1240,10 +1254,21 @@ def _load_verb_table() -> dict:
                 raise SystemExit(
                     f"verb_table.yaml: {name!r} declares `capability: none` and no `capability_note:`. `none` is a "
                     "declaration, and a declaration with no reason is indistinguishable from a skill nobody named.")
-        elif "capability" in r:
+        elif "capability" in r and row.magnitude != "rate":
             raise SystemExit(
                 f"verb_table.yaml: {name!r} declares `capability: {row.capability!r}` and neither contests nor is "
-                "graded. Nothing rolls dice from a skill for it, so the column would be read by nothing.")
+                "graded, and declares no `magnitude: rate`. Nothing reads a skill for it, so the column would be read by nothing.")
+        # B12c.26 (`07_SE_capability_rate_B` §4 (a); D-U1-09): THE `magnitude:` COLUMN. A value outside `MAGNITUDES` is refused; `rate` is refused on a `graded_tasks` row (its skill is the
+        # pool its own draw rolls, and a factor on the effect as well would be a second ladder for one skill); and `rate` needs a skill to read (`capability:` a `CAPABILITIES` id, not `none`).
+        if row.magnitude == "rate":
+            if _graded:
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `magnitude: rate` and has a `graded_tasks` route. A task's skill is the pool its draw rolls; "
+                    "a rate on its effect as well would be a second ladder for one skill (D-U1-09).")
+            if row.capability not in CAPABILITIES:
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `magnitude: rate` and `capability: {row.capability!r}`. A rate is a held skill's factor: "
+                    f"name a skill defined in `descriptor_registry.yaml: capabilities` ({sorted(CAPABILITIES)}).")
         # B05.14 (SC-B Edit A; D-U1-04): THE `difficulty:` COLUMN, REQUIRED ON A ROW THE SOCIAL ROLL DEALS AND ON NO OTHER -- the shape of
         # `capability:` above. A rolled row with no level (the roll would have no difficulty to compose), a level outside
         # `rosters.yaml: difficulty_levels`, and a level on a row nothing rolls (a column nothing reads) are each refused, naming the row.

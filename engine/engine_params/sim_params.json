@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 571,
-    "uncited": 446,
+    "total": 572,
+    "uncited": 447,
     "of_which_assumption_grade": 7
   },
-  "count": 571,
+  "count": 572,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 49,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 283,
+    "engine.season.settings": 284,
     "engine.season.realm": 10
   },
   "params": [
@@ -56222,6 +56222,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.effect_rate_gain",
+      "name": "effect_rate_gain",
+      "value": 0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-562`, swept 0 (control, SHIPPED) / 0.5 / 1",
       "citation": null,
       "citation_grade": null
     },
