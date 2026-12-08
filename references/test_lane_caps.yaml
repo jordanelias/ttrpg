@@ -121,6 +121,17 @@ lanes:
       - batch: B48-occasion-carrier
         added: 6
         behaviour: "test_occasion.py: an officer a warrant is addressed to ranks arrest on its man near the top of his slate once the occasion is worth a step and far down it at the control, and a warrant addressed to a third man forms none for him; a person whose own ledger names a seat vacant attempts confer through his seat once the occasion is worth a step and the term moves the draw off the control where he attempted none; a seat vacant in the World his ledger does not name carries no occasion; a person holding a writ addressed to him attempts comply or evade / defy at a worth and neither at 0"
+      - {batch: B42-pc-residue, added: 1, behaviour: "a felled man the mortal draw lets live reads spared (success, overwhelming) or left_for_dead (partial) and his opponent reads prevailed, and a wounded man at the failure label reads neither"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a blow whose declared deed wrote nothing is held against its doer, not the struck man: the struck man and a bystander dispute the striker, and the bystander does not dispute the struck man (the striker disputes him only when the blow wounded the striker)"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "the struck man in a fight where both are wounded names who struck him and forms a fight on him in the defence context"}
+      - {batch: B42-pc-residue, added: 2, behaviour: "a wounded actor names his opponent as the man who struck him (deed_doer on his own body.changed), a struck-and-struck pair reads each by the same rule, and a felled actor keeps his person.died reading"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a kinsman judges a killing harder than a stranger at a non-zero kin_bond, a rivalry holder reads the control, and at 0.0 every arm is equal to the bit"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a witness who is the new holder in a conferral keeps the office as his seen subject, and a non-holder reads the holder"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a second body.changed claim in the same lap that names no one or a third man leaves the fight's wound unnamed: the hand key carries no Event, so the pairing is refused"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a duel.yielded Event reaches the settlement by the reach row as body.changed does, and the yielder's regard is moved by the yield's own claim (see the yield-is-its-yielder's-deed warrant)"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a yield is its yielder's deed: the room's man and the settlement's, who was never in the room, read the yielder differently with the two authored yield cells than with both at 0, no hearer holds the accepting actor as the yielder when the challenger yielded, and the victor's regard is equal with the cells and without whether or not a yield occurred"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "an accept.declared claim a bystander holds at a consented duel is attributed to no one: only a violent row contested against its subject (fight, capture) is held against its actor, so the accepter who answered a challenge is not disputed for it"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "two men who both fight one man in a lap: no holder names a man no Event made the wounder, because a striker's own sighting of his blow anchors on himself and he reads another striker as the doer of a wound he may have dealt, so a holder seen acting in the lap names no other man; a single fight's readings are unchanged"}
       - batch: B43-fa-governance-residue
         added: 1
         behaviour: >-
@@ -146,6 +157,7 @@ lanes:
       - {batch: B18-pc-content, added: 1, behaviour: "a fight with every input slot absent, None or at its declared default is the same fight, event for event, and a raised axis is a different one"}
       - {batch: B18-pc-content, added: 1, behaviour: "the harness term the fight charges as stamina is the one the host computes from the carry rule at every armour tier and Strength, and a shortfall slows the close once CARRY_CLOSE_K is above 0"}
       - {batch: B18-pc-content, added: 1, behaviour: "a switch swaps the weapon and costs one ACT_THRESHOLD together at the round's first closed beat and a round that never closes changes nothing, the default rule fires on a closed measure only, and a decider answering engage plays the same fight as none"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "the module's scene shape counts the yield roll's shaken and rallied events per party and a trace with neither folds to the shape it always had"}
   mass_battle:
     base: 324
     warrants:

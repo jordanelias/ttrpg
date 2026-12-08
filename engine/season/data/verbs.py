@@ -38,7 +38,7 @@ from .requires import (
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, load_yaml, require_member, roster,
@@ -2095,6 +2095,15 @@ def _check_standing_occasion_opened_by(by_class, event_kinds) -> dict:
     return by_class
 
 
+def _check_doer_subject_kinds(kinds, deed_kinds) -> frozenset:
+    """B42.11 (`rosters.yaml: kinds_whose_subject_is_the_doer`): every member is a DEED kind the verb table emits -- a misspelled
+    or refusal kind would leave `PAIRED_KINDS` and `claim_subjects` reading a yield as it always did, and the roster as built."""
+    return _check_deed_kinds(
+        kinds, deed_kinds, "`kinds_whose_subject_is_the_doer` {bad} are not deed kinds the verb table emits",
+        "rosters.yaml -- kinds_whose_subject_is_the_doer",
+        "B42.11 -- a kind no row emits is the doer's claim of nothing; the roster would read as built and change no reading")
+
+
 def _check_tally_axes(axes, event_kinds) -> dict:
     """B12b.13 (`rosters.yaml: tally_axes`): every kind an axis `counts` is an Event kind the loop declares (`EVENT_KINDS`), by
     `_check_standing_occasion_opened_by`'s test, or import refuses naming the axes -- a claim of a kind no one emits is never in a
@@ -2112,6 +2121,7 @@ def _check_tally_axes(axes, event_kinds) -> dict:
 
 
 _check_covert_kinds(COVERT_KINDS, DEED_KINDS)
+_check_doer_subject_kinds(DOER_SUBJECT_KINDS, DEED_KINDS)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
 _check_standing_occasion_opened_by(STANDING_OCCASION_OPENED_BY, EVENT_KINDS)
@@ -2688,6 +2698,17 @@ def _derive_violent_verbs(prizes) -> frozenset:
 
 
 VIOLENT_VERBS = _derive_violent_verbs(roster("violent_prizes"))
+
+# B42.09 (COMBAT-016): THE KINDS A VIOLENT ROW REPORTS AT ITS `Declared` BAND (`fight.declared`, `capture.declared`), derived off
+# the table, no kind named. `epistemic.py::claim_subjects` deposits one of these, when it wrote nothing, about the act's ACTOR: a
+# blow is not a telling, and its doer is the news. ONLY A ROW CONTESTED AGAINST ITS `subject` (`contested_against_subject`) is a
+# blow struck AT someone: `accept` is violent too, but its opponent is `to` and its subject a `challenge` Record, so an answered
+# challenge is no aggression and its `accept.declared` is not held against the man who answered (ED-IN-0336: a duel settles a dispute).
+VIOLENT_DECLARED_KINDS = frozenset(k for v in VIOLENT_VERBS if VERB_TABLE[v].contested_against_subject()
+                                   for k in VERB_TABLE[v].emits_by_degree.get("Declared", ()))
+if not VIOLENT_DECLARED_KINDS:      # a renamed band would empty the set and silently turn B42.09 off: refused here, as `_derive_violent_verbs` refuses its own
+    raise Forbidden("no violent row reports a `Declared` band", "verbs.py", needs="a violent row whose `emits` carries a `Declared` band",
+                    law="B42.09 -- a blow that wrote nothing is held against its doer")
 
 
 # B10.31: THE PRIZES THE ACTOR HIMSELF STAKES IN BODY OR FIELD (`rosters.yaml: bodily_prizes`); `decision/choose.py::score_terms`' `risk` prices a

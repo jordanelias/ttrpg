@@ -502,7 +502,7 @@ def _when_consequence_held(w: Any, ctx: Any, hearer: Any, want: bool) -> bool:
     judge.ledger = arguer.ledger
     fx = w.fixtures
     return holds_dispute(judge, subject, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-                         fx.get("scar_primary_mass")) == want
+                         fx.get("scar_primary_mass"), fx.get("kin_bond")) == want
 
 
 def _when_creed_committed(w: Any, ctx: Any, hearer: Any, want: bool) -> bool:

@@ -20,7 +20,7 @@ from engine.dice_engine.sigma_leverage import levels_to_net_sigma, pool_of
 from engine.substrate import composition, descriptors
 
 from ..data.rosters import (
-    DECLARED, DRAWN, ENDING_FELLED, ENDING_PREVAILED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
+    DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
     WOUND_HARM_MODELS, BODY_MARK_MODELS, require_member,
 )
 from ..data.matrix import matrix_row
@@ -231,10 +231,11 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         # (the item's mutation). It rides each Event this subject earns (`body.changed`; a yielder's
         # `duel.yielded`), so WITNESS deposits it as it deposits `stores:<kind>` and `condition`: by the shipped
         # `observation_deposit_mode` (`actor`: the act's actor alone), no new channel. A `none`-model party
-        # (`bodies[pid] is None`) writes nothing and observes nothing.
+        # (`bodies[pid] is None`) observes no body; a wounded ACTOR's subject also carries `hand_observed` (B42.13: who struck him).
         # [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
         named += (Subject.entity("persons", pid, earns=own, fields=(BODY_STEM, CEILING),
-                                 observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)),)
+                                 observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)
+                                 + hand_observed(pid, a.actor, ending)),)       # B42.13: a wounded ACTOR names who struck him
     # CP-T03-04 (iv): EACH GROWN PARTY IS ITS OWN SUBJECT ON `capability`, earning the `(Person, capability)` cell's
     # kind alone -- never a body subject's kind, and never on a party who did not grow (the filter above).
     named += tuple(Subject.entity("persons", pid, earns=GROWN_KINDS, fields=("capability",)) for pid in grown)
@@ -349,28 +350,34 @@ def fell_observed(pid: str, beat: "dict | None") -> tuple:
 
 
 def hand_observed(pid: str, actor: str, ending: tuple) -> tuple:
-    """B14.16 (D-U1-06; `16_PESSIMIST_PC_C` 2): the Observation a felled party's Subject carries where he is the act's ACTOR --
-    `(pid, "fell_to_hand", <the party left standing>)` -- or `()` for a felled subject (the `seen.who` pairing names the actor his
-    killer there), and where no party prevailed (both felled; a yield). `ending` is `fight_ending`'s `(party, ending)` pairs;
-    the standing party is the one it reads `prevailed`, the scene's own verdict, so no second reading of the bands is made here.
-    Unlike `fell_to` it NAMES A PERSON: `queries/person_q.py::deed_doer` reads it before the pairing, which cannot name the
-    killer of an attacker felled by his target (it sees the attacker as `who` of his own death). It rides `Event.observed` as
-    `fell_to` does, and which witness holds it is WITNESS's mode, not a filter here. [ASSUMPTION; medium; Jordan to correct;
-    revert: drop the Observation and `deed_doer`'s read]"""
+    """B14.16, B42.13 (D-U1-06; `16_PESSIMIST_PC_C` 2): the Observation the act's ACTOR's Subject carries, naming the HAND THAT STRUCK HIM --
+    `(pid, "struck_by", <the other party>)` -- or `()` for a subject who is not the actor (the `seen.who` pairing names the actor
+    his striker there: the one reading a subject's wound needs, and under `actor` mode a hand minted on him would reach the ACTOR's
+    ledger, not his). The other party of a two-party fight is the only man who can have struck him. A FELLED actor's hand is the party
+    left standing, the one `ending` reads `prevailed`, `spared` or `left_for_dead` (the scene's own verdict, so no second reading of the bands is made here), and `()`
+    where none stood (both felled with neither let live; a yield). A WOUNDED actor's (B42.13, the survivor's grudge) is the other party whatever his
+    ending: a wounded man who prevailed or yielded was struck by the man he fought, so the standing rule would name nobody for him.
+    `ending` is `fight_ending`'s `(party, ending)` pairs. Unlike `fell_to` it NAMES A PERSON: `queries/person_q.py::deed_doer` reads it
+    before the pairing, which cannot name who struck an attacker (it sees him as `who` of his own death or wound). It rides
+    `Event.observed` as `fell_to` does, and which witness holds it is WITNESS's mode, not a filter here. [ASSUMPTION; medium; Jordan to
+    correct; revert: drop the Observation, its call in the Wounded branch of `_eff_kill`, and `deed_doer`'s read]"""
     if pid != actor:
         return ()
-    standing = [p for p, e in ending if e == ENDING_PREVAILED and p != pid]
-    return (Observation(pid, HAND_PREDICATE, standing[0]),) if len(standing) == 1 else ()
+    felled = (pid, ENDING_FELLED) in ending
+    # a felled actor's hand is the party left standing: one the draw spared or left for dead (B42.01) stands as well as one who prevailed
+    others = [p for p, e in ending if p != pid and (e in (ENDING_PREVAILED, ENDING_SPARED, ENDING_LEFT_FOR_DEAD) or not felled)]
+    return (Observation(pid, HAND_PREDICATE, others[0]),) if len(others) == 1 else ()
 
 
 # B14.15's four scene predicates, spelt once here (the writer) and read by `harness/chronicle.py`; none is an `observation_terms` member.
 BLOWS_LANDED, FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES = "blows_landed", "fight_rounds", "first_blood", "lead_changes"
+SHAKEN, RALLIED = "shaken", "rallied"       # B42.01: the yield roll's counts, per party (`SceneShape.shaken`, `.rallied`)
 
 
 def scene_observed(parties: tuple, shape: "dict | None") -> tuple:
     """B14.15 (D-U1-06; `16_PESSIMIST_PC_C` 1): the Observations a fight's success Events carry of the scene's course, read off
     the `shape` the seam lifted onto the result (`SceneShape` as a dict), or `()` where the result carries none. For each party
-    `p`, `(p, "blows_landed", n)`; once per scene, `(actor, "fight_rounds", n)`, `(first_blood, "first_blood", True)` where a
+    `p`, `(p, "blows_landed", n)`, and `(p, "shaken", n)` / `(p, "rallied", n)` where the yield roll shook or rallied him (B42.01); once per scene, `(actor, "fight_rounds", n)`, `(first_blood, "first_blood", True)` where a
     blow landed, and `(actor, "lead_changes", n)` -- `parties[0]` the actor. Numbers and one name, never a doer of a killing:
     `first_blood` names who struck first, which is not who prevailed. They ride `Event.observed` as `fell_to` does (the
     predicates are not `observation_terms` members, B14.03's reading). [ASSUMPTION; medium; Jordan to correct; revert: drop
@@ -380,6 +387,8 @@ def scene_observed(parties: tuple, shape: "dict | None") -> tuple:
     blows = shape.get("blows") or {}
     actor = parties[0]
     out = [Observation(p, BLOWS_LANDED, blows[p]) for p in parties if p in blows]
+    for predicate in (SHAKEN, RALLIED):       # B42.01: a party the yield roll never touched is absent from the map, so no Observation
+        out += [Observation(p, predicate, shape[predicate][p]) for p in parties if p in (shape.get(predicate) or {})]
     out.append(Observation(actor, FIGHT_ROUNDS, shape["rounds"]))
     if shape.get("first_blood") is not None:
         out.append(Observation(shape["first_blood"], FIRST_BLOOD, True))
@@ -404,8 +413,12 @@ def carry_scene(named: tuple, obs: tuple) -> tuple:
     return tuple(out)
 
 
+# the mortal-draw bands a felled man lives at (B42.01): `core._COMBAT_LABEL`'s partial, success and overwhelming; its failure label is `fail`, a death
+_SURVIVOR_BANDS = (Degree.PARTIAL.value, Degree.SUCCESS.value, Degree.OVERWHELMING.value)
+
+
 def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
-    """CP-T03-02 (i): `Event.ending` -- `(pid, felled | yielded | prevailed | undecided)` for each party still a person,
+    """CP-T03-02 (i): `Event.ending` -- `(pid, <a member of `rosters.yaml: fight_endings`>)` for each party still a person,
     in party order, read off the scene's lifted `wound_state` (`party_degree`, the walk `_eff_kill` writes by) and
     `surrender` (`_yielder`). Read BEFORE the write, which is right: it reports the scene, not the world.
 
@@ -417,13 +430,20 @@ def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
     yielder = _yielder(res)
     held = tuple(dict.fromkeys(parties))
     felled = {pid: party_degree(states.get(pid), above) == FELLED for pid in held}
-    down = {pid: felled[pid] or pid == yielder for pid in held}
+    # B42.01 (H-577): the seam has written the mortal draw over `wound_state`, so a felled man the draw let stand reads neither felled
+    # nor yielded there; the band it left him at (`result["mortal"]`, lifted) says he was felled and lives: Partial left for dead,
+    # Success and Overwhelming spared. `felled` and `yielded` are read first.
+    mortal = res.result.get("mortal") or {}
+    lived = {pid: ENDING_LEFT_FOR_DEAD if mortal[pid] == Degree.PARTIAL.value else ENDING_SPARED
+             for pid in held if mortal.get(pid) in _SURVIVOR_BANDS}
+    down = {pid: felled[pid] or pid == yielder or pid in lived for pid in held}
     out = []
     for pid in held:
         if pid not in w.persons:
             continue
         out.append((pid, ENDING_FELLED if felled[pid]
                     else ENDING_YIELDED if pid == yielder
+                    else lived[pid] if pid in lived
                     else ENDING_PREVAILED if any(down[o] for o in held if o != pid) else ENDING_UNDECIDED))
     return tuple(out)
 

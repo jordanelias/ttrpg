@@ -123,8 +123,8 @@ def _beat(trace: list) -> Optional[DecisiveBeat]:
 
 
 def scene_shape(trace, claimants: tuple, health_full: Mapping[str, int]) -> SceneShape:
-    """The scene's `SceneShape` (B14.15), a PURE FOLD over the trace's `wound` and `round_start` events (and nothing else: a
-    `yield` declares an ending the shape does not count, and no new engine event is emitted for it). `claimants` is the
+    """The scene's `SceneShape` (B14.15), a PURE FOLD over the trace's `wound` and `round_start` events and the yield roll's `shaken` and `rallied` (B42.01), and nothing else: a
+    `yield` declares an ending the shape does not count, and no new engine event is emitted for it. `claimants` is the
     record's `(A, B)`; `health_full` is `{id: full Health}` for each party whose Combatant carries a tracker (a `wound` event
     carries the victim's `cumulative` damage, and Health full is the one number the trace does not hold).
 
@@ -137,10 +137,13 @@ def scene_shape(trace, claimants: tuple, health_full: Mapping[str, int]) -> Scen
     blows = {pid: 0 for pid in claimants}
     cumulative = {pid: 0 for pid in claimants}
     rounds, first_blood, changes, ahead = 0, None, 0, None
+    yield_roll = {"shaken": {}, "rallied": {}}      # B42.01: the yield roll's two events, counted by the party they befell
     for e in trace:
         kind = e.get("kind")
         if kind == "round_start":
             rounds += 1
+        elif kind in yield_roll:
+            yield_roll[kind][e["by"]] = yield_roll[kind].get(e["by"], 0) + 1
         elif kind == "wound":
             by, victim = e["by"], e["victim"]
             blows[by] = blows.get(by, 0) + 1
@@ -156,7 +159,8 @@ def scene_shape(trace, claimants: tuple, health_full: Mapping[str, int]) -> Scen
                         changes += 1
                     ahead = lead
     nearest = {pid: max(0, health_full[pid] - cumulative[pid]) for pid in claimants if pid in health_full}
-    return SceneShape(rounds=rounds, blows=blows, first_blood=first_blood, lead_changes=changes, nearest=nearest)
+    return SceneShape(rounds=rounds, blows=blows, first_blood=first_blood, lead_changes=changes, nearest=nearest,
+                      shaken=yield_roll["shaken"], rallied=yield_roll["rallied"])
 
 
 def mortal_wound(outcome: PartyWounds, rng: Draw, terms: tuple) -> MortalResult:
@@ -284,9 +288,9 @@ def fight_round(inp: DuelRoundInput, rng: Draw, deciders=None, *, cfg: Optional[
     wrapper.check_terms(terms)
     a_id, b_id = fi.claimants
     A, B = _combatants(fi, cfg, inp.states)
-    # WHO SWITCHES AT THIS ROUND'S ENTRY (B18.09): the ids `inp.switch` names, each of whom must carry a secondary; `None` is no one's call, so the engine's own
-    # default decides for each party (`wrapper.round_switchers`)
-    switching = (wrapper.round_switchers(None, A, B, inp.prev_closed, cfg) if inp.switch is None
+    # WHO SWITCHES AT THIS ROUND'S ENTRY (B18.09): the ids `inp.switch` names, each of whom must carry a secondary; `None` is no one's call, so no one switches
+    # (`wrapper.round_switchers`)
+    switching = (wrapper.round_switchers(None, A, B) if inp.switch is None
                  else tuple(c for c in (A, B) if c.label in inp.switch))
     if inp.switch is not None and (set(inp.switch) - {a_id, b_id} or any(c.secondary is None for c in switching)):
         raise ValueError(f"`switch` names {inp.switch!r}: each must be one of {fi.claimants!r} and carry a secondary")
@@ -334,7 +338,7 @@ def fight(inp: PersonalCombatInput, rng: Draw,
     module boundary OUTWARD, so it is handed a typed view, never a `Combatant`: `CombatRoundView` -- the round index, the
     claimants and a fresh copy of each party's `inp.wound_quantities` (`_lift`, above). `None` (AUTOMATED,
     the default) is the engine's own engage-every-round loop exactly, and a decider answering `engage` every round plays the identical fight (a party with a
-    secondary still follows the engine's own switch default, `wrapper.round_switchers`; only a `switch` answer overrides it).
+    secondary switches only on a `switch` answer, `wrapper.round_switchers`).
 
     `cfg` (a config overlay) and `max_rounds` (a round cap) are the WORKBENCH's (B14.11); the host
     never passes them, and `None` is the engine's own `CFG` and round cap."""
@@ -351,7 +355,7 @@ def fight(inp: PersonalCombatInput, rng: Draw,
     prev_closed, result, tie = False, 0, False
     fkey = wrapper.fight_draw(rng)
     for rnd in range(1, (wrapper.DEFAULT_ROUNDS if max_rounds is None else max_rounds) + 1):
-        switch = None   # no decider: each party's own default decides (`fight_round`)
+        switch = None   # no decider: no one switches (`fight_round`)
         if decide is not None:   # THE PER-TURN CHOICE (REM-31): before every draw of the round; draws nothing
             choice = decide(CombatRoundView(round=rnd, claimants=inp.claimants,
                                            wound_state={pid: None if q is None else dict(q) for pid, q in wound_state.items()}))
@@ -359,8 +363,7 @@ def fight(inp: PersonalCombatInput, rng: Draw,
             if choice == wrapper.WITHDRAW:
                 trace.append(dict(kind="withdraw", round=rnd))
                 break            # UNRESOLVED, no further round, no riposte draw
-            # a decider's `switch` is every party who carries a secondary; its `engage` leaves each party to the engine's own default, which `fight_round` reads off the
-            # round's own fresh Combatants (`None`), exactly as no decider does: `A` and `B` above were built once, before round 1, and are not the round's parties
+            # a decider's `switch` is every party who carries a secondary; its `engage` switches no one (`None`), exactly as no decider does
             switch = tuple(c.label for c in (A, B) if c.secondary is not None) if choice == wrapper.SWITCH else None
         out = fight_round(DuelRoundInput(fighters=inp, states=states, plans=({}, {}), round=rnd, prev_closed=prev_closed, switch=switch),
                           wrapper.round_draw(fkey, rnd), cfg=cfg)

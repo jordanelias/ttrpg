@@ -1872,6 +1872,10 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 # v9 FI-03: the deed kinds whose Events an inquiry can uncover (`epistemic.trail_of`). Checked against
 # the verb table's deed kinds at import, in `data/verbs.py::_check_covert_kinds` (the table loads there).
 COVERT_KINDS = roster("covert_kinds")
+# B42.11: the deed kinds whose claim's subject is the DOER though several rows emit them (a yield is earned by the yielder alone). Checked
+# against the verb table's deed kinds at import, in `data/verbs.py::_check_doer_subject_kinds`; read by `queries/person_q.py::PAIRED_KINDS`
+# and `epistemic.claim_subjects`.
+DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
 
 
 def _load_strife_kinds(lists: dict) -> dict:
@@ -1920,7 +1924,7 @@ WOUND_QUANTITIES = roster("wound_quantities", ordered=True)
 # CP-T03-05 (`H-251`): the four endings `seam/wrappers/combat.py::fight_estimate` shares out, in `odds_of`'s order.
 ESTIMATE_OUTCOMES = roster("estimate_outcomes", ordered=True)
 # CP-T03-02: how each party's fight ended, as `Event.ending` carries it (`loop/effects_combat.py::fight_ending`).
-ENDING_FELLED, ENDING_YIELDED, ENDING_UNDECIDED, ENDING_PREVAILED = roster("fight_endings", ordered=True)
+ENDING_FELLED, ENDING_YIELDED, ENDING_UNDECIDED, ENDING_PREVAILED, ENDING_LEFT_FOR_DEAD, ENDING_SPARED = roster("fight_endings", ordered=True)
 # B15.06 (`HAP_A` edit 3): the causes `queries/world_q.py::mortal_terms` answers for; a cause outside it is refused here, once.
 MORTAL_CAUSES = roster("mortal_causes", ordered=True)
 
