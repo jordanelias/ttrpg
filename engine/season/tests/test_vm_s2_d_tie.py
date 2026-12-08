@@ -20,7 +20,7 @@ from ..gaps import Unspecified
 from ..harness import probes as P
 from ..harness import scenarios
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..state.carriers import Act, Claim, Question
+from ..state.carriers import Act, Claim, Question, Tenure
 
 ACTOR, PARTNER = "p_low", "p_other"      # the tiny world's `p_low` already owns a `tie` to `p_mid`; `p_other` shares his hearth and is tied to by no one
 
@@ -98,3 +98,35 @@ def test_knot_never_forms_while_declined():
     with pytest.raises(Unspecified):
         scenarios.step(w, d, Act("kn", ACTOR, "knot", payload={"to": PARTNER}))
     assert not any(t.kind == "knot" for t in w.tenures)
+
+
+def test_tie_gain_zero_hashes_as_the_control(monkeypatch):
+    """FALSIFIER 1 (B25.20): "`tie_gain` 0 must hash as the control; if not, a tie is read somewhere it should not be." The control is the tree before the term:
+    a hearer who holds a live `tie` to a teller (every band, and a degree-less hand-planted one) weighs every claim as a hearer who holds none, and at `tie_gain` 0
+    `tied` is never called -- nothing reads the edge. The realm's equal hash at the control (`build_realm(s)`, one season) is the commit-body reading. CONTROL: the
+    same world at `tie_gain` 0.5 weighs the tied teller's claim more, so the equality is the gain's and not an empty world's."""
+    from ..data.fixtures import DEFAULT_FIXTURES
+    from ..queries import person_q as PQ
+    from ..queries.person_q import teller_weight
+
+    calls = []
+    real = PQ.tied
+    monkeypatch.setattr(PQ, "tied", lambda p, teller: (calls.append(teller), real(p, teller))[1])
+
+    def weights(gain, tie_degree):
+        w = P.tiny_world(DEFAULT_FIXTURES.sweep("tie_gain", gain))
+        if tie_degree != "none":
+            w.add_tenure(Tenure("t_tie", ACTOR, PARTNER, "tie", since=0, degree=tie_degree))
+        told = Claim("c_told", ACTOR, "Hh", "stores:grain", 0, 2, "told_by", 100, "own", chain=(PARTNER,))
+        second = Claim("c_hop2", ACTOR, "Hh", "stores:grain", 3, 1, "told_by", 100, "own", chain=("p_high", PARTNER))
+        w.persons[ACTOR].ledger[:] = [told, second]
+        weigh = teller_weight(w.persons[ACTOR], w.fixtures, w.tick)
+        return weigh(told), weigh(second)
+
+    control = weights(0.0, "none")
+    checked = 0
+    for degree in ("Overwhelming", "Success", "Partial", None):
+        assert weights(0.0, degree) == control, (degree, weights(0.0, degree), control)
+        checked += 1
+    assert checked == 4 and calls == [], f"`tied` was read {len(calls)} times at tie_gain 0"
+    assert weights(0.5, "Partial")[0] > control[0] and calls, "control: at tie_gain 0.5 the bond is read and the teller weighs more"

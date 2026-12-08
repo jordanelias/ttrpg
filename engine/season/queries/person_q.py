@@ -3229,6 +3229,15 @@ def record(p: Person, teller: str, fx: "Fixtures", tick: int = 0) -> float:
     return 1.0 + gain * (agree - dis) / (agree + dis)
 
 
+def tied(p: Person, teller: str) -> float:
+    """B25.20 (S2D edit 4): HOW FAR `p`'S OWN LIVE `tie` TO `teller` COUNTS, as a share in `[0, 1]`: `task_share(degree)` of the band the bond took at
+    (`Tenure.degree`; Partial half, `rosters.yaml: task_fraction`), or `0.0` where he owns no live `tie` to him. Reads `p.tenures` only (every Tenure whose
+    subject he is), so it is the HEARER'S edge and nothing the teller owns: a tie is directed (`04` §A.3 row 9), and a tie by A to B is no weight B gives A.
+    A tie with no `degree` (a hand-planted edge) reads the whole share, `task_share(None)`, as a flat act does. The strongest of several live ties to one
+    partner (`_eff_tie` opens one) is read."""
+    return float(max((task_share(t.degree) for t in p.tenures if t.live and t.kind == "tie" and t.object == teller), default=0.0))
+
+
 def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim], float]:
     """THE `weigh` CLOSURE `LedgerReader` RANKS `p`'S CLAIMS BY (telling workplan `T3a`,
     `ED-IN-0282`; the reader `H-157` recorded as missing for `Claim.teller`).
@@ -3238,6 +3247,7 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
         hops     = len(c.chain)         teller = c.chain[-1]           (origin = c.chain[0])
         relation = 1 + rank_gain * rank(p, teller)
                      + regard_gain * clamp(regard(p, teller, fx) / STANCE_MAX, -1, 1)
+                     + tie_gain * tied(p, teller)           (B25.20: his own live `tie` to the teller, by its band's share; read only at `tie_gain` > 0)
                    (`regard` is G1's: stored stance plus the judged and told halves at their gains)
         record   = `record(p, teller, fx)`: 1.0 with no pair; else 1 + record_gain * balance (`T6`)
         stake    = `1 - rival_gain` when `p` holds a told `bond:rivalry` claim on `c.subject` whose origin (`chain[0]`) is the teller -- the teller's own
@@ -3292,14 +3302,16 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
             return sure(c) if on else 1.0
         teller = c.teller
         if not gains:
-            gains.extend((fx.get("told_weight"), fx.get("rank_gain"), fx.get("regard_gain"), fx.get("rival_gain")))
-        told_weight, rank_gain, regard_gain, rival_gain = gains
+            gains.extend((fx.get("told_weight"), fx.get("rank_gain"), fx.get("regard_gain"), fx.get("rival_gain"), fx.get("tie_gain")))
+        told_weight, rank_gain, regard_gain, rival_gain, tie_gain = gains
         relation = relation_of.get(teller)
         if relation is None:
             relation = relation_of[teller] = (
                 1.0
                 + rank_gain * rank(p, teller)
                 + regard_gain * _clamp(regard(p, teller, fx) / STANCE_MAX, -1.0, 1.0))
+            if tie_gain:     # B25.20: at 0 (the control) `tied` is not read and `relation` is the sum above exactly
+                relation_of[teller] = relation = relation + tie_gain * tied(p, teller)
         # H-180 (B10.63): a rival's report is discounted as interested. Read from `p`'s own ledger only; at gain 0 the factor is exactly 1.0.
         stake = 1.0
         if rival_gain:

@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 567,
-    "uncited": 442,
+    "total": 568,
+    "uncited": 443,
     "of_which_assumption_grade": 7
   },
-  "count": 567,
+  "count": 568,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 49,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 280,
+    "engine.season.settings": 281,
     "engine.season.realm": 10
   },
   "params": [
@@ -54408,6 +54408,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-180`, swept 0 (control, SHIPPED) / 0.5 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.tie_gain",
+      "name": "tie_gain",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.20, swept 0 (control) / 0.5 (SHIPPED) / 1.0",
       "citation": null,
       "citation_grade": null
     },

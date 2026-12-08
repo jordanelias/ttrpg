@@ -1094,6 +1094,13 @@ DEFAULT_FIXTURES = Fixtures(
     # subject, told to him (`chain[0]` the teller). `0` is the CONTROL and is SHIPPED [ASSUMPTION], so every claim weighs what it weighed before.
     # [JUSTIFIED: engine/season/hole_register.yaml H-180 -- the discount on a rival's report; no document states the magnitude, so it is injected at the control and swept 0 / 0.5 / 1.0]
     rival_gain=0.0,                    # `H-180`, swept 0 (control, SHIPPED) / 0.5 / 1.0
+    # B25.20 (S2D edit 4; FI08 §3). HOW MUCH A HEARER'S OWN LIVE `tie` TO A TELLER RAISES THE WEIGHT HE GIVES WHAT THAT TELLER TOLD HIM: `teller_weight`'s
+    # `relation` gains `tie_gain x queries/person_q.py::tied(p, teller)`, the band's share of the bond (`rosters.yaml: task_fraction`, Partial half). Directed: it reads the
+    # hearer's own edge, so a tie by A to B changes nothing about what A tells B. `0` is the CONTROL: `tied` is not read and every weight is the tree before the term.
+    # SHIPPED `0.5` -- IN-32's value (FI08 "The problem": `tie_gain` 0.5, the arm S2D's gate names against 0) -- under Jordan's ruling of 2026-12-07 (*"don't ship at 0
+    # weighting for stuff"*); nobody derived the size. Swept {0, 0.5, 1.0} on `build_realm` seeds 0-2, two seasons (the receipt's reading). [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures tie_gain, graded `assumption`; S2D edit 4 gives the term and names no value, FI08 names 0.5, so it is injected and swept 0 / 0.5 / 1.0]
+    tie_gain=0.5,                      # B25.20, swept 0 (control) / 0.5 (SHIPPED) / 1.0
     # `H-190` (telling `T7`, G9 declared intent; v9 IN-16, `ED-IN-0282`). HOW OFTEN A TELLER DECLARES
     # AN INTENT: the chance that a telling whose teller has CHOSEN a later act naming the telling's
     # topic (in a later scene of the same `choose` return) passes on that intent instead of what the

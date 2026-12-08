@@ -9071,8 +9071,8 @@ rows:
     owner:     "Jordan, who corrects the values (content, D-19); B98.46 reads the horizon"
     grade:     "assumption"
     default:   "dissent_step 0.25, establishment_step as B25.25 ships it, utter_content on [ASSUMPTION; medium; Jordan to correct; revert: dissent_step 0, establishment_step 0, utter_content off]"
-    site:      "Fixtures dissent_step, read by `seam/wrappers/sigma.py::_dissent_term`; Fixtures establishment_step, read by `seam/wrappers/sigma.py::_establishment_term`; Fixtures utter_content, read by `loop/effects_information.py::_eff_utter`"
-    sweep:     ["dissent_step 0 (the control)", "dissent_step 0.25 (SHIPPED)", "dissent_step 0.5", "dissent_step 1.0", "establishment_step 0 (the control, B25.04)", "establishment_step 1.0 and 2.0 (B25.25)", "utter_content off (the mint's control)", "utter_content on (SHIPPED)"]
+    site:      "Fixtures dissent_step, read by `seam/wrappers/sigma.py::_dissent_term`; Fixtures establishment_step, read by `seam/wrappers/sigma.py::_establishment_term`; Fixtures utter_content, read by `loop/effects_information.py::_eff_utter`; Fixtures tie_gain, read by `queries/person_q.py::teller_weight`"
+    sweep:     ["dissent_step 0 (the control)", "dissent_step 0.25 (SHIPPED)", "dissent_step 0.5", "dissent_step 1.0", "establishment_step 0 (the control, B25.04)", "establishment_step 1.0 and 2.0 (B25.25)", "utter_content off (the mint's control)", "utter_content on (SHIPPED)", "tie_gain 0 (the control, B25.20)", "tie_gain 0.5 (SHIPPED)", "tie_gain 1.0"]
     unblocks:  "B25.25's sweep of `establishment_step`; B98.46's horizon read of `dissent_step`"
     cite:      "`workplans/valoria_master_workplan_v12_part30_cont.md` B25.04, B25.06 and B25.25 (the sweeps and readings are in the item commits); OBS members 13 and 26 (`proposals/U5c_SC_one_obstacle_form.md`)."
     source:    "workplan v12 B25.04, B25.06 (the dials' register row, which the fixture-site check requires)"
