@@ -46,7 +46,7 @@ from ..data.rosters import (
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
     remove_distance, require_member, require_mortal_cause,
-    roster_map, table_meta,
+    roster, roster_map, table_meta,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
@@ -5370,6 +5370,11 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     raised over one is the refusal H-163 limit 3 names (`requisition.refused` on the `stores` conjunct).
     The person still learns nothing he did not hold; a scarcity between this read and the fold (two
     requisitions on one larder) is the fold's (`requisition.refused`, §27.1).
+    B12c.32 (A-116, `Fixtures.larder_stock_read`, `rosters.yaml: larder_stock_reads`): THE STORES ARE READ IN ONE OF TWO PLACES, and the arm is the same for every seat whose reach is `report`
+    (`larder_reach_of`). At `world` (SHIPPED, the control) the level judged is the World's, `Rung.stores`, exactly as above. At `believed` it is the level the ASKER'S OWN ledger holds of the rung
+    (`stores:<default_store_kind>`, the newest claim by the one comparator: the report the seats over it were sent, or a told value), judged by the same `requisitionable` through its `stores=`;
+    a rung he holds no such claim on (`UNKNOWN`, or a value that is no count) is offered nothing, so a lord kept uninformed is offered no larder, a stale report offers an emptied store and a
+    told falsehood offers or withholds on the told value. A seat whose reach is not `report` reads the World's level at either arm. The fold still judges the World's stock.
     ⚠ THE AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
     H-121), because that is what `decision/options.py::_derive_operand` carries on a CLASSED ROW
     (`requisition`'s `referent_class: Rung`): a claim the question is about (a stores level, a shortfall)
@@ -5392,6 +5397,10 @@ def larders_to_requisition(w: World, p: Person, named: Optional[frozenset] = Non
     return _larders_reached(w, p, named, LARDER_REMIT_ACTS)
 
 
+#: B12c.32 (`H-563`): the arms of `Fixtures.larder_stock_read`, `rosters.yaml: larder_stock_reads`.
+LARDER_STOCK_READS = roster("larder_stock_reads")
+
+
 def _larders_reached(w: World, p: Person, named: Optional[frozenset], acts: frozenset) -> tuple:
     """`larders_in_purview`'s walk over the seats of `p` granting any of `acts`: the one body of the two stamps."""
     if not acts:
@@ -5404,12 +5413,25 @@ def _larders_reached(w: World, p: Person, named: Optional[frozenset], acts: froz
         return ()
     if named is None:
         named = ledger_names(p.ledger)
+    mode = w.fixtures.get("larder_stock_read")
+    require_member(mode, LARDER_STOCK_READS, f"larder stock read {mode!r} is not in the roster", "H-563",
+                   law="§G -- declare it, default it, sweep it; an unknown arm silently reading `world` would make the sweep report the control twice")
+    believed = mode == "believed"
+    kind = w.fixtures.get("default_store_kind")
+    told = _reader_at(w, p.ledger) if believed else None
+
+    def stocked(s, r) -> bool:
+        # v10 CR-23: the stocked test is `requisitionable`'s, never a copy here (its docstring). B12c.32: at `believed`, a `report` seat judges the level he was told of.
+        if told is None or larder_reach_of(w, s) != "report":
+            return requisitionable(w, r)
+        v = told.read(r, f"stores:{kind}")
+        return not isinstance(v, bool) and isinstance(v, int) and requisitionable(w, r, {kind: v})
+
     out = []
     for r in sorted(named):
         if w.class_of(r) != "Rung":
             continue
-        # v10 CR-23: the stocked test is `requisitionable`'s, never a copy here (its docstring).
-        if requisitionable(w, r) and any(r != s.rung and purview_reaches(w, s, r) for s in seats):
+        if any(r != s.rung and stocked(s, r) and purview_reaches(w, s, r) for s in seats):    # purview last: the stocked test is the cheap one
             out.append(r)
     return tuple(out)
 

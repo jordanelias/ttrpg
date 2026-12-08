@@ -55,3 +55,124 @@ def test_no_shipped_seat_authors_a_reach_and_an_authored_one_reads_back(monkeypa
     w.offices[seat] = Office(seat, "Steward", None, [], faction="Crown")
     monkeypatch.setitem(rosters.SEAT_LARDER_REACH, seat, "residence")
     assert world_q.larder_reach_of(w, w.offices[seat]) == "residence"
+
+
+# ======================================================================================================================================
+# B12c.32 (A-116, J-02 option A) -- a requisition is aimed at the stock the seat-holder was told of: `Fixtures.larder_stock_read`
+# ======================================================================================================================================
+# The world is `harness/scarce.governed`: the reeve's seat (`off_march_reeve`, unrowed, so its reach reads `report`) holds the march and the two settlements under it.
+# THE WORLD'S STOCK is the granary's 60 grain and the hungry town's 5; what the reeve was told is planted in his own ledger in the shape the IN-22 deposit leaves (`inferred`,
+# a `stores:grain` claim about the rung), so each test says which stock he holds a claim on and which the World holds.
+from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
+from ..data.matrix import WriteClass
+from ..decision import assemble as _assemble
+from ..decision import options as _options
+from ..decision.choose import pack_scenes as _pack
+from ..harness import scarce as S
+from ..loop.driver import SeasonDriver, mint_token
+from ..loop.effects_shared import EFFECTS
+from ..seam.contest import Resolution
+from ..state.carriers import Act, Claim
+from ..state.gate import NO_CHANGE
+from ..state.ids import H as _H
+
+_BELIEVED = X1_FIXTURES.sweep("larder_stock_read", "believed")
+
+
+def _reeve_world(fixtures=_BELIEVED):
+    w = S.governed(fixtures=fixtures, steward_holds=False)
+    assert S.REEVE_SEAT not in SEAT_ROW_BY_ID and world_q.larder_reach_of(w, w.offices[S.REEVE_SEAT]) == "report"
+    return w
+
+
+def _tell(w, rung, value=None, *, when=None, source="inferred"):
+    """The reeve holds a claim about `rung`: `stores:grain` = `value`, or, with none, only that the place exists (`exists:Rung`), which names it and says nothing of its stock."""
+    predicate, v = ("exists:Rung", True) if value is None else ("stores:grain", value)
+    ledger = w.persons[S.REEVE].ledger
+    ledger.append(Claim(f"c_{rung}_{predicate}_{len(ledger)}", S.REEVE, rung, predicate, v, w.tick if when is None else when, source, 63, "own"))
+
+
+def _offered(w):
+    return world_q.larders_in_purview(w, w.persons[S.REEVE]), world_q.larders_to_requisition(w, w.persons[S.REEVE])
+
+
+def _requisitions(w):
+    """The `requisition` acts the reeve forms on the first question his ledger raises, through the real `opening_set`, packed by the real `pack_scenes`."""
+    p = w.persons[S.REEVE]
+    qs = world_q.questions_for(w, p, since=(w.tick, 0))
+    if not qs:
+        return []
+    cands = [c for c in _options.opening_set(p, _assemble(p, qs[0], 12), qs[0], w.fixtures) if c.verb == "requisition"]
+    mint = lambda who, verb, subj: _H(w.world_seed, w.tick, who, f"act:{verb}:{subj}")
+    return [a for s in _pack(p, cands, 99, w.fixtures, mint) for a in s.acts]
+
+
+def test_the_stock_read_arms_are_world_and_believed_and_the_shipped_arm_is_the_control():
+    assert roster("larder_stock_reads") == frozenset({"world", "believed"})
+    assert DEFAULT_FIXTURES.get("larder_stock_read") == "world"
+    w = S.governed(fixtures=X1_FIXTURES.sweep("larder_stock_read", "beleived"), steward_holds=False)
+    with pytest.raises(Unspecified) as e:
+        world_q.larders_in_purview(w, w.persons[S.REEVE])
+    assert "beleived" in str(e.value)
+
+
+def test_a_lord_with_no_report_is_offered_no_larder():
+    """KEPT UNINFORMED: the reeve knows the granary EXISTS (it is named in his ledger) and holds no `stores:` claim on it. At `believed` nothing is offered; at `world`, the control
+    and the shipped arm, the granary is (the World's 60 grain). The falsifier of the item: the World leaking into the offer at `believed` fails the first assert."""
+    believed = _reeve_world()
+    _tell(believed, S.GRANARY)
+    assert believed.rungs[S.GRANARY].stores["grain"] > 0                                   # the World holds the stock he was not told of
+    assert _offered(believed) == ((), ())
+    world = _reeve_world(X1_FIXTURES)
+    _tell(world, S.GRANARY)
+    assert _offered(world) == ((S.GRANARY,), (S.GRANARY,))
+
+
+def test_a_reported_larder_is_offered_on_the_reported_stock():
+    """THE REPORT: the reeve holds `stores:grain` 60 about the granary and is offered it, to the stamp `requisition` forms on. The same claim at 0 (the report the IN-22 deposit left for a
+    drained town) offers nothing even though the World holds stock: what he was told, not what is there."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 60)
+    assert _offered(w) == ((S.GRANARY,), (S.GRANARY,))
+    assert [a for a in _requisitions(w) if a.payload.get("subject") == S.GRANARY], "an offered larder formed no requisition"
+    dry = _reeve_world()
+    _tell(dry, S.GRANARY, 0)
+    assert dry.rungs[S.GRANARY].stores["grain"] > 0
+    assert _offered(dry) == ((), ())
+
+
+def test_a_stale_report_sends_a_requisition_to_an_emptied_store():
+    """THE STALE REPORT: told 60 grain, the granary is emptied afterwards by a `transfer` (the real effect, at Overwhelming). He is still offered it, the act forms, and the fold refuses it
+    on `stores` -- the World's stock, which the offer never read."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 60)
+    gone = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": w.rungs[S.GRANARY].stores["grain"]})
+    ch = EFFECTS["transfer"](w, gone, Resolution("Overwhelming", {}))
+    assert ch is not NO_CHANGE
+    ch.apply()
+    assert w.rungs[S.GRANARY].stores.get("grain", 0) == 0
+    assert _offered(w) == ((S.GRANARY,), (S.GRANARY,))
+    acts = [a for a in _requisitions(w) if a.payload.get("subject") == S.GRANARY]
+    assert acts, "the stale report formed no requisition"
+    d = SeasonDriver(w)
+    out = d.resolve(mint_token(w, WriteClass.ACTS), acts, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    refused = [e for e in out if e.kind == "requisition.refused"]
+    assert refused and not [e for e in out if e.kind == "requisition.taken"], [e.kind for e in out]
+    assert any("stores" in str(e) for e in refused), refused
+
+
+def test_a_told_false_stock_is_what_the_lord_aims_at():
+    """A TOLD VALUE (CR-27's channel, `told_by`) ranks by the one comparator, newest first: a newer false 0 withholds a granary a true older report offered, and a newer false 60 offers a
+    granary whose true older report said 0. Each arm is paired with its control (the older claim alone)."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 60, when=0)
+    assert _offered(w)[0] == (S.GRANARY,)                                                  # the control: the true report alone
+    w.tick = 1
+    _tell(w, S.GRANARY, 0, when=1, source="told_by")
+    assert _offered(w) == ((), ())                                                         # the lie withholds it
+    v = _reeve_world()
+    _tell(v, S.GRANARY, 0, when=0)
+    assert _offered(v) == ((), ())
+    v.tick = 1
+    _tell(v, S.GRANARY, 60, when=1, source="told_by")
+    assert v.rungs[S.GRANARY].stores["grain"] > 0 and _offered(v)[0] == (S.GRANARY,)

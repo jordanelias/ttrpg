@@ -9190,6 +9190,19 @@ rows:
     cite:      "B12c.26; D-U1-09. CONTROL: `engine/season/tests/test_works_founding.py::test_rate_is_one_without_magnitude_rate_or_at_gain_zero` (unequal factors at a non-zero gain and exactly 1 at 0 and on a row declaring no rate), and `test_a_task_row_declaring_magnitude_rate_is_refused_at_load`."
     source:    "workplan v12 B12c.26 (the H block's slot 12: slot 11 was taken by H-561, `craft`'s recipes at B12c.25; H-551 to H-561 were slots 1 to 11)"
 
+  - id:        H-563
+    tier:      1
+    hole:      "WHAT A SEAT-HOLDER IS OFFERED A LARDER ON. `requisition` is offered over a larder the asker's seat reaches and that holds the matter asked; A-116 (J-02 option A) says it is aimed at what he BELIEVES is there, so that a town can hide grain and a stale report can send men to an empty store. `Fixtures.larder_stock_read` picks the reading for a seat whose reach is `report` (B12c.30). No document says which reading ships"
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.larder_stock_read` the one home. READER: `engine/season/queries/world_q.py::_larders_reached` (both stamps, `larders_in_purview` and `larders_to_requisition`), which asks `requisitionable`, the one owner of the stocked test, of the level it reads"
+    grade:     "assumption"
+    default:   "world -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: world, which is the control]: a larder is offered on the stock it holds, as before B12c.32. `believed`: on the newest `stores:<default_store_kind>` claim in the asker's own ledger; no claim offers nothing"
+    site:      "Fixtures larder_stock_read, read ONLY by `world_q._larders_reached` (its arms `rosters.yaml: larder_stock_reads`, refused outside them)"
+    sweep:     ["world (the control, SHIPPED)", "believed (a larder is offered on the newest `stores:` claim in the asker's own ledger; none offers nothing)", "believed, the asker told a newer false value (the told value outranks the report: a false 0 withholds the larder, a false stock offers an empty one)"]
+    unblocks:  "a requisition aimed at what its asker was told: kept uninformed, a stale report and a told falsehood each decide what he asks (A-116's 'can be lied to or kept uninformed'); B12c.34's flip to `believed`"
+    cite:      "B12c.32; A-116 (option A). CONTROL: `world` reproduces the tree before the item (hash equal: `build_realm(0)` one season and seed 2 two seasons). FALSIFIER: `engine/season/tests/test_larder_reach.py::test_a_lord_with_no_report_is_offered_no_larder` (a larder the asker holds no `stores:` claim on is offered at `believed` only if the World leaks into the offer)."
+    source:    "workplan v12 B12c.32 (a thirteenth NUMBER row the batch's IDS line names beyond slot 12, taken as the next free id)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 573,
-    "uncited": 448,
+    "total": 574,
+    "uncited": 449,
     "of_which_assumption_grade": 7
   },
-  "count": 573,
+  "count": 574,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 50,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 284,
+    "engine.season.settings": 285,
     "engine.season.realm": 10
   },
   "params": [
@@ -56244,6 +56244,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-562`, swept 0 (control, SHIPPED) / 0.5 / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.larder_stock_read",
+      "name": "larder_stock_read",
+      "value": "world",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-563`, swept world (control, SHIPPED) / believed",
       "citation": null,
       "citation_grade": null
     },
