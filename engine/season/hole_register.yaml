@@ -9077,6 +9077,19 @@ rows:
     cite:      "`workplans/valoria_master_workplan_v12_part30_cont.md` B25.04, B25.06 and B25.25 (the sweeps and readings are in the item commits); OBS members 13 and 26 (`proposals/U5c_SC_one_obstacle_form.md`)."
     source:    "workplan v12 B25.04, B25.06 (the dials' register row, which the fixture-site check requires)"
 
+  - id:        H-943
+    tier:      1
+    hole:      "A REFUSED ATTEMPT IS RETRIED AT THE SAME ODDS, AND NO RANKING FACTOR REACHES IT. Realm, seeds 0-2, two seasons, PYTHONHASHSEED=0: the share of `oblige` refusals followed by a later attempt on the same (actor, seat) in the same season reads .445 / .332 / .374 at the shipped `refusal_memory` 0.5, .371 / .306 / .332 at 1.0 and .575 / .405 / .442 at 0.0; the bar (half the parent) is not reached at any value, because the retry comes from PACKING, not ranking: the chooser fills the lap's budget and never truncates, a refused act is not `realised`, so `_drop_what_was_already_done` (which bars an attempt only on realisation, S26.3) leaves it open for the next lap. `tie` (B25.19) reads .333 / .503 / .351 at 0.5 and falls below the bar only if the factor scales every positive score term (.077 / .148 / .056 at 1.0), which edits `decision/choose.py::score_terms`; its remembered refusals are also superseded by newer claims about the partner (15, 108, 75 of 21, 510, 150 reads). `interview` cannot remember at all: its refusal kind `interview.refused` is in `rosters.yaml: undeposited_kinds` (H-111, ruled), so no claim is written, and its pursuit term is 0 on all 138 candidates, so the factor is never consulted."
+    kind:      "RULING"
+    owner:     "the rule on what a lap may attempt again: a refused attempt barred for the season (or ranked down by every positive term) in `decision/choose.py` / `_drop_what_was_already_done`, against S26.3's deliberate `attempts barred only on realisation`; a design call (a refusal is a delay or a denial), not the builder's"
+    grade:     "measured"
+    default:   "retry at the same odds, `refusal_memory` 0.5 on the pursuit term only"
+    site:      "`engine/season/decision/choose.py` `admission_weight`, `score_terms`; `engine/season/decision/decider.py` `_drop_what_was_already_done`; `engine/season/queries/person_q.py` `refused_before`"
+    sweep:     ["refusal_memory 0.0 (control)", "0.5 (SHIPPED)", "0.75", "1.0", "a factor on every positive score term (a counterfactual, not shipped)"]
+    unblocks:  "B25.20's FI08 section 3 realm half (live `tie` edges form only if refused `tie` attempts stop crowding the lap); a refusal that is a denial, not a delay; H-493's `oblige` crowding"
+    cite:      "B25.22's probe (four premise-checks of 2026-12-07; the position's entry in `workplans/valoria_master_workplan_v12_part30_cont.md`); H-456 (the shipped factor, `refusal_memory` 0.5) and `engine/season/tests/test_refusal_memory.py`; H-111 (`undeposited_kinds`); H-493. The producer's readings are its own; the orchestrator re-read the sweep's shape, not each cell."
+    source:    "workplan v12 B25.22 (stopped by its own stopping rule); needs_jordan: the retry rule is a design choice between a delay and a denial"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
