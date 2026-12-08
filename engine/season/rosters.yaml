@@ -5037,13 +5037,13 @@ tables:
       ⚠ `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s
       `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires
       nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty.
-      ⚠ AN EMPTY CELL IS NOT A WORKABLE SITE, AND THE `floor` READ SAYS SO TYPED: `queries/
-      world_q.py`'s `floor` stem checks `if not floors:` before `min(floors.values())` and raises
-      a typed `Unspecified` (S12.1) rather than a bare `ValueError` on `{}` (`world_q.py`'s own
-      comment at the guard names `dwelling`'s control-arm row by id). It is unreached only while no
-      question names a dwelling as a referent, since `work` binds its `site` from the referent.
-      None does at the control arm; `24d-i`'s test in
-      `engine/season/tests/test_governance_build.py` asserts it over one populated season.
+      ⚠ AN EMPTY CELL IS A SITE WITH NO FLOOR, AND THE `floor` READ SAYS SO (B12c.22, `14_VERBS_MATERIAL_A` §4 [ASSUMPTION; medium; Jordan
+      to correct; revert: the typed `Unspecified` for `{}`, so a dwelling works cannot be worked]): `queries/world_q.py`'s `floor` stem
+      reads a kind whose cell is `{}` as this table's own `default_cell` (0) -- a dwelling clears `work`'s floor at any condition, so
+      `work` can raise a dwelling a `build` has just stood at condition 0 -- where it was a typed `Unspecified` (S12.1). A kind
+      ABSENT from the table is still that refusal (§42.2.1: no plausible number for a kind nobody registered); `min(floors.values())` is
+      never taken of `{}`. A harbour or seam, built at 0, still clears no floor (100, 50) and waits for `restore`'s first course.
+      `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season.
       ⚠ `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause
       (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/
       world_q.fortification_of` -- never through `floor`'s band-crossing read, so the empty cell

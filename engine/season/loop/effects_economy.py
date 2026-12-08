@@ -78,6 +78,8 @@ def _eff_work(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     that the actor stand at it -- and that `work` advances ONLY a works: a site no works names
     stages nothing from here, which is the position's control (*"a `text` Record is NOT advanced
     by `work`"*: a text Record has no `plan`, so it can never be the works a site is named by).
+    B12c.22 (`14_VERBS_MATERIAL_A` §4): THE ACT IS DRAWN (`task_draw_arm`; `work` is a `graded_tasks` row) and EITHER SOURCE IS SCALED BY ITS BAND through `task_fraction` -- the works' rise by
+    `_rise`, a hand-declared delta by `_scaled` -- both ROUNDED UP, `restore`'s rule, so a winning band moves at least one unit of a non-zero magnitude and Failure none (`work.failed`).
     REJECTED: summing the declared delta AND the works' rise -- one act would then move a fabric by
     two magnitudes from two owners, and the hand-built channel (`H-94`) would stop meaning what the
     act declared."""
@@ -93,14 +95,16 @@ def _eff_work(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # rather than staged: it would be a sabotage under `work`'s name and beneficiary.
     if any(d < 0 for d in site_deltas):
         return NO_CHANGE
-    delta = sum(site_deltas)
+    # B12c.22 (`14_VERBS_MATERIAL_A` §4): A HAND-DECLARED DELTA IS SCALED BY THE BAND AS THE WORKS' RISE IS -- `_scaled` through `task_fraction`, ROUNDED UP (`ceil`, `_rise`'s own at `restore`'s: a winning band moves
+    # at least one unit of a non-zero delta, Failure none); no `res` (the arm `off`) or a full band is the delta itself.
+    delta = _scaled(sum(site_deltas), res, ceil=True)
     fabric = w.sites.get(site)
     # `not site_deltas`, NOT `not delta`: the fallback is for an act that declares NO delta on this
     # site, not for one that declares an explicit `0` -- the two read alike through `sum(())`,
     # `sum((0,))`, so testing the summed value would also replace a hand-built act's declared `0`
     # with the works' rise, which is not what "the act declares none" (above) says.
     if not site_deltas and fabric is not None and works_for(w, fabric.rung, fabric.kind):
-        delta = _rise(w, fabric, res)
+        delta = _rise(w, fabric, res, ceil=True)       # B12c.22: `restore`'s rounding (a Partial on one unit of headroom lands it)
     cell = Subject.staged("Site", site, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 

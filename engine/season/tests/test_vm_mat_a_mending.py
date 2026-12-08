@@ -483,8 +483,8 @@ def test_watch_is_the_guard_weight_at_the_fabrics_rung():
 
 
 def test_a_partial_on_one_unit_of_headroom_still_moves_it(monkeypatch):
-    """Premise check: a winning band moves at least one unit of a non-zero headroom. A tend on a man one short of his ceiling and a restore on a fabric one short of its
-    ceiling, at a planted Partial, land that unit (they read 'refused' when half of one floored to 0)."""
+    """Premise check: a winning band moves at least one unit of a non-zero headroom. A tend on a man one short of his ceiling, a restore on a fabric one short of its
+    ceiling and a work on a built Site one short of its works' ceiling, at a planted Partial, land that unit (they read 'refused' when half of one floored to 0)."""
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Partial")
     w, d = _hurt_world()
     scale = w.fixtures.get("condition_scale")
@@ -495,3 +495,130 @@ def test_a_partial_on_one_unit_of_headroom_still_moves_it(monkeypatch):
     w.sites[SITE].condition = scale - 1
     out = _resolve(w, d, *_restore_on_harbour(w))
     assert [e.kind for e in out] == ["site.restored"] and w.sites[SITE].condition == scale
+    w, d, site, who = _built_world(ripen=3)                 # B12c.22: and a work on a built Site one short of a fully ripe works' ceiling, shared among three hands (it reads 'refused' floored)
+    w.sites[site].condition = scale - 1
+    out = _resolve(w, d, *_acts(w, who, _works_on(w, who, site)[:1]))
+    assert [e.kind for e in out] == ["site.worked"] and w.sites[site].condition == scale
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# B12c.22 -- `work` RAISES A WORKS' FABRIC, DRAWN (`14_VERBS_MATERIAL_A` §4; `14_VERBS_MATERIAL_C` §4 step 5)
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# One dwelling works at the hearth `Hh` (three terms), its maker `p_low` standing there with two others, built by a planted `Success` and then ripened two terms (ceiling 666): the Site
+# stands at condition 0. `work` is formed by the real `opening_set` on the `Unfinished` stamp `works_sites` gives, and drawn for real (`w.world_seed` the dice). A dwelling's `band_floors`
+# cell is empty, so the `floor` stem's `default_cell` is what lets a Site at 0 be worked.
+
+from ..data.verbs import UNFINISHED_CLASS
+
+
+def _built_world(seed: int = 0, ripen: int = 2):
+    """`tiny_world` with a dwelling works at `Hh` held by `p_low`, built at a planted `Success` (a Site at condition 0 at `Hh`), `ripen` of its three terms ripe. Returns `(w, d, site id, maker)`."""
+    from .test_works_founding import ABSENT, HEARTH, _build, _declare, _fold, _ripen, _stock, _world as _wf_world, plant_band
+    w, d = _wf_world()
+    w.world_seed = seed
+    _declare(w, d, "wb", "dwelling", HEARTH, terms=3)
+    _stock(w, HEARTH, "dwelling")
+    with pytest.MonkeyPatch.context() as m:
+        plant_band(m, "Success")
+        assert [e.kind for e in _fold(w, d, _build("b1", "wb"))] == ["site.built"]
+    _ripen(w, d, ripen)
+    (site,) = [s for s in w.sites.values() if s.rung == HEARTH and s.kind == "dwelling"]
+    assert site.condition == 0
+    return w, d, site.id, ABSENT
+
+
+def _works_on(w, pid, site=None):
+    """The computed `work` Candidates `pid` forms on the question he is first asked, on `site` when given."""
+    p = w.persons[pid]
+    qs = world_q.questions_for(w, p)
+    return [c for q in qs[:1] for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)
+            if c.verb == "work" and (site is None or c.operands.get("site") == site)]
+
+
+def test_work_raises_a_built_site_on_a_spread():
+    """MAT_C §5 *"then `site.worked` on the built Site"*, seeds 0 to 19 on the one-works fixture: the maker is offered `work` on the Site his works names (class `Unfinished`, condition 0
+    against a dwelling's `default_cell` floor), and the draw spreads what it raises -- at least three distinct conditions (a lost draw, a share, the whole), both `site.worked` and `work.failed`
+    among the Events, and nothing above the works' ceiling."""
+    assert VERB_TABLE["work"].referent_class == UNFINISHED_CLASS == "Unfinished"
+    after, kinds, checked = set(), set(), 0
+    for seed in range(20):
+        w, d, site, who = _built_world(seed)
+        assert site in world_q.works_sites(w, w.persons[who])
+        cands = _works_on(w, who, site)
+        assert cands, f"seed {seed}: no computed work formed on the built Site"
+        out = _resolve(w, d, *_acts(w, who, cands[:1]))
+        kinds.update(e.kind for e in out)
+        after.add(w.sites[site].condition)
+        assert w.sites[site].condition <= 2 * w.fixtures.get("condition_scale") // 3
+        checked += 1
+    assert checked >= 20 and len(after) >= 3 and {"site.worked", "work.failed"} <= kinds, (sorted(after), kinds)
+
+
+def test_work_formed_only_on_an_unfinished_fabric():
+    """`work` forms on a Site his works names and on one he has heard begun, and on no worn one: the Duke's harbour, known worn (`Worn`), is offered `restore` and not `work`; once he hears it was
+    begun it is `Unfinished` and he is offered `work`."""
+    w, d, site, who = _built_world()
+    assert _works_on(w, who, site)
+    w2, _d2 = _worn_world()
+    assert not _works_on(w2, DUKE) and _restore_on_harbour(w2)
+    _hear(w2, DUKE, SITE, "site.built", cid="c_begun", when=4)
+    assert _works_on(w2, DUKE, SITE), "a fabric he has heard was begun is offered work"
+
+
+def test_an_empty_floor_cell_reads_default(monkeypatch):
+    """§4 step 1: a kind whose `band_floors` cell is empty (`dwelling`) reads the roster's own `default_cell` at the `floor` stem, not the typed `Unspecified`; a kind with a cell still reads its
+    least floor. CONTROL: the value is the roster's (planting another `default_cell` moves it), and a kind absent from the table still raises."""
+    from ..gaps import Unspecified
+    w, d, site, who = _built_world()
+    reader = world_q.WorldReader(w, who)
+    floors = w.fixtures.get("band_floors")
+    assert floors["dwelling"] == {} and reader.read(site, "floor") == 0
+    assert reader.read(SITE, "floor") == min(floors["harbour"].values()) == 100
+    monkeypatch.setitem(rosters._TABLES["band_floors"], "default_cell", 7)
+    assert reader.read(site, "floor") == 7
+    w.sites[site].kind = "no_such_kind"
+    with pytest.raises(Unspecified):
+        reader.read(site, "floor")
+
+
+def test_a_failed_work_leaves_a_claim(monkeypatch):
+    """A-81: a planted `Failure` on `work` emits `work.failed`, raises nothing, and is not a silent act: at least one ledger holds a new claim of it. Count of failed acts with zero durable
+    writes, expected 0."""
+    silent = failed = 0
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
+    for seed in range(5):
+        w, d, site, who = _built_world(seed)
+        held_before = {pid: len(p.ledger) for pid, p in w.persons.items()}
+        out = _resolve(w, d, *_acts(w, who, _works_on(w, who, site)[:1]))
+        assert [e.kind for e in out] == ["work.failed"] and w.sites[site].condition == 0
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        failed += 1
+        silent += not any(len(p.ledger) > held_before[pid] for pid, p in w.persons.items())
+    assert failed == 5 and silent == 0, (failed, silent)
+
+
+def test_work_scales_its_rise_and_a_declared_delta_by_the_band(monkeypatch):
+    """The draw's magnitude, at planted bands. With `task_fraction` shipped a `Success` raises the Site by the works' whole share of the headroom and a `Partial` by `ceil(half)` of it; with
+    `task_fraction` at its CONTROL arm (1 / 1 / 1 / 0) a `Partial` reproduces the whole (today's `work` magnitude). A hand-declared delta is scaled the same way (+5 at `Partial` lands 3, +1 lands 1);
+    a negative one is still declined."""
+    from ..harness import probes as P
+    from ..state.carriers import Act
+    plant = lambda band: monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: band)
+
+    def worked(band, delta=None):
+        plant(band)
+        w, d, site, who = _built_world(ripen=2 if delta is None else 0)
+        if delta is None:
+            act = _acts(w, who, _works_on(w, who, site)[:1])
+        else:
+            w.records.pop("wb")             # no works names the Site: only the act's own delta moves it
+            act = [Act(id=f"wd{delta}", actor=who, verb="work", payload={"site": site},
+                       changes=[P.apparatus_receipt(w, site, "alter", "Act", "condition", delta)])]
+        out = _resolve(w, d, *act)
+        return [e.kind for e in out], w.sites[site].condition
+    whole, half = worked("Success"), worked("Partial")
+    assert whole[0] == half[0] == ["site.worked"] and whole[1] > 1 and half[1] == -(-whole[1] // 2), (whole, half)
+    assert worked("Partial", 5) == (["site.worked"], 3) and worked("Partial", 1) == (["site.worked"], 1) and worked("Success", 5) == (["site.worked"], 5)
+    assert worked("Partial", -2)[0] == ["work.unavailable"]
+    _control_arm(monkeypatch)
+    assert worked("Partial") == whole and worked("Partial", 5) == (["site.worked"], 5)

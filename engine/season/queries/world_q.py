@@ -46,9 +46,9 @@ from ..data.rosters import (
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
     remove_distance, require_member, require_mortal_cause,
-    roster_map,
+    roster_map, table_meta,
 )
-from ..data.rosters import clocks as clock_rows          # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
+from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
 from .clock import SittingEvent, sittings_failed_of      # B21d.03: the breaking point's count, and the Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
@@ -5152,22 +5152,21 @@ def works_sites(w: World, p: Person) -> tuple:
     sorted by id: for each `works` Record on `p`'s own live `hold` edges, the Sites standing at the works' `at` rung
     whose kind is its `plan` -- `ceiling`'s own match (`works_for`: a works names a site when it plans that site's KIND
     at that site's RUNG), read from the works' side. H-165 limit 2's *'a person-side channel for a works'
-    `{plan, at}`'*: `work` declares `referent_class: Site` and `opening_set` forms it on a Site-classed referent only,
-    and no question a master answers is about the fabric his works names, so without this term `work` forms for nobody
-    even with a works held. A `plan` that is a Rung kind (a `hearth`) names no Site
+    `{plan, at}`'*: `work` declares `referent_class: Unfinished` (B12c.22; was `Site`) and `opening_set` forms it on an
+    `Unfinished`-classed referent only, and no question a master answers is about the fabric his works names, so without
+    this term `work` forms for nobody even with a works held. A `plan` that is a Rung kind (a `hearth`) names no Site
     and yields none.
 
     A STANDING OCCASION, `records_held_for_holding_rows`' shape: resolver-side and read-only, it reads `p`'s own edges
     and the Sites the works names, and supplies Site IDS that `questions_for` adds to the question he answers as
-    CLASSED referents (`_stamped`); whether the act then passes is the fold's (`work`'s typed cell: the site's
+    CLASSED referents (`questions_for` stamps them `Unfinished`, B12c.22); whether the act then passes is the fold's (`work`'s typed cell: the site's
     condition against the floor; its eligibility: he is present at the site; `_eff_work`: the works' rise, which a
-    site already at its ceiling stages as zero and the fold refuses as `work.unavailable`). ⚠ THE CLASS IS SHARED, as
-    `Record` and `Rung` are: `restore` declares `Site` too, so a master is offered `restore` on the same Sites (the
-    same fabric raised by the same formula, `_rise`). ⚠ NO 'ALREADY AT ITS CEILING' DECLINE: a Site the works names
+    site already at its ceiling stages as zero and the fold refuses as `work.unavailable`). ⚠ THE CLASS IS NO LONGER SHARED
+    with `restore` (`Worn`, B12c.07): a fabric is offered `work` for the works his hand holds and `restore` for the fall he
+    has heard of, by the same formula, `_rise`. ⚠ NO 'ALREADY AT ITS CEILING' DECLINE: a Site the works names
     that stands at full condition is offered and refused until the fabric the works builds is raised -- the cost is
-    named, not prevented. ⚠ TWO LINKS LIE BEYOND THIS TERM (`test_in45_works_sites.py`): `work`'s `floor` read
-    is UNKNOWN for a kind with no band floors (`dwelling`, `garrison`: `band_floors` ships `{}` for them), so a
-    dwelling works is offered `work` and the fold refuses it; and a fabric `build` has just stood is at condition 0,
+    named, not prevented. ⚠ ONE LINK LIES BEYOND THIS TERM: `work`'s `floor` read for a kind with no band floors
+    (`dwelling`, `garrison`) is the table's `default_cell` since B12c.22, so a dwelling works is workable; but a fabric `build` has just stood is at condition 0,
     which clears no floor, so on a kind WITH floors (`harbour`, `seam`) it is `restore` that raises the first course
     and `work` follows once it clears. REVERT: drop the term in `questions_for`."""
     targets = {works_target(w.records[t.object].kind, w.records[t.object].subject_matter)
@@ -6664,9 +6663,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # (`own_referents_of_class`) -- no standing occasion, the question he answers read for its own
     # kinds. "Never twice" is `_stamped`'s one dedup (the first pair kept), not a filter per term
     # pair, so a later term composes by being appended. REVERT: drop the term.
-    # v10 IN-45 (ii) (B10-06; M5 option (B), [ASSUMPTION; medium; Jordan to correct]): AND, APPENDED, THE SITES A
-    # WORKS HE HOLDS NAMES (`works_sites`), as `Site` -- the channel from a held works to the fabric `work` raises,
-    # which no question a master answers carried. REVERT: drop the term.
+    # v10 IN-45 (ii) (B10-06; M5 option (B), [ASSUMPTION; medium; Jordan to correct]): AND THE SITES A WORKS HE HOLDS NAMES (`works_sites`) --
+    # the channel from a held works to the fabric `work` raises, which no question a master answers carried. Since B12c.22 they are stamped `Unfinished`, below, beside `fabric_known`. REVERT: drop the term.
     # v12 B12a.66 (`16_PESSIMIST_WR_B` edit 4; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, BESIDE THEM, THE SITES AT HIS RUNG A
     # CROSSING OR A BREAK HAS JUST BEEN WITNESSED OF (`crossed_sites`), as `Site` -- `restore` forms on them. A world with no crossing is byte-identical.
     # v11 CR-28 (G-04 (a); CP-T02-05's re-take; [ASSUMPTION; medium; Jordan to correct]): AND, APPENDED, THE
@@ -6720,7 +6718,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              + founding
              + uncontrolled_in_purview(w, p)
              + (own_referents_of_class(w, out[0]) if out else ())
-             + works_sites(w, p) + crossed_sites(w, p, since) + joinable(w, p, heard_props) + war_targets(w, p, heard_props) + inherited_terms(w, p) + tuple(standing) + stage_referents(w, p, ambs)
+             + crossed_sites(w, p, since) + joinable(w, p, heard_props) + war_targets(w, p, heard_props) + inherited_terms(w, p) + tuple(standing) + stage_referents(w, p, ambs)
              + conclusions_held(w, p)
              + (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ())
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
@@ -6763,9 +6761,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
     held += tuple((x, WOUNDED_CLASS) for x in wounded_with(w, p))
     # B12c.07 (`14_VERBS_MATERIAL_A` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `restore`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG HE HAS HEARD FELL OR WERE
-    # BEGUN (`fabric_known`), as `Worn` and `Unfinished` -- no collection, `Wounded`'s shape; `restore` alone declares `Worn`, and no row declares `Unfinished` yet. Empty for a man who has heard of no
+    # BEGUN (`fabric_known`), as `Worn` and `Unfinished` -- no collection, `Wounded`'s shape; `restore` alone declares `Worn`, and `work` (B12c.22) `Unfinished`. Empty for a man who has heard of no
     # fabric at his rung, and then the output is byte-identical.
     held += fabric_known(w, p)
+    # B12c.22 (`14_VERBS_MATERIAL_A` §4; [ASSUMPTION; medium; Jordan to correct; revert: put `works_sites(w, p)` back in the `added` splice as `Site`, and `work`'s `referent_class` to `Site`]): AND THE SITES A WORKS HE HOLDS NAMES
+    # (`works_sites`), as `Unfinished` beside `fabric_known`'s `begun` pairs -- `work` alone declares it. The `Site` stamp they had is no longer made; `crossed_sites` keeps its own. Empty for a man who holds no works
+    # naming a standing Site, and then the output is byte-identical.
+    held += tuple((s, UNFINISHED_CLASS) for s in works_sites(w, p))
     # B12c.08 (`14_VERBS_MATERIAL_A` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `sabotage`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG WHOSE HOLDER HE
     # RESENTS (`fabric_resented`), as `Resented` -- no collection, `Wounded`'s shape; `sabotage` alone declares it. Empty for a man with no grievance and no war, and then the output is byte-identical.
     held += fabric_resented(w, p)
@@ -6989,12 +6991,17 @@ class WorldReader:
             if s is None:
                 return UNKNOWN
             floors = w.fixtures.get("band_floors").get(s.kind)
+            # B12c.22 (`14_VERBS_MATERIAL_A` §4; [ASSUMPTION; medium; Jordan to correct; revert: the `not floors` test below, which
+            # raises for `{}` as it did, so a dwelling works cannot be worked]): A KIND REGISTERED WITH NO USES (`{}`: `dwelling`,
+            # `garrison`, whose bands are empty on purpose, `24d-i`) HAS NO FLOOR, AND NO FLOOR IS THE TABLE'S OWN `default_cell` (0): a
+            # site of it clears the floor at any condition, so `work` can raise a dwelling a `build` has just stood at 0. It was the
+            # typed `Unspecified` below, which made a dwelling works unworkable. `min({}.values())` is still never reached.
+            if floors is not None and not floors:
+                return table_meta("band_floors")["default_cell"]
             if not floors:
                 # `_req_work`'s refusal, carried unchanged: `H-08` owns the per-kind floors and
                 # §42.2.1 forbids picking a plausible number for a kind nobody registered.
-                # `not floors` catches BOTH a missing kind (`None`) and a kind registered with no
-                # uses (`{}`, `dwelling`'s control-arm row, `24d-i`) -- `min({}.values())` is a bare
-                # `ValueError`, not this typed refusal, and `is None` alone let it through.
+                # `not floors` is now a MISSING kind (`None`) alone: the empty cell is read above.
                 raise Unspecified(
                     f"no band floors for site kind {s.kind!r}", "S12.1",
                     needs="a per-kind floor table -- register row H-08",

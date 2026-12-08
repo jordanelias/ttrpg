@@ -589,7 +589,7 @@ from ..decision.choose import pack_scenes as _pack
 from ..state.ids import H as _H
 
 
-def _formed_on(w, pid, referent, verbs, q=None):
+def _formed_on(w, pid, referent, verbs, q=None, klass=None):     # B12c.22: `klass` stamps the referent as that class (`work` declares `Unfinished`, which no plain referent carries)
     """The computed acts `pid` forms for `verbs` on a question naming `referent`. The question is
     `q` when given, else a `claim_landed` Question about nothing in his ledger, AS THE SPLICE DELIVERS
     IT (v10 REM-22): carrying its own referents of every stamped class (`world_q.own_referents_of_class`,
@@ -599,7 +599,7 @@ def _formed_on(w, pid, referent, verbs, q=None):
     p = w.persons[pid]
     if q is None:
         q = Question(f"q:{referent}", "claim_landed", (referent,), None)
-        q = world_q._stamped(q, world_q.own_referents_of_class(w, q), w)
+        q = world_q._stamped(q, world_q.own_referents_of_class(w, q), w, ((referent, klass),) if klass else ())
     cands = [c for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb in verbs]
     mint = lambda who, verb, subj: _H(w.world_seed, w.tick, who, f"act:{verb}:{subj}")
     return [a for s in _pack(p, cands, 99, w.fixtures, mint) for a in s.acts]
@@ -734,10 +734,10 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     _ripen(w, d, 1)
     harbour, seam = w.sites[HARBOUR], w.sites["site_seam"]
     harbour.condition, seam.condition = 500, 500
-    (on_harbour,) = _formed_on(w, ABSENT, HARBOUR, ("work",))
+    (on_harbour,) = _formed_on(w, ABSENT, HARBOUR, ("work",), klass="Unfinished")
     assert on_harbour.payload["site"] == HARBOUR
     assert _kinds(_fold(w, d, on_harbour)) == ["site.worked"] and harbour.condition == 1000
-    (on_seam,) = _formed_on(w, ABSENT, "site_seam", ("work",))
+    (on_seam,) = _formed_on(w, ABSENT, "site_seam", ("work",), klass="Unfinished")
     assert _kinds(_fold(w, d, on_seam)) == ["work.unavailable"] and seam.condition == 500
     harbour.condition = 500
     # The question about the works' CONTENT claim. That claim is what the candidate reads
