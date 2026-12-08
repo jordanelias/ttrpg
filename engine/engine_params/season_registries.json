@@ -5133,6 +5133,14 @@
             "off"
           ]
         },
+        "larder_reaches": {
+          "source": "A-116 (Jordan, 2026-11-12, J-02): *\"[ASSUMPTION: the choice is a data key on the seat or arrangement row, e.g. `larder_reach: report | residence`, default `report`; which seats take `residence` is authored content; reversible]\"*.",
+          "note": "HOW A SEAT-HOLDER LEARNS WHAT A LARDER UNDER HIM HOLDS, the values of a seat row's `larder_reach:` (`offices.yaml`; refused outside this set at load by `data/rosters.py::_larder_reach_refusals`; read through `queries/world_q.py::larder_reach_of`, absent reading `report`). `report` (the typical rule, the default): what the seats under him have reported up (the stock report, `loop/matter.py::_stock_report`). `residence`: the larders of the places under the place his seat holds, as they stand. No shipped row authors the key and nothing reads the answer yet.",
+          "values": [
+            "report",
+            "residence"
+          ]
+        },
         "arrival_reports": {
           "source": "v12 B12a.16 (`07_SE_kernel_repairs` D, `H-327`): *\"`arrival_report` (`off`, shipped; `on`)\"*.",
           "note": "THE ARMS OF `Fixtures.arrival_report` (`H-525`), read by `loop/matter.py` at MATTER's `travel.ended` write (once per barrier) and refused outside this set. `off` is the CONTROL, shipped: the write carries no Observation, the tree before the item exactly. `on`: it carries `Observation(rung, \"stores:<default_store_kind>\", units)` and `Observation(rung, \"held_by\", holder id or None)` about the rung the traveller now stands in, which WITNESS deposits to the write's witnesses, the traveller among them. `\"off\"` is QUOTED: bare, YAML reads it as the boolean false.",

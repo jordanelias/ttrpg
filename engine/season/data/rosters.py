@@ -150,6 +150,23 @@ def require_member(value, roster, what: str, where: str, law: str, needs: str = 
         needs=needs or f"one of {list(roster) if isinstance(roster, tuple) else sorted(roster)}")
 
 
+def _larder_reach_refusals(rows) -> list:
+    """A SEAT ROW MAY NAME HOW ITS HOLDER LEARNS WHAT A LARDER UNDER HIM HOLDS (B12c.30, A-116): `larder_reach: <a `larder_reaches` member>`,
+    absent reading `report` (`queries/world_q.py::larder_reach_of`). Refuses, naming each row id, a row whose key is present and
+    no member of `rosters.yaml: larder_reaches`; returns the rows it checked and found lawful. Called by `_load_offices`."""
+    members = roster("larder_reaches")
+    bad = [(row.get("id"), row["larder_reach"]) for row in rows if isinstance(row, dict) and "larder_reach" in row
+           and row["larder_reach"] not in members]
+    if bad:
+        raise Unspecified(
+            "offices.yaml names a `larder_reach` that is no `larder_reaches` member: "
+            + "; ".join(f"row {rid!r} names {val!r}" for rid, val in bad),
+            "offices.yaml -- seats",
+            needs="one of " + ", ".join(sorted(members)) + ", or no key (reads `report`)",
+            law="A-116 -- a seat's larder reach is report or residence; an unknown value would read as neither")
+    return [row for row in rows if isinstance(row, dict) and "larder_reach" in row]
+
+
 def _load_offices() -> dict:
     """`engine/season/offices.yaml`, parsed once at import -- world-gen content: the governance
     ladder's titles and the authored seats (`seats:`, and `foreign_seats:` for a foreign faction). Not a `rosters.yaml` row, so it does not go through `_load_rosters`'s
@@ -190,6 +207,7 @@ def _load_offices() -> dict:
             needs="one row per `id`",
             law="`offices.yaml: meta: rule` -- one seat = one row; a repeated id is collapsed "
                 "by the seat index without a sound")
+    _larder_reach_refusals([row for row in (*doc["seats"], *(doc.get("foreign_seats") or ())) if isinstance(row, dict)])
     # A SEAT ROW MAY NAME THE SKILL ITS POST CALLS ON (B04.21): `capability: <a defined skill> | null`, row data and not a
     # `Seat` field (the key is `capability:`, not `vocation:`). It is read through `seat_capability(id)`, below;
     # a value that is not a member of `descriptors.CAPABILITIES` is refused here, naming the row.
@@ -469,6 +487,9 @@ OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+#: seat id -> `larder_reach` (`report | residence`), for the rows that author the key (B12c.30, A-116; none ships one). Read through
+#: `queries/world_q.py::larder_reach_of`, which answers `report` for every seat absent here.
+SEAT_LARDER_REACH = {sid: row["larder_reach"] for sid, row in SEAT_ROW_BY_ID.items() if "larder_reach" in row}
 # case id -> every seat row that names it as `holder`, so a caller matches on POST rather than
 # guessing which of a multi-seat holder's rows applies (NPC-020 holds two). A list, not a single
 # row, because `roster_map`'s single-mapping shape would silently keep the LAST of NPC-020's two

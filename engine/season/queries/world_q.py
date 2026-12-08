@@ -41,7 +41,7 @@ from ..data.rosters import (
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, MATTERS, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
-    RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
+    RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS,
@@ -5335,6 +5335,14 @@ def stock_thirds_asked(w: World, p: Person, rung: str, kind: str, amount) -> int
     if known <= 0:
         return thirds
     return min(thirds, -(-thirds * amount // known))
+
+
+def larder_reach_of(w: World, seat) -> str:
+    """HOW THIS SEAT'S HOLDER LEARNS WHAT A LARDER UNDER HIM HOLDS (B12c.30, A-116): `report` or `residence`, a member of `rosters.yaml: larder_reaches`.
+    THE ONE OWNER: the seat's row `larder_reach:` (`data/rosters.py::SEAT_LARDER_REACH`, keyed by row id, which an authored seat's `Office.id` is --
+    `boot/realm.py` builds `Office(row["id"], ...)`), else `report`. A seat no row authors (a minted seat, a hand-built world's) reads `report`.
+    World-gen content read at runtime as `state/gate.py` reads `SEAT_ROW_BY_ID`: no `Office` field carries it, so no encoding moves."""
+    return SEAT_LARDER_REACH.get(seat.id, "report")
 
 
 def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:

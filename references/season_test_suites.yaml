@@ -177,6 +177,7 @@ suites:
     - in35_lattice_coupling
     - in45_planned_works
     - labour_yield
+    - larder_reach
     - migrate_capacity
     - price
     - settlements_module

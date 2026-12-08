@@ -126,6 +126,9 @@ meta:
   source: "engine/season/offices.yaml -- the governance ladder's titles, and 32 authored seats (29, then the two Riskbreakers rows at v9 IN-64, then NPC-084's at B21.03)."
   derivation: "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md §A.13-§A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)"
   rule: "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` §5's hand-transcription hazard, one layer earlier."
+  # A row of `seats:` or `foreign_seats:` MAY carry `larder_reach: report | residence` (B12c.30, A-116; `rosters.yaml: larder_reaches`); absent reads `report`
+  # (`queries/world_q.py::larder_reach_of`). NO SHIPPED ROW AUTHORS IT [ASSUMPTION: which seats take `residence` is authored content (A-116); none is authored here;
+  # the content pass (D-19) or B98 writes any; reversible].
 
 # ⚠ MOVED FROM `rosters.yaml: titles`, VERBATIM CONTENT, NOT RE-DERIVED. Jordan, 2026-09-02,
 # quoted in full at the roster's original site (kept there as residue -- see the header above):
