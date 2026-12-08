@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 572,
-    "uncited": 447,
+    "total": 573,
+    "uncited": 448,
     "of_which_assumption_grade": 7
   },
-  "count": 572,
+  "count": 573,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 49,
+    "engine.season": 50,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
@@ -593,6 +593,17 @@
       "module": "engine.season",
       "file": "engine/season/harness/strife.py",
       "note": "[JUSTIFIED: the study's own window for a windowed link, inherited and not fitted; magnitude is the study's]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.HELD_SEASONS",
+      "name": "HELD_SEASONS",
+      "value": 12,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/valley.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },

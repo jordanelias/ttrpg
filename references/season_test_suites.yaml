@@ -182,6 +182,7 @@ suites:
     - settlements_module
     - store_spoil
     - upkeep_question
+    - valley
     - vm_mat_a_mending
     - vm_mat_b_stores
     - vm_mat_c_works
