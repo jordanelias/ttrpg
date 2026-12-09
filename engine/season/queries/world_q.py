@@ -307,6 +307,15 @@ def case_file_for(w: World, matter: Optional[str]) -> Optional[str]:
     return next((c for c in (case_file_of(w, i) for i in docketed(w, matter)) if c in w.records), None)
 
 
+TIE_KIND = "tie"      # the Tenure kind `tie` opens (`_eff_tie`); named once for `tie_live`, the one reader of whether a bond is live
+
+
+def tie_live(w: World, actor: Optional[str], to: Optional[str]) -> bool:
+    """v12 B25.28: IS THE ACTOR'S OWN `tie` TO `to` LIVE -- the one reading of 'a bond already made', which `untied`'s stem (the `already` conjunct a `tie` is refused on BEFORE the draw) and `_eff_tie`'s
+    decline (the second line, for a hand-planted order) both ask. Directed (`04` §A.3 row 9): his edge to `to`, never `to`'s to him."""
+    return any(t.kind == TIE_KIND and t.subject == actor and t.object == to and t.live for t in w.tenures)
+
+
 def case_file_held(w: World, item: dict) -> bool:
     """v12 B24a.05 (CR-61): IS THE FILE A DOCKET ITEM NAMES STILL THERE -- true for an item naming none (a hand-built or calendar-formed item: nothing to lose), else exactly when
     the Record `case_file_of` names is in the world (`destroy_record` removes it; a holder's death closes his `hold` and leaves the file standing, the same meaning
@@ -7013,6 +7022,13 @@ class WorldReader:
             # answers this (`WORLD_ONLY_STEMS`).
             p = w.persons.get(subject)
             return UNKNOWN if p is None else not p.is_cohort
+        if stem == "untied":
+            # v12 B25.28: HAS THE ACTOR (`arg`) NO LIVE `tie` TO `subject` -- `tie_live` negated, the one owner. The grammar has no `not`, so the negation is the stem's (`case_file`'s and
+            # `stage_open`'s shape: a positive name for an absence). UNKNOWN for a side that is no person (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`): whether a bond is
+            # live NOW is the world's to decide, and the person forms the Candidate and the fold refuses it (`tie.refused`, keyed `already`).
+            if subject not in w.persons or arg not in w.persons:
+                return UNKNOWN
+            return not tie_live(w, arg, subject)
         if stem == "case_file":
             # v12 B24a.05 (CR-61): IS THE CASE FILE THE MATTER'S DOCKET ITEM NAMES STILL HELD -- `case_file_held`, the one owner, over every item docketed for `subject` (a matter on
             # no docket reads true: `determine`'s `docket` conjunct is the one that asks it). The actor `arg` is not asked: the file is held by whoever holds it. WORLD-ONLY.

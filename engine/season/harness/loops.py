@@ -113,6 +113,8 @@ STEM_READS = {
     "consent":      (("Record.exists", "?"), (EVENT, "?")) + _TENURE,
     # v12 B24a.05 (CR-61): `world_q.case_file_held` -- the case file the docket item names, by existence (`case_file_held`; a holder's death leaves it standing)
     "case_file":    (("Record.exists", "?"),) + _TENURE,
+    # v12 B25.28: `world_q.tie_live` -- the actor's own live `tie` edge to the partner
+    "untied":       _TENURE,
     "claim.held":   (("Person.claim_ledger", "+"),),
     # v11 CR-87: `person_q.holds_dispute` -- the actor's own deed claims, judged by his own pursuits; B21d.05 (CR-88 (4)): the deed half of
     # `grievance_against`, which also reads his own live `hold` Tenures (a deed on what he holds is done to him)

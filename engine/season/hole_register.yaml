@@ -4192,8 +4192,9 @@ rows:
     tier:      1
     hole:      "TIES -- THE EFFECT WAS BUILT ONCE AND REVERTED, FOR WANT OF A READER, AND IT WAITS ON
       RUMOUR TRAFFIC (B11.07; `08_FI_08`'s correction of the first FI audit's disposition of this
-      row). `tie / knot` has no effect today: the realm forms it for 83 persons and offers it to
-      none (`aperture 1 0`, at `T4`). IN-32 built it (attempt `53ed995d`, revert `7c6df560`:
+      row). AT `T4`, `tie / knot` had no effect: the realm formed it for 83 persons and offered it to
+      none (`aperture 1 0`). SINCE v12 B25.19 `tie` is its own row with `_eff_tie` (closed for `tie`) and
+      the hole is open for `knot` alone (its `cite:` below); the rest of this text is the T4 reading. IN-32 built it (attempt `53ed995d`, revert `7c6df560`:
       `_eff_tie` opened the actor's `tie` to the act's subject and `teller_weight` gained a `tied`
       term) and it was reverted as falsified: the row went 83 / 0 / 0 / 0 to 80 / 80 / 43 / 11
       (formed / offered / attempted / executed), but at seeds 0 and 5 no told claim carried a chain,
@@ -6083,7 +6084,7 @@ rows:
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S1, S2, S3, S5, S6, S8; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agents' figures). Reproduce by the call described, not by any scratch script."
   - id:        H-319
     tier:      1
-    hole:      "`research` AND `interview` DO NOT REQUIRE THE INQUIRER TO BE WHERE THE MATTER IS, AND `interview` HAS NO COUNTERPARTY GATE (premise-check, graded inquiries). `examine` and `surveil` refuse an absent inquirer (40 of 40), but a `research` by someone elsewhere got a finding in 12 of 40 worlds, and `interview` of a person far away, of oneself or of a settlement gave `finding.made` in 40 of 40 and 300 of 300 at pool 2 and at pool 30. In the seeded realm, of 71 interviews over 3 seeds, 11 were with a co-located person and 47 were `finding.none` because the subject was a settlement; interviews made with the subject elsewhere were 5 of 9 in seed 0 and 3 of 5 in seed 1."
+    hole:      "`research` AND `interview` DO NOT REQUIRE THE INQUIRER TO BE WHERE THE MATTER IS, AND `interview` HAS NO COUNTERPARTY GATE (premise-check, graded inquiries). `examine` and `surveil` refuse an absent inquirer (40 of 40), but a `research` by someone elsewhere got a finding in 12 of 40 worlds, and `interview` of a person far away, of oneself or of a settlement gave `finding.made` in 40 of 40 and 300 of 300 at pool 2 and at pool 30. In the seeded realm, of 71 interviews over 3 seeds, 11 were with a co-located person and 47 were `finding.none` because the subject was a settlement; interviews made with the subject elsewhere were 5 of 9 in seed 0 and 3 of 5 in seed 1. These counts predate v12 B25.02's `present` conjunct on `interview` (read the row, not these counts)."
     kind:      "WIRING"
     owner:     "the `research` and `interview` rows of `engine/season/verb_table.yaml` (the `present_at` / `with` typed cell)"
     grade:     "measured"
@@ -6119,7 +6120,7 @@ rows:
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S1; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
   - id:        H-322
     tier:      1
-    hole:      "THE DECISION LAYER FORMS INQUIRIES AND TELLINGS THE RESOLVER THEN REFUSES (premise-check, inquiry and telling). Seeded realm, 3 seeds: `surveil` was refused 20 of 42, 43 of 64 and 36 of 49 times (mostly a person target or a nonexistent rung); `interview` 16 of 25, 13 of 18 and 18 of 28 (nearly all with no such Person); and 150 of 240 tellings (60 of 60 in seed 0 and 52 of 55 in seed 1 because the hearer was not with the teller). Each refused offer spends a deliberation. H-270 names the same shape for `argue` only."
+    hole:      "THE DECISION LAYER FORMS INQUIRIES AND TELLINGS THE RESOLVER THEN REFUSES (premise-check, inquiry and telling). Seeded realm, 3 seeds: `surveil` was refused 20 of 42, 43 of 64 and 36 of 49 times (mostly a person target or a nonexistent rung); `interview` 16 of 25, 13 of 18 and 18 of 28 (nearly all with no such Person); and 150 of 240 tellings (60 of 60 in seed 0 and 52 of 55 in seed 1 because the hearer was not with the teller). Each refused offer spends a deliberation. H-270 names the same shape for `argue` only. The `interview` counts predate v12 B25.02's `present` conjunct (the person questioned must be with him), which refuses an absent subject; they are the measurement as found, not a reading of the tree now."
     kind:      "WIRING"
     owner:     "`engine/season/decision/options.py` (operand binding for `to` and the subject); the referent classes in `engine/season/queries/`"
     grade:     "measured"

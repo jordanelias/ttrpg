@@ -36,7 +36,7 @@ from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
-     siege_pressed_by, side_of, slot_for, warrants_for, works_for, works_target, WAR_MOOD,
+     siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
 )
 from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage
@@ -1723,7 +1723,8 @@ def _eff_tie(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     directed (`architecture/meta/04_CODE_ARCHITECTURE.md` §A.3 row 9), so a tie by A to B changes nothing B owns and nothing B holds of A.
     `release`'s `domain:` closes it.
 
-    A live `tie` of his to the same partner is `NO_CHANGE`: he owns one already, and a second would be two edges for one bond.
+    A live `tie` of his to the same partner is `NO_CHANGE`: he owns one already, and a second would be two edges for one bond. B25.28: A COMPUTED OR HAND-BUILT `tie` NEVER REACHES THIS
+    WITH ONE LIVE (the cell's `already` conjunct refuses it before the draw); the decline stays as the effect's own guard.
 
     THE ID SALTS ON THE PARTNER AND THE ACT, `_eff_commit`'s pattern: a man who releases a `tie` and ties again to the same partner in one tick would
     otherwise mint the closed edge's id. The `"tie"` literal sits at this `Tenure(...)` call, where `data/verbs.py::_derive_openers_from_effects` walks
@@ -1731,7 +1732,7 @@ def _eff_tie(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     to = _operand(a, "to")
     if res is None or to not in w.persons:
         return NO_CHANGE
-    if any(t.kind == "tie" and t.subject == a.actor and t.object == to and t.live for t in w.tenures):
+    if tie_live(w, a.actor, to):
         return NO_CHANGE
     edge = Tenure(H(w.world_seed, w.tick, a.actor, f"tie:{to}:{a.id}"), a.actor, to, "tie", since=w.tick, degree=res.degree)
     return Change((Subject.edge(edge),), lambda: w.add_tenure(edge))

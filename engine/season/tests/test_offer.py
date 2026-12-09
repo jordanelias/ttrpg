@@ -65,7 +65,7 @@ def test_the_reader_answers_what_a_person_holds_and_is_of_himself_and_nobody_els
 #: item 5's set, each with the payload on which the CAST person is admitted at a hearth `Hh` in `tiny_world`.
 _INDIVIDUAL_ROWS = {"challenge": {"subject": B}, "forge": {"subject": "Valorsmark"}, "sabotage": {"site": "site_harbour"},
                     "train": {"subject": B}, "create_record": {}, "conceal": {}, "interview": {"subject": B},
-                    "surveil": {"subject": "Hh"}}
+                    "surveil": {"subject": "Hh"}, "tie": {"to": B}}      # B25.28: `tie` carries the conjunct too (the ninth row)
 
 
 def _admitted(w, pid, verb):

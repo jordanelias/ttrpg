@@ -130,3 +130,75 @@ def test_tie_gain_zero_hashes_as_the_control(monkeypatch):
         checked += 1
     assert checked == 4 and calls == [], f"`tied` was read {len(calls)} times at tie_gain 0"
     assert weights(0.5, "Partial")[0] > control[0] and calls, "control: at tie_gain 0.5 the bond is read and the teller weighs more"
+
+
+# ---- B25.28: `tie` is a person's, and a bond already live is not drawn for again ----
+
+def _draws(w, d, act):
+    """The Events of one fold of `act` and the count of RNGs it derived (`loop/resolve.py`'s `draw_factory`): a contest's roll is one."""
+    from unittest import mock
+
+    from ..loop import resolve as R
+    n = [0]
+    real = R.draw_factory
+
+    def spy(seed, tick):
+        f = real(seed, tick)
+
+        def g(*a):
+            n[0] += 1
+            return f(*a)
+        return g
+    with mock.patch.object(R, "draw_factory", spy):
+        out = scenarios.step(w, d, act)
+    return out, n[0]
+
+
+def _read(event, stem):
+    """The truth of the `stem` read a refusal carries on `observed` (`Observation(subject, '<stem>:<arg>', value)`), or `None`."""
+    return next((o.value for o in event.observed if o.predicate.split(":")[0] == stem), None)
+
+
+def test_a_cohort_forms_no_tie_and_a_hand_built_cohort_tie_is_refused_with_its_key():
+    """`tie` is an individual's act (A-56, `interview`'s and `fight`'s `individual` conjunct): a cohort that knows a person beside him FORMS no `tie` and a `tie` act
+    built for him is refused before any draw with `tie.refused`, the `individual` read False on the Event. CONTROL: the same actor at weight 1 forms and draws."""
+    w, d = _world()
+    P.plant_cohort(w, "p_folk", "Hh")
+    w.persons["p_folk"].ledger.append(Claim("c_known_f", "p_folk", PARTNER, "seen", True, 1, "firsthand", 100, "own"))
+    p = w.persons["p_folk"]
+    q = Question("q:claim:c_known", "claim_landed", (PARTNER,), "c_known", classes=((PARTNER, "Person"),))
+    assert p.is_cohort and not w.persons[ACTOR].is_cohort
+    assert not [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "tie"], "a cohort forms no `tie`"
+    assert list(_formed(w)) == [PARTNER], "control: the individual forms it on the same question"
+    out, draws = _draws(w, d, Act("tc", "p_folk", "tie", payload={"to": PARTNER}))
+    assert [e.kind for e in out] == ["tie.refused"] and draws == 0, ([e.kind for e in out], draws)
+    assert _read(out[0], "individual") is False, out[0].observed
+    assert not [t for t in w.tenures if t.kind == "tie" and t.subject == "p_folk"]
+    w, d = _world()
+    out, draws = _draws(w, d, _tie_act(w, "tp"))
+    assert [e.kind for e in out][0] in ("bond.formed", "bond.refused") and draws >= 1, ([e.kind for e in out], draws)
+
+
+def test_a_tie_to_a_live_bond_is_refused_before_the_draw_and_leaves_one_edge():
+    """A `tie` to a partner the actor already owns a live `tie` to is not drawn for: `tie.refused`, no draw, the edge count stays 1, the `untied` read (the `already` conjunct) False on the
+    Event; over twenty act ids so a won draw (which read `NO_CHANGE` and still wrote `tie.refused`) and a lost one (`bond.refused`) would both show. CONTROL: with no live
+    bond a person's `tie` to a present partner draws and opens the edge."""
+    refused = 0
+    for i in range(20):
+        w, d = _world()
+        w.add_tenure(Tenure("t_live", ACTOR, PARTNER, "tie", since=1, degree="Success"))
+        out, draws = _draws(w, d, Act(f"tl{i}", ACTOR, "tie", payload={"to": PARTNER}))
+        assert [e.kind for e in out] == ["tie.refused"] and draws == 0, (i, [e.kind for e in out], draws)
+        assert _read(out[0], "untied") is False and _read(out[0], "with") is True, out[0].observed
+        assert [(s, o) for s, o, _ in _ties(w) if o == PARTNER] == [(ACTOR, PARTNER)], _ties(w)
+        refused += 1
+    assert refused == 20
+    took = 0
+    for i in range(20):
+        w, d = _world()
+        out, draws = _draws(w, d, _tie_act(w, f"tn{i}"))
+        assert draws >= 1, "control: a bond not yet live is drawn for"
+        bonded = "bond.formed" in [e.kind for e in out]
+        took += bonded
+        assert len([1 for s, o, _ in _ties(w) if o == PARTNER]) == (1 if bonded else 0)
+    assert took >= 1, "control: a person's tie to a present partner opens the edge"
