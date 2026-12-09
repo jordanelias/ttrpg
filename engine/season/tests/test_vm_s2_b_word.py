@@ -92,7 +92,10 @@ def test_no_seat_reaches_his_home_no_oblige():
 # The realm reading of the gate line (seeds 0-2, two seasons) is a commit-body reading, never an assertion here.
 
 
-def _short_town(seed: int = 0):
+def _short_town(seed: int = 0, petitioning: bool = False):
+    """The short town after one season on the real chooser. B25.24: the cohort that petitions in that season has filed what the dedup then withholds (a petition its
+    lord holds is not offered again), so the readings of what it FORMS (and the hand filings below) are taken where the season withheld the verb (`petitioning` False);
+    `test_a_cohort_that_petitioned_in_its_season_forms_no_second` is the season with it."""
     from engine.season.boot.chooser import chooser
     from engine.season.boot.realm import seed_seat_news
     from engine.season.harness import scarce as S
@@ -100,7 +103,7 @@ def _short_town(seed: int = 0):
     w.persons[S.POPULACE].weight = 2
     seed_seat_news(w)
     d = SeasonDriver(w)
-    d.season(chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    d.season(chooser(w, verbs=resolvable_verbs() if petitioning else resolvable_verbs() - {"petition"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     return w, d
 
 
@@ -162,14 +165,23 @@ def test_a_short_cohort_petitions_its_lord_about_its_home():
     assert not _holds_terms(w, S.FAR_REEVE, rid), "the far reeve holds a petition addressed to another man"
 
 
-def _crime(crime: bool):
-    from engine.season.boot.realm import seed_seat_news
+def _crime(crime: bool, lords: bool = False):
+    """`lords` (B25.24): beside the Duke (the seat over the duchy `D`) the hearth also lies under a reeve's seat at the settlement `S` (nearer), the King's seat at the
+    realm `R` (farther), and a far reeve whose seat sits on `S2`, a sibling settlement the hearth does not lie under."""
+    from engine.season.boot.realm import place_person, seed_seat_news
     from engine.season.harness import probes as P
     from engine.season.harness.flat_fold import flat_fold
     from engine.season.harness.scenarios import FAC, hear, step
-    from engine.season.state.carriers import Proposition
+    from engine.season.state.carriers import Office, Proposition, Rung, Tenure
     w = flat_fold(P.tiny_world())
     w.propositions[FAC] = Proposition(FAC, "HOLDS", "Valorsmark", "is a faction of this world", True, 0)
+    if lords:
+        w.rungs["S2"] = Rung("S2", "settlement")
+        w.add_tenure(Tenure("t_in_s2", "S2", "D", "contain", 0))
+        for pid, rung, seat in (("p_reeve", "S", "off_reeve"), ("p_far", "S2", "off_far"), ("p_crown", "R", "off_crown")):
+            place_person(w, pid, f"the holder of {seat}", rung)
+            w.offices[seat] = Office(seat, seat, rung, ["issue"], faction="Valorsmark")
+            w.add_tenure(Tenure(f"t_{pid}_seat", pid, seat, "hold", 0))
     seed_seat_news(w)
     d = SeasonDriver(w)
     hear(w, "p_mid", FAC)
@@ -190,16 +202,68 @@ def test_a_witness_petitions_the_judge_against_the_accused():
     assert not any(c.subject == "p_mid" for c in _petitions_formed(w_h, "p_low")), "a petition against a man who did nothing covert"
 
 
-def _first_stage_matured(answered: bool) -> list:
+def _addressees(w, pid, subject):
+    return sorted({c.operands["to"] for c in _petitions_formed(w, pid) if c.subject == subject})
+
+
+def test_an_accusation_reaches_the_one_lord_nearest_the_matter():
+    """B25.24 step 1: the copyist saw the clerk forge, and the hearth lies under three seats (the reeve's at `S`, the Duke's at `D`, the King's at `R`); the far reeve's seat
+    sits on a sibling settlement and does not reach it. His accusation is offered to the reeve alone -- the lowest seat whose purview reaches the hearth -- and not to the
+    Duke, the King or the far reeve. Control: told nothing of the reeve's seat, the same man's accusation goes to the Duke (the next seat up), still one lord."""
+    from engine.season.queries import world_q
+    w, _d = _crime(True, lords=True)
+    assert set(world_q.governors_named(w, w.persons["p_low"])) >= {"p_reeve", "p_high", "p_crown"}, "control failed -- fewer than three seats are named over the hearth"
+    assert "p_far" not in world_q.governors_named(w, w.persons["p_low"]), "the far reeve's seat does not reach the hearth"
+    assert _addressees(w, "p_low", "p_mid") == ["p_reeve"], _addressees(w, "p_low", "p_mid")
+    p = w.persons["p_low"]
+    p.ledger[:] = [c for c in p.ledger if c.subject != "off_reeve"]
+    assert _addressees(w, "p_low", "p_mid") == ["p_high"], _addressees(w, "p_low", "p_mid")
+
+
+def test_a_cohort_that_petitioned_in_its_season_forms_no_second():
+    """B25.24 step 2 on the real loop: the short town's season, the populace filing to the reeve through the real chooser; the petition the reeve holds is not offered
+    again the season after. Control: the same town where the season withheld the verb (nothing filed) offers it."""
+    from engine.season.harness import scarce as S
+    w, _d = _short_town(petitioning=True)
+    assert "petition.filed" in [e.kind for e in w.log], "control failed -- the populace filed nothing in its season"
+    assert S.HUNGRY in world_q.petitions_held(w, w.persons[S.REEVE])
+    assert [c for c in _petitions_formed(w, S.POPULACE) if c.subject == S.HUNGRY and c.operands["to"] == S.REEVE] == [], "a petition the reeve holds was offered again"
+    w0, _d0 = _short_town()
+    assert [c for c in _petitions_formed(w0, S.POPULACE) if c.subject == S.HUNGRY and c.operands["to"] == S.REEVE], "control failed -- the unfiled town offers no petition"
+
+
+def test_a_petition_his_lord_holds_is_not_filed_again():
+    """B25.24 step 2: the copyist files his accusation to the reeve; a season later (his claim of the forgery still held, the reeve still holding it unanswered) no
+    petition against the clerk is offered to the reeve again. Control: before the filing it is offered; and a man who has filed nothing (the clerk's other
+    witness, the stranger, who saw it too) is still offered it -- the dedup is the petitioner's own filing, not the terms alone."""
+    w, d = _crime(True, lords=True)
+    assert _addressees(w, "p_low", "p_mid") == ["p_reeve"], "control failed -- no petition is offered before the filing"
+    rid = _file(w, d, "p_low", "p_mid", "p_reeve")
+    assert _holds_terms(w, "p_reeve", rid) and "p_mid" in world_q.petitions_held(w, w.persons["p_reeve"])
+    w.tick += 1
+    assert _addressees(w, "p_low", "p_mid") == [], "a petition the reeve already holds for the same terms was offered to him again"
+    assert _addressees(w, "p_other", "p_mid") == ["p_reeve"], _addressees(w, "p_other", "p_mid")
+
+
+def test_a_relief_made_before_the_filing_is_not_its_answer():
+    """B25.24 step 3: the reeve relieves the town in a season and the populace files its petition later in the same season (one tick); at the next MATTER the petition
+    reads as ignored -- `petition.ignored`, the reeve its subject -- because the relief was made before the petition was filed. Control: the relief made after the
+    filing answers it (nothing ignored), and the unanswered petition reads ignored as before."""
+    from engine.season.harness import scarce as S
+    assert _first_stage_matured(answered=True) == [], "control failed -- a relief after the filing did not answer it"
+    ignored = _first_stage_matured(answered=True, relief_first=True)
+    assert [(c.subject, c.value) for c in ignored] == [(S.REEVE, True)], ignored
+
+
+def _first_stage_matured(answered: bool, relief_first: bool = False) -> list:
     """The short town with the populace's petition filed to the reeve, the reeve answering it (c_famine's `relief` arm: a `transfer` through his seat) or not,
-    then the next season's MATTER and WITNESS on the real loop. Returns the `petition.ignored` claims the populace (the petition's holder) then holds."""
+    then the next season's MATTER and WITNESS on the real loop. Returns the `petition.ignored` claims the populace (the petition's holder) then holds.
+    `relief_first` (B25.24): the relief is made BEFORE the petition is filed, in the same season (one tick)."""
     from engine.season.harness import scarce as S
     from engine.season.harness.flat_fold import flat_fold
     from engine.season.harness.scenarios import step
-    w, d = _short_town()
-    rid = _file(w, d, S.POPULACE, S.HUNGRY, S.REEVE)
-    assert _holds_terms(w, S.REEVE, rid)
-    if answered:
+
+    def relief():
         played, w.fixtures = w.fixtures, flat_fold(w).fixtures
         try:
             kinds = [e.kind for e in step(w, d, Act("hand_relief", S.REEVE, "transfer", via=S.REEVE_SEAT,
@@ -207,6 +271,13 @@ def _first_stage_matured(answered: bool) -> list:
         finally:
             w.fixtures = played
         assert "transfer.made" in kinds, kinds
+    w, d = _short_town()
+    if answered and relief_first:
+        relief()
+    rid = _file(w, d, S.POPULACE, S.HUNGRY, S.REEVE)
+    assert _holds_terms(w, S.REEVE, rid)
+    if answered and not relief_first:
+        relief()
     w.tick += 1
     events = d.matter(mint_token(w, WriteClass.MATTER), [])
     assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in events), "the petition's first stage did not mature at the next MATTER"

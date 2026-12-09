@@ -44,7 +44,7 @@ from ..data.rosters import (
     CONSENT_RUNG_KINDS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
-    CASUS_GROUNDS,
+    CASUS_GROUNDS, SEAT_ROW_BY_ID,
     remove_distance, require_member, require_mortal_cause,
     roster_map, OCCASION_ANSWERS, COVERT_KINDS,
 )
@@ -81,7 +81,7 @@ from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons,
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import holders_named, vacant_named
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
-from .person_q import addressees_of, content_kind, recent_claims
+from .person_q import addressees_of, content_kind, petition_addressee, recent_claims
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
 from .person_q import ABOUT_KEYS
 # B21b.18: how one person reads a seat-holder's standing, `plot_targets`' first reader (it had no game caller before).
@@ -5924,19 +5924,38 @@ def complaints_held(w: World, p: Person) -> tuple:
                                      for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
     accused = tuple(dict.fromkeys(x for x in deed_doers(p.ledger, {"kinds": sorted(COVERT_KINDS)}, p.id) + conclusions_held(w, p)
                                   if x in w.persons and x != p.id))
-    return ((here,) if short else ()) + accused
+    matters = ((here,) if short else ()) + accused
+    # v12 B25.24: A MATTER HE HAS FILED TO ITS LORD, WHICH THE LORD HOLDS STILL UNANSWERED, IS NOT RAISED AGAIN: his own ledger records the filing (a petition content
+    # claim of his own doing, `Claim.doer`, on those terms, to that lord), and the lord's `petitions_held` still names the terms. An answered or lost one is raised anew.
+    filed = {(_petition_terms(content_said(c)), a) for c in p.ledger
+             if c.doer == p.id and content_kind(c) == PETITION_RECORD_KIND for a in addressees_of(content_said(c))}
+    if not filed:
+        return matters
+    lords, still = governors_named(w, p), {}
+    def held_by(a):
+        if a not in still:
+            still[a] = petitions_held(w, w.persons[a]) if a in w.persons else ()
+        return still[a]
+    return tuple(m for m in matters
+                 if (lord := petition_addressee(lords, m)) is None or (m, lord) not in filed or m not in held_by(lord))
 
 
 def governors_named(w: World, p: Person) -> tuple:
     """THE SEAT-HOLDERS `p` CAN PETITION (v12 B25.05, S2B §3 copied: *the holders `person_q.holders_named` gives for the seats over the petitioner's home*; v14
-    D-21 (b)), as `Governor`, sorted: for every seat whose purview reaches where he stands (`state/gate.py::purview_reaches`, the one owner; the store asked only to
-    gate a seat), the persons his OWN ledger names as holding it (`holders_named`, never the live `hold`: what he believes), less himself. `()` for a man whose
-    ledger names no such holder, and then he forms no petition (S2B's falsifier §3). [ASSUMPTION; medium; Jordan to correct; revert: drop the term.]"""
+    D-21 (b)), as `Governor`, NEAREST FIRST (v12 B25.24): for every seat whose purview reaches where he stands (`_stands_at`, the place the petition rises from -- the gate's own line, `every to holds a seat reaching the petition's from`; `state/gate.py::purview_reaches`, the one owner; the store asked only to gate a seat), the persons his OWN ledger names as holding it
+    (`holders_named`, never the live `hold`: what he believes), less himself. THE ORDER IS THE ANSWER: the seats rank by how soon the walk up from his home
+    (`ancestry`) reaches their rung -- the lowest seat first -- then by the roster's seat order (`SEAT_ROW_BY_ID`; an unrostered seat after, by id), never a draw; a
+    seat's holders keep `holders_named`' order (newest first); a man who holds two of the seats is named once, at the first. `person_q.petition_addressee` takes the
+    first that is not the matter, so a matter goes to ONE lord. `()` for a man whose ledger names no such holder, and then he forms no petition (S2B's falsifier
+    §3). [ASSUMPTION; medium; Jordan to correct; revert: sort the ids and fan over all of them, as B25.05 built.]"""
     here = _stands_at(p)
     if here is None:
         return ()
-    return tuple(sorted({h for s, off in w.offices.items() if purview_reaches(w, off, here)
-                         for h in holders_named(p.ledger, s) if h in w.persons and h != p.id}))
+    chain = ancestry(w, here)
+    roster = {s: i for i, s in enumerate(SEAT_ROW_BY_ID)}
+    reaching = sorted((s for s, off in w.offices.items() if purview_reaches(w, off, here)),
+                      key=lambda s: (chain.index(w.offices[s].rung) if w.offices[s].rung in chain else len(chain), roster.get(s, len(roster)), s))
+    return tuple(dict.fromkeys(h for s in reaching for h in holders_named(p.ledger, s) if h in w.persons and h != p.id))
 
 
 def _petition_terms(said) -> Optional[str]:
@@ -5944,11 +5963,38 @@ def _petition_terms(said) -> Optional[str]:
     return said.get(ABOUT_KEYS[PETITION_RECORD_KIND]) if isinstance(said, dict) else None
 
 
-def _answered(ledger, pid: str, terms, since: int) -> bool:
-    """HAS `pid` ANSWERED A PETITION ON `terms` (v12 B25.05, `writs_addressed`' clause 3 shape): his own ledger holds a claim of his own doing (`Claim.doer`), at or
-    after `since`, about `terms`, of a kind a verb `rosters.yaml: occasion_answers.petition_held` names emits -- the roster row, the one owner of what answers it."""
+def _deposit_order(w: World, ids) -> dict:
+    """`{claim id: its place in the log}` for each of `ids` WITNESS deposited -- the position of its `claim.deposited` Event (`_by_claim`'s link: a Claim names no
+    Event, the log does), larger for later; an id the log holds no deposit of is absent. Read newest first and stopped when all are found, so a same-season question
+    reads the log's tail. Read-only."""
+    want, out = set(ids), {}
+    for back, e in enumerate(reversed(w.log)):
+        if e.kind == _CLAIM_DEPOSITED:
+            for c in e.changes:
+                if c.subject in want:
+                    out[c.subject] = -back
+        if len(out) == len(want):
+            break
+    return out
+
+
+def _answered(w: World, ledger, pid: str, terms, held) -> bool:
+    """HAS `pid` ANSWERED A PETITION ON `terms` (v12 B25.05, `writs_addressed`' clause 3 shape): his own ledger holds a claim of his own doing (`Claim.doer`), about
+    `terms`, of a kind a verb `rosters.yaml: occasion_answers.petition_held` names emits -- the roster row, the one owner of what answers it -- THAT WAS DEPOSITED
+    AFTER THE PETITION'S (v12 B25.24: LOG ORDER, not the season: a relief made earlier in the season the petition was filed in is no answer to it). `held` is
+    the petition's content claim(s) in his ledger. An answer of a later season is later; at the filing's season the two claims' `claim.deposited` Events are
+    placed in the log (`_deposit_order`), and a claim the log holds no deposit of (planted) reads as after, as before this item."""
     kinds = {k for v in OCCASION_ANSWERS.get("petition_held", {}).get("answered_by", ()) for k in VERB_TABLE[v].emits}
-    return any(c.doer == pid and c.subject == terms and c.predicate in kinds and c.when >= since for c in ledger)
+    since = min(c.when for c in held)
+    mine = [c for c in ledger if c.doer == pid and c.subject == terms and c.predicate in kinds and c.when >= since]
+    if any(c.when > since for c in mine):
+        return True
+    if not mine:
+        return False
+    first = [c for c in held if c.when == since]
+    at = _deposit_order(w, [c.id for c in (*mine, *first)])
+    start = min((at[c.id] for c in first if c.id in at), default=None)
+    return any(c.id not in at or start is None or at[c.id] > start for c in mine)
 
 
 def petitions_held(w: World, p: Person) -> tuple:
@@ -5959,7 +6005,7 @@ def petitions_held(w: World, p: Person) -> tuple:
     out = set()
     for c in p.ledger:
         terms = _petition_terms(content_said(c)) if content_kind(c) == PETITION_RECORD_KIND else None
-        if terms is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(p.ledger, p.id, terms, c.when):
+        if terms is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, p.ledger, p.id, terms, [c]):
             out.add(terms)
     return tuple(sorted(out))
 
@@ -5983,7 +6029,7 @@ def petition_ignored_by(w: World, rid: str) -> Optional[str]:
     for a in addressees_of(rec.subject_matter):
         q = w.persons.get(a)
         held = [c for c in q.ledger if c.subject == rid and content_kind(c) == PETITION_RECORD_KIND] if q is not None else []
-        if held and not _answered(q.ledger, a, terms, min(c.when for c in held)):
+        if held and not _answered(w, q.ledger, a, terms, held):
             return a
     return None
 

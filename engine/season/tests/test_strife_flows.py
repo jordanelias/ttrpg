@@ -922,7 +922,10 @@ def test_control_the_realm_hash_holds_and_the_reading_is_the_same_read_twice():
     joining claims attach, and reads those holders twice."""
     from engine.season.harness import populated
     from engine.season.boot.realm import build_realm
-    w = build_realm(0)
+    # B25.24 RE-PICK (the B10.99 precedent below): a petition goes to one lord and is not filed twice, so seed 0's one season no longer holds the `requisition.taken`
+    # it held (B10.72); swept at one season, seeds 0-11: no seed holds a `requisition.taken` or a person with an `opens` claim, and only seed 11 holds a world strand
+    # (side/content: the read of a person with no `opens` claim is `()`, which `opened` == {} asserts), so seed 11 is the seed whose season has a strand to read
+    w = build_realm(11)
     populated.run(seasons=1, w=w)
     before, n_log = w.content_hash(), len(w.log)
     # the world reading, with the harness's code-level terminal test, and its presentation write nothing

@@ -2713,6 +2713,13 @@ def holders_named(ledger, obj) -> tuple:
     return tuple(sorted(named, key=lambda x: (-named[x][0], -named[x][1], x)))
 
 
+def petition_addressee(lords, matter) -> Optional[str]:
+    """THE ONE LORD A MATTER IS PETITIONED TO (v12 B25.24): the first of `lords` (`world_q.governors_named`, nearest the petitioner's home first) that is not the
+    matter itself -- a man is not asked about himself, so the lord next up takes an accusation of the nearest. `None` for none. The one owner: `world_q.complaints_held`
+    (a matter already filed to its lord is not raised again) and `decision/options.py::_person_bags` (the fan) both ask it. World-free."""
+    return next((g for g in lords if g != matter), None)
+
+
 def vacant_named(ledger, obj) -> bool:
     """WHETHER THE HOLDER'S OWN NEWEST CLAIM ABOUT `obj` THAT SAYS SOMEBODY CAME TO HOLD IT OR CEASED TO IS A CEASING (v12
     B11.08, `08_FI_01` edit 1's sibling): he has heard it empty. A seat he has heard nothing of is not named vacant, and at one
