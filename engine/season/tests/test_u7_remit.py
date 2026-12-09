@@ -1008,8 +1008,10 @@ STOCK = 40
 def _larder_world(told_of="S", grain_at_s=STOCK):
     """`tiny_world` with the realm `R` stocked too (outside `off_duke`'s purview, which is `D`'s
     subtree), `S`'s grain set to `grain_at_s`, and the Duke told of `told_of` by the deposit a
-    witnessed `stores.changed` leaves (planted, so the cause is controlled)."""
+    witnessed `stores.changed` leaves (planted, so the cause is controlled). B12c.34: the Duke holds no `stores:` claim, so the offer is read at `larder_stock_read: world` (the control the
+    flip to `believed` left; test_larder_reach.py owns the `believed` reading), the dial these tests do not test."""
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("larder_stock_read", "world")
     w.rungs["R"].stores = {"grain": STOCK}
     w.rungs["S"].stores["grain"] = grain_at_s
     w.persons[DUKE].ledger.append(Claim(f"c_told_{told_of}", DUKE, told_of, "stores.changed",

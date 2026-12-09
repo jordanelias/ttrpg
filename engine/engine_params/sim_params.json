@@ -53879,11 +53879,11 @@
     {
       "key": "engine.season.settings.stock_report",
       "name": "stock_report",
-      "value": "crossing",
+      "value": "season",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-243`, swept crossing / season / off",
+      "note": "`H-243`, swept crossing (the control) / season (SHIPPED, B12c.34) / off",
       "citation": null,
       "citation_grade": null
     },
@@ -56250,11 +56250,11 @@
     {
       "key": "engine.season.settings.larder_stock_read",
       "name": "larder_stock_read",
-      "value": "world",
+      "value": "believed",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-563`, swept world (control, SHIPPED) / believed",
+      "note": "`H-563`, swept world (the control) / believed (SHIPPED, B12c.34)",
       "citation": null,
       "citation_grade": null
     },

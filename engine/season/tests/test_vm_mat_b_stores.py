@@ -548,12 +548,13 @@ def test_exchange_between_unlike_settlements():
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 
 
-def test_a_short_town_asks_for_what_it_lacks():
+def test_a_short_town_asks_for_what_it_lacks(monkeypatch):
     """`harness/scarce.py`'s short town after one real season: the cohort holds its larder's shortfall as a firsthand claim (grain 15 short, salt 8). It knows the granary holds timber (40) and grain (6)
     and that it has salt left at home. Read off its stores claims alone it would ask for the larger stock, timber; it asks for GRAIN, the kind its own larder ran short of. CONTROLS (each its own
     premise): the same cohort without that claim asks timber (so the shortfall moved it, not the stores); the steward at the granary holds the same shortfall about the OTHER town, not his rung, and
     reads his stores; a shortfall kind that is the kind offered is never the return (`kind`, as before), so it falls to the stores."""
     from .test_demand_delivery import _season, _held
+    monkeypatch.setitem(X1._v, "stock_report", "crossing")      # B12c.34: the season report (shipped `season`) would hand the steward the stock claims this test plants and reads; its control arm, the dial not tested here
     w = S.build(seed=0, fixtures=X1)
     _season(w)
     pop = w.persons[S.POPULACE]

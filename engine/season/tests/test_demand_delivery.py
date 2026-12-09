@@ -76,6 +76,10 @@ def _no_spoilage(monkeypatch):
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
     from engine.season.data.fixtures import DEFAULT_FIXTURES        # and the hands do not gate the yield here (`Fixtures labour_mode`'s control `off`; shipped `on`)
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
+    # B12c.34: MATTER's season report (`stock_report`, shipped `season`) deposits `stores:` claims into the seats over a larder; the transfers this file plants are formed on the shortfall
+    # claim alone, so the report is pinned to its control, `crossing`, on the default and on the x1 arm (a copy made at import, `_v` not shared with the default's)
+    for fx in (DEFAULT_FIXTURES, X1_FIXTURES):
+        monkeypatch.setitem(fx._v, "stock_report", "crossing")
 
 
 def _want(weight: int, fixtures=DEFAULT_FIXTURES) -> dict:

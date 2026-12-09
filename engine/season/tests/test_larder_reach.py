@@ -107,9 +107,9 @@ def _requisitions(w):
     return [a for s in _pack(p, cands, 99, w.fixtures, mint) for a in s.acts]
 
 
-def test_the_stock_read_arms_are_world_and_believed_and_the_shipped_arm_is_the_control():
+def test_the_stock_read_arms_are_world_and_believed_and_the_shipped_arm_is_believed():
     assert roster("larder_stock_reads") == frozenset({"world", "believed"})
-    assert DEFAULT_FIXTURES.get("larder_stock_read") == "world"
+    assert DEFAULT_FIXTURES.get("larder_stock_read") == "believed"            # B12c.34's flip; `world` is the control
     w = S.governed(fixtures=X1_FIXTURES.sweep("larder_stock_read", "beleived"), steward_holds=False)
     with pytest.raises(Unspecified) as e:
         world_q.larders_in_purview(w, w.persons[S.REEVE])
@@ -117,13 +117,12 @@ def test_the_stock_read_arms_are_world_and_believed_and_the_shipped_arm_is_the_c
 
 
 def test_a_lord_with_no_report_is_offered_no_larder():
-    """KEPT UNINFORMED: the reeve knows the granary EXISTS (it is named in his ledger) and holds no `stores:` claim on it. At `believed` nothing is offered; at `world`, the control
-    and the shipped arm, the granary is (the World's 60 grain). The falsifier of the item: the World leaking into the offer at `believed` fails the first assert."""
+    """KEPT UNINFORMED: the reeve knows the granary EXISTS (it is named in his ledger) and holds no `stores:` claim on it. At `believed` nothing is offered; at `world`, the control, the granary is (the World's 60 grain). The falsifier of the item: the World leaking into the offer at `believed` fails the first assert."""
     believed = _reeve_world()
     _tell(believed, S.GRANARY)
     assert believed.rungs[S.GRANARY].stores["grain"] > 0                                   # the World holds the stock he was not told of
     assert _offered(believed) == ((), ())
-    world = _reeve_world(X1_FIXTURES)
+    world = _reeve_world(X1_FIXTURES.sweep("larder_stock_read", "world"))                 # the control arm, swept (the shipped arm is `believed` since B12c.34)
     _tell(world, S.GRANARY)
     assert _offered(world) == ((S.GRANARY,), (S.GRANARY,))
 
@@ -218,3 +217,51 @@ def test_a_residence_seat_reads_the_larder_as_it_stands(monkeypatch):
     w.rungs[S.GRANARY].stores["grain"] = 0                                # the larder as it stands is empty, whatever he was told
     _tell(w, S.GRANARY, 60)
     assert _offered(w)[0] == (S.HUNGRY,)
+
+
+# ======================================================================================================================================
+# B12c.34 (A-116, J-02 option A; H-163 limit 3(a)) -- the report goes up every season and the lord aims at it: `stock_report: season`, `larder_stock_read: believed`
+# ======================================================================================================================================
+# Both run the BUILT realm, not a hand-built world: the question the item answers is whether a real issuing seat's holder is ever offered a larder in computed play.
+from ..boot.realm import build_realm
+from ..harness import populated as _populated
+
+
+def _issuing_asks(monkeypatch, swept):
+    """`populated.run`, two seasons at seed 0, with `larders_in_purview` wrapped to record every call whose asker holds a LIVE `hold` on a seat granting `issue`: ([(asker, return)], the world)."""
+    calls = []
+    real = world_q.larders_in_purview
+
+    def recording(w, p, named=None):
+        out = real(w, p, named)
+        if any(t.kind == "hold" and t.live and "issue" in t.granted_acts for t in p.tenures):
+            calls.append((p.id, out))
+        return out
+
+    monkeypatch.setattr(world_q, "larders_in_purview", recording)
+    w = build_realm(0)
+    for dial, arm in swept:
+        w.fixtures = w.fixtures.sweep(dial, arm)
+    _populated.run(2, 0, w=w)
+    return calls, w
+
+
+def _settlements(calls, w):
+    return {r for _, out in calls for r in out if w.rungs[r].kind == "settlement"}
+
+
+def test_an_issuing_seat_is_offered_a_larder_in_the_built_realm(monkeypatch):
+    """THE ITEM'S OBSERVABLE (A-116): at the shipped arms (`season`, `believed`) the built realm's `larders_in_purview` offers an `issue` seat's holder a SETTLEMENT's larder. Its falsifier is the
+    twin below: at the control arms no recorded call returns one."""
+    assert DEFAULT_FIXTURES.get("stock_report") == "season" and DEFAULT_FIXTURES.get("larder_stock_read") == "believed"
+    calls, w = _issuing_asks(monkeypatch, [])
+    assert len(calls) >= 1, "no issuing seat's holder was asked: the recorder observed nothing"
+    assert any(out for _, out in calls) and _settlements(calls, w), f"{len(calls)} calls, none offered a settlement's larder"
+
+
+def test_at_the_control_arms_the_query_offers_no_settlement(monkeypatch):
+    """THE CONTROL (`stock_report: crossing`, `larder_stock_read: world`, the tree before this item). AM-E-21's 766-of-766 `()` did not survive CR-23: at the control one holder (the king's
+    seat, `terr_T1`, a territory) is offered a larder in 9 of 170 recorded calls. What the control never offers an `issue` seat's holder is a settlement's larder, the rung the grain is in."""
+    calls, w = _issuing_asks(monkeypatch, [("stock_report", "crossing"), ("larder_stock_read", "world")])
+    assert len(calls) >= 1, "no issuing seat's holder was asked: the control observed nothing"
+    assert not _settlements(calls, w), _settlements(calls, w)

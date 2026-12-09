@@ -671,7 +671,9 @@ DEFAULT_FIXTURES = Fixtures(
     # `world_q.requisitionable` flips across the barrier, at `season` on every such write, at `off` never
     # (the CONTROL: every content hash is the tree's before CR-23). The arms are `rosters.yaml:
     # stock_reports`; the reader is `loop/matter.py`. Injection site: this line.
-    stock_report="crossing",           # `H-243`, swept crossing / season / off
+    # B12c.34 (A-116, [ASSUMPTION; medium; Jordan to correct; revert: `crossing`]): SHIPPED AT `season`. "Each lap" is read as each season: the stock moves without an act only at MATTER,
+    # once a season; an act that moves it inside a season leaves an Event its witnesses learn. `crossing` is the control (the tree before B12c.34).
+    stock_report="season",             # `H-243`, swept crossing (the control) / season (SHIPPED, B12c.34) / off
     # ⚠ ITEM 3b. HOW MUCH BODY ONE UNIT OF UNMET SUBSISTENCE COSTS. `AX-5` names three
     # self-motions and BODIES IS THE ONE WITH NO WRITER; `04 §A.3.3` asks for the shortfall to
     # reach `Person.body` through the gate, and the write matrix licenses `(Person, body)` at
@@ -2030,13 +2032,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-562 -- site: Fixtures effect_rate_gain, graded `assumption`; the source names the dial and no value, so it is injected at the control and swept 0 / a half / 1]
     effect_rate_gain=0,               # `H-562`, swept 0 (control, SHIPPED) / 0.5 / 1
-    # B12c.32 (A-116, J-02 option A). WHAT A LARDER IS OFFERED ON TO A SEAT-HOLDER WHOSE SEAT'S REACH IS `report` (`rosters.yaml: larder_reaches`): `world` (SHIPPED, the control) offers it
-    # on the stock it holds, as before the item, so every hash is unmoved; `believed` offers it on the stock his OWN ledger holds of it (`stores:<default_store_kind>`, the report the seats
+    # B12c.32 (A-116, J-02 option A). WHAT A LARDER IS OFFERED ON TO A SEAT-HOLDER WHOSE SEAT'S REACH IS `report` (`rosters.yaml: larder_reaches`): `world` (the control) offers it
+    # on the stock it holds, as before the item (every hash then as before B12c.32); `believed` (SHIPPED) offers it on the stock his OWN ledger holds of it (`stores:<default_store_kind>`, the report the seats
     # over it were sent, or a told value), and a larder he holds no claim on is offered nothing. The fold still judges the World's stock. The arms are `rosters.yaml: larder_stock_reads`;
-    # the reader is `world_q._larders_reached`. The flip is B12c.34's.
+    # the reader is `world_q._larders_reached`. SHIPPED AT `believed` since B12c.34 (A-116); `world` is the control (the tree before it).
     # [ASSUMPTION; medium; Jordan to correct; revert: `world`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-563 -- site: Fixtures larder_stock_read, graded `assumption`; the source gives the two readings and ships neither as a default, so it is injected at the control and swept world / believed]
-    larder_stock_read="world",        # `H-563`, swept world (control, SHIPPED) / believed
+    larder_stock_read="believed",     # `H-563`, swept world (the control) / believed (SHIPPED, B12c.34)
     # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `off` (SHIPPED, the control) yields as today, the ratio below is
     # 1 at every rung and nothing is read or traced; `on` multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
     # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`. The flip is B98's.
