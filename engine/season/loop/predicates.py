@@ -85,7 +85,10 @@ def _refuse(clause: str, ids: str) -> bool:
 
     ⚠ A TRACE ROW AND NOTHING ELSE. The predicate carries no `observed` reads: returning a `Verdict`
     with them would deposit claims through WITNESS and move the world hash. What a refusal's NAME can
-    change is its kind, through `_refuse_at`, and only on a keyed row."""
+    change is its kind, through `_refuse_at`, and only on a keyed row. (B25.27: a predicate that DECLARES
+    `clauses=` and refuses through `_refuse_at` also has its clause named on the refusal Event, as a
+    WORLD-ONLY `clause:<name>` read (`data/requires.py::CLAUSE_STEM`), which `loop/resolve.py::_names_clause`
+    adds and WITNESS never deposits; a bare-bool predicate, which names nothing, still leaves the trace row alone.)"""
     TRACE.decision(f"{clause} -> {ids}", "E2/S27.1", chose="refuse",
                    alternatives=["admit the act and leave the refusal to the effect or the write "
                                  "gate"])
@@ -606,8 +609,8 @@ def charged_file(w: "World", subj: str) -> Optional[str]:
     return None
 
 
-@requires_predicate("interrogate")
-def _req_interrogate(w: "World", a: "Act") -> bool:
+@requires_predicate("interrogate", clauses=("person", "custody", "seat", "own_seat", "purview", "charge"))
+def _req_interrogate(w: "World", a: "Act") -> Answer:
     """v10 IN-12 step 5, H-226 ROUTE (a) [ASSUMPTION; medium; Jordan to correct; revert: route (b), the
     fold running an effect on a band whose writes are empty]: #453 §9.1, *the subject is a person; custody
     is read ... which declines a subject holding no live `detain` edge; the charge is read ... once the
@@ -616,7 +619,8 @@ def _req_interrogate(w: "World", a: "Act") -> bool:
     read HERE, in the fold's `requires` step -- which runs before the seam is called (`loop/resolve.py::
     resolve`'s contest branch asks `_admits` first), so a refused act costs no draw.
 
-    THREE CLAUSES, EACH A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE:
+    THREE CLAUSES, EACH A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE. B25.27: EACH BRANCH NAMES ITS CLAUSE (`person`; `custody`, `seat`,
+    `own_seat`, `purview`; `charge`, in branch order), which the row's one kind cannot say, so the refusal Event reads `clause:<name>` last (`_names_clause`):
       1. the subject is a person -- `w.persons`. A rung, a Record, a Proposition or nothing refuses.
       2. CUSTODY, AND IT IS THE SEAT EXERCISED'S OWN (B25.11, H-313): he owns a live `detain` (`world_q.restrained`, the restraint's
          one read, K-18: not a new stem) whose object is `a.via`, the seat the act is exercised through (`04:332`: asked of the seat
@@ -636,20 +640,19 @@ def _req_interrogate(w: "World", a: "Act") -> bool:
     petition key is one `carry` docketed, and `carry` docketed only a petition (`_eff_carry`)."""
     subj = subject_of(a)                   # a non-string `subject` reads as "": refused, never raised
     if subj not in w.persons:
-        return _refuse("an interrogation of no person the world holds", f"{a.actor} on {subj!r}")
+        return _refuse_at("person", f"{a.actor} on {subj!r}", "an interrogation of no person the world holds")
     if not restrained(w, subj, DETAIN_KIND):
-        return _refuse("an interrogation of a man held in no custody", f"{a.actor} on {subj!r}")
+        return _refuse_at("custody", f"{a.actor} on {subj!r}", "an interrogation of a man held in no custody")
     seat = w.offices.get(a.via) if isinstance(a.via, str) else None
     if seat is None:
-        return _refuse("an interrogation exercised through no seat the world holds", f"{a.actor} via {a.via!r} on {subj!r}")
+        return _refuse_at("seat", f"{a.actor} via {a.via!r} on {subj!r}", "an interrogation exercised through no seat the world holds")
     if not any(t.kind == DETAIN_KIND and t.subject == subj and t.live and t.object == seat.id for t in w.tenures):
-        return _refuse("an interrogation of a man held in custody for another seat", f"{a.actor} via {a.via!r} on {subj!r}")
+        return _refuse_at("own_seat", f"{a.actor} via {a.via!r} on {subj!r}", "an interrogation of a man held in custody for another seat")
     if not purview_reaches(w, seat, place_of(w, subj)):
-        return _refuse("an interrogation of a man outside the seat's purview", f"{a.actor} via {a.via!r} on {subj!r}")
+        return _refuse_at("purview", f"{a.actor} via {a.via!r} on {subj!r}", "an interrogation of a man outside the seat's purview")
     if charged_file(w, subj) is not None:
-        return True
-    return _refuse("an interrogation with no docketed petition or case file naming the prisoner",
-                   f"{a.actor} on {subj!r}")
+        return ADMITTED
+    return _refuse_at("charge", f"{a.actor} on {subj!r}", "an interrogation with no docketed petition or case file naming the prisoner")
 
 
 @requires_predicate("revoke", clauses=("office", "disposal", "authority", "keeps", "held", "concurrence"))

@@ -915,9 +915,15 @@ WITH_STEM = "with"      # where another person is NOW; named once here for its t
 # act's Events as the reason it folded where it did. WORLD-ONLY, and in no `requires` cell (it is not in `REQUIRES_STEMS`): it is a read of the
 # fold's own order, never a belief a witness could hold, so WITNESS must not deposit it as a claim into a ledger (`loop/witness.py` skips this set).
 PRECEDENCE_STEM = "precedence"
+# B25.27: `clause:<name>` is the refusal's own name, `(subject, "clause:<name>", False)`, which `loop/resolve.py::_names_clause` puts LAST on a refusal Event that no
+# read of its own decided (a predicate's named clause, the fold's `eligibility`/`counterparty`/`cites`, a seam refusal such as `abridged_self`), so a reader of
+# `Event.observed` can tell which clause refused. Like `precedence` it is in no `requires` cell and WORLD-ONLY: it names a refusal, it is no belief a witness could
+# hold, so WITNESS deposits no claim of it (`loop/witness.py` skips this set) and no ledger, question or telling carries it.
+CLAUSE_STEM = "clause"
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute",
                               "stage_open", "command", "admitted",
-                              "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "untied", PRECEDENCE_STEM}) | SENSITIVITY_STEMS
+                              "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "untied", PRECEDENCE_STEM,
+                              CLAUSE_STEM}) | SENSITIVITY_STEMS
 
 # THE STEMS A LEDGER CLAIM IS A *CELL* OF -- one `(subject, predicate)` slot that holds one value at a
 # time and can be re-asserted, so two claims on it agree or disagree (`queries/person_q.py::record`).

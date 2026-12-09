@@ -120,7 +120,7 @@ def test_a_confession_is_filed_by_degree():
         w, d, act = _jailed_world("case")
         (item,) = [i for i in w.docket if i["matter"] == ARREST.PRISONER]
         assert item.get("petition") is None, "control: the charge is a case file alone"
-        assert _req_interrogate(w, act) is True, "the case file is a charge (clause 3)"
+        assert _req_interrogate(w, act).ok is True, "the case file is a charge (clause 3)"
         file = item["case"]
         assert not _confessions(w, file), "control: nothing filed before the questioning"
         out = ARREST._fold_at(w, d, band, act)
@@ -140,7 +140,7 @@ def test_a_confession_is_filed_by_degree():
     assert checked == 4
     # CONTROL: the petition-only charge still admits and folds (clause 3's petition arm); its stage lands on the petition, its own case file
     w, d, act = _jailed_world("petition")
-    assert _req_interrogate(w, act) is True
+    assert _req_interrogate(w, act).ok is True
     assert _kinds(ARREST._fold_at(w, d, "Success", act)) == ["confession.made"]
     (st,) = _confessions(w, INTERROGATE.PETITION)
     assert st[5] == 1.0
@@ -170,27 +170,27 @@ def _refused_before_any_draw(w, d, act):
 def test_interrogate_with_another_seats_custody_is_refused():
     # the watch seat's custody (the same prisoner, charged) is not the Duke's seat's to question through
     w, d, act = _held_and_charged(seat=ARREST.WATCH)
-    assert _req_interrogate(w, act) is False
+    assert _req_interrogate(w, act).ok is False
     assert _refused_before_any_draw(w, d, act), "refused in the fold's `requires` step, before the seam draws"
     # CONTROL: the same act with the custody the Duke's own seat's executes
     w, d, act = _held_and_charged(seat=ARREST.SEAT)
-    assert _req_interrogate(w, act) is True
+    assert _req_interrogate(w, act).ok is True
     assert _kinds(ARREST._fold_at(w, d, "Success", act)) == ["confession.made"]
     # CONTROL: an act naming no seat (the actor as himself) is no seat's questioning
     w, d, act = _held_and_charged(seat=ARREST.SEAT)
-    assert _req_interrogate(w, ARREST._act("i2", "interrogate", ARREST.DUKE, None, subject=ARREST.PRISONER)) is False
+    assert _req_interrogate(w, ARREST._act("i2", "interrogate", ARREST.DUKE, None, subject=ARREST.PRISONER)).ok is False
 
 
 def test_interrogate_of_a_subject_outside_the_duchy_is_refused():
     # FAR lives at `R`, above the Duke's rung: the custody is the Duke's seat's and the charge is laid, and the seat's purview does not reach him
     w, d, act = _held_and_charged(who=ARREST.FAR)
     assert not purview_reaches(w, w.offices[ARREST.SEAT], world_q.place_of(w, ARREST.FAR)), "control: FAR is outside the Duke's purview"
-    assert _req_interrogate(w, act) is False
+    assert _req_interrogate(w, act).ok is False
     assert _refused_before_any_draw(w, d, act)
     # CONTROL: the man inside the duchy, held and charged the same way, is admitted and executes
     w, d, act = _held_and_charged(who=ARREST.PRISONER)
     assert purview_reaches(w, w.offices[ARREST.SEAT], world_q.place_of(w, ARREST.PRISONER))
-    assert _req_interrogate(w, act) is True
+    assert _req_interrogate(w, act).ok is True
     assert _kinds(ARREST._fold_at(w, d, "Success", act)) == ["confession.made"]
 
 
@@ -199,12 +199,12 @@ def test_a_case_borne_prisoner_is_interrogable():
     w, d, act = _jailed_world("case")
     (item,) = [i for i in w.docket if i["matter"] == ARREST.PRISONER]
     assert item.get("petition") is None and item.get("case"), "control: the charge is a case file alone"
-    assert _req_interrogate(w, act) is True
+    assert _req_interrogate(w, act).ok is True
     out, draws = INTERROGATE._fold_counting(w, d, act)
     assert _kinds(out)[0].startswith("confession.") and draws >= 1, (_kinds(out), draws)
     # CONTROL: a prisoner no docket item names is still refused before any draw
     w, d, act = _jailed_world("none")
-    assert not docketed(w, ARREST.PRISONER) and _req_interrogate(w, act) is False
+    assert not docketed(w, ARREST.PRISONER) and _req_interrogate(w, act).ok is False
     assert _refused_before_any_draw(w, d, act)
 
 
@@ -292,3 +292,79 @@ def test_the_questioned_answers_the_asker_at_some_draw():
         scenarios.step(w, d, _interview_act(w, f"iv{i}"))
         share += bool(_answers(w, i)[1])
     assert share > 0, share
+
+
+# ---- B25.27: a refusal NAMES ITS CLAUSE in `Event.observed`, the way a typed conjunct's own read does ----
+#
+# `interrogate` is a predicate row (`loop/predicates.py::_req_interrogate`), `tie`'s counterparty refusal is the fold's own and a seam refusal (`refused[one_character]`, `refused[abridged_self]`) is the
+# provider's: none left a read on the refusal Event (the clause text went to the harness trace alone), so four refusals of `interrogate`, a `tie` to himself and a plea the seam
+# refused each read alike. A refusal that no read of its own decided carries `Observation(subject, "clause:<name>", False)` LAST (`loop/resolve.py::_names_clause`; the stem is
+# world-only, so WITNESS deposits no claim of it). A typed conjunct that reads (`exists:DocketItem`, `bench:<seat>`, `untied:<actor>`) keeps the read that decided it and gains nothing.
+
+def _decided_by(event):
+    """The last read an Event carries, as `(subject, predicate, value)`: the one that decided a refusal."""
+    o = event.observed[-1] if event.observed else None
+    return (o.subject, o.predicate, o.value) if o is not None else None
+
+
+def test_each_refusal_of_interrogate_names_the_clause_that_refused():
+    cases = {}
+    w, d = ARREST._world(pool_default=30)
+    w.step = Step.RESOLVE
+    INTERROGATE._charge(w)                                                   # charged and free: custody is the clause
+    cases["custody"] = (w, d, ARREST._act("i1", "interrogate", ARREST.DUKE, ARREST.SEAT, subject=ARREST.PRISONER))
+    cases["own_seat"] = _held_and_charged(seat=ARREST.WATCH)                 # his custody is the watch seat's
+    cases["purview"] = _held_and_charged(who=ARREST.FAR)                     # the custody is the seat's and he lives above the duchy
+    cases["charge"] = _jailed_world("none")                                  # held for the seat, no docket item names him
+    for clause, (w, d, act) in cases.items():
+        out, draws = INTERROGATE._fold_counting(w, d, act)
+        assert _kinds(out) == ["interrogation.refused"] and draws == 0, (clause, _kinds(out), draws)
+        assert _decided_by(out[0]) == (act.payload["subject"], f"clause:{clause}", False), (clause, out[0].observed)
+    # CONTROL: the admitted act (the same custody, seat and charge) is no refusal and carries no clause read
+    w, d, act = _held_and_charged()
+    out, _ = INTERROGATE._fold_counting(w, d, act)
+    assert _kinds(out)[0].startswith("confession.") and not [o for e in out for o in e.observed if o.predicate.startswith("clause:")], out
+
+
+def test_a_speech_and_a_determination_refused_read_what_refused_them():
+    from .test_sc01_speak import _speak
+    from .test_u7_remit import OUTSIDER, _determine
+    # an undocketed matter: the typed `docket` conjunct's own read decides it (unchanged: a typed refusal is read as before)
+    w, d = _world()
+    (undocketed,) = _fold(w, d, _speak("sp0"))
+    assert undocketed.kind == "speech.unheard" and _decided_by(undocketed) == ("p_mid", "exists:DocketItem", 0), undocketed.observed
+    # a person the bench does not reach: the `bench` conjunct's read (unchanged)
+    w, d = _world()
+    w.docket.append({"date": None, "matter": OUTSIDER})
+    (e,) = _fold(w, d, _determine("dt1", subject=OUTSIDER))
+    assert e.kind == "determine.refused" and _decided_by(e) == ("p_king", "bench:off_duke", False), e.observed
+    # a speech the seam refuses (the Duke's own matter, nobody else in the room: `refused[one_character]`): the typed cell held, the seam's own key is named
+    w, d = _world()
+    w.docket.append({"date": None, "matter": DUKE})
+    (e,) = _fold(w, d, _speak("sp1", actor=DUKE, subject=DUKE))
+    assert e.kind == "speech.unheard" and _decided_by(e) == (DUKE, "clause:one_character", False), e.observed
+    assert _decided_by(e) != _decided_by(undocketed)                         # it no longer reads like the undocketed one
+    # the seam's other keys read the same way (`abridged_self` is not reached by a hand-built room here): the name is the key a refused proceeding carries, else its status
+    from ..loop.resolve import _seam_clause
+    from ..seam import ContestRefused
+    assert _seam_clause(ContestRefused("REFUSED", "refused[abridged_self]: an abridged act needs someone addressed")) == "abridged_self"
+    assert _seam_clause(ContestRefused("PARTY-GAP", "no claimant")) == "party_gap" and _seam_clause(None) is None
+
+
+def test_a_tie_refused_for_himself_names_the_clause_and_a_live_bond_its_own_read():
+    from . import test_vm_s2_d_tie as TIE
+    from ..state.carriers import Act, Tenure
+    w, d = TIE._world()
+    w.persons[TIE.ACTOR].ledger.append(Claim("c_self", TIE.ACTOR, TIE.ACTOR, "seen", True, 1, "firsthand", 100, "own"))
+    formed = TIE._tie_act(w, "t0")
+    (e,) = scenarios.step(w, d, Act("t1", TIE.ACTOR, "tie", payload={**formed.payload, "to": TIE.ACTOR, "subject": TIE.ACTOR}))
+    assert e.kind == "tie.refused" and all(o.value is True for o in e.observed[:4]), e.observed       # every conjunct of the cell read True
+    assert _decided_by(e) == (TIE.ACTOR, "clause:counterparty", False), e.observed
+    assert not [c for p in w.persons.values() for c in p.ledger if str(c.predicate).startswith("clause")], "WITNESS deposits no claim of a clause read"
+    # CONTROL: a bond already live is refused on its own conjunct, `untied`, whose read is kept and gains no clause read
+    w, d = TIE._world()
+    formed = TIE._tie_act(w, "t2")
+    w.add_tenure(Tenure("t_live", TIE.ACTOR, TIE.PARTNER, "tie", since=0, degree="Success"))
+    (e,) = scenarios.step(w, d, Act("t3", TIE.ACTOR, "tie", payload=formed.payload))
+    assert e.kind == "tie.refused" and _decided_by(e) == (TIE.PARTNER, f"untied:{TIE.ACTOR}", False), e.observed
+    assert not [o for o in e.observed if o.predicate.startswith("clause:")]

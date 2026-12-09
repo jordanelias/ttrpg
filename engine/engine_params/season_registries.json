@@ -12054,13 +12054,19 @@
           "governing_note": "B25.19 (S2D edit 2: whether the bond takes is a draw, `a standing`) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: B05.25's cell for the row it was split from (`tie / knot`, Attunement); the opposing Will is `interview`'s, `oblige`'s and `retain`'s, the partner who may refuse. revert: no `contests:`, `difficulty:` or `capability:`, and the `tie / knot` row's `governing:` alone].",
           "contests": "a standing",
           "contests_note": "B25.19 (S2D edit 2; A-28, A-30, A-81): A CHOSEN BOND, DRAWN FOR. The prize `a standing` (`rosters.yaml: contest_subsystems.prizes`, `tell`'s, `interview`'s and `oblige`'s; no new prize, no new provider), rolled by the social contest module on the draw key every contested roll takes (`roll:<prize>:<act id>`, `loop/resolve.py::_contest`; S2D's `\"tie.standing\"` would be a second key for one prize, B21.56's, B25.04's and B25.14's reading), OPPOSED BY THE PARTNER (`counterparty: to`). The obstacle is the one composer's: `difficulty` + `opposition` (his `copying` score and Will, `sigma.py::_opposing`) + `rank_gap` (member 6, `rank_step`) + `regard` (member 7, his hostile stance toward the actor); his FAVOURABLE stance is a `favour` level for the actor (`sigma.py::_favour_levels`, OBS \u00a73), not a -1. The edge is the actor's own and none is opened for the partner (directed, `04` \u00a7A.3 row 9). NOT BUILT HERE, NAMED: the `tied` term of `teller_weight` (B25.20, behind `tie_gain` 0). [ASSUMPTION; medium; Jordan to correct; revert: the row before B25.19, the one `tie / knot` row, declined.]",
-          "requires": "the partner is with him and known to him",
+          "requires": "the actor is an individual, the partner is with him and known to him, and he has no live tie to him already",
           "referent_class": "Person",
           "referent_class_note": "B25.19 (S2D edit 1; FI08 \u00a73 (b)) [ASSUMPTION; medium; Jordan to correct; revert: delete this column]: A BOND IS MADE TO A PERSON, so the row forms only on a `Person`-classed referent (`interview`'s column, B25.02); `to` is that referent (`decision/options.py::_derive_operand`), the cell binding `to` without `subject`, so no fan: the partner is the question's referent.",
           "counterparty": "to",
           "counterparty_note": "B25.19 (S2D edit 1): THE PARTNER IS THE SECOND SIDE, so `opening_set`'s counterparty rule declines the person as his own partner (`VerbRow.self_counterparty_refused`: a man does not bond himself) and the contest's opponent is `to` (`loop/resolve.py::_contest`).",
           "requires_typed": {
             "all": [
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "individual",
+                "conjunct": "individual"
+              },
               {
                 "form": "relation",
                 "of": "to",
@@ -12071,10 +12077,16 @@
                 "form": "own_ledger",
                 "of": "to",
                 "conjunct": "known"
+              },
+              {
+                "form": "relation",
+                "of": "to",
+                "relation": "untied",
+                "conjunct": "already"
               }
             ]
           },
-          "requires_typed_note": "B25.19 (S2D edit 1): TWO NAMED CONJUNCTS, each keyed to its refusal. `present` -- `relation` (form 5) on the `with` stem: the partner and the actor share a place (`world_q.place_of`); world-only (`WORLD_ONLY_STEMS`), so the person forms the Candidate on whom he knows and the fold refuses an absent partner. `known` -- `own_ledger` of `to`: the actor's own ledger holds a claim on him (`F8`'s carve-out; held, never true), the clause that makes him known; being NAMED, `decision/options.py::opening_set` carries what the actor holds of him as `said` and declines a Candidate with nothing held (the `holds` shape of `tell`). Nothing reads `said` off a `tie`: WITNESS reads it on `told_on_kinds` kinds only, `bond.formed` is none. FI08 \u00a73 (b), the person-side decline: `to` ranges over the persons the actor knows, which is `Fixtures telling_hearers`' reading under the shipped arm (`known`); under `seen_since_move` the `with_operands` branch is `tell`'s, not widened here.",
+          "requires_typed_note": "B25.28 (premise-check round 2; [ASSUMPTION; medium; Jordan to correct; revert: drop the `individual` and `already` conjuncts and their refusal keys, and the row is B25.19's): TWO CONJUNCTS ADDED, EACH KEYED. `individual` -- `relation` of `actor`, `interview`'s and `fight`'s cell (A-56, B10.60): a population does not take an individual's acts, so a cohort forms no `tie` and a hand-built cohort act is refused before the draw (191 of 278 realm `tie` attempts at seeds 0-2, two seasons, were a cohort's, all refused for absence). `already` -- `relation` of `to` on the stem `untied` (`world_q.tie_live`, negated): THE ACTOR HAS NO LIVE `tie` TO HIM, so a bond already made is refused before any draw and the Event reads `already` False (a won draw used to read `_eff_tie`'s `NO_CHANGE` and still write `tie.refused`; a lost one `bond.refused`). `oblige` refuses `duty.already` from a predicate (`_req_oblige`'s `one_edge`); `tie` keeps its typed cell, the one owner (`test_wa_one_owner_...`: a row has a typed cell or a predicate and never both), so the negation is a stem and not a clause of a predicate. WORLD-ONLY, so the person forms the Candidate and the fold refuses it. B25.19 (S2D edit 1): TWO NAMED CONJUNCTS, each keyed to its refusal. `present` -- `relation` (form 5) on the `with` stem: the partner and the actor share a place (`world_q.place_of`); world-only (`WORLD_ONLY_STEMS`), so the person forms the Candidate on whom he knows and the fold refuses an absent partner. `known` -- `own_ledger` of `to`: the actor's own ledger holds a claim on him (`F8`'s carve-out; held, never true), the clause that makes him known; being NAMED, `decision/options.py::opening_set` carries what the actor holds of him as `said` and declines a Candidate with nothing held (the `holds` shape of `tell`). Nothing reads `said` off a `tie`: WITNESS reads it on `told_on_kinds` kinds only, `bond.formed` is none. FI08 \u00a73 (b), the person-side decline: `to` ranges over the persons the actor knows, which is `Fixtures telling_hearers`' reading under the shipped arm (`known`); under `seen_since_move` the `with_operands` branch is `tell`'s, not widened here.",
           "writes": {
             "Overwhelming": [
               "Tenure.since"
@@ -12104,10 +12116,16 @@
           },
           "emits_note": "B25.19 (S2D edit 1; A-81): `bond.formed` where the bond takes, `bond.refused` at Failure: a witnessed deed deposited to those present, so both parties hold it (a refused bond is a remembered deed). [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"bond.formed\"]`, the old row's.]",
           "emits_on_refusal": {
+            "individual": [
+              "tie.refused"
+            ],
             "present": [
               "tie.refused"
             ],
             "known": [
+              "tie.refused"
+            ],
+            "already": [
               "tie.refused"
             ],
             "write": [

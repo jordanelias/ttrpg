@@ -395,9 +395,10 @@ def test_19_two_determinations_of_one_matter_in_one_fold_the_second_refuses(monk
     # AND IT IS THE DOCKET THAT REFUSED, NOT THE EFFECT'S ONE-EDGE-PER-PAIR DECLINE (which would also refuse a second binding). B24.10 REPOINT: both acts were
     # admitted at RESOLVE (the matter was on the docket for each) and DECLARED; the second is refused at ENCOUNTER, where the seam finds the first has emptied the
     # docket (`world_q.proceeding_row`: *"is on no docket"*) and the fold is the row's refusal, which carries no `requires` read (ENCOUNTER re-checks no
-    # admission), so what is observed of the docket is the docket itself, empty.
+    # admission), so what is observed of the docket is the docket itself, empty. B25.27: the seam's refusal names itself, so the one read it carries is that name
+    # (`clause:refused`, the seam's status: the refusal is a `REFUSED` with no `refused[<key>]`), never a `requires` read.
     refused, = [e for e in out if e.kind == "determine.refused"]
-    assert refused.observed == () and world_q.docketed(w, PARTY) == []
+    assert [(o.subject, o.predicate, o.value) for o in refused.observed] == [(PARTY, "clause:refused", False)] and world_q.docketed(w, PARTY) == []
 
 
 @pytest.mark.parametrize("quorum", [1, 2, 3])
