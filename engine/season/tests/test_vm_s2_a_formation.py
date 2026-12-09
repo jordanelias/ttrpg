@@ -10,6 +10,9 @@ observes which Candidates a person forms and whom the season's admitted intervie
     question and `speak` forms on P and not on the undocketed Q, while `open_case` forms on Q and not on P (S2A's Falsifier: red on the parent, where
     `speak` formed on every plain referent and `open_case` on the docketed party the fold then refused). Each question is read as the one delivered
     first, which is where `questions_for` stamps a question's own referents;
+  * `test_a_summoned_bench_answers_the_sitting_first` (B25.26): a person a fired sitting names on its bench (`sittings_before`) answers its question first,
+    ahead of the tier-1 claims that sorted before it at B25.03 (red there); the control, a witness of the docketing and of the firing who sits on no
+    bench, is not pulled to the docket question;
   * `test_s2a_refusals_and_executions`: the gate's reading (S2A "Gate", as amended at B25.02: the source's base counted the interviews of absent
     persons and of oneself that this item removes) at seeds 0-2, one season, read at the fold: no `interview` is attempted on a non-person or on
     the actor himself, every admitted one is of a present other person, and the base's own count of those was 0, 0, 0 at the item's parent, so no floor is asserted. B25.03
@@ -22,14 +25,17 @@ import dataclasses
 from collections import Counter
 
 from engine.season.boot.realm import build_realm
+from engine.season.data.matrix import WriteClass
 from engine.season.epistemic import SEEN_PREDICATE, Seen
 from engine.season.harness.populated import run
-from engine.season.loop.driver import SeasonDriver
+from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.state.carriers import Claim
 
 from .test_in53_vacancy_need import _formed, _know
 from .test_cp_t05_02_self_plea import _docketed_party
+from .test_sc01_fired_slot import _sitting
+from .test_u7_remit import DUKE, OUTSIDER, _fold, _open, _world as _remit_world
 from .test_works_founding import ABSENT, PRESENT, _world
 
 # The seeds of the gate's reading. The base's admitted `interview`s of a present person other than the actor, read at the fold at B25.02's
@@ -86,6 +92,38 @@ def test_speak_and_open_case_partition_the_docket():
     on_q = formed(next(q for q in qs if q.referents == (Q,)))
     assert on_docket.get("speak") == {P} and Q not in on_docket.get("open_case", set()) and P not in on_docket.get("open_case", set()), on_docket
     assert on_q.get("open_case") == {Q} and "speak" not in on_q, on_q
+
+
+def _summoned_world():
+    """`test_sc01_fired_slot`'s sitting (`tiny_world`: the Duke convenes at `S`, it fires, he hears it) with the Duke's `open_case` on P filling its slot,
+    witnessed, so the Duke holds the firing's claim, sits on the bench (`judging_set`) and saw the docketing; and the King, outside the duchy and on
+    no bench, handed the Duke's claims of the docketing and of the firing (a witness of both, off the bench)."""
+    w, d = _remit_world()
+    did = _sitting(w, d)
+    out = _fold(w, d, _open("oc"))
+    w.log.extend(out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    duke, king = w.persons[DUKE], w.persons[OUTSIDER]
+    king.ledger.extend(dataclasses.replace(c, holder=OUTSIDER) for c in duke.ledger
+                       if c.predicate in world_q.DOCKETING_KINDS or c.predicate == "date.fired")
+    return w, did, duke, king
+
+
+def test_a_summoned_bench_answers_the_sitting_first():
+    """B25.26: a person a fired sitting names on its bench answers its question first -- here over tier-1 claims about his own duchy that sort
+    ahead of it at B25.03 (red there: the Duke's first question was a `q:claim`); the docket question he also holds keeps its tier, below it. The
+    CONTROL: the King holds the same docketing and firing claims and sits on no bench; his first question is not the docket question, and none of
+    his heads tier 0 (a summons keyed on the question's `Matter` class instead of the bench would put his docket question first: the falsifier)."""
+    w, did, duke, king = _summoned_world()
+    party = world_q.sittings_before(w, duke)[0][2]
+    qs = world_q.questions_for(w, duke)
+    assert qs[0].id == f"q:sitting:{did}:{'|'.join(party)}", [q.id for q in qs[:3]]
+    assert any(q.id.startswith("q:docket:") for q in qs[1:]), "the bench member holds no docket question: the order below the summons is unobserved"
+    assert world_q.sittings_before(w, king) == [] and world_q._docketed_in_ledger(w, king), "the control saw no docketing, or sits on the bench"
+    kq = world_q.questions_for(w, king)
+    docket = [q for q in kq if q.id.startswith("q:docket:")]
+    assert docket and kq[0] is not docket[0] and len(kq) > 1, [q.id for q in kq]
+    assert world_q.attention_key(w, king)(kq[0])[0] != 0, kq[0]
 
 
 def _interviews_at_fold(monkeypatch, seed):

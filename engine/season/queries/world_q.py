@@ -676,7 +676,8 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     THE CLASS DECIDES FORMATION, NOT WHAT THE QUESTION IS ABOUT: `Matter` is a `rosters.yaml:
     question_own_classes` member, so `Question.asked_about` still names the matters, and `attention_key`
     orders this question by them exactly as it ordered the plain referents (the hearing's accuser, whose
-    charge is about the accused, answers it first), and an act on one keeps this question's occasion
+    charge is about the accused, ranks it tier 0, after the sitting he is summoned to: B25.26's summons is the
+    sitting question's alone), and an act on one keeps this question's occasion
     (`_occasion_ids`, `_occasion_claim`). ⚠ ONE LIMIT, READ AT THE EXIT NOT FIXED (`-08` AM-D-05):
     `question_aggregation_rule="first"` (`data/fixtures.py`) delivers `out[0]` alone, so this question reaches
     the person only when it sorts first by `attention_key`.
@@ -6102,12 +6103,21 @@ _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
 
 
 def attention_key(w: World, p: Person, ambs: Optional[list] = None,
-                  refs_of: Optional[dict] = None) -> Callable[[Question], tuple]:
+                  refs_of: Optional[dict] = None, sittings: Optional[list] = None) -> Callable[[Question], tuple]:
     """THE ORDER `p` ANSWERS HIS QUESTIONS IN (v9 IN-57, RS-22: *"sorted by saliency to
     ambition/needs then office/tenure then then convictions"*) -- a sort key over `questions_for`'s
     output, built once per call. Five tiers, the first that holds:
 
-      0. a question, not the `need` question, whose referent is a referent of one of `p`'s own
+      0. HEADING IT, A SUMMONS (v12 B25.26): a question whose `about` is the claim by which `p` heard a sitting
+         fire whose bench he sits on, and which is about a matter before that sitting -- both read off
+         `sittings_before` (`sittings`, else computed here), the one reader of which fired sittings name `p` on
+         their bench (`judging_set` at the Date's venue, the docket items its Date formed, his own `date.fired`
+         claim) -- keyed `(0, -inf)`, so no ambition's salience lifts another question over it. The world's
+         records decide it, never the question's class: the docket question (`about` a docketing claim) keeps
+         the tier below, so a witness who merely saw a matter docketed is not pulled to it, and a claim question
+         about the same firing names no matter and is not summoned [ASSUMPTION; medium; Jordan to correct;
+         revert: drop the summons line in `key` (the sitting question then takes its matters' tier, as at B25.03)].
+         Otherwise a question, not the `need` question, whose referent is a referent of one of `p`'s own
          ambitions (`ambitions`, the one owner of the live-`commit`-to-an-OUGHT rule;
          `goal_referents`, the one owner of what an ambition is about -- its subject, or v9 IN-67's
          goal referents);
@@ -6150,12 +6160,16 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     `(order[source], q.id)` stays the final tiebreak, so within a tier
     (and a salience, and a need) the old order holds. A source added later
     takes its tier from its referents, so `question_sources`' order is not edited. `ambs` is
-    `ambitions(w, p)` where the caller already holds it (`questions_for`); `None` computes it.
+    `ambitions(w, p)` where the caller already holds it (`questions_for`); `None` computes it. `sittings`
+    is `sittings_before(w, p)` where the caller already holds it (`questions_for`); `None` computes it once, when
+    first asked.
 
     ⚠ READS ONLY THE QUESTION AND `p`'S OWN STATE: his edges, ledger (a held claim's `doer` among it)
     and pursuits, the stores those edges name (a proposition's subject, a seat's rung and its
     descendants) and the scar-shift arm (`Fixtures.scar_weight_shift`, the value `choose` projects
-    with). Never the log, never another person EXCEPT through the aim rule of an open stage (B3.2:
+    with). And the summons (B25.26): the docket and dates of a room whose bench he sits on, which
+    `sittings_before` reads world-side by its own construction (*what is on the room's docket is the room's
+    own business, and its bench is told*). Never the log, never another person EXCEPT through the aim rule of an open stage (B3.2:
     `salience` -> `open_stages` -> `aim_state` reads who holds the rung; dormant while `goal_stages` is empty), never how
     important an event is (intent:
     `07_DYNAMICS.md` §7).
@@ -6203,6 +6217,12 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         return _seen_index(p.ledger)
 
     @functools.cache
+    def summoned() -> dict:
+        """`{claim id: matters}`: for each fired sitting whose bench `p` sits on (`sittings_before`), the claim by which he heard it fire and
+        the matters before it (B25.26, tier 0's summons)."""
+        return {c.id: frozenset(ms) for _did, c, ms in (sittings_before(w, p) if sittings is None else sittings)}
+
+    @functools.cache
     def salience(pid: str) -> float:
         """How far the ambition `pid` points where `p` does, `[-1, +1]` (v9 IN-69): an org goal against
         `expected(org) + goal.pursuits`, a faction's creed against `expected(faction)`, `p`'s own want
@@ -6232,14 +6252,18 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # first slot decides, so no salience lifts a question over another tier's.
         if q.source == "need":
             return (3, -salience(q.about) if q.about in refs_of else 0.0) + tie
+        # v12 B25.03: the tiers read what the question is ABOUT (`Question.asked_about`: its plain referents and the `Matter`s a
+        # docket or sitting question carries in place of them), not which rows form on it. REVERT: `q.referents` again.
+        about = q.asked_about()
+        # v12 B25.26: A SUMMONS HEADS TIER 0 -- about a matter before a sitting whose bench he sits on, cited by the claim he heard it fire by
+        # (`summoned`, off `sittings_before`); no echo screen, the firing being CALENDAR's and the summons the room's. REVERT: drop these two lines.
+        if not summoned().get(q.about, frozenset()).isdisjoint(about):
+            return (0, -math.inf) + tie
         held = held_by_id.get(q.about)
         own = held is not None and held.doer == p.id
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
         # SPARES a tier-1 one -- a claim recording his own act on his own tenure's object or inside his
         # seat's purview is answered as tier 1.
-        # v12 B25.03: the tiers read what the question is ABOUT (`Question.asked_about`: its plain referents and the `Matter`s a
-        # docket or sitting question carries in place of them), not which rows form on it. REVERT: `q.referents` again.
-        about = q.asked_about()
         if any(r in aims for r in about):
             if own:
                 return (4, 0.0) + tie
@@ -6550,10 +6574,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # determination clears it (`docketed`), as an ambition waits (Q4), so a slot filled after the
     # firing's claim landed is still asked. Several matters ride one question (`H-94`'s single
     # referent widened for this source only; `H-54`'s `first` rule delivers it only when it sorts
-    # first, `attention_key` deciding). REVERT: drop this loop -- no question names a docketed
+    # first, `attention_key` deciding -- and since v12 B25.26 it does: a summons heads tier 0 for the
+    # bench `sittings_before` names, read once here and handed to `attention_key`). REVERT: drop this loop -- no question names a docketed
     # matter, and a determination needs a referent coincidence again (H-163 limit 2).
     # THE ID NAMES THE MATTERS: a slot emptied and refilled (even in one RESOLVE) is a new question.
-    for did, c, matters in sittings_before(w, p):
+    sittings = sittings_before(w, p)
+    for did, c, matters in sittings:
         # B25.03 (S2A edits 1, 3): the matters ride as `Matter`, so `referents` is `()`; REVERT: plain referents again.
         out.append(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
                             classes=tuple((m, MATTER_CLASS) for m in matters)))
@@ -6573,7 +6599,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
     # B10.71 (A-47): a MANDATORY question sorts ahead of every other, `attention_key` ordering within each side; with none
     # marked the key is `False` throughout and the order is `attention_key`'s alone.
-    order = attention_key(w, p, ambs, refs_of)
+    order = attention_key(w, p, ambs, refs_of, sittings)
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces

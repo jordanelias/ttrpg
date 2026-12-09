@@ -176,9 +176,15 @@ def test_a_bench_question_names_exactly_the_docketed_matters_of_a_sitting_its_ju
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     got = world_q.sittings_before(w, duke)
     assert [(g[0], g[1].id, g[2]) for g in got] == [(did, heard.id, (PARTY,))], got
-    q, = [q for q in world_q.questions_for(w, duke) if q.id == f"q:sitting:{did}:{PARTY}"]
-    assert (q.source, q.referents, q.classes, q.about) == ("claim_landed", (), ((PARTY, "Matter"),), heard.id), q   # B25.03: a Matter, no plain referent
-    assert {m for m, _ in q.classes} <= {i["matter"] for i in w.docket if i["date"] is not None}
+    qs = world_q.questions_for(w, duke)
+    q, = [q for q in qs if q.id == f"q:sitting:{did}:{PARTY}"]
+    # B25.26: the summoned judge answers the sitting first, so it is `out[0]` and carries, after its own `Matter`, the standing occasions `questions_for`'s
+    # splice stamps on the first question (`_stamped`): what it is ABOUT (`asked_about`) is still the matter alone. B25.03's exact-classes read was of a
+    # question that sorted below the first.
+    assert q is qs[0], [x.id for x in qs[:3]]
+    assert (q.source, q.referents, q.classes[0], q.about, q.asked_about()) == ("claim_landed", (), (PARTY, "Matter"), heard.id, (PARTY,)), q   # B25.03: a Matter, no plain referent
+    assert [rc for rc in q.classes if rc[1] == "Matter"] == [(PARTY, "Matter")], q.classes
+    assert {m for m, c in q.classes if c == "Matter"} <= {i["matter"] for i in w.docket if i["date"] is not None}
     # Off the bench: the King stands outside the duchy and holds no judging seat.
     assert world_q.sittings_before(w, w.persons["p_king"]) == []
     # Off the bench WITH the firing heard: the copyist lives inside the venue (`Hh` < `S`), holds no
