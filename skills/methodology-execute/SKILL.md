@@ -3,7 +3,7 @@ name: methodology-execute
 description: >
   METHODOLOGY-EXECUTE — invoked as `/methodology-execute <free-text task>`. Builds every item a
   task or workplan area names, as ordered BATCHES, then verifies once per batch (`methodology-close`'s
-  Phases 1–3 plus an accretion pass) instead of once per item; between batches the finished positions
+  Phases 1–4 plus an accretion pass) instead of once per item; between batches the finished positions
   are deleted from the plan and the context window is cleared. The run order, the approval stop and
   the status line a driver reads are in the body. Use for: "run methodology-execute",
   "/methodology-execute <task>", "build out this phase/area", a workplan position, phase or free-text
@@ -37,9 +37,9 @@ symlink `.claude/skills/methodology-execute`; dated history beyond this line is 
 **Roles.** A Phase 0 dispatch is a `valoria-author` **producer**; a fanned build is merged by the
 **integrator** (the orchestrator); *agonist* and *antagonist* are `methodology-close`'s read-only
 review roles and never name a producer. **This skill's BATCH-CLOSE *is* `methodology-close`'s Phases
-1–3, unmodified**, plus the accretion pass; a change to that sequence is made once, in that file.
+1–4, unmodified**, plus the accretion pass; a change to that sequence is made once, in that file.
 
-**Cadence.** The expensive pass — the agonist/antagonist fan, `/code-review`→`/simplify`→
+**Cadence.** The expensive pass — the premise-check run, the agonist/antagonist fan, `/code-review`→`/simplify`→
 `layer-conformance`, the batch's lane suite, the terminal critique — runs once per batch, never per item
 (CLAUDE.md §0.4; RULED, Jordan 2026-10-06: *"code review and simplify to be at batch close"*). Every
 item still gets its own commit. Deferred is not skipped: a batch whose items were built and which
@@ -53,10 +53,11 @@ never reached BATCH-CLOSE has closed nothing, and reporting it "closed" is the f
 ```
   BATCH k    OPEN ──▶ item 1 ──▶ BUILD ──▶ commit ─┐
   (as a      (orient  item 2 ──▶ BUILD ──▶ commit ─┼─▶ BATCH-CLOSE (once per batch):
-  session    from        ⋮  (every item)           ┘     PHASE 1 · AGONIST FAN → ANTAGONIST (+ the one suite run, in the background)
-  opens)     disk, then                                    PHASE 2 · MECHANICAL GATES (+ its diff's covering files, CLAUDE.md §0.4)
-             PLAN ALL                                      ACCRETION PASS
-             AGENTS)                                       PHASE 3 · TERMINAL CRITIQUE
+  session    from        ⋮  (every item)           ┘     PHASE 1 · PREMISE-CHECK (where the batch changes engine behaviour)
+  opens)     disk, then                                    PHASE 2 · AGONIST FAN → ANTAGONIST (+ the one suite run, in the background)
+             PLAN ALL                                      PHASE 3 · MECHANICAL GATES (+ the covering files of Phases 1–3's edits, CLAUDE.md §0.4)
+             AGENTS)                                       ACCRETION PASS
+                                                           PHASE 4 · TERMINAL CRITIQUE
                                                                   │
                                                   (last batch: /close)
                                                                   │
@@ -128,7 +129,7 @@ one buildable unit, and this file does not guess which was meant.
      ordered subsequence (each position's own `GATE` respected) and **stop and present it**, any unmet
      gate flagged. This is CLAUDE.md §0's own rule: *"Anything ambiguous or spanning lanes: get the
      plan approved or ask a focused question."*
-   - **No matching position** — a new, unplanned task. Write the plan (`methodology-close` §1.1,
+   - **No matching position** — a new, unplanned task. Write the plan (`methodology-close` §2.1,
      CLAUDE.md §0's first bullet: what changes, in what order, how you will verify) and **stop and
      present it**, unless a one-sentence plan already fully states it. **An ad hoc plan names each
      item's edit set and its gates, or states "none"** — the partition (§BATCHES) reads them from
@@ -179,7 +180,7 @@ item**. The one exception is **a set**: items whose WHERE and gate sets are disj
 
 **5.1 Read the unit's instruction — never invented here.** A workplan position: read its
 content-owner entry (INSTRUCTION / WHERE / FALSIFIER / GATE) in full. An ad hoc task: the plan
-step 1 wrote. Either way that instruction **is** the plan Phase 1 checks fidelity against; hand the
+step 1 wrote. Either way that instruction **is** the plan Phase 2 checks fidelity against; hand the
 producer the same text, not a paraphrase or a second draft.
 
 **5.1a The producer is told, in its brief, the rule that stops accretion at the source** (Jordan, 2026-11-23: the
@@ -213,12 +214,12 @@ one diff spanning several items.** Subject `[skip ci]` unless this is the batch'
 CADENCE).
 
 **5.5 What the phase must not do.** The producer never reviews its own output (verifying its edit runs
-is not Phase 1's fidelity check). The **producer** never commits and never runs the full suite
+is not Phase 2's fidelity check). The **producer** never commits and never runs the full suite
 mid-lane (`valoria-author`'s own file); the orchestrator commits (5.4). Never skip the gate check
 because the instruction "looks buildable": a position gated on another position or on Jordan is not
 this skill's to build around by reinterpreting its gate.
 
-### 6. BATCH-CLOSE — `methodology-close`'s Phases 1–3, once, by reference
+### 6. BATCH-CLOSE — `methodology-close`'s Phases 1–4, once, by reference
 
 Run them **once**, against the commit range `<open sha>..HEAD` — not one item's diff, not a
 working-tree diff. A batch has one close unless the live plan names a **range close** (RULED, Jordan 2026-11-06 and 2026-11-23, §BATCHES).
@@ -226,13 +227,24 @@ working-tree diff. A batch has one close unless the live plan names a **range cl
 0. **Open the PR if none exists, then push the last `Item:` commit** (no `[skip ci]`): that push is
    the first CI run (§CI CADENCE). Write the range diff to a scratchpad file, since `valoria-critic`
    holds only Read, Grep and Glob and cannot run `git diff`; hand the critics its path. **Regenerate
-   it before Phase 1 and again before Phase 3**: Phase 3 reads the post-Phase-2 diff, and a file
-   written once is stale by then.
-1. **Phase 1.** `methodology-close`'s precondition ("there must be a plan to check fidelity against")
+   it before Phase 2 and again before Phase 4**: Phase 2 reads the diff with Phase 1's fixes in it and
+   Phase 4 the post-Phase-3 diff, and a file written once is stale by then. **Take the suite's snapshot
+   now** (`git worktree add --detach <scratchpad>/suite-<sha> HEAD`, no run yet): `HEAD` is the tree CI's
+   first run reads, and a Phase 1 fix commit would move it.
+1. **Phase 1.** `premise-check`, placed, triggered, handed its input and reconciled as
+   `methodology-close` §1 says. The range `<open sha>..HEAD` stands for the PR, and the premises come
+   from the batch's own instructions together (the text Phase 2's fidelity lens reads) and the item
+   commit messages, put in plain words, never from the diff's docstrings or notes. A batch that
+   changes no code or data the game runs skips it, and the report says so. **It runs before the suite
+   starts**: it executes worlds, and the suite holds every core. Run each premise at the size the
+   question needs (CLAUDE.md §0.4 cl.6), slow jobs per *Running a slow instrument*. A measured gap with
+   no fix is filed as `premise-check` STEP 7 item 4 files it, which names this close. A test a fix adds
+   is judged by step 4's class rule, not kept because `premise-check` asked for it.
+2. **Phase 2.** `methodology-close`'s precondition ("there must be a plan to check fidelity against")
    is satisfied by the batch's own instructions together — the plan's stated scope, the union of the
    positions step 1 resolved into it, or the concatenation of the ad hoc instructions. FIDELITY TO
    PLAN means fidelity to *that*, not to one item's `WHERE`. Fan sizing, dispatch order, cache priming
-   and reconciliation (§1.2–1.5) apply as written there. **The roster is the one the assignment plan
+   and reconciliation (§2.2–2.5) apply as written there. **The roster is the one the assignment plan
    provisionally fixed (§THE ASSIGNMENT PLAN), confirmed now against the real range diff**: dispatch it
    as planned, or change it with the reason stated.
    - **The one suite run is the batch's lane suites, and nothing else; `tests/valoria` is not run whole** (Jordan,
@@ -246,9 +258,9 @@ working-tree diff. A batch has one close unless the live plan names a **range cl
      marker, placed in `references/season_test_suites.yaml`, so a batch runs its own lane's suite and never `-m season_loop` whole; Jordan, 2026-11-26)
      and any lane an item's `TESTS:` or `GATE:` line names. This skill chooses no lane and does not use `tools/tests_for_diff.py`. It runs at most once per
      batch, only if it can observe something CI will not (CLAUDE.md §0.4 cl.1), and no item runs it.
-   - **It starts as Phase 1 opens, in the background**, on a snapshot of `HEAD` (`git worktree add --detach
-     <scratchpad>/suite-<sha> HEAD`), launched as *Running a slow instrument* step 2 says: Phase 1's critics
-     are read-only and need no CPU it holds, and the snapshot is the tree CI's first run reads.
+   - **It starts as Phase 2 opens, in the background**, on the snapshot step 0 took, launched as
+     *Running a slow instrument* step 2 says: Phase 2's critics are read-only and need no CPU it holds,
+     Phase 1 is not read-only and has finished, and the snapshot is the tree CI's first run reads.
    - **Each lane is a separate verdict.** Run each lane, one command after another; as
      each finishes, record its verdict and the snapshot SHA in a `suite verdict:` commit (§CHECKPOINTS), so a
      restart loses one run, not all.
@@ -256,11 +268,11 @@ working-tree diff. A batch has one close unless the live plan names a **range cl
      a test's budget is a multiple of its last `--durations` reading, never a guessed number; the run's
      `--timeout` is the largest budget among the tests it covers; a tree with no reading yet runs without one
      and becomes the reading. A timed-out test is a measurement failure, not red or green (*Running a slow
-     instrument* step 5). No `--maxfail`: it hides the red list Phase 2 reads.
+     instrument* step 5). No `--maxfail`: it hides the red list Phase 3 reads.
    - **Wait on it with `Monitor`** on its log (CLAUDE.md §11 permits it for local jobs). Ending the
      turn is not waiting, and the 20-minute checkpoint timer never resumes a close.
-2. **Phase 2.** Order and apply-before-next-reads (§2.1–2.4) as written there, against the cumulative
-   diff. Phase 2's test runs wait until the background run has finished (it holds every core).
+3. **Phase 3.** Order and apply-before-next-reads (§3.1–3.4) as written there, against the cumulative
+   diff. Phase 3's test runs wait until the background run has finished (it holds every core).
    - **Carried red.** A close-run red that fails the same way, with the same test id, when its file is
      run at `<open sha>` (a detached worktree) is CARRIED: it does not block this batch's close and is
      named in the close commit body. Only a red that passes at `<open sha>` blocks; it is fixed by
@@ -269,19 +281,20 @@ working-tree diff. A batch has one close unless the live plan names a **range cl
      never edits.
    - **Disposing of a carried red.** It is fixed if minimal (CLAUDE.md §0, *"fix it minimally"*). It is
      deleted only if its subject is superseded or retired (CLAUDE.md §0's ladder steps 1–2, citing the
-     successor or what died), or if it is build-verification (step 3.2, class named in the commit body).
+     successor or what died), or if it is build-verification (step 4.2, class named in the commit body).
      Otherwise it becomes one `hole_register.yaml` row, or a ledger row if `needs_jordan` survives the
      ladder. A game-state red, or one asserting live design, is never deleted to reach green, and none is
      skipped, xfailed or quarantined (the live plan's stopping rule). Disposing of carried reds is
      out-of-scope work the batch plan states, never silent.
-   - **After Phase 2**, re-run only the covering files of Phase 2's diff, with the flags above; an edit
+   - **After Phase 3**, re-run only the covering files of what Phases 1–3 changed since the snapshot (Phase 1's
+     behaviour fixes are the newest edits the suite has not seen), with the flags above; an edit
      beyond every covering file's reach, or a snapshot-red fix that changes code beyond its failing file,
      gets the covering files in the lanes this close ran — never the whole suite again. That is CLAUDE.md
      §0.4 cl.4's "only what the fix diff reaches", read within the plan's lanes.
-3. **The accretion pass — this skill's one addition, between Phase 2 and Phase 3** (the session's
+4. **The accretion pass — this skill's one addition, between Phase 3 and Phase 4** (the session's
    user, 2026-11-05: *"each batch creates its own specific tools and they accrete causing increasingly
    longer run times for test suites"*; *"as part of methodology execute close"*; Jordan, 2026-11-23:
-   *"I care about unwanted accretion over batches."*). Phase 3 then grades the tree as it will be left.
+   *"I care about unwanted accretion over batches."*). Phase 4 then grades the tree as it will be left.
    The orchestrator runs it in its own tree, over what the batch ADDED
    (`git diff --diff-filter=A --name-only <open sha>..HEAD -- tools tests engine`), the tests it
    edited, what it made redundant (an old tool or test an item replaced; CLAUDE.md §2 retires it in
@@ -337,11 +350,11 @@ working-tree diff. A batch has one close unless the live plan names a **range cl
 
    The close commit body names each deleted path with its class, and step 3's and step 5's readings; no
    other count or running total (CLAUDE.md §1).
-4. **Phase 3.** Tier, escalation trigger, checklist and the top-down/bottom-up handshake (§3.1–3.7) as
-   written there, against the post-Phase-2 diff. INTERDEPENDENCIES and the FORWARD/BACKWARD SWEEPS are
+5. **Phase 4.** Tier, escalation trigger, checklist and the top-down/bottom-up handshake (§4.1–4.7) as
+   written there, against the post-Phase-3 diff. INTERDEPENDENCIES and the FORWARD/BACKWARD SWEEPS are
    likelier to find something real here than at single-item scale, because several items have landed
    together.
-5. **Update the row** at each phase's end (`close <phase>`), in a commit of its own if the phase edited
+6. **Update the row** at each phase's end (`close <phase>`; a phase skipped by its trigger counts as finished), in a commit of its own if the phase edited
    nothing.
 
 A CI result is **consumed only if it has already reported when its reconciliation step is reached**;
@@ -433,15 +446,16 @@ agent assignments"*. It covers **both halves of the batch** — every Phase 0 pr
 BATCH-CLOSE dispatch — because the close's roster is knowable from the same items' entries, and sizing
 it only when the close arrives is how a batch ends with a fan nobody weighed. It reads only what the
 batch already holds (each item's entry, the partition's edit and gate sets, `valoria-author`'s
-contract, CLAUDE.md §10, `methodology-close` §1.2–1.4 and §3.2) and invents no tier, count or effort.
+contract, CLAUDE.md §10, `methodology-close` §2.2–2.4 and §4.2) and invents no tier, count or effort.
 
-**The default needs no rows.** One producer per item and `methodology-close`'s default Phase 1 roster,
-antagonist and Phase 3 critic: the plan is one sentence saying so. **Rows are written only where the
+**The default needs no rows.** One producer per item, the orchestrator running `premise-check`
+itself, and `methodology-close`'s default Phase 2 roster, antagonist and Phase 4 critic: the plan is
+one sentence saying so. **Rows are written only where the
 plan departs from the default**, and for every producer a fan adds. Each row names:
 
 - **item or lens** served · **agent type** · **model and effort**, set explicitly — producers by
-  CLAUDE.md §10 (what the node does, not a habit); **critics as `methodology-close` §1.3, §1.4 and
-  §3.2 fix them**, not re-judged · **isolation** (`worktree` for every producer; none for read-only
+  CLAUDE.md §10 (what the node does, not a habit); **critics as `methodology-close` §2.3, §2.4 and
+  §4.2 fix them**, not re-judged · **isolation** (`worktree` for every producer; none for read-only
   critics and for a `valoria-measure` row) · **inputs handed** (the instruction text verbatim; the
   before-readings the baseline rule already holds; the commits it depends on) and **withheld**
   (another lane's instruction; any producer's reasoning) · **output form** (a receipt; a ruling per
@@ -450,8 +464,9 @@ plan departs from the default**, and for every producer a fan adds. Each row nam
 
 **Order.** A shared-reading row first (a batched `valoria-measure` where several rows need the same
 mechanical numbers — a census, a size sweep; CLAUDE.md §10 *"share the reading; fork only the
-judgment"*; a single lookup is not a row), then Phase 0 rows in item order, then Phase 1, then Phase 3.
-Phase 2 and the accretion pass are the orchestrator's own and are not rows.
+judgment"*; a single lookup is not a row), then Phase 0 rows in item order, then Phase 1 (only where the plan sizes more readers than
+the orchestrator's own run, or a blind predictor), then Phase 2, then Phase 4. Phase 3 and the
+accretion pass are the orchestrator's own and are not rows.
 
 **Fans are decided here, not at dispatch** (the test is 5.2's). Two sub-parts, or two items, that name
 the same file are a collision found at planning, where it costs a sentence: collapse to one producer — except two members of a set sharing a file only as §5 lets a live plan admit. A set is one row (its members; what serial building would cost).
@@ -499,7 +514,7 @@ reviewers see them together. A group may therefore be cut:
 - **along any link, provided every cut link points forward** (the later batch's gates and files are
   met by the earlier batch's close and expunge having landed) and the cut is stated. Before cutting,
   name what carrying the whole group would risk (a long run with no verification checkpoint; a batch
-  too large for Phase 1's fan or Phase 3's critique to hold; the suite's wall time, measured at the
+  too large for Phase 2's fan or Phase 4's critique to hold; the suite's wall time, measured at the
   previous close, too long to wait on for one verdict); before not cutting, name what the cut
   costs (a re-read of shared files; an interaction only the joint diff shows). By judgment, never a
   fixed item-count.
@@ -525,7 +540,7 @@ reviewers see them together. A group may therefore be cut:
      derive nothing the plan states;
    - **per-batch discipline** the plan states (reading list, receipt, commit shape, tiers) — the
      plan's, and **below** CLAUDE.md and `methodology-close`: a plan-stated close, cadence or suite
-     rule that differs from Phases 1–3, from the per-item rule here, or from CLAUDE.md §0.4 — lighter
+     rule that differs from Phases 1–4, from the per-item rule here, or from CLAUDE.md §0.4 — lighter
      *or heavier* — is a conflict to state at the approval stop, never silently substituted and never
      silently adopted.
 3. **Batch rows another agent or session left in the lane's handoff** for a task with no plan.
@@ -554,7 +569,7 @@ should only run the three-phase close once per batch"*).** A plan card that writ
 ("close one", "close two") is a series of batches under one heading: this skill re-expresses its
 remaining rows as batches of one close each, by the partition above, states the cut at the approval
 stop, and runs the first; it never opens a second close inside a window, except a range close the plan names (below). Each close repeats the fixed
-Phase 1 and Phase 3 floor, the expunge and a merge wait. **Amended (RULED, Jordan 2026-11-23: *"we can have more than one close if it makes process faster"*).** A live plan may name a **range close**: Phases 1 and 2 only, over a commit sub-range no later item edits. It runs while later items build; it makes no step-0 push, writes the diff file only, runs no suite, no accretion pass, no Phase 3 and no expunge, and its Phase 2 checks its own fixes with covering files only (no carried-red step). It never writes `close`: it records `reviewed <sha>`, its own last Phase 2 commit, so its fixes are inside what it reviewed. The batch's final close reads only commits after `reviewed` and runs the suite, accretion pass and Phase 3 once over the whole range; it is the same review over disjoint commits, not a second wave, and every commit is reviewed once. The plan states the time the range close saves as an estimate; the close's measured wall time checks it. An unfinished range close resumes over `reviewed..` to its sub-range end. **A one-batch task writes no batch rows:** its
+Phase 2 and Phase 4 floor, the expunge and a merge wait. **Amended (RULED, Jordan 2026-11-23: *"we can have more than one close if it makes process faster"*).** A live plan may name a **range close**: Phases 2 and 3 only, over a commit sub-range no later item edits. It runs while later items build; it makes no step-0 push, writes the diff file only, runs no premise-check, no suite, no accretion pass, no Phase 4 and no expunge, and its Phase 3 checks its own fixes with covering files only (no carried-red step). It never writes `close`: it records `reviewed <sha>`, its own last Phase 3 commit, so its fixes are inside what it reviewed. The batch's final close reads only commits after `reviewed` and runs the suite, premise-check (a premise is the element end to end, and a sub-range may hold only part of it), accretion pass and Phase 4 once over the whole range; it is the same review over disjoint commits, not a second wave, and every commit is reviewed once. The plan states the time the range close saves as an estimate; the close's measured wall time checks it. An unfinished range close resumes over `reviewed..` to its sub-range end. **A one-batch task writes no batch rows:** its
 commits and its in-flight row are its record.
 
 ### THE CONTEXT SET — what each batch declares
@@ -579,7 +594,7 @@ While a batch is open, **one row in the Open table of the lane file its plan nam
 batch handle, a pointer to the batch in the plan, **`open <sha>`** (`HEAD` before the batch-open
 commit), **`built <handles>`** (each item's handle, appended **in that item's own commit**, which also
 carries the trailer `Item: <handle>`, so a handle is listed if and only if its commit exists), and
-**`close <none|1|2|3|final>`** (the last BATCH-CLOSE phase finished; `final` once `/close` has
+**`close <none|1|2|3|4|final>`** (the last BATCH-CLOSE phase finished; `final` once `/close` has
 committed); where the plan names a range close, **`reviewed <sha>`** (the last commit it read, its own fixes included; a range close never writes `close`). Handles and SHAs are ids and pointers, never a count or narrative (CLAUDE.md §1). In the
 lane's three-column Open table (item | where it lives | next step): item `Batch <handle> — IN FLIGHT`;
 where it lives, the batch's place in the plan plus `open <sha>`; next step, `built <handles> · close
@@ -690,7 +705,8 @@ not "one realm, one season", and it is superlinear in them).
   only state this skill keeps is the in-flight row, and only while its batch is open.
 - **The assignment plan is a paragraph in a commit body**, never a file, ledger row or scratchpad note.
 - **No new roster entry.** Phase 0 dispatches `valoria-author`; BATCH-CLOSE dispatches
-  `valoria-critic`, exactly as `methodology-close` does; `valoria-measure` where the plan names a
+  `valoria-critic` for Phases 2–4, as `methodology-close` does, and whatever `premise-check` sizes for
+  Phase 1 (`methodology-close` §1.3); `valoria-measure` where the plan names a
   shared reading.
 - **Nothing here is a fixed count.** Producer-fan size, agonist-fan size and batch size are each read
   from the instruction (or the batch) at hand every time.
@@ -715,14 +731,14 @@ not "one realm, one season", and it is superlinear in them).
 | "the expunge took only what no remaining batch needs" | after the boundary commit, a remaining batch's gate or reading list names a handle or file that is gone from the tree, with no landing SHA written in its place |
 | "the batch was expunged" | a finished position, or its in-flight row, is still present after the boundary commit, or that commit added a narrative, a "done" row or a count beyond what the plan's own rule for finished positions prescribes |
 | "the batch resumed from its row" | a resumed batch rebuilt an item whose handle was in `built`, skipped one that was not, re-ran a BATCH-CLOSE phase at or before `close`, overwrote `open`, or trusted the row over the commits where they disagreed |
-| "BATCH-CLOSE ran once per batch" | the full pytest suite, `/code-review`, `/simplify`, `layer-conformance`, the agonist/antagonist fan, or the terminal critique ran between two items of the *same* batch (outside a range close the plan names), or the review phases did not run before the batch's items were reported done (the suite runs per CLAUDE.md §0.4 cl.1, not unconditionally; its one run starts in the background as Phase 1 opens, on a snapshot of the last `Item:` commit, and Phase 2's covering-file re-runs are not a second run); or after a red, the whole suite ran again over trees the fix diff could not reach; or a tree's verdict was not recorded in a `suite verdict:` commit as it finished |
+| "BATCH-CLOSE ran once per batch" | the full pytest suite, `/code-review`, `/simplify`, `layer-conformance`, the premise-check run, the agonist/antagonist fan, or the terminal critique ran between two items of the *same* batch (outside a range close the plan names), or the review phases (or a premise-check the trigger required) did not run before the batch's items were reported done (the suite runs per CLAUDE.md §0.4 cl.1, not unconditionally; its one run starts in the background as Phase 2 opens, on the snapshot of the last `Item:` commit that step 0 took, and Phase 3's covering-file re-runs are not a second run); or after a red, the whole suite ran again over trees the fix diff could not reach; or a tree's verdict was not recorded in a `suite verdict:` commit as it finished |
 | "the close ran only what the plan names" | the close ran engine/season/tests, engine/tests or a `-m` lane that neither the batch's lane (the plan's P18 mapping) nor an item's `TESTS:` or `GATE:` line names, or chose a lane by `tools/tests_for_diff.py`, or ran `tests/valoria` whole |
 | "the red was carried, not blocking" | its file, run at `<open sha>`, passed, or failed another way or under another test id; or it is not named in the close commit body; or it was skipped, xfailed or quarantined, or deleted while game-state or asserting live design, or deleted with no successor, retired subject or build-verification class cited |
 | "the timeout was a budget" | a `--timeout` value no `--durations` reading names a multiple of; or a timed-out test was reported as red or green rather than as a measurement failure; or the close run carried `--maxfail` |
 | "CI ran twice per batch" | a CI run started on a commit other than the batch's last `Item:` commit or the confirming head (a pushed head commit without `[skip ci]`), no PR existed when the first run was due, or a full CI run was used to find what a covering test file or a one- or two-season probe could show |
-| "the accretion pass ran" | a tool or test file in the batch's added list has no stated caller or observed behaviour and was neither deleted nor given a stated reason; or a build-verification test (or scaffolding) the batch added or edited survives the close, or a deleted one was the only observer of a named game behaviour, or a deletion's class is not in the close commit body; or a test over its budget in the close run's `--durations` reading was left as it was with no statement of what the cheaper form would miss; or the pass ran after Phase 3; or it added a file, row or document rather than deleting one |
+| "the accretion pass ran" | a tool or test file in the batch's added list has no stated caller or observed behaviour and was neither deleted nor given a stated reason; or a build-verification test (or scaffolding) the batch added or edited survives the close, or a deleted one was the only observer of a named game behaviour, or a deletion's class is not in the close commit body; or a test over its budget in the close run's `--durations` reading was left as it was with no statement of what the cheaper form would miss; or the pass ran after Phase 4; or it added a file, row or document rather than deleting one |
 | "accretion was stopped at the source and across batches" | a producer's brief lacked the 5.1a rule; or an item's commit left a build-verification test, a test with no lane, or a tool with no named caller in the tree; or the batch-open commit lacks the lane and `tools/` counts (`reading @<open sha>`); or a lane's collected count or `tools/`'s file count is larger at the close than in that reading and an added test or tool names no game-state behaviour or caller and was not retired; or a count was kept in an index or handoff rather than taken from the tree |
-| every Phase 1–3 claim, at BATCH-CLOSE | `methodology-close`'s own falsifier table, unchanged, checked against the batch's cumulative post-Phase-0 diff |
+| every Phase 1–4 claim, at BATCH-CLOSE | `methodology-close`'s own falsifier table, unchanged, checked against the batch's cumulative post-Phase-0 diff |
 
 **If this skill's guidance conflicts with `CLAUDE.md`, `architecture/`, or `methodology-close`, they
 win.** This file and `methodology-close` are methods; those are the rules, and `methodology-close` is
