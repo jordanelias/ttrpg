@@ -1471,10 +1471,12 @@ DEFAULT_FIXTURES = Fixtures(
     tie_step=1.0,                      # `H-621`, swept 0 (control) / 1 (live, SHIPPED) / 2
     # B25.04 (S2B §4, OBS §2 member 26, OBS §4 step 6+). HOW MUCH THE MEN ALREADY SWORN TO A SEAT WEIGH AGAINST A JOINER'S OATH, in obstacle: the term `establishment` is
     # `establishment_step x` one per five men sworn (`world_q.establishment_of`; `sigma.py::_establishment_term`), read for an act whose subject is a seat, so a crowded
-    # seat takes fewer. `0` is the CONTROL ("equal at control"): the term reads nothing and is not listed. SHIPPED at the control; a declared mover when the step ships.
-    # [ASSUMPTION; medium; Jordan to correct; revert: delete the member from `rosters.yaml: obstacle_terms` and this field]
+    # seat takes fewer. `0` is the CONTROL ("equal at control"): the term reads nothing and is not listed. SHIPPED at 0.5 (B25.25, a declared mover; Jordan 2026-12-07: ship no dial at 0).
+    # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
     # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.04 -- site: Fixtures establishment_step; S2B §4 gives the step per five sworn men and no value, so it is injected at the control 0]
-    establishment_step=0.0,            # B25.04, control 0 (SHIPPED); B98 sets the value from {0.5, 1.0, 2.0}
+    # B25.25 sweep (realm seeds 0-2, two seasons; steps 0 / 0.5 / 1.0 / 2.0): the largest retinue at seed 0 reads 12 / 10 / 10 / 9 (seeds 1 and 2: 5 at every step, nothing to lower); `duty.taken` + `duty.probation` at seed 0 106 / 104 / 102 / 100,
+    # seeds 1-2 unmoved (59, 62); men sworn to a seat among those attempting 43 / 43 / 42 / 42 of 48 at seed 0. 0.5 is the smallest nonzero step that meets the stopping rule.
+    establishment_step=0.5,            # B25.04 / B25.25: swept 0 (control) / 0.5 (SHIPPED) / 1.0 / 2.0
     # B25.06 (S2B §1, OBS §2 member 13, OBS §4 step 6+). HOW MUCH THE HEARERS WHO HOLD THE CONTRARY WEIGH AGAINST AN UTTERANCE BEING BELIEVED, in obstacle: the term
     # `dissent` is `dissent_step x` one per hearer the speaker's own ledger places with him and holds as believing the contrary (`sigma.py::_dissenters_of`), read for
     # an utterance. `0` is the CONTROL ("equal at control"): the term reads nothing and is not listed. SHIPS NONZERO (Jordan, 2026-12-07: "don't ship at 0 weighting

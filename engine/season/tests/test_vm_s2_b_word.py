@@ -5,6 +5,8 @@ Lane: the season loop's governance acts (game-state: each test observes the acts
   * `test_oblige_forms_and_admission_is_drawn` -- the gate's §4 line, `build_realm(s)`, s = 0-2, two seasons: `oblige` is formed at every seed and attempted; the
     draw refuses some joiner (a graded loss: `duty.refused` at the Failure band) and the oaths that stand are `duty.taken` or `duty.probation`; planted at each
     band the fold opens the edge a Success band opens (full term), a Partial band opens (half the term, `duty.probation`) and a Failure opens none;
+  * `test_a_seats_crowd_raises_the_obstacle` (B25.25) -- a seat with ten men sworn draws a joiner's oath against a larger obstacle than an empty one at the shipped step, and
+    an equal one at the control step 0;
   * `test_no_seat_reaches_his_home_no_oblige` -- the falsifier §4: a person whose home no seat's purview reaches is told of seats and is offered no `oblige`.
 
 The realm readings (the hash, the counts) are commit-body readings, never assertions here.
@@ -17,9 +19,13 @@ from engine.season.decision import assemble
 from engine.season.decision.options import opening_set
 from engine.season.harness import aperture as A
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from engine.season.data.fixtures import DEFAULT_FIXTURES
+from engine.season.harness import probes as P
 from engine.season.queries import world_q
 from engine.season.seam.contest import Resolution
-from engine.season.state.carriers import Act
+from engine.season.seam.wrappers import sigma
+from engine.season.state.carriers import Act, Person, Tenure
+from engine.season.tests.test_sc01_obstacle_ceiling import _module
 
 MAN = "p_npc_002"        # a Varfell man who holds no seat and no oath (`test_cp_t09_retain`'s man)
 
@@ -64,6 +70,30 @@ def test_oblige_forms_and_admission_is_drawn():
     assert [e.kind for e in out_p] == ["duty.probation"] and 0 < edge_p.term.matures_at - w_p.tick < edge_s.term.matures_at - w_s.tick
     w_f, seat, out_f = _planted("Failure")
     assert [e.kind for e in out_f] == ["duty.refused"] and _oaths(w_f, seat) == [] and MAN not in world_q.establishment_of(w_f, seat), "a planted Failure opened an edge"
+
+
+def _obstacle_to_join(step, sworn):
+    """The obstacle `p_low`'s `oblige` to `off_duke` composes where `sworn` men are already sworn to it (live `oblige` edges), at `establishment_step` `step`."""
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("establishment_step", step))
+    SeasonDriver(w)                                                   # the registrar fills the module entries
+    for i in range(sworn):
+        w.persons[f"p_sw{i}"] = Person(f"p_sw{i}", f"a sworn man {i}")
+        w.add_tenure(Tenure(f"t_sw{i}", f"p_sw{i}", "off_duke", "oblige", 0))
+    assert len(world_q.establishment_of(w, "off_duke")) == sworn
+    ob, terms = _module().obstacle(sigma.contest_input(w, ["p_low"], verb="oblige", subject="off_duke"))
+    return ob, dict(terms)
+
+
+def test_a_seats_crowd_raises_the_obstacle():
+    """B25.25: the men already sworn to a seat weigh against a joiner's oath -- one step per five (`ESTABLISHMENT_PER`) at the shipped `establishment_step` -- and at the
+    control step 0 the crowd weighs nothing. FALSIFIER: the step shipped at 0 (the parent), where the crowded seat reads equal to the empty one."""
+    shipped = DEFAULT_FIXTURES.get("establishment_step")
+    assert shipped > 0, "establishment_step ships at its control"
+    ob_empty, t_empty = _obstacle_to_join(shipped, 0)
+    ob_crowd, t_crowd = _obstacle_to_join(shipped, 2 * sigma.ESTABLISHMENT_PER)
+    assert "establishment" not in t_empty and t_crowd["establishment"] == 2 * shipped
+    assert ob_crowd > ob_empty
+    assert _obstacle_to_join(0.0, 2 * sigma.ESTABLISHMENT_PER)[0] == _obstacle_to_join(0.0, 0)[0], "the control step weighs the crowd"
 
 
 def _oblige_formed(w, pid):
