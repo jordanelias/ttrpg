@@ -430,7 +430,7 @@ The batch block's head, its position table and items B98.01 to B98.22 are in `va
 - HASH MOVERS: the re-pin itself.
 - DEPENDS ON: V12 B98.01 to B98.96.
 - GLOSSARY: none (no term introduced, renamed or retired).
-- COST and TIER: edit (the re-pin) and reading; `sonnet`, high (R1 is read by Phase 3's terminal critique, once).
+- COST and TIER: edit (the re-pin) and reading; `sonnet`, high (R1 is read by Phase 4's terminal critique, once).
 - LANDS IT: B98's producer; `Item: B98.99`, no `[skip ci]` (the batch's last `Item:` push, which opens BATCH-CLOSE).
 
 SERIAL EDGES (written last, `V12_STRUCTURE_part4.md` E-11):
