@@ -4,6 +4,10 @@
 
 ---
 
+## Status against main (checked 2026-12-09 on `origin/main` 224e09bb4, 73 commits past the tree this set was written on)
+
+Written on `4c80cd1`. B15, B16, B18 and B42 have since landed. **Stale in this set:** `ROUND_CHOICES = (ENGAGE, WITHDRAW, SWITCH)` now exists (`wrapper.py:660`) and `TURN_CHOICES` is gone; B18's `unarmed` record, carry rule and secondary weapon are in, with `AXES` and `LEVERS` tuples in `attributes.py`, so M-1 to M-5 and the B18.02 conflict (Part 5 §5.3) need restating against the slot interface as landed; `Combatant` no longer accepts `faculty`, so `sheets.py` fails on main (`TypeError`) and the measured figures in Part 8 predate B15's recalibration. **Re-run on main (premise check, paired seeds, n = 600 per arm, about ±4 points) and still true:** an untaught technique is inert (identical traces on 120 of 120 seeds); level 0 equals no technique; the counter pair's reach and landing saturate at level 3 (1.00 and 0.92), so levels 4 to 8 change nothing for it; a second school's technique is inert because the record carries one tradition name per party; the season hands no tradition to a fight (0 of 10 records in one seeded season; `Person` has no such field; `attributes.py` names PC-21). v14 schedules no tradition, board or carrier batch. The body below is as written on `4c80cd1`; it has not been refreshed.
+
 ## Verdict
 
 **Make a tradition a shared curriculum that each person walks by their own path. Hold what a fighter brings to one fight on a small "tradition board" whose capacity grows with fight experience, not with strength. Let named sets of techniques open doors the engine already has, never add power.** Most of it composes on the host side into the numbers the combat module already takes. **The edits it would make to `modules/combat/`, all of them:**

@@ -4,6 +4,10 @@
 
 ---
 
+## Status against main (checked 2026-12-09 on `origin/main` 224e09bb4, 73 commits past the tree this set was written on)
+
+Written on `4c80cd1`. **Finding 1 below is superseded:** B15.04 landed, and `deep_commit` is now derived from the commit window (`combat_systems.py:1009`; `DEEP_COMMIT` is no longer a config key). On main the share of the attacker's commits at or above the deep edge is 8% (179 of 2,139) from a patient attacker, 32% (684 of 2,143) from a neutral one and 67% (1,497 of 2,238) from a rash one, against 0.0%, 0.8% and 10.8% below. `examples.py --check` still holds 28 assertions, but regenerating `07_worked_examples.md` fails on main (`KeyError: 'DEEP_COMMIT'`), so Part 7's tables are as of `4c80cd1`. **Re-run on main (n = 600 per arm) and still true:** the patient temperament loses (patient against rash 44.2%, patient against neutral 42.0%, neutral against rash 47.2%; the defender's riposte rate is 0.48 per fight for both patient and neutral); focus orders the attacker's σ monotonically (fresh 0.469 at focus 1 to 0.858 at focus 7), and the wound costs about 0.09 to 0.14 σ at every focus, so steadiness is a constant offset and not a protection after a wound. Findings 2 and 3's other figures were not re-measured. The body below is as written on `4c80cd1`; it has not been refreshed.
+
 ## Verdict
 
 **Seventy-five concepts from seven clusters, each derived from its own source to the engine quantity that plays its role, land on six live mechanisms — the read, the readiness race, the counter, one's own commitment, the bind and Concentration — and on host-side composition; only a minority are techniques at all.** Most of what the traditions call mind, stillness, fury and lightness is not a board entry: stillness and fury are **temperament** (`disp`), the unstopped mind and courage are **Concentration**, lightness and speed are **Agility**. The traditions' variety lives in **which door a school opens and which price it accepts**, far more than in which factor it sharpens.
