@@ -176,3 +176,45 @@ def test_a_told_false_stock_is_what_the_lord_aims_at():
     v.tick = 1
     _tell(v, S.GRANARY, 60, when=1, source="told_by")
     assert v.rungs[S.GRANARY].stores["grain"] > 0 and _offered(v)[0] == (S.GRANARY,)
+
+
+# ======================================================================================================================================
+# B12c.33 (A-116, J-02 option B) -- a seat set to `residence` reaches the larders under the place it holds, named or not
+# ======================================================================================================================================
+# The reeve's seat is set to `residence` by `SEAT_LARDER_REACH` (no shipped row authors it). He holds the march: the granary (60 grain) and the hungry town (5) are under it, the march's own
+# treasury (60) is his seat's rung, and a far granary under the sibling territory is outside it. His ledger holds NO claim on any of them.
+from ..data import rosters as _rosters
+from ..state.carriers import Rung
+
+_FAR_GRANARY = "set_far_granary"
+
+
+def _residence_world(monkeypatch, reach="residence"):
+    w = _reeve_world()
+    w.rungs[_FAR_GRANARY] = Rung(_FAR_GRANARY, "settlement", stores=dict(S.GRANARY_STOCK))
+    w.add_tenure(S.Tenure("t_in_far_granary", _FAR_GRANARY, S.FAR_TERRITORY, "contain", 0))
+    monkeypatch.setitem(_rosters.SEAT_LARDER_REACH, S.REEVE_SEAT, reach)
+    return w
+
+
+def test_a_residence_seat_is_offered_a_larder_under_its_rung_with_no_report(monkeypatch):
+    w = _residence_world(monkeypatch)
+    assert world_q.larder_reach_of(w, w.offices[S.REEVE_SEAT]) == "residence" and not w.persons[S.REEVE].ledger
+    both = _offered(w)
+    assert both[0] == both[1] == (S.GRANARY, S.HUNGRY), both                   # not the treasury (his own rung), not the far granary (stocked, outside the subtree)
+    assert [a for a in _requisitions(w) if a.payload.get("subject") == S.GRANARY], "the offered larder raised and formed no requisition on a ledger with no claim"
+
+
+def test_a_report_seat_is_not(monkeypatch):
+    w = _residence_world(monkeypatch, "report")
+    assert _offered(w) == ((), ())
+    assert not [a for a in _requisitions(w) if a.payload.get("subject") == S.GRANARY]
+
+
+def test_a_residence_seat_reads_the_larder_as_it_stands(monkeypatch):
+    w = _residence_world(monkeypatch)
+    _tell(w, S.GRANARY, 0)                                                # a false report of an empty larder: the World holds 60
+    assert _offered(w)[0] == (S.GRANARY, S.HUNGRY)
+    w.rungs[S.GRANARY].stores["grain"] = 0                                # the larder as it stands is empty, whatever he was told
+    _tell(w, S.GRANARY, 60)
+    assert _offered(w)[0] == (S.HUNGRY,)

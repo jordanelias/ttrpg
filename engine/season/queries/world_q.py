@@ -5375,6 +5375,8 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     (`stores:<default_store_kind>`, the newest claim by the one comparator: the report the seats over it were sent, or a told value), judged by the same `requisitionable` through its `stores=`;
     a rung he holds no such claim on (`UNKNOWN`, or a value that is no count) is offered nothing, so a lord kept uninformed is offered no larder, a stale report offers an emptied store and a
     told falsehood offers or withholds on the told value. A seat whose reach is not `report` reads the World's level at either arm. The fold still judges the World's stock.
+    B12c.33 (A-116, J-02 option B): A SEAT WHOSE REACH IS `residence` IS OFFERED THE LARDERS UNDER THE RUNG IT HOLDS (`descendants`) WHETHER OR NOT HIS LEDGER NAMES THEM -- candidates `named | descendants(s.rung)`,
+    the World's level, `purview_reaches` still asked. `questions_for` carries `added` as the question's own occasion (`need:<first>` where his ledger raised none), so the offer needs no claim to form on.
     ⚠ THE AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
     H-121), because that is what `decision/options.py::_derive_operand` carries on a CLASSED ROW
     (`requisition`'s `referent_class: Rung`): a claim the question is about (a stores level, a shortfall)
@@ -5427,11 +5429,16 @@ def _larders_reached(w: World, p: Person, named: Optional[frozenset], acts: froz
         v = told.read(r, f"stores:{kind}")
         return not isinstance(v, bool) and isinstance(v, int) and requisitionable(w, r, {kind: v})
 
+    # B12c.33 (A-116, J-02 option B): A SEAT WHOSE REACH IS `residence` ALSO HAS THE PLACES UNDER ITS OWN RUNG AS CANDIDATES (`descendants`, the one walk; it excludes the seat's own rung), named or
+    # not: he holds the place he resides over and finds what is there. `stocked` already reads the World's level for him (a non-`report` reach), and `purview_reaches` is still asked of every
+    # candidate, as of a named one. A `report` seat reads only what he was told of, as B12c.32 leaves him. The walk is made only for a residence seat, so a world with none reads as before.
+    under = {s.id: frozenset(descendants(w, s.rung)) for s in seats if s.rung is not None and larder_reach_of(w, s) == "residence"}
+    candidates = named.union(*under.values()) if under else named
     out = []
-    for r in sorted(named):
+    for r in sorted(candidates):
         if w.class_of(r) != "Rung":
             continue
-        if any(r != s.rung and stocked(s, r) and purview_reaches(w, s, r) for s in seats):    # purview last: the stocked test is the cheap one
+        if any(r != s.rung and (r in named or r in under.get(s.id, ())) and stocked(s, r) and purview_reaches(w, s, r) for s in seats):    # purview last: the stocked test is the cheap one
             out.append(r)
     return tuple(out)
 
