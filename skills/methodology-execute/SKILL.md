@@ -230,16 +230,20 @@ working-tree diff. A batch has one close unless the live plan names a **range cl
    it before Phase 2 and again before Phase 4**: Phase 2 reads the diff with Phase 1's fixes in it and
    Phase 4 the post-Phase-3 diff, and a file written once is stale by then. **Take the suite's snapshot
    now** (`git worktree add --detach <scratchpad>/suite-<sha> HEAD`, no run yet): `HEAD` is the tree CI's
-   first run reads, and a Phase 1 fix commit would move it.
+   first run reads, and a Phase 1 fix commit would move it. A resume (which runs from the phase after
+   `close` and does not repeat this step) that finds the worktree gone re-creates it at the batch's
+   last `Item:` commit, never at `HEAD`.
 1. **Phase 1.** `premise-check`, placed, triggered, handed its input and reconciled as
    `methodology-close` §1 says. The range `<open sha>..HEAD` stands for the PR, and the premises come
    from the batch's own instructions together (the text Phase 2's fidelity lens reads) and the item
    commit messages, put in plain words, never from the diff's docstrings or notes. A batch that
-   changes no code or data the game runs skips it, and the report says so. **It runs before the suite
+   changes no code or data the game runs or reads at runtime skips it (`methodology-close` §1.2), and
+   the report says so. Its blind predictor is dispatched as §1.3 says. **It runs before the suite
    starts**: it executes worlds, and the suite holds every core. Run each premise at the size the
    question needs (CLAUDE.md §0.4 cl.6), slow jobs per *Running a slow instrument*. A measured gap with
-   no fix is filed as `premise-check` STEP 7 item 4 files it, which names this close. A test a fix adds
-   is judged by step 4's class rule, not kept because `premise-check` asked for it.
+   no fix goes to the one `hole_register.yaml` row BOUNDARY item 1 allows, in the shape `premise-check`
+   STEP 7 item 4 gives. A test a fix adds is judged by step 4's class rule, not kept because
+   `premise-check` asked for it.
 2. **Phase 2.** `methodology-close`'s precondition ("there must be a plan to check fidelity against")
    is satisfied by the batch's own instructions together — the plan's stated scope, the union of the
    positions step 1 resolved into it, or the concatenation of the ad hoc instructions. FIDELITY TO
@@ -449,8 +453,8 @@ batch already holds (each item's entry, the partition's edit and gate sets, `val
 contract, CLAUDE.md §10, `methodology-close` §2.2–2.4 and §4.2) and invents no tier, count or effort.
 
 **The default needs no rows.** One producer per item, the orchestrator running `premise-check`
-itself, and `methodology-close`'s default Phase 2 roster, antagonist and Phase 4 critic: the plan is
-one sentence saying so. **Rows are written only where the
+with its blind predictor (`methodology-close` §1.3), and `methodology-close`'s default Phase 2 roster,
+antagonist and Phase 4 critic: the plan is one sentence saying so. **Rows are written only where the
 plan departs from the default**, and for every producer a fan adds. Each row names:
 
 - **item or lens** served · **agent type** · **model and effort**, set explicitly — producers by
@@ -465,7 +469,7 @@ plan departs from the default**, and for every producer a fan adds. Each row nam
 **Order.** A shared-reading row first (a batched `valoria-measure` where several rows need the same
 mechanical numbers — a census, a size sweep; CLAUDE.md §10 *"share the reading; fork only the
 judgment"*; a single lookup is not a row), then Phase 0 rows in item order, then Phase 1 (only where the plan sizes more readers than
-the orchestrator's own run, or a blind predictor), then Phase 2, then Phase 4. Phase 3 and the
+the orchestrator's own run, or skips the blind predictor), then Phase 2, then Phase 4. Phase 3 and the
 accretion pass are the orchestrator's own and are not rows.
 
 **Fans are decided here, not at dispatch** (the test is 5.2's). Two sub-parts, or two items, that name

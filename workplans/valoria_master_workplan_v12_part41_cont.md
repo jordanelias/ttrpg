@@ -285,7 +285,7 @@ Words, paths and the hash note are the part's head's (the file this one continue
 - DEPENDS ON: every position of both halves.
 - GLOSSARY: step 5 (reads; no row edited here).
 - IDS: none of its own.
-- COST and TIER: reading (the close); producer `sonnet`, `high`; the readings of C7 to C13, R-1 and the valley read by `opus` against their sources' expected readings; the terminal critique `opus` (BATCH-CLOSE, `methodology-close` Phase 3).
+- COST and TIER: reading (the close); producer `sonnet`, `high`; the readings of C7 to C13, R-1 and the valley read by `opus` against their sources' expected readings; the terminal critique `opus` (BATCH-CLOSE, `methodology-close` Phase 4).
 - LANDS IT: B38's producer; `Item: B38.99`, the batch's last `Item:` commit, **not** `[skip ci]` (CI's first run of the batch, `methodology-execute` CHECKPOINTS AND BASELINES).
 
 | STOP. Batch B38-narrative-regimes closes here |

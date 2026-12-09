@@ -96,15 +96,14 @@ PHASE 3 · MECHANICAL GATES             code-review → simplify → layer-confo
 PHASE 4 · TERMINAL CRITIQUE            Opus: holistic × granular, interdependencies, sweeps
 ```
 
-**Each phase's edits are read by a later one, so the phase that rewrites most runs earliest and the
-one that grades the tree as it will be left runs last.** Phase 1 runs first because its findings are
-behavioural (a BEHAVIOUR fix changes what the code does) and everything after it should grade the
-tree with those fixes in; it also works from the plan's claims, not the diff's notes (its STEP 0), so no
-review has coloured its oracle. Phase 2's Sonnet fan then catches gross deviations from the plan and obvious
-bugs, in the tree as Phase 1 left it, for a fraction of a terminal Opus pass's cost; it runs ahead of
-Phase 3 because Phase 3 edits most (`/simplify` and `layer-conformance` move code) and should grade
-what the fan's applied findings left, not the other way round; Phase 3's native tools catch the
-mechanical classes they already exist to catch. **Opus sits at two places, not one, by Jordan's
+**Each phase's edits are read by a later one, so the order follows what each phase can change.**
+Phase 1 runs first because a BEHAVIOUR fix changes what the code does, and only a run shows whether
+it is right; every later phase should read the tree with those fixes in. Phase 2's Sonnet fan then
+catches gross deviations from the plan and obvious bugs in that tree, for a fraction of a terminal
+Opus pass's cost, and its applied findings are read by Phase 3. Phase 3 runs after the fan because
+`/simplify` and `layer-conformance` move code, and should grade the tree as the fan left it; it runs
+before Phase 4 so that the terminal critique reads the tree as it will be left. Phase 3's native
+tools catch the mechanical classes they already exist to catch. **Opus sits at two places, not one, by Jordan's
 2026-09-29 tiering ruling for this skill:** the Phase 2 antagonist, because reconciling five
 independent (and possibly disagreeing) lenses into one verdict is itself the
 competing-considerations judgment CLAUDE.md §10 names for Opus — not a defect a Sonnet pass would
@@ -134,33 +133,40 @@ from them, never from the diff's docstrings or notes** (its STEP 0), and the cha
 end to end, links the diff did not touch included. A **SLICE** runs only where the invocation names
 one and its boundary; a PR-scope run is never widened to a slice on this phase's say-so (its own
 rule). For a batch (`methodology-execute`), the diff is the batch's range and the plan is the batch's
-own instructions together (that skill's step 6). The precondition is 2.1's: a plan must exist before
-anything here dispatches, this phase first.
+own instructions together (that skill's step 6). The precondition is 2.1's and binds this phase too:
+with no plan there are no premise sentences to run.
 
 ### 1.2 Trigger — read from the diff, as 3.4 reads Lens B's
 
 Run it when the diff changes what the engine does and a premise sentence can name it: code or data the
-game runs (`engine/season/`, `modules/`, `engine/engine_params/`). A diff confined to prose, ledgers,
-skills, tools or tests, or whose claims yield no premise sentence, has no element to run: skip the
-phase and say so, and why. A skipped phase counts as finished.
+game runs or reads at runtime: `engine/` outside its `tests/`, `modules/`, and the registries under
+`references/` that code loads. A diff confined to prose, ledgers, skills, tools or tests, or whose
+claims yield no premise sentence, has no element to run: skip the phase and say so, and why. A skipped
+phase counts as finished.
 
 ### 1.3 Who runs it, and at what size
 
 `premise-check`'s own: one reader per premise at most (its *Size to the subject*), sized to the
 question (CLAUDE.md §0.4 cl.6), its tier the §10 calculation it names. This file fixes no tier, effort
 or count for the phase. Its run needs a shell, which `valoria-critic` does not hold, so the run is the
-orchestrator's own or a reader `premise-check` sizes; the one dispatch here that fits `valoria-critic`
-is its blind predictor (its STEP 2), handed the premise sentences and nothing else.
+orchestrator's own or a reader `premise-check` sizes. **Its blind predictor (STEP 2) is dispatched by
+default**, as `premise-check` makes it the default in PR scope: the orchestrator that built or
+integrated the diff has read its notes and code, and a prediction written after that describes the
+notes. The predictor is a `valoria-critic`, handed the premise sentences and nothing else, and the
+only dispatch of this phase that fits that agent. Running first does not protect the oracle; the
+predictor does. A run that skips it states why.
 
 ### 1.4 Reconcile
 
 The orchestrator applies each finding that needs no ruling, or rejects it with the run that rejects
-it (§0.1 pt 4); `premise-check`'s own §0 ladder decides what is a ruling. Its link table and play-back
-are the reply, not a file. A behaviour fix's test stays only if CLAUDE.md §0.1 pt 3 keeps it (it
-observes game state and sits in one lane); `premise-check` asks for the test, the accretion rule
-decides whether it stays. A measured gap with no fix is filed as `premise-check` STEP 7 item 4 files
-it, which is when the run is a `methodology-execute` BATCH-CLOSE or the user asks; a bare
-`methodology-close` files none unprompted. Phase 2 then reads the tree with these fixes in it.
+it (§0.1 pt 4); CLAUDE.md §0's five-step ladder, which `premise-check` STEP 5 applies, decides what
+is a ruling. Its link table and play-back are the reply, not a file. A behaviour fix's test stays
+only if CLAUDE.md §0.1 pt 3 keeps it (it observes game state and sits in one lane): in a
+`methodology-execute` BATCH-CLOSE its accretion pass decides, and in a bare close the orchestrator
+decides, in the same commit. A measured gap with no fix is filed in the shape `premise-check` STEP 7
+item 4 gives, where `methodology-execute`'s rule sends it to the hole register (a BATCH-CLOSE) or
+the user asks; a bare `methodology-close` files none unprompted. Phase 2 then reads the tree with
+these fixes in it.
 
 ---
 
@@ -352,7 +358,7 @@ Same as 2.5 — the orchestrator applies or rejects with a measurement, in this 
 
 | the claim | what would show it false |
 |---|---|
-| "the premise check ran" | the diff changed code or data the game runs and the phase was skipped with no stated reason; or a premise's verdict was read from code or notes, not a run; or a depth (EXECUTES, FORMS, FIRES) is claimed beyond what the run reached; or a premise sentence was written from the diff's docstrings |
+| "the premise check ran" | the diff changed code or data the game runs and the phase was skipped with no stated reason; or a premise's verdict was read from code or notes, not a run; or a depth (EXECUTES, FORMS, FIRES) is claimed beyond what the run reached; or a premise sentence was written from the diff's docstrings; or no blind predictor ran and no reason for skipping it is stated |
 | "Phase 1 found nothing" | no control (P, N, C or M) named as having been run and able to fail — only an absent finding |
 | "the fan matched the plan" | more or fewer independent lenses existed in the plan than agonists were dispatched, with no stated collapse or split reason |
 | "the antagonist checked all five" | one lens has neither a finding nor a stated attack that failed |
