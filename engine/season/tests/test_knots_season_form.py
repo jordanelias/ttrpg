@@ -21,7 +21,11 @@ HEARER, TIED_TELLER, PLAIN_TELLER = "p_low", "p_other", "p_high"      # `p_low` 
 CELL = ("Hh", "stores:grain")
 
 
-def _world(gain: float, degree: str | None = "Partial", tie: bool = True):
+_BANDS = ("Partial", "Success")     # the two bands this file plants as DATA on a Tenure (it grades nothing from a margin)
+_PARTIAL, _SUCCESS = _BANDS
+
+
+def _world(gain: float, degree: str | None = _PARTIAL, tie: bool = True):
     """The tiny world on the `tie_gain` arm `gain`. The hearer holds a live `tie` of `degree` to the first teller (if `tie`) and two told claims on one cell:
     the tied teller's (value 0, when 2) and the plain teller's (value 5, when 3, the NEWER). Both are one hop; `record` has no pair to read (no firsthand claim)."""
     w = P.tiny_world(DEFAULT_FIXTURES.sweep("tie_gain", gain))
@@ -57,7 +61,7 @@ def test_tied_is_called_and_tie_gain_arms_hash_differently(monkeypatch):
         w, p, mine, theirs = _world(gain)
         weigh, beliefs[gain] = _read(w, p)
         assert weigh(theirs) == told, "the plain teller's claim weighs told_weight on every arm"
-        want = told * (1.0 + gain * float(TASK_FRACTION["Partial"]))
+        want = told * (1.0 + gain * float(TASK_FRACTION[_PARTIAL]))
         assert weigh(mine) == want, (gain, weigh(mine), want)
         assert (len(calls) > 0) == (gain > 0) and set(calls) <= {TIED_TELLER, PLAIN_TELLER}, (gain, calls)
         checked += 1
@@ -65,9 +69,9 @@ def test_tied_is_called_and_tie_gain_arms_hash_differently(monkeypatch):
     assert beliefs[0.0] != beliefs[0.5], "the tie_gain 0 and 0.5 arms must read different beliefs"
 
     # the scaling: the band's share, Partial half of Success (rosters.yaml: task_fraction)
-    w, p, mine, _ = _world(1.0, degree="Success")
-    assert teller_weight(p, w.fixtures, w.tick)(mine) == pytest.approx(told * (1.0 + float(TASK_FRACTION["Success"])))
-    assert TASK_FRACTION["Partial"] * 2 == TASK_FRACTION["Success"]
+    w, p, mine, _ = _world(1.0, degree=_SUCCESS)
+    assert teller_weight(p, w.fixtures, w.tick)(mine) == pytest.approx(told * (1.0 + float(TASK_FRACTION[_SUCCESS])))
+    assert TASK_FRACTION[_PARTIAL] * 2 == TASK_FRACTION[_SUCCESS]
 
     # control: no tie edge, the same ledger -- every arm reads the plain teller's value and weighs both claims alike
     for gain in (0.0, 0.5, 1.0):
