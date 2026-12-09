@@ -190,34 +190,100 @@ def test_a_witness_petitions_the_judge_against_the_accused():
     assert not any(c.subject == "p_mid" for c in _petitions_formed(w_h, "p_low")), "a petition against a man who did nothing covert"
 
 
+def _first_stage_matured(answered: bool) -> list:
+    """The short town with the populace's petition filed to the reeve, the reeve answering it (c_famine's `relief` arm: a `transfer` through his seat) or not,
+    then the next season's MATTER and WITNESS on the real loop. Returns the `petition.ignored` claims the populace (the petition's holder) then holds."""
+    from engine.season.harness import scarce as S
+    from engine.season.harness.flat_fold import flat_fold
+    from engine.season.harness.scenarios import step
+    w, d = _short_town()
+    rid = _file(w, d, S.POPULACE, S.HUNGRY, S.REEVE)
+    assert _holds_terms(w, S.REEVE, rid)
+    if answered:
+        played, w.fixtures = w.fixtures, flat_fold(w).fixtures
+        try:
+            kinds = [e.kind for e in step(w, d, Act("hand_relief", S.REEVE, "transfer", via=S.REEVE_SEAT,
+                                                    payload={"subject": S.HUNGRY, "from": S.MARCH, "to": S.HUNGRY, "kind": "grain", "amount": 20}))]
+        finally:
+            w.fixtures = played
+        assert "transfer.made" in kinds, kinds
+    w.tick += 1
+    events = d.matter(mint_token(w, WriteClass.MATTER), [])
+    assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in events), "the petition's first stage did not mature at the next MATTER"
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+    return [c for c in w.persons[S.POPULACE].ledger if c.predicate == "petition.ignored"]
+
+
 def test_an_unanswered_petition_reads_as_ignored():
     """(e): the reeve holds the populace's petition and does nothing by the next season's MATTER; the petition's first stage matures, and the populace (its holder)
     holds `petition.ignored` with the reeve as its subject -- a deed of his. Control: where the reeve relieved the town through his seat before then (c_famine's
     `relief` arm), the populace holds none."""
     from engine.season.harness import scarce as S
-    from engine.season.harness.flat_fold import flat_fold
-    from engine.season.harness.scenarios import step
-    for answered in (False, True):
-        w, d = _short_town()
-        rid = _file(w, d, S.POPULACE, S.HUNGRY, S.REEVE)
-        assert _holds_terms(w, S.REEVE, rid)
-        if answered:
-            played, w.fixtures = w.fixtures, flat_fold(w).fixtures
-            try:
-                kinds = [e.kind for e in step(w, d, Act("hand_relief", S.REEVE, "transfer", via=S.REEVE_SEAT,
-                                                        payload={"subject": S.HUNGRY, "from": S.MARCH, "to": S.HUNGRY, "kind": "grain", "amount": 20}))]
-            finally:
-                w.fixtures = played
-            assert "transfer.made" in kinds, kinds
-        w.tick += 1
-        events = d.matter(mint_token(w, WriteClass.MATTER), [])
-        assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in events), "the petition's first stage did not mature at the next MATTER"
-        d.witness(mint_token(w, WriteClass.INTERIOR), events)
-        ignored = [c for c in w.persons[S.POPULACE].ledger if c.predicate == "petition.ignored"]
-        if answered:
-            assert ignored == [], "a petition the reeve answered reads as ignored"
-        else:
-            assert [(c.subject, c.value) for c in ignored] == [(S.REEVE, True)], ignored
+    assert _first_stage_matured(answered=True) == [], "a petition the reeve answered reads as ignored"
+    ignored = _first_stage_matured(answered=False)
+    assert [(c.subject, c.value) for c in ignored] == [(S.REEVE, True)], ignored
+
+
+# v12 B25.23: A PETITION IGNORED IS A DEED DONE TO THE ONE IGNORED. The cohort, the steward and the hierarchical noble each read the realm's examples.
+COHORT, STEWARD, NOBLE, CONDEMNER = "cohort_set_s_001", "p_npc_009", "p_npc_080", "p_npc_088"
+LORDS = ("p_npc_020", "p_npc_052")        # the holders of `off_king` and `off_duke_varfell` at `build_realm(0)`: the addressee is whichever is not the judge
+
+
+def test_an_ignored_petition_never_raises_the_petitioners_regard_of_the_lord():
+    """B25.23: the `petition.ignored` claim WITNESS deposits to the one ignored (read off the short town's real deposit, `_first_stage_matured`) is planted, as
+    WITNESS gives it, in the ledger of each realm person at `build_realm(0)` (n = 86 at this tree; no season run), naming a lord who is not he. What it does to his
+    `legitimacy` of the lord and to his `regard`'s `judged` half is read against the same person without it.
+
+    Before B25.23 it was judged by his pursuits as any third party's deed, so neglect RAISED the regard of 48 of 86 (the premise-check's planted reading: the cohort
+    +0.100, `cohort_set_s_004` +0.121, `p_npc_005` +0.023). Now the kind is a `rosters.yaml: done_to_holder` member and its untold claim is read through
+    `_bond`'s self rule (`person_q._bond`, `counterparty == p.id`): an approval is CANCELLED, a condemnation DOUBLED. So no person reads above 0; the 35 whose pursuits
+    condemn neglect read it doubled; and ⚠ THE COHORT, THE STEWARD AND THE HIERARCHICAL NOBLE, whose pursuits approve neglect, READ 0 -- NOT LOWERED: the self rule cancels
+    an approval and does not invert it (a wrong read as -|lean| whatever his values is a separate design call, not built here).
+    Falsifier of an over-wide fix: a TOLD copy of the same claim (a chain), held by the cohort, is somebody else's neglect and still reads by his values (+0.100).
+    Control: the answered petition leaves no `petition.ignored` to hold (`_first_stage_matured(answered=True)`), so nothing is planted and nothing moves."""
+    from dataclasses import replace
+    from engine.season.queries import person_q as PQ
+    assert _first_stage_matured(answered=True) == [], "control failed -- an answered petition left a `petition.ignored` claim"
+    (deposit,) = _first_stage_matured(answered=False)
+    assert deposit.chain == () and deposit.value is True
+    w = build_realm(0)
+
+    def reads(p, lord, claim):
+        if claim is not None:
+            p.ledger.append(claim)
+        try:
+            return PQ.legitimacy(p, lord, 1), PQ.regard_parts(p, lord, w.fixtures).judged
+        finally:
+            if claim is not None:
+                p.ledger.pop()
+
+    def planted(p, lord, **kw):
+        newest = max(p.ledger, key=lambda c: c.when, default=None)
+        return replace(deposit, id=f"b25_23_{p.id}", holder=p.id, subject=lord, when=newest.when if newest else deposit.when,
+                       lap=newest.lap if newest else deposit.lap, **kw)
+
+    delta, checked = {}, 0
+    for pid, p in sorted(w.persons.items()):
+        lord = next(x for x in LORDS if x != pid)
+        (l0, j0), (l1, j1) = reads(p, lord, None), reads(p, lord, planted(p, lord))
+        lean = PQ.deed_valence(PQ.projected_axes(p, 0.0), deposit)
+        assert l1 - l0 <= 0.0 and j1 - j0 <= 0.0, f"{pid}: an ignored petition RAISED his regard of the lord (legitimacy {l1 - l0:+.4f}, judged {j1 - j0:+.4f})"
+        expect = 2.0 * lean if lean < 0 else 0.0              # `_bond`'s self rule: a condemnation doubled, an approval cancelled
+        assert abs((l1 - l0) - expect) < 1e-12, (pid, lean, l1 - l0)
+        assert PQ.deed_steps(p, PQ.projected_axes(p, 0.0), planted(p, lord)) <= 0.0, pid      # the stance-step worth (`regard_unit: stance`, the grievance) reads it alike
+        delta[pid] = l1 - l0
+        checked += 1
+    assert checked == len(w.persons) > 0
+    assert sum(1 for v in delta.values() if v < 0) >= 1, "no realm person condemns being ignored: the sweep observed no wrong"
+    assert all(PQ.deed_valence(PQ.projected_axes(w.persons[x], 0.0), deposit) > 0 and delta[x] == 0.0 for x in (COHORT, STEWARD, NOBLE)), \
+        {x: delta[x] for x in (COHORT, STEWARD, NOBLE)}
+    assert delta[CONDEMNER] < 0.0, delta[CONDEMNER]
+    # the falsifier: a told copy is not a deed done to its holder, and reads by his pursuits as before
+    cohort = w.persons[COHORT]
+    lean = PQ.deed_valence(PQ.projected_axes(cohort, 0.0), deposit)
+    (l0, _), (l1, _) = reads(cohort, LORDS[0], None), reads(cohort, LORDS[0], planted(cohort, LORDS[0], chain=("p_npc_002",)))
+    assert lean > 0 and abs((l1 - l0) - lean) < 1e-12, (lean, l1 - l0)
+    assert PQ.deed_steps(cohort, PQ.projected_axes(cohort, 0.0), planted(cohort, LORDS[0], chain=("p_npc_002",))) > 0.0
 
 
 # v12 B25.06 (S2B §1): `utter` SAYS WHAT HE HOLDS, AND WHETHER HE IS BELIEVED IS DRAWN. Hand-built: `probes.tiny_world`, where the copyist (`p_low`) holds one claim

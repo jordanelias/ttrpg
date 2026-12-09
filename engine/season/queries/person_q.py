@@ -59,6 +59,7 @@ from ..data.rosters import (
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
+from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
 from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, RUNG_KINDS, SEAT_ROW_BY_ID     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
@@ -369,12 +370,23 @@ def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_
     byte) at `person_subject` multiplies an unpaired deed whose verb row takes a Person as its subject (`PERSON_SUBJECT_KINDS`) by
     `_bond(p, <the one it was done to>, lean)`, the factor a paired deed already carries (`_toward_counterparty`); a deed whose counterparty
     `p`'s ledger does not name reads `deed_valence` alone. `reception` and `legitimacy` read the control, as they do `sworn_bond`.
-    `seen_of` is a zero-argument callable answering `_seen_index(p.ledger)`, called only where a counterparty is read."""
+    `seen_of` is a zero-argument callable answering `_seen_index(p.ledger)`, called only where a counterparty is read.
+    A deed done to its holder (`done_to_holder`, v12 B25.23) is `lean · _bond(p, p.id, lean)`: the holder is its counterparty, at every arm."""
     if c.predicate in PAIRED_KINDS:
         lean = _lean(axis_w, c.predicate)
         return _paired_weight(p, c, lean, sworn_bond) if lean else 0.0
     lean = deed_valence(axis_w, c)
+    if lean and done_to_holder(c):
+        return lean * _bond(p, p.id, lean)
     return lean * _toward_counterparty(p, c, lean, counterparty_arm, seen_of) if lean else lean
+
+
+def done_to_holder(c) -> bool:
+    """IS THE CLAIM `c` A DEED DONE TO ITS HOLDER (v12 B25.23): an UNTOLD claim (no chain) of a `rosters.yaml: done_to_holder` kind -- an unpaired kind whose untold
+    copy WITNESS deposits to the one it was done to alone (`petition.ignored`: the petition's holder), so the holder is the deed's counterparty and `_bond`'s self rule
+    reads it (an approval cancelled, a condemnation doubled). A told copy is somebody else's wrong to its hearer: `False`. Read by `deed_term` and `deed_steps`, the two
+    worths; whose deed it is stays `attributed_deeds`' (the claim's subject). World-free."""
+    return not c.chain and c.predicate in DONE_TO_HOLDER
 
 
 def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None, *,
@@ -387,7 +399,7 @@ def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty
     `None`: no direction to compare), and for a claim that is no deed. `sworn_bond`, `counterparty_arm` and `seen_of` are `deed_term`'s: at
     `person_subject` an unpaired deed of a Person-subject kind is that cosine times `_bond` on the one it was done to. Person-side (AX-2).
     `patient` (B21d.05, `grievance_against`'s holdings rule): the one a paired deed is read as done to, in place of `c.subject`; `None`, every
-    other reader's, is `c.subject` exactly."""
+    other reader's, is `c.subject` exactly. A deed done to its holder (`done_to_holder`, v12 B25.23) is `cos · _bond(p, p.id, cos)`, as `deed_term` reads it."""
     if not is_deed(c):
         return 0.0
     cos = pursuit_cosine_axes(axis_w, {ax: _verbs.align_kind(c.predicate, ax) for ax in _AXES})
@@ -395,6 +407,8 @@ def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty
         return 0.0
     if c.predicate in PAIRED_KINDS:
         return cos * _bond(p, c.subject if patient is None else patient, cos, sworn_bond)
+    if done_to_holder(c):
+        return cos * _bond(p, p.id, cos)
     return cos * _toward_counterparty(p, c, cos, counterparty_arm, seen_of)
 
 

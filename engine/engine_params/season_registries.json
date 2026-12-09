@@ -5950,6 +5950,13 @@
             "person.captured"
           ]
         },
+        "done_to_holder": {
+          "source": "v12 B25.23 (the premise-check of `petition`, 2026-12-07): a petition ignored is a wrong done to the one ignored. The `deed:petition.ignored` cells were read by the holder's own pursuits as any third party's deed, so neglect RAISED the regard of 48 of the realm's 86 persons.",
+          "note": "THE DEED KINDS WHOSE UNTOLD CLAIM RECORDS A DEED DONE TO ITS HOLDER. A member's claim names only its doer (an unpaired kind: its subject is the doer, H-192), and WITNESS deposits the untold copy to the one it was done to alone (`petition.ignored`: the petition's holder, `loop/witness.py`'s `neglected`), so the holder IS the deed's counterparty. `queries/person_q.py::deed_term` and `deed_steps` read such a claim through `_bond(p, p.id, lean)`, the self rule a paired deed's patient already reads: an approval cancelled to 0, a condemnation doubled. A told copy (a chain) is somebody else's wrong to its hearer and is judged by his pursuits alone. Each member must be an UNPAIRED deed kind (one verb row emits it, `data/verbs.py::KIND_VERB`): a paired kind names its patient on its claim already. Refused at import, naming it (`data/verbs.py::_check_done_to_holder`). [ASSUMPTION; content; Jordan to correct; revert: delete this row, `data/rosters.py::DONE_TO_HOLDER` and `person_q.done_to_holder` with its two branches (a roster is refused empty) -- the kind is then judged by the holder's pursuits as a third party's deed]",
+          "values": [
+            "petition.ignored"
+          ]
+        },
         "strife_kinds": {
           "source": "CR-75 (workplan v11, batch B11-S3): which Event KINDS the person reading may count as a strife move. Read by `data/rosters.py::STRIFE_KINDS`; checked at import against `EVENT_KINDS` in `data/verbs.py::_check_strife_kinds`. A step of the loop reads it: `queries/world_q.py::questions_for` through `flows_known` and `flow_stakes` (CR-78's stamp, `stamp_flow_stakes`, shipped ON).",
           "cite": "ED-IN-0316",

@@ -9090,6 +9090,19 @@ rows:
     cite:      "B25.22's probe (four premise-checks of 2026-12-07; the position's entry in `workplans/valoria_master_workplan_v12_part30_cont.md`); H-456 (the shipped factor, `refusal_memory` 0.5) and `engine/season/tests/test_refusal_memory.py`; H-111 (`undeposited_kinds`); H-493. The producer's readings are its own; the orchestrator re-read the sweep's shape, not each cell."
     source:    "workplan v12 B25.22 (stopped by its own stopping rule); needs_jordan: the retry rule is a design choice between a delay and a denial"
 
+  - id:        H-944
+    tier:      1
+    hole:      "A SLIGHT DONE TO THE JUDGE READS AS 0 FOR MOST OF THE REALM, NOT AS A WRONG. B25.23 joins `petition.ignored` to `_bond`'s self rule (`queries/person_q.py::deed_term`, `deed_steps`: a deed done to the judge has its approval cancelled to 0 and its condemnation doubled), so no person reads an ignored petition above 0 (it read above 0 for 48 of 86 persons, 37 of 40 cohorts, before); but 51 of 86 persons (the 37 cohorts, the steward, the hierarchical nobles) read it as exactly 0, because their values approve it, and 35 read it as a wrong (down to -0.754). Realm persons' pursuits are identical at seeds 0-2 (n=86); no cell vector of the three `deed:petition.ignored` alignment cells is negative for every person (the origin lies inside the convex hull of the 83 nonzero pursuit vectors). Whether a wrong done to the judge reads -|lean| whatever his values (M2), and for every deed or a declared class of kinds, is the open design call."
+    kind:      "RULING"
+    owner:     "the self rule in `queries/person_q.py::_bond` (today: approval cancelled to 0, condemnation doubled), against a rule that a wrong done to the judge condemns whatever his values; applied to every deed it changes how a judge reads every deed done to him, a design call and not the builder's"
+    grade:     "measured"
+    default:   "M1: the self rule as it stands, joined by the roster `done_to_holder` (`petition.ignored`)"
+    site:      "`engine/season/queries/person_q.py` `_bond`, `deed_term`, `deed_steps`, `done_to_holder`; `engine/season/rosters.yaml` `done_to_holder`, `tables.alignment` `deed:petition.ignored`"
+    sweep:     ["M1 (SHIPPED): 35 negative, 51 at 0, none above 0", "M2: -|lean| for a deed done to the judge, 83 negative, 3 at 0 (the zero-pursuit persons)", "M2 for the declared roster kinds only"]
+    unblocks:  "E5 of the petition premise (ignoring costs the lord something the petitioner's regard shows); the cohort's regard falling by 0.05 and 0.06 on neglect"
+    cite:      "B25.23's probe (an Opus pass, this session) and B25.05's premise-check; `workplans/valoria_master_workplan_v12_part30_cont.md` B25.23; H-474 (`paired_only`, the unshipped `person_subject` arm)."
+    source:    "workplan v12 B25.23 (built as M1; M2 left to a ruling); needs_jordan: M2 changes how every deed done to a judge reads"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

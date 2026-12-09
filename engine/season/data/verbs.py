@@ -38,7 +38,7 @@ from .requires import (
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, load_yaml, require_member, roster,
@@ -2055,6 +2055,20 @@ def _check_covert_kinds(kinds, deed_kinds) -> frozenset:
         "kind, leaves none, and the trail would read as built")
 
 
+def _check_done_to_holder(kinds, deed_kinds, kind_verb) -> frozenset:
+    """v12 B25.23: every `rosters.yaml: done_to_holder` member is an UNPAIRED deed kind -- a deed kind (`_check_deed_kinds`) that one verb row emits
+    (`kind_verb`, `KIND_VERB`). A kind several rows emit is paired (`queries/person_q.py::PAIRED_KINDS`): its claim names its patient already and the
+    self rule reaches it through that, so a second route would read one deed twice. A function, so a test can plant a bad member. Returns the members."""
+    law = ("v12 B25.23 -- a member's untold claim is a deed done to its holder; a kind no act emits, a refusal kind or a paired kind "
+           "is no such deed, and the reading would be built on nothing or read one deed twice")
+    _check_deed_kinds(kinds, deed_kinds, "`done_to_holder` {bad} are not deed kinds the verb table emits", "rosters.yaml -- done_to_holder", law)
+    paired = sorted(k for k in kinds if k not in kind_verb)
+    if paired:
+        raise Unspecified(f"`done_to_holder` {paired} are emitted by several rows (paired kinds)", "rosters.yaml -- done_to_holder",
+                          needs="name kinds one verb row emits (`data/verbs.py::KIND_VERB`)", law=law)
+    return frozenset(kinds)
+
+
 def _check_dominance_kinds(kinds, deed_kinds) -> frozenset:
     """v9 SC-02 `22a` (step 20, route erosion): every `rosters.yaml: standing_routes` `dominance` member
     is a DEED kind -- the partition is of the kinds of act a hearer's claims record."""
@@ -2132,6 +2146,7 @@ def _check_tally_axes(axes, event_kinds) -> dict:
 
 
 _check_covert_kinds(COVERT_KINDS, DEED_KINDS)
+_check_done_to_holder(DONE_TO_HOLDER, DEED_KINDS, KIND_VERB)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
 _check_standing_occasion_opened_by(STANDING_OCCASION_OPENED_BY, EVENT_KINDS)
