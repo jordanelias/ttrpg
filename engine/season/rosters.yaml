@@ -2367,10 +2367,10 @@ rosters:
       it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a
       rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so
       `effects_economy.py`'s conservation check is not asked of it.
-      GRAIN SHIPS AT 5, THE REST AT 0 `[ASSUMPTION; JQ-6's family]`: the card sets no magnitude; 5 per-mille is the mildest rate that bites (premise check: seed 0, 3 seasons, hungry settlements 12 to 9 and starving 2 to 5 at 5; to 3 and 11 at 10; to 0 and 14 at 20 and at 50), so any rate worth shipping moves famine. Jordan to
+      GRAIN SHIPS AT 5, THE REST AT 0 `[ASSUMPTION; JQ-6's family]`: the card sets no magnitude; 5 per-mille is the mildest rate MEASURED (rates 1 to 4 were not run; with the round-up any positive rate takes a unit off a stock of up to 200) (premise check, `populated.run`, seed 0, three seasons: seed 0, 3 seasons, hungry settlements 12 to 9 and starving 2 to 5 at 5; to 3 and 11 at 10; to 0 and 14 at 20 and at 50), so any rate worth shipping moves famine. Jordan to
       correct; revert: every rate 0.
     rates:
-      grain:  5     # [ASSUMPTION; JQ-6; the mildest nonzero rate: 5 per-mille of a granary a season]
+      grain:  5     # [ASSUMPTION; JQ-6; 5 per-mille of a granary a season: the mildest rate measured]
       salt:   0     # [ASSUMPTION; JQ-6]
       timber: 0     # [ASSUMPTION; JQ-6]
       ore:    0     # [ASSUMPTION; JQ-6]
@@ -2383,7 +2383,7 @@ rosters:
       PER MATTER KIND, WHAT ONE UNIT IS WORTH BEFORE A PLACE'S NEED AND STOCK ARE COUNTED (`bases:`), read by `queries/world_q.py::price_of` and by nothing else:
       `price_of = base x (need + 1) // (stock + 1)`, which `loop/effects_economy.py::_eff_exchange` reads as a RATIO of two kinds' prices at the other side. Only the ratio of two
       bases matters, so equal values are par between kinds (before stock and need count) and the value itself is a unit. 1000 is the per-mille unit and keeps the floor division
-      from reading 0 at any stock under a thousand. A kind with no row here has no price and is refused where it is read; a `matter_kinds` member should have one.
+      from reading 0 at any stock under a thousand. A `matter_kinds` member without a row here, or a row for a kind that is not one, is refused at load (`data/fixtures.py::_load_matter_tables`): an `exchange` over a stocked kind with no price raised out of the effect instead of declining.
       EVERY KIND SHIPS EQUAL `[ASSUMPTION; JQ-6's family]`: the card gives "one value per matter kind" and no value, and its control is every base equal, so the five
       kinds are not told apart by an invented difference. Jordan to correct; revert: equal bases (the shipped values).
     bases:
@@ -2392,6 +2392,14 @@ rosters:
       timber: 1000   # [ASSUMPTION; JQ-6]
       ore:    1000   # [ASSUMPTION; JQ-6]
       coin:   1000   # [ASSUMPTION; JQ-6]
+      arms_dagger:   1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      arms_spear:    1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      arms_sword:    1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      arms_longsword: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      harness_light: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      harness_mail:  1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      harness_plate: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      arms:          1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
 
   capacity_floor:
     source: "`RULINGS.yaml` RR-2 (`ED-SE-0051`, ruled 2026-09-17): *\"a `capacity(w, rung)` QUERY over the rung's dwelling Sites, with a FLOOR — never a fixture table\"*; `01_THE_BUILD_ORDER.md` S10: *\"the floor is a table keyed on site kind, beside `band_floors`\"*. Plan position `24d-ii`, landed with its caller at `19c`."
@@ -3964,10 +3972,10 @@ rosters:
     note: >-
       THE ARMS OF `Fixtures.stock_report` (`H-243`), read by `loop/matter.py` at MATTER's last
       actorless `stores` write to a rung in the barrier (the credit write where the rung yields, else
-      the debit write). `crossing` (SHIPPED) attaches `Observation(rung, "stores:<default_store_kind>",
+      the debit write). `season` (SHIPPED since B12c.34) attaches `Observation(...)` to every such write; `crossing` (the control before B12c.34) attaches `Observation(rung, "stores:<default_store_kind>",
       units after)` to that write only when `queries/world_q.py::requisitionable` before the barrier
-      differs from after; `season` attaches it to every such write; `off` attaches nothing and is the
-      CONTROL, the tree before CR-23 exactly. WITNESS deposits the read to the seats over the rung
+      differs from after; `off` attaches nothing and is the
+      tree before CR-23 exactly. WITNESS deposits the read to the seats over the rung
       (`world_q.governors_of`, IN-22's route; the fan's other witnesses of the write take it too). `"off"` is QUOTED: bare, YAML reads it as the boolean false.
     values: [crossing, season, "off"]
 
@@ -3986,8 +3994,8 @@ rosters:
     source: >-
       A-116 (Jordan, 2026-11-12, J-02 option A): *"The requisition is aimed at what he believes is there. A town can hide grain, and a stale report can send men to an empty store."*
     note: >-
-      THE ARMS OF `Fixtures.larder_stock_read` (`H-563`), read by `queries/world_q.py::_larders_reached` and refused outside this set. `world` is the CONTROL, SHIPPED: a larder is
-      offered on the stock it holds (`requisitionable`'s own default), the tree before B12c.32 exactly. `believed`: for a seat whose reach is `report` (`larder_reaches`) a larder is
+      THE ARMS OF `Fixtures.larder_stock_read` (`H-563`), read by `queries/world_q.py::_larders_reached` and refused outside this set. `world` is the CONTROL: a larder is
+      offered on the stock it holds (`requisitionable`'s own default), the tree before B12c.32 exactly. `believed` (SHIPPED since B12c.34): for a seat whose reach is `report` (`larder_reaches`) a larder is
       offered on the stock the asker's OWN ledger holds of it (the newest `stores:<default_store_kind>` claim, read through the one comparator), and no claim offers nothing; the
       fold still judges the World's stock, so a stale or false belief aims a requisition at a store that cannot meet it.
     values: [world, believed]

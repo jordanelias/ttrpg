@@ -1,6 +1,6 @@
 """B12c.30 (A-116, J-02) -- a seat's larder reach is a data key: `larder_reach: report | residence`, read through
-`world_q.larder_reach_of`, the one owner. Nothing reads the answer yet (B12c.32-.34 extend this file), so these tests observe the
-roster, the load refusal and the reader, not a larder.
+`world_q.larder_reach_of`, the one owner. B12c.32-.34 extend this file: the later tests observe the larders a seat is offered by its reach
+and by the stock it reads.
 """
 from __future__ import annotations
 
@@ -14,10 +14,6 @@ from ..gaps import Unspecified
 from ..queries import world_q
 from ..state.carriers import Office
 from ..state.world import World
-
-
-def test_larder_reaches_is_report_and_residence():
-    assert roster("larder_reaches") == frozenset({"report", "residence"})
 
 
 def test_an_unknown_larder_reach_is_refused_naming_the_row():
@@ -46,15 +42,6 @@ def test_an_absent_larder_reach_reads_report():
     w.offices["off_unrowed"] = Office("off_unrowed", "Steward", None, [], faction="Crown")
     assert "off_unrowed" not in SEAT_ROW_BY_ID
     assert world_q.larder_reach_of(w, w.offices["off_unrowed"]) == "report"
-
-
-def test_no_shipped_seat_authors_a_reach_and_an_authored_one_reads_back(monkeypatch):
-    assert rosters.SEAT_LARDER_REACH == {}
-    seat = sorted(SEAT_ROW_BY_ID)[0]
-    w = World(0)
-    w.offices[seat] = Office(seat, "Steward", None, [], faction="Crown")
-    monkeypatch.setitem(rosters.SEAT_LARDER_REACH, seat, "residence")
-    assert world_q.larder_reach_of(w, w.offices[seat]) == "residence"
 
 
 # ======================================================================================================================================

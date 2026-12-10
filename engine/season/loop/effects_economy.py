@@ -342,8 +342,8 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     DECLINES (`NO_CHANGE` -> `exchange.refused`): a side that is no rung (`_eff_transfer`'s reason:
     an unperformable exchange refuses, it does not half-happen), and A KIND TRADED FOR ITSELF -- at
     equal amounts it moves nothing, and at unequal ones it is a `transfer` of the difference
-    wearing an exchange's name. Whether each side's store covers its side is the precondition's
-    (the row's two `scalar_threshold` conjuncts), not this body's."""
+    wearing an exchange's name; and (B12c.16) a priced return that is 0 or that the other side cannot cover, and a band `exchange_terms` names no terms for. Whether each side's store
+    covers its side is the precondition's (the row's two `scalar_threshold` conjuncts); `price_of` raises for a kind with no `price_base` row, which the load now refuses (every matter kind has one)."""
     src = w.rungs.get(_operand(a, "from"))
     dst = w.rungs.get(_operand(a, "to"))
     kind, amount = _operand(a, "kind"), _operand(a, "amount")

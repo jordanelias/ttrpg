@@ -5371,7 +5371,7 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     The person still learns nothing he did not hold; a scarcity between this read and the fold (two
     requisitions on one larder) is the fold's (`requisition.refused`, §27.1).
     B12c.32 (A-116, `Fixtures.larder_stock_read`, `rosters.yaml: larder_stock_reads`): THE STORES ARE READ IN ONE OF TWO PLACES, and the arm is the same for every seat whose reach is `report`
-    (`larder_reach_of`). At `world` (SHIPPED, the control) the level judged is the World's, `Rung.stores`, exactly as above. At `believed` it is the level the ASKER'S OWN ledger holds of the rung
+    (`larder_reach_of`). At `world` (the control; `believed` ships since B12c.34) the level judged is the World's, `Rung.stores`, exactly as above. At `believed` it is the level the ASKER'S OWN ledger holds of the rung
     (`stores:<default_store_kind>`, the newest claim by the one comparator: the report the seats over it were sent, or a told value), judged by the same `requisitionable` through its `stores=`;
     a rung he holds no such claim on (`UNKNOWN`, or a value that is no count) is offered nothing, so a lord kept uninformed is offered no larder, a stale report offers an emptied store and a
     told falsehood offers or withholds on the told value. A seat whose reach is not `report` reads the World's level at either arm. The fold still judges the World's stock.

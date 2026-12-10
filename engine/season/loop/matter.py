@@ -1097,7 +1097,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12c.03 (CP-T08-03, `H-553`): STORES SPOIL, the other thing matter wears. Each rung's stock of a kind with a nonzero `store_spoil` rate loses
     # `ceil(stock x rate / 1000)` (a nonzero stock of a spoiling kind always loses at least one, so no stock is immune and none stalls above 0), through the same `stores` write and the same `stores.changed` kind as the debit and the credit above; it is the barrier's
     # LAST write to the rung, so the stock report rides it (`_stock_report`, read after the larder motion's own writes). At all-zero rates
-    # `_spoilage` is `{}`, nothing is written, and the season is today's.
+    # `_spoilage` is `{}`, nothing is written, and the season is as before B12c.03 (grain ships at 5 per-mille since the premise check).
     spoil = _spoilage()
     if spoil:
         for rid in sorted(w.rungs):

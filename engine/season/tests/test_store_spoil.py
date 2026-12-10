@@ -1,4 +1,4 @@
-"""B12c.03 (CP-T08-03) -- STORES SPOIL: `rosters.yaml: store_spoil` (per-mille of a rung's stock lost per season, by matter kind, shipped all 0).
+"""B12c.03 (CP-T08-03) -- STORES SPOIL: `rosters.yaml: store_spoil` (per-mille of a rung's stock lost per season, by matter kind; grain ships at 5, rounded up).
 
 WHAT IS ASKED, on `harness/scarce.build` and the real MATTER barrier: a rung with 200 grain and no mouth, no Site and no yield, at 100 per-mille for grain
 and 0 for salt, holds 180 grain and 200 salt after one MATTER. The loss is on the rung's `stores` (read from `Rung.stores`, and carried by the existing

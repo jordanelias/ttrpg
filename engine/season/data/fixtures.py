@@ -112,6 +112,12 @@ def _load_matter_tables() -> tuple:
             "rosters.yaml", needs="add the kind to `site_kinds`, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
     mk = set(roster("matter_kinds"))
+    priced = set(roster_map("price_base", "bases"))
+    if priced != mk:                       # B12c premise check: both directions, as the tables above (an unpriced kind made `price_of` raise out of `_eff_exchange`)
+        raise Forbidden(
+            f"price_base and matter_kinds disagree: unpriced {sorted(mk - priced)}, priced but no kind {sorted(priced - mk)}", "rosters.yaml",
+            needs="a `price_base` row for every matter kind and none for a kind no roster carries",
+            law="S42.2.1 -- a table keyed past or short of its own roster answers for a kind nobody declared, or raises for one")
     for sk, produced in yields.items():
         if set(produced) - mk:
             raise Forbidden(
@@ -2003,8 +2009,8 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- site: Fixtures exchange_terms, graded `assumption`; the source proposes {Overwhelming 1500, Success 1000, Partial 500} and no document derives it, so it is injected at the proposal and swept against par 1000/1000/1000]
     exchange_terms={"Overwhelming": 1500, "Success": 1000, "Partial": 500},   # `H-556`, swept 1000/1000/1000 (the control) / the proposal / each band off par
     # B12c.16 (CP-T08-05 item 2, AM-E-16). HOW MANY SEASONS OF A PLACE'S PEOPLE'S WANT COUNT AS ITS NEED in `world_q.price_of` (`price_base x (demanded x price_horizon + 1) // (stock + 1)`): a whole, non-negative
-    # number. `0` is the CONTROL and is SHIPPED: the need term is 1, so a place's prices differ only by its stocks (equal where it holds equal stocks, as the `price_base` rows are equal); the proposed
-    # horizon is not given by the card, so 1 and 2 are sweep arms, set by B98.
+    # number. `1` is SHIPPED (one season's want; the B12c premise check): a place's prices rise with the mouths under it. `0` is the control: the need term is 1, so a place's prices differ only by its
+    # stocks, and are NOT par (`price_base x 1 // (stock + 1)` still moves with the stock); 2 is a sweep arm.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-558 -- site: Fixtures price_horizon, graded `assumption`; the card names the dial and no value, so it is injected and swept 0 / 1 / 2; shipped 1 on the B12c premise check's reading: at 0 the formula `price_base x 1 // (stock + 1)` still moves with stock, so the card's 'par barter' control is not par, and a price below `price_base` at every stock is no price]
     price_horizon=1,                  # `H-558`, swept 0 (control: a price that only falls with stock) / 1 (SHIPPED: one season's want) / 2
@@ -2039,9 +2045,9 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `world`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-563 -- site: Fixtures larder_stock_read, graded `assumption`; the source gives the two readings and ships neither as a default, so it is injected at the control and swept world / believed]
     larder_stock_read="believed",     # `H-563`, swept world (the control) / believed (SHIPPED, B12c.34)
-    # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `off` (SHIPPED, the control) yields as today, the ratio below is
-    # 1 at every rung and nothing is read or traced; `on` multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
-    # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`. The flip is B98's.
+    # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `on` (SHIPPED) multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
+    # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`; `off` (the control) yields as before the hands counted, the ratio is 1 at every rung and nothing is read or traced.
+    # Shipped `on` by the B12c premise check (Jordan's direction): at `off` a producing rung with nobody standing at it yielded in full.
     # A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-551 -- `site: Fixtures labour_mode`, graded `assumption`; the card shipped the arm `off`; Jordan's direction (the B12c premise check: `off` let a harbour with nobody at it yield in full) ships it `on`, the control `off` stays swept]

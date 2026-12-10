@@ -9036,13 +9036,13 @@ rows:
 
   - id:        H-551
     tier:      1
-    hole:      "WHETHER A RUNG'S YIELD IS MADE BY THE HANDS AT WORK. CP-T08-01 as AM-E-12 repairs it: `labour(w, rung)` is the sum of weight x body / body scale over the persons present at the rung, and the rung's Sites yield by `min(1, labour / the summed crew of its producing Sites)`. The arm is a switch, `off` shipped, so the season is today's; the flip is B98's and no document sets it."
+    hole:      "WHETHER A RUNG'S YIELD IS MADE BY THE HANDS AT WORK. CP-T08-01 as AM-E-12 repairs it: `labour(w, rung)` is the sum of weight x body / body scale over the persons present at the rung, and the rung's Sites yield by `min(1, labour / the summed crew of its producing Sites)`. The arm is a switch, `on` shipped (the B12c premise check, Jordan's direction: `off` let a producing rung with nobody at it yield in full); `off` is the control, the season before the hands counted."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the arm; B98 sets it; the arithmetic is `queries/world_q.py::labour_ratios`'s (one owner) and `modules/settlements/produce.py`'s"
+    owner:     "Jordan, who corrects the arm; B12c shipped it `on`; the arithmetic is `queries/world_q.py::labour_ratios`'s (one owner) and `modules/settlements/produce.py`'s"
     grade:     "assumption"
-    default:   "`off` [ASSUMPTION; medium; Jordan to correct; revert: `off`]"
+    default:   "`on` [ASSUMPTION; medium; Jordan to correct; revert: `off`]; at 2 hands a site, seeds 0 to 2 over three seasons, grain, ore and timber stocks fell 14 to 15% and no settlement's hunger band moved (the populated realm, `populated.run`)"
     site:      "`engine/season/data/fixtures.py::Fixtures` labour_mode; read by `queries/world_q.py::labour_ratios`, built in `loop/matter.py`, carried by `ProduceInput.labour` to `modules/settlements/produce.py`"
-    sweep:     ["off (the control, SHIPPED)", "on", "on with every `site_crew` 0 (the ratio is 1 at every rung: inert by construction)"]
+    sweep:     ["off (the control)", "on (SHIPPED)", "on with every `site_crew` 0 (the ratio is 1 at every rung: inert by construction)"]
     unblocks:  "`07_SE_capability_rate_B` §4 (e)'s first half and `07_SE_campaign_supply_and_muster` (c) (B22.15), which compose on `labour`; R-04.c6 (a famine spiral to be felt) when the arm is set"
     cite:      "B12c.02. CONTROL and FALSIFIER: `engine/season/tests/test_labour_yield.py::test_arm_off_is_byte_identical` (off ignores the crew, on does not); the planted mutation (count the persons present instead of weighting them) reds `::test_halving_weight_halves_yield`."
     source:    "workplan v12 B12c.02 (B12c's H block slot 1; H-550 was already B12b.45's, so the block's slots 1 and 2 read H-551 and H-552)"
@@ -9051,7 +9051,7 @@ rows:
     tier:      1
     hole:      "HOW MANY HANDS A PRODUCING SITE ASKS FOR. `rosters.yaml: site_crew.hands`, per producing kind (`harbour`, `seam`, `field`): the hands at which the kind's yield reaches its condition-scaled base. The card sets no magnitude; the shipped number, 2 for each kind, is the smallest cohort weight (S9, and what `cohorts.yaml` ships), so one whole-bodied cohort is exactly one Site's crew, and the three kinds are not told apart by an invented difference."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B98 sets `labour_mode`, which is what reads them"
+    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); `labour_mode`, which is what reads them, ships `on` (B12c premise check)"
     grade:     "assumption"
     default:   "harbour 2, seam 2, field 2 [ASSUMPTION; JQ-6; Jordan to correct; revert: `labour_mode: off`, which reads none of them]"
     site:      "`engine/season/rosters.yaml: site_crew` (`hands:`); read by `queries/world_q.py::labour_ratios` through `roster_map`"
@@ -9062,15 +9062,15 @@ rows:
 
   - id:        H-553
     tier:      1
-    hole:      "HOW MUCH OF A RUNG'S STOCK SPOILS EACH SEASON. CP-T08-03 (AM-E-14): `rosters.yaml: store_spoil.rates`, per matter kind, the per-mille of the stock lost per season; MATTER's wear step lowers each rung's stock of the kind by `stock x rate // 1000` through the existing `stores` write and its `stores.changed` kind. The card sets no magnitude, so every kind ships at 0 and the season is today's; a storehouse Site kind that halves spoilage is cut, not proposed."
+    hole:      "HOW MUCH OF A RUNG'S STOCK SPOILS EACH SEASON. CP-T08-03 (AM-E-14): `rosters.yaml: store_spoil.rates`, per matter kind, the per-mille of the stock lost per season; MATTER's wear step lowers each rung's stock of the kind by `ceil(stock x rate / 1000)` through the existing `stores` write and its `stores.changed` kind. The card sets no magnitude, so grain ships at 5 per-mille and every other kind at 0 (the B12c premise check: Jordan's direction not to ship it inert); a storehouse Site kind that halves spoilage is cut, not proposed."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B98 sets them"
+    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B12c ships grain at 5"
     grade:     "assumption"
-    default:   "grain 0, salt 0, timber 0, ore 0, coin 0 [ASSUMPTION; JQ-6; Jordan to correct; revert: every rate 0]"
+    default:   "grain 5, salt 0, timber 0, ore 0, coin 0 [ASSUMPTION; JQ-6; Jordan to correct; revert: every rate 0]; measured at seed 0, three seasons, `populated.run`: hungry/starving settlements 12/2 at 0, 9/5 at 5, 3/11 at 10, 0/14 at 20 and 50 per-mille (any rate that bites moves famine; rates 1 to 4 were not run)"
     site:      "`engine/season/rosters.yaml: store_spoil` (`rates:`); read by `loop/matter.py::_spoilage`, written in MATTER's wear step"
-    sweep:     ["every rate 0 (the control, SHIPPED)", "grain 100 per-mille, the rest 0", "every kind 100 per-mille"]
+    sweep:     ["every rate 0 (the control)", "grain 5, the rest 0 (SHIPPED)", "grain 100 per-mille, the rest 0", "every kind 100 per-mille"]
     unblocks:  "REM-50's `hunger`, which sees a spoiled larder through the stock it already reads; a famine that does not need a bad harvest"
-    cite:      "B12c.03. CONTROL and FALSIFIER: `engine/season/tests/test_store_spoil.py::test_grain_at_100_per_mille_loses_a_tenth` and `::test_a_zero_rate_kind_is_unchanged`; the planted mutation (the rate applied to `yield` instead of `stores`) reds the first; every rate 0 reproduces the one-season seed-0 realm hash."
+    cite:      "B12c.03. CONTROL and FALSIFIER: `engine/season/tests/test_store_spoil.py::test_grain_at_100_per_mille_loses_a_tenth` and `::test_a_zero_rate_kind_is_unchanged`; the planted mutation (the rate applied to `yield` instead of `stores`) reds the first; every rate 0 reproduces the pre-B12c.03 season; `test_store_spoil.py::test_a_small_stock_still_spoils` pins the round-up."
     source:    "workplan v12 B12c.03 (B12c's H block slot 3; H-551 and H-552 were slots 1 and 2)"
 
   - id:        H-554
@@ -9127,13 +9127,13 @@ rows:
 
   - id:        H-558
     tier:      1
-    hole:      "HOW MANY SEASONS OF A PLACE'S PEOPLE'S WANT COUNT AS ITS NEED IN A PRICE. CP-T08-05 item 2 (AM-E-16): `Fixtures.price_horizon`, the factor on `demanded(w, rung)[kind]` in `price_of`'s `need`. The card names the dial and no value; shipped at its control 0, where the need term is 1 and a place's prices differ only by its stocks. A whole, non-negative number: a fraction or a negative would price a hungry place below its base."
+    hole:      "HOW MANY SEASONS OF A PLACE'S PEOPLE'S WANT COUNT AS ITS NEED IN A PRICE. CP-T08-05 item 2 (AM-E-16): `Fixtures.price_horizon`, the factor on `demanded(w, rung)[kind]` in `price_of`'s `need`. The card names the dial and no value; shipped at 1 (one season's want; the B12c premise check): at 0 the need term is 1 and `price_base x 1 // (stock + 1)` still moves with the stock, so 0 is not 'par barter' and a price below the base at every stock is no price. A whole, non-negative number: a fraction or a negative would price a hungry place below its base."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.price_horizon` the one home. READER: `engine/season/queries/world_q.py::price_of`"
     grade:     "assumption"
-    default:   "0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: 0]: the need term is 1, so no place prices a kind higher for the mouths under it; 1 and 2 are sweep arms, set by B98"
+    default:   "1 -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: 0]: a place's prices rise with the mouths under it; 0 (the control) and 2 are sweep arms"
     site:      "Fixtures price_horizon, read by `world_q.price_of` once per priced kind per executed exchange; at 0 `demanded` is not read"
-    sweep:     ["0 (the control, SHIPPED)", "1", "2"]
+    sweep:     ["0 (the control: stock only)", "1 (SHIPPED)", "2"]
     unblocks:  "a price that rises with the need under a place's roof (`test_price.py::test_a_short_town_prices_grain_higher`'s need arm); CP-T08-05's falsifier at B98.34"
     cite:      "B12c.16. CONTROL: `engine/season/tests/test_price.py::test_equal_bases_and_horizon_zero_return_the_amount_offered`."
     source:    "workplan v12 B12c.16 (B12c's H block slot 8; H-551 to H-557 were slots 1 to 7)"

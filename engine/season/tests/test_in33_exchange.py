@@ -101,7 +101,9 @@ def _stores(w):
     return {r: dict(w.rungs[r].stores) for r in ("Hh", "S")}
 
 
-def test_in33_b_an_exchange_moves_both_sides_and_conserves_each_kind():
+def test_in33_b_an_exchange_moves_both_sides_and_conserves_each_kind(monkeypatch):
+    from engine.season.loop import resolve as _resolve_mod      # `exchange` is a drawn row: the end stores follow the band, so plant it (a Success, `exchange_terms` 1000) rather than ride one seed's draw
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     w, d = _at_resolve(s={"grain": 32, "salt": 40})                      # B12c.16: what comes back is the other side's prices' (`price_of`, over S and the hearth under it: 40 grain with Hh's 8, 40 salt), equal, so 2 grain is 2 salt
     before = _stores(w)
     kinds = _fold(w, d)
