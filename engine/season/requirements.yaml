@@ -607,6 +607,23 @@ rows:
         argv: ["python", "-m", "engine.season.harness.valley"]
         expects: "`valley` runs and `test_valley.py` is green; `found`, `build`, `work` read built out in the `BUILT OUT` block"
         holds: "unread"
+        reading:
+          tree: "d108e81 (B12c.35, the batch's last item before B12c.99)"
+          date: "2026-12-10"
+          seed: "0, 1, 2 (valley: seed 0, policies hoard, relieve, auto)"
+          seasons: 2
+          line: >-
+            `valley --seasons 2 --seed 0` runs under all three policies (`ENDING time drawn` at two seasons; `emptied` at three under every policy, `held` never reached); `test_valley.py` green;
+            `aperture 2 s` s = 0, 1, 2, `BUILT OUT` block: `found` 0 / 0 / 0, `build` 0 / 0 / 0, `work` 0 / 0 / 0 clean executions (`formed 1`, `att 0` each)
+          control: >-
+            R-04.c6 DOES NOT HOLD on this tree: its `expects` is `found`, `build`, `work` built out and none is. The verbs are built and drawn (hand-built worlds, the item tests) but the
+            shipped chooser never takes them up: the authored masters form `found`/`build` at every deliberation (10 of 10) and rank them near the bottom (`found` about 1454 of 1483
+            candidates, `build` about 129 of 132; pursuit the only nonzero score term), so no act is chosen in the seeded realm. The source's s5 puts that on CHAR's and CORE's lean.
+            Of the other batch verbs: `restore` BUILT OUT at seeds 0, 1, 2 (3, 5, 5 clean executions); `exchange` BUILT OUT at seed 0 only (1 clean execution, after B12c.34's season report
+            lets a seat know a market) and 0 at seeds 1 and 2; `transfer`, `requisition`, `tend`, `work`, `found`, `build` 0 clean at all three; `sabotage` formed 0 (its BUILT OUT read is B45's)
+          does_not_show: >-
+            that the chooser, not the verbs, is what fails: the item gates (hand-built) pass; `holds` stays `unread` (A-114: the batch writes the reading, not the verdict) and `status:` is not
+            edited; the valley's twelve-season readings are B99's (`emptied` is reached at three seasons under every policy: the fixture's own numbers, `[ASSUMPTION]`, not tuned)
       - id: R-04.c7
         text: >-
           investigations: `test_shortest_case.py` and `test_playable_inquiry.py` (`08_FI_07`,
