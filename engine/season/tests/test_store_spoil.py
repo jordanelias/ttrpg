@@ -56,3 +56,18 @@ def test_a_small_stock_still_spoils(monkeypatch):
         w.rungs[LARDER].stores["grain"] = stock
         stores, _ = _matter(w, monkeypatch, rates)
         assert stores["grain"] == want, (stock, rate, stores)
+
+
+def test_every_stock_report_on_a_spoiling_rung_reads_the_level_it_ends_the_season_at(monkeypatch):
+    """Terminal critique F1 (B12c close): the spoilage write attaches a `stores:grain` report of its own, and WITNESS keeps only one report per (rung, kind) by hash order, so a report
+    on a write BEFORE the spoilage must already be net of it, or a seat reads the pre-spoilage level (measured on `build_realm(0)`, one season: 173 of 335 `stores:grain` claims
+    one above the rung's stock at grain 5 per-mille, 0 of 335 at 0). The two reports for 200 grain at 100 per-mille agree at 180; at rate 0 they read what the write leaves."""
+    from ..loop import matter
+    w, rates = _world()
+    for kind, rate in rates.items():
+        monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], kind, rate)
+    before = matter._stock_report(w, LARDER, {"grain": 200}, "season", {})
+    after = matter._stock_report(w, LARDER, {"grain": 180}, "season", {}, spoiled=True)
+    assert [before[0].value, after[0].value] == [180, 180], (before, after)
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+    assert matter._stock_report(w, LARDER, {"grain": 200}, "season", {})[0].value == 200       # the control: no spoilage, the level the write leaves
