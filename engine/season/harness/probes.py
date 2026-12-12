@@ -1434,6 +1434,18 @@ def f10():
     # opposite failure to the one the paragraph above records. `demanded(Hh)` is what the hearth's
     # people take from its larder before RESOLVE whenever the larder can meet it, which the seed
     # guarantees; it is 0 on today's fixture.
+    # B12c premise check: grain spoils 5 per-mille at MATTER, which would take from the six this seed means to leave the two claimants; this probe measures
+    # scarcity closing a matter, so spoilage is off for its two worlds (`store_spoil`'s control), as `Fixtures` arms are swept for a probe elsewhere.
+    from ..data import rosters as _rosters
+    _spoil = _rosters._ROSTERS["store_spoil"]["rates"]
+    _was, _spoil["grain"] = _spoil["grain"], 0
+    try:
+        return _f10()
+    finally:
+        _spoil["grain"] = _was
+
+
+def _f10():
     def seeded():
         ww = tiny_world()
         _drawn = world_q.demanded(ww, "Hh").get("grain", 0)

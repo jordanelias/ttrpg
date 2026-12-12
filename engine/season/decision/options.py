@@ -23,10 +23,10 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX
+from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
-    SHORTFALL_SOURCED_OPERANDS, VIA, ScalarThreshold, binding_of, evaluate,
+    SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
     CHALLENGE_KIND, COVERT_KINDS, PURSUIT_AXES, SUCCESSIONS,
@@ -336,6 +336,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 refs = tuple(r for r in refs if r not in read or read[r] & kinds_asked)
             else:
                 refs = tuple(r for r in refs if read.get(r, frozenset()) & kinds_asked)
+        # B12c.19 (`14_VERBS_MATERIAL_C` §3 (b), `rosters.yaml: works_verbs`; [ASSUMPTION; medium; Jordan to correct; revert: drop this block, and the row forms on any held Record again]): A ROW NAMED THERE FORMS ONLY ON
+        # AN UNMADE WORKS HE HOLDS (`Question.works`, `world_q.works_unmade`'s stamp: the id is carried with its plan) WHOSE PLAN IS A MEMBER OF THE ROSTER THE ROW MAPS TO -- `found` a Rung kind, `build` a Site kind: the
+        # person-side reading of `_eff_found`'s and `_eff_build`'s first decline, so a petition, a text, a cover, a sheet, a works already made and a works of the other verb's family are no referent of either.
+        # THE PLAN IS HIS OWN READING OF THE WORKS WHERE HE HOLDS ONE (his newest `content:<kind>` claim on it, `works_plan_read`), else the stamp's -- an authored works is minted with no Event and so no claim.
+        family = WORKS_VERBS.get(verb)
+        if family is not None and refs:
+            stamped = dict(q.works)
+            refs = tuple(r for r in refs if r in stamped and (works_plan_read(p, r, kinds_asked or frozenset(), tick, decay) or stamped[r]) in family)
         # v9 IN-12 step 9 (`rosters.yaml: vocation_sourced`): A VERB THAT CARRIES A VOCATION forms one
         # Candidate per vocation in the RANGE -- `verb_capability`'s values (`data/verbs.py::VOCATIONS`,
         # #453 K-20) -- the key riding on the roster's operand. ⚠ NEVER THE ACTOR'S OWN `capability`:
@@ -508,6 +516,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # IN-53 D2: the self half waived for a row declaring `counterparty_may_be_self`
                 # (`VerbRow.self_counterparty_refused`, the one owner the fold asks too).
                 if row.counterparty and row.self_counterparty_refused(ops.get(row.counterparty), p.id):
+                    continue
+                # B12c.11 (`14_VERBS_MATERIAL_B` §2): A BAG WHOSE TWO `distinct:` OPERANDS ARE ONE THING FORMS NO CANDIDATE -- a store moved or traded from a rung to
+                # itself. Declined here for the self-decline's reason (no read the fold makes can teach him anything by refusing it). The row's column, never a verb name;
+                # the loader guarantees both are bound, so a bag always carries the pair. `()` (every shipped row) reads nothing.
+                if row.distinct and ops.get(row.distinct[0]) == ops.get(row.distinct[1]):
                     continue
                 # B21b.30: AND AN ACT DONE AGAINST ITS SUBJECT IS NOT ASKED OF THE SUBJECT AS ITS SECOND SIDE. A row whose `regard_sign` is `-1` and whose
                 # counterparty is an operand other than `subject` (`conspire`'s invitee `to`) forms no Candidate binding that operand to the subject's own id: a
@@ -1345,6 +1358,19 @@ def documents_known_as(p: Person) -> dict:
     return out
 
 
+_WORKS_PLAN_KEY = "plan"       # a works' content key naming what it makes (`rosters.yaml: record_kinds` `works: [plan, at]`; `world_q.works_target` reads the same)
+
+
+def works_plan_read(p: Person, rid: str, kinds: frozenset, tick: int = 0, decay: int = 0) -> Optional[str]:
+    """THE PLAN OF DOCUMENT `rid` AS `p`'S OWN LEDGER READS IT (B12c.19): the `plan` of his newest `content:<kind>` claim on it, for a `kind` in `kinds` (the row's own sub-kinds,
+    `RECORD_SUBKINDS_BY_VERB`), `LedgerReader`'s comparator as `document_read`'s; `None` where he holds no reading, or none that names a plan. Person-side and World-free (AX-2)."""
+    c = LedgerReader([c for c in p.ledger if c.subject == rid and content_kind(c) in kinds and content_said(c) is not None],
+                     tick=tick, decay=decay).belief_among()
+    said = content_said(c) if c is not None else None
+    plan = said.get(_WORKS_PLAN_KEY) if said else None
+    return plan if isinstance(plan, str) else None
+
+
 def holds_own_document(p: Person, kind: str) -> bool:
     """DOES `p` HOLD A DOCUMENT OF `kind` WHOSE CONTENT NAMES HIM? -- v9 IN-12 step 10, the read
     `rosters.yaml: held_document_declines` declines a verb on (`conceal` while a cover is held). Person-side
@@ -1421,15 +1447,81 @@ def _from_shortfall_claim(p: Person, q: "Question", name: str):
     return None
 
 
+def _from_shortfall_about(p: Person, rung, name: str):
+    """AN OPERAND READ OFF THE NEWEST SHORTFALL CLAIM ABOUT `rung`, A PLACE STAMPED AS NEEDY (B12c.12, `14_VERBS_MATERIAL_B` §2 "Formation": *"`kind` and `amount` are read from the newest
+    shortfall claim about the bound `to`"*). `_from_shortfall_claim`'s reading, keyed on the rung instead of on the claim `q.about` names: a classed row's subject rides the question
+    without being what it is about, so that reader answers it nothing and its operands were the fixtures'. Newest by `(when, lap, ledger position)`, `wounded_with`'s rule, among the
+    claims `(rung, "shortfall:<kind>", n)` in `p`'s OWN ledger; `kind` is its predicate's argument and `amount` its value where that is a positive whole number. `None` is silent, as there:
+    no such claim (a rung stamped for a works or an obligee, or an empty larder), or an amount that is no positive whole number, and the caller falls through to the fixtures.
+    [ASSUMPTION; medium; Jordan to correct; revert: drop the amount from the key, which leaves ledger position -- the kinds' sorted order, so the LAST kind alphabetically -- to decide]
+    MATTER records every kind a larder ran short of in one write, so its claims share `(when, lap)` and "newest" alone cannot choose among them: THE LARGER SHORTFALL IS THE NEWER NEED,
+    then ledger position. Without it the scarce world's steward sends salt (8) every season and grain (15 short) never (F-SE-04's "one kind, once")."""
+    best = None
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if c.subject == rung and sep and kind and stem == SHORTFALL_PREDICATE:
+            n = c.value if isinstance(c.value, int) and not isinstance(c.value, bool) else 0
+            if best is None or (c.when, c.lap, n, i) > best[0]:
+                best = ((c.when, c.lap, n, i), kind, c.value)
+    if best is None:
+        return None
+    if name == "kind":
+        return best[1]
+    v = best[2]
+    return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
+
+
+def _newest_stores(p: Person, rung) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, per kind: `{kind: units}` from the newest claim `(rung, "stores:<kind>", units)` for each kind, by `(when, lap, ledger position)` (`world_q.places_in_need`'s
+    rule, and its caveat: position is not arrival order). A value that is no whole number is left out (the claim says nothing a quantity can be read off). Person-side: his ledger and nothing else."""
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if c.subject == rung and sep and kind and stem == STOCK_PREDICATE:
+            key = (c.when, c.lap, i)
+            if kind not in newest or key > newest[kind][0]:
+                newest[kind] = (key, c.value)
+    return {k: v for k, (_key, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool)}
+
+
+def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
+    """`kind` AND `return_kind` OF A TRADE, READ OFF HIS OWN `stores:` CLAIMS ABOUT ITS TWO PLACES (B12c.14, `14_VERBS_MATERIAL_B` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop `stock_sourced` from
+    the row, which reads both fixtures]): `kind` is the matter his newest claims about `frm` put highest (a positive quantity; the first kind by name among equals); `return_kind` is the matter his claims
+    about `to` put positive that his claims about `frm` put lowest (a kind he holds no claim about at `frm` counts 0; the larger stock at `to`, then the name, among equals), and never `kind` -- UNLESS his own newest `shortfall:<kind>` claim about `frm` names a kind other than `kind` (B12c.15, below), which comes first. Either falls
+    back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim, so a trader with no news offers and asks what the fixtures name. So a trader offers what his place has
+    and asks for what it lacks. `name` is the operand asked for."""
+    here, there = _newest_stores(p, frm), _newest_stores(p, to)
+    stocked = sorted((k for k, v in here.items() if v > 0), key=lambda k: (-here[k], k))
+    kind = stocked[0] if stocked else fx.get("default_store_kind")
+    if name == "kind":
+        return kind
+    # B12c.15 (`U5d_SE_owed_edits` §7, R-PES-SE-09): A KIND HIS OWN RUNG WAS SHORT OF AT THE LAST MATTER NAMES `return_kind` BEFORE THE `stores:` COMPARISON DOES. It is his own newest `shortfall:<kind>`
+    # claim about `frm` (`_from_shortfall_about`, B12c.12's reader: the larger shortfall, then ledger position, among the kinds one write recorded), never `World._subsistence_shortfall`, which is census-only.
+    # [ASSUMPTION; medium; Jordan to correct; revert: delete this branch, which leaves B12c.14's reading] The order is §7's "a kind its ladder was short of" being the more specific reading; the rung is `frm`,
+    # the one claim MATTER writes on a larder, so a person standing in a hearth under a short settlement holds none about his own rung and reads the stores. It is never `kind` (a kind traded for itself
+    # is declined), so then it falls through to the comparison below.
+    short = _from_shortfall_about(p, frm, "kind")
+    if short is not None and short != kind:
+        return short
+    wanted = sorted((k for k, v in there.items() if v > 0 and k != kind), key=lambda k: (here.get(k, 0), -there[k], k))
+    return wanted[0] if wanted else fx.get("default_return_kind")
+
+
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",
                     seat: Optional[str] = None, held: Optional["Claim"] = None,
-                    on_referent: bool = True):
+                    on_referent: bool = True, shortfall_sourced: bool = False, stock_sourced: tuple = ()):
     """ONE OPERAND, FROM THE PERSON'S OWN STATE. `None` means THIS PERSON CANNOT SUPPLY IT.
 
     `on_referent` is False when the ROW forms on a classed referent (`not VerbRow.referent_class`,
     passed by `_operands`): such a row's subject rides the question without being what it is about,
     so the three readers of the claim `q.about` names (the document, the shortfall,
     `store_kind_of`) answer nothing for it -- even when the same id is ALSO one of `q.referents`.
+
+    `stock_sourced` (B12c.14; `VerbRow.stock_sourced`) names the operands of a CLASSED row read off his `stores:` claims about `from` and `to` (`_stock_kinds`): `kind` and `return_kind`, which would
+    otherwise fall to the fixtures.
+
+    `shortfall_sourced` (B12c.12; `VerbRow.shortfall_sourced`) is True for a CLASSED row that reads `kind` and `amount` off the newest shortfall claim about its referent
+    (`_from_shortfall_about`), the readers of `q.about` below being silent for it.
 
     `held` (plan position IN-10, #453 §10.1) is the content claim of a Record the person HOLDS
     (`held_record_claims`), or `None`. When given it answers FIRST, for every name its kind maps in
@@ -1543,6 +1635,20 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         v = _from_shortfall_claim(p, q, name)
         if v is not None:
             return v
+    # B12c.18: THE UPKEEP HE IS ASKED TO PAY ANSWERS FIRST on the place it is owed at, through the seat the act is exercised through (`Question.owed`, `world_q.upkeep_due`: his own held claims, the amount
+    # computed where the World is). The kind is the fixture's `default_store_kind`, which `upkeep_due` read for the stock it checked. Not for a seat or a place the question does not carry.
+    if name in SHORTFALL_SOURCED_OPERANDS and shortfall_sourced:
+        owed = next((amount for place, via, amount in q.owed if place == subject and via == seat), None) if q is not None else None
+        if owed is not None:
+            return owed if name == "amount" else fx.get("default_store_kind")
+    # B12c.12: AND A CLASSED ROW THAT DECLARES `shortfall_sourced` READS THE SAME TWO OPERANDS OFF THE NEWEST SHORTFALL CLAIM ABOUT ITS REFERENT, the rung it is formed on.
+    if name in SHORTFALL_SOURCED_OPERANDS and shortfall_sourced:
+        v = _from_shortfall_about(p, subject, name)
+        if v is not None:
+            return v
+    # B12c.14: AND A CLASSED ROW THAT DECLARES `stock_sourced` READS `kind` AND `return_kind` OFF HIS CLAIMS ABOUT WHERE HE GIVES FROM AND THE PLACE HE TRADES WITH (`subject`, the referent rung).
+    if name in stock_sourced:
+        return _stock_kinds(p, name, treasury_of(p, seat) if seat is not None else containing_rung_of(p), subject, fx)
     # What the act is ABOUT -- three cell-side names for the one thing the person was asked about
     # (`subject` answered above, before the document the question is about could re-aim it).
     if name == "to":
@@ -1818,7 +1924,7 @@ def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",
         if name == "actor":
             continue
         v = given[name] if name in given else _derive_operand(
-            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class))
+            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class), shortfall_sourced=row.shortfall_sourced, stock_sourced=row.stock_sourced)
         if v is None:
             if name not in bound:
                 # An operand the CELL does not read cannot make the act malformed -- it is simply

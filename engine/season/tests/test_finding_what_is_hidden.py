@@ -8,7 +8,10 @@ A draw is keyed `H(world_seed, tick, actor, "roll:reconstruct:<act id>")`, so th
 """
 from __future__ import annotations
 
+from unittest import mock
+
 from engine.season.data.fixtures import DEFAULT_FIXTURES
+from engine.season.loop import resolve as _resolve_mod
 from engine.season.harness import probes as P
 from engine.season.harness.scenarios import hear, step
 from engine.season.loop.driver import SeasonDriver
@@ -40,7 +43,8 @@ def _deed(fixtures, seed: int = 1, cover=None, bystander: bool = False):
     if bystander:
         assert [e.kind for e in step(w, d, Act(id="by_mv", actor=BYSTANDER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
     assert [e.kind for e in step(w, d, Act(id="mv", actor=DOER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
-    assert [e.kind for e in step(w, d, Act(id="sab", actor=DOER, verb="sabotage", payload={"site": SITE}))] == [DEED]
+    with mock.patch.object(_resolve_mod, "degree_of", lambda *a, **k: "Success"):       # B12c.08: `sabotage` is drawn (`a task`); the deed is planted at Success, the question is the find
+        assert [e.kind for e in step(w, d, Act(id="sab", actor=DOER, verb="sabotage", payload={"site": SITE}))] == [DEED]
     w.tick += 1
     return w, d
 

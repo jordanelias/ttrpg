@@ -42,6 +42,8 @@ committed `runs/` did not move.
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
@@ -60,11 +62,28 @@ from ..harness import headless as HL
 from ..harness import probes as P
 from ..harness import scarce as S
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.effects_shared import _scaled
+from ..seam.contest import Resolution
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Person, Question, Rung, Tenure, View
 from ..state.ids import H, draw_factory
 
 X1 = X1_FIXTURES      # B12b.44: the tests that plant it are sized at the x1 arm (grain 2, salt 1)
+
+
+@pytest.fixture(autouse=True)
+def _no_spoilage(monkeypatch):
+    """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    from engine.season.data import rosters
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+    from engine.season.data.fixtures import DEFAULT_FIXTURES        # and the hands do not gate the yield here (`Fixtures labour_mode`'s control `off`; shipped `on`)
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
+    from engine.season.loop import resolve as _resolve_mod      # `transfer` is a drawn row (B12c.12): this file reads what a claim-sourced transfer carries and conserves, not the draw, so a Success is planted
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    # B12c.34: MATTER's season report (`stock_report`, shipped `season`) deposits `stores:` claims into the seats over a larder; the transfers this file plants are formed on the shortfall
+    # claim alone, so the report is pinned to its control, `crossing`, on the default and on the x1 arm (a copy made at import, `_v` not shared with the default's)
+    for fx in (DEFAULT_FIXTURES, X1_FIXTURES):
+        monkeypatch.setitem(fx._v, "stock_report", "crossing")
 
 
 def _want(weight: int, fixtures=DEFAULT_FIXTURES) -> dict:
@@ -255,7 +274,7 @@ def test_19d_an_acts_reads_still_reach_only_its_actor():
     the steward's `transfer.made` (`co_located`) and must NOT receive the fold's reads, which are the
     steward's (`H-122`'s `actor` arm). The same clerk DOES receive what MATTER read at his own
     larder, had it run dry; here it does not, so only the act half is asked."""
-    w = S.build(seed=7)   # seed re-picked at B43.01: the stream changed (was 4, was 0 at B06.99; seeds 0..12 scanned, 7 is the first where the steward transfers; c32f7d2 held at 4, b8bb8dd's `budget` dropping the office bonus broke it)
+    w = S.build(seed=9)   # seed re-picked at the B12c close (was 7, 4, 0): the stream changed (seeds 0..16 scanned with the dial pins above; 9 is the first where the steward transfers)
     w.persons["p_clerk"] = Person("p_clerk", "a clerk")
     w.rungs["p_clerk"] = Rung("p_clerk", "person")
     w.add_tenure(Tenure("t_clerk_in", "p_clerk", S.GRANARY, "contain", 0))
@@ -366,18 +385,25 @@ def test_19d_the_shortfall_question_forms_the_transfer_the_claim_describes_and_i
                  and by_id[q.about].subject == S.HUNGRY]
     assert len(shortfall_qs) == 2 and neighbour, [(q.about, by_id[q.about].predicate) for q in qs]
 
-    def transfer_ops(q):
+    def transfer_ops(q, to=S.HUNGRY):
+        # B12c.12: `transfer` forms on a `Needy`-classed referent only (`world_q.places_in_need`'s stamp, which rides the head question); the stamp is planted on `q` here
+        q = dataclasses.replace(q, classes=((to, "Needy"),))
         (c,) = [c for c in opening_set(st, View(st.id, [], 99, q), q, w.fixtures)
                 if c.verb == "transfer"]
         return c.operands
 
+    # B12c.12: one bag per rung, read off the NEWEST shortfall claim about it (`_from_shortfall_about`; one write's claims tie on `(when, lap)` and the larger shortfall is the newer need),
+    # so each question about the rung forms the same transfer -- the one its larger claim describes -- where it used to form the transfer of the claim it was about
+    claims = [by_id[q.about] for q in shortfall_qs]
+    claim = max(claims, key=lambda c: c.value)
+    assert len({(c.when, c.lap) for c in claims}) == 1 and len({c.value for c in claims}) == 2
     for q in shortfall_qs:
-        claim = by_id[q.about]
         ops = transfer_ops(q)
         assert (ops["to"], ops["from"]) == (S.HUNGRY, S.GRANARY)
         assert (f"{SHORTFALL_PREDICATE}:{ops['kind']}", ops["amount"]) == (claim.predicate,
                                                                           claim.value)
-    ops = transfer_ops(neighbour[0])
+    # B12c.12: the claim is read about the rung the act is formed on (`shortfall_sourced`), whatever question carries it, so the control is a rung NO shortfall claim names
+    ops = transfer_ops(neighbour[0], to="terr_march")
     assert (ops["kind"], ops["amount"]) == (w.fixtures.get("default_store_kind"),
                                             w.fixtures.get("default_transfer_amount"))
 
@@ -386,7 +412,7 @@ def test_19d_the_real_chooser_executes_the_claim_sourced_transfer_and_matter_is_
     """The season's question is named (the driver's probe override); everything else is shipped:
     `make_chooser`'s score and packing, the fold, the gate. WHICH question a person answers is
     `H-54`'s open rule, and `harness/scarce.py::run` states what happens when it is not named."""
-    treated, control = S.build(seed=7), S.build(seed=7)   # seed re-picked at B43.01: the stream changed (was 4, was 0 at B06.99; seeds 0..12 scanned, 7 is the first where the steward transfers; b8bb8dd's `budget` broke 4)
+    treated, control = S.build(seed=9), S.build(seed=9)   # seed re-picked at the B12c close (was 7, 4, 0): seeds 0..16 scanned, 9 the first where the steward transfers
     d_t, d_c = _season(treated), _season(control)
     q = S.shortfall_question(treated, S.STEWARD)
     claim = next(c for c in treated.persons[S.STEWARD].ledger if c.id == q.about)
@@ -401,9 +427,10 @@ def test_19d_the_real_chooser_executes_the_claim_sourced_transfer_and_matter_is_
     ops = fed[0].payload
     assert ops["from"] == S.GRANARY
     assert (f"{SHORTFALL_PREDICATE}:{ops['kind']}", ops["amount"]) == (claim.predicate, claim.value)
-    # THE MATTER ARRIVED AND NONE WAS MINTED: the hungry larder holds what was sent, and the world's
-    # total is the no-act control's (both ran the identical MATTER; RESOLVE is the only difference).
-    assert treated.rungs[S.HUNGRY].stores.get(ops["kind"], 0) == ops["amount"]
+    # THE MATTER ARRIVED AND NONE WAS MINTED: the hungry larder holds what was sent -- the band's share of what was asked (B12c.12: the transfer is drawn; `_scaled`, floored) --
+    # and the world's total is the no-act control's (both ran the identical MATTER; RESOLVE is the only difference).
+    band = next(e.degree for e in treated.log if e.kind == "transfer.made" and e.causes and e.causes[0] == fed[0].id)
+    assert treated.rungs[S.HUNGRY].stores.get(ops["kind"], 0) == _scaled(ops["amount"], Resolution(band, {}))
     assert _mass(treated) == _mass(control)
 
 
@@ -411,8 +438,8 @@ def test_19d_the_next_season_delivers_more_where_the_steward_holds_the_town():
     """THE OBSERVABLE G3 IS FOR: `delivered` at the hungry town rises the season after a shortfall is
     seen by someone who can answer it. CONTROL: the same world without the `hold` edge. Nobody who
     can give ever learns of the dearth, and nothing arrives."""
-    treated = S.run(3, w=S.build(seed=4, fixtures=X1))   # seed re-picked at B06.99: the stream changed (was 0)
-    control = S.run(3, w=S.build(seed=4, fixtures=X1, steward_holds=False))
+    treated = S.run(3, w=S.build(seed=9, fixtures=X1))   # seed re-picked at the B12c close (was 4, 0): seeds 0..16 scanned, 9 the first where the steward transfers
+    control = S.run(3, w=S.build(seed=9, fixtures=X1, steward_holds=False))
     sent = [t for s in treated["seasons"] for t in s["transfers"]
             if t["claim_sourced"] and t["outcome"] == "transfer.made"]
     assert sent, treated["seasons"]

@@ -52,7 +52,7 @@ def _fold(terms):
 
 
 ROSTER = obstacle_bound("host")                  # B24p.05: the members the HOST reads (`bound: host`); the module-bound four are `proceeding.py`'s own
-CONDITIONAL = ("standard", "stakes", "rank_gap", "regard", "cross_chain", "faction_power", "rival_tie", "opinion_of_faction", "invitee_tie_to_target", "regard_of_target")      # B21b.18: `invitee_tie_to_target`, `regard_of_target`. B05.21 (B21.09: `rank_gap`; B21.61: `cross_chain`; B21.69: `faction_power`; B21b.16: `rival_tie`, `opinion_of_faction`): members listed in an act's terms only where they weigh (the rest of the roster stands at 0.0)
+CONDITIONAL = ("standard", "stakes", "rank_gap", "regard", "cross_chain", "faction_power", "rival_tie", "opinion_of_faction", "invitee_tie_to_target", "regard_of_target", "ruin", "wound", "watch", "deed_band", "distance")      # B12c.12: `distance` (`transfer`'s, the row offered to `Needy`; `distance_step` ships 0, so it weighs nothing). B12c.09: `deed_band` (the notice draw's alone, `epistemic.notice`; no act's roll carries it). B12c.04: `ruin`, `wound`, `watch` (no row names a raw yet, so they weigh nothing). B21b.18: `invitee_tie_to_target`, `regard_of_target`. B05.21 (B21.09: `rank_gap`; B21.61: `cross_chain`; B21.69: `faction_power`; B21b.16: `rival_tie`, `opinion_of_faction`): members listed in an act's terms only where they weigh (the rest of the roster stands at 0.0)
 STANDING = tuple(n for n in ROSTER if n not in CONDITIONAL)
 LANE_A_STEPS = ("forgery",)                        # outside the roster (U-6); lane A's `room` step left it at B05.17 (the hostile half is the `reception` member, the rest leverage)
 BOUNDS = ("ceiling", "floor")
@@ -61,7 +61,9 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "confer", "revoke", "succeed",                                                                                          # B21.14
           "issue",                                                                                                                # B21.56
           "retain",                                                                                                               # B21b.16
-          "conspire")                                                                                                             # B21b.18
+          "conspire",                                                                                                             # B21b.18
+          "sabotage",                                                                                                             # B12c.08: the prize `a task`
+          "found", "build")                                                                                                       # B12c.21: the prize `a task`
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
@@ -169,7 +171,7 @@ def test_the_difficulty_levels_are_sized_and_closed():
     assert tuple(sizes) == levels, (sizes, levels)
     assert list(sizes.values()) == sorted(sizes.values()) and min(sizes.values()) == 0 and len(set(sizes.values())) == len(levels)
     assert ({v: r.difficulty for v, r in V.VERB_TABLE.items() if v in ROLLED}                     # T13 edit 7 (commit 2, B05.23): `interrogate`
-            == {v: ("demanding" if v in ("interrogate", "establish") else "routine") for v in ROLLED})   # and `establish` (B21.09) `demanding`, every other rolled row `routine`
+            == {v: ("demanding" if v in ("interrogate", "establish", "sabotage", "found", "build") else "routine") for v in ROLLED})   # and `establish` (B21.09) `demanding`, and `sabotage` (B12c.08), `found` and `build` (B12c.21), every other rolled row `routine`
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -551,7 +553,7 @@ def test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row():
     effect's own reading). A kind sized 0 is not listed; sized above 0 it is the act's `stakes` term. CONTROL: every kind is 0 at the shipped
     arm. FALSIFIER: a size read for a kind the act does not open."""
     kinds = DEFAULT_FIXTURES.get("stakes_ob")
-    assert set(kinds) == set(roster("tenure_kinds")) and set(kinds.values()) == {0}, kinds
+    assert set(kinds) == set(roster("tenure_kinds")) | {"requisition"} and {v for k, v in kinds.items() if k != "requisition"} == {0}, kinds       # B12c.13: `requisition` is sized by VERB (0.5)
     sized = {**kinds, "detain": 0.5, "ban": 1.0, "oblige": 0.25}
     w = _world(stakes_ob=sized)
     arrest = dict(_module().obstacle(sigma.contest_input(w, ["p_low"], verb="arrest", subject="p_other"))[1])

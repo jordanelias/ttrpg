@@ -1569,7 +1569,7 @@ def _grade(self, w: "World", token: Token, a: Act, route: dict) -> list:
     _purpose = f"task:{a.id}" if route.get("form") == FORM_TASK else f"roll:{a.verb}:{a.id}"
     _rng = draw_factory(w.world_seed, lambda: w.tick)(a.actor, _purpose)
     r = grade(w, [a.actor], [a.id], route, verb=a.verb, subject=_subject, rng=_rng,
-              effort=effort_of(a))
+              effort=effort_of(a), act=a)
     if isinstance(r, ContestRefused):
         return _refuse_party_gap(self, w, a)
     return self._fold(w, token, a, Resolution(degree_of(r, _subject, w.fixtures), r))
