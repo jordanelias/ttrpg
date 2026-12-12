@@ -352,6 +352,27 @@ def phase_summary_observed(place: str, report: "object | None") -> tuple:
     return tuple(Observation(place, f"{PHASE_SUMMARY_STEM}{p.phase}", (tuple(p.attacker), tuple(p.defender), tuple(p.flanked))) for p in phases)
 
 
+ORDER_FIRED_STEM = "order_fired:"
+INTERVENTION_STEM = "intervention:"
+
+
+def orders_observed(place: str, outcome: "object | None") -> tuple:
+    """B20.06 (MGR §6, D-U1-06): the field's orders and actions as Observations on the band Event, as `phase_summary_observed` writes the phases (same carrier,
+    same subject `place`, a named predicate that is no member of `rosters.yaml: observation_terms`, and an index in the predicate because WITNESS keeps one
+    claim per `(subject, predicate)`). `order_fired:<i>` is `(tick, unit, trigger)`, the i-th of `outcome.report.orders_fired`, a standing order the engine applied; `intervention:<i>` is
+    `(side, window, kind, unit, arg)`, the i-th of `outcome.interventions`, a commander's action taken at a window (read there and not copied into the
+    report: the outcome already carries it, so there is one copy). An `arg` that is a behaviour dict rides as its sorted `(field, value)` pairs, so the value is
+    plain tuples the world's hash and a telling carry. `()` for a field that fired no order and took no action, and for no outcome (`Unopposed`).
+    [ASSUMPTION; medium; Jordan to correct; basis: MGR §6 names the carrier and not the predicates; revert: the Observations]"""
+    if outcome is None:
+        return ()
+    fired = tuple(Observation(place, f"{ORDER_FIRED_STEM}{i}", tuple(o)) for i, o in enumerate(getattr(outcome.report, "orders_fired", ()) or ()))
+    taken = tuple(Observation(place, f"{INTERVENTION_STEM}{i}",
+                              (side, window, act.kind, act.unit, tuple(sorted(act.arg.items())) if isinstance(act.arg, dict) else act.arg))
+                  for i, (side, window, act) in enumerate(getattr(outcome, "interventions", ()) or ()))
+    return fired + taken
+
+
 FELL_TO_STEM = "fell_to"
 
 
@@ -916,7 +937,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits)),
-                              phase_summary_observed(target, None if outcome is None else outcome.report)), perform)
+                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome)), perform)
 
 
 def _siege(w: "World", target: str) -> Change:

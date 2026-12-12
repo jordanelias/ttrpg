@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from ..data.matrix import Step, WriteClass
 from ..loop.driver import SeasonDriver, mint_token
-from ..loop.effects_combat import PHASE_SUMMARY_STEM
+from ..loop.effects_combat import INTERVENTION_STEM, ORDER_FIRED_STEM, PHASE_SUMMARY_STEM
 from ..queries import world_q
 from ..state.carriers import Act
 from ._dispatch_realm import realm_seating_dispatch as build_realm
@@ -17,10 +17,12 @@ from ._field_outcomes import SCALE
 CROWN, CHURCH = "fac_valorsmark", "fac_church_of_solmund"
 
 
-def _fought_field(monkeypatch):
+def _fought_field(monkeypatch, plant=None):
     """The Crown pair at `set_s_014` (3,000 troops each) marching on the Church's six at `set_s_036` (10,000 each), the module's real field
     folded through the real driver. Returns the band Event's phase Observations `{phase: value}` and the `FieldOutcome` the module returned
-    (read off the entry the seam calls, which is left in place)."""
+    (read off the entry the seam calls, which is left in place). `plant`, if given, maps the input the seam builds to the one the module is
+    handed (B20.06: the realm's armies hold no orders, so a test that wants one fired hands the module an order of battle that holds it); the
+    outcome returned is the module's own on that input. With it, the Event's other Observations come back too, `{predicate: value}`."""
     from engine.season.seam.wrappers import mass_battle as MB
     seen = []
     real_entry_for = MB.entry_for
@@ -31,7 +33,7 @@ def _fought_field(monkeypatch):
             return entry, refusal
 
         def fn(inp, rng, **kw):
-            out = entry.fn(inp, rng, **kw)
+            out = entry.fn(inp if plant is None else plant(inp), rng, **kw)
             seen.append(out)
             return out
         return SimpleNamespace(fn=fn), refusal
@@ -46,16 +48,18 @@ def _fought_field(monkeypatch):
     w.step, w.frozen = Step.RESOLVE, False
     events = d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
     events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2)
+    monkeypatch.setattr(MB, "entry_for", real_entry_for)     # undone here, so a test may fold two fields (the spy would otherwise wrap itself)
     assert len(seen) == 1, "the field was fought once"
-    phases = {}
+    phases, others = {}, {}
     for e in events:
         if not str(e.kind).startswith("field."):
             continue
         for o in e.observed:
+            others[str(o.predicate)] = o.value
             if str(o.predicate).startswith(PHASE_SUMMARY_STEM):
                 assert int(o.predicate[len(PHASE_SUMMARY_STEM):]) not in phases, "one Observation a phase, carried once"
                 phases[int(o.predicate[len(PHASE_SUMMARY_STEM):])] = o.value
-    return phases, seen[0]
+    return (phases, seen[0]) if plant is None else (phases, seen[0], others)
 
 
 def test_field_event_names_who_broke_first(monkeypatch):
@@ -79,3 +83,31 @@ def test_field_event_names_who_broke_first(monkeypatch):
         assert bool(broke[side_ix]) == bool(gave_way), f"side {side_ix} gave way={gave_way} but broke in phases {broke[side_ix]}"
         assert outcome.broke_first is None or broke[side_ix], f"side {side_ix} names {outcome.broke_first} first to break, the report names no phase"
     assert any(broke.values()), "this field is decided by a break: somebody broke, and the Event says in which phase"
+
+
+def test_field_event_names_the_orders_that_fired_and_the_actions_taken(monkeypatch):
+    """MGR gate 3, `orders_fired` half (B20.06): a field whose side holds two standing orders and whose commander is listed an action at
+    window 1 leaves, on the band Event, one `order_fired:<i>` Observation per firing, `(tick, unit, trigger)`, and one `intervention:<i>` per action
+    taken, `(side, window, kind, unit, arg)`, each read off the module's own `FieldOutcome` (`report.orders_fired`, `interventions`). Falsifier: a
+    report whose `orders_fired` is empty when an order visibly fired (the unit's own queue cursor says it did). Control: the same field with
+    no order and no action carries neither predicate. Game state: the Observations on the real fold's Event. Lane: season_loop."""
+    from dataclasses import replace
+    from modules.mass_battle.massbattle import CommanderAction, OrderOfBattle, UnitRow
+    action = CommanderAction("signal", arg="advance")
+
+    def plant(orders, acts):
+        def fn(inp):
+            oob = OrderOfBattle((UnitRow("line", "heavy_infantry", 3000.0, standing_orders=orders),))
+            return replace(inp, orders_of_battle=(oob, None), interventions=acts)
+        return fn
+    rows = (("tick:2", {"stance": "hold"}), ("tick:4", {"stance": "balanced"}))
+    _phases, out, seen = _fought_field(monkeypatch, plant(rows, (("A", 1, action),)))
+    fired = [seen[k] for k in sorted((k for k in seen if k.startswith(ORDER_FIRED_STEM)), key=lambda k: int(k[len(ORDER_FIRED_STEM):]))]
+    assert fired == list(out.report.orders_fired) and len(fired) == 2, (fired, out.report.orders_fired)
+    assert [(t, trig) for t, _unit, trig in fired] == [(2, "tick:2"), (4, "tick:4")], fired
+    taken = [seen[k] for k in sorted((k for k in seen if k.startswith(INTERVENTION_STEM)), key=lambda k: int(k[len(INTERVENTION_STEM):]))]
+    assert out.interventions and len(taken) == len(out.interventions) == 1, (taken, out.interventions)
+    assert taken[0][:3] == ("A", 1, "signal") and taken[0][4] == "advance", taken
+    _p, ctrl, none = _fought_field(monkeypatch, plant((), ()))
+    assert ctrl.report.orders_fired == () and ctrl.interventions == ()
+    assert not [k for k in none if k.startswith((ORDER_FIRED_STEM, INTERVENTION_STEM))], "control: nothing fired, nothing carried"

@@ -14,7 +14,7 @@ from types import SimpleNamespace
 from engine.dice_engine import draw as _draw
 from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label      # the one degree ladder (A-5)
 from modules.mass_battle.percell import slot_of
-from modules.mass_battle.resolution import trace_event   # the module's one trace call: a no-op outside a `tracing()` block
+from modules.mass_battle.resolution import trace_event, tracing_on   # the module's one trace call: a no-op outside a `tracing()` block
 from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, net_boost, pool_of, roll_net_continuous  # the one sampler, boost and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource
 
@@ -330,10 +330,20 @@ def check_orders(unit, t, enemy_cells):
                     if answered is None:
                         sub._order_due = t + 1 + (_distance_steps(roller, sub, unit) if ORDER_OBEY['distance'] else 0)
                     else:
+                        _note_fired(unit, sub, answered, t)
                         _apply_order(unit, sub, answered, t)
                     break
+            _note_fired(unit, sub, order, t)
             _apply_order(unit, sub, order, t)
             sub._order_idx += 1
+
+
+def _note_fired(unit, sub, order, t):
+    """B20.06 (MGR §6): the one `order` trace event, at the point `check_orders` applies a standing order's behaviour (obeyed now, late and due,
+    or the misread order answered in its place): the tick, the side, which of the army's units (`ix`, its place in `unit.units`: a unit may
+    have no name, so the report labels it as a window does) and the trigger. A no-op outside a `tracing()` block; draws nothing."""
+    if tracing_on():
+        trace_event('order', t=t, side=unit.faction, ix=next(i for i, u in enumerate(unit.units) if u is sub), trigger=order.trigger)
 
 
 def _apply_order(unit, sub, order, t):

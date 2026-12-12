@@ -1179,8 +1179,11 @@ class PhaseSummary:
 class FieldReport:
     """The report of a field, what a commander's after-action report says (B20.05, U-6): the members are declared here, each with a default so a
     `FieldOutcome` built by any arm before its item lands stays valid, and each added by its own item. `phases` is the `PhaseSummary`s of the
-    battle in order, `()` where none was fought or none was traced."""
+    battle in order, `()` where none was fought or none was traced. `orders_fired` (B20.06, MGR §6) is `((tick, unit, trigger), ...)`, each standing order
+    the engine applied, in the order applied: the tick, the name the unit goes by in a window's view and an action, and the order's trigger (`()` where none fired).
+    The commander's actions taken are not a second member: they are `FieldOutcome.interventions`, which the report is written beside (one copy)."""
     phases: tuple = ()
+    orders_fired: tuple = ()
 
 
 @dataclass(frozen=True)
