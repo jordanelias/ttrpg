@@ -15,7 +15,7 @@ from ..data import verbs as V
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.pursuits import to_axes
-from ..data.rosters import PURSUIT_AXES
+from ..data.rosters import PURSUIT_AXES, STANCE_MAX
 from ..loop.driver import mint_token
 from ..queries import person_q
 from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _petition, _ready, _row_disposing, _world
@@ -113,3 +113,48 @@ def test_failed_determination_publishes_no_accused_after_sc_p6():
     named = [(pid, c.predicate) for pid, p in w.persons.items() for c in p.ledger if c.subject == PARTY and c.predicate.startswith("matter.")]
     assert named == [], named
     assert all(_claims_naming(w, pid, case, out[0].kind) for pid in w.persons), out[0].kind
+
+
+def _hearers_of_a_sentence(**fx):
+    """B27.04's world: three hearers SEE the Duke sentence the party, each holding a stance toward the DUKE (the judge) of -25, 0, +25 (none toward the party, so the stored half is 0 for all three)."""
+    w, d = _sentence("oblige", **fx)
+    for who in SIGHTED:
+        _seat_in(w, who)
+    w.persons["p_king"].stance = [(DUKE, -5, 5)]            # -25: the stance's whole scale, against the judge
+    w.persons["p_other"].stance = []                       #   0
+    w.persons["p_low"].stance = [(DUKE, 5, 5)]             # +25: for the judge
+    _witnessed(w, d, _fold(w, d, _determine("dt")))
+    return w
+
+
+def _fall(w, who, gain):
+    """How far `who`'s regard for the convicted party falls at `sentence_gain` `gain`, the same ledger read at the control."""
+    on, off = w.fixtures.sweep("sentence_gain", gain), w.fixtures.sweep("sentence_gain", 0.0)
+    return person_q.regard(w.persons[who], PARTY, off) - person_q.regard(w.persons[who], PARTY, on)
+
+
+def test_sentence_gain_orders_three_planted_hearers():
+    """At `sentence_gain` 1 the convicted loses regard with every hearer, by more for the one given a stance FOR the judge (+25) than for the one with none, and by less for the one given a stance against him
+    (-25): `relation = 1 + regard_gain x clamp(stance / STANCE_MAX, -1, 1)`, read off the shipped `regard_gain`, three distinct values in that order. A gain of 2 doubles each (the sweep's top)."""
+    w = _hearers_of_a_sentence()
+    rg = w.fixtures.get("regard_gain")
+    assert rg > 0, rg
+    fall = {who: _fall(w, who, 1.0) for who in SIGHTED}
+    want = {"p_king": 1.0 - rg, "p_other": 1.0, "p_low": 1.0 + rg}
+    assert fall == pytest.approx(want), (fall, want)
+    assert fall["p_king"] < fall["p_other"] < fall["p_low"], fall
+    assert {who: _fall(w, who, 2.0) for who in SIGHTED} == pytest.approx({who: 2.0 * v for who, v in want.items()})
+    assert STANCE_MAX == 25                                  # the three stances above are the scale's two ends and its middle
+
+
+def test_sentence_gain_zero_moves_no_regard():
+    """CONTROL: at the shipped `sentence_gain` (0) no hearer's regard for the convicted carries a `sentenced` addend and `regard` is its other addends' sum exactly, in the same world where gain 1 moves all three
+    (so the zero is the gain's and not a hearer who holds no sentence: each of them holds the party's `matter.determined` claim, paired with the Duke)."""
+    w = _hearers_of_a_sentence()
+    assert DEFAULT_FIXTURES.get("sentence_gain") == 0.0
+    for who in SIGHTED:
+        parts = person_q.regard_parts(w.persons[who], PARTY, w.fixtures)
+        assert parts.sentenced == 0.0
+        assert person_q.regard(w.persons[who], PARTY, w.fixtures) == parts.stored + parts.judged + parts.told + parts.heritage, who
+        assert [c for c in person_q.suffered_deeds(w.persons[who].ledger, PARTY) if c.predicate == "matter.determined"], who
+        assert _fall(w, who, 1.0) > 0, who

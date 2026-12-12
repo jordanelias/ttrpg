@@ -113,8 +113,8 @@ def held_against(p: Person, referent: str) -> tuple:
 
 
 def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
-                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
-    """`(judged, told)`: WHAT `p` MAKES OF THE DEEDS THEY HOLD ABOUT `referent`, by `p`'s OWN
+                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, regard_gain: float = 0.0) -> tuple:
+    """`(judged, told, sentenced)`: WHAT `p` MAKES OF THE DEEDS THEY HOLD ABOUT `referent`, by `p`'s OWN
     pursuits (v9 IN-18 `G1`, telling workplan §3's `regard` row). A deed claim is an event-kind
     claim `(referent, <kind>, True)` -- WITNESS's first deposit, or a told copy of one -- with
     `<kind>` in `data/verbs.py::EMITTED_KINDS`. Each is scored as `choose`'s score term 1 scores a
@@ -158,8 +158,28 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     (`deed_term` itself reads the control: `reception` and this sum part when it is non-zero).
     `counterparty_arm` is `Fixtures deed_counterparty` (B10.20, H-474; `None` is the control, `paired_only`): at `person_subject` a deed
     whose verb row takes a Person as its subject is weighed by the judge's bond to the one it was done to (`deed_term`).
-    `kin_bond` is `Fixtures kin_bond` (B42.12, H-942; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, counterparty_arm, hold, mass, kin_bond)
+    `kin_bond` is `Fixtures kin_bond` (B42.12, H-942; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient.
+    THE THIRD HALF, `sentenced` (B27.04, SC_C edit 3): a sentence `p` holds of `referent` is not a deed OF `referent` (`attributed_deeds` never reads it) but the judge's word
+    about him; `sentenced_deeds` sums it, `regard` adds `sentence_gain x sentenced`. `regard_gain` is `Fixtures regard_gain` (H-179) and only that half reads it; the default `0.0` is
+    the control (every relation 1)."""
+    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, counterparty_arm, hold, mass, kin_bond) + (sentenced_deeds(p, referent, regard_gain),)
+
+
+def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float:
+    """`deeds_judged`' THIRD HALF (B27.04, SC_C edit 3): THE SENTENCES `p` HOLDS OF `referent`, each worth `0 - relation`, summed. A sentence is a deed claim `(referent, k, True)` with `k` in
+    `counterparty_kinds` (`matter.determined`, `arrest.made`: `referent` is the one it was done TO, B27.03). `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)`
+    where the claim's `seen.who` pairing names the judge (`deed_doer`: never `referent` himself, so no case is skipped for the doer being the party), and `1` where it names none (a told copy
+    carries no sighting unless `Fixtures.told_pairing` is on). The judge's STORED half is used, so nothing recurses through `regard`. Rule: Δ regard(p, x) = 0 - sentence_gain x relation(p, judge).
+    Person-side (AX-2)."""
+    seen = functools.cache(lambda: _seen_index(p.ledger))
+    total = 0.0
+    for c in p.ledger:
+        if c.subject != referent or c.predicate not in COUNTERPARTY_KINDS or not is_deed(c):
+            continue
+        judge = deed_doer(c, seen())
+        relation = 1.0 if judge is None else 1.0 + regard_gain * max(-1.0, min(1.0, stance_toward(p, judge) / STANCE_MAX))
+        total -= relation
+    return total
 
 
 def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float, worth, counterparty_arm: Optional[str] = None,
@@ -911,12 +931,14 @@ def _lean(axis_w: dict, kind: str) -> float:
 
 
 class RegardParts(NamedTuple):
-    """THE FOUR ADDENDS OF `regard`, in its addition order: `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s two halves, each
-    at its own gain) and `heritage` (the caste estimate). `regard` is their sum, `((stored + judged) + told) + heritage`, and nothing else."""
+    """THE ADDENDS OF `regard`, in its addition order: `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
+    at its own gain), `sentenced` (its third, B27.04, at `sentence_gain`: the sentences he holds of the referent) and `heritage` (the caste estimate).
+    `regard` is their sum, `(((stored + judged) + told) + sentenced) + heritage`, and nothing else; `sentenced` is last in the tuple so a four-addend reader is unmoved."""
     stored: float
     judged: float
     told: float
     heritage: float
+    sentenced: float = 0.0     # B27.04: `sentence_gain x sentenced_deeds`, added after `told` where non-zero (the control reads 0.0 and adds nothing)
 
 
 def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
@@ -930,20 +952,32 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     tg = float(fx.get("told_valence_gain"))
     if not (jg >= 0 and tg >= 0):
         raise ValueError(f"judged_gain {jg} / told_valence_gain {tg} must be >= 0 (H-192/H-193)")
-    judged = told = 0.0
-    if jg or tg:
+    sg = float(fx.get("sentence_gain"))
+    if sg < 0:
+        raise ValueError(f"sentence_gain {sg} must be >= 0 (H-694)")
+    judged = told = sentenced = 0.0
+    if jg or tg or sg:
         unit = fx.get("regard_unit")
         if unit not in REGARD_UNITS:
             raise ValueError(f"regard_unit {unit!r} is not in rosters.yaml: regard_units {sorted(REGARD_UNITS)} (H-470)")
         arm = fx.get("deed_counterparty")
         if arm not in DEED_COUNTERPARTIES:
             raise ValueError(f"deed_counterparty {arm!r} is not in rosters.yaml: deed_counterparties {sorted(DEED_COUNTERPARTIES)} (H-474)")
-        raw_judged, raw_told = (deeds_judged_steps if unit == "stance" else deeds_judged)(
-            p, referent, fx.get("scar_weight_shift"), fx.get("sworn_bond"), arm, fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"))
-        judged, told = jg * raw_judged, tg * raw_told
+        args = (p, referent, fx.get("scar_weight_shift"), fx.get("sworn_bond"), arm, fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"))
+        if jg or tg:
+            if unit == "stance":
+                raw_judged, raw_told = deeds_judged_steps(*args)
+                raw_sentenced = sentenced_deeds(p, referent, fx.get("regard_gain")) if sg else 0.0
+            else:
+                raw_judged, raw_told, raw_sentenced = deeds_judged(*args, regard_gain=fx.get("regard_gain"))
+            judged, told = jg * raw_judged, tg * raw_told
+        else:
+            raw_sentenced = sentenced_deeds(p, referent, fx.get("regard_gain"))
+        if sg:
+            sentenced = sg * raw_sentenced
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
-    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx))
+    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced)
 
 
 def regard(p: Person, referent: str, fx=None) -> float:
@@ -951,11 +985,11 @@ def regard(p: Person, referent: str, fx=None) -> float:
     spine):
 
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
-                 + heritage_regard(p, x)
+                 + sentence_gain · sentenced + heritage_regard(p, x)
 
     the stored half (`stance_toward`, the person's own stance rows) plus `deeds_judged`'s two
-    halves (v9 IN-18 `G1`) plus the caste estimate (v11 CR-31, `heritage_regard`, at `heritage_gain`).
-    With no `fx`, or with all three gains 0 -- the CONTROL (the first two ship live at 0.5,
+    halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 0.0) plus the caste estimate (v11 CR-31,
+    `heritage_regard`, at `heritage_gain`). With no `fx`, or with every gain 0 -- the CONTROL (the first two ship live at 0.5,
     `H-192`/`H-193`) -- it is the stored half exactly and reads no ledger. ⚠ `judged_gain` IS NOT
     `regard_gain`: the shape row spells `regard_gain · judged`, but `regard_gain` is `teller_weight`'s
     relation gain (`H-179`, shipped 0.5), and zeroing it for G1's control would move every told
@@ -964,8 +998,10 @@ def regard(p: Person, referent: str, fx=None) -> float:
     reader does not.
     THE SUM OF `regard_parts`, left to right (B10.55): the four addends live there once, so the split a player's surface or the chronicle reads
     cannot disagree with the number a choice scores."""
-    stored, judged, told, h = regard_parts(p, referent, fx)
+    stored, judged, told, h, sentenced = regard_parts(p, referent, fx)
     total = stored + judged + told
+    if sentenced:
+        total += sentenced
     return total + h if h else total
 
 
