@@ -53387,7 +53387,7 @@
     {
       "key": "engine.season.settings.choice_temperature",
       "name": "choice_temperature",
-      "value": 0.05,
+      "value": 0.1,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
