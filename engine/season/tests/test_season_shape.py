@@ -7163,8 +7163,9 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
-                          ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("S", "Needy"),
+                          ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder")))
+    # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
     # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
     # B12c.12: AND `S` RIDES AS `Needy` (`transfer`, formed on that class alone since the item), the settlement above his hearth, which is not the rung he gives from.
@@ -7315,7 +7316,14 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     sink = w.fixtures.sweep("withheld_verbs", ())
     # B11 lane A: `carry`, `found` and `build` ask `held_by` of their subject and form only on a `Record`-classed referent, so the
     # held document rides as that class too (the sub-kind rule is emptied for this walk, above).
-    qh = Question("q:wc_held", "need", ("rec_wc_held",), classes=(("rec_wc_held", "Record"),))
+    # B12c.19: `found` and `build` form on an UNMADE WORKS he holds whose plan their roster holds (`Question.works`, the stamp `world_q.works_unmade` writes), so two works are held and
+    # carried: a hearth (`found`'s `rung_kinds`) and a harbour (`build`'s `site_kinds`). The petition above stays what `carry` rides on.
+    from .test_in10_record_operands import _hold_document as _hold_works
+    _hold_works(w, p, "works", {"plan": "hearth", "at": "Hh"}, rec_id="rec_wc_hearth")
+    _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
+    qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour"),
+                  classes=(("rec_wc_held", "Record"), ("rec_wc_hearth", "Record"), ("rec_wc_harbour", "Record")),
+                  works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]
     # B10-12 pin commit (P15): CP-T04-02 `marshal` and CP-T04-07 `surrender` ship WITHHELD and are `remit:dispatch`-only, as

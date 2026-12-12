@@ -51,6 +51,8 @@ def season_one():
         return out
     mp = pytest.MonkeyPatch()
     mp.setattr(I, "relation", spy)
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF
+    mp.setitem(_DF._v, "stock_report", "crossing")   # the control: B12c.34's shipped `season` deposits a `stores:grain` claim that moves which rows are audited
     try:
         w, d, rows = I.run(FINDING_SEED, FINDING_SEASONS)
     finally:
