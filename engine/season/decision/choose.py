@@ -651,6 +651,8 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     (the entry's `(pursuit, stance, aim, risk)` cannot hold: slot 3 is `fit`); `TERM_NAMES` is this tuple's names in order.
     The ONE owner of the formula (`CLAUDE.md` §8): `make_chooser`'s `score` calls this and adds, and
     a reading that wants to know WHICH TERM decided a ranking calls this and never re-derives one.
+    `admission_weight` is read once per candidate and prices every value-bearing term exactly once: `pursuit` and `occasion` inside their own formulas, `stance`, `fit`,
+    `aim` and `duty` here (B49.05, `_priced`), `risk` never -- a cost is not made smaller by a refusal.
 
       * `pursuit` -- `damp * Σ_axis axis_w[axis] * (align(c.verb, axis) + Σ_(key, value) choice_lean(key, value, axis)) * odds_weight(...)` (the
         parenthesised sum over the candidate's `choice_sourced` operands, B10.56; empty where no cell is authored), `axis_w` the
@@ -695,14 +697,26 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         gain = band_pursuit_gain(p, c, fx, q, axis_w, damp)
         if gain != 0.0:
             pursuit += gain
+    admitted = admission_weight(p, c, fx)      # once per candidate (B49.05): the factor a remembered refusal puts on every value-bearing term
     if pursuit != 0.0:
         pursuit *= odds_weight(p, c, fx, odds)
-        pursuit *= admission_weight(p, c, fx)
+        pursuit *= admitted
     else:
         _odds_arm(fx)           # a zero term is zero whatever the factor: the query is not asked (it scans the log), the arm is still checked.
                                 # Value-equal; the one difference is an error the query would raise on this candidate, which is no longer raised
-    return (pursuit, stance_term(p, c, fx, memo, q), fit_term(p, c, fx), aim_term(p, c, fx, memo, odds, q), risk_term(p, c, fx, odds),
-            duty_term(p, c, fx, memo, odds, q), occasion_term(p, c, fx, memo, odds, q))
+    stance = _priced(stance_term(p, c, fx, memo, q), admitted)
+    fit = _priced(fit_term(p, c, fx), admitted)
+    aim = _priced(aim_term(p, c, fx, memo, odds, q), admitted)
+    risk = risk_term(p, c, fx, odds)
+    duty = _priced(duty_term(p, c, fx, memo, odds, q), admitted)
+    return (pursuit, stance, fit, aim, risk, duty, occasion_term(p, c, fx, memo, odds, q))
+
+
+def _priced(term: float, factor: float) -> float:
+    """A term a remembered refusal prices (`admission_weight`, B49.05): `term * factor`, a zero term staying exactly zero and a factor of exactly 1.0 (no refusal
+    remembered, or `refusal_memory` 0.0) leaving the very float. `pursuit` and `occasion` carry the factor in their own formulas; `risk` carries none (a cost is
+    not made smaller by a refusal)."""
+    return term if term == 0.0 or factor == 1.0 else term * factor
 
 
 def _npc_effort_arm(fx: "Fixtures") -> str:
