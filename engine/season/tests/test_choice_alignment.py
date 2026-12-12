@@ -44,3 +44,31 @@ def test_opposite_temperaments_rank_two_retreat_at_values_in_opposite_order(monk
     assert V.align_choice("retreat_at", _EARLY, _AXIS) == 0.3
     ranked = (_rank(a, plus, monkeypatch), _rank(b, minus, monkeypatch))
     assert ranked == ([_EARLY, _LATE], [_LATE, _EARLY]), ranked  # one cell on one axis, opposite weights: opposite orders
+
+
+def test_window_responses_refuses_an_unknown_kind_post_or_arg():
+    """B20.19 (`IS-MB-03` step 3): `rosters.yaml: window_responses` is the one owner of how a commander nobody plays responds at a window, and the CHAR content pass will author its
+    rows; the loader refuses, naming the row, a `kind` outside the module's closed kinds (`window_kinds`), a `post` outside the formation's posts, an `arg` outside the standing
+    order's behaviours, and a lull kind at a window that is no lull (which the field would refuse at the window). Control: the shipped table (none) and a well-formed row load,
+    and the row a refusal is cut from loads untouched. Observes the loader, a closed set a later row could break; not a game state (lane: character, `choice_alignment`'s
+    suite, beside the cell loader's own refusals)."""
+    from ..data import rosters
+    from ..gaps import Unspecified
+    good = {"window": "bout", "own": "broken", "value": {"kind": "order", "post": "left", "arg": {"stance": "hold"}}, "weight": 0.5}
+    assert rosters._load_window_responses(None) == () == rosters._load_window_responses([]) == rosters.WINDOW_RESPONSES
+    (loaded,) = rosters._load_window_responses([good])
+    assert (loaded.kind, loaded.post, loaded.arg, loaded.weight) == ("order", "left", {"stance": "hold"}, 0.5)
+    refused = {
+        "kind": dict(good, value={"kind": "charge", "post": "left", "arg": {"stance": "hold"}}),
+        "post": dict(good, value={"kind": "order", "post": "vanguard", "arg": {"stance": "hold"}}),
+        "arg": dict(good, value={"kind": "order", "post": "left", "arg": {"valour": "high"}}),
+        "lull": dict(good, value={"kind": "commit", "post": "reserve"}),
+        "weight": dict(good, weight=float("nan")),
+    }
+    for what, row in refused.items():
+        try:
+            rosters._load_window_responses([good, row])
+        except Unspecified as e:
+            assert "row 1" in str(e) and "row 0" not in str(e), (what, str(e))
+        else:
+            raise AssertionError(f"a `window_responses` row with a bad {what} loaded")

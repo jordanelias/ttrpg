@@ -403,7 +403,7 @@ def _signal_then_hold(view) -> Optional["CommanderAction"]:
 
 #: The closed mapping of name to player-proxy (`besiege_then_storm` joins when `IS-MB-02` lands, B22). `storm`: march at once, no action at any window.
 #: `fall_back_early`: `storm` with every unit's fall-back point at its highest. `signal_then_hold`: `storm` with the window script above. `auto`: no callback; the
-#: chooser decides the seat's pick whole and nobody acts at a window (the delegated battle, until B20.19 gives an unplayed commander a decider).
+#: chooser decides the seat's pick whole and nobody acts at a window (the delegated battle: B20.19's decider for an unplayed commander is passed only where `npc_decider_roles` names the role, and none does yet).
 POLICIES = {p.name: p for p in (
     Policy("storm", _storm_at_once),
     Policy("fall_back_early", _storm_at_once, orders=_fall_back_rows),

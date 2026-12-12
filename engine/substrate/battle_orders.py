@@ -30,6 +30,12 @@ TRIGGERS = tuple(m['name'] for m in _DATA['triggers'])
 BEHAVIOURS = tuple(m['name'] for m in _DATA['behaviours'])
 STANDING_ORDER_CAP = _DATA['standing_order_cap']
 
+#: B20.19 (`IS-MB-03`): what a commander may do at a window (`massbattle.WINDOW_KINDS`), the three of those legal only in a lull (`LULL_KINDS`), and the post names of the
+#: army's formations (`POSTS`, `troops.yaml: formations.<name>.posts`). Owners `modules/mass_battle/massbattle.py` and `references/troops.yaml`, cooked by `tools/export_battle_orders.py`.
+WINDOW_KINDS = tuple(_DATA['window_kinds'])
+LULL_KINDS = tuple(_DATA['lull_kinds'])
+POSTS = tuple(_DATA['posts'])
+
 #: The order-draw block (`arm`, `step`, `across`, `unsteady`, `in_contact`, `reach`, `distance`, `signal_reach`): every
 #: number a seed, `arm: 'off'` today's certainty. Owner `modules/mass_battle/config.py::ORDER_OBEY`.
 ORDER_OBEY = _DATA['obey']

@@ -3089,6 +3089,25 @@ rosters:
     open: false
     ordered: true
     from_battle_orders: retreat_at
+  # B20.19 (`IS-MB-03`): THE THREE CLOSED SETS A COMMANDER'S WINDOW ANSWER IS CHECKED AGAINST. NO `values:` -- the members are the mass-battle module's (`massbattle.WINDOW_KINDS`
+  # and `LULL_KINDS`) and the formation's (`references/troops.yaml: formations.<name>.posts`), cooked by `tools/export_battle_orders.py` and read through
+  # `engine/substrate/battle_orders.py`. `window_kinds` is the range of the choice `commander_action` (`data/verbs.py::CHOICE_RANGES`); `window_responses` rows are refused
+  # for a `kind` outside it, a lull kind off a lull, and a `post` outside `formation_posts`.
+  window_kinds:
+    source: "B20.19 (`IS-MB-03` step 2), `modules/mass_battle/massbattle.py::WINDOW_KINDS`"
+    open: false
+    ordered: true
+    from_battle_orders: window_kinds
+  lull_kinds:
+    source: "B20.19 (`IS-MB-03` step 3), `modules/mass_battle/massbattle.py::LULL_KINDS`: the window kinds legal only in the lull between two bouts"
+    open: false
+    ordered: true
+    from_battle_orders: lull_kinds
+  formation_posts:
+    source: "B20.19 (`IS-MB-03` step 3), `references/troops.yaml: formations.<name>.posts`, the names `commander_post` takes"
+    open: false
+    ordered: true
+    from_battle_orders: posts
 
   rig_levels:
     source: "B24p.24 (V2 p2 §H): *`rig` is the arranger's one choice (0, 0.5, 1)*; V2 p4 §F 19: each level is best somewhere on `2 x stake x P(carried) - rig_price x tilt^2`."
@@ -3177,6 +3196,22 @@ rosters:
     # `condition.band_crossed` and `site.ruptured` (B12a.64) the kinds the world announces of a Site whose state moved (`write_matrix.yaml`, `Site.condition`).
     ledger_ranges:
       site: ["exists:Site", "condition", "condition.worn", "condition.band_crossed", "site.ruptured"]
+
+  # B20.19 (`IS-MB-03` step 3): HOW A COMMANDER NOBODY PLAYS RESPONDS TO WHAT HE CAN SEE AT A WINDOW OF A FIELD -- SHIPPED EMPTY. A row is
+  # `{window, own, value: {kind, post, arg}, weight}`: `window` `bout` or `lull` (the window the field is at; a lull kind is legal only at a `lull`), `own` `unbroken` or
+  # `broken` (no unit of his own side has routed, or one has: `data/rosters.py::WINDOW_BANDS`), `value` the `CommanderAction` the row offers -- a `kind` of `window_kinds`,
+  # a `post` of `formation_posts` naming the unit the action goes to (the first of his own units standing at that post that has not routed; a row whose post holds no such
+  # unit offers nothing) -- and `arg` the signal's name or the behaviours of an `order` (keys of the standing order's behaviours), and `weight` a number added to that value's
+  # score by the commander's own `choice_temperature` pick (`decision/decider.py::make_decider`'s `bias`). Rows offering one value sum their weights. The window's legal values
+  # are `none` and the values the matching rows offer; with no row, `none` alone, and nothing is drawn. A row names no person, faction or outcome. The cells that weigh a
+  # kind are the alignment table's `choices: commander_action:` block (CHAR's content, G-3), authored by no batch. Loader: `data/rosters.py::_load_window_responses`.
+  # [ASSUMPTION; medium; Jordan to correct: `window` and `own` are these two closed sets and not a window's number and a strength band -- basis: the duel's `approach_responses` rows
+  # (`{phase, own, foe, value, weight}`) carry the phase and the wound band the view shows, and the field's view shows whether it is a lull and which units routed; revert: widen
+  # the two sets in `data/rosters.py`.]
+  window_responses:
+    source: "B20.19 (`IS-MB-03` step 3; IS-B1 P2-1.2)"
+    note: "SHIPPED EMPTY (`IS-MB-03` step 5, B98.44): an unplayed commander answers every window `none`, so a field with nobody playing is the delegated field."
+    rows: []
 
   vocation_sourced:
     source: >-

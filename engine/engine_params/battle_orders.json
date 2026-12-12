@@ -1,5 +1,5 @@
 {
-  "_generated": "tools/export_battle_orders.py -- do not hand-edit; edit modules/mass_battle/massbattle.py (ORDER_ROLES from config.ROLE_SPEC, ORDER_RETREAT_AT, and their ORDER_*_TEXT lines), modules/mass_battle/orderofbattle.py (ORDER_TRIGGERS, ORDER_BEHAVIOURS, STANDING_ORDER_CAP, and their ORDER_*_TEXT lines) and modules/mass_battle/config.py (ORDER_OBEY)",
+  "_generated": "tools/export_battle_orders.py -- do not hand-edit; edit modules/mass_battle/massbattle.py (ORDER_ROLES from config.ROLE_SPEC, ORDER_RETREAT_AT, and their ORDER_*_TEXT lines), modules/mass_battle/orderofbattle.py (ORDER_TRIGGERS, ORDER_BEHAVIOURS, STANDING_ORDER_CAP, and their ORDER_*_TEXT lines) and modules/mass_battle/config.py (ORDER_OBEY), modules/mass_battle/massbattle.py (WINDOW_KINDS, LULL_KINDS) and references/troops.yaml (formations.<name>.posts)",
   "schema_version": 2,
   "source": "modules/mass_battle/massbattle.py",
   "roles": [
@@ -151,6 +151,28 @@
     }
   ],
   "standing_order_cap": 4,
+  "window_kinds": [
+    "signal",
+    "order",
+    "rally",
+    "withdraw",
+    "none",
+    "relieve",
+    "reform",
+    "commit"
+  ],
+  "lull_kinds": [
+    "relieve",
+    "reform",
+    "commit"
+  ],
+  "posts": [
+    "centre",
+    "rear",
+    "left",
+    "right",
+    "reserve"
+  ],
   "obey": {
     "arm": "off",
     "step": {

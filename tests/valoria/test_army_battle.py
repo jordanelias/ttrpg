@@ -516,3 +516,52 @@ def test_officer_pool_is_believed_or_unknown():
     resolve_field(inp, draw.seeded(draw.H2("b20_16_chain", 1)),
                   decide=lambda v: shown.extend(r[8] for r in v.units if v.side == "A") or CommanderAction("none"))
     assert shown and set(shown) == {pool_of(false, 0, inp.pool_add, inp.pool_floor)}, shown
+
+
+# ─── B20.19 (`IS-MB-03`): A COMMANDER NOBODY PLAYS, SERVED BY THE CHOOSER WITH NOTHING AUTHORED ───────────────
+
+def test_a_chooser_served_commander_with_no_cell_is_the_delegated_battle(monkeypatch):
+    """IS-MB-03's control: with `npc_decider_roles` naming the field's role and NOTHING authored (no `window_responses` row, no `commander_action` cell: the shipped state) each
+    commander is the chooser's `make_decider` over his own interior, handed every window, and he answers `none` at all of them -- the battle is the delegated battle, field for
+    field AND draw for draw, at 200 seeds (the one real march of this file's realm, drawn on 200 streams; 0.06 s a field, 25 s the two arms). The 200 is the plan's, and it is
+    wider than the claim: one legal value draws nothing by construction (`test_a_single_legal_value_draws_nothing`), so the seeds are what let a decider that DID draw from the
+    battle's stream (or answered anything but `none`) move some field's count or result. The loop asserts that it asserted, that the served arm was handed a decider and the
+    delegated arm none, and that the served commanders were asked at every seed. The falsifier's other half (a row and a cell that DO move the battle) is
+    `engine/season/tests/test_field_scene.py::test_two_commanders_opposed_on_one_axis_act_differently_at_a_window`. Game state: the provider's whole return and the stream's count.
+    Lane: mass battle (`tests/valoria`)."""
+    from engine.season.data import rosters
+    from engine.season.seam.wrappers import mass_battle as MB
+    assert rosters.WINDOW_RESPONSES == (), "the shipped table is empty: the control is the shipped state"
+    role = "mass_battle.resolve_field"
+    real = MODULE_ENTRIES[role]
+    handed, asked = [], []
+
+    def fn(inp, rng, **kw):
+        handed.append("decide" in kw)
+        if "decide" in kw:
+            inner = kw["decide"]
+            kw = dict(kw, decide=lambda view: asked.append(inner(view)) or asked[-1])
+        return real.fn(inp, rng, **kw)
+    monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
+    w, _ = _world()
+    act = _march_act()
+    w.acts.append(act)
+    attackers = world_q.mustered(w, ORIGIN, ATTACKER)
+    shipped, served = w.fixtures, w.fixtures.sweep("npc_decider_roles", (role,))
+    checked, windows = 0, 0
+    for seed in range(200):
+        key = draw.H2("b20_19", seed)
+        rng_delegated, rng_served = draw.seeded(key), draw.seeded(key)
+        w.fixtures = shipped
+        delegated = resolve(w, attackers, [act.id], "a field", subject=DEFENDER, rung=TARGET, rng=rng_delegated)
+        before = len(asked)
+        w.fixtures = served
+        auto = resolve(w, attackers, [act.id], "a field", subject=DEFENDER, rung=TARGET, rng=rng_served)
+        assert delegated["status"] == "RESOLVED" and not delegated["result"].interventions
+        assert auto == delegated, f"seed {seed}: a served commander with nothing authored moved the field"
+        assert rng_served.n == rng_delegated.n, f"seed {seed}: the decider took {rng_served.n - rng_delegated.n} draws from the battle's stream"
+        assert handed[-2:] == [False, True], f"seed {seed}: the delegated arm was handed a decider, or the served arm none"
+        assert len(asked) > before and all(a is None for a in asked[before:]), f"seed {seed}: a served commander was not asked, or acted"
+        windows += len(asked) - before
+        checked += 1
+    assert checked >= 200 and windows >= 200, (checked, windows)

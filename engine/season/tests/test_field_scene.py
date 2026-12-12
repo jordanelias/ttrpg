@@ -155,13 +155,15 @@ SEEDS = range(200)
 class _Captured:
     """One folded march's field, as the seam handed it to the module: `.fight(s)` is the module's `FieldOutcome` on the draw stream `s`."""
 
-    def __init__(self, policy_name: str, drawn_on: "int | None" = None, shrink: float = SHRINK):
+    def __init__(self, policy_name: str, drawn_on: "int | None" = None, shrink: float = SHRINK, sweeps: "dict | None" = None, host_plays: bool = True):
         from ..harness import field_scene as FS
         from ..queries.inputs import PlayHost
         from ..seam.wrappers import mass_battle as MB
         from ..state.ids import draw_factory
         policy = FS.POLICIES[policy_name]
         self.w = w = FS.build(0)
+        for name, value in (sweeps or {}).items():                     # B20.19: a world's own fixtures (`npc_decider_roles`, `choice_temperature`), swept for this field alone
+            w.fixtures = w.fixtures.sweep(name, value)
         FS.apply_orders(w, policy)
         for faction in (FS.PLAYED, FS.FOE):                           # the size of the fight: an instrument budget, as COHORTS_PER_SIDE is
             rec = w.records[world_q.army_of(w, faction)].subject_matter
@@ -184,7 +186,7 @@ class _Captured:
             return SimpleNamespace(fn=fn), refusal
         MB.entry_for = spy
         try:
-            host = PlayHost({self.actor}, {FS.FIELD_ROLE: FS.window_decider(policy)})
+            host = PlayHost({self.actor}, {FS.FIELD_ROLE: FS.window_decider(policy)}) if host_plays else None   # `None`: nobody plays either commander
             d = SeasonDriver(w)
             w.step, w.frozen = Step.RESOLVE, False
             act = Act(id="m1", actor=self.actor, verb="march", payload={"subject": FS.TARGET}, via=via)
@@ -296,3 +298,87 @@ def test_same_seed_twice_is_one_hash(capsys):
     kind = lines[0][-1].rpartition(": ")[2]
     assert kind in ENDING_KINDS, lines[0][-1]
     assert any(x.startswith("army   ") for x in lines[0]) and any(x.startswith("holds  ") for x in lines[0]), "the last block says where each army stands and who holds what"
+
+
+# ======================================================================================
+# B20.19 (`IS-MB-03`): a commander nobody plays acts at a window
+# ======================================================================================
+_AXIS = "grandiose_humble"
+#: A `signal` offered at every bout window, whether or not a unit of his own has routed (one row for each `own` band): the battle's draw decides which band a window is in, so a test that
+#: needs the commander to decide at every window offers it at both.
+_SIGNAL_ROWS = [{"window": "bout", "own": band, "value": {"kind": "signal", "arg": "advance"}, "weight": 0.0} for band in ("unbroken", "broken")]
+
+
+def _served(monkeypatch, rows, cell=None, temperature=0):
+    """A field fought with NOBODY playing either commander and `npc_decider_roles` naming the field's role, so each commander is the chooser's `make_decider` over his own
+    interior. `rows` are `window_responses` rows and `cell` the one weight of `signal` on `_AXIS` the test authors (`None`: no cell), planted through the loaders' own functions and
+    read by the closure at the window; `temperature` the world's `choice_temperature` (`None`: the shipped). Returns `(captured field, signs)`: `signs` is `{person: weight on _AXIS}`
+    of the two commanders, which the test sets before each `.fight` (the weights are read at the window)."""
+    from ..data import rosters, verbs as V
+    from ..decision import choose as CH
+    from ..harness import field_scene as FS
+    signs: dict = {}
+    real_project = CH.project
+    monkeypatch.setattr(CH, "project", lambda person, shift=0.0, **read: ({ax: (signs[person.id] if ax == _AXIS else 0.0) for ax in rosters.PURSUIT_AXES}
+                                                                          if person.id in signs else real_project(person, shift, **read)))
+    monkeypatch.setattr(V, "ALIGNMENT", V._load_alignment(choices={rosters.COMMANDER_ACTION_KEY: {"signal": {_AXIS: cell}}} if cell is not None else {}))
+    monkeypatch.setattr(rosters, "WINDOW_RESPONSES", rosters._load_window_responses(rows))
+    sweeps = {"npc_decider_roles": (FS.FIELD_ROLE,), **({} if temperature is None else {"choice_temperature": temperature})}
+    cap = _Captured("storm", sweeps=sweeps, host_plays=False)
+    assert cap.windowed, "the field was fought with a decider in the call: the unplayed commanders'"
+    signs.update({FS._army_holder(cap.w, FS.PLAYED): 0.0, FS._army_holder(cap.w, FS.FOE): 0.0})
+    return cap, signs
+
+
+def _signallers(out) -> set:
+    return {side for side, _window, action in out.interventions if action.kind == "signal"}
+
+
+def test_two_commanders_opposed_on_one_axis_act_differently_at_a_window(monkeypatch):
+    """IS-MB-03's second test, at temperature 0 with ONE cell (`commander_action: signal` on `_AXIS`) and ONE row (a `signal` offered at a bout window, whether his own side holds or has a unit routed,
+    weight 0, so the cell alone weighs it against `none`) authored here: the same field, the two commanders' weights on the axis +1 and -1, has the one whose weight the cell
+    favours signal and the other not, and swapping the weights swaps who does (so it is the commander's own interior that moves the act, not the side or the window). The signal
+    carries its reasons (the winner's two terms, `pursuit` the cell's pull). Controls, in the same body: two commanders of one sign act alike (both signal, then neither), and
+    with the cell un-authored nobody acts though the row is there (the row alone, at weight 0, moves nothing). Falsifier: an unplayed commander's answer that does not follow his
+    axis weight. Game state: the module's `FieldOutcome.interventions` on the real fold's field. Lane: season_loop; suite: mb."""
+    from ..harness import field_scene as FS
+    cap, signs = _served(monkeypatch, _SIGNAL_ROWS, cell=0.4)
+    attacker, defender = FS._army_holder(cap.w, FS.PLAYED), FS._army_holder(cap.w, FS.FOE)
+    assert attacker != defender
+
+    def fight(a, d):
+        signs.update({attacker: a, defender: d})
+        return cap.fight(0)
+    plus_minus, minus_plus = fight(1.0, -1.0), fight(-1.0, 1.0)
+    assert _signallers(plus_minus) == {"A"} and _signallers(minus_plus) == {"B"}, (_signallers(plus_minus), _signallers(minus_plus))
+    assert _signallers(fight(1.0, 1.0)) == {"A", "B"} and _signallers(fight(-1.0, -1.0)) == set()
+    first = next(a for _s, _w, a in plus_minus.interventions)
+    assert first.reasons and first.reasons[0][0] == "pursuit" and first.reasons[0][1] > 0 and first.reasons[1] == ("bias", 0.0), first.reasons
+    monkeypatch.undo()                                    # control: the same row and the same weights, with no cell authored
+    cap0, signs0 = _served(monkeypatch, _SIGNAL_ROWS, cell=None)
+    signs0.update({attacker: 1.0, defender: -1.0})
+    assert cap0.fight(0).interventions == (), "a row at weight 0 with no cell moved a commander"
+
+
+def test_the_window_decider_draws_nothing_from_the_battles_stream(monkeypatch):
+    """IS-MB-03's falsifier ("a decider that changes the count of draws from the battle's stream"): fought on one stream, the battle with two served commanders who DO decide (a `signal`
+    row at weight 0 and no cell, so each window is a real draw between `none` and `signal` at the shipped temperature) takes the battle's stream the same number of draws and comes
+    to the same result as the delegated battle, at 30 seeds (two fields a seed, 0.2 s each); and they did decide (a signal was taken at some window and `none` at another: the draw was a draw). A signal is the one
+    action no unit here waits on, so it moves no battle draw itself: anything that moved the count is the decider's. Game state: the module's `FieldOutcome` and the stream's own
+    count. Lane: season_loop; suite: mb."""
+    delegated = _Captured("storm", host_plays=False)
+    served, _signs = _served(monkeypatch, _SIGNAL_ROWS, cell=None, temperature=None)
+    assert not delegated.windowed, "control: the delegated field is fought with no decider in the call"
+    (base_fn, base_inp, base_kw), (fn, inp, kw) = delegated.seen[0], served.seen[0]
+    answers = []
+
+    def watched(view):
+        answers.append(kw["decide"](view))
+        return answers[-1]
+    checked = 0
+    for s in range(30):
+        base_rng, rng = delegated.stream(delegated.actor, f"field{s}"), served.stream(served.actor, f"field{s}")
+        base, got = base_fn(base_inp, base_rng, **base_kw), fn(inp, rng, **dict(kw, decide=watched))
+        assert _result(got) == _result(base) and rng.n == base_rng.n, f"seed {s}: the decider moved the battle's stream ({rng.n} draws against {base_rng.n})"
+        checked += 1
+    assert checked >= 30 and any(a is not None for a in answers) and any(a is None for a in answers), (checked, len(answers))

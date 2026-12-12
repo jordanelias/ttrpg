@@ -38,7 +38,7 @@ from .requires import (
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, COMMANDER_ACTION_KEY, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, load_yaml, require_member, roster,
@@ -2287,7 +2287,11 @@ VOCATION_SOURCED = _load_vocation_sourced(roster_map("vocation_sourced", "values
 # written on `Site.condition`) would each carry a choice nothing reads.
 SAID_KEY, SAID_RANK_KEY, IN_CONFIDENCE_KEY = "said", "said_rank", "in_confidence"
 CHOICE_RANGES = {ORDER_ROLE_KEY: tuple(ORDER_ROLES), ORDER_RETREAT_KEY: tuple(ORDER_RETREAT_AT),
-                 MARCH_POSTURE_KEY: tuple(MARCH_POSTURES), IN_CONFIDENCE_KEY: (False, True), AMOUNT_SHARE_KEY: tuple(AMOUNT_SHARES)}
+                 MARCH_POSTURE_KEY: tuple(MARCH_POSTURES), IN_CONFIDENCE_KEY: (False, True), AMOUNT_SHARE_KEY: tuple(AMOUNT_SHARES),
+                 # B20.19 (`IS-MB-03` step 2): A CHOICE MADE INSIDE A BATTLE, NOT AT DELIBERATE -- the commander's action at a window, a pointer at the module's closed kinds
+                 # (`rosters.yaml: window_kinds`). It is listed under NO verb in `choice_sourced` (nothing fans it) and has no `CHOICE_CARRIER` (no act writes it): it is
+                 # scored by `decision/decider.py::make_decider` at the window, and by a cell of `tables.alignment`'s `choices: commander_action:` block, which `_check_choice_cells` admits.
+                 COMMANDER_ACTION_KEY: tuple(WINDOW_KINDS)}
 SITE_KEY = "site"
 # v12 B11.74 (R-19-03, FRES §7 (3)): `CITES_KEY` IS A CHOICE WHOSE RANGE IS NOT A ROSTER -- the claim ids and Record ids the utterer HOLDS and cites for what he
 # asserts, a pick of held ids (`11_GO_player_surface_contract_B.md` §5), carried on the act's payload under its own name and stored by `_eff_utter` as
@@ -2962,16 +2966,16 @@ def _check_alignment_density(cells: dict, uncelled: dict) -> None:
 def _check_choice_cells(choices: Optional[dict]) -> dict:
     """`tables.alignment.choices`, `{key: {value: {axis: cell}}}`, checked and returned as axis rows `{axis: {choice:<key>=<value>: cell}}`.
     Refused at load, each for a cell nothing would read: a key no verb's `choice_sourced` line carries (no candidate holds it in its
-    operands), a value outside that key's `CHOICE_RANGES` (no candidate holds it), an axis off the roster (`axis_weight` never reaches it)
+    operands; `commander_action`, B20.19, is the one key a decider reads inside a battle and no candidate carries), a value outside that key's `CHOICE_RANGES` (no candidate holds it), an axis off the roster (`axis_weight` never reaches it)
     and a cell that is not a number. No value is required to carry a cell: a value the block does not name scores as the table's default.
     A value is spelt as `CHOICE_RANGES` spells it (`retreat_at`'s `0.5` is quoted in the YAML, and compared as the string it is)."""
-    sourced = {k for ks in CHOICE_SOURCED.values() for k in ks if k in CHOICE_RANGES}   # `said` ranges over no roster: it is scored by the claim's own valence
+    sourced = {k for ks in CHOICE_SOURCED.values() for k in ks if k in CHOICE_RANGES} | {COMMANDER_ACTION_KEY}   # `said` ranges over no roster: it is scored by the claim's own valence; B20.19: `commander_action` is chosen in a battle, at no verb
     law = ("B10.56 / `02_CHAR_choice_alignment` -- a choice cell scores a value a candidate's operands can carry, on a rostered axis; "
            "a cell nothing reads is never reported")
     out: dict = {}
     for key, values in (choices or {}).items():
         if key not in sourced or not isinstance(values, dict):
-            raise Forbidden(f"alignment `choices:` names {key!r}, which no `choice_sourced` line carries (keys: {sorted(sourced)})",
+            raise Forbidden(f"alignment `choices:` names {key!r}, which no `choice_sourced` line carries and no decider reads (keys: {sorted(sourced)})",
                             "rosters.yaml", needs="a key a verb's `choice_sourced` line names, with `{value: {axis: cell}}` under it", law=law)
         for value, row in values.items():
             if str(value) not in {str(v) for v in CHOICE_RANGES[key]}:

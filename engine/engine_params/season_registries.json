@@ -4705,6 +4705,24 @@
           "ordered": true,
           "from_battle_orders": "retreat_at"
         },
+        "window_kinds": {
+          "source": "B20.19 (`IS-MB-03` step 2), `modules/mass_battle/massbattle.py::WINDOW_KINDS`",
+          "open": false,
+          "ordered": true,
+          "from_battle_orders": "window_kinds"
+        },
+        "lull_kinds": {
+          "source": "B20.19 (`IS-MB-03` step 3), `modules/mass_battle/massbattle.py::LULL_KINDS`: the window kinds legal only in the lull between two bouts",
+          "open": false,
+          "ordered": true,
+          "from_battle_orders": "lull_kinds"
+        },
+        "formation_posts": {
+          "source": "B20.19 (`IS-MB-03` step 3), `references/troops.yaml: formations.<name>.posts`, the names `commander_post` takes",
+          "open": false,
+          "ordered": true,
+          "from_battle_orders": "posts"
+        },
         "rig_levels": {
           "source": "B24p.24 (V2 p2 \u00a7H): *`rig` is the arranger's one choice (0, 0.5, 1)*; V2 p4 \u00a7F 19: each level is best somewhere on `2 x stake x P(carried) - rig_price x tilt^2`.",
           "note": "HOW HARD THE ARRANGER RIGS THE FORUM -- the closed set of `rig`, a PAYLOAD KEY on `open_case` and `convene` (`rosters.yaml: choice_sourced`'s shape: no cell binds it, the closed operand vocabulary stays closed). `0` is no rig and the act that carries none. Read by `data/rosters.py::RIG_LEVELS`: `loop/effects_information.py::_eff_open_case` refuses a level outside it, `decision/options.py::rig_offer` reads the levels above 0 as the ones it may offer, and `seam/wrappers/sigma.py::proceeding_input` reads the rig as the number it multiplies the tilt by. [ASSUMPTION; medium; Jordan to correct; revert: a one-member roster `[0]` offers no rig and refuses any.]",
@@ -4770,6 +4788,11 @@
               "site.ruptured"
             ]
           }
+        },
+        "window_responses": {
+          "source": "B20.19 (`IS-MB-03` step 3; IS-B1 P2-1.2)",
+          "note": "SHIPPED EMPTY (`IS-MB-03` step 5, B98.44): an unplayed commander answers every window `none`, so a field with nobody playing is the delegated field.",
+          "rows": []
         },
         "vocation_sourced": {
           "source": "#453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.4, the `train` row: *\"The capability raised ranges over the capability names `verb_capability` maps verbs to\"* (quoted as written: that roster is deleted; the names are now the verb table's `capability:` column over `descriptors.CAPABILITIES`), and its blocker, *\"a capability-key operand -- the `kind` operand ... [ASSUMPTION]\"*; J-13 answered (iii) as the interim (`workplans/valoria_master_workplan_v9_part5.md` \u00a7J.1, RS-21 item 10, [medium; Jordan to correct]): *\"`train` forms and writes `Person.capability` only where a case names a vocation, and `pool_default` holds everywhere else\"*.",

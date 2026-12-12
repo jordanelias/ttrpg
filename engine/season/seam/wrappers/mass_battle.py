@@ -65,8 +65,9 @@ imports are dotted `modules.mass_battle.*`, a package, so it needs no path seam.
 """
 from __future__ import annotations
 
-from dataclasses import replace
-from typing import Any, Optional
+import sys
+from dataclasses import dataclass, replace
+from typing import Any, Callable, Optional
 
 from engine.dice_engine.draw import Draw
 from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, opposed_ob, pool_of
@@ -78,13 +79,15 @@ from ...data.geography import geography
 from ...data.rosters import SUBTREE_OCCUPATION_KINDS, require_use_site, territory_id_of
 from ...data import rosters
 from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, STORM, UNOPPOSED, WON, require_member
+from ...decision.decider import TERM_NAMES, decides_for, make_decider
 from ...loop.sides import sides_of
 from ...queries.inputs import ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput
 from ...queries import person_q
 from ...queries.person_q import stance_toward
 from ...queries import world_q
 from engine.substrate import composition, troops as _troops
-from ...state.carriers import Act
+from ...state.carriers import Act, interior_of
+from ...state.ids import draw_factory
 from ...state.gate import seat_faction
 import engine.season.seam.wrappers.pool as pool   # the module, not its names: a test replaces `pool.skill_score` under the builder (a `from . import pool` is a package edge, and a cycle)
 from ._entry import entry_for, played_by
@@ -443,6 +446,118 @@ def _fed(w: Any, inp: MassBattleInput, treasuries: tuple) -> list:
     return fed
 
 
+# ======================================================================================
+# B20.19 (`IS-MB-03`): A COMMANDER NOBODY PLAYS ACTS AT A WINDOW
+#
+# NO SECOND DECIDER IS WRITTEN. The field's commander is `decision/decider.py::make_decider` over his frozen `PersonInterior`, `key` `commander_action`: what is here is the host's
+# half of it -- turning a window's view (`FieldWindowView`, plain values) and the rows of `rosters.yaml: window_responses` into the values he may choose among (`window_pick`) and the
+# weight each row adds (`bias`) -- and the closure that binds the two (`_npc_window_decider`). The rule of WHAT a commander does is the person's own alignment cells and the rows;
+# neither is authored (`window_responses` ships empty, and `commander_action` has no cell), so with nothing authored the legal values are `none` alone and nothing is drawn.
+# ======================================================================================
+@dataclass(frozen=True)
+class _WindowOption:
+    """One value a commander may choose at a window: the `CommanderAction` kind, the unit it goes to (the unit standing at the row's `post`, resolved here) and its argument."""
+    kind: str
+    unit: Optional[str]
+    arg: Any
+
+
+@dataclass(frozen=True)
+class _WindowPick:
+    """What `make_decider` is handed at a window: the `legal` values, `none` first, and the summed weight of the rows that offer each (`weights`, parallel to `legal`)."""
+    legal: tuple
+    weights: tuple
+
+    def weight_of(self, option: _WindowOption) -> float:
+        return self.weights[self.legal.index(option)]
+
+
+def window_phase(view: Any) -> str:
+    """The `window_responses` `window` a view is at: the lull between two bouts, or a window of a bout."""
+    return rosters.LULL if view.lull else rosters.BOUT
+
+
+def window_band(view: Any) -> str:
+    """The `window_responses` `own` band of a view: `broken` when any unit of his own side has routed (a row's third cell), else `unbroken`."""
+    return rosters.BROKEN if any(row[2] for row in view.units) else rosters.UNBROKEN
+
+
+def window_pick(view: Any, rows: tuple, holders: dict) -> _WindowPick:
+    """THE VIEW-TO-LEGAL-VALUES MAPPING (`IS-MB-03` step 1): `none`, and for each `window_responses` row that holds at this view (its `window` the view's phase, its `own` the view's band)
+    the value it offers. A row with a `post` offers its value only if one of his own units stands at that post (`holders`, `{unit name: post}`, the army Record's own reading) and has not
+    routed -- the first, in the view's order; a row whose post holds none offers nothing. Rows offering one value add their weights. Decides nothing and draws nothing."""
+    phase, band = window_phase(view), window_band(view)
+    legal, weights = [_WindowOption("none", None, None)], [0.0]
+    for r in rows:
+        if r.window != phase or r.own != band:
+            continue
+        unit = None
+        if r.post is not None:
+            unit = next((name for name, _share, routed, *_rest in view.units if not routed and holders.get(name) == r.post), None)
+            if unit is None:
+                continue
+        option = _WindowOption(r.kind, unit, r.arg)
+        if option in legal:
+            weights[legal.index(option)] += r.weight
+        else:
+            legal.append(option)
+            weights.append(r.weight)
+    return _WindowPick(tuple(legal), tuple(weights))
+
+
+def _module_of(role: str) -> Any:
+    """The module a composition role's callable lives in, found by the role (`engine/` names no subsystem by import): where `CommanderAction` and `post_holders` are."""
+    return sys.modules[composition.require(role).__module__]
+
+
+def _npc_window_decider(w: Any, person: str, rung: str, holders: dict) -> Callable:
+    """`decide(view) -> CommanderAction | None` FOR ONE COMMANDER NOBODY PLAYS: `make_decider` over his frozen `PersonInterior` (taken here, the clock fixed for the call), `key`
+    `commander_action`, `bias` the rows' summed weight for the value. Its draw is `draw_factory`'s stream for him on the scope `<role>:<rung>:<side>:<window>`, a stream of its own
+    and never the battle's. One legal value (`none`: no row holds) returns without a draw; `none` answers `None`, no action. The action carries `reasons`, the winner's two terms
+    (`decider.TERM_NAMES`: his alignment pull and the rows' weight), which the module returns untouched in `FieldOutcome.interventions`."""
+    fx, tick = w.fixtures, w.tick
+    me = interior_of(w.persons[person], tick, fx.claim_decay())
+    base = draw_factory(w.world_seed, lambda: tick)
+    action = _module_of(_FIELD_ROLE).CommanderAction
+
+    def decide(view: Any) -> Optional[Any]:
+        pick, winner = window_pick(view, rosters.WINDOW_RESPONSES, holders), []
+        chosen = make_decider(
+            me, fx, lambda who, purpose: base(who, f"{_FIELD_ROLE}:{rung}:{view.side}:{view.window}:{purpose}"), key=rosters.COMMANDER_ACTION_KEY, of=lambda o: (o.kind,),
+            bias=lambda pk, o: pk.weight_of(o),
+            watch=lambda _p, _v, ranked, terms, sampled: winner.append(terms[ranked.index(sampled[0])]))(pick)
+        if chosen.kind == "none":
+            return None
+        return action(chosen.kind, chosen.unit, dict(chosen.arg) if isinstance(chosen.arg, dict) else chosen.arg, tuple(zip(TERM_NAMES, winner[0])) if winner else ())
+    return decide
+
+
+def _field_decider(w: Any, inp: MassBattleInput, rung: str, factions: tuple, sides: tuple, host: Any, hosted: Optional[Callable]) -> Optional[Callable]:
+    """THE `decide=` OF A FIELD, ONE DECIDER PER COMMANDER (`IS-MB-03` step 4): the host's (`hosted`, `_entry.py::played_by`'s product) for a commander the host plays, and for
+    one it does not, `_npc_window_decider` -- but only where `Fixtures npc_decider_roles` names the field's role (`decider.decides_for`); otherwise `hosted`, which is today's call
+    whole. A side with no commander `World` holds has no decider (`None`: no action at its windows). `sides` is the two sides' persons, `factions` their faction ids."""
+    if not decides_for(w.fixtures, _FIELD_ROLE, False):
+        return hosted
+    played = getattr(host, "persons", frozenset())
+    deciders = []
+    for i, (faction, side) in enumerate(zip(factions, sides)):
+        cmd = inp.commanders[i]
+        person = None if cmd is None or cmd.person not in w.persons else cmd.person
+        if person is None:
+            deciders.append(None)
+        elif not decides_for(w.fixtures, _FIELD_ROLE, person in played):
+            deciders.append(hosted)                 # the host plays him: its decider for the role, or none (a client may play fights and leave this to the engine)
+        else:
+            holders = {}
+            rid, _who = _army_commander(w, faction, list(side))
+            if rosters.WINDOW_RESPONSES and rid is not None and inp.orders_of_battle is not None and inp.orders_of_battle[i] is not None:
+                holders = _module_of(world_q.ARMY_ORDER).post_holders(w.records[rid].subject_matter)
+            deciders.append(_npc_window_decider(w, person, rung, holders))
+    if not any(deciders):
+        return None
+    return lambda view: None if deciders["AB".index(view.side)] is None else deciders["AB".index(view.side)](view)
+
+
 @provider("contest", _PROVIDER)
 def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
             verb: str = "", subject: Optional[str] = None,
@@ -452,8 +567,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     call is uniform.
 
     `effort` (CP-T01-05) is accepted and NOT USED HERE: the seam's call is uniform, and a field battle has no
-    scene slots to spend. `host` (v10 REM-31) is read by `_entry.py::played_by` alone, the party test every provider shares (B34.15); no shipped host has a
-    decider for the field's role, so the call is today's.
+    scene slots to spend. `host` (v10 REM-31) is read by `_entry.py::played_by`, the party test every provider shares (B34.15), and by `_field_decider` (B20.19), which names each
+    commander's decider: the host's for one it plays, `make_decider`'s for one nobody plays where `Fixtures npc_decider_roles` names the field's role (shipped `()`). No shipped host has a
+    decider for the field's role and none is named, so the call is today's.
 
     `claimants`: one side's `PersonId[]`, expected already resolved (§C.5.1) by whoever called
     `contest()`: `loop/sides.py::sides_of` builds them for a `march`.
@@ -525,8 +641,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # own number, which the module reads from its terrain table -- this adapter decides none of it.
     # ED-IN-0306 phase 3: the attacker's faction is the seat the marching act was exercised through (the one
     # `loop/sides.py::sides_of` mustered `claimants` under), the defender's is `subject`.
+    factions = (seat_faction(w, act.via) if act is not None else None, subject)
     inp = field_input(w, claimants, other, rung,
-                      factions=(seat_faction(w, act.via) if act is not None else None, subject),
+                      factions=factions,
                       origin_place=world_q.march_origin(w, act.actor) if act is not None else None,
                       actor=act.actor if act is not None else None, via=act.via if act is not None else None)
     if inp.orders_of_battle is not None:
@@ -539,7 +656,8 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     fed = _fed(w, inp, treasuries)
     # B34.15: THE PARTY TEST, ONCE (`_entry.py::played_by`): a host playing a person on either side, with a decider for this entry's role, hands it down as
     # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` reads the keyword at each window of the field (B20.03): the decider is called once for each side, handed that side's `FieldWindowView`.
-    decide = played_by(host, _FIELD_ROLE, [*claimants, *other])
+    # B20.19 (`IS-MB-03` step 4): a commander the host does not play is decided by `make_decider` where `npc_decider_roles` names this role (shipped `()`: the line below is the call).
+    decide = _field_decider(w, inp, rung, factions, (claimants, other), host, played_by(host, _FIELD_ROLE, [*claimants, *other]))
     result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops) if decide is None
               else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide))
     if isinstance(result, dict):
