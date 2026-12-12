@@ -384,3 +384,99 @@ def test_immediate_only_as_the_last_row():
     with pytest.raises(ValueError, match='immediate'):
         _A.order(rec, 'wall', standing_orders=(now, later))
     assert _A.order(rec, 'wall', standing_orders=(later, now))['units'][0]['standing_orders'] == (later, now)
+
+
+# ─── B20.08 (MNV §1): THE OBEDIENCE DRAW ON A WHOLE FIELD, AND WHOEVER ISSUED THE ORDER ───────────────────────
+
+def _headcount_field(standing_orders=()):
+    """The smallest field that reaches a window: side A one 300-man unit named `line` holding `standing_orders`, side B a one-person headcount
+    side, open ground, one bout; `resolve_field` called as the module's entry is."""
+    from dataclasses import replace
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import MassBattleInput
+    from modules.mass_battle.massbattle import OrderOfBattle, UnitRow
+    with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
+        geo = yaml.safe_load(f)
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
+                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100, members=(("a",), ("b",)))
+    oob = OrderOfBattle((UnitRow('line', 'heavy_infantry', 300.0, standing_orders=standing_orders),))
+    return replace(inp, orders_of_battle=(oob, None))
+
+
+def test_obey_on_spreads_the_applied_tick(monkeypatch):
+    """MNV gate 1: `obey: on`, an army with one order `(tick:3, {stance: hold})`, n 200 fields: the order is applied at tick 3 in some, at tick 4
+    in some, and later or never in some; `report.orders_fired` records which. Game state: the module's own field, read off its report.
+    Control: `obey: off` applies it at tick 3 in every field (200 of 200)."""
+    from engine.season.data import files  # noqa: F401  (the field builder reads the geography)
+    from modules.mass_battle.massbattle import resolve_field
+    inp = _headcount_field((('tick:3', {'stance': 'hold'}),))
+
+    def first_tick(seed):
+        fired = resolve_field(inp, draw.seeded(draw.H2("b20_08_spread", seed))).report.orders_fired
+        return fired[0][0] if fired else None
+
+    off = [first_tick(s) for s in range(200)]
+    assert off == [3] * 200, "control: `obey: off` is today's certainty, the order applied at its trigger in every field"
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'on')
+    ticks = [first_tick(s) for s in range(200)]
+    checked = len(ticks)
+    assert checked >= 200
+    at3, at4 = ticks.count(3), ticks.count(4)
+    later = sum(1 for t in ticks if t is None or t > 4)
+    assert at3 > 0 and at4 > 0 and later > 0, (at3, at4, later)
+    print(f"B20.08 gate-1 spread, n {checked}: tick 3 {at3}, tick 4 {at4}, later or never {later} (never {ticks.count(None)})")
+
+
+def test_three_issuers_equal_outcomes(monkeypatch):
+    """MNV gate 2: the same 200 seeds, one order `{stance: hold}` for the one unit, issued (1) as a standing order `tick:7`, (2) by a decider at
+    window 1 (the end of tick 6, so it first takes effect at tick 7), (3) from the interventions list the decider returned, replayed with no
+    decider: equal outcomes (the report's `orders_fired` and `interventions`, which name who issued it, set aside) and an equal count of obedience
+    draws and of draws from the field's stream. The draw is keyed on the tick the order first takes effect, so a verdict (obeyed, late, not
+    carried out and drawn again a phase later) is the same whoever decided; the unit has no officer, so the commander is the one link of each."""
+    import dataclasses
+    from dataclasses import replace
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'on')
+    from modules.mass_battle.core import contact
+    calls = [0]
+    real = contact.roll_net_continuous
+
+    def counting(*a, **kw):
+        calls[0] += 1
+        return real(*a, **kw)
+
+    monkeypatch.setattr(contact, 'roll_net_continuous', counting)
+    standing = _headcount_field((('tick:7', {'stance': 'hold'}),))
+    bare = _headcount_field()
+
+    def decide(view):
+        if view.side == 'A' and view.window == 1:
+            return CommanderAction('order', unit='line', arg={'stance': 'hold'})
+        return CommanderAction('none')
+
+    def run(inp, key, **kw):
+        calls[0] = 0
+        rng = draw.seeded(key)
+        out = resolve_field(inp, rng, **kw)
+        return out, calls[0], rng.n
+
+    def issuer_free(out):
+        return replace(out, interventions=(), report=replace(out.report, orders_fired=()))
+
+    checked = obey_draws = late_or_not = 0
+    for seed in range(200):
+        key = draw.H2("b20_08_issuers", seed)
+        a, n_a, rng_a = run(standing, key)
+        b, n_b, rng_b = run(bare, key, decide=decide)
+        assert [(s, w, x.kind) for s, w, x in b.interventions] == [('A', 1, 'order')], b.interventions
+        c, n_c, rng_c = run(replace(bare, interventions=b.interventions), key)
+        assert issuer_free(a) == issuer_free(b), f"seed {seed}: a standing order and a decider's order ended differently"
+        for f in dataclasses.fields(b):
+            assert getattr(c, f.name) == getattr(b, f.name), f"seed {seed}: replay differs in FieldOutcome.{f.name}"
+        assert n_a == n_b == n_c and rng_a == rng_b == rng_c, (seed, (n_a, n_b, n_c), (rng_a, rng_b, rng_c))
+        obey_draws += n_a
+        late_or_not += bool(a.report.orders_fired) and a.report.orders_fired[0][0] != 7
+        checked += 1
+    assert checked >= 200 and obey_draws >= 200, (checked, obey_draws)
+    assert late_or_not > 0, "no field made the order late or not carried out: the comparison never reached the draw's other two bands"

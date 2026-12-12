@@ -75,9 +75,11 @@ def test_a_standing_order_is_rolled_by_the_units_officer(monkeypatch):
 
 
 def test_an_improvised_order_to_an_officered_unit_draws_twice(monkeypatch):
-    """An order drawn once for each person who has to pass it on: a standing order one link, an improvised order the
-    commander and then the officer (two), to an unofficered unit the commander only. Read off the sampler's calls; the
-    improvised path reaches `obey` when B20's `CommanderAction` lands, so `obey`'s `link` argument is called directly."""
+    """B19.52 / 27A gate 6, B20.08: an order drawn once for each person who has to pass it on. A window's `order` (the commander's improvised
+    order, `massbattle._apply_window_action`) to an officered unit draws twice, the commander and then the officer, each on its own key; to an
+    unofficered unit once; a standing order to the officered unit once (the officer). Read from the draw trace, `kind == 'obey'` events."""
+    from modules.mass_battle.massbattle import CommanderAction, _apply_window_action
+    from modules.mass_battle.resolution import tracing
     monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'on')
     keys = []
     real = contact.roll_net_continuous
@@ -88,21 +90,21 @@ def test_an_improvised_order_to_an_officered_unit_draws_twice(monkeypatch):
 
     monkeypatch.setattr(contact, 'roll_net_continuous', counting)
 
-    def draws(army, source):
+    def obey_events(army, act):
         keys.clear()
-        order = Order('immediate', {'stance': 'hold'})
-        sub = army.units[0]
-        with rngsource.using(draw.seeded(draw.H2("b19_05_officers", 2))):
-            for link, roller in enumerate(contact._roller_for(army, sub, source)):
-                contact.obey(order, roller, sub, army, 3, link)
-        return list(keys)
+        with rngsource.using(draw.seeded(draw.H2("b19_05_officers", 2))), tracing() as trace:
+            act(army)
+        return [e for e in trace if e['cat'] == 'draw' and e['kind'] == 'obey']
 
+    def improvised(army):
+        _apply_window_action(CommanderAction('order', unit='line', arg={'stance': 'hold'}), army, 6)
+
+    for army, want in ((_army(officer=_rec('officer'), commander=_rec('commander')), 2), (_army(commander=_rec('commander')), 1)):
+        events = obey_events(army, improvised)
+        assert len(events) == want and len(keys) == want and len(set(keys)) == want, (want, events, keys)
+        assert all(e['tick'] == 7 for e in events), "keyed at the tick the order first takes effect (the window's tick + 1)"
     officered = _army(officer=_rec('officer'), commander=_rec('commander'))
-    bare = _army(commander=_rec('commander'))
-    two = draws(officered, 'improvised')
-    assert len(two) == 2 and len(set(two)) == 2, "one draw per link, each on its own key"
-    assert len(draws(officered, 'standing')) == 1
-    assert len(draws(bare, 'improvised')) == 1
+    assert len(obey_events(officered, lambda a: contact.check_orders(a, 3, []))) == 1, "a standing order to the officered unit: one link"
 
 
 # ─── B19.55 (27A-5): the other Command reads go through the link that covers the unit ────────────────────────
