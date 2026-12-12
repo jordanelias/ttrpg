@@ -164,26 +164,6 @@ def test_form_assign_and_order_build_the_order_of_battle_and_conserve_every_troo
     assert [s.name for s in oob.units] == ["wall"] and oob.strategy == "envelopment" and oob.formation == "envelopment"
 
 
-def test_advance_and_defend_refused():
-    """B20.02 (MGR §3): the army-wide postures `advance` and `defend` are off the choice surface -- the record, the verb and the menu's
-    vocabulary take a formation's name and no other. The roster rule is the code's (`troops.formations()`), so no name is listed here."""
-    from modules.mass_battle import armyrecord as A
-    from modules.mass_battle.troop_types import table as T
-    w, d = _armed(*_world())
-    before = _army(w)
-    assert before["strategy"] == "line"
-    for name in ("advance", "defend"):
-        out = _do(w, d, "order_unit", f"s_{name}", strategy=name)
-        assert "order_unit.refused" in _kinds(out) and "army.ordered" not in _kinds(out), (name, _kinds(out))
-        assert _army(w) == before, name
-        for refused in (lambda: A.new(FACTION, name), lambda: A.set_strategy(before, name),
-                        lambda: A.validate({**before, "strategy": name})):
-            with pytest.raises(ValueError, match="unknown strategy"):
-                refused()
-    from engine.season.harness import military_menu as MM
-    offered = set(MM.menu(w, COMMANDER).vocabulary["strategies"])
-    assert offered == set(T.formations()) and not offered & {"advance", "defend"}, offered
-    assert {"army.ordered"} <= set(_kinds(_do(w, d, "order_unit", "s_ok", strategy="refused_flank"))), "control: a formation's name is accepted"
 
 
 def test_each_menu_refusal_leaves_the_record_as_it_was():

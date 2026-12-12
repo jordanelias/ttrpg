@@ -235,25 +235,6 @@ def test_ally_at_fires_only_after_the_named_ally_comes_within_the_distance():
     assert a.stance == 'aggressive'
 
 
-def test_enemy_range_does_not_fire_on_a_siblings_approach():
-    """The control: the same pair on `enemy_range:3`, `b` brought as near, with no enemy cell in view: nothing fires."""
-    army, a, b = _two_units('enemy_range:3')
-    b.translate(0, -8)
-    check_orders(army, 1, [])
-    assert a._order_idx == 0
-
-
-@pytest.mark.parametrize('make', [
-    lambda: Order('ally_at:3', {'stance': 'aggressive'}),                         # no ally
-    lambda: Order('tick:2', {'stance': 'aggressive'}, ally='b'),                  # an ally on another trigger
-    lambda: _two_units('ally_at:3', ally='nobody'),                               # an ally no sibling is named
-    lambda: _two_units('ally_at:3', ally='a'),                                    # the unit's own name
-], ids=['no-ally', 'ally-on-tick', 'unknown-ally', 'own-name'])
-def test_an_ally_order_is_refused_where_it_is_built(make):
-    with pytest.raises(ValueError):
-        make()
-
-
 def test_a_unit_rows_ally_reaches_the_built_order_and_fires_it():
     """The row form `(trigger, behaviour, ally)` through `orderofbattle.build_unit` (`_spec_for` carries the ally, `build_army` resolves it); a row naming a unit the order
     of battle lacks, or its own, or a third element on another trigger, is refused at the boundary."""

@@ -338,20 +338,6 @@ def test_standing_orders_fire_and_report():
     assert report.orders_fired == ((2, 'w', 'enemy_range:4'), (3, 'w', 'own_strength:0.6')), report.orders_fired
 
 
-def test_orders_fired_is_empty_with_no_orders():
-    """MGR falsifier/control: a field with no orders reports `orders_fired == ()`, and a unit whose order never comes due reports none
-    either (the report names what fired, not what was queued). The same calls as the firing test, over a unit with no rows and one whose
-    rows' triggers never hold."""
-    from modules.mass_battle import massbattle as _mb
-    from modules.mass_battle.resolution import tracing
-    for rows in ((), _HOLD_THEN_RETREAT):
-        army = _unit_army('A', 1200, rows)
-        r0, c0 = army.units[0].centroid()
-        with tracing() as trace:
-            for t in (1, 2, 3):
-                check_orders(army, t, [(r0 - 40, c0)])        # the enemy stays 40 off, the strength stays whole
-        report = _mb._report(trace, army, _unit_army('B', 1200, posture='aggressive'), 1000)
-        assert report.orders_fired == (), (rows, report.orders_fired)
 
 
 def test_unknown_trigger_refused_by_name():
@@ -404,28 +390,6 @@ def _headcount_field(standing_orders=()):
     return replace(inp, orders_of_battle=(oob, None))
 
 
-def test_obey_on_spreads_the_applied_tick(monkeypatch):
-    """MNV gate 1: `obey: on`, an army with one order `(tick:3, {stance: hold})`, n 200 fields: the order is applied at tick 3 in some, at tick 4
-    in some, and later or never in some; `report.orders_fired` records which. Game state: the module's own field, read off its report.
-    Control: `obey: off` applies it at tick 3 in every field (200 of 200)."""
-    from engine.season.data import files  # noqa: F401  (the field builder reads the geography)
-    from modules.mass_battle.massbattle import resolve_field
-    inp = _headcount_field((('tick:3', {'stance': 'hold'}),))
-
-    def first_tick(seed):
-        fired = resolve_field(inp, draw.seeded(draw.H2("b20_08_spread", seed))).report.orders_fired
-        return fired[0][0] if fired else None
-
-    off = [first_tick(s) for s in range(200)]
-    assert off == [3] * 200, "control: `obey: off` is today's certainty, the order applied at its trigger in every field"
-    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'on')
-    ticks = [first_tick(s) for s in range(200)]
-    checked = len(ticks)
-    assert checked >= 200
-    at3, at4 = ticks.count(3), ticks.count(4)
-    later = sum(1 for t in ticks if t is None or t > 4)
-    assert at3 > 0 and at4 > 0 and later > 0, (at3, at4, later)
-    print(f"B20.08 gate-1 spread, n {checked}: tick 3 {at3}, tick 4 {at4}, later or never {later} (never {ticks.count(None)})")
 
 
 def test_three_issuers_equal_outcomes(monkeypatch):

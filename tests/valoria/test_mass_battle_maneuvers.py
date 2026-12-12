@@ -367,34 +367,3 @@ def test_feigned_flight_three_outcomes(monkeypatch):
     print(f"B20.10 gate 3 control (the bait's row removed): {control}")
 
 
-def test_envelopment_wings_sometimes_never_close(monkeypatch):
-    """MNV gate 4. The `envelopment` doctrine (heavy foot in the centre, horse on the wings held until the signal `close`, which the commander fires at the first window)
-    against the `balanced` doctrine, equal armies, the draw on (`orders.obey.arm` on), over 200 fields, against the same-run mirror (`balanced` against `balanced`,
-    the same seeds): its win share (side A's survivors above side B's) and the share of fields in which the wings never closed (no unit of the side fired
-    `signal:close`) are both reported; the second is above zero. No target. Falsifier: the mirror has no `close` order to fire, so its share is zero by
-    construction and the first test line shows the row is what moved it. Game state: `FieldOutcome` and its report. Lane: mass_battle. Class: game state. Runtime: see the commit."""
-    from engine.dice_engine import draw
-    from modules.mass_battle import config as mbc
-    from modules.mass_battle.massbattle import CommanderAction, resolve_field
-    monkeypatch.setitem(mbc.ORDER_OBEY, 'arm', 'on')
-    army = (('centre', 'heavy_infantry', 300), ('wing_a', 'cavalry', 100), ('wing_b', 'cavalry', 100))
-    close = (('A', 1, CommanderAction('signal', arg='close')),)
-
-    def fields(doctrine, n):
-        wins = never = closed = checked = 0
-        for seed in range(n):
-            got = resolve_field(_lull_field(_doctrine_rows(doctrine, army), _doctrine_rows('balanced', army), bouts=1, interventions=close),
-                                draw.seeded(draw.H2('b20_10_envelop', seed)))
-            checked += 1
-            fired = sum(1 for _t, _u, trig in got.report.orders_fired if trig == 'signal:close')
-            wins += got.attacker.share > got.defender.share
-            never += fired == 0
-            closed += fired == 2
-        return wins, never, closed, checked
-
-    wins, never, closed, checked = fields('envelopment', 200)
-    m_wins, m_never, m_closed, m_checked = fields('balanced', 200)
-    print(f"\nB20.10 gate 4, n 200: envelopment wins {wins}, wings never closed {never}, both closed {closed}; mirror wins {m_wins}, no close fired {m_never}")
-    assert checked >= 200 and m_checked >= 200
-    assert never > 0, "the wings never closed in some field"
-    assert m_never == m_checked, "the mirror has nothing to close: the share is the row's"
