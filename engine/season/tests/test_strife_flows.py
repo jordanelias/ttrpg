@@ -766,7 +766,10 @@ def test_an_arrester_once_a_prisoner_is_not_restrained_by_the_arrest_he_made():
     arrest = ev(w, "e_arrest", "arrest.made", ["t_cust"], actor="p_mid", verb="arrest", payload={"subject": "p_low"})
     witness(w, "p_other", arrest)
     p = w.persons["p_other"]
-    p.ledger.append(Claim("c_seen_arrest", "p_other", "p_low", "seen", Seen("binding_decision", None, "p_mid", None), 1, "firsthand", 50, "own"))
+    # the stratum of the `arrest` row (`contested_physical`): a sighting of the arrester at ANOTHER stratum (giving, speaking) is not a sighting of the arrest (B27 close, `_KIND_STRATA` as `person_q.deed_doer` reads it)
+    p.ledger.append(Claim("c_seen_other", "p_other", "p_low", "seen", Seen("binding_decision", None, "p_mid", None), 1, "firsthand", 50, "own"))
+    assert W.open_referents_known(w, p, {"p_low", "p_mid"}) == [("restrained", "p_low"), ("restrained", "p_mid")]      # CONTROL: a sighting at another stratum exonerates no one
+    p.ledger.append(Claim("c_seen_arrest", "p_other", "p_low", "seen", Seen("contested_physical", None, "p_mid", None), 1, "firsthand", 50, "own"))
     assert W.open_referents_known(w, p, {"p_low", "p_mid"}) == [("restrained", "p_low")]
 
 

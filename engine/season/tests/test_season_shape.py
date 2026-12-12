@@ -2697,8 +2697,10 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # ⚠ RE-RECORDED AT v10 CR-21 (M14), THE SAME TRIPWIRE FIRED AS DESIGNED: `commitment.ended` is a single-emitter
     # kind (`release`) and the pass authors its two `deed:` cells (H-205's vow-break: `rigid_flexible` and
     # `deontological_instrumental`), reviewed in `test_cr21_cells.py`; every other axis falls back to `release`'s own cell.
+    # ⚠ RE-RECORDED AT B27 (Phase 2 close, C1), THE SAME TRIPWIRE: `matter.dismissed` is a single-emitter kind (a Failed `determine` at the file's last ballot, B27.01) and authors `deed:matter.dismissed` = 0.0
+    # under both stance tables, as `matter.undetermined` does -- a dismissal is no deed of the judge's, so no witness credits him for it as for a conviction.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "commitment.ended"}, (
+        "matter.undetermined", "matter.dismissed", "commitment.ended"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -7248,6 +7250,11 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     from .test_in10_record_operands import _hold_document
     _hold_document(w, duke, "dispensation", {"terms": "Hh", "to": ["p_mid"], "at": None, "force": None},
                    rec_id="rec_wc_warrant")
+    # B27.31: `determine` forms only on a matter the judge holds docketed in his own ledger (`VerbRow.docketed_operands`; `options.py`'s `DOCKET_PREDICATES`): the question he answers is about a claim of a docketing Event.
+    import dataclasses
+    from ..decision.options import DOCKET_PREDICATES
+    duke.ledger.append(Claim("c_wc_docketed", duke.id, "rec_wc_dock", sorted(DOCKET_PREDICATES)[0], True, 0, "firsthand", 100, "own"))
+    q = dataclasses.replace(q, about="c_wc_docketed")
     remit = [c for c in decision.opening_set(duke, View(duke.id, [], w.fixtures.get("view_k"), q),
                                              q, w.fixtures) if c.verb in WALK_REMIT | WALK_WARRANT]
     assert {c.verb for c in remit} == WALK_REMIT | WALK_WARRANT, sorted({c.verb for c in remit})
