@@ -4301,6 +4301,7 @@ def test_the_governance_slice_executes_and_a_binding_decision_reaches_a_rung():
     `chronicle`, two of `W6`'s five witness channels, could never fire: both need a binding
     decision, and no binding decision could happen."""
     w = P.tiny_world()
+    w.fixtures = w.fixtures.sweep("cross_chain_step", 0.0)   # v14 B49.07 ships 1.0, which prices this cross-faction conferral into a resisted one: the slice's fixture is pinned to the control
     d = SeasonDriver(w)
     duke = "p_high"
     assert any(t.subject == duke and t.object == "off_duke" and t.live for t in w.tenures)

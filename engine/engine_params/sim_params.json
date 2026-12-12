@@ -54748,11 +54748,11 @@
     {
       "key": "engine.season.settings.confer_fit_weight",
       "name": "confer_fit_weight",
-      "value": 0.0,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-414`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0",
+      "note": "`H-414`, swept 0.0 (the control) / 0.5 (SHIPPED) / 1.0; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]",
       "citation": null,
       "citation_grade": null
     },
@@ -54803,33 +54803,33 @@
     {
       "key": "engine.season.settings.rank_step",
       "name": "rank_step",
-      "value": 0.0,
+      "value": 0.25,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-610`, swept 0 (control, SHIPPED) / 0.25 / 0.5",
+      "note": "`H-610`, swept 0 (the control) / 0.25 (SHIPPED) / 0.5; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.cross_chain_step",
       "name": "cross_chain_step",
-      "value": 0.0,
+      "value": 1.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-613`, swept 0 (control, SHIPPED) / 1 / 2 (proposed)",
+      "note": "`H-613`, swept 0 (the control) / 1 (SHIPPED) / 2 (proposed); # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.faction_power_step",
       "name": "faction_power_step",
-      "value": 0.0,
+      "value": 1.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-614`, swept 0 (control, SHIPPED) / 1 / 2",
+      "note": "`H-614`, swept 0 (the control) / 1 (SHIPPED) / 2; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]",
       "citation": null,
       "citation_grade": null
     },
@@ -55045,11 +55045,11 @@
     {
       "key": "engine.season.settings.temper_gain",
       "name": "temper_gain",
-      "value": 0.0,
+      "value": -0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-476`, swept 0 (control, SHIPPED) / -0.5 (proposed) / -0.75",
+      "note": "`H-476`, swept 0 (the control) / -0.5 (SHIPPED) / -0.75; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]",
       "citation": null,
       "citation_grade": null
     },

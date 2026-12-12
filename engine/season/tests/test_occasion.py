@@ -312,3 +312,40 @@ def test_a_refused_act_is_retried_less_whatever_term_led_it():
     assert checked == 10
     assert got[0.5]["stance"] < got[0.0]["stance"], got        # the remembered refusal lowers the stance-led score
     assert got[0.5]["risk"] == got[0.0]["risk"]                # a cost is not made smaller by a refusal
+
+
+def test_the_conferee_is_not_the_alphabet():
+    """WT-9 (v14 B49.07, `EV x1.md` `confer_fit_weight`): a conferrer whose ledger names `off_reeve` vacant, knowing `p_low` and `p_mid` (and himself), seats the
+    one he regards better, and swapping the two regards swaps the result. The trials are keyed draws of the chooser's own sampler (`make_ranker`'s `draw`, seeds 0 to 19)
+    at the SHIPPED `confer_fit_weight`; the conferee is the `to` of the first `confer` on the seat in his order. SHARE: the better-regarded is first in at least
+    `SHARE` of the trials `[ASSUMPTION; content; Jordan to correct; revert: any share the shipped weight meets]`. CONTROL: at `confer_fit_weight` 0 and no draw
+    (`choice_temperature` 0, the score order) the lowest id he knows is seated whoever he regards, formation order, so the swap does not swap the result; at 0 and
+    the shipped temperature the draw alone breaks the tie, and the better-regarded does not lead in the share."""
+    from .test_fa_office_capabilities import _vacancy_world
+    from ..decision import assemble
+    from ..decision import choose as CH
+    from ..state.ids import draw_factory
+    SHARE, TRIALS = 0.9, 20
+
+    def heads(regarded, **sweeps):
+        w = _vacancy_world()                                    # his stance row of +4 weight 2 is on `p_mid`; put it on whom the trial names
+        w.persons["p_king"].stance[:] = [(regarded, 4, 2)]
+        fx = w.fixtures
+        for key, value in sweeps.items():
+            fx = fx.sweep(key, value)
+        p = w.persons["p_king"]
+        q = world_q.questions_for(w, p)[0]
+        out = []
+        for seed in range(TRIALS):
+            ranked = CH.make_ranker(fx, verbs=frozenset({"confer"}), draw=draw_factory(seed, lambda: 0))(p, assemble(p, q, 12))
+            out.append([c.operands["to"] for c in ranked if c.subject == SEAT][0])
+        return out
+
+    for regarded, other in (("p_mid", "p_low"), ("p_low", "p_mid")):
+        led = heads(regarded)
+        assert led.count(regarded) >= SHARE * TRIALS, f"the better-regarded {regarded} led {led.count(regarded)} of {TRIALS} keyed trials: {led}"
+        assert other not in led and "p_king" not in led, led
+    for regarded in ("p_mid", "p_low"):
+        assert set(heads(regarded, confer_fit_weight=0.0, choice_temperature=0.0)) == {"p_low"}, "control: at weight 0 and no draw the lowest id he knows is seated, whoever he regards"
+    drawn = heads("p_mid", confer_fit_weight=0.0)
+    assert drawn.count("p_mid") < SHARE * TRIALS, f"control: at weight 0 the draw alone led p_mid in {drawn.count('p_mid')} of {TRIALS}: the shipped weight is no cause: {drawn}"
