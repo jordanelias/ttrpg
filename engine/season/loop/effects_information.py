@@ -896,7 +896,7 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     G4 -- WHAT IT NAMES: THE PERSON MOVED, read as his `pursuits` alone; it earns every kind the band declares
     (`argument.won` or `argument.lost`, and `pursuit.moved`), because the only change the band makes IS the
     moved pursuit. An argument that moves nothing (the mover already where the other stands, no pursuit held,
-    or `pursuit_shift` or, at Failure, `argue_backstep` 0) is `NO_CHANGE` -> `argument.refused` at its write
+    or `pursuit_shift` or, at Failure, `argue_backstep` 0) is `NO_CHANGE` -> `argument.moot` at its write
     (F9): an Event over an unmoved mind would be a deed that did not happen.
 
     B24p.20 -- UNDER A `hearers` CLOSE (an address to a crowd, the rally) THE EFFECT RUNS ONCE PER VERDICT, AT THAT HEARER'S OWN BAND: each man of the

@@ -27,6 +27,8 @@ from ..queries.inputs import is_dismissed, is_failed
 from ..queries.world_q import WorldReader
 from ..state.attribution import causing_act
 from ..state.carriers import Question, View, is_clock_stage
+from .test_in10_record_operands import _resolve
+from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world, _kinds as _argue_kinds
 from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _ready, _world as _world_ready          # noqa: F401  (the fixture and its acts)
 
 pytestmark = pytest.mark.flat_fold
@@ -185,3 +187,23 @@ def test_no_case_is_opened_on_its_actor():
     before = len(w.docket)
     assert _kinds(_fold(w, d, _open("self", subject=DUKE))) == ["case.refused"] and len(w.docket) == before
     assert _kinds(_fold(w, d, _open("other"))) == ["case.opened"]
+
+
+def test_no_argument_refused_at_degree_success():
+    """B27.10 (PRES §7): an argument that reached a band and changed nothing because there was nothing to change is `argument.moot`, not `argument.refused`. PLANTED, not a realm arm: the hearer stands exactly where
+    the arguer does (the same pursuits), so the write declines at every band that writes -- a won argument has nobody to move (Success, Overwhelming) and a lost one has nobody to back toward (Failure) -- over 40
+    act ids on fresh `_argue_world`s through the real fold and social contest seam. Every band the draw reaches is read: Success/Overwhelming/Failure leave `argument.moot` alone at that degree, Partial `argument.held`,
+    and no Event is `argument.refused` at any degree; the seed-0 realm reads 0 refused at Success before this item, so a realm arm could not observe the failure (§0.1 pt 2). `checked` counts the moot Events seen."""
+    checked, bands = 0, set()
+    for i in range(40):
+        w, d, pid, _ = _argue_world()
+        w.persons[HEARER].pursuits = dict(w.persons[ARGUER].pursuits)
+        out = _resolve(w, d, _argue(pid, f"mt_{i}"))
+        kinds, band = _argue_kinds(out), {e.degree for e in out}
+        assert len(band) == 1, [(e.kind, e.degree) for e in out]
+        band = band.pop()
+        assert "argument.refused" not in kinds, (band, kinds)
+        assert kinds == (["argument.held"] if band == "Partial" else ["argument.moot"]), (band, kinds)
+        bands.add(band)
+        checked += band != "Partial"
+    assert checked >= 5 and bands & {"Success", "Overwhelming"} and "Failure" in bands, (checked, bands)

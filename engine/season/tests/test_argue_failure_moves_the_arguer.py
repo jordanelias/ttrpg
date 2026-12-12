@@ -116,7 +116,7 @@ def test_partial_deposits_a_claim_in_the_hearers_ledger():
 
 
 def test_backstep_zero_reproduces_todays_failure(monkeypatch):
-    """THE CONTROL. At `argue_backstep` 0 the Failure write declines (`NO_CHANGE`), which the row's write-refusal turns into `argument.refused`; so the
+    """THE CONTROL. At `argue_backstep` 0 the Failure write declines (`NO_CHANGE`), which the row's write-refusal turns into `argument.moot`; so the
     control arm is run with edit 1's Failure cells reverted (`writes.Failure: []`, `emits.Failure: ["argument.lost"]`), and there every Failure is
     `argument.lost` alone with neither person moved -- the row before this item."""
     row = VERB_TABLE["argue"]
