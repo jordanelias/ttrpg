@@ -1876,6 +1876,9 @@ COVERT_KINDS = roster("covert_kinds")
 # against the verb table's deed kinds at import, in `data/verbs.py::_check_doer_subject_kinds`; read by `queries/person_q.py::PAIRED_KINDS`
 # and `epistemic.claim_subjects`.
 DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
+# B27.03 (SC_C edit 2): the deed kinds a sentence's Event emits -- the claim's subject may be the one the deed was done TO. Checked against the verb table's deed kinds at import, in
+# `data/verbs.py::_check_counterparty_kinds`; unioned into `queries/person_q.py::PAIRED_KINDS`.
+COUNTERPARTY_KINDS = roster("counterparty_kinds")
 
 
 def _load_strife_kinds(lists: dict) -> dict:

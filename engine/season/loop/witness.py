@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
-from ..data.arrangements import ARRANGEMENTS, DISPOSAL
+from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -42,7 +42,7 @@ from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, C
 # only when `regime_gain` is not 0, so the control reads nothing new. Kept on the WITNESS side, not in
 # `decision/` (`refracted_confidence` takes no world-derived number: `decision/` stays an island, AX-2).
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (SEEN_PREDICATE, _hold_tenure_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, held_claim_ids, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
@@ -520,7 +520,8 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
         for who in present:
             if who not in spoke and who not in card.decided_by:
                 facts.append(("heard", bearer, beats[-1].issue, (who,), None))
-        for write in DISPOSAL[ARRANGEMENTS[world_q.ending_arrangement(e)]["disposes"]].get(e.degree, ()):
+        row = ARRANGEMENTS[world_q.ending_arrangement(e)]
+        for write in DISPOSAL[kind_at(row, e.degree) or row["disposes"]].get(e.degree, ()):     # B27.02: the band's kind; a band-mapped row silent at this band (`Failure`) reads its one kind, as a scalar row does
             kind, weight = write.partition(":")[2], DISPOSAL_WRITES[write].get("weight")
             if kind in SITTING_CLAIMS and weight is not None and questioned is not None:
                 facts.append((kind, questioned, beats[-1].issue, (bearer,), int(round(conf * weight))))
@@ -716,7 +717,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # Record carries `None`, so this rule deposits nothing for them.
     # ⚠ AND THE RECORD MAY BE NAMED THROUGH ITS `hold` (plan position `16`). `give`'s receipts name
     # the two custody EDGES, not the Record -- `_eff_confer`'s rule on what a receipt may assert --
-    # so each change passes through `_hold_tenure_ends` first, the one owner of *a `hold` receipt
+    # so each change passes through `_public_edge_ends` first, the one owner of *a `hold` receipt
     # is about its holder and what it holds* that `claim_subjects` and `seen_subject` already read.
     # That is r2 `02` §A.9's own trigger, *a `hold`-on-Record appearing in `changes[]`*. A Record
     # named directly (`record.created`) passes through unchanged, and a `release` of a Record's
@@ -731,15 +732,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # it at their own event, never gets listed as a holder anywhere and mints no `content:<kind>`
     # claim for it; the later dedup (below) then suppresses even the eventual C-side deposit if C
     # also witnessed the first event. UNREACHABLE ON THE CURRENT TREE: `give` is the only verb this
-    # loop's `_hold_tenure_ends` scan reaches (`oblige` opens no `hold`, so it never enters
+    # loop's `_public_edge_ends` scan reaches (`oblige` opens no `hold`, so it never enters
     # `newly_held` at all), and `give` is chooser-unreachable (untyped, `operands_for` never derives
     # it) -- no hand-built test exercises two gives of one Record in one lap either. A real fix
-    # keys this off the CHANGE's own before/after Tenure diff (`_hold_tenure_ends` already walks
+    # keys this off the CHANGE's own before/after Tenure diff (`_public_edge_ends` already walks
     # it) rather than a fresh `hold_force` read; not taken here, since nothing on the tree reaches
     # this branch to verify a fix against.
     for e in events:
         for c in e.changes:
-            for named in (_hold_tenure_ends(w, c.subject) if c.subject else ()):
+            for named in (_public_edge_ends(w, c.subject) if c.subject else ()):
                 rec = w.records.get(named)
                 if rec is None or rec.subject_matter is None:
                     continue

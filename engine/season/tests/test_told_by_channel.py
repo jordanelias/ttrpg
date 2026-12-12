@@ -1739,9 +1739,9 @@ def test_g1_regard_at_control_reads_no_ledger_and_a_victims_kind_judges_nothing(
     e = next(e for e in sorted(PURSUITS) if PQ._lean(to_axes({e: 1.0}), "person.died"))
     assert PQ.deed_valence(to_axes({e: 1.0}), died) == 0.0     # a PAIRED_KINDS claim: 0 on its subject
     a.ledger.append(died)
-    j_with, _ = PQ.deeds_judged(a, "p_other")
+    j_with, *_ = PQ.deeds_judged(a, "p_other")
     a.ledger.pop()
-    j_without, _ = PQ.deeds_judged(a, "p_other")
+    j_without, *_ = PQ.deeds_judged(a, "p_other")
     assert j_with == j_without > 0, (j_with, j_without)
 
 
@@ -1753,10 +1753,10 @@ def test_g1_a_told_by_deed_with_an_empty_chain_is_told_not_judged():
     kind, pro, con = _g1_split()
     w, a, _b = _g1_hearers(kind, pro, con)
     (c,) = [c for c in a.ledger if c.subject == "p_other" and c.predicate == kind]
-    j_first, t_first = PQ.deeds_judged(a, "p_other")
+    j_first, t_first, _sentenced = PQ.deeds_judged(a, "p_other")
     assert j_first != 0.0 and t_first == 0.0, (j_first, t_first)
     a.ledger = [x for x in a.ledger if x is not c] + [replace(c, source="told_by", chain=())]
-    assert PQ.deeds_judged(a, "p_other") == (0.0, j_first)
+    assert PQ.deeds_judged(a, "p_other") == (0.0, j_first, 0.0)
 
 
 def test_g1_a_refusal_is_no_deed():
@@ -1778,7 +1778,7 @@ def test_g1_a_refusal_is_no_deed():
     a.pursuits = {e: 1.0}
     a.ledger = [x for x in a.ledger if x.subject != "p_other"] + [
         Claim("c_g1_ref", a.id, "p_other", kind, True, 0, "firsthand", 100, "own")]
-    assert PQ.deeds_judged(a, "p_other") == (0.0, 0.0)
+    assert PQ.deeds_judged(a, "p_other") == (0.0, 0.0, 0.0)
     assert not PQ.is_deed(Claim("c_untold", a.id, "p_other", "tell.refused", True, 0, "firsthand",
                                 100, "own"))
 

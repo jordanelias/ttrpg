@@ -514,6 +514,12 @@ DEFAULT_FIXTURES = Fixtures(
     # _eff_determine`. `0` is the CONTROL: no consequence write, every determination as before.
     # [JUSTIFIED: engine/season/hole_register.yaml H-221 -- `site: Fixtures pursuit_shift`, graded `assumption`; no document gives how far a consequence moves a conviction, so it is injected and swept 0 / 0.1 / 0.25]
     pursuit_shift=0.1,                 # `H-221`, swept 0 (control) / 0.1 (SHIPPED) / 0.25
+    # `H-695` (B27.06; SC_D edit 4, `16_PESSIMIST_SC_D_an_argument_moves_someone`). THE SIZE OF THE ARGUER'S BACKWARD STEP: a band below Partial moves the
+    # ARGUER, by `abs(DEGREE_STEP[band]) x argue_backstep` ladder steps (`queries/person_q.py::argued_pursuits`), once B27.07 writes that arm; until then
+    # nothing reads the key, so every content hash is the one before this item. At `0` the Failure band's write declines (`NO_CHANGE`), which the row's
+    # write-refusal turns into `argument.refused`, so the control arm is run with B27.07's `writes.Failure` reverted. Shipped 1.0, the source's.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-695 -- `site: Fixtures argue_backstep`, graded `assumption`; the source states 1.0 but no document grounds the size, so it is swept 0 (control) / 0.5 / 1.0 (SHIPPED)]
+    argue_backstep=1.0,                # `H-695`, swept 0 (control) / 0.5 / 1.0 (SHIPPED)
     # B07.02 (18-A edit 5): `default_forgery_quality` (H-210) is RETIRED -- the forgery quality a drawn `forge` / `conceal` writes is
     # `rosters.yaml: forge_quality`'s, by band (`data/rosters.py::forge_quality_at`).
     # v9 SC-02 `22b` step 23 (`19_PLAN.md` step 23): THE STANDING BANDS -- floors on `decision/options.py::
@@ -1549,6 +1555,14 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: the same stance scale as `sworn_bond`, kin ranked beside an oath; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures kin_bond, graded `assumption`; the entry states no value, so it is injected at the control and swept 0.0 / 0.5 / 1.0]
     kin_bond=0.0,                      # `H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0
+    # `H-694` (B27.04; SC_C edits 3-4, `16_PESSIMIST_SC_C_a_verdict_names_its_party`). HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED: for each
+    # sentence (`rosters.yaml: counterparty_kinds`, a `matter.determined` or `arrest.made` claim) a person holds of `x`, `queries/person_q.py::regard` adds
+    # `0 - sentence_gain x relation(p, judge)`, `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)` (the relation `teller_weight`
+    # applies to a teller; `1` where `p` cannot name the judge). `0.0` is the CONTROL and SHIPS: the third half reads nothing into `regard` and every content hash
+    # is the one before B27.04. The flip is B98's; the source proposes 1.0.
+    # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: no document gives the magnitude, so one valence step at weight 1 on the stance scale is the proposed first live value; revert: 0.0, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-694 -- site: Fixtures sentence_gain, graded `assumption`; no document gives how far a sentence moves regard for the convicted, so it is injected at the control and swept 0 / 1 / 2]
+    sentence_gain=0.0,                 # `H-694`, swept 0 (control, SHIPPED) / 1 / 2
     # `H-464` (B10.04; `U5a_CHAR_owed_amendments` §2). HOW MUCH A FULL REGARD WEIGHS IN THE STANCE TERM: `decision/choose.py::stance_term` reads the arm's
     # value times `stance_scale / STANCE_MAX`, before either gain, so regard counts as a share of the stance bound. `STANCE_MAX` (25) is the CONTROL and
     # SHIPS: the quotient is exactly 1.0 and the term is today's. Swept 0.2 / 0.4 / 0.8, so that a full loyalty sits 4, 8 and 16 temperatures from zero at

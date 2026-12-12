@@ -923,7 +923,8 @@ def test_a_rally_moves_each_carried_hearer_and_no_other():
     change = EFFECTS["argue"](w, act, SimpleNamespace(degree="Success", result=result))
     change.apply()
     moved = {who for who in heard if w.persons[who].pursuits != {a: 0.2, b: 0.4}}
-    assert moved == {"p_other", "p_king"} and {s.id for s in change.subjects} == moved, moved                        # Overwhelming and Success carried; Partial and Failure did not
+    assert moved == {"p_other", "p_king"} and {s.id for s in change.subjects} == moved | {"p_low"}, moved           # Overwhelming and Success carried; Partial and Failure did not
+    assert w.persons["p_low"].pursuits[a] < 1.0, w.persons["p_low"].pursuits                                        # B27.07: p_mid's Failure moves the ARGUER toward him
     over, success = (w.persons[who].pursuits for who in ("p_other", "p_king"))
     assert over[a] - 0.2 > 1.5 * (success[a] - 0.2) > 0, (over, success)                                                # each at his own band: the one ladder's steps
     for close, read in (("bench", heard), ("hearers", ())):                  # another close, and a yield that decided the band (no verdict did)

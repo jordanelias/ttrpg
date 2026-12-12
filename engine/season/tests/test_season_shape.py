@@ -5486,11 +5486,11 @@ def test_h71_others_half_a_non_hold_tenure_release_stays_opaque():
 
     ⚠ v9 IN-11 (A2, MEASURED): THIS PASSES BECAUSE ITS FIXTURE HAS A `commit` AND NO `hold`. The
     computed shape is utter -> commit -> release, and there the release closes the utterer's maker's
-    `hold` beside the `commit`; the hold's receipt expands (`epistemic._hold_tenure_ends`,
+    `hold` beside the `commit`; the hold's receipt expands (`epistemic._public_edge_ends`,
     `claim_subject_rule: both`), so every non-actor witness DOES hold `(Proposition,
     commitment.ended, True)` -- observed by `test_in11_utter_hold_commit.py::test_in11_a_witnessed_
     mixed_release_names_the_proposition_to_every_witness`. ACCEPTED AS INERT while a Proposition is
-    outside every non-maker's `reach` (that test asserts it is). Scoping `_hold_tenure_ends` to
+    outside every non-maker's `reach` (that test asserts it is). Scoping `_public_edge_ends` to
     Office/Record objects would restore this guardrail for the mixed shape, but it moves the
     witnessed claims and the hashes and nothing reads the leaked claim today: in this reader's
     judgment it is warranted the day a Proposition enters a non-maker's reach, not before -- not

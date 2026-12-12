@@ -31,6 +31,7 @@ suites:
     - mass_battle_module
     - rem32_scale
   sc:
+    - argue_failure_moves_the_arguer
     - arrangements
     - b11a_scores_and_obstacle
     - cp_t05_02_self_plea
@@ -40,6 +41,7 @@ suites:
     - in45_carry
     - obstacle_form
     - odds_of
+    - proceedings_residue
     - sc01_fired_slot
     - sc01_obstacle_ceiling
     - sc01_provider
@@ -68,6 +70,7 @@ suites:
     - stress_proceedings_rehost
     - susceptibility
     - u1_seat_modifier
+    - verdict_witnessed
     - vres_task_and_prize
   fa:
     - strife_execution

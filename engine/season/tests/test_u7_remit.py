@@ -1179,6 +1179,8 @@ def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(
 
 import dataclasses                                                # noqa: E402
 from ..data.arrangements import DEGREE_BANDS as BANDS             # noqa: E402
+from ..queries.inputs import is_dismissed, is_failed              # noqa: E402
+from ..state.carriers import is_clock_stage                       # noqa: E402
 from ..data.matrix import matrix_row                              # noqa: E402
 from ..manifest import resolve as _manifest_resolve               # noqa: E402
 
@@ -1200,12 +1202,13 @@ def test_sc03b_determine_is_a_contested_row_keyed_on_the_four_ladder_bands():
     # `pursuit.moved`) after the three disposal pairs; `Partial`, the held matter, moves nothing.
     # v12 B21c.04 (CR-36): the two OPENING bands also declare `Record.exists`, LAST (a `disposes: Record` row's `resolution` mint); `Partial`
     # does not, so a Partial on such a row mints nothing.
-    assert row.writes_at("Failure") == () and row.writes_at("Partial") == tuple(
+    # B27.01 (ACQ edits 1-2): `Failure` writes the case file's stage and the docket (the failed determination is counted and may dismiss), and no Tenure and no pursuit.
+    assert row.writes_at("Failure") == ("Record.stages", "DocketItem.matter") and row.writes_at("Partial") == tuple(
         p for p in row.writes_at("Success") if p not in ("Person.pursuits", "Record.exists"))
     assert row.writes_at("Success")[-2:] == row.writes_at("Overwhelming")[-2:] == ("Person.pursuits", "Record.exists")
     assert "Tenure.degree" in row.writes_at("Success") and "Tenure.degree" in row.writes_at("Overwhelming")
     assert row.writes_at("Success")[0] == "Tenure.since"        # the opening is the first pair, the effect's
-    assert row.emits_at("Failure") == ("matter.undetermined",)
+    assert row.emits_at("Failure") == ("matter.undetermined", "matter.dismissed")
     assert row.emits_at("Partial") == ("matter.determined",)
     assert all(row.emits_at(b) == ("matter.determined", PURSUIT_MOVED) for b in ("Overwhelming", "Success"))
     # ONE refusal kind, because a contested row may key only one (the party-gap refusal emits the union).
@@ -1249,7 +1252,8 @@ def test_sc03b_runtime_a_seeded_contested_determination_leaves_the_degree_on_the
         `degree == the band == the Event's degree`; the matter leaves the docket; `matter.determined`.
       * Partial -- `matter.determined` and the edge carries `degree == Partial` (the row declares the same
         three pairs as Success, `writes_note`: the gate admits a degree only on an edge the write opens).
-      * Failure -- `matter.undetermined`, NO edge, the matter still docketed, no change on the Event.
+      * Failure -- B27.01: at the shipped `ballots` 1 the first Failure DISMISSES: `matter.dismissed`, NO edge, the matter off the docket, and the Event's one change names the case file (its `failed` and
+        `dismissed` stages), where it named nothing before.
     CONTROL (assert-that-asserted): all four bands were seen, and the counts add up to the folds made.
     B05.99 rewrite: the judge's strength is set by the pool floor (`JUDGE`'s device; `pool_default` now moves every score and
     governing score, B05.09/B05.25): the shipped floor (his pool 8) and a floor of 14 (was `pool_default` 2 and 12)."""
@@ -1262,8 +1266,10 @@ def test_sc03b_runtime_a_seeded_contested_determination_leaves_the_degree_on_the
             assert band in BANDS, band
             seen[band] = seen.get(band, 0) + 1
             if band == "Failure":
-                assert ev.kind == "matter.undetermined" and not edges and not ev.changes, (ev.kind, edges)
-                assert len(world_q.docketed(w, PARTY)) == 1
+                case = world_q.case_file_of(w, next(i for i in w.docket if i.get(world_q.DOCKET_CASE)))
+                assert ev.kind == "matter.dismissed" and not edges and [c.subject for c in ev.changes] == [case], (ev.kind, edges, ev.changes)
+                assert world_q.docketed(w, PARTY) == []
+                assert [st[1] for st in w.records[case].stages if is_failed(st) or is_dismissed(st)] == ["failed", "dismissed"]
                 assert not [t for t in w.tenures if t.degree is not None]
             else:
                 assert ev.kind == "matter.determined", (band, ev.kind)
@@ -1274,11 +1280,11 @@ def test_sc03b_runtime_a_seeded_contested_determination_leaves_the_degree_on_the
     assert set(seen) == BANDS, seen          # all four occurred, so no band's branch went unobserved
 
 
-def test_sc03b_runtime_an_undetermined_matter_can_be_heard_again():
-    """The Failure band opens nothing, so the matter is not lost: the same bench determines it again on a
-    later act (a different draw) and the disposal opens then. Control: an act id that lands on `Failure`
-    at the shipped judge is found first, so the second fold is a real re-hearing, not a first one. (B05.99: the shipped judge is
-    the shipped pool floor, overriding `JUDGE`'s; was `pool_default` 2.)"""
+def test_sc03b_runtime_a_dismissed_matter_is_heard_again_only_on_something_new():
+    """B27.01 (ACQ gate: *a second `open_case` on the same party carrying something new is admitted; without it, refused on `fresh`*). The Failure band dismisses the matter at `ballots` 1, so it is not
+    heard again by the same bench on a later act: the party is off the docket, and an `open_case` on him is refused on `fresh` -- until the act carries one `new_items` item the actor holds, when it is
+    admitted and the matter is heard on a NEW case file, whose own count starts at zero. Control: an act id that lands on `Failure` at the shipped judge is found first, so the dismissal is real, not assumed. (B05.99: the shipped judge is
+    the shipped pool floor, overriding `JUDGE`'s.)"""
     for i in range(200):
         w, d = _ready("determine", pool_floor=DEFAULT_FIXTURES.get("pool_floor"))
         ev, edges = _determined(w, d, f"sc03b_again_{i}")
@@ -1286,16 +1292,39 @@ def test_sc03b_runtime_an_undetermined_matter_can_be_heard_again():
             break
     else:
         pytest.fail("fixture: no Failure draw in 200 act ids")
-    assert not edges and len(world_q.docketed(w, PARTY)) == 1
-    reheard = 0
-    for j in range(200):
-        ev2, edges2 = _determined(w, d, f"sc03b_again_{i}_retry{j}")
-        if ev2.degree != "Failure":
-            edge, = edges2
-            assert edge.degree == ev2.degree and world_q.docketed(w, PARTY) == []
-            reheard += 1
+    assert not edges and world_q.docketed(w, PARTY) == [] and ev.kind == "matter.dismissed"
+    assert _kinds(_fold(w, d, _open("again_bare"))) == ["case.refused"]                     # nothing new: refused (on `fresh`, below)
+    verdict = evaluate(VERB_TABLE["open_case"].requires_typed, WorldReader(w, DUKE), binding_from_act(_open("again_bare")))
+    assert verdict.value is False and verdict.failed == "fresh", verdict
+    assert _kinds(_fold(w, d, _open("again_new", new_items=(f"c_knows_{PARTY}",)))) == ["case.opened"]     # something new the Duke holds: admitted
+    assert len(world_q.docketed(w, PARTY)) == 1
+
+
+def test_sc03b_a_failed_petition_borne_matter_dismisses_and_is_reopenable():
+    """B27.01 (ACQ gate, verbatim shape): a planted `Failure` margin on a PETITION-BORNE matter (a petition carried onto the docket: the petition is its own case file) leaves no docket item naming the
+    party, a `matter.dismissed` Event whose `changes` name the petition, no new Tenure, one `failed` and one `dismissed` stage at `ballots` 1, and a second `open_case` on the same party carrying
+    something new is admitted (without it, refused on `fresh`). CONTROL: the stage cells are four, so MATTER ripens none of them (`is_clock_stage`); the carried petition's own clock stages are untouched.
+    The Failure draw is found by sweeping act ids (as `test_sc03b_runtime_a_seeded...`), the world rebuilt for each."""
+    for i in range(100):
+        w, d = _world()
+        out = _fold(w, d, Act(id="file", actor="p_low", verb="petition", payload={"record": "pet_acq", "subject": PARTY, "to": DUKE, "from": "Hh"}))
+        assert _kinds(out) == ["petition.filed"], _kinds(out)
+        assert _kinds(_fold(w, d, Act(id="carry", actor="p_low", verb="carry", payload={"subject": "pet_acq"}))) == ["petition.carried"]
+        clock = list(w.records["pet_acq"].stages)
+        tenures = len(w.tenures)
+        out = _fold(w, d, _determine(f"acq_{i}"))
+        if out[0].degree == "Failure":
             break
-    assert reheard == 1, "the matter was never disposed of on a re-hearing"
+    else:
+        pytest.fail("fixture: no Failure draw in 100 act ids")
+    ev, = out
+    assert ev.kind == "matter.dismissed" and [c.subject for c in ev.changes] == ["pet_acq"], (ev.kind, ev.changes)
+    assert world_q.docketed(w, PARTY) == [] and len(w.tenures) == tenures
+    stages = w.records["pet_acq"].stages
+    assert stages[:len(clock)] == clock and [(st[1], st[3]) for st in stages[len(clock):]] == [("failed", PARTY), ("dismissed", PARTY)], stages
+    assert not any(is_clock_stage(st) for st in stages[len(clock):])
+    assert _kinds(_fold(w, d, _open("reopen"))) == ["case.refused"]
+    assert _kinds(_fold(w, d, _open("reopen_new", new_items=(f"c_knows_{PARTY}",)))) == ["case.opened"]
 
 
 def test_sc03b_a_bench_close_reads_no_judges_dice_so_a_judge_of_the_least_is_never_refused():

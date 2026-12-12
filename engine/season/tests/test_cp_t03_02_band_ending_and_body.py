@@ -352,14 +352,14 @@ def test_a_kinsman_judges_a_killing_harder_than_a_stranger():
 
 def test_a_holder_witnessing_his_own_conferral_keeps_the_office_not_himself():
     """B42.10 (R8.4): the struck man's own body is what HE holds, so his `seen` is about himself where the Event CHANGED him. A confer or give changes
-    a `hold` Tenure's own id, which `_hold_tenure_ends` expands to `(holder, office)`; the holder it names was not changed, and he keeps the office he holds
+    a `hold` Tenure's own id, which `_public_edge_ends` expands to `(holder, office)`; the holder it names was not changed, and he keeps the office he holds
     (R8.4's last row), as before B42.10 (the first held object). The RAW change subjects decide, not the expanded ones."""
     from .. import epistemic as EP
     from ..state.carriers import Event, Tenure
     w = P.tiny_world()
     w.add_tenure(Tenure("t_conf", ACTOR, "off_x", "hold", since=0))
     e = Event("e_conf", "office.conferred", [P.about(w, "t_conf")], ["ROOT"], 0)
-    assert EP._hold_tenure_ends(w, "t_conf") == (ACTOR, "off_x")        # setup: the change names the edge, which expands to its holder
+    assert EP._public_edge_ends(w, "t_conf") == (ACTOR, "off_x")        # setup: the change names the edge, which expands to its holder
     checked = 0
     for mode in ("actor", "all_five"):
         assert EP.seen_subject(w, e, ACTOR, mode) == "off_x", mode         # the holder-witness keeps the office, not himself

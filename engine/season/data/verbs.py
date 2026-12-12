@@ -31,14 +31,14 @@ from typing import Optional
 from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
-from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS
+from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS, kinds_of
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, VIA, AllOf, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, load_yaml, require_member, roster,
@@ -1607,11 +1607,9 @@ def arrangements_without_a_disposal_opener() -> list[str]:
             if not openers.get("oblige"):
                 out.append(name)
             continue
-        kind = row["disposes"]
-        if kind in _DISPOSES_LITERALS:
-            continue                      # C-1 is about a TENURE kind's opener; `Record`, `none` and `yield` are none
-        if "determine" not in (openers.get(kind) or ()):
-            out.append(name)
+        # B27.02: every kind a band-mapped row may dispose (`kinds_of`); a scalar row's one kind, as before
+        if any(kind not in _DISPOSES_LITERALS and "determine" not in (openers.get(kind) or ()) for kind in kinds_of(row)):
+            out.append(name)              # C-1 is about a TENURE kind's opener; `Record`, `none` and `yield` are none
     return out
 
 # B24p close: this report lived in `data/arrangements.py` and read this module's opener map by a deferred import; once `_check_proceeds` here
@@ -1619,6 +1617,23 @@ def arrangements_without_a_disposal_opener() -> list[str]:
 # `tenure_kinds_without_an_opener`, the same shape, and `arrangements.py` imports nothing from this file.
 
 VERB_TABLE = _load_verb_table()
+
+# B27.02 (ARR edit 1; B27.01 made `Failure` write the `failed` stage): THE BANDS AT WHICH A DETERMINATION OPENS AN EDGE -- those whose `determine` `writes:` cell names a `Tenure` field, read off the
+# table and never spelt. The bands a band-mapped `disposes:` may name (`check_disposes_bands`), and the branch `_eff_determine` takes first (a band not here is a failure and dismisses, not disposes).
+DISPOSING_BANDS = frozenset(band for band, writes in VERB_TABLE["determine"].writes_by_degree.items() if any(pair.startswith("Tenure.") for pair in writes))
+
+
+def check_disposes_bands(rows: dict) -> None:
+    """REFUSED AT IMPORT (below), over the shipped rows; a function so a test can plant a row: a row whose `disposes:` is a band map names only `DISPOSING_BANDS`. `Failure` is refused (its write is the
+    `failed` stage, not an edge) as is any band `determine` writes no edge at. Lives here, not in `data/arrangements.py::_load_arrangement`, because this module reads that one and the cycle runs one way."""
+    for name, row in rows.items():
+        outside = sorted(set(row["disposes_by_band"]) - DISPOSING_BANDS)
+        if outside:
+            raise SystemExit(f"arrangements.yaml: {name!r} has a `disposes:` map naming {outside}, a band `determine` writes no edge at (`verb_table.yaml: determine` `writes:`); "
+                             f"it may name {sorted(DISPOSING_BANDS)}.")
+
+
+check_disposes_bands(ARRANGEMENTS)
 
 
 def _quantity_stems(table: dict) -> frozenset:
@@ -2104,6 +2119,14 @@ def _check_doer_subject_kinds(kinds, deed_kinds) -> frozenset:
         "B42.11 -- a kind no row emits is the doer's claim of nothing; the roster would read as built and change no reading")
 
 
+def _check_counterparty_kinds(kinds, deed_kinds) -> frozenset:
+    """B27.03 (`rosters.yaml: counterparty_kinds`): every member is a DEED kind the verb table emits -- a misspelled or refusal kind would leave `PAIRED_KINDS` as it was and the roster as built."""
+    return _check_deed_kinds(
+        kinds, deed_kinds, "`counterparty_kinds` {bad} are not deed kinds the verb table emits",
+        "rosters.yaml -- counterparty_kinds",
+        "B27.03 -- a kind no row emits is a deed done to nobody; the roster would read as built and change no reading")
+
+
 def _check_tally_axes(axes, event_kinds) -> dict:
     """B12b.13 (`rosters.yaml: tally_axes`): every kind an axis `counts` is an Event kind the loop declares (`EVENT_KINDS`), by
     `_check_standing_occasion_opened_by`'s test, or import refuses naming the axes -- a claim of a kind no one emits is never in a
@@ -2122,6 +2145,7 @@ def _check_tally_axes(axes, event_kinds) -> dict:
 
 _check_covert_kinds(COVERT_KINDS, DEED_KINDS)
 _check_doer_subject_kinds(DOER_SUBJECT_KINDS, DEED_KINDS)
+_check_counterparty_kinds(COUNTERPARTY_KINDS, DEED_KINDS)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
 _check_standing_occasion_opened_by(STANDING_OCCASION_OPENED_BY, EVENT_KINDS)
@@ -2302,6 +2326,10 @@ CITED_KEY = "cited"
 # B24.25 (EVID_B rules 1-2): `ANSWERS_KEY` IS THE FILED STAGES AN ACT ANSWERS, a tuple of their places on the case file (`Record.stages` indexes, the number an exhibit's id ends in), carried beside
 # `cites`. The act's own band is the `answered_band` of each (`queries/inputs.py::ANSWERED_STAGE`). Read by `queries/world_q.py::filings`; bound by no cell and not a choice (as `CITED_KEY`).
 ANSWERS_KEY = "answers"
+# B27.01 (PRES §4.5): `NEW_ITEMS_KEY` IS WHAT A RE-OPENING ACT BRINGS THAT IS NEW, a tuple of ids, each a held item (a `Claim` in the actor's own ledger or a Record he holds, `cites`' sense) the matter's earlier
+# case files do not already carry as `filed` or `excluded`. Carried by an `open_case` or `carry` on a matter a dismissal or lapse bars; with it the `fresh` conjunct is waived for that act (`loop/resolve.py::_admits`,
+# `queries/world_q.py::something_new`). Bound by no cell, dropped by `binding_of`, and not a choice (no `CHOICE_RANGES` entry: a computed act carries none, so it never re-opens a barred matter).
+NEW_ITEMS_KEY = "new_items"
 CHOICE_CARRIER = {ORDER_ROLE_KEY: "Record.exists", ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
                   CONCLUDED_KEY: CONCLUSION_KIND}

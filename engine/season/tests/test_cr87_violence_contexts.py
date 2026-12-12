@@ -255,7 +255,7 @@ def test_the_dispute_is_a_world_only_stem_answered_off_the_actors_own_judgement(
     p.pursuits = {"honour": 1.0}
     assert rd.read(B, f"dispute:{A}") is False
     p.pursuits = {"liberty": 1.0}
-    assert sum(person_q.deeds_judged(p, B)) < 0
+    assert sum(person_q.deeds_judged(p, B)[:2]) < 0
     assert rd.read(B, f"dispute:{A}") is True
 
 

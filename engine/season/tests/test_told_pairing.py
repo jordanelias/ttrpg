@@ -71,7 +71,7 @@ def test_a_telling_carries_the_hand():
     assert [c.predicate for c in PQ.suffered_deeds(ledger, V)] == [DIED]
     # the deed is judged by the `told` half: a pursuit that leans on a death moves it, the firsthand half stays 0
     w.persons[J].pursuits = {"honour": 1.0}          # a pursuit the shipped `deed:person.died` cell leans on (read: a nonzero told half)
-    judged, told = PQ.deeds_judged(w.persons[J], K)
+    judged, told, _sentenced = PQ.deeds_judged(w.persons[J], K)
     assert judged == 0.0 and told < 0.0, (judged, told)
 
 

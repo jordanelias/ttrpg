@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 564,
-    "uncited": 439,
+    "total": 566,
+    "uncited": 441,
     "of_which_assumption_grade": 7
   },
-  "count": 564,
+  "count": 566,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 278,
+    "engine.season.settings": 280,
     "engine.season.realm": 10
   },
   "params": [
@@ -53608,6 +53608,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.argue_backstep",
+      "name": "argue_backstep",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-695`, swept 0 (control) / 0.5 / 1.0 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.standing_band_floors",
       "name": "standing_band_floors",
       "value": [
@@ -54962,6 +54973,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.sentence_gain",
+      "name": "sentence_gain",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-694`, swept 0 (control, SHIPPED) / 1 / 2",
       "citation": null,
       "citation_grade": null
     },

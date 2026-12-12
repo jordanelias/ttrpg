@@ -12,12 +12,12 @@ for `effect_for`, `_operand` and the cross-file helper this file's `determine` c
 
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Optional
 
 from engine.substrate import composition
 
-from ..data.arrangements import ARRANGEMENTS, RITES
+from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.matrix import matrix_row
 from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
 from ..data.rosters import (
@@ -27,14 +27,15 @@ from ..data.rosters import (
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
 )
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, VERB_TABLE
+from ..data.verbs import CITES_KEY, DISPOSING_BANDS, VERB_TABLE
 from ..queries import faction_q
-from ..queries.inputs import ADJOURNED_STAGE, ANSWERED_STAGE, EXCLUDED_STAGE, FILED_STAGE, ArmyCommand, Outcome, exchanges
+from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, ArmyCommand, Outcome, exchanges,
+                              is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
+    adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, slot_for, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
 )
@@ -213,7 +214,7 @@ def _determinable(row_id: str) -> bool:
     `disposes:` is `SEAT_DISPOSAL`, the `hold` a determination opens on the seat the docketed petition names (`election`, `succession`).
     v11 CR-36 (B21c.04): or `RECORD_DISPOSAL`, the `resolution` a determination mints (`parliamentary_debate`, `council_of_state`)."""
     row = ARRANGEMENTS[row_id]
-    return row["disposes"] in DETERMINABLE_DISPOSALS and row["close"] != "consent"
+    return kinds_of(row) <= DETERMINABLE_DISPOSALS and row["close"] != "consent"      # B27.02: every kind a band-mapped row may dispose; a scalar row's one, as before
 
 
 def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.0, case=None) -> dict:
@@ -478,6 +479,8 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     admitted, the dead item's matter is cleared as a determination clears one, and a new file is minted and named."""
     matter = _operand(a, "subject")
     d = a.payload if isinstance(a.payload, dict) else {}
+    if new_items_malformed(a):        # B27.01 (PRES §4.5 (b)): `new_items` that is no list of ids is refused before anything is built, as the payload keys below are
+        return NO_CHANGE
     arrangement, petition = d.get(DOCKET_ARRANGEMENT), d.get(DOCKET_PETITION)
     rig = d.get(RIG_KEY, 0)
     # A NAMED arrangement must be a row id (`str` first: a list or dict payload is unhashable and
@@ -571,7 +574,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     `found`'s cell): the petitioner, or whoever `give` handed it to."""
     pid = _operand(a, "subject")
     rec = w.records.get(pid) if isinstance(pid, str) else None
-    if rec is None or rec.kind != "petition":
+    if rec is None or rec.kind != "petition" or new_items_malformed(a):      # B27.01 (PRES §4.5 (b)): a malformed `new_items` is declined like the other payload keys
         return NO_CHANGE
     # What the petition is ABOUT, by `person_q.ABOUT_KEYS`' key for its kind.
     about = ABOUT_KEYS.get(rec.kind)
@@ -718,12 +721,18 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     pursuit would turn `matter.undetermined` into `determine.refused` (`NoOpReceipt`). Named, not built."""
     party, seat = _operand(a, "subject"), a.via
     rows = docketed_under(w, party)
+    if res is not None and res.degree not in DISPOSING_BANDS:
+        return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if seat is None or len(rows) > 1:
         return NO_CHANGE
     row = next(iter(rows), None)
     if row is not None and (row not in ARRANGEMENTS or not _determinable(row)):
         return NO_CHANGE                  # a hand-planted item naming no row `open_case` admits, or a `consent` row (B24.31: no edge under the judge's act)
-    kind = ARRANGEMENTS[row]["disposes"] if row is not None else UNDECLARED_DISPOSAL
+    # B27.02 (ARR edit 2): THE KIND IS THE BAND'S -- `kind_at` the margin's band; a hand-built call with no contest takes the row's `Success` entry (a scalar row's one kind, unchanged). A band-mapped row that
+    # names none at this band opens nothing: the determination declines, as it does for any row it cannot dispose.
+    kind = kind_at(ARRANGEMENTS[row], res.degree if res is not None else "Success") if row is not None else UNDECLARED_DISPOSAL
+    if kind is None:
+        return NO_CHANGE
     # v11 CR-35 (B21c.02): A SEAT-FILLING ROW OPENS ITS `hold` ON THE SEAT THE DOCKETED PETITION NAMES (`petitioned_seat`), not on the seat
     # exercised, and declines where that seat is held by anyone (one per object: a claim that executed first takes it) or names no seat.
     made = None
@@ -796,6 +805,38 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     return Change(subjects, perform)
 
 
+def _failed(w: "World", a: "Act", party: str, rows: set, res: "Resolution") -> Change:
+    """B27.01 (ACQ edits 1-3, PRES §4.2-§4.3; H-162 clause (c)) -- A FAILED DETERMINATION IS COUNTED ON THE CASE FILE, AND DISMISSES AT THE FILE'S `ballots`-TH. The bench heard the matter and did not carry
+    it: NO TENURE OPENS and `consequence_pursuits` is not called (H-221 stands). Instead a `failed` stage `(tick, "failed", act, party)` (`queries/inputs.py::FAILED_STAGE`) is appended to the case file the
+    docket item names (`world_q.case_file_for`, B24.01: an `open_case`d matter's own file, a carried petition its own), and where the file now carries `ballots` `failed` stages since its last `dismissed` one
+    (the row's `ballots`, `arrangements.yaml`; the arbitration row's where the item names none, `_FALLBACK_ROW`; an `opened` stage is written by no act in this tree, so a `dismissed` stage is the count's start)
+    a `dismissed` stage too, and every docket item naming the party is written back to `matter: None` as a disposal does (the slot survives). With `ballots` 1 the first Failure dismisses (`ED-IN-0288`'s intent).
+
+    EACH KIND IS EARNED BY ITS OWN RECEIPT (`_eff_pardon`'s pattern): the receipt names the case file, `fields=("stages",)`, and earns `matter.undetermined` where the failure left the matter docketed and
+    `matter.dismissed` where it took it off -- never both, so one determination is one Event (the row's `emits:` at `Failure`, read off the table, not spelt). Declines (`NO_CHANGE`, `determine.refused` on
+    the `write` clause) where the docket names two rows for one matter (a hand-planted docket, as the disposal declines) or the item names no case file the world still holds: a failure with no file to count on has
+    nowhere to be written, and an arrangement row naming none is read as the fallback. A hand-built call with no contest (`res` None) is a `Success`-shaped one and never reaches here."""
+    row = next(iter(rows), None)
+    if len(rows) > 1 or (row is not None and row not in ARRANGEMENTS):
+        return NO_CHANGE
+    case = case_file_for(w, party)
+    if case is None:
+        return NO_CHANGE
+    stages = w.records[case].stages
+    since = max((n for n, st in enumerate(stages) if is_dismissed(st)), default=-1)
+    dismisses = sum(1 for st in stages[since + 1:] if is_failed(st)) + 1 >= ARRANGEMENTS[row or _FALLBACK_ROW]["ballots"]
+    undetermined, dismissed = VERB_TABLE[a.verb].emits_at(res.degree)
+    new = [(w.tick, FAILED_STAGE, a.id, party)] + ([(w.tick, DISMISSED_STAGE, a.id, party)] if dismisses else [])
+    items = docketed(w, party)
+
+    def perform() -> None:
+        w.records[case].stages = [*w.records[case].stages, *new]
+        if dismisses:
+            for item in items:
+                item["matter"] = None
+    return Change((Subject.entity("records", case, earns=dismissed if dismisses else undetermined, fields=("stages",)),), perform)
+
+
 @effect_for("speak")
 def _eff_speak(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """B24.25 (EVID_B "Exact edits" 4 with ADM edit 3) -- THE CITING SPEECH FILES ITS ITEMS BY ITS OWN BAND, on the case file the docket item names (`world_q.case_file_of`). Writes
@@ -840,25 +881,32 @@ def _eff_speak(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 @effect_for("argue")
 def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v9 IN-12 step 9 (#453 §9.4; K-21) -- A WON ARGUMENT MOVES THE HEARER'S `Person.pursuits`.
+    """v9 IN-12 step 9 (#453 §9.4; K-21) -- A WON ARGUMENT MOVES THE HEARER'S `Person.pursuits`; B27.07 -- A LOST ONE MOVES THE ARGUER'S.
 
     The row is contested (`contests: a proposition`, the social contest module's roll), so this body runs
-    only on a band whose `writes:` names `Person.pursuits` (`Overwhelming`, `Success`); `Partial` and
-    `Failure` write `[]` and the fold never calls it there. The hearer is the row's counterparty (`to`);
-    his held pursuits move toward the ARGUER's own by `queries/person_q.py::argued_pursuits` -- the
-    ARGUMENT half of the row's *'moved by argument and consequence'*, `determine`'s consequence write one
-    verb over, and like it the write is the actor's act at RESOLVE, never a witness's.
+    only on a band whose `writes:` names `Person.pursuits` (`Overwhelming`, `Success`, and since B27.07
+    `Failure`); `Partial` writes `[]` (`argument.held`: the position stood) and the fold never calls it there.
+    The hearer is the row's counterparty (`to`). At a band above `Partial` his held pursuits move toward the
+    ARGUER's own by `queries/person_q.py::argued_pursuits`; at `Failure` the same rule runs with the two
+    persons exchanged, the arguer moving toward the hearer by `|DEGREE_STEP[Failure]| x argue_backstep`
+    steps (`_argued`). Either is the ARGUMENT half of the row's *'moved by argument and consequence'*,
+    `determine`'s consequence write one verb over, and like it the write is the actor's act at RESOLVE,
+    never a witness's.
 
-    G4 -- WHAT IT NAMES: THE HEARER, read as his `pursuits` alone; it earns every kind the band declares
-    (`argument.won`, `pursuit.moved`), because the only change the band makes IS the moved pursuit. A won
-    argument that moves nothing (the hearer already where the arguer stands, no pursuit held, or
-    `pursuit_shift` 0, the control) is `NO_CHANGE` -> `argument.refused` at its write (F9): a success
-    Event over an unmoved mind would be a deed that did not happen.
+    G4 -- WHAT IT NAMES: THE PERSON MOVED, read as his `pursuits` alone; it earns every kind the band declares
+    (`argument.won` or `argument.lost`, and `pursuit.moved`), because the only change the band makes IS the
+    moved pursuit. An argument that moves nothing (the mover already where the other stands, no pursuit held,
+    or `pursuit_shift` or, at Failure, `argue_backstep` 0) is `NO_CHANGE` -> `argument.refused` at its write
+    (F9): an Event over an unmoved mind would be a deed that did not happen.
 
-    B24p.20 -- UNDER A `hearers` CLOSE (an address to a crowd, the rally) THE EFFECT RUNS ONCE PER VERDICT, ON THAT HEARER, AT HIS OWN BAND: each man of the
-    cohort who heard is moved by what his own draw read, and none the sitting did not carry (`argued_pursuits` moves nothing below `Success`). The act's own
-    band (the weight-mean of the verdicts, `act_band`) still chooses the row's `emits` and whether this effect runs at all. Any other close is as it was: one
-    hearer, the act's band; and so is a sitting a yield decided (`result["read"]` is empty: no verdict decided it, the yield's band is the act's).
+    B24p.20 -- UNDER A `hearers` CLOSE (an address to a crowd, the rally) THE EFFECT RUNS ONCE PER VERDICT, AT THAT HEARER'S OWN BAND: each man of the
+    cohort who heard is moved by what his own draw read, and none the sitting did not carry; a hearer whose own draw read `Failure` moves the ARGUER
+    (B27.07). The arguer who lost to several hearers moves once per lost verdict, in verdict order, each from where the one before left him -- no lost
+    verdict overwrites another (`_argued`'s `pending`). [B27.07, CLAUDE.md §0's ladder step 5: the moves compose rather than the last winning, because
+    every verdict is a decided argument and the row's falsifier is a decided argument that moved nobody; revert: keep the move of the first lost
+    verdict only.] The act's own band (the weight-mean of the verdicts, `act_band`) still chooses the row's `emits` and whether this effect runs at all.
+    Any other close is as it was: one hearer, the act's band; and so is a sitting a yield decided (`result["read"]` is empty: no verdict decided it,
+    the yield's band is the act's).
 
     DECLINES: no resolution (a hand-built call with no contest), no hearer, no arguer, or nothing moves."""
     hearer, arguer = w.persons.get(_operand(a, "to")), w.persons.get(a.actor)
@@ -870,9 +918,9 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         moves = {}
         for who, m in out.verdicts:
             heard = w.persons.get(who)
-            new = None if heard is None else _argued(w, heard, arguer, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)), held.get("topic"))
+            mover, new = (None, None) if heard is None else _argued(w, heard, arguer, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)), held.get("topic"), moves)
             if new is not None:
-                moves[who] = new
+                moves[mover.id] = new        # the arguer, lost to several hearers, moves on from where the last left him (`_argued`'s `pending`)
         if not moves:
             return NO_CHANGE
 
@@ -880,19 +928,29 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             for who, new in moves.items():
                 w.persons[who].pursuits = new
         return Change(tuple(Subject.entity("persons", who, fields=("pursuits",)) for who in moves), perform_each)
-    moved = _argued(w, hearer, arguer, res.degree, held.get("topic"))
+    who, moved = _argued(w, hearer, arguer, res.degree, held.get("topic"))
     if moved is None:
         return NO_CHANGE
 
     def perform() -> None:
-        hearer.pursuits = moved
-    return Change((Subject.entity("persons", hearer.id, fields=("pursuits",)),), perform)
+        who.pursuits = moved
+    return Change((Subject.entity("persons", who.id, fields=("pursuits",)),), perform)
 
 
-def _argued(w: "World", hearer, arguer, degree, topic) -> Optional[dict]:
-    """`argued_pursuits` at the world's `pursuit_shift`, handed the matter the argument was about. `topic` is passed on and read by nobody:
+def _argued(w: "World", hearer, arguer, degree, topic, pending: "Optional[dict]" = None) -> "tuple[Optional[Person], Optional[dict]]":
+    """B27.05 -- WHO MOVES, AND TO WHERE, when an argument reads `degree`: `(person, new pursuits)`, the new map `None` when nothing moves.
+    A band above `Partial` moves the hearer toward the arguer by `DEGREE_STEP` steps at the world's `pursuit_shift`; a band below it
+    is the arguer's loss, and he is the one who moves (B27.07): `argued_pursuits(arguer, hearer, abs(step) * argue_backstep, gain)`, the
+    same rule with the two persons exchanged, sized by `Fixtures.argue_backstep` (`H-695`). `Partial` (step 0) moves nobody: the position
+    held. `pending` is the pursuits already moved earlier in THIS act, keyed by person id (a `hearers` close: see `_eff_argue`); a mover
+    found there moves on from where the earlier verdict left him, never from his stored map. `topic` is passed on and read by nobody:
     `[ASSUMPTION: which pursuits a topic bears on is B27.05's edit; this item delivers the operand it needs]`."""
-    return argued_pursuits(hearer, arguer, degree, w.fixtures.get("pursuit_shift"))
+    step = DEGREE_STEP.get(degree, 0)
+    if step == 0:
+        return None, None
+    mover, toward, steps = (hearer, arguer, step) if step > 0 else (arguer, hearer, abs(step) * w.fixtures.get("argue_backstep"))
+    start = replace(mover, pursuits=pending[mover.id]) if pending and mover.id in pending else mover   # a copy to read from; the person returned is the stored one
+    return mover, argued_pursuits(start, toward, steps, w.fixtures.get("pursuit_shift"))
 
 
 def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
@@ -1147,7 +1205,7 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     G4 -- WHAT IT NAMES: the two edges, OPENED FIRST as `_eff_confer` names them. Both are `edge`
     subjects the tenure diff judges, and both earn the object's kind (`record.given`, or `rung.ceded`). The receipts
     therefore name TENURES, not the Record -- `_eff_confer`'s lesson on what a receipt may assert --
-    and every reader that wants the Record goes through `epistemic._hold_tenure_ends`, which is
+    and every reader that wants the Record goes through `epistemic._public_edge_ends`, which is
     `claim_subjects`' and `seen_subject`'s route and, since this position, WITNESS's deposit rule's.
 
     THE RECEIVER'S EDGE ID carries the act (`hold:<record>:<act>`): a Record handed A -> B -> A
