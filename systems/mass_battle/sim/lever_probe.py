@@ -42,7 +42,7 @@ def _field_spec():
     module-level literal under `systems/mass_battle/sim/` as a game constant, and none of these is one."""
     # [JUSTIFIED: the probe's own field, read by nothing else -- the even combined-arms field F-MB-21 was read on: spearmen, archers and cavalry, 600 troops a side]
     units = (("spears", "spearmen", 300.0, None), ("archers", "archers", 150.0, "VolleyLine"),
-             ("horse", "cavalry", 150.0, "Flanker"))
+             ("horse", "cavalry", 150.0, "Flanker"))  # [JUSTIFIED: the probe's own field, as the line above]
     return units, 1000, ("line", "advance", "defend")
 
 

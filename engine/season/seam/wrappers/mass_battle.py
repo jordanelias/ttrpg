@@ -508,7 +508,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     treasuries = (_seat_treasury(w, act.via if act is not None else None), _defender_treasury(w, rung))
     fed = _fed(w, inp, treasuries)
     # B34.15: THE PARTY TEST, ONCE (`_entry.py::played_by`): a host playing a person on either side, with a decider for this entry's role, hands it down as
-    # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` takes the keyword and reads it nowhere yet (B20).
+    # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` reads the keyword at each window of the field (B20.03): the decider is called once for each side, handed that side's `FieldWindowView`.
     decide = played_by(host, _FIELD_ROLE, [*claimants, *other])
     result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops) if decide is None
               else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide))

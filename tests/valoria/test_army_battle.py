@@ -254,3 +254,70 @@ def test_draw_trace_names_each_draw_site_that_fired(monkeypatch):
     assert next(e for e in draws if e["kind"] == "obey")["unit"] == "post"
     fire()   # outside tracing(): the call is a no-op, nothing is recorded anywhere
     assert [e for e in events if e["cat"] == "draw"] == draws
+
+
+# ─── B20.03 (MGR §4): A COMMANDER'S ACTION AT EACH WINDOW OF THE SAME CALL ────────────────────────────────────
+
+def _window_record():
+    """A hand-built field of two one-person headcount sides on open ground, the smallest that reaches a window (the first phase
+    boundary of its one bout): `resolve_field` called as the module's entry is, with no `World` built."""
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import MassBattleInput
+    with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
+        geo = yaml.safe_load(f)
+    return MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None,
+                           origin=None, loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100,
+                           members=(("a",), ("b",)))
+
+
+def test_none_decider_equals_no_decider():
+    """MGR gate 1: seeds 0 to 199 on a field, `decide=None` and a decider that always returns `none` give an equal outcome AND an equal
+    count of draws from `rng` (`Draw.n`: a decider that drew from the field's stream would move it). The decider is handed a view at
+    every window it is reached at, so the loop asserts that a window was reached, and that it asserted."""
+    from modules.mass_battle.massbattle import CommanderAction, FieldWindowView, resolve_field
+    inp, checked, windows = _window_record(), 0, 0
+    for seed in range(200):
+        base_rng = draw.seeded(draw.H2("b20_03", seed))
+        base = resolve_field(inp, base_rng)
+        seen = []
+
+        def decide(view, seen=seen):
+            seen.append(view)
+            return CommanderAction("none")
+
+        rng = draw.seeded(draw.H2("b20_03", seed))
+        got = resolve_field(inp, rng, decide=decide)
+        assert got == base, f"seed {seed}: a decider answering `none` moved the outcome"
+        assert rng.n == base_rng.n, f"seed {seed}: a decider answering `none` changed the draws taken from rng"
+        assert all(isinstance(v, FieldWindowView) for v in seen)
+        windows += len(seen)
+        checked += 1
+    assert checked >= 200
+    assert windows >= 200, f"the decider was handed {windows} views in 200 fields: no window was reached"
+
+
+def test_a_window_view_holds_no_unit_object():
+    """MGR §4 / gate 7's spirit at the view: what a decider is handed is plain values. Every element of `FieldWindowView.units` is a tuple of
+    str / int / float / bool / None, `signals_fired` a tuple of str, and the view names the side it is for and the window it is at (1-based);
+    the decider is called once for each side at each window, each handed its own side's units only."""
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    plain = (str, int, float, bool, type(None))
+    views = []
+
+    def decide(view):
+        views.append(view)
+        return CommanderAction("none")
+
+    resolve_field(_window_record(), draw.seeded(draw.H2("b20_03", 0)), decide=decide)
+    assert views and {v.side for v in views} == {"A", "B"}
+    assert sorted({v.window for v in views}) == list(range(1, max(v.window for v in views) + 1)) and views[0].window == 1
+    checked = 0
+    for view in views:
+        assert isinstance(view.signals_fired, tuple) and all(isinstance(s, str) for s in view.signals_fired)
+        assert view.units and isinstance(view.units, tuple)
+        for row in view.units:
+            assert type(row) is tuple and len(row) == 6, row
+            assert all(type(v) in plain for v in row), f"a view row holds a non-plain value: {row!r}"
+            checked += 1
+    assert checked >= 2

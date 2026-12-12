@@ -70,9 +70,14 @@ def chase_step(unit_a, unit_b, t, chasing):
             broken.pursuit_lost += max(0.0, before - broken.cur_troops)
 
 
-def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
+def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
     """Run one engagement turn (up to 3 phases = 18 ticks).
     max_ticks=18 = one battle turn's engagement cap (3 phases).
+
+    B20.03 (MGR §4): `on_window(t)`, when given, is called at each phase boundary the bout goes on past, after `phase_boundary` has run and
+    its breaks are named: a WINDOW, a pause at which a commander may act (`massbattle._window_hook`). The boundary the bout ends on (`t` is
+    `max_ticks`) and one reached with a side routed, rallied or conceded are no window: nothing follows them for a commander to change, so
+    an 18-tick bout has two. `None`, the default, is the bout as it was.
     Multi-turn battles call this repeatedly with persistent unit state.
     [canonical: Jordan direction — "limit of three phases per simultaneous
      engagement per turn"]
@@ -453,6 +458,9 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
             phase_boundary(unit_a, unit_b, current_phase)
             _note_breaks('A', unit_a)
             _note_breaks('B', unit_b)
+            if (on_window is not None and t < max_ticks and not (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied)
+                    and not (unit_conceded(unit_a) or unit_conceded(unit_b))):
+                on_window(t)
         # A cell with enemies on it turns toward them (per cell, rate-limited); then no two bodies interpenetrate at the
         # end of any tick, whatever step last wrote a position.
         turn_to_face_aggressors(unit_a, unit_b)
