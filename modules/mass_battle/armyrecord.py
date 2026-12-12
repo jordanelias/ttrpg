@@ -529,12 +529,5 @@ def window_odds(army, kind, unit=None, arg=None, foe=None):
     only, so the host that prints the odds holds the army."""
     from modules.mass_battle import massbattle as _mb       # inside: `massbattle` is the field's, which a reader of the record need not load
     from modules.mass_battle.core import contact
-    if kind == 'order':
-        sub = _mb._unit_named(army, unit, 'order')
-        (_trigger, behaviour), = validate_standing_orders([('immediate', arg)], 'CommanderAction order')
-    elif kind in _mb.LULL_KINDS:
-        sub = _mb._unit_named(army, unit, kind)
-        behaviour = _mb._lull_behaviour(_mb.CommanderAction(kind, unit, arg), army, sub)
-    else:
-        return None
-    return contact.obey_odds(army, sub, behaviour, foe=foe)
+    order = _mb._action_order(_mb.CommanderAction(kind, unit, arg), army)
+    return None if order is None else contact.obey_odds(army, *order, foe=foe)

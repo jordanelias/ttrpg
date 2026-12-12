@@ -103,7 +103,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
         resolve_engagements, resolve_engagements_cascading, resolve_toi_and_commit, separate_all_bodies,
-        sync_col_grid, trace_event, tracing_on, turn_to_face_aggressors, update_stamina, volley_phase,
+        sync_col_grid, trace_event, tracing_on, tracing_spatial, turn_to_face_aggressors, update_stamina, volley_phase,
     )
     # [movement-substrate review 06 — coordinate-field migration] The continuous COORDINATE FIELD requires
     # the node float path: field-ON stores/emits true floats only via _node_pos (MB_NODE_COHESION). A
@@ -466,7 +466,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # end of any tick, whatever step last wrote a position.
         turn_to_face_aggressors(unit_a, unit_b)
         separate_all_bodies(unit_a, unit_b)
-        if tracing_on():
+        if tracing_spatial():
             trace_event('positions', t=t, a=_unit_snapshot(unit_a), b=_unit_snapshot(unit_b))
     for _atom, _broken, _n, _side, _slot in chasing.values():   # [B19.59] a chaser re-enters the next bout with one clash's drain off its columns per tick it chased
         _army = unit_a if _side == 'A' else unit_b

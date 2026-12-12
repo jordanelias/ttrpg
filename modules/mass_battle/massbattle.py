@@ -462,7 +462,7 @@ def _oob_unit(oob, weight, side, morale_start, foe=None):
     if oob is None:
         # B17.16: the headcount line is cut into units as every headcount side is (`_cut`), named `line`, `line_2`, ...
         sizes, _owners = _cut([max(float(under_arms_cap(weight)), _MIN_TROOPS)])
-        oob = OrderOfBattle(tuple(UnitRow('line' if i == 0 else f'line_{i + 1}', _HEADCOUNT_LINE_TYPE, t)
+        oob = OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t)
                                   for i, t in enumerate(sizes)))
     return _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
 
@@ -509,9 +509,14 @@ class CommanderAction:
     reasons: tuple = ()
 
 
+def _line_name(i):
+    """The name of the `i`th unit of a side that has none of its own: `line`, `line_2`, ... by place."""
+    return 'line' if i == 0 else f'line_{i + 1}'
+
+
 def _unit_labels(army):
     """The name each of `army`'s units goes by in a view and in an action: its own, else `line`, `line_2`, ... by place (`_oob_unit`'s)."""
-    return tuple(a.name or ('line' if i == 0 else f'line_{i + 1}') for i, a in enumerate(army.units))
+    return tuple(a.name or _line_name(i) for i, a in enumerate(army.units))
 
 
 def _window_view(window, side, army, touching, scale, lull=False, pools=()):
@@ -551,18 +556,27 @@ def _apply_window_action(action, army, t, foe=None, lull=False):
     if action.kind == 'signal':
         Order('immediate', {'fire_signal': action.arg})      # the engine's own check of a signal's name (a non-empty str)
         army.fired_signals.add(action.arg)
-    elif action.kind == 'order':
-        sub = _unit_named(army, action.unit, 'order')
-        (_trigger, behaviour), = validate_standing_orders([('immediate', action.arg)], 'CommanderAction order')
+    elif action.kind == 'order' or action.kind in LULL_KINDS:
+        sub, behaviour = _action_order(action, army)
         give_order(army, sub, behaviour, t, foe)
     elif action.kind == 'withdraw':
         for sub in army.units:
             _apply_order(army, sub, Order('immediate', dict(_RETREAT_BEHAVIOUR)), t)
-    elif action.kind in LULL_KINDS:
-        sub = _unit_named(army, action.unit, action.kind)
-        give_order(army, sub, _lull_behaviour(action, army, sub), t, foe)
     else:
         _window_rally(army, _unit_named(army, action.unit, 'rally'), t)
+
+
+def _action_order(action, army):
+    """`(the unit, the behaviour)` a window action that is an order to one unit hands `give_order`: an `order`'s `arg` checked as a standing order is, or a lull action's
+    `_lull_behaviour`; None for the actions that are no order to one unit (`signal`, `withdraw`, `rally`, `none`). The one place an action becomes an order: `_apply_window_action`
+    applies it and `armyrecord.window_odds` reads its odds off it."""
+    if action.kind == 'order':
+        (_trigger, behaviour), = validate_standing_orders([('immediate', action.arg)], 'CommanderAction order')
+        return _unit_named(army, action.unit, 'order'), behaviour
+    if action.kind in LULL_KINDS:
+        sub = _unit_named(army, action.unit, action.kind)
+        return sub, _lull_behaviour(action, army, sub)
+    return None
 
 
 def _lull_behaviour(action, army, sub):
@@ -715,7 +729,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
 
     ticks, broke, bouts, dropped = 0, [], 0, 0.0
     on_window, taken = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools)    # B20.03/B20.04: no decider and nothing listed, no window
-    with rngsource.using(rng), tracing() as trace:    # B20.05: opened here, closed before this returns; the report reads it (`_report`)
+    with rngsource.using(rng), tracing(spatial=False) as trace:    # B20.05: opened here, closed before this returns; the report reads it (`_report`)
         # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
         # A bout is `run_battle`'s one engagement turn; its draws are keyed by the bout `run_battle` counts on both armies. What
         # the loop carries from bout to bout is the armies' troops, stamina and morale, which are the two `Army`s held in this

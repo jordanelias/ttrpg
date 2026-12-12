@@ -7,7 +7,7 @@ from modules.mass_battle import rngsource  # single owner of engine randomness (
 from modules.mass_battle.config import *
 from modules.mass_battle.percell import *
 
-__all__ = ['roll_pool', '_morale_sigma', 'situation_of', '_charge_shock_sigma', '_snap_sigma', '_net_boost', '_unit_braced', '_subunit_braced', '_wall_prep', '_disc_prep', '_depth_prep', 'trace_event', 'tracing', 'tracing_on']
+__all__ = ['roll_pool', '_morale_sigma', 'situation_of', '_charge_shock_sigma', '_snap_sigma', '_net_boost', '_unit_braced', '_subunit_braced', '_wall_prep', '_disc_prep', '_depth_prep', 'trace_event', 'tracing', 'tracing_on', 'tracing_spatial']
 
 # ─── passive mechanical-trace collector ─────────────────────────────────────
 # Observe-only. Records per-mechanic internals (melee contest, volley, per-tick markers) inside a
@@ -16,16 +16,21 @@ __all__ = ['roll_pool', '_morale_sigma', 'situation_of', '_charge_shock_sigma', 
 # AX-4): the buffer is the list a `tracing()` block opens and yields, held in a context variable for
 # the block's extent only.
 _SCOPED_TRACE = contextvars.ContextVar('mass_battle_trace', default=None)
+_SPATIAL_TRACE = contextvars.ContextVar('mass_battle_trace_spatial', default=False)
 @contextlib.contextmanager
-def tracing():
+def tracing(spatial=True):
     """Record mechanical events for the extent of the block; yields the list they land in. B20.05: a block opened inside another (the field's
-    own, `massbattle._run_and_grade`, inside a workbench's) hands its events to the outer list when it closes, so the outer reader sees them as before."""
+    own, `massbattle._run_and_grade`, inside a workbench's) hands its events to the outer list when it closes, so the outer reader sees them as before.
+    `spatial` asks for the per-tick `positions` snapshots too (the workbench's replay reads them; a field's report does not, and they walk every cell each
+    tick): a block is spatial if it asks or the block it sits in did."""
     outer = _SCOPED_TRACE.get()
     token = _SCOPED_TRACE.set([])
+    spatial_token = _SPATIAL_TRACE.set(spatial or (outer is not None and _SPATIAL_TRACE.get()))
     inner = _SCOPED_TRACE.get()
     try:
         yield inner
     finally:
+        _SPATIAL_TRACE.reset(spatial_token)
         _SCOPED_TRACE.reset(token)
         if outer is not None:
             outer.extend(inner)
@@ -35,6 +40,9 @@ def trace_event(cat, **kw):
     if events is not None:
         kw['cat'] = cat
         events.append(kw)
+def tracing_spatial():
+    """True iff the open `tracing()` block asked for the per-tick `positions` snapshots (`tracing(spatial=True)`, the default). Query-only; no engine effect."""
+    return _SCOPED_TRACE.get() is not None and _SPATIAL_TRACE.get()
 def tracing_on():
     """True iff a `tracing()` block is open. Lets a caller (e.g. an expensive per-tick snapshot
     builder in orchestration.py) skip its work entirely when tracing is off. Query-only; no engine effect."""
