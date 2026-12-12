@@ -129,7 +129,8 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
 
 @effect_for("order_unit")
 def _eff_order_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target` and `fall_back_at`
-    (a field the payload leaves out is unchanged), or the army's `strategy` alone."""
-    return _apply(w, a, "order", _payload(a, "name", "role", "posture", "target", "fall_back_at", "strategy"),
+    """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target` and `standing_orders`
+    (`((trigger, behaviour), ...)`, the closed sets `battle_orders.json` exports; a field the payload leaves out is unchanged),
+    or the army's `strategy` alone."""
+    return _apply(w, a, "order", _payload(a, "name", "role", "posture", "target", "standing_orders", "strategy"),
                   "army.ordered")

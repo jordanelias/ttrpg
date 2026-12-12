@@ -270,3 +270,88 @@ def test_a_late_order_held_at_a_late_tick_does_not_freeze_the_queue_across_a_lul
                 applied_at = t
                 break
     assert applied_at is not None and su.stance == 'hold'
+
+
+# ─── B20.01 (MGR §2): standing orders on the unit row, from closed sets ─────────────────────────────────────
+# A unit row carries `standing_orders: ((trigger, behaviour), ...)`: the triggers and behaviours are the closed sets
+# `battle_orders.json` exports, at most `STANDING_ORDER_CAP` rows, `immediate` only as the last. `orderofbattle._spec_for` builds one
+# `Order` per row, and the row `(own_strength:F, {stance: retreat})` is what `fall_back_at` was.
+
+from engine.season.queries.inputs import ArmyCommand  # noqa: E402
+from modules.mass_battle import armyrecord as _A  # noqa: E402
+from modules.mass_battle.orderofbattle import STANDING_ORDER_CAP, OrderOfBattle, UnitRow, build_unit  # noqa: E402
+
+_HOLD_THEN_RETREAT = (('enemy_range:4', {'stance': 'hold'}), ('own_strength:0.6', {'stance': 'retreat'}))
+
+
+def _unit_army(side, troops, standing_orders=(), posture=None):
+    oob = OrderOfBattle((UnitRow('w', 'heavy_infantry', troops, posture=posture, standing_orders=standing_orders),))
+    return build_unit(oob, side, side, morale_start=5)
+
+
+def _fight(rows, seed, turns, enemy=3000):
+    """Side A (1200 heavy infantry, `rows` its standing orders) against an aggressive B of `enemy` troops; returns A's unit."""
+    ua, ub = _unit_army('A', 1200, rows), _unit_army('B', enemy, posture='aggressive')
+    su = ua.units[0]
+    with rngsource.using(draw.seeded(draw.H2("test_conditional_orders", seed))):
+        resolve_battle(ua, ub, 'Line', 'Line', {}, kind='multi', max_battle_turns=turns)
+    return su
+
+
+def test_standing_orders_fire_and_report():
+    """MGR gate 3: a unit with `((enemy_range:4, {stance: hold}), (own_strength:0.6, {stance: retreat}))` holds when the enemy comes
+    within four and retreats at 60%. Its `orders_fired` half (the report names them) is completed at B20.06; here the Order queue's
+    own cursor is what reports. The rows are built through the unit row (`build_unit`) and checked at `check_orders`, with the enemy
+    placed by hand and the unit's strength cut to 55% by hand (a fight's own attrition is a draw, not a given). Control: the same unit
+    with no rows keeps its posture and fires nothing; and one whole fight shows the first row reaching the engine's field."""
+    def unit(rows):
+        army = _unit_army('A', 1200, rows)
+        return army, army.units[0]
+
+    army, su = unit(_HOLD_THEN_RETREAT)
+    r0, c0 = su.centroid()
+    check_orders(army, 1, [(r0 - 40, c0)])                       # an enemy 40 off: neither row holds
+    assert su._order_idx == 0 and su.stance == 'balanced'
+    check_orders(army, 2, [(r0 - 3, c0)])                        # within four: the first row fires, the second waits on strength
+    assert su._order_idx == 1 and su.stance == 'hold', (su._order_idx, su.stance)
+    su.cell_troops = {k: v * 0.55 for k, v in su.cell_troops.items()}   # down to 55% of its start
+    check_orders(army, 3, [(r0 - 3, c0)])
+    assert su._order_idx == 2 and su.stance == 'retreat', (su._order_idx, su.stance)
+    ctrl_army, ctrl = unit(())
+    ctrl.cell_troops = {k: v * 0.55 for k, v in ctrl.cell_troops.items()}
+    check_orders(ctrl_army, 3, [(r0 - 3, c0)])
+    assert ctrl._order_idx == 0 and ctrl.stance == 'balanced', "control: no rows, no order"
+    held = _fight(_HOLD_THEN_RETREAT[:1], 7, 40)
+    assert held._order_idx == 1 and held.stance == 'hold', "a whole fight: the row reaches the field and fires there"
+
+
+def test_unknown_trigger_refused_by_name():
+    """MGR gate 3: a row with an unknown trigger (or a behaviour outside the set) is refused by name at `order_unit` (the command it
+    runs, `armyrecord.apply`), and the refusal names what was wrong."""
+    rec = _A.form(_A.new('f'), 'wall', 'heavy_infantry')
+    refused = 0
+    for bad, name in ((('tickk:4', {'stance': 'hold'}), 'tickk'), (('wheel:3', {'stance': 'hold'}), 'wheel'),
+                      (('tick:4', {'shape': 'Line'}), 'shape'), (('tick:4', {}), 'behaviour')):
+        with pytest.raises(ValueError, match=name):
+            _A.apply(ArmyCommand(rec, 'order', {'name': 'wall', 'standing_orders': (bad,)}))
+        refused += 1
+    assert refused == 4
+    ok = _A.apply(ArmyCommand(rec, 'order', {'name': 'wall', 'standing_orders': (('tick:4', {'stance': 'hold'}),)}))
+    assert ok['units'][0]['standing_orders'] == (('tick:4', {'stance': 'hold'}),), "control: a row of the closed sets is admitted"
+
+
+def test_more_than_standing_order_cap_rows_refused():
+    rec = _A.form(_A.new('f'), 'wall', 'heavy_infantry')
+    rows = tuple((f'tick:{i + 1}', {'stance': 'hold'}) for i in range(STANDING_ORDER_CAP + 1))
+    assert STANDING_ORDER_CAP >= 1
+    assert len(_A.order(rec, 'wall', standing_orders=rows[:STANDING_ORDER_CAP])['units'][0]['standing_orders']) == STANDING_ORDER_CAP
+    with pytest.raises(ValueError, match='standing_order_cap'):
+        _A.order(rec, 'wall', standing_orders=rows)
+
+
+def test_immediate_only_as_the_last_row():
+    rec = _A.form(_A.new('f'), 'wall', 'heavy_infantry')
+    now, later = ('immediate', {'stance': 'hold'}), ('tick:4', {'stance': 'retreat'})
+    with pytest.raises(ValueError, match='immediate'):
+        _A.order(rec, 'wall', standing_orders=(now, later))
+    assert _A.order(rec, 'wall', standing_orders=(later, now))['units'][0]['standing_orders'] == (later, now)

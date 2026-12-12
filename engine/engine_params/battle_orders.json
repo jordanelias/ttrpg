@@ -1,5 +1,5 @@
 {
-  "_generated": "tools/export_battle_orders.py -- do not hand-edit; edit modules/mass_battle/massbattle.py (ORDER_ROLES from config.ROLE_SPEC, ORDER_RETREAT_AT, and their ORDER_*_TEXT lines) and modules/mass_battle/config.py (ORDER_OBEY)",
+  "_generated": "tools/export_battle_orders.py -- do not hand-edit; edit modules/mass_battle/massbattle.py (ORDER_ROLES from config.ROLE_SPEC, ORDER_RETREAT_AT, and their ORDER_*_TEXT lines), modules/mass_battle/orderofbattle.py (ORDER_TRIGGERS, ORDER_BEHAVIOURS, STANDING_ORDER_CAP, and their ORDER_*_TEXT lines) and modules/mass_battle/config.py (ORDER_OBEY)",
   "schema_version": 2,
   "source": "modules/mass_battle/massbattle.py",
   "roles": [
@@ -78,6 +78,63 @@
       "text": "Fall back once the side is down to a quarter of its starting strength."
     }
   ],
+  "triggers": [
+    {
+      "name": "immediate",
+      "text": "At once; only as a unit's last order, since it always holds."
+    },
+    {
+      "name": "enemy_broken",
+      "text": "When the enemy the unit was fighting has broken."
+    },
+    {
+      "name": "tick",
+      "text": "At a set tick of the battle."
+    },
+    {
+      "name": "enemy_range",
+      "text": "When the nearest enemy comes within a set distance."
+    },
+    {
+      "name": "ally_at",
+      "text": "When a named ally comes within a set distance."
+    },
+    {
+      "name": "own_strength",
+      "text": "When the unit is down to a set share of its starting strength."
+    },
+    {
+      "name": "signal",
+      "text": "When the named signal is fired."
+    }
+  ],
+  "behaviours": [
+    {
+      "name": "stance",
+      "text": "Take up a posture: aggressive, balanced, hold or retreat."
+    },
+    {
+      "name": "target_condition",
+      "text": "Prefer a kind of target."
+    },
+    {
+      "name": "yielding",
+      "text": "Give ground while fighting."
+    },
+    {
+      "name": "conceded",
+      "text": "Give up the field."
+    },
+    {
+      "name": "route",
+      "text": "Follow a route of waypoints."
+    },
+    {
+      "name": "fire_signal",
+      "text": "Fire a named signal for every unit waiting on it."
+    }
+  ],
+  "standing_order_cap": 4,
   "obey": {
     "arm": "off",
     "step": {

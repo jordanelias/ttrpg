@@ -23,6 +23,13 @@ ROLES = tuple(m['name'] for m in _DATA['roles'])
 #: The values of an order's `retreat_at` (`none`, or the share of starting strength at which the side falls back).
 RETREAT_AT = tuple(m['name'] for m in _DATA['retreat_at'])
 
+#: The kinds of trigger a unit's standing order may name (`tick`, `enemy_range`, `own_strength`, `signal`, ...; the payload follows a colon in a row), the
+#: behaviours it may set, and the most rows one unit carries (`standing_order_cap`, in priority order). Owner `modules/mass_battle/orderofbattle.py`
+#: (`ORDER_TRIGGERS`, `ORDER_BEHAVIOURS`, `STANDING_ORDER_CAP`, B20.01), cooked by `tools/export_battle_orders.py`.
+TRIGGERS = tuple(m['name'] for m in _DATA['triggers'])
+BEHAVIOURS = tuple(m['name'] for m in _DATA['behaviours'])
+STANDING_ORDER_CAP = _DATA['standing_order_cap']
+
 #: The order-draw block (`arm`, `step`, `across`, `unsteady`, `in_contact`, `reach`, `distance`, `signal_reach`): every
 #: number a seed, `arm: 'off'` today's certainty. Owner `modules/mass_battle/config.py::ORDER_OBEY`.
 ORDER_OBEY = _DATA['obey']
