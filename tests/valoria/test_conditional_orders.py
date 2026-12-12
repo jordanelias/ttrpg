@@ -480,3 +480,89 @@ def test_three_issuers_equal_outcomes(monkeypatch):
         checked += 1
     assert checked >= 200 and obey_draws >= 200, (checked, obey_draws)
     assert late_or_not > 0, "no field made the order late or not carried out: the comparison never reached the draw's other two bands"
+
+
+# ─── B20.15 (27D-1): the odds of one improvised order, the closed form of the one draw `obey` takes ────────────────────────────────────
+# `obey_odds(army, sub, behaviour, me, foe)` is `band_odds` over the terms `obey` composes (`_obey_terms`), link by link. It draws nothing.
+# The sampled side below is `_verdict` at `source: improvised` -- the very call `give_order` makes -- over 2,000 keyed draws, one per tick.
+
+_OBEY_DRAWS = 2000
+
+
+def _odds_world(commander=4, officer=None, gap=0, discipline=3, obey_task=0.0, pool_add=0, foe_near=False, slot=1):
+    """A two-unit army (`post`, then `u1` `gap` columns away) and the unit `slot` an order is given; `foe` is a one-unit army touching `u1`."""
+    army = _army_with(_hold_at_3(), n_units=2, officer=officer, commander=_rec(score=commander), post_name='post', gap=gap)
+    army.units[1].officer_record = officer if slot == 1 else None
+    army.units[0].officer_record = officer if slot == 0 else None
+    for u in army.units:
+        u.discipline = discipline
+    army.obey_task, army.obey_pool_add = obey_task, pool_add
+    foe = None
+    if foe_near:
+        sub = army.units[slot]
+        r, c = sub.centroid()
+        foe = Army(name='foe', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6,
+                   units=[Unit(shape='Line', troop_type='infantry', tier=2, starting_position=(round(r) + 1, round(c)), advance_dir=-1,
+                               stance='balanced', unit_type='melee')])
+    return army, army.units[slot], foe
+
+
+# (name, world kwargs): twenty situations that cross a one-link and a two-link order with the terms that move the obstacle and the pool.
+_SITUATIONS = [
+    ('lone commander, strong', dict(commander=6)),
+    ('lone commander, weak', dict(commander=1)),
+    ('lone commander, task 2', dict(commander=4, obey_task=2.0)),
+    ('lone commander, task 4', dict(commander=4, obey_task=4.0)),
+    ('lone commander, near the post, task 3', dict(commander=5, obey_task=3.0, gap=2)),
+    ('lone commander, far from the post, task 3', dict(commander=5, obey_task=3.0, gap=30)),
+    ('lone commander, unsteady unit, task 2', dict(commander=4, obey_task=2.0, discipline=1)),
+    ('lone commander, disciplined unit, task 3', dict(commander=4, obey_task=3.0, discipline=5)),
+    ('lone commander, pool added, task 3', dict(commander=3, obey_task=3.0, pool_add=2)),
+    ('lone commander, foe in contact, task 2', dict(commander=4, obey_task=2.0, foe_near=True)),
+    ('officered, both strong', dict(commander=6, officer=_rec(score=6))),
+    ('officered, weak officer, task 2', dict(commander=5, officer=_rec(score=1), obey_task=2.0)),
+    ('officered, weak commander, task 2', dict(commander=1, officer=_rec(score=5), obey_task=2.0)),
+    ('officered, both middling, task 3', dict(commander=4, officer=_rec(score=4), obey_task=3.0)),
+    ('officered, far, task 3', dict(commander=4, officer=_rec(score=4), obey_task=3.0, gap=30)),
+    ('officered, officer with levels, task 3', dict(commander=4, officer=_rec(score=4, levels=2 * _MINOR), obey_task=3.0)),
+    ('officered, officer with bad levels, task 3', dict(commander=4, officer=_rec(score=4, levels=-2 * _MINOR), obey_task=3.0)),
+    ('officered, unsteady, foe in contact, task 2', dict(commander=4, officer=_rec(score=4), obey_task=2.0, discipline=1, foe_near=True)),
+    ('officered, post unit, task 2', dict(commander=3, officer=_rec(score=3), obey_task=2.0, slot=0)),
+    ('officered, no command at all, task 1', dict(commander=0, officer=_rec(score=0), obey_task=1.0)),
+]
+
+
+def test_obey_odds_agrees_with_two_thousand_draws_of_obey(monkeypatch):
+    """CHO gate 1: for 20 hand-built situations the three shares `obey_odds` returns lie within the sampling band of 2,000 draws of `obey` (through
+    `_verdict`, the call `give_order` makes, source `improvised`, one draw per tick) on the same inputs. The band is 4.5 standard errors of a share and one
+    draw. Two controls: the situations reach all three verdicts and a two-link order, so a function that returned one band or ignored the officer would fail;
+    and `arm: off` and an order that asks nothing (`keep`) read (1, 0, 0), as `obey` returns them with no draw."""
+    from modules.mass_battle.core import contact
+    _on(monkeypatch, in_contact=1)
+    behaviour = {'stance': 'hold'}
+    checked = 0
+    reached = {'late': 0, 'not': 0, 'two_link': 0}
+    for name, kw in _SITUATIONS:
+        army, sub, foe = _odds_world(**kw)
+        odds = contact.obey_odds(army, sub, behaviour, army.commander, foe)
+        assert len(odds) == 3 and abs(sum(odds) - 1.0) < 1e-9, (name, odds)
+        cells = {c for u in foe.units for c in u.cells()} if foe is not None else ()
+        order = contact._Given('immediate', behaviour)
+        seen = {'obeyed': 0, 'late': 0, 'not carried out': 0}
+        with rngsource.using(draw.seeded(draw.H2("b20_15", name))):
+            for t in range(1, _OBEY_DRAWS + 1):
+                seen[contact._verdict(order, sub, army, t, cells, 'improvised')[0]] += 1
+        for share, p, label in zip((seen['obeyed'], seen['late'], seen['not carried out']), odds, ('at once', 'late', 'not')):
+            band = 4.5 * math.sqrt(p * (1.0 - p) / _OBEY_DRAWS) + 1.0 / _OBEY_DRAWS
+            assert abs(share / _OBEY_DRAWS - p) <= band, f"{name}: {label} drew {share / _OBEY_DRAWS:.4f}, odds said {p:.4f} (band {band:.4f})"
+        reached['late'] += odds[1] > 0.05
+        reached['not'] += odds[2] > 0.05
+        reached['two_link'] += sub.officer_record is not None
+        checked += 1
+    assert checked >= 20, checked
+    assert reached['late'] >= 5 and reached['not'] >= 5 and reached['two_link'] >= 8, reached
+    army, sub, foe = _odds_world(commander=0, obey_task=4.0)
+    assert contact.obey_odds(army, sub, {'stance': 'balanced'}, army.commander, foe) == (1.0, 0.0, 0.0)          # `keep`: nothing is asked
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'off')
+    assert contact.obey_odds(army, sub, behaviour, army.commander, foe) == (1.0, 0.0, 0.0)                         # `arm: off` is certainty
+

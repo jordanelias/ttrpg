@@ -15,10 +15,10 @@ from engine.dice_engine import draw as _draw
 from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label      # the one degree ladder (A-5)
 from modules.mass_battle.percell import column_stamina_share, file_keys, slot_of
 from modules.mass_battle.resolution import trace_event, tracing_on   # the module's one trace call: a no-op outside a `tracing()` block
-from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, net_boost, pool_of, roll_net_continuous  # the one sampler, boost and pool rule (A-5, A-6)
+from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, band_odds, net_boost, pool_of, roll_net_continuous  # the one sampler, its closed form, boost and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource
 
-__all__ = ['command_roll', 'check_orders', 'give_order', 'chase_order', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
+__all__ = ['command_roll', 'check_orders', 'give_order', 'obey_odds', 'chase_order', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
 
 
 def _visible_enemy_cells(sub, enemy_cells):
@@ -355,6 +355,11 @@ class _Given(_u.Order):
     an `immediate` order: it is applied like any other, but it is not a STANDING order, so `_note_fired` does not report it (`orders_fired`)."""
 
 
+def _foe_cells(foe):
+    """The enemy cells the `in_contact` term reads for an order given to a unit of the other army `foe` (None: none): `()` unless the draw is on and `in_contact` is a seed."""
+    return {c for u in foe.units for c in u.cells()} if foe is not None and ORDER_OBEY['arm'] == 'on' and ORDER_OBEY['in_contact'] else ()
+
+
 def give_order(army, sub, behaviour, t, foe=None):
     """B20.08 (MNV section 1, 27_MB_A section 3, third row): a commander's improvised order at the window ending tick `t` -- one behaviour dict, already
     checked against the closed set -- drawn as a standing order is, once for each person who has to pass it on (`_roller_for`, source `improvised`:
@@ -368,7 +373,7 @@ def give_order(army, sub, behaviour, t, foe=None):
     unit's `_order_due` set) it is queued behind it with no clock of its own and drawn afresh when it reaches the head. `foe`, the other Army, only
     supplies the enemy cells of the `in_contact` term (a seed of 0). `arm: off`: `obey` draws nothing and every order is obeyed, as before."""
     order = _Given('immediate', behaviour)
-    cells = {c for u in foe.units for c in u.cells()} if foe is not None and ORDER_OBEY['arm'] == 'on' and ORDER_OBEY['in_contact'] else ()
+    cells = _foe_cells(foe)
     due = t + 1
     verdict, roller = _verdict(order, sub, army, due, cells, 'improvised')
     if verdict == _OBEYED:
@@ -382,6 +387,36 @@ def give_order(army, sub, behaviour, t, foe=None):
         else:
             sub._obey_block = due
     return verdict
+
+
+def obey_odds(army, sub, behaviour, me=None, foe=None):
+    """B20.15 (27D-1): `(p_at_once, p_late, p_not)`, the chance that `give_order(army, sub, behaviour, ...)`'s draw reads obeyed, late or not carried out. The closed
+    form of that ONE draw, not a second rule and not a field's odds: for each link `_roller_for` names for an improvised order it takes `_obey_terms`, the one
+    composition of pool, levels and obstacle `obey` draws on, through `band_odds` (the dice owner's closed form of the one sampler) with the boost `obey` adds,
+    `net_boost(levels, pool)`; at once is the Success and Overwhelming bands, late the Partial, not carried out the Failure. Links are taken in order and the first
+    that does not obey stops the order, as `_verdict` has it, so at once is the PRODUCT of the links' at-once shares and each later verdict's share is weighed by
+    the links before it having obeyed. `me`, the commander's own record (None: the army's, or `_DEFAULT_ROLLER`), replaces the first link's roller; `foe` supplies the
+    enemy cells of the `in_contact` term as in `give_order`. `arm: off` and an order that asks nothing read `(1.0, 0.0, 0.0)`, as `obey` draws nothing for them.
+    Draws nothing and reads no stream. `behaviour` is one behaviour dict, as `give_order`'s; the view and the commander's action of the window are the host's, who
+    names the unit and the behaviour (`CommanderAction.arg`); a `FieldWindowView` holds plain values only, which `_obey_terms` cannot read, so it takes the unit."""
+    if ORDER_OBEY['arm'] != 'on':
+        return 1.0, 0.0, 0.0
+    order = _Given('immediate', behaviour)
+    cells = _foe_cells(foe)
+    rollers = _roller_for(army, sub, 'improvised')
+    if me is not None:
+        rollers = (me,) + rollers[1:]
+    still, late, not_carried = 1.0, 0.0, 0.0        # the share that has passed every link so far, and the shares stopped at each verdict
+    for roller in rollers:
+        terms = _obey_terms(order, roller, sub, army, cells)
+        if terms is None:
+            continue
+        pool, levels, obstacle = terms
+        fail, partial, success, overwhelming = band_odds(pool, obstacle, net_boost(levels, pool))
+        late += still * partial
+        not_carried += still * fail
+        still *= success + overwhelming
+    return still, late, not_carried
 
 
 def _stamina_of(army, sub):
