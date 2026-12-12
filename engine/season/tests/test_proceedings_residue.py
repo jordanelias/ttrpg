@@ -12,17 +12,22 @@ from types import SimpleNamespace
 
 import pytest
 
+from ..boot.realm import build_realm
+from ..harness.populated import run
+
 from ..data import arrangements as A
 from ..data.matrix import WriteClass
 from ..data.requires import binding_from_act, evaluate
 from ..data.verbs import VERB_TABLE
+from ..decision import opening_set
 from ..loop import effects_information as EI
 from ..loop.driver import mint_token
 from ..queries import world_q
 from ..queries.inputs import is_dismissed, is_failed
 from ..queries.world_q import WorldReader
-from ..state.carriers import is_clock_stage
-from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _ready          # noqa: F401  (the fixture and its acts)
+from ..state.attribution import causing_act
+from ..state.carriers import Question, View, is_clock_stage
+from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _ready, _world as _world_ready          # noqa: F401  (the fixture and its acts)
 
 pytestmark = pytest.mark.flat_fold
 
@@ -158,3 +163,25 @@ def test_the_lapse_pass_writes_no_record_stage():
     assert [e for e in w.log if e.kind == "matter.lapsed"], "fixture: the item did not lapse"
     assert w.records[case].stages == stages
     assert world_q.lapsed_at(w, case) == world_q.lapsed_at(w, item) == w.tick and world_q.lapsed_at(w, "no_such_file") is None
+
+
+def test_no_case_is_opened_on_its_actor():
+    """B27.09 (PRES §5 item 1): nobody opens a case on himself. THE REALM ARM: `build_realm(1)` at two seasons, no `case.opened` Event is caused by an act whose matter is its own actor (before the row named its
+    counterparty one of the realm's `case.opened` was such a case: `p_npc_020`, tick 0). THE PLANTED ARM, for a realm that forms no case: a judge whose only referent is himself is formed no `open_case`
+    (the person-side self decline; `opening_set`), and the same judge on another person is (the control), and the fold refuses the hand-built self act (`case.refused`, opening nothing)."""
+    w = build_realm(1)
+    run(2, 1, w=w)
+    opened = [e for e in w.log if e.kind == "case.opened"]
+    selfs = [e.id for e in opened if (a := causing_act(w, e)) is not None and (a.payload or {}).get("subject") == a.actor]
+    assert selfs == [], selfs
+
+    w, d = _world_ready()
+    duke = w.persons[DUKE]
+    formed = {}
+    for matter in (DUKE, PARTY):
+        q = Question("q_self", "claim_landed", (matter,), matter, classes=((matter, "Person"),))
+        formed[matter] = [c for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "open_case"]
+    assert formed[DUKE] == [] and [c.subject for c in formed[PARTY]] == [PARTY], formed
+    before = len(w.docket)
+    assert _kinds(_fold(w, d, _open("self", subject=DUKE))) == ["case.refused"] and len(w.docket) == before
+    assert _kinds(_fold(w, d, _open("other"))) == ["case.opened"]
