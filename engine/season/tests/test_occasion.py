@@ -108,6 +108,39 @@ def test_wt3_control_at_zero_steps_neither_answer_is_attempted():
 
 
 
+def test_one_ladder_occasion_and_stance_scale_together():
+    """WT-8 (v14 B49.01, D-7): a man's regard for a person and the worth of answering a rostered occasion are ONE quantity on ONE ladder, so a `stance_scale` retune
+    rescales both and the ratio occasion / stance does not move. A hand-built person holds a stored regard of 10 toward `B` (`polarity regard`, no sign, so the term is
+    `regard x share x (1 + stance_gain)`), and a `confer` candidate on a seat his question names a `vacancy` carries the occasion; `occasion_steps` is swept inside the
+    test. The failure it excludes is a missing scaler, a factor of 25 / 0.8, not rounding. Control: at `stance_scale` 25 the term is
+    `(1 + stance_gain) x VALENCE_STEP x steps x odds x admission` exactly."""
+    from ..decision import choose as CH
+    from ..state.carriers import Candidate, Question
+    w = P.tiny_world()
+    p, B, seat = w.persons["p_mid"], "p_low", "off_wt8"
+    p.stance.append((B, 2, 5))                                  # regard 10: inside STANCE_MAX, so the clamp and the unit leave it as it is
+    q = Question("q:wt8", "need", (B,), B, classes=((seat, "Office"),), occasions=((seat, "vacancy"),))
+    on_occasion, on_person = Candidate("confer", seat), Candidate("speak", B)
+    assert on_person.verb not in CH.VIOLENT_OPPONENT_VERBS, "fixture: the hostile gain would replace `1 + g` on a violent row"
+    checked = 0
+    for steps in (1.0, 4.5, 8.0):
+        read = {}
+        for scale in (0.8, float(CH.STANCE_MAX)):
+            fx = w.fixtures.sweep("occasion_steps", steps).sweep("stance_scale", scale).sweep("stance_polarity", "regard")
+            memo = CH.deliberation_memo(p, fx)
+            occasion = CH.occasion_term(p, on_occasion, fx, memo, None, q)
+            stance = CH.stance_term(p, on_person, fx, memo)
+            assert occasion > 0.0 and stance > 0.0, f"steps {steps} scale {scale}: occasion {occasion}, stance {stance}"
+            read[scale] = (occasion, stance)
+            checked += 1
+        ratios = [o / s for o, s in read.values()]
+        assert ratios[0] == pytest.approx(ratios[1], rel=1e-12), f"steps {steps}: occasion / stance moved with `stance_scale` {ratios}: the two are not on one ladder"
+        occasion_at_control = read[float(CH.STANCE_MAX)][0]
+        assert occasion_at_control == (1.0 + fx.get("stance_gain")) * CH.VALENCE_STEP * steps * CH.odds_weight(p, on_occasion, fx, None) * CH.admission_weight(p, on_occasion, fx), (
+            f"steps {steps}: at `stance_scale` {CH.STANCE_MAX} the term is not (1 + stance_gain) x VALENCE_STEP x steps x odds x admission")
+    assert checked == 6
+
+
 def _arrest_rank(w, pid, prisoner):
     """The 0-based rank of `arrest` on `prisoner` among the candidates the officer's first question opens, by `score_total`; `None` where none is formed."""
     from ..decision import choose as CH, options as O

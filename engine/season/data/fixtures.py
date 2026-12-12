@@ -1585,17 +1585,17 @@ DEFAULT_FIXTURES = Fixtures(
     scar_vindication="off",            # `H-468`, swept off (control, SHIPPED) / on (proposed)
     # `H-471` (B10.10; `U5a_CHAR_owed_amendments` §2). WHETHER THE STANCE TERM'S REGARD IS BOUND TO THE ROW TYPE'S OWN BOUND: `decision/choose.py::_stance_arm` clamps the
     # value it reads (`regard`, and `legacy`'s `stance_toward`) to `+-STANCE_MAX` (`data/rosters.py`) before the polarity sign, so B10.04's `stance_scale` factor in `stance_term`
-    # reads the clamped value. `False` is the CONTROL and SHIPS: today's unbounded sum, the realm hash the one before B10.10; the flip is B98's, after a reading.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `False`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-471 -- site: Fixtures stance_clamp, graded `assumption`; the source proposes the clamp and no live reading, so it is injected at the control and swept False / True]
-    stance_clamp=False,                # `H-471`, swept False (control, SHIPPED) / True (proposed)
+    # reads the clamped value. `False` is the CONTROL: today's unbounded sum; `True` SHIPS (v14 B49.01).
+    # B49.01 [ASSUMPTION; content; Jordan to correct; revert: `False`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-471 -- site: Fixtures stance_clamp, graded `assumption`; the source proposes the clamp and no live reading, so it is injected and swept False / True]
+    stance_clamp=True,                 # `H-471`, swept False (control) / True (SHIPPED, B49.01)
     # `H-470` (B10.09; `02_CHAR_scar_cap_and_regard_unit` edits 1 (`regard_unit`), 3). THE UNIT `person_q.regard` COUNTS ITS JUDGED AND TOLD HALVES IN, an arm of `rosters.yaml: regard_units`:
-    # `raw` is the CONTROL and SHIPS (today's sum of `deed_term`, a pursuit weight times an alignment cell, in no unit the stance row's valence step shares); `stance` sums
+    # `raw` is the CONTROL (today's sum of `deed_term`, a pursuit weight times an alignment cell, in no unit the stance row's valence step shares); `stance` SHIPS (v14 B49.01) and sums
     # `person_q.deed_steps`, each deed's worth as the cosine of the holder's projected pursuits against the deed kind's alignment row (a paired deed's times its `_bond`), so one deed
-    # is at most one valence step before `judged_gain` / `told_valence_gain`. A value outside the roster is refused where it is read. The flip is B98's, a declared mover read against the control.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `raw`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-470 -- site: Fixtures regard_unit, graded `assumption`; the source proposes `stance` as the live arm and ships no flip, so it is injected at the control and swept raw / stance]
-    regard_unit="raw",                 # `H-470`, swept raw (control, SHIPPED) / stance (proposed)
+    # is at most one valence step before `judged_gain` / `told_valence_gain`. A value outside the roster is refused where it is read. The flip is a declared mover read against the control.
+    # B49.01 [ASSUMPTION; content; Jordan to correct; revert: `raw`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-470 -- site: Fixtures regard_unit, graded `assumption`; the source proposes `stance` as the live arm, so it is injected and swept raw / stance]
+    regard_unit="stance",              # `H-470`, swept raw (control) / stance (SHIPPED, B49.01)
     # `H-474` (B10.20; `U5a_CHAR_owed_amendments` §4, F-PES-CHAR-08). WHETHER A DEED DONE TO A PERSON IS WEIGHED BY THE JUDGE'S BOND TO THE ONE IT WAS DONE TO: `paired_only` is the
     # CONTROL and SHIPS (today: a `PAIRED_KINDS` deed carries `person_q._bond`, an unpaired deed is its pursuits' reading alone); `person_subject` gives the factor to an unpaired
     # deed whose verb row takes a Person as its subject (`referent_class: Person`), read by `person_q.regard` through `deed_term` and `deed_steps`. A value outside

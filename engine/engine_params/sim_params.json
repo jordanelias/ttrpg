@@ -55012,22 +55012,22 @@
     {
       "key": "engine.season.settings.stance_clamp",
       "name": "stance_clamp",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-471`, swept False (control, SHIPPED) / True (proposed)",
+      "note": "`H-471`, swept False (control) / True (SHIPPED, B49.01)",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.regard_unit",
       "name": "regard_unit",
-      "value": "raw",
+      "value": "stance",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-470`, swept raw (control, SHIPPED) / stance (proposed)",
+      "note": "`H-470`, swept raw (control) / stance (SHIPPED, B49.01)",
       "citation": null,
       "citation_grade": null
     },
