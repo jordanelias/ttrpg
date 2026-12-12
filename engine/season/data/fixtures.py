@@ -1618,12 +1618,12 @@ DEFAULT_FIXTURES = Fixtures(
     aim_gain=0.0,                      # `H-477`, swept 0 (control, SHIPPED) / 0.5 / 1 / 2
     # `H-478` (B10.31; `02_CHAR_what_an_act_risks` edit 4). THE GAIN ON `risk`, THE SCORE TERM FOR WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT IN BODY OR FIELD:
     # `decision/choose.py::score_terms` adds `- risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve` on a candidate whose row contests a prize
-    # `rosters.yaml: bodily_prizes` lists, and 0.0 on every other. Must be >= 0 (a negative gain would pull a person toward danger). `0` is the CONTROL and SHIPS:
-    # `risk` is exactly 0.0 for every candidate and the chance is never asked. The flip is B98's. The source's sweep points 0.5 and 1.0 are about ten times
+    # `rosters.yaml: bodily_prizes` lists, and 0.0 on every other. Must be >= 0 (a negative gain would pull a person toward danger). `0` is the CONTROL (shipped before B49.06):
+    # `risk` is exactly 0.0 for every candidate and the chance is never asked; v14 B49.06 SHIPS 0.5 (the season's one duel declined: `EV x1.md`'s `risk_gain` row). The source's sweep points 0.5 and 1.0 are about ten times
     # the choice temperature's margins (CR-93 / B10.53 measured it): the readings that separate persons sit nearer 0.05 and 0.1.
     # [ASSUMPTION; medium; Jordan to correct; revert: 0, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-478 -- site: Fixtures risk_gain, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 0.05 / 0.1 / 1]
-    risk_gain=0.0,                     # `H-478`, swept 0 (control, SHIPPED) / 0.05 / 0.1 / 1 (the source's top point)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-478 -- site: Fixtures risk_gain, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 0.05 / 0.1 / 0.5 / 1]
+    risk_gain=0.5,                     # `H-478`, swept 0 (the control) / 0.05 / 0.1 / 0.5 (SHIPPED) / 1 (the source's top point); # B49.06 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
     # `H-479` (B10.31). THE CHANCE `risk` READS WHERE THE ONE ODDS QUERY CANNOT SAY: an answer of `None` (a row whose prize provider carries no believed estimate, a band
     # its ladder lacks, another's act), and no query at all, read this in place of the believed chance. A fixture, not his belief: it is not a figure he holds, so no later
     # error on his belief (B10.80) is put on it. In [0, 1]. Read only at `risk_gain` > 0. [ASSUMPTION; low; Jordan to correct; revert: none needed, read only where the gain is live.]

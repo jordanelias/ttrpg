@@ -39,7 +39,7 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data import rosters
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
-    BODILY_PRIZES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values,
+    BODILY_LICENSING_VERBS, BODILY_PRIZES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values,
     counterparty_of, prize_step,
 )
 from ..gaps import Unspecified
@@ -244,6 +244,10 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     # over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger names no holder of reads the seat id, as before.
     if row is not None and row.referent_class == "Office" and subject == (c.subject or ""):
         subject = next(iter(holders_named(p.ledger, subject)), subject)
+    # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
+    # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
+    if row is not None and row.referent_class == "Record" and row.counterparty == "to" and subject == (c.subject or ""):
+        subject = (c.operands or {}).get("to") or subject
     if memo is None:
         memo = {}
     if subject not in memo:
@@ -536,8 +540,9 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
 
         risk = - risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve
 
-      * `exposed` -- 1 where the candidate's row contests a prize `rosters.yaml: bodily_prizes` lists (`BODILY_PRIZES`), else 0. Read off the row's own
-        `contests:` column, never a verb name; a candidate that is not exposed reads exactly `0.0`;
+      * `exposed` -- 1 where the candidate's row contests a prize `rosters.yaml: bodily_prizes` lists (`BODILY_PRIZES`), or is one of that roster's
+        `licensing_verbs` (`BODILY_LICENSING_VERBS`: a row that names no prize and licenses a bodily contest; v14 B49.06 (c)), else 0. Read off the row's
+        own `contests:` column and the roster's line, never a verb name here; a candidate that is not exposed reads exactly `0.0`;
       * `chance` -- his believed chance, asked of the ONE odds query (`View.odds`, `_believed_chance`: the bands the row writes in, as `odds_weight` asks), and
         `Fixtures.risk_unknown_chance` where the query answers `None` or there is none. The believed chance is read, never made here: a later error on his
         belief (B10.80, `misjudged`) wraps the query once and reaches this term through the argument, with no second owner of it. ⚠ WHAT THE QUERY SAYS OF A
@@ -556,7 +561,7 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
     if gain == 0.0:
         return 0.0
     row = VERB_TABLE.get(c.verb)
-    if row is None or row.contests not in BODILY_PRIZES:
+    if row is None or (row.contests not in BODILY_PRIZES and c.verb not in BODILY_LICENSING_VERBS):
         return 0.0
     chance = None if odds is None else _believed_chance(p, c, odds)
     if chance is None:

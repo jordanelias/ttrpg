@@ -245,7 +245,7 @@ def season_pairs():
     mp.setattr(CH, "score_terms", terms_spy)
     mp.setattr(CH, "_sample_order", order_spy)
     try:
-        w = build_realm(0)
+        w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("risk_gain", 0.0))      # B49.06 shipped risk_gain 0.5: this sum is the six terms with no danger, so its control is the old value
         DS.play_season(w, 1)
     finally:
         mp.undo()
@@ -257,7 +257,7 @@ def test_in62_score_is_the_sum_of_score_terms_for_every_candidate_a_season_forms
     for score, (pursuit, stance, fit, aim, risk, duty, occasion) in season_pairs:
         assert fit == 0.0, fit      # `confer_fit_weight` ships 0.0 (B04.22)
         assert aim == 0.0, aim      # `aim_gain` ships 0 (B10.30)
-        assert risk == 0.0, risk    # `risk_gain` ships 0 (B10.31)
+        assert risk == 0.0, risk    # `risk_gain` is swept to 0 in `season_pairs` (B10.31's control; B49.06 ships 0.5)
         assert occasion == 0.0, occasion    # `occasion_steps` ships 0.0 (v14 B48.03): the score is the six-term sum
         # `duty` (B21d.05) is a seated officer's on his faction's goal question and on `accept`, and 0.0 for every other candidate
         assert score == ((pursuit + stance) + duty if duty else pursuit + stance), (score, pursuit, stance, duty)

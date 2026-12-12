@@ -55067,11 +55067,11 @@
     {
       "key": "engine.season.settings.risk_gain",
       "name": "risk_gain",
-      "value": 0.0,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-478`, swept 0 (control, SHIPPED) / 0.05 / 0.1 / 1 (the source's top point)",
+      "note": "`H-478`, swept 0 (the control) / 0.05 / 0.1 / 0.5 (SHIPPED) / 1 (the source's top point); # B49.06 [ASSUMPTION; content; Jordan to correct; revert: 0.0]",
       "citation": null,
       "citation_grade": null
     },

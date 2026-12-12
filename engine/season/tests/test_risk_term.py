@@ -45,7 +45,11 @@ def _person(pid, body=1000, spirit=None):
 
 def _bodily(verb):
     row = VERB_TABLE[verb]
-    return bool(row.contests) and row.contests in CH.BODILY_PRIZES
+    return (bool(row.contests) and row.contests in CH.BODILY_PRIZES) or verb in CH.BODILY_LICENSING_VERBS
+
+
+def _unexposed(verb):
+    return not VERB_TABLE[verb].contests and verb not in CH.BODILY_LICENSING_VERBS
 
 
 def _rank(p, gain, monkeypatch, nerve=0.0):
@@ -75,7 +79,8 @@ def test_risk_is_zero_at_gain_zero_and_the_chance_is_not_asked():
         assert CH.score_total(t) == t[0] + t[1] + t[2]
     assert asked == [], "the believed chance was asked at risk_gain 0"
     live = [_terms(p, v, 1.0, odds=odds)[4] for v in exposed]
-    assert all(x < 0.0 for x in live) and len(asked) == len(exposed), "risk was not live at gain 1: the zero above observed nothing"
+    askable = [v for v in exposed if CH._writing_bands(Candidate(v, _SUBJECT))]      # a licensing row contests nothing, so it has no bands to ask and reads the unknown chance
+    assert all(x < 0.0 for x in live) and len(asked) == len(askable) < len(exposed), "risk was not live at gain 1: the zero above observed nothing"
 
 
 def test_a_wounded_person_ranks_an_exposed_act_lower(monkeypatch):
@@ -87,7 +92,7 @@ def test_a_wounded_person_ranks_an_exposed_act_lower(monkeypatch):
     for v in exposed:
         assert rh.index(v) > rw.index(v), f"{v}: the wounded person did not rank it lower ({rw.index(v)} -> {rh.index(v)})"
     assert _rank(whole, 0.0, monkeypatch) == _rank(hurt, 0.0, monkeypatch), "at gain 0 the wound alone parted two ranks"
-    for v in (u for u in rw if not VERB_TABLE[u].contests):
+    for v in (u for u in rw if _unexposed(u)):
         assert rh.index(v) <= rw.index(v) and _terms(hurt, v, 1.0)[4] == 0.0     # a row that contests nothing carries no risk, and only moves up
 
 
@@ -116,7 +121,7 @@ def test_spirit_moves_exposed_acts_through_the_uses_row(monkeypatch):
         assert rl.index(v) > rh.index(v), f"{v}: the low-Spirit person did not rank it lower ({rh.index(v)} vs {rl.index(v)})"
         assert _terms(low, v, 1.0, -0.5)[4] < _terms(high, v, 1.0, -0.5)[4] < 0.0
         assert _terms(low, v, 1.0, 0.0)[4] == _terms(high, v, 1.0, 0.0)[4]       # at nerve_gain 0 the row reads 1.0 for both
-    assert all(_terms(low, v, 1.0, -0.5)[4] == 0.0 for v in _VERBS if not VERB_TABLE[v].contests)
+    assert all(_terms(low, v, 1.0, -0.5)[4] == 0.0 for v in _VERBS if _unexposed(v))
 
 
 def test_a_better_believed_chance_lowers_the_risk():
@@ -134,3 +139,46 @@ def test_a_better_believed_chance_lowers_the_risk():
     assert sure == 0.0 and doubtful < even < sure, (sure, even, doubtful)
     assert unknown == even == _terms(p, verb, 1.0, odds=None)[4]    # an answer of `None`, and no query at all, read `risk_unknown_chance` (0.5)
     assert asked and set(asked) == {CH._writing_bands(Candidate(verb, _SUBJECT))}     # the one query, asked of the bands the row writes
+
+
+def test_challenge_is_exposed_to_the_risk_term():
+    """v14 B49.06 (c): `challenge` names no prize and licenses the duel, so `bodily_prizes`' `licensing_verbs` line makes it exposed (it read 0.0 before). The control: gain 0 reads exactly 0.0,
+    and a verb that is neither contested nor licensing reads 0.0 at the live gain."""
+    assert "challenge" in CH.BODILY_LICENSING_VERBS and not VERB_TABLE["challenge"].contests
+    p = _person("p_risk_ch")
+    assert str(_terms(p, "challenge", 0.0)[4]) == "0.0"
+    assert _terms(p, "challenge", 0.5)[4] < 0.0
+    assert _terms(_person("p_risk_ch2", body=50), "challenge", 0.5)[4] < _terms(p, "challenge", 0.5)[4]     # the body reaches it, as it does `fight`'s
+    assert next(_terms(p, v, 0.5)[4] for v in _VERBS if _unexposed(v)) == 0.0
+
+
+def _accept(to):
+    return Candidate("accept", "record:challenge:r8", operands={"to": to})
+
+
+def test_a_hurt_man_scores_accept_below_a_whole_one():
+    """`EV c_feud.md` BS-3 (a): A at body 200 against A at 1000, the same candidate, scores `accept` lower at the SHIPPED `risk_gain` (v14 B49.06: 0.5; it read identical at 0). The control: swept
+    to 0 the two read alike, so the difference is the gain's."""
+    whole, hurt = _person("p_risk_aw"), _person("p_risk_ah", body=200)
+    shipped = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("odds_weighting", "none")
+    assert body_band_penalty(whole, shipped) == 0 and body_band_penalty(hurt, shipped) > 0
+
+    def total(p, fx):
+        return CH.score_total(CH.score_terms(p, _accept("p_risk_b"), fx, CH.deliberation_memo(p, fx), None))
+
+    assert total(hurt, shipped.sweep("risk_gain", 0)) == total(whole, shipped.sweep("risk_gain", 0))
+    assert total(hurt, shipped) < total(whole, shipped)
+
+
+def test_accept_is_weighed_by_regard_for_the_challenger():
+    """`EV c_feud.md` BS-3 (e): a stored row of A against B moves `accept`'s stance term when B is the challenger (`to`), and not when the challenger is someone A holds no row on (it read 0.00 for
+    both: the arm regarded the challenge Record). The row's own sign carries it."""
+    p = _person("p_risk_a8")
+    p.stance = [("p_risk_b", -3, 2)]
+    row = VERB_TABLE["accept"]
+    assert row.referent_class == "Record" and row.counterparty == "to"
+    fx = _fx(0.5)
+    memo = CH.deliberation_memo(p, fx)
+    held, stranger = (CH.stance_term(p, _accept(to), fx, memo) for to in ("p_risk_b", "p_risk_c"))
+    assert stranger == 0.0 and held != 0.0
+    assert (held < 0.0) == (row.regard_sign > 0)        # a grudge reads through the row's own sign, whatever it is

@@ -4895,10 +4895,13 @@
         },
         "bodily_prizes": {
           "source": "v12 B10.31 (`02_CHAR_what_an_act_risks` edit 2): the contest prizes whose loss a person's own body or field pays.",
-          "note": "THE CONTEST PRIZES THE ACTOR HIMSELF STAKES IN BODY OR IN THE FIELD -- a list of `contest_subsystems.prizes` keys. A candidate is EXPOSED when its row's `contests:` is listed (`data/verbs.py::BODILY_PRIZES`; read off the row's own column, never a verb name); `decision/choose.py::score_terms`' `risk` element prices only an exposed candidate. Today `the body` (`fight`, `capture`, `accept`) and `a field` (`march`). Refused at import when a member is no prize any verb row contests (a closed set read against the verb table, so a renamed prize cannot leave the term reading nobody). [ASSUMPTION; medium; Jordan to correct; revert: delete the row, and `risk` reads 0 for every candidate.]",
+          "note": "THE CONTEST PRIZES THE ACTOR HIMSELF STAKES IN BODY OR IN THE FIELD -- a list of `contest_subsystems.prizes` keys. A candidate is EXPOSED when its row's `contests:` is listed (`data/verbs.py::BODILY_PRIZES`; read off the row's own column, never a verb name); `decision/choose.py::score_terms`' `risk` element prices only an exposed candidate. Today `the body` (`fight`, `capture`, `accept`) and `a field` (`march`). Refused at import when a member is no prize any verb row contests (a closed set read against the verb table, so a renamed prize cannot leave the term reading nobody). v14 B49.06 (c): `licensing_verbs` -- the rows that name no prize and are EXPOSED all the same, because they license a bodily contest: `challenge` calls the duel `accept` fights (`EV c_feud.md` BS-3 (c)); read by `risk_term` beside `values`, refused at import for a verb the table lacks or one that already contests a prize. [ASSUMPTION; medium; Jordan to correct; revert: `licensing_verbs: []`, and `challenge` reads 0.0 as before.] [ASSUMPTION; medium; Jordan to correct; revert: delete the row, and `risk` reads 0 for every candidate.]",
           "values": [
             "the body",
             "a field"
+          ],
+          "licensing_verbs": [
+            "challenge"
           ]
         },
         "shortfall_sourced_operands": {
