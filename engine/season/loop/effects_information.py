@@ -29,12 +29,13 @@ from ..data.rosters import (
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, VERB_TABLE
 from ..queries import faction_q
-from ..queries.inputs import ADJOURNED_STAGE, ANSWERED_STAGE, EXCLUDED_STAGE, FILED_STAGE, ArmyCommand, Outcome, exchanges
+from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, ArmyCommand, Outcome, exchanges,
+                              is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
+    adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, slot_for, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
 )
@@ -478,6 +479,8 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     admitted, the dead item's matter is cleared as a determination clears one, and a new file is minted and named."""
     matter = _operand(a, "subject")
     d = a.payload if isinstance(a.payload, dict) else {}
+    if new_items_malformed(a):        # B27.01 (PRES §4.5 (b)): `new_items` that is no list of ids is refused before anything is built, as the payload keys below are
+        return NO_CHANGE
     arrangement, petition = d.get(DOCKET_ARRANGEMENT), d.get(DOCKET_PETITION)
     rig = d.get(RIG_KEY, 0)
     # A NAMED arrangement must be a row id (`str` first: a list or dict payload is unhashable and
@@ -571,7 +574,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     `found`'s cell): the petitioner, or whoever `give` handed it to."""
     pid = _operand(a, "subject")
     rec = w.records.get(pid) if isinstance(pid, str) else None
-    if rec is None or rec.kind != "petition":
+    if rec is None or rec.kind != "petition" or new_items_malformed(a):      # B27.01 (PRES §4.5 (b)): a malformed `new_items` is declined like the other payload keys
         return NO_CHANGE
     # What the petition is ABOUT, by `person_q.ABOUT_KEYS`' key for its kind.
     about = ABOUT_KEYS.get(rec.kind)
@@ -718,6 +721,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     pursuit would turn `matter.undetermined` into `determine.refused` (`NoOpReceipt`). Named, not built."""
     party, seat = _operand(a, "subject"), a.via
     rows = docketed_under(w, party)
+    if res is not None and not any(pair.startswith("Tenure.") for pair in VERB_TABLE[a.verb].writes_at(res.degree)):
+        return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if seat is None or len(rows) > 1:
         return NO_CHANGE
     row = next(iter(rows), None)
@@ -794,6 +799,38 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         if case is not None:
             w.records[case].stages = [*w.records[case].stages, *listed]
     return Change(subjects, perform)
+
+
+def _failed(w: "World", a: "Act", party: str, rows: set, res: "Resolution") -> Change:
+    """B27.01 (ACQ edits 1-3, PRES §4.2-§4.3; H-162 clause (c)) -- A FAILED DETERMINATION IS COUNTED ON THE CASE FILE, AND DISMISSES AT THE FILE'S `ballots`-TH. The bench heard the matter and did not carry
+    it: NO TENURE OPENS and `consequence_pursuits` is not called (H-221 stands). Instead a `failed` stage `(tick, "failed", act, party)` (`queries/inputs.py::FAILED_STAGE`) is appended to the case file the
+    docket item names (`world_q.case_file_for`, B24.01: an `open_case`d matter's own file, a carried petition its own), and where the file now carries `ballots` `failed` stages since its last `dismissed` one
+    (the row's `ballots`, `arrangements.yaml`; the arbitration row's where the item names none, `_FALLBACK_ROW`; an `opened` stage is written by no act in this tree, so a `dismissed` stage is the count's start)
+    a `dismissed` stage too, and every docket item naming the party is written back to `matter: None` as a disposal does (the slot survives). With `ballots` 1 the first Failure dismisses (`ED-IN-0288`'s intent).
+
+    EACH KIND IS EARNED BY ITS OWN RECEIPT (`_eff_pardon`'s pattern): the receipt names the case file, `fields=("stages",)`, and earns `matter.undetermined` where the failure left the matter docketed and
+    `matter.dismissed` where it took it off -- never both, so one determination is one Event (the row's `emits:` at `Failure`, read off the table, not spelt). Declines (`NO_CHANGE`, `determine.refused` on
+    the `write` clause) where the docket names two rows for one matter (a hand-planted docket, as the disposal declines) or the item names no case file the world still holds: a failure with no file to count on has
+    nowhere to be written, and an arrangement row naming none is read as the fallback. A hand-built call with no contest (`res` None) is a `Success`-shaped one and never reaches here."""
+    row = next(iter(rows), None)
+    if len(rows) > 1 or (row is not None and row not in ARRANGEMENTS):
+        return NO_CHANGE
+    case = case_file_for(w, party)
+    if case is None:
+        return NO_CHANGE
+    stages = w.records[case].stages
+    since = max((n for n, st in enumerate(stages) if is_dismissed(st)), default=-1)
+    dismisses = sum(1 for st in stages[since + 1:] if is_failed(st)) + 1 >= ARRANGEMENTS[row or _FALLBACK_ROW]["ballots"]
+    undetermined, dismissed = VERB_TABLE[a.verb].emits_at(res.degree)
+    new = [(w.tick, FAILED_STAGE, a.id, party)] + ([(w.tick, DISMISSED_STAGE, a.id, party)] if dismisses else [])
+    items = docketed(w, party)
+
+    def perform() -> None:
+        w.records[case].stages = [*w.records[case].stages, *new]
+        if dismisses:
+            for item in items:
+                item["matter"] = None
+    return Change((Subject.entity("records", case, earns=dismissed if dismisses else undetermined, fields=("stages",)),), perform)
 
 
 @effect_for("speak")

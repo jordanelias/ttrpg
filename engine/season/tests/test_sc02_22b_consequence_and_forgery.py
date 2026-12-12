@@ -228,7 +228,7 @@ def test_step24_the_matrix_row_has_its_producer_and_the_lean_has_one_owner():
     row = VERB_TABLE["determine"]
     assert [b for b in sorted(DEGREE_BANDS) if "Person.pursuits" in row.writes_at(b)] == [
         "Overwhelming", "Success"]
-    assert row.writes_at("Failure") == () and "pursuit.moved" not in row.emits_at("Failure")
+    assert "Person.pursuits" not in row.writes_at("Failure") and "pursuit.moved" not in row.emits_at("Failure")      # B27.01: Failure writes the case file's stage and the docket, never a pursuit
     for e in HELD:
         assert person_q.pursuit_lean("determine", e) == _lean(e)
         assert (e in person_q._pursuits_violated_by("determine")) == (_lean(e) < 0)

@@ -61,6 +61,9 @@
 # change") is not a row of its own here. v11 CR-35 (B21c.02) SEEDED `election` AND `succession` (`disposes: hold`), the last block of
 # `arrangements:`: `loop/effects_information.py::_disposal` has its `hold` site, opened on the seat the docketed petition names, so C-1's
 # report is empty (`test_u7_remit.py` asserts it empty; the tripwire it replaced is retired).
+# ⚠ B27.01 ADDS AN OPTIONAL EIGHTEENTH KEY, `ballots:` (a whole number of 1 or more; absent reads 1): how many times a row's bench may be asked and fail before the matter is dismissed, as an
+# assembly may take several ballots (`data/arrangements.py::_load_arrangement`; read by `loop/effects_information.py::_eff_determine`'s Failure branch). No seeded row carries it, so each
+# dismisses on its first failed determination; a row that wants the Venetian shape authors `ballots: 3`.
 
 speech_kinds:
   # `19_PLAN.md` step 7: "the roster the design promised and never wrote... Ten members; the two

@@ -40,6 +40,7 @@ suites:
     - in45_carry
     - obstacle_form
     - odds_of
+    - proceedings_residue
     - sc01_fired_slot
     - sc01_obstacle_ceiling
     - sc01_provider

@@ -1,0 +1,160 @@
+"""B27.01 -- A FAILED DETERMINATION IS COUNTED ON THE CASE FILE AND DISMISSES; ONE ASKING PER SITTING; NOTHING RE-OPENED WITHOUT SOMETHING NEW (ACQ edits 0-4, `U5c_SC_proceedings_residue` §4).
+
+Each test is asked of a HAND-BUILT world (`probes.tiny_world`, the `test_u7_remit.py` fixture: the Duke `p_high` sits on `off_duke`, `p_mid` is the party) through the real effect, the real fold and the real typed
+cell. A Failure margin is PLANTED where a test needs a count (the effect handed a resolution at `Failure`, as the fold hands it), and DRAWN (a sweep over act ids, the world rebuilt each time) where the
+Event itself is the observation (`test_u7_remit.py` section 10). Nothing here asserts anything about the seed-0 realm: the before tree reads `matter.undetermined` 0 at seeds 0 and 1 at two seasons
+(`reading @6a0af85`, `PYTHONHASHSEED=0`), so no realm arm of this item is reachable and the claim is the planted tests'.
+"""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+
+from ..data import arrangements as A
+from ..data.matrix import WriteClass
+from ..data.requires import binding_from_act, evaluate
+from ..data.verbs import VERB_TABLE
+from ..loop import effects_information as EI
+from ..loop.driver import mint_token
+from ..queries import world_q
+from ..queries.inputs import is_dismissed, is_failed
+from ..queries.world_q import WorldReader
+from ..state.carriers import is_clock_stage
+from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _ready          # noqa: F401  (the fixture and its acts)
+
+pytestmark = pytest.mark.flat_fold
+
+NEW = f"c_knows_{PARTY}"        # a claim the Duke holds in his own ledger (`test_u7_remit._world`), so a held item a re-opening may carry
+
+
+def _failure(w, key, degree="Failure"):
+    """`determine`'s effect handed a planted resolution at `degree` and applied, as the fold applies the Change it returns; the Change is returned for its receipt."""
+    ch = EI._eff_determine(w, _determine(key), SimpleNamespace(degree=degree, result={}))
+    ch.apply()
+    return ch
+
+
+def _file(w):
+    return world_q.case_file_for(w, PARTY)
+
+
+def _verdict(w, act):
+    return evaluate(VERB_TABLE[act.verb].requires_typed, WorldReader(w, DUKE), binding_from_act(act))
+
+
+def _at(monkeypatch, ballots):
+    monkeypatch.setitem(A.ARRANGEMENTS, "arbitration", {**A.ARRANGEMENTS["arbitration"], "ballots": ballots})
+
+
+def test_ballots_count_failures_to_dismissal(monkeypatch):
+    """At the shipped `ballots` 1 a planted `Failure` leaves no docket item naming the party and one `dismissed` stage (and one `failed`); at 3, two planted failures leave the item and two `failed`
+    stages, and the third dismisses. No Tenure opens at any of them, and each receipt names the case file and earns the kind its band declares for it. CONTROL: a planted `Success` on the same world
+    still opens the disposal and earns `matter.determined`, writing no failed stage (the branch must not swallow the binding bands)."""
+    undetermined, dismissed = VERB_TABLE["determine"].emits_at("Failure")
+    w, d = _ready("determine", **JUDGE)
+    tenures, case = len(w.tenures), _file(w)
+    ch = _failure(w, "f1")
+    assert world_q.docketed(w, PARTY) == [] and len(w.tenures) == tenures
+    assert [st[1] for st in w.records[case].stages if is_failed(st) or is_dismissed(st)] == ["failed", "dismissed"]
+    assert [(s.id, s.earns) for s in ch.subjects] == [(case, dismissed)]
+    assert not any(is_clock_stage(st) for st in w.records[case].stages if is_failed(st) or is_dismissed(st))       # four cells: MATTER ripens none
+
+    _at(monkeypatch, 3)
+    w, d = _ready("determine", **JUDGE)
+    case, checked = _file(w), 0
+    for n in (1, 2):
+        ch = _failure(w, f"f{n}")
+        assert len(world_q.docketed(w, PARTY)) == 1, n                       # the matter survives a failure it has ballots to spare for
+        stages = w.records[case].stages
+        assert (sum(map(is_failed, stages)), sum(map(is_dismissed, stages))) == (n, 0), stages
+        assert [(s.id, s.earns) for s in ch.subjects] == [(case, undetermined)]
+        checked += 1
+    ch = _failure(w, "f3")
+    stages = w.records[case].stages
+    assert (sum(map(is_failed, stages)), sum(map(is_dismissed, stages))) == (3, 1) and world_q.docketed(w, PARTY) == []
+    assert [(s.id, s.earns) for s in ch.subjects] == [(case, dismissed)] and len(w.tenures) == tenures
+    assert checked == 2
+
+    w, d = _ready("determine", **JUDGE)                                      # the control: Success opens the disposal and writes no failure
+    case = _file(w)
+    ch = _failure(w, "s1", "Success")
+    assert any(t.kind == "oblige" and t.subject == PARTY and t.live for t in w.tenures) and world_q.docketed(w, PARTY) == []
+    assert not any(is_failed(st) or is_dismissed(st) for st in w.records[case].stages)
+    assert "matter.determined" in {s.earns for s in ch.subjects}
+
+
+def test_a_party_is_bound_at_most_once_per_sitting(monkeypatch):
+    """`k` determinations in one fold bind the party at most once per sitting. At `ballots` 3 a bench that has failed the matter this tick is refused on `sitting` when asked again (`determine.refused`);
+    the same act on a world with no failure this tick is not refused on it; and on a LATER tick (a later sitting) the bench may be asked again. The refusal is the cell's own conjunct, read off its verdict."""
+    _at(monkeypatch, 3)
+    w, d = _ready("determine", **JUDGE)
+    again = _determine("again")
+    assert _verdict(w, again).value is True
+    assert "determine.refused" not in _kinds(_fold(w, d, _determine("first")))
+    w, d = _ready("determine", **JUDGE)
+    _failure(w, "f1")
+    v = _verdict(w, again)
+    assert v.value is False and v.failed == "sitting", v
+    assert _kinds(_fold(w, d, again)) == ["determine.refused"]
+    w.tick += 1
+    assert _verdict(w, again).value is True                                  # a later sitting: asked again
+
+
+def test_a_matter_is_not_reopened_without_something_new():
+    """After a dismissal, `open_case` on the same party is refused on `fresh`, and the same act carrying one new held item in `new_items` is admitted onto a NEW case file. Each way of bringing nothing new
+    is refused: the key absent, malformed (a string, empty), an item the actor does not hold, and an item the matter's earlier file already carries as `filed`. CONTROL: the admitted act's file is not the
+    dismissed one, and its own count starts at nothing."""
+    w, d = _ready("determine", **JUDGE)
+    old = _file(w)
+    _failure(w, "f1")
+    assert world_q.docketed(w, PARTY) == []
+    v = _verdict(w, _open("bare"))
+    assert v.value is False and v.failed == "fresh", v
+    nothing_new = (None, "abc", (), ("c_not_held",), (NEW, 7))
+    refused = 0
+    for n, bad in enumerate(nothing_new):
+        kw = {} if bad is None else {"new_items": bad}
+        assert _kinds(_fold(w, d, _open(f"bad{n}", **kw))) == ["case.refused"], bad
+        refused += 1
+    assert refused == len(nothing_new)
+    spent = world_q.cited_said(next(c for c in w.persons[DUKE].ledger if c.id == NEW))
+    kept = list(w.records[old].stages)
+    w.records[old].stages = [*kept, (0, "filed", "plaintiff", "hearth", spent, 1.0, DUKE, "x1")]
+    assert world_q.something_new(w, _open("spent", new_items=(NEW,))) is False       # already put to the bench on the dismissed file
+    assert _kinds(_fold(w, d, _open("spent", new_items=(NEW,)))) == ["case.refused"]
+    w.records[old].stages = kept
+    assert _kinds(_fold(w, d, _open("good", new_items=(NEW,)))) == ["case.opened"]
+    new = _file(w)
+    assert new != old and not any(is_failed(st) or is_dismissed(st) for st in w.records[new].stages)
+
+
+def test_a_lapsed_matter_is_not_reopened_without_something_new_until_the_window_passes():
+    """A docket item held past `docket_lapse` seasons lapses at MATTER, and `open_case` on the party is refused on `fresh` for `docket_lapse` seasons after the lapse, admitted when it carries something new,
+    and admitted bare once the window has passed. CONTROL: before the lapse the same act is refused on `docketed` (the matter is still before the room), not on `fresh`."""
+    w, d = _ready("determine", **JUDGE)
+    lapse = w.fixtures.get("docket_lapse")
+    assert _kinds(_fold(w, d, _open("early"))) == ["case.refused"] and _verdict(w, _open("early")).failed is None
+    w.tick = lapse + 1
+    d.matter(mint_token(w, WriteClass.MATTER), [])                           # MATTER logs its own Events
+    assert world_q.docketed(w, PARTY) == [] and [e.kind for e in w.log].count("matter.lapsed") == 1
+    assert _verdict(w, _open("bare")).failed == "fresh"
+    assert _kinds(_fold(w, d, _open("good", new_items=(NEW,)))) == ["case.opened"]
+    w.tick += lapse + 1                                                      # past the window the lapse bars no more
+    assert _verdict(w, _open("later")).failed != "fresh"
+
+
+def test_the_lapse_pass_writes_no_record_stage():
+    """A planted lapse leaves the case file's stages exactly as they were (`(Record, stages)` is a RES cell: a MATTER append would be refused), and `lapsed_at` returns the Event's tick. CONTROL: `lapsed_at`
+    reads `None` for the same file before the lapse, and for a file no lapse cites."""
+    w, d = _ready("determine", **JUDGE)
+    case = _file(w)
+    item, = world_q.docketed(w, PARTY)
+    stages = list(w.records[case].stages)
+    assert world_q.lapsed_at(w, case) is None and world_q.lapsed_at(w, item) is None
+    w.tick = w.fixtures.get("docket_lapse") + 1
+    d.matter(mint_token(w, WriteClass.MATTER), [])                           # MATTER logs its own Events
+    assert [e for e in w.log if e.kind == "matter.lapsed"], "fixture: the item did not lapse"
+    assert w.records[case].stages == stages
+    assert world_q.lapsed_at(w, case) == world_q.lapsed_at(w, item) == w.tick and world_q.lapsed_at(w, "no_such_file") is None

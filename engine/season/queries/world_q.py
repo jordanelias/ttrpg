@@ -37,7 +37,7 @@ from ..data.requires import (
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (
-    ABSENT_PREDICATE, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
+    ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, MATTERS, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
@@ -61,7 +61,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 # (`OPENERS-DERIVE`); `endings_reached` evaluates the `ENDINGS` vocabulary imported above.
 # v10 REM-21: `DECLARED_CLASSES`, the referent classes some row declares, the same way.
 from ..data.verbs import (
-    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
+    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, NEW_ITEMS_KEY, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
     UNLICENSED_KINDS, VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
 )
@@ -131,7 +131,8 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_filed, is_first, written)
+                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_failed, is_filed, is_first, written)
+from .inputs import EXCLUDED_CELLS, EXCLUDED_STAGE, FILED_STAGE        # B27.01: what `something_new` reads off a case file's stages
 from ..data.fixtures import SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
@@ -311,6 +312,122 @@ def case_file_held(w: World, item: dict) -> bool:
     which restarts a matter whose file is gone."""
     rid = case_file_of(w, item)
     return rid is None or rid in w.records
+
+
+# B27.01 (ACQ edits 2-3, PRES §4.3-§4.6) -- A DISMISSED OR LAPSED MATTER, READ BACK. A failed determination is written on the case file as a `failed` stage and, at the file's `ballots`-th, a
+# `dismissed` one (`queries/inputs.py::FAILED_STAGE`); a docket item held too long lapses by MATTER's own `matter.lapsed` Event and writes NO stage (`(Record, stages)` is a RES cell, so a MATTER append
+# would be refused by the gate). The three readers below are the one owner of each reading; the `sitting` and `fresh` conjuncts, `_eff_determine` and `_admits` ask them and keep no copy.
+LAPSED_KIND = "matter.lapsed"       # the kind `loop/matter.py`'s lapse pass emits; named here once for its reader
+
+
+def _lapse_pairs(w: World) -> list:
+    """EVERY `matter.lapsed` EVENT OF THE LOG with the docketing Event it cites (`causes[0]`: the `case.opened` or `petition.carried` that put the item there, `lapsing_items`), `[(lapsed, docketing or None)]`.
+    The log is the record of a lapse (the item is gone from the docket and no stage was written), so this is read from it; `[]` where nothing ever lapsed (one pass over the log, a second only then)."""
+    lapsed = [e for e in w.log if e.kind == LAPSED_KIND]
+    if not lapsed:
+        return []
+    wanted = {c for e in lapsed for c in e.causes}
+    by_id = {e.id: e for e in w.log if e.id in wanted}
+    return [(e, by_id.get(e.causes[0]) if e.causes else None) for e in lapsed]
+
+
+def lapsed_at(w: World, item_or_file) -> Optional[int]:
+    """B27.01 (PRES §4.6) -- THE TICK AT WHICH A DOCKET ITEM LAPSED, or `None`: the newest `matter.lapsed` Event citing the docketing Event whose changes name the item's case file (`case_file_of`; a case file's id
+    is taken as it stands). The log is the record, so a lapse leaves the file's `stages` as they were (`test_the_lapse_pass_writes_no_record_stage`); a later `convene` may write a `lapsed` stage under its own
+    act if one is wanted for display. `None` for an item naming no file, or one no lapse cites."""
+    file = item_or_file if isinstance(item_or_file, str) else (case_file_of(w, item_or_file) if isinstance(item_or_file, dict) else None)
+    if file is None:
+        return None
+    ticks = [e.emitted_at for e, dock in _lapse_pairs(w) if dock is not None and any(c.subject == file for c in dock.changes)]
+    return max(ticks) if ticks else None
+
+
+def _matters_of(w: World, subject) -> tuple:
+    """`(matters, files)` A SUBJECT STANDS FOR WHEN PUT BEFORE A ROOM: a person is his own matter; a petition (a `carry`'s subject) is its own file and its `terms` (what it is ABOUT, `ABOUT_KEYS`) the matter."""
+    matters, files = {subject}, set()
+    rec = w.records.get(subject) if isinstance(subject, str) else None
+    if rec is not None and rec.kind == "petition":
+        files.add(subject)
+        about = ABOUT_KEYS.get(rec.kind)
+        said = (rec.subject_matter or {}).get(about) if about else None
+        if isinstance(said, str):
+            matters.add(said)
+    return matters, files
+
+
+def reopening_barred(w: World, subject) -> bool:
+    """B27.01 (PRES §4.5) -- IS `subject` BARRED FROM BEING PUT BEFORE A ROOM AGAIN WITHOUT SOMETHING NEW: a case file carries a `dismissed` stage naming it, or a `matter.lapsed` Event cites a docket item
+    that was put there for it, within `Fixtures docket_lapse` seasons of now (`None`, the control, bars for ever: nothing lapses, but a dismissal stands). The ONE reader of `fresh`. A matter the
+    docket still holds is no lapse's or dismissal's concern here (`open_case` and `carry` decline it on `docketed`)."""
+    matters, files = _matters_of(w, subject)
+    lapse = w.fixtures.get("docket_lapse")
+
+    def within(tick: int) -> bool:
+        return lapse is None or w.tick - tick <= lapse
+    for r in w.records.values():
+        if r.kind in (CASE_KIND, "petition") and any(is_dismissed(st) and st[3] in matters and within(st[0]) for st in r.stages):
+            return True
+    return any(dock is not None and within(e.emitted_at) and _docketing_ref(w, dock) in matters | files
+               for e, dock in _lapse_pairs(w))
+
+
+def sitting_asked(w: World, subject) -> bool:
+    """B27.01 (PRES §4.4) -- HAS THE BENCH ALREADY FAILED THIS MATTER AT THE SITTING ITS DOCKET ITEM IS HEARD AT: the case file carries a `failed` stage whose tick is at or after the tick the item's Date
+    fired (CALENDAR fires a Date at its `due_at`); an item with no Date has no sitting, so the tick is the present one (a bench asked twice in one fold). The ONE reader of `sitting`: with `ballots` 1 it
+    cannot bind (a failure dismisses, and the matter leaves the docket); it is what stops a bench with `ballots` 3 asking three times in one fold."""
+    for item in docketed(w, subject):
+        rec = w.records.get(case_file_of(w, item))
+        if rec is None:
+            continue
+        date = w.dates.get(item.get("date"))
+        since = date.get("due_at") if date is not None else None
+        if any(is_failed(st) and st[0] >= (w.tick if since is None else since) for st in rec.stages):
+            return True
+    return False
+
+
+#: THE VERBS WHOSE CELL CARRIES THE `fresh` CONJUNCT, read off the table (the rows that put a matter before a room): the acts `something_new` reads `NEW_ITEMS_KEY` on.
+REOPENING_VERBS = frozenset(v for v, row in VERB_TABLE.items() if row.requires_typed is not None and "fresh" in row.requires_typed.conjuncts())
+
+
+def new_items_malformed(a) -> bool:
+    """B27.01 (PRES §4.5 (b)) -- AN ACT'S `new_items` THAT IS NO LIST OF IDS: the Act-schema half of the rule, refused by the effect (`_eff_open_case`, `_eff_carry`) as its other payload keys are, before anything is written. Absent is well-formed."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    items = d.get(NEW_ITEMS_KEY)
+    return items is not None and (not isinstance(items, (list, tuple)) or not items or any(not isinstance(i, str) for i in items))
+
+
+def something_new(w: World, a) -> bool:
+    """B27.01 (PRES §4.5 (b)) -- DOES THE ACT BRING SOMETHING NEW to a matter a dismissal or lapse bars: it carries `new_items`, and each is HELD by the actor (a `Claim` in his own ledger, or a Record he holds, as `filings`
+    reads a cite) and is not among what the matter's earlier case files already carry as `filed` or `excluded` (a claim compared by the `Said` it is cited as, a Record by its id). `False` for any other verb, an absent
+    or malformed key, an item he does not hold, or one already put to the bench. The ONE reader of the waiver: `loop/resolve.py::_admits` reads `fresh` as True for the act that passes it."""
+    if a.verb not in REOPENING_VERBS or new_items_malformed(a):
+        return False
+    items = (a.payload if isinstance(a.payload, dict) else {}).get(NEW_ITEMS_KEY)
+    p = w.persons.get(a.actor)
+    if not items or p is None:
+        return False
+    subject = a.payload.get("subject")
+    if not isinstance(subject, str):
+        return False
+    matters, files = _matters_of(w, subject)
+    spent = []
+    for r in w.records.values():
+        if r.kind in (CASE_KIND, "petition") and (r.id in files or any((is_dismissed(st) or is_failed(st)) and st[3] in matters for st in r.stages)):
+            spent += [st[4] for st in r.stages if is_filed(st)]
+            spent += [st[3] for st in r.stages if isinstance(st, tuple) and len(st) == EXCLUDED_CELLS and st[1] == EXCLUDED_STAGE]
+    own = {c.id: c for c in p.ledger}
+    held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    for iid in dict.fromkeys(items):
+        if iid in own:
+            ref = cited_said(own[iid])
+        elif iid in held and iid in w.records:
+            ref = iid
+        else:
+            return False
+        if any(ref == s for s in spent):
+            return False
+    return True
 
 
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
@@ -6629,8 +6746,9 @@ class WorldReader:
     predicates -- the strings `Observation` derives from the seven forms -- not verbs, entities or
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
-    def __init__(self, w, actor: str):
-        self._w, self._actor = w, actor
+    def __init__(self, w, actor: str, waived: bool = False):
+        # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
+        self._w, self._actor, self._waived = w, actor, waived
 
     def _ancestry(self, start: str) -> list:
         return ancestry(self._w, start)
@@ -6811,6 +6929,14 @@ class WorldReader:
             # v12 B24a.05 (CR-61): IS THE CASE FILE THE MATTER'S DOCKET ITEM NAMES STILL HELD -- `case_file_held`, the one owner, over every item docketed for `subject` (a matter on
             # no docket reads true: `determine`'s `docket` conjunct is the one that asks it). The actor `arg` is not asked: the file is held by whoever holds it. WORLD-ONLY.
             return all(case_file_held(w, i) for i in docketed(w, subject))
+        if stem == "sitting":
+            # v12 B27.01 (PRES §4.4): HAS THE BENCH NOT YET FAILED THE MATTER AT THIS SITTING -- `sitting_asked`, the one owner, negated. The actor `arg` is not asked. UNKNOWN for a subject that is no id
+            # (`ID-5`). WORLD-ONLY: which sitting a failure fell in is the world's to decide, no witness's belief.
+            return UNKNOWN if not isinstance(subject, str) else not sitting_asked(w, subject)
+        if stem == "fresh":
+            # v12 B27.01 (PRES §4.5): IS THE MATTER FREE TO BE PUT BEFORE A ROOM AGAIN -- no dismissal or lapse bars it (`reopening_barred`, the one owner), or the act brings something new (`waived`). The actor `arg` is
+            # not asked. UNKNOWN for a subject that is no id (`ID-5`). WORLD-ONLY, as `sitting`.
+            return UNKNOWN if not isinstance(subject, str) else (True if self._waived else not reopening_barred(w, subject))
         if stem == "consent":
             # v12 B24a.01 (CR-58): HAS THE ACTOR (`arg`) THE COUNCIL'S COUNT THE ACT ON `subject` NEEDS -- `consented`, the one owner (vacuously
             # true off the rungs `rosters.yaml: consent_acts` lists). UNKNOWN for an actor who is no person (`ID-5`). The person side never answers
