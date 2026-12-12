@@ -18,12 +18,17 @@ __all__ = ['roll_pool', '_morale_sigma', 'situation_of', '_charge_shock_sigma', 
 _SCOPED_TRACE = contextvars.ContextVar('mass_battle_trace', default=None)
 @contextlib.contextmanager
 def tracing():
-    """Record mechanical events for the extent of the block; yields the list they land in."""
+    """Record mechanical events for the extent of the block; yields the list they land in. B20.05: a block opened inside another (the field's
+    own, `massbattle._run_and_grade`, inside a workbench's) hands its events to the outer list when it closes, so the outer reader sees them as before."""
+    outer = _SCOPED_TRACE.get()
     token = _SCOPED_TRACE.set([])
+    inner = _SCOPED_TRACE.get()
     try:
-        yield _SCOPED_TRACE.get()
+        yield inner
     finally:
         _SCOPED_TRACE.reset(token)
+        if outer is not None:
+            outer.extend(inner)
 def trace_event(cat, **kw):
     """Append one mechanical event. No-op outside a `tracing()` block (byte-exact when off)."""
     events = _SCOPED_TRACE.get()

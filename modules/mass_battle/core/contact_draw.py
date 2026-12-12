@@ -329,7 +329,7 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
         _accum_cell_damage(cell_dmg_a, atom_a, _a_cw, cas_a)
         _accum_cell_damage(cell_dmg_b, atom_b, _b_cw, cas_b)
     trace_event('melee', exp_a=round(exp_a, 4), exp_b=round(exp_b, 4), z_a=round(z_a, 3), z_b=round(z_b, 3),
-                cas_a=round(cas_a, 2), cas_b=round(cas_b, 2))
+                cas_a=round(cas_a, 2), cas_b=round(cas_b, 2), arc_a=round(arc_a, 4), arc_b=round(arc_b, 4))   # B20.05: the arcs, read by the field's report (`flanked`)
     return cas_a, cas_b, shocked_a, shocked_b
 
 

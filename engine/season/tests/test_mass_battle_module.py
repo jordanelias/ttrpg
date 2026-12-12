@@ -102,7 +102,7 @@ def test_one_march_resolved_twice_in_one_process_gives_one_result_and_loads_noth
     assert f"{module_dir}/massbattle.py" in loaded and f"{module_dir}/orchestration.py" in loaded, loaded
     checked = 0
     for seed, got, deterministic, unscoped in out:
-        assert set(got) == {"ended", "ticks", "attacker", "defender", "bouts", "interventions"} and got["ended"] in ("rout", "concession", "time"), got
+        assert set(got) == {"ended", "ticks", "attacker", "defender", "bouts", "interventions", "report"} and got["ended"] in ("rout", "concession", "time"), got
         assert deterministic, f"{role}: seed {seed} gave two results in one process with a field between"
         assert unscoped, f"{role}: seed {seed} left a draw source scoped after the call returned"
         checked += 1
