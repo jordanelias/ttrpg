@@ -111,3 +111,24 @@ def test_field_event_names_the_orders_that_fired_and_the_actions_taken(monkeypat
     _p, ctrl, none = _fought_field(monkeypatch, plant((), ()))
     assert ctrl.report.orders_fired == () and ctrl.interventions == ()
     assert not [k for k in none if k.startswith((ORDER_FIRED_STEM, INTERVENTION_STEM))], "control: nothing fired, nothing carried"
+
+
+def test_two_policies_end_in_different_bands():
+    """SCN gate 1 (B20.11): `field_scene.play` at one seed under two policies (storm at once; besiege then storm) ends in different bands with different
+    persons hurt; the same policy at two seeds differs. The policies are written here (B20.12 lands `POLICIES`): a `Policy` is what the seat's player
+    chooses -- the posture to march with this season (or none), and the answer at a window.
+
+    Falsifier (SCN): a policy that cannot change a scenario's ending. Each pair is read on the Report's `bands` (the band Event of each field the
+    world drew, in order) and on `hurt` (the persons whose `body` fell); an equal pair at every seed read is the choice being cosmetic.
+    Season 0 is read alone as well: it is the policy's, whatever the cap. Game state: the real fold's Events and Persons of the `field` scenario.
+    Lane: season_loop; suite: mb."""
+    from ..harness import field_scene as FS
+    storm = FS.Policy("storm", march=lambda sight: "storm" if sight.season == 0 else None)
+    besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
+    a, b, c = FS.play(0, storm, seasons=1), FS.play(0, besiege_then_storm, seasons=2), FS.play(1, storm, seasons=1)
+    assert a.bands and b.bands and c.bands, "each run drew a field or a siege"
+    assert a.bands[0][1:] != b.bands[0][1:], f"season 0 is the policy's alone: storm and besiege drew the same band {a.bands[0]}"
+    assert a.bands != b.bands, f"storm and besiege-then-storm ended in the same bands: {a.bands}"
+    assert a.hurt and b.hurt and a.hurt != b.hurt, f"storm and besiege-then-storm hurt the same persons: {sorted(a.hurt)}"
+    assert {a.kind, b.kind, c.kind} <= {"won", "lost", "drawn"}
+    assert (c.bands, c.hurt) != (a.bands, a.hurt), "the same policy at two seeds drew the same field"

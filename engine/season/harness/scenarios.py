@@ -573,6 +573,15 @@ SCENARIOS["hearing"] = Scenario(build=build_hearing, seat=lambda w: ACCUSER, end
                                 role="social_contest.proceeding")
 
 
+# ======================================================================================
+# THE FIELD ROW (B20.11, SCN §A with `IS-MB-01` step 2): two factions with an army each, the played faction's commander seated, the verbs the realm offers (`verbs=None`),
+# and the field role the scenario exists to enter. `harness/field_scene.py::play` is a client of `run` and writes no loop of its own.
+# ======================================================================================
+from . import field_scene       # after `Scenario` and `SCENARIOS`: `field_scene` reaches this module only inside its functions
+
+SCENARIOS["field"] = Scenario(build=field_scene.build, seat=field_scene.seat, ending=field_scene.field_ending, role="mass_battle.resolve_field", kinds=field_scene.FIELD_KINDS)
+
+
 def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[str], None] = print):
     """THE HOST THAT PLAYS `person` IN A SITTING (`headless --world hearing --play <id>`; `queries/inputs.py::PlayHost`, B24.05): his exchanges are read from `read` -- one line
     each, the index of the `Option` he makes (blank: the first) -- after the board, his hand and his options are printed through `out`. The rest of the world, the season's

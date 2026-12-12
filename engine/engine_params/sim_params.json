@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 565,
-    "uncited": 440,
+    "total": 566,
+    "uncited": 441,
     "of_which_assumption_grade": 7
   },
-  "count": 565,
+  "count": 566,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 48,
+    "engine.season": 49,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
@@ -364,6 +364,17 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/harness/decision_spread.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.COHORTS_PER_SIDE",
+      "name": "COHORTS_PER_SIDE",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/field_scene.py",
       "note": "",
       "citation": null,
       "citation_grade": null
