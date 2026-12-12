@@ -9243,7 +9243,7 @@ rows:
     site:      "`engine/season/verb_table.yaml` rows `tie`, `knot`; `engine/season/queries/person_q.py::tied`; `engine/season/data/fixtures.py` `tie_gain`; `engine/season/tests/test_rumour.py` (`reading`; its docstring names the RED falsifier, which the file does not hold)"
     sweep:     ["test_rumour.reading seeds 0-2 x arms {control, unshared_first + seen_since_move}, open tree and closing tree: two_hop 0 in all twelve cells"]
     unblocks:  "B98's `notice_arm` (which takes the two-hop falsifier); `tie_gain`'s only reader reaching a chained claim"
-    cite:      "B25 close Phase 2 (the ACCURACY lens, confirmed by the antagonist, and measured by the orchestrator); `workplans/valoria_master_workplan_v12_part30_cont.md` B25.18, B25.19; FI08 §3."
+    cite:      "B25 close Phase 2 (the ACCURACY lens, confirmed by the antagonist, and measured by the orchestrator); `workplans/valoria_master_workplan_v12_part30_cont.md` (expunged at `c11937c4a`) B25.18, B25.19; FI08 §3."
     source:    "workplan v12 B25.19 (STOPS IF); needs_jordan: true -- the instruction said stop, and the choice to keep what was built is a design call"
 
   - id:        H-949
@@ -9269,7 +9269,7 @@ rows:
     site:      "`engine/season/decision/options.py` line 405 (`cites_of`); `engine/season/loop/effects_information.py::_held_cites`, `_eff_utter`"
     sweep:     ["inquiry_world seeds 0-19, two seasons (the reading)"]
     unblocks:  "R1 (a Proposition uttered after a winning `reconstruct` with a held, non-empty `support`); R-07's carried-and-compared statement; `19_LACUNA_conclusion_is_a_committed_assertion` gate 1"
-    cite:      "B25.99's reading, scripts in the session scratchpad; `workplans/valoria_master_workplan_v12_part30_cont.md` Readings R1; `engine/season/data/verbs.py` `CITES_KEY` comment."
+    cite:      "B25.99's reading, scripts in the session scratchpad; `workplans/valoria_master_workplan_v12_part30_cont.md` (expunged at `c11937c4a`) Readings R1; `engine/season/data/verbs.py` `CITES_KEY` comment."
     source:    "workplan v12 B25.07 / B25.99 (Reading R1, a zero reported); needs_jordan: false -- the formation is wiring, owed to the batch that types the citing"
 
   - id:        H-948
@@ -9295,7 +9295,7 @@ rows:
     site:      "Fixtures dissent_step, read by `seam/wrappers/sigma.py::_dissent_term`; Fixtures establishment_step, read by `seam/wrappers/sigma.py::_establishment_term`; Fixtures utter_content, read by `loop/effects_information.py::_eff_utter`; Fixtures tie_gain, read by `queries/person_q.py::teller_weight`; Fixtures clarity_step, read by `seam/wrappers/sigma.py::_clarity_term`; Fixtures deference_step, read by `seam/wrappers/sigma.py::_deference_term`"
     sweep:     ["dissent_step 0 (the control)", "dissent_step 0.25 (SHIPPED)", "dissent_step 0.5", "dissent_step 1.0", "establishment_step 0 (the control, B25.04)", "establishment_step 0.5 (SHIPPED, B25.25)", "establishment_step 1.0 and 2.0 (B25.25)", "utter_content off (the mint's control)", "utter_content on (SHIPPED)", "tie_gain 0 (the control, B25.20)", "tie_gain 0.5 (SHIPPED)", "tie_gain 1.0", "clarity_step 0 (the control, B25.16)", "clarity_step 0.25 (SHIPPED)", "clarity_step 0.5", "clarity_step 1.0", "deference_step 0 (the control, B25.16)", "deference_step 0.25 (SHIPPED)", "deference_step 0.5", "deference_step 1.0"]
     unblocks:  "B98.46's horizon read of the six dials (`dissent_step`, `establishment_step`, `tie_gain`, `clarity_step`, `deference_step`, `utter_content`)"
-    cite:      "`workplans/valoria_master_workplan_v12_part30_cont.md` B25.04, B25.06, B25.16 and B25.25 (the sweeps and readings are in the item commits and beside each fixture); OBS members 13, 24, 25 and 26 (`proposals/U5c_SC_one_obstacle_form.md`)."
+    cite:      "`workplans/valoria_master_workplan_v12_part30_cont.md` (expunged at `c11937c4a`) B25.04, B25.06, B25.16 and B25.25 (the sweeps and readings are in the item commits and beside each fixture); OBS members 13, 24, 25 and 26 (`proposals/U5c_SC_one_obstacle_form.md`)."
     source:    "workplan v12 B25.04, B25.06 (the dials' register row, which the fixture-site check requires)"
 
   - id:        H-943
@@ -9308,7 +9308,7 @@ rows:
     site:      "`engine/season/decision/choose.py` `admission_weight`, `score_terms`; `engine/season/loop/deliberate.py` `_drop_what_was_already_done`; `engine/season/queries/person_q.py` `refused_before`"
     sweep:     ["refusal_memory 0.0 (control)", "0.5 (SHIPPED)", "0.75", "1.0", "a factor on every positive score term (a counterfactual, not shipped)"]
     unblocks:  "B25.20's FI08 section 3 realm half (live `tie` edges form only if refused `tie` attempts stop crowding the lap); a refusal that is a denial, not a delay; H-493's `oblige` crowding"
-    cite:      "B25.22's probe (four premise-checks of 2026-12-07; the position's entry in `workplans/valoria_master_workplan_v12_part30_cont.md`); H-456 (the shipped factor, `refusal_memory` 0.5) and `engine/season/tests/test_refusal_memory.py`; H-111 (`undeposited_kinds`); H-493. The producer's readings are its own; the orchestrator re-read the sweep's shape, not each cell."
+    cite:      "B25.22's probe (four premise-checks of 2026-12-07; the position's entry in `workplans/valoria_master_workplan_v12_part30_cont.md` (expunged at `c11937c4a`)); H-456 (the shipped factor, `refusal_memory` 0.5) and `engine/season/tests/test_refusal_memory.py`; H-111 (`undeposited_kinds`); H-493. The producer's readings are its own; the orchestrator re-read the sweep's shape, not each cell."
     source:    "workplan v12 B25.22 (stopped by its own stopping rule); needs_jordan: the retry rule is a design choice between a delay and a denial"
 
   - id:        H-944
@@ -9321,7 +9321,7 @@ rows:
     site:      "`engine/season/queries/person_q.py` `_bond`, `deed_term`, `deed_steps`, `done_to_holder`; `engine/season/rosters.yaml` `done_to_holder`, `tables.alignment` `deed:petition.ignored`"
     sweep:     ["M1 (SHIPPED): 35 negative, 51 at 0, none above 0", "M2: -|lean| for a deed done to the judge, 83 negative, 3 at 0 (the zero-pursuit persons)", "M2 for the declared roster kinds only"]
     unblocks:  "E5 of the petition premise (ignoring costs the lord something the petitioner's regard shows); the cohort's regard falling by 0.05 and 0.06 on neglect"
-    cite:      "B25.23's probe (an Opus pass, this session) and B25.05's premise-check; `workplans/valoria_master_workplan_v12_part30_cont.md` B25.23; H-474 (`paired_only`, the unshipped `person_subject` arm)."
+    cite:      "B25.23's probe (an Opus pass, this session) and B25.05's premise-check; `workplans/valoria_master_workplan_v12_part30_cont.md` (expunged at `c11937c4a`) B25.23; H-474 (`paired_only`, the unshipped `person_subject` arm)."
     source:    "workplan v12 B25.23 (built as M1; M2 left to a ruling); needs_jordan: M2 changes how every deed done to a judge reads"
 
   - id:        H-945
