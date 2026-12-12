@@ -715,3 +715,52 @@ def test_a_construal_proposition_is_citable_beside_the_terms():
 def _verbs_refusal():
     from engine.season.data import verbs as _verbs
     return _verbs.VERB_TABLE["speak"].emits_on_refusal
+
+
+def test_a_probationers_oath_is_read_as_commanded_beside_a_full_oath():
+    """B25.04's Partial `oblige` opens a live edge at half term whose Event kind is `duty.probation`; `commands` counts it, so `commanded_read` (the men a seat may order) reads it
+    too -- one edge, one reader of it (CLAUDE.md §0.1 pt 1). CONTROL: a refused oath (`duty.refused`) names nobody commanded."""
+    from engine.season.queries.person_q import DUTY_OATHS, DUTY_PROBATION, DUTY_TAKEN, commanded_read
+    from engine.season.state.carriers import Claim
+    assert DUTY_OATHS == (DUTY_TAKEN, DUTY_PROBATION) and DUTY_TAKEN != DUTY_PROBATION
+    w = P.tiny_world()
+    p = w.persons["p_high"]
+    for i, kind in enumerate((DUTY_TAKEN, DUTY_PROBATION, "duty.refused")):
+        p.ledger.append(Claim(f"oa{i}", p.id, ("p_mid", "p_low", "p_other")[i], kind, True, 0, "firsthand", 100, "own"))
+    assert commanded_read(p) == frozenset({"p_mid", "p_low"}), commanded_read(p)
+
+
+def test_a_hearer_who_told_the_speaker_what_he_now_says_does_not_dissent():
+    """`_dissenters_of` reads the contrary against WHAT THE ACT SAYS (`Act.payload["said"]`), not against any other claim the speaker holds on the cell: the speaker holds his own V1 and
+    was told V2 by a hearer he knows. Saying V1, that hearer dissents (1); saying V2, the very value he told him, nobody does (0). CONTROL: with no `said` the old reading stands (1)."""
+    from engine.season.state.carriers import Claim, Said
+    w = P.tiny_world()
+    w.tick = 2
+    a, h = "p_low", "p_mid"
+    p = w.persons[a]
+    p.ledger.append(Claim("c_known", a, h, "seen", True, 1, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_own", a, "Hh", "stores", 1, 1, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_told", a, "Hh", "stores", 2, 2, "told", 100, "own", chain=(h,)))
+    said = lambda v: Said("Hh", "stores", v, 100)
+    assert sigma._dissenters_of(w, a, "Hh", "utter", said(1)) == 1
+    assert sigma._dissenters_of(w, a, "Hh", "utter", said(2)) == 0
+    assert sigma._dissenters_of(w, a, "Hh", "utter") == 1
+
+
+def test_a_joiners_estimate_opposes_by_the_holder_his_ledger_names_as_the_dealt_roll_does():
+    """B25.04's `oblige` on a seat is opposed by the live holder the joiner's ledger names (`_opposite_of`); the believer's estimate (`odds_of(believer=)`) read the seat as no person and
+    composed the stand-in alone, so it disagreed with the roll dealt for the same act (.638 against .856 on this world before the edit). With the holder named in his ledger, the
+    two read alike (the ordinary prior fills the holder's skill on both). CONTROL: with no holder named the opposite is the seat itself, a stand-in on both."""
+    from engine.season.state.carriers import Claim
+    w = P.tiny_world()
+    w.tick = 2
+    SeasonDriver(w)
+    p = w.persons["p_low"]
+    act = Act("a_est", "p_low", "oblige", payload={"subject": "off_duke"})
+    assert sigma._opposite_of(w, "p_low", "off_duke", "oblige") == "off_duke"
+    stand_in = sigma.odds_of(w, act, believer=p)
+    p.ledger.append(Claim("c_seat", "p_low", "off_duke", "tenure.opened", True, 1, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_man", "p_low", "p_high", "tenure.opened", True, 1, "firsthand", 100, "own"))
+    assert sigma._opposite_of(w, "p_low", "off_duke", "oblige") == "p_high"
+    dealt, believed = sigma.odds_of(w, act), sigma.odds_of(w, act, believer=p)
+    assert dealt == believed and believed != stand_in, (dealt, believed, stand_in)

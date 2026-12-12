@@ -316,6 +316,11 @@ def test_each_refusal_of_interrogate_names_the_clause_that_refused():
     cases["own_seat"] = _held_and_charged(seat=ARREST.WATCH)                 # his custody is the watch seat's
     cases["purview"] = _held_and_charged(who=ARREST.FAR)                     # the custody is the seat's and he lives above the duchy
     cases["charge"] = _jailed_world("none")                                  # held for the seat, no docket item names him
+    w0, d0 = ARREST._world(pool_default=30)
+    w0.step = Step.RESOLVE
+    cases["person"] = (w0, d0, ARREST._act("i0", "interrogate", ARREST.DUKE, ARREST.SEAT, subject="p_nobody"))     # the subject is no person the world holds
+    # `seat` is the sixth clause and no act reaches it: an act exercised through no seat the world holds is refused at ELIGIBILITY first (`clause:eligibility`, the row's gate), so the
+    # clause is a guard behind the eligibility one, not a refusal a hand-built act can show.
     for clause, (w, d, act) in cases.items():
         out, draws = INTERROGATE._fold_counting(w, d, act)
         assert _kinds(out) == ["interrogation.refused"] and draws == 0, (clause, _kinds(out), draws)

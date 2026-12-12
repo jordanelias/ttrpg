@@ -55,7 +55,7 @@ from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determin
 from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
-from .person_q import DUTY_TAKEN, SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
+from .person_q import DUTY_OATHS, SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
 # v9 IN-49: the remit acts a seat exercises on a `Rung`-classed referent, the same way.
 # v9 IN-27: `_OPENERS_FROM_EFFECTS` is which verbs open which Tenure kind, derived off the effects
@@ -6235,7 +6235,7 @@ def upkeep_due(w: World, p: Person) -> tuple:
         raise Forbidden(f"fixture upkeep_lead is {lead!r}", "B12c.18", needs="None (the source off) or a whole number of seasons >= 1 (H-559's sweep is None / 1 / 2)",
                         law="CP-T08-08 as AM-E-19 repairs it -- a window of 0 seasons pays only a term that has already lapsed")
     term = w.fixtures.get("oblige_term")
-    oaths = [c for c in p.ledger if c.predicate == DUTY_TAKEN and c.value is True and not c.chain]
+    oaths = [c for c in p.ledger if c.predicate in DUTY_OATHS and c.value is True and not c.chain]
     seats = {t.object: t.seat_rung for t in p.tenures
              if t.kind == "hold" and t.live and t.seat_rung and t.object in w.offices and NEEDY_REMIT_ACTS & set(t.granted_acts)}
     if term is None or not oaths or not seats:

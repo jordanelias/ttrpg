@@ -127,13 +127,13 @@ def _oblige_term(w: "World") -> Optional[int]:
     return _fixture_seasons(w, "oblige_term")
 
 
-def _new_oblige_term(w: "World", a: "Act") -> Optional["Term"]:
+def _new_oblige_term(w: "World", a: "Act", probation: bool = False) -> Optional["Term"]:
     """The `Term` an `oblige` edge OPENS with, for the writers that mint one from scratch
     (`_eff_oblige`, `_eff_determine`, and since B21b.16 `_eff_retain`) -- one owner for the `None if n is None else Term(...)`
-    ternary rather than a second hand-copy of it. `_renewals`
-    winds an EXISTING term rather than minting one and is not one of these two."""
+    ternary rather than a second hand-copy of it. `probation` (B25.04, `_eff_oblige`'s Partial oath) opens HALF the term, never under one season (a `0` would lapse at the very
+    next barrier). `_renewals` winds an EXISTING term rather than minting one and is not one of these."""
     n = _oblige_term(w)
-    return None if n is None else Term(w.tick + n, a.id)
+    return None if n is None else Term(w.tick + (max(1, n // 2) if probation else n), a.id)
 
 
 def _provisional_term(w: "World", a: "Act") -> Optional["Term"]:

@@ -19,10 +19,10 @@
 # below this header speak in the old key names where they tell a row's history. The three blocks before `arrangements:` -- `rites:`
 # (V2 p1 §D), `context:` (p2 §I) and `disposal:` (p2 §J) -- are read by `data/arrangements.py` as `RITES`, `CONTEXT`, `DISPOSAL`; nothing
 # in the game reads them until B24p.13 (the host builder) and B24p.20 (the sitting). THIRTEEN ROWS: the nine seeded (the tree's
-# B25.17 (IS-B2-SC-07 step 1): `construal` (a held reading of a writ's terms, `rosters.yaml: matters`) joins `admits` beside `record` in every row that admits `record`, the kind the terms' writ is
-# (nine rows); a row that does not admit `record` does not admit it.
 # `interrogation`, the polity's inquisition, is renamed `examination`: V2 p4 §F 31, one word one thing) and four new (`conversation`,
 # `interrogation` -- Jordan's "interrogation for information", a questioning -- `rally`, `audience`).
+# B25.17 (IS-B2-SC-07 step 1): `construal` (a held reading of a writ's terms, `rosters.yaml: matters`) joins `admits` beside `record` in every row that admits `record`, the kind the terms' writ is
+# (nine rows); a row that does not admit `record` does not admit it.
 #
 # ⚠ SEEDED WITH THREE OF THE TWELVE GAMES `03_PARAMETERS.md` §E.2 WORKS IN FULL, NOT ALL TWELVE --
 # NAMED SCOPE-DOWN (`CLAUDE.md`'s size-warning permission, this position's brief). All three are

@@ -2569,6 +2569,8 @@ def ledger_range(claims, key: str) -> tuple:
 #: THE OATH'S KIND, as `oblige`'s row emits it (`(sworn man, duty.taken, True)` is the claim a witness of an oath holds). The one
 #: spelling `commanded_read` reads and `boot/realm.py::seed_command_knowledge` writes, read off the row so a renamed emit moves both.
 DUTY_TAKEN, = _verbs.VERB_TABLE["oblige"].emits_at("Success")      # B25.04: `oblige`'s `emits:` is keyed by band now (the oath that stands at full term; `duty.probation` is the Partial's)
+DUTY_PROBATION, = _verbs.VERB_TABLE["oblige"].emits_at("Partial")   # B25.04: the Partial's oath, a live edge at half term -- `oblige`'s writing bands emit one kind each
+DUTY_OATHS = (DUTY_TAKEN, DUTY_PROBATION)   # every kind of oath whose edge is live: `commands` (`world_q.establishment_of`) counts both, so the readers of an oath read both (§0.1 pt 1)
 
 
 def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
@@ -2613,7 +2615,7 @@ def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
     for c in p.ledger:
         if c.chain:
             continue
-        if c.predicate == DUTY_TAKEN and c.value is True:
+        if c.predicate in DUTY_OATHS and c.value is True:
             out.add(c.subject)
         elif c.predicate == "hold" and c.subject not in seats and isinstance(c.value, str) and through_via(c.subject):
             out.add(c.value)

@@ -89,7 +89,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -676,7 +676,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
     counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
                   establishment=_sworn_men_of(w, subject),                      # the men already sworn to the seat the act names as its subject (B25.04, member 26)
-                  dissent=_dissenters_of(w, claimants[0], subject, verb),       # the hearers his own ledger holds as believing the contrary (B25.06, member 13)
+                  dissent=_dissenters_of(w, claimants[0], subject, verb, (act.payload or {}).get(SAID_KEY) if act is not None else None),   # the hearers his own ledger holds as believing the contrary of what he says (B25.06, member 13)
                   cross_chain=int(across_chains(w, via, seat)),                 # the named seat is of another chain than the exercised one (B21.61)
                   faction_power=_faction_power_of(w, via, subject) if seat is not None else 0)     # the holder's faction against the host's, where the act names a seat (B21.69)
     if _mends_a_body(verb):                                                     # B12c.06: a tending is made harder by how far down the patient stands (OBS member 28)
@@ -1223,12 +1223,14 @@ def _establishment_term(fx: Any, facts: dict) -> dict:
     return _weighing("establishment", float((facts.get("establishment") or 0) // ESTABLISHMENT_PER), fx.get("establishment_step"))
 
 
-def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str) -> int:
+def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str, said: Any = None) -> int:
     """HOW MANY HEARERS PRESENT THE SPEAKER'S OWN LEDGER HOLDS AS BELIEVING THE CONTRARY (B25.06, OBS §2 member 13, S2B §1; F8: his own ledger, nobody else's). For a row
     that mints what it says (`mints_what_it_says`) and a subject: each person `h` his ledger places with him (`person_q.telling_hearers`, the one reader of whom a speaker
     speaks before; `known` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
     the same cell contradicts (same subject and predicate, another value). His ledger alone says what `h` believes, and what he says is his own reading of that cell, so
-    a hearer on record for another value is one who holds the contrary. `0` for any other row, no subject, or a speaker no person.
+    a hearer on record for another value is one who holds the contrary. WHERE THE ACT CARRIES WHAT IT SAYS (`said`, `Act.payload["said"]`, fixed at CHOOSE), the contrary is read
+    against THAT: a hearer who told him a value of the said cell other than the one said (so a hearer who told him the very value he now says dissents from nobody). Without
+    `said` (a hand-built act that names none) the reading above stands. `0` for any other row, no subject, or a speaker no person.
     [ASSUMPTION; medium; Jordan to correct -- basis: S2B names "hearers present whom the speaker's own ledger holds as believing the contrary" and no reading of
     "believing"; a told copy is the one record in his ledger of what another holds. revert: `0`.]"""
     row = VERB_TABLE.get(verb)
@@ -1239,6 +1241,8 @@ def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str) -> int
     if not about:
         return 0
     present = set(telling_hearers(p.ledger, actor, w.fixtures)) - {actor}
+    if said is not None:
+        return len({c.teller for c in about if c.teller in present and c.predicate == said.predicate and c.value != said.value})
     return len({c.teller for c in about if c.teller in present
                 and any(o.predicate == c.predicate and o.value != c.value and o.teller != c.teller for o in about)})
 
@@ -1677,9 +1681,12 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
                                             seat=seat, act=act,
                                             **hearing))
     case = _filed_case(w, room, subject)        # B24.43: the dealt record's own reading of where the proofs come from
-    inp = believed_input(believer, act.verb, subject, w.fixtures,
+    # B25.04: AN ACT ON A SEAT IS OPPOSED BY THE HOLDER THE BELIEVER'S OWN LEDGER NAMES (`_opposite_of`, as the dealt roll reads it), so his estimate opposes by that man's skill as he
+    # holds it, not by the stand-in alone; an utterance's (`None`) and any other subject's stay the subject.
+    opposite = _opposite_of(w, believer.id, subject, act.verb) or subject
+    inp = believed_input(believer, act.verb, opposite, w.fixtures,
                          pool=faculty(w, believer, act.verb),
-                         person_subject=bool(subject) and subject in w.persons,
+                         person_subject=bool(opposite) and opposite in w.persons,
                          examined_record=examined is not None and examined in w.records,
                          room=believed_room if case is None or believed_room is None else {**believed_room, "proofs": 0.0},
                          heard=room is not None, effort=effort, office=_seat_modifier(w, act.via, room),

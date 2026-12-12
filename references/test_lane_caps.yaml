@@ -196,6 +196,9 @@ lanes:
       - batch: B25-fi-questioning
         added: 5
         behaviour: 'test_vm_s2_a_formation.py (B25.15): a writ and a faction sheet held by one person carry both Record pairs (the bare class and the kind''s) and `construe`, `comply` and `evade / defy` form on the writ alone; `research` and `seize` still form on a Record of any kind; the loader refuses a Record qualifier the row''s existence cell does not name, a bare-class cell asked a sub-kind, and a row with no such cell (three cases)'
+      - batch: B25-fi-questioning
+        added: 4
+        behaviour: 'test_vm_s2_b_word.py and test_vm_s2_d_tie.py (B25 close, Phase 1-2 repairs): a Partial oblige''s probation oath is read as commanded beside a full oath and a refused one is not; a hearer who told the speaker the value he now says dissents from nobody; a joiner''s estimate of an oblige on a seat opposes by the holder his ledger names and equals the dealt roll; a refusal for an unbound operand names its clause as its last read after an earlier true read'
   engine:
     base: 1043
     warrants:

@@ -863,8 +863,9 @@ def _eff_interrogate(w: "World", a: "Act", res: "Resolution | None" = None) -> C
             weight  `task_fraction[degree]` (rosters.yaml): Overwhelming and Success 1.0, Partial 0.5
             origin  the prisoner: the admission is his, so a second confession of his corroborates nothing
 
-    NO SECOND ROLL: the band is the one the interrogation drew (`res.degree`). The odds -- the `proofs` level (the standing weight already on the case file against him) and the `custody`
-    level (OBS §3) -- are the obstacle's terms the host composes (`seam/wrappers/sigma.py`), read before the draw; this effect reads neither. Declines (`NO_CHANGE`, refused at the fold,
+    NO SECOND ROLL: the band is the one the interrogation drew (`res.degree`). The odds are the host's (`seam/wrappers/sigma.py` composes the obstacle before the draw); this effect reads none of
+    them. The case file's standing `proofs` level is leverage on the roll (`modules/social_contest/roll.py` never enters it in `obstacle`), and no `custody` level reaches the roll: OBS §3
+    names one and none is built (B25.10's note: the sources were not confirmed to reach the stages). Declines (`NO_CHANGE`, refused at the fold,
     F9) where no file names him, which a predicate-admitted act never reaches, and where there is no resolution (a hand-built call with no contest has no band to file at, and the kind is the band's).
     [ASSUMPTION; medium; Jordan to correct; revert: S2C's tuple -- basis: origin the prisoner and the 8-cell shape with no first-heard mark (S2C names no origin, and `is_first` is a speech's)]"""
     prisoner = a.payload.get("subject") if isinstance(a.payload, dict) else None

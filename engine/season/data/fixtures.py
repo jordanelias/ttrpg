@@ -1481,7 +1481,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `establishment_step x` one per five men sworn (`world_q.establishment_of`; `sigma.py::_establishment_term`), read for an act whose subject is a seat, so a crowded
     # seat takes fewer. `0` is the CONTROL ("equal at control"): the term reads nothing and is not listed. SHIPPED at 0.5 (B25.25, a declared mover; Jordan 2026-12-07: ship no dial at 0).
     # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
-    # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.04 -- site: Fixtures establishment_step; S2B §4 gives the step per five sworn men and no value, so it is injected at the control 0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.04) -- site: Fixtures establishment_step; S2B §4 gives the step per five sworn men and no value, so it is injected at the control 0]
     # B25.25 sweep (realm seeds 0-2, two seasons; steps 0 / 0.5 / 1.0 / 2.0): the largest retinue at seed 0 reads 12 / 10 / 10 / 9 (seeds 1 and 2: 5 at every step, nothing to lower); `duty.taken` + `duty.probation` at seed 0 106 / 104 / 102 / 100,
     # seeds 1-2 unmoved (59, 62); men sworn to a seat among those attempting 43 / 43 / 42 / 42 of 48 at seed 0. 0.5 is the smallest nonzero step that meets the stopping rule.
     establishment_step=0.5,            # B25.04 / B25.25: swept 0 (control) / 0.5 (SHIPPED) / 1.0 / 2.0
@@ -1491,7 +1491,7 @@ DEFAULT_FIXTURES = Fixtures(
     # for stuff"): the smallest of {0.25, 0.5, 1.0} at which S2B §1's draw line holds (believed strictly between 0 and 1, the four bands all dealt), read once on
     # `build_realm` seeds 0-2, two seasons: every arm read 25/96 = 0.26 believed, and 0 of 96 utterance rolls read a dissenter, so the four arms hash alike there.
     # [ASSUMPTION; content; Jordan to correct; revert: 0 is the control]
-    # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.06 -- site: Fixtures dissent_step; S2B §1 gives one step per dissenting hearer and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.06) -- site: Fixtures dissent_step; S2B §1 gives one step per dissenting hearer and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
     dissent_step=0.25,                 # B25.06, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
     # B25.16 (S2B §2, OBS §2 member 24, OBS §4 step 6+). HOW MUCH PLAIN TERMS WEIGH AGAINST A CONSTRUAL TAKING, in obstacle: the term `clarity` is `clarity_step x` 1 where
     # the writ's terms Proposition has a predicate and a value (`sigma.py::_clarity_of`), read for a reading of a writ (`sigma.py::_construes`). `0` is the CONTROL ("equal at
@@ -1500,20 +1500,20 @@ DEFAULT_FIXTURES = Fixtures(
     # 0.20 at 0 / 0.25 / 0.5 / 1.0, the direction OBS gives. Over seeds 0-9 alone NO value deals all four bands (no Overwhelming at the control, and a term that only raises
     # the obstacle cannot add one), so 0.25 is the smallest swept nonzero value and the four-band line is the orchestrator's to settle.
     # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
-    # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.16 -- site: Fixtures clarity_step; S2B §2 names the member and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.16) -- site: Fixtures clarity_step; S2B §2 names the member and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
     clarity_step=0.25,                 # B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
     # B25.16 (S2B §2, OBS §2 member 25, OBS §4 step 6+). HOW MUCH A CONSTRUER'S DEFERENCE TO THE ISSUER WEIGHS AGAINST HIS READING TAKING, in obstacle: the term `deference`
     # is `deference_step x` his favourable stance toward the writ's issuer in the clamp unit (`sigma.py::_deference_of`), read for a reading of a writ. `0` is the CONTROL.
     # SHIPS NONZERO (the same ruling), read once on the gate's scene (the copyist's stance toward the Duke 3 x 3, 0.36 of `STANCE_MAX`; 200 world seeds): taken 0.38 / 0.36 /
     # 0.33 / 0.30 at 0 / 0.25 / 0.5 / 1.0, the direction OBS gives; over seeds 0-9 no value deals all four bands (as `clarity_step`'s). Both at 0.25: taken 0.30.
     # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
-    # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.16 -- site: Fixtures deference_step; S2B §2 names the member and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.16) -- site: Fixtures deference_step; S2B §2 names the member and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
     deference_step=0.25,               # B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
     # B25.06 (S2B §1: "fixture `utter_content: off` is the control: ignore both, today's behaviour"). WHETHER `_eff_utter` MINTS WHAT THE ACT SAYS: `on` takes the
     # Proposition's subject, predicate and value from the act's `said` and its mood from the act's `mood`; `off` ignores both and mints the defaults it minted before
     # (`OUGHT`, the act's subject, `''`, `None`). ⚠ THE ARM COVERS THE MINT ONLY: the row's draw and its typed cell are not behind it (a verb row is not a fixture).
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
-    # [JUSTIFIED: workplans/valoria_master_workplan_v12_part30_cont.md B25.06 -- site: Fixtures utter_content; S2B §1 names the fixture and its two arms, `on` shipped]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.06) -- site: Fixtures utter_content; S2B §1 names the fixture and its two arms, `on` shipped]
     utter_content="on",                # B25.06, swept off (control) / on (SHIPPED)
     # `H-611` (B21.12; `14_VERBS_BINDING_C` commit C1, edit 1). THE LENGTH, IN SEASONS, OF THE TERM A PARTIAL `succeed`/`revoke` OPENS A HOLD FOR (the one
     # `provisional_term`; the BYZANTINE files cite it and ship no second value). Read at ONE place, `loop/effects_shared.py::_provisional_term`.

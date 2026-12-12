@@ -637,7 +637,8 @@ rosters:
       `mood`, the question's `source`) for a row that mints what it says (`data/rosters.py::mints_what_it_says`: it carries `said` and writes
       `Proposition.exists`), never by a verb name; a source with no row here forms no such Candidate. Each key is refused at load unless it is a
       `question_sources` member, and each value unless it is a non-empty string (`data/rosters.py::UTTER_MOOD_BY_SOURCE`). The founder's creed utterance
-      keeps the creed's own mood (`factions.creed`), which its Candidate carries explicitly. [ASSUMPTION; medium; Jordan to correct; revert: delete this table,
+      keeps the creed's own mood (`factions.creed`), which its Candidate carries explicitly, but only on a question whose source has a row here: an `asked` question (B25.14) has none, so it forms no `utter`,
+      the creed's included (the source is the question's, `_derive_operand` drops the candidate before the creed branch). [ASSUMPTION; medium; Jordan to correct; revert: delete this table,
       and every computed utterance is `OUGHT` again.]
     values:
       claim_landed: HOLDS
