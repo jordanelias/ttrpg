@@ -38,7 +38,9 @@ def _takes_the_act_against_him(v: float) -> tuple[int, int]:
     # its alignment is small on every axis, so a negative weight on `stewardship` (humble: speak -0.4 on `grandiose_humble`) is the
     # only plant that makes it his pursuits' top; one fixed value across the sweep, not tuned per swept value]
     p.pursuits = {pursuit("stewardship"): -2.0}
-    q = Question("q:regard-unit", "need", (B,), B)
+    # v12 B25.03: `speak` forms only on a `Matter`-classed referent (a docketed party), so the question carries B as one; without it no opponent row forms at all.
+    from ..data.verbs import MATTER_CLASS
+    q = Question("q:regard-unit", "need", (B,), B, classes=((B, MATTER_CLASS),))
     cands = opening_set(p, View(A, [], fx.get("view_k"), q), q, fx)
     memo = CH.deliberation_memo(p, fx)
     scores = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None)) for c in cands}
