@@ -243,6 +243,7 @@ from ..data.rosters import DOMINANCE_KINDS
 from ..data.verbs import CHOICE_RANGES, LARDER_REMIT_ACTS
 from ..queries import person_q as PQ
 from ..state.carriers import Person
+from .test_sc_consent import _count
 from .test_u7_remit import DUKE, SEAT, STOCK, _computed_requisitions, _fold, _kinds, _larder_world
 
 
@@ -282,6 +283,7 @@ def test_requisition_amount_taken_varies_over_seeds(monkeypatch):
     for seed in range(20):
         w, d = _larder_world()
         w.world_seed = seed
+        _count(w)                  # B24a.01 (CR-58): a requisition of a settlement is licensed by the council's count (`consent_acts`); the Duke holds one here, so the draw is what is read
         w.persons[DUKE].ledger.append(Claim("c_stock_s", DUKE, "S", "stores:grain", STOCK, w.tick, "firsthand", 100, "own"))
         (quarter,) = [a for a in _computed_requisitions(w) if a.payload.get("amount_share") == "250"]
         assert quarter.payload["amount"] == STOCK // 4 == 10
