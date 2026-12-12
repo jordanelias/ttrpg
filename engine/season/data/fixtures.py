@@ -515,8 +515,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-221 -- `site: Fixtures pursuit_shift`, graded `assumption`; no document gives how far a consequence moves a conviction, so it is injected and swept 0 / 0.1 / 0.25]
     pursuit_shift=0.1,                 # `H-221`, swept 0 (control) / 0.1 (SHIPPED) / 0.25
     # `H-695` (B27.06; SC_D edit 4, `16_PESSIMIST_SC_D_an_argument_moves_someone`). THE SIZE OF THE ARGUER'S BACKWARD STEP: a band below Partial moves the
-    # ARGUER, by `abs(DEGREE_STEP[band]) x argue_backstep` ladder steps (`queries/person_q.py::argued_pursuits`), once B27.07 writes that arm; until then
-    # nothing reads the key, so every content hash is the one before this item. At `0` the Failure band's write declines (`NO_CHANGE`), which the row's
+    # ARGUER, by `abs(DEGREE_STEP[band]) x argue_backstep` ladder steps (`queries/person_q.py::argued_pursuits`), read by `loop/effects_information.py::_argued`'s backward-step arm (B27.07). At `0` the Failure band's write declines (`NO_CHANGE`), which the row's
     # write-refusal turns into `argument.moot`, so the control arm is run with B27.07's `writes.Failure` reverted. Shipped 1.0, the source's.
     # [JUSTIFIED: engine/season/hole_register.yaml H-695 -- `site: Fixtures argue_backstep`, graded `assumption`; the source states 1.0 but no document grounds the size, so it is swept 0 (control) / 0.5 / 1.0 (SHIPPED)]
     argue_backstep=1.0,                # `H-695`, swept 0 (control) / 0.5 / 1.0 (SHIPPED)

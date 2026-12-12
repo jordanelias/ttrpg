@@ -64,7 +64,7 @@
 # ⚠ B27.16 (ARR edit 5) DELETED SIX KEYS NOTHING READ -- `records_dissent`, `venue_min_rank`, `term_required`, `appeal_basis`, `interposed`, `disposal_reach` -- and the `speech_kinds:` roster with its loader (the
 # transcription survives where it came from, `proposals/2026-09-05-proceedings-subsystem/03_PARAMETERS.md` §E.2). A key lands WITH the reader that needs it; `appeal_basis` returns with the verdict's appeal
 # (`19_LACUNA_verdict_ladder_and_reversal.md`, held: no computed play reaches an appeal). Fifteen keys remain, `quorum`, `appeal_to`, `ballots` and `disposes_to` optional. The comment lines below that speak in the old names tell a derivation's history.
-# ⚠ B27.01 ADDS AN OPTIONAL EIGHTEENTH KEY, `ballots:` (a whole number of 1 or more; absent reads 1): how many times a row's bench may be asked and fail before the matter is dismissed, as an
+# ⚠ B27.01 ADDED THE OPTIONAL KEY `ballots:` (counted in the fifteen above) (a whole number of 1 or more; absent reads 1): how many times a row's bench may be asked and fail before the matter is dismissed, as an
 # assembly may take several ballots (`data/arrangements.py::_load_arrangement`; read by `loop/effects_information.py::_eff_determine`'s Failure branch). No seeded row carries it, so each
 # dismisses on its first failed determination; a row that wants the Venetian shape authors `ballots: 3`.
 

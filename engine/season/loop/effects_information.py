@@ -695,7 +695,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     EXCHANGE_CELLS` name -- the list `inputs.exchanges` returns, which `loop/resolve.py::_proceeding_ending` carries on the Event's `ending` too. A stage of
     a clock is `(due, label, act)` and MATTER ripens only a stage of three cells (`loop/matter.py`), so an item-stage ripens nothing and is read by its length.
     Nothing is appended where no item was entered or struck (every sitting at `sitting_exchanges` 0), where the item names no case file (a computed or calendar
-    item: its list is on the Event alone), or at `Failure` (the row writes `[]`, this body is not called).
+    item: its list is on the Event alone), or at `Failure` (`_failed` writes the file's own `failed`/`dismissed` stages and returns before this body).
 
     B24.38 (IS-B2-SC-08) -- AN ADJOURNMENT IS WRITTEN TOO: where the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`), ONE more stage `(ADJOURNED_STAGE, the bench member)` is
     appended after the exchanges, on the same file and under the same act, where a later sitting of the matter can find it (`world_q.adjournments`; no computed play reaches that sitting yet: a second hearing follows a Failure band, which writes nothing here). It is not on the Event's `exchange` list
@@ -714,11 +714,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     held, none leaning, or `pursuit_shift` 0, the control) publishes exactly what he did before -- the
     edge earning `None` would earn the band's whole `emits:`, `pursuit.moved` included, a move that did
     not happen. ⚠ NOT AT `Failure`, WHERE THE PLAN MOVES HIM
-    AGAINST HIS AXIS (`H-221`): the row writes `[]` there and the fold never calls this body; making it
-    write would give a failed hearing's Event a change, so WITNESS's empty-changes rule (`epistemic.
-    claim_subjects`) would land its claim on the JUDGE instead of the party (`deed:matter.undetermined`'s
-    cell reads the party), the scar would run on an act that did nothing, and a judge who holds no leaning
-    pursuit would turn `matter.undetermined` into `determine.refused` (`NoOpReceipt`). Named, not built."""
+    AGAINST HIS AXIS (`H-221`): `_failed` (B27.01) returns before this body and calls no `consequence_pursuits`, so a failed hearing moves no pursuit. Named, not built."""
     party, seat = _operand(a, "subject"), a.via
     rows = docketed_under(w, party)
     sat = res.result.get("proceeding") if res is not None and isinstance(res.result, dict) else None

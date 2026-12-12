@@ -15,8 +15,6 @@ from types import SimpleNamespace
 import pytest
 from engine.substrate.descriptors import PURSUITS
 
-from ..boot.realm import build_realm
-from ..harness.populated import run
 
 from ..data import arrangements as A
 from ..data import verbs as V
@@ -30,7 +28,6 @@ from ..queries import person_q, world_q
 from ..queries.inputs import is_dismissed, is_failed
 from ..queries.world_q import WorldReader
 from ..seam.wrappers import pool, sigma
-from ..state.attribution import causing_act
 from ..state.carriers import Act, Claim, Office, Question, Record, View, is_clock_stage
 from ..state.ids import draw_factory
 from .test_in10_record_operands import _resolve
@@ -160,30 +157,23 @@ def test_a_lapsed_matter_is_not_reopened_without_something_new_until_the_window_
 
 
 def test_the_lapse_pass_writes_no_record_stage():
-    """A planted lapse leaves the case file's stages exactly as they were (`(Record, stages)` is a RES cell: a MATTER append would be refused), and `lapsed_at` returns the Event's tick. CONTROL: `lapsed_at`
-    reads `None` for the same file before the lapse, and for a file no lapse cites."""
+    """A planted lapse leaves the case file's stages exactly as they were (`(Record, stages)` is a RES cell: a MATTER append would be refused), and `reopening_barred` reads the lapse (the one reader of `fresh`). CONTROL: the matter is not barred before the lapse, and a person no lapse cites is not barred after it."""
     w, d = _ready("determine", **JUDGE)
     case = _file(w)
     item, = world_q.docketed(w, PARTY)
     stages = list(w.records[case].stages)
-    assert world_q.lapsed_at(w, case) is None and world_q.lapsed_at(w, item) is None
+    assert not world_q.reopening_barred(w, PARTY)
     w.tick = w.fixtures.get("docket_lapse") + 1
     d.matter(mint_token(w, WriteClass.MATTER), [])                           # MATTER logs its own Events
     assert [e for e in w.log if e.kind == "matter.lapsed"], "fixture: the item did not lapse"
     assert w.records[case].stages == stages
-    assert world_q.lapsed_at(w, case) == world_q.lapsed_at(w, item) == w.tick and world_q.lapsed_at(w, "no_such_file") is None
+    assert world_q.reopening_barred(w, PARTY) and not world_q.reopening_barred(w, "no_such_matter")
 
 
 def test_no_case_is_opened_on_its_actor():
-    """B27.09 (PRES §5 item 1): nobody opens a case on himself. THE REALM ARM: `build_realm(1)` at two seasons, no `case.opened` Event is caused by an act whose matter is its own actor (before the row named its
-    counterparty one of the realm's `case.opened` was such a case: `p_npc_020`, tick 0). THE PLANTED ARM, for a realm that forms no case: a judge whose only referent is himself is formed no `open_case`
-    (the person-side self decline; `opening_set`), and the same judge on another person is (the control), and the fold refuses the hand-built self act (`case.refused`, opening nothing)."""
-    w = build_realm(1)
-    run(2, 1, w=w)
-    opened = [e for e in w.log if e.kind == "case.opened"]
-    selfs = [e.id for e in opened if (a := causing_act(w, e)) is not None and (a.payload or {}).get("subject") == a.actor]
-    assert selfs == [], selfs
-
+    """B27.09 (PRES §5 item 1): nobody opens a case on himself. PLANTED, not a realm arm (the realm arm, `build_realm(1)` at two seasons, asserted `selfs == []` over a realm that opens no case at all, with no
+    floor, and cost 31 s): a judge whose only referent is himself is formed no `open_case` (the person-side self decline; `opening_set`), and the same judge on another person is (the control), and the fold refuses
+    the hand-built self act (`case.refused`, opening nothing)."""
     w, d = _world_ready()
     duke = w.persons[DUKE]
     formed = {}

@@ -204,15 +204,11 @@ def test_step23_he_opens_a_case_against_one_of_them_who_may_have_said_nothing(mo
                                         q, wc.fixtures))
 
 
-def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_where_the_crossing_question_is_answered():
-    """THE SHIPPED BEHAVIOUR of the test above (v10 CP-T05-04, B10-05): `open_case` declares `referent_class:
-    Person`. CLOSED ROUTE, observed: the crossing question as `questions_for` lists it (not the one he answers,
-    so the splice stamps nothing on it) carries no class, and the shipped row forms NO `open_case` on the
-    origin from it. OPEN ROUTE: the question he ANSWERS is stamped by REM-21's term (its own plain referents of
-    a declared class, as `questions_for` stamps `out[0]`), here the same crossing question made the one he
-    answers; it carries the origin as a `Person`, `open_case` forms on him and on the other two tellers (the
-    question's persons) and on nothing else, and the case is opened through the same chain and cites the
-    crossing."""
+def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_where_he_is_an_accusable():
+    """THE SHIPPED BEHAVIOUR of the test above (v10 CP-T05-04, B10-05; B27.30 changed it): `open_case` declares `referent_class: Accusable`. CLOSED ROUTE, observed: the crossing question as `questions_for`
+    lists it carries no class, and the shipped row forms NO `open_case` from it. ANSWERED ROUTE: the question he ANSWERS is stamped by REM-21's term with the crossing's tellers as plain `Person`s, and the
+    row still forms NO `open_case` on any of them (a Person is not an Accusable). Only where the bailiff holds a dispute with the origin (`world_q.accusables_held` stamps the class; here the stamp is
+    planted) does `open_case` form, on the origin alone, and the case is opened through the same chain and cites the crossing."""
     w, d = _world()
     _matter(w, d)
     bailiff = w.persons[BAILIFF]

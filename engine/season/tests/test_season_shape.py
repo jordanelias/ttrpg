@@ -1729,7 +1729,7 @@ def test_w2_the_class_column_is_derived_and_cross_checked():
 #   (c) the two loader functions' own RETURN-DICT LITERALS (`_load_speech_kind`,
 #       `_load_arrangement`) -- the parsed row handed back to the caller, keyed by the same field
 #       names as (b) and not a second roster for having been typed out as a dict once more.
-# Content rosters (`interposition_kinds`, `genres`, `proofs`, `ladder_rungs`) went to
+# Content rosters (`proofs`, and `interposition_kinds`, `genres`, `ladder_rungs` until the B27 close dropped them as read by nothing) went to
 # `rosters.yaml`, exactly as `04_CODE_ARCHITECTURE.md:131` asks; the degree ladder did NOT get a
 # `rosters.yaml` roster of its own at all -- a `degree_bands` roster with the same four values
 # collided with a pre-existing, unrelated literal in `tests/test_mass_battle_provider.py` (this

@@ -251,7 +251,13 @@ the file `case_file_for` names, under the same receipt. It lands WITH its reader
 as a kind does (`rosters.yaml` `case` note). It is written on every file, not only a bundle's: one shape for
 every band is SMOOTH's *"calculations consistent in methodology"*, and a stage written only where a reader
 happens to exist would be a data-shaped special case. The build declares it a HASH MOVER wherever a
-`determine` binds a matter with a case file.
+`determine` binds a matter with a case file. The alternative, named and not taken: the condition reader
+could read the log's `matter.determined` Event (`verb_table.yaml:502-504` emits it at the same three bands)
+instead of a stage, as `_lapse_pairs` and `lapsed_at` read the log (`queries/world_q.py:325-344`). The lapse
+reads the log only because MATTER cannot write a `(Record, stages)` cell, a RES cell the gate would refuse
+(`world_q.py:319-320`); the determination is written inside the fold, which can write a stage, so the stage
+is the reading this design takes, and it is a hash mover outside bundles (a `determine` that binds a matter
+with a case file now writes a stage, whether or not any condition row reads it).
 
 **Decided, the reader (step 4, precedent B27.01's `sitting` and `fresh`).** `determine`'s typed cell gains
 a seventh conjunct, `condition`, a `relation` (form 5) stem of the subject, as `sitting` and `case_file`

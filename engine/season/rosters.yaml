@@ -4081,46 +4081,6 @@ rosters:
       `_req_oblige`, not as a table edit the predicate would read as this one.
     values: [members_by_admission]
 
-  interposition_kinds:
-    source: "`proposals/2026-09-05-proceedings-subsystem/03_PARAMETERS.md` PART D's `interposed:` schema comment -- Fig. 24 -- and §E.2's twelve worked rows, every one of which draws its `interposed:` list from exactly this set. Plan position `18` (PROC-A)."
-    open: true
-    note: >-
-      ⚠ WHAT AN ARRANGEMENT'S `interposed:` KEY IS A SUBSET OF (`data/arrangements.py`'s loader
-      checks membership against this roster, not a local literal). `latitude` is DERIVED from
-      `interposed[]` (§B.1) -- never stored, never a roster value of its own -- so this roster
-      names WHO OR WHAT MAY STAND BETWEEN A PARTY AND THE ROOM, not the derived quantity.
-      `pair` is two envoys who must agree before anything is reported (§E.2, "negotiation through
-      envoys") -- a genuine sixth kind, not a multiplicity of `person`.
-    values: [person, office, document, procedure, ceremony, pair]
-
-  genres:
-    source: "`03_PARAMETERS.md` §B.3 / Fig. 23 -- the genre triangle. `genre` is DERIVED from the bench's remit acts (a Query, never an authored key on a row -- §B.3: \"not a field on the game\"), and is a SET, not a single value (the assembly-as-magistrate bend needs both `forensic` and `deliberative` at once). This roster is the closed CODOMAIN that derivation may return into, the same relationship `rung_kinds` has to `title_domain`."
-    open: true
-    note: >-
-      `forensic` -- a PAST matter, did it happen: the issue ladder runs. `deliberative` -- a
-      FUTURE matter, shall we do it: no issue ladder: the fact is not in dispute. `epideictic` --
-      no bench at all: amplification; the only prize is standing. ⚠ NOTHING DERIVES `genre` YET
-      (the Query is `19_PLAN.md` PHASE 2/3 work, not this position's five parts) -- this roster is
-      the closed set that derivation will read into, authored now because `speech_kinds`' own
-      "which genres it is apt in" column already needs somewhere closed to point at.
-    values: [forensic, deliberative, epideictic]
-
-  ladder_rungs:
-    source: "`18_FINDINGS.md`:180 and §5 item 5 (Fig. 27) -- the forensic CHARGE LADDER a party descends under `interrogation`'s `order: scripted` / `registers: [restricted]`, verbatim: \"deny, cite something incompatible, impugn the motive, concede the fact, concede the harm, hand the error back.\" Plan position `18` (PROC-A)."
-    open: true
-    note: >-
-      THE CHARGE LADDER (Fig. 27): the positions a party takes under a charge. It is not the issue ladder (`issue_rungs`: the questions a
-      court tries, from procedure to justification); the two share no member.
-      ⚠ SIX RUNGS, ORDERED HIGH-TO-LOW (deny is the strongest position; handing the error back
-      concedes everything). `speech_kinds` reuses these SAME SIX AS ITS ONLY SIX MEMBERS (below,
-      itself flagged partial against the ten `19_PLAN.md` step 7 promises) rather than minting a
-      second vocabulary for what is, on this corpus's own reading, one ladder read two ways -- a
-      RUNG one descends and a KIND OF SPEECH one performs to descend it are the same six acts.
-      `impugn_motive` is `18_FINDINGS.md`'s *"Partial by construction"* figure (Fig. 24's fixed
-      native band, §5 item 5) -- reachable-bands data on `speech_kinds`' own row, not a second
-      roster.
-    values: [deny, cite_incompatible, impugn_motive, concede_fact, concede_harm, hand_error_back]
-
   # ── B24p.01: THE PROCEEDING'S CLOSED SETS (the social contest as V2 states it). Nothing reads them until B24p.07; each is read
   # through `data/rosters.py`'s loaders (`GROUNDS`, `PROCEEDING_MOVES`, `PROCEEDING_ENDS`, `ISSUE_RUNGS`, `AUTHORITIES`,
   # `AUTHORITY_BY_FACTION`, `MATTERS`), which refuse a malformed row at import naming it. A row is `{id, <cells>}` in a list, so the
@@ -4556,7 +4516,7 @@ rosters:
       edge to its two ends, the claim's subject may be the doer's or the one it was done to, which is what a paired kind is. Members join `PAIRED_KINDS` (`queries/person_q.py`), so the deed is
       judged once, for the doer a `seen` names, as `lean x bond` on the convicted (`deeds_judged`'s IN-58 rule), and `suffered_deeds(ledger, x)` returns the sentence. What a verdict earns its judge
       changes with it: today a flat credit from every holder of the same pursuits, the convict included; after, `lean x bond`, so the convict's friends credit him less, strangers read as they did, his
-      enemies more, and the convict's own regard for his judge no longer rises. Each member must be a deed kind the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import,
+      enemies more. Each member must be a deed kind the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import,
       `data/verbs.py::_check_counterparty_kinds`). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its readers (`PAIRED_KINDS`, the import check); a sentence is the judge's own
       deed again and its claim names no one]
     values: ["matter.determined", "arrest.made"]
@@ -5678,7 +5638,8 @@ tables:
         # negative = rank-bearing, status-asserting · positive = equal, peer-levelling (draft §3.1)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- raising a site's condition exercises no rank
         determine:      -1.0    # carried: the licensed judgement made by the holder licensed to make it
-        "deed:matter.undetermined": 0.0   # [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twin] a Failed `determine` writes nothing, so WITNESS's empty-changes rule (`epistemic.py`'s empty-changes rule) lands the claim on the PARTY, and a null cell would fall back to `determine`'s own (`data/verbs.py`: `_load_alignment` drops a null, `align_kind` falls back to the verb): the hearing that changed nothing is judged as no deed at all. Numeric, not null, for that reason. (`speak`'s four `matter.*` kinds share the shape: H-192 (a).)
+        "deed:matter.undetermined": 0.0   # [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twin] a Failed `determine` that is NOT the last ballot (a row authoring `ballots` > 1: B27.01) writes nothing, so WITNESS's empty-changes rule (`epistemic.py`'s empty-changes rule) lands the claim on the PARTY, and a null cell would fall back to `determine`'s own (`data/verbs.py`: `_load_alignment` drops a null, `align_kind` falls back to the verb): the hearing that changed nothing is judged as no deed at all. Numeric, not null, for that reason. (`speak`'s four `matter.*` kinds share the shape: H-192 (a).)
+        "deed:matter.dismissed": 0.0   # [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twin] B27 close (Phase 2): since B27.01 a Failed `determine` at the last ballot (every shipped row: `ballots` 1) writes the case file's `failed` and `dismissed` stages, so its Event has changes and WITNESS lands the claim on the JUDGE (`epistemic.py` `claim_subjects`), not the party; `matter.dismissed` has one emitting row, so with no cell `align_kind` falls back to `determine`'s own (-1.0 here, +0.6 on `partisan_equitable`) and a witness would credit the judge for a dismissal as for a conviction, the flat credit B27.03 took from convictions (`counterparty_kinds`). Held at 0.0: a hearing that found nothing against the party is not a licensed judgement made. (H-192 (a).)
         "deed:pursuit.moved": 0.0   # [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twin] `determine`'s consequence write (v9 SC-02 `22b` step 24) and `argue` (v9 IN-12 step 9) both emit `pursuit.moved`, so the kind is SHARED and absent from `KIND_VERB`; before `argue` it mapped to `determine`, and a null cell would judge the judge's interior shift by `determine`'s alignment, a second time beside `matter.determined`; and `_ch_chronicle` publishes it to everyone (`determine` is a `binding_decision`). A pursuit moving is no one's deed; numeric, not null, for the same reason as `deed:matter.undetermined`. Held at 0.0 it survives the second emitter (`argue`); `train` emits `capability.raised`, not this kind.
         "deed:capability.raised": 0.0   # [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twin] v11 CP-T03-04 (iv): `train`'s kind is now SHARED with `fight`/`accept`/`capture` (`loop/effects_combat.py::_grown`), so it is absent from `KIND_VERB` and would read 0.0 by default; held explicitly at 0.0 on `deed:pursuit.moved`'s precedent -- a skill raised is no one's deed, and neither emitter's alignment judges it.
         confer:         -0.8    # carried: conferral seats an office; the paradigm top-down act
@@ -5789,6 +5750,7 @@ tables:
         seize:          null    # reasoned (IN-12 step 6): for whom the taking is done is the candidate's fact (the warrant's), not the verb's -- `give`'s and `requisition`'s reading
         determine:       0.6    # derived: the act's own form is impartial adjudication; who it favours is the `judging_set`'s
         "deed:matter.undetermined": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
+        "deed:matter.dismissed": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:pursuit.moved": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:capability.raised": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         construe:       -0.6    # derived: calculated to serve the construer's aim, not to keep the bond

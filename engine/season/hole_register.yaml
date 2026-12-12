@@ -3572,12 +3572,10 @@ rows:
       direction; treating the terminal fault as removal from the world (a different contest
       entirely) is the reading the source states outright, so it ships rather than the coin-flip
       alternative"
-    site:      "Fixtures speech_kind_terminal_fault (`data/fixtures.py`). NOTHING READS IT YET --
-      the speech-kind resolution ladder this would gate is `19_PLAN.md` PHASE 2/3 work (steps
-      12-18), not this position's five parts, so the shipped arm changes no behaviour today, on
-      `H-128`'s own precedent (a fixture with no reader is a disclosed gap, not a silent one)"
+    site:      "Fixtures speech_kind_terminal_fault (DELETED at B27.25, ID-13: no reader, and the
+      `speech_kinds` roster it gated went at B27.16; see `cite`)"
     sweep:     ["removal", "softened"]
-    unblocks:  "the one `speech_kinds` row D-6 names, once the resolution ladder that reads this fixture is built"
+    unblocks:  "nothing today: the fixture, and the `speech_kinds` row it would have gated, are deleted (B27.25, B27.16); the ladder's return would re-author both"
     cite:      "CLOSED BY B27.25 (deleted, ID-13): speech_kind_terminal_fault was read by nothing -- the speech-kind resolution ladder (`19_PLAN.md` PHASE 2/3) is not built and B27.16 deleted the `speech_kinds` roster this row blocked rows of. The fixture(s) and comment block are gone from `data/fixtures.py`; `site:` and `sweep:` are LEFT AS TRANSCRIBED (the record of what was swept). ORIGINAL CITE FOLLOWS. || `proposals/2026-09-05-proceedings-subsystem/19_PLAN.md` PART H's D-6, verbatim: \"The one corpus fault that does not
       reconcile with fail-forward. 'Whoever touches it is killed' is the single terminal fault
       with no corpus-supplied next move. Options: treat it as the one place the ladder's failure
@@ -3603,9 +3601,10 @@ rows:
       neutral-start precedent, and the weaker-warranted of the two: D-7's own text says the
       corpus's evidence for this branch is unverified even by the study that supplies it"
     site:      "Fixtures denial_detail_outperforms / displayed_anger_extracts_concessions
-      (`data/fixtures.py`). NOTHING READS EITHER YET, same reason as `H-153`"
+      (both DELETED at B27.25, ID-13, as `H-153`'s;
+      see `cite`)"
     sweep:     ["denial_detail_outperforms: [equal, detailed, brief]", "displayed_anger_extracts_concessions: [False, True]"]
-    unblocks:  "the two `speech_kinds` rows D-7 names, once the resolution ladder that reads these fixtures is built"
+    unblocks:  "nothing today: the fixtures, and the two `speech_kinds` rows they would have gated, are deleted (B27.25, B27.16)"
     cite:      "CLOSED BY B27.25 (deleted, ID-13): denial_detail_outperforms / displayed_anger_extracts_concessions was read by nothing -- the speech-kind resolution ladder (`19_PLAN.md` PHASE 2/3) is not built and B27.16 deleted the `speech_kinds` roster this row blocked rows of. The fixture(s) and comment block are gone from `data/fixtures.py`; `site:` and `sweep:` are LEFT AS TRANSCRIBED (the record of what was swept). ORIGINAL CITE FOLLOWS. || `proposals/2026-09-05-proceedings-subsystem/19_PLAN.md` PART H's D-7, verbatim: \"Two corpus-versus-evidence branches. Whether
       a detailed denial outperforms a brief one; whether displayed anger extracts concessions —
       and the study marks the evidence for the second unverified itself. Data authoring, per
@@ -5603,7 +5602,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "an arrangement whose declared appeal, reach, dissent record and venue rank have an effect"
-    cite:      "ABSENCE SEARCH re-run by the author: a word-bounded search of the non-test Python under `engine/season/` and `modules/` for each of the four key names finds the loader, its closed-set checks and one probe fixture, and no reader. Dynamic key access under another spelling was not searched for. `floor`, `order` and `proofs` (keys the agent also listed) were NOT checked: the words are common, and `proofs` is also a `world_q` function. Neighbour: H-216 (the proofs step on the obstacle). B27.13 (the `reverse` row and `appeal_basis`'s reader) was FALSIFIED before its build, `Falsified: B27.13`: its STOPS IF is measured held (aperture trigger absent over build_realm seeds 0 to 2 at two seasons: petitions whose terms name a Tenure 0 of 23, 0 of 93, 0 of 56; disposal Tenures with `arranged_under` 0 of 278, 0 of 204, 0 of 258; matter.determined 0), so `appeal_basis` stays unread; held trigger: a computed `carry` of a petition whose `terms` name a disposal Tenure."
+    cite:      "CLOSED BY B27.16 (ARR edit 5): the keys this row names -- `records_dissent`, `venue_min_rank`, `disposal_reach`, `appeal_basis` -- were deleted from the loader and the rows, so nothing is validated and read by nothing (`appeal_basis` returns with the verdict's appeal, `19_LACUNA_verdict_ladder_and_reversal.md`, held). B27.13's falsification: the `reverse` trigger is absent at aperture 2. THE RECORD OF THE ORIGINAL FINDING FOLLOWS. ABSENCE SEARCH re-run by the author: a word-bounded search of the non-test Python under `engine/season/` and `modules/` for each of the four key names finds the loader, its closed-set checks and one probe fixture, and no reader. Dynamic key access under another spelling was not searched for. `floor`, `order` and `proofs` (keys the agent also listed) were NOT checked: the words are common, and `proofs` is also a `world_q` function. Neighbour: H-216 (the proofs step on the obstacle). B27.13 (the `reverse` row and `appeal_basis`'s reader) was FALSIFIED before its build, `Falsified: B27.13`: its STOPS IF is measured held (aperture trigger absent over build_realm seeds 0 to 2 at two seasons: petitions whose terms name a Tenure 0 of 23, 0 of 93, 0 of 56; disposal Tenures with `arranged_under` 0 of 278, 0 of 204, 0 of 258; matter.determined 0), so `appeal_basis` stays unread; held trigger: a computed `carry` of a petition whose `terms` name a disposal Tenure."
     source:    "premise-check run over the Proceedings (social contest) subsystem, 2026-11-07, branch ccr-9207f975-dylpas (jordanelias/ttrpg), slice S5 of a seven-premise run [ASSUMPTION: the premise sentences were rendered from plain words by the author, and the user confirmed the subject is Proceedings and not the legacy kernel]. MEASURED by read-only agents; the author re-confirmed only the anchor facts named in the cite. Reproduce by the call described, not by any scratch script."
 
   - id:        H-282
@@ -9089,7 +9088,7 @@ rows:
 
   - id:        H-695
     tier:      1
-    hole:      "HOW FAR A LOST ARGUMENT SETS THE ARGUER BACK -- `argue_backstep` (B27.06; SC_D edit 4). A band below Partial moves the ARGUER rather than the hearer (B27.05: `loop/effects_information.py::_argued` picks the mover from the band's sign); the size of that step, in ladder steps, is `abs(DEGREE_STEP[band]) x argue_backstep`, handed to `queries/person_q.py::argued_pursuits` as `steps`. The fixture is registered here and READ BY NOTHING until B27.07 writes the arm and the `Failure` band's `writes:`; `_argued`'s backward-step arm returns `(arguer, None)` until then, so no argument moves anyone differently and every content hash is the one before this item. No document gives the magnitude."
+    hole:      "HOW FAR A LOST ARGUMENT SETS THE ARGUER BACK -- `argue_backstep` (B27.06; SC_D edit 4). A band below Partial moves the ARGUER rather than the hearer (B27.05: `loop/effects_information.py::_argued` picks the mover from the band's sign); the size of that step, in ladder steps, is `abs(DEGREE_STEP[band]) x argue_backstep`, handed to `queries/person_q.py::argued_pursuits` as `steps`. Read by `_argued`'s backward-step arm, written by B27.07 (the `Failure` band's `writes:`). No document gives the magnitude."
     kind:      "NUMBER"
     owner:     "`engine/season/data/fixtures.py::Fixtures.argue_backstep` the one home. READER (from B27.07): `loop/effects_information.py::_argued`'s backward-step arm, which passes `abs(step) * argue_backstep` to `queries/person_q.py::argued_pursuits`; not read before it"
     grade:     "assumption"

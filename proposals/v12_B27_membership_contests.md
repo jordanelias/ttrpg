@@ -18,7 +18,7 @@ at that commit; its line is quoted with the citation. Cites H-90 and closes noth
 | 2a | **Admission's disposal is B21.63's answered `commit`, unchanged:** neither `confer` (fills a seat) nor `oblige` (swears service). No bench, no draw, no docket; nothing is built for it. | steps 1 and 4 |
 | 2b | **Expulsion's disposal is the `ban` a docketed row already opens; what is built is the one thing it lacks: a live `ban` opened under a docketed row through a seat that may admit into the faction reads the man out of the faction.** His `commit` stays his own; `pardon` restores him. | step 5, architecture |
 | 3 | **The bench is `may_determine`, unchanged.** No membership-specific bench test. | step 4 |
-| 4 | **What is witnessed: the channels that exist, unchanged.** The expulsion is a restraint, so B27.03 already names the member; the admission is the uttered admission Proposition. `disposal_reach` (H-281) is not given a reader here. | step 4 |
+| 4 | **What is witnessed: the channels that exist, unchanged.** The expulsion is a restraint, so B27.03 already names the member; the admission is the uttered admission Proposition. The key B27.16 deleted (`engine/season/arrangements.yaml:64`; H-281 is its hole row) is not restored with a reader here. | step 4 |
 | 5 | **Precedence among members is not built:** no reader of rank among members exists. | ID-13 (a fact nothing reads) |
 | 6 | **Which bodies admit and exclude, and by which row, is content:** listed as `[ASSUMPTION]` rows for Jordan (D-19, P11). | not a `needs_jordan` row |
 
@@ -134,7 +134,10 @@ payload carrying the docketed row (`Tenure.arranged_under`, `engine/season/state
 behind every reader the two kinds ship with"*), asked of a ban by `_req_oblige`, `_req_succeed`, `_eff_confer` and the seat-filling
 disposal. No reader of membership asks it: `members` and
 `_committed_to` read the `commit` alone. A member a bench has banned is still listed by `members`, may still admit others
-(`may_admit` reads `_committed_to`), may still be mustered (`may_muster`), and may still cede (`may_cede`). The verdict that
+(`may_admit`'s second disjunct, a seat of the faction granting `ADMIT_ACT` or the no-such-seat fallback, reads `_committed_to`,
+`gate.py:1291-1296`; its head-seat disjunct, `gate.py:1288-1290`, asks only `seat_hold` and never reads it, so the change below
+does not reach a man who admits as the holder of the head seat, a residue this design names and does not close
+`[ASSUMPTION: the head-seat disjunct is left as it is — basis: it asks a seat, not a commit, and the ban's own object is a seat of the faction; revert: have the disjunct ask the exclusion predicate too]`), may still be mustered (`may_muster`), and may still cede (`may_cede`). The verdict that
 *"binds the order"* binds nothing about the order.
 
 **Decided (step 5, architecture): exclusion is a read over the live `ban`, in the two membership owners; the member's `commit` is
@@ -148,6 +151,16 @@ not closed.** One new predicate in `state/gate.py`, beside `_committed_to` (it m
 
 `_committed_to` returns `False` for an excluded person, and `members` skips him. Every reader of membership that composes on either
 owner follows with no edit; a reader that walks `commit` edges to a faction itself is found at the build's open (§7 step 1).
+
+**A consequence, named: founding.** `world_q.admitted_to` (`world_q.py:2799-2816`) admits the first to join a rostered faction with no
+live member (*"the first to join founds it"*, `:2813-2815`), and reads "live member" through `members`. Once `members` skips an excluded
+man, a faction whose members are ALL excluded reads as having none, and the next joiner is admitted without any admission standing. This
+design leaves it, as a residue: `admitted_to` is not edited, so exclusion does not keep the member counted for founding (the narrower
+choice: no edit to a third reader, where the other would add a conjunct there). The reading it rests on is `admitted_to`'s own, *"a
+faction nobody belongs to has nobody to answer"*: with every member out, none may answer an admission. `[ASSUMPTION: a faction whose
+members are all banned is joinable without admission — basis: the narrower of the two choices, and the reading above; revert: count an
+excluded member as live in `admitted_to`'s emptiness test, one conjunct, so the first joiner founds only a faction no one has `commit`ted
+to at all.]`
 
 The reasoning, each choice with the reading it rejects:
 
@@ -241,9 +254,10 @@ decide who learns of an Event.
 - **An admission is witnessed as the uttered admission Proposition,** whose subject is the joiner. The admitter's answering
   `commit` and the joiner's own stay opaque: B27.03 kept them so (`epistemic.py:101`: *"THE SCOPING THAT KEPT `commit`, SWORN
   `oblige`, `succeed`, `tie` AND `knot` OPAQUE IS KEPT -- nobody has ruled an oath or a bond witnessable in this form"*).
-- **Not taken here: `disposal_reach`.** Every arrangement row declares one (`tribunal`'s is `body`), and nothing reads it
-  (`engine/season/hole_register.yaml` H-281: *"FOUR ARRANGEMENT KEYS ARE VALIDATED AT LOAD AND READ BY NOTHING IN THE LOOP"*). How
-  far a disposal is proclaimed is every row's question, not a membership question; giving it a reader for membership rows alone
+- **Not taken here: the key B27.16 deleted.** Every arrangement row once declared a reach for its disposal (`tribunal`'s was `body`), and
+  nothing read it (`engine/season/hole_register.yaml` H-281: *"FOUR ARRANGEMENT KEYS ARE VALIDATED AT LOAD AND READ BY NOTHING IN THE LOOP"*);
+  B27.16 deleted it (`engine/season/arrangements.yaml:64`: *"A key lands WITH the reader that needs it"*). How
+  far a disposal is proclaimed is every row's question, not a membership question; restoring the key with a reader for membership rows alone
   would make one row family publish by a rule the others lack. The body at large learns of an expulsion by telling, which the
   world already carries.
 
@@ -291,9 +305,12 @@ Each `disposes:` band map (§2b) is content too, e.g. `tribunal: {Overwhelming: 
    readers that bypass them), read before any edit; a reader that walks faction `commit` edges itself is routed through an owner in
    the same commit, or named in the commit body with why it does not read membership.
 2. `engine/season/state/gate.py`: the exclusion predicate (§2b), beside `_committed_to`; `_committed_to` returns `False` for an
-   excluded person. About ten lines.
+   excluded person. About ten lines, and one at `members` (step 3): CONDITIONAL on step 1's census, which this design has not run.
+   About twenty-five non-test sites are reported to walk `kind == "commit"` directly `[ASSUMPTION: the count, unverified here]`; each
+   that reads faction membership bypasses both owners, so the estimate holds only if the census finds them reading something else, and
+   grows by one routing per site that does not.
 3. `engine/season/queries/world_q.py::members`: skips a person the predicate excludes. One line.
-4. No verb row, no arrangement key or row, no roster value, no Tenure kind, no fixture. `disposal_reach` stays unread (H-281).
+4. No verb row, no arrangement key or row, no roster value, no Tenure kind, no fixture. The key B27.16 deleted stays deleted (H-281).
 5. Test, written first and read red: NEW `engine/season/tests/test_membership_contests.py` `[ASSUMPTION: the name]`, **game-state,
    lane `season_loop`**, on a hand-built world through the real fold: (a) a member banned by `determine` under a docketed
    `tribunal` row through his faction's head seat leaves `members`, and `may_admit` and `may_muster` read him out, while his

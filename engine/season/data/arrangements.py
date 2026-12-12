@@ -64,7 +64,7 @@ ARRANGEMENTS_YAML = files.ARRANGEMENTS_YAML
 
 # ---------------------------------------------------------------------------
 # roster-exempt: MECHANISM. These are THIS LOADER'S OWN GRAMMAR -- which values a key on THE ROW
-# ITSELF may take -- not the game's vocabulary the way `interposition_kinds`/`matters`/`genres` are.
+# ITSELF may take -- not the game's vocabulary the way `matters` is.
 # `data/requires.py::REQUIRES_STEMS`/`COMPARATORS` are the direct precedent for a closed set that
 # stays a Python frozenset rather than a `rosters.yaml` entry: a grammar's own shape, checked once,
 # never a content roster a designer edits to add a game.

@@ -93,7 +93,7 @@ from ..data.pursuits import pursuit_cosine_axes, to_axes
 # v9 IN-67: `goal_referents` reads a goal's `object:` off the ONE loader and a `deed_doers` goal's
 # doers off the person-side family.
 from ..data import goals as _goals
-from .person_q import deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
+from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
@@ -333,22 +333,11 @@ def _lapse_pairs(w: World) -> list:
     return [(e, by_id.get(e.causes[0]) if e.causes else None) for e in lapsed]
 
 
-def lapsed_at(w: World, item_or_file) -> Optional[int]:
-    """B27.01 (PRES §4.6) -- THE TICK AT WHICH A DOCKET ITEM LAPSED, or `None`: the newest `matter.lapsed` Event citing the docketing Event whose changes name the item's case file (`case_file_of`; a case file's id
-    is taken as it stands). The log is the record, so a lapse leaves the file's `stages` as they were (`test_the_lapse_pass_writes_no_record_stage`); a later `convene` may write a `lapsed` stage under its own
-    act if one is wanted for display. `None` for an item naming no file, or one no lapse cites."""
-    file = item_or_file if isinstance(item_or_file, str) else (case_file_of(w, item_or_file) if isinstance(item_or_file, dict) else None)
-    if file is None:
-        return None
-    ticks = [e.emitted_at for e, dock in _lapse_pairs(w) if dock is not None and any(c.subject == file for c in dock.changes)]
-    return max(ticks) if ticks else None
-
-
 def _matters_of(w: World, subject) -> tuple:
     """`(matters, files)` A SUBJECT STANDS FOR WHEN PUT BEFORE A ROOM: a person is his own matter; a petition (a `carry`'s subject) is its own file and its `terms` (what it is ABOUT, `ABOUT_KEYS`) the matter."""
     matters, files = {subject}, set()
     rec = w.records.get(subject) if isinstance(subject, str) else None
-    if rec is not None and rec.kind == "petition":
+    if rec is not None and rec.kind == PETITION_RECORD_KIND:
         files.add(subject)
         about = ABOUT_KEYS.get(rec.kind)
         said = (rec.subject_matter or {}).get(about) if about else None
@@ -367,7 +356,7 @@ def reopening_barred(w: World, subject) -> bool:
     def within(tick: int) -> bool:
         return lapse is None or w.tick - tick <= lapse
     for r in w.records.values():
-        if r.kind in (CASE_KIND, "petition") and any(is_dismissed(st) and st[3] in matters and within(st[0]) for st in r.stages):
+        if r.kind in (CASE_KIND, PETITION_RECORD_KIND) and any(is_dismissed(st) and st[3] in matters and within(st[0]) for st in r.stages):
             return True
     return any(dock is not None and within(e.emitted_at) and _docketing_ref(w, dock) in matters | files
                for e, dock in _lapse_pairs(w))
@@ -455,7 +444,7 @@ def something_new(w: World, a) -> bool:
     matters, files = _matters_of(w, subject)
     spent = []
     for r in w.records.values():
-        if r.kind in (CASE_KIND, "petition") and (r.id in files or any((is_dismissed(st) or is_failed(st)) and st[3] in matters for st in r.stages)):
+        if r.kind in (CASE_KIND, PETITION_RECORD_KIND) and (r.id in files or any((is_dismissed(st) or is_failed(st)) and st[3] in matters for st in r.stages)):
             spent += [st[4] for st in r.stages if is_filed(st)]
             spent += [st[3] for st in r.stages if isinstance(st, tuple) and len(st) == EXCLUDED_CELLS and st[1] == EXCLUDED_STAGE]
     own = {c.id: c for c in p.ledger}
@@ -5962,13 +5951,7 @@ def disputes_held(w: World, p: Person) -> tuple:
     Resolver-side and read-only: it reads `p`'s own ledger and pursuits, which ids are living persons and where they
     stand. `()` for a man who holds no grievance beside him, and for a cohort, on either side (`challenge`'s `individual`
     conjuncts: a population neither calls out nor is called out)."""
-    if p.is_cohort:                       # a population calls no man out (`challenge`'s `individual` of `actor`)
-        return ()
-    shift, sworn, kin = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("kin_bond")
-    arm, hold, mass = w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
-    named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
-    held = [r for r in sorted(named)
-            if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass, kin)]
+    held = accusables_held(w, p)          # the one owner of the dispute; a cohort holds none (`challenge`'s `individual` of `actor`)
     if not held:
         return ()
     homes = home_map(w)
@@ -5978,7 +5961,7 @@ def disputes_held(w: World, p: Person) -> tuple:
 
 def accusables_held(w: World, p: Person) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH, WHEREVER THEY STAND (B27.30, c_justice BS-1, the justice chain's J3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
-    `questions_for` and `open_case`'s `referent_class: Person`]), sorted by id: `disputes_held`'s body without its beside-him filter, so a duel (a man beside him) and a case
+    `questions_for` and `open_case`'s `referent_class: Person`]), sorted by id: `disputes_held` before its beside-him filter (`disputes_held` composes on this), so a duel (a man beside him) and a case
     (opened from afar, by the seat that judges) are two occasions over the one owner of the dispute, `person_q.holds_dispute`. `p` himself is excluded, and a cohort on either side
     (a population opens no case, and none is opened on one). Stamped by `questions_for` as `Accusable` (`data/verbs.py::ACCUSABLE_CLASS`, a class of its own), so `open_case`
     (`referent_class: Accusable`) forms on a man he holds a wrong of and no other row forms on it. Resolver-side and read-only: it reads `p`'s own ledger and pursuits and which
@@ -7959,11 +7942,12 @@ def open_referents_known(w: World, p: Person, referents, rd: Optional[_StrifeRea
     if not refs:
         return []
     # the arrester, once a prisoner himself, is not restrained by the arrest he made: a claim on `x` is not read where the holder SAW `x` act in its lap (`person_q.deed_doer`'s own test of a doer)
-    acted = {(c.when, c.lap, c.value.who) for c in p.ledger if c.predicate == SEEN_PREDICATE and not c.chain and getattr(c.value, "who", None)}
+    # ... and only at the kind's own stratum (`_KIND_STRATA`, as `deed_doer` reads it): seeing him GIVE or SPEAK in that lap is not seeing him make the arrest
+    acted = {(c.when, c.lap, c.value.who, c.value.stratum) for c in p.ledger if c.predicate == SEEN_PREDICATE and not c.chain and getattr(c.value, "who", None)}
     live: set = set()
     for c in _ledger_in_order(p, lambda c: c.subject in refs and c.value is True):
         if c.predicate in KNOWN_RESTRAINT_KINDS:
-            if (c.when, c.lap, c.subject) not in acted:
+            if not any((c.when, c.lap, c.subject, st) in acted for st in _KIND_STRATA[c.predicate]):
                 live.add(c.subject)
         elif c.predicate in KNOWN_RESTRAINT_ENDED_KINDS:
             live.discard(c.subject)

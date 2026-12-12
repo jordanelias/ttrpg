@@ -830,8 +830,7 @@ def hearing_ending(w: World, matter: str) -> str:
       * `adjourned`       -- the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`; it ends `budget`, B24.06): the matter is put off to a later sitting;
       * `agreed`/`parted` -- NOBODY DECIDES (`card.decided_by` empty: a consent room, where each party's own accept is the act): `agreed` where the sitting ended `yielded` (an accept is `ended
                              == "yielded"`), `parted` where it ended any other way. [No consent sitting is hosted until B28 (`_eff_determine`, B24.31), so neither is reached today.]
-      * `dismissed`       -- the band is `Failure`: `matter.undetermined`, which `determine` emits where the room heard the matter and disposed of nothing
-                             [ASSUMPTION: `dismissed` reads `matter.undetermined` until B27's acquittal makes it reachable as the row's own -- basis: `verb_table.yaml: determine` emits it at Failure today];
+      * `dismissed`       -- the band is `Failure`: `matter.undetermined` (the failure left the matter docketed, `ballots` not yet reached) or `matter.dismissed` (it took it off), which `determine` emits at Failure since B27.01;
       * `carried_in_part` -- the band is `Partial` (the held matter: the disposal opens graded `Partial`);
       * `carried`         -- `Success` or `Overwhelming`: the disposal opens at that band.
     The LAST sitting is the matter's present standing; an earlier one's ending is not what the matter now is."""

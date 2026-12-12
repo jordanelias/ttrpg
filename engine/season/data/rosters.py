@@ -1157,12 +1157,6 @@ GROWN_KINDS = _check_grown_kinds(roster("grown_kinds"), roster("matter_kinds")) 
 ARMS_KINDS = _check_arms_kinds(roster_map("arms_kinds", "kinds"), roster("matter_kinds"), _combat_kit.FIELDS)
 ARMS_AT_BUILD = _check_arms_at_build(roster_map("arms_at_build", "kinds"), RUNG_KINDS, ARMS_KINDS)
 REMIT_ACTS = roster("remit_acts")
-# `data/arrangements.py`'s four content rosters (PROC-A). Bound here beside
-# their nearest kin (`RUNG_KINDS`/`REMIT_ACTS`, both read by the same loader) rather than left to a
-# bare `roster(...)` call at the one call site, on this file's own established convention.
-INTERPOSITION_KINDS = roster("interposition_kinds")
-GENRES = roster("genres")
-LADDER_RUNGS = roster("ladder_rungs", ordered=True)
 # B24.03: the faults a sitting records (`rosters.yaml: proceeding_faults`), a tuple in the file's order beside the charge ladder.
 PROCEEDING_FAULTS = roster("proceeding_faults", ordered=True)
 
@@ -1368,7 +1362,7 @@ def _load_authority_by_faction(mapping: dict, authorities, factions, templated) 
     return dict(mapping)
 
 
-# B24p.01: THE PROCEEDING'S CLOSED SETS (V2 p2 §B, §C.2, §C.5, §G, §H), bound here beside `LADDER_RUNGS` so an absent or malformed
+# B24p.01: THE PROCEEDING'S CLOSED SETS (V2 p2 §B, §C.2, §C.5, §G, §H), bound here beside `PROCEEDING_FAULTS` so an absent or malformed
 # row refuses at import. Nothing reads them until B24p.07; the module reads cells, never an id (`effect`, `draw`, `reason`).
 GROUNDS = _load_grounds(_roster_rows("grounds"))
 PROCEEDING_ENDS = roster("proceeding_ends", ordered=True)

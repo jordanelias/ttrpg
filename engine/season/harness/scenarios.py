@@ -553,7 +553,7 @@ HEARING_VERBS = frozenset({"speak", "determine", "argue", "tell", "lie", "petiti
 
 
 #: What each ending is for the seated person (`IS-B2-SC-08` (5)). [ASSUMPTION: the seated person is a party or an advocate, not a bench member -- basis: HEAR_B's seat list; a seated bench member reads
-#: `drawn` for every name, and the row has no field for a seat's side (B34 splits it as `IS-B3-GO-02` does for `season`). `dismissed` reads `matter.undetermined` until B27 (`governance_spine.hearing_ending`).]
+#: `drawn` for every name, and the row has no field for a seat's side (B34 splits it as `IS-B3-GO-02` does for `season`). `dismissed` reads `matter.undetermined` or `matter.dismissed` (`governance_spine.hearing_ending`).]
 HEARING_KINDS = {"carried": "won", "carried_in_part": "won", "agreed": "won", "dismissed": "lost", "adjourned": "drawn", "lapsed": "drawn", "parted": "drawn"}
 assert set(HEARING_KINDS) == set(HEARING_ENDINGS), (set(HEARING_KINDS) ^ set(HEARING_ENDINGS))      # the names are `governance_spine.HEARING_ENDINGS`' (the one owner); a name added there is a kind owed here
 
