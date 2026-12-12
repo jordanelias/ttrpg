@@ -911,9 +911,9 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         moves = {}
         for who, m in out.verdicts:
             heard = w.persons.get(who)
-            new = None if heard is None else _argued(w, heard, arguer, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)), held.get("topic"))
+            mover, new = (None, None) if heard is None else _argued(w, heard, arguer, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)), held.get("topic"))
             if new is not None:
-                moves[who] = new
+                moves[mover.id] = new
         if not moves:
             return NO_CHANGE
 
@@ -921,19 +921,28 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             for who, new in moves.items():
                 w.persons[who].pursuits = new
         return Change(tuple(Subject.entity("persons", who, fields=("pursuits",)) for who in moves), perform_each)
-    moved = _argued(w, hearer, arguer, res.degree, held.get("topic"))
+    who, moved = _argued(w, hearer, arguer, res.degree, held.get("topic"))
     if moved is None:
         return NO_CHANGE
 
     def perform() -> None:
-        hearer.pursuits = moved
-    return Change((Subject.entity("persons", hearer.id, fields=("pursuits",)),), perform)
+        who.pursuits = moved
+    return Change((Subject.entity("persons", who.id, fields=("pursuits",)),), perform)
 
 
-def _argued(w: "World", hearer, arguer, degree, topic) -> Optional[dict]:
-    """`argued_pursuits` at the world's `pursuit_shift`, handed the matter the argument was about. `topic` is passed on and read by nobody:
+def _argued(w: "World", hearer, arguer, degree, topic) -> "tuple[Optional[Person], Optional[dict]]":
+    """B27.05 -- WHO MOVES, AND TO WHERE, when an argument reads `degree`: `(person, new pursuits)`, the new map `None` when nothing moves.
+    A band above `Partial` moves the hearer toward the arguer by `DEGREE_STEP` steps at the world's `pursuit_shift`; a band below it
+    is the arguer's loss, and he is the one who moves: `argued_pursuits(arguer, hearer, abs(step) * argue_backstep, gain)`, which B27.07
+    writes once B27.06 has registered `argue_backstep`. Until then that arm moves nobody -- it cannot read a fixture not yet registered
+    (`Fixtures.get` raises `Ungraded`), and a `hearers` close runs this per verdict, so a hearer's own `Partial` or `Failure` reaches it
+    even though the fold never calls the body for the act's band. `topic` is passed on and read by nobody:
     `[ASSUMPTION: which pursuits a topic bears on is B27.05's edit; this item delivers the operand it needs]`."""
-    return argued_pursuits(hearer, arguer, degree, w.fixtures.get("pursuit_shift"))
+    step = DEGREE_STEP.get(degree, 0)
+    gain = w.fixtures.get("pursuit_shift")
+    if step > 0:
+        return hearer, argued_pursuits(hearer, arguer, step, gain)
+    return arguer, None
 
 
 def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
