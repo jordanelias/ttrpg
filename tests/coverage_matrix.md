@@ -4,6 +4,13 @@ Settled entries (dated 2026-07-25 and earlier) are in `tests/coverage_matrix_arc
 which was restored 2026-08-23 after the evacuation deleted it — see that file for why this
 one had drifted to 94% of a blocking cap with no working relief valve.
 
+## 2026-12-12 — B20 (orders): `gauge_mb.py`'s fall-back helper builds a standing order
+
+`tests/sim/gauge_mb.py` changed in one line, at B20.01: `_with_fall_back` set the unit field `fall_back_at`, which B20.01 retired in
+favour of the unit row's standing orders, and now sets `standing_orders=((f'own_strength:{at}', {'stance': 'retreat'}),)`. No gauge
+constant, test row or instrument was added. **Not re-run:** the gauge's rows. `tests/valoria/test_mass_battle_matchups.py`, which
+imports the gauge, passes (7) on the merged tree; the helper's one caller is `_army`'s `fall_back` argument.
+
 ## 2026-11-30 — B19 (field calibration): `gauge_mb.py` gains the `--results` T-rows and the `--arms` six-arm instrument
 
 `tests/sim/gauge_mb.py` gained two instruments in this batch, and no existing row moved. B19.01 added `run_results()` and its
