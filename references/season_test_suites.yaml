@@ -31,6 +31,7 @@ suites:
     - mass_battle_module
     - rem32_scale
   sc:
+    - argue_failure_moves_the_arguer
     - arrangements
     - b11a_scores_and_obstacle
     - cp_t05_02_self_plea

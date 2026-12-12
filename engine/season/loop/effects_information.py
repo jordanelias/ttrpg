@@ -12,7 +12,7 @@ for `effect_for`, `_operand` and the cross-file helper this file's `determine` c
 
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Optional
 
 from engine.substrate import composition
@@ -881,25 +881,32 @@ def _eff_speak(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 @effect_for("argue")
 def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v9 IN-12 step 9 (#453 §9.4; K-21) -- A WON ARGUMENT MOVES THE HEARER'S `Person.pursuits`.
+    """v9 IN-12 step 9 (#453 §9.4; K-21) -- A WON ARGUMENT MOVES THE HEARER'S `Person.pursuits`; B27.07 -- A LOST ONE MOVES THE ARGUER'S.
 
     The row is contested (`contests: a proposition`, the social contest module's roll), so this body runs
-    only on a band whose `writes:` names `Person.pursuits` (`Overwhelming`, `Success`); `Partial` and
-    `Failure` write `[]` and the fold never calls it there. The hearer is the row's counterparty (`to`);
-    his held pursuits move toward the ARGUER's own by `queries/person_q.py::argued_pursuits` -- the
-    ARGUMENT half of the row's *'moved by argument and consequence'*, `determine`'s consequence write one
-    verb over, and like it the write is the actor's act at RESOLVE, never a witness's.
+    only on a band whose `writes:` names `Person.pursuits` (`Overwhelming`, `Success`, and since B27.07
+    `Failure`); `Partial` writes `[]` (`argument.held`: the position stood) and the fold never calls it there.
+    The hearer is the row's counterparty (`to`). At a band above `Partial` his held pursuits move toward the
+    ARGUER's own by `queries/person_q.py::argued_pursuits`; at `Failure` the same rule runs with the two
+    persons exchanged, the arguer moving toward the hearer by `|DEGREE_STEP[Failure]| x argue_backstep`
+    steps (`_argued`). Either is the ARGUMENT half of the row's *'moved by argument and consequence'*,
+    `determine`'s consequence write one verb over, and like it the write is the actor's act at RESOLVE,
+    never a witness's.
 
-    G4 -- WHAT IT NAMES: THE HEARER, read as his `pursuits` alone; it earns every kind the band declares
-    (`argument.won`, `pursuit.moved`), because the only change the band makes IS the moved pursuit. A won
-    argument that moves nothing (the hearer already where the arguer stands, no pursuit held, or
-    `pursuit_shift` 0, the control) is `NO_CHANGE` -> `argument.refused` at its write (F9): a success
-    Event over an unmoved mind would be a deed that did not happen.
+    G4 -- WHAT IT NAMES: THE PERSON MOVED, read as his `pursuits` alone; it earns every kind the band declares
+    (`argument.won` or `argument.lost`, and `pursuit.moved`), because the only change the band makes IS the
+    moved pursuit. An argument that moves nothing (the mover already where the other stands, no pursuit held,
+    or `pursuit_shift` or, at Failure, `argue_backstep` 0) is `NO_CHANGE` -> `argument.refused` at its write
+    (F9): an Event over an unmoved mind would be a deed that did not happen.
 
-    B24p.20 -- UNDER A `hearers` CLOSE (an address to a crowd, the rally) THE EFFECT RUNS ONCE PER VERDICT, ON THAT HEARER, AT HIS OWN BAND: each man of the
-    cohort who heard is moved by what his own draw read, and none the sitting did not carry (`argued_pursuits` moves nothing below `Success`). The act's own
-    band (the weight-mean of the verdicts, `act_band`) still chooses the row's `emits` and whether this effect runs at all. Any other close is as it was: one
-    hearer, the act's band; and so is a sitting a yield decided (`result["read"]` is empty: no verdict decided it, the yield's band is the act's).
+    B24p.20 -- UNDER A `hearers` CLOSE (an address to a crowd, the rally) THE EFFECT RUNS ONCE PER VERDICT, AT THAT HEARER'S OWN BAND: each man of the
+    cohort who heard is moved by what his own draw read, and none the sitting did not carry; a hearer whose own draw read `Failure` moves the ARGUER
+    (B27.07). The arguer who lost to several hearers moves once per lost verdict, in verdict order, each from where the one before left him -- no lost
+    verdict overwrites another (`_argued`'s `pending`). [B27.07, CLAUDE.md §0's ladder step 5: the moves compose rather than the last winning, because
+    every verdict is a decided argument and the row's falsifier is a decided argument that moved nobody; revert: keep the move of the first lost
+    verdict only.] The act's own band (the weight-mean of the verdicts, `act_band`) still chooses the row's `emits` and whether this effect runs at all.
+    Any other close is as it was: one hearer, the act's band; and so is a sitting a yield decided (`result["read"]` is empty: no verdict decided it,
+    the yield's band is the act's).
 
     DECLINES: no resolution (a hand-built call with no contest), no hearer, no arguer, or nothing moves."""
     hearer, arguer = w.persons.get(_operand(a, "to")), w.persons.get(a.actor)
@@ -911,9 +918,9 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         moves = {}
         for who, m in out.verdicts:
             heard = w.persons.get(who)
-            mover, new = (None, None) if heard is None else _argued(w, heard, arguer, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)), held.get("topic"))
+            mover, new = (None, None) if heard is None else _argued(w, heard, arguer, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)), held.get("topic"), moves)
             if new is not None:
-                moves[mover.id] = new
+                moves[mover.id] = new        # the arguer, lost to several hearers, moves on from where the last left him (`_argued`'s `pending`)
         if not moves:
             return NO_CHANGE
 
@@ -930,19 +937,20 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     return Change((Subject.entity("persons", who.id, fields=("pursuits",)),), perform)
 
 
-def _argued(w: "World", hearer, arguer, degree, topic) -> "tuple[Optional[Person], Optional[dict]]":
+def _argued(w: "World", hearer, arguer, degree, topic, pending: "Optional[dict]" = None) -> "tuple[Optional[Person], Optional[dict]]":
     """B27.05 -- WHO MOVES, AND TO WHERE, when an argument reads `degree`: `(person, new pursuits)`, the new map `None` when nothing moves.
     A band above `Partial` moves the hearer toward the arguer by `DEGREE_STEP` steps at the world's `pursuit_shift`; a band below it
-    is the arguer's loss, and he is the one who moves: `argued_pursuits(arguer, hearer, abs(step) * argue_backstep, gain)`, which B27.07
-    writes once B27.06 has registered `argue_backstep`. Until then that arm moves nobody -- it cannot read a fixture not yet registered
-    (`Fixtures.get` raises `Ungraded`), and a `hearers` close runs this per verdict, so a hearer's own `Partial` or `Failure` reaches it
-    even though the fold never calls the body for the act's band. `topic` is passed on and read by nobody:
+    is the arguer's loss, and he is the one who moves (B27.07): `argued_pursuits(arguer, hearer, abs(step) * argue_backstep, gain)`, the
+    same rule with the two persons exchanged, sized by `Fixtures.argue_backstep` (`H-695`). `Partial` (step 0) moves nobody: the position
+    held. `pending` is the pursuits already moved earlier in THIS act, keyed by person id (a `hearers` close: see `_eff_argue`); a mover
+    found there moves on from where the earlier verdict left him, never from his stored map. `topic` is passed on and read by nobody:
     `[ASSUMPTION: which pursuits a topic bears on is B27.05's edit; this item delivers the operand it needs]`."""
     step = DEGREE_STEP.get(degree, 0)
-    gain = w.fixtures.get("pursuit_shift")
-    if step > 0:
-        return hearer, argued_pursuits(hearer, arguer, step, gain)
-    return arguer, None
+    if step == 0:
+        return None, None
+    mover, toward, steps = (hearer, arguer, step) if step > 0 else (arguer, hearer, abs(step) * w.fixtures.get("argue_backstep"))
+    start = replace(mover, pursuits=pending[mover.id]) if pending and mover.id in pending else mover   # a copy to read from; the person returned is the stored one
+    return mover, argued_pursuits(start, toward, steps, w.fixtures.get("pursuit_shift"))
 
 
 def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,

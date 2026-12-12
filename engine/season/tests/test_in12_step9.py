@@ -16,7 +16,7 @@ The four EXIT clauses (#453 §10.4 step 9, verbatim), one block each:
   2. `tend` -- *"`Person.body` rises"*: a computed `tend` of a wounded person who stands with the tender
      raises his body to the scale. CONTROLS: a whole body is refused; an absent patient is refused.
   3. `argue` -- *"`Person.pursuits` moves"*: a won argument moves the hearer's held pursuits toward the
-     arguer's; a lost one moves nothing. CONTROLS: `pursuit_shift` 0 moves nothing at any band; a subject
+     arguer's; a lost one moves not the hearer but the arguer (B27.07, `test_argue_failure_moves_the_arguer.py`). CONTROLS: `pursuit_shift` 0 moves nothing at any band; a subject
      that is no Proposition is refused.
   4. `train` -- *"`sigma.faculty` varies by person"* [under J-13 (iii): only where a case names a
      vocation]: in NPC-088's case world, Carin (`p_a`, `{copying: 3}`) forms `train` carrying `copying`,
@@ -265,8 +265,8 @@ def test_person_pursuits_moves_under_a_won_argue_and_toward_the_arguer():
         assert after[a] > before[a] and after[b] < before[b], (before, after)   # toward the arguer
         checked += 1
     for kinds, before, after, _ in seen.get("Failure", []) + seen.get("Partial", []):
-        assert after == before, (kinds, before, after)
-        assert kinds in (["argument.lost"], ["argument.won"]), kinds
+        assert after == before, (kinds, before, after)      # the HEARER never moves below Success (B27.07 moves the arguer at Failure: its own file)
+        assert kinds in (["argument.lost", "pursuit.moved"], ["argument.held"]), kinds
         checked += 1
     assert checked == 40
 
