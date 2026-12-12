@@ -2568,6 +2568,7 @@ def ledger_range(claims, key: str) -> tuple:
 
 #: THE OATH'S KIND, as `oblige`'s row emits it (`(sworn man, duty.taken, True)` is the claim a witness of an oath holds). The one
 #: spelling `commanded_read` reads and `boot/realm.py::seed_command_knowledge` writes, read off the row so a renamed emit moves both.
+TIE_KIND = "tie"      # the Tenure kind `tie` opens (`_eff_tie`, whose literal stays: the opener walker reads it); read by `tied` here and by `world_q.tie_live`
 DUTY_TAKEN, = _verbs.VERB_TABLE["oblige"].emits_at("Success")      # B25.04: `oblige`'s `emits:` is keyed by band now (the oath that stands at full term; `duty.probation` is the Partial's)
 DUTY_PROBATION, = _verbs.VERB_TABLE["oblige"].emits_at("Partial")   # B25.04: the Partial's oath, a live edge at half term -- `oblige`'s writing bands emit one kind each
 DUTY_OATHS = (DUTY_TAKEN, DUTY_PROBATION)   # every kind of oath whose edge is live: `commands` (`world_q.establishment_of`) counts both, so the readers of an oath read both (§0.1 pt 1)
@@ -3287,7 +3288,7 @@ def tied(p: Person, teller: str) -> float:
     subject he is), so it is the HEARER'S edge and nothing the teller owns: a tie is directed (`04` §A.3 row 9), and a tie by A to B is no weight B gives A.
     A tie with no `degree` (a hand-planted edge) reads the whole share, `task_share(None)`, as a flat act does. The strongest of several live ties to one
     partner (`_eff_tie` opens one) is read."""
-    return float(max((task_share(t.degree) for t in p.tenures if t.live and t.kind == "tie" and t.object == teller), default=0.0))
+    return float(max((task_share(t.degree) for t in p.tenures if t.live and t.kind == TIE_KIND and t.object == teller), default=0.0))
 
 
 def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim], float]:
@@ -3358,12 +3359,13 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
         told_weight, rank_gain, regard_gain, rival_gain, tie_gain = gains
         relation = relation_of.get(teller)
         if relation is None:
-            relation = relation_of[teller] = (
+            relation = (
                 1.0
                 + rank_gain * rank(p, teller)
                 + regard_gain * _clamp(regard(p, teller, fx) / STANCE_MAX, -1.0, 1.0))
             if tie_gain:     # B25.20: at 0 (the control) `tied` is not read and `relation` is the sum above exactly
-                relation_of[teller] = relation = relation + tie_gain * tied(p, teller)
+                relation += tie_gain * tied(p, teller)
+            relation_of[teller] = relation
         # H-180 (B10.63): a rival's report is discounted as interested. Read from `p`'s own ledger only; at gain 0 the factor is exactly 1.0.
         stake = 1.0
         if rival_gain:

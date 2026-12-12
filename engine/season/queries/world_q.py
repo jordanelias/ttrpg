@@ -55,7 +55,7 @@ from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determin
 from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
-from .person_q import DUTY_OATHS, SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
+from .person_q import DUTY_OATHS, SOVEREIGN_FACTION, TIE_KIND, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
 # v9 IN-49: the remit acts a seat exercises on a `Rung`-classed referent, the same way.
 # v9 IN-27: `_OPENERS_FROM_EFFECTS` is which verbs open which Tenure kind, derived off the effects
@@ -309,7 +309,6 @@ def case_file_for(w: World, matter: Optional[str]) -> Optional[str]:
     return next((c for c in (case_file_of(w, i) for i in docketed(w, matter)) if c in w.records), None)
 
 
-TIE_KIND = "tie"      # the Tenure kind `tie` opens (`_eff_tie`); named once for `tie_live`, the one reader of whether a bond is live
 
 
 def tie_live(w: World, actor: Optional[str], to: Optional[str]) -> bool:
@@ -6431,13 +6430,19 @@ def _deposit_order(w: World, ids) -> dict:
     return out
 
 
+@functools.lru_cache(maxsize=None)
+def _petition_answer_kinds() -> frozenset:
+    """THE EVENT KINDS THAT ANSWER A PETITION: what the verbs `rosters.yaml: occasion_answers.petition_held.answered_by` names emit. Static after import, so read once."""
+    return frozenset(k for v in OCCASION_ANSWERS.get("petition_held", {}).get("answered_by", ()) for k in VERB_TABLE[v].emits)
+
+
 def _answered(w: World, ledger, pid: str, terms, held) -> bool:
     """HAS `pid` ANSWERED A PETITION ON `terms` (v12 B25.05, `writs_addressed`' clause 3 shape): his own ledger holds a claim of his own doing (`Claim.doer`), about
     `terms`, of a kind a verb `rosters.yaml: occasion_answers.petition_held` names emits -- the roster row, the one owner of what answers it -- THAT WAS DEPOSITED
     AFTER THE PETITION'S (v12 B25.24: LOG ORDER, not the season: a relief made earlier in the season the petition was filed in is no answer to it). `held` is
     the petition's content claim(s) in his ledger. An answer of a later season is later; at the filing's season the two claims' `claim.deposited` Events are
     placed in the log (`_deposit_order`), and a claim the log holds no deposit of (planted) reads as after, as before this item."""
-    kinds = {k for v in OCCASION_ANSWERS.get("petition_held", {}).get("answered_by", ()) for k in VERB_TABLE[v].emits}
+    kinds = _petition_answer_kinds()
     since = min(c.when for c in held)
     mine = [c for c in ledger if c.doer == pid and c.subject == terms and c.predicate in kinds and c.when >= since]
     if any(c.when > since for c in mine):
@@ -6839,9 +6844,9 @@ def asked_questions(w: World, p: Person) -> tuple:
         acts.add(act.id)
     if not out:
         return out, frozenset()
-    heard_ids = {e.id for e in w.log if acts.intersection(e.causes)}
+    heard_ids = {e.id for e in w.log if not acts.isdisjoint(e.causes)}
     mine = {c.id for c in p.ledger}
-    superseded = frozenset(ch.subject for e in w.log if e.kind == "claim.deposited" and heard_ids.intersection(e.causes)
+    superseded = frozenset(ch.subject for e in w.log if e.kind == "claim.deposited" and not heard_ids.isdisjoint(e.causes)
                            for ch in e.changes if ch.subject in mine)
     return out, superseded | {q.about for q in out}
 

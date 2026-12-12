@@ -864,10 +864,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
     for e in events:
         rec = (next((w.records[c.subject] for c in e.changes if c.subject in w.records), None)
                if e.kind == world_q.STAGE_MATURED_KIND else None)
-        if rec is None or any(x.kind == e.kind and x.id != e.id and any(c.subject == rec.id for c in x.changes) for x in w.log):
+        if rec is None:
             continue
-        h, lord = hold_force(w, rec.id), world_q.petition_ignored_by(w, rec.id)
-        if h is not None and lord is not None:
+        lord = world_q.petition_ignored_by(w, rec.id)         # the cheap test first: a Record that is no petition, or one answered, never reaches the log scan below
+        if lord is None or any(x.kind == e.kind and x.id != e.id and any(c.subject == rec.id for c in x.changes) for x in w.log):
+            continue
+        h = hold_force(w, rec.id)
+        if h is not None:
             neglected[e.id] = (h.subject, lord)
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it

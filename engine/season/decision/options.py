@@ -1908,7 +1908,8 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # below only for an addressee in it.
     if row.counterparty_class:
         # v12 B25.24: ONE LORD A MATTER -- the class is stamped nearest first (`governors_named`), and `person_q.petition_addressee` takes the first that is not the subject
-        people = tuple(x for x in (petition_addressee(q.referents_for(row.counterparty_class), subject),) if x is not None)
+        addressee = petition_addressee(q.referents_for(row.counterparty_class), subject)
+        people = (addressee,) if addressee is not None else ()
     # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW WHOSE FAN OPERAND MUST
     # BE WITH HIM (`tell`, `lie`: `VerbRow.with_operands`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or
     # does not). Read off the class and the cell, never a verb or source name; a question carrying no `Asker` is untouched. A held Record adds no other addressee.
@@ -1934,6 +1935,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     if records is None:
         records = held_record_claims(p, tick, fx.claim_decay())
     formed = {tuple(b.get(n) for n in fan) for b in out}
+    allowed = set(people)
     for c in records:
         # The Record's own `terms` must BE the referent; a Record saying nothing about it (no
         # `terms`, several) answers `None` and forms no bag.
@@ -1941,7 +1943,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
             continue
         given = {n: _content_answer(c, n) for n in fan}
         key = tuple(given.values())
-        if None in key or key in formed or ((row.counterparty_class or answering) and not set(key) <= set(people)):
+        if None in key or key in formed or ((row.counterparty_class or answering) and not set(key) <= allowed):
             continue
         ops = _operands(p, row, q, subject, fx, given, seat, held=c)
         if ops is not None:
