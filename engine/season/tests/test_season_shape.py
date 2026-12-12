@@ -7122,7 +7122,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     p.pursuits = {"liberty": 1.0}
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
-                          ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant")))
+                          ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"), ("p_mid", "Accusable")))
     # B11 lane A: AND `p_mid` RIDES AS A `Disputant`, for `challenge` (typed, formed only on that class since the lane) on
     # the same ground; and the Record sub-kind rule (`options.RECORD_SUBKINDS_BY_VERB`: a document he holds no reading of
     # forms no `carry`/`found`/`build`) is a FORMATION rule, so the walk -- about binding -- reads with it emptied, as it

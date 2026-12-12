@@ -222,10 +222,17 @@ def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_wher
     assert not [c for c in opening_set(bailiff, view, q, w.fixtures) if c.verb == "open_case"]
     answered = world_q._stamped(q, world_q.own_referents_of_class(w, q), w)
     assert answered.classes == tuple((t, "Person") for t in TELLERS), answered
-    cands = [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), answered), answered,
+    # B27.30: `open_case` declares `referent_class: Accusable` (a man the judge holds a dispute with), so the crossing's
+    # plain Person referents no longer form it: the pressure raises a question, and the case follows only where the
+    # bailiff holds a dispute with the origin (`world_q.accusables_held`, which stamps the Accusable class).
+    assert not [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), answered), answered,
+                                       w.fixtures) if c.verb == "open_case"]
+    import dataclasses
+    accused = dataclasses.replace(answered, classes=answered.classes + ((ORIGIN, "Accusable"),))
+    cands = [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), accused), accused,
                                     w.fixtures) if c.verb == "open_case"]
-    assert sorted(c.subject for c in cands) == sorted(TELLERS), cands
-    _open_the_case(w, d, bailiff, answered, [c for c in cands if c.subject == ORIGIN])
+    assert [c.subject for c in cands] == [ORIGIN], cands
+    _open_the_case(w, d, bailiff, accused, cands)
 
 
 # ======================================================================================

@@ -2903,6 +2903,15 @@ if TARGET_CLASS not in REFERENT_CLASSES:
                     needs="the plot-target class in the closed roster",
                     law="B21b.18 -- a class stamped by name must be one the roster declares")
 
+# B27.30 (c_justice BS-1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and the stamp, `open_case` declares `Person`]): A PERSON THE ASKER HOLDS A DISPUTE WITH,
+# BESIDE HIM OR NOT, `Disputant`'s shape -- no collection (the id is a `Person`), stamped by name by the standing occasion `queries/world_q.py::accusables_held`, refused at
+# import off `rosters.yaml: referent_classes`. `open_case` declares it: stamped as `Disputant`, `challenge` would form on a man a case is opened on from afar.
+ACCUSABLE_CLASS = "Accusable"
+if ACCUSABLE_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{ACCUSABLE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the accusable-person class in the closed roster",
+                    law="B27.30 -- a class stamped by name must be one the roster declares")
+
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no
 # collection, stamped by name by the standing occasion `queries/world_q.py::holdings_to_found` (through `questions_for`), and

@@ -61,7 +61,7 @@ from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # 
 # (`OPENERS-DERIVE`); `endings_reached` evaluates the `ENDINGS` vocabulary imported above.
 # v10 REM-21: `DECLARED_CLASSES`, the referent classes some row declares, the same way.
 from ..data.verbs import (
-    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, NEW_ITEMS_KEY, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
+    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, NEW_ITEMS_KEY, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, ACCUSABLE_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
     UNLICENSED_KINDS, VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
 )
@@ -5993,6 +5993,22 @@ def disputes_held(w: World, p: Person) -> tuple:
     return tuple(r for r in held if here is not None and place_of(w, r, homes) == here)
 
 
+def accusables_held(w: World, p: Person) -> tuple:
+    """THE PERSONS `p` HOLDS A DISPUTE WITH, WHEREVER THEY STAND (B27.30, c_justice BS-1, the justice chain's J3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `open_case`'s `referent_class: Person`]), sorted by id: `disputes_held`'s body without its beside-him filter, so a duel (a man beside him) and a case
+    (opened from afar, by the seat that judges) are two occasions over the one owner of the dispute, `person_q.holds_dispute`. `p` himself is excluded, and a cohort on either side
+    (a population opens no case, and none is opened on one). Stamped by `questions_for` as `Accusable` (`data/verbs.py::ACCUSABLE_CLASS`, a class of its own), so `open_case`
+    (`referent_class: Accusable`) forms on a man he holds a wrong of and no other row forms on it. Resolver-side and read-only: it reads `p`'s own ledger and pursuits and which
+    ids are living persons. `()` for a man who holds no dispute."""
+    if p.is_cohort:
+        return ()
+    shift, sworn, kin = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("kin_bond")
+    arm, hold, mass = w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
+    named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
+    return tuple(r for r in sorted(named)
+                 if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass, kin))
+
+
 # --- B21b.18 (CP-T09-09, AM-F-17): A PLOT WITH BACKERS, AS AN OCCASION --------------------------------------------------------------------------------------------
 # A plot is a Proposition on the creed shape (`state/gate.py::is_plot`: mood OUGHT, `subject` the target seat's holder, `predicate` `plot:<seat>`), minted by the first
 # `conspire` (`loop/effects_information.py::_eff_conspire`) with the plotter's own `commit`. Because a `commit` to an OUGHT is an ambition (`ambitions`) and an ambition's
@@ -6076,7 +6092,7 @@ OCCASION_TERMS = (
     "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
-    "detainee", "dispute", "plot_target", "founder", "enemy")
+    "detainee", "dispute", "accusable", "plot_target", "founder", "enemy")
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -6684,6 +6700,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # grievance beside him, and then the output is byte-identical. A grievance raises a question of its own when he
     # has none (the `need` head below), as a prisoner does: it is an occasion, not a context.
     held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))))
+    # B27.30 ([ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE MEN HE HOLDS A DISPUTE WITH, BESIDE HIM OR NOT (`accusables_held`), as `Accusable` --
+    # `open_case` forms on them, a case being opened from afar. Empty for a man who holds no dispute, and then the output is byte-identical.
+    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in accusables_held(w, p))))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
