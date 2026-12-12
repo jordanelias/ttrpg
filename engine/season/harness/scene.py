@@ -46,7 +46,7 @@ from ..seam.wrappers.pool import addends_of, governing_score, pool_pair, rank
 from ..seam.wrappers.sigma import arranged_by, odds_of, topic_of
 from ..state.carriers import EFFORT, Act, Event, Office, Record, Tenure, effort_of
 from ..state.ids import draw_factory
-from . import storybar
+from . import field_scene, storybar
 from .carin import BAILIFF, CARIN, WARDEN, build_world as carin_world
 from .pairs import BANDS
 from .probes import about
@@ -84,11 +84,20 @@ def _roll_world(seed: int) -> Any:
     return w
 
 
+#: `field`'s opening act's actor and the seat he marches by: `field_scene.seat(field_scene.build(seed))` and his army's office, at every seed (the builder draws no person of its own; read, not
+#: assumed, by `test_field_scene.py::test_the_three_field_entries_print_one_hash`). A fixture's act is a static dict (B34's form), so the two ids are named here once.
+FIELD_SEAT_PERSON, FIELD_SEAT_OFFICE = "p_npc_050", "off_duchess_hafenmark"
+
 FIXTURES: dict[str, dict] = {
     "fight_headless": dict(role="combat.fight", build=carin_world,
                            act=dict(id="scene_0", actor=CARIN, verb="fight", payload={"subject": BAILIFF})),
     "roll": dict(role="social_contest.roll", build=_roll_world,
                  act=dict(id="scene_0", actor=CARIN, verb=ROLL_VERB, via=ROLL_SEAT, payload={"subject": BAILIFF})),
+    # B20.21 (`IS-MB-01` step 4): the field's own builder, `field_scene.build` (called, not copied: `SCENARIOS["field"]` names the same function, so `play_surface --scenario field`
+    # and this entry stage ONE world), and its opening act, the played commander's `march` on the foe's settlement. The actor and his seat are `field_scene`'s own words
+    # (`field_scene.seat` at build; one person, one seat, at every seed: the commander is the first leader of `PLAYED` who may mint its army).
+    "field": dict(role="mass_battle.resolve_field", build=field_scene.build,
+                  act=dict(id="scene_0", actor=FIELD_SEAT_PERSON, verb="march", via=FIELD_SEAT_OFFICE, payload={"subject": field_scene.TARGET})),
 }
 
 #: THE FOUR BANDS' NAMES, in the one ladder's order (`pairs.BANDS`, its one owner): the keys of a printed odds table.

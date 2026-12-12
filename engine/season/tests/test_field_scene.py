@@ -300,6 +300,36 @@ def test_same_seed_twice_is_one_hash(capsys):
     assert any(x.startswith("army   ") for x in lines[0]) and any(x.startswith("holds  ") for x in lines[0]), "the last block says where each army stands and who holds what"
 
 
+def test_the_three_field_entries_print_one_hash(capsys):
+    """B20.21 (`IS-MB-01` step 4): the three entries to the field -- `harness.scene mass_battle.resolve_field --fixture field`, `play_surface --scenario field` and `field_scene` -- stage ONE
+    world, `field_scene.build`, and each exits 0. WHAT HOLDS, which is less than the plan's one hash at seed 0 (the plan's `[ASSUMPTION]` read: the three print one hash): the entries stop at
+    different points of one world, so each prints the hash of the point it stops at. `scene` stages the opening `march` ALONE, no season around it (its `content_hash` is the BUILT world's,
+    a march's acts recorded but nothing folded); `play_surface` and `field_scene --policy auto` play the plain run, ONE season, from the same build, and print one hash, the last line
+    of each naming the ending kind; `field_scene --policy storm`, two seasons, is a different run and a different hash (the same-seed-twice claim is `test_same_seed_twice_is_one_hash`'s).
+    In-process (`main` is what `python -m` calls; the run is the same, a subprocess costs the interpreter's start again).
+    Falsifier: an entry that builds the field from a builder other than `field_scene.build` (two worlds for one name): the built world's hash then differs from `scene`'s, or `play_surface`'s
+    and `field_scene`'s one-season hashes differ. Game state: the one world's hash through three entries. Lane: season_loop; suite: mb."""
+    import json
+    from ..harness import field_scene as FS, play_surface as PS, scene as SCENE, scenarios as SC
+    from ..data.rosters import FIELD_BANDS
+    assert SCENE.FIXTURES["field"]["build"] is FS.build is SC.SCENARIOS["field"].build, "one builder named three ways"
+    built = FS.build(0)
+    act = SCENE.FIXTURES["field"]["act"]
+    assert (act["actor"], act["via"]) == (FS.seat(built), exercisable_seats(built.persons[FS.seat(built)], VERB_TABLE["march"])[0]), "the fixture's opening march is the played commander's, by his seat"
+    assert SCENE.main(["mass_battle.resolve_field", "--fixture", "field", "--seed", "0"]) == 0
+    record = json.loads(capsys.readouterr().out)
+    assert record["status"] == "RESOLVED" and record["degree"] in FIELD_BANDS, record["status"]
+    assert record["content_hash"] == built.content_hash(), "`scene` stages the built world: the march is recorded and nothing is folded"
+    runs = {}
+    for name, entry, argv in (("play_surface", PS.main, ["--seed", "0", "--person", FS.seat(built), "--scenario", "field"]),
+                              ("field_scene", FS.main, ["--seed", "0", "--policy", "auto", "--seasons", "1"])):
+        assert entry(argv) == 0
+        lines = capsys.readouterr().out.splitlines()
+        runs[name] = (next(x for x in lines if x.startswith("content_hash ")).split()[1], lines[-1].split()[-1])
+    assert runs["play_surface"] == runs["field_scene"], runs
+    assert runs["play_surface"][1] in SC.ENDING_KINDS and runs["play_surface"][0] != record["content_hash"], runs
+
+
 # ======================================================================================
 # B20.19 (`IS-MB-03`): a commander nobody plays acts at a window
 # ======================================================================================
