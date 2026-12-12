@@ -6814,9 +6814,12 @@ def test_wa_the_fold_and_the_person_read_the_same_cell_with_opposite_polarities(
     # `test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits`, which is where
     # it belongs: this is `W-A`'s test and its subject is the UNKNOWN polarity.
     assert verdict.observed == (), verdict.observed
-    assert all(e.observed == () for e in ev), (
+    # B25.27: the REFUSAL NAMES ITS CLAUSE, so the Event carries exactly one read -- `(subject, "clause:<failed>", False)`, the verdict's `failed` clause -- and nothing else.
+    # `()` was this assertion's value before B25.27; the leak it guards (a PREVIOUS act's reads on this Event) still reads as any read but that one.
+    clause_read = (Observation("Hh", "clause:stores", False),)
+    assert ev and all(e.observed == clause_read for e in ev), (
         f"the Event carries {[e.observed for e in ev]} for an act whose precondition returned "
-        "UNKNOWN before reading anything. A non-empty tuple here is another act's reads leaking "
+        "UNKNOWN before reading anything. Anything but its own clause read is another act's reads leaking "
         "through, which is the second resolver §27.2 forbids")
 
 
