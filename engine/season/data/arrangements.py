@@ -83,7 +83,10 @@ _IMPASSE = "impasse"          # the disposal table's band for a sitting that rea
 _ARRANGEMENT_KEYS = frozenset({
     "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "records_dissent",
     "venue_min_rank", "term_required", "appeal_basis", "appeal_to", "interposed", "disposes", "disposal_reach", "quorum", "standard", "ballots",
+    "disposes_to",
 })
+# roster-exempt: MECHANISM, same reason as the block above -- the values of the row's own `disposes_to:` key (B27.11): who a verdict is FOR, where not the seat that heard it. Absent reads as the seat exercised.
+_DISPOSES_TO_VALUES = frozenset({"petition"})
 _RITE_KEYS = frozenset({"id", "genre", "live", "bears", "reply", "silence", "issues", "concede", "moves", "faults", "disclosed"})
 # B24.09 (the hearing's cells, HEAR_B edit 3): a rite that has no hearing states neither, and reads as no faults and nothing disclosed.
 _RITE_HEARING_KEYS = frozenset({"faults", "disclosed"})
@@ -453,6 +456,12 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     ballots = row.get("ballots", 1)
     if not isinstance(ballots, int) or isinstance(ballots, bool) or ballots < 1:
         raise SystemExit(f"arrangements.yaml: {name!r} has `ballots: {ballots!r}`, not a whole number of 1 or more (how many times the bench may be asked and fail before the matter is dismissed).")
+    # B27.11 (PRES §8 part 1, SC_C item 4; A-38): WHOM A VERDICT SERVES -- `petition` where the one served is the seat the docketed petition names, the beneficiary, and the `oblige` a determination opens
+    # has THAT seat as its object (`loop/effects_information.py::_eff_determine`); absent (`None`) is the seat exercised, as before. No seeded row carries it. A restraint (`detain`, `ban`) keeps the bench's seat
+    # whatever the key says (custody and the ban are the court's to end).
+    disposes_to = row.get("disposes_to")
+    if disposes_to is not None:
+        _refuse_not_in(name, "disposes_to", disposes_to, _DISPOSES_TO_VALUES, "`petition` or absent")
     # roster-exempt: MECHANISM -- the return shape's own field names, not a second roster.
     return {
         "id": name, "rite": rite, "turns": tuple(turns), "authority": authority, "reason_lean": reason_lean,
@@ -461,7 +470,7 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
         "venue_min_rank": venue_min_rank, "term_required": term_required,
         "appeal_basis": appeal_basis, "appeal_to": appeal_to, "interposed": tuple(interposed),
         "disposes": disposes, "disposes_by_band": by_band, "disposal_reach": disposal_reach,
-        "quorum": quorum, "standard": standard, "ballots": ballots,
+        "quorum": quorum, "standard": standard, "ballots": ballots, "disposes_to": disposes_to,
     }
 
 

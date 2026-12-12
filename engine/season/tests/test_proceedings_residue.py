@@ -26,10 +26,10 @@ from ..queries import world_q
 from ..queries.inputs import is_dismissed, is_failed
 from ..queries.world_q import WorldReader
 from ..state.attribution import causing_act
-from ..state.carriers import Question, View, is_clock_stage
+from ..state.carriers import Office, Question, Record, View, is_clock_stage
 from .test_in10_record_operands import _resolve
 from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world, _kinds as _argue_kinds
-from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _ready, _world as _world_ready          # noqa: F401  (the fixture and its acts)
+from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _row_disposing, _fold, _kinds, _open, _ready, _world as _world_ready          # noqa: F401  (the fixture and its acts)
 
 pytestmark = pytest.mark.flat_fold
 
@@ -207,3 +207,39 @@ def test_no_argument_refused_at_degree_success():
         bands.add(band)
         checked += band != "Partial"
     assert checked >= 5 and bands & {"Success", "Overwhelming"} and "Failure" in bands, (checked, bands)
+
+
+def _served(seat_named: bool, disposes_to, monkeypatch):
+    """A planted world where `PARTY` is docketed under an `arbitration` copy carrying `disposes_to` (`None`: the key absent) with a petition whose `terms` name the Office `off_named`
+    (`seat_named`) or the party (no seat), then determined by the Duke's seat in the real fold. Returns the world and the Event kinds."""
+    monkeypatch.setitem(A.ARRANGEMENTS, "served", {**A.ARRANGEMENTS["arbitration"], "id": "served", "disposes_to": disposes_to})
+    w, d = _world_ready(**JUDGE)
+    w.offices["off_named"] = Office("off_named", "Reeve", "S", [], faction="Valorsmark")
+    w.records["pet"] = Record("pet", "Hh", "petition", subject_matter={"terms": "off_named" if seat_named else PARTY, "to": DUKE, "from": "Hh"})
+    assert _kinds(_fold(w, d, _open("oc", arrangement="served", petition="pet"))) == ["case.opened"]
+    out = _fold(w, d, _determine("dt"))
+    return w, out
+
+
+def test_a_petition_naming_a_seat_disposes_to_that_seat(monkeypatch):
+    """B27.11 (PRES §8 part 1, SC_C item 4): a row `disposes_to: petition` whose determined case came from a petition naming a seat leaves an `oblige` whose object is THAT seat, not the seat exercised.
+    CONTROLS (each one clause away, the same world and act ids): the row without the key, and the row with the key whose petition names no seat, open the `oblige` on the seat exercised; a `detain` row
+    under the key keeps the bench's seat (custody is the court's to end). The realm hash is not read here: no seeded row carries the key."""
+    w, out = _served(True, "petition", monkeypatch)
+    assert _kinds(out) == ["matter.determined"] and out[0].degree in ("Overwhelming", "Success"), [(e.kind, e.degree) for e in out]
+    assert [t.object for t in w.tenures if t.kind == "oblige" and t.subject == PARTY] == ["off_named"]
+
+    for named, key in ((True, None), (False, "petition")):
+        w, out = _served(named, key, monkeypatch)
+        assert _kinds(out) == ["matter.determined"], (named, key, _kinds(out))
+        assert [t.object for t in w.tenures if t.kind == "oblige" and t.subject == PARTY] == [SEAT], (named, key)
+
+    kept = _row_disposing("detain")
+    monkeypatch.setitem(A.ARRANGEMENTS, "served_detain", {**A.ARRANGEMENTS[kept], "id": "served_detain", "disposes_to": "petition"})
+    w, d = _world_ready(**JUDGE)
+    w.offices["off_named"] = Office("off_named", "Reeve", "S", [], faction="Valorsmark")
+    w.records["pet"] = Record("pet", "Hh", "petition", subject_matter={"terms": "off_named", "to": DUKE, "from": "Hh"})
+    assert _kinds(_fold(w, d, _open("oc", arrangement="served_detain", petition="pet"))) == ["case.opened"]
+    out = _fold(w, d, _determine("dt"))
+    assert _kinds(out) == ["matter.determined"], _kinds(out)
+    assert [t.object for t in w.tenures if t.kind == "detain" and t.subject == PARTY] == [SEAT]
