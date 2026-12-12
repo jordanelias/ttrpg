@@ -1527,7 +1527,7 @@ def _load_window_responses(rows) -> tuple:
             refuse(f"`kind` {kind!r} is legal only in a lull, and the row's window is {row['window']!r}")
         if post is not None and post not in FORMATION_POSTS:
             refuse(f"`post` {post!r} is not one of {list(FORMATION_POSTS)}")
-        goes_to_a_unit = kind in ("order", "rally") or kind in LULL_KINDS
+        goes_to_a_unit = kind not in ("signal", "withdraw", "none")      # the kinds of `WINDOW_KINDS` that act on the army or on nothing; every other one acts on one unit
         if goes_to_a_unit != (post is not None):
             refuse(f"`kind` {kind!r} {'names the unit it goes to by a `post`' if goes_to_a_unit else 'goes to no unit, and takes no `post`'}")
         if isinstance(arg, dict):
