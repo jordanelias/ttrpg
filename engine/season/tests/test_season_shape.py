@@ -4301,6 +4301,7 @@ def test_the_governance_slice_executes_and_a_binding_decision_reaches_a_rung():
     `chronicle`, two of `W6`'s five witness channels, could never fire: both need a binding
     decision, and no binding decision could happen."""
     w = P.tiny_world()
+    w.fixtures = w.fixtures.sweep("cross_chain_step", 0.0)   # v14 B49.07 ships 1.0, which prices this cross-faction conferral into a resisted one: the slice's fixture is pinned to the control
     d = SeasonDriver(w)
     duke = "p_high"
     assert any(t.subject == duke and t.object == "off_duke" and t.live for t in w.tenures)
@@ -6558,6 +6559,7 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     can observe the failure it excludes."""
     empty = LedgerReader([])
     w0 = P.tiny_world()
+    w0.fixtures = w0.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p0 = w0.persons["p_low"]
     subj = "a_subject_nobody_has_a_claim_about"
     q0 = Question("q:wa_empty", "need", (subj,))
@@ -6598,6 +6600,7 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
 
     # AND THE CONSEQUENCE, WHICH IS THE HALF THAT MATTERS TO THE GAME: the Candidates still form.
     w = P.tiny_world()
+    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p = w.persons["p_low"]
     assert not p.ledger, "the fixture person now holds claims; this arm needs an empty ledger"
     q = Question("q:wa_asym", "need", ("Hh",))
@@ -10172,6 +10175,7 @@ def _t4_person(knows=(), holds=("Hh",)):
     """`tiny_world`'s `p_low`, holding a claim on each of `holds` and an `exists:Person` reading of
     each of `knows` -- the `existence` deposit's shape, one of `known_persons`' three sources."""
     w = P.tiny_world()
+    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p = w.persons["p_low"]
     for i, s in enumerate(holds):
         p.ledger.append(Claim(f"c_h{i}", p.id, s, "stores:grain", 8, 0, "firsthand", 37, "own"))

@@ -23,13 +23,14 @@ from ..state.carriers import Claim
 
 SEEDS = (0, 1, 2)
 ARM = DEFAULT_FIXTURES.sweep("said_slant", "unshared_first").sweep("telling_hearers", "seen_since_move")
+CONTROL = DEFAULT_FIXTURES.sweep("telling_hearers", "known")     # B49.04 ships `seen_since_move`: the control is the arm it replaced
 
 
 @functools.lru_cache(maxsize=None)
 def reading(seed: int, arm: bool) -> dict:
     """`{"two_hop": claims held with a chain of two or more, "told": claims held with a chain, "news_told", "news_untold", "refused": event counts}`
     for the realm at `seed` after two seasons, under the two new arms (`arm`) or the control."""
-    w = build_realm(seed, fixtures=ARM if arm else DEFAULT_FIXTURES)
+    w = build_realm(seed, fixtures=ARM if arm else CONTROL)
     populated.run(2, seed, w=w)
     held = [c for p in w.persons.values() for c in p.ledger]
     kinds = [e.kind for e in w.log]

@@ -54,6 +54,7 @@ LOW, MID, HIGH = "p_low", "p_mid", "p_high"
 
 def _w(**attrs):
     w = P.tiny_world()
+    w.fixtures = w.fixtures.sweep("rank_step", 0.0)   # the control: `rank_step` ships 0.25 since v14 B49.07, and a rank gap would add a `rank_gap` term this file's attribute terms are read apart from
     for pid, a in attrs.items():
         w.persons[pid].attributes = dict(a)
     return w

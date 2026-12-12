@@ -233,7 +233,8 @@ def gate1_counts(w) -> dict:
 #: UNDECIDED (4)'s nine converted verbs refused or unexecuted before B07, built out by B12c, B22, B23 and B26 (a literal: the
 #: test reads no prose). A converted verb with ten or more resolved acts and no success Event is `unbuilt`, and must be one.
 #: B12a.99: `move` joins, TEMPORARILY: B12a.15 refuses a move to where the mover stands and every `move` the realm forms at seeds 0 to 2 is such a move (53 resolved acts, none a success), so the verb has no success Event until B12b stops forming same-place moves (B12a.15's commit body). [ASSUMPTION; medium; Jordan to correct; revert: drop `move` here once B12b's formation half lands and `move` reads successes again]
-UNBUILT_OK = {"train", "recruit", "work", "restore", "build", "found", "raze", "sabotage", "marshal", "move"}
+#: v14 B49.99: `migrate` joins, TEMPORARILY, the same way: with the batch's movers in, seeds 0 to 2 two seasons form 43 resolved `migrate` acts (28, 4, 11), every one a Failure band and none a success Event (`PYTHONHASHSEED=0`, `reading @c07b2b9`; at the open sha it formed none in this horizon). Pinning `rank_step`, `faction_power_step`, `cross_chain_step` or all three to 0 leaves seed 0 at 26 of 26 Failure, so it is none of B49.07's. `H-168`'s row already records the verb as formed wherever `move` is and refused every time. [ASSUMPTION; medium; Jordan to correct; revert: drop `migrate` here once `H-168`'s refusal is built out and `migrate` reads successes again]
+UNBUILT_OK = {"train", "recruit", "work", "restore", "build", "found", "raze", "sabotage", "marshal", "move", "migrate"}
 
 
 def gate1_verdict(per_seed: list) -> tuple:

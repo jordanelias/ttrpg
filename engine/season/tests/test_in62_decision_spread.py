@@ -1,7 +1,7 @@
 """v9 IN-62 -- ONE OWNER OF THE SCORE'S TERMS, AND THE READING THAT ATTRIBUTES A DECISION TO ONE OF THEM.
 
 `decision/choose.py::score_terms(p, c, fx, memo) -> (pursuit, stance, fit, aim, risk, duty, occasion)` owns the formula and
-`make_chooser`'s `score` adds its five terms (`fit` is 0.0 at `confer_fit_weight`'s shipped 0.0, `aim` at `aim_gain`'s, `risk` at `risk_gain`'s); `harness/decision_spread.py::attribute_top` says which
+`make_chooser`'s `score` adds its seven terms (`aim` is 0.0 at `aim_gain`'s shipped value and `risk` at `risk_gain`'s; `fit`, `duty` and `occasion` are non-zero only on their own rows); `harness/decision_spread.py::attribute_top` says which
 term decided a top. Five claims, each executed and each able to fail:
 
   1. `score(c) == sum(score_terms(...))` for EVERY candidate a seeded realm season forms (observed
@@ -208,7 +208,7 @@ def test_in62_the_harness_top_is_the_real_choosers_top(monkeypatch):
     for i, name in enumerate(PURSUITS):
         p = _person(f"p_in62_c{i}", **{name: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5})
         seen.clear()
-        chooser(p, SimpleNamespace(question=object()), SimpleNamespace(), lambda: 1)
+        chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=())), SimpleNamespace(), lambda: 1)
         assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
         r = DS.attribute_top(p, cands, DEFAULT_FIXTURES, draw)
         assert r["top"] is seen["ranked"][0], (p.id, r["top"].verb, seen["ranked"][0].verb)
@@ -255,15 +255,22 @@ def season_pairs():
 def test_in62_score_is_the_sum_of_score_terms_for_every_candidate_a_season_forms(season_pairs):
     checked = 0
     for score, (pursuit, stance, fit, aim, risk, duty, occasion) in season_pairs:
-        assert fit == 0.0, fit      # `confer_fit_weight` ships 0.0 (B04.22)
         assert aim == 0.0, aim      # `aim_gain` ships 0 (B10.30)
         assert risk == 0.0, risk    # `risk_gain` ships 0 (B10.31)
-        assert occasion == 0.0, occasion    # `occasion_steps` ships 0.0 (v14 B48.03): the score is the six-term sum
-        # `duty` (B21d.05) is a seated officer's on his faction's goal question and on `accept`, and 0.0 for every other candidate
-        assert score == ((pursuit + stance) + duty if duty else pursuit + stance), (score, pursuit, stance, duty)
+        assert occasion >= 0.0, occasion    # `occasion_steps` ships 4.5 (v14 B49.08): the occasion is a worth, never a cost
+        # `fit` (B49.07), `duty` (B21d.05) and `occasion` (B49.08) are each 0.0 on most candidates and added only when non-zero: the score is the left-to-right sum
+        expected = pursuit + stance
+        for extra in (fit, aim, risk, duty, occasion):
+            if extra:
+                expected = expected + extra
+        assert score == expected, (score, pursuit, stance, fit, duty, occasion)
         checked += 1
     assert checked >= 1000, f"a seeded realm season formed only {checked} candidates"
     assert any(t[0] != 0 for _, t in season_pairs), "no pursuit term was nonzero: the sum proved nothing"
+    # the sum's added terms are each observed non-zero somewhere in the season, else dropping one from `score_total` would pass (fit 2, occasion 6); `duty` (5) reads 0.0 on
+    # every candidate of this season (no seated officer answers a challenge in it), so it is not asserted
+    for slot, name in ((2, "fit"), (6, "occasion")):
+        assert any(t[slot] != 0 for _, t in season_pairs), f"no {name} term was nonzero in the season: the sum proved nothing about it"
 
 
 def _pursuit_tops(read: dict) -> int:

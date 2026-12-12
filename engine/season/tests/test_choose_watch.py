@@ -95,7 +95,7 @@ def _hand_built(monkeypatch, n=8):
 def _deliberate(chooser, i: int):
     p = Person(id=f"p_watch_{i}", name=f"p_watch_{i}")
     p.pursuits = {PURSUITS[i % len(PURSUITS)]: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5}
-    chooser(p, SimpleNamespace(question=object()), SimpleNamespace(), lambda: 1)
+    chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=())), SimpleNamespace(), lambda: 1)
     return p
 
 

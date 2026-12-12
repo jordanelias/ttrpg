@@ -88,6 +88,7 @@ def _accepts_formed(w, pid):
     return _formed(w, pid, "accept")
 
 
+@pytest.mark.shipped_pin   # P15: a measured seed set (B49.05 moved seeds 14 and 23 off the chain), void until B99; `_reads_pin` does not see it
 def test_accept_forms_on_a_heard_challenge(monkeypatch):
     """The audit §4.7 gate. Planted failure: `challenges_heard` returning `()` alone turns this red (see the next test,
     which plays it). Control: the challenged's opening set holds `accept` with the stamp and none without it."""

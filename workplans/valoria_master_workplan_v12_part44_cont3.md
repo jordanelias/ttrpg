@@ -76,7 +76,7 @@ GATE: Batch B44f-fi-reach
 GATE: Batch B45-settings-and-nine (R-06.a, R-08.a read B45.01's cells; R-06 reads `of 4` after B45.02)
 GATE: Batch B47-plan-repair
 GATE: Batch B48-occasion-carrier @09d331a
-GATE: Batch B49-chooser-movers
+GATE: Batch B49-chooser-movers @b7909a5
 GATE: Batch B50-sc-licence-route
 GATE: Batch B98-dials
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").

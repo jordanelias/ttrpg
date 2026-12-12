@@ -27,7 +27,7 @@ def _rank(p, weights, monkeypatch):
     monkeypatch.setattr(CH, "opening_set", lambda person, view, question, fx: list(forms))
     monkeypatch.setattr(CH, "project", lambda person, shift=0.0, **read: weights)
     fx = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("odds_weighting", "none")
-    return [c.operands["retreat_at"] for c in CH.make_ranker(fx)(p, SimpleNamespace(question=object(), odds=None))]
+    return [c.operands["retreat_at"] for c in CH.make_ranker(fx)(p, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=None))]
 
 
 def test_opposite_temperaments_rank_two_retreat_at_values_in_opposite_order(monkeypatch):

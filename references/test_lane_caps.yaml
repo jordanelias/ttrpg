@@ -148,6 +148,15 @@ lanes:
         behaviour: >-
           a claimant whose own ledger holds a seat he may claim empty carries the occasion `heir` on his question after the King
           dies, and a claimant who has not heard of the death does not (test_cp_t02_01_death_names_seats).
+      - batch: B49-chooser-movers
+        added: 9
+        behaviour: >-
+          test_occasion.py (7) and test_risk_term.py (2): a man forms confer only on a seat his own ledger names vacant, and succeed only
+          on a seat he has heard empty (never one merely told of); a conferee's rank among candidates is never the alphabet (the group's
+          tie is broken by a keyed draw on the counterparty); the stance on an oath to a seat is the regard for the holder his ledger
+          names; occasion and stance scale together under one stance_scale; a remembered refusal prices the stance term; accept is
+          weighed by regard for its challenger; challenge is exposed to the risk term once risk_gain is above zero. Each is the only
+          observer of that behaviour in the lane, and a later batch (B98's risk_gain flip, B99's re-pins) could silently change it.
   engine:
     base: 1043
     warrants:

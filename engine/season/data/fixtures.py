@@ -1231,11 +1231,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-758 -- the three chances are an assumption the source proposes without derivation; 1.0 everywhere is the revert and reproduces the ungated seed]
     holder_known_chance={"same_settlement": 0.95, "same_faction_or_goal": 0.9, "elsewhere": 0.5},   # `H-758`, swept 1.0 everywhere (revert) / shipped / half the shipped
     # v12 B11.08 (`08_FI_02` edit 5). WHO A TELLER OFFERS A TELLING (or a gift, an argument: a row whose cell carries a `with`
-    # conjunct on `to`) TO: `known` (SHIPPED, the control) is every person he has any claim of (`person_q.known_persons`);
+    # conjunct on `to`) TO: `known` (the control) is every person he has any claim of (`person_q.known_persons`);
     # `seen_since_move` only those he holds a firsthand sighting of since his own newest movement (`person_q.present_persons`).
-    # The fold's `hearer` conjunct still refuses an absent one (`rosters.yaml: telling_hearer_arms`). Flipped by the batch's flip item.
-    # [JUSTIFIED: v12 B11.08 (08_FI_02 edit 5) -- no document gives who a teller offers a telling to, so both readings are declared and swept known / seen_since_move; shipped at the control]
-    telling_hearers="known",           # B11.08, swept known (control, SHIPPED) / seen_since_move
+    # The fold's `hearer` conjunct still refuses an absent one (`rosters.yaml: telling_hearer_arms`). Flipped to `seen_since_move` at v14 B49.04.
+    # [JUSTIFIED: v12 B11.08 (08_FI_02 edit 5) -- no document gives who a teller offers a telling to, so both readings are declared and swept known / seen_since_move; shipped at `seen_since_move` since B49.04]
+    telling_hearers="seen_since_move",           # B49.04 [ASSUMPTION; content; Jordan to correct; revert: known]; B11.08, swept known (control) / seen_since_move (SHIPPED)
     # v12 B11.22 (`08_FI_06` edit 6). WHETHER A TELLING CARRIES THE HAND THAT DID A DEED: under `on`, `queries/person_q.py::said_of` offers a person's deed claims
     # about what a subject DID (`attributed_deeds`) beside the claims whose subject he is, and a `PAIRED_KINDS` deed carries the sighting that names its doer
     # (`Said.pairing`); WITNESS deposits it as a told `seen` claim on the deed's chain, and `deed_doer` answers a told deed from it. `off` is the CONTROL (and the revert): a
@@ -1393,12 +1393,11 @@ DEFAULT_FIXTURES = Fixtures(
     docket_lapse=4,                    # `H-356`, swept None (control) / 2 / 4 (SHIPPED) / 8
     # `H-414` (B04.22). HOW MUCH A CONFERRER'S VIEW OF A CANDIDATE WEIGHS IN WHOM HE SEATS: the weight on the `fit` term
     # `decision/choose.py::score_terms` reads over a seating row's `to` (his regard for the candidate, and the skill his
-    # own ledger holds of him where the seat's row names one). `0.0` is SHIPPED and the CONTROL: the term is exactly
-    # 0.0 and the conferrer seats positionally, the lowest-id person he knows, as before. `0.5` and `1.0` are the sweep;
-    # the flip to a non-zero value is its own declared mover, made on a reading.
+    # own ledger holds of him where the seat's row names one). `0.0` is the CONTROL (shipped before v14 B49.07): the term is exactly
+    # 0.0 and the conferrer seats positionally, the lowest-id person he knows. v14 B49.07 SHIPS `0.5`: the better-regarded man is seated (`EV x1.md`'s `confer_fit_weight` row).
     # [ASSUMPTION; medium; Jordan to correct; revert: `0.0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-414 -- site: Fixtures confer_fit_weight, graded `assumption`; 06_FA_office_capabilities edit 4 gives no number for the weight, so it is injected at the control and swept 0.0 / 0.5 / 1.0]
-    confer_fit_weight=0.0,             # `H-414`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0
+    confer_fit_weight=0.5,             # `H-414`, swept 0.0 (the control) / 0.5 (SHIPPED) / 1.0; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
     # `H-420` to `H-423` (B05.08; CAP B2, U1-B step 2). THE FOUR NUMBERS THE JOINT CALIBRATION SETS, one home each. B05.09 (`pool_add`,
     # `pool_floor`) and B05.14 (`opposition_rate`) are the readers; `attribute_level` is read only by a planted `edge` row (none ships,
     # B05.25). B05.23 SHIPS THE LIVE VALUES for the social roll (OBS §4 step 5; the calibration test reads them, CAL §2). One pair for every
@@ -1442,26 +1441,26 @@ DEFAULT_FIXTURES = Fixtures(
     regard_step=1.0,                   # `H-426`, swept 0 (control) / 0.5 / 1.0 (live, SHIPPED, B05.23: C5) / 2.0
     # `H-610` (B21.09; OBS §2 member 6, OBS §4 step 6+; `14_VERBS_BINDING_A` commit A3). HOW MUCH ONE RUNG OF RANK STANDING AGAINST THE ACT WEIGHS, in
     # obstacle: the term `rank_gap` is `rank_step x` the count of `rung_kinds` steps by which the person (or holding) acted on or for stands above
-    # the rung of the seat the actor exercises (`sigma.py::_rank_gap_of`, `_rank_gap_term`). `0` is the CONTROL ("equal at control"): the term
-    # reads nothing and is not listed, so every roll composes the obstacle it had before.
+    # the rung of the seat the actor exercises (`sigma.py::_rank_gap_of`, `_rank_gap_term`). `0` is the CONTROL ("equal at control"; shipped before v14 B49.07): the term
+    # reads nothing and is not listed, so every roll composes the obstacle it had before. v14 B49.07 SHIPS `0.25` (`EV x1.md`'s `rank_step` row).
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-610 -- site: Fixtures rank_step, graded `assumption`; OBS proposes 0.25 and no document derives it, so it is injected at the control and swept 0 / 0.25 / 0.5]
-    rank_step=0.0,                     # `H-610`, swept 0 (control, SHIPPED) / 0.25 / 0.5
+    rank_step=0.25,                    # `H-610`, swept 0 (the control) / 0.25 (SHIPPED) / 0.5; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
     # `H-613` (B21.61; OBS §2 member 29, OBS §4 step 6+; `16_PESSIMIST_FA_B` edit 2, A-105). HOW MUCH A SEAT OF ANOTHER CHAIN OF SEATS WEIGHS AGAINST A
     # CONFERRAL, in obstacle: the term `cross_chain` is `cross_chain_step x` 1 where the seat the act names and the seat it is exercised through are of
     # different factions (`gate.across_chains`; `sigma.py::_cross_chain_term`), so a foreign holder stays uncommon (A-105). `0` is the CONTROL ("equal at
-    # control"): the term reads nothing and is not listed, so every roll composes the obstacle it had before.
+    # control"; shipped before v14 B49.07): the term reads nothing and is not listed, so every roll composes the obstacle it had before. v14 B49.07 SHIPS `1.0`.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-613 -- site: Fixtures cross_chain_step, graded `assumption`; the source proposes 2 and no document derives it, so it is injected at the control and swept 0 / 1 / 2]
-    cross_chain_step=0.0,              # `H-613`, swept 0 (control, SHIPPED) / 1 / 2 (proposed)
+    cross_chain_step=1.0,              # `H-613`, swept 0 (the control) / 1 (SHIPPED) / 2 (proposed); # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
     # `H-614` (B21.69; `IS-B3-FA-07`, A-105). HOW MUCH THE POWER OF A HOLDER'S FACTION OVER THE HOST'S WEIGHS AGAINST AN ACT ON HIS SEAT, in obstacle: the
     # term `faction_power` is `faction_power_step x` 1 where the faction the seat's live holder coheres under outweighs the faction of the seat the act is
     # exercised through (`faction_q.weight`, compared; `sigma.py::_faction_power_of`, `_faction_power_term`), so a foreign officer of a stronger faction is
     # the harder to unseat or to cut down: "the king's appointee stays in place unless the king is convinced otherwise" (A-105). `0` is the CONTROL ("equal
-    # at control"): the term reads nothing and is not listed, so every roll composes the obstacle it had before.
+    # at control"; shipped before v14 B49.07): the term reads nothing and is not listed, so every roll composes the obstacle it had before. v14 B49.07 SHIPS `1.0`.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-614 -- site: Fixtures faction_power_step, graded `assumption`; `IS-B3-FA-07` leaves the value to "Jordan or the B21 calibration" and no document derives it, so it is injected at the control and swept 0 / 1 / 2]
-    faction_power_step=0.0,            # `H-614`, swept 0 (control, SHIPPED) / 1 / 2
+    faction_power_step=1.0,            # `H-614`, swept 0 (the control) / 1 (SHIPPED) / 2; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
     # `H-621` (B21b.16; CP-T09-07 (a), AM-F-15, `FA §3.3` S3). HOW MUCH A MAN'S TIE ELSEWHERE WEIGHS AGAINST AN OFFER OF SERVICE, in obstacle: the terms `rival_tie`
     # (`tie_step x` 1 where he holds a live oath to a seat, or a commit to a faction, other than the host's) and `opinion_of_faction` (`tie_step x` the hostile half of
     # his opinion of the host's faction, in `[0, 1]`), read for an act that swears a man to the seat it is exercised through (`sigma.py::_swears_to_exercised_seat`),
@@ -1509,8 +1508,8 @@ DEFAULT_FIXTURES = Fixtures(
     task_draw_arm="on",                # `H-445`, swept off (control) / on (SHIPPED since B07.05; revert: `off`)
     # `H-456` (B09.03; B09.05; `16_PESSIMIST_CORE_a_refusal_is_remembered` edit 3). HOW HARD A REMEMBERED REFUSAL PUSHES A PERSON OFF RETRYING THE SAME
     # OPPORTUNITY: `decision/choose.py::admission_weight` puts `1 - refusal_memory * refused_before / confidence_default` on a candidate's
-    # pursuit term, `refused_before` the present confidence of his newest firsthand refusal of that subject (`queries/person_q.py`). `0.5` SHIPS
-    # (B09.05): half the pursuit weight is withheld at a fresh full-confidence refusal and returns as the claim fades at `claim_decay_per_season`.
+    # pursuit term (and, since B49.05, on its stance, fit, aim, duty and occasion terms; never `risk`), `refused_before` the present confidence of his newest
+    # firsthand refusal of that subject (`queries/person_q.py`). `0.5` SHIPS (B09.05): half the pursuit weight is withheld at a fresh full-confidence refusal and returns as the claim fades at `claim_decay_per_season`.
     # `0.0` is the CONTROL (the factor is exactly 1.0 and no ledger is read; the revert); `1.0` zeroes the term at a fresh full-confidence refusal.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0.0`, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-456 -- site: Fixtures refusal_memory, graded `assumption`; the source proposes 0.5 and gives no derivation, so it ships as an assumption for Jordan and is swept 0.0 / 0.5 / 1.0]
@@ -1596,17 +1595,17 @@ DEFAULT_FIXTURES = Fixtures(
     scar_vindication="off",            # `H-468`, swept off (control, SHIPPED) / on (proposed)
     # `H-471` (B10.10; `U5a_CHAR_owed_amendments` §2). WHETHER THE STANCE TERM'S REGARD IS BOUND TO THE ROW TYPE'S OWN BOUND: `decision/choose.py::_stance_arm` clamps the
     # value it reads (`regard`, and `legacy`'s `stance_toward`) to `+-STANCE_MAX` (`data/rosters.py`) before the polarity sign, so B10.04's `stance_scale` factor in `stance_term`
-    # reads the clamped value. `False` is the CONTROL and SHIPS: today's unbounded sum, the realm hash the one before B10.10; the flip is B98's, after a reading.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `False`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-471 -- site: Fixtures stance_clamp, graded `assumption`; the source proposes the clamp and no live reading, so it is injected at the control and swept False / True]
-    stance_clamp=False,                # `H-471`, swept False (control, SHIPPED) / True (proposed)
+    # reads the clamped value. `False` is the CONTROL: today's unbounded sum; `True` SHIPS (v14 B49.01).
+    # B49.01 [ASSUMPTION; content; Jordan to correct; revert: `False`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-471 -- site: Fixtures stance_clamp, graded `assumption`; the source proposes the clamp and no live reading, so it is injected and swept False / True]
+    stance_clamp=True,                 # `H-471`, swept False (control) / True (SHIPPED, B49.01)
     # `H-470` (B10.09; `02_CHAR_scar_cap_and_regard_unit` edits 1 (`regard_unit`), 3). THE UNIT `person_q.regard` COUNTS ITS JUDGED AND TOLD HALVES IN, an arm of `rosters.yaml: regard_units`:
-    # `raw` is the CONTROL and SHIPS (today's sum of `deed_term`, a pursuit weight times an alignment cell, in no unit the stance row's valence step shares); `stance` sums
+    # `raw` is the CONTROL (today's sum of `deed_term`, a pursuit weight times an alignment cell, in no unit the stance row's valence step shares); `stance` SHIPS (v14 B49.01) and sums
     # `person_q.deed_steps`, each deed's worth as the cosine of the holder's projected pursuits against the deed kind's alignment row (a paired deed's times its `_bond`), so one deed
-    # is at most one valence step before `judged_gain` / `told_valence_gain`. A value outside the roster is refused where it is read. The flip is B98's, a declared mover read against the control.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `raw`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-470 -- site: Fixtures regard_unit, graded `assumption`; the source proposes `stance` as the live arm and ships no flip, so it is injected at the control and swept raw / stance]
-    regard_unit="raw",                 # `H-470`, swept raw (control, SHIPPED) / stance (proposed)
+    # is at most one valence step before `judged_gain` / `told_valence_gain`. A value outside the roster is refused where it is read. The flip is a declared mover read against the control.
+    # B49.01 [ASSUMPTION; content; Jordan to correct; revert: `raw`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-470 -- site: Fixtures regard_unit, graded `assumption`; the source proposes `stance` as the live arm, so it is injected and swept raw / stance]
+    regard_unit="stance",              # `H-470`, swept raw (control) / stance (SHIPPED, B49.01)
     # `H-474` (B10.20; `U5a_CHAR_owed_amendments` §4, F-PES-CHAR-08). WHETHER A DEED DONE TO A PERSON IS WEIGHED BY THE JUDGE'S BOND TO THE ONE IT WAS DONE TO: `paired_only` is the
     # CONTROL and SHIPS (today: a `PAIRED_KINDS` deed carries `person_q._bond`, an unpaired deed is its pursuits' reading alone); `person_subject` gives the factor to an unpaired
     # deed whose verb row takes a Person as its subject (`referent_class: Person`), read by `person_q.regard` through `deed_term` and `deed_steps`. A value outside
@@ -1617,9 +1616,9 @@ DEFAULT_FIXTURES = Fixtures(
     # reads it through the `choice_temper` row of `rosters.yaml: tables.capability_uses` (key `attr.mind.focus`, role `judgement`), and `_sample_order` multiplies
     # `choice_temperature` by the factor. ⚠ THE SIGN: `about_mid` rises with the attribute, so a temperature that falls with Focus is a NEGATIVE gain; the value the flip (B98)
     # sets is -0.5 (CR-93 §2's sweep, the least magnitude at which the low-Focus group strays more and the high-Focus group less at seeds 0 to 2). Must lie in (-1, 0].
-    # `0` is the CONTROL and SHIPS: the factor is exactly 1.0 for every person and the draw is today's. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
+    # `0` is the CONTROL (shipped before v14 B49.07): the factor is exactly 1.0 for every person and the draw is today's. v14 B49.07 SHIPS `-0.5` (`EV x1.md`'s `temper_gain` row: the plans' 0.5 / 1.0 RAISE and are refused). [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-476 -- site: Fixtures temper_gain, graded `assumption`; the design names no live value to ship, so it is injected at the control and swept 0 / -0.5 / -0.75]
-    temper_gain=0.0,                   # `H-476`, swept 0 (control, SHIPPED) / -0.5 (proposed) / -0.75
+    temper_gain=-0.5,                  # `H-476`, swept 0 (the control) / -0.5 (SHIPPED) / -0.75; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
     # `H-477` (B10.30; `02_CHAR_goal_lean_on_its_own_question` edit 3). THE GAIN ON `aim`, THE SCORE TERM THAT IS THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED:
     # `decision/choose.py::score_terms` adds `aim_gain * damp * Σ_axis to_axes(goal.pursuits)[axis] * align(verb, axis) * odds_weight` on a `need` question whose
     # `about` is a goal in `goals.yaml` that the person holds a live `commit` to, and 0.0 on every other question. Must be >= 0 (a negative gain would
@@ -1630,11 +1629,11 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-478` (B10.31; `02_CHAR_what_an_act_risks` edit 4). THE GAIN ON `risk`, THE SCORE TERM FOR WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT IN BODY OR FIELD:
     # `decision/choose.py::score_terms` adds `- risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve` on a candidate whose row contests a prize
     # `rosters.yaml: bodily_prizes` lists, and 0.0 on every other. Must be >= 0 (a negative gain would pull a person toward danger). `0` is the CONTROL and SHIPS:
-    # `risk` is exactly 0.0 for every candidate and the chance is never asked. The flip is B98's. The source's sweep points 0.5 and 1.0 are about ten times
+    # `risk` is exactly 0.0 for every candidate and the chance is never asked. The flip is B98.15's, behind B49.06 (b). The source's sweep points 0.5 and 1.0 are about ten times
     # the choice temperature's margins (CR-93 / B10.53 measured it): the readings that separate persons sit nearer 0.05 and 0.1.
     # [ASSUMPTION; medium; Jordan to correct; revert: 0, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-478 -- site: Fixtures risk_gain, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 0.05 / 0.1 / 1]
-    risk_gain=0.0,                     # `H-478`, swept 0 (control, SHIPPED) / 0.05 / 0.1 / 1 (the source's top point)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-478 -- site: Fixtures risk_gain, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 0.05 / 0.1 / 0.5 / 1]
+    risk_gain=0.0,                     # `H-478`, swept 0 (control, SHIPPED) / 0.05 / 0.1 / 0.5 / 1 (the source's top point); B49.06 (a) HELD BACK: needs (b), the believer's own odds; with the unknown-chance prior a shipped gain ends accept in the realm (aperture 2 0..2: accept att 0); B98.15 keeps the flip, behind (b)'s seam output
     # `H-479` (B10.31). THE CHANCE `risk` READS WHERE THE ONE ODDS QUERY CANNOT SAY: an answer of `None` (a row whose prize provider carries no believed estimate, a band
     # its ladder lacks, another's act), and no query at all, read this in place of the believed chance. A fixture, not his belief: it is not a figure he holds, so no later
     # error on his belief (B10.80) is put on it. In [0, 1]. Read only at `risk_gain` > 0. [ASSUMPTION; low; Jordan to correct; revert: none needed, read only where the gain is live.]
@@ -1648,10 +1647,10 @@ DEFAULT_FIXTURES = Fixtures(
     nerve_gain=0.0,                    # `H-480`, swept 0 (control, SHIPPED) / -0.25 / -0.5
     # `H-941` (v14 B48.03). THE COMMON WORTH OF ANSWERING A NAMED OCCASION, in valence steps: `decision/choose.py::score_terms` returns `occasion` as the tuple's seventh element,
     # `(1 + stance_gain) * (stance_scale / STANCE_MAX) * VALENCE_STEP * steps * odds_weight * admission_weight` on a candidate whose verb a rostered occasion on the question
-    # names (`rosters.yaml: rosters.occasion_answers`), so a person weighs answering an occasion on the ladder he weighs people. Must be a finite number >= 0. `0.0` is the CONTROL
-    # and SHIPS: `occasion` is exactly 0.0 for every candidate and nothing is read. The flip is B49.08's, after the sweep. [ASSUMPTION; medium; Jordan to correct; revert: 0.0, the control.]
+    # names (`rosters.yaml: rosters.occasion_answers`), so a person weighs answering an occasion on the ladder he weighs people. Must be a finite number >= 0. `0.0` is the CONTROL:
+    # `occasion` is exactly 0.0 for every candidate and nothing is read. B49.08 ships 4.5, the smallest swept worth at which every uncontested row with supply is attempted.
     # [JUSTIFIED: engine/season/hole_register.yaml H-941 -- site: Fixtures occasion_steps, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 4.5 / 8]
-    occasion_steps=0.0,                # `H-941`, swept 0 (control, SHIPPED) / 4.5 / 8 (B49.08's sweep)
+    occasion_steps=4.5,                # `H-941`, swept 0 (control) / 4.5 (SHIPPED) / 8 (B49.08); # B49.08 [ASSUMPTION; content; Jordan to correct; revert: 0.0, which zeroes the occasion TERM only; B49.02 narrows `confer` (a `narrows:` row in `rosters.yaml`) and `succeed` (`options.py`'s `vacant_named`) whatever this reads]
     # `H-472` (B10.13; `16_PESSIMIST_CHAR_A` "The resolution, decided" 3; U1 F-43). HOW A CRISIS OF FAITH COMES OUT: `rule` is the CONTROL and SHIPS (today's
     # `person_q.conviction_after_crisis`: the branch is chosen by a rule over state the crisis already reads, nothing is rolled); `drawn` rolls one draw per
     # scarring act and reads the band from `rosters.yaml: tables.crisis_bands` (B10.14, B10.15). A value outside `rosters.yaml: crisis_arms` is refused at load.

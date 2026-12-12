@@ -6,7 +6,7 @@ at a scar shift; or the sheet's line differing from the reader's value for the p
 
 B10.28 (CHAR resolve-and-temper edit 2): `decision/choose.py::temper`, the person's own factor on the choice
 temperature, read from the uses row `choice_temper`. THE SIGN (CR-93, `B10.51`): `about_mid` RISES with the attribute,
-so a temperature that FALLS with Focus (AR-23) is a NEGATIVE `temper_gain`; the shipped gain is the control, 0.
+so a temperature that FALLS with Focus (AR-23) is a NEGATIVE `temper_gain`; the control gain is 0 (v14 B49.07 ships -0.5).
 THE FALSIFIER: the low-Focus person departing from the score's top no more often than the high-Focus one at a
 negative gain (the hook is not on the draw), or any person's temper differing from 1.0 at gain 0.
 
@@ -93,13 +93,13 @@ def _focused(focus, pid="p_b1028"):
 
 def test_temper_is_one_at_gain_zero():
     w = build_realm(0)
-    shipped = w.fixtures
+    shipped = w.fixtures.sweep("temper_gain", 0.0)   # the control: `temper_gain` ships -0.5 since v14 B49.07, so the control arm is pinned to 0
     live = shipped.sweep("temper_gain", -0.5)
     checked = 0
     for p in w.persons.values():
         if not (getattr(p, "attributes", None) or {}).get("attr.mind.focus"):
             continue
-        assert temper(p, shipped) == 1.0, "the shipped gain is the control: every person's factor is exactly 1"
+        assert temper(p, shipped) == 1.0, "the control gain: every person's factor is exactly 1"
         assert temper(p, shipped.sweep("temper_gain", 0)) == 1.0
         checked += 1
     assert checked >= 20, "the realm seats Focus on its persons"
@@ -126,8 +126,9 @@ def test_low_focus_departs_from_the_score_top_more_often():
         a, b = tops(live, seed)
         off["low"] += a
         off["high"] += b
-        assert _sample_order(list(cands), score, low, w.fixtures, draw_factory(seed, lambda: 0)) == \
-            _sample_order(list(cands), score, high, w.fixtures, draw_factory(seed, lambda: 0))
+        control = w.fixtures.sweep("temper_gain", 0.0)   # v14 B49.07 ships -0.5; the control arm is pinned to 0
+        assert _sample_order(list(cands), score, low, control, draw_factory(seed, lambda: 0)) == \
+            _sample_order(list(cands), score, high, control, draw_factory(seed, lambda: 0))
         checked += 1
     assert checked >= 20
     assert off["low"] > off["high"], f"the low-Focus person departs from the score's top more often: {off}"
@@ -152,4 +153,5 @@ def test_high_focus_agrees_with_himself_more():
     (k_low, n_low), (k_high, n_high) = self_agreement(low, live), self_agreement(high, live)
     assert n_low == n_high == ticks * (ticks - 1) // 2 >= 700
     assert k_high > k_low, f"the high-Focus person takes the same first act on a redraw more often: {k_high} against {k_low} of {n_low}"
-    assert self_agreement(low, DEFAULT_FIXTURES) == self_agreement(high, DEFAULT_FIXTURES), "at gain 0 Focus moves nothing"
+    control = DEFAULT_FIXTURES.sweep("temper_gain", 0.0)   # v14 B49.07 ships -0.5; the control arm is pinned to 0
+    assert self_agreement(low, control) == self_agreement(high, control), "at gain 0 Focus moves nothing"

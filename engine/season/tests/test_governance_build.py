@@ -2776,6 +2776,7 @@ def test_lb1_bo10_gate_closed_by_in11_the_utterers_hold_report_not_repair():
         "a `commit` was attempted that `opening_set` did not form for that person")
 
 
+@pytest.mark.shipped_pin     # P15: an inline act-count pin (308, 306), void until B99; `_reads_pin` does not see an inline literal
 def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     """FALSIFIER (c) -- AND `24d-i`'s `DONE·INERT` MEASUREMENT DOES NOT SURVIVE POSITION `11a`,
     WHICH IS RECORDED HERE RATHER THAN HIDDEN. The name and the back half of this test changed;

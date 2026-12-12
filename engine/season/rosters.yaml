@@ -3655,8 +3655,12 @@ rosters:
       name); `decision/choose.py::score_terms`' `risk` element prices only an exposed candidate. Today `the body` (`fight`, `capture`,
       `accept`) and `a field` (`march`). Refused at import when a member is no prize any verb row contests (a closed set read against
       the verb table, so a renamed prize cannot leave the term reading nobody).
+      v14 B49.06 (c): `licensing_verbs` -- the rows that name no prize and are EXPOSED all the same, because they license a bodily contest: `challenge`
+      calls the duel `accept` fights (`EV c_feud.md` BS-3 (c)); read by `risk_term` beside `values`, refused at import for a verb the table lacks or one that
+      already contests a prize. [ASSUMPTION; medium; Jordan to correct; revert: `licensing_verbs: []`, and `challenge` reads 0.0 as before.]
       [ASSUMPTION; medium; Jordan to correct; revert: delete the row, and `risk` reads 0 for every candidate.]
     values: ["the body", "a field"]
+    licensing_verbs: [challenge]
 
   shortfall_sourced_operands:
     source: >-
@@ -3783,8 +3787,10 @@ rosters:
       `VerbRow.opponent_operand()`), so
       fighting the disliked scores higher. A Rung subject reads 0 at G1's control; at live gains it
       reads the deed claims held about it (`transfer.made` on a changed rung, under
-      `claim_subject_rule: both`). Its regarded party under the ROLE reading would be its HOLDER,
-      and no ledger holds a `held_by` claim (M0g, `H-195`). `regard` is the
+      `claim_subject_rule: both`). Its regarded party under the ROLE reading would be its HOLDER:
+      an Office subject reads the first holder his own ledger names other than himself, and a Record row declaring
+      `counterparty: to` reads its `to` operand (`choose.stance_referent`, v14 B49.03 and .06); a Rung subject's holder is
+      unread, no ledger holding a `held_by` claim (M0g, `H-195`). `regard` is the
       midpoint: G1's regard with `+` on every row, so the sweep separates what regard adds from
       what the sign adds.
       `beneficiary` (B10.69, `17_CENSUS_C1A_02` W4) is `declared` with the regard read toward the person the act is done FOR (`choose.beneficiary_of`)
@@ -5042,9 +5048,11 @@ rosters:
   # reason to act; here, the name of the producer (`queries/world_q.py::OCCASION_TERMS`) that put an id on his question (`Question.occasions`,
   # B48.01). A key is an occasion name; `answered_by:` the verb rows that answer it; `slot:` the slot of a candidate that must hold the occasion's id
   # (`subject`, else an operand key); `needs:` `none` or `shortfall` (the occasion counts only where his own ledger holds a shortfall claim about the id);
-  # `steps:` (optional) this occasion's worth in place of `Fixtures.occasion_steps`. Loaded by `data/rosters.py::_load_occasion_answers`; a verb the
+  # `steps:` (optional) this occasion's worth in place of `Fixtures.occasion_steps`. `narrows:` (optional, boolean, default false; v14 B49.02) the answering verbs FORM only on ids
+  # his question carries under this occasion's name, never on the other ids their row would otherwise take (`decision/options.py::opening_set`; `slot: subject` only; a verb
+  # another, unnarrowing row also answers is not narrowed). Loaded by `data/rosters.py::_load_occasion_answers`; a verb the
   # verb table does not hold is refused at `decision/choose.py`'s import, a key that names no term at `queries/world_q.py`'s. Order carries no meaning;
-  # rows are appended at the end of the block. Only the two import refusals read it while `occasion_steps` is 0; the term (B48.03) returns 0.0 first.
+  # rows are appended at the end of the block. While `occasion_steps` is 0 (the control) only the two import refusals and `narrows:` (formation) read it; the term (B48.03) returns 0.0 first.
   # D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered
   # through `regard_sign`, never rostered here. D-6: a producer is rostered only if its ids come from his own ledger or his own edges (the store
   # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`,
@@ -5052,7 +5060,7 @@ rosters:
   # "no date yet" test) and `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
   occasion_answers:
-    vacancy:     {answered_by: [confer]}
+    vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)
     writ:        {answered_by: [comply, "evade / defy"]}
     crossed:     {answered_by: [restore]}
     holding:     {answered_by: [establish]}
