@@ -55067,11 +55067,11 @@
     {
       "key": "engine.season.settings.risk_gain",
       "name": "risk_gain",
-      "value": 0.5,
+      "value": 0.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-478`, swept 0 (the control) / 0.05 / 0.1 / 0.5 (SHIPPED) / 1 (the source's top point); # B49.06 [ASSUMPTION; content; Jordan to correct; revert: 0.0]",
+      "note": "`H-478`, swept 0 (control, SHIPPED) / 0.05 / 0.1 / 0.5 / 1 (the source's top point); B49.06 (a) HELD BACK: needs (b), the believer's own odds; with the unknown-chance prior a shipped gain ends accept in the realm (aperture 2 0..2: accept att 0); B98.15 keeps the flip, behind (b)'s seam output",
       "citation": null,
       "citation_grade": null
     },

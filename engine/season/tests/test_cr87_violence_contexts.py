@@ -228,7 +228,7 @@ def test_a_grudge_in_a_war_context_still_ranks_fight_first_at_the_shipped_bound(
     w = P.tiny_world()
     _grudge(w)
     p, q = w.persons[A], _q((B, V.ENEMY_CLASS))
-    fx = w.fixtures.sweep("risk_gain", 0.0)       # B49.06 shipped risk_gain 0.5: the danger term is not this rule's subject, so its control is the old value
+    fx = w.fixtures
     cands = opening_set(p, View(A, [], fx.get("view_k"), q), q, fx)
     memo = CH.deliberation_memo(p, fx)
     scores = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None)) for c in cands}

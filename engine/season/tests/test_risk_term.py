@@ -157,22 +157,23 @@ def _accept(to):
 
 
 def test_a_hurt_man_scores_accept_below_a_whole_one():
-    """`EV c_feud.md` BS-3 (a): A at body 200 against A at 1000, the same candidate, scores `accept` lower at the SHIPPED `risk_gain` (v14 B49.06: 0.5; it read identical at 0). The control: swept
-    to 0 the two read alike, so the difference is the gain's."""
+    """`EV c_feud.md` BS-3 (a): A at body 200 against A at 1000, the same candidate, scores `accept` lower at `risk_gain` 0.5 (B98.15's value; B49.06 holds it back, so it is swept in here). The control is
+    the SHIPPED arm (`risk_gain` 0), where the two read alike: the difference is the gain's."""
     whole, hurt = _person("p_risk_aw"), _person("p_risk_ah", body=200)
     shipped = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("odds_weighting", "none")
-    assert body_band_penalty(whole, shipped) == 0 and body_band_penalty(hurt, shipped) > 0
+    live = shipped.sweep("risk_gain", 0.5)
+    assert shipped.get("risk_gain") == 0.0 and body_band_penalty(whole, live) == 0 and body_band_penalty(hurt, live) > 0
 
     def total(p, fx):
         return CH.score_total(CH.score_terms(p, _accept("p_risk_b"), fx, CH.deliberation_memo(p, fx), None))
 
-    assert total(hurt, shipped.sweep("risk_gain", 0)) == total(whole, shipped.sweep("risk_gain", 0))
-    assert total(hurt, shipped) < total(whole, shipped)
+    assert total(hurt, shipped) == total(whole, shipped)
+    assert total(hurt, live) < total(whole, live)
 
 
 def test_accept_is_weighed_by_regard_for_the_challenger():
     """`EV c_feud.md` BS-3 (e): a stored row of A against B moves `accept`'s stance term when B is the challenger (`to`), and not when the challenger is someone A holds no row on (it read 0.00 for
-    both: the arm regarded the challenge Record). The row's own sign carries it."""
+    both: the arm regarded the challenge Record). The row's own sign (`-1`, authored) carries it."""
     p = _person("p_risk_a8")
     p.stance = [("p_risk_b", -3, 2)]
     row = VERB_TABLE["accept"]
@@ -181,4 +182,4 @@ def test_accept_is_weighed_by_regard_for_the_challenger():
     memo = CH.deliberation_memo(p, fx)
     held, stranger = (CH.stance_term(p, _accept(to), fx, memo) for to in ("p_risk_b", "p_risk_c"))
     assert stranger == 0.0 and held != 0.0
-    assert (held < 0.0) == (row.regard_sign > 0)        # a grudge reads through the row's own sign, whatever it is
+    assert row.regard_sign == -1 and held > 0.0         # a grudge (a stance row of -3) toward the challenger pulls `accept` UP, as it pulls `challenge` and `fight`

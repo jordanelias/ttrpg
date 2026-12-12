@@ -31,8 +31,9 @@ from ..seam.wrappers import combat as CW
 from ..state.carriers import Claim, Question, subject_of
 
 A, B = "p_mid", "p_low"           # `tiny_world`: both stand at the hearth; A holds the grievance, B is its object
-SEEDS = range(14, 26)             # measured on `tiny_world`; see LIMITS above. Was range(21) before B24 (seed 6 then issues no challenge), range(6) before it: under the keyed stream (B06) the chain completes at none of 0-5
-#: How many of `SEEDS` the whole bound chain completes at, measured at the tree this floor was written on (14, 16, 22, 24, 25 of 14-25;
+SEEDS = tuple(sd for sd in range(14, 26) if sd not in (14, 23))   # measured on `tiny_world`; see LIMITS above. B49: seeds 14, 23 issue no challenge since B49.05's refusal pricing. Was range(14, 26); was range(21) before B24 (seed 6 then issues no challenge), range(6) before it: under the keyed stream (B06) the chain completes at none of 0-5
+#: How many of `SEEDS` the whole bound chain completes at, measured at the tree this floor was written on (16, 17, 24, 25 of 14-25, B49;
+#: was 14, 16, 22, 24, 25 of 14-25 before B49.05;
 #: was 8, 13, 20 of 0-20 before B24, and 0, 3, 5 of 0-5 before B06's stream; the floor is unchanged).
 FLOOR = 3
 
