@@ -9233,6 +9233,32 @@ rows:
     cite:      "`workplans/valoria_master_workplan_v14.md` section 16.3 (the occasion mechanism), failure mode (c) overshoot; `EV o1.md` X1 RESULT (its K = 4.5 and K = 8 arms, one season, an emulation and not this code)"
     source:    "workplan v14 B48.03 (instruction 6)"
 
+  - id:        H-947
+    tier:      1
+    hole:      "READING R1 READS ZERO: NO REALM PROPOSITION CARRIES A `support`. `inquiry_world(seed)`, seeds 0-19, two seasons, PYTHONHASHSEED=0 (this tree): 0 of 20 runs hold a Proposition with a non-empty `support`; per run `reconstruct` acts 1-7 and `utter` acts 2-9. The plan's Reading R1 expected above zero. The chain as read: typed `utter` (B25.06) forms its choices on the verb's own operands and no Candidate carries `cites`, because `decision/options.py` forms a `cites` variant only for a filing verb (`cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())`, B24.27) and `utter` is not one; `data/verbs.py` (the `CITES_KEY` comment) records that no Candidate carries `cites` until typed `utter` forms one from a held claim, and B25.06 did not build that formation. So `_eff_utter` stores `support = ()` for every computed word and a non-empty one only for a hand-built act. This is a finding about the chain, not the two-season horizon (R1's rule for a zero: reported with counts, not hidden)."
+    kind:      "WIRING"
+    owner:     "`decision/options.py` (a `cites` variant on `utter`: `utter` in `FILING_VERBS`'s successor test or its own rule) and `loop/effects_information.py::_eff_utter`/`_held_cites` (the reader that already stores it); the choice of WHICH held claims an utterer cites is a content choice, B26's or B98's, not this batch's"
+    grade:     "measured"
+    default:   "no Candidate carries `cites`; `Proposition.support` is `()` on every computed utterance"
+    site:      "`engine/season/decision/options.py` line 405 (`cites_of`); `engine/season/loop/effects_information.py::_held_cites`, `_eff_utter`"
+    sweep:     ["inquiry_world seeds 0-19, two seasons (the reading)"]
+    unblocks:  "R1 (a Proposition uttered after a winning `reconstruct` with a held, non-empty `support`); R-07's carried-and-compared statement; `19_LACUNA_conclusion_is_a_committed_assertion` gate 1"
+    cite:      "B25.99's reading, scripts in the session scratchpad; `workplans/valoria_master_workplan_v12_part30_cont.md` Readings R1; `engine/season/data/verbs.py` `CITES_KEY` comment."
+    source:    "workplan v12 B25.07 / B25.99 (Reading R1, a zero reported); needs_jordan: false -- the formation is wiring, owed to the batch that types the citing"
+
+  - id:        H-948
+    tier:      1
+    hole:      "THREE BUILT-OUT CONDITIONS OF B25'S GATE READ UNMET ON `aperture 2 --seeds 0 1 2` AT THE CLOSE, AND SIX VERBS THAT EXECUTED AT THE OPEN READ 0. Pooled per verb (`formed/attempted/executed/refused`, the open tree `cfa3252` then this tree): `construe` 9/1/1/0 -> 8/0/0/0, BUILT OUT 0 of 3 seeds both; `interrogate` 0/0/0/0 both, with `arrest` formed 1, attempted 0, so no detainee; `tie` 0/0/0/0 -> 137/124/6/118 (every refusal `tie.refused`, 118 by `clause:present`), BUILT OUT 1 of 3 seeds (seed 2); `open_case` 24/6/3/3 -> 24/9/2/7, `via` at least 1 at seeds 1 and 2 and 0 at seed 0 (BUILT OUT 3 of 3 -> 2 of 3). Executed above 0 at the open and 0 at the close: `accept` 4, `carry` 1, `challenge` 11, `construe` 1, `tend` 1, `transfer` 20. NOT ATTRIBUTED: the two trees differ by this batch AND by the merges of main (B12c made `transfer` drawn; B42, B43, B48, B21d) and PR #674's branch, so no fall is claimed as B25's; `speak` formed 252 -> 5 and `petition` 237 -> 47 are B25.06's and B25.24's by their own readings. `interview` executed 22 -> 1, refused 7 -> 24, BUILT OUT 3 of 3 seeds -> 1 of 3, is B25.02's present-only rule (its stop and gate amendment are in the plan). The three verbs execute in their items' hand-built worlds; the realm's two seasons do not reach them."
+    kind:      "WIRING"
+    owner:     "B27/B28's formation of `interrogate` and `construe` (the detention and the order that feed them); B98.89's two-hop condition for `tie`; the four-season `aperture 4 0` is B99's; the six falls need one aperture read per merged batch to attribute, which no batch here owns"
+    grade:     "measured"
+    default:   "as built; each verb executes on a hand-built world"
+    site:      "`engine/season/harness/aperture.py` (`BUILT OUT`); `engine/season/verb_table.yaml` rows `construe`, `interrogate`, `tie`, `open_case`"
+    sweep:     ["aperture 2 --seeds 0 1 2, the open tree (cfa3252) and this tree (a7ee3a9 plus main at 0062dc8), PYTHONHASHSEED=0"]
+    unblocks:  "R-04.a (`open_case` via at least 1 at every seed); the batch gate's `BUILT OUT` lines for `construe`, `interrogate`, `tie`"
+    cite:      "B25.99's two aperture readings (the figures are the aperture's last, pooled block); H-943 (the presence flood on `tie`); B25.17's note that the construal's deposit is left to B27."
+    source:    "workplan v12 B25.99 (BATCH GATE, `BUILT OUT` lines); needs_jordan: false"
+
   - id:        H-946
     tier:      1
     hole:      "THREE B25 DIALS SHIP AS ASSUMED VALUES, NOT MEASURED ONES. `dissent_step` 0.25 (`utter`'s obstacle member: one step per hearer present whom the speaker's own ledger holds as believing the contrary) and `establishment_step` (the seat's crowd: one step per five men sworn; shipped 0 at B25.04 and moved off 0 at B25.25 under Jordan's ruling of 2026-12-07) are swept values nobody has calibrated: at the realm's two seasons no utterer has a present hearer who told him a contrary value, so the `dissent_step` sweep over 0, 0.25, 0.5 and 1.0 read identical hashes (the term reads nothing in play); `utter_content` is the arm of the mint, shipped `on`, its control `off` reproducing the parent's mint only."

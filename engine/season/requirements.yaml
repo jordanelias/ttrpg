@@ -444,25 +444,24 @@ rows:
         expects: "for each of the nine, the `BUILT OUT` block's `via` column at least 1"
         holds: "no"
         reading:
-          tree: "399e10f143c927a7ce2f492dc216eeaeec13ad7e (B21d-fa-arc after B21d.09's revert; its game code is b3ef95215's, `git diff --stat b3ef95215 399e10f14` names one handoff file), read with B21d.99's record edits in the working tree; the before-reading on a clean `git archive fa040e476` extract (the batch's base)"
-          date: "2026-11-28"
-          seed: "0 (realm world only, `aperture 2 0`, `PYTHONHASHSEED=0`)"
+          tree: "a7ee3a94795e2dc5a3dd697eb6e464e54812cd10 plus the merge of main at 0062dc8 (B25 after B25.17; the working tree at B25.99's commit), against the open tree cfa3252 (the batch's base, a clean `git worktree` at that sha)"
+          date: "2026-12-12"
+          seed: "0, 1, 2 (realm world, `aperture 2 --seeds 0 1 2`, `PYTHONHASHSEED=0`)"
           seasons: 2
           line: |-
-            B21d-fa-arc, realm seed 0, two seasons; base @fa040e476 -> after B21d.05 and .06 (this tree). `BUILT OUT` block, the nine:
-              establish, confer, dispatch, determine, convene   `clean 0 ... via 0`, not built out, on both trees
-              issue                                             `clean 5 kinds yes wrote yes one yes via 5`, BUILT OUT, on both trees
-              revoke, requisition, open_case                    no clean execution, not built out, on both trees (`succeed`, outside the nine, read the same: formed 5, attempted 0)
-              `via` at least 1: `issue` only; eight of the nine read 0 on both trees
-            Funnel totals over the 69 realm rows: attempted 1334 -> 1329, executed 784 -> 783; acts 954 -> 951; no verb whose `ex` was above 0 on the base reads 0 after (the gate's clause); `dispatch` formed 5 -> 4, `lie` ex 11 -> 15, `reconstruct` ex 49 -> 47, `tell` ex 9 -> 11
+            B25-fi-questioning, realm seeds 0/1/2, two seasons; open tree cfa3252 -> this tree. `via` column of the nine, per seed (0/1/2):
+              open_case                                         1/1/1 -> 0/1/1 (BUILT OUT 3 of 3 -> 2 of 3: seed 0 attempted 0 of 8 formed at the close)
+              issue                                             7/3/4 -> 2/4/6
+              establish, confer, dispatch, determine, convene, requisition, revoke   0/0/0 on both trees
+              `via` at least 1 at every seed: `issue` on both trees; `open_case` on the open tree only (seed 0 reads 0 after)
+            The batch's three BUILT OUT conditions: `construe` 0 of 3 seeds on both trees (formed 9 -> 8, attempted 1 -> 0), `interrogate` 0 of 3 on both (formed 0), `tie` 0 of 3 -> 1 of 3 (seed 2). `interview` BUILT OUT 3 of 3 -> 1 of 3, `utter` and `oblige` 3 of 3 on both.
+            Pooled, executed above 0 at the open and 0 at the close: `accept`, `carry`, `challenge`, `construe`, `tend`, `transfer` (H-948; not attributed to B25: main's merges sit between the trees). Content hashes (build / end, seeds 0-2, one and two seasons) moved at every seed on both horizons, as the batch declares; the hole rows are H-947 (Reading R1 zero) and H-948.
           control: >-
-            the aperture's own CONTROL line reads `content_hash EQUAL` on both trees (the instrument observed the season without moving it);
-            the previous close's reading (@a390628, B21; realm seeds 0/1/2, a different seed span) read `issue` `via` 3/0/0, `convene` 2/1/2 and the other seven 0;
-            at seed 0 `issue` now reads 5 and `convene` 0, a change other batches' merges sit between (not attributed here); the two trees read here differ by B21d's items only
+            the open tree is read by the same instrument and the same seeds in a clean worktree, not inferred from the working tree; every figure above is the aperture's own `BUILT OUT` / pooled block, parsed by the same pattern on both trees;
+            the previous reading (B21d, realm seed 0 only) read `open_case` with no clean execution, so the open tree's 1/1/1 is already a change other batches' merges sit between (not attributed here)
           does_not_show: >-
-            seeds 1 and 2 (one seed read, not the previous close's three); why `issue` and `convene` moved against a390628 (other batches merged between); that B21d.05
-            moved a `via` count (it moved acts by three and `lie`, `tell`, `reconstruct`, `dispatch` by a few, none across a band); a span past two seasons (B99's `argv`);
-            `open_case`, `determine` and `convene` belong to B25 and B32, listed for the whole conjunct's sake only; `holds` stays `no`
+            that `open_case`'s fall at seed 0 is B25's rather than the draw's (one batch, one realm world per seed; the two trees also differ by main's merges); a span past two seasons (B99's `argv`);
+            that `construe`, `interrogate` or `tie` reach the realm (they execute on their items' hand-built worlds); `holds` stays `no`, `status:` is not edited (A-114)
       - id: R-04.b
         text: >-
           no second driver; the faction view is tested (`engine/mc_v18.py` absent, read in this
