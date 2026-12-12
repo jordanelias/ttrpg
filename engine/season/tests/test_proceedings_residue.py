@@ -26,7 +26,7 @@ from ..data.verbs import VERB_TABLE
 from ..decision import assemble, choose as CH, opening_set
 from ..loop import effects_information as EI
 from ..loop.driver import mint_token, resolvable_verbs
-from ..queries import world_q
+from ..queries import person_q, world_q
 from ..queries.inputs import is_dismissed, is_failed
 from ..queries.world_q import WorldReader
 from ..seam.wrappers import pool, sigma
@@ -188,7 +188,7 @@ def test_no_case_is_opened_on_its_actor():
     duke = w.persons[DUKE]
     formed = {}
     for matter in (DUKE, PARTY):
-        q = Question("q_self", "claim_landed", (matter,), matter, classes=((matter, "Person"),))
+        q = Question("q_self", "claim_landed", (matter,), matter, classes=((matter, VERB_TABLE["open_case"].referent_class),))
         formed[matter] = [c for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "open_case"]
     assert formed[DUKE] == [] and [c.subject for c in formed[PARTY]] == [PARTY], formed
     before = len(w.docket)
@@ -335,3 +335,80 @@ def test_two_persons_differing_only_in_a_skill_score_choose_differently(monkeypa
     checked = min(fa, fb)
     assert checked >= 200, (fa, fb)
     assert abs(ha - hb) > spread(ha, hb), f"skill scores 2 and 8 part the share by {abs(ha - hb)} of 200 (spread {spread(ha, hb):.1f}): the chooser reads no skill score"
+
+
+# --- B27.30: A MAN WHO HOLDS A CRIME OF ANOTHER IS OFFERED THE CASE AGAINST HIM -------------------------------------------------------------------------------------------------
+
+_CJ_DUKE, _CJ_KING, _CJ_WATCH, _CJ_CLERK, _CJ_COPYIST = "p_high", "p_king", "p_other", "p_mid", "p_low"
+
+
+def _justice_world(crime):
+    """C-JUSTICE `walk.py` W3's world, hand-built: `probes.tiny_world`'s Duke (`off_duke`: `determine`), a King's seat and a Watch seat, the Crown's faction Proposition, every person given the same pursuits so deed-judging can
+    act. The clerk forges a sheet on the Crown at hearth Hh (`crime=True`) or makes an honest record (`crime=False`), the Duke having moved to Hh first, so he is a firsthand witness and a judge; the premise acts are
+    folded with the task draw off (`flat_fold_fixtures`)."""
+    from ..data.fixtures import DEFAULT_FIXTURES
+    from ..data.matrix import WriteClass
+    from ..harness import probes
+    from ..harness.flat_fold import flat_fold_fixtures
+    from ..harness.scenarios import FAC, hear, step
+    from ..loop.driver import SeasonDriver
+    from ..state.carriers import Proposition, Tenure
+    w = probes.tiny_world(DEFAULT_FIXTURES)
+    w.offices["off_watch"] = Office("off_watch", "Watch", "S", ["dispatch"], faction="Valorsmark")
+    w.add_tenure(Tenure("t_watch", _CJ_WATCH, "off_watch", "hold", since=0))
+    w.offices["off_king"] = Office("off_king", "King", "R", ["issue", "determine", "dispatch", "confer", "convene"], faction="Valorsmark")
+    w.add_tenure(Tenure("t_king", _CJ_KING, "off_king", "hold", since=0))
+    for holder in (_CJ_KING, _CJ_DUKE, _CJ_WATCH):
+        for i, who in enumerate((_CJ_DUKE, _CJ_CLERK, _CJ_KING, _CJ_WATCH, _CJ_COPYIST)):
+            if who != holder:
+                w.persons[holder].ledger.append(Claim(f"k_{holder}_{i}", holder, who, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    w.propositions[FAC] = Proposition(FAC, "HOLDS", "Valorsmark", "is a faction of this world", True, 0)
+    for p in w.persons.values():
+        p.pursuits = {"justice": 1.0, "stability": 0.5, "honour": 0.5}
+    hear(w, _CJ_CLERK, FAC)
+    played, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)
+    try:
+        assert [e.kind for e in step(w, d, Act(id="dk_mv", actor=_CJ_DUKE, verb="move", payload={"to": "Hh"}))] == ["travel.moved"]
+        kinds = [e.kind for e in step(w, d, Act(id="crime", actor=_CJ_CLERK, verb="forge" if crime else "create_record", payload={"subject": FAC}))]
+        assert kinds == (["record.forged"] if crime else ["record.created"]), kinds
+    finally:
+        w.fixtures = played
+    w.tick += 1
+    return w
+
+
+def _case_offers(w, pid):
+    """Every `open_case` Candidate the real formation path forms for `pid` (`questions_for` -> `opening_set`), as `(subject, question referents)`."""
+    p = w.persons[pid]
+    return [(c.subject, q.referents) for q in world_q.questions_for(w, p)
+            for c in opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "open_case"]
+
+
+def test_a_witness_judge_is_offered_the_case_on_the_doer():
+    """B27.30 (c_justice BS-1, link J3): a judge who holds a dispute with a man his question does not name is offered `open_case` on him. `walk.py` W3's world, the crime arm: the Duke witnessed the clerk's
+    forgery, holds a dispute with him (`person_q.holds_dispute`), sits `determine`, and the formation path offered him no `open_case` on the clerk before the stamp (his question names the forged record, not the man).
+    CONTROLS, each asserted with its count: the King, who holds nothing of the crime, is offered no case on the clerk, nor are the two witnesses who sit no seat; no case is offered on the judge himself, nor on a
+    man he holds no dispute with. THE HONEST-RECORD ARM, no wrong in any ledger: the Duke holds no dispute with the clerk and is offered none of the stamp's cases, so the class adds no formation where no wrong is
+    held. [The parent commit offered the Duke a case on the clerk there and the King one on the Duke (`reading @148e822`), each only because the question named him: the formations the class replaces, the item's
+    declared mover.]"""
+    w = _justice_world(True)
+    duke_offers = _case_offers(w, _CJ_DUKE)
+    assert [s for s, _ in duke_offers] == [_CJ_CLERK], f"the Duke is offered no case on the doer he holds a dispute with: {duke_offers}"
+    checked = 0
+    for pid in (_CJ_DUKE, _CJ_KING, _CJ_WATCH, _CJ_COPYIST):
+        p = w.persons[pid]
+        for subject, _referents in _case_offers(w, pid):
+            checked += 1
+            assert subject != pid, f"{pid} is offered a case on himself"
+            assert person_q.holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("deed_counterparty"),
+                                          w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"), w.fixtures.get("kin_bond")), f"{pid} is offered a case on {subject}, whom he holds no dispute with"
+    assert checked >= 1
+    for pid in (_CJ_KING, _CJ_WATCH, _CJ_COPYIST):
+        assert [s for s, _ in _case_offers(w, pid) if s == _CJ_CLERK] == [], pid     # no dispute, or no seat: no case on the clerk (the stamp widens nobody's seat)
+
+    honest = _justice_world(False)
+    assert world_q.accusables_held(honest, honest.persons[_CJ_DUKE]) == (), "fixture: the honest record left the Duke a dispute"
+    offers = {pid: [s for s, _ in _case_offers(honest, pid)] for pid in (_CJ_DUKE, _CJ_KING, _CJ_WATCH, _CJ_COPYIST)}
+    assert offers == {_CJ_DUKE: [], _CJ_KING: [], _CJ_WATCH: [], _CJ_COPYIST: []}, offers

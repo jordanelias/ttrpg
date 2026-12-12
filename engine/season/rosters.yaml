@@ -745,7 +745,11 @@ rosters:
       A PERSON WHO HAS LEFT A FACTION AND HOLDS A SEAT OR LAND, stamped by `queries/world_q.py::creed_occasion` onto his own question, `Enemy`'s shape
       (no collection; named by `data/verbs.py::FOUNDER_CLASS`). No row declares it: `opening_set` offers the creed `utter` on it
       (`data/verbs.py::FOUNDING_VERB`, carrying `FACTION_CREED`).
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target]
+      `Accusable` (B27.30, c_justice BS-1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `open_case` declares `Person`]): A PERSON THE ASKER HOLDS A DISPUTE WITH,
+      BESIDE HIM OR NOT, stamped by the standing occasion `queries/world_q.py::accusables_held` (over `person_q.holds_dispute`, the one owner `disputes_held` reads too, without
+      its beside-him filter) onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::ACCUSABLE_CLASS`; occasion-only). `open_case` declares it:
+      a case is opened from afar, where a duel is not. It is a class of its own, not `Disputant`, because `challenge` forms on a man beside the challenger alone.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Accusable]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -773,10 +777,10 @@ rosters:
       EXCEPTION: the term skips a Record of a writ kind (`data/verbs.py::RECORD_REFERENT_KINDS`),
       which only `writs_held`'s addressee test stamps, so a bystander who saw a writ issued is offered
       no `comply`. REVERT: put `Record` back here (with `research`'s column).
-      `Detainee`, `Enemy`, `Disputant` and `Target` are members because only their standing occasions
-      (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`) stamp them: no collection is named so, so
+      `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
+      (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them.
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Accusable]
 
   flow_stake_classes:
     source: "v11 CR-78 (B11-S4, `strife-00` section 5, the stamp)"
