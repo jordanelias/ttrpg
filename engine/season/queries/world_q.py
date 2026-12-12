@@ -55,7 +55,7 @@ from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determin
 from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
-from .person_q import DUTY_OATHS, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
+from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
 # v9 IN-49: the remit acts a seat exercises on a `Rung`-classed referent, the same way.
 # v9 IN-27: `_OPENERS_FROM_EFFECTS` is which verbs open which Tenure kind, derived off the effects
@@ -6125,7 +6125,7 @@ def fabric_resented(w: World, p: Person) -> tuple:
 def places_in_need(w: World, p: Person) -> tuple:
     """THE RUNGS `p` HAS A REASON TO SEND STORES TO (B12c.12, `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
     `transfer`'s `referent_class` to `Rung`]), sorted, each once, from his OWN ledger and OWN edges, never a rung he would give from (where he stands, `place_of`; or a held seat's
-    `seat_rung`, a seat's treasury: `decision/options.py::containing_rung_of` and `treasury_of`, which `queries/` may not import):
+    `seat_rung`, a seat's treasury: `person_q.containing_rung_of` and `decision/options.py::treasury_of`, which `queries/` may not import):
 
       (a) a rung his newest claim of a `shortfall:<kind>` predicate is about (a positive amount short), or his newest `stores:<kind>` claim puts at 0 -- newest per
           (rung, kind), by `(when, lap, ledger position)`, `wounded_with`'s rule (and its caveat: position is not arrival order);
@@ -6163,7 +6163,7 @@ def places_in_need(w: World, p: Person) -> tuple:
 
 def _giving_rungs(w: World, p: Person, held: Optional[list] = None) -> set:
     """THE RUNGS `p` WOULD GIVE FROM (B12c.12, `places_in_need`'s reading; one body with `markets_known`, B12c.14): where he stands (`place_of`) and the rung of each live seat he holds (`Tenure.seat_rung`, a seat's
-    treasury) -- `decision/options.py::containing_rung_of` and `treasury_of`, which `queries/` may not import. `held` is his live `hold` tenures where the caller has them."""
+    treasury) -- `person_q.containing_rung_of` and `decision/options.py::treasury_of`, which `queries/` may not import. `held` is his live `hold` tenures where the caller has them."""
     if held is None:
         held = [t for t in p.tenures if t.kind == "hold" and t.live]
     giving = {t.seat_rung for t in held if t.seat_rung}
@@ -6249,7 +6249,7 @@ def upkeep_due(w: World, p: Person) -> tuple:
     group: dict = {}
     for c in oaths:
         t = edges.get(c.subject)
-        if t is None or c.when + term * (1 + len(wound.get(t.id, ()))) - newest > lead:
+        if t is None or c.when + (max(1, term // 2) if c.predicate == DUTY_PROBATION else term) * (1 + len(wound.get(t.id, ()))) - newest > lead:     # a probation oath (the Partial's) matures at HALF the term (`_new_oblige_term`)
             continue
         place = homes.get(t.subject)
         if place is not None and place != seats[t.object]:

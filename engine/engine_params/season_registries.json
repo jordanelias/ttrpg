@@ -6193,6 +6193,7 @@
               "commitment.ended",
               "commitment.made",
               "date.scheduled",
+              "duty.probation",
               "duty.refused",
               "duty.taken",
               "news.told",

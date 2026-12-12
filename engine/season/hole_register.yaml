@@ -9240,7 +9240,7 @@ rows:
     owner:     "Jordan: whether `tie` stands built ahead of the two-hop chains it was gated on, or reverts to the declined row until B98 lands them"
     grade:     "measured"
     default:   "built (B25.19, B25.20, B25.28); `tie_gain` 0.5 [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control, or revert the three items]"
-    site:      "`engine/season/verb_table.yaml` rows `tie`, `knot`; `engine/season/queries/person_q.py::tied`; `engine/season/data/fixtures.py` `tie_gain`; `engine/season/tests/test_rumour.py` (the RED falsifier)"
+    site:      "`engine/season/verb_table.yaml` rows `tie`, `knot`; `engine/season/queries/person_q.py::tied`; `engine/season/data/fixtures.py` `tie_gain`; `engine/season/tests/test_rumour.py` (`reading`; its docstring names the RED falsifier, which the file does not hold)"
     sweep:     ["test_rumour.reading seeds 0-2 x arms {control, unshared_first + seen_since_move}, open tree and closing tree: two_hop 0 in all twelve cells"]
     unblocks:  "B98's `notice_arm` (which takes the two-hop falsifier); `tie_gain`'s only reader reaching a chained claim"
     cite:      "B25 close Phase 2 (the ACCURACY lens, confirmed by the antagonist, and measured by the orchestrator); `workplans/valoria_master_workplan_v12_part30_cont.md` B25.18, B25.19; FI08 §3."
