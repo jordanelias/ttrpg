@@ -23,7 +23,7 @@ site kind that is not a member of its closed set; an arm whose mass is stated bo
 combat's export; a `secondary` equal to the `primary`; (B19a.01) an arm with neither a `duel_key` nor a `sidearm`, a `duel_key` or
 `sidearm` that is not a key of personal combat's weapon export, a `duel_key_status` outside its closed set, a `contact` value with
 no `status` (a null value is admitted only for `exposure.base`), a `matchups` row naming a class, a situation, a `closes` or a
-`status` outside its closed set; (B19.28) a `fatigue` row that is not a number of at least 0, or a column outside `FATIGUE_COLUMNS`; (B19.17) a `deployment` column outside `DEPLOYMENT_COLUMNS`, a `cell_troops` that is not a whole number of at least 1, an `arm` outside `DEPLOYMENT_ARMS`, a troop row whose `depth` is not a whole number of at least 1; (B19.20) a `deployment.scale` row outside `SCALE_COLUMNS` or not a whole number of at least 1, a `deployment.max_bouts` that is not; (B19.54) a `stand` block with a column outside `STAND_COLUMNS`, an `arm` outside `STAND_ARMS`, an `obstacle` term outside `STAND_TERMS` (or missing) or not a number; (B19.57) an `armour` block with a tier of `armour_tiers` missing a row, a row with no `rally_step` (or a column besides it), a key that is neither a tier nor `mounted_rally_step`, or a step that is not a whole number; (B19.60) a `captured` block with a column outside `CAPTURED_COLUMNS`, an `ob` that is not above 0, a `share` band outside `CAPTURED_BANDS` or not a number in 0..1, a `status` outside `STATUSES`; (B19.21) a missile arm without `range`, `range_stated` (each `[least, greatest]`, whole, 1 <= least <= greatest) or `volleys` (above 0), any other arm with one of them, a `formations.<name>.opening_rows` that is neither a whole number of at least 1 nor `auto`; a column (or section) name that is also a field of `config.EngineConfig`
+`status` outside its closed set; (B19.28) a `fatigue` row that is not a number of at least 0, or a column outside `FATIGUE_COLUMNS`; (B19.17) a `deployment` column outside `DEPLOYMENT_COLUMNS`, a `cell_troops` that is not a whole number of at least 1, an `arm` outside `DEPLOYMENT_ARMS`, a troop row whose `depth` is not a whole number of at least 1; (B19.20) a `deployment.scale` row outside `SCALE_COLUMNS` or not a whole number of at least 1, a `deployment.max_bouts` that is not; (B19.54) a `stand` block with a column outside `STAND_COLUMNS`, an `arm` outside `STAND_ARMS`, an `obstacle` term outside `STAND_TERMS` (or missing) or not a number; (B19.57) an `armour` block with a tier of `armour_tiers` missing a row, a row with no `rally_step` (or a column besides it), a key that is neither a tier nor `mounted_rally_step`, or a step that is not a whole number; (B19.60) a `captured` block with a column outside `CAPTURED_COLUMNS`, an `ob` that is not above 0, a `share` band outside `CAPTURED_BANDS` or not a number in 0..1, a `status` outside `STATUSES`; (B19.21) a missile arm without `range`, `range_stated` (each `[least, greatest]`, whole, 1 <= least <= greatest) or `volleys` (above 0), any other arm with one of them, a `formations.<name>.opening_rows` that is neither a whole number of at least 1 nor `auto`; (B20.10) a `doctrines` block without `balanced` (an empty list), a doctrine row with a column outside `DOCTRINE_COLUMNS`, a class outside `MATCHUP_CLASSES` or in two rows of one doctrine, a post that is not a post of `formations.line`, or standing orders `orderofbattle.validate_standing_orders` refuses (imported inside `check`, since that module reads this one; so `check` needs a troop literal that imports); a column (or section) name that is also a field of `config.EngineConfig`
 (B17.12: a NAME is the troop file's or the config's, never both; a value copied under another name is not seen). The mass check reads
 `engine/engine_params/combat_engine_v1.json` (its `weapons` section) as DATA, never an import of `modules/combat/`.
 `check` is the one validator. It opens that export, so it runs where a file may be opened -- the exporter, on what it
@@ -39,14 +39,14 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'deployment', 'formations', 'formation', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
 
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
 META_KEYS = ('_generated', 'schema_version', 'source')
-HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'armour', 'captured', 'troops')
+HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'armour', 'captured', 'doctrines', 'troops')
 ROLE_COLUMNS = ('shape', 'instructions')
 ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm', 'range', 'range_stated', 'volleys')
 #: (B19.21) The columns a MISSILE arm (an arm of the `classes` row `MISSILE_CLASS`) must carry, and no other arm may: its volley's `range` (the
@@ -121,6 +121,9 @@ MOUNTED_RALLY = 'mounted_rally_step'
 #: alive, one number in 0..1 for each of the four bands, and the block's `status`. `contact_draw.captured_share` reads it; `config.CAPTURED` carries it.
 CAPTURED_COLUMNS = ('ob', 'share', 'status')
 CAPTURED_BANDS = ('failure', 'partial', 'success', 'overwhelming')
+#: The `doctrines` block (B20.10): a name (the manoeuvre's, never a battle's or a person's) to a list of rows, each `classes` (a non-empty list of `MATCHUP_CLASSES`, each in at most one row
+#: of the doctrine), `post` (a post of the `DEFAULT_FORMATION`, or null for the class's `default_post`) and `standing_orders` (`[trigger, behaviour]` rows `orderofbattle.validate_standing_orders` accepts).
+DOCTRINE_COLUMNS = ('classes', 'post', 'standing_orders')
 STAND_TERMS = ('base', 'charged_by_horse_unbraced', 'struck_flank', 'struck_rear', 'shaken', 'reforming', 'braced_against_front_charge', 'reserve_behind')
 
 
@@ -320,6 +323,40 @@ def _check_formations(rows: dict) -> None:
                 _member(f"{where}.default_post.{cls}", post, posts, 'post', nullable=False)
 
 
+def _check_doctrines(rows: dict, posts: dict) -> None:
+    """Each doctrine is a list of rows of exactly `DOCTRINE_COLUMNS`: classes of `MATCHUP_CLASSES` (each in one row of the doctrine at most, since a unit takes the one row of its class),
+    a post of the `line` formation or null, and standing orders the unit row's own validator accepts (`orderofbattle.validate_standing_orders`, imported here and not at the top: that
+    module reads this one). `balanced`, today's doctrine, is there and gives no order."""
+    from modules.mass_battle.orderofbattle import validate_standing_orders
+    if not isinstance(rows, dict) or 'balanced' not in rows or rows['balanced']:
+        raise TroopFileError("doctrines: a mapping with the row 'balanced', an empty list (today's doctrine gives no order), is required")
+    for name, doctrine in rows.items():
+        where = f"doctrines.{name}"
+        if not isinstance(name, str) or not name.isidentifier() or not name.islower():
+            raise TroopFileError(f"{where}: a doctrine is named by a lower-case word (a manoeuvre's name), got {name!r}")
+        if not isinstance(doctrine, list):
+            raise TroopFileError(f"{where}: a list of rows is required; got {doctrine!r}")
+        taken = set()
+        for i, row in enumerate(doctrine):
+            rw = f"{where}[{i}]"
+            _columns(rw, row, DOCTRINE_COLUMNS, DOCTRINE_COLUMNS)
+            classes = row['classes']
+            if not isinstance(classes, list) or not classes:
+                raise TroopFileError(f"{rw}.classes: a non-empty list of unit classes is required; got {classes!r}")
+            for cls in classes:
+                _member(f"{rw}.classes", cls, MATCHUP_CLASSES, 'class', nullable=False)
+                if cls in taken:
+                    raise TroopFileError(f"{rw}.classes: {cls!r} is in an earlier row of the doctrine (a unit takes the one row of its class)")
+                taken.add(cls)
+            _member(rw, row['post'], posts, 'post')
+            try:
+                validate_standing_orders(row['standing_orders'], f"{rw}.standing_orders")
+            except ValueError as exc:
+                raise TroopFileError(str(exc)) from exc
+            if not row['standing_orders']:
+                raise TroopFileError(f"{rw}.standing_orders: a row that gives no order is no row")
+
+
 def check(data: dict, combat_weapons=None, config_names=()) -> None:
     """Refuse a troop file that breaks a rule above. `combat_weapons` is the roster's key set (read from the export by
     default); `config_names` is the `EngineConfig` field names, which the caller supplies (`tools/export_troops.py` reads them:
@@ -327,7 +364,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     if combat_weapons is None:
         combat_weapons = combat_weapon_keys()
     for column in (HEADER_KEYS + ROLE_COLUMNS + ARM_COLUMNS + CLASS_COLUMNS + CONTACT_COLUMNS + EXPOSURE_COLUMNS + LEVEL_COLUMNS
-                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + TROOP_COLUMNS):
+                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + DOCTRINE_COLUMNS + TROOP_COLUMNS):
         if column.upper() in config_names:
             raise TroopFileError(f"troop file: the name {column!r} is a column here and a field of `EngineConfig` "
                                  f"(`config.py`); a value has one owner, never both")
@@ -379,6 +416,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {value!r}")
     _check_formations(data['formations'])
+    _check_doctrines(data['doctrines'], data['formations'][DEFAULT_FORMATION]['posts'])
     _check_stand(data['stand'])
     _check_captured(data['captured'])
     _check_armour(data['armour'], data['armour_tiers'])
@@ -555,6 +593,16 @@ def formations() -> tuple:
 def formation(name: str) -> dict:
     """The formation row `name` as a deep copy (`opening_rows`, `frontage`, `posts`, `default_post`); KeyError for a name that is none (B19.18)."""
     return copy.deepcopy(_data()['formations'][name])
+
+
+def doctrines() -> tuple:
+    """Every doctrine's name, in the file's order (B20.10)."""
+    return tuple(_data()['doctrines'])
+
+
+def doctrine(name: str) -> list:
+    """The doctrine `name`'s rows as a deep copy (`classes`, `post`, `standing_orders` each); KeyError for a name that is none (B20.10)."""
+    return copy.deepcopy(_data()['doctrines'][name])
 
 
 def troop_class(troop_type) -> str:

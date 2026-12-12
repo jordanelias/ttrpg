@@ -39,7 +39,7 @@ from modules.mass_battle.troop_types.registry import default_role_for, is_mounte
 
 __all__ = ['UnitRow', 'OrderOfBattle', 'STRATEGIES', 'POSTURES', 'TARGETINGS', 'class_of', 'build_unit',
            'validate', 'cells_for', 'place_posts', 'formation_of', 'STANDING_ORDER_CAP', 'ORDER_TRIGGERS', 'ORDER_BEHAVIOURS',
-           'ORDER_TRIGGER_TEXT', 'ORDER_BEHAVIOUR_TEXT', 'validate_standing_orders']
+           'ORDER_TRIGGER_TEXT', 'ORDER_BEHAVIOUR_TEXT', 'validate_standing_orders', 'doctrine_orders']
 
 #: Postures a unit may be set to (the engine's stances, `config.STANCE_SPEED_MOD`'s keys; 'retreat' is reachable only through
 #: a standing order's row, since a unit that STARTS retreating is not a deployment).
@@ -169,6 +169,19 @@ def validate_standing_orders(rows, label: str = 'standing_orders') -> tuple:
         Order(trigger, dict(behaviour))          # the engine's own checks of the payload, the signal name and the route, at the boundary
         out.append((trigger, dict(behaviour)))
     return tuple(out)
+
+
+def doctrine_orders(doctrine: str, troop_type: str) -> tuple:
+    """B20.10 (MNV section 3): what the doctrine `doctrine` (a key of `references/troops.yaml: doctrines`) gives a unit of `troop_type`, as `(post, standing_orders)`:
+    the row of the doctrine that names the type's class (`troop_types/table.py::troop_class`: the arm in hand, `mounted` and `charge`, never a name) -- its post
+    (None: the class's default) and its orders as `validate_standing_orders` returns them. `(None, ())` where the doctrine has no row for the class, as `balanced` has none for
+    any. THE ONE READER OF A DOCTRINE ROW: `troop_types/presets.py::plan` writes an unplayed commander's orders by it. It names no manoeuvre and reads none:
+    a doctrine is data that writes orders. KeyError for a doctrine that is none."""
+    cls = _troops.troop_class(troop_type)
+    for row in _troops.doctrine(doctrine):
+        if cls in row['classes']:
+            return row['post'], validate_standing_orders(row['standing_orders'], f"doctrine {doctrine!r}")
+    return None, ()
 
 
 @dataclass(frozen=True)

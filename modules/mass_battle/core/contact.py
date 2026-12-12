@@ -439,6 +439,7 @@ def _apply_order(unit, sub, order, t):
             # (Army.feigned), not a per-subunit one. This is the trigger for PP-256's resolution machinery
             # (feigned_retreat_recognized / feigned_retreat_check / resolve_feigned_retreat, all in orchestration.py).
             unit.feigned = bool(v)     # [B20.09] `feign` is the same pseudo-field under its plain name
+            sub._feigner = bool(v)     # [B20.10] the unit that feigns is the one whose own draw the feint's resolution makes first (`orchestration._feint_baits`)
             continue
         if k in ('pursue', 'reform'):
             # [B20.09] `pursue` is read at the chase site (`chase_order`) and the order that carries it is consumed unapplied, so it is never applied here; `reform`

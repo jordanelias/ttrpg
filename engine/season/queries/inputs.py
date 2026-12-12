@@ -1570,6 +1570,7 @@ class ArmyPresetQuery:
     cohorts: tuple
     full: float
     others: tuple
+    doctrine: str = 'balanced'      # B20.10: a key of `references/troops.yaml: doctrines`; B22 (SCN §E) sets it from the faction's own, until then every army is planned on `balanced`, which gives no order
 
 
 # v9 IN-52: the `settlements.provision` query's records -- the levy-to-field feed. Built per side by

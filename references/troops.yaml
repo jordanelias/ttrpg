@@ -258,6 +258,47 @@ captured:
   share: {failure: 0.0, partial: 0.25, success: 0.5, overwhelming: 0.75}
   status: seed
 
+# A doctrine: a named way of fighting, which orders each kind of unit is given (B20.10, MNV section 3). A doctrine is a list of rows,
+# each `{classes, post, standing_orders}`:
+#   classes          the kinds of unit the row is for, each a `matchups` class (`table.MATCHUP_CLASSES`: `troop_class`'s reading of the arm in hand and of
+#                    `mounted` and `charge`, so a pole or pike arm, a missile arm and a horse are told apart and no troop type is named). A class is in at most
+#                    one row of a doctrine
+#   post             the post (of `formations.line`) a unit of those classes stands at, or null for the post of its class (`formations.<name>.default_post`)
+#   standing_orders  `[trigger, behaviour]` rows as `orderofbattle.validate_standing_orders` reads them, the unit row's own: the loader refuses a row it would refuse
+# `balanced` is today's doctrine and gives no order. Every other key names a MANOEUVRE and never a battle or a person; the resolver reads no name, a doctrine is
+# data that writes orders (`orderofbattle.doctrine_orders`, which `presets.plan` calls). A unit that waits is held by a first row `[tick:0, {stance: hold}]`, since a
+# row has no posture of its own. [ASSUMPTION: the keys are MNV section 4's "name manoeuvres", the table's names in snake case; the operands (the ticks, distances
+# and fractions of a trigger) are the producer's pick inside each trigger's closed set, MNV section 3 giving none; each is read with the doctrine's readings.]
+# NOT EXPRESSED (the closed sets of `battle_orders.json` cannot say it yet): a weapon switch (`in_hand`, `volleys_spent`: B31), so `shoot_then_close` has no row;
+# `route: inward` (a route is waypoints); `depth` (a unit's own column); missile troops "behind an obstacle"; a unit of the `Pursue` role (on no menu); a unit told
+# from another of its class by where it stands.
+doctrines:
+  balanced: []
+  stand_and_receive:
+    - {classes: [foot_pole, foot_pike], post: centre, standing_orders: [[immediate, {stance: hold}]]}
+  hold_the_horse:
+    - {classes: [horse_shock, horse_light], post: rear, standing_orders: [[tick:0, {stance: hold}], [signal:charge, {stance: aggressive}]]}
+  refuse_to_chase:
+    - {classes: [foot_short, foot_pole, foot_pike, foot_missile], post: null, standing_orders: [[enemy_broken, {pursue: false}]]}
+  feigned_flight:
+    - {classes: [horse_light], post: null, standing_orders: [[tick:3, {feign: true, stance: retreat}], [enemy_range:8, {stance: aggressive}]]}
+    - {classes: [foot_pole], post: rear, standing_orders: [[tick:0, {stance: hold}], [signal:turn, {stance: aggressive}]]}
+  envelopment:
+    - {classes: [foot_pole, foot_pike], post: centre, standing_orders: [[immediate, {yielding: true}]]}
+    - {classes: [horse_shock, horse_light], post: null, standing_orders: [[tick:0, {stance: hold}], [signal:close, {stance: aggressive}], [enemy_broken, {pursue: false}]]}
+  refused_flank:
+    - {classes: [foot_short], post: rear, standing_orders: [[immediate, {stance: hold}]]}
+    - {classes: [foot_pole, foot_pike], post: centre, standing_orders: [[immediate, {stance: aggressive}]]}
+  line_relief:
+    - {classes: [foot_short], post: rear, standing_orders: [[tick:0, {stance: hold}]]}
+  reserve_against_a_turn:
+    - {classes: [foot_short], post: reserve, standing_orders: [[tick:0, {stance: hold}], [ally_at:8, {stance: aggressive}]]}
+  fighting_withdrawal:
+    - {classes: [foot_short], post: rear, standing_orders: [[immediate, {stance: hold}]]}
+    - {classes: [foot_pole, foot_pike, foot_missile, horse_shock, horse_light, horse_missile], post: null, standing_orders: [[own_strength:0.7, {yielding: true}]]}
+  pursue_to_destruction:
+    - {classes: [horse_shock, horse_light, horse_missile], post: null, standing_orders: [[enemy_broken, {pursue: true}]]}
+
 # One row per troop type, in `TROOP_TYPE_STATS`' order, then the unmustered body.
 #   skill, discipline, morale   today's stat line (§B.2); a row with a null among the three has no preset (`stats_for` None).
 #                               `skill` was `power`, values unchanged: the men's martial skill on the duel's `faculty` scale (B19a.01).
