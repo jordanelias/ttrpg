@@ -22,11 +22,10 @@ from engine.season.loop import predicates as _preds
 from engine.season.data.rosters import SUCCESSIONS
 from engine.season.harness import governance_spine
 from engine.season.loop.driver import SeasonDriver, mint_token
-from engine.season.state.carriers import Claim
 from engine.season.queries import world_q
 from engine.season.seam import Resolution
 from engine.season.seam.wrappers.sigma import HeardAct, audience_of
-from engine.season.state.carriers import Act, Office, Tenure, View
+from engine.season.state.carriers import Act, Claim, Office, Tenure, View
 
 from .test_g3_not_yours import _gov_world, _hold
 

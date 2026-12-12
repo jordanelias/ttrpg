@@ -55104,7 +55104,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-941`, swept 0 (control) / 4.5 (SHIPPED) / 8 (B49.08); # B49.08 [ASSUMPTION; content; Jordan to correct; revert: 0.0, which zeroes the occasion TERM only; B49.02's `narrows:` rows in `rosters.yaml` narrow `confer` and `succeed` formation whatever this reads]",
+      "note": "`H-941`, swept 0 (control) / 4.5 (SHIPPED) / 8 (B49.08); # B49.08 [ASSUMPTION; content; Jordan to correct; revert: 0.0, which zeroes the occasion TERM only; B49.02 narrows `confer` (a `narrows:` row in `rosters.yaml`) and `succeed` (`options.py`'s `vacant_named`) whatever this reads]",
       "citation": null,
       "citation_grade": null
     },

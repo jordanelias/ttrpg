@@ -1,7 +1,7 @@
 """v14 B48.03 -- THE OCCASION TERM: a person weighs answering a named occasion on the same ladder he weighs people.
 
-`decision/choose.py::occasion_term` is `score_terms`' seventh element, read at `Fixtures.occasion_steps` valence steps (0.0 ships, and
-nothing is read there). Each test walks one occasion to the act that answers it on a hand-built world, one season, the real chooser
+`decision/choose.py::occasion_term` is `score_terms`' seventh element, read at `Fixtures.occasion_steps` valence steps (4.5 ships since B49.08, and
+nothing is read at 0.0). Each test walks one occasion to the act that answers it on a hand-built world, one season, the real chooser
 (`boot/chooser.py`) narrowed to the one person, with its control at `occasion_steps` 0:
 
   WT-1  a conferrer whose own ledger names a seat vacant attempts `confer` through his seat (`Act.via` set), and no seat is conferred
@@ -276,7 +276,7 @@ def test_a_tie_inside_a_group_is_not_the_alphabet():
         heads.append(_sample_order(list(fanned), flat, p, fx, draw)[0].operands["to"])
         assert sorted(c.operands["to"] for c in _sample_order(list(fanned), flat, p, fx, draw)) == hearers
         kept_order += _sample_order(list(bare), flat, p, fx, draw) == bare
-    assert len(heads) == 20 and kept_order == 20, "the control group keeps its formation order in every seed"
+    assert kept_order == 20, "the control group keeps its formation order in every seed"
     assert any(h != hearers[0] for h in heads), f"the head hearer is the alphabetical minimum in every one of twenty seeds: {heads}"
     assert len(set(heads)) >= 3, heads
 

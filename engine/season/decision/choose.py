@@ -220,29 +220,35 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-def stance_referent(p: Person, c: Candidate, fx: "Fixtures") -> str:
+def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """The id `_stance_arm` regards for `c`, the one owner of that substitution (the stance voice in `score_parts` names the same person): the subject, or at
-    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject."""
-    subject = c.subject or ""
-    arm = fx.get("stance_polarity")
-    if arm == "legacy":
-        return subject
+    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject.
+    A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
+    own = subject = c.subject or ""
     row = VERB_TABLE.get(c.verb)
+    if fx.get("stance_polarity") == "legacy" or row is None:
+        return own
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
-    if arm == "beneficiary" and row is not None:
+    if fx.get("stance_polarity") == "beneficiary":
         subject = beneficiary_of(p, c) or subject
         if subject == p.id:
-            subject = c.subject or ""
+            subject = own
     # v14 B49.03 (H-195): a subject that is an Office (the row's own `referent_class`) is regarded through the first holder HIS OWN ledger names, other than himself
     # (`holders_named`, newest first; over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger
     # names no other holder of reads the seat id, as before.
-    if row is not None and row.referent_class == "Office" and subject == (c.subject or ""):
-        subject = next((h for h in holders_named(p.ledger, subject) if h != p.id), subject)
+    if row.referent_class == "Office" and subject == own:
+        if memo is None:
+            named = holders_named(p.ledger, subject)
+        else:
+            named = memo.get(("holders", subject))
+            if named is None:
+                named = memo[("holders", subject)] = holders_named(p.ledger, subject)
+        subject = next((h for h in named if h != p.id), subject)
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
-    if row is not None and row.referent_class == "Record" and row.counterparty == "to" and subject == (c.subject or ""):
+    if row.referent_class == "Record" and row.counterparty == "to" and subject == own:
         subject = (c.operands or {}).get("to") or subject
     return subject
 
@@ -259,9 +265,9 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
                    law="§G -- declare it, default it, sweep it; an unknown arm silently reading "
                        "`legacy` would make the sweep report the control twice")
     row = VERB_TABLE.get(c.verb)
-    subject = stance_referent(p, c, fx)
     if memo is None:
         memo = {}
+    subject = stance_referent(p, c, fx, memo)
     if subject not in memo:
         memo[subject] = regard(p, subject, fx)
     r = _bounded(memo[subject], clamp)
@@ -397,7 +403,7 @@ def _believed_chance(p: Person, c: Candidate, odds: Callable) -> Optional[float]
     return odds(Act(f"odds:{c.verb}", p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c)), bands)
 
 
-def admission_weight(p: Person, c: Candidate, fx: "Fixtures") -> float:
+def admission_weight(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> float:
     """THE FACTOR A REMEMBERED REFUSAL PUTS ON A CANDIDATE'S VALUE-BEARING TERMS BUT `risk` (B09.03 for `pursuit`; `H-456`; B49.05 for the rest, see `score_terms`):
     `1 - refusal_memory * refused_before(...) / confidence_default`, so a person refused this opportunity retries it at lower odds,
     never at none below `refusal_memory` 1.0.
@@ -409,7 +415,8 @@ def admission_weight(p: Person, c: Candidate, fx: "Fixtures") -> float:
     The remembered confidence is read at the person's own tick and the fixture's decay (`carriers.fade_of`, what `decision/`'s other
     readers take), so a refusal fades as any claim does; the own-ledger reader takes the person and no World (AX-2).
     A `refusal_memory` outside `[0, 1]` (or NaN) raises: above 1 the factor goes negative and would invert the terms it weighs.
-    A negative term (a stance against, a duty's price) is pulled toward 0 as a positive one is, so a remembered refusal makes a cost smaller (H-456's own record for `pursuit`)."""
+    A negative term (a stance against, a duty's price) is pulled toward 0 as a positive one is, so a remembered refusal makes a cost smaller (H-456's own record for `pursuit`).
+    A `memo` (`deliberation_memo`'s) caches the factor per `(verb, subject)` under a tuple key, so `score_terms` and `occasion_term` share one ledger scan per subject."""
     memory = fx.get("refusal_memory")
     if not 0.0 <= memory <= 1.0:     # `not <= ... <=`, so a NaN is refused too
         raise ValueError(f"refusal_memory {memory} is not in [0, 1]: above 1 the factor goes negative and would invert the "
@@ -419,9 +426,15 @@ def admission_weight(p: Person, c: Candidate, fx: "Fixtures") -> float:
     row = VERB_TABLE.get(c.verb)
     if row is None or not row.emits_on_refusal or not c.subject:
         return 1.0
+    key = ("admission", c.verb, c.subject)      # the factor reads the person's ledger and the (verb, subject) alone: a fan on one subject, and `occasion_term`, read it once
+    if memo is not None and key in memo:
+        return memo[key]
     tick, decay = fade_of(p)
     remembered = refused_before(p, row.emits_on_refusal, c.subject, tick, decay)
-    return 1.0 if not remembered else 1.0 - memory * remembered / fx.get("confidence_default")
+    factor = 1.0 if not remembered else 1.0 - memory * remembered / fx.get("confidence_default")
+    if memo is not None:
+        memo[key] = factor
+    return factor
 
 
 def fit_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
@@ -629,7 +642,7 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
     if hit is None:
         return 0.0
     g, share = stance_scalers(fx)
-    return (1.0 + g) * share * VALENCE_STEP * hit[2] * odds_weight(p, c, fx, odds) * admission_weight(p, c, fx)
+    return (1.0 + g) * share * VALENCE_STEP * hit[2] * odds_weight(p, c, fx, odds) * admission_weight(p, c, fx, memo)
 
 
 def score_total(terms: tuple) -> float:
@@ -668,8 +681,8 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     (the entry's `(pursuit, stance, aim, risk)` cannot hold: slot 3 is `fit`); `TERM_NAMES` is this tuple's names in order.
     The ONE owner of the formula (`CLAUDE.md` §8): `make_chooser`'s `score` calls this and adds, and
     a reading that wants to know WHICH TERM decided a ranking calls this and never re-derives one.
-    `admission_weight` is read here once per candidate (and again, value-equal, inside `occasion_term`) and prices every value-bearing term exactly once: `pursuit` and `occasion` inside their own formulas, `stance`, `fit`,
-    `aim` and `duty` here (B49.05, `_priced`), `risk` never -- a cost is not made smaller by a refusal.
+    `admission_weight` is read here once per candidate (and again inside `occasion_term`, from the memo's per-subject cache) and prices every value-bearing term exactly once: `pursuit` and `occasion` inside their own formulas, `stance`, `fit`,
+    `aim` and `duty` here (B49.05), `risk` never -- a cost is not made smaller by a refusal.
 
       * `pursuit` -- `damp * Σ_axis axis_w[axis] * (align(c.verb, axis) + Σ_(key, value) choice_lean(key, value, axis)) * odds_weight(...)` (the
         parenthesised sum over the candidate's `choice_sourced` operands, B10.56; empty where no cell is authored), `axis_w` the
@@ -720,23 +733,19 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     risk = risk_term(p, c, fx, odds)
     duty = duty_term(p, c, fx, memo, odds, q)
     # B49.05: the factor a remembered refusal puts on every value-bearing term but `risk`, read once per candidate and only where some term is non-zero (a ledger scan
-    # otherwise buys nothing: `_priced` leaves a zero exactly zero). Value-equal; the one difference is an invalid `refusal_memory` raising only on such a candidate.
-    admitted = admission_weight(p, c, fx) if (pursuit != 0.0 or stance != 0.0 or fit != 0.0 or aim != 0.0 or duty != 0.0) else 1.0
+    # otherwise buys nothing: a product with zero is zero). Value-equal; the one difference is an invalid `refusal_memory` raising only on such a candidate.
+    admitted = admission_weight(p, c, fx, memo) if (pursuit != 0.0 or stance != 0.0 or fit != 0.0 or aim != 0.0 or duty != 0.0) else 1.0
     if pursuit != 0.0:
         pursuit *= odds_weight(p, c, fx, odds)
         pursuit *= admitted
     else:
         _odds_arm(fx)           # a zero term is zero whatever the factor: the query is not asked (it scans the log), the arm is still checked.
                                 # Value-equal; the one difference is an error the query would raise on this candidate, which is no longer raised
-    stance, fit, aim, duty = _priced(stance, admitted), _priced(fit, admitted), _priced(aim, admitted), _priced(duty, admitted)
+    stance *= admitted
+    fit *= admitted
+    aim *= admitted
+    duty *= admitted
     return (pursuit, stance, fit, aim, risk, duty, occasion_term(p, c, fx, memo, odds, q))
-
-
-def _priced(term: float, factor: float) -> float:
-    """A term a remembered refusal prices (`admission_weight`, B49.05): `term * factor`, a zero term staying exactly zero and a factor of exactly 1.0 (no refusal
-    remembered, or `refusal_memory` 0.0) leaving the very float. `pursuit` and `occasion` carry the factor in their own formulas; `risk` carries none (a cost is
-    not made smaller by a refusal)."""
-    return term if term == 0.0 or factor == 1.0 else term * factor
 
 
 def _npc_effort_arm(fx: "Fixtures") -> str:
