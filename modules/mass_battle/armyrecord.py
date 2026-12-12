@@ -11,8 +11,9 @@ THE SHAPE (`subject_matter`'s exact key set, which `rosters.yaml: record_kinds` 
     faction       the faction Proposition id the army belongs to
     strategy      an `orderofbattle.STRATEGIES` key; it also names the army's formation (`orderofbattle.formation_of`, B19.18)
     trained       ((cohort person id, troop type, count), ...)   troops raised and not yet in a unit
-    units         ({name, troop_type, role, posture, target, fall_back_at, assigned}, ...)
-                  where `assigned` is ((cohort person id, count), ...); a unit row may also carry `officer`, the id of the
+    units         ({name, troop_type, role, posture, target, standing_orders, assigned}, ...)
+                  where `assigned` is ((cohort person id, count), ...) and `standing_orders` is ((trigger, behaviour), ...), at most
+                  `orderofbattle.STANDING_ORDER_CAP`, in priority order (B20.01; `(own_strength:F, {stance: retreat})` is the old fall-back point); a unit row may also carry `officer`, the id of the
                   person who commands it (absent -> none; `order` sets it), and `depth` and `width`, its unit formation in cells (absent ->
                   the troop file's depth and the width its troops fill; B19.17, `orderofbattle.cells_for`), and `post`, where it
                   stands in the army's formation (absent -> its class's `default_post`; B19.18). The unit row's optional keys are
@@ -34,7 +35,8 @@ from typing import Callable, Optional
 
 from modules.mass_battle.armies import UNIT_CAP
 from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY
-from modules.mass_battle.orderofbattle import POSTURES, STRATEGIES, TARGETINGS, OrderOfBattle, UnitRow, formation_of
+from modules.mass_battle.orderofbattle import (POSTURES, STRATEGIES, TARGETINGS, OrderOfBattle, UnitRow, formation_of,
+                                               validate_standing_orders)
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, recruit_limit
 from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS, roles_for, stats_for
@@ -155,7 +157,7 @@ def form(record: dict, name: str, troop_type: str, role: Optional[str] = None) -
         raise ValueError(f"an army holds at most {UNIT_CAP} units")
     if role is not None and role not in roles_for(t):
         raise ValueError(f"role {role!r} is not in {t!r}'s menu {roles_for(t)}")
-    sf = {'name': name, 'troop_type': t, 'role': role, 'posture': None, 'target': None, 'fall_back_at': None,
+    sf = {'name': name, 'troop_type': t, 'role': role, 'posture': None, 'target': None, 'standing_orders': (),
           'assigned': ()}
     return {**record, 'units': (*record['units'], sf)}
 
@@ -225,9 +227,10 @@ def _post(record: dict, post) -> None:
         raise ValueError(f"post {post!r} is not a post of the {formation_of(record['strategy'])!r} formation (known: {sorted(known)})")
 
 
-def order(record: dict, name: str, *, role=_UNSET, posture=_UNSET, target=_UNSET, fall_back_at=_UNSET,
+def order(record: dict, name: str, *, role=_UNSET, posture=_UNSET, target=_UNSET, standing_orders=_UNSET,
           officer=_UNSET, depth=_UNSET, width=_UNSET, post=_UNSET) -> dict:
-    """Set unit `name`'s tactics: its role (from its type's menu), posture, targeting preference, fall-back point,
+    """Set unit `name`'s tactics: its role (from its type's menu), posture, targeting preference, standing orders (`((trigger, behaviour), ...)`
+    from the closed sets `battle_orders.json` exports, at most the cap, `immediate` only last: `orderofbattle.validate_standing_orders`; None or `()` clears them),
     officer (a person id, or None for none: the key is dropped from the row) and unit formation, `depth` and `width` in cells (a whole
     number of at least 1, or None for the troop file's: the key is dropped from the row) and `post` (a post of the army's formation, or None for
     its class's default: the key is dropped from the row). A field left out is unchanged; passing None clears it. Validated as `orderofbattle.validate`
@@ -246,10 +249,8 @@ def order(record: dict, name: str, *, role=_UNSET, posture=_UNSET, target=_UNSET
         if target not in TARGETINGS:
             raise ValueError(f"target {target!r} not in {TARGETINGS}")
         sf['target'] = target
-    if fall_back_at is not _UNSET:
-        if fall_back_at is not None and not 0.0 < fall_back_at < 1.0:
-            raise ValueError(f"fall_back_at must be strictly between 0 and 1, got {fall_back_at!r}")
-        sf['fall_back_at'] = fall_back_at
+    if standing_orders is not _UNSET:
+        sf['standing_orders'] = validate_standing_orders(() if standing_orders is None else standing_orders)
     if officer is not _UNSET:
         if officer is None:
             sf.pop('officer', None)
@@ -312,6 +313,7 @@ def validate(record: dict) -> None:
         _type(sf['troop_type'])
         for _c, n in sf['assigned']:
             _pos(n)
+        validate_standing_orders(sf.get('standing_orders', ()), f"unit {sf['name']!r}: standing_orders")
         if sf.get('officer') is not None and not (isinstance(sf['officer'], str) and sf['officer'].strip()):
             raise ValueError(f"unit {sf['name']!r}: officer must be a person id, got {sf['officer']!r}")
         for col in ('depth', 'width'):
@@ -334,7 +336,7 @@ def to_order_of_battle(record: dict, fitness: Optional[Callable[[str], float]] =
         if strength > 0:
             drawn += [(sf['name'], c, t) for c, t in gave if t > 0]
             parts.append(UnitRow(sf['name'], sf['troop_type'], strength, role=sf['role'], posture=sf['posture'],
-                                 target=sf['target'], fall_back_at=sf['fall_back_at'],
+                                 target=sf['target'], standing_orders=tuple(sf.get('standing_orders', ())),
                                  depth=sf.get('depth'), width=sf.get('width'), post=sf.get('post')))
     if not parts:
         raise ValueError("no unit has any troops assigned")
@@ -358,7 +360,7 @@ def apply(cmd) -> dict:
                from `cohort`, no more than `recruit_limit` allows for that cohort's `weight` and `sites`
       form     args name, troop_type, role (optional)
       assign   args name, cohort, count -- a negative count releases troops back to the trained pool
-      order    args name and any of role, posture, target, fall_back_at, officer, depth, width, post; or strategy alone, or commander_post alone, for the army
+      order    args name and any of role, posture, target, standing_orders, officer, depth, width, post; or strategy alone, or commander_post alone, for the army
       validate no args -- the record unchanged if well formed
     """
     try:
@@ -401,9 +403,9 @@ def _apply(cmd) -> dict:
             if set(a) != {'commander_post'}:
                 raise ValueError("an order names a commander_post, a strategy or a unit's tactics, not more than one")
             return set_commander_post(r, a['commander_post'])
-        fields = {k: a[k] for k in ('role', 'posture', 'target', 'fall_back_at', 'officer', 'depth', 'width', 'post') if k in a}
+        fields = {k: a[k] for k in ('role', 'posture', 'target', 'standing_orders', 'officer', 'depth', 'width', 'post') if k in a}
         if not fields:
-            raise ValueError("an order sets at least one of role, posture, target, fall_back_at, officer, depth, width, post, or a strategy or commander_post")
+            raise ValueError("an order sets at least one of role, posture, target, standing_orders, officer, depth, width, post, or a strategy or commander_post")
         return order(r, a['name'], **fields)
     raise ValueError(f"unknown army command {cmd.op!r} (known: {OPS})")
 

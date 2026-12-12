@@ -97,7 +97,7 @@ def test_an_order_of_battle_side_and_a_headcount_side_both_deploy():
     (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10, role='Kite'),)), "menu"),
     (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10, posture='retreat'),)), "posture"),
     (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10, target='strongest'),)), "target"),
-    (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10, fall_back_at=1.0),)), "fall_back_at"),
+    (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10, standing_orders=(('own_strength:1.0', {'stance': 'retreat'}),)),)), "own_strength"),
     (OrderOfBattle(tuple(UnitRow(f's{i}', 'levy', 10) for i in range(12))), "cap"),
 ])
 def test_boundary_refusals(bad, why):
@@ -187,7 +187,7 @@ def test_strategy_sets_the_posture_of_each_class_and_an_explicit_posture_wins():
 
 
 def test_tactic_fields_reach_the_subunit():
-    o = _oob(('w', 'light_cavalry', 300, {'target': 'weakest', 'fall_back_at': 0.4, 'role': 'Flanker'}))
+    o = _oob(('w', 'light_cavalry', 300, {'target': 'weakest', 'standing_orders': (('own_strength:0.4', {'stance': 'retreat'}),), 'role': 'Flanker'}))
     s = build_unit(o, 'u', 'A', morale_start=5).units[0]
     assert s.target_condition == 'weakest' and s.role == 'Flanker'
     assert [(od.trigger, od.behavior) for od in s.orders] == [('own_strength:0.4', {'stance': 'retreat'})]

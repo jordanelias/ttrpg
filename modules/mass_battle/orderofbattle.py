@@ -31,17 +31,18 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 from modules.mass_battle.armies import DEPLOY_GAP, ENVELOP_WING_GAP, UNIT_CAP, _centered_line_cols, _spec_span, build_army
-from modules.mass_battle.config import BATTLEFIELD_SIZE, COMMAND_DEFAULT, ROLE_SPEC, cell_cap_for
+from modules.mass_battle.config import BATTLEFIELD_SIZE, COMMAND_DEFAULT, ROLE_SPEC, STANCE_SPEED_MOD, cell_cap_for
 from modules.mass_battle.geometry import footprint_for
-from modules.mass_battle.hierarchy.units import Order, _INSTRUCTION_STANCE
+from modules.mass_battle.hierarchy.units import Order, _INSTRUCTION_STANCE, _ORDER_SAFE_FIELDS, _ORDER_TRIGGER_KINDS
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.registry import default_role_for, is_mounted, roles_for, stats_for, unit_type_for
 
 __all__ = ['UnitRow', 'OrderOfBattle', 'STRATEGIES', 'POSTURES', 'TARGETINGS', 'class_of', 'build_unit',
-           'validate', 'cells_for', 'place_posts', 'formation_of']
+           'validate', 'cells_for', 'place_posts', 'formation_of', 'STANDING_ORDER_CAP', 'ORDER_TRIGGERS', 'ORDER_BEHAVIOURS',
+           'ORDER_TRIGGER_TEXT', 'ORDER_BEHAVIOUR_TEXT', 'validate_standing_orders']
 
 #: Postures a unit may be set to (the engine's stances, `config.STANCE_SPEED_MOD`'s keys; 'retreat' is reachable only through
-#: `fall_back_at`, since a unit that STARTS retreating is not a deployment).
+#: a standing order's row, since a unit that STARTS retreating is not a deployment).
 POSTURES = ('balanced', 'aggressive', 'hold')
 
 #: Targeting a unit may be told to prefer (`Unit.target_condition`; None is the engine's 'nearest').
@@ -94,23 +95,93 @@ _MIN_ROW = 1                # and the same margin at the back of B's rearmost li
 _UNIT_POWER, _UNIT_COMMAND, _UNIT_DISCIPLINE = 4, COMMAND_DEFAULT, 5  # (command: `config.COMMAND_DEFAULT`, 27A-2) [canonical: sim_mb_06_v9_historical_spec.md -- T3 baseline P4/C4/D5 defaults, as massbattle._SEASON_FORCE_POWER and _MVP_UNIT_COMMAND carry them]
 
 
+# --- B20.01 (MGR section 2): A UNIT ROW'S STANDING ORDERS, FROM CLOSED SETS ---------------------------------------------------------------
+#: The most standing orders one unit row carries, in priority order (D-U1-11f). A SEED: the form (a cap) is what is decided. Exported as the
+#: scalar `standing_order_cap` by `tools/export_battle_orders.py`; no literal of it lives in `armyrecord`.
+STANDING_ORDER_CAP = 4
+
+#: The kinds of trigger a row may name: the engine's own (`hierarchy/units.py::_ORDER_TRIGGER_KINDS`, each without its `:` payload mark), so a
+#: trigger the engine does not know is not exported and a row naming it is refused. `flanked` and `volleys_spent` (`04_MB_unit_loadout_and_weapon_in_hand_B`,
+#: B31) join when the engine's set holds them; this tuple then names them and `ORDER_TRIGGER_TEXT` must carry their line (the exporter refuses a member with none).
+ORDER_TRIGGERS = tuple(k.rstrip(':') for k in _ORDER_TRIGGER_KINDS)
+
+#: What a row may set: a named subset of the engine's `_ORDER_SAFE_FIELDS`. `in_hand` (the weapon in hand, B31) is not yet a safe field of the engine and joins with it.
+ORDER_BEHAVIOURS = ('stance', 'target_condition', 'yielding', 'conceded', 'route', 'fire_signal')
+assert set(ORDER_BEHAVIOURS) <= _ORDER_SAFE_FIELDS, sorted(set(ORDER_BEHAVIOURS) - _ORDER_SAFE_FIELDS)
+
+#: One line of text per member of `ORDER_TRIGGERS` and `ORDER_BEHAVIOURS`, for the client to show a named choice (B34.07's shape; `tools/export_battle_orders.py`
+#: refuses a member with none and a line for a non-member). [ASSUMPTION: drafted wording, listed for Jordan's correction, as `massbattle.ORDER_ROLE_TEXT`.]
+ORDER_TRIGGER_TEXT = {
+    'immediate': "At once; only as a unit's last order, since it always holds.",
+    'enemy_broken': "When the enemy the unit was fighting has broken.",
+    'tick': "At a set tick of the battle.",
+    'enemy_range': "When the nearest enemy comes within a set distance.",
+    'ally_at': "When a named ally comes within a set distance.",
+    'own_strength': "When the unit is down to a set share of its starting strength.",
+    'signal': "When the named signal is fired.",
+}
+ORDER_BEHAVIOUR_TEXT = {
+    'stance': "Take up a posture: aggressive, balanced, hold or retreat.",
+    'target_condition': "Prefer a kind of target.",
+    'yielding': "Give ground while fighting.",
+    'conceded': "Give up the field.",
+    'route': "Follow a route of waypoints.",
+    'fire_signal': "Fire a named signal for every unit waiting on it.",
+}
+
+
+def validate_standing_orders(rows, label: str = 'standing_orders') -> tuple:
+    """B20.01: `rows` as the `((trigger, behaviour), ...)` a unit row carries, or ValueError naming what is wrong. At most `STANDING_ORDER_CAP` rows; each
+    trigger is of a kind in `ORDER_TRIGGERS` (its payload is the engine's own check, `Order`); each behaviour a non-empty dict of `ORDER_BEHAVIOURS`
+    keys with values the engine reads; `immediate` only as the last row (an unconditional first row starves the rest). Returns the rows as a tuple of
+    `(trigger, dict)`, so the caller stores the clean form."""
+    if not isinstance(rows, (tuple, list)):
+        raise ValueError(f"{label} must be a list of (trigger, behaviour) rows, got {rows!r}")
+    if len(rows) > STANDING_ORDER_CAP:
+        raise ValueError(f"{label}: {len(rows)} rows is more than standing_order_cap ({STANDING_ORDER_CAP})")
+    out = []
+    for i, row in enumerate(rows):
+        if not (isinstance(row, (tuple, list)) and len(row) == 2 and isinstance(row[0], str) and isinstance(row[1], dict)):
+            raise ValueError(f"{label}[{i}] must be (trigger, behaviour) with a text trigger and a dict behaviour, got {row!r}")
+        trigger, behaviour = row
+        kind = trigger.split(':', 1)[0]
+        if kind not in ORDER_TRIGGERS:
+            raise ValueError(f"{label}[{i}]: trigger {trigger!r} is not of a kind in {ORDER_TRIGGERS}")
+        if kind == 'immediate' and i != len(rows) - 1:
+            raise ValueError(f"{label}[{i}]: an immediate trigger is legal only as the last row (it would starve the rows after it)")
+        if not behaviour:
+            raise ValueError(f"{label}[{i}]: the row for {trigger!r} names no behaviour")
+        stray = sorted(set(behaviour) - set(ORDER_BEHAVIOURS))
+        if stray:
+            raise ValueError(f"{label}[{i}]: behaviour {stray} is not one of {ORDER_BEHAVIOURS}")
+        if 'stance' in behaviour and behaviour['stance'] not in STANCE_SPEED_MOD:
+            raise ValueError(f"{label}[{i}]: stance {behaviour['stance']!r} not in {tuple(STANCE_SPEED_MOD)}")
+        if 'target_condition' in behaviour and behaviour['target_condition'] not in TARGETINGS:
+            raise ValueError(f"{label}[{i}]: target_condition {behaviour['target_condition']!r} not in {TARGETINGS}")
+        for flag in ('yielding', 'conceded'):
+            if flag in behaviour and not isinstance(behaviour[flag], bool):
+                raise ValueError(f"{label}[{i}]: {flag} must be true or false, got {behaviour[flag]!r}")
+        Order(trigger, dict(behaviour))          # the engine's own checks of the payload, the signal name and the route, at the boundary
+        out.append((trigger, dict(behaviour)))
+    return tuple(out)
+
+
 @dataclass(frozen=True)
 class UnitRow:
     """One unit of the order of battle: a body of troops of ONE type, with how it fights.
 
     `troops` is a headcount (the engine sizes the footprint from it). `role` is a `config.ROLE_SPEC` key from the troop
     type's gated menu (`roles_for`); None is a plain Line with no instructions. `posture` None takes the strategy's. `target`
-    is `TARGETINGS`. `fall_back_at`, if set, is a fraction in (0, 1) of its own starting strength at which it
-    withdraws (an `own_strength` Order setting stance 'retreat'); None never does. [ASSUMPTION; medium; Jordan to
-    correct: a "fall-back point" is read as a strength, since the record holds no position and a season field is one
-    18-tick engagement; revert: an `enemy_within:` or position trigger, which needs a position on the record.]"""
+    is `TARGETINGS`. `standing_orders` is `((trigger, behaviour), ...)`, at most `STANDING_ORDER_CAP`, in priority order (B20.01,
+    `validate_standing_orders`): `_spec_for` builds one `Order` per row. A fall-back point is the row `(own_strength:F, {stance: retreat})`:
+    the unit withdraws once it is down to the fraction F (strictly in (0, 1)) of its own starting strength."""
     name: str
     troop_type: str
     troops: float
     role: Optional[str] = None
     posture: Optional[str] = None
     target: Optional[str] = None
-    fall_back_at: Optional[float] = None
+    standing_orders: tuple = ()
     officer: Optional[object] = None          # [27A-3] the unit's officer as a typed record (`CommandRecord`), built by the host; None -> none
     depth: Optional[int] = None               # [B19.17] the unit formation's depth in cells (rows); None -> the troop type's `depth` (`cells_for`)
     width: Optional[int] = None               # [B19.17] its width in cells (files); None -> from the troops, the depth and `deployment.cell_troops`
@@ -171,8 +242,7 @@ def validate(oob: OrderOfBattle) -> None:
             raise ValueError(f"{sf.name!r}: posture {sf.posture!r} not in {POSTURES}")
         if sf.target not in TARGETINGS:
             raise ValueError(f"{sf.name!r}: target {sf.target!r} not in {TARGETINGS}")
-        if sf.fall_back_at is not None and not 0.0 < sf.fall_back_at < 1.0:
-            raise ValueError(f"{sf.name!r}: fall_back_at must be strictly between 0 and 1, got {sf.fall_back_at!r}")
+        validate_standing_orders(sf.standing_orders, f"{sf.name!r}: standing_orders")
         if sf.post is not None and sf.post not in _troops.formation(oob.formation)['posts']:
             raise ValueError(f"{sf.name!r}: post {sf.post!r} is not a post of the {oob.formation!r} formation "
                              f"(known: {sorted(_troops.formation(oob.formation)['posts'])})")
@@ -229,8 +299,8 @@ def _spec_for(sf: UnitRow, strategy: str) -> dict:
         spec['target_condition'] = sf.target
     if sf.officer is not None:
         spec['officer_record'] = sf.officer
-    if sf.fall_back_at is not None:
-        spec['orders'] = [Order(f'own_strength:{sf.fall_back_at}', {'stance': 'retreat'})]
+    if sf.standing_orders:
+        spec['orders'] = [Order(trigger, dict(behaviour)) for trigger, behaviour in sf.standing_orders]   # B20.01: one Order per row, in the row's order
     return spec
 
 

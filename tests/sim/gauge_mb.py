@@ -1090,7 +1090,7 @@ def _cmd(score):
 
 def _with_fall_back(oob, at, only=()):
     import dataclasses
-    return dataclasses.replace(oob, units=tuple(dataclasses.replace(u, fall_back_at=at) if u.troop_type in only else u for u in oob.units))
+    return dataclasses.replace(oob, units=tuple(dataclasses.replace(u, standing_orders=((f'own_strength:{at}', {'stance': 'retreat'}),)) if u.troop_type in only else u for u in oob.units))
 
 
 def _army(foot, n_wings=0, wing_role=None, strategy='line', fall_back=None):

@@ -9,6 +9,11 @@ through `engine/substrate/battle_orders.py`, a leaf. This is the same shape as `
 `export_composition.py`: one owner, one exporter with a blocking `--check`, one artifact, one leaf reader. A role added to
 `ROLE_SPEC` reaches the season's choosers by re-running this exporter; a hand edit of the JSON fails `--check`.
 
+THE STANDING ORDER'S ROW SETS (B20.01, MGR section 2). A unit row carries `standing_orders: ((trigger, behaviour), ...)`; the artifact carries the two closed sets
+`triggers` and `behaviours` (members as `{name, text}`) and the scalar `standing_order_cap`, from `modules/mass_battle/orderofbattle.py` (`ORDER_TRIGGERS` from the
+engine's own `hierarchy/units.py::_ORDER_TRIGGER_KINDS`, `ORDER_BEHAVIOURS` a named subset of `_ORDER_SAFE_FIELDS`, `STANDING_ORDER_CAP`), so `armyrecord.order` and the
+season's menu read one set. A trigger the engine does not know is not exported.
+
 THE `obey` BLOCK (27A-2). Beside the two closed sets the artifact carries `obey`, the order-draw block, copied whole from
 `modules/mass_battle/config.py::ORDER_OBEY` (its one owner; `reach` and `signal_reach` derive from `BATTLEFIELD_SIZE`, so a change
 of the field's size re-runs this exporter). `engine/substrate/battle_orders.py::ORDER_OBEY` is its reader.
@@ -36,20 +41,28 @@ def build() -> dict:
         sys.path.insert(0, REPO)
     from modules.mass_battle import massbattle
     from modules.mass_battle.config import ORDER_OBEY, ROLE_SPEC
+    from modules.mass_battle.orderofbattle import (ORDER_BEHAVIOUR_TEXT, ORDER_BEHAVIOURS, ORDER_TRIGGER_TEXT, ORDER_TRIGGERS,
+                                                   STANDING_ORDER_CAP)
     roles, retreat_at = list(massbattle.ORDER_ROLES), list(massbattle.ORDER_RETREAT_AT)
-    for name, values in (('roles', roles), ('retreat_at', retreat_at)):
+    for name, values in (('roles', roles), ('retreat_at', retreat_at), ('triggers', list(ORDER_TRIGGERS)), ('behaviours', list(ORDER_BEHAVIOURS))):
         if not values or len(set(values)) != len(values):
             raise SystemExit(f'[battle_orders] {name} is empty or repeats: {values!r}')
     if set(roles) != set(ROLE_SPEC):
         raise SystemExit('[battle_orders] ORDER_ROLES is not config.ROLE_SPEC\'s names')
+    if not (isinstance(STANDING_ORDER_CAP, int) and not isinstance(STANDING_ORDER_CAP, bool) and STANDING_ORDER_CAP >= 1):
+        raise SystemExit(f'[battle_orders] standing_order_cap must be a whole number of at least 1: {STANDING_ORDER_CAP!r}')
     return {
         '_generated': 'tools/export_battle_orders.py -- do not hand-edit; edit modules/mass_battle/massbattle.py '
-                      '(ORDER_ROLES from config.ROLE_SPEC, ORDER_RETREAT_AT, and their ORDER_*_TEXT lines) and '
+                      '(ORDER_ROLES from config.ROLE_SPEC, ORDER_RETREAT_AT, and their ORDER_*_TEXT lines), '
+                      'modules/mass_battle/orderofbattle.py (ORDER_TRIGGERS, ORDER_BEHAVIOURS, STANDING_ORDER_CAP, and their ORDER_*_TEXT lines) and '
                       'modules/mass_battle/config.py (ORDER_OBEY)',
         'schema_version': 2,   # v2 (B34.07): each member is {name, text}, not a bare name
         'source': 'modules/mass_battle/massbattle.py',
         'roles': _members('roles', roles, massbattle.ORDER_ROLE_TEXT),
         'retreat_at': _members('retreat_at', retreat_at, massbattle.ORDER_RETREAT_AT_TEXT),
+        'triggers': _members('triggers', list(ORDER_TRIGGERS), ORDER_TRIGGER_TEXT),          # B20.01: the engine's trigger kinds a unit row may name
+        'behaviours': _members('behaviours', list(ORDER_BEHAVIOURS), ORDER_BEHAVIOUR_TEXT),  # B20.01: the named subset of the engine's order-safe fields
+        'standing_order_cap': STANDING_ORDER_CAP,                                          # B20.01: most rows one unit carries (D-U1-11f)
         'obey': ORDER_OBEY,   # 27A-2: the order-draw block, one dict, `config.ORDER_OBEY` its owner
     }
 
@@ -80,7 +93,8 @@ def main(argv):
                   f'Run: python3 tools/export_battle_orders.py')
             return 1
         d = json.loads(text)
-        print(f'[battle_orders] OK -- {len(d["roles"])} roles, {len(d["retreat_at"])} retreat_at values.')
+        print(f'[battle_orders] OK -- {len(d["roles"])} roles, {len(d["retreat_at"])} retreat_at values, '
+              f'{len(d["triggers"])} triggers, {len(d["behaviours"])} behaviours, cap {d["standing_order_cap"]}.')
         return 0
     with open(OUT, 'w', encoding='utf-8') as fh:
         fh.write(text)
