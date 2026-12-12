@@ -91,7 +91,7 @@ def _run(monkeypatch, cands, odds, budget=5, fx=None):
     _plant(monkeypatch, cands)
     p = _person()
     ch = CH.make_chooser(fx or _fx(), lambda pid, verb, key: f"{pid}:{verb}:{key}")
-    return ch(p, SimpleNamespace(question=object(), odds=odds), SimpleNamespace(), lambda: budget)
+    return ch(p, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=odds), SimpleNamespace(), lambda: budget)
 
 
 def _argue(subject="prop_x"):

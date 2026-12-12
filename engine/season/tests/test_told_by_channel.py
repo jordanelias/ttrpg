@@ -1854,7 +1854,7 @@ def _g2_ranked(arm, cands, stance, monkeypatch):
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
     fx = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("stance_polarity", arm)
-    CH.make_chooser(fx, lambda *a: "act")(p, SimpleNamespace(question=object()),
+    CH.make_chooser(fx, lambda *a: "act")(p, SimpleNamespace(question=SimpleNamespace(occasions=())),
                                          SimpleNamespace(), lambda: 1)
     assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
     return seen["ranked"]

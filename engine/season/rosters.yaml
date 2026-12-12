@@ -4821,7 +4821,7 @@ rosters:
   # his question carries under this occasion's name, never on the other ids their row would otherwise take (`decision/options.py::opening_set`; `slot: subject` only; a verb
   # another, unnarrowing row also answers is not narrowed). Loaded by `data/rosters.py::_load_occasion_answers`; a verb the
   # verb table does not hold is refused at `decision/choose.py`'s import, a key that names no term at `queries/world_q.py`'s. Order carries no meaning;
-  # rows are appended at the end of the block. While `occasion_steps` is 0 only the two import refusals and `narrows:` (formation) read it; the term (B48.03) returns 0.0 first.
+  # rows are appended at the end of the block. While `occasion_steps` is 0 (the control) only the two import refusals and `narrows:` (formation) read it; the term (B48.03) returns 0.0 first.
   # D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered
   # through `regard_sign`, never rostered here. D-6: a producer is rostered only if its ids come from his own ledger or his own edges (the store
   # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`,

@@ -83,7 +83,7 @@ def _ranked(person, arm, odds, monkeypatch, verb="argue"):
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
     CH.make_chooser(_arms(arm), lambda *a: "act")(
-        person, SimpleNamespace(question=object(), odds=odds), SimpleNamespace(), lambda: 1)
+        person, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=odds), SimpleNamespace(), lambda: 1)
     assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
     return seen["ranked"]
 
