@@ -648,3 +648,70 @@ def test_a_construer_who_agrees_forms_none():
     w, d = _writ_world()
     kinds, draws = _construe_draws(w, d, _construe(CONSTRUER, "cn_ctrl"))
     assert draws >= 1 and "construal.impossible" not in kinds, ("control failed -- the copyist, who reads it otherwise, was refused", kinds, draws)
+
+
+# v12 B25.17 (IS-B2-SC-07 step 1): A CONSTRUAL IS CITABLE BESIDE THE TERMS. A hand-built sitting on `build_hearing`: the accuser holds a writ (a `dispensation` whose terms are a
+# `HOLDS` Proposition) and reads its terms otherwise; his `construe`, folded through the real fold at a planted Success, mints his reading `prop:<act id>`; a citing `speak`
+# then cites the writ (the terms, as the Record that carries them) and the reading together. The realm readings (the hash) are commit-body readings, never assertions here.
+
+def _sitting_with_a_construal(seed: int = 0, row=None, own=OWN_VALUE, construed=True):
+    """`(world, driver, construal id)`: the hearing world at the `case_file` arm, the accuser holding the writ and a claim on the terms' cell that is not the terms' value, his
+    `construe` folded at a planted Success (`construed` False: not yet), and the accused's docket item heard under the arrangement row `row` (`None`: no row, the computed case).
+    `own` is the value his claim on the terms' cell holds."""
+    from engine.season.harness import governance_spine as G
+    from engine.season.data.rosters import RECORD_CONTENT
+    from engine.season.loop.witness import content_value
+    from engine.season.state.carriers import Claim, Proposition, Record
+    from engine.season.tests.test_sc_hearing_admission import hearing
+    w, d, _case = hearing(seed, "case_file")
+    w.propositions[TERMS_ID] = Proposition(TERMS_ID, "HOLDS", *TERMS_CELL, WRIT_VALUE, 0)
+    w.records[WRIT_ID] = Record(WRIT_ID, G.HEARING_VENUE, "dispensation", subject_matter={"terms": TERMS_ID, "to": [G.ACCUSER], "at": None, "force": None})
+    w.add_tenure(Tenure("t_hold_writ", G.ACCUSER, WRIT_ID, "hold", 0))
+    w.add_tenure(Tenure("t_hold_terms", G.ACCUSER, TERMS_ID, "hold", 0))
+    w.persons[G.ACCUSER].ledger += [
+        Claim("c_writ", G.ACCUSER, WRIT_ID, f"{RECORD_CONTENT['predicate']}:dispensation", content_value(w.records[WRIT_ID].subject_matter), w.tick, "firsthand", 100, "own"),
+        Claim("c_seam", G.ACCUSER, *TERMS_CELL, own, w.tick, "seen", 80, "own")]
+    world_q.docketed(w, G.ACCUSED)[0][world_q.DOCKET_ARRANGEMENT] = row
+    if construed:
+        assert _fold_at(w, d, Act("cn_cite", G.ACCUSER, "construe", payload={"subject": WRIT_ID}), "Success") == ["terms.construed"], "the construal was not minted"
+    return w, d, "prop:cn_cite"
+
+
+def _cite_act(ids, key="sp_cite"):
+    from engine.season.harness import governance_spine as G
+    return Act(key, G.ACCUSER, "speak", payload={"subject": G.ACCUSED, "cites": tuple(ids), "cited": {}})
+
+
+def test_a_construal_proposition_is_citable_beside_the_terms():
+    """IS-B2-SC-07 step (1): a party holding a construal cites it, beside the writ that carries the terms, and the filing `speak` files both at its band -- `Success` files the
+    reading as a `filed` stage of kind `construal` (the `matters` member `Proposition:construe` names) and the writ as a `record`, on the accuser's side. It is admitted under the
+    arrangement rows that admit the terms (`record`) and refused under one that admits neither (`examination`: testimony and confession). FALSIFIER: the cited construal refused at
+    filing while the terms are admitted (red at the parent for that reason). CONTROLS: a held Proposition that is no construal (the terms themselves) is refused as before; the
+    clerk who reads the terms as the writ has them forms no construal (`construal.impossible`, B25.16's `reads_otherwise`) so has none to cite."""
+    from engine.season.harness import governance_spine as G
+    from engine.season.queries.inputs import is_filed
+    from engine.season.seam.wrappers import sigma
+    w, d, pid = _sitting_with_a_construal()
+    assert world_q.filings(w, _cite_act((WRIT_ID,))).refused is None, "control failed -- the terms, as the writ that carries them, are not admitted"
+    assert world_q.filings(w, _cite_act((TERMS_ID,))).refused is not None, "a Proposition that is no construal was admitted"
+    f = world_q.filings(w, _cite_act((WRIT_ID, pid)))
+    assert f.refused is None, "a cited construal was refused at filing while the terms were admitted"
+    assert [i.kind for i in f.items] == ["record", "construal"] and [i.ref for i in f.items] == [WRIT_ID, pid], f.items
+    case = world_q.case_file_of(w, world_q.docketed(w, G.ACCUSED)[0])
+    before = len(w.records[case].stages)
+    assert _fold_at(w, d, _cite_act((WRIT_ID, pid)), "Success")[0] not in _verbs_refusal(), "the filing speak was refused"
+    filed = [st for st in w.records[case].stages[before:] if is_filed(st)]
+    assert [st[4] for st in filed] == [WRIT_ID, pid] and {st[2] for st in filed} == {"for"}, filed
+    kinds = {i.about: i.kind for i in sigma._exhibits_of(w, case)}
+    assert kinds[WRIT_ID] == "record" and kinds[pid] == "construal", kinds
+    for row, admitted in (("tribunal", True), ("examination", False)):         # beside each row that admits the terms: `record` and `construal` together
+        w2, _d2, pid2 = _sitting_with_a_construal(row=row)
+        assert (world_q.filings(w2, _cite_act((pid2,))).refused is None) is admitted, row
+    w3, d3, _pid3 = _sitting_with_a_construal(own=WRIT_VALUE, construed=False)
+    kinds3, draws3 = _construe_draws(w3, d3, Act("cn_none", G.ACCUSER, "construe", payload={"subject": WRIT_ID}))
+    assert kinds3 == ["construal.impossible"] and draws3 == 0, "the control: a construal equal to the terms forms no act"
+
+
+def _verbs_refusal():
+    from engine.season.data import verbs as _verbs
+    return _verbs.VERB_TABLE["speak"].emits_on_refusal

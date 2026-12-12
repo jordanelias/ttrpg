@@ -1455,6 +1455,8 @@ for _ground, _row in GROUNDS.items():      # B24.35: a ground's `backed_by.cites
 RECORD_MATTER = {m["carrier"].partition(":")[2]: mid for mid, m in MATTERS.items() if m["carrier"].startswith("Record:")}
 #: The ledger-claim kinds a `matters` row names by its carrier (`Claim:testimony` is `testimony`), read off the roster the same way (`data/verbs.py::CONFESSION_BAND`'s loader reads it).
 CLAIM_MATTER = {m["carrier"].partition(":")[2]: mid for mid, m in MATTERS.items() if m["carrier"].startswith("Claim:")}
+#: B25.17: The Propositions a `matters` row names by its carrier, keyed by the VERB that minted them (`Proposition:construe` is a `construal`), read off the roster the same way (`queries/world_q.py::matter_of_proposition`).
+PROPOSITION_MATTER = {m["carrier"].partition(":")[2]: mid for mid, m in MATTERS.items() if m["carrier"].startswith("Proposition:")}
 
 
 def matter_of_record(kind: str) -> str:

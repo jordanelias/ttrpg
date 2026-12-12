@@ -69,7 +69,7 @@ def test_the_thirteen_arrangements_load():
             neg["term_required"], neg["appeal_basis"], neg["rite"], neg["disposes"],
             neg["disposal_reach"]) == ("consent", "none", "closed", False, "hearth", False, "none",
                                        "negotiation", "oblige", "room")
-    assert neg["interposed"] == () and neg["admits"] == ("record", "testimony") and neg["quorum"] is None
+    assert neg["interposed"] == () and neg["admits"] == ("record", "testimony", "construal") and neg["quorum"] is None      # B25.17: `construal` joins every row that admits `record`
     assert neg["records_dissent"] == A.ARRANGEMENTS["excommunication_deliberation"]["records_dissent"]
     arb = A.ARRANGEMENTS["arbitration"]
     assert arb["close"] == "bench" and arb["appeal_basis"] == "none"

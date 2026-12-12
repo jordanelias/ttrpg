@@ -191,6 +191,9 @@ lanes:
         added: 2
         behaviour: 'test_vm_s2_b_word.py (B25.16): on a writ whose terms are a HOLDS Proposition and two holders of it, a planted Success mints the copyist''s own HOLDS reading of the terms'' cell with his value and leaves the clerk''s and the writ''s, so the two hold different readings; a planted Partial leaves the witnesses holding terms.distorted of the reading; a planted Failure mints nothing (construal.failed); the drawn obstacle carries clarity and deference at the shipped steps and neither at 0; and the clerk, whose value is the terms'', is refused construal.impossible with no draw and no Proposition while the copyist reaches the draw'
       - batch: B25-fi-questioning
+        added: 1
+        behaviour: 'test_vm_s2_b_word.py (B25.17): a party holding a construal of a writ''s terms cites it beside the writ that carries them and the filing speak files both at its band as a record and a construal, on his side; a construal is admitted under an arrangement row that admits record (tribunal) and refused under one that does not (examination); the terms Proposition itself, which no construe minted, stays refused; and a holder whose value is the terms'' forms no construal to cite (construal.impossible, no draw)'
+      - batch: B25-fi-questioning
         added: 5
         behaviour: 'test_vm_s2_a_formation.py (B25.15): a writ and a faction sheet held by one person carry both Record pairs (the bare class and the kind''s) and `construe`, `comply` and `evade / defy` form on the writ alone; `research` and `seize` still form on a Record of any kind; the loader refuses a Record qualifier the row''s existence cell does not name, a bare-class cell asked a sub-kind, and a row with no such cell (three cases)'
   engine:

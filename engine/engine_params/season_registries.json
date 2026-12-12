@@ -720,7 +720,8 @@
           "admits": [
             "record",
             "testimony",
-            "oath"
+            "oath",
+            "construal"
           ],
           "disposes": "oblige",
           "disposal_reach": "room",
@@ -800,7 +801,8 @@
           "admits": [
             "record",
             "testimony",
-            "oath"
+            "oath",
+            "construal"
           ],
           "disposes": "detain",
           "disposal_reach": "settlement",
@@ -830,7 +832,8 @@
           "admits": [
             "record",
             "testimony",
-            "oath"
+            "oath",
+            "construal"
           ],
           "disposes": "ban",
           "disposal_reach": "body",
@@ -886,7 +889,8 @@
           "admits": [
             "testimony",
             "confession",
-            "record"
+            "record",
+            "construal"
           ],
           "disposes": "ban",
           "disposal_reach": "body",
@@ -915,7 +919,8 @@
           ],
           "admits": [
             "record",
-            "testimony"
+            "testimony",
+            "construal"
           ],
           "disposes": "ban",
           "disposal_reach": "realm",
@@ -940,7 +945,8 @@
           "interposed": [],
           "admits": [
             "record",
-            "testimony"
+            "testimony",
+            "construal"
           ],
           "disposes": "oblige",
           "disposal_reach": "room",
@@ -970,7 +976,8 @@
             "oath",
             "debt",
             "rumour",
-            "state_of_realm"
+            "state_of_realm",
+            "construal"
           ],
           "disposes": "none",
           "disposal_reach": "room",
@@ -998,7 +1005,8 @@
             "record",
             "deed",
             "rumour",
-            "confession"
+            "confession",
+            "construal"
           ],
           "disposes": "yield",
           "disposal_reach": "room",
@@ -1055,7 +1063,8 @@
             "title",
             "oath",
             "precedent",
-            "law"
+            "law",
+            "construal"
           ],
           "disposes": "oblige",
           "disposal_reach": "room",
@@ -5833,6 +5842,13 @@
               "carrier": "Record:confession",
               "brings": "bench_or_questioner",
               "cost": "none",
+              "bears_on": "fact"
+            },
+            {
+              "id": "construal",
+              "carrier": "Proposition:construe",
+              "brings": "holder",
+              "cost": "disclosure",
               "bears_on": "fact"
             }
           ]

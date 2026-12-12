@@ -4606,6 +4606,12 @@ rosters:
       - {id: rumour,         carrier: "Claim:hearsay",   brings: holder,                cost: low_weight, bears_on: fact}
       - {id: state_of_realm, carrier: strife_reading,    brings: anyone_in_realm,       cost: none, bears_on: fact}
       - {id: confession,     carrier: "Record:confession", brings: bench_or_questioner, cost: none, bears_on: fact}
+      # B25.17 (IS-B2-SC-07 step 1): a construal a party holds -- the Proposition a `construe` minted (`prop:<act id>`), cited by its id beside the writ that carries the terms. Its carrier
+      # suffix is the VERB THAT MINTED IT (`world_q.minting_verb`), as a Record's is its kind: `data/rosters.py::PROPOSITION_MATTER` reads it, `world_q.matter_of_proposition` asks it.
+      # [ASSUMPTION; medium; Jordan to correct; revert: this row and the `construal` member each `arrangements.yaml: admits` names -- basis: IS-B2-SC-07 names `proofs` and no row; the cells
+      # follow the `record` row's (a held document, brought by its holder, at the cost of disclosing it) and `bears_on: fact` follows the note above (no kind bears on a rung the evidence
+      # rule does not yet weigh; whether a reading of the terms bears on `definition` is B27's, the bench's comparator).]
+      - {id: construal,      carrier: "Proposition:construe", brings: holder,      cost: disclosure, bears_on: fact}
 
   disposal_writes:
     source: "V2 p2 §J -- the typed writes the fold performs on a sitting's outcome; `arrangements.yaml: disposal:` names them by id."

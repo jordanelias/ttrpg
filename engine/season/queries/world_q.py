@@ -40,7 +40,7 @@ from ..data.rosters import (
     ABSENT_PREDICATE, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
-    MARCH_TARGET_KINDS, MATTERS, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
+    MARCH_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
@@ -408,6 +408,13 @@ class Filings(NamedTuple):
     refused: Optional[str]
 
 
+def matter_of_proposition(w: World, pid) -> Optional[str]:
+    """B25.17 (IS-B2-SC-07 step 1): THE `matters` MEMBER A PROPOSITION IS AS PROOF, or `None` -- the kind its minting verb's carrier names (`rosters.yaml: matters`, `PROPOSITION_MATTER`:
+    `Proposition:construe` is a `construal`), read off the act that made it (`minting_verb`). A Proposition no such act made (the terms of a writ, an utterance, a hand-planted one) is no proof
+    and is `None`: it is not citable, as before. The one reader, for the speech that files it (`filings`) and the exhibit it becomes (`sigma._exhibits_of`)."""
+    return PROPOSITION_MATTER.get(minting_verb(w, pid)) if isinstance(pid, str) and pid in w.propositions else None
+
+
 def filings(w: World, a) -> Filings:
     """B24.25 (EVID_B "Exact edits" 4; FI_05_B E-1, E-2; ADM) -- WHAT AN ACT THAT CITES OR ANSWERS FILES, AND WHETHER IT MAY BE ATTEMPTED AT ALL. The ONE READER: `loop/resolve.py::_admits` refuses
     on `refused` BEFORE THE DRAW, and `loop/effects_information.py::_eff_speak` writes the stages from `items` and `answers`, so what was admitted is what is written.
@@ -451,6 +458,9 @@ def filings(w: World, a) -> Filings:
             item, claims = Filing(ref, kind, MATTERS[kind]["bears_on"], weight, claim_origin(ref.chain, a.actor)), [*claims, c]
         elif cid in held and cid in w.records:
             kind = matter_of_record(w.records[cid].kind)
+            item = Filing(cid, kind, MATTERS[kind]["bears_on"], 1.0, cid)
+        elif cid in held and matter_of_proposition(w, cid) is not None:      # B25.17: a construal he holds, cited by its id beside the terms' writ (origin the reading itself, as a Record's)
+            kind = matter_of_proposition(w, cid)
             item = Filing(cid, kind, MATTERS[kind]["bears_on"], 1.0, cid)
         else:
             return refuse

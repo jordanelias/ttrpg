@@ -827,7 +827,7 @@ def _relation(a: Said, b: Said) -> Optional[str]:
 
 def _exhibits_of(w: Any, case: str, known: Optional[Any] = None) -> tuple:
     """THE EXHIBITS OF A CASE FILE, in the order filed: one `Item` for each `filed` stage, its id the stage's place on the file (`<case>#<index>`, the index an answer names), its `side`, `rung`,
-    `weight` and `origin` the stage's, its `kind` what the claim is as proof (`person_q.proof_kind`; a Record's is the kind its `matters` carrier names, as `_items_of`), its `cell` the claim's own, and
+    `weight` and `origin` the stage's, its `kind` what the claim is as proof (`person_q.proof_kind`; a Record's is the kind its `matters` carrier names, as `_items_of`, and a cited construal's `construal`, `world_q.matter_of_proposition`), its `cell` the claim's own, and
     its `pairs` the relation to every other filed claim (`_relation`). EVERY FILED STAGE IS AN EXHIBIT: the filing admitted it (B24.25 refuses a kind the row does not admit before the draw), so a
     claim `proof_kind` has no kind for (a cell, which the hearing's gates file) is a `testimony`, the kind of a claim a person holds and tells [ASSUMPTION; Jordan to correct; revert: drop such a stage;
     basis: `kind` is read by the sitting's admission and by neither the roll nor `standing`]. `answered_band` is the BEST band among the `answered` stages that name the exhibit
@@ -846,7 +846,7 @@ def _exhibits_of(w: Any, case: str, known: Optional[Any] = None) -> tuple:
             continue
         _, _, side, rung, ref, weight, origin, *_ = st
         rec = None if isinstance(ref, Said) else w.records.get(ref)
-        kind = (proof_kind(ref) or "testimony") if isinstance(ref, Said) else matter_of_record(rec.kind) if rec is not None else "record"
+        kind = (proof_kind(ref) or "testimony") if isinstance(ref, Said) else matter_of_record(rec.kind) if rec is not None else _world_q.matter_of_proposition(w, ref) or "record"      # B25.17: a cited construal is a `construal`
         iid = f"{case}#{i}"
         answers = [(_BAND_PLACE[sa[3]], sa[3], sa[4]) for sa in by_target.get(i, ())]      # the answers drawn against this exhibit
         best = max(answers)[1] if answers else None                                                                                   # the best band, as the sitting keeps it (B24.19)
