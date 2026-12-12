@@ -9087,6 +9087,19 @@ rows:
     cite:      "[ASSUMPTION: the range [0, 2] and its three sweep points -- basis: SC_C 'The resolution, decided' 2 proposes 1.0 as the first live value (one valence step at weight 1 on the stance scale) swept 0 / 1 / 2, and gives no figure the code can be checked against]. FALSIFIER: `engine/season/tests/test_verdict_witnessed.py::test_sentence_gain_orders_three_planted_hearers` (the three planted hearers' falls in stance order) and `::test_sentence_gain_zero_moves_no_regard` (the control)"
     source:    "workplan v12 B27.04 (`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_SC_C_a_verdict_names_its_party.md` edits 3-4; the batch's H block, slot 1)"
 
+  - id:        H-695
+    tier:      1
+    hole:      "HOW FAR A LOST ARGUMENT SETS THE ARGUER BACK -- `argue_backstep` (B27.06; SC_D edit 4). A band below Partial moves the ARGUER rather than the hearer (B27.05: `loop/effects_information.py::_argued` picks the mover from the band's sign); the size of that step, in ladder steps, is `abs(DEGREE_STEP[band]) x argue_backstep`, handed to `queries/person_q.py::argued_pursuits` as `steps`. The fixture is registered here and READ BY NOTHING until B27.07 writes the arm and the `Failure` band's `writes:`; `_argued`'s backward-step arm returns `(arguer, None)` until then, so no argument moves anyone differently and every content hash is the one before this item. No document gives the magnitude."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.argue_backstep` the one home. READER (from B27.07): `loop/effects_information.py::_argued`'s backward-step arm, which passes `abs(step) * argue_backstep` to `queries/person_q.py::argued_pursuits`; not read before it"
+    grade:     "assumption"
+    default:   "1.0, THE SOURCE'S (`[ASSUMPTION; medium; Jordan to correct; revert: 0.0]`; SC_D edit 4: `argue_backstep = 1.0`, swept 0 control / 0.5 / 1.0): an arguer who loses by one band step is set back one step of his own argument. Nothing reads it until B27.07, so SHIPPING 1.0 moves no hash in this item. At 0 the `Failure` band's write declines (`NO_CHANGE`), which the row's write-refusal turns into `argument.refused`, so the control arm is run with B27.07's `writes.Failure` reverted. REVERT: 0.0"
+    site:      "Fixtures argue_backstep, read ONLY by `loop/effects_information.py::_argued`'s backward-step arm (B27.07), once per verdict whose band is below Partial"
+    sweep:     [0.0, 0.5, 1.0]
+    unblocks:  "B27.07: a lost argument moves the arguer (and `argument.held` for a half-landed one), so an arguer who persuades badly is himself moved, by less at 0.5 and by nothing at the control; SC_D's gate reads the three values"
+    cite:      "[ASSUMPTION: the range [0, 1] and its three sweep points -- basis: SC_D edit 4 states `argue_backstep = 1.0` swept 0 control / 0.5 / 1.0, and gives no figure the code can be checked against; one ladder step back for one band lost is the proposed value]. FALSIFIER: a fixture with no `[JUSTIFIED]` tag (`tools/ci_sim_fabrication_check.py` reads it) or a row whose `site:` names no fixture (`register --check`); CONTROL the realm content hash at seeds 0 to 2, one season, equal to B27.05's (nothing reads the key yet). The behavioural falsifier is B27.07's"
+    source:    "workplan v12 B27.06 (`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_SC_D_an_argument_moves_someone.md` edit 4; the batch's H block, slot 2)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

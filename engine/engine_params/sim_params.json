@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 565,
-    "uncited": 440,
+    "total": 566,
+    "uncited": 441,
     "of_which_assumption_grade": 7
   },
-  "count": 565,
+  "count": 566,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 279,
+    "engine.season.settings": 280,
     "engine.season.realm": 10
   },
   "params": [
@@ -53604,6 +53604,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-221`, swept 0 (control) / 0.1 (SHIPPED) / 0.25",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.argue_backstep",
+      "name": "argue_backstep",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-695`, swept 0 (control) / 0.5 / 1.0 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
