@@ -64,7 +64,7 @@ STRATEGIES.update({name: dict(STRATEGIES['line']) for name in _troops.formations
 
 def formation_of(strategy: str) -> str:
     """The formation row an army's `strategy` names: the strategy itself where it is a row of `references/troops.yaml: formations`, else `line`
-    (`advance` and `defend` are postures of the one line)."""
+    (an army RECORD's strategy is always one of these rows, B20.02; `advance` and `defend` are `STRATEGIES` rows of an order of battle a host builds, read as the one line)."""
     return strategy if strategy in _troops.formations() else _troops.DEFAULT_FORMATION
 
 # Rows. Side 'A' (the attacker) advances toward -row, side 'B' toward +row (`armies.build_army`'s convention), and a

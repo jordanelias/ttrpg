@@ -101,10 +101,10 @@ def test_the_orders_a_faction_sets_reach_the_battle():
     w, _ = _world()
     base = _input(w).orders_of_battle[0]
     rec = w.records["army_a"]
-    rec.subject_matter = A.set_strategy(A.order(rec.subject_matter, "wall", posture="hold", standing_orders=(("own_strength:0.4", {"stance": "retreat"}),)), "advance")
+    rec.subject_matter = A.set_strategy(A.order(rec.subject_matter, "wall", posture="hold", standing_orders=(("own_strength:0.4", {"stance": "retreat"}),)), "envelopment")
     oob = _input(w).orders_of_battle[0]
     sf = oob.units[0]
-    assert (oob.strategy, sf.posture, sf.standing_orders) == ("advance", "hold", (("own_strength:0.4", {"stance": "retreat"}),))
+    assert (oob.strategy, sf.posture, sf.standing_orders) == ("envelopment", "hold", (("own_strength:0.4", {"stance": "retreat"}),))
     assert (base.strategy, base.units[0].posture) == ("line", None), "vacuous if the base already had the orders"
 
 
