@@ -1549,6 +1549,14 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: the same stance scale as `sworn_bond`, kin ranked beside an oath; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures kin_bond, graded `assumption`; the entry states no value, so it is injected at the control and swept 0.0 / 0.5 / 1.0]
     kin_bond=0.0,                      # `H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0
+    # `H-694` (B27.04; SC_C edits 3-4, `16_PESSIMIST_SC_C_a_verdict_names_its_party`). HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED: for each
+    # sentence (`rosters.yaml: counterparty_kinds`, a `matter.determined` or `arrest.made` claim) a person holds of `x`, `queries/person_q.py::regard` adds
+    # `0 - sentence_gain x relation(p, judge)`, `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)` (the relation `teller_weight`
+    # applies to a teller; `1` where `p` cannot name the judge). `0.0` is the CONTROL and SHIPS: the third half reads nothing into `regard` and every content hash
+    # is the one before B27.04. The flip is B98's; the source proposes 1.0.
+    # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: no document gives the magnitude, so one valence step at weight 1 on the stance scale is the proposed first live value; revert: 0.0, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-694 -- site: Fixtures sentence_gain, graded `assumption`; no document gives how far a sentence moves regard for the convicted, so it is injected at the control and swept 0 / 1 / 2]
+    sentence_gain=0.0,                 # `H-694`, swept 0 (control, SHIPPED) / 1 / 2
     # `H-464` (B10.04; `U5a_CHAR_owed_amendments` §2). HOW MUCH A FULL REGARD WEIGHS IN THE STANCE TERM: `decision/choose.py::stance_term` reads the arm's
     # value times `stance_scale / STANCE_MAX`, before either gain, so regard counts as a share of the stance bound. `STANCE_MAX` (25) is the CONTROL and
     # SHIPS: the quotient is exactly 1.0 and the term is today's. Swept 0.2 / 0.4 / 0.8, so that a full loyalty sits 4, 8 and 16 temperatures from zero at
