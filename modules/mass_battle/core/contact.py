@@ -13,7 +13,7 @@ from modules.mass_battle.geometry import *
 from types import SimpleNamespace
 from engine.dice_engine import draw as _draw
 from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label      # the one degree ladder (A-5)
-from modules.mass_battle.percell import slot_of
+from modules.mass_battle.percell import column_stamina_share, file_keys, slot_of
 from modules.mass_battle.resolution import trace_event, tracing_on   # the module's one trace call: a no-op outside a `tracing()` block
 from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, net_boost, pool_of, roll_net_continuous  # the one sampler, boost and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource
@@ -66,7 +66,7 @@ def _visible_enemy_cells(sub, enemy_cells):
 _OBEYED, _LATE, _NOT_CARRIED_OUT = 'obeyed', 'late', 'not carried out'
 #: The record a side with no commander record is rolled on: `COMMAND_DEFAULT` as the score, no dice added, no levels (27A control).
 _DEFAULT_ROLLER = SimpleNamespace(person='', score=COMMAND_DEFAULT, addends=0, levels=0.0, post=None, fed_by=())
-_PSEUDO_FIELDS = ('fire_signal', 'feign_retreat')    # order keys that are not a posture (see `check_orders`)
+_PSEUDO_FIELDS = ('fire_signal', 'feign_retreat', 'feign')    # order keys that are not a posture (see `check_orders`); `feign` is `feign_retreat`'s plain name (B20.09)
 
 
 def _holds(sub, key, value):
@@ -77,8 +77,8 @@ def _holds(sub, key, value):
 def _order_kind(order, sub):
     """The kind of an order, the key of `ORDER_OBEY['step']` (26_MASS_BATTLE_maneuver_orders section 1): `keep` (the posture it sets is the
     one the unit holds: nothing is asked), `restrain` (a signalled halt: `stance: hold` on a signal), `signal` (any other change
-    on a signal) or `change`. The trigger `in_lull` and a `recall` order do not exist here (B20), so
-    `restrain` is reached by a signalled halt only."""
+    on a signal) or `change`. A `recall` order does not exist here (B20), so `restrain` is reached by a signalled halt only. A lull action
+    (`relieve`, `reform`, `commit`, B20.09) is a `change`: each asks the unit for something it is not doing."""
     posture = {k: v for k, v in order.behavior.items() if k not in _PSEUDO_FIELDS}
     if all(_holds(sub, k, v) for k, v in posture.items()):
         return 'keep'
@@ -202,6 +202,8 @@ def _chase_intent(order):
     """'pursue' or 'hold' for an `enemy_broken` order that says one (see `chase_order`), else None."""
     if order.trigger != 'enemy_broken':
         return None
+    if 'pursue' in order.behavior:     # [B20.09] the behaviour `pursue: true | false`: the same two answers as the instruction and the hold, named plainly
+        return 'pursue' if order.behavior['pursue'] else 'hold'
     if 'pursue' in order.behavior.get('instructions', ()):
         return 'pursue'
     return 'hold' if order.behavior.get('stance') == 'hold' else None
@@ -236,7 +238,7 @@ def _misread(sub, order):
     return None
 
 
-def check_orders(unit, t, enemy_cells):
+def check_orders(unit, t, enemy_cells, lull=False):
     """[Stage C] Fire each subunit's pending orders (Unit.orders, a Tuple[Order,...]) whose trigger
     condition is met this tick. Called once per tick per side, BEFORE assign_targets (an order's
     behavior dict may itself set target_condition/target_delay_ticks/etc., so orders must land first).
@@ -263,12 +265,19 @@ def check_orders(unit, t, enemy_cells):
     different signal, MISREAD (the other is answered now, `_misread`); not carried out -> stays pending, not drawn again in the same
     phase (`Unit._obey_block`). Each link that has to pass the order on draws once (`_roller_for`). At 'off' nothing is drawn.
 
+    [B20.09] `lull` True is the call the lull between two bouts makes (`massbattle._run_and_grade`, `t` 0: the tick before the next bout's first), and in it
+    ONLY an order on the trigger `in_lull` is read: the first order of a unit's queue that is on any other trigger is left as it is, so the lull fires no
+    `tick`, `own_strength` or `immediate` order a bout would. `in_lull` is true in that call and in no other; in a bout it never holds and, like any
+    trigger not yet met, keeps the orders behind it waiting.
+
     Byte-exact: Unit.orders defaults to () -- the while loop body never executes for any existing
     Unit, the identical safe-default pattern as the already-shipped target_delay_ticks: int = 0; and `arm: off` applies every fired
     order as before."""
     for sub in unit.units:
         while sub._order_idx < len(sub.orders):
             order = sub.orders[sub._order_idx]
+            if lull and order.trigger != 'in_lull':
+                break                                                    # [B20.09] the lull reads the `in_lull` orders only
             fired = False
             carried = bool(sub._order_due) and t >= sub._order_due      # [27A-4] a late order, now due: applied without a new draw
             if sub._order_due and not carried:
@@ -312,6 +321,8 @@ def check_orders(unit, t, enemy_cells):
                 # unreached own_strength threshold).
                 name = order.trigger.split(':', 1)[1]
                 fired = name in unit.fired_signals
+            elif order.trigger == 'in_lull':
+                fired = lull                    # [B20.09] the bout has ended drawn and a lull is open: true in the lull's own call, false in every tick of a bout
             elif order.trigger == 'enemy_broken':
                 fired = enemy_broken(sub)       # [B19.59] the unit it was fighting has routed and the field goes on (`stand.arm` on)
                 if fired and _chase_intent(order):
@@ -373,6 +384,31 @@ def give_order(army, sub, behaviour, t, foe=None):
     return verdict
 
 
+def _stamina_of(army, sub):
+    """`sub`'s own stamina as a share of full, off the column ledger (`percell.column_stamina_share` over the files its live cells stand in)."""
+    return column_stamina_share(army, file_keys(army, sub, [cid for cid, _pos, troops in sub.iter_cells() if troops > 0]))
+
+
+def _exchange_lines(army, sub, other):
+    """B20.09, THE RELIEF (MNV section 2: "relief moves the fresher unit's columns to the front and that is all it does"): of `sub` and `other`, units of
+    one army, the fresher (the higher stamina share, `_stamina_of`) stands in the more forward place of the two, the unit nearer the enemy along its
+    line of advance; when it already does, or they read equal, nothing moves. Each unit is moved whole to where the other stood (`Unit.translate`, its
+    centroid to the other's): its files, troops and stamina are its own wherever it stands, so nothing else changes. The next bout's `separate_all_bodies`
+    clears any overlap of two shapes that are not alike."""
+    sub_sta, other_sta = _stamina_of(army, sub), _stamina_of(army, other)
+    fresher, tired = (sub, other) if sub_sta > other_sta else (other, sub)
+    if sub_sta == other_sta or _forward(fresher) >= _forward(tired):
+        return
+    (fr, fc), (tr, tc) = fresher.centroid(), tired.centroid()
+    fresher.translate(tr - fr, tc - fc)
+    tired.translate(fr - tr, fc - tc)
+
+
+def _forward(sub):
+    """How far along its own line of advance a unit stands: its centroid's row times the way it advances (larger is nearer the enemy)."""
+    return sub.centroid()[0] * sub.advance_dir
+
+
 def _note_fired(unit, sub, order, t):
     """B20.06 (MGR §6): the one `order` trace event, at the point `check_orders` applies a standing order's behaviour (obeyed now, late and due,
     or the misread order answered in its place): the tick, the side, which of the army's units (`ix`, its place in `unit.units`: a unit may
@@ -397,12 +433,19 @@ def _apply_order(unit, sub, order, t):
             # delay, never more" is the honest guarantee, not "always next call".
             unit.fired_signals.add(v)
             continue
-        if k == 'feign_retreat':
+        if k in ('feign_retreat', 'feign'):
             # [C4, ED-MB-0067 Part C / ED-MB-0071] Same shape as fire_signal immediately above: not a real Unit
             # attribute, so it is set on the ISSUING ARMY instead -- PP-256's Feigned Retreat is an Army-wide tactic
             # (Army.feigned), not a per-subunit one. This is the trigger for PP-256's resolution machinery
             # (feigned_retreat_recognized / feigned_retreat_check / resolve_feigned_retreat, all in orchestration.py).
-            unit.feigned = bool(v)
+            unit.feigned = bool(v)     # [B20.09] `feign` is the same pseudo-field under its plain name
+            continue
+        if k in ('pursue', 'reform'):
+            # [B20.09] `pursue` is read at the chase site (`chase_order`) and the order that carries it is consumed unapplied, so it is never applied here; `reform`
+            # has no reader until B31 (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 4): applied as no change of shape. Neither is a Unit attribute.
+            continue
+        if k == 'relieve':
+            _exchange_lines(unit, sub, v)
             continue
         if k == 'stance':
             sub._stance_explicit = True   # [MB-04] an Order's stance (even 'balanced') beats a role keyword

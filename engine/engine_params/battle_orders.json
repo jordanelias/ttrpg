@@ -88,6 +88,10 @@
       "text": "When the enemy the unit was fighting has broken."
     },
     {
+      "name": "in_lull",
+      "text": "In the lull between two bouts of the battle."
+    },
+    {
       "name": "tick",
       "text": "At a set tick of the battle."
     },
@@ -132,6 +136,18 @@
     {
       "name": "fire_signal",
       "text": "Fire a named signal for every unit waiting on it."
+    },
+    {
+      "name": "pursue",
+      "text": "Chase the broken enemy (true) or hold and refuse to (false); only on the trigger 'enemy_broken'."
+    },
+    {
+      "name": "reform",
+      "text": "Take a new formation: a shape, a depth, a width."
+    },
+    {
+      "name": "feign",
+      "text": "Feign a retreat to draw the enemy on."
     }
   ],
   "standing_order_cap": 4,

@@ -101,12 +101,13 @@ _UNIT_POWER, _UNIT_COMMAND, _UNIT_DISCIPLINE = 4, COMMAND_DEFAULT, 5  # (command
 STANDING_ORDER_CAP = 4  # [JUSTIFIED: B20.01, D-U1-11f: the cap is a SEED, the form (a cap on a unit row's orders) is what is decided; exported as `standing_order_cap`]
 
 #: The kinds of trigger a row may name: the engine's own (`hierarchy/units.py::_ORDER_TRIGGER_KINDS`, each without its `:` payload mark), so a
-#: trigger the engine does not know is not exported and a row naming it is refused. `flanked` and `volleys_spent` (`04_MB_unit_loadout_and_weapon_in_hand_B`,
-#: B31) join when the engine's set holds them; this tuple then names them and `ORDER_TRIGGER_TEXT` must carry their line (the exporter refuses a member with none).
+#: trigger the engine does not know is not exported and a row naming it is refused. Eight at B20.09: `immediate`, `enemy_broken` (B19.59), `in_lull` (B20.09),
+#: `tick`, `enemy_range`, `ally_at`, `own_strength`, `signal`. `flanked` and `volleys_spent` (`04_MB_unit_loadout_and_weapon_in_hand_B`, B31) join when the
+#: engine's set holds them (the set is then ten); this tuple then names them and `ORDER_TRIGGER_TEXT` must carry their line (the exporter refuses a member with none).
 ORDER_TRIGGERS = tuple(k.rstrip(':') for k in _ORDER_TRIGGER_KINDS)
 
 #: What a row may set: a named subset of the engine's `_ORDER_SAFE_FIELDS`. `in_hand` (the weapon in hand, B31) is not yet a safe field of the engine and joins with it.
-ORDER_BEHAVIOURS = ('stance', 'target_condition', 'yielding', 'conceded', 'route', 'fire_signal')
+ORDER_BEHAVIOURS = ('stance', 'target_condition', 'yielding', 'conceded', 'route', 'fire_signal', 'pursue', 'reform', 'feign')   # B20.09 adds the last three
 assert set(ORDER_BEHAVIOURS) <= _ORDER_SAFE_FIELDS, sorted(set(ORDER_BEHAVIOURS) - _ORDER_SAFE_FIELDS)
 
 #: One line of text per member of `ORDER_TRIGGERS` and `ORDER_BEHAVIOURS`, for the client to show a named choice (B34.07's shape; `tools/export_battle_orders.py`
@@ -114,6 +115,7 @@ assert set(ORDER_BEHAVIOURS) <= _ORDER_SAFE_FIELDS, sorted(set(ORDER_BEHAVIOURS)
 ORDER_TRIGGER_TEXT = {
     'immediate': "At once; only as a unit's last order, since it always holds.",
     'enemy_broken': "When the enemy the unit was fighting has broken.",
+    'in_lull': "In the lull between two bouts of the battle.",
     'tick': "At a set tick of the battle.",
     'enemy_range': "When the nearest enemy comes within a set distance.",
     'ally_at': "When a named ally comes within a set distance.",
@@ -127,6 +129,9 @@ ORDER_BEHAVIOUR_TEXT = {
     'conceded': "Give up the field.",
     'route': "Follow a route of waypoints.",
     'fire_signal': "Fire a named signal for every unit waiting on it.",
+    'pursue': "Chase the broken enemy (true) or hold and refuse to (false); only on the trigger 'enemy_broken'.",
+    'reform': "Take a new formation: a shape, a depth, a width.",
+    'feign': "Feign a retreat to draw the enemy on.",
 }
 
 
@@ -158,7 +163,7 @@ def validate_standing_orders(rows, label: str = 'standing_orders') -> tuple:
             raise ValueError(f"{label}[{i}]: stance {behaviour['stance']!r} not in {tuple(STANCE_SPEED_MOD)}")
         if 'target_condition' in behaviour and behaviour['target_condition'] not in TARGETINGS:
             raise ValueError(f"{label}[{i}]: target_condition {behaviour['target_condition']!r} not in {TARGETINGS}")
-        for flag in ('yielding', 'conceded'):
+        for flag in ('yielding', 'conceded', 'pursue', 'feign'):
             if flag in behaviour and not isinstance(behaviour[flag], bool):
                 raise ValueError(f"{label}[{i}]: {flag} must be true or false, got {behaviour[flag]!r}")
         Order(trigger, dict(behaviour))          # the engine's own checks of the payload, the signal name and the route, at the boundary

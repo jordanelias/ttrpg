@@ -22,7 +22,7 @@ from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
                                         MIN_UNITS_PER_ARMY, OCTAGON_DMG_MULT, ROLE_SPEC, TICKS_PER_PHASE)
 from modules.mass_battle.armies import UNIT_CAP
-from modules.mass_battle.core.contact import _apply_order, command_roll, find_contacts, give_order
+from modules.mass_battle.core.contact import _apply_order, check_orders, command_roll, find_contacts, give_order
 from modules.mass_battle.core.contact_draw import COVER_WALLS
 from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
 from modules.mass_battle.orchestration import RALLY_OB, run_battle, between_turn_recovery, trace_event
@@ -467,8 +467,12 @@ def _oob_unit(oob, weight, side, morale_start, foe=None):
 
 # ─── B20.03 (MGR §4): ONE COMMANDER'S ACTION AT EACH WINDOW OF THE SAME CALL ──────────────────────────────────────────────
 #: What a commander may do at a window (MGR §4's table): fire a `signal`, give an improvised `order` to one unit, `rally` one unit, `withdraw`
-#: the army, or do `none`. One action a window, per side.
-WINDOW_KINDS = ('signal', 'order', 'rally', 'withdraw', 'none')
+#: the army, or do `none`. One action a window, per side. B20.09 (MNV section 2): the three LULL actions join them, legal only in a lull (`LULL_KINDS`),
+#: the pause between two bouts, which is a window like the others and is counted among them: `relieve` (two units exchange lines: `unit` is the one that
+#: relieves, `arg` the name of the one it relieves), `reform` (`unit` takes a new formation, `arg` is `{shape, depth, width}`) and `commit` (`unit`, held in
+#: reserve, takes its place in the line).
+LULL_KINDS = ('relieve', 'reform', 'commit')
+WINDOW_KINDS = ('signal', 'order', 'rally', 'withdraw', 'none') + LULL_KINDS
 
 
 @dataclass(frozen=True)
@@ -479,17 +483,19 @@ class FieldWindowView:
     (`_share`), `in_contact` whether an enemy unit is in contact with it (the whole of what a decider learns of the other side), `in_hand` the
     arm it holds (None: no unit carries one until B31), `orders_pending` how many of its standing orders have not fired. A unit with no name
     is `line`, `line_2`, ... as a headcount side's units are named on an order of battle's field (`_oob_unit`). `signals_fired` is the signals
-    this side has fired, sorted."""
+    this side has fired, sorted. `lull` is True at the window the lull between two bouts is (the only window the three lull actions are legal at)."""
     window: int
     side: str
     units: tuple
     signals_fired: tuple
+    lull: bool = False
 
 
 @dataclass(frozen=True)
 class CommanderAction:
-    """What a commander does at a window. `kind` is one of `WINDOW_KINDS`; `unit` names the unit an `order` or a `rally` is for (a name in the
-    side's `FieldWindowView.units`); `arg` is the signal's name (`signal`) or one behaviour dict of `ORDER_BEHAVIOURS` (`order`)."""
+    """What a commander does at a window. `kind` is one of `WINDOW_KINDS`; `unit` names the unit an `order`, a `rally` or a lull action is for (a name in the
+    side's `FieldWindowView.units`); `arg` is the signal's name (`signal`), one behaviour dict of `ORDER_BEHAVIOURS` (`order`), the name of the unit relieved
+    (`relieve`) or the new formation `{shape, depth, width}` (`reform`)."""
     kind: str
     unit: Optional[str] = None
     arg: Any = None
@@ -500,12 +506,12 @@ def _unit_labels(army):
     return tuple(a.name or ('line' if i == 0 else f'line_{i + 1}') for i, a in enumerate(army.units))
 
 
-def _window_view(window, side, army, touching, scale):
+def _window_view(window, side, army, touching, scale, lull=False):
     """`side`'s `FieldWindowView`: plain values read off its own units (`touching` is the ids of the units an enemy unit is in contact with)."""
     rows = tuple((label, _share(a.troop_total(), getattr(a, '_start_troops', 0) or a.troop_count, scale), bool(a.routed), id(a) in touching,
                   getattr(a, 'in_hand', None), len(a.orders) - a._order_idx)
                  for label, a in zip(_unit_labels(army), army.units))
-    return FieldWindowView(window, side, rows, tuple(sorted(army.fired_signals)))
+    return FieldWindowView(window, side, rows, tuple(sorted(army.fired_signals)), lull)
 
 
 def _unit_named(army, name, kind):
@@ -515,17 +521,21 @@ def _unit_named(army, name, kind):
     return army.units[labels.index(name)]
 
 
-def _apply_window_action(action, army, t, foe=None):
+def _apply_window_action(action, army, t, foe=None, lull=False):
     """Apply one `CommanderAction` to `army` at the window ending tick `t`, by the primitive each names (MGR §4's table), refusing a malformed one
     by name. `signal` adds the name to the army's `fired_signals` (every order waiting on it fires, on every unit; each unit's own order on it is
     drawn by `check_orders`, one draw per unit waiting on it, as 27_MB_A section 3's second row says -- the signal itself is not drawn a second
     time); `order` is `contact.give_order`, the obedience draw on the commander and then the unit's officer, then the one site an order takes
     effect (B20.08); `withdraw` sets `_RETREAT_BEHAVIOUR` on every unit; `rally` is `_window_rally`, its own draw on the commander's `command`
-    (MGR §4; neither is drawn again through `obey`, B20.08's reading of U-12). `foe` is the other army, for `give_order`'s `in_contact` term."""
+    (MGR §4; neither is drawn again through `obey`, B20.08's reading of U-12). `foe` is the other army, for `give_order`'s `in_contact` term.
+    B20.09: a lull action (`LULL_KINDS`) is legal only in a lull (`lull` True, the window `_run_and_grade` opens between two bouts) and refused by name at
+    any other; each is drawn as an order (`give_order`, B20.08's call to `obey`) over the behaviour `_lull_behaviour` builds."""
     if not isinstance(action, CommanderAction) or action.kind not in WINDOW_KINDS:
         raise ValueError(f"a decider returns a CommanderAction of kind {WINDOW_KINDS}; got {action!r}")
     if action.kind == 'none':
         return
+    if action.kind in LULL_KINDS and not lull:
+        raise ValueError(f"CommanderAction {action.kind!r} is legal only in a lull, the pause between two bouts, not at a window inside a bout")
     if action.kind == 'signal':
         Order('immediate', {'fire_signal': action.arg})      # the engine's own check of a signal's name (a non-empty str)
         army.fired_signals.add(action.arg)
@@ -536,8 +546,34 @@ def _apply_window_action(action, army, t, foe=None):
     elif action.kind == 'withdraw':
         for sub in army.units:
             _apply_order(army, sub, Order('immediate', dict(_RETREAT_BEHAVIOUR)), t)
+    elif action.kind in LULL_KINDS:
+        sub = _unit_named(army, action.unit, action.kind)
+        give_order(army, sub, _lull_behaviour(action, army, sub), t, foe)
     else:
         _window_rally(army, _unit_named(army, action.unit, 'rally'), t)
+
+
+def _lull_behaviour(action, army, sub):
+    """The behaviour a lull action orders `sub` to take (B20.09), refusing by name what cannot be done. `relieve`: `{relieve: the unit relieved}` (`action.arg`
+    names another of the army's units; neither may have routed or lost its order); `reform`: `{reform: {shape, depth, width}}` as `Order` checks it
+    (applied as no change of shape until B31); `commit`: the release of a unit held in reserve (`reserve` among its instructions, or a posture of `hold`):
+    its `reserve` instruction dropped and, if it held, the posture `balanced`, which is a unit in the line. A unit that is not held is refused. In a lull a
+    reform costs no ticks and a relief moves nothing but the units."""
+    if sub.routed or sub.disordered:
+        raise ValueError(f"CommanderAction {action.kind!r}: unit {action.unit!r} has {'routed' if sub.routed else 'lost its order'} and takes no order")
+    if action.kind == 'relieve':
+        other = _unit_named(army, action.arg, 'relieve')
+        if other is sub or other.routed or other.disordered:
+            raise ValueError(f"CommanderAction 'relieve': {action.unit!r} cannot relieve {action.arg!r} (itself, or a unit routed or out of order)")
+        return {'relieve': other}
+    if action.kind == 'reform':
+        return {'reform': action.arg}
+    if 'reserve' not in sub.instructions and sub.eff_stance != 'hold':
+        raise ValueError(f"CommanderAction 'commit': unit {action.unit!r} is not held in reserve")
+    behaviour = {'instructions': tuple(i for i in sub.instructions if i != 'reserve')}
+    if sub.eff_stance == 'hold':
+        behaviour['stance'] = 'balanced'
+    return behaviour
 
 
 def _window_rally(army, sub, t):
@@ -575,7 +611,8 @@ def _scripted_actions(interventions):
 
 
 def _window_hook(decide, interventions, unit_a, unit_b, scale):
-    """The `on_window` of one field (`run_battle`'s, called at each window of every bout) and the list it fills with the actions taken, `(side, window,
+    """The `on_window` of one field (`run_battle`'s, called at each window of every bout; `_run_and_grade` calls it once more at each lull with `lull=True`,
+    B20.09) and the list it fills with the actions taken, `(side, window,
     action)` in the order taken, a `none` not among them (B20.04: `FieldOutcome.interventions`). WITH a decider each side's view is built in turn (both
     built before either action is applied, so neither commander sees the other's act of this window), the decider is called and its one action
     applied; WITHOUT one the actions `interventions` lists for the window are applied, side A's then side B's, and no view is built. The count of
@@ -587,7 +624,7 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale):
     scripted = {} if decide is not None else _scripted_actions(interventions)
     count = [0]
 
-    def on_window(t):
+    def on_window(t, lull=False):
         count[0] += 1
         armies = (('A', unit_a), ('B', unit_b))
         if decide is None:
@@ -595,12 +632,12 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale):
         else:
             pairs = find_contacts(unit_a, unit_b)
             touching = (({id(p['atom_a']) for p in pairs}), ({id(p['atom_b']) for p in pairs}))
-            views = [_window_view(count[0], side, army, touched, scale) for (side, army), touched in zip(armies, touching)]
+            views = [_window_view(count[0], side, army, touched, scale, lull) for (side, army), touched in zip(armies, touching)]
             chosen = [(side, army, decide(view)) for (side, army), view in zip(armies, views)]
         for side, army, action in chosen:
             if action is None:
                 continue
-            _apply_window_action(action, army, t, unit_b if army is unit_a else unit_a)
+            _apply_window_action(action, army, t, unit_b if army is unit_a else unit_a, lull)
             if action.kind != 'none':
                 taken.append((side, count[0], action))
     return on_window, taken
@@ -669,9 +706,9 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         # A bout is `run_battle`'s one engagement turn; its draws are keyed by the bout `run_battle` counts on both armies. What
         # the loop carries from bout to bout is the armies' troops, stamina and morale, which are the two `Army`s held in this
         # frame -- nothing is held by the host. A later bout is fought when the one before ended with neither side out (rout or
-        # concession: the field is still drawn) and `max_bouts` is not spent; the lull between two applies the standing orders only
-        # (a decider's `CommanderAction` is taken at a window inside a bout, B20.03) and rests the columns by the ledger's one lull rule. `max_bouts` 1 is one
-        # `run_battle` and no lull: the field as it was.
+        # concession: the field is still drawn) and `max_bouts` is not spent; the lull between two rests the columns by the ledger's one lull rule, fires the
+        # units' `in_lull` standing orders and opens one commander's window (B20.09; a decider's other `CommanderAction`s are taken at the windows inside a
+        # bout, B20.03). `max_bouts` 1 is one `run_battle` and no lull: the field as it was.
         for bout in range(1, max_bouts + 1):
             # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6), the canon engine's own default]
             ran = run_battle(unit_a, unit_b, max_ticks=18, on_window=on_window)
@@ -684,6 +721,14 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
             if bout < max_bouts:
                 between_turn_recovery(unit_a)
                 between_turn_recovery(unit_b)
+                # [B20.09] THE LULL IS OPEN (the bout ended drawn, neither side out, and the loop goes on): the units' `in_lull` standing orders fire (`check_orders`
+                # with `lull`, tick 0, the tick before the next bout's first, so a late order is due at its tick 1 and the draw is keyed on the bout that ended), then
+                # the commander's window, the same hook a bout's windows are, called with `lull=True` (the three lull actions are legal there and nowhere else).
+                # Neither runs on a field of one bout (no lull), and with no `in_lull` order and no hook this adds no draw and moves no state.
+                check_orders(unit_a, 0, (), lull=True)
+                check_orders(unit_b, 0, (), lull=True)
+                if on_window is not None:
+                    on_window(0, lull=True)
     ran = dict(ran, broke=broke, turns=ticks)
 
     named = [((), ()) if namer is None else namer(army, scale) for namer, army in zip(namers, (unit_a, unit_b))]
