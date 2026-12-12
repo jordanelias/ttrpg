@@ -32,6 +32,7 @@ scaling each cohort's count by how much of that cohort is still fit to fight.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Callable, Optional
 
 from modules.mass_battle.armies import UNIT_CAP
@@ -202,9 +203,17 @@ def disband(record: dict, name: str) -> dict:
     trained = record['trained']
     for cohort, n in sf['assigned']:
         trained = _merge(trained, (cohort, sf['troop_type']), n)
-    sfs = tuple(s for j, s in enumerate(record['units']) if j != i)
+    sfs = tuple(_without_ally(s, name) for j, s in enumerate(record['units']) if j != i)
     post = record.get('commander_post')
     return {**record, 'trained': trained, 'units': sfs, 'commander_post': None if post == name else post}
+
+
+def _without_ally(sf: dict, gone: str) -> dict:
+    """`sf` without the standing orders that name `gone` as their ally (B20.20): an `ally_at` order watches a sibling unit, and once that unit is not on the field (disbanded here,
+    or dropped from the order of battle for want of strength, `to_order_of_battle`) the order can never fire and `orderofbattle.validate` would refuse the whole army at the field."""
+    rows = tuple(sf.get('standing_orders', ()))
+    kept = tuple(r for r in rows if len(r) < 3 or r[2] != gone)
+    return sf if len(kept) == len(rows) else {**sf, 'standing_orders': kept}
 
 
 def discharge(record: dict, cohort: str, troop_type: str, count) -> dict:
@@ -364,6 +373,9 @@ def to_order_of_battle(record: dict, fitness: Optional[Callable[[str], float]] =
                                  depth=sf.get('depth'), width=sf.get('width'), post=sf.get('post')))
     if not parts:
         raise ValueError("no unit has any troops assigned")
+    fielded_names = {p.name for p in parts}
+    parts = [p if all(len(r) < 3 or r[2] in fielded_names for r in p.standing_orders)       # B20.20: an ally that fields no strength is no sibling on this field
+             else replace(p, standing_orders=tuple(r for r in p.standing_orders if len(r) < 3 or r[2] in fielded_names)) for p in parts]
     post = record.get('commander_post')
     return OrderOfBattle(tuple(parts), record['strategy'], tuple(drawn),
                          commander_post=post if post in {p.name for p in parts} else None, formation=formation_of(record['strategy']))

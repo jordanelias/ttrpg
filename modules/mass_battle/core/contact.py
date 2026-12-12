@@ -184,7 +184,7 @@ def obey(order, roller, sub, army, t, link=0, enemy_cells=()):
     if terms is None:
         return _OBEYED
     pool, levels, obstacle = terms
-    key = _draw.H2(rngsource.get().key, f"obey|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{army.name}|{slot_of(army, sub)}|{sub._order_idx}|{link}|{sorted(order.behavior.items())!r}")
+    key = _draw.H2(rngsource.get().key, f"obey|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{army.name}|{slot_of(army, sub)}|{sub._order_idx}|{link}|{[(k, slot_of(army, v) if hasattr(v, 'troop_total') else v) for k, v in sorted(order.behavior.items())]!r}")      # a unit a behaviour names (`relieve`) by its slot, never by its state
     net = roll_net_continuous(pool, rng=_draw.seeded(key)) + net_boost(levels, pool)
     band = degree_from_net(net, obstacle)
     trace_event('draw', tick=t, side=army.faction, unit=getattr(sub, 'name', '?'), kind='obey', band=degree_label(net, obstacle))
