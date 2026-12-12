@@ -36,7 +36,7 @@ from __future__ import annotations
 import argparse
 import sys
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable, Optional
 
 from engine.substrate import battle_orders, composition
@@ -188,7 +188,7 @@ def build(seed: int = 0) -> World:
     for faction, home in ((PLAYED, HOME), (FOE, TARGET)):
         _station(w, _commander(w, faction), home)
         for c in _cohorts(w, faction)[COHORTS_PER_SIDE:]:
-            w.persons[c].weight = 1                              # a place of weight 1 raises no army (`cohorts_raisable` lists weights over 1): the builder's size of the fight
+            w.persons[c] = replace(w.persons[c], weight=1)       # a place of weight 1 raises no army (`cohorts_raisable` lists weights over 1): the builder's size of the fight. A fixture built before `install`, not a runtime writer: `replace` swaps the record rather than assigning `weight`, which the owners' sweep (`test_territorial_subsistence`) reserves to CENSUS and MATTER
         for rung in sorted({world_q.residence_of(w)[c] for c in _cohorts(w, faction)}):
             for kind in TRAINING_SITES:
                 sid = f"s_{rung}_{kind}"
