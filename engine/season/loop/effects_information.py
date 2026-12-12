@@ -40,7 +40,7 @@ from ..queries.world_q import (
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
 )
-from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage
+from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
 from .predicates import _req_utter, charged_file         # B25.06: B21.62's and B21b.13's clauses, now this effect's decline; B25.10: the file a charge is on
 from ..state.carriers import ARRANGEMENT, DETERMINED_BY
@@ -868,8 +868,8 @@ def _eff_interrogate(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     names one and none is built (B25.10's note: the sources were not confirmed to reach the stages). Declines (`NO_CHANGE`, refused at the fold,
     F9) where no file names him, which a predicate-admitted act never reaches, and where there is no resolution (a hand-built call with no contest has no band to file at, and the kind is the band's).
     [ASSUMPTION; medium; Jordan to correct; revert: S2C's tuple -- basis: origin the prisoner and the 8-cell shape with no first-heard mark (S2C names no origin, and `is_first` is a speech's)]"""
-    prisoner = a.payload.get("subject") if isinstance(a.payload, dict) else None
-    case = charged_file(w, prisoner) if isinstance(prisoner, str) else None
+    prisoner = subject_of(a)
+    case = charged_file(w, prisoner) if prisoner else None
     if case is None or res is None:
         return NO_CHANGE
     band = res.degree

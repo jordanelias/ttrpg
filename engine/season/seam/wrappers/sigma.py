@@ -1181,13 +1181,18 @@ def _tie_to_target_of(w: Any, plotter: Optional[str], man: Optional[str]) -> int
                    for t in p.tenures))
 
 
+def _favour_of(p: Any, who: str) -> float:
+    """`p`'S OWN STANCE ROWS TOWARD `who`, the favourable half in `[0, 1]` (`stance_toward / STANCE_MAX`, clamped): the one reading `_regard_of_target_of` and `_deference_of` share."""
+    return max(0.0, min(1.0, stance_toward(p, who) / STANCE_MAX))
+
+
 def _regard_of_target_of(w: Any, plotter: Optional[str], man: Optional[str]) -> float:
     """HOW FAR THE MAN INVITED REGARDS THE PLOT'S TARGET FAVOURABLY, in `[0, 1]` (B21b.18): `clamp(stance_toward(man, target) / STANCE_MAX, 0, 1)`, the favourable half of
     his own stance rows toward the holder the plot names (`regard`'s clamp unit, `_regard_of`'s reader of the same quantity toward the actor); his dislike of the target lowers
     nothing (nothing lowers an obstacle, `roll.py::obstacle`). `0` for no plot or no man."""
     plot = _plot_of(w, plotter)
     p = w.persons.get(man) if man else None
-    return 0.0 if plot is None or p is None else max(0.0, min(1.0, stance_toward(p, plot.subject) / STANCE_MAX))
+    return 0.0 if plot is None or p is None else _favour_of(p, plot.subject)
 
 
 def _invitee_tie_to_target_term(fx: Any, facts: dict) -> dict:
@@ -1334,7 +1339,7 @@ def _deference_of(w: Any, actor: str, writ: Optional[str]) -> float:
     issuer = _world_q.issuer_of(w, writ)
     if p is None or issuer is None or issuer == actor:
         return 0.0
-    return max(0.0, min(1.0, stance_toward(p, issuer) / STANCE_MAX))
+    return _favour_of(p, issuer)
 
 
 def _clarity_term(fx: Any, facts: dict) -> dict:
