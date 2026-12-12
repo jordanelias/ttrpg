@@ -740,7 +740,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         for bout in range(1, max_bouts + 1):
             # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6), the canon engine's own default]
             trace_event('bout', n=bout)    # B20.23: where a bout begins, for the report's draws (no RNG; a no-op outside a trace)
-            ran = run_battle(unit_a, unit_b, max_ticks=18, on_window=on_window)
+            ran = run_battle(unit_a, unit_b, max_ticks=18, on_window=on_window)   # [JUSTIFIED: the bout's tick bound is unchanged from before B20.03 (`max_ticks=18`); `on_window` is the only new argument]
             bouts, ticks = bout, ticks + ran['turns']
             broke += [b for b in ran['broke'] if b not in broke]
             dropped += ran['truncated_troops']    # B20.07 (R-29): `run_battle`'s battle-scoped count; `ran` is the last bout's alone

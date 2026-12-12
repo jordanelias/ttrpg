@@ -131,6 +131,11 @@ SHORTFALL_SOURCED_OPERANDS = roster("shortfall_sourced_operands")
 _check_operand_subset(frozenset(SHORTFALL_SOURCED_OPERANDS), frozenset(REQUIRES_OPERANDS),
                            "shortfall_sourced_operands")
 SHORTFALL_PREDICATE = roster_map("shortfall_sourced_operands", "claim").get("predicate")
+# B12c.14 (`14_VERBS_MATERIAL_B` §3): the two operand names a row may read off the asker's own `stores:<kind>` claims (`stock_sourced: [kind, return_kind]`), and the stem those claims
+# carry. Unlike the shortfall stem, this one IS a `requires` stem (`stores`): the claim is the belief about a store level the `stores` form reads, so no collision check applies.
+STOCK_SOURCED_OPERANDS = tuple(roster("stock_sourced_operands", ordered=True))      # ordered: the row declares the pair in this order, and a frozenset iterates by hash seed (B12c.14 failed to import under any seed but 0)
+_check_operand_subset(frozenset(STOCK_SOURCED_OPERANDS), frozenset(REQUIRES_OPERANDS), "stock_sourced_operands")
+STOCK_PREDICATE = roster_map("stock_sourced_operands", "claim").get("predicate")
 # Telling workplan `T4` (`ED-IN-0282`). The operand names a person answers with SOMEBODY THEY KNOW,
 # one Candidate per known person (`decision/options.py::operand_bags`), and the claim shapes that
 # make a person known (`queries/person_q.py::known_persons`). The subset rule is the siblings' rule,
@@ -855,6 +860,8 @@ OWN_STATE_STEMS = SENSITIVITY_STEMS | frozenset({"held_by", "dispute", "individu
 # ⚠ v12 B12b.42 (`16_PESSIMIST_SE_A` edit 4): `ration.taken` and `ration.asked`, `march.nth`/`march.cap`'s shape: `scalar_threshold` (form 2) of the units the larder ladder gives the subject cohort
 # (`taken`) `>=` the units it wants (`asked`), so the cell admits `tend` on a cohort whose unfed gap (`asked - taken`) is 0. `WorldReader.read` answers both through `world_q.cohort_ration`, the one owner;
 # WORLD-ONLY (below), `march.nth`'s reason: what the larder gives changes with every transfer and every season, so a witness's ledger must not hold it as a belief. No form, no operand.
+# ⚠ v12 B12c.25 (CP-T08-04): `makeable:<kind>`, `scalar_threshold` (form 2) of how many units of `<kind>` the Site `of` can make now (`world_q.makeable`, the one owner: the recipe's workshop kind, its condition floor
+# and the rung's inputs), `>=` the `amount` asked -- `craft`'s whole cell beside `existence` and `present_at`. WORLD-ONLY (below), `ration.taken`'s reason. No form, no operand.
 # ⚠ v12 B24a.01 (CR-58): `consent`: `relation` (form 5) asked of the act's SUBJECT and the actor -- *does the actor hold the council's count this
 # object's cession or requisition needs* (`queries/world_q.py::consented`, the one owner): true for a subject that is no rung of a kind
 # `rosters.yaml: consent_acts` lists, else the actor holds a live `resolution` naming it (`confirming_resolutions`, CR-36's reader). A cell
@@ -869,7 +876,7 @@ REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "floor", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
-    "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file",
+    "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file",
 }) | OWN_STATE_STEMS
 
 # THE STEMS A `relation` CELL SPELLS `<stem>:<operand>` (v10 PC-10b): asked of `of` and the named operand,
@@ -914,7 +921,7 @@ WITH_STEM = "with"      # where another person is NOW; named once here for its t
 PRECEDENCE_STEM = "precedence"
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute",
                               "stage_open", "command", "admitted",
-                              "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", PRECEDENCE_STEM}) | SENSITIVITY_STEMS
+                              "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", PRECEDENCE_STEM}) | SENSITIVITY_STEMS
 
 # THE STEMS A LEDGER CLAIM IS A *CELL* OF -- one `(subject, predicate)` slot that holds one value at a
 # time and can be re-asserted, so two claims on it agree or disagree (`queries/person_q.py::record`).

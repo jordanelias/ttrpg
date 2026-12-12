@@ -12,12 +12,13 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 
 from __future__ import annotations
 
-from ..queries.world_q import ceiling, home_of, share, upkeep_of, works_for
+from ..data.rosters import RECIPES
+from ..queries.world_q import ceiling, home_of, makeable, price_of, share, upkeep_of, works_for
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
 
-from .effects_shared import (_decline_amount, _exercised_office, _oblige_term, _operand, _share, _shift, effect_for,
+from .effects_shared import (_debit, _decline_amount, _exercised_office, _oblige_term, _operand, _scaled, _share, _shift, effect_for,
                              whole_amount)
 
 
@@ -78,6 +79,8 @@ def _eff_work(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     that the actor stand at it -- and that `work` advances ONLY a works: a site no works names
     stages nothing from here, which is the position's control (*"a `text` Record is NOT advanced
     by `work`"*: a text Record has no `plan`, so it can never be the works a site is named by).
+    B12c.22 (`14_VERBS_MATERIAL_A` §4): THE ACT IS DRAWN (`task_draw_arm`; `work` is a `graded_tasks` row) and EITHER SOURCE IS SCALED BY ITS BAND through `task_fraction` -- the works' rise by
+    `_rise`, a hand-declared delta by `_scaled` -- both ROUNDED UP, `restore`'s rule, so a winning band moves at least one unit of a non-zero magnitude and Failure none (`work.failed`).
     REJECTED: summing the declared delta AND the works' rise -- one act would then move a fabric by
     two magnitudes from two owners, and the hand-built channel (`H-94`) would stop meaning what the
     act declared."""
@@ -93,19 +96,21 @@ def _eff_work(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # rather than staged: it would be a sabotage under `work`'s name and beneficiary.
     if any(d < 0 for d in site_deltas):
         return NO_CHANGE
-    delta = sum(site_deltas)
+    # B12c.22 (`14_VERBS_MATERIAL_A` §4): A HAND-DECLARED DELTA IS SCALED BY THE BAND AS THE WORKS' RISE IS -- `_scaled` through `task_fraction`, ROUNDED UP (`ceil`, `_rise`'s own at `restore`'s: a winning band moves
+    # at least one unit of a non-zero delta, Failure none); no `res` (the arm `off`) or a full band is the delta itself.
+    delta = _scaled(sum(site_deltas), res, ceil=True)
     fabric = w.sites.get(site)
     # `not site_deltas`, NOT `not delta`: the fallback is for an act that declares NO delta on this
     # site, not for one that declares an explicit `0` -- the two read alike through `sum(())`,
     # `sum((0,))`, so testing the summed value would also replace a hand-built act's declared `0`
     # with the works' rise, which is not what "the act declares none" (above) says.
     if not site_deltas and fabric is not None and works_for(w, fabric.rung, fabric.kind):
-        delta = _rise(w, fabric, res)
+        delta = _rise(w, fabric, res, ceil=True)       # B12c.22: `restore`'s rounding (a Partial on one unit of headroom lands it)
     cell = Subject.staged("Site", site, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 
 
-def _rise(w: "World", site, res: "Resolution | None" = None) -> int:
+def _rise(w: "World", site, res: "Resolution | None" = None, *, ceil: bool = False) -> int:
     """HOW FAR ONE ACT RAISES A FABRIC -- the ONE owner of `restore`'s formula, which `work` also
     reads when it advances a works (plan position `24e`). `verb_table.yaml`'s `restore` row:
     `Δ = +(1 − condition) × f(degree) × share` (§54 item 7's mirror), in fixed point:
@@ -131,10 +136,11 @@ def _rise(w: "World", site, res: "Resolution | None" = None) -> int:
         return 0
     num, den = share(w, site)
     f = _share(res)
-    return (headroom * num * f.numerator) // (den * f.denominator)
+    top, bottom = headroom * num * f.numerator, den * f.denominator
+    return -(-top // bottom) if ceil else top // bottom       # `ceil`: a winning band moves at least one unit of a non-zero headroom (Failure, share 0, none)
 
 
-def _fall(w: "World", site) -> int:
+def _fall(w: "World", site, res: "Resolution | None" = None, *, ceil: bool = False) -> int:
     """HOW FAR ONE ACT LOWERS A FABRIC -- `_rise`'s MIRROR (v9 IN-12 step 9, #453 §9.3: *"`Site.condition`,
     negative, by `_rise`'s mirror through the same accumulator"*), returned as the NON-NEGATIVE size of
     the fall (`_eff_sabotage` stages its negation):
@@ -143,15 +149,18 @@ def _fall(w: "World", site) -> int:
         accumulator's own lower clamp, `loop/resolve.py`), so the footroom is the condition itself.
       * `× share`, the SAME commons `_rise` reads (`queries/world_q.py::share`): at a harbour forty stand
         at, one saboteur takes a fortieth of it. Multiply first, divide last, as `_rise` does.
-      * `× f(degree)` IS THE IDENTITY here: `_rise` reads the band's share since B07.02, `_fall` does not, because no item names `sabotage` and
-        it is not built out (UNDECIDED (4)); a day it draws, this and `_rise` read one fraction.
+      * `× f(degree)` (B12c.04) IS `rosters.yaml: task_fraction` read off `res.degree` through `effects_shared._share`, exactly as `_rise` reads it: one table,
+        no band named here. An act with no `res` -- `sabotage` folds flat until it joins `graded_tasks`, and `besiege`'s siege is no task and carries a `march`
+        band (`Invested`) that is not on the task ladder -- is taken whole (share 1), the identity it was.
 
     So one saboteur alone at a fabric brings it to 0 in one act, exactly as one hand alone raises it to
     its ceiling -- one formula, two signs (§0.06 S) [ASSUMPTION; medium; Jordan to correct; revert: a
     swept fraction of the footroom on both `_rise` and `_fall`]. A fabric at 0 falls by 0, which stages
     nothing and is `sabotage.refused` at its own write."""
     num, den = share(w, site)
-    return (max(0, site.condition) * num) // den
+    f = _share(res)
+    top, bottom = max(0, site.condition) * num * f.numerator, den * f.denominator
+    return -(-top // bottom) if ceil else top // bottom
 
 
 @effect_for("sabotage")
@@ -169,7 +178,7 @@ def _eff_sabotage(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     site = w.sites.get(sid)
     if site is None:
         return NO_CHANGE
-    delta = -_fall(w, site)
+    delta = -_fall(w, site, res, ceil=True)
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 
@@ -209,9 +218,51 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                        chose="change nothing, so the fold emits the refusal",
                        alternatives=["raise the broken Site by `_rise` (the mortar the calamity's hole is not repaired with)"])
         return NO_CHANGE
-    delta = _rise(w, site, res)
+    delta = _rise(w, site, res, ceil=True)
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
+
+
+@effect_for("craft")
+def _eff_craft(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """B12c.25 (CP-T08-04, AM-E-15; `rosters.yaml: recipes`) -- `craft` MAKES GOODS FROM GOODS AT ONE RUNG: the Site's rung's stores go down by the recipe's inputs for what is made and up by what is made, in ONE
+    write (`Rung.stores`), earning `goods.made`. Operands `site`, `kind` (the PRODUCT) and `amount` (how many units are asked).
+
+    THE PRECONDITION IS `world_q.makeable`'s, the row's typed cell reads the same function: the Site's kind is the recipe's workshop, its condition is at or above the recipe's floor, and its rung holds the
+    inputs for `amount` units. It is re-asked here for an act the cell did not see (a hand-built call), and a short rung declines WHOLE: `NO_CHANGE` -> `craft.refused`, nothing made, nothing spent (R-COMPLETE:
+    no partial product from a rung that cannot cover the ask). A product with no recipe, a non-whole amount, or a site that is no Site declines the same way.
+
+    DRAWN (`contests: "a task"`, `graded_tasks`): WHAT IS MADE IS THE BAND'S SHARE OF WHAT WAS ASKED -- `_scaled(amount, res)`, `transfer`'s rounding (FLOORED: whole at Overwhelming and Success, half at Partial,
+    none at Failure), and the inputs debited are the recipe's for what is MADE, never for the ask, so a Partial spends half. A share that floors to 0 is declined (`_decline_amount`). A lost draw
+    (Failure, share 0) is the fold's `craft.failed`, before this body; no `res` (the arm `off`) is the whole ask.
+
+    CONSERVED PER RECIPE, NOT PER KIND: the inputs leave the world and the product enters it, which is what a making is -- the store-mass check is that the inputs out equal `recipe x made` and the product in
+    equals `made`. The inputs are debited in the recipe's sorted order (`_check_recipes`), `_debit`'s one body; a kind a debit brings to 0 is dropped, as every act's debit does.
+
+    G4 -- WHAT IT NAMES: THE RUNG, whole, earning `goods.made`; it always moves (inputs fall, product rises)."""
+    site_id, kind, amount = _operand(a, "site"), _operand(a, "kind"), _operand(a, "amount")
+    site = w.sites.get(site_id)
+    recipe = RECIPES.get(kind)
+    if site is None or recipe is None or not whole_amount(amount):
+        TRACE.decision(f"craft of {amount!r} {kind!r} at {site_id!r}: no such Site, no recipe for the kind, or an amount that is no whole number", "B12c.25",
+                       chose="change nothing, so the fold emits the refusal", alternatives=["make the goods anyway (matter from nothing)"])
+        return NO_CHANGE
+    if makeable(w, site_id, kind) < amount:
+        TRACE.decision(f"craft of {amount} {kind!r} at {site_id!r}: the Site is not the recipe's workshop, is under its floor, or its rung holds the inputs for fewer", "B12c.25",
+                       chose="change nothing, so the fold emits the refusal", alternatives=["make what the inputs cover (a partial product)"])
+        return NO_CHANGE
+    made = _scaled(amount, res)
+    if not whole_amount(made):
+        return _decline_amount("craft", made)
+    rung = w.rungs[site.rung]
+    inputs = recipe[0]
+
+    def perform() -> None:
+        for input_kind, n in inputs:
+            _debit(rung, input_kind, n * made)
+        rung.stores = dict(rung.stores or {})
+        rung.stores[kind] = rung.stores.get(kind, 0) + made
+    return Change((Subject.entity("rungs", rung.id, "goods.made"),), perform)
 
 
 @effect_for("transfer")
@@ -248,11 +299,16 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         return NO_CHANGE
     if not whole_amount(amount):
         return _decline_amount("transfer", amount)
+    # B12c.12 (`14_VERBS_MATERIAL_B` §2): WHAT ARRIVES IS THE BAND'S SHARE OF WHAT WAS ASKED (`task_fraction` through `_scaled`, FLOORED: whole at Overwhelming and Success, half at
+    # Partial, none at Failure; no `res`, or a full band, is the whole). What does not arrive never left: `_shift` moves `moved` and `_renewals` pays for `moved`. A share that floors to 0 is declined.
+    moved = _scaled(amount, res)
+    if not whole_amount(moved):
+        return _decline_amount("transfer", moved)
 
-    renewed = _renewals(w, a, src.id, dst.id, amount)
+    renewed = _renewals(w, a, src.id, dst.id, moved)
 
     def perform() -> None:
-        _shift(src, dst, kind, amount)
+        _shift(src, dst, kind, moved)
         for t, term in renewed:
             t.term = term
     # BOTH SIDES, because §E3 says `transfer` writes `(Rung, stores)` twice -- one per side -- and
@@ -276,7 +332,7 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v9 IN-33 (H-58), restored at v10 REM-2B: BOTH SIDES' STORES MOVE, EACH ONE WAY -- `_shift` twice,
     `transfer`'s one body. The actor's side gives `amount` of `kind` from `from` to `to`; the other side
-    gives `return_amount` of `return_kind` from `to` back to `from`. Matter is conserved per kind.
+    gives `a2` of `return_kind` from `to` back to `from` -- `a2` what its prices give (`world_q.price_of`, B12c.16), scaled by the band's terms (B12c.14). Matter is conserved per kind.
 
     WHAT IT NAMES: both rungs, giver first, each earning `exchange.made` (`_eff_transfer`'s G4
     contract). A rung trading with ITSELF moves nothing (each shift lands on the one store and
@@ -286,8 +342,8 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     DECLINES (`NO_CHANGE` -> `exchange.refused`): a side that is no rung (`_eff_transfer`'s reason:
     an unperformable exchange refuses, it does not half-happen), and A KIND TRADED FOR ITSELF -- at
     equal amounts it moves nothing, and at unequal ones it is a `transfer` of the difference
-    wearing an exchange's name. Whether each side's store covers its side is the precondition's
-    (the row's two `scalar_threshold` conjuncts), not this body's."""
+    wearing an exchange's name; and (B12c.16) a priced return that is 0 or that the other side cannot cover, and a band `exchange_terms` names no terms for. Whether each side's store
+    covers its side is the precondition's (the row's two `scalar_threshold` conjuncts); `price_of` raises for a kind with no `price_base` row, which the load now refuses (every matter kind has one)."""
     src = w.rungs.get(_operand(a, "from"))
     dst = w.rungs.get(_operand(a, "to"))
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
@@ -301,6 +357,29 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     for what, n in (("amount", amount), ("return_amount", back_amount)):
         if not whole_amount(n):
             return _decline_amount(f"exchange's {what}", n)
+    # B12c.16 (CP-T08-05 item 3, AM-E-16): PAR IS THE OTHER SIDE'S PRICES, NOT THE OPERAND. For an offer of `amount` of `kind` for `return_kind`, the counterparty (`dst`) gives
+    # `a2 = amount x price_of(dst, kind) // price_of(dst, return_kind)`; an `a2` of 0, a return kind it prices at 0 (a glut: no ratio) or an `a2` it cannot cover is declined, and nothing moves. `return_amount`
+    # is the ask the row's second `scalar_threshold` conjunct checks the other side can meet; it is no longer what comes back. The band's terms below scale THIS `a2`, never a second rate.
+    price_given, price_asked = price_of(w, dst.id, kind), price_of(w, dst.id, back)
+    par = amount * price_given // price_asked if price_asked else 0
+    if par == 0 or par > (dst.stores or {}).get(back, 0):
+        TRACE.decision(f"exchange of {amount} {kind!r} for {back!r} at {dst.id!r}: its prices ({price_given} for {kind!r}, {price_asked} for {back!r}) give {par}, which is 0 or more than it holds",
+                       "B12c.16", chose="change nothing, so the fold emits the refusal", alternatives=["return `return_amount` regardless of the place's prices"])
+        return NO_CHANGE
+    back_amount = par
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3): WHAT COMES BACK IS THE BAND'S TERMS OF PAR -- `Fixtures exchange_terms[band]` per-mille of `a2`, rounded UP, at least 1, and never more
+    # than the other side holds. The actor's own side is the whole of `amount`: the band prices the rate, not his give. No band (the arm `off`, a hand-built call) is par, `a2` whole. A
+    # band the table names no terms for moves nothing (declined). Nothing else about the exchange scales, so what the other side gives up is what the actor receives: conserved at every band.
+    if res is not None:
+        terms = w.fixtures.get("exchange_terms").get(res.degree)
+        if terms is None:
+            TRACE.decision(f"exchange at band {res.degree!r}: `exchange_terms` names none", "B12c.14",
+                           chose="change nothing, so the fold emits the refusal", alternatives=["treat the band as par"])
+            return NO_CHANGE
+        # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- 1000 is the per-mille unit `exchange_terms` is stated in (a unit, not a tuned value)]
+        back_amount = min((dst.stores or {}).get(back, 0), max(1, -((-back_amount * terms) // 1000)))
+        if not whole_amount(back_amount):
+            return _decline_amount("exchange's return_amount at the band's terms", back_amount)
 
     def perform() -> None:
         _shift(src, dst, kind, amount)

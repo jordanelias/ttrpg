@@ -171,6 +171,7 @@ suites:
     - vm_s1_a_formation
   se:
     - cr08_census_weight
+    - craft
     - demand_delivery
     - fortification_adds
     - endowment
@@ -180,8 +181,17 @@ suites:
     - in33_exchange
     - in35_lattice_coupling
     - in45_planned_works
+    - labour_yield
+    - larder_reach
     - migrate_capacity
+    - price
     - settlements_module
+    - store_spoil
+    - upkeep_question
+    - valley
+    - vm_mat_a_mending
+    - vm_mat_b_stores
+    - vm_mat_c_works
     - wear_draw
     - works_founding
   wr:

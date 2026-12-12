@@ -43,7 +43,7 @@ T2_FIRST_VALUES = {"arbitration": "plain", "examination": "plain", "negotiation"
 #: v12 B21c.02 (CR-35 step 4): the two seat-filling rows carry `council_of_state`'s level, the same one layer (`interposed: [procedure]`).
 CR35_STANDARDS = {"election": "routine", "succession": "routine"}
 #: T1 row values at commit 2 (T13 edit 7): `interrogate` `demanding`, every other rolled row (the inquiries with them) `routine`.
-COMMIT_2_DIFFICULTY = {verb: ("demanding" if verb in ("interrogate", "establish") else "routine") for verb in TOF.ROLLED}   # `establish`: B21.09
+COMMIT_2_DIFFICULTY = {verb: ("demanding" if verb in ("interrogate", "establish", "sabotage", "found", "build") else "routine") for verb in TOF.ROLLED}   # `establish`: B21.09; `sabotage`, `found`, `build`: B12c.08 and .21 (contested rows, `demanding`)
 #: Two opposite temperaments, as the pursuits a person holds (the realm's projection target).
 TEMPERAMENTS = ({PURSUITS[1]: 1.0, PURSUITS[3]: 0.8}, {PURSUITS[4]: 1.0, PURSUITS[5]: 0.9})
 

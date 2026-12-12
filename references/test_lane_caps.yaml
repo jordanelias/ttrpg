@@ -7,20 +7,207 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3504
+    base: 3219
     warrants:
+      - {batch: B18-pc-content, added: 2, behaviour: "a person with no stocked weapon fights unarmed once the arms roster is non-empty, and a person who stocks one is the kit he was; with the roster emptied kit_of is the default for everyone"}
+      - {batch: B18-pc-content, added: 2, behaviour: "the loader refuses a shipped arms kind outside rung_kinds and a weapon or armour key outside the weapons export, which no other test observes"}
+      - {batch: B18-pc-content, added: 1, behaviour: "the six martial lifepaths hold arms at pool_default, no other lifepath names it, and a person built on one can train it"}
+      - {batch: B18-pc-content, added: 1, behaviour: "kit_of returns the two highest-ranked distinct weapon kinds a person's rungs stock as primary and secondary, and the carry of the secondary rides the input's short pair"}
+      - {batch: B12b-weather-arcs-population, added: 6, behaviour: "a season's want term scales each per-head weight where the draw is projected, so a cohort's demand, REM-50's cover and MATTER's drain agree at a winter tick and a salt weight of 1 under 1.5 is 2; the yield term scales the drawn season factor only with the draw on; at the shipped terms the projection is the bare weights every tick"}
+      - {batch: B12b-weather-arcs-population, added: 6, behaviour: "a journey between two settlements is priced by the cheapest path over the settlement graph, each step the ground of the settlement entered, at the leg unit's scene points with a floor of one; a settlement inside a pass nested in a mountain costs the pass's price and one in the mountain's interior may not be entered; a journey into a foreign territory is still blocked"}
+      - {batch: B12b-weather-arcs-population, added: 3, behaviour: "a journey the chooser prices under route pricing costs its leg's points from the scene budget, far above near and equal to the world-side leg points, one point at the shipped off arm, and a journey over the person's remainder is left undone"}
+      - {batch: B12b-weather-arcs-population, added: 5, behaviour: "a region's spell term over a year is one value for every territory under one parent rung and moves with the year and the region, and a spell with no season table or a season table that is not one entry per season of the year is refused"}
+      - {batch: B12b-weather-arcs-population, added: 5, behaviour: "an ending over the condition of Sites is reached by one keyed draw: never while no selected Site is at or below the band, at most seeds but not all when every one is, at fewer seeds when one in three is, with the same answer on two calls and no draw ordinal moved; the loader refuses it beside a faction or a victory flag"}
+      - {batch: B12b-weather-arcs-population, added: 2, behaviour: "(its off-arm hash control retired at the B12b remainder close) a journey's arrival on the road is one keyed draw that its borders set: forty journeys of three borders do not all end alike and two seeds read two tallies, a road of four borders fails more often than a road of one, and with the road's arm off the realm's season reads the same hash whatever the road's three sizing rows hold"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "the people on the road are those whose last journey entered a territory other than the one they set out from, a journey inside one territory or with no leg listing nobody, and each one's obstacle is the road's level plus one step for the journey's points, each entered territory whose season draw landed Failure and each entered territory a field was fought in this tick or the last, with the pool his move faculty gives"}
+      - {batch: B12b-weather-arcs-population, added: 2, behaviour: "a journey appends one travel leg per scene point of its price when route pricing is on, so a four-point journey leaves a hold-less person a lap budget of one, and the one entry it was when the arm is off"}
+      - {batch: B12b-weather-arcs-population, added: 2, behaviour: "with the road's arm on a traveller's leg list loses one entry a barrier (one `travel.ended` each) where the arm off clears it whole; each degree of the road's draw writes its own row: Failure drops the body by the road step caused by his move and a body under the step dies through `person.died` with nothing more written, Partial leaves the leg and emits one `travel.delayed`, Overwhelming's `travel.ended` carries the stock of where he stands"}
+      - {batch: B12b-weather-arcs-population, added: 3, behaviour: "a person whose own ledger holds at least an authored axis's count of claims of its kinds about one referent has that referent among his classed referents and the question he answers is marked mandatory; with one claim fewer he is offered nothing, and a person holding none is offered nothing though another holds the count about the same man"}
+      - {batch: B12b-weather-arcs-population, added: 3, behaviour: "with a fed cohort's mend on, a cohort fully rationed from just under a body floor steps up by the body step, crosses the floor upward with the crossing anchored on it, stops at its ceiling and takes no rise on a half ration; with the mend off the same body stays put and no crossing is emitted, and the count of a site's crossings over three seasons is the same with the mend on or off"}
+      - {batch: B12b-weather-arcs-population, added: 3, behaviour: "a requisition or transfer carries the share of the giving rung's stock it takes as a choice: with one share on the roster no candidate carries one and the amount is the fixtures', with two the one candidate becomes two differing only in amount (a share of the newest stock claim he holds about the giving rung, the fixtures' amount where he holds none), and a requisition refused for want of stock leaves the requisitioner a firsthand claim of the refusal where one taken within the stock leaves none"}
+      - {batch: B12b-weather-arcs-population, added: 2, behaviour: "a foreign settlement entry that carries stores is built holding exactly that stock at its own rung and no other rung is handed it, and with the key absent the foreign world builds as before: writing the key changes the world by that rung's stores alone"}
+      - {batch: B12b-weather-arcs-population, added: 3, behaviour: "a settlement's walls are the complement of the product of each garrison's shortfall: a ruined second garrison never lowers the first, two half-strength garrisons read three quarters, and no garrison reads nothing"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "a realm whose field is provisioned from treasuries is refused at construction naming H-241 when no seat rung or held rung holds one ration, constructs where the granary stocks one, and the unprovisioned field reads no treasury"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "a season's yield write carries on its receipt what the rung produced as sorted pairs and the band its territory's weather draw landed in, with no band at the control arm"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "a build that pays a works' whole price from the payer's stores leaves no zero key of a paid kind in them, and a build that leaves one unit of a paid kind leaves that kind at one"}
+      - {batch: B12b-weather-arcs-population, added: 2, behaviour: "a hungry cohort's body falls by the body step times its units short divided by its weight where the loss is per head, so a weight-20 cohort short the same per head loses what a weight-2 one does and the weight-2 loss halves; at the shipped per-cohort arm the weight-20 cohort loses ten times the weight-2 one's"}
+      - {batch: B12b-weather-arcs-population, added: 3, behaviour: "under famine_loss a cohort whose body stands under the lowest body floor thins by that share of its weight each season, each thinning caused by the body write and its demanded falling with it, one over the floor thins not at all, a cohort at body 0 dies only at weight 1, and at famine_loss 0 it dies at body 0 as before"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "a settlement no cohort resides under reads the hunger band empty, a settlement a cohort resides under whose cohort wants nothing still reads fed, and the one with cohort and need reads starving"}
+      - {batch: B12b-weather-arcs-population, added: 4, behaviour: "with the regrowth arm on, a cohort at full body, housed, fed in full and quiet for the set seasons gains one head with one weight.changed and no person added or removed; it gains none at capacity until a dwelling is built and then exactly one, none in a short season, and a cohort thinned by famine returns a head once it is fed and whole; with the arm 0 nothing is written"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "a world saved after a season in which cohorts went short loads holding the same record of who was short of what, which the next season's crossing test reads"}
+      - {batch: B12b-weather-arcs-population, added: 3, behaviour: "a rung too short for its claimants is shared in proportion to want so two cohorts of one size each take half and fall alike, the odd unit goes to a cohort that varies over season keys, and the takes always sum to what the rung held"}
+      - {batch: B12b-weather-arcs-population, added: 2, behaviour: "a dearth is reported once, in the season the town first goes unfed: a granary emptied to its last unit reports at the granary rung (not the settlement) the first unfed season and not again while the dearth lasts, a ladder that never held the kind reports once at its first rung on the first short cohort's body write and then nothing, a cohort fed every season reports nothing, and with the body step at 0 there is no write to carry it"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "a cohort that starves after one exact season's stock was drawn falls citing the last stores write at the rung it was short at, and its death cites that fall, not the seed or an earlier death"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "a cohort the larder cannot feed in full is refused a tend at the fed clause and its body stays, the same cohort fully fed is tended to the scale, and a weight-1 person who is no eater is tended"}
+      - {batch: B12b-weather-arcs-population, added: 2, behaviour: "with the supply arm on, a treasury holding grain and no salt fields troops at the grain ration and the fold debits the grain it ate where the larder's whole ration fields nobody from it, and a side with an empty treasury fields fewer troops than one with a full treasury"}
+      - {batch: B12b-weather-arcs-population, added: 3, behaviour: "a case world built from a world block seats a cohort of the stated weight through the one cohort seater, holds the stated larder and exactly the Sites the block names (a counted kind minted that many times), and a season played over it leaves the shortfall as a claim in the cast's ledgers; the block refuses an unknown key, a weight that is no int above one, a kind outside the site roster, a count that is no positive int and a person-scale case, and a cohort heavier than the dwellings minted; a case with no block, or one naming the endowment's own kinds, is the world it was and the stores key writes that rung's stores alone"}
+      - {batch: B12b-weather-arcs-population, added: 1, behaviour: "at the shipped per-head weights the realm after two seasons at seeds 0-2 holds a settlement whose larder cover falls below a hunger floor and reads fed once each head's need is dropped to one unit a kind, and no cohort's body crosses a body floor in the first season"}
+      - {batch: B29-pc-custody, added: 1, behaviour: "an officer a warrant is addressed to, who has only heard of it, forms arrest on the man it names (on a question with no plain referent too) and on no other, the arrest folds to arrest.made and opens a detain, and a warrant addressed to a third man forms none for him"}
+      - {batch: B29-pc-custody, added: 1, behaviour: "capture forms on a person under war or crime and on no stranger, and its custody goes to the issuing seat of the warrant whose court could close it, not to the seat the act is exercised through"}
+      - {batch: B21b-fa-war, added: 2, behaviour: "a person's grudge toward a seat-holder and toward a rival creed raises a `conspire` on that holder and a `declare` on that creed (below 0 under the default sign), and a plotter whose `legitimacy` reads the holder below 0 forms `conspire` on him with other invitees and never with the holder himself as the backer"}
+      - {batch: B21b-fa-war, added: 43, behaviour: "a faction's identity is read by one owner (`faction_props`); a person is offered a creed to join only for one he reads above his own and above indifference; a seated muster-holder declares a war on a rival he reads below indifference or one a wound or a held claim to a territory turns him toward, an own-faction or already-at-war declare is refused, and only a declare's own commit makes a war; a claim to a territory is a Proposition whose grounds the roster names; a sworn man's seat grants and refuses by the oath (`retain` and `conspire` each weigh the new obstacle terms and a plot is laid, joined or refused by what the gate admits); an oblige purview and a regent's seat on the same rung read the one `purview_of`; a seat is conferred only by what every live holder grants; a march is capped and seized by what it reaches"}
+      - batch: B34-go-surface
+        added: 15
+        behaviour: "the player surface in test_play_surface.py: the transcript's hash equals the plain run's (seeds 0-2), the offer rows follow make_ranker and the printed order and terms are the chooser's, withheld rows are own-state only, the prior teller is unattributed, a swept scene_budget gives the seat its scenes, a picked question ranks first, the stop rules (no-continuation stops, a continuation plays on, a killed seat continues under the heir) and the ending's kind (victory rows only)"
+      - batch: B34-go-surface
+        added: 2
+        behaviour: "test_play_surface_own_outcome.py: the doer holds his own act's outcome, and every act he resolved has an own account row"
+      - batch: B34-go-surface
+        added: 3
+        behaviour: "test_explain.py: a fact no claim of his holds is in no derivation, the five first values derive from his own claims, and unattributed is a change no claim of his names a doer"
+      - batch: B34-go-surface
+        added: 3
+        behaviour: "test_seat_holders_from_ledger.py: a creation row marks cohorts and holdings; all chances at 1.0 reproduce today's referents; the shipped holder_known_chance leaves some goal-named seats unheard (H-758)"
+      - batch: B34-go-surface
+        added: 4
+        behaviour: "test_management_orders.py: an order scene costs nothing and a priced scene is unchanged, an order never shares a scene with a priced act, a spent budget may still order, an order opens a scene next lap"
+      - batch: B34-go-surface
+        added: 8
+        behaviour: "test_scene_contract.py: an echo decider equals none, empty deciders hash-equal no host, a deviating decider moves a played module, apply=False goes through seam.contest; the roll fixture's terms sum to the obstacle, printed odds match the realised bands, effort moves odds, every band is reached and writes"
+      - batch: B34-go-surface
+        added: 2
+        behaviour: "test_go07_canonical_digest.py: a snapshot names its scenario and resume refuses an unknown one; a resumed run reaches the ending the unbroken run reaches"
+      - batch: B34-go-surface
+        added: 2
+        behaviour: "the governance spine prints the Offer and holds no second menu (test_governance_spine_play.py); the creation sheet shows holdings for a seat holder (test_season_shape.py)"
+      - batch: B12b-weather-arcs-population
+        added: 4
+        behaviour: "test_tensions.py: the Tensions loader refuses a card with a firing key, an effect kind off the roster, a goal row goals' own parser rejects (with goals' own law string) and a goal id goals.yaml already carries; a drawn card and its choose_one picks are a function of the world seed and vary across seeds, and an effectless card is the realm it was; every goal row of the drawn card is minted as a Proposition with at least one person committed, at six seeds; a scaled territory's season factor is its unscaled factor times the scale and an unscaled one is untouched, on the drawn arm and on the control arm's per-rung read"
+      - batch: B12b-weather-arcs-population
+        added: 2
+        behaviour: "test_tensions.py (B12b.46, the six shipped cards): at seeds 0-5 the drawn card's goals are minted, committed to and its scales swept in, a committed person forms on the goal's own question a candidate whose subject is the goal's object (a rung goal's rung, a seat_holders goal's holders), and the realm plays two seasons; a card naming a seat offices.yaml lacks is refused when the realm draws it, and a seat_holders goal seeded on a built but vacant seat mints its commit and no stance row where the held seat writes one"
+      - batch: B12b-weather-arcs-population
+        added: 2
+        behaviour: "test_hunger.py (B12b.47, the supply arm flipped in the shipped realm): on the bare build_realm a seat treasury holding one grain ration fields one of the attacker's two where the realm built on the explicit default fixtures fields both, and an empty treasury fields 0 where a full one fields the whole weight"
+      - batch: B12b-weather-arcs-population
+        added: 1
+        behaviour: "test_go07_canonical_digest.py (B12b close, the life save): a game saved from the shipped realm (built under REALM_FIXTURES, the supply arm on) resumes through scenarios.resume without the client naming its fixtures, where it came back SnapshotRefused(fixtures_digest) before; the control is that decode under other fixtures still refuses."
+
+      - batch: B21d-fa-arc
+        added: 20
+        behaviour: "test_cr88_duty_of_office.py: an office-holder forms no opponent-rule verb on his own faction's head or officers until his grievance (distinct deeds, firmed by origin, never a build-time stance) exceeds the band; the exemption follows the seat the act is exercised through and only down the chain; the accept price follows the station of his office and is waived only for a peer enemy; a condemned deed done to what he holds weighs as done to himself; the dispute reads a wrong held and not a net sum"
+      - batch: B21d-fa-arc
+        added: 14
+        behaviour: "test_cr89_clocks.py: Church Influence and Turmoil fold from attributed Events of named kinds, clamp at cap and range, count an Event once however many claims report it (a found claim included) and not an Event no act caused; a person believes the share of Events he holds claims of; sittings that dispose of nothing and the breakdown conjunction read from the log; each of the seven trigger switches moves its term only when on, and a declare trigger opens a mandatory question and decides nothing"
+      - batch: B21d-fa-arc
+        added: 1
+        behaviour: "test_cr90_clock_marks.py: reading the clock marks (the clocks instrument) moves no content hash"
+      - {batch: B21c-fa-seats, added: 5, behaviour: "a witness of a ladder-post holder's act holds that post in its marks where the ladder shows livery and none where it does not; rank reads the sign of the teller's ordinal against the hearer's on one scale (a post ladder or the title ordinal) and never across the two"}
+      - {batch: B21c-fa-seats, added: 8, behaviour: "a vacant elected seat is filled by its faction's bench through determine and refused for a non-faction candidate, a judge outside the faction, a held seat, a second-faction commit or a banned candidate; an uncommitted bench carries less often than a committed one; a contested succession seats a rival and declines once the heir has claimed"}
+      - {batch: B21c-fa-seats, added: 7, behaviour: "a nominee is confirmed by a second seat only on a resolution a determine through another seat minted, a failed nomination mints nothing, a nominated vacancy is offered only to a holder of its resolution, and a petition naming no seat is not docked under a seat or Record row"}
+      - {batch: B21c-fa-seats, added: 6, behaviour: "the throne is stripped by the Holy See's revoke only on a carried motion minted through another seat, resisted at Failure, refused for any other body, a former king or a planted single signer; the Confessor is reached by no route and the concurring seat does not command the king (seven tests, one offset by a retired tripwire the same close)"}
+      - batch: B19-mb-field-calibration
+        added: 3
+        behaviour: "the season's field wrapper calls the module entry once and reads one band (test_mass_battle_module.py): the bouts are the entry's loop and FieldOutcome.bouts reports how many it fought; max_bouts 6 on an even field ends Drawn in fewer fields than max_bouts 1 and calls the battle no more than six times; a field decided in bout 1 is field-for-field the one-bout run"
+      - batch: B19-mb-field-calibration
+        added: 3
+        behaviour: "a commander's CommandRecord is built by the one pool reader and the one edge reader (a replaced score, a planted addend and Presence and Reason off their mid-points each reach it, a person the world lacks builds None), a seat's declared modifier raises his levels by its level and no officer's, and a field handed no commander record is the field built before the builder (test_mass_battle_module.py)"
+      - batch: B19-mb-field-calibration
+        added: 2
+        behaviour: "a fought field's parts carry fight_loss as the share of the part's men lost and the other four loss fields at their defaults (test_mass_battle_module.py), and a march's captured men leave the loser's body while the count rides the event (test_march.py)"
+      - {batch: B12c-material-verbs-and-valley, added: 4, behaviour: "a cohort's hands set a rung's yield: with the arm on a halved cohort weight halves the harbour's yield, a half-body cohort yields as half its weight, a person arriving raises every producing Site at the rung and leaving lowers it, and the arm off is byte-identical"}
+      - {batch: B12c-material-verbs-and-valley, added: 3, behaviour: "a rung's stock of a spoiling kind loses ceil(stock x rate / 1000) at MATTER through the existing stores write, a zero-rate kind is unchanged, and no nonzero stock is immune"}
+      - {batch: B12c-material-verbs-and-valley, added: 26, behaviour: "tend, restore, sabotage and work are formed only on the class a believer's own ledger raises (Wounded, Worn, Resented, Unfinished), drawn so the mended body, the raised fabric and the damage spread over seeds by band, a Partial on one unit of headroom moves it, a failed act leaves a claim, and the obstacle terms wound, ruin and watch read the band floors and guard weight"}
+      - {batch: B12c-material-verbs-and-valley, added: 34, behaviour: "transfer, requisition, exchange and the price: a transfer toward a place in need conserves at every band and never forms on the giver's own rung (distinct), a requisition forms only on a larder a seat granting its act reaches and is aimed at the stock he was told of, exchange returns the band's terms at the other side's price, never more than it holds, and a short town asks for what it lacks"}
+      - {batch: B12c-material-verbs-and-valley, added: 12, behaviour: "found and build form only on a master's own unmade works of the verb's plan family and are drawn: the debit is consumed plus carried at every band with nothing minted, one works founds once, a built Site starts at condition zero, the payer's stores spread over seeds, and a master of an unmade works holds a standing question"}
+      - {batch: B12c-material-verbs-and-valley, added: 11, behaviour: "craft makes goods from goods by a recipe at a workshop Site, declines whole when the rung is short, scales product and inputs by the band, and forms for nobody while withheld"}
+      - {batch: B12c-material-verbs-and-valley, added: 5, behaviour: "a place's price rises as its stock falls and with its people's want, the same offer returns less where the thing is dear, a swap lowers the short town's price, a zero stock does not divide by zero"}
+      - {batch: B12c-material-verbs-and-valley, added: 6, behaviour: "with upkeep_lead set an obligee sworn seasons ago puts a transfer through the seat to the obligee's place into the holder's questions, nothing forms from a bare treasury or at the seat's own rung, and the sworn-seat deposit reaches only the holder of the seat the oath names"}
+      - {batch: B12c-material-verbs-and-valley, added: 7, behaviour: "the valley plays under hoard, relieve and auto through the one scenario loop, each ending kind (emptied, unseated, held) is reached by a planted policy, and its unreached roles match the entry counts"}
+      - {batch: B12c-material-verbs-and-valley, added: 13, behaviour: "a seat's larder reach is report or residence and an unknown value is refused naming the row, a report seat is offered only the larders its own ledger reports, a residence seat the larders under its place as they stand, a stale or false report sends a requisition to an emptied store, and at the shipped arms an issuing seat is offered a settlement larder in the built realm"}
+      - {batch: B12c-material-verbs-and-valley, added: 3, behaviour: "a skill's rate on an untested magnitude is one without a declared magnitude or at gain zero and unequal at gain above zero, a task row declaring magnitude rate is refused at load, and a better sabotage is noticed less often by a bystander (200 draws per band)"}
+      - batch: B43-fa-governance-residue
+        added: 3
+        behaviour: >-
+          net of two retired (faction_q's set-form purview tests, whose equality test_in40_oblige_purview observes) and five
+          added: a two-seat lord writes to a seated man only through the seat that commands him (test_vb_d_orders); a partial
+          revoke leaves a title-holder seated with an empty grant while a governor seat carries the remit (test_in48_delegation);
+          every muster-seat holder knows each rival creed at build and war_targets follows (test_cp_t09_declare); a stance row on a
+          faction id lowers opinion_of it (test_cp_t09_declare); a declarer has fields in his own war while a third faction's seat
+          has none (test_cp_t09_declare).
+      - {batch: B24a-sc-outside-the-room, added: 4, behaviour: "a cession or a requisition of a rung of a listed kind is refused as unlicensed until the actor holds a resolution naming that rung, the refusal stamps the council's tier as a convene referent for the refused actor alone, and an act needing no count (a hearth, a handed Record) never convenes for one"}
+      - {batch: B24a-sc-outside-the-room, added: 4, behaviour: "a crown seat voids a church custody on a row that names appeal_to, is refused on a restraint under a row with none or naming none, the polity rows default to the crown, and within one faction's ladder an appeal goes up and never to a peer or a vassal"}
+      - {batch: B24a-sc-outside-the-room, added: 6, behaviour: "a church seat opens a case outside its own territory through its realm scope, the same accused under two rows gets two benches, the king neither sits nor judges a church row's matter, a seat the gate admits is a seat the sitting seats, and the gate opens a disposal only under the authority of the row it names"}
+      - {batch: B24a-sc-outside-the-room, added: 6, behaviour: "a case file is a Record of kind case with the rite's issues as its stages, burning it stalls determine, a restart is a new case, an overdue stage matures once when its holder returns, a taken record id is declined while a text mint still winds the H-80 stages, and a held case file is forged as a case"}
+      - batch: B48-occasion-carrier
+        added: 6
+        behaviour: "test_occasion.py: an officer a warrant is addressed to ranks arrest on its man near the top of his slate once the occasion is worth a step and far down it at the control, and a warrant addressed to a third man forms none for him; a person whose own ledger names a seat vacant attempts confer through his seat once the occasion is worth a step and the term moves the draw off the control where he attempted none; a seat vacant in the World his ledger does not name carries no occasion; a person holding a writ addressed to him attempts comply or evade / defy at a worth and neither at 0"
+      - {batch: B42-pc-residue, added: 1, behaviour: "a felled man the mortal draw lets live reads spared (success, overwhelming) or left_for_dead (partial) and his opponent reads prevailed, and a wounded man at the failure label reads neither"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a blow whose declared deed wrote nothing is held against its doer, not the struck man: the struck man and a bystander dispute the striker, and the bystander does not dispute the struck man (the striker disputes him only when the blow wounded the striker)"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "the struck man in a fight where both are wounded names who struck him and forms a fight on him in the defence context"}
+      - {batch: B42-pc-residue, added: 2, behaviour: "a wounded actor names his opponent as the man who struck him (deed_doer on his own body.changed), a struck-and-struck pair reads each by the same rule, and a felled actor keeps his person.died reading"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a kinsman judges a killing harder than a stranger at a non-zero kin_bond, a rivalry holder reads the control, and at 0.0 every arm is equal to the bit"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a witness who is the new holder in a conferral keeps the office as his seen subject, and a non-holder reads the holder"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a second body.changed claim in the same lap that names no one or a third man leaves the fight's wound unnamed: the hand key carries no Event, so the pairing is refused"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a duel.yielded Event reaches the settlement by the reach row as body.changed does, and the yielder's regard is moved by the yield's own claim (see the yield-is-its-yielder's-deed warrant)"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a yield is its yielder's deed: the room's man and the settlement's, who was never in the room, read the yielder differently with the two authored yield cells than with both at 0, no hearer holds the accepting actor as the yielder when the challenger yielded, and the victor's regard is equal with the cells and without whether or not a yield occurred"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "an accept.declared claim a bystander holds at a consented duel is attributed to no one: only a violent row contested against its subject (fight, capture) is held against its actor, so the accepter who answered a challenge is not disputed for it"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "two men who both fight one man in a lap: no holder names a man no Event made the wounder, because a striker's own sighting of his blow anchors on himself and he reads another striker as the doer of a wound he may have dealt, so a holder seen acting in the lap names no other man; a single fight's readings are unchanged"}
+      - batch: B43-fa-governance-residue
+        added: 1
+        behaviour: >-
+          a claimant whose own ledger holds a seat he may claim empty carries the occasion `heir` on his question after the King
+          dies, and a claimant who has not heard of the death does not (test_cp_t02_01_death_names_seats).
       - {batch: B20-mb-orders, added: 10, behaviour: "a field resolved through the season's own entry reports who broke first, which orders fired and what the commander did, ends in each kind of ending, differs between two policies and between a fall-back point and none, takes one hash on one seed through all three entries, and an unplayed commander's window decider draws nothing from the battle's stream"}
       - {batch: B20-mb-orders, added: 5, behaviour: "a march's believed estimate is absent without a claim and leaves the hash when unchosen, a commander told a false strength marches where a truthful one does not, a won field re-homes a routed defender and eases one grudge off each winner"}
       - {batch: B20-mb-orders, added: 2, behaviour: "every field folds to won, lost or drawn from its end state alone, and a field over five depth groups reports the troops its truncation dropped"}
   engine:
-    base: 1048
-    warrants: []
-  combat:
-    base: 501
-    warrants: []
-  mass_battle:
-    base: 373
+    base: 1043
     warrants:
+      - batch: B19a-mb-contact-instrument
+        added: 4
+        behaviour: >-
+          tests/valoria/test_export_mb_contact.py. The measured duel table read at the twelve check cells (`test_interpolation_hits_the_check_cells`:
+          the module's log-odds interpolation lands inside the measured interval, game state). The exporter's blocking `--check` for the table
+          the contact draw reads: `test_round_trip_is_clean`, `test_a_hand_edit_fails_check`, `test_a_changed_duel_engine_fails_check` (a stale
+          calibration cannot ship); `export_mb_contact.py` is not yet a CI step, so these are its only CI exerciser until the workflow line lands.
+      - batch: B34-go-surface
+        added: 1
+        behaviour: "every closed choice set is exported with a name and a line of text, and both exporters refuse a member with none (test_engine_params_bridge.py)"
+
+  combat:
+    base: 497
+    warrants:
+      - {batch: B18-pc-content, added: 1, behaviour: "a fight with every input slot absent, None or at its declared default is the same fight, event for event, and a raised axis is a different one"}
+      - {batch: B18-pc-content, added: 1, behaviour: "the harness term the fight charges as stamina is the one the host computes from the carry rule at every armour tier and Strength, and a shortfall slows the close once CARRY_CLOSE_K is above 0"}
+      - {batch: B18-pc-content, added: 1, behaviour: "a switch swaps the weapon and costs one ACT_THRESHOLD together at the round's first closed beat and a round that never closes changes nothing, the default rule fires on a closed measure only, and a decider answering engage plays the same fight as none"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "the module's scene shape counts the yield roll's shaken and rallied events per party and a trace with neither folds to the shape it always had"}
+  mass_battle:
+    base: 324
+    warrants:
+      - batch: B19-mb-field-calibration
+        added: 11
+        behaviour: "an order is obeyed through the draw: with the arm on, an order is obeyed late or not carried out across 400 fields, the obeyed share falls with distance from the commander's post and moves with the officer's command score and each attribute, a late order held at a late tick does not freeze the queue across a lull, with the arm off every order applies at its trigger; a standing order is rolled by the unit's officer and an improvised order twice, the erosion divisor reads the covering link's span; more units on one signal answer together less often and a unit on two signals can misread; the draw trace names each draw site that fired (test_conditional_orders.py, test_mass_battle_officers.py, test_mass_battle_signals.py, test_army_battle.py)"
+      - batch: B19-mb-field-calibration
+        added: 9
+        behaviour: "the contact draw is a function of the contact vector alone: its mean equals mu wherever mu is 5 or more, the clip bias below 5 is never negative, each contact's draw is keyed on its own and takes nothing from the field's stream, depth enters only through support and endurance, heavier armour loses fewer men, a weight-one mirror costs both seats alike; the rear takes twice the front's damage with the body held fixed; at the shipped deployment the support-rank cap never binds a 3000-troop line (test_mass_battle_contact_draw.py, test_octagon_damage.py, test_mass_battle_support_rank_cap.py)"
+      - batch: B19-mb-field-calibration
+        added: 7
+        behaviour: "volleys by the arm's range and the target's armour: bows shoot before contact and a body in contact does not volley, a javelin reaches six cells and a bow past seven, casualties per volley fall with the distance band and with the target's armour tier, and a horse takes more per hit than unarmoured foot (test_mass_battle_ammo.py), and a wiped target atom takes no further volley, which land on the next body in range"
+      - batch: B19-mb-field-calibration
+        added: 4
+        behaviour: "the charge by matchup row: a horse wins more fields against unbraced foot than braced pole foot, a braced pike block beats a frontal charge more often than not and unbraced pike does not, a pike block under bows loses fewer men with a horse screen, and only shock horse draws the will check into a set wall (test_mass_battle_matchups.py)"
+      - batch: B19-mb-field-calibration
+        added: 5
+        behaviour: "the stand draw and what follows: the stand draw breaks some unbraced levy below the casualty floor and gives ground in others, a general's fall breaks some units and not all, a chase's casualties are the contact draw under the pursuit row, a routed side of unarmoured foot rallies in more fields than heavy armour, and a hold order keeps horse in hand in some fields (test_mass_battle_routes.py, test_mass_battle_rout.py, test_mass_battle_yield.py, test_mass_battle_maneuvers.py)"
+      - batch: B19-mb-field-calibration
+        added: 6
+        behaviour: "an order of battle's opening: a left post starts left of the front, an envelopment row starts the harness builder's cells, opening_rows auto is the longest missile range with a floor, depth is a lever across 200 seeds; an army record's unit depth and width reach the battle row and a commander's post must name a unit of the record (test_mass_battle_order_of_battle.py, test_mass_battle_army_record.py)"
+      - batch: B19-mb-field-calibration
+        added: 2
+        behaviour: "the grid is nominal: a mirror order of battle deploys as one army and its reflection about the field's continuous centre, an odd-width line centred on it with its units the deploy gap apart; and the arc the stand draw reads is one bearing per contact, from the struck unit's contact cells to the attacker's against its block's front, so a unit wheeled to face a flanking body reads it as its front (its men merely looking at it do not) and a corner met head-on is struck in front (test_mass_battle_order_of_battle.py, test_mass_battle_routes.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "the grid is nominal: two lines moved together by a quarter or a half of a pitch, along the rows or across the files, fight the same field, every seed's two hp equal to the unmoved field's (test_mass_battle_contact_draw.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a broken cell shakes the cells within one pitch and a half of it on live positions: after a formation deforms, a label-distant cell standing beside the break is shaken and a label-adjacent cell three pitches away is not, and an undeformed formation shakes exactly its 8-neighbourhood (test_stochastic_rout.py)"
+      - batch: B19-mb-field-calibration
+        added: 2
+        behaviour: "ranks close toward the live front: where the label-rear cells stand ahead, casualties among the cells now in front are refilled first; a block turned a quarter refills the rank that now leads it, and a block that set out on an oblique bearing still refills its front rank first, depth being read along the block's own front (test_close_ranks.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a body that drifts to a Line keeps its cell morale on the live ids: at the instant of the drift its broken men stand in the rearmost cells of the Line at the share they held and stay broken, every cell carries its group's troop-weighted morale and start-weighted break-point, no old id remains, and the next break check breaks nothing (test_stochastic_rout.py)"
       - {batch: B20-mb-orders, added: 10, behaviour: "a window view holds no unit object nor an enemy out of contact, an officer pool is believed or unknown, a decider-less field is today's field, a replay from the interventions is identical, the report lists every named draw, and a chooser-served commander with no cell is the delegated battle"}
       - {batch: B20-mb-orders, added: 6, behaviour: "standing orders fire at their triggers and the report names them, an order's obedience draw agrees with its shown odds and is the same whoever issued it, a row's ally reaches the built order and fires it only once near, and three signals can be misread where one cannot"}
       - {batch: B20-mb-orders, added: 5, behaviour: "a relieved unit brings the fresher forward, an enemy-broken order fires in a lull, lull actions are drawn and legal only in a lull, and a feigned flight ends three ways"}
@@ -36,5 +223,10 @@ lanes:
     warrants: []
 tools:
   files:
-    base: 57
-    warrants: []
+    base: 55
+    warrants:
+      - batch: B19a-mb-contact-instrument
+        added: 2
+        behaviour: >-
+          tools/export_mb_contact.py (blocking in tools/valoria_local.py; registered in ci_checks_registry.yaml) and
+          tools/calibrate_mb_contact.py (run by hand at a calibration pass; imported by the exporter for the grid and the engine fingerprint).

@@ -63,6 +63,7 @@ from ..state.ids import H, draw_factory
 from ..state.world import SnapshotRefused, World, decode
 from .flat_fold import flat_fold, flat_fold_fixtures      # the one place a world asks for the flat fold; `trail_world` is built at it
 from . import probes as P
+from . import valley                                      # the `valley` row's own module; it reaches `run` below by a function-local import
 from .carin import build_world
 from .governance_spine import ACCUSED, ACCUSER, HEARING_ENDINGS, build_hearing, hearing_ending, sitting_events, sitting_exchanges, sitting_writes
 from .play_surface import board, carry_on, creation_lines, deliberation_lines, dispatching_chooser, has_continuation
@@ -580,6 +581,14 @@ SCENARIOS["hearing"] = Scenario(build=build_hearing, seat=lambda w: ACCUSER, end
 from . import field_scene       # after `Scenario` and `SCENARIOS`: `field_scene` reaches this module only inside its functions
 
 SCENARIOS["field"] = Scenario(build=field_scene.build, seat=field_scene.seat, ending=field_scene.field_ending, role="mass_battle.resolve_field", kinds=field_scene.FIELD_KINDS)
+
+
+# ======================================================================================
+# THE VALLEY ROW (B12c.29, `IS-B3-SE-01`): the settlement layer's standalone world (`harness/valley.py`, `valley.yaml`), the steward seated, the chooser's whole verb set,
+# the step call every season of it enters, and the endings and unreached roles the valley's own module reads and states.
+# ======================================================================================
+SCENARIOS["valley"] = Scenario(build=valley.build, seat=lambda w: valley.STEWARD, ending=valley.ending, verbs=None, role="settlements.subsist",
+                               kinds=valley.KINDS, unreached=valley.UNREACHED)
 
 
 def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[str], None] = print):
