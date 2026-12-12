@@ -1,6 +1,6 @@
 # Strife triggers, and era, regime and strife as inputs to seats, offices and factions
 
-## Status: PROPOSED (design only; resolves nothing at runtime, CLAUDE.md §0.05). Nothing here is ratified by merging; each ruling below is Jordan's, stated in session 2026-12-07 and not yet written to a ledger row (one ED-WR row is owed before any position cites it, minted from `references/id_reservations.yaml` `next_free` at filing).
+## Status: PROPOSED (design only; resolves nothing at runtime, CLAUDE.md §0.05). Rulings J-1 to J-6 are Jordan's; the design below is SUPERSEDED IN PART by the ruled design in `10_design_ruled_part1.md` to `_part4.md` (Fable's rulings R-1 to R-27 and R-15b on Jordan's delegation, then the Stage 0b and parity rounds): where they disagree, the ruled design governs, and §2's held clock, Rung stamp and `mandatory` mark are RETIRED by R-1, R-2 and R-25. Merging PR #668 ratifies the PROPOSED contents by default (ED-1094) EXCEPT the three calls held back at ED-WR-0025 (the requisition licence, the `aggrieved` row's `steps` value, `turmoil_vassal_war_on`). Ledger rows: ED-WR-0024, ED-WR-0025, ED-IN-0408.
 ## Lane: WR (one batch, `B51-wr-context-inputs`); the carrier it stamps through is IN's (B38.61's `mandatory` mark on `world_q._stamped`, B11F2.07's barrier).
 ## Reconciled 2026-12-07 against workplan v14 (head chapter 16, §8; v12 parts 32_cont, 34, 35_cont, 40 to 41_cont), PR bodies #664, #665, #666, and the tree at `982b2ea`. The plan text is `workplans/valoria_master_workplan_v14_part4.md`; this file holds the design and the reasoning, not the positions.
 
@@ -15,10 +15,13 @@
 | J-3 | Factions, offices and seats receive inputs from era, regime and strife, and the six chooser channels and the court context are all affected. | The master's sentence "Flows never write a faction's goal rows". |
 | J-4 | A threshold on weighted, aggregated state may trigger a strife code as an organizing event, so that the context justifies it and carries the content procedural generation needs. | The master §1, "none of it triggered"; audit 30 §5.3's refusal of a director (that refusal was of a pacing director, which this is not). |
 | J-5 | The aggregate is over characters' held states, not their decisions, and the gate is context (rung, side, office, constitution), not the study's categories. | none |
+| J-6 | Revolt and uprising are possible and never favoured: "M2: ensure that there isn't a specific bias for revolt and uprising, just that it's possible" (Jordan, 2026-12-10). | Meets: no private term for `riot` or `evade / defy`; one `riot` subject per (cohort, place); the `aggrieved` occasion answered by `petition` alone; the `turmoil` clock counting every outcome of a contest of force; the holder's own `defiance` occasion answered by concession or force alike; a landing falsifier paired by seed against a placebo (ED-WR-0024; part 4). |
 
 A-84's held list (v14 §11.2: "five sentences of the strife master") gains R6, "No timer retires a flow", "none of it triggered" and "Flows never write a faction's goal rows" (written into v14 §8.6 by this reconciliation). The master's text is not edited here: it is a ratified design document whose rewording is held for Jordan (A-97).
 
 ## 2. The trigger (J-4, J-5), as reconciled
+
+**[SUPERSEDED IN PART, ED-WR-0024]** by `10_design_ruled_part1.md`: the trigger is each holder's own grievance read person-side (R-1), the one cross-person reading is the gathering behind the Layer-1 exception at ED-IN-0408 (R-15), and the held clock below is not built. The text below is kept as the reconciliation's record.
 
 **The law it keeps.** `T-b`: "a threshold may change what can be chosen; it may never produce an outcome." AX-1: no threshold is the subject of a decision. `T-a`: an aggregate is a function, never a field. So a trigger does one thing: **it forces an occasion.** Where a reading crosses its band at a rung, each person whose home lies under that rung has the rung's referents stamped on his first question with the `mandatory` mark (`Question.mandatory`, B10.71; passed to `_stamped` as B38.61 does for a vacant head seat; A-47: "a threshold may open a mandatory scene, never decide it"). Which verbs form on those referents, and whether any is chosen, stays the person's: the event exists only if someone acts.
 
