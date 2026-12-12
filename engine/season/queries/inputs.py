@@ -1093,7 +1093,12 @@ class MassBattleInput:
       * `max_bouts` -- B19.22: the most bouts the field is fought in (`references/troops.yaml: deployment.max_bouts`, read by
                        `field_input`; a whole number of at least 1). A bout is one run of the engine's battle (18 ticks); a later one is
                        fought when the bout before ended with neither side out, after a lull that rests the columns
-                       (`orchestration.between_turn_recovery`). `1`, the default, is the field as it was: one bout, no lull."""
+                       (`orchestration.between_turn_recovery`). `1`, the default, is the field as it was: one bout, no lull;
+      * `interventions` -- B20.04 (MGR §5): `((side, window, CommanderAction), ...)`, `side` 'A' or 'B', `window` 1-based as
+                       `FieldWindowView.window` is, at most one a side a window. When `resolve_field` is given no `decide`, the module
+                       applies each listed action at its window; given a `decide`, the decider's choices are used and this is not read.
+                       `()`, the default, is the delegated field: the standing orders decide. Feeding back `FieldOutcome.interventions`
+                       replays a commanded field as it was."""
     weights: tuple
     territory: Optional[str]
     fort_level: float
@@ -1114,6 +1119,7 @@ class MassBattleInput:
     obey_task: float = 0.0
     entry_stamina: tuple = (1.0, 1.0)
     max_bouts: int = 1
+    interventions: tuple = ()
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter
@@ -1162,12 +1168,16 @@ class FieldOutcome:
     sides' flags). `ended` is `FIELD_ENDED`: `rout` when a side's army routed, `concession` when a side gave the field up,
     `time` when the ticks ran down; `ticks` is the field's ticks run. Shares are integers on the body scale, quantised at this seam
     (A-29: the engine's floats are declared floats now; this is not an integer-state commitment). `bouts` (B19.22, D-U1-11e) is how
-    many bouts the field was fought in, `1..max_bouts`; `ticks` is the sum over them. The end state is the last bout's."""
+    many bouts the field was fought in, `1..max_bouts`; `ticks` is the sum over them. The end state is the last bout's.
+    `interventions` (B20.04, MGR §5, D-U1-11e) is the commander actions taken at the field's windows, `((side, window, CommanderAction), ...)` in the
+    order taken, a `none` not listed: a decider's choices, or the listed ones of `MassBattleInput.interventions` that a field with no decider
+    applied. `()` is the delegated field. `resolve_field(replace(inp, interventions=out.interventions), rng)` returns `out`."""
     ended: str
     ticks: int
     attacker: SideOutcome
     defender: SideOutcome
     bouts: int = 1
+    interventions: tuple = ()
 
     def __post_init__(self) -> None:
         if self.ended not in FIELD_ENDED:
