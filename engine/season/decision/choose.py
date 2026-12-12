@@ -714,18 +714,21 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         gain = band_pursuit_gain(p, c, fx, q, axis_w, damp)
         if gain != 0.0:
             pursuit += gain
-    admitted = admission_weight(p, c, fx)      # once per candidate (B49.05): the factor a remembered refusal puts on every value-bearing term
+    stance = stance_term(p, c, fx, memo, q)
+    fit = fit_term(p, c, fx)
+    aim = aim_term(p, c, fx, memo, odds, q)
+    risk = risk_term(p, c, fx, odds)
+    duty = duty_term(p, c, fx, memo, odds, q)
+    # B49.05: the factor a remembered refusal puts on every value-bearing term but `risk`, read once per candidate and only where some term is non-zero (a ledger scan
+    # otherwise buys nothing: `_priced` leaves a zero exactly zero). Value-equal; the one difference is an invalid `refusal_memory` raising only on such a candidate.
+    admitted = admission_weight(p, c, fx) if (pursuit != 0.0 or stance != 0.0 or fit != 0.0 or aim != 0.0 or duty != 0.0) else 1.0
     if pursuit != 0.0:
         pursuit *= odds_weight(p, c, fx, odds)
         pursuit *= admitted
     else:
         _odds_arm(fx)           # a zero term is zero whatever the factor: the query is not asked (it scans the log), the arm is still checked.
                                 # Value-equal; the one difference is an error the query would raise on this candidate, which is no longer raised
-    stance = _priced(stance_term(p, c, fx, memo, q), admitted)
-    fit = _priced(fit_term(p, c, fx), admitted)
-    aim = _priced(aim_term(p, c, fx, memo, odds, q), admitted)
-    risk = risk_term(p, c, fx, odds)
-    duty = _priced(duty_term(p, c, fx, memo, odds, q), admitted)
+    stance, fit, aim, duty = _priced(stance, admitted), _priced(fit, admitted), _priced(aim, admitted), _priced(duty, admitted)
     return (pursuit, stance, fit, aim, risk, duty, occasion_term(p, c, fx, memo, odds, q))
 
 

@@ -1639,7 +1639,7 @@ DEFAULT_FIXTURES = Fixtures(
     # names (`rosters.yaml: rosters.occasion_answers`), so a person weighs answering an occasion on the ladder he weighs people. Must be a finite number >= 0. `0.0` is the CONTROL:
     # `occasion` is exactly 0.0 for every candidate and nothing is read. B49.08 ships 4.5, the smallest swept worth at which every uncontested row with supply is attempted.
     # [JUSTIFIED: engine/season/hole_register.yaml H-941 -- site: Fixtures occasion_steps, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 4.5 / 8]
-    occasion_steps=4.5,                # `H-941`, swept 0 (control) / 4.5 (SHIPPED) / 8 (B49.08); # B49.08 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
+    occasion_steps=4.5,                # `H-941`, swept 0 (control) / 4.5 (SHIPPED) / 8 (B49.08); # B49.08 [ASSUMPTION; content; Jordan to correct; revert: 0.0, which zeroes the occasion TERM only; B49.02's `narrows:` rows in `rosters.yaml` narrow `confer` and `succeed` formation whatever this reads]
     # `H-472` (B10.13; `16_PESSIMIST_CHAR_A` "The resolution, decided" 3; U1 F-43). HOW A CRISIS OF FAITH COMES OUT: `rule` is the CONTROL and SHIPS (today's
     # `person_q.conviction_after_crisis`: the branch is chosen by a rule over state the crisis already reads, nothing is rolled); `drawn` rolls one draw per
     # scarring act and reads the band from `rosters.yaml: tables.crisis_bands` (B10.14, B10.15). A value outside `rosters.yaml: crisis_arms` is refused at load.
