@@ -3599,8 +3599,10 @@ rosters:
       `VerbRow.opponent_operand()`), so
       fighting the disliked scores higher. A Rung subject reads 0 at G1's control; at live gains it
       reads the deed claims held about it (`transfer.made` on a changed rung, under
-      `claim_subject_rule: both`). Its regarded party under the ROLE reading would be its HOLDER,
-      and no ledger holds a `held_by` claim (M0g, `H-195`). `regard` is the
+      `claim_subject_rule: both`). Its regarded party under the ROLE reading would be its HOLDER:
+      an Office subject reads the first holder his own ledger names other than himself, and a Record row declaring
+      `counterparty: to` reads its `to` operand (`choose.stance_referent`, v14 B49.03 and .06); a Rung subject's holder is
+      unread, no ledger holding a `held_by` claim (M0g, `H-195`). `regard` is the
       midpoint: G1's regard with `+` on every row, so the sweep separates what regard adds from
       what the sign adds.
       `beneficiary` (B10.69, `17_CENSUS_C1A_02` W4) is `declared` with the regard read toward the person the act is done FOR (`choose.beneficiary_of`)

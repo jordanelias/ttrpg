@@ -462,7 +462,7 @@ rows:
             the aperture's own CONTROL line reads `content_hash EQUAL` at every seed on this tree; the base is the batch's open reading; the occasion's control is HZ-A's `occasion_steps` 0 arm
             (seed 0, eight seasons, clean executions only, an act made and not refused: `confer` and `establish` 0 times against 13 and 14 on the shipped arm; `march` 0 against 1 (6 attempted, 5 refused) and `revoke` 0 against 1, and those two carry no `occasion_answers` row, so their difference is not the occasion's); the item-level controls are in each `Item:` commit's body
           does_not_show: >-
-            that any of the nine is BUILT OUT (`one` reads no for `confer` and `establish`: a band of their kinds has no clean act through it at two seasons); `requisition`, `determine`, `convene`
+            that all nine are BUILT OUT (`issue` is, at every seed; `revoke` and `open_case` at seed 1; `one` reads no for `confer` and `establish`: a band of their kinds has no clean act through it at two seasons); `requisition`, `determine`, `convene`
             and `dispatch` (not moved); seeds' falls against the base (`issue` 7 -> 2 at seed 0, `accept` 2 -> 0 at seed 0, `march` and `open_case` 1 -> 0 at seed 2) are draw-stream moves of declared movers,
             not attributed to one item; the four seasons of the source (B99's `argv`); `holds` stays `no`
       - id: R-04.b

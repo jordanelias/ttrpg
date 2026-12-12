@@ -2,8 +2,7 @@
 
 `score_parts` splits `choose.score_terms`' tuple into the parts that own it -- one per held pursuit, one for the stance subject, the
 conferred person, the goal and the prize -- each a `ScorePart`, which the player's surface shows as a "voice". It is an OBSERVER: it calls
-`score_terms` and reads `damp` from the memo `deliberation_memo` built, asks `odds_weight` and `admission_weight` once per candidate as
-`score_terms` asks them, and re-derives no factor (`CLAUDE.md` §8). `heard` is the curation rule that keeps a voice rare. Nothing here steers
+`score_terms` and reads `damp` from the memo `deliberation_memo` built, asks `odds_weight` and `admission_weight` once per candidate (`score_terms` asks `admission_weight` only where a term it prices is non-zero; the values are equal), and re-derives no factor (`CLAUDE.md` §8). `heard` is the curation rule that keeps a voice rare. Nothing here steers
 a choice or is stored: a `watch` (B09.13) may call both and the realm's content hash is equal.
 
 AX-2 binds this directory: no store of the world in scope, as an import, a name, an attribute or a string. Person-side and read at the call.

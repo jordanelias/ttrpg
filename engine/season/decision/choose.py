@@ -119,7 +119,7 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
     A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it
     (`transfer.made` on a changed rung, under `claim_subject_rule: both`) -- nobody holds stance
     about a rung. An OFFICE subject (a row declaring `referent_class: Office`) is regarded through the first
-    holder his own ledger names (`holders_named`; v14 B49.03, `H-195`), and reads as the seat id where it names none.
+    holder his own ledger names (`holders_named`; v14 B49.03, `H-195`), and reads as the seat id where it names none. A Record row declaring `counterparty: to` (`accept`) regards its `to` operand (v14 B49.06); `stance_referent` owns both.
 
     `memo` caches `regard` per subject for one deliberation: it depends on the subject and `p`'s
     ledger alone, which do not change inside one `choose` call.
@@ -199,7 +199,7 @@ def band_stance(p: Person, c: Candidate, fx: "Fixtures", q: Question, t: float) 
       * `turmoil_violence_relief_on` -- on a VIOLENT row against its subject (`VIOLENT_OPPONENT_VERBS`), a NEGATIVE term -- the restraint his regard for
         the man puts on violence, CR-87's cost -- is relieved by one share per Turmoil band he believes the realm in, of the bands the trigger reads:
         `t * (1 - k / n)`; a grudge's pull (positive) stays CR-87's bound;
-      * `ci_church_decline_on` -- an opponent-rule row (`subject_is_opponent`) whose subject his OWN ledger names on a Church seat (`officers_named`), for a
+      * `ci_church_decline_on` -- an opponent-rule row (`subject_is_opponent`) whose regarded person (`stance_referent`: the subject, or the believed holder of an Office subject) his OWN ledger names on a Church seat (`officers_named`), for a
         man not of the Church, loses `VALENCE_STEP` per CI band he believes reached of the two (dominant, ascendant): opposing the Church costs more as it rises.
 
     Inputs to the drawn choice, never a decline (A-47). [ASSUMPTION; medium; Jordan to correct; revert: each switch off]"""
@@ -210,7 +210,7 @@ def band_stance(p: Person, c: Candidate, fx: "Fixtures", q: Question, t: float) 
     row = VERB_TABLE.get(c.verb)
     if n and row is not None and subject_is_opponent(row) and c.subject and not _of_church(p):
         church = FACTION_BY_PROP.get(church_faction())
-        if church is not None and c.subject in officers_named(p, (church,)):
+        if church is not None and stance_referent(p, c, fx) in officers_named(p, (church,)):
             t = t - n * VALENCE_STEP
     return t
 
