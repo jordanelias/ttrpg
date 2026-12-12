@@ -2052,6 +2052,7 @@ FIELD_BANDS = roster("field_degree_bands", ordered=True)
 DECLARED, WON, LOST, UNOPPOSED, INVESTED, DRAWN = FIELD_BANDS     # CP-T04-06 appends `Invested`, B17.01 `Drawn`: the positions before them do not move
 FIELD_CASUALTY_MODELS = roster("field_casualty_models")
 FIELD_WINNER_CASUALTY_ARMS = roster("field_winner_casualty_arms")     # CR-24 (`H-360`)
+FIELD_AFTERMATHS = roster("field_aftermaths")     # B20.14 (SCN section G)
 MARCH_TARGET_KINDS = roster("march_target_kinds")
 #: v12 B21b.13 (CR-91 (1), A-103): the grounds a claim to a territory may be uttered on, in the order they are asked. ORDERED: the first that
 #: holds is the claim's ground. What each member means is `queries/world_q.py::CASUS_GROUND_READERS`, which refuses an unknown member at import.

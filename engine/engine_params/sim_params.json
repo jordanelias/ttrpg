@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 567,
-    "uncited": 442,
+    "total": 568,
+    "uncited": 443,
     "of_which_assumption_grade": 7
   },
-  "count": 567,
+  "count": 568,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 49,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 279,
+    "engine.season.settings": 280,
     "engine.season.realm": 10
   },
   "params": [
@@ -54525,6 +54525,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-241`, swept (\"grain\",) (SHIPPED) / (\"grain\", \"salt\") (the larder's whole ration, control)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.field_aftermath",
+      "name": "field_aftermath",
+      "value": "withdraw",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B20.14, swept off (control) / withdraw (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
