@@ -9,6 +9,8 @@ is not yet written; the B12b.12 calibration writes it.
 
 from __future__ import annotations
 
+import pytest
+
 from collections import Counter
 
 from engine.dice_engine.dice_engine import Degree
@@ -30,6 +32,13 @@ from ..state.world import World
 
 JOURNEYS = 40     # the source's forty
 POOL = faculty(World(0), Person("p_road", "a traveller"), "move")      # one person kind (PROXY): his pool as `road_input` reads it, the `move` faculty
+
+
+@pytest.fixture(autouse=True)
+def _no_spoilage(monkeypatch):
+    """This file reads exact stocks: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    from engine.season.data import rosters
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
 
 
 def _road(seed: int, borders: int, n: int = JOURNEYS) -> Counter:

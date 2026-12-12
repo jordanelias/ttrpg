@@ -50,6 +50,7 @@ from ..decision import options as OPT
 from ..decision.options import opening_set
 from ..gaps import Forbidden
 from ..harness import probes as P
+from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import person_q as PQ
 from ..seam.wrappers import pool, sigma
@@ -115,13 +116,19 @@ def test_capability_is_unretired_with_its_producer_and_pursuit_moved_is_a_shared
 SITE, SABOTEUR = "site_harbour", "p_high"           # the Duke stands at S, where the harbour is
 
 
+def _plant_success(monkeypatch):
+    """B12c.08: `sabotage` contests the prize `a task`, so its band is drawn (it was folded flat); a test whose question is the FOLD plants the band, never a seed."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+
+
 def _sabotage_acts(w):
     cands = [c for c in _formed(w, SABOTEUR, "sabotage", SITE) if c.operands.get("site") == SITE]
     assert cands, "no computed sabotage formed on the site the saboteur was asked about"
     return _acts(w, SABOTEUR, cands[:1])
 
 
-def test_condition_falls_with_a_computed_sabotage_among_its_causes():
+def test_condition_falls_with_a_computed_sabotage_among_its_causes(monkeypatch):
+    _plant_success(monkeypatch)
     w, d = _world()
     before = w.sites[SITE].condition
     assert before > 0
@@ -135,7 +142,8 @@ def test_condition_falls_with_a_computed_sabotage_among_its_causes():
     assert act.id in ev.causes, ev.causes
 
 
-def test_control_a_fabric_at_zero_is_refused_and_unmoved():
+def test_control_a_fabric_at_zero_is_refused_and_unmoved(monkeypatch):
+    _plant_success(monkeypatch)
     w, d = _world()
     w.sites[SITE].condition = 0
     (act,) = _sabotage_acts(w)
@@ -143,11 +151,12 @@ def test_control_a_fabric_at_zero_is_refused_and_unmoved():
     assert w.sites[SITE].condition == 0
 
 
-def test_a_sabotage_a_restore_cancels_is_refused_after_the_fact():
+def test_a_sabotage_a_restore_cancels_is_refused_after_the_fact(monkeypatch):
     """One formula, two signs, one accumulator (S27.3): at a fabric standing at half its scale, a `restore`
     stages +headroom and a `sabotage` -footroom, equal, by the same actor (the same share). The sum is 0,
     the clamp writes nothing, and BOTH are refused in place (`_refuse_after_the_fact`), the site unmoved.
     CONTROL: the `sabotage` alone lowers the same fabric."""
+    _plant_success(monkeypatch)
     w, d = _world()
     half = w.fixtures.get("condition_scale") // 2
     w.sites[SITE].condition = half
@@ -395,7 +404,7 @@ def test_the_four_verb_capability_rows_resolve_and_are_the_vocation_range():
     from engine.substrate import descriptors
     # v11 CP-T03-04: `arms` (`fight`/`accept`/`capture`) joins the range, three -> four.
     assert VERBS.VOCATIONS == set(VERB_CAPABILITY.values()) and VERBS.VOCATIONS <= set(descriptors.CAPABILITIES)
-    assert len(VERBS.VOCATIONS) == 4
+    assert len(VERBS.VOCATIONS) == 5    # B12c.06: + `healing` (`tend`'s skill)
 
 
 def _train_kinds(w, pid):
@@ -407,11 +416,11 @@ def test_train_forms_one_candidate_per_vocation_including_argue_and_inquiry(monk
     keys the rows add are formed; with the `inquiry` rows removed (the planted failure) or the `argue` row
     removed, that kind is not formed and the others are."""
     w, _d = _npc088()
-    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(_train_kinds(w, CARIN)) == 4   # v11 CP-T03-04: + `arms`
+    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(_train_kinds(w, CARIN)) == 5   # v11 CP-T03-04: + `arms`; B12c.06: + `healing`
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"inquiry"})
-    assert _train_kinds(w, CARIN) == ["argue", "arms", "copying"]
+    assert _train_kinds(w, CARIN) == ["argue", "arms", "copying", "healing"]
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"argue"})
-    assert _train_kinds(w, CARIN) == ["arms", "copying", "inquiry"]
+    assert _train_kinds(w, CARIN) == ["arms", "copying", "healing", "inquiry"]
 
 
 def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_follows(monkeypatch):
@@ -463,7 +472,7 @@ def test_the_three_train_candidates_on_one_subject_get_three_act_ids():
     subject)` and `state/acts.py` refuses the second (the failure this test was written on, seed 0 season 1)."""
     w, d = _npc088()
     acts = _acts(w, CARIN, _formed(w, CARIN, "train", CARIN))
-    assert len(acts) == 4 and len({a.id for a in acts}) == 4, [a.id for a in acts]   # v11 CP-T03-04: four with `arms`
+    assert len(acts) == 5 and len({a.id for a in acts}) == 5, [a.id for a in acts]   # v11 CP-T03-04: four with `arms`; B12c.06: five with `healing`
     assert VERBS.act_key("train", CARIN, {"kind": "argue"}) != VERBS.act_key("train", CARIN, {"kind": "inquiry"})
     assert VERBS.act_key("tend", CARIN, {"kind": "argue"}) == CARIN, "another row's id is untouched"
     assert len(_resolve(w, d, *acts)) >= 3

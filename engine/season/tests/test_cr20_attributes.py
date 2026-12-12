@@ -117,7 +117,7 @@ def test_the_planted_failure_the_attribute_read_removed_rolls_the_untrained_pool
 def test_a_verb_naming_no_skill_still_rolls_its_governing_attributes():
     """B05.25 replaced "a verb with no vocation ignores the attributes": every rolled verb names its governing attributes, so a
     verb naming no skill (`conceal`, two attributes) rolls their mean at rank 0, and its opposition is the untrained score (it names
-    no opposing attribute). A brute verb (`transfer`) never rolls: it has no pool to ignore anything with. B24p.99: re-pointed from `lie`
+    no opposing attribute). A brute verb (`give`; B12c.12: `transfer` was the example until it was drawn) never rolls: it has no pool to ignore anything with. B24p.99: re-pointed from `lie`
     (three attributes and an opposing one), which proceeds since B24p.19 and names neither; no single-roll row naming no skill names an
     `opposed_attribute`, so that half of the pin retired with the row."""
     verb = VERB_TABLE["conceal"]
@@ -127,9 +127,9 @@ def test_a_verb_naming_no_skill_still_rolls_its_governing_attributes():
     assert sigma.faculty(w, w.persons[MID], "conceal") == _pool(w, 2.0) == 8.0
     assert sigma._opposition_of(w, HIGH, "conceal") == float(w.fixtures.get("pool_default"))   # no skill: the untrained score
     assert verb.opposed_attribute is None and sigma._opposing(w, HIGH, "conceal") == float(w.fixtures.get("pool_default"))   # no opposing attribute: the score alone
-    assert VERB_TABLE["transfer"].brute
+    assert VERB_TABLE["give"].brute
     with pytest.raises(Forbidden):
-        sigma.faculty(w, w.persons[HIGH], "transfer")
+        sigma.faculty(w, w.persons[HIGH], "give")
 
 
 # ======================================================================================

@@ -561,6 +561,14 @@ class Question:
     trigger off nothing is read. A believed reading of his own claims (the `View.odds` precedent), never the true clock -- though the actor's faction each claim's Event carries is the world's attribution, not his ledger's (`person_q.believed_clock`'s named limit); the
     `decision/choose.py` terms read it, since `decision/` holds no World to fold the log with.
 
+    `owed` (B12c.18, CP-T08-08 as AM-E-19 repairs it): the upkeep a seat-holder is asked to pay, `((place, seat, amount), ...)`, computed by `queries/world_q.py::upkeep_due` from his own held claims and
+    stamped on the question he answers (the head, as `bands` is), so `decision/options.py` -- which holds no World -- reads the amount a `transfer` through `seat` to `place` is for. `()` while `Fixtures.upkeep_lead` is
+    `None` (shipped) or nothing falls due. Not hashed, as the rest of a Question is not.
+
+    `works` (B12c.19, `14_VERBS_MATERIAL_C` §3): the works he holds that are not yet made, `((works id, plan kind), ...)` in id order, computed by `queries/world_q.py::works_unmade` and stamped on the question he
+    answers (the head), the ids also as `Record` in `classes`. The plan rides the question because the class pair has no room for it (the interim; `Record.works` replaces the stamp at B25): `decision/options.py` --
+    which holds no World -- forms `found` or `build` only on an id carried here whose plan the row's `rosters.yaml: works_verbs` roster holds. `()` for a man who holds no unmade works. Not hashed.
+
     `occasions` (v14 B48.01): which producer named each stamped id, `((id, name), ...)` -- the occasion's name, in its ordinary reading the
     circumstance that gives a person reason to act. Written at the one stamp site (`queries/world_q.py::_stamped`, from `questions_for`'s
     named splice, each name an `OCCASION_TERMS` member) beside `classes`, unioned by `aggregate_questions` as `classes` is, never hashed (a
@@ -573,6 +581,8 @@ class Question:
     classes: tuple = ()
     mandatory: bool = False
     bands: tuple = ()
+    owed: tuple = ()
+    works: tuple = ()
     occasions: tuple = ()
 
     def referents_for(self, cls: Optional[str]) -> tuple:

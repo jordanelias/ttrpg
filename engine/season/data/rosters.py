@@ -156,6 +156,23 @@ def require_member(value, roster, what: str, where: str, law: str, needs: str = 
         needs=needs or f"one of {list(roster) if isinstance(roster, tuple) else sorted(roster)}")
 
 
+def _larder_reach_refusals(rows) -> list:
+    """A SEAT ROW MAY NAME HOW ITS HOLDER LEARNS WHAT A LARDER UNDER HIM HOLDS (B12c.30, A-116): `larder_reach: <a `larder_reaches` member>`,
+    absent reading `report` (`queries/world_q.py::larder_reach_of`). Refuses, naming each row id, a row whose key is present and
+    no member of `rosters.yaml: larder_reaches`; returns the rows it checked and found lawful. Called by `_load_offices`."""
+    members = roster("larder_reaches")
+    bad = [(row.get("id"), row["larder_reach"]) for row in rows if isinstance(row, dict) and "larder_reach" in row
+           and row["larder_reach"] not in members]
+    if bad:
+        raise Unspecified(
+            "offices.yaml names a `larder_reach` that is no `larder_reaches` member: "
+            + "; ".join(f"row {rid!r} names {val!r}" for rid, val in bad),
+            "offices.yaml -- seats",
+            needs="one of " + ", ".join(sorted(members)) + ", or no key (reads `report`)",
+            law="A-116 -- a seat's larder reach is report or residence; an unknown value would read as neither")
+    return [row for row in rows if isinstance(row, dict) and "larder_reach" in row]
+
+
 def _load_offices() -> dict:
     """`engine/season/offices.yaml`, parsed once at import -- world-gen content: the governance
     ladder's titles and the authored seats (`seats:`, and `foreign_seats:` for a foreign faction). Not a `rosters.yaml` row, so it does not go through `_load_rosters`'s
@@ -196,6 +213,7 @@ def _load_offices() -> dict:
             needs="one row per `id`",
             law="`offices.yaml: meta: rule` -- one seat = one row; a repeated id is collapsed "
                 "by the seat index without a sound")
+    _larder_reach_refusals([row for row in (*doc["seats"], *(doc.get("foreign_seats") or ())) if isinstance(row, dict)])
     # A SEAT ROW MAY NAME THE SKILL ITS POST CALLS ON (B04.21): `capability: <a defined skill> | null`, row data and not a
     # `Seat` field (the key is `capability:`, not `vocation:`). It is read through `seat_capability(id)`, below;
     # a value that is not a member of `descriptors.CAPABILITIES` is refused here, naming the row.
@@ -475,6 +493,9 @@ OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+#: seat id -> `larder_reach` (`report | residence`), for the rows that author the key (B12c.30, A-116; none ships one). Read through
+#: `queries/world_q.py::larder_reach_of`, which answers `report` for every seat absent here.
+SEAT_LARDER_REACH = {sid: row["larder_reach"] for sid, row in SEAT_ROW_BY_ID.items() if "larder_reach" in row}
 # case id -> every seat row that names it as `holder`, so a caller matches on POST rather than
 # guessing which of a multi-seat holder's rows applies (NPC-020 holds two). A list, not a single
 # row, because `roster_map`'s single-mapping shape would silently keep the LAST of NPC-020's two
@@ -1085,6 +1106,23 @@ _check_scale_of_rung(SCALE_OF_RUNG, RUNG_KINDS)
 SITE_KINDS = roster("site_kinds")
 
 
+def _load_works_verbs(values: dict) -> dict:
+    """`rosters.yaml: works_verbs`' `values`, `{verb: the members of the roster it names}` (B12c.19, `14_VERBS_MATERIAL_C` §3 (b)): the plan kinds a row's works may plan, READ off the
+    named roster (`roster`, which refuses a name this file does not carry) and never spelt here. Refused where the value is no roster name; `data/verbs.py` refuses a verb its table lacks."""
+    out = {}
+    for verb, name in values.items():
+        if not isinstance(name, str):
+            raise Unspecified(
+                f"`rosters.yaml: works_verbs` maps {verb!r} to {name!r}", "rosters.yaml -- works_verbs",
+                needs="the name of a roster in this file (`rung_kinds`, `site_kinds`)",
+                law="14_VERBS_MATERIAL_C §3 (b) -- the plan kind is read off a roster, never spelt")
+        out[verb] = roster(name)
+    return out
+
+
+WORKS_VERBS = _load_works_verbs(roster_map("works_verbs", "values"))
+
+
 def _check_arms_kinds(mapping: dict, matter_kinds, fields: dict) -> dict:
     """`rosters.yaml: arms_kinds.kinds`, VALIDATED AT LOAD (v11 CP-T03-03): each arms kind a `matter_kinds` member,
     its `field` one of `fields`' names, its `key` a member of THAT FIELD'S closed set, its `rank` a whole number and
@@ -1139,6 +1177,37 @@ def _check_arms_at_build(mapping: dict, rung_kinds, arms_kinds) -> dict:
             needs="a rostered rung kind, an arms kind that `arms_kinds` declares, and an amount of at least 1",
             law="CP-T03-03 -- a seed names only arms that have a kind, on rungs that exist")
     return out
+
+
+def _check_recipes(mapping: dict, matter_kinds, site_kinds, priced) -> dict:
+    """`rosters.yaml: recipes.recipes`, VALIDATED AT LOAD (B12c.25, CP-T08-04): `{product: {inputs: {kind: n}, site_kind, floor}}`. A product and every input a `matter_kinds` member, `inputs`
+    a non-empty mapping to positive whole numbers, the product none of its own inputs, `site_kind` a `site_kinds` member `priced` (a `works_cost` row: a workshop `build` can raise), `floor` a
+    whole number of at least 0, and nothing else on a row. Refused whole naming the products. A function, so a test can plant a drifted mapping and watch it refuse.
+    Returns `{product: (inputs, site_kind, floor)}`, `inputs` a tuple of `(kind, n)` in the sorted order of the kinds (never a dict's or a set's: the debit walks it)."""
+    out, bad = {}, []
+
+    def whole(n, least):
+        return isinstance(n, int) and not isinstance(n, bool) and n >= least
+    for product, row in mapping.items():
+        row = row if isinstance(row, dict) else {}
+        inputs, site_kind, floor = row.get("inputs"), row.get("site_kind"), row.get("floor")
+        if (product not in matter_kinds or set(row) != {"inputs", "site_kind", "floor"}
+                or not isinstance(inputs, dict) or not inputs or product in inputs
+                or any(k not in matter_kinds or not whole(n, 1) for k, n in inputs.items())
+                or site_kind not in site_kinds or site_kind not in priced or not whole(floor, 0)):
+            bad.append(product)
+        else:
+            out[product] = (tuple(sorted(inputs.items())), site_kind, floor)
+    if bad:
+        raise Unspecified(
+            f"`rosters.yaml: recipes` is malformed at {sorted(bad, key=str)} (each a `matter_kinds` product with exactly `inputs` (a non-empty mapping of `matter_kinds` members, not the product, to "
+            f"positive whole numbers), `site_kind` (a `site_kinds` member with a `works_cost` row) and `floor` (a whole number, at least 0))", "rosters.yaml -- recipes",
+            needs="register every kind in `matter_kinds`, name a workshop `build` can raise, and give each product one row of exactly those three keys",
+            law="CP-T08-04 -- a recipe naming a kind or a workshop nobody registered would be a making no Site could perform, and would read as one")
+    return out
+
+
+RECIPES = _check_recipes(roster_map("recipes", "recipes"), roster("matter_kinds"), SITE_KINDS, roster_map("works_cost", "costs"))   # product -> (inputs, site kind, floor): what `craft` makes
 
 
 from engine.substrate import combat_kit as _combat_kit  # noqa: E402
@@ -1800,6 +1869,15 @@ def _load_band_numbers(name: str, mapping: dict, bands, *, whole: bool, complete
 # `conceal` writes (`forge_quality`, a band with no row makes no document). Read through the two functions below, never by key.
 TASK_FRACTION = _load_band_numbers("task_fraction", roster_map("task_fraction", "bands"), DEGREE_BANDS, whole=False, complete=True)
 FORGE_QUALITY = _load_band_numbers("forge_quality", roster_map("forge_quality", "bands"), DEGREE_BANDS, whole=True, complete=False)
+# B12c.09 (`IS-B3-SE-05`): THE OBSTACLE A DEED'S OWN BAND ADDS TO A BYSTANDER'S NOTICE DRAW (`rosters.yaml: deed_band_step`, every band), read through the `deed_band` member of `obstacle_terms`.
+DEED_BAND_STEP = _load_band_numbers("deed_band_step", roster_map("deed_band_step", "bands"), DEGREE_BANDS, whole=False, complete=True)
+
+
+def deed_band_operands(band) -> tuple:
+    """THE ONE OWNER OF THE `deed_band` OPERAND (B12c.09): `(("deed_band", 1.0, step),)` for a band of the ladder whose step is above 0, else `()` (a member that weighs nothing is not listed). Read by
+    `seam/wrappers/sigma.py::_deed_band_term` (the host function the loader binds) and by `epistemic.py::notice` directly, so neither imports the other (a lazy import made a cycle)."""
+    step = DEED_BAND_STEP.get(band) if band is not None else None
+    return (("deed_band", 1.0, float(step)),) if step else ()
 def _load_crisis_bands(mapping: dict, bands, kinds) -> dict:
     """B10.13: `rosters.yaml: tables.crisis_bands.bands` -- degree band -> an ordered tuple of typed writes `(kind, value)`, refused at import
     naming the row when a key is no band of the one ladder, a band has no row, a row is not a list of one-key mappings, a write's kind is outside
@@ -1908,6 +1986,40 @@ def _load_strife_kinds(lists: dict) -> dict:
 #: person reading may count as a strife move, and which may conclude a strand at that reading. Nothing in the
 #: loop reads it yet; `data/verbs.py::_check_strife_kinds` holds it to `EVENT_KINDS` at import.
 STRIFE_KINDS = _load_strife_kinds(roster_map("strife_kinds", "lists"))
+
+
+def _load_fabric_news(lists: dict) -> dict:
+    """`rosters.yaml: fabric_news.lists`, SHAPE-CHECKED (`_load_strife_kinds`' shape, B12c.07): exactly the three lists (`lowers`, `raises`, `begun`), each a list of strings
+    with no kind twice in it, and no kind in two lists (a kind that lowers and raises a fabric would be read by `fabric_known` as both). EMPTY IS ALLOWED, where the strife
+    lists refuse it: `lowers: []` is the control arm (a person hears no fabric fall, so no `restore` forms), a decision and not an absent one. The check that needs the verb
+    table (a kind absent from `EVENT_KINDS`) is `data/verbs.py::_check_fabric_news`. Returns `{list name: frozenset}`. A function, so a test can plant a bad shape."""
+    names = roster("fabric_news", ordered=True)
+    if set(lists) != set(names):
+        raise Unspecified(
+            f"rosters.yaml `fabric_news.lists` has keys {sorted(lists)}, not {sorted(names)}", "rosters.yaml -- fabric_news",
+            needs=f"exactly the lists {list(names)}: a missing one is a decision nobody made, an extra one is read by no one",
+            law="04 §B.13 invariant 10 -- unknown keys are rejected at load, and an absent list is a refusal, never an empty set")
+    out = {}
+    for n in names:
+        kinds = lists[n]
+        if not isinstance(kinds, list) or not all(isinstance(k, str) for k in kinds) or len(set(kinds)) != len(kinds):
+            raise Unspecified(
+                f"rosters.yaml `fabric_news.lists.{n}` is not a list of distinct kind names", "rosters.yaml -- fabric_news",
+                needs="a list of Event kind names, each once (empty is the control arm)",
+                law="rosters.yaml's header -- a roster's shape is checked at load")
+        out[n] = frozenset(kinds)
+    twice = sorted(k for k in set().union(*out.values()) if sum(k in v for v in out.values()) > 1)
+    if twice:
+        raise Unspecified(
+            f"rosters.yaml `fabric_news` places {twice} in more than one list", "rosters.yaml -- fabric_news",
+            needs="move each kind to the one list it belongs in",
+            law="one decision per kind: a kind that lowers and raises a fabric has no reading")
+    return out
+
+
+#: `{list name: frozenset of Event kinds}` for `lowers`, `raises` and `begun` (B12c.07): which kinds tell a person a fabric fell, rose or was begun.
+#: Read by `queries/world_q.py::fabric_known`; `data/verbs.py::_check_fabric_news` holds it to `EVENT_KINDS` at import.
+FABRIC_NEWS = _load_fabric_news(roster_map("fabric_news", "lists"))
 # `W-E`. THE THREE BANDS PERSONAL COMBAT CAN DISTINGUISH, and HOW MUCH BODY A WOUND COSTS. Bound
 # here with every other roster rather than beside their reader in the S39 block below, because
 # that is where an absent roster's refusal is guaranteed to fire (`TITLE_DOMAINS`' lesson, above).

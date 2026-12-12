@@ -681,6 +681,8 @@ rosters:
       purview rather than whatever he was asked about. The class is shared, as `Office` is between
       `confer` and `oblige`: each row forms on both sources and the fold disposes. REVERT: `requisition`'s
       column (which removes `issue` from `RUNG_REMIT_ACTS`, the union over the `Rung` rows) and `larders_in_purview`'s splice.
+      B12c.13: `requisition` NOW DECLARES `Larder` (below), not `Rung`, so `RUNG_REMIT_ACTS` no longer holds `issue`; the larders are still stamped as `Rung` for the rows that remain
+      (`larders_in_purview` asks the seats granting `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS`, so the `Rung` stamp is what it was) and, a second time, as `Larder` for the seats granting `issue`.
       v11 CR-25 (CR-11's design, [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s column and
       `holdings_to_found`'s splice]): AND the holdings a seat may found an office over
       (`queries/world_q.py::holdings_to_found` -- a rung on one of his own live `hold` edges that
@@ -745,7 +747,26 @@ rosters:
       A PERSON WHO HAS LEFT A FACTION AND HOLDS A SEAT OR LAND, stamped by `queries/world_q.py::creed_occasion` onto his own question, `Enemy`'s shape
       (no collection; named by `data/verbs.py::FOUNDER_CLASS`). No row declares it: `opening_set` offers the creed `utter` on it
       (`data/verbs.py::FOUNDING_VERB`, carrying `FACTION_CREED`).
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target]
+      B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb that declares one declares its plain class]):
+      FOUR CLASSES OF THE MATERIAL ACTS, each occasion-only and no collection (`Detainee`'s shape; `data/verbs.py::WORN_CLASS`, `UNFINISHED_CLASS`, `RESENTED_CLASS`,
+      `WOUNDED_CLASS`). Each lands with the verb that declares it and the occasion that stamps it (`Wounded`: B12c.06, `tend` and `wounded_with`); the others wait on theirs.
+      `Worn` -- a fabric whose condition has fallen below its ceiling, what `restore` mends.
+      `Unfinished` -- a works whose terms have not all ripened, what `work` advances.
+      `Resented` -- a holder the asker holds a grievance against, what `sabotage` is aimed at.
+      `Wounded` -- a person whose body stands below his ceiling, what `tend` raises.
+      B12c.12 (`14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `transfer` declares `Rung` again and forms on a place named]): `Needy` -- A RUNG
+      THE ASKER HAS A REASON TO SEND STORES TO, from his OWN ledger and OWN edges (`queries/world_q.py::places_in_need`), occasion-only and no collection (`Wounded`'s shape;
+      `data/verbs.py::NEEDY_CLASS`); `transfer` alone declares it, so a store move is formed toward a place in need and no longer toward whatever his question is about.
+      B12c.13 (`14_VERBS_MATERIAL_B` §4 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `requisition` declares `Rung` again and forms on a place named]): `Larder` -- A LARDER A SEAT OF HIS
+      GRANTING THE REQUISITION'S OWN ACT REACHES (`queries/world_q.py::larders_to_requisition`; `data/verbs.py::LARDER_CLASS`), occasion-only and no collection (`Holding`'s shape: the same rung is
+      ALSO stamped `Rung`, exactly as before, so `migrate`, `march` and `convene` do not move); `requisition` alone declares it, so a seat that grants `dispatch` or `convene` only is no longer
+      offered a requisition it could only be refused (`requisition.unauthorized`). The act is read off the row's own eligibility (`data/verbs.py::LARDER_REMIT_ACTS`), never spelt.
+      B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop both values; `exchange` and `migrate` declare `Rung` again]): `Market` -- A RUNG THE
+      ASKER HAS HEARD HOLDS STORES, other than the one he would give from (`queries/world_q.py::markets_known`; `data/verbs.py::MARKET_CLASS`), what `exchange` is formed on; and `Settlement` -- A
+      PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what
+      `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before,
+      so `move`, `march` and `convene` gain no formations.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -775,8 +796,8 @@ rosters:
       no `comply`. REVERT: put `Record` back here (with `research`'s column).
       `Detainee`, `Enemy`, `Disputant` and `Target` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`) stamp them: no collection is named so, so
-      the own-referent term could never match them.
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target]
+      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement]
 
   flow_stake_classes:
     source: "v11 CR-78 (B11-S4, `strife-00` section 5, the stamp)"
@@ -1562,12 +1583,12 @@ rosters:
       train:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       recruit:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       work:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      restore:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      build:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      found:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      craft:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      restore:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       raze:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      sabotage:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      exchange:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       forge:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       survey:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -1601,8 +1622,6 @@ rosters:
       comply:           {why: "`brute: own` -- the man's own going: he moves his own legs and no one else's (B21.57, A-24) [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       petition:         {why: "filing; the addressee's answer is his act"}
       give:             {why: "consent is each side's sampled choice; `brute: own` -- the row's `brute_note:`"}
-      transfer:         {why: "consent is each side's sampled choice; `brute: own` -- the row's `brute_note:`"}
-      exchange:         {why: "consent is each side's sampled choice; `brute: counterparty` -- the row's `brute_note:`"}
       form_unit:        {why: "a commander records a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       assign_troops:    {why: "a commander records an assignment within his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       disband_unit:     {why: "a commander records the end of a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -1677,6 +1696,20 @@ rosters:
       Partial:      0.5
       Success:      1
       Overwhelming: 1
+
+  deed_band_step:
+    source: "B12c.09 (`IS-B3-SE-05`; `18_DETERMINISM_notice_is_a_draw` composer; `U5c_SC_one_obstacle_form.md` §2): what a deed's own band adds to the obstacle of a bystander's notice draw"
+    note: >-
+      THE OBSTACLE A DEED'S OWN BAND ADDS TO A BYSTANDER'S NOTICE DRAW, keyed by the ladder's four band names (`data/rosters.py::DEED_BAND_STEP`, whose load refuses a missing band, a band off
+      the ladder or a value that is no non-negative number). Read through the `deed_band` member of `obstacle_terms` (`sigma.py::_deed_band_term`), by `epistemic.py::notice`, for a deed Event
+      whose `degree` is one of the four. Overwhelming raises the obstacle most and Failure not at all. In obstacle units: `difficulty_ob` sizes one level at 0.8, so Success is one level and
+      Overwhelming a level and a half. `[ASSUMPTION; medium; Jordan to correct -- the source gives the ORDER (Overwhelming most, Failure none) and no figures; the steps are the producer's, set
+      at calibration (B98); revert: 0 on every band, the control, under which no notice draw lists `deed_band`.]`
+    bands:
+      Failure:      0
+      Partial:      0.4
+      Success:      0.8
+      Overwhelming: 1.2
 
   # B07.02 (18-A edit 1; UNDECIDED (9)): HOW GOOD THE DOCUMENT OR COVER A DRAWN `forge` / `conceal` MAKES IS, by band --
   # `Record.forgery_quality`, which the examining draw reads as obstacle (`seam/wrappers/sigma.py::contest_input`).
@@ -1944,8 +1977,21 @@ rosters:
       stage's first-heard mark, `Item.first`), the answer move's own roll and the answering `speak`'s (`Input.first_heard`, which the host builder reads off the stages
       its `answers` name), listed only where it weighs. One reader: the proceeding's `TERMS`; the single-roll host never composes it, the answering `speak` being an
       act that proceeds.
+      B12c.04 adds `ruin`, `wound` and `watch` (host, last; OBS §2 members 27, 28, 22 [ASSUMPTION; medium; Jordan to correct; revert: the three members and their `bound:` cells]), each
+      listed only where it weighs: `ruin` -- one step (1) per `band_floors` floor of the site's kind above its condition (`restore`'s difficulty); `wound` -- one step (1) per
+      `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is
+      there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the
+      row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung).
+      B12c.09 adds `deed_band` (host, last; OBS §2's closed roster admits it, `IS-B3-SE-05` [ASSUMPTION: the member's name -- basis: OBS §2 is the one roster of obstacle terms]): how well the deed
+      was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where
+      it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `epistemic.py::notice`'s obstacle: no act's own roll carries it. A deed done
+      well is noticed less often.
+      B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
+      a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
+      (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first, and `comply`, `move`
+      and `migrate` name the same member when their lanes land.
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -1970,6 +2016,11 @@ rosters:
       gravity: module
       answer: module
       first_heard: module
+      ruin: host
+      wound: host
+      watch: host
+      deed_band: host
+      distance: host
 
   lifepaths:
     source: >-
@@ -2102,6 +2153,14 @@ rosters:
         heard_by: "residents"   # the persons residing at the act's place (`audience_of`).
         toward: "to"   # the residents' stance toward whoever would hold the place: the room is asked about the receiver, not the actor (`sigma.py::_read_social_roll`).
         cite:     "U5c_VERBS_residue §2 edits 3 and 4 (B07.04)."
+      # B12c.08 (`U5c_VERBS_residue` §1 edit 1, shape (b)): the prize of a drawn act with nobody opposite whose bands write different cells -- `sabotage`'s first (Success lowers the fabric,
+      # Failure does not and is seen). The module name is whose roll it is, not a claim that a task is social: the roll is the one pool-against-obstacle draw. No `heard_by`, no `step`.
+      "a task":
+        module:   "social_contest"
+        person_inputs: "pool"
+        provider: "social_contest"   # as `a standing`'s
+        module_entry: "social_contest.roll"   # as `a standing`'s
+        cite:     "U5c_VERBS_residue §1 edit 1 (B12c.08): the roll of an act nobody opposes; the first verb to name it is `sabotage`."
       # B24.03 (`U5c_VERBS_residue` §2's prize table, edit 3: "`a verdict` lands with the hearing, not here"; C-25, U1 ledger S-23): the prize `determine` will contest
       # (B24.08), the bench's own close: `determine` contests it since B24.08.
       "a verdict":
@@ -2170,7 +2229,11 @@ rosters:
     # which troop type trains where). They take `garrison`'s treatment in every table below and for its reason: nothing
     # wears them down (`wear_per_season` 0), they have no floor and no band (`capacity_floor` 0, `band_floors` {}), and
     # `works_cost` prices them like any fabric so `found`/`build` can raise one. [ASSUMPTION; medium; Jordan to correct.]
-    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field]
+    # B12c.25 (CP-T08-04, AM-E-15): TWO WORKSHOP KINDS, `smithy` and `mint`. A workshop yields nothing by itself (no `site_yield` cell, so the table's `default_cell` 0), is raised by the
+    # shipped `build` (`works_verbs` maps `build` to this roster, `works_cost` prices each) and is where `craft` makes goods from goods (`recipes`, below). They wear (`wear_per_season`
+    # 10, `harbour`'s) and carry no band floor (`band_floors` `{}`, `dwelling`'s empty cell on purpose: the floor a craft needs is the recipe's own). [ASSUMPTION; medium; Jordan to correct;
+    # revert: drop both members and their rows in `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors`, then `recipes` and `craft`.]
+    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2184,8 +2247,12 @@ rosters:
       a row looks like, so starting the registry with exactly them is the least-invented content
       available — but it is still a choice, which is what `H-11` grades.
       B18.04 adds the seven ARMS KINDS (second line of `values`, their own members; `arms_kinds` maps each). [ASSUMPTION; low; Jordan to correct.]
+      B12c.25 (CP-T08-04) adds `arms`, the smithy's product (third line): a separate member from B18.04's `arms_*` kinds, which `arms_kinds` maps to a Combatant's weapon or armour -- `arms` maps to
+      none, so a person's kit (`kit_of`) does not read it. [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its recipe. Whether a smithy's `arms` should be one of the
+      `arms_*` kinds, or turn into them, is the card's Join with MB's `equip`, which no source states.]
     values: [grain, salt, timber, ore, coin,
-             arms_dagger, arms_spear, arms_sword, arms_longsword, harness_light, harness_mail, harness_plate]
+             arms_dagger, arms_spear, arms_sword, arms_longsword, harness_light, harness_mail, harness_plate,
+             arms]
 
   grown_kinds:
     source: "audits/16_PESSIMIST_SE.md F-PES-SE-07: the season factor is weather, and weather bears on what is grown."
@@ -2285,6 +2352,70 @@ rosters:
       stable:         0
       siege_workshop: 0
       field:          10
+      smithy:         10    # [ASSUMPTION; medium; Jordan to correct] B12c.25: a workshop wears as a harbour does (H-561)
+      mint:           10
+
+  site_crew:
+    source: "B12c.02 (CP-T08-01 as AM-E-12 repairs it, `07_SE_capability_rate_B` §4 (e)'s first half): HANDS MAKE THE YIELD."
+    row: H-552
+    note: >-
+      PER PRODUCING SITE KIND, THE HANDS AT WHICH ITS YIELD REACHES ITS CONDITION-SCALED BASE (`hands:`), read by `queries/world_q.py::labour_ratios`
+      and by nothing else, and only while `Fixtures.labour_mode` is `on` (`on` is shipped; at `off`, the control, this roster is read by no yield). A rung's yield
+      factor is ONE per rung, `min(1, labour / the sum of `hands` over the rung's producing Sites)`, so a person's hands are spent once however many
+      Sites the rung holds. A kind with no row here (`dwelling`, `garrison` and the four training kinds) produces nothing and asks for no hands; a
+      producing kind (a `site_yield` row with a cell) with no row here is refused where the ratio is read. `labour` is `weight x body / body scale`
+      of the persons standing at the rung, so the unit is one whole-bodied person.
+      ALL THREE ARE `[ASSUMPTION; JQ-6]`: the card sets no magnitude, and none is derived. The one number, 2, is the smallest weight S9 calls a cohort (and the
+      weight `cohorts.yaml` ships at every row), so one whole-bodied cohort is exactly enough for one Site and the three kinds are not told apart by an
+      invented difference; `works_cost` and `wear_per_season` hold one number across their fabric rows in the same way. Jordan to correct; revert: `labour_mode: off`. Shipped `on` on the premise check's reading: at 2 hands a site, seeds 0 to 2 over 3 seasons, grain, ore and timber stocks fell 14 to 15% and no settlement's hunger band moved.
+    hands:
+      harbour: 2     # [ASSUMPTION; JQ-6]
+      seam:    2     # [ASSUMPTION; JQ-6]
+      field:   2     # [ASSUMPTION; JQ-6]
+
+  store_spoil:
+    source: "B12c.03 (CP-T08-03, AM-E-14): STORES SPOIL."
+    row: H-553
+    note: >-
+      PER MATTER KIND, THE PER-MILLE OF A RUNG'S STOCK THAT SPOILS EACH SEASON (`rates:`), read by `loop/matter.py::_spoilage` at MATTER's wear step and by
+      nothing else. A rung's stock of the kind falls by `ceil(stock x rate / 1000)` (so a nonzero stock of a spoiling kind always loses at least one: no stock is immune), through the
+      existing `stores` write and its `stores.changed` kind: no new Event kind and no new carrier, and `hunger` sees the lower stock through the larder
+      it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a
+      rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so
+      `effects_economy.py`'s conservation check is not asked of it.
+      GRAIN SHIPS AT 5, THE REST AT 0 `[ASSUMPTION; JQ-6's family]`: the card sets no magnitude; 5 per-mille is the mildest rate MEASURED (rates 1 to 4 were not run; with the round-up any positive rate takes a unit off a stock of up to 200) (premise check, `populated.run`, seed 0, three seasons: seed 0, 3 seasons, hungry settlements 12 to 9 and starving 2 to 5 at 5; to 3 and 11 at 10; to 0 and 14 at 20 and at 50), so any rate worth shipping moves famine. Jordan to
+      correct; revert: every rate 0.
+    rates:
+      grain:  5     # [ASSUMPTION; JQ-6; 5 per-mille of a granary a season: the mildest rate measured]
+      salt:   0     # [ASSUMPTION; JQ-6]
+      timber: 0     # [ASSUMPTION; JQ-6]
+      ore:    0     # [ASSUMPTION; JQ-6]
+      coin:   0     # [ASSUMPTION; JQ-6]
+
+  price_base:
+    source: "B12c.16 (CP-T08-05 item 2, AM-E-16, `14_VERBS_MATERIAL_B` §3): A PRICE READ OFF THE PLACE."
+    row: H-557
+    note: >-
+      PER MATTER KIND, WHAT ONE UNIT IS WORTH BEFORE A PLACE'S NEED AND STOCK ARE COUNTED (`bases:`), read by `queries/world_q.py::price_of` and by nothing else:
+      `price_of = base x (need + 1) // (stock + 1)`, which `loop/effects_economy.py::_eff_exchange` reads as a RATIO of two kinds' prices at the other side. Only the ratio of two
+      bases matters, so equal values are par between kinds (before stock and need count) and the value itself is a unit. 1000 is the per-mille unit and keeps the floor division
+      from reading 0 at any stock under a thousand. A `matter_kinds` member without a row here, or a row for a kind that is not one, is refused at load (`data/fixtures.py::_load_matter_tables`): an `exchange` over a stocked kind with no price raised out of the effect instead of declining.
+      EVERY KIND SHIPS EQUAL `[ASSUMPTION; JQ-6's family]`: the card gives "one value per matter kind" and no value, and its control is every base equal, so the five
+      kinds are not told apart by an invented difference. Jordan to correct; revert: equal bases (the shipped values).
+    bases:
+      grain:  1000   # [ASSUMPTION; JQ-6; every base equal: the control]
+      salt:   1000   # [ASSUMPTION; JQ-6]
+      timber: 1000   # [ASSUMPTION; JQ-6]
+      ore:    1000   # [ASSUMPTION; JQ-6]
+      coin:   1000   # [ASSUMPTION; JQ-6]
+      arms_dagger:   1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      arms_spear:    1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      arms_sword:    1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      arms_longsword: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      harness_light: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      harness_mail:  1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      harness_plate: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
+      arms:          1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
 
   capacity_floor:
     source: "`RULINGS.yaml` RR-2 (`ED-SE-0051`, ruled 2026-09-17): *\"a `capacity(w, rung)` QUERY over the rung's dwelling Sites, with a FLOOR — never a fixture table\"*; `01_THE_BUILD_ORDER.md` S10: *\"the floor is a table keyed on site kind, beside `band_floors`\"*. Plan position `24d-ii`, landed with its caller at `19c`."
@@ -2319,6 +2450,8 @@ rosters:
       stable:         0
       siege_workshop: 0
       field:          0     # [ASSUMPTION; JQ-6] B12a.51: a field holds no housing floor, `dwelling`'s is the only one
+      smithy:         0     # B12c.25: a workshop houses nobody; the cell is here because the table is keyed on the whole roster
+      mint:           0
 
   works_cost:
     source: "v9 IN-28 (`H-166` limit 1, its own design order: the cost first). r2 `proposals/2026-09-17-governance-and-holdings-r2/04_MATTER_AND_WORKS.md` §A.6.6 (intent): *\"the cost is paid by `transfer` into the works' rung\"*, and nothing debited that rung when the place rose. `proposals/2026-09-10-settlements-factions-populations/04_EVALUATION.md` §6 (intent): `found` costs *\"the stake\"*, `build` costs *\"timber\"*."
@@ -2365,6 +2498,31 @@ rosters:
       stable:         {timber: 10, ore: 10}
       siege_workshop: {timber: 10, ore: 10}
       field:     {timber: 10}      # [ASSUMPTION; JQ-6] B12a.51: the one number every fabric row holds
+      smithy:    {timber: 10, ore: 10}   # [ASSUMPTION; medium; Jordan to correct] B12c.25 (H-561): a workshop costs the military works' price
+      mint:      {timber: 10, ore: 10}
+
+  recipes:
+    source: "CP-T08-04 (AM-E-15; `proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md`'s `craft` card), as B12c.25 builds it: goods made from goods."
+    row: H-561
+    note: >-
+      WHAT A WORKSHOP MAKES, `{product: {inputs: {matter kind: n}, site_kind: <a site_kinds member>, floor: <a condition>}}` -- one row per product (a matter kind), `inputs` what ONE unit of it
+      consumes out of the Site's rung, `site_kind` the workshop that makes it, `floor` the condition the Site must be at or above. `craft` is the one verb that reads it
+      (`loop/effects_economy.py::_eff_craft`, the debit and the product; `queries/world_q.py::makeable`, the one reading of what a Site can make, which the row's typed cell asks).
+      REFUSED AT LOAD (`data/rosters.py::_check_recipes`): a product or an input that is no `matter_kinds` member, a site kind that is no `site_kinds` member or has no `works_cost` row (a
+      workshop nobody can build), a row that names anything beside `inputs`/`site_kind`/`floor`, an empty `inputs`, an amount that is no positive whole number, a floor that is no whole
+      number of at least 0, and a product among its own inputs (goods made from themselves). A product with no row cannot be made; a missing row is not a free recipe.
+      ⚠ EVERY CELL IS INVENTED, and the quantities are JQ-6's family: the card names `coin <- ore` at a mint and `arms <- ore + timber` at a smithy and no quantity or floor. One ore a coin and
+      one ore plus one timber an arms, at half the condition scale. [ASSUMPTION; medium; Jordan to correct; revert: withhold the verb (`Fixtures withheld_verbs`), then delete the row, this
+      roster and the kinds].
+    recipes:
+      coin:
+        inputs: {ore: 1}
+        site_kind: mint
+        floor: 500
+      arms:
+        inputs: {ore: 1, timber: 1}
+        site_kind: smithy
+        floor: 500
 
   site_endowment:
     source: "CP-T08-02 as amended (proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md)"
@@ -3195,6 +3353,17 @@ rosters:
     values:
       train: kind
 
+  works_verbs:
+    source: "14_VERBS_MATERIAL_C: which verb makes which family of plan."
+    note: >-
+      B12c.19 (`14_VERBS_MATERIAL_C` §3 (b); [ASSUMPTION; medium; Jordan to correct; revert: drop the line, and `found` and `build` form on any held Record the question carries again).
+      WHICH VERB MAKES WHICH FAMILY OF PLAN -- `verb: roster`, each value the NAME of a roster in this file, so the plan kind is read and never spelt. `decision/options.py::opening_set` forms a
+      row named here only on a `Record` the question stamps as an UNMADE WORKS the person holds (`Question.works`, `queries/world_q.py::works_unmade`: `(works id, plan kind)`), and only where that
+      works' plan -- his own content claim on it where he holds one, else the stamp's -- is a member of the roster the row maps to: the person-side reading of `_eff_found`'s and `_eff_build`'s first
+      decline (a Rung kind is `found`'s, a Site kind `build`'s). `data/rosters.py::WORKS_VERBS` is the loader: each value must be a roster this file carries, and `data/verbs.py` refuses a verb the
+      table lacks. ⚠ THE CLASS IS STILL `Record` (the interim; `Record.works` replaces it when `14_VERBS_SOCIAL2_A` edit 2 lands, B25), so the plan rides the question rather than the class pair.
+    values: {found: rung_kinds, build: site_kinds}
+
   held_document_declines:
     source: >-
       #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.3, the `conceal` row's producer
@@ -3516,9 +3685,28 @@ rosters:
       ⚠ THE PREDICATE STEM IS DATA, AND IT MAY NOT BE A WORD THE `requires` GRAMMAR READS: a claim
       whose stem `LedgerReader` answered would become a belief about a store LEVEL. It may not be
       the content stem either. `data/requires.py` refuses both collisions at import.
+      B12c.12 (`14_VERBS_MATERIAL_B` §2): A CLASSED ROW MAY ALSO DECLARE `shortfall_sourced: true` (`data/verbs.py::VerbRow`; `transfer`, offered to `Needy`). Its referent is not what a
+      claim is about, so `_from_shortfall_claim` answers it nothing; `decision/options.py::_from_shortfall_about` reads the NEWEST claim `(referent, "shortfall:<kind>", units)` in
+      the asker's own ledger for the same two names (the larger shortfall first among claims of one write). The loader refuses the column on a row that is unclassed or binds
+      neither name.
     claim:
       predicate: shortfall
     values: [kind, amount]
+
+  stock_sourced_operands:
+    source: >-
+      B12c.14, `14_VERBS_MATERIAL_B` §3 (CR-49): *"`_derive_operand`, for a row declaring `stock_sourced: [kind, return_kind]` (a roster line beside `shortfall_sourced_operands`)"*.
+    note: >-
+      [ASSUMPTION; medium; Jordan to correct; revert: drop the roster, `VerbRow.stock_sourced` and `_derive_operand`'s branch, so `exchange` reads its two fixtures again.]
+      THE OPERAND NAMES A ROW MAY DECLARE AS READ OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT THE TWO PLACES OF A TRADE, in the order a row declares them: `[kind, return_kind]`, `exchange`'s.
+      A subset of `requires_operands`, refused at import otherwise (`data/requires.py`). The claim is `(rung, "stores:<kind>", units)`, the namespace the `stores` form derives
+      (`decision/options.py::store_kind_of`'s own stem), and the stem is spelt here once. `decision/options.py::_stock_kinds` reads them: `kind` is the matter his newest claims about `from`
+      put highest; `return_kind` is the matter his claims about `to` put positive that his claims about `from` put lowest, and never `kind` (a kind traded for itself moves nothing); either
+      falls back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim. So a trader offers what his place has and asks for what it lacks. A row declares the
+      column as `stock_sourced: [kind, return_kind]` (`data/verbs.py::VerbRow.stock_sourced`), which the loader refuses on a row that is unclassed or whose typed cell does not bind both names.
+    claim:
+      predicate: stores
+    values: [kind, return_kind]
 
   known_person_operands:
     source: >-
@@ -3821,12 +4009,33 @@ rosters:
     note: >-
       THE ARMS OF `Fixtures.stock_report` (`H-243`), read by `loop/matter.py` at MATTER's last
       actorless `stores` write to a rung in the barrier (the credit write where the rung yields, else
-      the debit write). `crossing` (SHIPPED) attaches `Observation(rung, "stores:<default_store_kind>",
+      the debit write). `season` (SHIPPED since B12c.34) attaches `Observation(...)` to every such write; `crossing` (the control before B12c.34) attaches `Observation(rung, "stores:<default_store_kind>",
       units after)` to that write only when `queries/world_q.py::requisitionable` before the barrier
-      differs from after; `season` attaches it to every such write; `off` attaches nothing and is the
-      CONTROL, the tree before CR-23 exactly. WITNESS deposits the read to the seats over the rung
+      differs from after; `off` attaches nothing and is the
+      tree before CR-23 exactly. WITNESS deposits the read to the seats over the rung
       (`world_q.governors_of`, IN-22's route; the fan's other witnesses of the write take it too). `"off"` is QUOTED: bare, YAML reads it as the boolean false.
     values: [crossing, season, "off"]
+
+  larder_reaches:
+    source: >-
+      A-116 (Jordan, 2026-11-12, J-02): *"[ASSUMPTION: the choice is a data key on the seat or arrangement row, e.g. `larder_reach: report | residence`,
+      default `report`; which seats take `residence` is authored content; reversible]"*.
+    note: >-
+      HOW A SEAT-HOLDER LEARNS WHAT A LARDER UNDER HIM HOLDS, the values of a seat row's `larder_reach:` (`offices.yaml`; refused outside this set at load by
+      `data/rosters.py::_larder_reach_refusals`; read through `queries/world_q.py::larder_reach_of`, absent reading `report`). `report` (the typical rule, the
+      default): what the seats under him have reported up (the stock report, `loop/matter.py::_stock_report`). `residence`: the larders of the places under
+      the place his seat holds, as they stand. No shipped row authors the key; `queries/world_q.py::larders_in_purview` reads it (B12c.32, `larder_stock_reads`).
+    values: [report, residence]
+
+  larder_stock_reads:
+    source: >-
+      A-116 (Jordan, 2026-11-12, J-02 option A): *"The requisition is aimed at what he believes is there. A town can hide grain, and a stale report can send men to an empty store."*
+    note: >-
+      THE ARMS OF `Fixtures.larder_stock_read` (`H-563`), read by `queries/world_q.py::_larders_reached` and refused outside this set. `world` is the CONTROL: a larder is
+      offered on the stock it holds (`requisitionable`'s own default), the tree before B12c.32 exactly. `believed` (SHIPPED since B12c.34): for a seat whose reach is `report` (`larder_reaches`) a larder is
+      offered on the stock the asker's OWN ledger holds of it (the newest `stores:<default_store_kind>` claim, read through the one comparator), and no claim offers nothing; the
+      fold still judges the World's stock, so a stale or false belief aims a requisition at a store that cannot meet it.
+    values: [world, believed]
 
   arrival_reports:
     source: >-
@@ -4397,7 +4606,8 @@ rosters:
     note: >-
       THE PARTITION OF THE DEED KINDS BY THE ROUTE TO STANDING THE ACT TAKES, read by
       `queries/world_q.py::reception` and, since v9 IN-23, `queries/person_q.py::UNREST_KINDS`. `dominance` lists the COERCIVE kinds -- an act
-      that takes from, or forces, another (a death, a wound, a field won, a seizure, a requisition);
+      that takes from, or forces, another (a death, a wound, a field won, a seizure, a requisition, and since B12c.13 a requisition a place resisted: `requisition.resisted`, so a place that refused its lord is a deed
+      `stability` counts as a taking is -- and so, through the one roster, a deed `reception`'s called-bluff erosion and the `from_unrest` witness reach read as coercive too);
       `prestige` is EVERY OTHER deed kind, the complement, so it carries no list: the one behaviour
       step 20 rules (*a failure against a dominance-standing speaker zeroes that hearer's
       dominance-sourced weight: the single called bluff*) reads the coercive half only, and a second
@@ -4411,7 +4621,7 @@ rosters:
       `person_q.stability`'s deed half counts nothing.]
     values: [dominance, prestige]
     kinds:
-      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken]
+      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken, requisition.resisted]
 
   # ── v9 FI-02 + FI-03 (`SM-3`, `ED-FI-0002`): THE INQUIRY ROLE AND WHAT A FINDING UNCOVERS ─────────
   inquiry_modules:
@@ -4599,6 +4809,25 @@ rosters:
               duty.taken, news.told, order.given, residence.changed, stance.moved, travel.moved, travel.ordered]
       concludes: [army.arrived, petition.carried, covenant.offered, matter.determined, dispensation.issued,
                   rung.ceded, record.given, transfer.made, record.destroyed, tenure.opened]
+
+  fabric_news:
+    source: "14_VERBS_MATERIAL_A: which Event kinds tell a person that a fabric fell, rose or was begun."
+    cite: "B12c.07"
+    note: >-
+      B12c.07 (`14_VERBS_MATERIAL_A` §3 [ASSUMPTION; medium; Jordan to correct; revert: `lowers: []`, which forms `restore` and `work`'s `Unfinished` stamp on nothing]).
+      Read by `data/rosters.py::FABRIC_NEWS`; shape-checked there (`_load_fabric_news`: exactly the three lists, each a list of distinct strings, EMPTY ALLOWED -- `lowers: []`
+      is the control arm, and an empty list here is a decision, unlike `strife_kinds`') and held to `EVENT_KINDS` at import (`data/verbs.py::_check_fabric_news`). Read by
+      `queries/world_q.py::fabric_known`, which stamps the Sites at the rung a person stands in about which the NEWEST claim of one of these kinds in his OWN ledger is
+      a `lowers` kind (class `Worn`, what `restore` mends) or a `begun` kind (class `Unfinished`). `raises` is the kind that supersedes a `lowers` claim: a fabric he has
+      heard rose is no longer stamped. The Site's own condition is never read (FI-01 R-03: a fabric that fell with nobody to see it is stamped for nobody).
+        lowers   a kind that tells a person a fabric fell.
+        raises   a kind that tells him it rose or was worked.
+        begun    a kind that tells him a works was begun.
+    values: [lowers, raises, begun]
+    lists:
+      lowers: [condition.worn, condition.band_crossed, site.damaged]
+      raises: [site.restored, site.worked]
+      begun:  [site.built]
 
   foreign_factions:
     source: >-
@@ -4951,13 +5180,13 @@ tables:
       ⚠ `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s
       `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires
       nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty.
-      ⚠ AN EMPTY CELL IS NOT A WORKABLE SITE, AND THE `floor` READ SAYS SO TYPED: `queries/
-      world_q.py`'s `floor` stem checks `if not floors:` before `min(floors.values())` and raises
-      a typed `Unspecified` (S12.1) rather than a bare `ValueError` on `{}` (`world_q.py`'s own
-      comment at the guard names `dwelling`'s control-arm row by id). It is unreached only while no
-      question names a dwelling as a referent, since `work` binds its `site` from the referent.
-      None does at the control arm; `24d-i`'s test in
-      `engine/season/tests/test_governance_build.py` asserts it over one populated season.
+      ⚠ AN EMPTY CELL IS A SITE WITH NO FLOOR, AND THE `floor` READ SAYS SO (B12c.22, `14_VERBS_MATERIAL_A` §4 [ASSUMPTION; medium; Jordan
+      to correct; revert: the typed `Unspecified` for `{}`, so a dwelling works cannot be worked]): `queries/world_q.py`'s `floor` stem
+      reads a kind whose cell is `{}` as this table's own `default_cell` (0) -- a dwelling clears `work`'s floor at any condition, so
+      `work` can raise a dwelling a `build` has just stood at condition 0 -- where it was a typed `Unspecified` (S12.1). A kind
+      ABSENT from the table is still that refusal (§42.2.1: no plausible number for a kind nobody registered); `min(floors.values())` is
+      never taken of `{}`. A harbour or seam, built at 0, still clears no floor (100, 50) and waits for `restore`'s first course.
+      `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season.
       ⚠ `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause
       (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/
       world_q.fortification_of` -- never through `floor`'s band-crossing read, so the empty cell
@@ -4984,6 +5213,8 @@ tables:
       stable:         {}
       siege_workshop: {}
       field: {}          # [ASSUMPTION; JQ-6] B12a.51: `dwelling`'s empty control cell -- no floor, no band edge, no crossing Event
+      smithy: {}         # B12c.25: a workshop's floor is its recipe's own (`recipes`), not a band edge, so no crossing Event fires at its wear
+      mint: {}
 
   # v10 CR-33 -- THE 34 LIFEPATHS AS CREATION TEMPLATES: WHICH CAPABILITY KEYS A LIFEPATH'S STARTING SKILLS NAME.
   # A cast row's `lifepath:` key is expanded by `data/cast.py::capability_of` into `Person.capability` entries
@@ -5581,6 +5812,10 @@ tables:
         (IN-08's method), and a standing order is a document written before the field, whose moral weight
         is the field's. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an order
         marshalled and `order.marshaled` judges as no deed. Revert: the seven cells, IN-08's method.
+      craft: >-
+        B12c.25 (CP-T08-04, AM-E-15): NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and goods made from goods are a trade's
+        moral weight, which no source states. No person forms it (`Fixtures withheld_verbs`). It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a making and
+        `goods.made` judges as no deed. Revert: the seven cells, IN-08's method.
       surrender: >-
         v11 CP-T04-07: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content
         (IN-08's method), and a place yielded on terms is a moral weight the field would have carried (the

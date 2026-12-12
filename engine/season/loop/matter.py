@@ -24,7 +24,7 @@ from ..data.fixtures import ROAD_HAZARD_ON
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import SHORTFALL_PREDICATE, Observation
-from ..data.rosters import STANDING_CROSSED, require_member, roster
+from ..data.rosters import STANDING_CROSSED, require_member, roster, roster_map
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
 from ..gaps import Unspecified
@@ -87,6 +87,23 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
         return ()
     kind = w.fixtures.get("default_store_kind")
     return (Observation(rid, f"stores:{kind}", stores_after.get(kind, 0)),)
+
+
+# [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which `rosters.yaml: store_spoil` states its rates]
+PER_MILLE = 1000
+
+
+def _spoilage() -> dict:
+    """`{matter kind: per-mille lost per season}` for the kinds whose `rosters.yaml: store_spoil` rate is nonzero; `{}` when every rate is 0 (the
+    shipped control). A kind that is not a `matter_kinds` member, or a rate that is not an integer from 0 to 1000, is refused rather than read as 0."""
+    rates = roster_map("store_spoil", "rates")
+    for kind, rate in rates.items():
+        require_member(kind, roster("matter_kinds"), f"store_spoil names {kind!r}, which is not a matter kind", "H-553",
+                       law="`rosters.yaml: store_spoil` -- a rate for an unregistered kind would spoil nothing and read as set")
+        if isinstance(rate, bool) or not isinstance(rate, int) or not 0 <= rate <= PER_MILLE:
+            raise Unspecified(f"store_spoil rate for {kind!r} is {rate!r}, not an integer per-mille from 0 to 1000", "rosters.yaml: store_spoil",
+                              needs="an integer 0..1000 (per-mille of the stock lost per season)")
+    return {kind: rate for kind, rate in sorted(rates.items()) if rate}
 
 
 #: B12a.16 (`H-525`): the arms of `Fixtures.arrival_report`, `rosters.yaml: arrival_reports`.
@@ -662,7 +679,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # a rung in this barrier -- the credit write where the rung yields, else the debit write -- carries
     # `_stock_report`'s Observation, and WITNESS deposits it to `world_q.governors_of` and to the write's other witnesses (IN-22's seat
     # route, unchanged). `requisitionable` is read here, before the debit, which IS the barrier's entry:
-    # no MATTER step above writes `Rung.stores` (the two writes below are the barrier's only ones). The
+    # no MATTER step above writes `Rung.stores` (the two writes below are the barrier's only ones before the wear step's spoilage write, B12c.03, which
+    # is a rung's last when its rate is nonzero and reports from the stock it leaves). The
     # act-side writers are NOT crossings by this definition and report nothing: `loop/effects_shared.py`'s
     # debit and credit (every effect calling `_debit`/`_shift`: `transfer`, `exchange`, `requisition`, `found`, `build`
     # at RESOLVE, `march` at ENCOUNTER) run actor-borne, between barriers (a larder
@@ -874,7 +892,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # (`world_q.produce_input`, the stores read BEFORE this loop's debit writes, with E2's
     # `larder_after` handed in so the module credits the debited larder, as this loop's order did).
     # Its rows are ordered tuples; the writes stay here.
-    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, sub.larder_after))
+    # B12c.02: the hands ratio, ONE per rung (`world_q.labour_ratios`), read here and handed down unchanged; `()` at `labour_mode: off`, which
+    # `settlements.produce` reads as 1. It is read AFTER this season's body pass above, so a cohort that starved to its death this MATTER does not
+    # work this MATTER's yield, and a body it lost counts at what it was left.
+    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, sub.larder_after, world_q.labour_ratios(w)))
     yielded = {row.rung: (dict(row.produced), dict(row.credited)) for row in prod.rows}
 
     for rid in sorted(w.rungs):
@@ -1073,6 +1094,25 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12a.64: THE BREAK, AFTER THE WEAR WRITE. The draw reads the opening conditions `rupture` took and the Site's own wear-written condition, never a neighbour's write.
     _ruptures(w, token, rupture, pull, floors_all)
     w._in_parallel_map = False
+    # B12c.03 (CP-T08-03, `H-553`): STORES SPOIL, the other thing matter wears. Each rung's stock of a kind with a nonzero `store_spoil` rate loses
+    # `ceil(stock x rate / 1000)` (a nonzero stock of a spoiling kind always loses at least one, so no stock is immune and none stalls above 0), through the same `stores` write and the same `stores.changed` kind as the debit and the credit above; it is the barrier's
+    # LAST write to the rung, so the stock report rides it (`_stock_report`, read after the larder motion's own writes). At all-zero rates
+    # `_spoilage` is `{}`, nothing is written, and the season is as before B12c.03 (grain ships at 5 per-mille since the premise check).
+    spoil = _spoilage()
+    if spoil:
+        for rid in sorted(w.rungs):
+            r = w.rungs[rid]
+            lost = {kind: -(-(r.stores or {}).get(kind, 0) * rate // PER_MILLE) for kind, rate in spoil.items()}
+            left = {kind: r.stores[kind] - gone for kind, gone in sorted(lost.items()) if gone}
+            if not left:
+                continue
+            prior_s = w.last_emission_of("stores.changed", rid)
+            w.write("stores", token,
+                    lambda r=r, left=left: r.stores.update(left),
+                    record_kind="Rung", fieldname="stores", driver="Event",
+                    emits="stores.changed", subject=rid,
+                    causes=[prior_s] if prior_s else [ROOT],
+                    observed=_stock_report(w, rid, left, stock_mode, stocked_before))
     # ⚠ THE EMISSIONS `write()` MADE ARE PART OF WHAT MATTER PRODUCED. `emitted` is built by hand
     # from explicit `append`s, and `write()` appends to `w.log` and to this buffer but not to the
     # list `season()` hands to WITNESS; left out, `condition.worn` would be

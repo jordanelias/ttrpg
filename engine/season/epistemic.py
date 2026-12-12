@@ -49,6 +49,7 @@ from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
+from .data.rosters import deed_band_operands
 from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, live_cover
@@ -58,7 +59,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .queries import cache, world_q
 from .queries.inputs import SocialContestInput
-from .queries.person_q import LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DUTY_TAKEN, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -577,11 +578,23 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
     named beats a saving nothing here is currently paying for)."""
     act = causing_act(w, e)
     seat = w.offices.get(act.via) if act is not None and act.via else None
-    if seat is None:
+    if seat is None or pid not in world_q.establishment_of(w, seat.id) or not purview_reaches(w, seat, world_q.place_of(w, pid)):
+        return _holds_sworn_seat(w, e, pid)
+    return True
+
+
+def _holds_sworn_seat(w: "World", e, pid) -> bool:
+    """THE OATH'S SEAT-HOLDER (B12c.18, CP-T08-08 as AM-E-19 repairs it [ASSUMPTION; medium; Jordan to correct; revert: drop this function and its call in `_ch_post_remit`]): `pid` holds the seat an `oblige` names, and the Event is
+    that oath (`duty.taken`) -- `_ch_post_remit` widened from *the obligees of the seat that acted* to *the holder of the seat an act names*. The seat is the object of the `oblige` edge the Event's changes touch (`_tenure_by_id`;
+    the act's own `via` is none, `oblige` being an `own` verb). He holds it `inferred`, as the channel mints: a seat-holder learns who swore to him from the business of the seat. READ ONLY WHILE `Fixtures.upkeep_lead` IS NOT `None` -- the
+    clause exists for `world_q.upkeep_due`, which reads the claim -- so every world at the shipped `None` deposits as it did. No place clause: the oath reaches its lord wherever he stands."""
+    if e.kind != DUTY_TAKEN or w.fixtures.get("upkeep_lead") is None:
         return False
-    if pid not in world_q.establishment_of(w, seat.id):
-        return False
-    return purview_reaches(w, seat, world_q.place_of(w, pid))
+    for c in e.changes:
+        t = _tenure_by_id(w, c.subject)
+        if t is not None and t.kind == "oblige":
+            return any(h.kind == "hold" and h.live and h.subject == pid and h.object == t.object for h in w.persons[pid].tenures) if pid in w.persons else False
+    return False
 
 
 def _seat_place(w: "World", e) -> "str | None":
@@ -864,7 +877,9 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     ODDS. His pool is `queries/cache.py::notice_pools`' and his net sigma `notice_edges`' (both barrier maps, built beside the presence index: WITNESS computes neither). The obstacle is
     composed by the one composer (`social_contest.roll`, which composes `modules/social_contest/roll.py::obstacle` and rolls `roll_net_continuous` on it): the difficulty of the
     level `Fixtures.notice_ob` names, raised ONE LEVEL (to the next member of `difficulty_levels`, the heaviest holding at the heaviest) where `ch` is not the precedence head and one
-    more where the kind is in `rosters.yaml: covert_kinds`, and the doer's live cover's `forgery_quality` (`conceal`'s band, as an examination of the cover reads it) where he holds one.
+    more where the kind is in `rosters.yaml: covert_kinds`, the doer's live cover's `forgery_quality` (`conceal`'s band, as an examination of the cover reads it) where he holds one, and
+    (B12c.09, `IS-B3-SE-05`) the `deed_band` member where the deed Event's own `degree` is a band of the ladder: `rosters.yaml: deed_band_step`'s step for it, Overwhelming most and Failure
+    not at all (a deed done well is noticed less often; a deed with no band, or a combat degree, lists no term).
     [ASSUMPTION; medium; Jordan to correct: "one level" is the next member of the ladder -- basis: `difficulty_levels` is the one ordered ladder, sized by `difficulty_ob`.]
     THE DRAW is keyed `H(world_seed, tick, pid, "notice:" + e.id)` (A-30): his own stream for this Event, so it moves no other draw. Nothing is written.
 
@@ -888,8 +903,9 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     cover = live_cover(w, act.actor) if act is not None else None
     quality = float(w.records[cover].forgery_quality) if cover is not None else 0.0
     pool = cache.notice_pools(w)[pid]
+    operands = deed_band_operands(e.degree)       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band; the one owner is `data/rosters.py`
     inp = SocialContestInput(
-        pool=pool, opposition=None, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
+        pool=pool, opposition=None, obstacle_operands=operands, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
         leverage=cache.notice_edges(w)[pid], difficulty=fx.get("difficulty_ob")[raised], pool_default=untrained(fx), pool_add=pool_pair(fx, cache.NOTICE_SITE)[0],
         opposition_rate=fx.get("opposition_rate"), forgery_quality=quality, ceiling_per_pool=fx.get("ceiling_per_pool"), ceiling_form=fx.get("ceiling_form"))
     margin = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(pid, f"notice:{e.id}"))

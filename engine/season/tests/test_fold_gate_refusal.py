@@ -21,6 +21,7 @@ import pytest
 
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.loop import predicates as PR
+from engine.season.loop import resolve as _resolve_mod
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.state.carriers import Act, StateChange
@@ -88,6 +89,9 @@ def test_the_site_sum_write_refuses_its_staged_acts_on_a_gate_refusal(monkeypatc
     no actor. The shipped gate cannot refuse an entity write, so the refusal is PLANTED at the
     `World.write` seam for that one write (no actor, `Site`/`condition`); the staged act must come
     out refused and the site unmoved. Control: unplanted, the same act succeeds."""
+    # B12c.22: `work` is drawn and its declared delta is scaled by the band; this test asks the gate, not the draw, so the band is planted whole.
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+
     def run(plant):
         w = P.tiny_world()
         site = w.sites["site_seam"]

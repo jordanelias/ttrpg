@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 564,
-    "uncited": 439,
+    "total": 574,
+    "uncited": 449,
     "of_which_assumption_grade": 7
   },
-  "count": 564,
+  "count": 574,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 48,
+    "engine.season": 50,
     "mass_battle": 162,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 278,
+    "engine.season.settings": 286,
     "engine.season.realm": 10
   },
   "params": [
@@ -593,6 +593,28 @@
       "module": "engine.season",
       "file": "engine/season/harness/strife.py",
       "note": "[JUSTIFIED: the study's own window for a windowed link, inherited and not fitted; magnitude is the study's]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.HELD_SEASONS",
+      "name": "HELD_SEASONS",
+      "value": 12,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/valley.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.PER_MILLE",
+      "name": "PER_MILLE",
+      "value": 1000,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/loop/matter.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -53835,11 +53857,11 @@
     {
       "key": "engine.season.settings.stock_report",
       "name": "stock_report",
-      "value": "crossing",
+      "value": "season",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-243`, swept crossing / season / off",
+      "note": "`H-243`, swept crossing (the control) / season (SHIPPED, B12c.34) / off",
       "citation": null,
       "citation_grade": null
     },
@@ -56139,6 +56161,111 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "B12b.02, swept off (control, SHIPPED) / on",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.watch_step",
+      "name": "watch_step",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-554`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.distance_step",
+      "name": "distance_step",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.exchange_terms",
+      "name": "exchange_terms",
+      "value": {
+        "Overwhelming": 1500,
+        "Success": 1000,
+        "Partial": 500
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-556`, swept 1000/1000/1000 (the control) / the proposal / each band off par",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.price_horizon",
+      "name": "price_horizon",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-558`, swept 0 (control: a price that only falls with stock) / 1 (SHIPPED: one season's want) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.works_outlay",
+      "name": "works_outlay",
+      "value": {
+        "found": {
+          "Overwhelming": 0,
+          "Success": 350,
+          "Partial": 700,
+          "Failure": 350
+        },
+        "build": {
+          "Overwhelming": 700,
+          "Success": 1000,
+          "Partial": 1350,
+          "Failure": 500
+        }
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.effect_rate_gain",
+      "name": "effect_rate_gain",
+      "value": 0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-562`, swept 0 (control, SHIPPED) / 0.5 / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.larder_stock_read",
+      "name": "larder_stock_read",
+      "value": "believed",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-563`, swept world (the control) / believed (SHIPPED, B12c.34)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.labour_mode",
+      "name": "labour_mode",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-551`, swept on (SHIPPED) / off (the control: yield as before the hands counted) / on with every `site_crew` 0",
       "citation": null,
       "citation_grade": null
     },
