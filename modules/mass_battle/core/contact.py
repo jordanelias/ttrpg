@@ -18,7 +18,7 @@ from modules.mass_battle.resolution import trace_event, tracing_on   # the modul
 from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, net_boost, pool_of, roll_net_continuous  # the one sampler, boost and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource
 
-__all__ = ['command_roll', 'check_orders', 'chase_order', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
+__all__ = ['command_roll', 'check_orders', 'give_order', 'chase_order', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
 
 
 def _visible_enemy_cells(sub, enemy_cells):
@@ -207,9 +207,10 @@ def _chase_intent(order):
     return 'hold' if order.behavior.get('stance') == 'hold' else None
 
 
-def _verdict(order, sub, army, t, enemy_cells):
-    """`obey` over every link of the order; the first that does not obey stops it. `(verdict, that link's roller)`."""
-    source = 'signal' if order.trigger.startswith('signal:') else 'standing'
+def _verdict(order, sub, army, t, enemy_cells, source=None):
+    """`obey` over every link of the order; the first that does not obey stops it. `(verdict, that link's roller)`. `source` is `_roller_for`'s;
+    None reads it off the order's trigger (a `signal` or a `standing` order)."""
+    source = source or ('signal' if order.trigger.startswith('signal:') else 'standing')
     for link, roller in enumerate(_roller_for(army, sub, source)):
         verdict = obey(order, roller, sub, army, t, link, enemy_cells)
         if verdict != _OBEYED:
@@ -338,11 +339,45 @@ def check_orders(unit, t, enemy_cells):
             sub._order_idx += 1
 
 
+class _Given(_u.Order):
+    """An order a commander gave a unit at a window (`give_order`) that the draw did not carry out at once and that waits in the unit's queue as
+    an `immediate` order: it is applied like any other, but it is not a STANDING order, so `_note_fired` does not report it (`orders_fired`)."""
+
+
+def give_order(army, sub, behaviour, t, foe=None):
+    """B20.08 (MNV section 1, 27_MB_A section 3, third row): a commander's improvised order at the window ending tick `t` -- one behaviour dict, already
+    checked against the closed set -- drawn as a standing order is, once for each person who has to pass it on (`_roller_for`, source `improvised`:
+    the commander, then the unit's officer), through the same `_verdict` and so the same `obey`, keyed on the tick it first takes effect, `t + 1`,
+    as a standing order's of that tick is: the draws do not depend on who decided. Returns the verdict.
+    OBEYED: applied now (`_apply_order`, the one site). LATE or NOT CARRIED OUT: the order waits in the unit's queue as an `immediate` order, at the head,
+    with `_order_due` (late: the standing order's `t + 1 + distance steps`) or `_obey_block` (not carried out: drawn again a phase later) set as
+    `check_orders` sets them, so from there it is what a standing order is. [ASSUMPTION: an improvised order that is not carried out "stays pending
+    and may fire again", as the band says of any order -- basis: MNV section 1's bands carry no exception for the order's issuer, and gate 2 asks
+    equal outcomes whoever issued it; reversible: drop the queue insert and a failed order is lost.] Behind a late order already in flight (the
+    unit's `_order_due` set) it is queued behind it with no clock of its own and drawn afresh when it reaches the head. `foe`, the other Army, only
+    supplies the enemy cells of the `in_contact` term (a seed of 0). `arm: off`: `obey` draws nothing and every order is obeyed, as before."""
+    order = _Given('immediate', behaviour)
+    cells = {c for u in foe.units for c in u.cells()} if foe is not None and ORDER_OBEY['arm'] == 'on' and ORDER_OBEY['in_contact'] else ()
+    due = t + 1
+    verdict, roller = _verdict(order, sub, army, due, cells, 'improvised')
+    if verdict == _OBEYED:
+        _apply_order(army, sub, order, t)
+        return verdict
+    at = sub._order_idx + (1 if sub._order_due else 0)
+    sub.orders = tuple(sub.orders[:at]) + (order,) + tuple(sub.orders[at:])
+    if at == sub._order_idx:
+        if verdict == _LATE:
+            sub._order_due = due + 1 + (_distance_steps(roller, sub, army) if ORDER_OBEY['distance'] else 0)
+        else:
+            sub._obey_block = due
+    return verdict
+
+
 def _note_fired(unit, sub, order, t):
     """B20.06 (MGR §6): the one `order` trace event, at the point `check_orders` applies a standing order's behaviour (obeyed now, late and due,
     or the misread order answered in its place): the tick, the side, which of the army's units (`ix`, its place in `unit.units`: a unit may
     have no name, so the report labels it as a window does) and the trigger. A no-op outside a `tracing()` block; draws nothing."""
-    if tracing_on():
+    if tracing_on() and not isinstance(order, _Given):
         trace_event('order', t=t, side=unit.faction, ix=next(i for i, u in enumerate(unit.units) if u is sub), trigger=order.trigger)
 
 

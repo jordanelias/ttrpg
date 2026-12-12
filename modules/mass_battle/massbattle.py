@@ -22,7 +22,7 @@ from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
                                         MIN_UNITS_PER_ARMY, OCTAGON_DMG_MULT, ROLE_SPEC, TICKS_PER_PHASE)
 from modules.mass_battle.armies import UNIT_CAP
-from modules.mass_battle.core.contact import _apply_order, command_roll, find_contacts
+from modules.mass_battle.core.contact import _apply_order, command_roll, find_contacts, give_order
 from modules.mass_battle.core.contact_draw import COVER_WALLS
 from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
 from modules.mass_battle.orchestration import RALLY_OB, run_battle, between_turn_recovery, trace_event
@@ -515,12 +515,13 @@ def _unit_named(army, name, kind):
     return army.units[labels.index(name)]
 
 
-def _apply_window_action(action, army, t):
-    """Apply one `CommanderAction` to `army` at tick `t`, by the primitive each names (MGR §4's table), refusing a malformed one by name.
-    `signal` adds the name to the army's `fired_signals` (every order waiting on it fires, on every unit); `order` applies one behaviour to one unit
-    through `validate_standing_orders`' checks and `contact._apply_order`, the one site an order takes effect; `withdraw` sets `_RETREAT_BEHAVIOUR` on every unit;
-    `rally` is `_window_rally`. [ASSUMPTION: an improvised `order` is applied at once and not drawn -- basis: B20.03 builds the action, B20.08 adds
-    the obedience draw MNV §1 asks of it; reversible: B20.08's edit.]"""
+def _apply_window_action(action, army, t, foe=None):
+    """Apply one `CommanderAction` to `army` at the window ending tick `t`, by the primitive each names (MGR §4's table), refusing a malformed one
+    by name. `signal` adds the name to the army's `fired_signals` (every order waiting on it fires, on every unit; each unit's own order on it is
+    drawn by `check_orders`, one draw per unit waiting on it, as 27_MB_A section 3's second row says -- the signal itself is not drawn a second
+    time); `order` is `contact.give_order`, the obedience draw on the commander and then the unit's officer, then the one site an order takes
+    effect (B20.08); `withdraw` sets `_RETREAT_BEHAVIOUR` on every unit; `rally` is `_window_rally`, its own draw on the commander's `command`
+    (MGR §4; neither is drawn again through `obey`, B20.08's reading of U-12). `foe` is the other army, for `give_order`'s `in_contact` term."""
     if not isinstance(action, CommanderAction) or action.kind not in WINDOW_KINDS:
         raise ValueError(f"a decider returns a CommanderAction of kind {WINDOW_KINDS}; got {action!r}")
     if action.kind == 'none':
@@ -531,7 +532,7 @@ def _apply_window_action(action, army, t):
     elif action.kind == 'order':
         sub = _unit_named(army, action.unit, 'order')
         (_trigger, behaviour), = validate_standing_orders([('immediate', action.arg)], 'CommanderAction order')
-        _apply_order(army, sub, Order('immediate', behaviour), t)
+        give_order(army, sub, behaviour, t, foe)
     elif action.kind == 'withdraw':
         for sub in army.units:
             _apply_order(army, sub, Order('immediate', dict(_RETREAT_BEHAVIOUR)), t)
@@ -599,7 +600,7 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale):
         for side, army, action in chosen:
             if action is None:
                 continue
-            _apply_window_action(action, army, t)
+            _apply_window_action(action, army, t, unit_b if army is unit_a else unit_a)
             if action.kind != 'none':
                 taken.append((side, count[0], action))
     return on_window, taken
