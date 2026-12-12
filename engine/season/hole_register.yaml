@@ -3578,7 +3578,7 @@ rows:
       `H-128`'s own precedent (a fixture with no reader is a disclosed gap, not a silent one)"
     sweep:     ["removal", "softened"]
     unblocks:  "the one `speech_kinds` row D-6 names, once the resolution ladder that reads this fixture is built"
-    cite:      "`proposals/2026-09-05-proceedings-subsystem/19_PLAN.md` PART H's D-6, verbatim: \"The one corpus fault that does not
+    cite:      "CLOSED BY B27.25 (deleted, ID-13): speech_kind_terminal_fault was read by nothing -- the speech-kind resolution ladder (`19_PLAN.md` PHASE 2/3) is not built and B27.16 deleted the `speech_kinds` roster this row blocked rows of. The fixture(s) and comment block are gone from `data/fixtures.py`; `site:` and `sweep:` are LEFT AS TRANSCRIBED (the record of what was swept). ORIGINAL CITE FOLLOWS. || `proposals/2026-09-05-proceedings-subsystem/19_PLAN.md` PART H's D-6, verbatim: \"The one corpus fault that does not
       reconcile with fail-forward. 'Whoever touches it is killed' is the single terminal fault
       with no corpus-supplied next move. Options: treat it as the one place the ladder's failure
       is not the outcome — the outcome is removal from the world, which is a different contest
@@ -3606,7 +3606,7 @@ rows:
       (`data/fixtures.py`). NOTHING READS EITHER YET, same reason as `H-153`"
     sweep:     ["denial_detail_outperforms: [equal, detailed, brief]", "displayed_anger_extracts_concessions: [False, True]"]
     unblocks:  "the two `speech_kinds` rows D-7 names, once the resolution ladder that reads these fixtures is built"
-    cite:      "`proposals/2026-09-05-proceedings-subsystem/19_PLAN.md` PART H's D-7, verbatim: \"Two corpus-versus-evidence branches. Whether
+    cite:      "CLOSED BY B27.25 (deleted, ID-13): denial_detail_outperforms / displayed_anger_extracts_concessions was read by nothing -- the speech-kind resolution ladder (`19_PLAN.md` PHASE 2/3) is not built and B27.16 deleted the `speech_kinds` roster this row blocked rows of. The fixture(s) and comment block are gone from `data/fixtures.py`; `site:` and `sweep:` are LEFT AS TRANSCRIBED (the record of what was swept). ORIGINAL CITE FOLLOWS. || `proposals/2026-09-05-proceedings-subsystem/19_PLAN.md` PART H's D-7, verbatim: \"Two corpus-versus-evidence branches. Whether
       a detailed denial outperforms a brief one; whether displayed anger extracts concessions —
       and the study marks the evidence for the second unverified itself. Data authoring, per
       branch, low stakes, sweepable either way. Blocks: two roster rows.\" Answered per §0's

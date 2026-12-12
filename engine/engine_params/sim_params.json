@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 566,
-    "uncited": 441,
+    "total": 563,
+    "uncited": 438,
     "of_which_assumption_grade": 7
   },
-  "count": 566,
+  "count": 563,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 280,
+    "engine.season.settings": 277,
     "engine.season.realm": 10
   },
   "params": [
@@ -54298,39 +54298,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-475`, swept 0 (control, SHIPPED) / 0.1 / 0.2 (the arm B10.32 read and did not ship) / 0.4",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.speech_kind_terminal_fault",
-      "name": "speech_kind_terminal_fault",
-      "value": "removal",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-153`, swept removal (control, SHIPPED) / softened",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.denial_detail_outperforms",
-      "name": "denial_detail_outperforms",
-      "value": "equal",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-154`, swept equal (control, SHIPPED) / detailed / brief",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.displayed_anger_extracts_concessions",
-      "name": "displayed_anger_extracts_concessions",
-      "value": false,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-154`, swept False (control, SHIPPED) / True",
       "citation": null,
       "citation_grade": null
     },
