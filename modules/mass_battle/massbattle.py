@@ -556,23 +556,55 @@ def _window_rally(army, sub, t):
         sub.pull_morale(max(0, sub.eff_morale_start - sub.eff_morale))
 
 
-def _window_hook(decide, unit_a, unit_b, scale):
-    """The `on_window` of one field (`run_battle`'s, called at each window of every bout): the decider is handed each side's view in turn (both built
-    before either action is applied, so neither commander sees the other's act of this window) and its one action is applied. The count of windows
-    runs on through the field's bouts. `decide` draws nothing from the field's stream; whatever it returns is refused by name if malformed."""
+def _scripted_actions(interventions):
+    """`MassBattleInput.interventions` as `{(side, window): action}`, refusing by name an entry that is not `(side, window, CommanderAction)`, a side
+    that is not 'A' or 'B', a window that is not a whole number from 1, and a second action for one side at one window (one action a window)."""
+    scripted = {}
+    for i, entry in enumerate(interventions):
+        if not (isinstance(entry, tuple) and len(entry) == 3 and isinstance(entry[2], CommanderAction)):
+            raise ValueError(f"interventions[{i}]: expected (side, window, CommanderAction); got {entry!r}")
+        side, window, action = entry
+        if side not in ('A', 'B') or not isinstance(window, int) or isinstance(window, bool) or window < 1:
+            raise ValueError(f"interventions[{i}]: side is 'A' or 'B' and window a whole number from 1; got ({side!r}, {window!r})")
+        if (side, window) in scripted:
+            raise ValueError(f"interventions[{i}]: side {side!r} already acts at window {window} (one action a window)")
+        scripted[(side, window)] = action
+    return scripted
+
+
+def _window_hook(decide, interventions, unit_a, unit_b, scale):
+    """The `on_window` of one field (`run_battle`'s, called at each window of every bout) and the list it fills with the actions taken, `(side, window,
+    action)` in the order taken, a `none` not among them (B20.04: `FieldOutcome.interventions`). WITH a decider each side's view is built in turn (both
+    built before either action is applied, so neither commander sees the other's act of this window), the decider is called and its one action
+    applied; WITHOUT one the actions `interventions` lists for the window are applied, side A's then side B's, and no view is built. The count of
+    windows runs on through the field's bouts. `decide` draws nothing from the field's stream; whatever it returns is refused by name if malformed.
+    Neither a decider nor a listed action: no hook, the field as it was."""
+    taken = []
+    if decide is None and not interventions:
+        return None, taken
+    scripted = {} if decide is not None else _scripted_actions(interventions)
     count = [0]
 
     def on_window(t):
         count[0] += 1
-        pairs = find_contacts(unit_a, unit_b)
-        sides = (('A', unit_a, {id(p['atom_a']) for p in pairs}), ('B', unit_b, {id(p['atom_b']) for p in pairs}))
-        views = [_window_view(count[0], side, army, touching, scale) for side, army, touching in sides]
-        for (_side, army, _touching), view in zip(sides, views):
-            _apply_window_action(decide(view), army, t)
-    return on_window
+        armies = (('A', unit_a), ('B', unit_b))
+        if decide is None:
+            chosen = [(side, army, scripted.get((side, count[0]))) for side, army in armies]
+        else:
+            pairs = find_contacts(unit_a, unit_b)
+            touching = (({id(p['atom_a']) for p in pairs}), ({id(p['atom_b']) for p in pairs}))
+            views = [_window_view(count[0], side, army, touched, scale) for (side, army), touched in zip(armies, touching)]
+            chosen = [(side, army, decide(view)) for (side, army), view in zip(armies, views)]
+        for side, army, action in chosen:
+            if action is None:
+                continue
+            _apply_window_action(action, army, t)
+            if action.kind != 'none':
+                taken.append((side, count[0], action))
+    return on_window, taken
 
 
-def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1, decide=None):
+def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1, decide=None, interventions=()):
     """`run_battle` plus the finished field's typed outcome (`_grade`; `resolve_field` is its only caller).
 
     `walls_dr` (plan position `20-v`, `H-150`): the strength of the WALLS row, on A.9's DR scale. `None` -- the
@@ -629,7 +661,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         unit_a.speed = SPEED_TIERS[max(0, SPEED_TIERS.index(unit_a.speed) - 1)]
 
     ticks, broke, bouts = 0, [], 0
-    on_window = None if decide is None else _window_hook(decide, unit_a, unit_b, scale)    # B20.03: no decider, no window
+    on_window, taken = _window_hook(decide, interventions, unit_a, unit_b, scale)    # B20.03/B20.04: no decider and nothing listed, no window
     with rngsource.using(rng):
         # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
         # A bout is `run_battle`'s one engagement turn; its draws are keyed by the bout `run_battle` counts on both armies. What
@@ -654,10 +686,10 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     named = [((), ()) if namer is None else namer(army, scale) for namer, army in zip(namers, (unit_a, unit_b))]
     first = tuple(next((credit[i] for who, i in ran['broke'] if who == side and i < len(credit)), None)
                   for side, (_parts, credit) in zip('AB', named))
-    return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts)
+    return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts, interventions=tuple(taken))
 
 
-def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1):
+def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1, interventions=()):
     """A FINISHED battle's typed outcome (B17.03; B17.01's one reading, split out of `_run_and_grade` so it has one owner -- the walkthrough
     harness reads a run it has already fought through this, not a copy), and NO verdict. `unit_a` is the attacker. A side's share is its
     troops left over its troops at the start, `hp / hp_max`, quantised onto `scale` (`_share`: a side that took no casualty reads
@@ -677,7 +709,7 @@ def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None
     ended ='rout' if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied else (
         'concession' if unit_conceded(unit_a) or unit_conceded(unit_b) else 'time')
     return FieldOutcome(ended=ended, ticks=int(ticks), attacker=_side_outcome(unit_a, scale, parts[0], broke_first[0]),
-                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts)
+                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts, interventions=interventions)
 
 
 def _side_outcome(unit, scale, parts, broke_first):
@@ -776,7 +808,10 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     (`systems/mass_battle/sim/variant.py`), whose own `resolve_field` accepts it. `decide` and `duel` are the seams
     for a decision hook and a duel resolver. B20.03: `decide(view)` is read at each window of each bout (`_window_hook`): called once for
     each side, handed that side's `FieldWindowView`, it returns a `CommanderAction`; `None`, the default, takes no window and the field is the
-    field as it was, and a decider answering `none` at every window gives the same outcome and the same draws. `duel` is read by nothing yet (B30)."""
+    field as it was, and a decider answering `none` at every window gives the same outcome and the same draws. B20.04: the actions taken come back as `FieldOutcome.interventions`, and `inp.interventions` is what a field
+    with no `decide` applies at each window, so `resolve_field(replace(inp, interventions=out.interventions), rng)` is the commanded field again, outcome
+    and draws; the draws that name a window's action are keyed by field, bout, tick, side and unit (`_window_rally`), never by who chose it.
+    `duel` is read by nothing yet (B30)."""
     if cfg is not None and asdict(cfg) != asdict(_config.DEFAULT):
         raise ValueError("resolve_field: cfg is not this engine's config; build the engine from it "
                          "(systems/mass_battle/sim/variant.py) and call that engine's resolve_field")
@@ -837,4 +872,5 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     return _run_and_grade(unit_a, unit_b,
                           terrain_row_for_territory(inp.territory, inp.fort_level, crossing,
                                                     geography=inp.geography),
-                          rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts, decide=decide)
+                          rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts, decide=decide,
+                          interventions=inp.interventions)

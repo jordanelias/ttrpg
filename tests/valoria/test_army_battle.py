@@ -321,3 +321,42 @@ def test_a_window_view_holds_no_unit_object():
             assert all(type(v) in plain for v in row), f"a view row holds a non-plain value: {row!r}"
             checked += 1
     assert checked >= 2
+
+
+# ─── B20.04 (MGR §5): THE INTERVENTIONS LIST -- THE COMMANDED BATTLE REPLAYED WITH NO DECIDER ─────────────────
+
+def test_replay_from_interventions_is_identical():
+    """MGR gate 2: a scripted decider (side A fires a signal at window 1; side B orders its unit to `hold` at window 2) gives an outcome that differs
+    from the delegated control at some seed, and feeding the `interventions` it returned back with no decider gives an outcome equal field by field
+    (and an equal count of draws from `rng`) at every one of the 200 seeds. The loop asserts that it asserted: every replay compares all of
+    `FieldOutcome`'s fields, and the scripted actions were taken."""
+    import dataclasses
+    from dataclasses import replace
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    inp, checked, differed, taken = _window_record(), 0, 0, 0
+
+    def decide(view):
+        if view.side == "A" and view.window == 1:
+            return CommanderAction("signal", arg="go")
+        if view.side == "B" and view.window == 2:
+            return CommanderAction("order", unit=view.units[0][0], arg={"stance": "hold"})
+        return CommanderAction("none")
+
+    for seed in range(200):
+        key = draw.H2("b20_04", seed)
+        control = resolve_field(inp, draw.seeded(key))
+        assert control.interventions == (), f"seed {seed}: the delegated field reported an intervention"
+        cmd_rng = draw.seeded(key)
+        cmd = resolve_field(inp, cmd_rng, decide=decide)
+        assert [(s, w, a.kind) for s, w, a in cmd.interventions] == [("A", 1, "signal"), ("B", 2, "order")], cmd.interventions
+        rep_rng = draw.seeded(key)
+        rep = resolve_field(replace(inp, interventions=cmd.interventions), rep_rng)
+        for f in dataclasses.fields(cmd):
+            assert getattr(rep, f.name) == getattr(cmd, f.name), f"seed {seed}: replay differs in FieldOutcome.{f.name}"
+        assert rep_rng.n == cmd_rng.n, f"seed {seed}: replay took {rep_rng.n} draws, the commanded field {cmd_rng.n}"
+        differed += cmd != control
+        taken += len(cmd.interventions)
+        checked += 1
+    assert checked >= 200
+    assert taken >= 400, f"the scripted decider took {taken} actions in 200 fields"
+    assert differed > 0, "the scripted decider's outcome never differed from the delegated control: the replay compared two equal fields"
