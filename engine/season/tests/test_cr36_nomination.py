@@ -166,7 +166,7 @@ def test_a_petition_naming_no_seat_is_not_docked_for_a_seat_row():
 
 
 def test_a_failed_nomination_mints_nothing():
-    """(v) a `determine` at Failure mints no resolution and leaves the matter docketed; the King then holds nothing to confirm on, so his
+    """(v) a `determine` at Failure mints no resolution and (B27.01: at the shipped `ballots` 1) DISMISSES the matter, taking it off the docket; the King then holds nothing to confirm on, so his
     `confer` is refused. Read over forty act ids at a weak judge (the pool floor at 0): at least one Failure is read, each mints nothing."""
     failed = 0
     for s in SEEDS:
@@ -175,7 +175,7 @@ def test_a_failed_nomination_mints_nothing():
         if out[0].degree != "Failure":
             continue
         failed += 1
-        assert _kinds(out) == ["matter.undetermined"], _kinds(out)
-        assert _resolutions(w) == {} and world_q.docketed(w, NOMINEE)
+        assert _kinds(out) == ["matter.dismissed"], _kinds(out)
+        assert _resolutions(w) == {} and not world_q.docketed(w, NOMINEE)
         assert _kinds(_fold(w, d, _confer(f"fc{s}"))) == ["confer.refused"]
     assert failed >= 1, "no seed read a Failure"

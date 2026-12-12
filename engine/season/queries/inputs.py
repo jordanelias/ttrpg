@@ -478,6 +478,25 @@ ANSWERED_STAGE, ANSWERED_CELLS = "answered", 6
 ADJOURNED_STAGE, ADJOURNED_CELLS = "adjourned", 2
 
 
+# B27.01 (ACQ edits 2-3, PRES §4) -- THE STAGES A FAILED DETERMINATION WRITES ON THE CASE FILE (the ONE OWNER of the shape; `loop/effects_information.py::_eff_determine` writes them,
+# `queries/world_q.py::failures_since_dismissal`, `sitting_asked`, `dismissed_matter` read them): `(tick, "failed", act, party)` -- the bench heard the matter and did not carry it -- and
+# `(tick, "dismissed", act, party)` -- the failure that was the file's `ballots`-th, which took the matter off the docket. FOUR CELLS, NOT THE THREE THE SOURCE SPELT: a three-cell stage
+# is a clock's `(due, label, act)` (`state/carriers.py::is_clock_stage`), which MATTER would ripen into a `term.matured` Event and `harness/governance_spine.py::sitting_writes` would not count
+# as a durable write; the fourth cell names the PARTY, because the docket item that named him is emptied by the dismissal and nothing else says whose matter the file was (`fresh` reads it).
+# [JUSTIFIED: `failed` and `dismissed` 4 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B27.01), not a tunable.]
+FAILED_STAGE, DISMISSED_STAGE, VERDICT_STAGE_CELLS = "failed", "dismissed", 4
+
+
+def is_failed(st) -> bool:
+    """IS `st` A FAILED STAGE: a tuple of `VERDICT_STAGE_CELLS` cells labelled `FAILED_STAGE`."""
+    return isinstance(st, tuple) and len(st) == VERDICT_STAGE_CELLS and st[1] == FAILED_STAGE
+
+
+def is_dismissed(st) -> bool:
+    """IS `st` A DISMISSED STAGE: a tuple of `VERDICT_STAGE_CELLS` cells labelled `DISMISSED_STAGE`."""
+    return isinstance(st, tuple) and len(st) == VERDICT_STAGE_CELLS and st[1] == DISMISSED_STAGE
+
+
 def is_adjourned(st) -> bool:
     """IS `st` AN ADJOURNED STAGE: a tuple of `ADJOURNED_CELLS` cells labelled `ADJOURNED_STAGE` (an exchange stage is labelled by `EXCHANGE_CELLS`, a filed one by `FILED_STAGE`)."""
     return isinstance(st, tuple) and len(st) == ADJOURNED_CELLS and st[0] == ADJOURNED_STAGE

@@ -864,12 +864,17 @@ OWN_STATE_STEMS = SENSITIVITY_STEMS | frozenset({"held_by", "dispute", "individu
 # ⚠ v12 B24a.05 (CR-61): `case_file`: `relation` (form 5) asked of the act's SUBJECT (the matter) -- *is the case file the matter's docket item names still held*
 # (`queries/world_q.py::case_file_held`, the one owner). `determine`'s fifth conjunct, `case`. WORLD-ONLY (below), `consent`'s reason: whether a file was burned is the world's
 # to decide and no witness's belief to hold. One stem; no form, no operand.
+# ⚠ v12 B27.01 (ACQ edit 5, PRES §4.4-§4.5): `sitting` and `fresh`, two `relation` (form 5) stems asked of the act's SUBJECT alone (the actor is not read), `case_file`'s shape. `sitting` --
+# *has the bench NOT yet failed this matter at the sitting its docket item is heard at*: the case file carries no `failed` stage at or after the tick its Date fired
+# (`queries/world_q.py::sitting_asked`), `determine`'s sixth conjunct. `fresh` -- *is the matter free to be put before a room again*: no `dismissed` stage names it and no `matter.lapsed` Event cites
+# its docket item, within `docket_lapse` seasons (`world_q.reopening_barred`, the one owner), `open_case`'s and `carry`'s last conjunct; the act that carries `new_items` is read with `fresh` waived
+# (`WorldReader`'s `waived`, `loop/resolve.py::_admits`: a typed conjunct cannot ask about the act's own payload, `04` §F.24a). Both WORLD-ONLY (below), `case_file`'s reason.
 # roster-exempt: MECHANISM. The grammar's own predicate stems (what a REQUIREMENT MAY ASK), not the game's vocabulary; `rosters.yaml` says what the world contains.
 REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "floor", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
-    "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file",
+    "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "sitting", "fresh",
 }) | OWN_STATE_STEMS
 
 # THE STEMS A `relation` CELL SPELLS `<stem>:<operand>` (v10 PC-10b): asked of `of` and the named operand,
@@ -914,7 +919,7 @@ WITH_STEM = "with"      # where another person is NOW; named once here for its t
 PRECEDENCE_STEM = "precedence"
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute",
                               "stage_open", "command", "admitted",
-                              "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", PRECEDENCE_STEM}) | SENSITIVITY_STEMS
+                              "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "sitting", "fresh", PRECEDENCE_STEM}) | SENSITIVITY_STEMS
 
 # THE STEMS A LEDGER CLAIM IS A *CELL* OF -- one `(subject, predicate)` slot that holds one value at a
 # time and can be re-asserted, so two claims on it agree or disagree (`queries/person_q.py::record`).

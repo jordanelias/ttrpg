@@ -6123,6 +6123,7 @@ tables:
           - {kind: arrest.resisted,     sign: +1, weight: 1, actor_faction: any, against: any}
           - {kind: march.declared,      sign: +1, weight: 1, actor_faction: any, against: any}
           - {kind: matter.undetermined, sign: +1, weight: 1, actor_faction: any, against: any}
+          - {kind: matter.dismissed,    sign: +1, weight: 1, actor_faction: any, against: any}   # B27.01: a failed determination that dismisses the matter is a hearing that disposed of nothing, as `matter.undetermined` is -- the kind the Failure band earned before `ballots` split it, so turmoil reads what it read
           - {kind: contest.undecided,   sign: +1, weight: 1, actor_faction: any, against: any}
           - {kind: convene.refused,     sign: +1, weight: 1, actor_faction: any, against: any}
           - {kind: matter.determined,   sign: -1, weight: 1, actor_faction: any, against: any}

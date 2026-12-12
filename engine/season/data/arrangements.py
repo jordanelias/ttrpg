@@ -82,7 +82,7 @@ _IMPASSE = "impasse"          # the disposal table's band for a sitting that rea
 # identical shape `state/carriers.py::Rung._DECLARED` is exempted for. Not the game's vocabulary.
 _ARRANGEMENT_KEYS = frozenset({
     "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "records_dissent",
-    "venue_min_rank", "term_required", "appeal_basis", "appeal_to", "interposed", "disposes", "disposal_reach", "quorum", "standard",
+    "venue_min_rank", "term_required", "appeal_basis", "appeal_to", "interposed", "disposes", "disposal_reach", "quorum", "standard", "ballots",
 })
 _RITE_KEYS = frozenset({"id", "genre", "live", "bears", "reply", "silence", "issues", "concede", "moves", "faults", "disclosed"})
 # B24.09 (the hearing's cells, HEAR_B edit 3): a rite that has no hearing states neither, and reads as no faults and nothing disclosed.
@@ -432,6 +432,11 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
             f"arrangements.yaml: {name!r} has `quorum: {quorum!r}` and `close: {close!r}` -- "
             "`quorum` is `declared`'s own key; a row with a different close carrying one is a "
             "stray value nothing reads.")
+    # B27.01 (ACQ edit 0, PRES §4.1): HOW MANY TIMES THE BENCH MAY BE ASKED AND FAIL BEFORE THE MATTER IS DISMISSED -- a whole number of 1 or more, optional, read as 1 where absent (a
+    # failure dismisses, `ED-IN-0288`'s intent). No seeded row carries it; a row that wants the Venetian shape authors 3. Read by `loop/effects_information.py::_eff_determine`'s Failure branch.
+    ballots = row.get("ballots", 1)
+    if not isinstance(ballots, int) or isinstance(ballots, bool) or ballots < 1:
+        raise SystemExit(f"arrangements.yaml: {name!r} has `ballots: {ballots!r}`, not a whole number of 1 or more (how many times the bench may be asked and fail before the matter is dismissed).")
     # roster-exempt: MECHANISM -- the return shape's own field names, not a second roster.
     return {
         "id": name, "rite": rite, "turns": tuple(turns), "authority": authority, "reason_lean": reason_lean,
@@ -440,7 +445,7 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
         "venue_min_rank": venue_min_rank, "term_required": term_required,
         "appeal_basis": appeal_basis, "appeal_to": appeal_to, "interposed": tuple(interposed),
         "disposes": disposes, "disposal_reach": disposal_reach,
-        "quorum": quorum, "standard": standard,
+        "quorum": quorum, "standard": standard, "ballots": ballots,
     }
 
 
