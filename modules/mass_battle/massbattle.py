@@ -22,7 +22,8 @@ from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
                                         MIN_UNITS_PER_ARMY, OCTAGON_DMG_MULT, ROLE_SPEC, TICKS_PER_PHASE)
 from modules.mass_battle.armies import UNIT_CAP
-from modules.mass_battle.core.contact import _apply_order, check_orders, command_roll, find_contacts, give_order
+from modules.mass_battle.core.contact import (_DEFAULT_ROLLER, _apply_order, _distance_steps, check_orders, command_roll, find_contacts, give_order,
+                                                steadiness)
 from modules.mass_battle.core.contact_draw import COVER_WALLS
 from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
 from modules.mass_battle.orchestration import RALLY_OB, run_battle, between_turn_recovery, trace_event
@@ -479,9 +480,13 @@ WINDOW_KINDS = ('signal', 'order', 'rally', 'withdraw', 'none') + LULL_KINDS
 class FieldWindowView:
     """One side's own view at a window, built by the module and never a `Unit` (a decider is handed plain values only). `window` is 1-based and
     counts the field's windows across its bouts; `side` is 'A' (the attacker) or 'B'. `units` is one row for each of the side's own units,
-    in unit order: `(name, share, routed, in_contact, in_hand, orders_pending)` -- `share` its men now on the field's body scale
+    in unit order: `(name, share, routed, in_contact, in_hand, orders_pending, reach_steps, steady, officer_pool)` -- `share` its men now on the field's body scale
     (`_share`), `in_contact` whether an enemy unit is in contact with it (the whole of what a decider learns of the other side), `in_hand` the
-    arm it holds (None: no unit carries one until B31), `orders_pending` how many of its standing orders have not fired. A unit with no name
+    arm it holds (None: no unit carries one until B31), `orders_pending` how many of its standing orders have not fired. B20.16 (27D-2): `reach_steps` the
+    whole distance steps from the commander's post to the unit, by `contact._distance_steps`, the function the obedience draw reads (never a second rule);
+    `steady` `'disciplined' | 'ordinary' | 'unsteady'`, `contact.steadiness` of the unit's Discipline; `officer_pool` the dice of the unit's officer AS THE
+    COMMANDER BELIEVES THEM, copied from `MassBattleInput.officer_pools` (`None`: unknown, he holds no claim of that officer, or the unit has none),
+    never read off `Unit.officer_record`, whose score is the officer's own. A unit with no name
     is `line`, `line_2`, ... as a headcount side's units are named on an order of battle's field (`_oob_unit`). `signals_fired` is the signals
     this side has fired, sorted. `lull` is True at the window the lull between two bouts is (the only window the three lull actions are legal at)."""
     window: int
@@ -495,10 +500,12 @@ class FieldWindowView:
 class CommanderAction:
     """What a commander does at a window. `kind` is one of `WINDOW_KINDS`; `unit` names the unit an `order`, a `rally` or a lull action is for (a name in the
     side's `FieldWindowView.units`); `arg` is the signal's name (`signal`), one behaviour dict of `ORDER_BEHAVIOURS` (`order`), the name of the unit relieved
-    (`relieve`) or the new formation `{shape, depth, width}` (`reform`)."""
+    (`relieve`) or the new formation `{shape, depth, width}` (`reform`). B20.16: `reasons` is what the chooser says moved it, opaque to the module, never read by
+    it and returned untouched in `FieldOutcome.interventions` (the action is kept whole); `()` is none given."""
     kind: str
     unit: Optional[str] = None
     arg: Any = None
+    reasons: tuple = ()
 
 
 def _unit_labels(army):
@@ -506,10 +513,14 @@ def _unit_labels(army):
     return tuple(a.name or ('line' if i == 0 else f'line_{i + 1}') for i, a in enumerate(army.units))
 
 
-def _window_view(window, side, army, touching, scale, lull=False):
-    """`side`'s `FieldWindowView`: plain values read off its own units (`touching` is the ids of the units an enemy unit is in contact with)."""
+def _window_view(window, side, army, touching, scale, lull=False, pools=()):
+    """`side`'s `FieldWindowView`: plain values read off its own units (`touching` is the ids of the units an enemy unit is in contact with; `pools` is
+    `MassBattleInput.officer_pools` for this side, `((unit name, believed pool), ...)`, copied in and never read off a unit's own officer record, B20.16).
+    `reach_steps` is the one distance rule the obedience draw reads, from the commander the side has (`_DEFAULT_ROLLER`'s no-post reading where it has none)."""
+    believed = dict(pools)
+    roller = army.commander if army.commander is not None else _DEFAULT_ROLLER
     rows = tuple((label, _share(a.troop_total(), getattr(a, '_start_troops', 0) or a.troop_count, scale), bool(a.routed), id(a) in touching,
-                  getattr(a, 'in_hand', None), len(a.orders) - a._order_idx)
+                  getattr(a, 'in_hand', None), len(a.orders) - a._order_idx, _distance_steps(roller, a, army), steadiness(a), believed.get(label))
                  for label, a in zip(_unit_labels(army), army.units))
     return FieldWindowView(window, side, rows, tuple(sorted(army.fired_signals)), lull)
 
@@ -610,7 +621,7 @@ def _scripted_actions(interventions):
     return scripted
 
 
-def _window_hook(decide, interventions, unit_a, unit_b, scale):
+def _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools=((), ())):
     """The `on_window` of one field (`run_battle`'s, called at each window of every bout; `_run_and_grade` calls it once more at each lull with `lull=True`,
     B20.09) and the list it fills with the actions taken, `(side, window,
     action)` in the order taken, a `none` not among them (B20.04: `FieldOutcome.interventions`). WITH a decider each side's view is built in turn (both
@@ -632,7 +643,8 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale):
         else:
             pairs = find_contacts(unit_a, unit_b)
             touching = (({id(p['atom_a']) for p in pairs}), ({id(p['atom_b']) for p in pairs}))
-            views = [_window_view(count[0], side, army, touched, scale, lull) for (side, army), touched in zip(armies, touching)]
+            views = [_window_view(count[0], side, army, touched, scale, lull, pools)
+                     for (side, army), touched, pools in zip(armies, touching, officer_pools)]
             chosen = [(side, army, decide(view)) for (side, army), view in zip(armies, views)]
         for side, army, action in chosen:
             if action is None:
@@ -643,7 +655,7 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale):
     return on_window, taken
 
 
-def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1, decide=None, interventions=()):
+def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1, decide=None, interventions=(), officer_pools=((), ())):
     """`run_battle` plus the finished field's typed outcome (`_grade`; `resolve_field` is its only caller).
 
     `walls_dr` (plan position `20-v`, `H-150`): the strength of the WALLS row, on A.9's DR scale. `None` -- the
@@ -700,7 +712,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         unit_a.speed = SPEED_TIERS[max(0, SPEED_TIERS.index(unit_a.speed) - 1)]
 
     ticks, broke, bouts, dropped = 0, [], 0, 0.0
-    on_window, taken = _window_hook(decide, interventions, unit_a, unit_b, scale)    # B20.03/B20.04: no decider and nothing listed, no window
+    on_window, taken = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools)    # B20.03/B20.04: no decider and nothing listed, no window
     with rngsource.using(rng), tracing() as trace:    # B20.05: opened here, closed before this returns; the report reads it (`_report`)
         # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
         # A bout is `run_battle`'s one engagement turn; its draws are keyed by the bout `run_battle` counts on both armies. What
@@ -980,4 +992,4 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
                           terrain_row_for_territory(inp.territory, inp.fort_level, crossing,
                                                     geography=inp.geography),
                           rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts, decide=decide,
-                          interventions=inp.interventions)
+                          interventions=inp.interventions, officer_pools=inp.officer_pools)

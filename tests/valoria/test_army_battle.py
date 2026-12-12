@@ -317,7 +317,7 @@ def test_a_window_view_holds_no_unit_object():
         assert isinstance(view.signals_fired, tuple) and all(isinstance(s, str) for s in view.signals_fired)
         assert view.units and isinstance(view.units, tuple)
         for row in view.units:
-            assert type(row) is tuple and len(row) == 6, row
+            assert type(row) is tuple and len(row) == 9, row    # B20.16: + reach_steps, steady, officer_pool
             assert all(type(v) in plain for v in row), f"a view row holds a non-plain value: {row!r}"
             checked += 1
     assert checked >= 2
@@ -360,3 +360,159 @@ def test_replay_from_interventions_is_identical():
     assert checked >= 200
     assert taken >= 400, f"the scripted decider took {taken} actions in 200 fields"
     assert differed > 0, "the scripted decider's outcome never differed from the delegated control: the replay compared two equal fields"
+
+
+# ─── B20.16 (27D-2): WHAT A COMMANDER IS SHOWN AT A WINDOW ───────────────────────────────────────────────────
+# Lane: mass_battle (this file, the field's own entry `resolve_field`, and `field_input` for the host half). Class: game state throughout:
+# each test reads the view a decider is handed, or the outcome the field returns, off a field the module runs.
+
+_A_NAMES, _B_NAMES = ("van", "centre", "reserve"), ("b_left", "b_right", "b_rear")
+
+
+def _wing_field(officer_pools=((), ()), officers=(), bouts=1):
+    """Two three-unit orders of battle on open ground (side A's `van`, `centre`, `reserve`, side B's `b_left`, `b_right`, `b_rear`: the names are
+    distinct so a view that held an enemy unit could be told by its name), the module's entry called as the host calls it. `officers` names the
+    units of side A that carry an officer's `CommandRecord` (true score 3); `officer_pools` is the input's believed pools."""
+    from dataclasses import replace
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import CommandRecord, MassBattleInput
+    from modules.mass_battle.massbattle import OrderOfBattle, UnitRow
+    with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
+        geo = yaml.safe_load(f)
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
+                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100, members=(("a",), ("b",)),
+                          max_bouts=bouts, officer_pools=officer_pools)
+    rec = CommandRecord("p_officer", 3, 0, 0.0, None, ())
+    posts = ("centre", "left", "reserve"), ("left", "right", "reserve")      # the third of each stands two rows back, out of the first clash
+    rows = tuple(UnitRow(n, "heavy_infantry", 300.0, officer=rec if n in officers else None, post=p) for n, p in zip(_A_NAMES, posts[0]))
+    return replace(inp, orders_of_battle=(OrderOfBattle(rows),
+                                          OrderOfBattle(tuple(UnitRow(n, "heavy_infantry", 300.0, post=p) for n, p in zip(_B_NAMES, posts[1])))))
+
+
+def test_the_window_view_shows_no_enemy_unit_out_of_contact(monkeypatch):
+    """Gate 5 (27D). Every view a decider is handed holds the nine fields of exactly its own side's units, in unit order, and no enemy unit's name
+    anywhere; `in_contact` is the contact the engine found at that window (`find_contacts`, read off the call the window made), no more and no less.
+    The loop asserts that it asserted: some window has an enemy unit out of contact (so the claim has something to exclude) and some own unit in
+    contact (so `in_contact` is not all False). FALSIFIER, run once: a view that held the enemy's units adds rows named `b_*` to side A's and the
+    first assertion fails on the first view. 200 fields, about 12 s."""
+    from modules.mass_battle import massbattle as MBT
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    inp = _wing_field()
+    truth, armies = {}, {}
+    real = MBT.find_contacts
+
+    def spy(unit_a, unit_b):
+        pairs = real(unit_a, unit_b)
+        for side, army, key in (("A", unit_a, "atom_a"), ("B", unit_b, "atom_b")):
+            hit = {id(p[key]) for p in pairs}
+            truth[side] = {label for label, u in zip(MBT._unit_labels(army), army.units) if id(u) in hit}
+        armies["A"], armies["B"] = unit_a, unit_b
+        return pairs
+
+    monkeypatch.setattr(MBT, "find_contacts", spy)
+    own, foe = {"A": set(_A_NAMES), "B": set(_B_NAMES)}, {"A": set(_B_NAMES), "B": set(_A_NAMES)}
+    stats = dict(views=0, in_contact=0, foe_out_of_contact=0)
+
+    def decide(view):
+        assert [row[0] for row in view.units] == [n for n in (_A_NAMES if view.side == "A" else _B_NAMES)], view.units
+        assert all(len(row) == 9 for row in view.units), view.units
+        shown = repr(view)
+        assert not any(name in shown for name in foe[view.side]), f"an enemy unit is in {view.side}'s view: {view}"
+        assert {row[0] for row in view.units if row[3]} == truth[view.side], (view.units, truth[view.side])
+        stats["views"] += 1
+        stats["in_contact"] += sum(1 for row in view.units if row[3])
+        stats["foe_out_of_contact"] += len(foe[view.side] - truth["B" if view.side == "A" else "A"])
+        return CommanderAction("none")
+
+    for seed in range(200):
+        resolve_field(inp, draw.seeded(draw.H2("b20_16_view", seed)), decide=decide)
+    assert stats["views"] >= 400, stats
+    assert stats["in_contact"] > 0 and stats["foe_out_of_contact"] > 0, stats
+
+
+def test_no_decider_and_no_orders_is_todays_field():
+    """Gate 6 (27D), the control. `test_none_decider_equals_no_decider` holds a decider answering `none` equal to none at 200 seeds on a field with
+    no believed pool; this holds what B20.16 adds to that. The same three-unit field with believed officer pools on its input and officers on the
+    units: with NO decider the outcome and the draws taken from the field's stream equal those of the field without the pools (the pools are read
+    only to build a view, which is built only for a decider); with a decider that reads them and answers `none`, equal again, and the decider WAS
+    handed a non-None pool (so the pools were there to move something). A `signal` carrying `reasons` comes back in `FieldOutcome.interventions` with
+    those reasons untouched and takes the same draws as the same signal without them. 60 seeds (each of the five fields a seed runs costs about 0.06 s)."""
+    from dataclasses import replace
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    bare = _wing_field(officers=("van", "centre"))
+    pooled = replace(bare, officer_pools=((("van", 7), ("centre", None)), ()))
+    why = ("the line is not yet closed", ("odds", 0.4))
+    seen, signals = [], 0
+
+    def reads(view):
+        seen.extend(row[8] for row in view.units if view.side == "A")
+        return CommanderAction("none")
+
+    def signal(reasons):
+        return lambda view: CommanderAction("signal", arg="go", reasons=reasons) if view.side == "A" and view.window == 1 else None
+
+    for seed in range(60):
+        key = draw.H2("b20_16_control", seed)
+        rng_bare, rng_pooled, rng_read = (draw.seeded(key) for _ in range(3))
+        base = resolve_field(bare, rng_bare)
+        assert resolve_field(pooled, rng_pooled) == base and rng_pooled.n == rng_bare.n, f"seed {seed}: a believed pool moved a field with no decider"
+        assert resolve_field(pooled, rng_read, decide=reads) == base and rng_read.n == rng_bare.n, f"seed {seed}: reading the pools moved the field"
+        rng_with, rng_without = draw.seeded(key), draw.seeded(key)
+        with_why = resolve_field(pooled, rng_with, decide=signal(why))
+        without = resolve_field(pooled, rng_without, decide=signal(()))
+        assert [a.reasons for _s, _w, a in with_why.interventions] == [why] and [a.reasons for _s, _w, a in without.interventions] == [()], seed
+        assert replace(with_why, interventions=()) == replace(without, interventions=()) and rng_with.n == rng_without.n, f"seed {seed}: reasons moved the field"
+        signals += 1
+    assert signals >= 60 and 7 in seen, "no decider was handed the believed pool"
+
+
+def test_officer_pool_is_believed_or_unknown():
+    """D-42 / 7b-16. The view's `officer_pool` is the value the host handed in beside the officer's `CommandRecord`: a unit whose officer the commander
+    holds no claim of shows `None`, a unit with a claim shows the claim's value (a false one included), and the officer's TRUE score (3 here, on the
+    record the module holds) is shown nowhere. Then the host half, `field_input` on a built world: the commander's own claim about his officer (a
+    `capability:command` claim in HIS ledger) becomes the pool the rule `pool_of` gives it on the field's own addition and floor; no claim reads `None`;
+    a claim another person holds reads `None`; a side with no officer hands nothing. Last, the whole chain: a field run on that input shows the
+    decider the believed pool of the officer, not his true one."""
+    from engine.dice_engine.sigma_leverage import pool_of
+    from engine.season.queries.person_q import CAPABILITY_CLAIM
+    from engine.season.seam.wrappers import mass_battle as MB
+    from engine.season.state.carriers import Claim
+    from modules.mass_battle import armyrecord as A
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    # the module's half: it copies what it is handed
+    views = {}
+
+    def decide(view):
+        views.setdefault(view.side, {r[0]: r[8] for r in view.units})
+        return CommanderAction("none")
+
+    for pools in (((("van", 7),), ()), ((), ())):
+        views.clear()
+        resolve_field(_wing_field(officer_pools=pools, officers=("van", "centre")), draw.seeded(draw.H2("b20_16_pool", 1)), decide=decide)
+        assert views["A"] == {"van": 7 if pools[0] else None, "centre": None, "reserve": None}, views
+        assert set(views["B"].values()) == {None}, "side A's believed pools reached side B's view"
+    # the host's half
+    w, _ = _world()
+    commander = world_q.hold_force(w, "army_a").subject
+    officer = next(p for p in world_q.members(w, ATTACKER) if p != commander and p in w.persons and p != CA)
+    bystander = next(p for p in world_q.members(w, DEFENDER) if p in w.persons)
+    w.records["army_a"].subject_matter = A.order(w.records["army_a"].subject_matter, "wall", officer=officer)
+    true = MB.command_record(w, officer).score
+
+    def claim(holder, value):
+        w.persons[holder].ledger.append(Claim("c_" + holder, holder, officer, CAPABILITY_CLAIM + "command", value, w.tick, "firsthand", 3, "own"))
+
+    inp = _input(w)
+    assert inp.officer_pools == ((("wall", None),), ()), "no claim held: the officer is unknown to him"
+    false = true + 3
+    claim(bystander, false)                                                         # a claim the commander does not hold is not his
+    assert _input(w).officer_pools == ((("wall", None),), ()), "another person's claim reached the commander's view"
+    claim(commander, false)
+    inp = _input(w)
+    assert inp.officer_pools == ((("wall", pool_of(false, 0, inp.pool_add, inp.pool_floor)),), ()), inp.officer_pools
+    assert pool_of(false, 0, inp.pool_add, inp.pool_floor) != pool_of(true, 0, inp.pool_add, inp.pool_floor), "vacuous: the false claim is the true score"
+    shown = []
+    resolve_field(inp, draw.seeded(draw.H2("b20_16_chain", 1)),
+                  decide=lambda v: shown.extend(r[8] for r in v.units if v.side == "A") or CommanderAction("none"))
+    assert shown and set(shown) == {pool_of(false, 0, inp.pool_add, inp.pool_floor)}, shown

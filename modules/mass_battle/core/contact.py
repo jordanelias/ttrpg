@@ -110,6 +110,14 @@ def _distance_steps(roller, sub, army):
     return max(0, int(fmath.hypot(here[0] - post[0], here[1] - post[1]) / ORDER_OBEY['reach']) - 1)
 
 
+def steadiness(sub):
+    """B20.16: how steady a unit is, `'disciplined' | 'ordinary' | 'unsteady'`, by its Discipline (`eff_discipline`): at or below 1 it is `unsteady` (the draw's
+    `unsteady` obstacle term), at 4 or more `disciplined` (A-25: a `minor` level on whoever rolls for it), else `ordinary`. THE ONE OWNER of both cut points:
+    `_obey_terms` reads them here, and a commander's view of his unit (`massbattle._window_view`) shows the same word."""
+    discipline = sub.eff_discipline
+    return 'unsteady' if discipline <= 1 else 'disciplined' if discipline >= 4 else 'ordinary'
+
+
 def _in_contact(sub, enemy_cells):
     """True when an enemy cell's body is within reach of one of the unit's cells: centres no farther apart than the two body radii plus
     the unit's own weapon reach (`reach_for`), on the live float positions."""
@@ -128,10 +136,10 @@ def _obey_terms(order, roller, sub, army, enemy_cells):
     obstacle = (army.obey_task + step
                 + (spec['distance'] * _distance_steps(roller, sub, army) if spec['distance'] else 0)
                 + spec['across'] * max(0, waiting - 3)
-                + (spec['unsteady'] if sub.eff_discipline <= 1 else 0)
+                + (spec['unsteady'] if steadiness(sub) == 'unsteady' else 0)
                 + (spec['in_contact'] if spec['in_contact'] and _in_contact(sub, enemy_cells) else 0))
     # A-25 [ASSUMPTION as the source marks it]: a body with Discipline 4 or more raises its roller by a `minor` level.
-    pool, levels = pool_terms(roller, army, LEVEL_SIGMA['minor'] if sub.eff_discipline >= 4 else 0.0)
+    pool, levels = pool_terms(roller, army, LEVEL_SIGMA['minor'] if steadiness(sub) == 'disciplined' else 0.0)
     return pool, levels, obstacle
 
 

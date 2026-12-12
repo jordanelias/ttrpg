@@ -1098,7 +1098,11 @@ class MassBattleInput:
                        `FieldWindowView.window` is, at most one a side a window. When `resolve_field` is given no `decide`, the module
                        applies each listed action at its window; given a `decide`, the decider's choices are used and this is not read.
                        `()`, the default, is the delegated field: the standing orders decide. Feeding back `FieldOutcome.interventions`
-                       replays a commanded field as it was."""
+                       replays a commanded field as it was;
+      * `officer_pools` -- B20.16 (27D-2, 7b-16): `(attacker, defender)`, each `((unit name, pool or None), ...)`, one for each unit of that side's order of battle
+                       whose officer carries a `CommandRecord`: the dice of that officer AS THE SIDE'S COMMANDER BELIEVES THEM, built by `seam/wrappers/mass_battle.py::field_input`
+                       from the claims in his own ledger, `None` where he holds none. The module copies each into the commander's `FieldWindowView` and never reads the
+                       officer's own record for it. `((), ())`, the default, is a side with none: every `officer_pool` in a view reads `None`, and nothing else reads this."""
     weights: tuple
     territory: Optional[str]
     fort_level: float
@@ -1120,6 +1124,7 @@ class MassBattleInput:
     entry_stamina: tuple = (1.0, 1.0)
     max_bouts: int = 1
     interventions: tuple = ()
+    officer_pools: tuple = ((), ())
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter

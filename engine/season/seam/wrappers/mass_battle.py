@@ -69,7 +69,7 @@ from dataclasses import replace
 from typing import Any, Optional
 
 from engine.dice_engine.draw import Draw
-from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, opposed_ob
+from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, opposed_ob, pool_of
 
 # `providers` is imported by module, as combat.py and sigma.py do (see their notes on the manifest
 # import order); the entry lookup is `_entry.py`'s, which imports `registrar` and `registry` the same way.
@@ -265,6 +265,27 @@ def _side_commander(w: Any, oob: Any, side: list, actor: Optional[str], via: Opt
     return command_record(w, actor, via) if actor in side else None
 
 
+def _believed_officer_pools(w: Any, oob: Any, pool_add: int, pool_floor: int) -> tuple:
+    """B20.16 (27D-2, 7b-16): `((unit name, pool or None), ...)`, for each unit of `oob` whose officer carries a `CommandRecord`, the dice of that officer AS THE ARMY'S COMMANDER
+    BELIEVES THEM: his latest `capability:command` claim about the officer (`person_q.believed_capability`, read from his OWN ledger at the tick and the fixture's claim decay, as
+    `believed_field` reads the strength claim), run through the one pool rule `sigma_leverage.pool_of` on the field's own addition and floor, with no addends (the practice
+    behind a pool is not a thing he believes). `None` where he holds no claim, where the value is not a number (a bool is none) or is below 0, and for every unit when the
+    side has no commander `World` holds. Never `UnitRow.officer`'s own score: that is the officer's, and the view is the commander's. `()` for a side with no order of battle
+    and for one none of whose units has an officer, so the input of a field with no officers is the input it was."""
+    if oob is None:
+        return ()
+    believer = w.persons.get(oob.commander.person) if oob.commander is not None else None
+    at = (w.tick, w.fixtures.claim_decay())
+    pools = []
+    for u in oob.units:
+        if u.officer is None:
+            continue
+        said = None if believer is None else person_q.believed_capability(believer, u.officer.person, COMMAND, *at)
+        ok = isinstance(said, (int, float)) and not isinstance(said, bool) and said >= 0
+        pools.append((u.name, pool_of(said, 0, pool_add, pool_floor) if ok else None))
+    return tuple(pools)
+
+
 def _standing_order(w: Any, faction: Optional[str], place: Optional[str]) -> Optional[FieldOrder]:
     """CP-T04-02: the standing order `faction`'s line fights `place` under, as the module reads it, or `None`.
     Which Record is `world_q.standing_order`'s (the newest holder edge among the faction's seats' orders about the place);
@@ -344,6 +365,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         units=w.fixtures.get("field_units"),
         orders=None if orders == (None, None) else orders,
         commanders=commanders, pool_add=pool_add, pool_floor=pool_floor,
+        officer_pools=tuple(_believed_officer_pools(w, oob, pool_add, pool_floor) for oob in oobs),
         obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
         max_bouts=_troops.MAX_BOUTS)
 
