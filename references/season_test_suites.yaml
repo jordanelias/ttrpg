@@ -70,6 +70,7 @@ suites:
     - stress_proceedings_rehost
     - susceptibility
     - u1_seat_modifier
+    - verdict_ladder
     - verdict_witnessed
     - vres_task_and_prize
   fa:

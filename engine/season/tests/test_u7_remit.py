@@ -219,7 +219,7 @@ def test_19_none_of_the_four_executes_with_via_none(verb):
     want = list(row.emits_at(seated[0].degree)) if row.contests else list(row.emits)
     if verb == "determine":
         assert not w.persons[DUKE].pursuits, w.persons[DUKE].pursuits
-        want = [k for k in want if k != PURSUIT_MOVED]
+        want = [k for k in want if k not in (PURSUIT_MOVED, "matter.voided")]      # B27.12: `matter.voided` is earned only by a sitting that could not decide, none here
     assert _kinds(seated) == want, (verb, _kinds(seated))
     assert not row.contests or seated[0].degree in OPENS, (verb, seated[0].degree)
     w, d = _ready(verb)
@@ -1208,9 +1208,10 @@ def test_sc03b_determine_is_a_contested_row_keyed_on_the_four_ladder_bands():
     assert row.writes_at("Success")[-2:] == row.writes_at("Overwhelming")[-2:] == ("Person.pursuits", "Record.exists")
     assert "Tenure.degree" in row.writes_at("Success") and "Tenure.degree" in row.writes_at("Overwhelming")
     assert row.writes_at("Success")[0] == "Tenure.since"        # the opening is the first pair, the effect's
-    assert row.emits_at("Failure") == ("matter.undetermined", "matter.dismissed")
-    assert row.emits_at("Partial") == ("matter.determined",)
-    assert all(row.emits_at(b) == ("matter.determined", PURSUIT_MOVED) for b in ("Overwhelming", "Success"))
+    # B27.12: `matter.voided` is declared last at every band (a sitting that could not decide, at whatever band the draw fell: `_voided`); the band's own kinds are what they were.
+    assert row.emits_at("Failure") == ("matter.undetermined", "matter.dismissed", "matter.voided")
+    assert row.emits_at("Partial") == ("matter.determined", "matter.voided")
+    assert all(row.emits_at(b) == ("matter.determined", PURSUIT_MOVED, "matter.voided") for b in ("Overwhelming", "Success"))
     # ONE refusal kind, because a contested row may key only one (the party-gap refusal emits the union).
     assert row.emits_on_refusal == ("determine.refused",), row.emits_on_refusal
     assert {k for v in row.refusals_by_clause.values() for k in v} == {"determine.refused"}

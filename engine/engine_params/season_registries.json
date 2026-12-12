@@ -8508,11 +8508,15 @@
           "requires_note": "\u26a0 `scale: \"settlement\"` IS DELETED (plan position `18`/PROC-A, `21_RECONCILIATION.md` PHASE 2 step 9). Jordan, 2026-09-05, correcting the row: *\"convene could happen at any scale except individual/person\"* -- and on the reason, *\"unless you mean convene as limited by physical location of participants, but this game can assume people will travel to somewhere ... the `person` kind is the address slot and the `Person` is who stands in it. A proceeding convenes at a place; a person-rung is an address, not a place.\"* `rung_kinds` is an ORDERED roster (person first), so the lawful expression is the ordinal `rank(venue.kind) > rank(person)`, not a kind enumeration (`03_PARAMETERS.md` \u00a7C.1's own falsifier: change the roster's membership and see what breaks). Evaluated in `loop/predicates.py::_req_convene`, NOT as a `requires_typed: scalar_threshold` cell -- that form's `check()` reads both sides off the SAME bound entity, so it has no channel for a literal constant without either coining a `requires_operands` member or overloading `floor`'s already-declared, structurally different meaning (`decision/options.py::_derive_operand`'s own stated rule: one meaning per operand name, never a per-verb table). The venue rides the act's `subject` operand -- C-11 (`21_RECONCILIATION.md:379`): *\"subject already binds the rung\"* -- not a `venue` key `requires_operands` has never carried.",
           "writes": [
             "Date.due_at",
-            "ConveningCondition.attached"
+            "ConveningCondition.attached",
+            "Record.stages"
           ],
+          "writes_note": "B27.12 (VERD edit 2; `proposals/2026-11-12-subsystem-audit-suite/proposals/19_LACUNA_verdict_ladder_and_reversal.md`, C-17 head 1): `Record.stages` is APPENDED LAST, so the first pair, against which every receipt is minted, stays `Date.due_at`, and it is check-only beside the Date: `loop/effects_governance.py::_eff_convene` appends a `(tick, \"voided\", cause, refused act)` stage to the case file of each matter a `determine` was refused at its `bench` or `quorum` conjunct for, at a sitting of the venue it convenes (`world_q.unvoided_refusals`), and earns `matter.voided` for it. The refusal itself writes nothing (a refused act emits, `04` \u00a7C.4); a convening with nothing to mark writes what it always wrote.",
           "emits": [
-            "date.scheduled"
+            "date.scheduled",
+            "matter.voided"
           ],
+          "emits_note": "B27.12: `matter.voided` is earned by the case file's receipt alone, and `date.scheduled` by the Date's, each BY NAME (`_eff_convene`), so a convening that marks no sitting publishes the one kind it always did. The stage's own kind, `queries/inputs.py::VOIDED_KIND` (the loader reads it here; `matter.voided` is the `matter.*` family's name for a sitting that could not decide, beside `determine`'s four). [ASSUMPTION; medium; Jordan to correct -- basis: VERD names the stage, not the Event kind; revert: drop the kind here and in `determine`'s bands, and the stage is written unearned, which the fold refuses.]",
           "emits_on_refusal": [
             "convene.refused"
           ],
@@ -8754,18 +8758,22 @@
             ],
             "Overwhelming": [
               "matter.determined",
-              "pursuit.moved"
+              "pursuit.moved",
+              "matter.voided"
             ],
             "Success": [
               "matter.determined",
-              "pursuit.moved"
+              "pursuit.moved",
+              "matter.voided"
             ],
             "Partial": [
-              "matter.determined"
+              "matter.determined",
+              "matter.voided"
             ],
             "Failure": [
               "matter.undetermined",
-              "matter.dismissed"
+              "matter.dismissed",
+              "matter.voided"
             ]
           },
           "emits_note": "v9 SC-03b: \u00a7B.2's emissions, keyed on the ladder's own four names (`speak`'s shape). `matter.undetermined` is the Failure band's kind: the room heard the matter and did not dispose of it, which a witness reads differently from a refusal (`determine.refused`: the act never reached the contest). B27.01 (ACQ edit 1, PRES \u00a74.2): EACH FAILURE KIND IS EARNED BY ITS OWN RECEIPT, the pattern `_eff_pardon` uses for `_RESTRAINT_ENDED`: a `failed` stage that is not the file's `ballots`-th earns `matter.undetermined`; the failure that dismisses the matter (the `dismissed` stage and the docket write) earns `matter.dismissed` ALONE, so one determination is one Event. `matter.undetermined` keeps its readers (`loop/witness.py`'s keyed-kinds comment, the `deed:matter.undetermined` alignment cell, the `undeposited_kinds` note in `rosters.yaml`), and `matter.dismissed` is read where it was (`rosters.yaml` turmoil's feeder).",

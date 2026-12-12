@@ -29,7 +29,7 @@ from ..data.rosters import (
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, DISPOSING_BANDS, VERB_TABLE
 from ..queries import faction_q
-from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, ArmyCommand, Outcome, exchanges,
+from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
@@ -721,6 +721,9 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     pursuit would turn `matter.undetermined` into `determine.refused` (`NoOpReceipt`). Named, not built."""
     party, seat = _operand(a, "subject"), a.via
     rows = docketed_under(w, party)
+    sat = res.result.get("proceeding") if res is not None and isinstance(res.result, dict) else None
+    if isinstance(sat, Outcome) and sat.voided:
+        return _voided(w, a, party)                   # B27.12 (VERD edit 3): a sitting whose bearing side has nothing left standing could not lawfully decide, at WHATEVER band the draw fell: no disposal, no failure counted
     if res is not None and res.degree not in DISPOSING_BANDS:
         return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if seat is None or len(rows) > 1:
@@ -780,7 +783,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         # the band declares (`loop/resolve.py`), and `pursuit.moved` is declared on the moving bands
         # -- so a judge whose pursuits did not move (the `0` control arm) would publish a
         # move that did not happen. The pursuit subject alone earns `pursuit.moved`.
-        band_kind, = (k for k in VERB_TABLE[a.verb].emits_at(res.degree) if k != PURSUIT_MOVED)
+        band_kind, = (k for k in VERB_TABLE[a.verb].emits_at(res.degree) if k not in (PURSUIT_MOVED, VOIDED_KIND))
         subjects = (_named(band_kind),)
         if moved is not None:
             subjects += (Subject.entity("persons", a.actor, earns=PURSUIT_MOVED,
@@ -830,7 +833,7 @@ def _failed(w: "World", a: "Act", party: str, rows: set, res: "Resolution") -> C
     stages = w.records[case].stages
     since = max((n for n, st in enumerate(stages) if is_dismissed(st)), default=-1)
     dismisses = sum(1 for st in stages[since + 1:] if is_failed(st)) + 1 >= ARRANGEMENTS[row or _FALLBACK_ROW]["ballots"]
-    undetermined, dismissed = VERB_TABLE[a.verb].emits_at(res.degree)
+    undetermined, dismissed, _voided_kind = VERB_TABLE[a.verb].emits_at(res.degree)
     new = [(w.tick, FAILED_STAGE, a.id, party)] + ([(w.tick, DISMISSED_STAGE, a.id, party)] if dismisses else [])
     items = docketed(w, party)
 
@@ -840,6 +843,20 @@ def _failed(w: "World", a: "Act", party: str, rows: set, res: "Resolution") -> C
             for item in items:
                 item["matter"] = None
     return Change((Subject.entity("records", case, earns=dismissed if dismisses else undetermined, fields=("stages",)),), perform)
+
+
+def _voided(w: "World", a: "Act", party: str) -> Change:
+    """B27.12 (VERD R-19-07 (b), edit 3) -- A SITTING THAT COULD NOT DECIDE LEAVES A `voided` STAGE, THE HOST'S WRITE. `evidence.standing` found every item the bearing side filed struck origin-wide by an `Overwhelming`
+    impeachment and said so (`Outcome.voided`, the one reader of that fact); the draw was already made, and it decides nothing here: NO TENURE OPENS, no failed ballot is counted (so the matter is not dismissed) and `consequence_pursuits` is not
+    called. One stage `(tick, "voided", "struck", act)` (`queries/inputs.py::VOIDED_STAGE`) is appended to the case file the docket item names, its receipt earning `matter.voided`, and the matter STAYS DOCKETED (the standing court re-hears it,
+    `world_q.sittings_before`). Declines (`NO_CHANGE`, `determine.refused` on the `write` clause) where the item names no case file the world still holds: a void with no file to be written on has nowhere to go, as a failure's has not."""
+    case = case_file_for(w, party)
+    if case is None:
+        return NO_CHANGE
+
+    def perform() -> None:
+        w.records[case].stages = [*w.records[case].stages, (w.tick, VOIDED_STAGE, STRUCK_CAUSE, a.id)]
+    return Change((Subject.entity("records", case, earns=VOIDED_KIND, fields=("stages",)),), perform)
 
 
 @effect_for("speak")

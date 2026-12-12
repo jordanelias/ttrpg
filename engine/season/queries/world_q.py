@@ -132,7 +132,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_failed, is_filed, is_first, written)
+                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_failed, is_filed, is_first, is_voided, written)
 from .inputs import EXCLUDED_CELLS, EXCLUDED_STAGE, FILED_STAGE        # B27.01: what `something_new` reads off a case file's stages
 from ..data.fixtures import SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
@@ -319,6 +319,7 @@ def case_file_held(w: World, item: dict) -> bool:
 # `dismissed` one (`queries/inputs.py::FAILED_STAGE`); a docket item held too long lapses by MATTER's own `matter.lapsed` Event and writes NO stage (`(Record, stages)` is a RES cell, so a MATTER append
 # would be refused by the gate). The three readers below are the one owner of each reading; the `sitting` and `fresh` conjuncts, `_eff_determine` and `_admits` ask them and keep no copy.
 LAPSED_KIND = "matter.lapsed"       # the kind `loop/matter.py`'s lapse pass emits; named here once for its reader
+(DETERMINE_REFUSED,) = VERB_TABLE["determine"].refusal_for("bench")     # the one kind every key of `determine`'s `emits_on_refusal` answers (`refusal_note`); `void_cause` reads it
 
 
 def _lapse_pairs(w: World) -> list:
@@ -385,6 +386,46 @@ def sitting_asked(w: World, subject) -> bool:
         if any(is_failed(st) and st[0] >= (w.tick if since is None else since) for st in rec.stages):
             return True
     return False
+
+
+def void_cause(e) -> Optional[str]:
+    """B27.12 (VERD edit 2) -- THE CONJUNCT A `determine.refused` EVENT REFUSED AT, where it is one that leaves a sitting unable to decide: `"bench"` (the `bench` basis read False: nobody who may
+    determine sits over the matter) or `"quorum"` (the bench is smaller than the Fixture `bench_quorum`), else `None`. Read off the Event's own `observed`, which a refusal carries up to and including the clause that
+    refused it (the kind is one for every key, `refusal_note`): the last read is the clause's own, and the `quorum` clause is two reads, the bench's size and the threshold it is held against.
+    Every other clause (`party`, `docket`, `case`, `sitting`, `write`) is no sitting that could not decide, and answers `None`."""
+    if e.kind != DETERMINE_REFUSED or not e.observed:
+        return None
+    last = e.observed[-1]
+    if last.predicate.partition(":")[0] == "bench" and last.value is False:
+        return "bench"
+    size = next((o.value for o in e.observed if o.predicate == "bench.size"), None)
+    if last.predicate == "quorum" and isinstance(size, (int, float)) and isinstance(last.value, (int, float)) and size < last.value:
+        return "quorum"
+    return None
+
+
+def unvoided_refusals(w: World, venue: Optional[str]) -> list:
+    """B27.12 (VERD edit 2; C-17) -- THE SITTINGS OF `venue` THAT COULD NOT DECIDE AND HAVE LEFT NO MARK: `[(case file id, cause, refused act id), ...]` in log order, one for each `determine.refused` Event
+    that `void_cause` reads, whose act named a matter still docketed at a Date of `venue` (`slot_venue`) with a case file the world holds, emitted at or after the tick that Date fired (`due_at`: an earlier
+    refusal was another sitting's), and whose act the case file carries no `voided` stage for. A refused act writes nothing (`04` §C.4), so the refusal path is not edited: this is the READ the next
+    `convene` of the venue writes from, and a matter a later determination or dismissal took off the docket is no longer one (`docketed` names it no more). Computed when asked, stored nowhere."""
+    if venue is None:
+        return []
+    out, seen = [], set()
+    for e in w.log:
+        cause = void_cause(e)
+        if cause is None:
+            continue
+        a = causing_act(w, e)
+        matter = a.payload.get("subject") if a is not None and isinstance(a.payload, dict) else None
+        for item in docketed(w, matter):
+            file, date = case_file_of(w, item), w.dates.get(item.get("date")) or {}
+            if file not in w.records or date.get("venue") != venue or e.emitted_at < date.get("due_at", 0) or (file, a.id) in seen:
+                continue
+            if not any(is_voided(st) and st[3] == a.id for st in w.records[file].stages):
+                out.append((file, cause, a.id))
+                seen.add((file, a.id))
+    return out
 
 
 #: THE VERBS WHOSE CELL CARRIES THE `fresh` CONJUNCT, read off the table (the rows that put a matter before a room): the acts `something_new` reads `NEW_ITEMS_KEY` on.

@@ -497,6 +497,20 @@ def is_dismissed(st) -> bool:
     return isinstance(st, tuple) and len(st) == VERDICT_STAGE_CELLS and st[1] == DISMISSED_STAGE
 
 
+# B27.12 (VERD R-19-07, edits 2-3) -- THE STAGE A SITTING THAT COULD NOT DECIDE LEAVES (a mistrial; the ONE OWNER of the shape and of its Event kind): `(tick, "voided", cause, act)` -- four cells like
+# `failed` and `dismissed` above, for their reason (a three-cell stage is a clock's). `cause` is `"bench"` or `"quorum"` (the `determine` conjunct a refusal answered at; `act` the refused act,
+# written by the next `convene` of the venue, `loop/effects_governance.py::_eff_convene`) or `"struck"` (every item the bearing side filed was struck origin-wide, `evidence.standing`'s `voided`; `act`
+# the determining act, written by `_eff_determine`). The Event kind is the one `convene` and `determine` declare for it.
+# [JUSTIFIED: `voided` 4 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B27.12), not a tunable.]
+VOIDED_STAGE, VOIDED_KIND = "voided", "matter.voided"
+STRUCK_CAUSE = "struck"        # the host's cause; `"bench"` and `"quorum"` are the `determine` conjunct names a refusal answered at (`world_q.void_cause`)
+
+
+def is_voided(st) -> bool:
+    """IS `st` A VOIDED STAGE: a tuple of `VERDICT_STAGE_CELLS` cells labelled `VOIDED_STAGE`."""
+    return isinstance(st, tuple) and len(st) == VERDICT_STAGE_CELLS and st[1] == VOIDED_STAGE
+
+
 def is_adjourned(st) -> bool:
     """IS `st` AN ADJOURNED STAGE: a tuple of `ADJOURNED_CELLS` cells labelled `ADJOURNED_STAGE` (an exchange stage is labelled by `EXCHANGE_CELLS`, a filed one by `FILED_STAGE`)."""
     return isinstance(st, tuple) and len(st) == ADJOURNED_CELLS and st[0] == ADJOURNED_STAGE
@@ -650,7 +664,10 @@ class Outcome:
     ladder (`seam/ladder.py::degree_of`).
 
     B24.05 (each defaulted): `standing` -- the `Item`s left standing on the board at the close; `faults` -- the `proceeding_faults`
-    members recorded over the sitting, in order. Neither names a side or a winner."""
+    members recorded over the sitting, in order. Neither names a side or a winner.
+
+    B27.12 (VERD edit 3): `voided` -- `evidence.standing`'s own flag over the board's items and the matter's filed exhibits together (`proceeding._counted`'s call): every `for` item was
+    struck origin-wide, so the sitting could not lawfully decide. A fact the host reads (`_eff_determine` writes the `voided` stage); it is no band and names no winner."""
     beats: tuple
     state: Sitting
     ended: str
@@ -659,6 +676,7 @@ class Outcome:
     ruled: tuple = ()
     standing: tuple = ()
     faults: tuple = ()
+    voided: bool = False
 
 
 @dataclass(frozen=True)

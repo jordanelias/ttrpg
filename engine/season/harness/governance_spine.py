@@ -58,6 +58,7 @@ from ..decision.sheet import development_space
 from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import faction_q, world_q
+from ..queries.inputs import VOIDED_KIND
 from ..queries.person_q import COMPLIANCE_WITHHELD, addressed_to
 from ..state.attribution import causing_act
 from ..state.carriers import Act, Office, Person, Proposition, Rung, Site, Tenure, generated_attributes, is_clock_stage
@@ -808,7 +809,7 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
 HEARING_ENDINGS = ("carried", "carried_in_part", "dismissed", "adjourned", "lapsed", "agreed", "parted")     # the one owner of the seven names; `scenarios.SCENARIOS["hearing"].kinds` keys them
 # [JUSTIFIED: tick 1: the tick `build_hearing` hands the world at (the opening acts are folded at tick 0), so an Event before it is the premise's; a tick of the world, not a tunable.]
 HEARING_OPENS = 1
-_DISPOSAL = frozenset(k for ks in VERB_TABLE["determine"].emits_by_degree.values() for k in ks) - frozenset(matrix_row("Person", "pursuits").emits)   # `determine`'s band kinds, its pursuit move out
+_DISPOSAL = frozenset(k for ks in VERB_TABLE["determine"].emits_by_degree.values() for k in ks) - frozenset(matrix_row("Person", "pursuits").emits) - {VOIDED_KIND}   # `determine`'s band kinds, its pursuit move out, and (B27.12) a sitting that could not decide, which disposes of nothing at the band its draw fell
 
 
 def _matter_of(w: World, e) -> Optional[str]:
