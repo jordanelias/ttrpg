@@ -910,8 +910,13 @@ def _rate_row(monkeypatch, verb="give", capability="arms"):
     import dataclasses
     from ..data import verbs as V
     row = dataclasses.replace(V.VERB_TABLE[verb], magnitude="rate", capability=capability)
-    monkeypatch.setitem(V.VERB_TABLE, verb, row)
-    monkeypatch.setitem(V.VERB_CAPABILITY, verb, capability)
+    from ..seam.wrappers import pool as _pool
+    # `pool` binds both dicts at ITS import; a test that reloads `data.verbs` (`test_cr85`'s `importlib`) leaves `V`'s names new objects and `pool`'s the old ones, so each table is planted
+    # in every object that is read (one object when nothing reloaded).
+    for table, value in ((V.VERB_TABLE, row), (_pool.VERB_TABLE, row)):
+        monkeypatch.setitem(table, verb, value)
+    for table in (V.VERB_CAPABILITY, _pool.VERB_CAPABILITY):
+        monkeypatch.setitem(table, verb, capability)
 
 
 def test_rate_is_one_without_magnitude_rate_or_at_gain_zero(monkeypatch):
