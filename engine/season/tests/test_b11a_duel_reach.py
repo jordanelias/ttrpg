@@ -32,7 +32,8 @@ from ..harness import probes as P
 from ..loop import witness as WIT
 from ..loop.driver import mint_token
 from ..queries import world_q
-from ..state.carriers import Claim
+from ..state.carriers import Act, Claim
+from engine.substrate.descriptors import attribute_key
 from .test_in10_record_operands import _acts, _resolve
 from .test_in12_step9 import _world
 from .test_pc10b_challenge_record import _run
@@ -208,3 +209,97 @@ def test_falsifier_a_held_document_read_as_another_kind_declines_carry():
     assert (PETITION, "Record") in q.classes, "the held document still reaches his question"
     assert _carries(w, p, q) == [], "a held document he reads as a dispensation is no petition to carry"
 
+
+# ---- (5) the outcome travels (B42.11, c_feud R3's shape) -------------------------------------------------------
+
+YIELD = "duel.yielded"
+ROOM, ELSEWHERE = "p_other", FAR   # the hearth holds A, B and ROOM; the settlement holds D alone
+
+
+def _a_duel(i):
+    """One duel on `tiny_world`, R3's `setup`: B (the wronged man, justice 3, a planted deed of A's and a stored grudge) challenges A
+    with a subject-only payload, as a computed challenge carries; A accepts; the fold fights it and WITNESS deposits. Returns the
+    world and the scene's `(pid, label)` ending."""
+    w, d = _world()
+    for pid in (A, B, ROOM, ELSEWHERE):
+        w.persons[pid].pursuits = {"justice": 3.0}
+    for pid in (A, B):
+        w.persons[pid].attributes = {attribute_key("Endurance"): 4, attribute_key("Strength"): 4}
+    _grievance(w, holder=B, about=A)
+    w.persons[B].pursuits = {"justice": 3.0}
+    w.persons[B].stance = list(w.persons[B].stance) + [(A, -4.0, 1.0)]
+
+    def run(act):
+        out = _run(w, d, act)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        return out
+    run(Act(id=f"ch{i}", actor=B, verb="challenge", payload={"subject": A}))
+    out = run(Act(id=f"acc{i}", actor=A, verb="accept", payload={"subject": f"rec:ch{i}", "to": B}))
+    return w, next((e.ending for e in out if getattr(e, "ending", None)), ())
+
+
+def test_a_yield_reaches_the_settlement():
+    """c_feud R3's shape: D, in the settlement and NOT the room, holds `duel.yielded` about the yielder in every yield trial (today 0
+    of 6). CONTROL: the wound (`body.changed`) travelled before, so D holds it in every trial. The regard half of the entry's test
+    (the room's and the settlement's regard of the yielder moves) is not asserted: the cells and the doer rule it needs are held back
+    (B42.11's receipt). [ASSUMPTION: the test name and n = 10 act ids, B42.11's entry]"""
+    checked = wound_held = 0
+    for i in range(10):
+        w, ending = _a_duel(i)
+        wound_held += any(c.predicate == "body.changed" for c in w.persons[ELSEWHERE].ledger)
+        yielded = [p for p, label in ending if label == "yielded"]
+        if not yielded:
+            continue
+        (y,) = yielded
+        checked += 1
+        assert any(c.predicate == YIELD and c.subject == y for c in w.persons[ELSEWHERE].ledger), \
+            f"trial {i}: D, in the settlement and not the room, was never told {y} yielded"
+    assert checked >= 6, f"only {checked} yield trials of 10"
+    assert wound_held == 10, "CONTROL: the wound's reach (`body.changed`) reached D in every trial"
+
+
+def test_a_yield_is_its_yielders_deed_and_its_cells_move_the_regard_of_him_alone(monkeypatch):
+    """A YIELD'S CLAIM IS ABOUT ITS DOER (`rosters.yaml: kinds_whose_subject_is_the_doer`). `duel.yielded` is earned by the yielder alone
+    (`effects_combat.py`), so its claim's subject is the yielder, and `claim_subjects` no longer adds the act's actor as a second
+    subject when the CHALLENGER yields (before, every hearer also held "the accepting actor yielded"). Over every yield trial the two
+    authored cells (`rigid_flexible` +0.4, `grandiose_humble` +0.3) move the regard of the YIELDER of the room's man C and of the
+    settlement's D, who was never in the room and holds it `told`; the VICTOR's regard is equal with the cells and without in every
+    trial, a yield or none (CONTROL); and the wound's reach (`body.changed`) is unchanged. [ASSUMPTION: n = 44 act ids]"""
+    from ..queries import person_q as PQ
+    axes = tuple(ax for ax in PQ._AXES if V.align_kind(YIELD, ax))        # the axes the yield is celled on, read off the table
+    assert len(axes) == 2, f"the two yield cells are authored: {axes}"
+    shipped = V.ALIGNMENT
+    zeroed = {ax: {**row, **({"deed:" + YIELD: 0.0} if ax in axes else {})} for ax, row in shipped.items()}
+
+    def regard(w, pid, tgt, table):
+        monkeypatch.setattr(V, "ALIGNMENT", table)
+        return PQ.regard(w.persons[pid], tgt, w.fixtures)
+
+    n_yield = n_challenger = n_actor = n_victor_reads = n_none = 0
+    for i in range(44):
+        w, ending = _a_duel(i)
+        assert all(any(c.predicate == "body.changed" for c in w.persons[h].ledger) for h in (ROOM, ELSEWHERE) if h in w.persons), \
+            f"trial {i}: CONTROL: the wound did not reach the room and the settlement"
+        yielded = [p for p, label in ending if label == "yielded"]
+        for who in (A, B):                                       # the victor, or both parties when nobody yielded
+            if who in yielded or who not in w.persons:
+                continue
+            for h in (A, B, ROOM, ELSEWHERE):
+                if h == who or h not in w.persons:
+                    continue
+                assert regard(w, h, who, shipped) == regard(w, h, who, zeroed), f"trial {i}: {h}'s regard of {who} (no yield by him) moved with the cells"
+                n_victor_reads += 1
+        if not yielded:
+            n_none += 1
+            continue
+        (y,) = yielded
+        n_yield += 1
+        if y == B:
+            n_challenger += 1
+            held = [h for h in (A, B, ROOM, ELSEWHERE) if any(c.predicate == YIELD and c.subject == A for c in w.persons[h].ledger)]
+            assert not held, f"trial {i}: {held} hold 'the accepting actor yielded' though the challenger did"
+        else:
+            n_actor += 1
+        for h in (ROOM, ELSEWHERE):
+            assert regard(w, h, y, shipped) != regard(w, h, y, zeroed), f"trial {i}: {h}'s regard of the yielder {y} did not move with the cells"
+    assert n_yield >= 22 and n_challenger and n_actor and n_none and n_victor_reads >= 100, (n_yield, n_challenger, n_actor, n_none, n_victor_reads)

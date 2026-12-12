@@ -47,7 +47,11 @@ suites:
     - sc01_the_bar
     - sc02_22b_consequence_and_forgery
     - sc02_reception
+    - sc_appeal
+    - sc_authority_and_scope
     - sc_calibration_targets
+    - sc_case_file
+    - sc_consent
     - sc_hearing_admission
     - sc_hearing_ballots
     - sc_hearing_capabilities
@@ -232,6 +236,7 @@ suites:
     - interactions_log
     - management_orders
     - manner_offsets
+    - occasion
     - offer
     - play_surface
     - refusal_memory

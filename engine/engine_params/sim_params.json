@@ -11,12 +11,12 @@
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 50,
-    "mass_battle": 163,
+    "mass_battle": 162,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 285,
+    "engine.season.settings": 286,
     "engine.season.realm": 10
   },
   "params": [
@@ -50674,17 +50674,6 @@
       "citation_grade": null
     },
     {
-      "key": "mass_battle.COL_WIDTH",
-      "name": "COL_WIDTH",
-      "value": 1.0,
-      "kind": "scalar",
-      "module": "mass_battle",
-      "file": "modules/mass_battle/hierarchy/units.py",
-      "note": "inter-file column pitch = 1 lattice unit; file = round(x/COL_WIDTH). At 1.0, round(int)==int -> OFF byte-exact.",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "mass_battle._BODY_TOL",
       "name": "_BODY_TOL",
       "value": 1e-09,
@@ -53822,17 +53811,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.budget_office_bonus",
-      "name": "budget_office_bonus",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.budget_leg_penalty",
       "name": "budget_leg_penalty",
       "value": 1,
@@ -54999,6 +54977,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.kin_bond",
+      "name": "kin_bond",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.scar_hold",
       "name": "scar_hold",
       "value": "any",
@@ -55127,6 +55116,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-480`, swept 0 (control, SHIPPED) / -0.25 / -0.5",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.occasion_steps",
+      "name": "occasion_steps",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-941`, swept 0 (control, SHIPPED) / 4.5 / 8 (B49.08's sweep)",
       "citation": null,
       "citation_grade": null
     },

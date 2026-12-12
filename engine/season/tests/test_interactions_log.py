@@ -6,8 +6,9 @@ Three controls (the module docstring says what each row holds):
   2. PLANTED FAILURE: `interactions.same_faction` inverted makes `_assert_finding` fail, so the finding below
      is one the log can be seen to get wrong.
   3. THE FINDING: on the shipped season (`build_realm(FINDING_SEED)`, season 1), the first audited row whose candidate was chosen
-     and whose verb declares `contests:` carries six fields equal to the world's for that pair AT THE ACT: same faction, stance,
-     the question's source, its claim in the actor's ledger, the claim's origin, and the candidate being the act.
+     carries fields equal to the world's for that pair AT THE ACT: same faction, stance, the claim (where the question names one) in
+     the actor's ledger with the origin the acquaintance set says, and the candidate being the act. `_question`'s claim mapping is
+     observed on hand-built persons (own ledger claim, the same id in the acquaintance set, an `about` not in the ledger).
   Plus the re-read table IS the chooser's: every act the chooser returned matches a re-read candidate.
 """
 from __future__ import annotations
@@ -16,6 +17,7 @@ import pytest
 
 from ..harness import interactions as I
 from ..queries import person_q, world_q
+from ..state.carriers import Claim, Person, Question
 
 
 #: The seed the finding is read on. Seed 0 was the reading until B21.54 moved the shipped season: at B21.99's closing tree, seeds 0 to 15, one season,
@@ -23,7 +25,11 @@ from ..queries import person_q, world_q
 #: seed 5 holds too (it failed against the end-of-season world, its `capture` having taken the target's faction).
 # B11 merge with main: re-read again on the merged tree (seeds 0 to 15, one season, `PYTHONHASHSEED=0`): seeds 0 and 5 audit a row whose chosen verb declares `contests:`
 # (two rows and three), seed 1 and seed 12 one row each with none chosen, nothing at the other twelve. Seed 0, the original reading, holds the finding again.
-FINDING_SEED = 0
+# B42 follow-up, merged with main's B43: the `READ_K` recalibration (0.5 -> 0.025) and B43's budget change together left NO audited row at seeds 0 to 15, one season
+# (`PYTHONHASHSEED=0`; `main` alone and this branch before the merge each hold seed 0's row, the pair together does not), so the finding is read on two seasons:
+# seeds 0, 1 and 2 audit nothing at two seasons, seed 3 audits one row whose chosen verb is `challenge`.
+FINDING_SEED = 3
+FINDING_SEASONS = 2
 
 
 @pytest.fixture(scope="module")
@@ -46,7 +52,7 @@ def season_one():
     mp = pytest.MonkeyPatch()
     mp.setattr(I, "relation", spy)
     try:
-        w, d, rows = I.run(FINDING_SEED, 1)
+        w, d, rows = I.run(FINDING_SEED, FINDING_SEASONS)
     finally:
         mp.undo()
     return w, d, rows, at_act
@@ -69,21 +75,40 @@ def _assert_finding(rows, at_act) -> None:
     assert r["relation"]["same_faction"] == (fa is not None and fa == ft), \
         "same_faction: the logged reading is not the world's for this pair at the act"
     assert r["relation"]["stance"] == world["stance"]
-    assert r["question"]["source"] == "claim_landed"
+    # B43.99: the literal `source == "claim_landed"` is retired. B43.01 (a seat buys no scene; `budget_office_bonus` removed) moved the shipped season's one audited row (seed 0, one season, `PYTHONHASHSEED=0`): at `c32f7d2` it is a `challenge`
+    # on a `claim_landed` question (claim origin `own:firsthand`), at `b8bb8dd` and after the same `challenge` on a `need` question, which names no claim. Seeds 0 to 15 at one season audit no other row (seed 0: one; 1 to 15: none), so no seed
+    # holds a claim-backed one. The source is read against the deliberation's own question list (the world's reading of the same row), and the claim arm is asserted where the question names a claim in the ledger: it is NOT observed on the shipped season now.
+    # The question's source and claim are compared with nothing here: `_question` fills both from the one question object the deliberation held, so a comparison of the row with
+    # that deliberation's own list reads one object twice. The claim arm is observed by `_assert_question_claim` below, on hand-built persons.
     claim = r["question"]["claim"]
-    assert claim["id"] in world["ledger"], "the question's claim is not in the actor's ledger at the act"
-    assert claim["origin"].startswith("acquaintance") == (claim["id"] in world["acquaintances"])
+    if claim is not None:
+        assert claim["id"] in world["ledger"], "the question's claim is not in the actor's ledger at the act"
+        assert claim["origin"].startswith("acquaintance") == (claim["id"] in world["acquaintances"])
     assert r["candidate"]["chosen"] and r["candidate"]["verb"] == r["verb"]
 
 
+def _assert_question_claim() -> None:
+    """`_question(q, p, acq)` on a hand-built person, three cases: a ledger claim whose id is `q.about` is carried with an own-origin; the same id in
+    `acq` reads as an acquaintance's claim; a `q.about` not in the ledger carries no claim."""
+    p = Person("p_a", "A")
+    p.ledger.append(Claim("c_1", "p_a", "p_b", "wronged", True, 0, "firsthand", 3, "own"))
+    q = Question("q_1", "claim_landed", ("p_b",), "c_1")
+    own = I._question(q, p, set())
+    assert own["claim"] is not None and own["claim"]["id"] == "c_1" and own["claim"]["origin"].startswith("own:"), own
+    acquaint = I._question(q, p, {"c_1"})
+    assert acquaint["claim"] is not None and acquaint["claim"]["origin"].startswith("acquaintance"), acquaint
+    assert I._question(Question("q_2", "claim_landed", ("p_b",), "c_absent"), p, set())["claim"] is None
+
+
 def test_the_log_names_a_contested_act_between_friends_on_the_shipped_season(season_one):
-    """The finding is read off the shipped season, no reverted fixture: the first audited row (a hostile act between
-    same-faction persons, stance >= 0) whose candidate was chosen and whose verb declares `contests:` carries the six
-    fields the world holds for that pair."""
+    """Read off the shipped season, no reverted fixture: the first audited row whose candidate was chosen carries `same_faction` and `stance`
+    equal to the world's for that pair at the act, a claim (where it names one) that is in the actor's ledger with the origin the acquaintance set
+    says, and a chosen candidate that is the act. The question-to-claim mapping is observed on hand-built persons (`_assert_question_claim`)."""
     _, _, rows, at_act = season_one
     checked = len(I.audit(rows))
     assert checked >= 1, "the shipped season has no audited row"
     _assert_finding(rows, at_act)
+    _assert_question_claim()
 
 
 def test_the_re_read_table_is_the_choosers(season_one):
@@ -118,7 +143,7 @@ def test_the_logged_scores_are_the_choosers_own_and_carry_the_believed_odds_fact
     for r in rows:
         for c in r["candidates"]:
             key = (r["actor"], c["verb"], c["subject"])
-            t = (c["pursuit"], c["stance"], c["fit"], c["aim"], c["risk"], c["duty"])
+            t = tuple(c[n] for n in CH.TERM_NAMES)
             assert t in scored[key], f"a logged candidate's terms are not any the chooser scored: {key} {t}"
             checked += 1
             carried += t not in odds_free[key]

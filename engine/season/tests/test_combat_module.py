@@ -112,8 +112,8 @@ print(repr((type(got).__name__, flat, "modules.combat.core" in sys.modules)))
 
 
 def test_resolve_returns_no_winner_key():
-    """B14.01: the seam's `resolve` returns only what the fold and the viewer read -- `wound_state`, `surrender`,
-    `beat`, `rounds`, `trace` -- and the six keys no reader asked for are gone (`winner`, `result`, `unresolved`,
+    """B14.01: the seam's `resolve` returns only what the fold and the viewer read -- `wound_state`, `mortal`, `surrender`,
+    `beat`, `trace` -- and the six keys no reader asked for are gone (`winner`, `result`, `unresolved`,
     `bouts`, `parties`, `seed`). The module entry returns a `CombatOutcome`, not a dict. FALSIFIER: a deleted key
     returning, or an entry that hands back a dict."""
     from ..data.matrix import Step
@@ -131,7 +131,7 @@ def test_resolve_returns_no_winner_key():
     assert got["status"] == "RESOLVED", got
     deleted = {"winner", "result", "unresolved", "bouts", "parties", "seed"}
     assert not deleted & set(got), sorted(deleted & set(got))
-    assert {"wound_state", "surrender", "beat", "rounds", "trace"} <= set(got), sorted(got)
+    assert {"wound_state", "mortal", "surrender", "beat", "trace"} <= set(got), sorted(got)
     # the entry's own return is the record (a frozen dataclass), with one `PartyWounds` per claimant
     entry, refusal = entry_for(C._PRIZE, C._PROVIDER)
     assert entry is not None, refusal

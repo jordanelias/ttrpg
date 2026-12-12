@@ -116,6 +116,38 @@ lanes:
       - {batch: B12c-material-verbs-and-valley, added: 7, behaviour: "the valley plays under hoard, relieve and auto through the one scenario loop, each ending kind (emptied, unseated, held) is reached by a planted policy, and its unreached roles match the entry counts"}
       - {batch: B12c-material-verbs-and-valley, added: 13, behaviour: "a seat's larder reach is report or residence and an unknown value is refused naming the row, a report seat is offered only the larders its own ledger reports, a residence seat the larders under its place as they stand, a stale or false report sends a requisition to an emptied store, and at the shipped arms an issuing seat is offered a settlement larder in the built realm"}
       - {batch: B12c-material-verbs-and-valley, added: 3, behaviour: "a skill's rate on an untested magnitude is one without a declared magnitude or at gain zero and unequal at gain above zero, a task row declaring magnitude rate is refused at load, and a better sabotage is noticed less often by a bystander (200 draws per band)"}
+      - batch: B43-fa-governance-residue
+        added: 3
+        behaviour: >-
+          net of two retired (faction_q's set-form purview tests, whose equality test_in40_oblige_purview observes) and five
+          added: a two-seat lord writes to a seated man only through the seat that commands him (test_vb_d_orders); a partial
+          revoke leaves a title-holder seated with an empty grant while a governor seat carries the remit (test_in48_delegation);
+          every muster-seat holder knows each rival creed at build and war_targets follows (test_cp_t09_declare); a stance row on a
+          faction id lowers opinion_of it (test_cp_t09_declare); a declarer has fields in his own war while a third faction's seat
+          has none (test_cp_t09_declare).
+      - {batch: B24a-sc-outside-the-room, added: 4, behaviour: "a cession or a requisition of a rung of a listed kind is refused as unlicensed until the actor holds a resolution naming that rung, the refusal stamps the council's tier as a convene referent for the refused actor alone, and an act needing no count (a hearth, a handed Record) never convenes for one"}
+      - {batch: B24a-sc-outside-the-room, added: 4, behaviour: "a crown seat voids a church custody on a row that names appeal_to, is refused on a restraint under a row with none or naming none, the polity rows default to the crown, and within one faction's ladder an appeal goes up and never to a peer or a vassal"}
+      - {batch: B24a-sc-outside-the-room, added: 6, behaviour: "a church seat opens a case outside its own territory through its realm scope, the same accused under two rows gets two benches, the king neither sits nor judges a church row's matter, a seat the gate admits is a seat the sitting seats, and the gate opens a disposal only under the authority of the row it names"}
+      - {batch: B24a-sc-outside-the-room, added: 6, behaviour: "a case file is a Record of kind case with the rite's issues as its stages, burning it stalls determine, a restart is a new case, an overdue stage matures once when its holder returns, a taken record id is declined while a text mint still winds the H-80 stages, and a held case file is forged as a case"}
+      - batch: B48-occasion-carrier
+        added: 6
+        behaviour: "test_occasion.py: an officer a warrant is addressed to ranks arrest on its man near the top of his slate once the occasion is worth a step and far down it at the control, and a warrant addressed to a third man forms none for him; a person whose own ledger names a seat vacant attempts confer through his seat once the occasion is worth a step and the term moves the draw off the control where he attempted none; a seat vacant in the World his ledger does not name carries no occasion; a person holding a writ addressed to him attempts comply or evade / defy at a worth and neither at 0"
+      - {batch: B42-pc-residue, added: 1, behaviour: "a felled man the mortal draw lets live reads spared (success, overwhelming) or left_for_dead (partial) and his opponent reads prevailed, and a wounded man at the failure label reads neither"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a blow whose declared deed wrote nothing is held against its doer, not the struck man: the struck man and a bystander dispute the striker, and the bystander does not dispute the struck man (the striker disputes him only when the blow wounded the striker)"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "the struck man in a fight where both are wounded names who struck him and forms a fight on him in the defence context"}
+      - {batch: B42-pc-residue, added: 2, behaviour: "a wounded actor names his opponent as the man who struck him (deed_doer on his own body.changed), a struck-and-struck pair reads each by the same rule, and a felled actor keeps his person.died reading"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a kinsman judges a killing harder than a stranger at a non-zero kin_bond, a rivalry holder reads the control, and at 0.0 every arm is equal to the bit"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a witness who is the new holder in a conferral keeps the office as his seen subject, and a non-holder reads the holder"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a second body.changed claim in the same lap that names no one or a third man leaves the fight's wound unnamed: the hand key carries no Event, so the pairing is refused"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a duel.yielded Event reaches the settlement by the reach row as body.changed does, and the yielder's regard is moved by the yield's own claim (see the yield-is-its-yielder's-deed warrant)"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "a yield is its yielder's deed: the room's man and the settlement's, who was never in the room, read the yielder differently with the two authored yield cells than with both at 0, no hearer holds the accepting actor as the yielder when the challenger yielded, and the victor's regard is equal with the cells and without whether or not a yield occurred"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "an accept.declared claim a bystander holds at a consented duel is attributed to no one: only a violent row contested against its subject (fight, capture) is held against its actor, so the accepter who answered a challenge is not disputed for it"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "two men who both fight one man in a lap: no holder names a man no Event made the wounder, because a striker's own sighting of his blow anchors on himself and he reads another striker as the doer of a wound he may have dealt, so a holder seen acting in the lap names no other man; a single fight's readings are unchanged"}
+      - batch: B43-fa-governance-residue
+        added: 1
+        behaviour: >-
+          a claimant whose own ledger holds a seat he may claim empty carries the occasion `heir` on his question after the King
+          dies, and a claimant who has not heard of the death does not (test_cp_t02_01_death_names_seats).
   engine:
     base: 1043
     warrants:
@@ -136,6 +168,7 @@ lanes:
       - {batch: B18-pc-content, added: 1, behaviour: "a fight with every input slot absent, None or at its declared default is the same fight, event for event, and a raised axis is a different one"}
       - {batch: B18-pc-content, added: 1, behaviour: "the harness term the fight charges as stamina is the one the host computes from the carry rule at every armour tier and Strength, and a shortfall slows the close once CARRY_CLOSE_K is above 0"}
       - {batch: B18-pc-content, added: 1, behaviour: "a switch swaps the weapon and costs one ACT_THRESHOLD together at the round's first closed beat and a round that never closes changes nothing, the default rule fires on a closed measure only, and a decider answering engage plays the same fight as none"}
+      - {batch: B42-pc-residue, added: 1, behaviour: "the module's scene shape counts the yield roll's shaken and rallied events per party and a trace with neither folds to the shape it always had"}
   mass_battle:
     base: 324
     warrants:
@@ -163,6 +196,15 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 1
         behaviour: "the grid is nominal: two lines moved together by a quarter or a half of a pitch, along the rows or across the files, fight the same field, every seed's two hp equal to the unmoved field's (test_mass_battle_contact_draw.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a broken cell shakes the cells within one pitch and a half of it on live positions: after a formation deforms, a label-distant cell standing beside the break is shaken and a label-adjacent cell three pitches away is not, and an undeformed formation shakes exactly its 8-neighbourhood (test_stochastic_rout.py)"
+      - batch: B19-mb-field-calibration
+        added: 2
+        behaviour: "ranks close toward the live front: where the label-rear cells stand ahead, casualties among the cells now in front are refilled first; a block turned a quarter refills the rank that now leads it, and a block that set out on an oblique bearing still refills its front rank first, depth being read along the block's own front (test_close_ranks.py)"
+      - batch: B19-mb-field-calibration
+        added: 1
+        behaviour: "a body that drifts to a Line keeps its cell morale on the live ids: at the instant of the drift its broken men stand in the rearmost cells of the Line at the share they held and stay broken, every cell carries its group's troop-weighted morale and start-weighted break-point, no old id remains, and the next break check breaks nothing (test_stochastic_rout.py)"
   social_contest:
     base: 0
     warrants: []

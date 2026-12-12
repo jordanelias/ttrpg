@@ -27,7 +27,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data import files
 from ..data.matrix import MATRIX, Step, WriteClass
-from ..data.rosters import CONFERRAL_BASES, REVOCATION_BASES, RUNG_KINDS, TITLE_DOMAINS, title_domain
+from ..data.rosters import CONFERRAL_BASES, REVOCATION_BASES, RUNG_KINDS, SEAT_ROW_BY_ID, TITLE_DOMAINS, title_domain
 from ..data.verbs import VERB_TABLE, align
 from ..epistemic import CHANNEL_PREDICATES, observers_for
 from ..gaps import Forbidden, Unowned, Unspecified
@@ -2308,7 +2308,8 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
         if oid in cen["unauthored"]:
             assert off.rung is None and off.scope_rung is None, oid
             continue
-        assert off.rung is not None and off.scope_rung == off.rung, (
+        # B24a.04 (CR-60): a seat's `scope_rung` is its row's `scope:` where the row has one (the church's bench seats judge the realm they do not act in)
+        assert off.rung is not None and (off.scope_rung == off.rung or "scope" in SEAT_ROW_BY_ID[oid]), (
             f"{oid} ({off.post!r}): rung {off.rung!r}, scope {off.scope_rung!r}")
         anchored += 1
     assert anchored == len(cen["authored"]) > 0, (anchored, len(cen["authored"]))
@@ -3108,7 +3109,10 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     # ⚠⚠ B10.99 re-pin: (627, 626) -> (563, 561), THE B10 MOVERS (`_realm_goldens.py`'s B10.99 paragraph; `CENSUS[(0, 1)]` records the 563).
     # ⚠⚠ BA1.99 re-pin: (563, 561) -> (570, 568), THE BA1 MOVERS (`_realm_goldens.py`'s BA1.99 paragraph; `CENSUS[(0, 1)]` records the 570): the cast's
     # authored scores (BA1.01) and relation rows (BA1.08) move the act mix; the arms still part by two acts.
-    assert (out["acts"], cout["acts"]) == (359, 357), (      # B12c.14 re-record: `exchange` forms only on a place the actor has heard holds stores (`Market`) and `migrate` on one of the settlement's scale or below, so the dead-end exchanges (39 refused attempts at seed 0) stop, (365, 363) -> (359, 357) (seed 0, one season, `PYTHONHASHSEED=0`); B12c premise-check re-record: `labour_mode` ships on and grain spoils 5 per-mille (seed 0, one season, `PYTHONHASHSEED=0`), (389, 386) -> (365, 363); B12c.12 re-record: `transfer` forms only on a place the actor has a reason to send stores to, and `distinct` bars the rung it gives from, (382, 379) -> (389, 386) (seed 0, one season, `PYTHONHASHSEED=0`). B12c.07 re-record: `restore` forms only on a fabric the actor has heard fell, (381, 378) -> (382, 379) (seed 0, one season, `PYTHONHASHSEED=0`); B12c.06 re-record: `tend` forms only on the wounded he believes hurt, (380, 377) -> (381, 378); earlier: merge of B21c, B12b and B21d re-record: (443, 440) -> (380, 377) (seed 0, one season, `PYTHONHASHSEED=0`; the three movers together, none alone read); earlier, B21d.05 re-record: the duty decline and the duty term move the act mix, (434, 430) -> (443, 440) (seed 0, one season, `PYTHONHASHSEED=0`; the pin names the unit that moved it); B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
+    # ⚠⚠ B43.99 re-pin: (380, 377) -> (308, 306), TWO B43 MOVERS READ ONE AT A TIME (seed 0, one season, `PYTHONHASHSEED=0`, a `git worktree` per sha): B43.01 (a seat buys no scene;
+    # `budget_office_bonus` removed) (380, 377) -> (312, 310); B43.08 (every seated person hears every rostered creed at build, `seed_creed_news`) (312, 310) -> (308, 306);
+    # B43.04 leaves (380, 377) (read at `c32f7d2`); B43.02, B43.03, B43.05 and B43.06 leave (312, 310) (read at `b9a404e`); B43.09 and B43.10 leave (308, 306). The arms still part by two acts.
+    assert (out["acts"], cout["acts"]) == (308, 306), (      # merge of B21c, B12b and B21d re-record: (443, 440) -> (380, 377) (seed 0, one season, `PYTHONHASHSEED=0`; the three movers together, none alone read); earlier, B21d.05 re-record: the duty decline and the duty term move the act mix, (434, 430) -> (443, 440) (seed 0, one season, `PYTHONHASHSEED=0`; the pin names the unit that moved it); B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
         f"the two arms' act counts are {(out['acts'], cout['acts'])}: a move here is a move of the act mix -- "
         "re-record it with the unit that moved it")
     # B10.99: the counts above DIFFER (563 / 561), and that is the parting this test polices -- deleting 211 Sites moves what

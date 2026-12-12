@@ -930,10 +930,18 @@ def test_r3_choose_asks_its_own_budget():
     the engine and handed the number down — the half of retraction 5 that never landed."""
     src = _code_only(inspect.getsource(SeasonDriver.deliberate))
     assert "ask_budget" in src
-    asked = []
+    asked = {}
     w = _w()
+    # ⚠ B43.01: THE FALSIFIER IS A PLANTED ONE-VARIABLE DIFFERENCE. A seat no longer buys a scene
+    # (`04` §A.3 row 15), so with no plant every budget is the flat base and `any(n != base)` could
+    # not tell a person-side budget from a flat one. One person is given a body band below the top
+    # before the season (a one-leg travel plant does not survive MATTER, `loop/matter.py:1016`
+    # advances it, so it never reaches DELIBERATE); if `budget` ignored `p`, he would be asked the
+    # same number as everyone else.
+    legged = "p_mid"
+    w.persons[legged].body = max(w.fixtures.get("band_floors")["body"].values()) - 1
     def choose(p, v, s, ask_budget):
-        asked.append(ask_budget())
+        asked.setdefault(p.id, ask_budget())
         return []
     SeasonDriver(w).season(choose, None)
     assert asked, "no person was asked for a budget at all"
@@ -943,18 +951,32 @@ def test_r3_choose_asks_its_own_budget():
     # what broke it, and a test that goes red when the specification is finally met was testing
     # the implementation. C11's claim is that the person is ASKED; that is what stays.
     base = w.fixtures.get("scene_budget")
-    assert all(n >= 1 for n in asked), "a budget of 0 deletes a person from the season silently"
-    assert any(n != base for n in asked), (
-        f"every budget came back at the flat base {base} ({asked}) — `budget` is ignoring `p` "
-        "again, which is #353 :912-913's 'a wounded duke gets fewer acts than a healthy one' "
-        "unmet. This assertion is the falsifier for W5's person-side budget.")
+    assert all(n >= 1 for n in asked.values()), (
+        "a budget of 0 deletes a person from the season silently")
+    assert legged in asked and asked[legged] < base, (
+        f"the person with a lowered body was asked {asked.get(legged)!r} against the base {base} "
+        f"({asked}) — `budget` is ignoring `p` again, which is #353 :912-913's 'a wounded duke "
+        "gets fewer acts than a healthy one' unmet. This assertion is the falsifier for W5's "
+        "person-side budget.")
+    assert any(n == base for pid, n in asked.items() if pid != legged), (
+        "nobody else was asked the base, so the one-variable plant is not the only difference")
+    # THE UNPLANTED READING: the same tiny world and one season with no body plant asks `legged` the base, so the plant alone moved his number.
+    unplanted = {}
+    w0 = _w()
+    def choose0(p, v, s, ask_budget):
+        unplanted.setdefault(p.id, ask_budget())
+        return []
+    SeasonDriver(w0).season(choose0, None)
+    assert unplanted.get(legged) == base, (
+        f"without the plant {legged} was asked {unplanted.get(legged)!r}, not the base {base}: the plant is not the only difference")
 
 
 def test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions():
-    """`H-28` / §F3. #353 `:912-913` rules the DIRECTION of all three modifier terms and no
-    magnitude, so this tests directions and never a number.
+    """`H-28` / §F3. #353 `:912-913` rules the DIRECTION of the condition and distance terms and
+    no magnitude, so this tests directions and never a number; the office term is refused
+    (`04` §A.3 row 15, B43.01) and its arm asserts no movement.
 
-    Three separate one-variable comparisons against the same person, because a single world with
+    Separate one-variable comparisons against the same person, because a single world with
     three differing people cannot tell you WHICH term moved the total — that is §0.1 point 4's
     control, applied to a formula rather than to a measurement."""
     w = _w()
@@ -964,11 +986,18 @@ def test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions():
     k = fx.get("scene_budget")
     base = decision.budget(p, v, k, fx)
 
-    # office: a live `hold` Tenure the person OWNS. Routed through add_tenure, so the store is
-    # the person's own — which is the whole reason budget can read it with no World.
-    w.add_tenure(Tenure("t_b1", p.id, "off_x", "hold", since=0))
-    assert decision.budget(p, v, k, fx) > base, "holding an office did not raise the budget"
-    p.tenures = [t for t in p.tenures if t.id != "t_b1"]
+    # no seat buys a scene (`04` §A.3 row 15: "a seat's capacity is its establishment"). Three
+    # one-variable plants on the same person, each a live `hold` on one KIND of object -- an
+    # office, a rung and a Record -- routed through add_tenure so the store is the person's own.
+    # Each leaves the budget at `base`: the direction is "no change", not "up", and a planted hold
+    # that changed it is the refused office bonus back.
+    w.records["r_b1"] = Record("r_b1", p.id, "text", ())
+    for tid, obj in (("t_b1", "off_dicastery"), ("t_b2", "S"), ("t_b3", "r_b1")):
+        w.add_tenure(Tenure(tid, p.id, obj, "hold", since=0))
+        assert any(t.id == tid and t.live for t in p.tenures), (
+            f"the plant on {obj!r} did not land as a live hold, so the arm below observes nothing")
+        assert decision.budget(p, v, k, fx) == base, f"a live hold on {obj!r} changed the budget"
+        p.tenures = [t for t in p.tenures if t.id != tid]
 
     # body: falling a band. `band_floors["body"]` is the table the SITE gate already uses.
     floors = sorted(fx.get("band_floors")["body"].values(), reverse=True)
@@ -2704,7 +2733,9 @@ def test_w5_a_tenure_added_before_its_subject_still_reaches_its_owner():
     `p.tenures` DIRECTLY and `deliberate` never touches the aggregate — so a Tenure added before
     its subject existed was invisible to exactly the three readers the docstring listed, unless
     some unrelated code happened to read `w.tenures` first. It passed only because the fixture
-    creates persons before tenures. This plants the reverse order, which is §0.1 point 2."""
+    creates persons before tenures. This plants the reverse order, which is §0.1 point 2.
+    (B43.01: `budget` no longer reads a Tenure -- `04` §A.3 row 15 -- so the rehoming is observed
+    on the two readers that remain.)"""
     # [JUSTIFIED: an arbitrary world seed for a structural test that never reads a draw]
     w = World(7)
     w.add_tenure(Tenure("t_early", "p_late", "off_x", "hold", since=0))   # subject first…
@@ -2712,21 +2743,10 @@ def test_w5_a_tenure_added_before_its_subject_still_reaches_its_owner():
     w.persons["p_late"] = Person("p_late", "Late")                     # …person second
     p = w.persons["p_late"]
     assert not p.tenures, "the fixture is not reproducing the defect; nothing to rehome"
-    fx = w.fixtures
-    # The same View length 12 appears on both sides of the `>` below, so it cancels and the
-    # comparison measures rehoming alone. Pre-existing; surfaced by step 7's rename.
-    # [JUSTIFIED: control-matched instrument parameter, identical on both sides of the comparison]
-    base = decision.budget(Person("p_ctl", "Ctl"), View("p_ctl", [], 12),
-                          fx.get("scene_budget"), fx)
     w._rehome()
     assert [t.id for t in p.tenures] == ["t_early"], (
-        "the Tenure never reached its owner — `budget` would read zero offices for a person the "
-        "world agrees holds one")
-    # The matched half of the control above: same View length, so the two budgets differ only by
-    # the rehoming under test. Pre-existing; surfaced by step 7's rename.
-    # [JUSTIFIED: matched half of the control pair immediately above]
-    assert decision.budget(p, View(p.id, [], 12), fx.get("scene_budget"), fx) > base, (
-        "rehoming did not change what `budget` reads, so the office is still invisible to it")
+        "the Tenure never reached its owner — `person_side_eligible` and `questions_for` would read "
+        "no seat for a person the world agrees holds one")
     # and the barrier does it, so no caller has to remember. ⚠ G2 MOVED THE BARRIER: this read
     # `"_rehome" in getsource(SeasonDriver.deliberate)`, pinning the repair inside a step that owns
     # no store and holds no token (`ED-IN-0206`). It is MATTER's now, and asserted by RUNNING MATTER
@@ -2801,10 +2821,9 @@ def test_w5_every_new_assumption_rows_sweep_is_actually_executed():
     fx = w.fixtures
     pp.body = 0
     pp.travel_leg = ["a"] * 20
-    # Same View length as the control pair above, kept identical so this floor test and that
-    # comparison share one instrument. The assertion is on `max(1, b)`, which is independent of
-    # the View's length. Pre-existing; surfaced by step 7's rename.
-    # [JUSTIFIED: same instrument as the control pair above; the floor assertion ignores it]
+    # The View length is arbitrary: the assertion is on `max(1, b)`, which is independent of
+    # the View's length (the control pair that once shared this length was deleted by B43.01).
+    # [JUSTIFIED: the floor assertion ignores the View's length]
     assert decision.budget(pp, View(pp.id, [], 12), fx.get("scene_budget"), fx) == 1, (
         "the floor of 1 never fires — `max(1, b)` is unreachable, so H-70's stated floor is "
         "declared and untested")
@@ -3616,8 +3635,9 @@ def test_w6_h33s_declared_sweep_runs_and_the_deposit_count_falls():
         f"the reduction is marginal: {got}. The fan-out narrowing should still take a third off `total`'s deposits "
         "(B09.01: the order of magnitude the decay Events supplied is gone), and less would mean the predicates are "
         "not the thing bounding the fan-out")
-    # AND THE TWO NARROW ARMS ARE NOT THE SAME ARM WEARING TWO NAMES. If `chronicle` matched
-    # everyone, `all_five` would BE `total` and the sweep would have a redundant point.
+    # HISTORY: this block once argued, from the deposit counts, that the two narrow arms are not one arm under two names (had `chronicle`
+    # matched everyone, `all_five` would have been `total`). Position `11a` (below) ended that reading: the arms are identical on every figure
+    # `test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links` reads, so what this block asserts now is channel admission read directly.
     #
     # ⚠ POSITION `11a`, 2026-09-29: THE DEPOSIT-COUNT PROXY STOPPED WORKING, AND THE CHANNELS ARE
     # NOT WHY. `reach`/`place_of` widen every person's Q2 candidate set, which crowds `move` out of
@@ -3660,10 +3680,13 @@ def test_w6_h33s_declared_sweep_runs_and_the_deposit_count_falls():
     assert max(got["total"][2]) > max(got["all_five"][2]), (       # B09.01: was `>= 10 *`; the decay Events' flood is gone (above)
         f"the control arm's fullest ledger {max(got['total'][2])} is no fuller than the shipped arm's "
         f"{max(got['all_five'][2])}: the flood this item exists to bound has gone away and the item should be re-argued")
-    w200, _ = _w6_run("total", cap=200)
-    assert max(len(p.ledger) for p in w200.persons.values()) == 200, (
-        f"`total` at `L = 200` holds {sorted(len(p.ledger) for p in w200.persons.values())}: above it the cap is not a "
-        "cap; below it the flood no longer reaches 200 and this arm needs a lower `L`")
+    # B43.99 re-pin: THE EXACTNESS ARM'S `L` 200 -> 100, THE UNIT B43.01 (a seat buys no scene; `budget_office_bonus` removed). The arm needs a flood above `L`, and `total`'s fullest ledger at `L = 200` fell
+    # [200, 200, 200] -> [177, 179, 183] (read at `c32f7d2` and at `b8bb8dd`, `PYTHONHASHSEED=0`; B43.02..B43.08 read the same as `b8bb8dd`), so the flood no longer reaches 200 and the cap never bound. At `L = 100`
+    # `total` reads [100, 100, 100] exactly (`L = 150` too); MUTATION, observed in process: the `while` turned back to `if` reads [137, 139, 143] there.
+    w_l, _ = _w6_run("total", cap=100)
+    assert max(len(p.ledger) for p in w_l.persons.values()) == 100, (
+        f"`total` at `L = 100` holds {sorted(len(p.ledger) for p in w_l.persons.values())}: above it the cap is not a "
+        "cap; below it the flood no longer reaches 100 and this arm needs a lower `L`")
 
 
 def test_w6_an_unrecognised_fan_out_mode_refuses_rather_than_falling_back():
@@ -3745,8 +3768,9 @@ def test_w6_every_named_channel_has_a_predicate_and_they_are_data():
     # (§0.1 pt 2).
     # [GROUNDED: measured 2026-09-11 at `build_world(0)`, 2 seasons -- under `release` alone `chronicle` fired once on a `tenure.closed`; under `U2` the executed verb set in this world is {create_record, move, reconstruct, research, transfer, work} and it admits nobody]
     # B24p merge with B21 re-pin: `reach` (which replaced `chronicle`, B11.04) fires in the merged world (a binding-decision verb executes here: the GAIN the message below names), so the one inert channel is `post_remit`.
-    # ⚠⚠ B12c.07 RE-RECORD (`build_world(0)`, 2 seasons): `restore` forms only on a fabric the actor has heard fell, which moved the act mix, and no binding-decision verb executes in this
-    # world any more, so `reach` is inert beside `post_remit` -- a LOSS of the gain the B24p note above records, a property of this one world's mix and not of the table.
+    # B43.99 re-pin: ["post_remit"] -> ["post_remit", "reach"], THE UNIT B43.01 (a seat buys no scene; `budget_office_bonus` removed), read one sha at a time (`build_world(0)`, 2 seasons, `PYTHONHASHSEED=0`):
+    # at `c32f7d2` (B43.04, the parent) `reach` admits someone on 1 of 80 events (`co_located` 80, `document_key` 25, `witness_key` 47); at `b8bb8dd` (B43.01) it admits nobody (events 47, `document_key` 17, `witness_key` 39), and
+    # B43.02..B43.08 read the same. The one binding-decision event no longer wins a scene here: the U2 state above (a channel's liveness is a property of one small world's act mix), not a loss in the table.
     assert inert == ["post_remit", "reach"], (
         f"the inert channels are {inert}, not the two this item published. `post_remit` needs an "
         "obligee standing at the seat an act was exercised through (since `17a`; before it, an "
@@ -4040,7 +4064,7 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # thin `total`'s act mix (no context-free `fight`), so `total` reads [2824, 2825, 2827] against `L = 3200` (the base
     # tree, `d2847e7b` in a scratch export: [3196, 3200, 3200] -- already one ledger short), while the shipped arm reads
     # [0, 137, 139] (base [0, 150, 154]). The flood is intact (twenty times, on both trees); the proxy lapsed. The cap's
-    # exactness is `test_w6_h33s...`'s, read at `L = 200` there.
+    # exactness is `test_w6_h33s...`'s, read there at `L = 100` (B43.99: `L = 200` no longer binds).
     assert max(got["total"][1]) <= DEFAULT_FIXTURES.get("ledger_cap"), f"above the cap: {got['total'][1]}"
     assert max(got["total"][1]) > max(got["all_five"][1]), (       # B09.01: was `>= 10 *`; the decay Events' flood is gone
         f"the control's fullest ledger {max(got['total'][1])} is no fuller than the shipped arm's "
@@ -4254,10 +4278,12 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # ⚠⚠ RE-MEASURED AT THE B11 MERGE WITH MAIN (B24p and B21 landed while B11 was open; seed 0, three seasons, as above) it is THREE: `total` 23 acts, `presence_only` 18,
     # `all_five` 23, no two of the sets equal -- the proceeding's verbs and the command basis give the narrow pair different witnesses again, so the fan-out matters to ACTS between the
     # narrow arms too. Exactly three, for the reason above: `>= 2` passes on this state and the two-set one alike and observes neither.
-    # ⚠⚠ B12c.07 RE-RECORD, 3 -> 2 (seed 0, three seasons, as above): `restore` forms only on a fabric the actor has heard fell (`fabric_known`) and no longer on every Site referent,
-    # which moved the act mix; `presence_only` and `all_five` resolve the identical set again (389 resolved acts each, `total` 894 and a different set) -- the `11a` state. Exact, as above.
-    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 2, (
-        f"the resolved-act sets by arm: {got}. Expected exactly two distinct sets (measured at B12c.07) -- three would mean the narrow pair parted again, one that the fan-out stopped mattering to ACTS at all; re-measure rather than re-pin the count. Earlier: three (measured at the B11 merge) -- two would mean the narrow pair collapsed again, "
+    # ⚠⚠ 3 -> 2, B43.99 re-pin, THE UNIT B43.01 (a seat buys no scene; `budget_office_bonus` removed), seed 0, three seasons, `PYTHONHASHSEED=0`, read one sha at a time: at `c32f7d2` (B43.04) `total` / `presence_only` /
+    # `all_five` read deposits 890 / 429 / 500, ledgers [293, 298, 299] / [0, 209, 220] / [71, 209, 220], questions 299 / 176 / 209, acts 29 / 21 / 29 (three sets); at `b8bb8dd` (B43.01) 539 / 276 / 276, [177, 179, 183] / [0, 137, 139] x2,
+    # 178 / 109 / 109, acts 22 / 13 / 13 (two: the narrow pair identical on every figure), and B43.02..B43.08 read the same. It is the `11a` state above, back: the channel that separated `all_five` from `presence_only`
+    # (`reach`, inert here at the same sha, `test_w6_every_named_channel...`) admits nobody, so the pair is the same arm. What is asserted is that state by name, so `total` equal to a narrow arm (the fan-out stopped mattering) still fails.
+    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 2 and got["presence_only"][3] == got["all_five"][3] != got["total"][3], (
+        f"the resolved-act sets by arm: {got}. Expected exactly two distinct sets, the narrow pair equal and `total` apart (measured at B43.99) -- three would mean the narrow pair separated again (the B11-merge state), "
         "one that the fan-out stopped mattering to ACTS at all; re-measure rather than re-pin the count")
 
 
@@ -9758,10 +9784,12 @@ def test_the_populated_world_has_a_governance_ladder_and_scarce_seats():
     # deleted (r2 item 14); this check of the ruling was not.
     titled = [o for o in w.offices.values() if o.rung is not None]
     assert titled, "no office seated at a rung — no title ladder was built"
+    from ..data.rosters import SEAT_ROW_BY_ID
     for o in titled:
-        assert o.scope_rung == o.rung, (
+        # B24a.04 (CR-60): a row's `scope:` is the one thing that sets a bench's ground other than the rung it governs (the church's bench seats judge the realm)
+        assert o.scope_rung == o.rung or "scope" in SEAT_ROW_BY_ID[o.id], (
             f"{o.post} is seated at {o.rung} with scope {o.scope_rung}; a titled post's purview is "
-            "the rung it governs (`Office.__post_init__`)")
+            "the rung it governs (`Office.__post_init__`) unless its row carries `scope:`")
         path = ancestry(w, o.rung)
         assert path and path[0] == o.rung and path[-1] in w.rungs, (
             f"{o.post}: ancestry {path} does not start at its own rung and climb")

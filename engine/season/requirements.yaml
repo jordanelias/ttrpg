@@ -599,6 +599,24 @@ rows:
         argv: ["python", "-m", "engine.season.harness.aperture", "2", "0"]
         expects: "(i) `challenge` executed above 0 at seeds 0-2; (ii) c4; (iii) and the grid green"
         holds: "unread"
+        reading:
+          tree: "ba5a5d32a66126c5b74c745aa1129d0246b6faf1"
+          date: "2026-12-07"
+          seed: "0, 1, 2"
+          seasons: 2
+          line: >-
+            clause (i) only, `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 <s>`, the REALM section's
+            `challenge` row, formed / offered / att / ex: seed 0 27 / 27 / 6 / 6, seed 1 25 / 25 / 3 / 3, seed 2
+            27 / 27 / 4 / 4; `challenge.issued` 6, 3, 4; `duel.yielded` 2, 0, 1; the `accept` row, formed / offered /
+            att / ex / ref: seed 0 3 / 3 / 2 / 2 / 0, seed 1 3 / 3 / 0 / 0 / 0, seed 2 2 / 2 / 4 / 3 / 1
+          control: >-
+            the open reading, `challenge` ex 5 / 3 / 3 at `9dd9455b7` (B42.07); the counts
+            moved with the tree between the two readings (twenty batches of commits; the move is not bisected to an
+            item) and `ex` stayed above 0
+          does_not_show: >-
+            clauses (ii) and (iii) and the grid, which stay B19's, B20's and B30's; that a duel is FOUGHT at
+            seed 1 (its `accept` reads att 0 / ex 0: the chooser picks another act, a reading and not a gap);
+            two seasons, not the horizon (B99's); `holds` stays as B99 decides (A-114)
       - id: R-04.c6
         text: >-
           settlement management, city building: `python -m engine.season.harness.valley`

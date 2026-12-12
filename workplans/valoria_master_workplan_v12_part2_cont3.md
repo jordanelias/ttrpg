@@ -335,13 +335,6 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 273 | `engine/season/harness/clocks.py` | harness module | B21d.04 | — |
 | 274 | `engine/season/tests/test_cr90_clock_marks.py` | test file | B21d.04 | — |
 | 275 | `engine/season/tests/test_cr88_duty_of_office.py` | test file | B21d.05 | — |
-| 276 | `engine/season/tests/test_sc_consent.py` | test file | B24a.01 | — |
-| 277 | `engine/season/tests/test_sc_appeal.py` | test file | B24a.03 | — |
-| 278 | `engine/season/tests/test_sc_authority_and_scope.py` | test file | B24a.04 | — |
-| 279 | `engine/season/tests/test_sc_case_file.py` | test file | B24a.05 | — |
-| 280 | `engine/season/tests/test_sc_plea.py` | test file | B24a.06 | — |
-| 281 | `engine/season/tests/test_sc_forum.py` | test file | B24a.07 | — |
-| 282 | `engine/season/tests/test_sc_five_decisions.py` | test file | B24a.08 | — |
 | 283 | `engine/season/tests/test_cr106_church_sites.py` | test file | B11F1.01 | — |
 | 284 | `engine/season/tests/test_cr107_cohort_identity.py` | test file | B11F1.03 | — |
 | 285 | `proposals/v12_B11F1_territory_caps.md` | design file | B11F1.06 (retired by v14, `ED-IN-0407`: territory caps are out of scope, `ED-IN-0352` (7); the file is never written) | — |
@@ -573,7 +566,6 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 511 | `engine/season/harness/variety.py` | harness module | B39.15 | — |
 | 512 | `engine/season/tests/test_world_cards.py` | test file | B39.15 | — |
 | 513 | `engine/season/world_cards.yaml` | data file | B39.15 | — |
-| 514 | `tests/valoria/test_combat_mutual_felling.py` | test file | B42.08 | — |
 | 515 | `engine/season/tests/test_births.py` | test file | B39.24 | — |
 | 516 | `engine/season/tests/test_abandonment.py` | test file | B39.29 | — |
 | 517 | `engine/season/tests/test_lean_year.py` | test file | B39.31 | — |
@@ -613,7 +605,6 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 7 | B21b.10 | MISSING | (content: IN-08's `deed:rung.ceded` cell; owner Jordan's content pass) for the reward arm only. The state stays BUILD by E-14 (` | part21.md:262 |
 | 8 | B21b.12 | MISSING | (H-209; owner its row) for wars over killings only. BUILD by E-14 (` | part21.md:304 |
 | 9 | B34.10 | MISSING | (content: CL-MGMT's list, held; the load is not an item of v12). | part25_cont.md:299 |
-| 10 | B24a.08 | MISSING | -until-B28 the writ's delivery (`14_VERBS_SOCIAL1_B` §1) for two rows (the STOPS IF). The state stays BUILD by E-14 (` | part28_cont.md:444 |
 | 11 | B28.03 | MISSING | `_writ_term` (this item writes it). | part35.md:194 |
 | 12 | B28.08 | MISSING | (owner SC) a contrariness reader (step 5). | part35.md:299 |
 | 13 | B28.10 | MISSING | (owner SC) a contrariness reader (step 4). | part35.md:341 |

@@ -192,9 +192,9 @@ rites:
     issues:           []
     concede:          accepts
     moves:            {for: [argue, rest], against: [argue, press, rest]}
-  # B24.09 (IS-B2-SC-03, HEAR_B edit 3): THE DEFAULT RITE, a rite as DATA until CR-60's two-valued block (`accusatorial`, `inquisitorial`) replaces
-  # this row without touching the reader. `rite: default` is what `arbitration`, `legal_trial`, `tribunal`, `parliamentary_debate`,
-  # `council_of_state` and `excommunication_deliberation` name. Beside the cells every rite states it carries the hearing's: `bears` as a
+  # B24.09 (IS-B2-SC-03, HEAR_B edit 3): THE DEFAULT RITE, a rite as DATA; the row a docket item naming no arrangement reads, and (B24a.04, CR-60) the cells the two
+  # rites below are written from. `rite: default` is what `arbitration`, `tribunal`, `parliamentary_debate`, `council_of_state`, `excommunication_deliberation`,
+  # `election` and `succession` name. Beside the cells every rite states it carries the hearing's: `bears` as a
   # MAP `rung -> side` (who bears the question at each rung; sides as HEAR_B's `Exhibit.side`, for or against the party), `moves.bench` (the
   # bench's own moves), `faults` (`rosters.yaml: proceeding_faults`) and `disclosed` (whether the other side's filings stand on a mover's board).
   # The rite's opener is the bearer of its first issue. `issues` is the trial's three (`procedure` heads no rite's `issues`, so its bearer
@@ -217,6 +217,39 @@ rites:
     moves:            {for: [argue, press, concede, rest, present, impugn, answer], against: [argue, press, concede, rest, present, impugn, answer], bench: [rule, adjourn]}
     faults:           [self_contradiction, silence, forgery_found, irrelevance]
     disclosed:        true
+  # B24a.04 (CR-60; P4 §3.4 cut back to the two values its critic directed): THE TWO RITES A JUDICIAL ROW MAY PICK, in the closed key form above (the reader is not
+  # touched). `accusatorial` is `default`'s cells (the accuser bears proof and definition and is liable if he finally fails, the respondent justification; names
+  # disclosed with a copy of the record) and `legal_trial` names it. `inquisitorial` is the `inquisition` rite's cells (the plan's `questioned`: the evidence and bench moves) with `disclosed: false` written
+  # out (P4: names not disclosed, the mortal-enemy rule instead; the `inquisition` rite never wrote the key and reads false) and `inquisition_hearing` names it (the
+  # batch's orchestrator pass: a later position, v12 part43_cont.md:112, tests `under the inquisitorial rite` and needs a row on it); the bench is the accuser in P4's column, and `bears:` keeps the side that holds the accusing
+  # seat in this file's words (`for`). [ASSUMPTION; medium; Jordan to correct; revert: `legal_trial`
+  # names `default` as before, and the two rows go -- basis: P4 §3.4's two columns (proposals/2026-10-29-parliament-and-debate/2026-11-01-social-
+  # contest-proposal-4-authority-staged.md), of whose rows only `names disclosed` has a key in `_RITE_KEYS`: `bears:` names a side (`Exhibit.side`) and in both
+  # columns the accusing side bears proof and definition and the respondent justification; `proceeding_moves` has no counsel move, so `moves:` is the default's in
+  # both. Counsel, the weight of a witnessed concession (open floor 1.0, secret 0.25) and the appeal route have no key and are not written (they are P4's, for
+  # the item that adds their reader; the appeal route is B24a.03's `appeal_to`).]
+  - id:               accusatorial
+    genre:            judicial
+    live:             charge
+    bears:            {procedure: for, fact: for, definition: for, justification: against}
+    reply:            {for: must, against: must}
+    silence:          refusal
+    issues:           [fact, definition, justification]
+    concede:          descends
+    moves:            {for: [argue, press, concede, rest, present, impugn, answer], against: [argue, press, concede, rest, present, impugn, answer], bench: [rule, adjourn]}
+    faults:           [self_contradiction, silence, forgery_found, irrelevance]
+    disclosed:        true
+  - id:               inquisitorial
+    genre:            judicial
+    live:             charge
+    bears:            for
+    reply:            {for: may, against: must}
+    silence:          admits
+    issues:           [fact, justification]
+    concede:          descends
+    moves:            {for: [argue, press, rest, present, answer], against: [argue, rest, concede, present, answer], bench: [rule, adjourn]}
+    faults:           [self_contradiction, silence, forgery_found, irrelevance]
+    disclosed:        false
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 # B24p.03: CONTEXT (V2 p2 §I) -- era, regime and strife as CELL DELTAS the builder reads (B24p.13); no code per kind. B24p.03 wrote it AT CONTROL (every
@@ -348,6 +381,7 @@ arrangements:
     venue_min_rank:     duchy
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [procedure]
     admits:             []
     disposes:           Record
@@ -374,6 +408,7 @@ arrangements:
     venue_min_rank:     duchy
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [procedure]
     admits:             []
     disposes:           Record
@@ -399,7 +434,7 @@ arrangements:
   # ── legal trial — the issue ladder, in public, with advocates ─────────────────────────────────
   # §E.2, transcribed in full but `disposes:`. `records_dissent: true` + old `given` AGREE.
   - id:               legal_trial
-    rite:               default
+    rite:               accusatorial
     turns:              [2, 5]
     authority:          polity
     reason_lean:        0.2    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `trial` rite (`sc2/host.py::RITES`)
@@ -410,6 +445,7 @@ arrangements:
     venue_min_rank:     settlement
     term_required:      true
     appeal_basis:       determine
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [person, procedure]
     admits:             [record, testimony, oath]
     disposes:           detain
@@ -437,6 +473,7 @@ arrangements:
     venue_min_rank:     settlement
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [office, procedure]
     admits:             [record, testimony, oath]
     disposes:           ban
@@ -459,6 +496,7 @@ arrangements:
     venue_min_rank:     hearth
     term_required:      false
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         []
     admits:             [testimony, confession]
     disposes:           detain
@@ -470,7 +508,7 @@ arrangements:
   # interrogation WITH A BENCH"* -- says the same. Every other key transcribed. `records_dissent:
   # false` + old `withheld` AGREE.
   - id:               inquisition_hearing
-    rite:               inquisition
+    rite:               inquisitorial
     turns:              [2, 5]
     authority:          church
     reason_lean:        0.2    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `inquisition` rite (`sc2/host.py::RITES`)
@@ -638,6 +676,7 @@ arrangements:
     venue_min_rank:     hearth
     term_required:      false
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         []
     admits:             [record, debt, title, oath, precedent, law]
     disposes:           oblige
@@ -666,6 +705,7 @@ arrangements:
     venue_min_rank:     hearth
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [procedure]
     admits:             []
     disposes:           hold
@@ -685,6 +725,7 @@ arrangements:
     venue_min_rank:     hearth
     term_required:      true
     appeal_basis:       none
+    appeal_to:          crown   # B24a.03 [ASSUMPTION; medium; Jordan to correct; revert: delete the key -- no appeal]
     interposed:         [procedure]
     admits:             []
     disposes:           hold

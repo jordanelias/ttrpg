@@ -48,7 +48,9 @@ def played():
 
 def test_the_driver_holds_no_scenes(played):
     w, d = played
-    assert len(w.acts) >= 30, "the season released too few acts for the claim to mean anything"
+    # FLOOR RE-RECORDED AT B43.01, 30 -> 25: `HL.build_world(0)` over two seasons released 57 acts at c32f7d2 and 28 at b8bb8dd (a seat buys no
+    # scene: `budget` drops the office bonus); seeds 0..40 at b8bb8dd..HEAD released 21..28 (none reaches 30), so a seed re-pick cannot restore the old floor.
+    assert len(w.acts) >= 25, "the season released too few acts for the claim to mean anything"
     # No attribute of the driver is a Scene map, however it is named (a rename would not escape this).
     holders = [k for k, v in vars(d).items()
                if (isinstance(v, dict) and any(isinstance(x, Scene) for x in v.values()))
@@ -69,7 +71,7 @@ def test_every_stored_act_answers_scene_of(played):
         assert sc.id == a.scene and any(x.id == a.id for x in sc.acts), (a.id, a.scene, sc.id)
         assert sc.actor == a.actor
         checked += 1
-    assert checked >= 30, f"only {checked} acts checked: the claim is vacuous"
+    assert checked >= 25, f"only {checked} acts checked: the claim is vacuous"    # floor 30 -> 25 at B43.01 (see `test_the_driver_holds_no_scenes`)
     assert checked == len(w.acts)
     # CONTROL: an id the store never held answers nothing, and the accessor does not raise.
     assert w.acts.scene_of("act_never_stored") is None

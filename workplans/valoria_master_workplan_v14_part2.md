@@ -6,14 +6,14 @@
 
 **What this part holds.** One IN batch, `B49-chooser-movers`, gated on B48: the ship order head §16.3 sets from the activation readings (`EV x1.md` per-switch table and its measured interactions; `EV o1.md` A8, A10, A17, A18; `EV x5.md` §4; `EV c_feud.md` BS-3). The ladder is made final first (B49.01), then formation reads the occasion (B49.02), an Office is regarded through its holder (B49.03), a tie inside a group stops being the alphabet (B49.04), a remembered refusal prices every value-bearing term (B49.05), the cost side lands before any worth (B49.06), the companions that only matter once a seat is chosen land together (B49.07), and only then the worth itself (B49.08). B49.09 reads the result at the horizon (HZ-A). Six B98 rows whose measured values this batch ships become POINTERs to its positions (D-12, applied in `valoria_master_workplan_v12_part44.md` by the adopting commit).
 
-**Words.** As part 1 (`valoria_master_workplan_v14_part1.md`): *occasion*, `Question.occasions`, `rosters.occasion_answers`, the term `occasion`, `Fixtures.occasion_steps`. A **horizon reading** is a milestone's reading at 8 seasons × seeds 0, 1, 2 (head §6, §13). *Tie*, *draw-decided*: `harness/decision_spread.py`'s deciding-term line (`draw` where the top was not strictly ahead).
+**Words.** As part 1 (`valoria_master_workplan_v14_part1.md`, expunged, `FORK:09d331a`): *occasion*, `Question.occasions`, `rosters.occasion_answers`, the term `occasion`, `Fixtures.occasion_steps`. A **horizon reading** is a milestone's reading at 8 seasons × seeds 0, 1, 2 (head §6, §13). *Tie*, *draw-decided*: `harness/decision_spread.py`'s deciding-term line (`draw` where the top was not strictly ahead).
 
 ---
 
 ## Batch B49-chooser-movers · lane IN · wave W1 · step S? · HASH MOVER, one re-pin
 INVOCATION: /methodology-execute Batch B49-chooser-movers
 IN-FLIGHT ROW: registers/handoffs/HANDOFF_IN.md, Open table
-GATE: Batch B48-occasion-carrier (B49 reads `Question.occasions`, `rosters.occasion_answers` and the seventh term B48 builds: a shared symbol, D-31)
+GATE: Batch B48-occasion-carrier @09d331a (B49 reads `Question.occasions`, `rosters.occasion_answers` and the seventh term B48 builds: a shared symbol, D-31)
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons (head §3.B, "the hash reading"); per mover item `<s>` = 0, `<k>` = 1; at `.99` `<s>` = 0, 1, 2.
 REQUIREMENT: R-04.a (contributor: `confer`, `establish` and the answers of `issue` through the term; `python -m engine.season.harness.aperture 2 <s>`'s `BUILT OUT` block, its `via` column, s = 0, 1, 2, quoted before and after); R-04.c2 (contributor: answered and filled; `python -m engine.season.harness.governance_spine play <s> 8 --world realm`, s = 0, 1, 2, its `loop:` line, read with HZ-A on the closing tree — the conjunct's own argv at its source horizon, P10 exception (3); vacated is B37.10's). B49.99 writes both conjuncts' `reading:` records; no `status:` is edited (A-114). Head §8.5 states what B49 can and cannot move.
 BATCH GATE (read once, on the closing tree, `PYTHONHASHSEED=0` on every seeded command):

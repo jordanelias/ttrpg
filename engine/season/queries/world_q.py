@@ -47,6 +47,7 @@ from ..data.rosters import (
     CASUS_GROUNDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, table_meta,
+    CONSENT_RUNG_KINDS, OCCASION_ANSWERS,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
@@ -64,6 +65,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
     LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS, NEEDY_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS,
+    UNLICENSED_KINDS,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -92,7 +94,7 @@ from ..data.pursuits import pursuit_cosine_axes, to_axes
 # v9 IN-67: `goal_referents` reads a goal's `object:` off the ONE loader and a `deed_doers` goal's
 # doers off the person-side family.
 from ..data import goals as _goals
-from .person_q import deed_doers
+from .person_q import deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
@@ -112,7 +114,7 @@ from ..state.containment import ancestry, home_map, home_of  # noqa: F401 -- re-
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import holdings_of, in_holdings, is_sworn_to, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -302,6 +304,15 @@ def case_file_for(w: World, matter: Optional[str]) -> Optional[str]:
     """THE CASE FILE A MATTER'S DOCKET ITEM NAMES (`case_file_of`) where the world still holds that Record, else `None`: a computed or calendar item names none. The one reading of
     'the case file of this matter' for the speech that files an item (`filings`), the sitting that is written on it (`_eff_determine`) and the host that reads its exhibits (`sigma`)."""
     return next((c for c in (case_file_of(w, i) for i in docketed(w, matter)) if c in w.records), None)
+
+
+def case_file_held(w: World, item: dict) -> bool:
+    """v12 B24a.05 (CR-61): IS THE FILE A DOCKET ITEM NAMES STILL THERE -- true for an item naming none (a hand-built or calendar-formed item: nothing to lose), else exactly when
+    the Record `case_file_of` names is in the world (`destroy_record` removes it; a holder's death closes his `hold` and leaves the file standing, the same meaning
+    `case_file_for` reads, so the speeches that file onto it and the `determine` that sits on it agree). Read by `determine`'s `case` conjunct and by `_eff_open_case`,
+    which restarts a matter whose file is gone."""
+    rid = case_file_of(w, item)
+    return rid is None or rid in w.records
 
 
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
@@ -1084,9 +1095,9 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
     office-cluster case (S6.2, `off.rung is None`, which has no ground to be contained on):
     `carriers.py::Office.__post_init__` auto-sets `scope_rung` ONLY for a TITLED post
     (`title_domain(self.post)` non-`None`), so a seated, RANKED, non-titled office gets none from
-    the constructor, and `offices.yaml` has no scope key to supply one. A seat's `scope_rung` is
-    set by whoever BUILDS it: the realm (`boot/realm.py`) sets `scope_rung = rung` for every
-    authored row, and `corpus_run._seat_office` leaves an untitled seat at the titled-only default.
+    the constructor, and `offices.yaml`'s optional `scope:` key (v12 B24a.04: the three church seats that grant `determine`) is what supplies a
+    `scope_rung` other than the row's own `rung`. A seat's `scope_rung` is set by whoever BUILDS it: the realm (`boot/realm.py::seat_scope`) sets it
+    to the row's `scope:` anchor where it has one and to `rung` otherwise, and `corpus_run._seat_office` leaves an untitled seat at the titled-only default.
     This function excludes a seat left at `None` from EVERY bench, silently.
     `state/gate.py::purview_reaches` asks the same containment question of `off.rung` (always set
     for a seated office) and would not exclude it. This function reads `scope_rung` rather than
@@ -4158,7 +4169,12 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
         doer `p`'s OWN ledger names (`person_q.deed_doers` over every deed kind: a paired deed's doer
         by the `seen.who` pairing, any other by its subject) who is a live member of it (`members`:
         membership is `commit`, a World read of other persons' edges: the `seat_holders` precedent it cited was reversed at v12 B11.08, and
-        this read is `opinion_referents`' own and untouched, an open residual of `08_FI_01`'s R-03). `p` himself never.
+        this read is `opinion_referents`' own and untouched, an open residual of `08_FI_01`'s R-03). `p` himself never;
+      * (B43.09) the faction's own id, as one more referent, when `p` holds a nonzero NET stance on it (`stance_toward` sums valence x weight over every row: rows that cancel read as none): `regard` reads it like a person. Three
+        writers make such a row, and each now moves this opinion: a lost field's grudge (`loop/effects_combat.py`, the winner's faction), a loser's own-faction
+        morale row (the same site, the loser's faction) and the build's creed-loyalty row (`boot/realm.py`, `loyalty_toward_creed`). The readers moved with it:
+        `joinable`'s bar, `war_targets`, `leave_referents` and `seam/wrappers/sigma.py`'s hostility term (`_opinion_hostility_of`). Where his existing regard is below the
+        row's value the mean can RISE.
 
     `Unspecified` for an id that is no faction's Proposition (`faction_props`): a non-faction has no opinion,
     and none is guessed. An EMERGED creed (B21b.08) is one: it expects nothing and engages no pole, so its opinion
@@ -4174,7 +4190,15 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
                           law="v9 IN-70 -- an opinion is of a faction")
     # an EMERGED creed (B21b.08; `faction_props`) has no roster name, so it expects nothing and engages no pole: its opinion is the regard term alone
     expected, poles = (_goals.expected("faction", name), engaged_poles(name)) if name is not None else ({}, ())
-    return opinion(p, expected, poles, faction_regarded(w, p, faction), w.fixtures)
+    # B43.09 (WAR-054, c_war BS-2): A nonzero NET stance `p` holds on the faction's OWN id (rows that cancel read as none) counts in the regard mean beside the persons -- a lost field's grudge
+    # (`field_grudge_weight`), a loser's own-faction morale row (`loop/effects_combat.py`) and the build's creed-loyalty row (`boot/realm.py`) alike -- one more regarded
+    # referent, read by `regard` like each of them. The ADMISSION test reads the stored stance alone (`stance_toward`), but `regard` then reads all four of its addends for the faction id
+    # (stance, `judged_gain` x judged deeds, `told_valence_gain` x told deeds, heritage): a played `proposition.uttered` naming the faction is a deed about it. So a net-0 stance admits nothing
+    # while a 0.01 row admits the deed claims too (a step, Jordan's weight with B43.09). A person with no row reads exactly as before (the mean's length is unchanged); where his regard of the persons is below the row's value the mean can rise.
+    regarded = faction_regarded(w, p, faction)
+    if stance_toward(p, faction):
+        regarded += (faction,)
+    return opinion(p, expected, poles, regarded, w.fixtures)
 
 
 def faction_regarded(w: World, p: Person, faction: str) -> tuple:
@@ -4314,10 +4338,10 @@ def war_fields(w: World, p: Person) -> tuple:
     """THE WAR'S TARGET SET, `at_war`'s FIRST PRODUCTION READER (B21b.12, CP-T09-02 (c); [ASSUMPTION; medium; Jordan to correct; revert: `questions_for` appends no
     `war_fields`: a seat's targets are the towns its own ledger names]): for each live `hold` of `p` on a seat granting `MUSTER_ACT` or `SEIZURE_ACT` (`dispatch`
     or `issue`), when the seat's own faction (`seat_faction`) is one of the two parties of a war that is LIVE (`at_war`: a declaration and a seated committer), the
-    settlements the OTHER party holds (`holder_faction_of`) that the seat's purview reaches (`gate.purview_reaches`), sorted by id. The seat decides the side, as
-    `sides_of` and `occupying_faction` do; for a seat of a THIRD faction whose holder accepted a covenant on the war (his own live `commit` to it) the side is `side_in`'s (B21b.14, CP-T09-03). `march` and the seat's warrant (`issue`) form on them as `Rung`,
-    and `seize` through `warrant_sourced`, whatever the marcher's ledger names: war widens a seat's targets from the towns it was told of to every enemy town it
-    reaches. When every committer has released the war `at_war` reads False and the term withdraws. Nothing is refused (a march needs no war). Computed when asked,
+    settlements the OTHER party holds (`holder_faction_of`), sorted by id -- EVERY one, for a seat whose own faction is a party (B43.10, GOVERN-048, f5 D-16;
+    [ASSUMPTION; medium; Jordan to correct; revert: restore `gate.purview_reaches` for the parties' seats]); only those the seat's purview reaches
+    (`gate.purview_reaches`), for an ally's seat. The seat decides the side, as
+    `sides_of` and `occupying_faction` do; for a seat of a THIRD faction whose holder accepted a covenant on the war (his own live `commit` to it) the side is `side_in`'s (B21b.14, CP-T09-03). As `Rung` referents they are read by EVERY row that forms on a Rung (B43.10, Phase 3): `march`, and also `requisition` (refused `requisition.unauthorized` where no seat of his reaches the rung) and `migrate`; `seize` forms only on a subject a warrant names (`warrant_sourced`), whatever the marcher's ledger names: war widens a seat's targets from the towns it was told of to every enemy town a party's seat holds against, or every one its purview reaches for an ally's. When every committer has released the war `at_war` reads False and the term withdraws. Nothing is refused (a march needs no war). Computed when asked,
     stored nowhere; `()` for a man in no such seat, which is nearly everyone, and in every world with no declared war.
     B21b.13 (CR-91 (2), A-103; [ASSUMPTION; medium; Jordan to correct; revert: drop the `claimed` branch]): A WAR DECLARED ON A CLAIM TO A TERRITORY HAS THE CLAIMED RUNGS
     FOR ITS TARGET SET -- for the declaring side's seats (the war's `subject`), where `claimed_rungs` names any, the target set from that war is those rungs (of any kind
@@ -4334,11 +4358,13 @@ def war_fields(w: World, p: Person) -> tuple:
     for s in seats:
         own = seat_faction(w, s.id)
         foes: set = set()
+        party_foes: set = set()          # B43.10: the foes of a war the seat's own faction is a party to
         for x in wars:
             if not at_war(w, x.subject, x.value):
                 continue
+            party = own in (x.subject, x.value)
             side = own
-            if own not in (x.subject, x.value):
+            if not party:
                 # B21b.14 (CP-T09-03 (a), (b); [ASSUMPTION; medium; Jordan to correct; revert: drop this branch]): AN ALLY FIGHTS ON THE SIDE THAT INVITED HIM -- a seat of a third
                 # faction whose holder ACCEPTED a covenant on the war (his own live `commit` to it) takes `side_in`'s party for his side.
                 side = side_in(w, p, x.id) if any(t.kind == "commit" and t.object == x.id and t.live for t in p.tenures) else None
@@ -4348,10 +4374,14 @@ def war_fields(w: World, p: Person) -> tuple:
             if claimed:
                 out.update(r for r in claimed if purview_reaches(w, s, r))
             else:
-                foes.add(x.value if x.subject == side else x.subject)
-        if foes:
-            out.update(r.id for r in w.rungs.values()
-                       if r.kind == "settlement" and holder_faction_of(w, r.id) in foes and purview_reaches(w, s, r.id))
+                (party_foes if party else foes).add(x.value if x.subject == side else x.subject)
+        if foes or party_foes:
+            for r in w.rungs.values():
+                if r.kind != "settlement":
+                    continue
+                h = holder_faction_of(w, r.id)
+                if h in party_foes or (h in foes and purview_reaches(w, s, r.id)):
+                    out.add(r.id)
     return tuple(sorted(out))
 
 
@@ -4790,7 +4820,7 @@ def vacancies(w: World, p: Person) -> tuple:
     a no-op by `_req_confer` (conferring a seat on its own holder).
     v11 CR-36: A SEAT WHOSE BASIS IS IN `CONFIRMED_BASES` (`nominated`) is offered only to a conferrer who HOLDS a live `resolution` whose `terms`
     is that seat (`RESOLUTION_KIND`, `RESOLUTION_SEAT_KEY`), so no `confer` forms that `_req_confer`'s `nomination` conjunct refuses for want of
-    any resolution; which resolution licenses which conferee is the fold's (`loop/predicates.py::confirming_resolutions`)."""
+    any resolution; which resolution licenses which conferee is the fold's (`confirming_resolutions`, below)."""
     seats = [t.object for t in p.tenures
              if t.kind == "hold" and t.live and t.object in w.offices and "confer" in t.granted_acts]
     if not seats:
@@ -5085,7 +5115,7 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
 def held_resolutions(w: World, person: Optional[str]) -> tuple:
     """THE RESOLUTIONS `person` HOLDS (v11 CR-36, B21c.04) -- the ids, in tenure order and each once, of the Records of `RESOLUTION_KIND` on
     his own live `hold` edges whose content is a dict (`RESOLUTION_SEAT_KEY` names the seat). `()` for no such person. Read by `vacancies`
-    (the seats a conferrer may confirm) and `loop/predicates.py::confirming_resolutions` (which of them licenses a conferee)."""
+    (the seats a conferrer may confirm) and `confirming_resolutions`, below (which of them licenses a conferee)."""
     p = w.persons.get(person)
     if p is None:
         return ()
@@ -5093,6 +5123,45 @@ def held_resolutions(w: World, person: Optional[str]) -> tuple:
         t.object for t in p.tenures
         if t.kind == "hold" and t.live and t.subject == person and t.object in w.records
         and w.records[t.object].kind == RESOLUTION_KIND and isinstance(w.records[t.object].subject_matter, dict)))
+
+
+# The verb whose act mints a `resolution` (`loop/effects_information.py::_eff_determine`'s Record disposal site): a `resolution` another
+# verb made -- a `create_record` declaring the kind -- is no body's decision and confirms nothing.
+_NOMINATING_VERBS = frozenset({BENCH_BASIS})
+
+
+def confirming_resolutions(w: World, actor: Optional[str], via: Optional[str], seat: Optional[str], conferee: Optional[str] = None) -> tuple:
+    """v11 CR-36 (B21c.04) step 4: THE RESOLUTIONS THAT LICENSE `actor`'S `confer` OF `seat` ON `conferee` THROUGH `via` -- the ids, in tenure
+    order, of the `resolution` Records (`data/rosters.py::RESOLUTION_KIND`) on `actor`'s own live `hold` edges whose `terms` is `seat` and
+    whose addressee list names `conferee`, and whose CREATING ACT was a determination exercised through a seat other than `via` (the
+    two-seat clause: one body names, another seat confirms). The creating Act is read as `_eff_arrest` reads a warrant's
+    (`issuing_seat`: the `via` of the act that caused the Event first naming the Record), because a Record carries no field naming
+    its maker (the step-6 SITE check): a Record no logged Event names -- a hand-planted one -- has no readable creating act and licenses
+    nothing. `warrants_for`'s shape (`warrant_sourced`), read world-side because the gate never reads a Record's content (K-52).
+    Asked by `_req_confer` (`nomination`) and again by `_eff_confer` (the decline), for a seat whose basis is in `CONFIRMED_BASES`; and
+    (v11 CR-37, B21c.05) by `_req_revoke` (`concurrence`) and again by `_eff_revoke`, `conferee` then the seat's current holder, for a seat
+    whose revocation basis is in `CONCURRED_BASES` (the carried motion a concurring body's `revoke` needs). v12 B24a.01 (CR-58): a `conferee`
+    of `None` asks no addressee, and a `via` of `None` (an owner's act through no seat) no two-seat clause -- `consented`'s reading of *a
+    resolution naming this object*; this moved here from `loop/predicates.py` so the `consent` stem and the preconditions read ONE reader."""
+    out = []
+    addressee = RECORD_CONTENT.get("addressee")
+    for rid in held_resolutions(w, actor):
+        said = w.records[rid].subject_matter
+        if said.get(RESOLUTION_SEAT_KEY) != seat or (conferee is not None and conferee not in (said.get(addressee) or ())):
+            continue
+        made_through = issuing_seat(w, rid, _NOMINATING_VERBS)
+        if made_through is not None and made_through != via:
+            out.append(rid)
+    return tuple(out)
+
+
+def consented(w: World, actor: Optional[str], obj) -> bool:
+    """v12 B24a.01 (CR-58): DOES THE ACTOR HOLD THE COUNCIL'S COUNT THE ACT ON `obj` NEEDS -- the `consent` stem's one answer. True for an `obj` that is
+    no rung of a kind `rosters.yaml: consent_acts` lists (a handed Record, a seat, a hearth: nothing to count), else true exactly when
+    `confirming_resolutions` finds a resolution naming it in the actor's hand. Which ACTS ask it is each verb row's `licence` conjunct; the empty list is
+    the pre-item world."""
+    r = w.rungs.get(obj) if isinstance(obj, str) else None
+    return r is None or r.kind not in CONSENT_RUNG_KINDS or bool(confirming_resolutions(w, actor, None, obj))
 
 
 def warrants_heard(w: World, p: Person) -> tuple:
@@ -5271,7 +5340,8 @@ def propositions_heard(w: World, p: Person) -> tuple:
     Resolver-side and read-only: it supplies Proposition IDS, which `questions_for` adds to the question
     the person answers as CLASSED referents (`_stamped`), so only a row declaring `Proposition` (`commit`,
     `argue`) forms on them; whether the act then passes is the fold's (`commit`'s `existence` cell).
-    `()` for everyone at build: no ledger names a Proposition before a season is witnessed."""
+    `()` for an unseated person at build: no ledger names a Proposition before a season is witnessed, except that `boot/realm.py::seed_creed_news`
+    (B43.08) gives every SEATED person the claims naming each rostered faction's Proposition, so for him it names the creeds at build."""
     heard = ledger_names([c for c in p.ledger if c.doer != p.id])
     out = {o for o in heard if w.class_of(o) == "Proposition"}
     # B21.63 (`16_PESSIMIST_FA_B` edit 3): AN ADMISSION HE HAS HEARD OF -- an `OUGHT` naming him and a faction, which stands
@@ -5476,7 +5546,7 @@ def kit_of(w: World, pid: str) -> tuple:
     kind his rungs stock after the primary (his holdings' kinds best first, then his residence's: the order is by SOURCE, as the primary's fallback already is field by field, so a secondary the
     residence stocks can outrank a primary his holdings stock; ranking across both sources would change the primary, which "instead of one" rules out), `None` where he stocks one kind or none
     (and for the unarmed, and for the default kit): `weapon` is the kind it was before the secondary, so a person stocking one weapon kind
-    is the kit he was. B18.09's switch reads `secondary` (`wrapper.round_switchers`; only a fight whose party carries one), and the carry of it rides `PersonalCombatInput.short`.
+    is the kit he was. B18.09's switch reads `secondary` (`wrapper.round_switchers`: a host's `switch` answer puts it in hand, the engine has no trigger of its own; only a fight whose party carries one), and the carry of it rides `PersonalCombatInput.short`.
     PER COMBATANT FIELD, the HIGHEST-RANKED arms kind (`rosters.yaml: arms_kinds`) with a positive count in the stores
     of the rungs the person `hold`s (his HOLDINGS, `state/gate.py::holdings_of`: a live `hold` whose object is a rung),
     ELSE of the rung he `reside`s in (`lives_in`), else the Combatant's own default
@@ -5749,22 +5819,26 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     REM-28's stamp convened at. A MATTER OUTSIDE EVERY SEAT OF HIS IS NOT STAMPED: nothing contains it. A seat
     with no rung (`Office.rung` None, the cluster seat) contains nothing. `()` for a person granted no such
     act, or while no person-matter waits undated."""
-    items = undated_matters(w)
-    if not items:
-        return ()
     rungs = {w.offices[t.object].rung for t in p.tenures
              if t.kind == "hold" and t.live and t.object in w.offices
              and not CONVENING_REMIT_ACTS.isdisjoint(t.granted_acts)} - {None}
     if not rungs:
         return ()
+    items = undated_matters(w)
+    # v12 B24a.01 (CR-58): A RUNG HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed`
+    # leaves with the actor, its subject the act's object) AND STILL LACKS (`consented`): the tier of a council that could license the act is stamped
+    # as a matter's is, the object's own place the start of the walk up. [ASSUMPTION; medium; Jordan to correct; revert: drop the term.]
+    lacking = [s for s in dict.fromkeys(c.subject for c in p.ledger
+                                        if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs)
+               if not consented(w, p.id, s)]
+    if not items and not lacking:
+        return ()
     # v12 B11.08 (`08_FI_01` edit 5): A MATTER IS ADMITTED ONLY WHERE HIS OWN LEDGER HOLDS A CLAIM OF ITS DOCKETING EVENT (`docket_question`'s
     # gate): a man who has not heard it docketed is not offered a venue for it.
-    known = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
+    known = {m for _, ms in _docketed_in_ledger(w, p) for m in ms} if items else set()
     out: dict = {}
-    for item in items:
-        if item["matter"] not in known:
-            continue
-        place = place_of(w, item["matter"])
+    for matter in [i["matter"] for i in items if i["matter"] in known] + lacking:
+        place = place_of(w, matter)
         if place is None:
             continue
         lowest = next((r for r in ancestry(w, place) if r in rungs), None)
@@ -6146,11 +6220,11 @@ def disputes_held(w: World, p: Person) -> tuple:
     conjuncts: a population neither calls out nor is called out)."""
     if p.is_cohort:                       # a population calls no man out (`challenge`'s `individual` of `actor`)
         return ()
-    shift, sworn = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond")
+    shift, sworn, kin = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("kin_bond")
     arm, hold, mass = w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
     named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
     held = [r for r in sorted(named)
-            if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass)]
+            if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass, kin)]
     if not held:
         return ()
     homes = home_map(w)
@@ -6220,7 +6294,38 @@ def plot_targets(w: World, p: Person) -> tuple:
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 
-def _stamped(q: Question, added: tuple, w: World, classed: tuple = ()) -> Question:
+def heirs_named(w: World, p: Person) -> tuple:
+    """THE SEATS `p` MAY TAKE BY THE CLAIM OF A TITLE HE HOLDS THAT HIS OWN LEDGER HOLDS EMPTY (v14 B43.07, c_succ BS-2), sorted: the seats
+    `state/gate.py::claimable_seats` names for the titles of his own live `hold`s (`may_claim`: the basis, a listed title, and NO live `hold`
+    on the seat) for which `person_q.vacant_named` holds over his OWN ledger -- he has heard it empty. Both must hold: `claimable_seats` keeps
+    the store's vacancy test (`vacancies` dropped it on purpose), so a man who wrongly believes a HELD seat empty carries no `heir` (his
+    `succeed` still forms and the fold refuses it), and one who has not heard forms none. `vacancies` serves a conferrer only, so no producer
+    gave a claimant his seat as an occasion. `()` for a man holding no seat. Resolver-side and read-only: it supplies seat IDS, which
+    `questions_for` stamps as the occasion `heir` (`rosters.yaml: rosters.occasion_answers`: `succeed` answers it)."""
+    titles = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    if not titles:
+        return ()
+    return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
+
+
+# v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
+# fourteen producers B48.02's step 0 considered (the rostered ones are the rows of `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
+# `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
+OCCASION_TERMS = (
+    "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
+    "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
+    "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
+    "detainee", "dispute", "plot_target", "founder", "enemy",
+    "fabric", "resented", "needy", "upkeep", "market", "settlement")      # B12c: the classed terms the material verbs added (each name its producer's noun)
+# v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
+_OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
+if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
+    raise Unspecified(f"`rosters.occasion_answers` names {sorted(set(OCCASION_ANSWERS) - _OCCASION_TERM_SET)!r}, which no term of `OCCASION_TERMS` writes",
+                      "rosters.yaml -- rosters.occasion_answers", needs=f"one of {OCCASION_TERMS!r}",
+                      law="v14 B48.02 (D-5) -- an occasion row answers a name some producer writes")
+
+
+def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tuple = ()) -> Question:
     """`q` carrying the ids in `added` as CLASSED referents (IN-53, DECISION 2026-10-13 D1) -- the
     one stamp site. Each id's class is the collection the World holds it in (`World.class_of`:
     `Office` for a seat in `w.offices`, `Record` for a document in `w.records` since IN-09), never a
@@ -6233,9 +6338,15 @@ def _stamped(q: Question, added: tuple, w: World, classed: tuple = ()) -> Questi
     then `added` in splice order -- and never refused. REVERT: the concatenation, and every term
     pair that can overlap filters by hand again.
     `classed` (v10 IN-12): `(id, class)` pairs whose class is NO collection (`Detainee`), appended after
-    `added`; the class is the term's, since `class_of` cannot answer it. Empty: the stamp is unchanged."""
+    `added`; the class is the term's, since `class_of` cannot answer it. Empty: the stamp is unchanged.
+    `named` (v14 B48.01): `(id, name)` pairs, each id the `OCCASION_TERMS` term that named it; the stamp now keeps which producer named each id
+    (`Question.occasions`, the same first-position dedup, so an id two terms name keeps both pairs), and nothing reads it while `occasion_steps` is 0."""
+    if named and {n for _, n in named} - _OCCASION_TERM_SET:        # a splice literal no term of the tuple spells would match no roster row for ever
+        raise Unspecified(f"`_stamped` was given occasion names {sorted({n for _, n in named} - _OCCASION_TERM_SET)!r}, which `OCCASION_TERMS` does not list",
+                          "queries/world_q.py -- OCCASION_TERMS", needs="the splice's names and the tuple's, spelled once each", law="v14 B48.01 -- an occasion name is one a roster row can match")
     return replace(q, classes=tuple(dict.fromkeys(
-        q.classes + tuple((o, w.class_of(o)) for o in added) + tuple(classed))))
+        q.classes + tuple((o, w.class_of(o)) for o in added) + tuple(classed))),
+        occasions=tuple(dict.fromkeys(q.occasions + tuple(named))))
 
 
 _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
@@ -6768,41 +6879,51 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     heard_props = propositions_heard(w, p)
     founding = holdings_to_found(w, p)
     occasion = declare_occasion(w, p)      # v12 B21d.06: the band-occasioned `declare`'s referent, `()` with both switches off
-    added = (vacancies(w, p) + recalls(w, p) + seats_named(w, p, told) + writs_addressed(w, p) + challenges_heard(w, p, told) + warrants_heard(w, p)
-             + records_held_for_holding_rows(w, p) + tuple(rid for rid, _plan in works)
-             + places_named(w, p, told) + matters_awaiting(w, p) + larders_in_purview(w, p, told)
-             + founding
-             + uncontrolled_in_purview(w, p)
-             + (own_referents_of_class(w, out[0]) if out else ())
-             + crossed_sites(w, p, since) + joinable(w, p, heard_props) + war_targets(w, p, heard_props) + inherited_terms(w, p) + tuple(standing) + stage_referents(w, p, ambs)
-             + conclusions_held(w, p)
-             + (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ())
+    # v14 B48.01: THE SPLICE AS NAMED TERMS, in the order it stood (`OCCASION_TERMS`): `added` is their ids concatenated, so it, and `classes`, are unchanged;
+    # the pairs `(name, ids)` are what `_stamped` keeps as `Question.occasions`. Each term is read once, left to right, as the concatenation read it.
+    terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats_named(w, p, told)), ("writ", writs_addressed(w, p)),
+             ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
+             ("record", records_held_for_holding_rows(w, p)),
+             ("place", places_named(w, p, told)), ("matter", matters_awaiting(w, p)), ("larder", larders_in_purview(w, p, told)),
+             ("holding", founding),
+             ("territory", uncontrolled_in_purview(w, p)),
+             ("own_referent", own_referents_of_class(w, out[0]) if out else ()),
+             ("works", tuple(rid for rid, _plan in works)),      # B12c.19: the works he holds that are not yet made, as `Record` (their plan rides `Question.works`)
+             ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
+             ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
+             ("stage", stage_referents(w, p, ambs)),
+             ("conclusion", conclusions_held(w, p)),
+             ("flow_stake", flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()),
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
              # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
-             + grievance_creeds(w, p, tuple(wound_doers))
-             # (c) THE ENEMY TOWNS HIS SEAT REACHES IN A LIVE WAR (`war_fields`), as `Rung` -- `march` and the seat's warrant form on them, `seize` through `warrant_sourced`. REVERT: drop the term.
-             + war_fields(w, p)
+             ("grievance_creed", grievance_creeds(w, p, tuple(wound_doers))),
+             # (c) THE ENEMY TOWNS OF A LIVE WAR (`war_fields`: every one for a party's seat since B43.10, those his purview reaches for an ally's), as `Rung` -- every Rung-forming row reads them, `seize` through `warrant_sourced`. REVERT: drop the term.
+             ("war_field", war_fields(w, p)),
              # B21b.13 (CR-91 (2); [ASSUMPTION; medium; Jordan to correct]): AND THE CREEDS OF THE FACTIONS HOLDING THE RUNGS HE HOLDS A CLAIM TO (`claim_creeds`), as
              # `Proposition` -- a held claim to a territory is `declare`'s occasion. (c)'s branch for a war declared on a claim is inside `war_fields`. REVERT: drop the term.
-             + claim_creeds(w, p)
+             ("claim_creed", claim_creeds(w, p)),
              # v12 B21d.06 (CR-89 (3); A-47, A-103; [ASSUMPTION; medium; Jordan to correct; revert: each switch off]): AND THE REFERENTS OF HIS AMBITIONS
              # RAISED AT A BELIEVED BAND (`occasion_referents`: `nation_functions`' realm rung, as `Rung`), AND THE SOVEREIGN'S CREED WHERE A BAND OCCASIONS HIS
              # `declare` (`declare_occasion`, as `Proposition`) -- which also marks the question mandatory, below. `()` with every switch off.
-             + occasion_referents(w, p, standing) + occasion
-             + reached)
+             ("occasion_referent", occasion_referents(w, p, standing)), ("declare", occasion),
+             ("tally", reached),
+             # v14 B43.07 (c_succ BS-2; [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `heir` row of `occasion_answers`]), APPENDED LAST:
+             # THE SEATS HE MAY CLAIM BY A TITLE HE HOLDS AND HAS HEARD EMPTY (`heirs_named`), as the class `World.class_of` gives each -- `succeed` forms on them already; the name is the occasion.
+             ("heir", heirs_named(w, p)))
+    added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
     # collection; only `interrogate` declares it. Empty while no live `detain` names his seat, and then
     # the output is byte-identical. REVERT: drop the term.
-    held = tuple((d, DETAINEE_CLASS) for d in detainees_held(w, p))
+    held_terms = [("detainee", tuple((d, DETAINEE_CLASS) for d in detainees_held(w, p)))]
     # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop this
     # term]): AND THE HOLDINGS HE MAY FOUND AN OFFICE OVER, AGAIN AS `Holding`, the class `establish` alone declares. The
     # `Rung` stamp above is kept, so `migrate`, `requisition`, `march` and `convene` form as they did.
-    held += tuple((r, HOLDING_CLASS) for r in founding)
+    held_terms.append(("holding", tuple((r, HOLDING_CLASS) for r in founding)))
     # B12c.13 (`14_VERBS_MATERIAL_B` §4 "Stamp"; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `requisition`'s `referent_class` to `Rung`]): AND THE LARDERS A SEAT OF HIS
     # GRANTING THE REQUISITION'S OWN ACT REACHES (`larders_to_requisition`), AGAIN AS `Larder`, the class `requisition` alone declares. The `Rung` stamp above is kept, exactly as it was, so
     # `migrate`, `march` and `convene` form as they did; the larder reached through a `dispatch`- or `convene`-only seat is no longer offered a requisition.
-    held += tuple((r, LARDER_CLASS) for r in larders_to_requisition(w, p, told))
+    held_terms.append(("larder", tuple((r, LARDER_CLASS) for r in larders_to_requisition(w, p, told))))
     # v11 CR-87 ([ASSUMPTION; medium; Jordan to correct]): AND, AFTER THEM, THE ENEMIES OF A WAR HE KNOWS OF
     # (`enemies_heard`), as `Enemy` -- no row forms on it; the `fight` decline reads it as the war context. It
     # rides a question he already has and never raises one of its own (a war is a context, not a question). Empty
@@ -6811,49 +6932,52 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # DISPUTE WITH (`disputes_held`), as `Disputant` -- `challenge` forms on them. Empty for a man who holds no
     # grievance beside him, and then the output is byte-identical. A grievance raises a question of its own when he
     # has none (the `need` head below), as a prisoner does: it is an occasion, not a context.
-    held += tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))
+    held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))))
     # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
     # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
-    held += tuple((x, WOUNDED_CLASS) for x in wounded_with(w, p))
+    held_terms.append(("wounded", tuple((x, WOUNDED_CLASS) for x in wounded_with(w, p))))
     # B12c.07 (`14_VERBS_MATERIAL_A` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `restore`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG HE HAS HEARD FELL OR WERE
     # BEGUN (`fabric_known`), as `Worn` and `Unfinished` -- no collection, `Wounded`'s shape; `restore` alone declares `Worn`, and `work` (B12c.22) `Unfinished`. Empty for a man who has heard of no
     # fabric at his rung, and then the output is byte-identical.
-    held += fabric_known(w, p)
-    # B12c.22 (`14_VERBS_MATERIAL_A` §4; [ASSUMPTION; medium; Jordan to correct; revert: put `works_sites(w, p)` back in the `added` splice as `Site`, and `work`'s `referent_class` to `Site`]): AND THE SITES A WORKS HE HOLDS NAMES
-    # (`works_sites`), as `Unfinished` beside `fabric_known`'s `begun` pairs -- `work` alone declares it. The `Site` stamp they had is no longer made; `crossed_sites` keeps its own. Empty for a man who holds no works
-    # naming a standing Site, and then the output is byte-identical.
-    held += tuple((s, UNFINISHED_CLASS) for s in works_sites(w, p))
+    held_terms.append(("fabric", fabric_known(w, p)))
+    # B12c.22 (`14_VERBS_MATERIAL_A` §4; [ASSUMPTION; medium; Jordan to correct; revert: put `works_sites(w, p)` back as the `works` term of the `added` splice as `Site`, and `work`'s `referent_class` to `Site`]):
+    # AND THE SITES A WORKS HE HOLDS NAMES (`works_sites`), as `Unfinished` beside `fabric_known`'s `begun` pairs -- `work` alone declares it. The `Site` stamp they had is no longer made; `crossed_sites`
+    # keeps its own. Empty for a man who holds no works naming a standing Site, and then the output is byte-identical.
+    held_terms.append(("works", tuple((s, UNFINISHED_CLASS) for s in works_sites(w, p))))
     # B12c.08 (`14_VERBS_MATERIAL_A` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `sabotage`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG WHOSE HOLDER HE
     # RESENTS (`fabric_resented`), as `Resented` -- no collection, `Wounded`'s shape; `sabotage` alone declares it. Empty for a man with no grievance and no war, and then the output is byte-identical.
-    held += fabric_resented(w, p)
+    held_terms.append(("resented", fabric_resented(w, p)))
     # B12c.12 (`14_VERBS_MATERIAL_B` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `transfer`'s `referent_class` to `Rung`]): AND THE PLACES HE HAS A REASON TO SEND STORES TO
     # (`places_in_need`: a shortfall or an empty larder he has heard of, an unmade works he holds, where a man obliged to his seat stands), as `Needy` -- no collection, `Wounded`'s shape; `transfer` alone declares
     # it, and never the rung he would give from. Empty for a man who has heard of no place in need, and then the output is byte-identical.
-    held += tuple((r, NEEDY_CLASS) for r in places_in_need(w, p))
-    # B12c.18 (CP-T08-08 as AM-E-19 repairs it; [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, `Question.owed` and the `owed` read in `decision/options.py::_derive_operand`]): AND THE PLACES WHERE AN OBLIGEE OF A SEAT OF HIS
-    # IS DUE HIS UPKEEP (`upkeep_due`), as `Needy` -- `transfer` forms on them through the seat -- with the amount carried on the question (`Question.owed`). Empty while `upkeep_lead` is `None`, as shipped, and then the output is byte-identical.
+    held_terms.append(("needy", tuple((r, NEEDY_CLASS) for r in places_in_need(w, p))))
+    # B12c.18 (CP-T08-08 as AM-E-19 repairs it; [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, `Question.owed` and the `owed` read in `decision/options.py::_derive_operand`]): AND THE PLACES WHERE AN OBLIGEE
+    # IS DUE HIS UPKEEP (`upkeep_due`), as `Needy` -- `transfer` forms on them through the seat -- with the amount carried on the question (`Question.owed`). Empty while `upkeep_lead` is `None`, as shipped, and
+    # then the output is byte-identical.
     owed = upkeep_due(w, p)
-    held += tuple((place, NEEDY_CLASS) for place, _seat, _amount in owed)
+    held_terms.append(("upkeep", tuple((place, NEEDY_CLASS) for place, _seat, _amount in owed)))
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines and `exchange`'s and `migrate`'s `referent_class` to `Rung`]): AND THE STOCKED
     # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
-    held += tuple((r, MARKET_CLASS) for r in markets_known(w, p))
-    held += tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))
+    held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
+    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
-    held += tuple((h, TARGET_CLASS) for h in plot_targets(w, p))
+    held_terms.append(("plot_target", tuple((h, TARGET_CLASS) for h in plot_targets(w, p))))
     # B21b.08 (IN-30's occasion; CP-T09-01): AND, LAST, HIMSELF AS A FOUNDER where he has left a faction and holds a seat or land (`creed_occasion`), as `Founder` --
     # no collection, `Detainee`'s shape; `decision/options.py::opening_set` offers the creed `utter` on it. REVERT: drop these two lines.
     if creed_occasion(w, p):
-        held += ((p.id, FOUNDER_CLASS),)
-    if out or added or held:
-        held += tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))
+        held_terms.append(("founder", ((p.id, FOUNDER_CLASS),)))
+    if out or added or any(pcs for _, pcs in held_terms):
+        held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
+    held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
-        stamped = _stamped(head, added, w, held)
+        stamped = _stamped(head, added, w, held,
+                           tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs))
         out[:1] = [replace(stamped, mandatory=True) if reached or occasion else stamped]
     # v12 B21d.06: AND THE BANDS HE BELIEVES THE REALM IN ride the question he answers (`Question.bands`), only while a trigger reading them person-side is on.
     if out and any(w.fixtures.get(s) for s in PERSON_SIDE_TRIGGERS):
@@ -7133,6 +7257,15 @@ class WorldReader:
             # answers this (`WORLD_ONLY_STEMS`).
             p = w.persons.get(subject)
             return UNKNOWN if p is None else not p.is_cohort
+        if stem == "case_file":
+            # v12 B24a.05 (CR-61): IS THE CASE FILE THE MATTER'S DOCKET ITEM NAMES STILL HELD -- `case_file_held`, the one owner, over every item docketed for `subject` (a matter on
+            # no docket reads true: `determine`'s `docket` conjunct is the one that asks it). The actor `arg` is not asked: the file is held by whoever holds it. WORLD-ONLY.
+            return all(case_file_held(w, i) for i in docketed(w, subject))
+        if stem == "consent":
+            # v12 B24a.01 (CR-58): HAS THE ACTOR (`arg`) THE COUNCIL'S COUNT THE ACT ON `subject` NEEDS -- `consented`, the one owner (vacuously
+            # true off the rungs `rosters.yaml: consent_acts` lists). UNKNOWN for an actor who is no person (`ID-5`). The person side never answers
+            # this (`WORLD_ONLY_STEMS`): who holds which resolution NOW is the world's to decide.
+            return UNKNOWN if arg not in w.persons else consented(w, arg, subject)
         if stem == "stage_open":
             # v12 B11.17 (`08_FI_04` §4): HAS A DECLARED STAGE OF THE RECORD `subject` NOT YET MATURED --
             # `a_stage_unmatured`, the one owner of that reading. A writ ends when its last declared stage
@@ -7192,7 +7325,8 @@ class WorldReader:
             if p is None or arg != self._actor or subject not in w.persons:
                 return UNKNOWN
             return holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"),
-                                 w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"))
+                                 w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"),
+                                 w.fixtures.get("kin_bond"))
         if stem == "rank":
             # `21_RECONCILIATION.md` PHASE 2 step 9 / `03_PARAMETERS.md` §C.1 -- THE ORDINAL, NOT
             # A KIND CHECK. `rung_kinds` is an ORDERED roster (`person` first), so a rung's rank
@@ -7215,6 +7349,11 @@ class WorldReader:
             # Proposition) is reached by nothing, which `purview_reaches` answers `False`.
             seat = w.offices.get(arg)
             return UNKNOWN if seat is None else purview_reaches(w, seat, place_of(w, subject))
+        if stem == "scope":
+            # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
+            # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.
+            seat = w.offices.get(arg)
+            return UNKNOWN if seat is None else scope_reaches(w, seat, place_of(w, subject))
         if stem == "command":
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a
@@ -7231,7 +7370,8 @@ class WorldReader:
             elected = petitioned_seat(w, subject)
             if elected is not None:
                 return may_elect(w, self._actor, arg, subject, w.offices[elected])
-            return may_determine(w, self._actor, arg, subject)
+            row = docketed_row(w, subject)          # B24a.04: the authority of the row the matter is docketed under (None: a computed matter, asked none)
+            return may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None)
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct

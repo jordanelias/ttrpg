@@ -16,6 +16,7 @@ beside `write_matrix.yaml`'s loader because `season.data.matrix` needs it and
 
 from __future__ import annotations
 
+import math as _math
 from dataclasses import MISSING as _MISSING, dataclass as _dataclass, fields as _fields
 from fractions import Fraction
 from typing import NamedTuple, Optional
@@ -122,6 +123,11 @@ def _load_rosters() -> tuple:
 _ROSTERS, _TABLES = _load_rosters()
 
 OFFICES_YAML = files.OFFICES_YAML
+
+
+def is_nonneg_number(x) -> bool:
+    """Is `x` a finite number >= 0? The one bound a worth in valence steps is held to (`occasion_steps`, a roster row's `steps:`); a bool and a NaN are none."""
+    return is_number(x) and _math.isfinite(x) and x >= 0
 
 
 def is_season_count(n) -> bool:
@@ -783,7 +789,7 @@ ORDER_ROLES = roster("order_roles", ordered=True)
 ORDER_RETREAT_AT = roster("order_retreat_at", ordered=True)
 # v11 CR-36 (B21c.04): THE `record_kinds` MEMBER A BODY'S RESOLUTION IS -- `terms` the seat it names, the addressee key (`content.addressee`)
 # the person it names. Named once here, `ORDER_KIND`'s shape, for the mint (`loop/effects_information.py::_eff_determine`) and the read
-# (`loop/predicates.py::confirming_resolutions`). Refused at import if the roster stops carrying exactly those two keys: the mint would write a
+# (`queries/world_q.py::confirming_resolutions`). Refused at import if the roster stops carrying exactly those two keys: the mint would write a
 # key set the constructor refuses, and the confirmation would match nothing forever.
 RESOLUTION_KIND = "resolution"
 RESOLUTION_SEAT_KEY = "terms"
@@ -793,6 +799,11 @@ if set(RECORD_KIND_KEYS.get(RESOLUTION_KIND, ())) != {RESOLUTION_SEAT_KEY, RECOR
         f"({RECORD_KIND_KEYS.get(RESOLUTION_KIND)!r})", "rosters.yaml -- record_kinds",
         needs=f"a `{RESOLUTION_KIND}: [terms, to]` row, or the determination's Record disposal and `confer`'s confirmation retired",
         law="v11 CR-36 -- a resolution names the seat and the nominee, and nothing else")
+# v12 B24a.05 (CR-61): THE `record_kinds` MEMBER A CASE FILE IS, named once for the mint (`_eff_open_case`), `forge` and `world_q.case_file_held`. Refused at import if the roster drops it.
+CASE_KIND = "case"
+if CASE_KIND not in RECORD_KIND_KEYS:
+    raise Unspecified(f"`rosters.yaml: record_kinds` has no {CASE_KIND!r}", "rosters.yaml -- record_kinds",
+                      needs=f"a `{CASE_KIND}: []` row, or `open_case`, `forge` and `determine`'s `case` conjunct retired", law="v12 B24a.05 (CR-61) -- the case file is a Record of kind `case`")
 # THE TWO ROSTERS OF WHO LEARNS A DOCUMENT'S CONTENT WITHOUT HOLDING IT, one shape: `{record_kinds member: verbs whose mint of
 # that kind the roster covers}`. `read_to_addressee` (B11 lane A) is "put to the addressee's face": the content reaches a witness
 # the document is ADDRESSED TO. `proclaimed` (B21.17, A-21) is "made public": the content reaches EVERYONE who learns of the
@@ -1011,6 +1022,15 @@ def check_logged_kinds(mapping: dict) -> dict:
 LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 RUNG_KINDS = roster("rung_kinds", ordered=True)
+# v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
+# `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
+CONSENT_RUNG_KINDS = frozenset(roster_list("consent_acts", "rung_kinds"))
+for _k in CONSENT_RUNG_KINDS:
+    if _k not in RUNG_KINDS:
+        raise Unspecified(
+            f"`rosters.yaml: consent_acts` names rung kind {_k!r}, which is no `rung_kinds` member ({list(RUNG_KINDS)})", "rosters.yaml -- consent_acts",
+            needs="a `rung_kinds` member, or the line removed",
+            law="v12 B24a.01 -- a consent row names a kind of rung the world holds")
 HUNGER_BANDS = roster("hunger_bands", ordered=True)
 SEASONS_OF_YEAR = roster("seasons_of_year", ordered=True)   # ED-IN-0332: its length IS the year
 
@@ -1930,6 +1950,10 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 # v9 FI-03: the deed kinds whose Events an inquiry can uncover (`epistemic.trail_of`). Checked against
 # the verb table's deed kinds at import, in `data/verbs.py::_check_covert_kinds` (the table loads there).
 COVERT_KINDS = roster("covert_kinds")
+# B42.11: the deed kinds whose claim's subject is the DOER though several rows emit them (a yield is earned by the yielder alone). Checked
+# against the verb table's deed kinds at import, in `data/verbs.py::_check_doer_subject_kinds`; read by `queries/person_q.py::PAIRED_KINDS`
+# and `epistemic.claim_subjects`.
+DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
 
 
 def _load_strife_kinds(lists: dict) -> dict:
@@ -2012,7 +2036,7 @@ WOUND_QUANTITIES = roster("wound_quantities", ordered=True)
 # CP-T03-05 (`H-251`): the four endings `seam/wrappers/combat.py::fight_estimate` shares out, in `odds_of`'s order.
 ESTIMATE_OUTCOMES = roster("estimate_outcomes", ordered=True)
 # CP-T03-02: how each party's fight ended, as `Event.ending` carries it (`loop/effects_combat.py::fight_ending`).
-ENDING_FELLED, ENDING_YIELDED, ENDING_UNDECIDED, ENDING_PREVAILED = roster("fight_endings", ordered=True)
+ENDING_FELLED, ENDING_YIELDED, ENDING_UNDECIDED, ENDING_PREVAILED, ENDING_LEFT_FOR_DEAD, ENDING_SPARED = roster("fight_endings", ordered=True)
 # B15.06 (`HAP_A` edit 3): the causes `queries/world_q.py::mortal_terms` answers for; a cause outside it is refused here, once.
 MORTAL_CAUSES = roster("mortal_causes", ordered=True)
 
@@ -2850,6 +2874,45 @@ TRIGGER_BANDS, TRIGGER_VERBS = _load_triggers((_TABLES.get("clocks") or {}).get(
 #: The switches whose terms `decision/choose.py` reads through the person's own believed bands (`Question.bands`), which `world_q.questions_for` stamps only while one is on: the one list
 #: both read, so a fourth person-side trigger is named here once (`_in_bands` refuses a switch not in it).
 PERSON_SIDE_TRIGGERS = ("ci_pursuit_gain_on", "ci_church_decline_on", "turmoil_violence_relief_on")
+
+
+def _load_occasion_answers(raw) -> dict:
+    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps}}`, the defaults applied (`slot` `subject`,
+    `needs` `none`, `steps` `None`: the row carries no worth of its own). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
+    `needs`/`steps`, `answered_by:` that is not a non-empty list of names, `slot:` that is not a string, `needs:` outside `none`/`shortfall`, `steps:` that
+    is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
+    is read here, `_load_triggers`' rule). `{}` for no block."""
+    out, bad = {}, []
+    if raw is not None and not isinstance(raw, dict):
+        raise Unspecified(f"`rosters.yaml: rosters.occasion_answers` refused: {raw!r} is no mapping of occasion to row", "rosters.yaml -- rosters.occasion_answers",
+                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
+                          law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
+    for occasion, row in (raw or {}).items():
+        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps"} or "answered_by" not in row:
+            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ...}}`")
+            continue
+        vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
+        if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
+            bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
+        elif not isinstance(slot, str):
+            bad.append(f"{occasion!r}: `slot:` {slot!r} is not a slot name")
+        elif needs not in ("none", "shortfall"):
+            bad.append(f"{occasion!r}: `needs:` {needs!r} is not `none` or `shortfall`")
+        elif steps is not None and not is_nonneg_number(steps):
+            bad.append(f"{occasion!r}: `steps:` {steps!r} is not a finite number >= 0")
+        else:
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps)}
+    if bad:
+        raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
+                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
+                          law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
+    return out
+
+
+#: v14 B48.02: WHICH VERBS ANSWER EACH OCCASION (`_load_occasion_answers`), `{occasion: {answered_by, slot, needs, steps}}`: the one owner of the link from a
+#: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
+#: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.
+OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
 
 
 def church_faction() -> Optional[str]:

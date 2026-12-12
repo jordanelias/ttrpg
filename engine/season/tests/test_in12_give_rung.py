@@ -14,12 +14,15 @@ change away, so the cause is the widened object and nothing else:
     the real `opening_set` on a held and an unheld rung.
 """
 
+import pytest
+
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries.world_q import hold_force
 from engine.season.state.carriers import Act, Question, Tenure
+from engine.season.tests._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 from engine.season.tests.test_in10_record_operands import _formed, _knows
 
 GIVER, RECEIVER, FAR, OTHER = "p_low", "p_mid", "p_high", "p_other"
@@ -43,6 +46,7 @@ def _give(w, d, obj, to, actor=GIVER, key="g"):
                    Act(id=f"give_{key}", actor=actor, verb="give", payload={"subject": obj, "to": to}))
 
 
+@pytest.mark.usefixtures("consent_waived")
 def test_a_rung_hold_changes_hands_by_give_and_the_event_is_named():
     """THE ENTRY'S FALSIFIER: the receiver holds the rung, the donor's edge is closed AT the cession, and
     the diff is exactly those two edges."""

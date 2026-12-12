@@ -239,9 +239,15 @@ rosters:
       # `loop/effects_information.py::_eff_determine` through `_mint_document`, the one mint, under a `disposes: Record` row
       # (`parliamentary_debate`, `council_of_state`) at Overwhelming or Success, into the DETERMINING actor's hand (ED-IN-0292 (1)):
       # `terms` is the docketed petition's `terms` (the seat) and `to` the party (the nominee), stored as an id list (`content.addressee`).
-      # Read by `loop/predicates.py::confirming_resolutions` (`confer` on a `nominated` seat). Not a `record_sourced_operands` kind: no
+      # Read by `queries/world_q.py::confirming_resolutions` (`confer` on a `nominated` seat). Not a `record_sourced_operands` kind: no
       # computed act forms on it (H-80, H-229). [ASSUMPTION; medium; Jordan to correct; revert: drop the kind and the mint site.]
       resolution:   [terms, to]
+      # THE CASE FILE (v12 B24a.05, CR-61): the Record `open_case` mints for a docketed matter, its stages the RITE'S (`loop/effects_information.py::_declared_stages`, the rite's issues as its labels), found through
+      # `world_q.case_file_of`. NO KEYS: the matter is on the docket item and nothing reads a content key of it (a kind lands with its readers; `text: []` is the shape, and a
+      # later position that reads one -- B25.09's `charge` -- adds it here). READERS: `determine`'s `case` conjunct (`world_q.case_file_held`: a burned file stalls the matter),
+      # `_mint_document`'s decline of an id taken, `forge` (a held case file is copied as a forgery) and `open_case`'s restart of a matter whose file is gone.
+      # [ASSUMPTION; medium; Jordan to correct; revert: `open_case` mints `text` again, the conjunct and the kind go.]
+      case:         []
     # HOW A MINTED DOCUMENT'S CONTENT IS READ OFF THE ACT, AND WHAT A HOLDER LEARNS FROM IT. One
     # owner for three facts the mint (`loop/effects.py::_mint_document`) and the deposit rule
     # (`loop/witness.py`) both read, so neither spells them.
@@ -418,9 +424,14 @@ rosters:
     #     records the signs are about, so nothing reads the deposit until FA-01 (B21b) decides the claim subject (H-234). A
     #     told copy takes ledger space (the cap evicts), so this row has a cost and no reader. [ASSUMPTION; medium; Jordan
     #     to correct; revert: an empty `from_unrest`, and the signs travel by presence and telling alone]
+    #   a duel's yield -> settlement: B42.11 (c_feud R3: `body.changed` reached the settlement in 10 of 10 and `duel.yielded`, the
+    #     outcome the crowd is meant to learn, only the room in 6 of 6). The yield is told where the wound already travels, so the
+    #     settlement that heard a man was hurt hears he gave way. [ASSUMPTION; medium; Jordan to correct; revert: drop the row,
+    #     and a yield is known by presence and telling alone]
     event_reach:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
+      duel.yielded: settlement
 
   seat_news_kinds:
     source: "v11 CR-29, A-32 (one reach row for seat changes)"
@@ -973,10 +984,15 @@ rosters:
       ONE VALUE PER PARTY, read off the scene by `loop/effects_combat.py::fight_ending`: `felled` (his own band is
       `Felled`, `seam/ladder.py::party_degree` off the lifted `wound_state`), `yielded` (the scene's `surrender` names
       him), `prevailed` (B14.02, D-U1-11a: he is neither felled nor the yielder while the other party is -- the one left
-      standing), `undecided` (neither party is felled or yielded). The ORDER is the tuple's: felled, yielded, undecided,
-      prevailed.
+      standing), `undecided` (neither party is felled or yielded). B42.01 (H-577) adds the two the mortal draw's band
+      writes, read off the result's `mortal` (the band the seam lifted): `left_for_dead` (a felled man the draw left at
+      Partial) and `spared` (one it let stand up at Success or Overwhelming); each counts as down for the other party,
+      who reads `prevailed`. NOBODY CHOOSES either word: `spared` is the draw's band, not the opponent's mercy (an ordinary reader hears mercy),
+      and `spared` and `left_for_dead` differ only in the label (A-81, H-576: the body write of the two survivor bands is equal by design). The
+      words are kept; renaming them moves `World.content_hash()` for any log that holds them and is Jordan's. The ORDER is the tuple's: felled,
+      yielded, undecided, prevailed, left_for_dead, spared.
       [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
-    values: [felled, yielded, undecided, prevailed]
+    values: [felled, yielded, undecided, prevailed, left_for_dead, spared]
 
   margin_endings:
     source: "SC-P1 (H-284): what a margin provider's contest leaves on its Events"
@@ -1852,10 +1868,10 @@ rosters:
 
   # `side`: whose sheet a row reads -- not who benefits (U1 §3 item 3). `per`: once when held, once per rank, or signed steps
   # of the held value from its scale's mid-point (U1 §3 item 2). `key` selectors: the skill the act's verb names (`verb`)
-  # and that skill's governing attribute (`verb.base`) (U1 §3 item 1). `ally` (B15.07): the person at the roller's place, neither the roller
+  # and that skill's governing attribute (`verb.base`) (U1 §3 item 1). `tender` (B15.07): the person at the roller's place, neither the roller
   # nor the party he fought, who holds the most of the row's key -- the one who tends a felled man (PHY_A A3); read by the `mortal` site alone.
   capability_sides:
-    values: [actor, subject, each, ally]
+    values: [actor, subject, each, tender]
   capability_per:
     values: [held, rank, mid]
   # the columns whose value names a registered `Fixtures` entry (a `gain`, and a `dice` row's pool rule)
@@ -3150,6 +3166,21 @@ rosters:
       seize: dispensation
       arrest: dispensation
 
+  consent_acts:
+    source: >-
+      v12 B24a.01 (CR-58; workplan v12 part 28 UNDECIDED (4) names this row the data owner, `warrant_sourced`'s shape). The discriminator of
+      *which acts need a council's count*, held here and read by no effect.
+    note: >-
+      WHICH OBJECTS AN OWNER MAY NOT CEDE OR TAKE ON HIS OWN SAY -- `rung_kinds:`, the `rosters.yaml: rung_kinds` members whose cession
+      (`give` of a rung `hold`) or requisition needs a held `resolution` naming the rung (`terms`, `data/rosters.py::RESOLUTION_SEAT_KEY`).
+      READ BY ONE STEM, `consent` (`data/requires.py`, a `relation` asked of the act's `subject` and the actor; `queries/world_q.py::consented`):
+      a row's cell carries the conjunct `licence` where the act is consent-gated (`give`, `requisition`), the conjunct is vacuously held for a
+      subject that is no rung of a listed kind (a handed Record, a seat), and a stem is blind to the verb, so the list says which OBJECTS and the
+      cell says which ACTS. A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the
+      owner the tier of the council that could license it. THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an
+      empty list reproduces the pre-item world (every act unlicensed-free). [ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`.]
+    rung_kinds: [settlement, territory, province, duchy, realm]
+
   terms_sourced:
     source: >-
       #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §10.1, *"What it unblocks: ... `commit`
@@ -3859,7 +3890,7 @@ rosters:
     note: >-
       THE GROUNDS A CAST ROW'S `relations:` ENTRY MAY NAME, read by `data/cast.py::relations_of`, which refuses any other. A ground is what another
       person is to the holder, and it is the predicate suffix of the `bond:<ground>` claim `boot/realm.py::seed_relations` deposits in the holder's
-      own ledger (`queries/person_q.py::BOND_STEM`); nothing reads a ground as a rule (kin is no eligibility). [ASSUMPTION: the six names and their
+      own ledger (`queries/person_q.py::BOND_STEM`); no ELIGIBILITY reads a ground (kin is none); `queries/person_q.py::_bond`'s kin arm reads `bond:kin` as a weight on a judge's grievance (B42.12, `kin_bond`, H-942, at control). [ASSUMPTION: the six names and their
       closed set -- basis: the design's six edge types; Jordan to correct.]
     values: [kin, oath, service, patronage, rivalry, feud]
 
@@ -4144,7 +4175,7 @@ rosters:
       body's held `resolution`"). A seat declaring it is filled by `confer` (`FILLED_BY["nominated"]`, the conferral basis), and
       `confer` on it is admitted only when the confirming actor HOLDS a live `resolution` (`record_kinds`, minted by a determination
       under a `disposes: Record` row) naming the seat and the conferee, made through a seat other than the conferring one
-      (`loop/predicates.py::confirming_resolutions`). Revoked, a confirmed nominee is banned as an appointee is
+      (`queries/world_q.py::confirming_resolutions`). Revoked, a confirmed nominee is banned as an appointee is
       (`REVOCATION_DISPOSAL["nominated"]`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, both mappings' keys,
       and `off_parliamentary_clerk` back to `appointed`.]
     values: [appointed, elected, annex, inheritance, nominated]
@@ -4219,7 +4250,7 @@ rosters:
       v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The
       revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the
       revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the
-      revoking one (`loop/predicates.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record,
+      revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record,
       K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the
       member, its rule and `concurring_bodies`, `off_king` back to null.]
     values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence]
@@ -4703,6 +4734,22 @@ rosters:
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
     values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured"]
 
+  kinds_whose_subject_is_the_doer:
+    source: >-
+      B42 (c_feud R3, the duel's yield): the deed kinds a SEVERAL-ROW emitter shares (so `person_q.PAIRED_KINDS` would count them paired)
+      whose one earner is nonetheless the doer, so the claim's subject is the doer and the pairing (`seen.who`, the act's actor) is not read.
+    cite: "B42.11"
+    note: >-
+      `duel.yielded` is emitted by `fight` and `accept`, but EARNED BY THE YIELDER ALONE (`loop/effects_combat.py`: `own = ... (k != DUEL_YIELDED or
+      pid == yielder)`, the PC-10b comment above it), who is the act's actor when the accepter yields and the challenger when he does not.
+      Read as paired, the claim's doer was the act's actor (`epistemic._term_who`) and its bond was read on the yielder as patient, so a
+      yield moved nobody's regard of anyone (`align_kind` was 0.0 on every axis) and, were it celled, would have moved the VICTOR's.
+      Members leave `PAIRED_KINDS` (`queries/person_q.py`) and `epistemic.claim_subjects` stops adding the act's actor to their `both` deposit
+      unless a change names him, so the one subject is the doer and the claim reads as any unpaired deed's. Each member must be a deed kind
+      the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import, `data/verbs.py::_check_doer_subject_kinds`).
+      [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its three readers (`PAIRED_KINDS`, `claim_subjects`, the import check); a yield is paired again and its cells are read for the act's actor]
+    values: ["duel.yielded"]
+
   strife_kinds:
     source: >-
       CR-75 (workplan v11, batch B11-S3): which Event KINDS the person reading may count as a strife move.
@@ -4991,6 +5038,27 @@ rosters:
       # [ASSUMPTION; medium; Jordan to correct; revert: delete this member and NSC-08's overlay file]
       military_failures: {counts: [field.lost, place.surrendered], about: person, at: 3}
 
+  # v14 B48.02 (D-5, D-6, D-38): WHICH VERBS ANSWER EACH OCCASION. An occasion, in its ordinary reading, is a circumstance that gives a person a
+  # reason to act; here, the name of the producer (`queries/world_q.py::OCCASION_TERMS`) that put an id on his question (`Question.occasions`,
+  # B48.01). A key is an occasion name; `answered_by:` the verb rows that answer it; `slot:` the slot of a candidate that must hold the occasion's id
+  # (`subject`, else an operand key); `needs:` `none` or `shortfall` (the occasion counts only where his own ledger holds a shortfall claim about the id);
+  # `steps:` (optional) this occasion's worth in place of `Fixtures.occasion_steps`. Loaded by `data/rosters.py::_load_occasion_answers`; a verb the
+  # verb table does not hold is refused at `decision/choose.py`'s import, a key that names no term at `queries/world_q.py`'s. Order carries no meaning;
+  # rows are appended at the end of the block. Only the two import refusals read it while `occasion_steps` is 0; the term (B48.03) returns 0.0 first.
+  # D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered
+  # through `regard_sign`, never rostered here. D-6: a producer is rostered only if its ids come from his own ledger or his own edges (the store
+  # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`,
+  # `works_sites`, `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
+  # "no date yet" test) and `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
+  # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
+  occasion_answers:
+    vacancy:     {answered_by: [confer]}
+    writ:        {answered_by: [comply, "evade / defy"]}
+    crossed:     {answered_by: [restore]}
+    holding:     {answered_by: [establish]}
+    warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
+    heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
+
 tables:
 
   # B04.05 (MAP §C, U1 §3): the uses table -- today's rules restated, one row per place a skill changes an outcome. Read by
@@ -5036,7 +5104,7 @@ tables:
       # "the governing attribute as levels" and "a co-located ally's `healing` score as a level for" and no size; revert: delete both rows, and the
       # draw reads the body band alone.]
       - {use: mortal,            role: edge,      key: attr.body.endurance, side: actor, level: minor, per: mid}
-      - {use: mortal,            role: edge,      key: healing,          side: ally,  level: minor, per: rank}
+      - {use: mortal,            role: edge,      key: healing,          side: tender, level: minor, per: rank}
       # B19.70 (`27_MB_A` §1, 27A-6): WHAT A COMMANDER BRINGS TO GETTING AN ORDER CARRIED OUT, read by `seam/wrappers/mass_battle.py::command_record` for the commander and for each unit's
       # officer: the `dice` row keys the learned skill `command` (the pool is `pool_of(score, addends, pool_add, pool_floor)` on the field's own pair, carried raw on the input), the two `edge`
       # rows key Presence and Reason, read by the one `edge` reader (`edge.site_net_sigma`) as the crisis row is. The source's `level: attribute_level` is not a `LEVEL_SIGMA` name the loader
@@ -6047,6 +6115,10 @@ tables:
         # H-205's vow-break, priced. `commitment.ended` has one emitter (`release`), so `align_kind` read it at `release`'s own cells; a
         # witnessed break of a live `commit` is a course left in the face of what it cost to keep: between `release`'s own +0.3 (the un-binding) and the +0.5 the cut `repudiate` carried (draft §3.5) -- the break of a binding, not a mere un-binding.
         "deed:commitment.ended": 0.4
+        # B42.11 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its `grandiose_humble` twin, a witnessed yield reads 0.0 again]:
+        # a witnessed yield is a course left in the face of what it cost to keep -- `deed:commitment.ended`'s own reading, above, at its magnitude.
+        # Read for the YIELDER alone (`rosters.yaml: kinds_whose_subject_is_the_doer`), so the man who stood his ground is no more flexible for it.
+        "deed:duel.yielded": 0.4
         seize:          null    # reasoned (IN-12 step 6): neither a course held nor one left -- considered, no lean
         construe:        0.7    # derived: bending the terms to fit
         comply:         -0.4    # derived: literal deference to the terms
@@ -6113,6 +6185,7 @@ tables:
         # `seen.who` pairing names (`PAIRED_KINDS`), never for a claim's subject.
         "deed:person.died":  -0.3   # derived: as `fight` -- the killing is done before witnesses
         "deed:body.changed": -0.3   # derived: as `fight` -- the wounding is done before witnesses
+        "deed:duel.yielded":  0.3   # B42.11 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its `rigid_flexible` twin]: giving way before witnesses reverses `fight`'s display cell (-0.3), at `petition`'s magnitude (+0.3); read for the yielder alone
         build:          -0.2    # reasoned: adds a fabric to the world -- `establish`'s reason, smaller: a site, not a seat
         found:          -0.3    # reasoned: adds a hearth to the world -- `establish`'s own reason and magnitude
         march:          -0.4    # reasoned: declared before the realm (`march.declared`) -- between `fight`'s -0.3 and `challenge`'s -0.6

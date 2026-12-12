@@ -29,7 +29,7 @@ from ..decision import choose as CH
 from ..queries import person_q
 from ..state.carriers import Candidate, Claim, Person
 
-KINDS = ("give.refused",)
+KINDS = ("give.refused", "give.unlicensed")
 SUBJECT = "p_other"
 ME, HIM = "p_me", "p_him"
 FULL = DEFAULT_FIXTURES.get("confidence_default")

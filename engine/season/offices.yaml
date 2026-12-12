@@ -101,6 +101,8 @@
 #     `Office.rung` (purview, `04:330`'s `via.scope`) AND its `Office.scope_rung` (a bench's ground,
 #     `H-32`). No row authors a `settlement` anchor today; the resolver does not care which form a
 #     row uses, only that it names exactly one live rung of the kind it says.
+#   * `scope:` (B24a.04, CR-60; optional, an anchor as `rung:` is) is the rung a bench seat SITS IN JUDGMENT over -- `Office.scope_rung`, which `sits_over`,
+#     `judging_set` and `open_case` read -- where it is not the seat's own `rung` (`boot/realm.py::seat_scope`); a row without one is as before (`scope_rung` = `rung`).
 #   * A SEAT'S REMIT IS ITS ROW'S (B21.03): `remit_acts` is the whole grant, `[]` included, and a loop-built
 #     seat keeps nothing it held before the overlay. A seat holds a remit act if and only if its row names it.
 #   * MEASURED, `build_realm(0)`, 2026-10-01: the per-case loop seats 24, not r2 `03`'s 19. Four
@@ -394,6 +396,7 @@ seats:
   - id:         off_confessor
     post:       "Confessor"
     rung:       {territory: "T9"}
+    scope:      {realm: true}   # B24a.04 (CR-60) [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- P4 Q1]: the church judges realm-wide (R-36's heresy case), acting (`rung`) only at T9
     body:       "Holy See"
     faction:    null
     remit_acts: [issue, determine, confer, revoke, convene]
@@ -421,6 +424,7 @@ seats:
   - id:         off_cardinal_justice
     post:       "Cardinal of Justice"
     rung:       {territory: "T9"}
+    scope:      {realm: true}   # B24a.04 (CR-60) [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- P4 Q1]: the church judges realm-wide (R-36's heresy case), acting (`rung`) only at T9
     body:       "Cardinal of Justice"
     faction:    null
     remit_acts: [issue, determine, convene, dispatch]
@@ -461,6 +465,7 @@ seats:
   - id:         off_senior_inquisitor
     post:       "Senior Inquisitor"
     rung:       {territory: "T9"}
+    scope:      {realm: true}   # B24a.04 (CR-60) [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- P4 Q1]: the church judges realm-wide (R-36's heresy case), acting (`rung`) only at T9
     body:       "Cardinal of Justice"
     faction:    null
     remit_acts: [determine, dispatch]

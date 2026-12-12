@@ -70,6 +70,9 @@ class Term:
 # THE PAYLOAD KEY THAT MARKS A DETERMINATION-IMPOSED `oblige` (`_eff_determine`'s `_disposal` writes it,
 # value the determining act's id): the edge is a SENTENCE, not an OATH. Read through `Tenure.imposed`.
 DETERMINED_BY = "determined_by"
+# THE PAYLOAD KEY THAT NAMES THE `arrangements.yaml` ROW A `detain` OR `ban` WAS OPENED UNDER (`_disposal` writes it, where the docket item named a row;
+# value the row id). The gate's `appeal` basis reads the row's `appeal_to` through `Tenure.arranged_under` (B24a.03, CR-59).
+ARRANGEMENT = "arrangement"
 
 
 @dataclass
@@ -121,6 +124,11 @@ class Tenure:
         return isinstance(self.payload, dict) and DETERMINED_BY in self.payload
 
     @property
+    def arranged_under(self) -> Optional[str]:
+        """The `arrangements.yaml` row a determination opened this restraint under, or `None` (no row was docketed). A `detain`, a `ban` or an `oblige` a determination opens carries it."""
+        return self.payload.get(ARRANGEMENT) if isinstance(self.payload, dict) else None
+
+    @property
     def granted_acts(self) -> tuple:
         """THE GRANT THIS TENURE CARRIES -- `H-71` arm 2, and the ONE owner of the payload's shape.
 
@@ -128,7 +136,8 @@ class Tenure:
         property and `seat_rung` below: §8 -- the shape of a payload is a
         rule, so it lives once. (An `oblige` a determination imposes carries one other key,
         `DETERMINED_BY`, read through `imposed` above, so that `purview_reaches` does not read it
-        as an oath.) A caller that reaches into `payload["remit_acts"]` itself has
+        as an oath; a `detain` or `ban` a docketed row opens carries `ARRANGEMENT`, the row, read through
+        `arranged_under` below: `may_appeal`'s and `tenure_write_basis`'s one reader.) A caller that reaches into `payload["remit_acts"]` itself has
         re-implemented it and will drift.
 
         WHAT IT IS, and it is NOT a mirror of the office. `H-71`'s ruled arm 2: *"THE GRANT RIDES
@@ -281,10 +290,10 @@ class Event:
     # not a claim that nothing was read, and it closes when the verb is typed.
     #
     # B14.03: and the outcomes an effect derives from the scene it wrote (a felling's source, a body that broke
-    # first, a named draw), as Observations WITNESS deposits. `fell_to` and the scene's numbers name no one as a doer; `fell_to_hand` (B14.16) names the standing party, and `first_blood` the one who struck first.
+    # first, a named draw), as Observations WITNESS deposits. `fell_to` and the scene's numbers name no one as a doer; `struck_by` (B14.16, B42.13) names who struck the act's actor (the party left standing where he fell, his opponent where he was wounded), and `first_blood` the one who struck first.
     observed: tuple = ()
-    # CP-T03-02. HOW A FIGHT ENDED, PER PARTY -- a tuple of `(person id, "felled" | "yielded" |
-    # "prevailed" | "undecided")` pairs, read off the scene's lifted `wound_state` and `surrender` by the effect that
+    # CP-T03-02. HOW A FIGHT ENDED, PER PARTY -- a tuple of `(person id, <a member of `rosters.yaml:
+    # fight_endings`>)` pairs, read off the scene's lifted `wound_state` and `surrender` by the effect that
     # wrote the band (`loop/effects_combat.py::fight_ending`). Stamped on every success Event of
     # `fight`/`accept` at Felled/Wounded, and of `capture` at any band where an edge is opened (its
     # Untouched band runs the effect: a clean yield's `person.captured` carries it). Empty on every other
@@ -558,7 +567,13 @@ class Question:
 
     `works` (B12c.19, `14_VERBS_MATERIAL_C` §3): the works he holds that are not yet made, `((works id, plan kind), ...)` in id order, computed by `queries/world_q.py::works_unmade` and stamped on the question he
     answers (the head), the ids also as `Record` in `classes`. The plan rides the question because the class pair has no room for it (the interim; `Record.works` replaces the stamp at B25): `decision/options.py` --
-    which holds no World -- forms `found` or `build` only on an id carried here whose plan the row's `rosters.yaml: works_verbs` roster holds. `()` for a man who holds no unmade works. Not hashed."""
+    which holds no World -- forms `found` or `build` only on an id carried here whose plan the row's `rosters.yaml: works_verbs` roster holds. `()` for a man who holds no unmade works. Not hashed.
+
+    `occasions` (v14 B48.01): which producer named each stamped id, `((id, name), ...)` -- the occasion's name, in its ordinary reading the
+    circumstance that gives a person reason to act. Written at the one stamp site (`queries/world_q.py::_stamped`, from `questions_for`'s
+    named splice, each name an `OCCASION_TERMS` member) beside `classes`, unioned by `aggregate_questions` as `classes` is, never hashed (a
+    Question is not in `World._STATE_COLLECTIONS`); `()` carries none. Read by `decision/choose.py::occasion_of` (B48.03). Its names live in
+    `world_q`, which `state/` does not import, so `__post_init__` checks the pairs' shape and not the names."""
     id: str
     source: str
     referents: tuple
@@ -568,6 +583,7 @@ class Question:
     bands: tuple = ()
     owed: tuple = ()
     works: tuple = ()
+    occasions: tuple = ()
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
@@ -587,6 +603,15 @@ class Question:
                       "`rosters.yaml: referent_classes` value",
                 law="a class is read by the verb rows that declare it; one no row may declare is "
                     "read by nothing and hides a stamping error")
+        bad_occ = [oc for oc in self.occasions
+                   if not (isinstance(oc, tuple) and len(oc) == 2 and all(isinstance(x, str) for x in oc))] if self.occasions else ()
+        if bad_occ or len(set(self.occasions)) != len(self.occasions):
+            raise Forbidden(
+                f"question {self.id!r} carries an occasion that is no pair of two strings, or one twice: "
+                f"{bad_occ or self.occasions}", "B48.01",
+                needs="`occasions` pairs `(id, name)` once each, both strings",
+                law="a name is read by the occasion term that rosters it; a malformed pair is read by "
+                    "nothing and hides a stamping error")
         if self.source not in QUESTION_SOURCES:
             raise Forbidden(
                 f"question source {self.source!r} is not in the question_sources roster",
@@ -942,12 +967,12 @@ class Person:
     manner_offset: Mapping[str, float] = field(default_factory=dict)
     travel_leg: list[str] = field(default_factory=list)
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its
-    # SUBJECT (S15.1)." `budget : (Person, View) -> int` reads "own `hold` Tenures" WITH NO WORLD
-    # (#353 `:877`, `:912-913`; `H-28`), which a flat world list would make UNSATISFIABLE and would make
-    # `budget` a SECOND non-decision function taking a `World` -- breaking `:634`'s "the ONE
-    # non-decision function permitted a World". PLAN §3.3 takes the smaller amendment: #353 `:730` gives
-    # Person "every Tenure whose subject they are". `World.tenures` is a READ-ONLY VIEW over these; see
-    # `_TenureView`.
+    # SUBJECT (S15.1)." The person-side readers of it (`person_side_eligible`, `questions_for`) take no
+    # `World`, which a flat world list would make UNSATISFIABLE and would make them non-decision functions taking a
+    # `World` -- breaking `:634`'s "the ONE non-decision function permitted a World". (`budget` once read "own
+    # `hold` Tenures" here, #353 `:877`, `:912-913`; B43.01 deleted that read, `04` §A.3 row 15.) PLAN §3.3 takes the
+    # smaller amendment: #353 `:730` gives Person "every Tenure whose subject they are". `World.tenures` is a
+    # READ-ONLY VIEW over these; see `_TenureView`.
     tenures: list = field(default_factory=list)
 
     def __post_init__(self) -> None:
