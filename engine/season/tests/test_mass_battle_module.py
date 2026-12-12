@@ -803,3 +803,38 @@ def test_truncated_troops_are_reported(monkeypatch):
     assert dropped > 0 and got.report.truncated_troops == round(dropped), (got.report.truncated_troops, dropped)
     assert type(got.report.truncated_troops) is int
     assert checked == len(_SIDE_PAIRS) == 4, checked
+
+
+# ---- 27_MB_C gate 6 (B20.23): THE END STATE FOLDS ALONE, AND A DRAW THAT MOVED IT IS REPORTED -----------------------
+
+def test_every_field_folds_to_won_lost_or_drawn_from_end_state_alone(monkeypatch):
+    """GAME STATE · lane mass_battle. Gate 6, both clauses. (1) Every field of the run folds to Won, Lost or Drawn through `field_degree` from
+    the two sides' `routed` and `conceded` alone: the band equals the table of the four flags, written out here, and nothing else (shares,
+    ticks, report) is read. (2) `report.draws` is non-empty whenever a draw changed which side broke. A draw changed it where the same field
+    on the same seed ends with different flags once the stand's draw is switched off (`stand.arm` `off`, the band-only reading), the one
+    named draw the field can be read without; the field with it on must then list a draw. [ASSUMPTION: the counterfactual is the stand's alone,
+    since the other named draws (rally, recall, feint) have no `off` arm; basis: `config.STAND['arm']`.] A field is one person a side, four bouts,
+    seeds 0 to 39 (0.1 s each), and the loop asserts it compared (`moved >= 3`)."""
+    import importlib
+    from engine.season.queries.inputs import FieldOutcome
+    from engine.season.seam.ladder import DRAWN, LOST, WON, field_degree
+    config = importlib.import_module("modules.mass_battle.config")
+    entry, inp, checked, moved = _entry(), _with_bouts(_headcount_record((1.0, 1.0)), 4), 0, 0
+    table = {(False, True): WON, (True, False): LOST, (False, False): DRAWN, (True, True): DRAWN}   # (attacker out, defender out)
+
+    def fought(seed, arm):
+        monkeypatch.setitem(config.STAND, "arm", arm)
+        return entry(inp, draw.seeded(draw.H2("test_mass_battle_module", seed)))
+
+    for seed in range(40):
+        on, off = fought(seed, "on"), fought(seed, "off")
+        for got in (on, off):
+            assert isinstance(got, FieldOutcome)
+            out = lambda side: side.routed or side.conceded
+            assert field_degree(got) == table[out(got.attacker), out(got.defender)], (seed, got)
+        checked += 1
+        flags = lambda got: (got.attacker.routed, got.attacker.conceded, got.defender.routed, got.defender.conceded)
+        if flags(on) != flags(off):
+            moved += 1
+            assert on.report.draws and any(d[4] == "stand" for d in on.report.draws), (seed, flags(on), flags(off), on.report.draws)
+    assert checked == 40 and moved >= 3, f"vacuous: the stand moved the end state in {moved} of {checked} fields"

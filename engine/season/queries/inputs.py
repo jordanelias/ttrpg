@@ -1189,10 +1189,16 @@ class FieldReport:
     The commander's actions taken are not a second member: they are `FieldOutcome.interventions`, which the report is written beside (one copy).
     `truncated_troops` (B20.07, R-29) is the troops the engine dropped from the fight for want of a sub-phase: the engaged-troop weight of the pairs in
     the depth groups past the fifth (`config.MAX_SUB_PHASES`), which deal no damage that tick, summed over every tick of every bout, a whole number.
-    A troop dropped on several ticks is counted on each. `0` is a field no group of which was past the bound."""
+    A troop dropped on several ticks is counted on each. `0` is a field no group of which was past the bound.
+    `draws` (B20.23, 27_MB_C 27C-1) is `((bout, tick, side, unit, kind, band), ...)`, each named draw the field made, in the order it fell: the bout it fell in
+    (counted from 1), then the tick (bout-local; `None` for a draw made outside a tick: the recall, the feint), the side `A` or `B`, the unit, the kind (`stand`,
+    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
+    field's duration, `bouts x deployment.scale.bout_minutes`; `0` where no field was traced."""
     phases: tuple = ()
     orders_fired: tuple = ()
     truncated_troops: int = 0
+    draws: tuple = ()
+    minutes: int = 0
 
 
 @dataclass(frozen=True)

@@ -256,6 +256,36 @@ def test_draw_trace_names_each_draw_site_that_fired(monkeypatch):
     assert [e for e in events if e["cat"] == "draw"] == draws
 
 
+# ─── B20.23 (27C-1, the report half): the field's report lists the named draws ───────────────────────────────
+
+def test_report_draws_lists_every_named_draw_that_fired():
+    """GAME STATE · lane mass_battle. 27C-1: `FieldOutcome.report.draws` is every `draw` event the field's own trace holds, in the order
+    it fell, `(bout, tick, side, unit, kind, band)` (the bout the draw fell in, then the five of the trace event). The field is one person
+    a side on open ground at four bouts, seeds 0 to 23 (0.1 s each): the stand's draw and the rally's fall in it, some in a bout after the
+    first. Read against an enclosing `tracing()` block, which the field's own block hands its events to on close (B20.05), so the report
+    is compared with the engine's trace and not with itself. Control: a field that drew nothing (seeds 4 and 14) reports `()`.
+    `report.minutes` is `bouts x deployment.scale.bout_minutes` (26 §3's duration line)."""
+    import dataclasses
+    from modules.mass_battle.massbattle import resolve_field
+    from modules.mass_battle.resolution import tracing
+    from modules.mass_battle.troop_types import table
+    inp, minutes = dataclasses.replace(_window_record(), max_bouts=4), table.deployment()["scale"]["bout_minutes"]
+    kinds, later, empty, listed = set(), 0, 0, 0
+    for seed in range(24):
+        with tracing() as events:
+            out = resolve_field(inp, draw.seeded(draw.H2("b20_23", seed)))
+        fired = [(e["tick"], e["side"], e["unit"], e["kind"], e["band"]) for e in events if e["cat"] == "draw"]
+        assert [d[1:] for d in out.report.draws] == fired, (seed, out.report.draws, fired)
+        bouts = [d[0] for d in out.report.draws]
+        assert bouts == sorted(bouts) and all(1 <= b <= out.bouts for b in bouts), (seed, out.bouts, bouts)
+        assert out.report.minutes == out.bouts * minutes, (seed, out.bouts, out.report.minutes)
+        kinds |= {d[4] for d in out.report.draws}
+        later += sum(b > 1 for b in bouts)
+        empty += not fired
+        listed += len(fired)
+    assert listed >= 15 and later >= 3 and empty >= 1 and kinds >= {"stand", "rally"}, (listed, later, empty, kinds)
+
+
 # ─── B20.03 (MGR §4): A COMMANDER'S ACTION AT EACH WINDOW OF THE SAME CALL ────────────────────────────────────
 
 def _window_record():

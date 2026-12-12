@@ -29,6 +29,7 @@ from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
 from modules.mass_battle.orchestration import RALLY_OB, run_battle, between_turn_recovery, trace_event
 from modules.mass_battle.percell import file_key
 from modules.mass_battle.resolution import tracing
+from modules.mass_battle.troop_types import table as _table
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
                                                build_unit as _build_oob_unit, validate_standing_orders)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
@@ -723,6 +724,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         # bout, B20.03). `max_bouts` 1 is one `run_battle` and no lull: the field as it was.
         for bout in range(1, max_bouts + 1):
             # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6), the canon engine's own default]
+            trace_event('bout', n=bout)    # B20.23: where a bout begins, for the report's draws (no RNG; a no-op outside a trace)
             ran = run_battle(unit_a, unit_b, max_ticks=18, on_window=on_window)
             bouts, ticks = bout, ticks + ran['turns']
             broke += [b for b in ran['broke'] if b not in broke]
@@ -747,10 +749,10 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     first = tuple(next((credit[i] for who, i in ran['broke'] if who == side and i < len(credit)), None)
                   for side, (_parts, credit) in zip('AB', named))
     return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts, interventions=tuple(taken),
-                  report=_report(trace, unit_a, unit_b, scale, dropped))
+                  report=_report(trace, unit_a, unit_b, scale, dropped, bouts))
 
 
-def _report(trace, unit_a, unit_b, scale, dropped=0.0):
+def _report(trace, unit_a, unit_b, scale, dropped=0.0, bouts=1):
     """B20.05 (SCN §D): the field's `FieldReport`, read off the engine's own trace (`resolution.tracing()`, opened by `_run_and_grade` over the
     whole field): what each phase cost each side. Pure reading, no draw. A phase is six ticks (`TICKS_PER_PHASE`), `(tick - 1) // 6`, and the phases of
     every bout fold onto the same three. `casualty` events (an attributed hp loss, melee, volley or pursuit) give a side's loss, summed to a phase and
@@ -759,13 +761,22 @@ def _report(trace, unit_a, unit_b, scale, dropped=0.0):
     two `arc` fields (a side's mean octagon multiplier over its contact cells), a phase's mean of them at the flank's multiplier or above being a side
     struck on the flank or rear (`_flanked`). B20.06: `order` events (a standing order applied) give `orders_fired`, `(tick, unit, trigger)`
     in the order applied, the unit named as a window names it (`_unit_labels`). The phases run from 0 to the last one the trace has an event in; a field with none has no phases. B20.07 (R-29): `dropped` is `run_battle`'s `truncated_troops`
-    summed over the field's bouts (troops in depth groups past `MAX_SUB_PHASES`, which fight no tick), `truncated_troops` its nearest whole number."""
-    lost, broke, arcs, last, tick, fired = {}, {}, {}, -1, 0, []
+    summed over the field's bouts (troops in depth groups past `MAX_SUB_PHASES`, which fight no tick), `truncated_troops` its nearest whole number.
+    B20.23 (27_MB_C 27C-1; 26 §3): `draw` events (a named draw, B19.06's sites) give `draws`, `(bout, tick, side, unit, kind, band)` in the order they fell, the
+    bout counted by the `bout` event `_run_and_grade` opens each with (a draw before the first is bout 1: none is); `minutes` is `bouts` times the troop file's
+    `deployment.scale.bout_minutes`. The pair's roll and the cells' breakpoints are no `draw` event and so are not listed (B19.06 traced the named sites only)."""
+    lost, broke, arcs, last, tick, fired, drawn, bout = {}, {}, {}, -1, 0, [], [], 1
     labels = {'A': _unit_labels(unit_a), 'B': _unit_labels(unit_b)}
     for ev in trace:
         cat = ev['cat']
         if cat == 'tick':
             tick = ev['t']
+            continue
+        if cat == 'bout':
+            bout = ev['n']
+            continue
+        if cat == 'draw':                  # B20.23: one event per named draw (`trace_event('draw', ...)` at B19.06's sites); it opens no phase
+            drawn.append((bout, ev['tick'], ev['side'], ev['unit'], ev['kind'], ev['band']))
             continue
         if cat == 'order':                 # B20.06: one event per standing order applied (`contact._note_fired`); it opens no phase
             fired.append((ev['t'], labels[ev['side']][ev['ix']], ev['trigger']))
@@ -799,7 +810,8 @@ def _report(trace, unit_a, unit_b, scale, dropped=0.0):
     return FieldReport(phases=tuple(
         PhaseSummary(phase, attacker=(ends[phase, 'A'], broke.get((phase, 'A'), 0)), defender=(ends[phase, 'B'], broke.get((phase, 'B'), 0)),
                      flanked=tuple(_flanked(arcs.get((phase, side))) for side in 'AB')) for phase in range(last + 1)),
-        orders_fired=tuple(fired), truncated_troops=round(dropped))
+        orders_fired=tuple(fired), truncated_troops=round(dropped), draws=tuple(drawn),
+        minutes=bouts * _table.deployment()['scale']['bout_minutes'])
 
 
 def _flanked(arc):

@@ -374,6 +374,23 @@ def orders_observed(place: str, outcome: "object | None") -> tuple:
     return fired + taken
 
 
+DRAW_STEM = "draw:"
+
+
+def draws_observed(place: str, outcome: "object | None") -> tuple:
+    """B20.23 (27_MB_C 27C-1, D-U1-06): the named draws the field made, as Observations on the band Event, beside the phases and the orders (same carrier, same subject
+    `place`). One Observation per KIND that fired, `(place, "draw:<kind>", ((bout, tick, side, unit, band), ...))`, the kind's draws of `outcome.report.draws` in the
+    order they fell: WITNESS keeps one claim per `(subject, predicate)`, and the kind is the predicate the plan names (`draw:<kind>`), so a kind's draws ride as
+    one value, plain tuples the world's hash and a telling carry. A named predicate and no member of `rosters.yaml: observation_terms` (`epistemic.Seen`'s field list; the
+    form B20.05 and B20.06 took, `BROKE_STEM`'s precedent), so the plan's "appended to `observation_terms`" is not done. `()` for a field that made no named draw and for no
+    outcome (`Unopposed`). Every draw of the report is written, not only those that changed the end state: which did is a counterfactual the field does not run.
+    [ASSUMPTION; medium; Jordan to correct; basis: 27_MB_C names the carrier and the predicate form; revert: the Observations]"""
+    by_kind: dict = {}
+    for bout, tick, side, unit, kind, band in getattr(getattr(outcome, "report", None), "draws", ()) or ():
+        by_kind.setdefault(kind, []).append((bout, tick, side, unit, band))
+    return tuple(Observation(place, f"{DRAW_STEM}{kind}", tuple(rows)) for kind, rows in by_kind.items())
+
+
 FELL_TO_STEM = "fell_to"
 
 
@@ -981,7 +998,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits)),
-                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome)), perform)
+                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform)
 
 
 def _withdrawal(w: "World", target: str, pid: str, home: "str | None") -> "str | None":
