@@ -51767,6 +51767,277 @@
           },
           "status": "seed"
         },
+        "doctrines": {
+          "balanced": [],
+          "stand_and_receive": [
+            {
+              "classes": [
+                "foot_pole",
+                "foot_pike"
+              ],
+              "post": "centre",
+              "standing_orders": [
+                [
+                  "immediate",
+                  {
+                    "stance": "hold"
+                  }
+                ]
+              ]
+            }
+          ],
+          "hold_the_horse": [
+            {
+              "classes": [
+                "horse_shock",
+                "horse_light"
+              ],
+              "post": "rear",
+              "standing_orders": [
+                [
+                  "tick:0",
+                  {
+                    "stance": "hold"
+                  }
+                ],
+                [
+                  "signal:charge",
+                  {
+                    "stance": "aggressive"
+                  }
+                ]
+              ]
+            }
+          ],
+          "refuse_to_chase": [
+            {
+              "classes": [
+                "foot_short",
+                "foot_pole",
+                "foot_pike",
+                "foot_missile"
+              ],
+              "post": null,
+              "standing_orders": [
+                [
+                  "enemy_broken",
+                  {
+                    "pursue": false
+                  }
+                ]
+              ]
+            }
+          ],
+          "feigned_flight": [
+            {
+              "classes": [
+                "horse_light"
+              ],
+              "post": null,
+              "standing_orders": [
+                [
+                  "tick:3",
+                  {
+                    "feign": true,
+                    "stance": "retreat"
+                  }
+                ],
+                [
+                  "enemy_range:8",
+                  {
+                    "stance": "aggressive"
+                  }
+                ]
+              ]
+            },
+            {
+              "classes": [
+                "foot_pole"
+              ],
+              "post": "rear",
+              "standing_orders": [
+                [
+                  "tick:0",
+                  {
+                    "stance": "hold"
+                  }
+                ],
+                [
+                  "signal:turn",
+                  {
+                    "stance": "aggressive"
+                  }
+                ]
+              ]
+            }
+          ],
+          "envelopment": [
+            {
+              "classes": [
+                "foot_pole",
+                "foot_pike"
+              ],
+              "post": "centre",
+              "standing_orders": [
+                [
+                  "immediate",
+                  {
+                    "yielding": true
+                  }
+                ]
+              ]
+            },
+            {
+              "classes": [
+                "horse_shock",
+                "horse_light"
+              ],
+              "post": null,
+              "standing_orders": [
+                [
+                  "tick:0",
+                  {
+                    "stance": "hold"
+                  }
+                ],
+                [
+                  "signal:close",
+                  {
+                    "stance": "aggressive"
+                  }
+                ],
+                [
+                  "enemy_broken",
+                  {
+                    "pursue": false
+                  }
+                ]
+              ]
+            }
+          ],
+          "refused_flank": [
+            {
+              "classes": [
+                "foot_short"
+              ],
+              "post": "rear",
+              "standing_orders": [
+                [
+                  "immediate",
+                  {
+                    "stance": "hold"
+                  }
+                ]
+              ]
+            },
+            {
+              "classes": [
+                "foot_pole",
+                "foot_pike"
+              ],
+              "post": "centre",
+              "standing_orders": [
+                [
+                  "immediate",
+                  {
+                    "stance": "aggressive"
+                  }
+                ]
+              ]
+            }
+          ],
+          "line_relief": [
+            {
+              "classes": [
+                "foot_short"
+              ],
+              "post": "rear",
+              "standing_orders": [
+                [
+                  "tick:0",
+                  {
+                    "stance": "hold"
+                  }
+                ]
+              ]
+            }
+          ],
+          "reserve_against_a_turn": [
+            {
+              "classes": [
+                "foot_short"
+              ],
+              "post": "reserve",
+              "standing_orders": [
+                [
+                  "tick:0",
+                  {
+                    "stance": "hold"
+                  }
+                ],
+                [
+                  "ally_at:8",
+                  {
+                    "stance": "aggressive"
+                  }
+                ]
+              ]
+            }
+          ],
+          "fighting_withdrawal": [
+            {
+              "classes": [
+                "foot_short"
+              ],
+              "post": "rear",
+              "standing_orders": [
+                [
+                  "immediate",
+                  {
+                    "stance": "hold"
+                  }
+                ]
+              ]
+            },
+            {
+              "classes": [
+                "foot_pole",
+                "foot_pike",
+                "foot_missile",
+                "horse_shock",
+                "horse_light",
+                "horse_missile"
+              ],
+              "post": null,
+              "standing_orders": [
+                [
+                  "own_strength:0.7",
+                  {
+                    "yielding": true
+                  }
+                ]
+              ]
+            }
+          ],
+          "pursue_to_destruction": [
+            {
+              "classes": [
+                "horse_shock",
+                "horse_light",
+                "horse_missile"
+              ],
+              "post": null,
+              "standing_orders": [
+                [
+                  "enemy_broken",
+                  {
+                    "pursue": true
+                  }
+                ]
+              ]
+            }
+          ]
+        },
         "troops": {
           "levy": {
             "skill": 1,

@@ -312,3 +312,89 @@ def test_lull_actions_are_drawn_and_legal_only_in_a_lull(monkeypatch):
     for bad, why in ((CommanderAction('commit', unit='van'), 'not held in reserve'), (CommanderAction('reform', unit='van', arg={}), 'reform')):
         with pytest.raises(ValueError, match=why):
             run(bad, 3, 'off')
+
+
+# ─── B20.10 (MNV §3, §4): THE MANOEUVRES AS DOCTRINE ROWS; THE BAIT'S OWN DRAW ──────────────────────────────────
+# A doctrine row (`troops.yaml: doctrines`) is data that writes orders; the unit rows below are built from it by `orderofbattle.doctrine_orders`, the one function
+# `presets.plan` calls, so what these fields read is what a faction's planner gives. Each field is the module's own (`resolve_field`).
+
+def _doctrine_rows(doctrine, units):
+    """`units`: `((name, troop type, troops), ...)` as unit rows carrying what `doctrine` gives a unit of that type: its post and its standing orders."""
+    from modules.mass_battle.massbattle import UnitRow
+    from modules.mass_battle.orderofbattle import doctrine_orders
+    rows = []
+    for name, troop_type, troops in units:
+        post, orders = doctrine_orders(doctrine, troop_type)
+        rows.append(UnitRow(name, troop_type, float(troops), post=post, standing_orders=orders))
+    return tuple(rows)
+
+
+def test_feigned_flight_three_outcomes(monkeypatch):
+    """MNV gate 3. A side of a light-horse bait and one held line of foot carrying the `feigned_flight` row's orders, against an enemy whose horse carries the
+    `pursue_to_destruction` row (`enemy_broken: pursue true`): over 200 fields the bait's army routs and its pursuer, when it reaches the feint, is overextended in
+    some fields, recognises the feint in some, and in some the bait's own draw fails and the flight is real. All three counts above zero. Falsifier: the same fields
+    with the bait's row removed resolve no feint (the control: the three counts are the row's, not the field's). Game state: what `resolve_feigned_retreat`
+    returned in each field the module fought. Lane: mass_battle. Class: game state. Runtime: see the commit."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import orchestration as orch
+    from modules.mass_battle.massbattle import UnitRow, resolve_field
+    seen = []
+    real = orch.resolve_feigned_retreat
+    monkeypatch.setattr(orch, 'resolve_feigned_retreat', lambda *a, **k: (seen.append(real(*a, **k)), seen[-1])[1])
+    foe = _doctrine_rows('pursue_to_destruction', (('foot', 'heavy_infantry', 200), ('horse', 'cavalry', 200)))
+
+    def fields(bait_rows, n):
+        counts, checked = {'overextended': 0, 'recognised': 0, 'real': 0, 'deceived_held': 0, 'no_feint': 0, 'no_chase': 0}, 0
+        for seed in range(n):
+            seen.clear()
+            got = resolve_field(_lull_field(bait_rows, foe, bouts=1), draw.seeded(draw.H2('b20_10_feint', seed)))
+            assert got.ended in ('rout', 'concession', 'time')
+            checked += 1
+            assert len(seen) <= 1, "the feint is resolved at most once, at the rout's exit"
+            counts['no_chase'] += not seen                      # no routed side, a rally, or no pursuer to reach the feint
+            for r in seen:
+                key = 'no_feint' if r is None else 'real' if r['real'] else 'recognised' if r['recognized'] else 'overextended' if r['overextended'] else 'deceived_held'
+                counts[key] += 1
+        return counts, checked
+
+    bait = _doctrine_rows('feigned_flight', (('bait', 'light_cavalry', 200), ('foot', 'heavy_infantry', 100)))
+    counts, checked = fields(bait, 200)
+    print(f"\nB20.10 gate 3, n 200: {counts}")
+    assert checked >= 200
+    assert counts['overextended'] > 0 and counts['recognised'] > 0 and counts['real'] > 0, counts
+    control, checked_c = fields(tuple(UnitRow(r.name, r.troop_type, r.troops, post=r.post) for r in bait), 200)
+    assert checked_c >= 200 and sum(v for k, v in control.items() if k not in ('no_feint', 'no_chase')) == 0, control
+    print(f"B20.10 gate 3 control (the bait's row removed): {control}")
+
+
+def test_envelopment_wings_sometimes_never_close(monkeypatch):
+    """MNV gate 4. The `envelopment` doctrine (heavy foot in the centre, horse on the wings held until the signal `close`, which the commander fires at the first window)
+    against the `balanced` doctrine, equal armies, the draw on (`orders.obey.arm` on), over 200 fields, against the same-run mirror (`balanced` against `balanced`,
+    the same seeds): its win share (side A's survivors above side B's) and the share of fields in which the wings never closed (no unit of the side fired
+    `signal:close`) are both reported; the second is above zero. No target. Falsifier: the mirror has no `close` order to fire, so its share is zero by
+    construction and the first test line shows the row is what moved it. Game state: `FieldOutcome` and its report. Lane: mass_battle. Class: game state. Runtime: see the commit."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import config as mbc
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    monkeypatch.setitem(mbc.ORDER_OBEY, 'arm', 'on')
+    army = (('centre', 'heavy_infantry', 300), ('wing_a', 'cavalry', 100), ('wing_b', 'cavalry', 100))
+    close = (('A', 1, CommanderAction('signal', arg='close')),)
+
+    def fields(doctrine, n):
+        wins = never = closed = checked = 0
+        for seed in range(n):
+            got = resolve_field(_lull_field(_doctrine_rows(doctrine, army), _doctrine_rows('balanced', army), bouts=1, interventions=close),
+                                draw.seeded(draw.H2('b20_10_envelop', seed)))
+            checked += 1
+            fired = sum(1 for _t, _u, trig in got.report.orders_fired if trig == 'signal:close')
+            wins += got.attacker.share > got.defender.share
+            never += fired == 0
+            closed += fired == 2
+        return wins, never, closed, checked
+
+    wins, never, closed, checked = fields('envelopment', 200)
+    m_wins, m_never, m_closed, m_checked = fields('balanced', 200)
+    print(f"\nB20.10 gate 4, n 200: envelopment wins {wins}, wings never closed {never}, both closed {closed}; mirror wins {m_wins}, no close fired {m_never}")
+    assert checked >= 200 and m_checked >= 200
+    assert never > 0, "the wings never closed in some field"
+    assert m_never == m_checked, "the mirror has nothing to close: the share is the row's"

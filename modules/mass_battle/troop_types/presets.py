@@ -2,7 +2,7 @@
 
 A faction the player does not play still needs an army. This is the rule for the one it raises: a PURE PLAN from what a
 faction's cohorts can raise to the commands that mint-fill-organise an army, as the commands a player would give
-(`recruit`, `form_unit`, `assign_troops`; the army's strategy is set when it is minted). It reads no `World` and draws nothing, so the same facts give
+(`recruit`, `form_unit`, `assign_troops`, and `order_unit` for a doctrine that gives orders, B20.10; the army's strategy is set when it is minted). It reads no `World` and draws nothing, so the same facts give
 the same army. The engine side (`engine/season/harness/army_presets.py`) turns the plan into acts for the faction's
 leader; the verbs refuse what the world does not allow, so this plan adds no rule of its own beyond WHAT TO ASK FOR.
 
@@ -28,6 +28,7 @@ from __future__ import annotations
 
 from modules.mass_battle.armyrecord import cohort_claims
 from modules.mass_battle.config import BLOCK_SIZE, UNIT_ROUT_FLOOR
+from modules.mass_battle.orderofbattle import doctrine_orders
 from modules.mass_battle.troop_types.recruitment import recruit_limit, under_arms_cap
 
 __all__ = ['ARM_SHARES', 'ROLE_OF', 'plan']
@@ -112,4 +113,8 @@ def plan(q) -> tuple:
         role = ROLE_OF[t]
         cmds.append(('form_unit', {'name': t, 'troop_type': t, **({'role': role} if role else {})}))
     cmds += [('assign_troops', {'name': t, 'cohort': c, 'count': n}) for c, t, n in raised]
+    for t in types:                                     # B20.10: the doctrine's orders, each unit by the row of its class (`balanced` has none: no command)
+        post, orders = doctrine_orders(q.doctrine, t)
+        if orders:
+            cmds.append(('order_unit', {'name': t, 'standing_orders': orders, **({'post': post} if post else {})}))
     return tuple(cmds)
