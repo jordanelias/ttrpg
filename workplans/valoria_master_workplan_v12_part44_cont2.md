@@ -114,7 +114,7 @@ The batch block's head, its position table and items B98.01 to B98.22 are in `va
 - DEPENDS ON: V12 Batch B33, B33.24. COST and TIER: reading; `sonnet`, low. LANDS IT: no commit; B98.99's body.
 
 ### B98.70 — a seat's believed holder enters the stance term: set by B49.03 since v14 · row 89; B38.06; `20_NARRATIVE_C` gates 3, 4 · POINTER (set by B49.03) · HASH EQUAL
-- SOURCE: part 2 §4 row 89; v14 D-11: B38.06 is a POINTER to B49.03, which regards an Office subject through the holder the person's own ledger names and writes no `holder_gain` fixture, so there is no setting to flip (`valoria_master_workplan_v14_part2.md` B49.03).
+- SOURCE: part 2 §4 row 89; v14 D-11: B38.06 is a POINTER to B49.03, which regards an Office subject through the holder the person's own ledger names and writes no `holder_gain` fixture, so there is no setting to flip (`valoria_master_workplan_v14_part2.md`, expunged, `FORK:b7909a5`, B49.03).
 - INSTRUCTION: none; U5's form: record `set by B49.03 @<sha>` in R1.
 - GATE: B49.03's GATE, quoted. B99 QUOTES: B49.03's after-reading.
 - DEPENDS ON: Batch B49-chooser-movers (B49.03). COST and TIER: reading; `sonnet`, `low`. LANDS IT: no commit; R1.
