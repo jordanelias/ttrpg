@@ -64,6 +64,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, NEW_ITEMS_KEY, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, ACCUSABLE_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
     HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
     UNLICENSED_KINDS, VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
+    DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -249,9 +250,9 @@ def hold_force(w: World, obj: str) -> Optional[Tenure]:
                         law="S15 -- `hold` cardinality is 1 PER OBJECT")
     return live[0] if live else None
 
-# The write matrix's name for the carrier `World.docket` holds (`(DocketItem, matter)`) -- the kind an
-# `existence` cell names to ask *is this matter on a docket* (`WorldReader.read`'s `docket` branch).
-DOCKET_KIND = "DocketItem"
+# `DOCKET_KIND` (the write matrix's name for the carrier `World.docket` holds, `(DocketItem, matter)`: the kind an `existence` cell names to ask *is this matter on a docket*,
+# `WorldReader.read`'s `docket` branch), `DOCKET_PETITION`, `FIRED_KIND` and `DOCKETING_KINDS` are `data/verbs.py`'s (B27.31: `decision/` reads them and imports no `queries/` module),
+# re-bound here by name for the readers that reach them as `world_q.<name>`.
 
 
 def docketed(w: World, matter: Optional[str]) -> list[dict]:
@@ -283,7 +284,6 @@ def docketed(w: World, matter: Optional[str]) -> list[dict]:
 # charge the petition's `terms` names, is #453 §10.4 step 5's, not yet built). A computed `open_case`
 # carries neither -- no operand channel names them (`H-80`/§F1) -- and writes both as `None`.
 DOCKET_ARRANGEMENT = "arrangement"
-DOCKET_PETITION = "petition"
 # B24.01 (`IS-B2-SC-02`): THE CASE FILE THE ITEM NAMES -- the `Record` `open_case` minted for the matter, written by `_docket_item`. A computed or
 # calendar-formed item without one reads `None`; `carry` writes none, a carried petition being its own file (`case_file_of`).
 DOCKET_CASE = "case"
@@ -629,10 +629,8 @@ def hearing_terms(w: World, a) -> tuple:
     return filing and _first_heard(w, f), _kinds_cited(f), _answer_over(w, f) if filing else None
 
 
-# CALENDAR's Event kind for a date that came due, named once: `loop/calendar.py` emits and chains
-# on it, and `sittings_before` reads it; WITNESS deposits it as the claim's predicate
-# (`Claim.predicate` is `e.kind`).
-FIRED_KIND = "date.fired"
+# CALENDAR's Event kind for a date that came due (`FIRED_KIND`, `data/verbs.py`): `loop/calendar.py` emits and chains on it, and `sittings_before` reads it; WITNESS deposits it as the
+# claim's predicate (`Claim.predicate` is `e.kind`).
 
 
 def slot_venue(w: World, item: dict) -> Optional[str]:
@@ -739,22 +737,7 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
     return out
 
 
-# v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM, derived off the rows
-# (no verb name, no kind literal): the success kinds of the rows that write a docket item's `petition` key
-# -- `_docket_item`'s whole shape, which only the two docketing acts declare (`open_case` by remit, `carry`
-# by right; `determine` clears a matter and declares `DocketItem.matter` alone). Refused at import if no
-# row writes it, `WORKS_KIND`'s reason: `docket_question` would otherwise match nothing for ever and read
-# as an honest absence.
-DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values()
-                            if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
-if not DOCKETING_KINDS:
-    raise Unspecified(
-        f"no verb-table row writes {DOCKET_KIND}.{DOCKET_PETITION}, so no Event kind is known to put a "
-        "matter on a docket",
-        "verb_table.yaml -- writes",
-        needs="the docketing rows' `writes:` (`_docket_item`'s keys), or `docket_question` retired with them",
-        law="ID-13 -- a reader keyed on a kind no row emits answers 'none' for every world, which is a "
-            "dead reader wearing a query's clothes")
+# v10 CP-T05-04: `DOCKETING_KINDS`, the Event kinds that put a matter before a room, is `data/verbs.py`'s (above), refused at import there if no row writes it.
 
 
 def _docketing_ref(w: World, e) -> Optional[str]:

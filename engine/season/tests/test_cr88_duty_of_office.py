@@ -15,6 +15,8 @@ Four parts, each read through the code that carries it:
 from __future__ import annotations
 
 
+import dataclasses
+
 import pytest
 
 from ..data import goals as goals_data
@@ -68,6 +70,12 @@ def _news(p, holder: str, seat: str) -> None:
 def _war_q(*on) -> Question:
     """A question whose referents are stamped `Enemy` (the war context), so `fight` and `capture` are formable on each."""
     return Question("q:cr88", "need", tuple(on), on[0], classes=tuple((r, cls) for r in on for cls in (V.ENEMY_CLASS, "Person", V.DETAINEE_CLASS)))
+
+
+def _docket_q(p, *on) -> Question:
+    """`_war_q(*on)` ABOUT A `case.opened` CLAIM `p` HOLDS (B27.31): `determine` forms only on a matter its judge holds docketed, the question being about the claim of its docketing."""
+    p.ledger.append(Claim("c_docket", p.id, "rec:case", "case.opened", 1, -1, "firsthand", 100, "own"))
+    return dataclasses.replace(_war_q(*on), about="c_docket")
 
 
 def _formed(p, q, fx, verb=None, subject=None) -> list:
@@ -144,12 +152,13 @@ def test_the_office_acting_down_its_chain_is_exempt_and_never_up_it_nor_as_himse
     _seat(a, high, ("dispatch", "determine"))
     _news(a, B, low)
     _news(a, C, HEAD_SEAT[faction])
-    q = _war_q(B, C)
+    q, qd = _war_q(B, C), _docket_q(a, B, C)
     for verb in verbs:
-        assert _formed(a, q, _fx(band=None), verb, B), f"{verb} formed nothing on B with the decline off: the exemption would read nothing"
-        assert _formed(a, q, _fx(band=None), verb, C), f"{verb} formed nothing on C with the decline off"
-        assert _formed(a, q, _fx(band=2.0), verb, B), f"{verb} through a higher seat of his faction on a lower officer is the office's own work"
-        assert not _formed(a, q, _fx(band=2.0), verb, C), f"{verb} on his head (equal rank) is up or across the chain"
+        qv = qd if verb == "determine" else q
+        assert _formed(a, qv, _fx(band=None), verb, B), f"{verb} formed nothing on B with the decline off: the exemption would read nothing"
+        assert _formed(a, qv, _fx(band=None), verb, C), f"{verb} formed nothing on C with the decline off"
+        assert _formed(a, qv, _fx(band=2.0), verb, B), f"{verb} through a higher seat of his faction on a lower officer is the office's own work"
+        assert not _formed(a, qv, _fx(band=2.0), verb, C), f"{verb} on his head (equal rank) is up or across the chain"
     assert _formed(a, q, _fx(band=None), "fight", B)
     assert not _formed(a, q, _fx(band=2.0), "fight", B), "an act done as himself is never exempt"
 
@@ -167,7 +176,7 @@ def test_the_exemption_reads_the_grant_on_his_tenure_not_the_seat_row():
     q = _war_q(B)
     assert _formed(a, q, _fx(band=None), "capture", B), "capture formed nothing through the peer seat: the test would read nothing"
     assert not _formed(a, q, _fx(band=2.0), "capture", B)
-    assert _formed(a, q, _fx(band=2.0), "determine", B), "determine still goes through the high seat's own grant"
+    assert _formed(a, _docket_q(a, B), _fx(band=2.0), "determine", B), "determine still goes through the high seat's own grant"
 
 
 def test_the_decline_narrows_no_row_that_is_not_an_opponent_row_a46():
