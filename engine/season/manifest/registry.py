@@ -413,8 +413,8 @@ def check_contest_prizes(verb_table: dict) -> list:
 # (its key is a contest provider's name, which the prize rows already carry), so it is not in `_ROLE_ROSTERS`.
 ESTIMATE_ROLE = "estimate"
 # B14.24: its believer's twin. A provider whose estimate a PERSON can hold of the act registers `@provider("believed_estimate", <name>)`, called as
-# `(w, believer, act, claimants, bands) -> chance | None` by `sigma.believed_chance` over the bands asked; a provider registering none (mass battle) is
-# answered `None` there. Keyed, like the display's role, by the contest provider's name.
+# `(w, believer, act, claimants, bands, target) -> chance | None` by `sigma.believed_chance` over the bands asked (`target` is the act's opponent operand,
+# the place a field is marched on; a fight's provider reads its claimants and ignores it); a provider registering none is answered by `odds_of` there. Keyed, like the display's role, by the contest provider's name.
 BELIEVED_ESTIMATE_ROLE = "believed_estimate"
 
 
