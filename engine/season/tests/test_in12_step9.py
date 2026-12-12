@@ -43,7 +43,7 @@ import pytest
 
 from ..data import verbs as VERBS
 from ..data.matrix import MATRIX, MATRIX_RETIRED, WriteClass
-from ..data.rosters import PURSUIT_AXES, PURSUITS, table, table_meta
+from ..data.rosters import DEGREE_STEP, PURSUIT_AXES, PURSUITS, table, table_meta
 from ..data.verbs import KIND_VERB, VERB_TABLE
 from ..decision import assemble
 from ..decision import options as OPT
@@ -295,12 +295,12 @@ def test_argued_pursuits_moves_only_held_keys_and_needs_a_moving_band():
     a, b, c = sorted(PURSUITS)[:3]
     h, r = Person("h", "h"), Person("r", "r")
     h.pursuits, r.pursuits = {a: 0.2, b: 0.0}, {a: 1.0, c: 1.0}
-    s = PQ.argued_pursuits(h, r, "Success", 0.1)
-    o = PQ.argued_pursuits(h, r, "Overwhelming", 0.1)
+    s = PQ.argued_pursuits(h, r, DEGREE_STEP["Success"], 0.1)       # B27.05: the signature takes the steps, no band label
+    o = PQ.argued_pursuits(h, r, DEGREE_STEP["Overwhelming"], 0.1)
     assert set(s) == {a, b} and s[b] == 0.0, s
     assert s[a] == pytest.approx(0.2 + 0.1 * 1 * 0.8) and o[a] == pytest.approx(0.2 + 0.1 * 2 * 0.8)
-    assert PQ.argued_pursuits(h, r, "Partial", 0.1) is None
-    assert PQ.argued_pursuits(h, r, "Failure", 0.1) is None
+    assert PQ.argued_pursuits(h, r, DEGREE_STEP["Partial"], 0.1) is None
+    assert PQ.argued_pursuits(h, r, DEGREE_STEP["Failure"], 0.1) is None
 
 
 # ======================================================================================
