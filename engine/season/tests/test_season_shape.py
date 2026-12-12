@@ -7181,7 +7181,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v10 REM-25: AND `rec_wc` RIDES AS A `Record`-CLASSED REFERENT, for `carry`, `found` and `build` (typed, and formed
     # only on that class since `referent_class: Record`; what `world_q.records_held_for_holding_rows` stamps for a
     # Record the person holds) on the same ground: without it the three drop out of `cands`. (`comply`, the fourth
-    # `Record` row, is in `WALK_NAMED` below.)
+    # `Record` row, is in `WALK_NAMED` below.) B25.15 (S2A edit 2): a Record rides as BOTH pairs, the bare class and its kind's (`world_q._stamped`), and `carry` declares
+    # `Record.petition`, `found` and `build` `Record.works`, so `rec_wc` rides as the bare class and as each.
     # B10.59: AND `p_low` HOLDS A DISPUTE AGAINST `p_mid` (`OwnStateReader` answers `dispute` of himself, and `challenge` is
     # declined at formation for a man who holds none): one deed claim his own pursuits judge against its doer, the
     # `test_b11a_duel_reach._grievance` shape, so `challenge` stays in the walk instead of sitting in `WALK_EXCLUDES`.
@@ -7191,7 +7192,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # fanned over the `Governor`s) on REM-24's ground: without them `petition` drops out of `cands`.
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
-                          ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
+                          ("p_mid", "Person"), ("rec_wc", "Record"), ("rec_wc", "Record.petition"), ("rec_wc", "Record.works"), ("p_mid", "Disputant"),
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
                           ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter")))   # v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
@@ -7352,7 +7353,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     _hold_works(w, p, "works", {"plan": "hearth", "at": "Hh"}, rec_id="rec_wc_hearth")
     _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
     qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour"),
-                  classes=(("rec_wc_held", "Record"), ("rec_wc_hearth", "Record"), ("rec_wc_harbour", "Record")),
+                  classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour") for pair in world_q._class_pairs(w, rid)),      # B25.15: both pairs, `_stamped`'s
                   works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]

@@ -688,6 +688,13 @@ rosters:
       sub-kind, so it is SHARED: a held petition is a `Record` for all four rows and the fold refuses it
       on the kind the three others ask (`verb_table.yaml`'s `carry` note has the readings). REVERT: the
       three rows' columns and the term.
+      v12 B25.15 (S2A edit 2, C-19, C-28; [ASSUMPTION; medium; Jordan to correct; revert: the rows' `referent_class:` back to `Record`, `world_q._class_pairs` to the one pair, and
+      `data/rosters.py::REFERENT_CLASSES` to this list]): THE `Record` CLASS IS QUALIFIED, `Record.<kind>`, `<kind>` a `record_kinds` member (derived from that roster, not listed here:
+      `data/rosters.py::record_subclass`). A row declaring one forms ONLY on the Records of that kind, and `_stamped` carries every Record as BOTH pairs, the bare class and its own
+      kind's (the World answers the kind; `opening_set` still never asks). The qualifier is authored on the row (`comply`, `evade / defy`, `construe`: `Record.dispensation`;
+      `accept`: `Record.challenge`; `carry`: `Record.petition`; `found`, `build`: `Record.works`) and must equal the kind the row's typed `existence(subject, <kind>)` cell names
+      (`data/verbs.py::_load_verb_table`; a row without such a cell may not qualify). `research` keeps the bare `Record` (its cell asks the collection) and `seize` declares no class.
+      `RECORD_REFERENT_KINDS` and `HOLDING_RECORD_KINDS` are readings of the qualifiers (`_record_subkinds_answered`).
       v10 REM-2C (B10-05, AM-A-11, [ASSUMPTION; medium; Jordan to correct]): `research` declares it too,
       asking `existence` of the collection itself (any document, `data/verbs.py::_record_subkinds_answered`
       adds no kind to either set), and the class leaves `occasion_only_classes` (below), so the

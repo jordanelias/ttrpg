@@ -42,7 +42,7 @@ from .rosters import (
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     DOER_SUBJECT_KINDS,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
-    STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, load_yaml, require_member, roster,
+    RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
     roster_map,
     table,
     table_meta,
@@ -688,15 +688,11 @@ _OPENERS_FROM_EFFECTS = _derive_openers_from_effects()
 
 
 def _record_kinds_answered(row: "VerbRow") -> Optional[frozenset]:
-    """THE RECORD KINDS ONE ROW ANSWERS A HELD DOCUMENT OF (IN-09): for a row declaring
-    `referent_class: Record`, the `kind` of every `existence` clause of `subject` in its typed cell
-    (`comply`: `dispensation`); `None` for a row declaring any other class or none. The ONE owner:
-    `_load_verb_table` refuses a `Record` row it leaves empty, and `_derive_record_referent_kinds`
-    and `_derive_holding_record_kinds` union its sub-kinds (`_record_subkinds_answered`, v10 REM-2C) into
-    the two sets the Record terms of
-    `queries/world_q.py::questions_for` stamp by (`writs_held`; `records_held_for_holding_rows`, told
-    apart by whether the row's cell asks `held_by` of `subject`)."""
-    if row.referent_class != "Record":
+    """THE RECORD KINDS ONE ROW ANSWERS A HELD DOCUMENT OF (IN-09): for a row declaring a `Record` class (the bare `Record`, or `Record.<kind>`, B25.15), the `kind` of every
+    `existence` clause of `subject` in its typed cell (`comply`: `dispensation`); `None` for a row declaring any other class or none. What the row's QUALIFIER must equal
+    (`_load_verb_table` refuses a row whose cell names another kind, or none) and what the bare class's cell may name (the collection itself, `research`); the readings the two
+    sets below stand on are the qualifier's own (`_record_subkinds_answered`)."""
+    if collection_class(row.referent_class) != RECORD_CLASS:
         return None
     if row.requires_typed is None:
         return frozenset()
@@ -706,15 +702,13 @@ def _record_kinds_answered(row: "VerbRow") -> Optional[frozenset]:
 
 
 def _record_subkinds_answered(row: "VerbRow") -> frozenset:
-    """THE RECORD SUB-KINDS ONE ROW ANSWERS (v10 REM-2C, B10-05, AM-A-11; M19 taken, [ASSUMPTION; medium;
-    Jordan to correct]): `_record_kinds_answered` less the row's class itself, empty for a row declaring any
-    other class or none. A clause asking `existence` of the COLLECTION (`research`: `kind: Record`, any
-    document) names no sub-kind a standing occasion could stamp by -- every Record answers it -- so it is
-    in neither derivation below; such a row forms on the question's own Records, which
-    `queries/world_q.py::own_referents_of_class` stamps, and (the class being shared) on every Record the
-    two standing occasions stamp.
-    The ONE place that exclusion is written: both derivations read it."""
-    return (_record_kinds_answered(row) or frozenset()) - {row.referent_class}
+    """THE RECORD SUB-KIND ONE ROW ANSWERS (v12 B25.15, S2A edit 2; was v10 REM-2C's reading of the typed cell): THE ROW'S QUALIFIER, `Record.<kind>` -> `{kind}`, authored on the
+    row and equal to the kind its cell names (`_load_verb_table`); empty for the bare `Record` (`research`: it asks `existence` of the COLLECTION, so it names no sub-kind a standing
+    occasion could stamp by -- every Record answers it) and for a row declaring any other class or none. The ONE reader of a qualifier: `RECORD_REFERENT_KINDS`,
+    `HOLDING_RECORD_KINDS` and `RECORD_SUBKINDS_BY_VERB` below read it, and the stamp (`queries/world_q.py::_stamped`) is the World's own record kind, so the class a row forms on
+    and the kind its cell asks are one fact."""
+    kind = record_qualifier(row.referent_class)
+    return frozenset({kind}) if kind is not None else frozenset()
 
 
 #: The authorisers of a brute verb (B05.24) and the ways a prize's module reads a person (B05.25): rosters, not lists here.
@@ -1101,25 +1095,22 @@ def _load_verb_table() -> dict:
                 f"is not a declared class (the classes are {sorted(REFERENT_CLASSES)}, from "
                 "`rosters.yaml: referent_classes`). `opening_set` forms the verb only on a "
                 "referent carried as that class, so an undeclared one never forms.")
-        # IN-09: A `Record` ROW NAMES THE RECORD KINDS IT
-        # ANSWERS, OR THE LOAD REFUSES. `writs_held` stamps a held Record only if its kind is one a
-        # `Record` row's typed cell asks `existence` of on `subject` (`RECORD_REFERENT_KINDS`, read
-        # off `_record_kinds_answered`; v10 REM-25: a row whose cell also asks `held_by` is stamped by
-        # `records_held_for_holding_rows` off `HOLDING_RECORD_KINDS` instead); a row naming none, or
-        # naming a kind `rosters.yaml: record_kinds` does not hold, would be stamped nothing and never
-        # form -- a declared row read by nothing, which `04` §A.1's ID-13 row binds `data/` to raise on.
-        # v10 REM-2C (AM-A-11): THE CLASS ITSELF IS THE ONE OTHER KIND A CLAUSE MAY NAME (`research`:
-        # any Record), which no sub-kind stamp answers and the own-referent term does
-        # (`_record_subkinds_answered`); a typo, or another collection, is still refused.
+        # IN-09: A `Record` ROW NAMES THE RECORD KIND IT ANSWERS, OR THE LOAD REFUSES. B25.15 (S2A edit 2): THE KIND IS THE ROW'S QUALIFIER, `Record.<kind>`, authored on the row,
+        # and it must EQUAL the kind the row's typed cell asks `existence` of on `subject` (`_record_kinds_answered`) -- a row whose cell names no such kind may not qualify -- so the
+        # class the row forms on and the kind the fold asks are one fact. The bare `Record` is the collection: its cell asks `existence` of the class itself (`research`: any
+        # document), and a bare row whose cell names a sub-kind is refused (it must qualify). A kind `rosters.yaml: record_kinds` does not hold is no class at all (above).
         _kinds = _record_kinds_answered(row)
-        if _kinds is not None and (not _kinds or not _kinds <= RECORD_KINDS | {row.referent_class}):
-            raise SystemExit(
-                f"verb_table.yaml: {name!r} declares referent_class 'Record' and its "
-                f"`requires_typed:` cell names {sorted(_kinds) or 'no'} `existence` kind(s) of "
-                f"`subject` (the record kinds are {sorted(RECORD_KINDS)}, or the class itself). "
-                "`writs_held` and `records_held_for_holding_rows` stamp a held Record only of a kind "
-                "such a clause names, and the own-referent term a Record of any kind only for a clause "
-                "naming the class, so this row would never form.")
+        if _kinds is not None:
+            _qual = record_qualifier(row.referent_class)
+            if _qual is not None and not _kinds:
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares referent_class {row.referent_class!r}, but its `requires_typed:` cell names no `existence` kind of `subject`: a row without "
+                    "such a cell may not qualify (the qualifier is the kind the cell asks).")
+            if _kinds != frozenset({_qual if _qual is not None else RECORD_CLASS}):
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares referent_class {row.referent_class!r} and its `requires_typed:` cell names {sorted(_kinds) or 'no'} `existence` kind(s) of "
+                    f"`subject`; the qualifier must equal the kind the cell names ({_qual or RECORD_CLASS!r} is what the class says), or the row forms on documents the fold refuses "
+                    "(a bare `Record` row asks the collection itself and no sub-kind).")
         # IN-10 (a) / IN-53 D2 / CP-T05-02 (iii): `referent_named`, `counterparty_may_be_self` and
         # `subject_may_be_self` ARE BOOLEANS -- a string `"false"` would read truthy.
         for col in (f.name for f in fields(VerbRow) if f.type == "bool"):
@@ -2334,11 +2325,11 @@ RECORD_SUBKINDS_HELD = frozenset(v for v in RECORD_SUBKINDS_BY_VERB if _asks_sub
 
 def _derive_declared_classes() -> frozenset:
     """v10 REM-21 (AM-A-06): THE REFERENT CLASSES SOME ROW DECLARES -- every `referent_class:` value in
-    the table, read off the rows as `RECORD_REFERENT_KINDS` is, so the own-referent term
+    the table (B25.15: a `Record.<kind>` as the collection it qualifies, `Record`, since the own-referent term stamps by `World.class_of` and `_stamped` adds the qualified pair), read off the rows as `RECORD_REFERENT_KINDS` is, so the own-referent term
     (`queries/world_q.py::own_referents_of_class`) stamps only a class a row forms on and no class
     literal lives at the stamp site. A subset of `rosters.yaml: referent_classes` (the load refuses any
     other); `questions_for` holds back `rosters.yaml: occasion_only_classes` from it."""
-    return frozenset(row.referent_class for row in VERB_TABLE.values() if row.referent_class)
+    return frozenset(collection_class(row.referent_class) for row in VERB_TABLE.values() if row.referent_class)
 
 
 DECLARED_CLASSES = _derive_declared_classes()

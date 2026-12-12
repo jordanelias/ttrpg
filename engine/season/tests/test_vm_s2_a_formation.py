@@ -16,22 +16,35 @@ observes which Candidates a person forms and whom the season's admitted intervie
   * `test_s2a_refusals_and_executions`: the gate's reading (S2A "Gate", as amended at B25.02: the source's base counted the interviews of absent
     persons and of oneself that this item removes) at seeds 0-2, one season, read at the fold: no `interview` is attempted on a non-person or on
     the actor himself, every admitted one is of a present other person, and the base's own count of those was 0, 0, 0 at the item's parent, so no floor is asserted. B25.03
-    extends it (no `speak` on an undocketed subject, read at the fold), and B25.15 will.
+    extends it (no `speak` on an undocketed subject, read at the fold), and B25.15 (S2A edit 2) extends it again (below).
+  * B25.15 (S2A edit 2, C-19, C-28): `Record.<kind>`, a Record sub-kind class. `test_construe_forms_on_the_writ_alone` (S2A's falsifier: a writ and a
+    faction sheet held by one person, `construe` forms on the writ alone); `test_research_and_seize_still_form_on_a_bare_record` (C-28: `_stamped`
+    carries both pairs, the bare and the qualified, so the rows that keep the bare class still form); `test_a_qualifier_unequal_to_the_existence_cell_is_refused`
+    (the loader's check). `test_s2a_refusals_and_executions` gains the wrong-kind count of the qualified rows and the admitted counts of the bare ones.
 The realm hash is a commit-body reading, never an assertion here.
 """
 from __future__ import annotations
 
+import copy
 import dataclasses
 from collections import Counter
+from unittest import mock
+
+import pytest
+import yaml
 
 from engine.season.boot.realm import build_realm
+from engine.season.data import verbs as VERBS
 from engine.season.data.matrix import WriteClass
 from engine.season.epistemic import SEEN_PREDICATE, Seen
 from engine.season.harness.populated import run
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
-from engine.season.state.carriers import Claim
+from engine.season.state.carriers import Claim, Question
 
+from .test_in09_dispensation_answer import HOLDER, THREE, WRIT, _read_terms, _with_writ
+from .test_in10_record_operands import _hold_document
+from .test_in12_seize import DUKE as SEIZER, _world as _seize_world
 from .test_in53_vacancy_need import _formed, _know
 from .test_cp_t05_02_self_plea import _docketed_party
 from .test_sc01_fired_slot import _sitting
@@ -42,6 +55,7 @@ from .test_works_founding import ABSENT, PRESENT, _world
 # parent (e8a47dc, after B25.04), were 0, 0, 0 (81c73c2, before B25.04: 1, 0, 0), so a "not below the base" assert would read 0 >= 0 and
 # observe nothing (CLAUDE.md §0.1 pt 2): the gate is held by the two asserts below, each red on the base.
 SEEDS = (0, 1, 2)
+RESEARCH_FLOOR = {0: 2, 1: 1, 2: 3}                 # `research` acts the fold admitted at seeds 0-2, one season, after B25.15; the parent (0062dc8) read 2, 2, 3 (`aperture 1 s`: executed 2, 2, 3), see the gate test
 OTHER = "p_other"                                   # a third person at the harbour (`tiny_world`: `p_low`, `p_mid`, `p_other` in `Hh`)
 
 
@@ -126,14 +140,23 @@ def test_a_summoned_bench_answers_the_sitting_first():
     assert world_q.attention_key(w, king)(kq[0])[0] != 0, kq[0]
 
 
+# B25.15: THE ROWS THE GATE READS ON THE RECORD CLASS. `QUALIFIED`: every row whose cell asks a sub-kind (`RECORD_SUBKINDS_BY_VERB`, read off the class the row declares),
+# whose `record_subkind` refusals must be 0 (`construe`, `comply`, `evade / defy` the S2A gate's three); `BARE_AND_HELD`: the rows whose executions must not fall (`found`, `build`
+# re-classed `Record.works`; `research` keeps the bare pair; `seize` declares none).
+QUALIFIED = tuple(sorted(VERBS.RECORD_SUBKINDS_BY_VERB))
+BARE_AND_HELD = ("found", "build", "research", "seize")
+
+
 def _interviews_at_fold(monkeypatch, seed):
-    """`({(kind, admitted): n}, {(verb, docketed): n})` over one realm season at `seed`, read as the fold reads each act. The first: the `interview`
-    acts, `kind` `self`, `non-person`, `present` (an other person where the actor is, `place_of`, the `with` stem's own owner) or `absent`. The second
+    """`({(kind, admitted): n}, {(verb, docketed): n}, {(verb, wrong kind, admitted): n})` over one realm season at `seed`, read as the fold reads each act. The first: the
+    `interview` acts, `kind` `self`, `non-person`, `present` (an other person where the actor is, `place_of`, the `with` stem's own owner) or `absent`. The second
     (B25.03): the `speak` and `open_case` acts, `docketed` whether the subject is on the docket when the fold reads it (`world_q.docketed`, the one
     owner): an undocketed `speak` is the `exists:DocketItem=0` refusal, a docketed `open_case` the `write` clause's (`_eff_open_case`'s `docketed`
-    decline). One count per act."""
+    decline). The third (B25.15): the acts of a `QUALIFIED` or `BARE_AND_HELD` verb, `wrong` whether the subject is a Record of a kind the row's class does not name
+    (the `record_subkind` refusal's own condition, read off the World's own record: `exists:<kind>` = 0 of a Record) and `admitted` whether the fold admitted it. One count per act."""
     seen: dict = {}
     docket: dict = {}
+    docs: dict = {}
     admits = SeasonDriver._admits
 
     def reading(self, w, a, row):
@@ -145,21 +168,31 @@ def _interviews_at_fold(monkeypatch, seed):
             seen[a.id] = (kind, bool(out[0]))
         if a.verb in ("speak", "open_case") and a.id not in docket:
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))
+        if (a.verb in QUALIFIED or a.verb in BARE_AND_HELD) and a.id not in docs:
+            kinds = VERBS.RECORD_SUBKINDS_BY_VERB.get(a.verb)
+            docs[a.id] = (a.verb, bool(kinds) and s in w.records and w.records[s].kind not in kinds, bool(out[0]))
         return out
 
     monkeypatch.setattr(SeasonDriver, "_admits", reading)
     w = build_realm(seed)
     run(1, seed, w=w)
-    return Counter(seen.values()), Counter(docket.values())
+    return Counter(seen.values()), Counter(docket.values()), Counter(docs.values())
 
 
 def test_s2a_refusals_and_executions(monkeypatch):
     # B25.03: the base (6ef9d90) attempted `speak` on an undocketed subject 10, 5, 5 times at seeds 0-2 (`aperture 1 s`: `exists:DocketItem=0`), so the
     # first docket assert is red there; `open_case` on a docketed subject read 0, 0, 0 at the base (the audit's 3 of 11 no longer occurs at one season).
     # Executions of `speak` and `open_case` were 0, 0, 0 at the base, so no floor is asserted (a `0 >= 0` observes nothing, CLAUDE.md §0.1 pt 2).
+    # B25.15 (S2A "Gate"; the parent, 0062dc8, read by `aperture 1 s`): the wrong-Record-kind attempts of the rows asking a sub-kind read 0, 1, 0 at seeds 0-2 (`carry` at seed 1,
+    # on a `text` it holds: the holding row forms on a held document he holds no reading of), so the assert is red there and 0 after, for every qualified row (`construe`, `comply`,
+    # `evade / defy`, the gate's three, read 0 at the parent already). Executions of `found`, `build`, `seize` read 0, 0, 0 at the parent and after (`found`, `build` formed 1 each, none
+    # attempted): no floor is asserted for them (`0 >= 0` observes nothing). `research` read 2, 2, 3 at the parent and 2, 1, 3 after: its formation is unmoved (it forms on a Record of any
+    # kind, the bare pair, hand-built in `test_research_and_seize_still_form_on_a_bare_record`), and the seed-1 act that fell is p_npc_089's research of a `text`, in a deliberation where
+    # the parent also formed `carry` on that same `text` (a wrong-kind formation this item removes) and the draw went to `research`; with `carry` gone it went to another act. The floor is
+    # the after reading, which is above 0 and so observes a research that stopped forming.
     checked = 0
     for seed in SEEDS:
-        tally, docket = _interviews_at_fold(monkeypatch, seed)
+        tally, docket, docs = _interviews_at_fold(monkeypatch, seed)
         assert not [k for k in tally if k[0] in ("self", "non-person")], (seed, tally)   # no non-person and no self-interview is attempted
         assert not [k for k in tally if k[1] and k[0] != "present"], (seed, tally)       # every admitted interview is of a present other person
         assert not docket[("speak", False)], (seed, docket)                              # no `speak` on a matter not on the docket
@@ -167,5 +200,84 @@ def test_s2a_refusals_and_executions(monkeypatch):
         # wrong is still refused there"), so a man who never saw the docketing may attempt it and is refused at the `write` clause, by design. At B25.03's parent that
         # read 0, 0, 0 only because no realm docket existed at one season; with B24a's docket in the realm it reads 0, 1, 0 (seed 1). The half of S2A's partition that
         # is observable is the one above (`speak`) and the hand-built `test_speak_and_open_case_partition_the_docket` (a seat-holder who knows both).
+        assert not [k for k in docs if k[1]], (seed, docs)                               # B25.15: no qualified row is attempted on a Record of another kind
+        admitted = Counter()
+        for (verb, _wrong, ok), n in docs.items():
+            admitted[verb] += n if ok else 0
+        assert admitted["research"] >= RESEARCH_FLOOR[seed], (seed, admitted["research"], RESEARCH_FLOOR[seed])
         checked += 1
     assert checked == len(SEEDS)
+
+
+# ======================================================================================
+# B25.15 -- THE RECORD SUB-KIND CLASS (S2A edit 2)
+# ======================================================================================
+
+SHEET = "rec_sheet"
+_SHEET_SM = {"proposition": None, "members": None, "holdings": None, "seats": None, "head": None}
+
+
+def _writ_and_sheet():
+    """`test_in09`'s world (`tiny_world`, HOLDER holding a dispensation naming him: the writ) in which HOLDER also holds a faction sheet, and reads the writ's terms. Returns
+    `(w, q)`: the head question `questions_for` delivers (it carries the writ, `writs_addressed`'s stamp) with the sheet added as a plain referent and stamped as every
+    plain referent of a declared class is, through `_stamped`, the one stamp site (the `own_referents_of_class` term)."""
+    w, _ = _with_writ()
+    _hold_document(w, w.persons[HOLDER], "faction_sheet", _SHEET_SM, rec_id=SHEET)
+    _read_terms(w, HOLDER)
+    (head, *_) = world_q.questions_for(w, w.persons[HOLDER])
+    q = dataclasses.replace(head, referents=head.referents + (SHEET,))
+    return w, world_q._stamped(q, world_q.own_referents_of_class(w, q), w)
+
+
+def test_construe_forms_on_the_writ_alone():
+    """S2A's falsifier: a writ and a faction sheet held by one person, `construe` forms on the writ alone. Each Record is carried as the bare class AND its own kind's
+    (`_stamped` carries both pairs, C-19, C-28); the rows that answer a dispensation (`comply`, `evade / defy`, `construe`) form on the writ and on no other
+    Record. RED ON THE PARENT: `construe` declared the bare class, so its referents were every Record the question carried, the sheet included (his reading of the
+    sheet, which he holds none of, is what kept the Candidate off it at the parent: the partition is the class's, the reading was the person's)."""
+    w, q = _writ_and_sheet()
+    assert {(WRIT, "Record.dispensation"), (SHEET, "Record.faction_sheet"), (WRIT, "Record"), (SHEET, "Record")} <= set(q.classes), q.classes
+    for verb in THREE:
+        assert VERBS.VERB_TABLE[verb].referents_of(q) == (WRIT,), (verb, VERBS.VERB_TABLE[verb].referents_of(q))
+    formed = {(c.verb, c.subject) for c in _formed(w, HOLDER, q) if c.verb in THREE}
+    assert formed == {(v, WRIT) for v in THREE}, sorted(formed)
+
+
+def test_research_and_seize_still_form_on_a_bare_record():
+    """C-28: `research` keeps the bare `Record` (it asks `existence` of the collection, any document), so it forms on a Record of every kind the question carries --
+    the writ and the sheet both. `seize` declares no class and forms on a plain referent a held warrant names (`rosters.yaml: warrant_sourced`), a petition here: the
+    qualified stamp moves neither. CONTROL, in the same world: a qualified row (`construe`) forms on the writ alone, so the bare pair is what `research` reads."""
+    w, q = _writ_and_sheet()
+    assert VERBS.VERB_TABLE["research"].referent_class == "Record" and VERBS.VERB_TABLE["construe"].referent_class == "Record.dispensation"
+    assert set(VERBS.VERB_TABLE["research"].referents_of(q)) == {WRIT, SHEET}, VERBS.VERB_TABLE["research"].referents_of(q)
+    assert {c.subject for c in _formed(w, HOLDER, q) if c.verb == "research"} == {WRIT, SHEET}      # a Record of any kind: the bare pair
+    sw, _ = _seize_world()                                      # the Duke holds a warrant naming `rec_pet`, a petition `p_low` holds
+    sq = Question("q:seize", "claim_landed", ("rec_pet",), None)
+    sq = world_q._stamped(sq, world_q.own_referents_of_class(sw, sq), sw)
+    assert ("rec_pet", "Record") in sq.classes and ("rec_pet", "Record.petition") in sq.classes, sq.classes
+    got = {c.verb: c.subject for c in _formed(sw, SEIZER, sq) if c.verb in ("research", "seize")}
+    assert got == {"research": "rec_pet", "seize": "rec_pet"}, got
+
+
+def _loads(monkeypatch, verb, **cells):
+    """`_load_verb_table` over the shipped table with `cells` set on `verb`'s row; the SystemExit text, or the table."""
+    doc = copy.deepcopy(yaml.safe_load(VERBS.VERB_TABLE_YAML.read_text()))
+    next(r for r in doc["verbs"] if r["verb"] == verb).update(cells)
+    with mock.patch.object(VERBS, "VERB_TABLE_YAML") as fake:
+        fake.exists.return_value = True
+        fake.read_text.return_value = yaml.safe_dump(doc, allow_unicode=True)
+        try:
+            return VERBS._load_verb_table()
+        except SystemExit as e:
+            return str(e)
+
+
+@pytest.mark.parametrize("verb,qualifier,match", [
+    ("construe", "Record.petition", "qualifier must equal"),          # its cell asks a dispensation
+    ("research", "Record.dispensation", "qualifier must equal"),      # its cell asks the collection: no sub-kind
+    ("seize", "Record.petition", "may not qualify"),                  # a cell with no `existence` of a Record kind on `subject`
+])
+def test_a_qualifier_unequal_to_the_existence_cell_is_refused(monkeypatch, verb, qualifier, match):
+    msg = _loads(monkeypatch, verb, referent_class=qualifier)
+    assert isinstance(msg, str) and match in msg, msg
+    table = _loads(monkeypatch, "construe")                           # CONTROL: the shipped row (and so the same loader) loads
+    assert isinstance(table, dict) and table["construe"].referent_class == "Record.dispensation"

@@ -1682,10 +1682,32 @@ def mints_what_it_says(row) -> bool:
     return bool(req is not None and req.named_own_ledger_operands() and "Proposition.exists" in (row.writes or ()))
 
 
+#: v12 B25.15 (S2A edit 2): THE `Record` CLASS IS QUALIFIED -- `Record.<kind>`, `<kind>` a `record_kinds` member, a class a verb row declares (`verb_table.yaml`'s `referent_class:`)
+#: and `queries/world_q.py::_stamped` stamps beside the bare one (every Record carries both pairs). The qualified names are DERIVED from `RECORD_KINDS`, never listed, so a new
+#: kind is a class when it is a kind; `rosters.yaml: referent_classes` lists the collection-level classes. `record_qualifier` and `collection_class` are the one reading of a name.
+RECORD_CLASS = "Record"
+
+
+def record_subclass(kind: str) -> str:
+    """`Record.<kind>`: the qualified class of a Record of `kind`."""
+    return f"{RECORD_CLASS}.{kind}"
+
+
+def record_qualifier(cls: str) -> Optional[str]:
+    """The `<kind>` of a `Record.<kind>` class name; `None` for the bare `Record` and for every other class."""
+    head, dot, kind = (cls or "").partition(".")
+    return kind if dot and head == RECORD_CLASS else None
+
+
+def collection_class(cls: str) -> str:
+    """The collection a class name is of: `Record` for `Record.<kind>`, else the name itself (`World.class_of`'s answer for an id of it)."""
+    return (cls or "").partition(".")[0]
+
+
 #: IN-53 (H-207, DECISION 2026-10-13 D1): THE CLASSES A QUESTION MAY CARRY A REFERENT AS -- the
 #: closed set a `Question.classes` pair and a verb row's `referent_class:` column may name. A classed
 #: referent is a partition beside the plain `referents` (`rosters.yaml: referent_classes`' note).
-REFERENT_CLASSES = roster("referent_classes")
+REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS)
 #: v10 REM-21 (AM-A-06's exclusion): THE CLASSES ONLY A STANDING OCCASION STAMPS -- held back from
 #: `queries/world_q.py::own_referents_of_class` (`rosters.yaml: occasion_only_classes`' note). A member
 #: that is no referent class would hold back nothing and let its namesake through, so it refuses here.

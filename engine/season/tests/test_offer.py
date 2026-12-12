@@ -15,12 +15,13 @@ with and without each decline roster) is in its commit, not kept here."""
 from __future__ import annotations
 
 from ..data.requires import REQUIRES_STEMS, UNKNOWN, Existence
-from ..data.rosters import roster_map
+from ..data.rosters import collection_class, roster_map
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
+from ..queries import world_q
 from ..queries.person_q import OwnStateReader
 from ..state.carriers import Act, Claim, Question, Record, Tenure
 
@@ -121,7 +122,7 @@ def test_a_person_forms_a_holding_row_only_on_a_record_he_holds():
     w = P.tiny_world()
     rows = {v: next(c.kind for c in r.requires_typed.requirement.clauses if isinstance(c, Existence))
             for v, r in VERB_TABLE.items()
-            if r.referent_class == "Record" and r.requires_typed is not None and "held_by" in r.requires_typed.stems()
+            if collection_class(r.referent_class) == "Record" and r.requires_typed is not None and "held_by" in r.requires_typed.stems()
             and v not in set(w.fixtures.get("withheld_verbs") or ())}
     assert set(rows) == {"carry", "found", "build"}, rows            # the rows the cell reading is asked of
     sm = {kind: {k: "x" for k in roster_map("record_kinds", "values")[kind]} for kind in set(rows.values())}
@@ -137,7 +138,9 @@ def test_a_person_forms_a_holding_row_only_on_a_record_he_holds():
     # the kind is the fold's (`existence`), so `carry` forms on every document he holds and on none another holds. RE-RECORDED AT B12c.19 (`rosters.yaml: works_verbs`): `found` and
     # `build` form only on a works the question STAMPS (`Question.works`: here BOTH works, so the `held_by` decline is what is asked) whose plan is their own family -- so the
     # same question is read twice, once with a Rung plan stamped (`found` forms on the works he holds) and once with a Site plan (`build` does); the petitions are formed on by neither.
+    # RE-RECORDED AT B25.15 (S2A edit 2): `carry` declares `Record.petition`, so it forms on the held PETITION and no longer on the held works (a wrong-kind formation the fold refused on
+    # `exists:petition`); `found` and `build` declare `Record.works`. The held-by decline (the cell's own, `OwnStateReader`) is asked as before: none of another's document forms.
     for plan, verb in (("hearth", "found"), ("dwelling", "build")):
-        q = Question("q:holding", "need", tuple(ids), None, tuple((rid, "Record") for rid in ids), works=tuple((rid, plan) for rid in (held["works"], other["works"])))
+        q = Question("q:holding", "need", tuple(ids), None, tuple(pair for rid in ids for pair in world_q._class_pairs(w, rid)), works=tuple((rid, plan) for rid in (held["works"], other["works"])))
         formed = {(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
-        assert {(v, s) for v, s in formed if v in rows} == {("carry", rid) for rid in held.values()} | {(verb, held["works"])}, (plan, formed)
+        assert {(v, s) for v, s in formed if v in rows} == {("carry", held["petition"]), (verb, held["works"])}, (plan, formed)

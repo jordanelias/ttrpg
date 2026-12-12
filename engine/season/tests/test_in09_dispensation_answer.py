@@ -42,7 +42,7 @@ import dataclasses
 import pytest
 
 from engine.season.data.matrix import Step, WriteClass
-from engine.season.data.rosters import RECORD_CONTENT
+from engine.season.data.rosters import RECORD_CONTENT, collection_class
 from engine.season.data.verbs import (
     HOLDING_RECORD_KINDS, RECORD_REFERENT_KINDS, TERMS_SOURCED, VERB_TABLE, _asks_subject_held,
     _record_subkinds_answered,
@@ -118,7 +118,7 @@ def test_in09_each_row_is_typed_resolvable_classed_and_emission_only(verb):
     else:
         assert row.writes == (), f"{verb}: declares writes {row.writes} -- not emission-only"
         assert verb not in EFFECTS, f"{verb}: an effect the fold never calls (`ID-13`)"
-    assert (row.referent_class, row.referent_named) == ("Record", True)
+    assert (row.referent_class, row.referent_named) == ("Record.dispensation", True)      # B25.15: the qualified class, the kind its cell asks
     # B10.24: `evade / defy` and `construe` also declare `scruple.overridden` (the refusable rows, kept only where the fold finds the act's scruple overridden)
     emitted = tuple(k for k in row.emits if k not in ("scruple.overridden", "travel.ordered"))
     assert (emitted, row.emits_on_refusal) == ((EMITS[verb],), (REFUSAL[verb],))
@@ -148,7 +148,9 @@ def test_in09_the_record_class_is_declared_by_the_three_alone_and_answers_dispen
     # RE-RECORDED AT v10 PC-10b (B10-11; control: the CP-T03-09 tree `95f58adb`): `accept` declares `Record` on a
     # `challenge` (no `held_by`), so the rows asking no `held_by` gain it, and `RECORD_REFERENT_KINDS` gains `challenge`,
     # answered by `accept` ALONE -- the writ occasion (`dispensation`) is still the three's.
-    record_rows = {v for v, r in VERB_TABLE.items() if r.referent_class == "Record"}
+    # RE-RECORDED AT v12 B25.15 (S2A edit 2): the rows declare `Record.<kind>` (and `research` the bare class), so the rows are read by the collection they qualify; the meaning stands
+    # (`_record_subkinds_answered` reads the qualifier, and `RECORD_REFERENT_KINDS` is `dispensation` and `challenge` as before).
+    record_rows = {v for v, r in VERB_TABLE.items() if collection_class(r.referent_class) == "Record"}
     assert record_rows == {*THREE, "carry", "found", "build", "research", "accept"}
     assert {v for v in record_rows if not _asks_subject_held(VERB_TABLE[v])} == {*THREE, "research", "accept"}
     assert {v for v in record_rows if "dispensation" in _record_subkinds_answered(VERB_TABLE[v])} == set(THREE)

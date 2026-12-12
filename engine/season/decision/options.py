@@ -24,7 +24,7 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
-from ..data.rosters import UTTER_MOOD_BY_SOURCE, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
+from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
@@ -59,7 +59,8 @@ from ..trace_log import TRACE
 
 # v9 IN-12 step 7: THE CLASS A HELD WRIT RIDES THE QUESTION AS -- the carrier's own type name, which is
 # what `queries/world_q.py::_stamped` stamps for a document (`World.class_of`) and what
-# `rosters.yaml: referent_classes` declares; read off the type, never spelt.
+# `rosters.yaml: referent_classes` declares; read off the type, never spelt. v12 B25.15: `_stamped` carries a Record as this bare class AND as `Record.<its kind>`; the bare pair
+# is what the reads below take (every Record the question carries), the qualified one what a row declaring it forms on (`VerbRow.referents_of`).
 _HELD_WRIT_CLASS = Record.__name__
 
 # The Event kinds a bench's disposal emits (`rosters.yaml: own_edge_declines`' `DISPOSAL_EVENTS` values), as a set for the per-claim membership test.
@@ -1895,7 +1896,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # OPERAND (`rosters.yaml: record_sourced_operands`, `_content_answer`), takes them from the document, not one bag
     # per person known: `accept` is fought against the challenge's `challenger`; a Candidate per
     # acquaintance would be refused by the fold's `names:to` for all but one. `subject` stays the document (no `held=`: the act answers the Record itself).
-    if row.referent_class == _HELD_WRIT_CLASS:
+    if collection_class(row.referent_class) == _HELD_WRIT_CLASS:      # B25.15: a row declaring `Record` or `Record.<kind>`
         doc = document_read(p, subject, tick, fx.claim_decay())
         given = {n: _content_answer(doc, n) for n in fan}
         if doc is not None and None not in given.values():

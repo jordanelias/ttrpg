@@ -53,6 +53,7 @@ from .clock import ClockEvent, clock_fold                # B21d.02: the one fold
 from .clock import SittingEvent, sittings_failed_of      # B21d.03: the breaking point's count, and the Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
+from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
 from .person_q import DUTY_TAKEN, SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
@@ -6493,8 +6494,18 @@ def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tu
         raise Unspecified(f"`_stamped` was given occasion names {sorted({n for _, n in named} - _OCCASION_TERM_SET)!r}, which `OCCASION_TERMS` does not list",
                           "queries/world_q.py -- OCCASION_TERMS", needs="the splice's names and the tuple's, spelled once each", law="v14 B48.01 -- an occasion name is one a roster row can match")
     return replace(q, classes=tuple(dict.fromkeys(
-        q.classes + tuple((o, w.class_of(o)) for o in added) + tuple(classed))),
+        q.classes + tuple(pair for o in added for pair in _class_pairs(w, o)) + tuple(classed))),
         occasions=tuple(dict.fromkeys(q.occasions + tuple(named))))
+
+
+def _class_pairs(w: World, o: str) -> tuple:
+    """THE CLASS PAIRS ONE STAMPED ID CARRIES (v12 B25.15, S2A edit 2; C-19, C-28): `(o, <its collection>)`, and for a Record the pair BESIDE it, `(o, Record.<its kind>)` -- the kind the
+    WORLD's own record says (`w.records[o].kind`; `opening_set` still never asks, L2), so a row declaring `Record.<kind>` forms on the documents of that kind and no other, and the rows
+    that keep the bare `Record` (`research`) form on every Record as before. Bare first: `loop/resolve.py` reads the first class an id is carried as."""
+    cls = w.class_of(o)
+    if cls == RECORD_CLASS:
+        return ((o, cls), (o, record_subclass(w.records[o].kind)))
+    return ((o, cls),)
 
 
 _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
@@ -7028,7 +7039,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v10 REM-25 (AM-A-10, [ASSUMPTION; medium; Jordan to correct]): AND THE RECORDS HE HOLDS THAT A
     # ROW ASKING HIM TO HOLD THEM ANSWERS (`records_held_for_holding_rows`), directly after the writs,
     # as `Record` -- the same class, widened: `carry`, `found` and `build` declare it beside `comply`,
-    # so a held petition is a Record those rows form on. B12c.19: THE WORKS KIND LEFT THIS TERM FOR `works_unmade`, stamped beside it as `Record` with the plan carried on the question
+    # so a held petition is a Record those rows form on. B12c.19: THE WORKS KIND LEFT THIS TERM FOR `works_unmade`, stamped beside it as `Record` (and, B25.15, `Record.works`, as every Record's two pairs are) with the plan carried on the question
     # (`Question.works`), so `found` and `build` form only on a works that plans their own family. REVERT: drop the term.
     # v9 IN-45 `migrate` (H-168 limit 1, [ASSUMPTION; medium; Jordan to correct]): AND SO DO THE
     # PLACES HE HAS BEEN TOLD OF AND COULD SETTLE IN (`places_named`), as `Rung`. REVERT: drop the term.
@@ -7220,7 +7231,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]
     # B12c.19 (`14_VERBS_MATERIAL_C` §3 (a); [ASSUMPTION; medium; Jordan to correct; revert: drop this stamp, `Question.works` and the `works_verbs` read in `decision/options.py::opening_set`]): AND THE PLAN
-    # KIND OF EACH UNMADE WORKS HE HOLDS rides the question he answers (`Question.works`), as `bands` and `owed` do: the works are stamped `Record` above (the interim class, `Record.works` at B25), and
+    # KIND OF EACH UNMADE WORKS HE HOLDS rides the question he answers (`Question.works`), as `bands` and `owed` do: the works are stamped `Record` and `Record.works` above (B25.15: `_stamped`'s two pairs replaced the interim class), and
     # `found` and `build` form only on those whose plan their `works_verbs` roster holds. `()` for every man who holds no unmade works.
     if out and works:
         out[:1] = [replace(out[0], works=works)]

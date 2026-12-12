@@ -566,7 +566,7 @@ class Question:
     `None` (shipped) or nothing falls due. Not hashed, as the rest of a Question is not.
 
     `works` (B12c.19, `14_VERBS_MATERIAL_C` §3): the works he holds that are not yet made, `((works id, plan kind), ...)` in id order, computed by `queries/world_q.py::works_unmade` and stamped on the question he
-    answers (the head), the ids also as `Record` in `classes`. The plan rides the question because the class pair has no room for it (the interim; `Record.works` replaces the stamp at B25): `decision/options.py` --
+    answers (the head), the ids also as `Record` and, since B25.15 (S2A edit 2), `Record.works` in `classes` (`_stamped` carries both pairs; the interim class is replaced). The plan still rides the question because a class pair is `(id, class)` and has no room for it: `decision/options.py` --
     which holds no World -- forms `found` or `build` only on an id carried here whose plan the row's `rosters.yaml: works_verbs` roster holds. `()` for a man who holds no unmade works. Not hashed.
 
     `occasions` (v14 B48.01): which producer named each stamped id, `((id, name), ...)` -- the occasion's name, in its ordinary reading the
