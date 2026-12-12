@@ -36,14 +36,15 @@ from typing import Callable, Optional
 
 from modules.mass_battle.armies import UNIT_CAP
 from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY
-from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, formation_of,
+from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, _posts_for, class_of, formation_of,
                                                validate_standing_orders)
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, recruit_limit
 from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS, roles_for, stats_for
 
 __all__ = ['KEYS', 'new', 'raised', 'by_type', 'unassigned', 'form', 'assign', 'release', 'order', 'set_strategy', 'set_commander_post',
-           'validate', 'to_order_of_battle', 'apply', 'OPS', 'fielded', 'disband', 'discharge', 'cohort_claims', 'options']
+           'validate', 'to_order_of_battle', 'apply', 'OPS', 'fielded', 'disband', 'discharge', 'cohort_claims', 'options', 'post_holders',
+           'commander_unit_for', 'window_odds']
 
 #: `subject_matter`'s exact key set. `engine/season/rosters.yaml: record_kinds.values.army` mirrors it and a test pins
 #: the two equal.
@@ -297,6 +298,21 @@ def set_commander_post(record: dict, post: Optional[str]) -> dict:
     return {**record, 'commander_post': post}
 
 
+def post_holders(record: dict) -> dict:
+    """`{unit name: the post it stands at}` for the record's units, in order (B20.17): the unit's own `post`, else its class's `default_post`, as the formation lays the
+    army out (`orderofbattle._posts_for`, the one owner of that reading; a second would drift from where a unit is placed)."""
+    sfs = record['units']
+    names = _posts_for([class_of(sf['troop_type']) for sf in sfs], [sf.get('post') for sf in sfs], formation_of(record['strategy']))
+    return {sf['name']: post for sf, post in zip(sfs, names)}
+
+
+def commander_unit_for(record: dict, doctrine: str) -> Optional[str]:
+    """The name of the unit the commander rides with under `doctrine` (B20.17, 27D-3): the first unit standing at the doctrine's `commander_post`
+    (`troops.yaml: doctrines.<name>.commander_post`, a post name), or None where no unit stands there, which is the army's rear centre. KeyError for a doctrine that is none."""
+    post = _troops.doctrine_commander_post(doctrine)
+    return next((name for name, at in post_holders(record).items() if at == post), None)
+
+
 def validate(record: dict) -> None:
     """Refuse a record that is not well formed: wrong key set, an unknown strategy or troop type, a non-positive
     count, a duplicate unit name, or more than `UNIT_CAP` units. Raises ValueError."""
@@ -365,7 +381,9 @@ def apply(cmd) -> dict:
                from `cohort`, no more than `recruit_limit` allows for that cohort's `weight` and `sites`
       form     args name, troop_type, role (optional)
       assign   args name, cohort, count -- a negative count releases troops back to the trained pool
-      order    args name and any of role, posture, target, standing_orders, officer, depth, width, post; or strategy alone, or commander_post alone, for the army
+      order    args name and any of role, posture, target, standing_orders, officer, depth, width, post; or strategy alone, or commander_post alone, for the army.
+               `persons`, optional, is the persons who may command a unit, the host's fact (B20.17): given, an `officer` outside it is refused; absent, any
+               non-empty person id is taken, as the record has always taken one
       validate no args -- the record unchanged if well formed
     """
     try:
@@ -409,6 +427,8 @@ def _apply(cmd) -> dict:
                 raise ValueError("an order names a commander_post, a strategy or a unit's tactics, not more than one")
             return set_commander_post(r, a['commander_post'])
         fields = {k: a[k] for k in ('role', 'posture', 'target', 'standing_orders', 'officer', 'depth', 'width', 'post') if k in a}
+        if fields.get('officer') is not None and a.get('persons') is not None and fields['officer'] not in a['persons']:
+            raise ValueError(f"officer {fields['officer']!r} is not a person who may command a unit (known: {sorted(a['persons'])})")
         if not fields:
             raise ValueError("an order sets at least one of role, posture, target, standing_orders, officer, depth, width, post, or a strategy or commander_post")
         return order(r, a['name'], **fields)
@@ -425,6 +445,8 @@ def options(q) -> dict:
     records, whose claims on a cohort count against it).
 
       strategies, postures, targets  the vocabulary `order` accepts
+      unofficered   (unit name, ...), the units that name no `officer` (B20.17: who commands each unit is a choice with odds)
+      post_names_no_unit  (post name, ...), the posts of the army's formation no unit stands at (`post_holders`): a doctrine's `commander_post` there rides with no unit
       troop_types   ((type, roles, site kind or None), ...), the types `recruit` and `form` accept
       raise         ((cohort, type, room), ...), for each cohort and type with room above 0
       advisories    ((kind, subject, have, floor), ...) -- a unit under `MIN_CELLS_PER_UNIT` x `CELL_FLOOR`
@@ -459,7 +481,10 @@ def options(q) -> dict:
     idle = sum(n for _c, _t, n in r['trained'])
     if idle:
         notes.append(('unassigned', None, idle, 0))
+    held = set(post_holders(r).values())
     return {'strategies': tuple(sorted(_troops.formations())), 'postures': POSTURES, 'targets': TARGETINGS,
+            'unofficered': tuple(sf['name'] for sf in r['units'] if sf.get('officer') is None),
+            'post_names_no_unit': tuple(p for p in _troops.formation(formation_of(r['strategy']))['posts'] if p not in held),
             'troop_types': tuple((t, tuple(roles_for(t)), (TRAINING_SITE.get(t) or (None,))[0])
                                  for t in sorted(TROOP_TYPE_STATS)),
             'raise': tuple(rows), 'advisories': tuple(notes)}
@@ -479,3 +504,22 @@ def fielded(muster) -> Optional[OrderOfBattle]:
         return to_order_of_battle(muster.record, lambda c: here.get(c, 0.0))
     except ValueError:                  # `validate` passed, so the only refusal left is 'nobody has any strength here'
         return None
+
+
+def window_odds(army, kind, unit=None, arg=None, foe=None):
+    """B20.17 (27D-3): `(p_at_once, p_late, p_not)` of the obedience draw the window action `kind` on `unit` with `arg` (as a `massbattle.CommanderAction` names them) would make on
+    `army`, a live field's army, or None where the action draws no obedience (`signal`, `withdraw`, `rally` and `none` are not orders to one unit: `massbattle._apply_window_action`).
+    The ADAPTER from an action to the three things `contact.obey_odds` takes, and no second rule: the unit the action names (`_unit_named`) and the behaviour
+    `_apply_window_action` would hand `give_order` (an `order`'s `arg`, checked as it checks it; a lull action's, `_lull_behaviour`). A `FieldWindowView` holds plain values
+    only, so the host that prints the odds holds the army."""
+    from modules.mass_battle import massbattle as _mb       # inside: `massbattle` is the field's, which a reader of the record need not load
+    from modules.mass_battle.core import contact
+    if kind == 'order':
+        sub = _mb._unit_named(army, unit, 'order')
+        (_trigger, behaviour), = validate_standing_orders([('immediate', arg)], 'CommanderAction order')
+    elif kind in _mb.LULL_KINDS:
+        sub = _mb._unit_named(army, unit, kind)
+        behaviour = _mb._lull_behaviour(_mb.CommanderAction(kind, unit, arg), army, sub)
+    else:
+        return None
+    return contact.obey_odds(army, sub, behaviour, foe=foe)

@@ -134,3 +134,145 @@ def test_erosion_divisor_reads_the_covering_links_span(monkeypatch):
     assert abs(bare / officered - 3.0) < 1e-9, (officered, bare)       # divisors 5 x 6 and 5 x 2
     same = field(None, None)
     assert same[0] > 0 and same[0] == same[1], same
+
+
+# ─── B20.17 (27D-3): WHERE THE COMMANDER RIDES, AND HOW MANY SIGNALS A PLAN RISKS ─────────────────────────────────────
+# Lane: mass_battle. Class: game state throughout: each test reads what a field the module fought did (a verdict the obedience draw returned, a part's
+# loss, a misread order, a report's orders fired). Both turn the draw's `arm` on inside the test, which restores it.
+
+def _field_input(a_oob, b_oob, bouts=1, scale=100, interventions=()):
+    """Two orders of battle on open ground, the module's entry called as the host calls it (`MassBattleInput` built by hand)."""
+    from dataclasses import replace
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import MassBattleInput
+    with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
+        geo = yaml.safe_load(f)
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
+                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=scale, members=(('a',), ('b',)), max_bouts=bouts,
+                          interventions=interventions)
+    return replace(inp, orders_of_battle=(a_oob, b_oob))
+
+
+def _standing_record(posts, riding):
+    """A three-unit army RECORD built through the record's own verbs (`van`, `centre`, `reserve`: 300 men of one cohort each, the posts `posts` names),
+    the commander riding with unit `riding`. Returns its order of battle, the one reader the battle uses."""
+    from modules.mass_battle import armyrecord as A
+    rec = A.new('fac_a')
+    for name, post in zip(('van', 'centre', 'reserve'), posts):
+        rec = A.assign(A.raised(A.form(rec, name, 'heavy_infantry'), 'c_' + name, 'heavy_infantry', 300), name, 'c_' + name, 300)
+        rec = A.order(rec, name, post=post)
+    return A.to_order_of_battle(A.set_commander_post(rec, riding))
+
+
+def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
+    """27D gate 3. The same army and the same commander, riding with the van (forward) against riding with the unit at the `reserve` post, n 400, the
+    draw on, a decider that gives one improvised order at each window: forward, the orders are obeyed at once more often, and the share of fields in which
+    his own unit lost men is higher; each difference beyond two standard errors of the difference of two shares. FALSIFIER (the item's): a forward post
+    that costs nothing, or buys nothing. Obedience is read off `give_order`'s verdict for side A's orders (the one draw); the exposure off the part
+    the commander's unit fed (`fight_loss` above 0), its cohort named by the record's `drawn`.
+    READING at B20.17 (n 400, 48 s): exposure holds, 397 of 400 fields forward against 1 of 400 in reserve, by where the unit stands. Obedience does NOT: 578 of 800 either
+    way, because a distance step is `ORDER_OBEY['reach']` (a quarter of the 387-cell field) and a window finds every unit of an army within about 5 cells of every other, so
+    `reach_steps` is 0 whichever post he rides at. The assertion on it is RED, as the falsifier says it would be. Control, run once and not kept: with `reach` planted at half a
+    cell the same orders to the van are obeyed at once 220 of 300 riding with the van and 79 of 300 riding in reserve, so the instrument sees a post where a distance exists."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import massbattle as MB
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'on')
+    verdicts = []
+    real = MB.give_order
+
+    def spy(army, sub, behaviour, t, foe=None):
+        verdict = real(army, sub, behaviour, t, foe)
+        if army.faction == 'A':
+            verdicts.append(verdict)
+        return verdict
+
+    monkeypatch.setattr(MB, 'give_order', spy)
+
+    def decide(view):
+        if view.side != 'A':
+            return CommanderAction('none')
+        names = [row[0] for row in view.units]
+        return CommanderAction('order', unit=names[view.window % len(names)], arg={'stance': 'hold' if view.window % 2 else 'aggressive'})
+
+    posts = ('centre', 'left', 'reserve')
+    foe = MB.OrderOfBattle(tuple(MB.UnitRow(n, 'heavy_infantry', 300.0, post=p) for n, p in zip(('b_left', 'b_right', 'b_rear'), ('left', 'right', 'reserve'))))
+
+    def fields(riding, n=400):
+        inp = _field_input(_standing_record(posts, riding), foe)
+        obeyed = orders = struck = 0
+        for seed in range(n):
+            verdicts.clear()
+            got = resolve_field(inp, draw.seeded(draw.H2('b20_17_post', seed)), decide=decide)
+            orders += len(verdicts)
+            obeyed += verdicts.count('obeyed')
+            struck += next(p for p in got.attacker.parts if p.id == 'c_' + riding).fight_loss > 0
+        return obeyed, orders, struck, n
+
+    def margin(a, na, b, nb):
+        """`a`'s share less `b`'s, and two standard errors of that difference (the two shares' binomial variances summed)."""
+        pa, pb = a / na, b / nb
+        return pa - pb, 2 * ((pa * (1 - pa) / na + pb * (1 - pb) / nb) ** 0.5)
+
+    f_obeyed, f_orders, f_struck, n = fields('van')
+    r_obeyed, r_orders, r_struck, _n = fields('reserve')
+    assert f_orders >= 400 and r_orders >= 400, (f_orders, r_orders)
+    d_obey, e_obey = margin(f_obeyed, f_orders, r_obeyed, r_orders)
+    d_hit, e_hit = margin(f_struck, n, r_struck, n)
+    print(f"\nB20.17 gate 3, n {n}: obeyed at once forward {f_obeyed}/{f_orders}, reserve {r_obeyed}/{r_orders} (diff {d_obey:+.4f}, 2 SE {e_obey:.4f}); "
+          f"his unit struck forward {f_struck}/{n}, reserve {r_struck}/{n} (diff {d_hit:+.4f}, 2 SE {e_hit:.4f})")
+    assert d_obey > e_obey > 0, "a forward post bought no obedience beyond two standard errors"
+    assert d_hit > e_hit > 0, "a forward post cost no exposure beyond two standard errors"
+
+
+def test_three_signals_can_be_misread_and_one_cannot(monkeypatch):
+    """27D gate 4. The same plan carried with one signal against with three, the same 200 seeds, the draw on: each of two wings waits on `close`, which the
+    commander fires at the first window; in the three-signal plan each wing also holds an order on two signals (`hold_on`, `fall_back`) he does not fire.
+    Misreadings (`contact._misread` answering another signal's order) occur in the three-signal plan and never in the one-signal plan, and the share of
+    fields in which BOTH wings closed (each fired its `signal:close` order, read off the report) is lower in the three-signal plan. The share is
+    compared on the same seeds, as the two plans are the same field to the first misread."""
+    from engine.dice_engine import draw
+    from modules.mass_battle.core import contact
+    from modules.mass_battle.massbattle import CommanderAction, OrderOfBattle, UnitRow, resolve_field
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'on')
+    misreads = []
+    real = contact._misread
+
+    def spy(sub, order):
+        answered = real(sub, order)
+        if answered is not None:
+            misreads.append(answered.trigger)
+        return answered
+
+    monkeypatch.setattr(contact, '_misread', spy)
+    foe = OrderOfBattle((UnitRow('b_centre', 'heavy_infantry', 300.0, post='centre'), UnitRow('b_left', 'cavalry', 100.0, post='left'),
+                         UnitRow('b_right', 'cavalry', 100.0, post='right')))
+    close = (('A', 1, CommanderAction('signal', arg='close')),)
+
+    def plan(signals):
+        orders = (('signal:close', {'stance': 'aggressive'}),
+                  *((('signal:hold_on', {'stance': 'hold'}), ('signal:fall_back', {'stance': 'retreat'})) if signals == 3 else ()))
+        return OrderOfBattle((UnitRow('centre', 'heavy_infantry', 300.0, post='centre'),
+                              UnitRow('wing_a', 'cavalry', 100.0, post='left', standing_orders=orders),
+                              UnitRow('wing_b', 'cavalry', 100.0, post='right', standing_orders=orders)))
+
+    def fields(signals, n=200):
+        inp = _field_input(plan(signals), foe, scale=100000, interventions=close)
+        closed, checked = [], 0
+        for seed in range(n):
+            got = resolve_field(inp, draw.seeded(draw.H2('b20_17_signals', seed)))
+            closed.append(sum(1 for _t, _u, trigger in got.report.orders_fired if trigger == 'signal:close') == 2)
+            checked += 1
+        return closed, checked
+
+    misreads.clear()
+    three, checked_three = fields(3)
+    seen_three = list(misreads)
+    misreads.clear()
+    one, checked_one = fields(1)
+    assert checked_three >= 200 and checked_one >= 200
+    assert seen_three and set(seen_three) <= {'signal:hold_on', 'signal:fall_back'}, "no misreading in the three-signal plan, or one that is no other signal's order"
+    assert not misreads, f"a misreading in the one-signal plan: {misreads}"
+    print(f"\nB20.17 gate 4, n 200: misreads three {len(seen_three)}, one {len(misreads)}; both wings closed three {sum(three)}, one {sum(one)}")
+    assert sum(three) < sum(one), "the three-signal plan closed both wings no less often than the one-signal plan"
