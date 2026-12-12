@@ -2695,10 +2695,9 @@ def f20():
 def f21():
     """`H-32` CLOSES `judging_set` (plan position `18`/PROC-A) but this probe was never really
     ABOUT the bench resolving -- `judging_set` only says WHO sits; this asks whether a member's
-    OWN vote survives distinctly from the body's collective ruling, which is `arrangements.yaml`'s
-    `records_dissent` key (`03_PARAMETERS.md` PART D) -- data this position's part 3 loads, with
-    NO write anywhere that records an individual seat's position (`grep -rn "dissent"
-    engine/season/loop/ engine/season/state/` returns nothing). judging_set finding a real bench
+    OWN vote survives distinctly from the body's collective ruling: there is NO write anywhere that records an individual seat's position
+    (`grep -rn "dissent" engine/season/loop/ engine/season/state/` returns nothing; the `records_dissent` row key, `03_PARAMETERS.md` PART D, was
+    deleted at B27.16 with no reader). judging_set finding a real bench
     is necessary and does not by itself make a division recordable, so the gap is real and is
     raised explicitly now rather than inherited as a side effect of a stub that no longer exists."""
     w = tiny_world()
@@ -2707,8 +2706,7 @@ def f21():
     raise Unspecified(
         "records_dissent", "S61",
         needs="a write that records ONE seat's position distinctly from the bench's collective "
-              "ruling -- `arrangements.yaml`'s `records_dissent` key (part 3, plan position "
-              "`18`/PROC-A) is DATA on the row; nothing writes a per-seat division yet",
+              "ruling; nothing writes a per-seat division yet",
         law="S61 -- a bench DECIDING is `judging_set` (H-32, now built); a bench's INDIVIDUAL "
             "members each being ON THE RECORD is a second, undischarged claim this probe's title "
             "names and `judging_set` alone does not answer")

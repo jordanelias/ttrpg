@@ -4,58 +4,6 @@
   "source": "engine/season/data/files.py",
   "files": {
     "engine/season/arrangements.yaml": {
-      "speech_kinds": [
-        {
-          "id": "deny",
-          "genres": [
-            "forensic"
-          ],
-          "min_rank": "hearth",
-          "reachable_bands": []
-        },
-        {
-          "id": "cite_incompatible",
-          "genres": [
-            "forensic"
-          ],
-          "min_rank": "hearth",
-          "reachable_bands": []
-        },
-        {
-          "id": "impugn_motive",
-          "genres": [
-            "forensic"
-          ],
-          "min_rank": "hearth",
-          "reachable_bands": [
-            "Partial"
-          ]
-        },
-        {
-          "id": "concede_fact",
-          "genres": [
-            "forensic"
-          ],
-          "min_rank": "hearth",
-          "reachable_bands": []
-        },
-        {
-          "id": "concede_harm",
-          "genres": [
-            "forensic"
-          ],
-          "min_rank": "hearth",
-          "reachable_bands": []
-        },
-        {
-          "id": "hand_error_back",
-          "genres": [
-            "forensic"
-          ],
-          "min_rank": "hearth",
-          "reachable_bands": []
-        }
-      ],
       "rites": [
         {
           "id": "conversation",
@@ -712,18 +660,12 @@
           "close": "bench",
           "bench_basis": "determine",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": true,
-          "appeal_basis": "none",
-          "interposed": [],
           "admits": [
             "record",
             "testimony",
             "oath"
           ],
           "disposes": "oblige",
-          "disposal_reach": "room",
           "standard": "plain"
         },
         {
@@ -738,17 +680,9 @@
           "close": "bench",
           "bench_basis": "determine",
           "floor": "open",
-          "records_dissent": true,
-          "venue_min_rank": "duchy",
-          "term_required": true,
-          "appeal_basis": "none",
           "appeal_to": "crown",
-          "interposed": [
-            "procedure"
-          ],
           "admits": [],
           "disposes": "Record",
-          "disposal_reach": "realm",
           "standard": "routine"
         },
         {
@@ -763,17 +697,9 @@
           "close": "bench",
           "bench_basis": "determine",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "duchy",
-          "term_required": true,
-          "appeal_basis": "none",
           "appeal_to": "crown",
-          "interposed": [
-            "procedure"
-          ],
           "admits": [],
           "disposes": "Record",
-          "disposal_reach": "realm",
           "standard": "routine"
         },
         {
@@ -788,22 +714,13 @@
           "close": "bench",
           "bench_basis": "determine",
           "floor": "open",
-          "records_dissent": true,
-          "venue_min_rank": "settlement",
-          "term_required": true,
-          "appeal_basis": "determine",
           "appeal_to": "crown",
-          "interposed": [
-            "person",
-            "procedure"
-          ],
           "admits": [
             "record",
             "testimony",
             "oath"
           ],
           "disposes": "detain",
-          "disposal_reach": "settlement",
           "standard": "routine"
         },
         {
@@ -818,22 +735,13 @@
           "close": "bench",
           "bench_basis": "determine",
           "floor": "admitted",
-          "records_dissent": true,
-          "venue_min_rank": "settlement",
-          "term_required": true,
-          "appeal_basis": "none",
           "appeal_to": "crown",
-          "interposed": [
-            "office",
-            "procedure"
-          ],
           "admits": [
             "record",
             "testimony",
             "oath"
           ],
           "disposes": "ban",
-          "disposal_reach": "body",
           "standard": "demanding"
         },
         {
@@ -848,18 +756,12 @@
           "close": "bench",
           "bench_basis": "determine",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": false,
-          "appeal_basis": "none",
           "appeal_to": "crown",
-          "interposed": [],
           "admits": [
             "testimony",
             "confession"
           ],
           "disposes": "detain",
-          "disposal_reach": "room",
           "standard": "plain"
         },
         {
@@ -874,22 +776,12 @@
           "close": "bench",
           "bench_basis": "determine",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "settlement",
-          "term_required": false,
-          "appeal_basis": "determine",
-          "interposed": [
-            "office",
-            "procedure",
-            "document"
-          ],
           "admits": [
             "testimony",
             "confession",
             "record"
           ],
           "disposes": "ban",
-          "disposal_reach": "body",
           "standard": "hard"
         },
         {
@@ -905,20 +797,11 @@
           "quorum": 2,
           "bench_basis": "determine",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "settlement",
-          "term_required": true,
-          "appeal_basis": "determine",
-          "interposed": [
-            "procedure",
-            "ceremony"
-          ],
           "admits": [
             "record",
             "testimony"
           ],
           "disposes": "ban",
-          "disposal_reach": "realm",
           "standard": "demanding"
         },
         {
@@ -933,17 +816,11 @@
           "close": "consent",
           "bench_basis": "none",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": false,
-          "appeal_basis": "none",
-          "interposed": [],
           "admits": [
             "record",
             "testimony"
           ],
           "disposes": "oblige",
-          "disposal_reach": "room",
           "standard": "plain"
         },
         {
@@ -958,11 +835,6 @@
           "close": "hearers",
           "bench_basis": "none",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": false,
-          "appeal_basis": "none",
-          "interposed": [],
           "admits": [
             "record",
             "testimony",
@@ -973,7 +845,6 @@
             "state_of_realm"
           ],
           "disposes": "none",
-          "disposal_reach": "room",
           "standard": "plain"
         },
         {
@@ -988,11 +859,6 @@
           "close": "hearers",
           "bench_basis": "none",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": false,
-          "appeal_basis": "none",
-          "interposed": [],
           "admits": [
             "testimony",
             "record",
@@ -1001,7 +867,6 @@
             "confession"
           ],
           "disposes": "yield",
-          "disposal_reach": "room",
           "standard": "plain"
         },
         {
@@ -1016,11 +881,6 @@
           "close": "hearers",
           "bench_basis": "none",
           "floor": "open",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": false,
-          "appeal_basis": "none",
-          "interposed": [],
           "admits": [
             "deed",
             "rumour",
@@ -1028,7 +888,6 @@
             "oath"
           ],
           "disposes": "none",
-          "disposal_reach": "room",
           "standard": "plain"
         },
         {
@@ -1043,12 +902,7 @@
           "close": "bench",
           "bench_basis": "determine",
           "floor": "admitted",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": false,
-          "appeal_basis": "none",
           "appeal_to": "crown",
-          "interposed": [],
           "admits": [
             "record",
             "debt",
@@ -1058,7 +912,6 @@
             "law"
           ],
           "disposes": "oblige",
-          "disposal_reach": "room",
           "standard": "plain"
         },
         {
@@ -1074,17 +927,9 @@
           "quorum": 1,
           "bench_basis": "determine",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": true,
-          "appeal_basis": "none",
           "appeal_to": "crown",
-          "interposed": [
-            "procedure"
-          ],
           "admits": [],
           "disposes": "hold",
-          "disposal_reach": "realm",
           "standard": "routine"
         },
         {
@@ -1100,17 +945,9 @@
           "quorum": 1,
           "bench_basis": "determine",
           "floor": "closed",
-          "records_dissent": false,
-          "venue_min_rank": "hearth",
-          "term_required": true,
-          "appeal_basis": "none",
           "appeal_to": "crown",
-          "interposed": [
-            "procedure"
-          ],
           "admits": [],
           "disposes": "hold",
-          "disposal_reach": "realm",
           "standard": "routine"
         }
       ]

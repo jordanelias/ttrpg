@@ -988,7 +988,7 @@ def _disposal(w: "World", a: "Act", party: str, seat: str, kind: str,
     [ASSUMPTION; medium; SC-03a; revert: pass `term=_new_oblige_term(w, a)` to both]: #453 §8.1
     writes both as lasting *"until pardon"* / *"until released"*, `oblige_term` is the length of a
     SERVICE (`H-159`), not of a sentence, and a restraint lapsing at MATTER would make the bench's
-    custody a timer nobody declared; the arrangement's `term_required` key has no reader yet.
+    custody a timer nobody declared.
     `degree` is the band the contest decided (`_eff_determine`), `None` for a hand-built call.
     B24a.03 (CR-59): a `detain` or `ban` opened under a docketed `row` carries its id (`ARRANGEMENT`), the one fact the gate's `appeal` basis
     reads to find who may hear an appeal from it (`Tenure.arranged_under`); `None` (no row docketed, every computed `open_case`) writes none. B24a.04 (CR-60): so does an
