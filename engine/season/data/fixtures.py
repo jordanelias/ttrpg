@@ -1102,6 +1102,13 @@ DEFAULT_FIXTURES = Fixtures(
     # subject, told to him (`chain[0]` the teller). `0` is the CONTROL and is SHIPPED [ASSUMPTION], so every claim weighs what it weighed before.
     # [JUSTIFIED: engine/season/hole_register.yaml H-180 -- the discount on a rival's report; no document states the magnitude, so it is injected at the control and swept 0 / 0.5 / 1.0]
     rival_gain=0.0,                    # `H-180`, swept 0 (control, SHIPPED) / 0.5 / 1.0
+    # B25.20 (S2D edit 4; FI08 §3). HOW MUCH A HEARER'S OWN LIVE `tie` TO A TELLER RAISES THE WEIGHT HE GIVES WHAT THAT TELLER TOLD HIM: `teller_weight`'s
+    # `relation` gains `tie_gain x queries/person_q.py::tied(p, teller)`, the band's share of the bond (`rosters.yaml: task_fraction`, Partial half). Directed: it reads the
+    # hearer's own edge, so a tie by A to B changes nothing about what A tells B. `0` is the CONTROL: `tied` is not read and every weight is the tree before the term.
+    # SHIPPED `0.5` -- IN-32's value (FI08 "The problem": `tie_gain` 0.5, the arm S2D's gate names against 0) -- under Jordan's ruling of 2026-12-07 (*"don't ship at 0
+    # weighting for stuff"*); nobody derived the size. Swept {0, 0.5, 1.0} on `build_realm` seeds 0-2, two seasons (the receipt's reading). [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 -- site: Fixtures tie_gain, graded `assumption`; S2D edit 4 gives the term and names no value, FI08 names 0.5, so it is injected and swept 0 / 0.5 / 1.0]
+    tie_gain=0.5,                      # B25.20, swept 0 (control) / 0.5 (SHIPPED) / 1.0
     # `H-190` (telling `T7`, G9 declared intent; v9 IN-16, `ED-IN-0282`). HOW OFTEN A TELLER DECLARES
     # AN INTENT: the chance that a telling whose teller has CHOSEN a later act naming the telling's
     # topic (in a later scene of the same `choose` return) passes on that intent instead of what the
@@ -1470,6 +1477,44 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-621 -- site: Fixtures tie_step, graded `assumption`; no document derives how hard a man's tie makes his retaining, so it is injected and swept 0 / 1 / 2, and ships at `regard_step`'s live 1.0]
     tie_step=1.0,                      # `H-621`, swept 0 (control) / 1 (live, SHIPPED) / 2
+    # B25.04 (S2B §4, OBS §2 member 26, OBS §4 step 6+). HOW MUCH THE MEN ALREADY SWORN TO A SEAT WEIGH AGAINST A JOINER'S OATH, in obstacle: the term `establishment` is
+    # `establishment_step x` one per five men sworn (`world_q.establishment_of`; `sigma.py::_establishment_term`), read for an act whose subject is a seat, so a crowded
+    # seat takes fewer. `0` is the CONTROL ("equal at control"): the term reads nothing and is not listed. SHIPPED at 0.5 (B25.25, a declared mover; Jordan 2026-12-07: ship no dial at 0).
+    # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.04) -- site: Fixtures establishment_step; S2B §4 gives the step per five sworn men and no value, so it is injected at the control 0]
+    # B25.25 sweep (realm seeds 0-2, two seasons; steps 0 / 0.5 / 1.0 / 2.0): the largest retinue at seed 0 reads 12 / 10 / 10 / 9 (seeds 1 and 2: 5 at every step, nothing to lower); `duty.taken` + `duty.probation` at seed 0 106 / 104 / 102 / 100,
+    # seeds 1-2 unmoved (59, 62); men sworn to a seat among those attempting 43 / 43 / 42 / 42 of 48 at seed 0. 0.5 is the smallest nonzero step that meets the stopping rule.
+    establishment_step=0.5,            # B25.04 / B25.25: swept 0 (control) / 0.5 (SHIPPED) / 1.0 / 2.0
+    # B25.06 (S2B §1, OBS §2 member 13, OBS §4 step 6+). HOW MUCH THE HEARERS WHO HOLD THE CONTRARY WEIGH AGAINST AN UTTERANCE BEING BELIEVED, in obstacle: the term
+    # `dissent` is `dissent_step x` one per hearer the speaker's own ledger places with him and holds as believing the contrary (`sigma.py::_dissenters_of`), read for
+    # an utterance. `0` is the CONTROL ("equal at control"): the term reads nothing and is not listed. SHIPS NONZERO (Jordan, 2026-12-07: "don't ship at 0 weighting
+    # for stuff"): the smallest of {0.25, 0.5, 1.0} at which S2B §1's draw line holds (believed strictly between 0 and 1, the four bands all dealt), read once on
+    # `build_realm` seeds 0-2, two seasons: every arm read 25/96 = 0.26 believed, and 0 of 96 utterance rolls read a dissenter, so the four arms hash alike there.
+    # [ASSUMPTION; content; Jordan to correct; revert: 0 is the control]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.06) -- site: Fixtures dissent_step; S2B §1 gives one step per dissenting hearer and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
+    dissent_step=0.25,                 # B25.06, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
+    # B25.16 (S2B §2, OBS §2 member 24, OBS §4 step 6+). HOW MUCH PLAIN TERMS WEIGH AGAINST A CONSTRUAL TAKING, in obstacle: the term `clarity` is `clarity_step x` 1 where
+    # the writ's terms Proposition has a predicate and a value (`sigma.py::_clarity_of`), read for a reading of a writ (`sigma.py::_construes`). `0` is the CONTROL ("equal at
+    # control"): the term reads nothing and is not listed. SHIPS NONZERO (Jordan, 2026-12-07: "don't ship at 0 weighting for stuff"), read once on the gate's own scene
+    # (`test_vm_s2_b_word._writ_world`: the copyist's real draw, 200 world seeds): the share of readings that take (Overwhelming, Success, Partial) is 0.38 / 0.33 / 0.27 /
+    # 0.20 at 0 / 0.25 / 0.5 / 1.0, the direction OBS gives. Over seeds 0-9 alone NO value deals all four bands (no Overwhelming at the control, and a term that only raises
+    # the obstacle cannot add one), so 0.25 is the smallest swept nonzero value and the four-band line is the orchestrator's to settle.
+    # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.16) -- site: Fixtures clarity_step; S2B §2 names the member and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
+    clarity_step=0.25,                 # B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
+    # B25.16 (S2B §2, OBS §2 member 25, OBS §4 step 6+). HOW MUCH A CONSTRUER'S DEFERENCE TO THE ISSUER WEIGHS AGAINST HIS READING TAKING, in obstacle: the term `deference`
+    # is `deference_step x` his favourable stance toward the writ's issuer in the clamp unit (`sigma.py::_deference_of`), read for a reading of a writ. `0` is the CONTROL.
+    # SHIPS NONZERO (the same ruling), read once on the gate's scene (the copyist's stance toward the Duke 3 x 3, 0.36 of `STANCE_MAX`; 200 world seeds): taken 0.38 / 0.36 /
+    # 0.33 / 0.30 at 0 / 0.25 / 0.5 / 1.0, the direction OBS gives; over seeds 0-9 no value deals all four bands (as `clarity_step`'s). Both at 0.25: taken 0.30.
+    # [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.16) -- site: Fixtures deference_step; S2B §2 names the member and no value; swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0]
+    deference_step=0.25,               # B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0
+    # B25.06 (S2B §1: "fixture `utter_content: off` is the control: ignore both, today's behaviour"). WHETHER `_eff_utter` MINTS WHAT THE ACT SAYS: `on` takes the
+    # Proposition's subject, predicate and value from the act's `said` and its mood from the act's `mood`; `off` ignores both and mints the defaults it minted before
+    # (`OUGHT`, the act's subject, `''`, `None`). ⚠ THE ARM COVERS THE MINT ONLY: the row's draw and its typed cell are not behind it (a verb row is not a fixture).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 (B25.06) -- site: Fixtures utter_content; S2B §1 names the fixture and its two arms, `on` shipped]
+    utter_content="on",                # B25.06, swept off (control) / on (SHIPPED)
     # `H-611` (B21.12; `14_VERBS_BINDING_C` commit C1, edit 1). THE LENGTH, IN SEASONS, OF THE TERM A PARTIAL `succeed`/`revoke` OPENS A HOLD FOR (the one
     # `provisional_term`; the BYZANTINE files cite it and ship no second value). Read at ONE place, `loop/effects_shared.py::_provisional_term`.
     # `2` SHIPS since B21.73 (BIND_C's flip; UNDECIDED u-1 reading (a)): a Partial `confer` or `succeed` opens its hold for two seasons, and MATTER
@@ -2165,10 +2210,13 @@ ROAD_HAZARD_OFF, ROAD_HAZARD_ON = ROAD_HAZARD_ARMS
 #: B12b.35: `hunger_loss`'s two arms, the control first (`per_cohort` is the body step times the units short, however heavy the cohort; `per_head` divides it by the eater's weight, `modules/settlements/subsist.py`).
 HUNGER_LOSS_ARMS = ("per_cohort", "per_head")
 HUNGER_LOSS_PER_COHORT, HUNGER_LOSS_PER_HEAD = HUNGER_LOSS_ARMS
+#: B25.06: `utter_content`'s two arms, the control first (`off` mints the defaults; `on` mints the act's `said` in its `mood`, `loop/effects_information.py::_eff_utter`).
+UTTER_CONTENT_ARMS = ("off", "on")
+UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
 #: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
 LABOUR_ARMS = ("off", "on")
 LABOUR_OFF, LABOUR_ON = LABOUR_ARMS
-CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS}
+CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

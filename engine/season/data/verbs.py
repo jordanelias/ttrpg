@@ -38,11 +38,11 @@ from .requires import (
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DEGREE_BANDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     DOER_SUBJECT_KINDS,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
-    STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, load_yaml, require_member, roster,
+    RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
     roster_map,
     table,
     table_meta,
@@ -220,6 +220,12 @@ class VerbRow:
     # `counterparty_may_be_self`, which waives the COUNTERPARTY operand's self-exclusion (`confer`). The
     # loader admits it only on a row `subject_is_opponent` reads as contested against its subject.
     subject_may_be_self: bool = False
+    # v12 B25.05 (S2B §3, v14 D-21 (b)): WHOM THE COUNTERPARTY IS FANNED OVER -- a `rosters.yaml: referent_classes` value. `""` (every row but one) fans the
+    # counterparty over the persons the actor knows (`decision/options.py::operand_bags`). Named (`petition`: `Governor`), it fans over the ids the question
+    # carries as that class, less the act's own `subject` -- the seat-holders his ledger names over where he stands -- so none, and the act is not formed.
+    # It puts the counterparty in `known_person_operands` (the fan, `act_key`). The loader admits it only on a classed row whose counterparty is a
+    # `rosters.yaml: known_person_operands` member other than `subject`.
+    counterparty_class: str = ""
     # B03.68 (`09_WR_threadwork_module` edit 3): WHICH THREAD OPERATION THE ROW PERFORMS, a `thread_operations`
     # member (`rosters.yaml`; leap, weave, pull, ...). `""` is the declared absence, every row today: the thread
     # rows that name an operation are B35's (CP-T07-03, -04, -11). The loader refuses a value outside the roster,
@@ -353,7 +359,12 @@ class VerbRow:
         `subject`). Any other untyped counterparty (`oblige`'s `subject`) is filled by no known
         person -- no fan; since IN-10 (a) `oblige`'s seat is the classed referent the Candidate is
         formed on (`decision/options.py::_operands`). Read off the row's columns and the roster; no
-        verb name."""
+        verb name.
+
+        v12 B25.05: A ROW DECLARING `counterparty_class` (`petition`) answers its counterparty, typed or not: the class it ranges over is stamped
+        beside the `subject` its referent class carries, so the two are separate operands and the act's id keys both (`act_key`)."""
+        if self.counterparty_class and self.counterparty:
+            return (self.counterparty,)
         if self.requires_typed is not None:
             return self.requires_typed.known_person_operands()
         return ((self.counterparty,)
@@ -677,15 +688,11 @@ _OPENERS_FROM_EFFECTS = _derive_openers_from_effects()
 
 
 def _record_kinds_answered(row: "VerbRow") -> Optional[frozenset]:
-    """THE RECORD KINDS ONE ROW ANSWERS A HELD DOCUMENT OF (IN-09): for a row declaring
-    `referent_class: Record`, the `kind` of every `existence` clause of `subject` in its typed cell
-    (`comply`: `dispensation`); `None` for a row declaring any other class or none. The ONE owner:
-    `_load_verb_table` refuses a `Record` row it leaves empty, and `_derive_record_referent_kinds`
-    and `_derive_holding_record_kinds` union its sub-kinds (`_record_subkinds_answered`, v10 REM-2C) into
-    the two sets the Record terms of
-    `queries/world_q.py::questions_for` stamp by (`writs_held`; `records_held_for_holding_rows`, told
-    apart by whether the row's cell asks `held_by` of `subject`)."""
-    if row.referent_class != "Record":
+    """THE RECORD KINDS ONE ROW ANSWERS A HELD DOCUMENT OF (IN-09): for a row declaring a `Record` class (the bare `Record`, or `Record.<kind>`, B25.15), the `kind` of every
+    `existence` clause of `subject` in its typed cell (`comply`: `dispensation`); `None` for a row declaring any other class or none. What the row's QUALIFIER must equal
+    (`_load_verb_table` refuses a row whose cell names another kind, or none) and what the bare class's cell may name (the collection itself, `research`); the readings the two
+    sets below stand on are the qualifier's own (`_record_subkinds_answered`)."""
+    if collection_class(row.referent_class) != RECORD_CLASS:
         return None
     if row.requires_typed is None:
         return frozenset()
@@ -695,15 +702,13 @@ def _record_kinds_answered(row: "VerbRow") -> Optional[frozenset]:
 
 
 def _record_subkinds_answered(row: "VerbRow") -> frozenset:
-    """THE RECORD SUB-KINDS ONE ROW ANSWERS (v10 REM-2C, B10-05, AM-A-11; M19 taken, [ASSUMPTION; medium;
-    Jordan to correct]): `_record_kinds_answered` less the row's class itself, empty for a row declaring any
-    other class or none. A clause asking `existence` of the COLLECTION (`research`: `kind: Record`, any
-    document) names no sub-kind a standing occasion could stamp by -- every Record answers it -- so it is
-    in neither derivation below; such a row forms on the question's own Records, which
-    `queries/world_q.py::own_referents_of_class` stamps, and (the class being shared) on every Record the
-    two standing occasions stamp.
-    The ONE place that exclusion is written: both derivations read it."""
-    return (_record_kinds_answered(row) or frozenset()) - {row.referent_class}
+    """THE RECORD SUB-KIND ONE ROW ANSWERS (v12 B25.15, S2A edit 2; was v10 REM-2C's reading of the typed cell): THE ROW'S QUALIFIER, `Record.<kind>` -> `{kind}`, authored on the
+    row and equal to the kind its cell names (`_load_verb_table`); empty for the bare `Record` (`research`: it asks `existence` of the COLLECTION, so it names no sub-kind a standing
+    occasion could stamp by -- every Record answers it) and for a row declaring any other class or none. The ONE reader of a qualifier: `RECORD_REFERENT_KINDS`,
+    `HOLDING_RECORD_KINDS` and `RECORD_SUBKINDS_BY_VERB` below read it, and the stamp (`queries/world_q.py::_stamped`) is the World's own record kind, so the class a row forms on
+    and the kind its cell asks are one fact."""
+    kind = record_qualifier(row.referent_class)
+    return frozenset({kind}) if kind is not None else frozenset()
 
 
 #: The authorisers of a brute verb (B05.24) and the ways a prize's module reads a person (B05.25): rosters, not lists here.
@@ -1012,6 +1017,7 @@ def _load_verb_table() -> dict:
                       counterparty_may_be_self=r.get("counterparty_may_be_self", False),
                       referent_named=r.get("referent_named", False),
                       subject_may_be_self=r.get("subject_may_be_self", False),
+                      counterparty_class=str(r.get("counterparty_class") or "").strip(),
                       operation=str(r.get("operation") or "").strip(),
                       capability=str(r.get("capability") or "").strip(),
                       magnitude=str(r.get("magnitude") or "").strip(),
@@ -1089,25 +1095,22 @@ def _load_verb_table() -> dict:
                 f"is not a declared class (the classes are {sorted(REFERENT_CLASSES)}, from "
                 "`rosters.yaml: referent_classes`). `opening_set` forms the verb only on a "
                 "referent carried as that class, so an undeclared one never forms.")
-        # IN-09: A `Record` ROW NAMES THE RECORD KINDS IT
-        # ANSWERS, OR THE LOAD REFUSES. `writs_held` stamps a held Record only if its kind is one a
-        # `Record` row's typed cell asks `existence` of on `subject` (`RECORD_REFERENT_KINDS`, read
-        # off `_record_kinds_answered`; v10 REM-25: a row whose cell also asks `held_by` is stamped by
-        # `records_held_for_holding_rows` off `HOLDING_RECORD_KINDS` instead); a row naming none, or
-        # naming a kind `rosters.yaml: record_kinds` does not hold, would be stamped nothing and never
-        # form -- a declared row read by nothing, which `04` §A.1's ID-13 row binds `data/` to raise on.
-        # v10 REM-2C (AM-A-11): THE CLASS ITSELF IS THE ONE OTHER KIND A CLAUSE MAY NAME (`research`:
-        # any Record), which no sub-kind stamp answers and the own-referent term does
-        # (`_record_subkinds_answered`); a typo, or another collection, is still refused.
+        # IN-09: A `Record` ROW NAMES THE RECORD KIND IT ANSWERS, OR THE LOAD REFUSES. B25.15 (S2A edit 2): THE KIND IS THE ROW'S QUALIFIER, `Record.<kind>`, authored on the row,
+        # and it must EQUAL the kind the row's typed cell asks `existence` of on `subject` (`_record_kinds_answered`) -- a row whose cell names no such kind may not qualify -- so the
+        # class the row forms on and the kind the fold asks are one fact. The bare `Record` is the collection: its cell asks `existence` of the class itself (`research`: any
+        # document), and a bare row whose cell names a sub-kind is refused (it must qualify). A kind `rosters.yaml: record_kinds` does not hold is no class at all (above).
         _kinds = _record_kinds_answered(row)
-        if _kinds is not None and (not _kinds or not _kinds <= RECORD_KINDS | {row.referent_class}):
-            raise SystemExit(
-                f"verb_table.yaml: {name!r} declares referent_class 'Record' and its "
-                f"`requires_typed:` cell names {sorted(_kinds) or 'no'} `existence` kind(s) of "
-                f"`subject` (the record kinds are {sorted(RECORD_KINDS)}, or the class itself). "
-                "`writs_held` and `records_held_for_holding_rows` stamp a held Record only of a kind "
-                "such a clause names, and the own-referent term a Record of any kind only for a clause "
-                "naming the class, so this row would never form.")
+        if _kinds is not None:
+            _qual = record_qualifier(row.referent_class)
+            if _qual is not None and not _kinds:
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares referent_class {row.referent_class!r}, but its `requires_typed:` cell names no `existence` kind of `subject`: a row without "
+                    "such a cell may not qualify (the qualifier is the kind the cell asks).")
+            if _kinds != frozenset({_qual if _qual is not None else RECORD_CLASS}):
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares referent_class {row.referent_class!r} and its `requires_typed:` cell names {sorted(_kinds) or 'no'} `existence` kind(s) of "
+                    f"`subject`; the qualifier must equal the kind the cell names ({_qual or RECORD_CLASS!r} is what the class says), or the row forms on documents the fold refuses "
+                    "(a bare `Record` row asks the collection itself and no sub-kind).")
         # IN-10 (a) / IN-53 D2 / CP-T05-02 (iii): `referent_named`, `counterparty_may_be_self` and
         # `subject_may_be_self` ARE BOOLEANS -- a string `"false"` would read truthy.
         for col in (f.name for f in fields(VerbRow) if f.type == "bool"):
@@ -1144,6 +1147,14 @@ def _load_verb_table() -> dict:
                 f"({list(row.known_person_operands())}). The column adds the person to that fan "
                 "(`decision/options.py::operand_bags`); on any other row it would only waive the "
                 "fold's self-exclusion.")
+        # v12 B25.05: `counterparty_class` IS A DECLARED CLASS, ON A CLASSED ROW WHOSE COUNTERPARTY A PERSON FILLS (`KNOWN_PERSON_OPERANDS`) AND IS NOT ITS
+        # SUBJECT -- else the fan would range over the subject itself, or over ids no person is.
+        if row.counterparty_class and (row.counterparty_class not in REFERENT_CLASSES or not row.referent_class
+                                       or row.counterparty not in KNOWN_PERSON_OPERANDS or row.counterparty == "subject"):
+            raise SystemExit(
+                f"verb_table.yaml: {name!r} declares counterparty_class {row.counterparty_class!r}; it must be a "
+                f"`rosters.yaml: referent_classes` value ({sorted(REFERENT_CLASSES)}) on a row declaring a `referent_class:` whose "
+                f"counterparty {row.counterparty!r} is a `known_person_operands` member other than `subject`.")
         # CP-T05-02 (iii): `subject_may_be_self` ONLY ON A ROW CONTESTED AGAINST ITS SUBJECT. On any other
         # row `opening_set` makes no self-subject decline (`decision/options.py::subject_is_opponent`:
         # `tell`'s subject is a topic), so the column would waive nothing -- a column read by nothing.
@@ -2104,6 +2115,20 @@ def _check_covert_kinds(kinds, deed_kinds) -> frozenset:
         "kind, leaves none, and the trail would read as built")
 
 
+def _check_done_to_holder(kinds, deed_kinds, kind_verb) -> frozenset:
+    """v12 B25.23: every `rosters.yaml: done_to_holder` member is an UNPAIRED deed kind -- a deed kind (`_check_deed_kinds`) that one verb row emits
+    (`kind_verb`, `KIND_VERB`). A kind several rows emit is paired (`queries/person_q.py::PAIRED_KINDS`): its claim names its patient already and the
+    self rule reaches it through that, so a second route would read one deed twice. A function, so a test can plant a bad member. Returns the members."""
+    law = ("v12 B25.23 -- a member's untold claim is a deed done to its holder; a kind no act emits, a refusal kind or a paired kind "
+           "is no such deed, and the reading would be built on nothing or read one deed twice")
+    _check_deed_kinds(kinds, deed_kinds, "`done_to_holder` {bad} are not deed kinds the verb table emits", "rosters.yaml -- done_to_holder", law)
+    paired = sorted(k for k in kinds if k not in kind_verb)
+    if paired:
+        raise Unspecified(f"`done_to_holder` {paired} are emitted by several rows (paired kinds)", "rosters.yaml -- done_to_holder",
+                          needs="name kinds one verb row emits (`data/verbs.py::KIND_VERB`)", law=law)
+    return frozenset(kinds)
+
+
 def _check_dominance_kinds(kinds, deed_kinds) -> frozenset:
     """v9 SC-02 `22a` (step 20, route erosion): every `rosters.yaml: standing_routes` `dominance` member
     is a DEED kind -- the partition is of the kinds of act a hearer's claims record."""
@@ -2202,6 +2227,7 @@ def _check_tally_axes(axes, event_kinds) -> dict:
 
 
 _check_covert_kinds(COVERT_KINDS, DEED_KINDS)
+_check_done_to_holder(DONE_TO_HOLDER, DEED_KINDS, KIND_VERB)
 _check_doer_subject_kinds(DOER_SUBJECT_KINDS, DEED_KINDS)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
@@ -2299,11 +2325,11 @@ RECORD_SUBKINDS_HELD = frozenset(v for v in RECORD_SUBKINDS_BY_VERB if _asks_sub
 
 def _derive_declared_classes() -> frozenset:
     """v10 REM-21 (AM-A-06): THE REFERENT CLASSES SOME ROW DECLARES -- every `referent_class:` value in
-    the table, read off the rows as `RECORD_REFERENT_KINDS` is, so the own-referent term
+    the table (B25.15: a `Record.<kind>` as the collection it qualifies, `Record`, since the own-referent term stamps by `World.class_of` and `_stamped` adds the qualified pair), read off the rows as `RECORD_REFERENT_KINDS` is, so the own-referent term
     (`queries/world_q.py::own_referents_of_class`) stamps only a class a row forms on and no class
     literal lives at the stamp site. A subset of `rosters.yaml: referent_classes` (the load refuses any
     other); `questions_for` holds back `rosters.yaml: occasion_only_classes` from it."""
-    return frozenset(row.referent_class for row in VERB_TABLE.values() if row.referent_class)
+    return frozenset(collection_class(row.referent_class) for row in VERB_TABLE.values() if row.referent_class)
 
 
 DECLARED_CLASSES = _derive_declared_classes()
@@ -2965,6 +2991,36 @@ if TARGET_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{TARGET_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the plot-target class in the closed roster",
                     law="B21b.18 -- a class stamped by name must be one the roster declares")
+
+# v12 B25.05 (S2B §3, v14 D-21 (a), (b) [ASSUMPTION; medium; Jordan to correct; revert: drop both values and stamps, `petition` declares `Person`]): A MATTER THE
+# ASKER HOLDS A CLAIM OF (`Complaint`: a shortfall at his home, the doer of a covert deed he holds), and A SEAT-HOLDER HIS LEDGER NAMES OVER WHERE HE STANDS
+# (`Governor`) -- `Target`'s shape, no collection, stamped by name by the standing occasions `queries/world_q.py::complaints_held` and `::governors_named`, and
+# refused at import off `rosters.yaml: referent_classes`. `petition` declares the first and fans its `to` over the second (`counterparty_class:`).
+COMPLAINT_CLASS, GOVERNOR_CLASS = "Complaint", "Governor"
+if not {COMPLAINT_CLASS, GOVERNOR_CLASS} <= REFERENT_CLASSES:
+    raise Forbidden(f"{COMPLAINT_CLASS!r} or {GOVERNOR_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the petition's matter and addressee classes in the closed roster",
+                    law="v12 B25.05 -- a class stamped by name must be one the roster declares")
+
+# v12 B25.03 (S2A edits 1 and 3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, plain referents in `docket_question` and the sitting question]):
+# A MATTER ON THE DOCKET (`Matter`) -- no collection, stamped by name by `queries/world_q.py::docket_question` and the sitting question (its own subject,
+# `rosters.yaml: question_own_classes`), and refused at import off `rosters.yaml: referent_classes`. `speak` and `determine` declare it.
+MATTER_CLASS = "Matter"
+if MATTER_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{MATTER_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the docketed-matter class in the closed roster",
+                    law="v12 B25.03 -- a class stamped by name must be one the roster declares")
+
+# v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop these, the `asked` source and its loop in
+# `queries/world_q.py::questions_for`]): A PERSON ASKED A QUESTION ATTENDS TO IT. `ASKED_KIND` is the Event kind whose claim, held by the man it is about, raises his
+# `asked` question (`ASKED_SOURCE`, a `rosters.yaml: question_sources` member); a row that emits it carries the topic it asks about (`TOPIC_OPERAND`, no
+# `requires_operands` member: `decision/options.py::_derive_operand`); the man who asked rides that question as `ASKER_CLASS` (`Governor`'s shape, no collection),
+# over which a row whose `to` must be with him fans (`decision/options.py::operand_bags`). Each is refused at import if the table or a roster lacks it.
+ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND = "interview.asked", "asked", "Asker", "on"
+if ASKER_CLASS not in REFERENT_CLASSES or ASKED_SOURCE not in roster("question_sources") or KIND_VERB.get(ASKED_KIND) is None:
+    raise Forbidden(f"{ASKER_CLASS!r}, {ASKED_SOURCE!r} or {ASKED_KIND!r} is not a `referent_classes` value, a `question_sources` member or a kind a row emits",
+                    "rosters.yaml", needs="the asker class, the asked source and the asking kind, each where its owner declares it",
+                    law="v12 B25.14 -- a class, source or kind named in code must be one the roster or the table declares")
 
 # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb declares its plain class]): THE MATERIAL ACTS' FOUR CLASSES,
 # `Detainee`'s shape -- no collection, occasion-only (`rosters.yaml: occasion_only_classes`), each refused at import off `rosters.yaml: referent_classes`. NO ROW DECLARES ONE AND NO OCCASION

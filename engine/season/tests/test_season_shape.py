@@ -812,12 +812,15 @@ def test_a_blocker_outranks_an_unaimed_row():
 
     ⚠ RE-RECORDED AT v10 IN-61: `succeed` -> `tie / knot`. IN-61 re-specified `succeed` as the heir's claim
     with an effect (`_eff_succeed`), so it is resolvable; `tie / knot` is now the one row `resolvable_verbs()`
-    excludes. Same guard, same assertion."""
+    excludes. Same guard, same assertion.
+
+    ⚠ RE-RECORDED AT v12 B25.19: `tie / knot` -> `knot`. The row was split (A-28): `tie` is built (`_eff_tie`) and resolvable, `knot` stays declined
+    (H-182's other half, the Thread lane's), so `knot` is the one row `resolvable_verbs()` excludes. Same guard, same assertion."""
     from engine.season.loop.driver import resolvable_verbs
-    assert "tie / knot" not in resolvable_verbs(), (
-        "`tie / knot` became resolvable: plant another verb `resolvable_verbs()` excludes")
+    assert "knot" not in resolvable_verbs(), (
+        "`knot` became resolvable: plant another verb `resolvable_verbs()` excludes")
     planted = {"T": {EX.need_sha("a declared row that gaps"): {
-        "need": "a declared row that gaps", "exercises": ["tie / knot"]}}}
+        "need": "a declared row that gaps", "exercises": ["knot"]}}}
     saved, R.OVERLAY = R.OVERLAY, planted
     try:
         got = R.grade({"id": "T", "season_requires": [
@@ -828,7 +831,7 @@ def test_a_blocker_outranks_an_unaimed_row():
         R.OVERLAY = saved
     assert got["verdict"] == "BLOCKED", got
     assert got["core_unmapped"] == 1, got          # the undeclared row is still reported
-    assert got["blockers"] == ["tie / knot"], got["blockers"]
+    assert got["blockers"] == ["knot"], got["blockers"]
 
 
 def test_no_declared_present_case_has_an_unmapped_core_row():
@@ -1626,11 +1629,14 @@ def test_invariant_12_refuses_a_degree_keyed_emits_with_nothing_to_key_it_on():
     # shipped shape and loads. `interview` is the prompt (K-36) and is graded by nothing, which is the
     # shape this arm exists to refuse. The routed rows' own two refusals (a route beside `contests:`,
     # a route with a flat `emits:`) are `test_fi01_graded_inquiries.py`'s.
+    # ⚠ RE-PINNED AT v12 B25.14 (S2C §3): `interview` is contested now (`a standing`), so a degree-keyed `emits:` there is its
+    # shipped shape. The arm plants on `evade / defy`, a row left of that shape (flat `writes: []` and `emits:`, no
+    # `contests:`, no route); `construe` shares it until B25.15+ makes it contested.
     def key_the_emits(doc):
-        row = next(r for r in doc["verbs"] if r["verb"] == "interview")
-        row["emits"] = {"Success": ["finding.made"], "Failure": ["finding.none"]}
+        row = next(r for r in doc["verbs"] if r["verb"] == "evade / defy")
+        row["emits"] = {"Success": ["compliance.withheld"], "Failure": ["compliance.withheld"]}
     msg = loads(key_the_emits)
-    assert "degree-keyed `emits:`" in msg and "interview" in msg, msg
+    assert "degree-keyed `emits:`" in msg and "evade / defy" in msg, msg
 
     # ARM 2 — the converse, which the `writes:` half has always refused: a contested verb whose
     # emissions are flat reports the same outcome whichever way the contest went (`ID-9`).
@@ -1936,12 +1942,19 @@ def test_w5_q_has_a_producer_across_both_sources():
             pr = Proposition("pr_t", "OUGHT", "rec_writ", "it should stand", True, 0)
             w.propositions[pr.id] = pr
             w.add_tenure(Tenure("t_t", p.id, pr.id, "commit", since=0))
+        elif src == "asked":
+            # v12 B25.14 (S2C §3): an `interview` of him by the copyist beside him, folded at a PLANTED Success through the real fold and WITNESS
+            # (`test_vm_s2_b_word._fold_at`), deposits `interview.asked` on him this tick -- the claim his asked question is raised from.
+            from engine.season.loop.driver import SeasonDriver
+            from engine.season.state.carriers import Act
+            from .test_vm_s2_b_word import _fold_at
+            _fold_at(w, SeasonDriver(w), Act("iv_w5", "p_low", "interview", payload={"subject": p.id}), "Success")
         else:
             pytest.fail(f"the roster grew a source this test does not exercise: {src!r}")
         qs = questions_for(w, p)
         seen[src] = [q.source for q in qs]
         assert src in seen[src], f"source {src!r} produced no question: {seen}"
-    assert len(seen) == 2, seen
+    assert len(seen) == 3, seen         # v12 B25.14: `asked` is the third source (`rosters.yaml: question_sources`)
 
 
 def test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_temperature_control():
@@ -2697,8 +2710,11 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # ⚠ RE-RECORDED AT v10 CR-21 (M14), THE SAME TRIPWIRE FIRED AS DESIGNED: `commitment.ended` is a single-emitter
     # kind (`release`) and the pass authors its two `deed:` cells (H-205's vow-break: `rigid_flexible` and
     # `deontological_instrumental`), reviewed in `test_cr21_cells.py`; every other axis falls back to `release`'s own cell.
+    # ⚠ RE-RECORDED AT v12 B25.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `petition.ignored` is a single-emitter kind (`petition`) and the item authors
+    # its three `deed:` cells (`hierarchical_equal`, `partisan_equitable`, `grandiose_humble`; [ASSUMPTION; content]), so the neglect is not judged at the
+    # petitioner's own alignment; every other axis falls back to `petition`'s cell (null on each).
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "commitment.ended"}, (
+        "matter.undetermined", "commitment.ended", "petition.ignored"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -4720,7 +4736,13 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # AND `reconstruct`'s `concluded` / `concluded_rank` / `cites` (B11.72-B11.74): payload keys the deposit reads, bound by no cell, in the same case.
     # B24.27: `cited` is `cites`' `Said`s (`speak`'s citing variant, copied at CHOOSE for the told deposit), bound by no cell, dropped by `binding_of`.
     from ..data.verbs import CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SAID_RANK_KEY
-    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY}
+    # B25.06 (S2B §1): `mood` is `said`'s case for an utterance -- the mood `rosters.yaml: utter_mood_by_source` gives the question's source, copied at CHOOSE
+    # (`decision/options.py::MOOD_OPERAND`), read by `_eff_utter` alone, bound by no cell, dropped by `binding_of`.
+    from ..decision.options import MOOD_OPERAND
+    # B25.14 (S2C §3): `on` is the topic an `interview` carries (`data/verbs.py::TOPIC_OPERAND`), derived at CHOOSE from the asker's question's `about` claim and read by the
+    # `asked` question's producer alone (`world_q.asked_questions`), bound by no cell: `said`'s and `mood`'s case again.
+    from ..data.verbs import TOPIC_OPERAND
+    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND}
     carried = {k for a in minted for k in (a.payload or {})}
     assert carried <= set(REQUIRES_OPERANDS) | carry_ok | set(CHOICE_RANGES), (
         f"a minted act carries "
@@ -6560,7 +6582,10 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     w0 = P.tiny_world()
     p0 = w0.persons["p_low"]
     subj = "a_subject_nobody_has_a_claim_about"
-    q0 = Question("q:wa_empty", "need", (subj,))
+    # v12 B25.05: `petition`'s `to` ranges over the question's `Governor` stamp (`counterparty_class:`), so the question carries one -- a seat-holder is a
+    # stamp, not a claim, and the verdicts below are still read off `empty`.
+    from ..data.verbs import GOVERNOR_CLASS
+    q0 = Question("q:wa_empty", "need", (subj,), classes=(("p_mid", GOVERNOR_CLASS),))
     # `T4`: `tell`'s `to` is a person the teller KNOWS (`operand_bags`), so the person deriving the
     # operands knows one. The verdicts below are read off `empty`, a reader over NO claims, so the
     # arm still observes an empty ledger.
@@ -6719,8 +6744,10 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
         "a person who believes the hearth holds NINE grain was denied `transfer`. The filter "
         "fires on the PRESENCE of a claim rather than on its contradicting the requirement, "
         "which is the control this arm exists to run")
-    assert full_granary == base, (
-        f"a satisfying claim changed the option set: {sorted(full_granary ^ base)}")
+    # B25.06 (S2B §1): AND `utter x Hh` JOINS, BY CONSTRUCTION -- `utter`'s typed cell is `own_ledger` of `subject` (named `holds`), so the planted claim on `Hh` is
+    # something he holds and can say (`said`), where the base ledger held none on it. It is the one row whose cell reads the plant as a held claim, not its value.
+    assert full_granary == base | {("utter", "Hh")}, (
+        f"a satisfying claim changed the option set beyond the held claim's utterance: {sorted(full_granary ^ (base | {('utter', 'Hh')}))}")
 
 
 def test_wa_the_fold_and_the_person_read_the_same_cell_with_opposite_polarities():
@@ -6787,9 +6814,12 @@ def test_wa_the_fold_and_the_person_read_the_same_cell_with_opposite_polarities(
     # `test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits`, which is where
     # it belongs: this is `W-A`'s test and its subject is the UNKNOWN polarity.
     assert verdict.observed == (), verdict.observed
-    assert all(e.observed == () for e in ev), (
+    # B25.27: the REFUSAL NAMES ITS CLAUSE, so the Event carries exactly one read -- `(subject, "clause:<failed>", False)`, the verdict's `failed` clause -- and nothing else.
+    # `()` was this assertion's value before B25.27; the leak it guards (a PREVIOUS act's reads on this Event) still reads as any read but that one.
+    clause_read = (Observation("Hh", "clause:stores", False),)
+    assert ev and all(e.observed == clause_read for e in ev), (
         f"the Event carries {[e.observed for e in ev]} for an act whose precondition returned "
-        "UNKNOWN before reading anything. A non-empty tuple here is another act's reads leaking "
+        "UNKNOWN before reading anything. Anything but its own clause read is another act's reads leaking "
         "through, which is the second resolver §27.2 forbids")
 
 
@@ -7154,17 +7184,21 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v10 REM-25: AND `rec_wc` RIDES AS A `Record`-CLASSED REFERENT, for `carry`, `found` and `build` (typed, and formed
     # only on that class since `referent_class: Record`; what `world_q.records_held_for_holding_rows` stamps for a
     # Record the person holds) on the same ground: without it the three drop out of `cands`. (`comply`, the fourth
-    # `Record` row, is in `WALK_NAMED` below.)
+    # `Record` row, is in `WALK_NAMED` below.) B25.15 (S2A edit 2): a Record rides as BOTH pairs, the bare class and its kind's (`world_q._stamped`), and `carry` declares
+    # `Record.petition`, `found` and `build` `Record.works`, so `rec_wc` rides as the bare class and as each.
     # B10.59: AND `p_low` HOLDS A DISPUTE AGAINST `p_mid` (`OwnStateReader` answers `dispute` of himself, and `challenge` is
     # declined at formation for a man who holds none): one deed claim his own pursuits judge against its doer, the
     # `test_b11a_duel_reach._grievance` shape, so `challenge` stays in the walk instead of sitting in `WALK_EXCLUDES`.
     p.ledger.append(Claim("c_wc_deed", p.id, "p_mid", "fight.declared", True, 0, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}
+    # v12 B25.05: AND `p_mid` RIDES AS A `Complaint` AND `p_high` AS A `Governor`, for `petition` (formed only on a `Complaint` since that item, its `to`
+    # fanned over the `Governor`s) on REM-24's ground: without them `petition` drops out of `cands`.
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
-                          ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
+                          ("p_mid", "Person"), ("rec_wc", "Record"), ("rec_wc", "Record.petition"), ("rec_wc", "Record.works"), ("p_mid", "Disputant"),
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
-                          ("S", "Market"), ("S", "Settlement"), ("S", "Larder")))
+                          ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
+                          ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter")))   # v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
     # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
     # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
@@ -7322,7 +7356,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     _hold_works(w, p, "works", {"plan": "hearth", "at": "Hh"}, rec_id="rec_wc_hearth")
     _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
     qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour"),
-                  classes=(("rec_wc_held", "Record"), ("rec_wc_hearth", "Record"), ("rec_wc_harbour", "Record")),
+                  classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour") for pair in world_q._class_pairs(w, rid)),      # B25.15: both pairs, `_stamped`'s
                   works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]
@@ -7727,13 +7761,14 @@ def test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits():
     assert typed and typed[0].observed, (
         "the priming act read nothing, so the leak this asserts against cannot happen and the "
         "assertion below is vacuous")
-    # B10.60 typed `create_record` (an `individual` conjunct, which reads one Observation of its own), so the untyped verb here is `utter`, which still has no cell.
-    assert VERB_TABLE["utter"].requires_typed is None, "`utter` is typed now; pick a verb whose row has no `requires_typed`"
-    untyped = d3._fold(w3, mint_token(w3, WriteClass.ACTS), Act(id="wb_cr", actor="p_low", verb="utter",
-                                 payload={"subject": "S"}))
-    assert untyped, "utter emitted nothing — the fixture changed"
+    # B10.60 typed `create_record` (an `individual` conjunct, which reads one Observation of its own), so the untyped verb here was `utter`; B25.06 typed `utter`
+    # (S2B §1), so it is `forgive`, the one other own-authorised brute row with no cell.
+    assert VERB_TABLE["forgive"].requires_typed is None, "`forgive` is typed now; pick a verb whose row has no `requires_typed`"
+    untyped = d3._fold(w3, mint_token(w3, WriteClass.ACTS), Act(id="wb_cr", actor="p_low", verb="forgive",
+                                 payload={"subject": "p_mid"}))
+    assert untyped, "forgive emitted nothing — the fixture changed"
     assert all(e.observed == () for e in untyped), (
-        f"`utter` carried {[len(e.observed) for e in untyped]} read(s) immediately after "
+        f"`forgive` carried {[len(e.observed) for e in untyped]} read(s) immediately after "
         "a `transfer` that read one. It is untyped, so nothing went through the `Observation` "
         "channel — a non-empty tuple here is the PREVIOUS act's reads leaking through a `verdict` "
         "that outlived its fold")
@@ -7829,7 +7864,11 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     # `exchange`'s first conjunct is `transfer`'s cell verbatim on the same `from`, so the one deposited belief
     # contradicts the same requirement in both rows; no other verb drops.
     dropped = sorted(c.verb for c in before if c not in after)
-    assert dropped == ["exchange", "transfer"] and len(after) == len(before) - 2, (
+    # B25.06 (S2B §1): AND ONE IS ADDED, BY CONSTRUCTION -- `utter` on the question's referent, whose typed cell is `own_ledger` of `subject` (named `holds`): the
+    # refusal's deposit is a claim he now holds and can say, where he held none before. Only `utter` may be added, and only on `S`.
+    added = sorted((c.verb, c.subject) for c in after if c not in before)
+    assert added == [("utter", "S")], added
+    assert dropped == ["exchange", "transfer"] and len(after) == len(before) - 2 + len(added), (
         f"{len(before)} -> {len(after)} candidates, dropped {dropped}. Exactly the two Candidates "
         "reading `stores(from, kind) >= amount` should go — a larger drop means the deposit "
         "contradicted a verb this test did not plant a belief about")
@@ -8499,12 +8538,13 @@ def test_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it():
         assert band in COMBAT_BANDS and got["degrees"] == {got["fight"]}, (band, got)
     # THE UNCONTESTED PATH. `utter` declares no `contests:`, so nothing graded it. ⚠ It was `speak`
     # until v9 SC-01 step 12 made `speak` contested (`contests: "a matter"`); `utter` executes here
-    # (asserted), so the `None` is read off an act that RAN, not off a refusal.
+    # (asserted), so the `None` is read off an act that RAN, not off a refusal. B25.06 made `utter` contested (`contests: "a standing"`, S2B §1), so the
+    # uncontested act that runs here is `create_record` (a person writes his own record: `bookkeeping_verbs`, no prize).
     w = _w(); w.step = Step.RESOLVE
     d = SeasonDriver(w)
-    assert not VERB_TABLE["utter"].contests
-    evs = d.resolve(mint_token(d.w, WriteClass.ACTS), [Act(id="we_sp", actor="p_low", verb="utter")], 2)
-    assert [e.kind for e in evs] == ["proposition.uttered"], [e.kind for e in evs]
+    assert not VERB_TABLE["create_record"].contests
+    evs = d.resolve(mint_token(d.w, WriteClass.ACTS), [Act(id="we_sp", actor="p_low", verb="create_record", payload={"subject": "Hh"})], 2)
+    assert [e.kind for e in evs] == ["record.created"], [e.kind for e in evs]
     assert evs and all(e.degree is None for e in evs), [(e.kind, e.degree) for e in evs]
 
 
@@ -8720,7 +8760,11 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
-                         "sabotage": "a task", "found": "a task", "build": "a task"}, (
+                         "sabotage": "a task", "found": "a task", "build": "a task",
+                         # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
+                         "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
+                         # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
+                         "construe": "a proposition"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -8759,7 +8803,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # SECOND, DISJOINT SET IS GRADED WITHOUT A PRIZE. `rosters.yaml: graded_inquiries` routes `research`,
     # `examine` and `surveil` (the place case) to the `social_contest` provider and module entry -- a
     # routing row, not a prize, so `contests:` stays empty on all six inquiries and the ruling that
-    # investigation must not be made a contest stands. `interview` (a prompt, K-36), `reconstruct` (K-37)
+    # investigation must not be made a contest stands. `interview` (a prompt, K-36; since v12 B25.14 a draw to engage, `contests:
+    # "a standing"`, in the contested set, never this route), `reconstruct` (K-37)
     # and `thread_read` (K-37, H-85) wait and are not graded. So the title's *only a verb that declares
     # contests* is now *only a verb that declares contests, or a route*; the name is kept because the
     # plan and `seam/ladder.py` cite the test by it.
@@ -10273,12 +10318,18 @@ def test_t4_petition_and_issue_bind_to_and_contest_exactly_as_before():
         p.ledger.append(Claim(f"c_sw{i}", p.id, k, "duty.taken", True, 0, "firsthand", 100, "own"))
     q = Question("q:t4c", "need", ("p_mid",))
     checked = 0
+    # v12 B25.05 (S2B §3): `petition`'s `to` NO LONGER KEEPS THE REFERENT RULE. Its cell still binds no `subject` (so it stays out of `fanned`, above), and its
+    # `counterparty_class: Governor` fans `to` over the seat-holders the question stamps, less the subject: none stamped, no bag; two stamped, one bag per
+    # holder other than the subject. The referent rule is still `_derive_operand`'s answer, which the fan no longer asks.
+    from ..data.verbs import GOVERNOR_CLASS
     for verb in ("petition",):
         row = VERB_TABLE[verb]
-        bags = operand_bags(p, row, q, "p_mid", w.fixtures)
-        assert len(bags) == 1, (verb, bags)
-        assert bags[0]["to"] == _derive_operand(p, "to", q, "p_mid", w.fixtures) == "p_mid", (verb, bags)
-        assert operands_for(p, row, q, "p_mid", w.fixtures) == bags[0]
+        assert operand_bags(p, row, q, "p_mid", w.fixtures) == [], verb
+        assert _derive_operand(p, "to", q, "p_mid", w.fixtures) == "p_mid"
+        qg = Question("q:t4g", "need", ("p_mid",), classes=(("p_high", GOVERNOR_CLASS), ("p_mid", GOVERNOR_CLASS)))
+        bags = operand_bags(p, row, qg, "p_mid", w.fixtures)
+        assert [b["to"] for b in bags] == ["p_high"] and bags[0]["subject"] == "p_mid", (verb, bags)
+        assert operands_for(p, row, qg, "p_mid", w.fixtures) == bags[0]
         assert row.counterparty == "to" and not row.contests, verb
         checked += 1
     issue_bags = operand_bags(p, VERB_TABLE["issue"], q, "p_mid", w.fixtures)

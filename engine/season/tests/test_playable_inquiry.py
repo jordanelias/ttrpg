@@ -281,18 +281,25 @@ def _holds_conclusion(w, mood="HOLDS", held=True, doer=KILLER):
 
 
 def _petitions_to(w, doer):
-    """The `petition` Candidates `p_low` forms on the first question `questions_for` gives him, those that name `doer`."""
+    """The `petition` Candidates `p_low` forms on the first question `questions_for` gives him, those that name `doer`. v12 B25.05: the accused is the petition's
+    `subject` (its terms) and its `to` a seat-holder his ledger names over where he stands, so the doer is read off `subject`, and the world is told who holds its seats
+    (`boot/realm.py::seed_seat_news`, `build_realm`'s step) -- else no petition has an addressee."""
+    from engine.season.boot.realm import seed_seat_news
+    if not any(c.predicate == "tenure.opened" for c in w.persons[CONCLUDER].ledger):
+        seed_seat_news(w)
     p = w.persons[CONCLUDER]
     (q, *_rest) = world_q.questions_for(w, p)
-    return [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "petition" and c.operands.get("to") == doer]
+    return [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "petition" and c.subject == doer]
 
 
 @pytest.mark.parametrize("variant", ["no_proposition", "mood_ought", "not_held"])
 def test_a_held_conclusion_forms_an_accusation(variant):
     """B11.78 (design §1): a person who holds a `concluded:` claim AND the `HOLDS` Proposition he made of it forms a `petition` naming the doer, and folding it through the
     real driver mints a petition Record whose `terms` is the doer. CONTROL (each variant, one at a time): the same claim without the Proposition, with it in mood `OUGHT`, or
-    with it uttered and no longer held forms none -- the conclusion is acted on once it is a committed assertion, not on the inference alone."""
-    w, d = _concluder()
+    with it uttered and no longer held forms none -- the conclusion is acted on once it is a committed assertion, not on the inference alone.
+    v12 B25.05: both worlds hold the death with NO sighting of the hand (`sighted=None`): a witnessed covert deed is a matter of its own since that item
+    (`world_q.complaints_held`), so a sighting naming the killer would accuse him without any conclusion and the control would no longer isolate it."""
+    w, d = _concluder(sighted=None)
     _holds_conclusion(w)
     assert world_q.conclusions_held(w, w.persons[CONCLUDER]) == (KILLER,)
     (c,) = _petitions_to(w, KILLER)
@@ -300,7 +307,7 @@ def test_a_held_conclusion_forms_an_accusation(variant):
     assert [e.kind for e in out] == ["petition.filed"], [e.kind for e in out]
     minted = [r for r in w.records.values() if r.kind == "petition" and r.id != REC]
     assert [r.subject_matter["terms"] for r in minted] == [KILLER], minted
-    ctl, _ = _concluder()
+    ctl, _ = _concluder(sighted=None)
     if variant == "no_proposition":
         ctl.persons[CONCLUDER].ledger.append(Claim("c_concluded", CONCLUDER, VICTIM, f"concluded:{DEED}", KILLER, 0, "inferred", 100, "own"))
     else:
@@ -330,14 +337,14 @@ def test_a_contradicted_teller_becomes_a_question():
     """B11.78 (`08_FI_03` §4, "Gates" §4): when `record(p, teller)` is below neutral and the firsthand claim that contradicts the teller landed since `p` last deliberated, one
     `claim_landed` question exists whose referent is the teller and whose `about` is that claim -- no new source, deposit or Event kind. CONTROLS, one at a time, each leaving
     no such question: no contradiction (his own reading AGREES with the telling), no telling (the firsthand claim contradicts nobody), a contradiction that landed before he last
-    deliberated (`since`), and the teller's record at neutral (`record_gain` 0, where a contradicted teller reads 1.0). The question is the ordinary one: the unclassed rows (`speak`, `interview`) form on the liar; the classed ones (`petition`, `challenge`) reach him only as a Person-classed referent of the question he answers first (`own_referents_of_class`)."""
+    deliberated (`since`), and the teller's record at neutral (`record_gain` 0, where a contradicted teller reads 1.0). The question is the ordinary one: the unclassed rows (`surveil`) form on the liar; the classed ones (`petition`, `challenge`, `interview` since v12 B25.02, `speak` since B25.03) reach him only as a Person-classed referent of the question he answers first (`own_referents_of_class`)."""
     w, _ = _world()
     mine = _caught(w)
     assert record(w.persons[LOOKER], LIAR, w.fixtures, w.tick) < 1.0
     (q,) = _liar_questions(w)
     assert (q.source, q.referents, q.about) == ("claim_landed", (LIAR,), mine.id), q
     formed = {c.verb for c in opening_set(w.persons[LOOKER], View(LOOKER, [], w.fixtures.get("view_k")), q, w.fixtures) if c.subject == LIAR}
-    assert {"speak", "interview"} <= formed, f"the unclassed rows form on the liar: {sorted(formed)}"
+    assert "surveil" in formed and not {"speak", "interview"} & formed, f"an unclassed row forms on the liar, the classed ones (`speak`, `Matter` since B25.03; `interview`, `Person` since B25.02) not on the bare question: {sorted(formed)}"
     for name, build in {"agreeing": lambda x: _caught(x, own_value=12), "untold": lambda x: _caught(x, told=False),
                         "no_own_claim": lambda x: _caught(x, own_value=None)}.items():
         ctl, _ = _world()

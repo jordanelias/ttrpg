@@ -40,6 +40,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Event, Said, View
 from ..state.ids import H
+from .test_u7_remit import _knows
 
 BAILIFF = "p_high"
 ORIGIN = "p_low"                    # told p_mid; never spoke to the bailiff
@@ -186,6 +187,8 @@ def test_step23_he_opens_a_case_against_one_of_them_who_may_have_said_nothing(mo
     row = VERB_TABLE["open_case"]
     monkeypatch.setitem(VERB_TABLE, "open_case", dataclasses.replace(row, referent_class=""))
     w, d = _world()
+    for who in TELLERS:                    # B25.09: an opener charges what he holds (`open_case`'s `charge` conjunct), so the bailiff holds that each teller exists
+        _knows(w, BAILIFF, who)
     _matter(w, d)
     bailiff = w.persons[BAILIFF]
     q, = _crossing_question(w)
@@ -214,6 +217,8 @@ def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_wher
     question's persons) and on nothing else, and the case is opened through the same chain and cites the
     crossing."""
     w, d = _world()
+    for who in TELLERS:                    # B25.09: an opener charges what he holds (`open_case`'s `charge` conjunct), so the bailiff holds that each teller exists
+        _knows(w, BAILIFF, who)
     _matter(w, d)
     bailiff = w.persons[BAILIFF]
     q, = _crossing_question(w)

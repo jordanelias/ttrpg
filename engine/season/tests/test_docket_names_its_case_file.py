@@ -14,7 +14,7 @@ import pytest
 from ..queries import world_q
 from .test_in45_carry import PARTY, PETITION, _carry, _filed
 from .test_sc01_fired_slot import _convene, _next_season_calendar
-from .test_u7_remit import _fold, _kinds, _open, _world
+from .test_u7_remit import DUKE, _fold, _kinds, _knows, _open, _world
 
 
 def test_an_opened_case_names_a_record_that_exists():
@@ -25,6 +25,7 @@ def test_an_opened_case_names_a_record_that_exists():
     w, d = _world()
     did = _convene(w, d)
     _next_season_calendar(w, d)
+    _knows(w, DUKE, "p_low")
     for key, subject in (("oc1", PARTY), ("oc2", "p_low")):
         assert _kinds(_fold(w, d, _open(key, subject=subject))) == ["case.opened"]
     held = {t.object for t in w.tenures if t.kind == "hold"}

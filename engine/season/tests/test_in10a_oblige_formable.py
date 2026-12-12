@@ -26,13 +26,14 @@ same owner (`person_q.ledger_names`) person-side; deleting that decline in `open
 """
 import pytest
 
-from engine.season.data.matrix import WriteClass
+from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision import assemble
 from engine.season.decision.choose import _payload_of
 from engine.season.decision.options import opening_set
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
+from engine.season.seam.contest import Resolution
 from engine.season.state.carriers import Act, Claim
 
 SEAT = "off_duke"
@@ -102,8 +103,9 @@ def test_in10a_a_seat_he_was_told_of_forms_an_oblige_that_executes():
     got = _oblige_formed(w, "p_mid")
     assert [(c.subject, c.operands) for c in got] == [(SEAT, {"subject": SEAT})], got
     a = Act(id="ob_in10a", actor="p_mid", verb="oblige", payload=_payload_of(got[0]))
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [a],
-                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    # swearing to a seat is a draw (B25.04): the fold is given a PLANTED Success band, so this observes the edge the formed act opens and not the dice
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), a, Resolution("Success", {}))
     assert [e.kind for e in out] == ["duty.taken"], [e.kind for e in out]
     assert "p_mid" in world_q.establishment_of(w, SEAT)
 

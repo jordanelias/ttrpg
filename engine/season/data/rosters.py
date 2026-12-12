@@ -1455,6 +1455,8 @@ for _ground, _row in GROUNDS.items():      # B24.35: a ground's `backed_by.cites
 RECORD_MATTER = {m["carrier"].partition(":")[2]: mid for mid, m in MATTERS.items() if m["carrier"].startswith("Record:")}
 #: The ledger-claim kinds a `matters` row names by its carrier (`Claim:testimony` is `testimony`), read off the roster the same way (`data/verbs.py::CONFESSION_BAND`'s loader reads it).
 CLAIM_MATTER = {m["carrier"].partition(":")[2]: mid for mid, m in MATTERS.items() if m["carrier"].startswith("Claim:")}
+#: B25.17: The Propositions a `matters` row names by its carrier, keyed by the VERB that minted them (`Proposition:construe` is a `construal`), read off the roster the same way (`queries/world_q.py::matter_of_proposition`).
+PROPOSITION_MATTER = {m["carrier"].partition(":")[2]: mid for mid, m in MATTERS.items() if m["carrier"].startswith("Proposition:")}
 
 
 def matter_of_record(kind: str) -> str:
@@ -1638,10 +1640,76 @@ _refusing_poles()      # CR-21 (H-146): refuse a typo'd or malformed refusing po
 # (`from_descriptor: affiliation_roster`); its intensity bounds are the leaf's.
 AFFILIATIONS = roster("affiliations")
 QUESTION_SOURCES = roster("question_sources", ordered=True)
+
+
+def _load_utter_mood_by_source(raw) -> dict:
+    """v12 B25.06 (S2B §1): `rosters.yaml: utter_mood_by_source` -> `{question source: mood}`, frozen. Refused at load: a table that is no mapping, a key that is
+    no `question_sources` member, a mood that is no non-empty string. A source with no row is absent here, and `decision/options.py::_derive_operand` answers
+    `None` for it, so a row that mints what it says forms no Candidate on its questions (S2B: *a source with no row forms no `utter`*)."""
+    where = "rosters.yaml -- utter_mood_by_source"
+    law = "v12 B25.06 (S2B §1) -- the mood an utterance is spoken in is the table's for the question's source, keyed by the closed sources"
+    if not isinstance(raw, dict):
+        raise Unspecified(f"`utter_mood_by_source` is {raw!r}, no mapping of question source to mood", where,
+                          needs="`<question source>: <mood>`", law=law)
+    for source, mood in raw.items():
+        require_member(source, QUESTION_SOURCES, f"`utter_mood_by_source` keys {source!r}, which is no question source", where, law=law)
+        if not isinstance(mood, str) or not mood:
+            raise Unspecified(f"`utter_mood_by_source` gives {source!r} the mood {mood!r}, no non-empty string", where,
+                              needs="a mood name, as `HOLDS` or `OUGHT`", law=law)
+    return dict(raw)
+
+
+#: v12 B25.06: THE MOOD A PERSON SPEAKS IN, BY THE SOURCE OF THE QUESTION HE ANSWERS (`rosters.yaml: utter_mood_by_source`).
+UTTER_MOOD_BY_SOURCE = _load_utter_mood_by_source(roster_map("utter_mood_by_source", "values"))
+#: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
+#: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
+TOLD_ON_KINDS = roster("told_on_kinds")
+
+
+def check_told_on_kinds(kinds, event_kinds) -> frozenset:
+    """v12 B25.06 (S2B §1: *checked against `EVENT_KINDS` at load*): each member of `told_on_kinds` must be an Event kind, else the told deposit would key on a
+    kind no Event carries and pass nothing on, silently. Returns `kinds` frozen; refuses the first member that is no Event kind."""
+    for k in sorted(kinds):
+        require_member(k, event_kinds, f"`told_on_kinds` names {k!r}, which is no Event kind", "rosters.yaml -- told_on_kinds",
+                       law="v12 B25.06 (S2B §1) -- the told deposit fires on a rostered Event kind; a kind no Event carries deposits nothing")
+    return frozenset(kinds)
+
+
+def mints_what_it_says(row) -> bool:
+    """v12 B25.06 (S2B §1): DOES A VERB ROW MINT WHAT ITS ACT SAYS -- its typed cell carries `said` (a NAMED `own_ledger` conjunct, `TypedRequires.
+    named_own_ledger_operands`, what `decision/options.py::opening_set` copies the said claim off) AND it writes `Proposition.exists`. Read off the row's
+    columns, never its name (`utter`, today the one such row): such a row's Candidate carries the mood of `utter_mood_by_source` (`decision/options.py`),
+    and its roll is opposed by the room, not by the person it is about (`seam/wrappers/sigma.py::_opposite_of`)."""
+    req = getattr(row, "requires_typed", None)
+    return bool(req is not None and req.named_own_ledger_operands() and "Proposition.exists" in (row.writes or ()))
+
+
+#: v12 B25.15 (S2A edit 2): THE `Record` CLASS IS QUALIFIED -- `Record.<kind>`, `<kind>` a `record_kinds` member, a class a verb row declares (`verb_table.yaml`'s `referent_class:`)
+#: and `queries/world_q.py::_stamped` stamps beside the bare one (every Record carries both pairs). The qualified names are DERIVED from `RECORD_KINDS`, never listed, so a new
+#: kind is a class when it is a kind; `rosters.yaml: referent_classes` lists the collection-level classes. `record_qualifier` and `collection_class` are the one reading of a name.
+RECORD_CLASS = "Record"
+
+
+def record_subclass(kind: str) -> str:
+    """`Record.<kind>`: the qualified class of a Record of `kind`."""
+    return f"{RECORD_CLASS}.{kind}"
+
+
+def record_qualifier(cls: str) -> Optional[str]:
+    """The `<kind>` of a `Record.<kind>` class name; `None` for the bare `Record` and for every other class."""
+    head, dot, kind = (cls or "").partition(".")
+    return kind if dot and head == RECORD_CLASS else None
+
+
+def collection_class(cls: str) -> str:
+    """The collection a class name is of: `Record` for `Record.<kind>`, else the name itself (`World.class_of`'s answer for an id of it)."""
+    return (cls or "").partition(".")[0]
+
+
 #: IN-53 (H-207, DECISION 2026-10-13 D1): THE CLASSES A QUESTION MAY CARRY A REFERENT AS -- the
 #: closed set a `Question.classes` pair and a verb row's `referent_class:` column may name. A classed
 #: referent is a partition beside the plain `referents` (`rosters.yaml: referent_classes`' note).
-REFERENT_CLASSES = roster("referent_classes")
+REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS)
 #: v10 REM-21 (AM-A-06's exclusion): THE CLASSES ONLY A STANDING OCCASION STAMPS -- held back from
 #: `queries/world_q.py::own_referents_of_class` (`rosters.yaml: occasion_only_classes`' note). A member
 #: that is no referent class would hold back nothing and let its namesake through, so it refuses here.
@@ -1652,6 +1720,16 @@ for _c in sorted(OCCASION_ONLY_CLASSES):
                    "rosters.yaml -- occasion_only_classes",
                    law="v10 REM-21 -- the own-referent term holds back a declared class; a misspelt one "
                        "holds back nothing")
+del _c
+#: v12 B25.03: THE CLASSES A QUESTION IS RAISED CARRYING, never stamped (`rosters.yaml: question_own_classes`' note); read by
+#: `state/carriers.py::Question.asked_about`. A member that is no referent class would read nothing and hide a misspelling.
+QUESTION_OWN_CLASSES = roster("question_own_classes")
+for _c in sorted(QUESTION_OWN_CLASSES):
+    require_member(_c, REFERENT_CLASSES,
+                   f"`question_own_classes` names {_c!r}, which is no referent class",
+                   "rosters.yaml -- question_own_classes",
+                   law="v12 B25.03 -- a class a question is raised with is one a row may declare; a misspelt one "
+                       "makes its question about nothing")
 del _c
 #: v11 CR-78 (B11-S4): THE CLASSES A FLOW'S STAKE MAY BE STAMPED AS (`rosters.yaml: flow_stake_classes`' note).
 FLOW_STAKE_CLASSES = roster("flow_stake_classes")
@@ -1950,6 +2028,10 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 # v9 FI-03: the deed kinds whose Events an inquiry can uncover (`epistemic.trail_of`). Checked against
 # the verb table's deed kinds at import, in `data/verbs.py::_check_covert_kinds` (the table loads there).
 COVERT_KINDS = roster("covert_kinds")
+# v12 B25.23: the deed kinds whose untold claim records a deed done to its holder (`queries/person_q.py::done_to_holder`). Checked against the verb
+# table's UNPAIRED deed kinds at import, in `data/verbs.py::_check_done_to_holder` (the table loads there).
+DONE_TO_HOLDER = roster("done_to_holder")
+
 # B42.11: the deed kinds whose claim's subject is the DOER though several rows emit them (a yield is earned by the yielder alone). Checked
 # against the verb table's deed kinds at import, in `data/verbs.py::_check_doer_subject_kinds`; read by `queries/person_q.py::PAIRED_KINDS`
 # and `epistemic.claim_subjects`.

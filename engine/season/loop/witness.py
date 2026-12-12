@@ -26,8 +26,10 @@ from ..data.rosters import (
     PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
+from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
+from ..data.verbs import EVENT_KINDS
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -46,7 +48,7 @@ from ..epistemic import (SEEN_PREDICATE, _hold_tenure_ends, act_refs, changes_on
                          claim_subjects, deposit_anchor, held_claim_ids, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
-from ..queries.person_q import LedgerReader, addressed_to, conflict, content_value, drifted, ledger_weigh, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import LedgerReader, addressed_to, addressees_of, conflict, content_value, drifted, ledger_weigh, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -58,6 +60,10 @@ from ..seam.wrappers.sigma import bench_reading
 
 # B11.66: THE KIND OF EVENT WHOSE HEARER'S DEPOSIT IS THE TOLD CHANNEL'S, `claim.held` of what was said -- not a deed SEEN, so no notice draw reaches it (the source's "a telling ... is unchanged").
 TELLING_KIND = "news.told"
+# v12 B25.06 (S2B §1; W3-4a, R4 §1.6): AND THE KINDS OF `rosters.yaml: told_on_kinds` (`proposition.believed`): an Event of one passes on the `said` its act carries, as a
+# telling's does, so the trigger keys on the roster and never on the verb. Each member is refused at import unless it is an Event kind (S2B: *checked against `EVENT_KINDS`
+# at load*); the kinds are derived in `data/verbs.py`, which imports `data/rosters.py`, so the check is called here, where both are bound.
+TOLD_KINDS = frozenset({TELLING_KIND}) | check_told_on_kinds(TOLD_ON_KINDS, EVENT_KINDS)
 # B11.66: the bands the notice draw's reading of one pair acts on, as labels of the one ladder, and the term a Partial withholds (`HAND_TERM`, defined below beside the found deposit).
 NOTICE_FAILURE, NOTICE_PARTIAL, NOTICE_OVERWHELMING = (DEGREE_LABEL[d] for d in (Degree.FAILURE, Degree.PARTIAL, Degree.OVERWHELMING))
 
@@ -81,6 +87,11 @@ require_member(SEAT_CHANNEL, WITNESS_CHANNELS,
                "rosters.yaml -- witness_channels",
                law="v9 IN-22 -- the purview deposit takes the seat channel's source and switch; a "
                    "name the roster does not carry would leave it dead or unsourced")
+# v12 B25.05: THE CHANNEL A SENT DOCUMENT REACHES ITS ADDRESSEE BY -- the bureaucratic one (`epistemic._ch_document_key`), for its `told_by` source: he knows it by
+# a document's business, not by being there. Refused at import as `SEAT_CHANNEL` is.
+DELIVERY_CHANNEL = "document_key"
+require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_CHANNEL!r} is not a `witness_channels` member",
+               "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
 
 
 def addressee_reads(rec, pid: str, verb) -> bool:
@@ -136,7 +147,8 @@ def _told_items(w, e: Event, act, conf) -> tuple:
     (nothing was said), and an Event a later effect of the act emits (a conviction moved, a scar) is no telling and would deposit the same copy a second time.
     ⚠ Shape: `payload` is not always a dict (`_told_content`), and a `cites` that is not a tuple or list of ids is read as none."""
     items = []
-    said = _told_content(act) if e.kind == TELLING_KIND else None
+    # B25.06: `TELLING_KIND` or a `told_on_kinds` member (`TOLD_KINDS`) -- B24.24's "`said` or `cites`" arm keys the `said` on the Event's kind, and the roster arm is beside it.
+    said = _told_content(act) if e.kind in TOLD_KINDS else None
     if said is not None:
         items.append(said)
     pay = getattr(act, "payload", None)
@@ -613,7 +625,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
-            band = None if e.kind == TELLING_KIND else notice(w, pid, e, ch, notice_trail)
+            band = None if e.kind in TOLD_KINDS else notice(w, pid, e, ch, notice_trail)     # B25.06: a believed word is a telling, no deed SEEN
             if band is not None:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
@@ -784,6 +796,23 @@ def witness(self, token: Token, events: list[Event]) -> int:
                         reported.setdefault((pid, e.id), set()).add(o.subject)
         by_id = {e.id: e for e in events}
         fan = fan + [(pid, by_id[eid], SEAT_CHANNEL) for pid, eid in sorted(reported)]
+    # v12 B25.05 (S2B §3, v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop this block and `read_to_addressee`'s `petition` line]): A DOCUMENT
+    # SENT TO ITS ADDRESSEE REACHES HIM. For a document newly minted of a kind `rosters.yaml: read_to_addressee` lists, by a verb it lists whose row asks no operand
+    # present (`VerbRow.with_operands` empty: a petition is sent, a challenge is put to a man standing there), each addressee no channel admitted joins the
+    # Event's fan through `DELIVERY_CHANNEL` (`document_key`: he knows it by a document's business, `told_by`), so the content deposit below gives him what it
+    # says (`addressee_reads`). Appended after the fan and the purview append, so every earlier deposit lands as before; the Record stays in its maker's hand
+    # (ED-IN-0292 (1)). Not under `total`, where everyone is in the fan already.
+    if mode != "total":
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        for e in events:
+            for _h, rec in (newly_held.get(e.id) or {}).values():
+                verb = made_by.get(rec.id)
+                if rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands():
+                    continue
+                for aid in addressees_of(rec.subject_matter):
+                    if aid in w.persons and (aid, e.id) not in admitted:
+                        admitted.add((aid, e.id))
+                        fan.append((aid, e, DELIVERY_CHANNEL))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
@@ -828,6 +857,21 @@ def witness(self, token: Token, events: list[Event]) -> int:
     ended_cells = {(pid, entity, f"exists:{kind}")
                    for pid, e, _c in fan if reported.get((pid, e.id)) is None
                    for entity, kind in _ended_by_event.setdefault(e.id, tuple(_ended_entities(w, e)))}
+    # v12 B25.05 (v14 D-21 (e), H-57 [ASSUMPTION; medium; Jordan to correct; revert: drop this and the deposit below]): NEGLECT IS READ WHEN A PETITION'S FIRST STAGE
+    # MATURES -- `{Event id: (the petition's holder, the addressee who holds it and answered nothing)}` for each `term.matured` on a petition that is its first
+    # (`world_q.petition_ignored_by`), read here, before the parallel map, since it reads the addressee's ledger, which this pass may deposit into.
+    neglected = {}
+    for e in events:
+        rec = (next((w.records[c.subject] for c in e.changes if c.subject in w.records), None)
+               if e.kind == world_q.STAGE_MATURED_KIND else None)
+        if rec is None:
+            continue
+        lord = world_q.petition_ignored_by(w, rec.id)         # the cheap test first: a Record that is no petition, or one answered, never reaches the log scan below
+        if lord is None or any(x.kind == e.kind and x.id != e.id and any(c.subject == rec.id for c in x.changes) for x in w.log):
+            continue
+        h = hold_force(w, rec.id)
+        if h is not None:
+            neglected[e.id] = (h.subject, lord)
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1128,6 +1172,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if refracting:
                 dc = _refract(dc, p, channel, gain, fx=cfx)
             _deposit(p, dc, e)
+        # v12 B25.05: THE HOLDER OF A NEGLECTED PETITION, WITNESSING ITS FIRST STAGE RIPEN, TAKES `(addressee, petition.ignored, True)` -- a deed of the
+        # addressee (`neglected`, above), at this channel's source, so neglect is remembered as a deed is and fades as no stored value does.
+        if neglected.get(e.id, (None,))[0] == pid and only is None:
+            ic = Claim(H(w.world_seed, w.tick, pid, f"ignored:{e.id}"), pid, neglected[e.id][1], world_q.PETITION_IGNORED_KIND, True,
+                       w.tick, src, conf, "own", self.lap)
+            if refracting:
+                ic = _refract(ic, p, channel, gain, fx=cfx)
+            _deposit(p, ic, e)
         # THE TOLD CHANNEL -- `claim_sources`' `told_by`, WHICH NOTHING WROTE.
         #
         # ⚠ WHAT WAS TOLD, NOT MERELY THAT A TELLING HAPPENED. The event-kind deposit above

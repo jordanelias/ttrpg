@@ -27,7 +27,7 @@ from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVE
 
 from typing import Any, Optional
 from ..data.matrix import Step, matrix_row
-from ..data.requires import PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
+from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
 from ..gaps import Forbidden, Unspecified
@@ -385,8 +385,10 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     # first kind `rosters.yaml: standing_occasion_opened_by` lists for the referent's class that was WRITTEN about it
     # (`World.last_emission_of`, the chaining primitive MATTER's clocks use). ONE id at most, so `causes[]` does not fan; none
     # where the log holds none (a seat vacant since the build). `standing_occasion_cause` False is the control: `[]`.
+    # v12 B25.03: "a plain referent" is read as WHAT THE QUESTION IS ABOUT (`Question.asked_about`), so a `Matter` the docket or
+    # sitting question carries in place of a plain referent keeps that question's occasion (the firing, the docketing). REVERT: `referents`.
     subj = subject_of(a)
-    if (subj and subj not in getattr(occ, "referents", ())
+    if (subj and subj not in (occ.asked_about() if occ is not None else ())
             and any(r == subj for r, _ in getattr(occ, "classes", ()))):
         if not w.fixtures.get("standing_occasion_cause"):
             return []
@@ -397,6 +399,22 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
                 return [eid]
         return []
     return [c for c in occasioned_by(w, occ) if c != a.id]
+
+def _clause_read(a: Act, clause: str) -> Observation:
+    """B25.27: THE READ A REFUSAL NAMES ITS CLAUSE BY, `(the act's subject, "clause:<name>", False)` -- the subject is the operand the act names (the actor for an act naming
+    none), the predicate is derived from the clause as a typed conjunct's is from its form, and the value is False (the clause refused). The one spelling, read by
+    `_names_clause` (the fold's refusals) and `_refuse_party_gap` (the seam's)."""
+    return Observation(subject_of(a) or a.actor, f"{CLAUSE_STEM}:{clause}", False)
+
+
+def _names_clause(verdict: Verdict, a: Act, clause: str) -> Verdict:
+    """B25.27: A REFUSAL NO READ OF ITS OWN DECIDED CARRIES ITS CLAUSE AS ITS LAST READ -- THE ONE WRITER of that read for `_admits`. A typed conjunct that reads (`exists:DocketItem`,
+    `bench:<seat>`, `claim.held`, `untied:<actor>`) already leaves the read that decided it on `Event.observed`; a clause that reads nothing (eligibility, a predicate's named clause, the
+    counterparty, a cite) left the reads of the clauses that PASSED -- every conjunct True, or none -- so a bench, a docket and a counterparty refusal read alike. LAST, because the
+    readers of `Event.observed` take the last read as the one that decided the act (`loop/witness.py`'s `with` absence, `aperture`). WORLD-ONLY (`CLAUSE_STEM`): WITNESS deposits no claim
+    of it, so the world moves by the Event's hash and by nothing a person holds. What is admitted and what is refused is untouched; only what the Event says."""
+    return replace(verdict, observed=tuple(verdict.observed) + (_clause_read(a, clause),))
+
 
 def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
     """§E2's FIRST TWO STEPS, FOR BOTH PATHS: eligibility, then `requires` against the world the
@@ -426,7 +444,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
         TRACE.decision(f"{a.actor} is not eligible for {a.verb}", "E4",
                        chose="emit the refusal", alternatives=["raise", "silently drop"])
         return (False, _demand_earned(w, a, row.refusal_for(ELIGIBILITY_CLAUSE), False)
-                or (FOLD_INELIGIBLE,), Verdict(UNKNOWN, ()))
+                or (FOLD_INELIGIBLE,), _names_clause(Verdict(UNKNOWN, ()), a, ELIGIBILITY_CLAUSE))
     verdict = Verdict(UNKNOWN, ())
     if row.has_precondition:
         if row.requires_typed is not None:
@@ -501,8 +519,13 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
                            alternatives=["raise (no Event, no witness, no arc)"])
             # `verdict.failed` is the conjunct that decided it (`data/requires.py::evaluate`) or the clause a
             # naming predicate refused at; an unnamed cell and a bare-bool predicate carry `None`, which only a flat row reaches.
-            return (False, _demand_earned(w, a, row.refusal_for(verdict.failed), True)
-                    or (FOLD_REFUSED,), verdict)
+            kinds = _demand_earned(w, a, row.refusal_for(verdict.failed), True) or (FOLD_REFUSED,)
+            # B25.27: a named clause that left NO read of its own -- a predicate's (it carries none) or an unbound typed operand's (UNKNOWN reads nothing) -- is named on the Event;
+            # a typed conjunct that read keeps its own read as the last one (`_names_clause`). An UNKNOWN verdict's deciding conjunct leaves no read the loop deposits (an UNKNOWN read is skipped at deposit, `witness.py`), whatever the earlier
+            # conjuncts read, so it is named even when `observed` holds their True reads (a `tie` naming nobody: `individual` read True, `to` unbound).
+            if verdict.failed is not None and (not verdict.observed or verdict.value is UNKNOWN):
+                verdict = _names_clause(verdict, a, verdict.failed)
+            return (False, kinds, verdict)
     # ⚠ PLAN POSITION `14` (U7-own): THE SECOND PARTY, ASKED HERE AND NOWHERE ELSE. `ED-IN-0210`
     # ruling 1 -- *a real interaction has a COUNTERPARTY*; a row naming its `counterparty:` operand
     # is refused when the act names nobody there, or names the actor (the `Tenure(X, X)` fiat). The
@@ -521,14 +544,14 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
                            "ED-IN-0210", chose="emit the refusal",
                            alternatives=["admit a self-relation (a fiat)"])
             return (False, _demand_earned(w, a, row.refusal_for(COUNTERPARTY_CLAUSE), False)
-                    or (FOLD_REFUSED,), verdict)
+                    or (FOLD_REFUSED,), _names_clause(verdict, a, COUNTERPARTY_CLAUSE))
     # B24.25 (EVID_B edit 4, FI_05_B E-1): A CITING SPEECH IS REFUSED BEFORE THE DRAW -- a cite he does not hold, of a kind the matter's row does not admit, one that contradicts what already
     # stands for his own side, or an answer naming no filed stage of the other side. An ELIGIBILITY refusal in the order of the others: it emits the row's refusal kind and decides no outcome, and
     # `filings` (`queries/world_q.py`) is its one reader, which `_eff_speak` then writes from, so what is admitted here is what is filed. A verb the roster does not list files nothing and asks nothing.
     if a.verb in FILING_VERBS and filings(w, a).refused is not None:
         TRACE.decision(f"{a.verb} by {a.actor}: a cite or an answer is refused", "B24.25",
                        chose="emit the refusal before the draw", alternatives=["draw, and file nothing", "admit an item the actor does not hold"])
-        return (False, _demand_earned(w, a, row.refusal_for(CITES_CLAUSE), False) or (FOLD_REFUSED,), verdict)
+        return (False, _demand_earned(w, a, row.refusal_for(CITES_CLAUSE), False) or (FOLD_REFUSED,), _names_clause(verdict, a, CITES_CLAUSE))
     return (True, (), verdict)
 
 
@@ -1298,7 +1321,21 @@ def _drawn_crisis(w: "World", token: Token, a: Act, broken_of: dict, events: lis
                             changes=[receipt], causes=[a.id], emitted_at=w.tick, degree=band_of[subject.id]))
 
 
-def _refuse_party_gap(self, w: "World", a: Act) -> list:
+def _seam_clause(refused) -> Optional[str]:
+    """B25.27: THE NAME OF A SEAM REFUSAL, for `_refuse_party_gap`'s `clause:<name>` read: the key a proceeding the builder refused carries (`refused[abridged_self]`,
+    `sigma.py::_refuse`'s own, the one owner of those names), else the refusal's status (`party_gap`, `refused` for S27.4, `scale_gap`), and `depth_cap` for a contest that
+    reached its depth cap (`ContestError`). `None` where the caller names none (a hand-built call), which reads nothing."""
+    if refused is None or isinstance(refused, str):
+        return refused
+    if isinstance(refused, ContestError):
+        return "depth_cap"
+    why = str(getattr(refused, "why", None) or "")
+    if why.startswith("refused[") and "]" in why:
+        return why[len("refused["):why.index("]")]
+    return str(getattr(refused, "status", "refused")).lower().replace("-", "_")
+
+
+def _refuse_party_gap(self, w: "World", a: Act, refused=None) -> list:
     """A contested or graded act refused AFTER admission (a party the seam cannot derive, a roll the
     provider refused, or a contest that reached its depth cap): the row's `emits_on_refusal`, `_contest`'s and `_grade`'s one body.
 
@@ -1327,7 +1364,9 @@ def _refuse_party_gap(self, w: "World", a: Act) -> list:
     else:
         declared = row.emits_on_refusal
     kinds = _demand_earned(w, a, declared, False) or (FOLD_REFUSED,)
-    produced = _act_events(self, w, a, kinds)  # `_act_events` owns the id scheme (§8)
+    # B25.27: the seam's refusal names itself (`refused`: the `ContestRefused` or `ContestError` the seam returned), as `_admits`'s refusals do: the clause read, last and world-only.
+    clause = _seam_clause(refused)
+    produced = _act_events(self, w, a, kinds, observed=(_clause_read(a, clause),) if clause else ())  # `_act_events` owns the id scheme (§8)
     for _e in produced:
         self.act_of[_e.id] = a
     return produced
@@ -1490,7 +1529,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     # ineligibility already does, rather than letting `contest()`'s hard raise escape a caller
     # that does not expect one.
     if not _parties:
-        return _refuse_party_gap(self, w, a)
+        return _refuse_party_gap(self, w, a, "party_gap")
     # ⚠⚠ `U1`: THE DRIVER CONSTRUCTS THE GENERATOR, AND `04 §C.12`'s REJECTION 4 IS LOAD-BEARING.
     # `purpose` stays `roll:<prize>:<act id>`, provider-specific by design.
     # ⚠ AN `effort` ACT IS ONE ACT, SO IT IS ONE ID AND ONE DRAW (CP-T01-05): the effort is read off the act
@@ -1527,12 +1566,12 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         # failed to import/compose) is NOT a refusal: the seam still raises it, loud on purpose, since
         # folding it into a graceful `march.refused` would hide an infrastructure failure behind a
         # plausible-looking game Event.
-        return _refuse_party_gap(self, w, a)
+        return _refuse_party_gap(self, w, a, r)
     if isinstance(r, ContestError):
         # A depth-capped contest is a refusal like the one above: the act happened and the contest did not, so it
         # takes the row's refusal kind and never leaves the fold with no Event (`U5a_CORE_owed_edits` §B row 4).
         TRACE.note(f"contest returned {r}", "S39.3")
-        return _refuse_party_gap(self, w, a)
+        return _refuse_party_gap(self, w, a, r)
     if not isinstance(r, dict):
         return r
     produced = self._fold(w, token, a, Resolution(degree_of(r, _target, w.fixtures), r))
@@ -1571,7 +1610,7 @@ def _grade(self, w: "World", token: Token, a: Act, route: dict) -> list:
     r = grade(w, [a.actor], [a.id], route, verb=a.verb, subject=_subject, rng=_rng,
               effort=effort_of(a), act=a)
     if isinstance(r, ContestRefused):
-        return _refuse_party_gap(self, w, a)
+        return _refuse_party_gap(self, w, a, r)
     return self._fold(w, token, a, Resolution(degree_of(r, _subject, w.fixtures), r))
 
 

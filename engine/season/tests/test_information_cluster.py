@@ -495,8 +495,10 @@ def _petitions_on(w, holder, rec, claim, shipped):
     from ..decision import options as _options
     q = Question(f"q:claim:{claim.id}", "claim_landed", (rec.id,), claim.id)
     p = w.persons[holder]
+    # v12 B25.05: the REM-23 formation blanks `counterparty_class` too (`Governor`, which fans `to` over the seat-holders a question stamps), so `to` keeps the
+    # referent rule and the sheet's head as it did before the column.
     table = VERB_TABLE if shipped else {
-        **VERB_TABLE, "petition": dataclasses.replace(VERB_TABLE["petition"], referent_class="")}
+        **VERB_TABLE, "petition": dataclasses.replace(VERB_TABLE["petition"], referent_class="", counterparty_class="")}
     with mock.patch.object(_options, "VERB_TABLE", table):
         return [c.operands for c in opening_set(p, View(holder, [], w.fixtures.get("view_k")), q,
                                                 w.fixtures) if c.verb == "petition"]
@@ -638,6 +640,9 @@ def test_20iii_every_sheet_the_populated_realm_makes_says_what_its_holder_holds(
     not skipped. What stays is an invariant over whatever sheets the season makes; that a survey
     executes and its sheet is held is asserted on hand-built worlds (sections 1-5 above)."""
     # B12a.99: pinned to the `uniform` endowment arm (every settlement a harbour and a seam, as B12a.54's `test_hunger.py`): the shipped `ground` reads this test RED (B12a.99 bisection of the shipped arms; the cause is not traced further), where the survey sheets this test reads form
+    # v12 B25: B25's own items moved the seed-0 season to one that makes no sheet (`checked >= 1` read 0), so it was re-picked to seed 1; main's B12c, merged into
+    # the batch, moved it again: seed 0 makes 3 sheets, all held, and seed 1 makes 5 of which one (`cohort_set_s_035`'s) has a hold closed at tick 0 (`since 0 until 0`),
+    # which main reads alike at seed 1. One season, `uniform` arm, seeds 0-5 read 3/0, 5/1, 2/0, 1/0, 5/0, 3/0 sheets/unheld. Back to seed 0; the invariant is unchanged.
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")

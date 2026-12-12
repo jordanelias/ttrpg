@@ -342,11 +342,6 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 287 | `engine/season/tests/test_field_scene.py` | test file | B20.05 | — |
 | 288 | `tests/valoria/test_mass_battle_maneuvers.py` | test file | B20.09 | — |
 | 289 | `engine/season/harness/field_scene.py` | harness module | B20.11 | — |
-| 290 | `engine/season/tests/test_knots_season_form.py` | test file | B25.01 | — |
-| 291 | `engine/season/tests/test_vm_s2_a_formation.py` | test file | B25.02 | — |
-| 292 | `engine/season/tests/test_vm_s2_b_word.py` | test file | B25.04 | — |
-| 293 | `engine/season/tests/test_vm_s2_c_case.py` | test file | B25.09 | — |
-| 294 | `engine/season/tests/test_vm_s2_d_tie.py` | test file | B25.19 | — |
 | 295 | `engine/season/tests/test_proceedings_residue.py` | test file | B27.01 | — |
 | 296 | `lapsed_at` | key or symbol | B27.01 | — |
 | 297 | `engine/season/tests/test_verdict_witnessed.py` | test file | B27.03 | — |

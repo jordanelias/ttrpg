@@ -24,6 +24,7 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
+from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
@@ -40,14 +41,16 @@ from ..data.verbs import (
     TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     align,
 )
+from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
 from ..gaps import Forbidden
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
+from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
     cited_said, commanded_read, contradicts, competence, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers,
+    teller_weight, telling_hearers, petition_addressee,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, seat_rank,      # B21d.05: the duty decline's readers
 )
@@ -57,7 +60,8 @@ from ..trace_log import TRACE
 
 # v9 IN-12 step 7: THE CLASS A HELD WRIT RIDES THE QUESTION AS -- the carrier's own type name, which is
 # what `queries/world_q.py::_stamped` stamps for a document (`World.class_of`) and what
-# `rosters.yaml: referent_classes` declares; read off the type, never spelt.
+# `rosters.yaml: referent_classes` declares; read off the type, never spelt. v12 B25.15: `_stamped` carries a Record as this bare class AND as `Record.<its kind>`; the bare pair
+# is what the reads below take (every Record the question carries), the qualified one what a row declaring it forms on (`VerbRow.referents_of`).
 _HELD_WRIT_CLASS = Record.__name__
 
 # The Event kinds a bench's disposal emits (`rosters.yaml: own_edge_declines`' `DISPOSAL_EVENTS` values), as a set for the per-claim membership test.
@@ -396,6 +400,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # `issue`'s `terms`, which nothing reads `said` off -- the row's note); `survey` and
         # `reconstruct` share the form unnamed and carry nothing (telling workplan, "From Batch 1").
         ledger_of = row.requires_typed.named_own_ledger_operands() if row.requires_typed else ()
+        utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
+        asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
         said_of_entity: dict = {}           # entity -> `said_of` (this row's own-ledger read, per entity)
@@ -560,6 +566,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # have known. Only the named conjunct declines; `survey` and
                 # `reconstruct` carry no `said` and are untouched.
                 saids: tuple = (None,)
+                # v12 B25.06 (S2B §1): A ROW THAT MINTS WHAT IT SAYS (`data/rosters.py::mints_what_it_says`: it carries `said` and writes `Proposition.exists`, read off its
+                # columns) CARRIES THE MOOD HE SAYS IT IN, `_derive_operand`'s `mood` -- `rosters.yaml: utter_mood_by_source`'s for this question's source -- and a source
+                # with no row forms no Candidate (S2B: *a source with no row forms no `utter`*). Like `said` it is no `requires_operands` member: `binding_of` drops it.
+                mood = None
+                if utters:
+                    mood = _derive_operand(p, MOOD_OPERAND, q, subject, fx)
+                    if mood is None:
+                        continue
                 if ledger_of:
                     # `said` depends on the entity alone, never on the hearer, so a subject's
                     # telling is read once however many hearers it fans to.
@@ -597,6 +611,16 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = {**ops, "said": said}
                         if len(saids) > 1:       # a real choice: the rank is what the act's id and score read (`data/verbs.py::choice_values`)
                             cand_ops[SAID_RANK_KEY] = said_rank
+                    if mood is not None:         # B25.06: the mood rides beside what he says (the creed's own mood overrides it below)
+                        cand_ops = {**cand_ops, MOOD_OPERAND: mood}
+                    # v12 B25.14 (S2C §3): A ROW THAT ASKS CARRIES WHAT IT ASKS ABOUT -- `_derive_operand`'s `on`, no free choice -- and, as `said`, the claim of his own
+                    # the question is about (`asked_about_said`), which the told channel passes on at `interview.disclosed` (`rosters.yaml: told_on_kinds`). Like
+                    # `mood` neither is a `requires_operands` member: `binding_of` drops both. A question about no claim he holds carries no `said`, so nothing is disclosed.
+                    if asks:
+                        cand_ops = {**cand_ops, TOPIC_OPERAND: _derive_operand(p, TOPIC_OPERAND, q, subject, fx)}
+                        disclosed = asked_about_said(p, q)
+                        if disclosed is not None:
+                            cand_ops[SAID_KEY] = disclosed
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto
@@ -1133,51 +1157,6 @@ def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
     return (False, ())
 
 
-def containing_rung_of(p: Person) -> Optional[str]:
-    """WHERE THE ACTOR IS, READ OFF THE ACTOR: the object of their own live `contain` Tenure.
-
-    A person's live `contain` Tenure. The tenure store is on the Person so a person-side function
-    can ask this without a World: #353 `:730` gives a Person "every Tenure whose subject they are",
-    and where you are is one of them.
-
-    ⚠ IT IS NOT A CHOICE, AND THAT IS WHY IT IS DERIVED RATHER THAN OFFERED. `H-94` asked where
-    `transfer`'s operands come from and the answer differs per operand: where the actor is, is
-    STATE (the actor is somewhere, and it is wherever they are), the receiver is the question's
-    referent, and `kind`/`amount` are values the design does not supply at all. Only the third
-    kind needs a fixture. Reading the first as a choice would invent an option the person does not
-    have; reading it as a fixture would invent a place.
-
-    ⚠ THE NAME IS NOT `hearth_of`. §54 item 7 writes `stores(hearth(giver), kind) >= amount` and
-    supplies THE TOKEN AND NO DEFINITION (`ARCHITECTURE.md:1898`, `ARCHITECTURE_V2.md:418`) --
-    while `hearth` is SEPARATELY a member of `rosters.yaml: rung_kinds` (`person, hearth,
-    community, settlement, territory, province, duchy, realm`; `ARCHITECTURE.md:376`). So the term
-    has a second, narrower reading the document neither states nor excludes, and a function named
-    for it would claim the document had chosen.
-
-      READING A (this one, SHIPPED): the actor's containing rung, WHATEVER ITS KIND.
-      READING B (the alternative, NAMED so the choice is visible): walk up the containment ladder
-        to the nearest rung whose `kind` is `hearth`.
-
-    A person may legitimately sit ABOVE a hearth in a hand-built world -- `tiny_world` seats the
-    Duke in the settlement and the King in the realm, deliberately -- and there the two readings
-    differ.
-
-    ⚠ READING B IS REFUSED ON ARCHITECTURE (§0 test 5). It is not
-    person-side: `Rung.kind` and `Query.parent_of` are WORLD reads, and this function is exactly
-    the site §F1's L2 keeps World-free -- a person knows WHICH rung contains them, because that
-    Tenure is their own, and does not know WHAT KIND of rung it is, because kinds are the world's.
-    Giving it a `World` turns
-    `test_w5_sense_is_still_the_only_world_taking_non_decision_function` red, which is the
-    falsifier for this paragraph rather than a claim about it. The remaining alternative -- let
-    the FOLD compute `hearth(giver)`, which does have a World -- gives one operand two owners
-    again.
-
-    `None` for a person with no live containment -- a person nowhere cannot give from a store, and
-    the Candidate is not formed. That is a REFUSAL and not a hole in the design: #353 seats every
-    person on the ladder, so a person off it is a WORLD the case failed to build."""
-    return next((t.object for t in p.tenures if t.kind == "contain" and t.live), None)
-
-
 def treasury_of(p: Person, seat: str) -> Optional[str]:
     """WHERE A HOLDER GIVES FROM WHEN HE GIVES THROUGH HIS SEAT: the seat's rung, its TREASURY (the
     retirement plan's G2, *"treasury = `Rung.stores` at the office's own rung"*), read off the
@@ -1603,6 +1582,15 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     alternative, `min` over every kind's floors, is a number nobody chose."""
     if name == "actor":
         return p.id
+    # v12 B25.06 (S2B §1): THE MOOD AN UTTERANCE IS SPOKEN IN is `rosters.yaml: utter_mood_by_source`'s for the question's source (`claim_landed` HOLDS, `need` OUGHT),
+    # and `None` -- this person cannot supply it, so no Candidate forms -- for a source with no row. No branch on the verb: any row carrying a `mood` gets it.
+    if name == MOOD_OPERAND:
+        return UTTER_MOOD_BY_SOURCE.get(q.source)
+    # v12 B25.14 (S2C §3): THE TOPIC AN INTERVIEW ASKS ABOUT (`on`) is the subject of the claim of his own his question is about (`q.about`), else the person
+    # questioned (`subject`). No free choice and no `requires_operands` member: the interviewee's `asked` question reads it off the act (`world_q.asked_questions`).
+    if name == TOPIC_OPERAND:
+        about = _about_claim(p, q)
+        return about.subject if about is not None and about.subject is not None else subject
     # A HELD RECORD ANSWERS FIRST (IN-10), for every name its kind maps, `subject` included.
     if held is not None:
         v = _content_answer(held, name)
@@ -1696,7 +1684,23 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
 # declaration of WHAT AN OPERAND MAY BE; this names which two the person answers with the referent.
 
 
+def _about_claim(p: Person, q: "Question") -> Optional["Claim"]:
+    """v12 B25.14: THE CLAIM OF HIS OWN `q` IS ABOUT (`q.about`, a claim id for every `claim_landed` and `asked` question), or `None` -- a `need`
+    question is about a Proposition, a synthetic head about nothing. His own ledger only, no World."""
+    return next((c for c in p.ledger if c.id == q.about), None) if q.about else None
+
+
+def asked_about_said(p: Person, q: "Question") -> Optional["Said"]:
+    """v12 B25.14 (S2C §3): WHAT AN INTERVIEW DISCLOSES AT `interview.disclosed` -- the claim of his own the asker's question is about, as he holds it
+    (`person_q.cited_said`, the one construction of a carried copy), fixed at CHOOSE as `said` is, so WITNESS reads the act and never his ledger. `None` where he
+    holds no such claim."""
+    about = _about_claim(p, q)
+    return cited_said(about) if about is not None else None
+
+
 _REFERENT_OPERANDS = ("subject", "to")
+#: v12 B25.06: the payload key an utterance's mood rides under (`loop/effects_information.py::_eff_utter` reads `payload["mood"]`); no `requires_operands` member.
+MOOD_OPERAND = "mood"
 
 
 def operands_for(p: Person, row: "VerbRow", q: "Question", subject,
@@ -1848,12 +1852,27 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # OPERAND (`rosters.yaml: record_sourced_operands`, `_content_answer`), takes them from the document, not one bag
     # per person known: `accept` is fought against the challenge's `challenger`; a Candidate per
     # acquaintance would be refused by the fold's `names:to` for all but one. `subject` stays the document (no `held=`: the act answers the Record itself).
-    if row.referent_class == _HELD_WRIT_CLASS:
+    if collection_class(row.referent_class) == _HELD_WRIT_CLASS:      # B25.15: a row declaring `Record` or `Record.<kind>`
         doc = document_read(p, subject, tick, fx.claim_decay())
         given = {n: _content_answer(doc, n) for n in fan}
         if doc is not None and None not in given.values():
             ops = _operands(p, row, q, subject, fx, given, seat)
             return [] if ops is None else [ops]
+    # v12 B25.05 (S2B §3, v14 D-21 (b)): A ROW DECLARING `counterparty_class` (`petition`: `Governor`) FANS OVER THE IDS THE QUESTION CARRIES AS THAT CLASS -- the
+    # seat-holders his own ledger names over where he stands (`world_q.governors_named`) -- less the act's own `subject`: his matter is not the man he asks. Read off
+    # the row's column, never its name; the class is the whole range, so a question carrying none forms no bag (S2B's falsifier §3), and a held Record adds a bag
+    # below only for an addressee in it.
+    if row.counterparty_class:
+        # v12 B25.24: ONE LORD A MATTER -- the class is stamped nearest first (`governors_named`), and `person_q.petition_addressee` takes the first that is not the subject
+        addressee = petition_addressee(q.referents_for(row.counterparty_class), subject)
+        people = (addressee,) if addressee is not None else ()
+    # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW WHOSE FAN OPERAND MUST
+    # BE WITH HIM (`tell`, `lie`: `VerbRow.with_operands`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or
+    # does not). Read off the class and the cell, never a verb or source name; a question carrying no `Asker` is untouched. A held Record adds no other addressee.
+    askers = q.referents_for(ASKER_CLASS)
+    answering = bool(askers) and any(n in row.with_operands() for n in fan)
+    if answering:
+        people = askers
     if people is None:
         # B11.69 (`14_VERBS_SOCIAL1_A` edit 3): A FAN OPERAND THE CELL ASKS TO BE WITH THE ACTOR ranges over `telling_hearers`, as `opening_set`
         # hands it (which holds that answer once per call); a caller that hands none gets the same reading, never a wider one.
@@ -1872,6 +1891,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     if records is None:
         records = held_record_claims(p, tick, fx.claim_decay())
     formed = {tuple(b.get(n) for n in fan) for b in out}
+    allowed = set(people)
     for c in records:
         # The Record's own `terms` must BE the referent; a Record saying nothing about it (no
         # `terms`, several) answers `None` and forms no bag.
@@ -1879,7 +1899,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
             continue
         given = {n: _content_answer(c, n) for n in fan}
         key = tuple(given.values())
-        if None in key or key in formed:
+        if None in key or key in formed or ((row.counterparty_class or answering) and not set(key) <= allowed):
             continue
         ops = _operands(p, row, q, subject, fx, given, seat, held=c)
         if ops is not None:

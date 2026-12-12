@@ -59,6 +59,7 @@ from ..data.rosters import (
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
+from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
 from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, RUNG_KINDS, SEAT_ROW_BY_ID     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
@@ -372,12 +373,23 @@ def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_
     byte) at `person_subject` multiplies an unpaired deed whose verb row takes a Person as its subject (`PERSON_SUBJECT_KINDS`) by
     `_bond(p, <the one it was done to>, lean)`, the factor a paired deed already carries (`_toward_counterparty`); a deed whose counterparty
     `p`'s ledger does not name reads `deed_valence` alone. `reception` and `legitimacy` read the control, as they do `sworn_bond`.
-    `seen_of` is a zero-argument callable answering `_seen_index(p.ledger)`, called only where a counterparty is read."""
+    `seen_of` is a zero-argument callable answering `_seen_index(p.ledger)`, called only where a counterparty is read.
+    A deed done to its holder (`done_to_holder`, v12 B25.23) is `lean · _bond(p, p.id, lean)`: the holder is its counterparty, at every arm."""
     if c.predicate in PAIRED_KINDS:
         lean = _lean(axis_w, c.predicate)
         return _paired_weight(p, c, lean, sworn_bond, kin_bond) if lean else 0.0
     lean = deed_valence(axis_w, c)
+    if lean and done_to_holder(c):
+        return lean * _bond(p, p.id, lean)
     return lean * _toward_counterparty(p, c, lean, counterparty_arm, seen_of) if lean else lean
+
+
+def done_to_holder(c) -> bool:
+    """IS THE CLAIM `c` A DEED DONE TO ITS HOLDER (v12 B25.23): an UNTOLD claim (no chain) of a `rosters.yaml: done_to_holder` kind -- an unpaired kind whose untold
+    copy WITNESS deposits to the one it was done to alone (`petition.ignored`: the petition's holder), so the holder is the deed's counterparty and `_bond`'s self rule
+    reads it (an approval cancelled, a condemnation doubled). A told copy is somebody else's wrong to its hearer: `False`. Read by `deed_term` and `deed_steps`, the two
+    worths; whose deed it is stays `attributed_deeds`' (the claim's subject). World-free."""
+    return not c.chain and c.predicate in DONE_TO_HOLDER
 
 
 def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None, *,
@@ -390,7 +402,7 @@ def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty
     `None`: no direction to compare), and for a claim that is no deed. `sworn_bond`, `counterparty_arm` and `seen_of` are `deed_term`'s: at
     `person_subject` an unpaired deed of a Person-subject kind is that cosine times `_bond` on the one it was done to. Person-side (AX-2).
     `patient` (B21d.05, `grievance_against`'s holdings rule): the one a paired deed is read as done to, in place of `c.subject`; `None`, every
-    other reader's, is `c.subject` exactly."""
+    other reader's, is `c.subject` exactly. A deed done to its holder (`done_to_holder`, v12 B25.23) is `cos · _bond(p, p.id, cos)`, as `deed_term` reads it."""
     if not is_deed(c):
         return 0.0
     cos = pursuit_cosine_axes(axis_w, {ax: _verbs.align_kind(c.predicate, ax) for ax in _AXES})
@@ -398,6 +410,8 @@ def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty
         return 0.0
     if c.predicate in PAIRED_KINDS:
         return cos * _bond(p, c.subject if patient is None else patient, cos, sworn_bond, kin_bond)
+    if done_to_holder(c):
+        return cos * _bond(p, p.id, cos)
     return cos * _toward_counterparty(p, c, cos, counterparty_arm, seen_of)
 
 
@@ -2554,7 +2568,55 @@ def ledger_range(claims, key: str) -> tuple:
 
 #: THE OATH'S KIND, as `oblige`'s row emits it (`(sworn man, duty.taken, True)` is the claim a witness of an oath holds). The one
 #: spelling `commanded_read` reads and `boot/realm.py::seed_command_knowledge` writes, read off the row so a renamed emit moves both.
-DUTY_TAKEN, = _verbs.VERB_TABLE["oblige"].emits
+TIE_KIND = "tie"      # the Tenure kind `tie` opens (`_eff_tie`, whose literal stays: the opener walker reads it); read by `tied` here and by `world_q.tie_live`
+DUTY_TAKEN, = _verbs.VERB_TABLE["oblige"].emits_at("Success")      # B25.04: `oblige`'s `emits:` is keyed by band now (the oath that stands at full term; `duty.probation` is the Partial's)
+DUTY_PROBATION, = _verbs.VERB_TABLE["oblige"].emits_at("Partial")   # B25.04: the Partial's oath, a live edge at half term -- `oblige`'s writing bands emit one kind each
+DUTY_OATHS = (DUTY_TAKEN, DUTY_PROBATION)   # every kind of oath whose edge is live: `commands` (`world_q.establishment_of`) counts both, so the readers of an oath read both (§0.1 pt 1)
+
+
+def containing_rung_of(p: Person) -> Optional[str]:
+    """WHERE THE ACTOR IS, READ OFF THE ACTOR: the object of their own live `contain` Tenure.
+
+    A person's live `contain` Tenure. The tenure store is on the Person so a person-side function
+    can ask this without a World: #353 `:730` gives a Person "every Tenure whose subject they are",
+    and where you are is one of them.
+
+    ⚠ IT IS NOT A CHOICE, AND THAT IS WHY IT IS DERIVED RATHER THAN OFFERED. `H-94` asked where
+    `transfer`'s operands come from and the answer differs per operand: where the actor is, is
+    STATE (the actor is somewhere, and it is wherever they are), the receiver is the question's
+    referent, and `kind`/`amount` are values the design does not supply at all. Only the third
+    kind needs a fixture. Reading the first as a choice would invent an option the person does not
+    have; reading it as a fixture would invent a place.
+
+    ⚠ THE NAME IS NOT `hearth_of`. §54 item 7 writes `stores(hearth(giver), kind) >= amount` and
+    supplies THE TOKEN AND NO DEFINITION (`ARCHITECTURE.md:1898`, `ARCHITECTURE_V2.md:418`) --
+    while `hearth` is SEPARATELY a member of `rosters.yaml: rung_kinds` (`person, hearth,
+    community, settlement, territory, province, duchy, realm`; `ARCHITECTURE.md:376`). So the term
+    has a second, narrower reading the document neither states nor excludes, and a function named
+    for it would claim the document had chosen.
+
+      READING A (this one, SHIPPED): the actor's containing rung, WHATEVER ITS KIND.
+      READING B (the alternative, NAMED so the choice is visible): walk up the containment ladder
+        to the nearest rung whose `kind` is `hearth`.
+
+    A person may legitimately sit ABOVE a hearth in a hand-built world -- `tiny_world` seats the
+    Duke in the settlement and the King in the realm, deliberately -- and there the two readings
+    differ.
+
+    ⚠ READING B IS REFUSED ON ARCHITECTURE (§0 test 5). It is not
+    person-side: `Rung.kind` and `Query.parent_of` are WORLD reads, and this function is exactly
+    the site §F1's L2 keeps World-free -- a person knows WHICH rung contains them, because that
+    Tenure is their own, and does not know WHAT KIND of rung it is, because kinds are the world's.
+    Giving it a `World` turns
+    `test_w5_sense_is_still_the_only_world_taking_non_decision_function` red, which is the
+    falsifier for this paragraph rather than a claim about it. The remaining alternative -- let
+    the FOLD compute `hearth(giver)`, which does have a World -- gives one operand two owners
+    again.
+
+    `None` for a person with no live containment -- a person nowhere cannot give from a store, and
+    the Candidate is not formed. That is a REFUSAL and not a hole in the design: #353 seats every
+    person on the ladder, so a person off it is a WORLD the case failed to build."""
+    return next((t.object for t in p.tenures if t.kind == "contain" and t.live), None)
 
 
 def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
@@ -2599,7 +2661,7 @@ def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
     for c in p.ledger:
         if c.chain:
             continue
-        if c.predicate == DUTY_TAKEN and c.value is True:
+        if c.predicate in DUTY_OATHS and c.value is True:
             out.add(c.subject)
         elif c.predicate == "hold" and c.subject not in seats and isinstance(c.value, str) and through_via(c.subject):
             out.add(c.value)
@@ -2726,6 +2788,13 @@ def holders_named(ledger, obj) -> tuple:
             if h.subject not in named or key > named[h.subject]:
                 named[h.subject] = key
     return tuple(sorted(named, key=lambda x: (-named[x][0], -named[x][1], x)))
+
+
+def petition_addressee(lords, matter) -> Optional[str]:
+    """THE ONE LORD A MATTER IS PETITIONED TO (v12 B25.24): the first of `lords` (`world_q.governors_named`, nearest the petitioner's home first) that is not the
+    matter itself -- a man is not asked about himself, so the lord next up takes an accusation of the nearest. `None` for none. The one owner: `world_q.complaints_held`
+    (a matter already filed to its lord is not raised again) and `decision/options.py::_person_bags` (the fan) both ask it. World-free."""
+    return next((g for g in lords if g != matter), None)
 
 
 def vacant_named(ledger, obj) -> bool:
@@ -3258,6 +3327,15 @@ def record(p: Person, teller: str, fx: "Fixtures", tick: int = 0) -> float:
     return 1.0 + gain * (agree - dis) / (agree + dis)
 
 
+def tied(p: Person, teller: str) -> float:
+    """B25.20 (S2D edit 4): HOW FAR `p`'S OWN LIVE `tie` TO `teller` COUNTS, as a share in `[0, 1]`: `task_share(degree)` of the band the bond took at
+    (`Tenure.degree`; Partial half, `rosters.yaml: task_fraction`), or `0.0` where he owns no live `tie` to him. Reads `p.tenures` only (every Tenure whose
+    subject he is), so it is the HEARER'S edge and nothing the teller owns: a tie is directed (`04` §A.3 row 9), and a tie by A to B is no weight B gives A.
+    A tie with no `degree` (a hand-planted edge) reads the whole share, `task_share(None)`, as a flat act does. The strongest of several live ties to one
+    partner (`_eff_tie` opens one) is read."""
+    return float(max((task_share(t.degree) for t in p.tenures if t.live and t.kind == TIE_KIND and t.object == teller), default=0.0))
+
+
 def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim], float]:
     """THE `weigh` CLOSURE `LedgerReader` RANKS `p`'S CLAIMS BY (telling workplan `T3a`,
     `ED-IN-0282`; the reader `H-157` recorded as missing for `Claim.teller`).
@@ -3267,6 +3345,7 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
         hops     = len(c.chain)         teller = c.chain[-1]           (origin = c.chain[0])
         relation = 1 + rank_gain * rank(p, teller)
                      + regard_gain * clamp(regard(p, teller, fx) / STANCE_MAX, -1, 1)
+                     + tie_gain * tied(p, teller)           (B25.20: his own live `tie` to the teller, by its band's share; read only at `tie_gain` > 0)
                    (`regard` is G1's: stored stance plus the judged and told halves at their gains)
         record   = `record(p, teller, fx)`: 1.0 with no pair; else 1 + record_gain * balance (`T6`)
         stake    = `1 - rival_gain` when `p` holds a told `bond:rivalry` claim on `c.subject` whose origin (`chain[0]`) is the teller -- the teller's own
@@ -3321,14 +3400,17 @@ def teller_weight(p: Person, fx: "Fixtures", tick: int = 0) -> Callable[[Claim],
             return sure(c) if on else 1.0
         teller = c.teller
         if not gains:
-            gains.extend((fx.get("told_weight"), fx.get("rank_gain"), fx.get("regard_gain"), fx.get("rival_gain")))
-        told_weight, rank_gain, regard_gain, rival_gain = gains
+            gains.extend((fx.get("told_weight"), fx.get("rank_gain"), fx.get("regard_gain"), fx.get("rival_gain"), fx.get("tie_gain")))
+        told_weight, rank_gain, regard_gain, rival_gain, tie_gain = gains
         relation = relation_of.get(teller)
         if relation is None:
-            relation = relation_of[teller] = (
+            relation = (
                 1.0
                 + rank_gain * rank(p, teller)
                 + regard_gain * _clamp(regard(p, teller, fx) / STANCE_MAX, -1.0, 1.0))
+            if tie_gain:     # B25.20: at 0 (the control) `tied` is not read and `relation` is the sum above exactly
+                relation += tie_gain * tied(p, teller)
+            relation_of[teller] = relation
         # H-180 (B10.63): a rival's report is discounted as interested. Read from `p`'s own ledger only; at gain 0 the factor is exactly 1.0.
         stake = 1.0
         if rival_gain:

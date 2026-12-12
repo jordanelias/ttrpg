@@ -26,7 +26,7 @@ GATE: Batch B07-task-draw @7fc98b73c1b4cdfb43c8721a34e07c42ee5b94b4
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B24-sc-hearing @fdfd350b6
-GATE: Batch B25-fi-questioning
+GATE: Batch B25-fi-questioning @c11937c4a7626ad0e58ae505aac4246ffe5913bc
 GATE: Batch B26-fi-inquiry
 GATE: Batch B27-sc-proceedings
 GATE: Batch B28-social-verbs
@@ -57,7 +57,7 @@ C(B33-inst-economy-hands): this batch's entries; the plan's head parts; `unified
   `S/offices.yaml`; `S/rosters.yaml` (`office_bodies`, `foreign_cast`, `faction_leaders`, `factions.head_seat`, `successions`, `endings`, `record_kinds`, `record_sourced_operands`, `shortfall_sourced_operands`, `advantage_sources`, `alignment`, `tables`); `S/verb_table.yaml` (`carry`, `requisition`, `determine`, `revoke`, `issue`); `S/arrangements.yaml`; `S/goals.yaml`; `S/instruments.yaml` (B32); `S/write_matrix.yaml`; `S/hole_register.yaml`; `S/venues.yaml`; `S/harness/strife_moves.yaml`; `references/npc_registry.yaml`;
   `S/state/carriers.py` (`Office`); `S/state/containment.py` (`ancestry`); `S/state/gate.py` (`sworn_to`, `purview_reaches`, `seated_on_the_rung_above`, `REVOCATION_RULES`, `may_determine`, `sits_over`); `S/queries/world_q.py`; `S/queries/person_q.py`; `S/queries/inputs.py` (`SocialContestInput`); `S/seam/wrappers/sigma.py` (`contest_input`, `ADVANTAGE_SOURCES`); `modules/social_contest/roll.py` (`obstacle`); `S/data/fixtures.py`; `S/data/rosters.py` (`_load_offices`, `FOREIGN_CAST`); `S/data/requires.py`; `S/data/verbs.py` (`_derive_kind_verb`); `S/data/affiliations.py` (`_load_engagement`); `S/data/geography.py` (`adjacent_territories`, `geography`); `S/loop/effects_economy.py` (`_renewals`, `_eff_transfer`); `S/loop/effects_governance.py` (`_eff_requisition`, `_eff_revoke`); `S/loop/effects_information.py` (`_declared_stages`, `_mint_document`, `_eff_covenant`, `_eff_determine`, `_disposal`); `S/epistemic.py` (the reach predicate); `S/decision/options.py` (`opening_set`); `S/boot/realm.py` (B03c; `resolve_anchor`, `build_realm`);
   instruments: `register`, `corpus_run`, `strife`, `tools/m1_acceptance.py`, `tools/tests_for_diff.py`, `tools/ci_sim_fabrication_check.py`; `S/tests/_realm_goldens.py` (B02);
-  the closing SHAs of B00, B01, B02, B04, B05, B07, B12c, B21, B24, B25, B26, B27, B28, B32 (and of B11, B21b, B21c, B24a, reached through them); the permanent surface.
+  the closing SHAs of B00, B01, B02, B04, B05, B07, B12c, B21, B24, B25 (`c11937c4a7626ad0e58ae505aac4246ffe5913bc`), B26, B27, B28, B32 (and of B11, B21b, B21c, B24a, reached through them); the permanent surface.
 SERIAL EDGES and FILE CENSUS: written after the position table and the items (E-11), at the end of the batch block in `valoria_master_workplan_v12_part38_cont.md`, before the boundary row.
 PARALLEL: S19 with B31-mb-loadout-economy (MB) and B36-wr-story-instruments (WR). Shared files (U3 §5.1 rows): `S/rosters.yaml` with B31 (different keys: this batch's are listed under C(B33)); `S/verb_table.yaml` with B36 (different rows: this batch edits `carry`, `requisition`, `determine`, `revoke`, `issue` only). Kept by hand at merge in §2.1's order, never regenerated (`V12_STRUCTURE_part3.md` §7.3). Merge position: after B31 (a mover; B33 rebases on B31's merge and re-reads its after-reading as the baseline, §7.4), before B36 (hash EQUAL).
 PARALLEL ITEMS: B33.22 ‖ B33.24; B33.33 ‖ B33.35 ‖ B33.39. Built together in producer worktrees, one `Item:` commit each in plan order (§2.1 (f)); every other item of the batch builds alone.

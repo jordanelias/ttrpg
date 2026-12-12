@@ -154,7 +154,7 @@ def test_the_operand_named_shape_is_closed_to_its_stems():
 
 def test_the_accept_row_binds_a_challenge_record_against_the_opponent_on_to():
     row = VERB_TABLE["accept"]
-    assert row.referent_class == "Record" and row.referent_named and row.counterparty == "to"
+    assert row.referent_class == "Record.challenge" and row.referent_named and row.counterparty == "to"
     assert row.opponent_operand() == "to"
     assert set(row.requires_typed.stems()) == {"exists", "names", "with", "individual"}
     assert "accept" in resolvable_verbs()

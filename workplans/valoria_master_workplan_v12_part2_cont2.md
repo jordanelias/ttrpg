@@ -179,11 +179,6 @@
 | `S/tests/test_cr107_cohort_identity.py` | B11F1.03 | S16 |
 | `S/tests/test_field_scene.py` | B20.05 | S16 |
 | `S/tests/valoria/test_mass_battle_maneuvers.py` | B20.09 | S16 |
-| `S/tests/test_knots_season_form.py` | B25.01 | S16 |
-| `S/tests/test_vm_s2_a_formation.py` | B25.02 | S16 |
-| `S/tests/test_vm_s2_b_word.py` | B25.04 | S16 |
-| `S/tests/test_vm_s2_c_case.py` | B25.09 | S16 |
-| `S/tests/test_vm_s2_d_tie.py` | B25.19 | S16 |
 | `S/tests/test_proceedings_residue.py` | B27.01 | S16 |
 | `S/tests/test_verdict_witnessed.py` | B27.03 | S16 |
 | `S/tests/test_argue_failure_moves_the_arguer.py` | B27.07 | S16 |
@@ -477,7 +472,6 @@ Not held, though HD-33 lists them: `holders_named` and `notice` (B11 builds them
 | B22-mb-armies | MB | ED-MB-0095..0096 (0+2) | H-647..H-653 (2+5) | H shifted |
 | B23-land | FA | ED-FA-0048..0049 (0+2) | H-654..H-660 (2+5) | H shifted |
 | B24-sc-hearing | SC | ED-SC-0045..0047 (1+2) | H-661..H-675 (10+5) | H shifted |
-| B25-fi-questioning | FI | ED-FI-0012..0013 (0+2) | H-682..H-686 (0+5) | H shifted |
 | B26-fi-inquiry | FI | ED-FI-0014..0015 (0+2) | H-687..H-693 (2+5) | H shifted |
 | B27-sc-proceedings | SC | ED-SC-0050..0051 (0+2) | H-694..H-701 (3+5) | H shifted |
 | B28-social-verbs | SC | ED-SC-0052..0053 (0+2) | H-702..H-723 (17+5) | H shifted |
@@ -507,7 +501,7 @@ Not held, though HD-33 lists them: `holders_named` and `notice` (B11 builds them
 | M0 · ground | B04 (S6; §2.3 S6) | B00 S0, B01 S1, B02 S2, B03 S3, B04 S6 | none | R-01, R-02, R-03, R-04, R-09 |
 | M1 · every outcome is drawn | B08 (S13; §2.3 S13) | B05 S7, B07 S9, B08 S13 | none | R-01, R-03, R-09 |
 | M2 · persons | BA1 (S12; §2.3 S12) | B09 S10, B10 S11, BA1 S12 | none | R-06, R-07, R-08, R-09 |
-| M3 · every verb | B35 (S18; §2.3 S18) | B11 S12, B12a S13, B12b S14, B12c S15, B15 S12, B21 S12, B21b S13, B21c S14, B22 S17, B23 S18, B24a S15, B25 S16, B26 S17, B27 S16, B28 S17, B29 S14, B32 S17, B35 S18 | none | R-01, R-04, R-05, R-07, R-08, R-09 |
+| M3 · every verb | B35 (S18; §2.3 S18) | B11 S12, B12a S13, B12b S14, B12c S15, B15 S12, B21 S12, B21b S13, B21c S14, B22 S17, B23 S18, B24a S15, B25 S16 (closed at c11937c4a7626ad0e58ae505aac4246ffe5913bc with its BUILT OUT gate unmet, H-948), B26 S17, B27 S16, B28 S17, B29 S14, B32 S17, B35 S18 | none | R-01, R-04, R-05, R-07, R-08, R-09 |
 | M4 · every scale | B36 (S19; §2.3 S19) | B16 S13, B19 S15, B20 S16, B24 S13, B30 S18, B34 S14, B36 S19 | none | R-04 |
 | M5 · the rulings beyond the nine, and the carried positions | B39 (v13: `valoria_master_workplan_v14.md` V13 §4 (6); was B40, S22) | B18 S15, B31 S19, B33 S19, B37 S16, B38 S20, B39a (v13), B39 S21, B40 S22, B41 S18, B11F1 S16, B11F2 S17, B21d S15, B21s S18, B37p S17 | none | R-01 to R-09, every conjunct: B39's REQUIREMENT re-reads all on its closing tree (`valoria_master_workplan_v12_part42.md`; v13 moved it from B40's; corrected by repair lane V1 from "R-01, R-09"); R-05.a is first named at B35 (`valoria_master_workplan_v12_part36.md` REQUIREMENT) |
 | the settings, then the re-take | B99 (S24; §2.3 S24) | B98 S23, B99 S24 | none | — |
@@ -517,7 +511,7 @@ Not held, though HD-33 lists them: `holders_named` and `notice` (B11 builds them
 | R-01 | B02, B04, B06, B09, B08, B35, B40 | B40 (S22) | M0 (B04); `status:` moves only at B99 (A-114) |
 | R-02 | B02, B04, B06, B09, B21d | B21d (S15) | M0 (B04); `status:` moves only at B99 (A-114) |
 | R-03 | B02, B04, B06, B08, B28 | B28 (S17) | M1 (B08); `status:` moves only at B99 (A-114) |
-| R-04 | B01, B02, B04, B11, B15, B21, B12a, B16, B21b, B24, B21c, B34, B12c, B18, B19, B21d, B24a, B20, B25, B22, B32, B30, B35, B36 | B36 (S19) | M4 (B36); `status:` moves only at B99 (A-114) |
+| R-04 | B01, B02, B04, B11, B15, B21, B12a, B16, B21b, B24, B21c, B34, B12c, B18, B19, B21d, B24a, B20, B25 (closed at c11937c4a7626ad0e58ae505aac4246ffe5913bc with its BUILT OUT gate unmet, H-948), B22, B32, B30, B35, B36 | B36 (S19) | M4 (B36); `status:` moves only at B99 (A-114) |
 | R-05 | B21b, B29, B24a, B23, B35 (R-05.a, .b, .c), B38, B40 (every conjunct) | B40 (S22) | M3 (B35); `status:` moves only at B99 (A-114) |
 | R-06 | B02, B10, BA1, B21d, B39 | B39 (S21) | M2 (BA1); `status:` moves only at B99 (A-114) |
 | R-07 | B02, B09, B10, BA1, B11, B21c, B19, B20, B35 | B35 (S18) | M2 or M3; `status:` moves only at B99 (A-114) |

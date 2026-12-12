@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 574,
-    "uncited": 449,
+    "total": 581,
+    "uncited": 456,
     "of_which_assumption_grade": 7
   },
-  "count": 574,
+  "count": 581,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 50,
+    "engine.season": 51,
     "mass_battle": 162,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 286,
+    "engine.season.settings": 292,
     "engine.season.realm": 10
   },
   "params": [
@@ -749,6 +749,17 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.ESTABLISHMENT_PER",
+      "name": "ESTABLISHMENT_PER",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/seam/wrappers/sigma.py",
       "note": "",
       "citation": null,
       "citation_grade": null
@@ -52216,13 +52227,13 @@
       "citation_grade": null
     },
     {
-      "key": "fieldwork.KNOT_BONDS_MIN",
-      "name": "KNOT_BONDS_MIN",
+      "key": "fieldwork.KNOT_ATTUNEMENT_MIN",
+      "name": "KNOT_ATTUNEMENT_MIN",
       "value": 5,
       "kind": "scalar",
       "module": "fieldwork",
       "file": "systems/fieldwork/sim/knots.py",
-      "note": "",
+      "note": "[JUSTIFIED: CR-92 (5) -- the retired Bonds >= 5 gate's number kept on Attunement's 1-7 scale; ASSUMPTION, medium, Jordan to correct; revert: 4]",
       "citation": null,
       "citation_grade": null
     },
@@ -54423,6 +54434,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.tie_gain",
+      "name": "tie_gain",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.20, swept 0 (control) / 0.5 (SHIPPED) / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.intent_disclosure",
       "name": "intent_disclosure",
       "value": 0.0,
@@ -54863,6 +54885,61 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-621`, swept 0 (control) / 1 (live, SHIPPED) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.establishment_step",
+      "name": "establishment_step",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.04 / B25.25: swept 0 (control) / 0.5 (SHIPPED) / 1.0 / 2.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dissent_step",
+      "name": "dissent_step",
+      "value": 0.25,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.06, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.clarity_step",
+      "name": "clarity_step",
+      "value": 0.25,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.deference_step",
+      "name": "deference_step",
+      "value": 0.25,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.16, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.utter_content",
+      "name": "utter_content",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B25.06, swept off (control) / on (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },

@@ -173,9 +173,11 @@ def test_a_filed_petition_deposits_its_content_in_the_petitioners_own_ledger():
     assert got[0].value == content_value(rec.subject_matter), got[0].value
     assert dict(got[0].value) == {"terms": "p_mid", "to": ("p_mid",), "from": "Hh"}
     hash(got[0].value)   # frozen, on `epistemic.Seen`'s precedent: the harness sets it
-    # nobody else learns what the document says -- only its holder
-    assert not [c for pid, p in w.persons.items() if pid != "p_low"
+    # nobody else learns what the document says -- only its holder and (v12 B25.05, H-299: a petition is sent to the man it is addressed to,
+    # `rosters.yaml: read_to_addressee`) its addressee, who holds the holder's exact reading
+    assert not [c for pid, p in w.persons.items() if pid not in ("p_low", "p_mid")
                 for c in _content_claims(p, rec.id)]
+    assert [c.value for c in _content_claims(w.persons["p_mid"], rec.id)] == [got[0].value]
     # CONTROL: a `text` Record says nothing, and nothing is deposited for it.
     texts = [r for r in w.records.values() if r.kind == "text"]
     assert texts, "the control minted no text Record, so it observed nothing"
@@ -230,11 +232,14 @@ def _petition_candidates(w, pid):
     """The `petition` Candidates `pid` forms on a question about two people, AS THE SPLICE DELIVERS IT
     (v10 REM-24): carrying its own referents of every stamped class (`world_q.own_referents_of_class`, through
     `_stamped`), because `petition` declares `referent_class: Person` and forms on a classed referent alone --
-    `test_works_founding.py::_formed_on`'s precedent for REM-22's `Site` rows."""
+    `test_works_founding.py::_formed_on`'s precedent for REM-22's `Site` rows. v12 B25.05: `petition` declares `Complaint` and fans `to` over `Governor`, so the
+    two people are stamped as both (the splice's two petition terms, `world_q.complaints_held` and `::governors_named`), and a petition on one is addressed to the other."""
+    from engine.season.data.verbs import COMPLAINT_CLASS, GOVERNOR_CLASS
     from engine.season.queries import world_q
     p = w.persons[pid]
     q = Question("q:fold", "need", ("p_low", "p_mid"))
-    q = world_q._stamped(q, world_q.own_referents_of_class(w, q), w)
+    q = world_q._stamped(q, world_q.own_referents_of_class(w, q), w,
+                         tuple((x, c) for c in (COMPLAINT_CLASS, GOVERNOR_CLASS) for x in ("p_low", "p_mid")))
     return [c for c in opening_set(p, View(pid, [], w.fixtures.get("view_k")), q, w.fixtures)
             if c.verb == "petition"]
 

@@ -423,7 +423,7 @@ def test_the_chooser_forms_a_citing_variant_only_on_claims_proof_kind_admits():
         assert out and out[0].kind not in refusal and out[0].degree is not None, (seed, [(e.kind, e.degree) for e in out])
         # A SELF-PLEA forms no citing variant: the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor (`world_q.proofs`), so a variant citing his own
         # claims is a speech no proof backs. The plain speech on himself is still formed (the control: the subject is reachable, and `held` below is not empty).
-        selfq = replace(q, referents=(*q.referents, G.ACCUSER))               # `c_else` is a proof about himself: held, and never cited on his own plea
+        selfq = replace(q, classes=(*q.classes, (G.ACCUSER, "Matter")))              # `c_else` is a proof about himself: held, and never cited on his own plea
         selfspeaks = [c for c in OP.opening_set(acc, assemble(acc, selfq, 12), selfq, w.fixtures) if c.verb == "speak" and c.subject == G.ACCUSER]
         assert person_q.held_cites(acc.ledger, G.ACCUSER) and selfspeaks and all(CITES_KEY not in c.operands for c in selfspeaks), (seed, [c.operands for c in selfspeaks])
         checked += 1

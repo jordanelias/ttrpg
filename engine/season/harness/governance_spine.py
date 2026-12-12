@@ -52,15 +52,15 @@ from ..boot.chooser import chooser
 from ..boot.realm import build_realm, place_person
 from ..data import files
 from ..data.matrix import Step, WriteClass, matrix_row
-from ..data.rosters import FACTION_BY_PROP, RESTRAINT_KINDS, SUCCESSIONS, load_yaml, remit_or_default
+from ..data.rosters import FACTION_BY_PROP, RESTRAINT_KINDS, SUCCESSIONS, UTTER_MOOD_BY_SOURCE, load_yaml, remit_or_default
 from ..data.verbs import REFUSAL_KINDS, VERB_TABLE
 from ..decision.sheet import development_space
 from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import faction_q, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, addressed_to
+from ..queries.person_q import COMPLIANCE_WITHHELD, addressed_to, said_of
 from ..state.attribution import causing_act
-from ..state.carriers import Act, Office, Person, Proposition, Rung, Site, Tenure, generated_attributes, is_clock_stage
+from ..state.carriers import Act, Claim, Office, Person, Proposition, Rung, Site, Tenure, generated_attributes, is_clock_stage
 from ..state.containment import parent_of
 from ..state.gate import TENURE_CLOSED
 from ..state.ids import H, draw_factory
@@ -398,8 +398,16 @@ def _opening(w: World, name: str, player: str) -> Iterator[Act]:
     elif name in ("order", "recall"):
         sov = _sovereign(w, seat)
         sovereign = _holder_of(w, sov.id)
-        # a writ's terms are something its issuer holds a claim on: he utters one first, as the engine's own acts do
-        yield Act(id="scn:order:terms", actor=sovereign, verb="utter")
+        # a writ's terms are something its issuer holds a claim on: he utters one first, as the engine's own acts do. B25.06 (S2B §1): `utter` is typed (`holds`:
+        # the speaker holds a claim on what he speaks of) and says what he holds, so the act names its subject (himself, the effect's old default) and carries the
+        # `said` his own ledger gives (`person_q.said_of`, as `opening_set` copies it); where he holds no claim on himself one is planted (a firsthand
+        # `exists:Person`, the existence read of a person). It is drawn, and every band mints (D-08: a drawn band is the opening, never a refusal).
+        sp = w.persons[sovereign]
+        said = said_of(sp.ledger, sovereign, w.fixtures, sp, tick=w.tick)
+        if said is None:
+            sp.ledger.append(Claim("scn:order:held", sovereign, sovereign, "exists:Person", True, w.tick, "firsthand", 100, "own"))
+            said = said_of(sp.ledger, sovereign, w.fixtures, sp, tick=w.tick)
+        yield Act(id="scn:order:terms", actor=sovereign, verb="utter", payload={"subject": sovereign, "said": said, "mood": UTTER_MOOD_BY_SOURCE["claim_landed"]})
         yield Act(id="scn:order:writ", actor=sovereign, verb="issue", via=sov.id,
                   payload={"subject": "prop:scn:order:terms", "to": player})
     elif name == SUCCESSION_SITUATION:
@@ -763,7 +771,7 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
     premise is (`_open`: a refusal stops the build, naming the Event):
       * a SITTING THAT FIRED -- the Mayor of `HEARING_VENUE` `convene`s it, and CALENDAR and WITNESS run once, so a Date is due and fired, a slot is formed on the docket and the
         bench holds the claim that it fired (`world_q.sittings_before`);
-      * a CASE FILE and a DOCKET ITEM that names it (`DOCKET_CASE`) -- the Mayor `open_case`s `ACCUSED`, which fills the slot (a computed case: it is heard under the `default` rite);
+      * a CASE FILE and a DOCKET ITEM that names it (`DOCKET_CASE`) -- the Mayor `open_case`s `ACCUSED`, which fills the slot (a computed case: it is heard under the `default` rite), the case file carrying his charge (B25.09);
       * A BENCH -- the spine's own seats over the venue (each carries `determine` in the remit `remit_or_default` fills), and `ACCUSER`'s: a magistrate's seat scoped to the
         venue that may `determine`, so the accuser is a seat-holder who brings the matter and the presiding seat is another's (`sigma.proceeding_input`: the bearer is `for`);
       * TWO PARTIES holding `exhibits` Records each, `(accuser's, accused's)`, three apiece unless a caller asks for another hand (`create_record`, folded; FI is stubbed by
@@ -794,7 +802,11 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
         fired = d.calendar(mint_token(w, WriteClass.CALENDAR))                       # the Date is due this tick: it fires, and the bench is told
         w.log.extend(fired)
         d.witness(mint_token(w, WriteClass.INTERIOR), fired)
-        _open(w, d, Act(id="hear:case", actor=mayor, verb="open_case", via=seat, payload={"subject": ACCUSED}))
+        # v12 B25.09 (S2C §1): AN OPENER CHARGES WHAT HE HOLDS (`open_case`'s named `charge` conjunct): the mayor holds that the accused exists (a firsthand `exists:Person`, as the scenarios'
+        # `hear` plants one) and the opening act carries it as its `said`, `said_of`'s own read, so the case file he opens carries his charge.
+        mp = w.persons[mayor]
+        mp.ledger.append(Claim("hear:charge", mayor, ACCUSED, "exists:Person", 1, w.tick, "firsthand", 100, "own"))
+        _open(w, d, Act(id="hear:case", actor=mayor, verb="open_case", via=seat, payload={"subject": ACCUSED, "said": said_of(mp.ledger, ACCUSED, w.fixtures, mp)}))
         for who, held in zip((ACCUSER, ACCUSED), exhibits):
             for n in range(held):
                 _open(w, d, Act(id=f"hear:file:{who}:{n}", actor=who, verb="create_record", payload={"kind": "text"}))

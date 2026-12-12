@@ -34,7 +34,9 @@ import pytest
 from engine.season.data.verbs import COUNTERPARTY_CLAUSE, VERB_TABLE
 from engine.season.decision.options import opening_set
 from engine.season.harness import probes as P
-from engine.season.loop.driver import SeasonDriver, resolvable_verbs
+from engine.season.data.matrix import Step, WriteClass
+from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from engine.season.seam.contest import Resolution
 from engine.season.queries.world_q import hold_force
 from engine.season.state.carriers import Act, Claim, Question, View
 
@@ -58,7 +60,8 @@ from engine.season.state.carriers import Act, Claim, Question, View
 # the seat), and the heir is the actor, not an unbound operand; formed only on a seat whose `successions` title
 # he holds (`rosters.yaml: own_title_declines`), so it is not formed-and-refused in every world
 # (`engine/season/tests/test_in61_succession.py`).
-DECLINED = ("tie / knot",)
+# v12 B25.19 (A-28): the row was split -- `tie` is built (`_eff_tie`, resolvable) and `knot` stays declined, so `("tie / knot",)` -> `("knot",)`; re-recorded.
+DECLINED = ("knot",)
 
 
 def _view(w, pid):
@@ -143,8 +146,13 @@ def test_14_a_give_to_oneself_opens_nothing_and_a_give_to_another_moves_the_hold
 @pytest.mark.parametrize("seat, ok", [("einhir_texts", False), ("off_dicastery", True)])
 def test_14_an_oblige_to_a_bare_string_opens_no_edge_and_one_to_a_seat_does(seat, ok):
     w = P.tiny_world()
-    P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "oblige", payload={"subject": seat})]
-                                    if p.id == "p_low" else []))
+    if ok:          # swearing to a seat is a draw (B25.04): the control plants a Success band, so it observes the edge and not the dice
+        d = SeasonDriver(w)
+        w.step, w.frozen = Step.RESOLVE, False
+        w.log.extend(d._fold(w, mint_token(w, WriteClass.ACTS), P.Act_(w, w.persons["p_low"], "oblige", payload={"subject": seat}), Resolution("Success", {})))
+    else:           # the refusal precedes the draw, but the contested fold still needs its depth
+        P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "oblige", payload={"subject": seat})]
+                                        if p.id == "p_low" else []), contest_max_depth=w.fixtures.get("contest_max_depth"))
     edges = [t for t in w.tenures if t.kind == "oblige" and t.subject == "p_low" and t.live]
     kinds = {e.kind for e in w.log}
     if ok:          # CONTROL: a real seat the actor does not hold

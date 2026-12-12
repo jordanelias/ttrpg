@@ -58,7 +58,7 @@ GATE: Batch B23-land
 GATE: Batch B24p-sc-proceeding @5497f488b
 GATE: Batch B24-sc-hearing @fdfd350b6
 GATE: Batch B24a-sc-outside-the-room @74fc1c032
-GATE: Batch B25-fi-questioning
+GATE: Batch B25-fi-questioning @c11937c4a7626ad0e58ae505aac4246ffe5913bc
 GATE: Batch B26-fi-inquiry
 GATE: Batch B27-sc-proceedings
 GATE: Batch B28-social-verbs
@@ -177,8 +177,8 @@ The position table, in landing order (the handles follow part 2 §4's rows, UNDE
 | B98.43 | the Church's buildings wear as every settlement fabric does | row 53; B11F1.01; CR-106 | BUILD (flip) | MOVER(behaviour) | Batch B11F1 |
 | B98.44 | `window_responses` stays empty | row 54; B20 (`IS-MB-03` step 5) | BLOCKED (content: no authored row) | EQUAL | Batch B20 |
 | B98.45 | every doctrine's commander stays in reserve; the forward post is read, not shipped | row 55; B20.17; CHO gate 3 | BLOCKED (content: which doctrine rides forward) | EQUAL | Batch B20 |
-| B98.46 | four obstacle steps of the word verbs leave 0 | row 56; B25.04, B25.06, B25.13, B25.16; S2B §1, §2, §4; S2C §4; OBS §4 step 6+ | BUILD (flip) | MOVER(behaviour) | Batch B25 |
-| B98.47 | a tie weighs the teller, at IN-32's value | row 57; B25.20; S2D edit 4; FI08 §3 | BUILD (flip) | MOVER(behaviour) | Batch B25 |
+| B98.46 | four obstacle steps of the word verbs leave 0 | row 56; B25.04, B25.06, B25.13, B25.16; S2B §1, §2, §4; S2C §4; OBS §4 step 6+ | BUILD (flip) | MOVER(behaviour) | Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc |
+| B98.47 | a tie weighs the teller, at IN-32's value | row 57; B25.20; S2D edit 4; FI08 §3 | BUILD (flip) | MOVER(behaviour) | Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc |
 | B98.48 | a sentence moves the hearers' regard | row 58; B27.04; SC_C "Gate" | BUILD (flip) | MOVER(behaviour) | Batch B27 |
 | B98.49 | `docket_crossing_floors` stays empty | row 59; B27; TL §8 row B4.1 | BLOCKED (content: TL B6.n, held) | EQUAL | Batch B27 |
 | B98.50 | enmity can move a man to kill: the floor is set inside the realm's band | row 60; B37.13; `22_HAPPENINGS_C` | BUILD (flip) | MOVER(behaviour) | Batch B37 |

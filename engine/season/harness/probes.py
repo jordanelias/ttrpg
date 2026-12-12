@@ -261,6 +261,15 @@ def p1():
             f"and none of them is hers")
 
 
+def _held_self(w, pid: str) -> None:
+    """B25.06 (S2B §1): `pid` holds a claim on himself (a firsthand `exists:Person`, the existence read of a person) where his ledger holds none, so a planted
+    `utter` about himself meets the row's typed `holds` conjunct."""
+    from ..state.carriers import Claim
+    p = w.persons[pid]
+    if not any(c.subject == pid for c in p.ledger):
+        p.ledger.append(Claim(f"c_self_{pid}", pid, pid, "exists:Person", True, w.tick, "firsthand", 100, "own"))
+
+
 def Act_(w, p, verb, key: str = "", **kw):
     """`key` DISCRIMINATES two acts of the same verb by the same person in the same tick.
 
@@ -414,8 +423,10 @@ def p2y():
         # LAWFUL; before it, the same return was refused as "8 acts against a budget of 5".
         # ⚠ `utter` since v9 SC-01 step 12 (`P1`'s note): a contested act refused at admission
         # never reaches `SeasonDriver.resolved`, which this count reads, and a bare `speak` now is.
+        # B25.06: `utter` is typed (`holds`, S2B §1), so each names its speaker and he holds a claim on himself (`_held_self`); it is drawn, and every band mints.
+        _held_self(w, p.id)
         return [Scene(f"s{i}", p.id,
-                      [Act_(w, p, "utter", key=f"{i}.{j}") for j in range(cap)])
+                      [Act_(w, p, "utter", key=f"{i}.{j}", payload={"subject": p.id}) for j in range(cap)])
                 for i in range(b)]
     # `U2`: one submitted set. The claim is what a SCENE may carry, not how often the tick asks.
     d = _run_d(w, once(choose))
@@ -846,8 +857,10 @@ def p21():
     # resolver as anyone else, which is observable on `driver.resolved` without a resolver of
     # its own.
     # `utter` since v9 SC-01 step 12 (`P2y`'s note): a bare `speak` is refused before `resolved`.
+    # B25.06: `utter` is typed (`holds`, S2B §1), so the crowd names itself and holds a claim on itself (`_held_self`).
+    _held_self(w, crowd.id)
     d = _run_d(w, lambda p, v, s, ask_budget:
-               [Act_(w, p, "utter")] if p.weight > 1 else [])
+               [Act_(w, p, "utter", payload={"subject": p.id})] if p.weight > 1 else [])
     acted = [a.actor for a in d.resolved]
     # ⚠ A SET, NOT A LIST, AND `U2` IS WHY THE DISTINCTION BECAME VISIBLE. This probe's claim is
     # that a cohort goes through the SAME `choose` and the SAME resolver as anyone else -- a claim

@@ -21,8 +21,8 @@ from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, 
                             RUNG_KINDS, is_season_count)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..queries.person_q import ABOUT_KEYS
-from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
-                               founded_post, founds_over, members, opened_by_acts, restrained)
+from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
+                               founded_post, founds_over, members, opened_by_acts, place_of, restrained)
 # B21b.13 (CR-91 (1)): a claim to a territory's mood, the faction test, and the ground reader `_req_utter` asks.
 from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
@@ -85,7 +85,10 @@ def _refuse(clause: str, ids: str) -> bool:
 
     ⚠ A TRACE ROW AND NOTHING ELSE. The predicate carries no `observed` reads: returning a `Verdict`
     with them would deposit claims through WITNESS and move the world hash. What a refusal's NAME can
-    change is its kind, through `_refuse_at`, and only on a keyed row."""
+    change is its kind, through `_refuse_at`, and only on a keyed row. (B25.27: a predicate that DECLARES
+    `clauses=` and refuses through `_refuse_at` also has its clause named on the refusal Event, as a
+    WORLD-ONLY `clause:<name>` read (`data/requires.py::CLAUSE_STEM`), which `loop/resolve.py::_names_clause`
+    adds and WITNESS never deposits; a bare-bool predicate, which names nothing, still leaves the trace row alone.)"""
     TRACE.decision(f"{clause} -> {ids}", "E2/S27.1", chose="refuse",
                    alternatives=["admit the act and leave the refusal to the effect or the write "
                                  "gate"])
@@ -592,8 +595,22 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
     return ADMITTED
 
 
-@requires_predicate("interrogate")
-def _req_interrogate(w: "World", a: "Act") -> bool:
+def charged_file(w: "World", subj: str) -> Optional[str]:
+    """B25.10 (S2C §5) -- THE RECORD A DOCKET ITEM NAMING `subj` CARRIES THE CHARGE ON, or `None`: the item's case file (`DOCKET_CASE`, what `open_case` minted) or its petition
+    (`DOCKET_PETITION`, what `carry` docketed; `world_q.case_file_of` calls it its own case file), whichever names `subj` as what the document is ABOUT (`person_q.ABOUT_KEYS` for its kind,
+    the one owner of that key; the case file first). The one reading of 'is he charged and on what file': `_req_interrogate`'s clause 3 asks it, and `_eff_interrogate` files the confession
+    on the Record it names, so what was admitted is what is written."""
+    for item in docketed(w, subj):
+        for rid in (item.get(DOCKET_CASE), item.get(DOCKET_PETITION)):
+            rec = w.records.get(rid)
+            said = rec.subject_matter if rec is not None and isinstance(rec.subject_matter, dict) else {}
+            if rec is not None and said.get(ABOUT_KEYS.get(rec.kind)) == subj:
+                return rid
+    return None
+
+
+@requires_predicate("interrogate", clauses=("person", "custody", "seat", "own_seat", "purview", "charge"))
+def _req_interrogate(w: "World", a: "Act") -> Answer:
     """v10 IN-12 step 5, H-226 ROUTE (a) [ASSUMPTION; medium; Jordan to correct; revert: route (b), the
     fold running an effect on a band whose writes are empty]: #453 §9.1, *the subject is a person; custody
     is read ... which declines a subject holding no live `detain` edge; the charge is read ... once the
@@ -602,32 +619,40 @@ def _req_interrogate(w: "World", a: "Act") -> bool:
     read HERE, in the fold's `requires` step -- which runs before the seam is called (`loop/resolve.py::
     resolve`'s contest branch asks `_admits` first), so a refused act costs no draw.
 
-    THREE CLAUSES, EACH A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE:
+    THREE CLAUSES, EACH A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE. B25.27: EACH BRANCH NAMES ITS CLAUSE (`person`; `custody`, `seat`,
+    `own_seat`, `purview`; `charge`, in branch order), which the row's one kind cannot say, so the refusal Event reads `clause:<name>` last (`_names_clause`):
       1. the subject is a person -- `w.persons`. A rung, a Record, a Proposition or nothing refuses.
-      2. CUSTODY: he owns a live `detain` (`world_q.restrained`, the restraint's one read, K-18: not a new
-         stem). ANY SEAT, `restrained`'s own [ASSUMPTION]: the predicate does not ask that the custody
-         is the interrogating seat's.
+      2. CUSTODY, AND IT IS THE SEAT EXERCISED'S OWN (B25.11, H-313): he owns a live `detain` (`world_q.restrained`, the restraint's
+         one read, K-18: not a new stem) whose object is `a.via`, the seat the act is exercised through (`04:332`: asked of the seat
+         exercised, not the actor; `_eligible`'s `remit:determine` branch has already required that the actor sits in it). A man held
+         for another seat is that seat's to question, so the act through this one is refused; an act naming no seat is refused too.
+         Then HE IS WITHIN THAT SEAT'S PURVIEW: `state/gate.py::purview_reaches` of where he is (`world_q.place_of`, the gate's one
+         walk), so a man outside the duchy is refused though the custody is the seat's. Each refusal is its own named clause.
       3. THE CHARGE: a docket item naming him (`world_q.docketed`, the one owner) names a petition
-         (`world_q.DOCKET_PETITION`, K-55) whose `terms` -- what the document is ABOUT,
-         `person_q.ABOUT_KEYS` for its kind, the one owner of that key -- is he: the accusation
-         `carry` put before the room (K-35; #453 §8.1, Charge). THE `HOLDS`-PROPOSITION FORM (a
-         petition whose `terms` is a `HOLDS` Proposition whose `subject` is the prisoner) WAITS: a
-         computed `utter` mints `OUGHT` only (#453 §14.9's `mood` source), and the plan's decided
-         route reads the accused alone.
-    The record kind is not compared: a Record named under the docket's petition key is one `carry`
-    docketed, and `carry` docketed only a petition (`_eff_carry`)."""
+         (`world_q.DOCKET_PETITION`, K-55) OR A CASE FILE (`DOCKET_CASE`, B25.10, S2C §5: what
+         `open_case` minted) whose `terms` -- what the document is ABOUT, `person_q.ABOUT_KEYS` for
+         its kind, the one owner of that key -- is he: the accusation `carry` put before the room (K-35;
+         #453 §8.1, Charge) or the one `open_case` filed (`charged_file` is the one reading). THE
+         `HOLDS`-PROPOSITION FORM (a petition whose `terms` is a `HOLDS` Proposition whose `subject` is
+         the prisoner) WAITS: a computed `utter` mints `OUGHT` only (#453 §14.9's `mood` source), and
+         the plan's decided route reads the accused alone.
+    The record kind is not compared beyond the key it is about: a Record named under the docket's
+    petition key is one `carry` docketed, and `carry` docketed only a petition (`_eff_carry`)."""
     subj = subject_of(a)                   # a non-string `subject` reads as "": refused, never raised
     if subj not in w.persons:
-        return _refuse("an interrogation of no person the world holds", f"{a.actor} on {subj!r}")
+        return _refuse_at("person", f"{a.actor} on {subj!r}", "an interrogation of no person the world holds")
     if not restrained(w, subj, DETAIN_KIND):
-        return _refuse("an interrogation of a man held in no custody", f"{a.actor} on {subj!r}")
-    for item in docketed(w, subj):
-        rec = w.records.get(item.get(DOCKET_PETITION))
-        said = rec.subject_matter if rec is not None and isinstance(rec.subject_matter, dict) else {}
-        if said.get(ABOUT_KEYS.get(rec.kind) if rec is not None else None) == subj:
-            return True
-    return _refuse("an interrogation with no docketed petition naming the prisoner",
-                   f"{a.actor} on {subj!r}")
+        return _refuse_at("custody", f"{a.actor} on {subj!r}", "an interrogation of a man held in no custody")
+    seat = w.offices.get(a.via) if isinstance(a.via, str) else None
+    if seat is None:
+        return _refuse_at("seat", f"{a.actor} via {a.via!r} on {subj!r}", "an interrogation exercised through no seat the world holds")
+    if not any(t.kind == DETAIN_KIND and t.subject == subj and t.live and t.object == seat.id for t in w.tenures):
+        return _refuse_at("own_seat", f"{a.actor} via {a.via!r} on {subj!r}", "an interrogation of a man held in custody for another seat")
+    if not purview_reaches(w, seat, place_of(w, subj)):
+        return _refuse_at("purview", f"{a.actor} via {a.via!r} on {subj!r}", "an interrogation of a man outside the seat's purview")
+    if charged_file(w, subj) is not None:
+        return ADMITTED
+    return _refuse_at("charge", f"{a.actor} on {subj!r}", "an interrogation with no docketed petition or case file naming the prisoner")
 
 
 @requires_predicate("revoke", clauses=("office", "disposal", "authority", "keeps", "held", "concurrence"))
@@ -729,7 +754,9 @@ def _req_dispatch(w: "World", a: "Act") -> bool:
     return True
 
 
-@requires_predicate("utter", clauses=("subject", "same_party", "parties", "declarer", "seat", "claimant", "rung", "ground"))
+# B25.06 (S2B §1): `_req_utter` IS NO LONGER A REGISTERED PREDICATE. `utter`'s row is typed (`own_ledger` of `subject`, named `holds`), and a row with a typed cell
+# has no predicate (`test_season_shape.py::test_wa_one_owner_...`, §8), so `loop/effects_information.py::_eff_utter` asks it before it mints and declines a refused
+# act (`NO_CHANGE`: `utter.refused` on the `write` clause, after the draw). Its clauses and what each asks are unchanged (the docstring is as B21 wrote it).
 def _req_utter(w: "World", a: "Act") -> Answer:
     """B21.62 (`16_PESSIMIST_FA_B` edit 4, G4, A-20): A WAR HAS TWO PARTIES AND A DECLARER WHO CAN WAGE IT. Every other mood is admitted
     as it was (`utter` admits a Proposition's creation and nothing else, §14); only a `WAR` utterance is asked, and only of its payload and

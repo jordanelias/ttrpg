@@ -65,12 +65,15 @@ def test_inquiry_refused_is_split_from_finding_none():
     checked = 0
     for verb in INQUIRIES:
         row = VERB_TABLE[verb]
-        assert set(row.emits_on_refusal) == {"inquiry.refused"}, (verb, row.emits_on_refusal)   # the refusal union, no `draw` kind
+        # v12 B25.14 (S2C §3): `interview` is drawn now (`contests: "a standing"`) and refuses with its own kind, `interview.refused`, which is undeposited too;
+        # its `Failure` is `interview.declined`, a deed both parties hold (A-81), not a finding.
+        refused, failed = (("interview.refused", "interview.declined") if verb == "interview" else ("inquiry.refused", "finding.none"))
+        assert set(row.emits_on_refusal) == {refused}, (verb, row.emits_on_refusal)   # the refusal union, no `draw` kind
         checked += 1
         if row.emits_by_degree:                      # the graded rows keep their `Failure` kind
-            assert row.emits_at("Failure") == ("finding.none",), verb
+            assert row.emits_at("Failure") == (failed,), verb
             checked += 1
-    assert checked >= 9 and {"inquiry.refused", "finding.none"} <= set(EVENT_KINDS) and "inquiry.refused" in UNDEPOSITED_KINDS
+    assert checked >= 10 and {"inquiry.refused", "finding.none"} <= set(EVENT_KINDS) and {"inquiry.refused", "interview.refused"} <= UNDEPOSITED_KINDS
 
     # A refused `research` (no such Record) emits the new kind, and nobody holds an event-kind claim of it -- the actor included.
     w, d = _world()
@@ -132,15 +135,19 @@ def _claims_of(w, kind: str) -> list:
     return [(pid, c) for pid, p in w.persons.items() for c in p.ledger if c.predicate == kind]
 
 
-def test_ten_repeated_interviews_leave_one_claim():
-    # Ten `interview` acts of one person by one actor in one world: each holder keeps ONE `(subject, finding.made, True)`, not ten (H-320).
-    w, d = _world()
+def test_ten_repeated_defiances_leave_one_claim():
+    # Ten acts of a row of the ungraded shape (`witness._ungraded`: no write and no band) by one actor on one subject in one world: each holder keeps ONE
+    # `(subject, <kind>, True)`, not ten (H-320). v12 B25.14: planted on `evade / defy` (ten defiances of one order), since `interview`, the row this
+    # was first read on (`finding.made`), is drawn now and emits by band; `evade / defy` and `construe` are the rows of the shape left.
+    from .test_dispatch_sends import MAN, TO, _answer, _dispatch, _world as _order_world
+    w, d = _order_world()
+    _dispatch(w, d, dest=TO)
     for i in range(10):
-        out = _act_witnessed(w, d, Act(id=f"a_b1114_interview_{i}", actor=ACTOR, verb="interview", payload={"subject": "p_mid"}))
-        assert [e.kind for e in out] == ["finding.made"], [e.kind for e in out]
-    held = _claims_of(w, "finding.made")
+        out = _answer(w, d, "evade / defy", "rec:d1", key=f"a_b1114_defy_{i}")
+        assert [e.kind for e in out] == ["compliance.withheld"], [e.kind for e in out]
+    held = _claims_of(w, "compliance.withheld")
     holders = {pid for pid, _ in held}
-    assert ACTOR in holders and len(holders) >= 2, holders        # the fan reached a bystander too: the one claim is the skip's doing
+    assert MAN in holders and len(holders) >= 2, holders        # the fan reached a bystander too (the issuer): the one claim is the skip's doing
     assert len(held) == len(holders), f"{len(held)} claims for {len(holders)} holders"
     assert all(c.value is True and c.source == "firsthand" for _, c in held), held
 

@@ -39,6 +39,7 @@ from ..harness import probes as P
 from ..loop import effects as EF
 from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
+from ..seam.contest import Resolution
 from ..queries import world_q
 from ..state import gate as G
 from ..state.carriers import Act, Office, Tenure, Term
@@ -83,7 +84,11 @@ def _season(w, d):
 
 
 def _oblige(w, d, who, key, seat=SEAT):
-    return _fold(w, d, Act(id=key, actor=who, verb="oblige", payload={"subject": seat}))
+    """`who` swears to `seat` at a PLANTED Success band: swearing to a seat is a draw (B25.04), and these tests observe the edge and its term, not the draw."""
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id=key, actor=who, verb="oblige", payload={"subject": seat}), Resolution("Success", {}))
+    w.log.extend(out)
+    return out
 
 
 def _pay(w, d, key, amount=1, to=HOME, frm=TREASURY, actor=DUKE, via=SEAT):

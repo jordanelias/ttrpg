@@ -113,6 +113,10 @@ STEM_READS = {
     "consent":      (("Record.exists", "?"), (EVENT, "?")) + _TENURE,
     # v12 B24a.05 (CR-61): `world_q.case_file_held` -- the case file the docket item names, by existence (`case_file_held`; a holder's death leaves it standing)
     "case_file":    (("Record.exists", "?"),) + _TENURE,
+    # v12 B25.28: `world_q.tie_live` -- the actor's own live `tie` edge to the partner
+    "untied":       _TENURE,
+    # v12 B25.16: `world_q.construal` -- the writ's terms (its content and the Proposition it names) and the actor's own claim on the terms' cell
+    "reads_otherwise": (("Record.subject_matter", "?"), ("Proposition.exists", "?"), ("Person.claim_ledger", "?")),
     "claim.held":   (("Person.claim_ledger", "+"),),
     # v11 CR-87: `person_q.holds_dispute` -- the actor's own deed claims, judged by his own pursuits; B21d.05 (CR-88 (4)): the deed half of
     # `grievance_against`, which also reads his own live `hold` Tenures (a deed on what he holds is done to him)
@@ -139,6 +143,7 @@ STEM_READS = {
 #: point read the sources as ONE union, as `CHANNEL_READS` does, and list them among the blind spots.
 QUESTION_SOURCE_READS = {
     "claim_landed": (("Person.claim_ledger", "+"),) + _TENURE,   # the landing, filtered by reach
+    "asked":        (("Person.claim_ledger", "+"),),              # v12 B25.14: his own `interview.asked` claim this tick (`world_q.asked_questions`)
     "need":         _TENURE + (("Proposition.exists", "?"),),    # a live `commit` to an OUGHT
 }
 

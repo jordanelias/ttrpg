@@ -67,7 +67,7 @@ def _news(p, holder: str, seat: str) -> None:
 
 def _war_q(*on) -> Question:
     """A question whose referents are stamped `Enemy` (the war context), so `fight` and `capture` are formable on each."""
-    return Question("q:cr88", "need", tuple(on), on[0], classes=tuple((r, cls) for r in on for cls in (V.ENEMY_CLASS, "Person", V.DETAINEE_CLASS)))
+    return Question("q:cr88", "need", tuple(on), on[0], classes=tuple((r, cls) for r in on for cls in (V.ENEMY_CLASS, "Person", V.DETAINEE_CLASS, V.MATTER_CLASS)))   # v12 B25.03: `determine` forms only on a `Matter`
 
 
 def _formed(p, q, fx, verb=None, subject=None) -> list:

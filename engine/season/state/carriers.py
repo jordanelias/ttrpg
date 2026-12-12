@@ -30,7 +30,7 @@ from ..data import rosters
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (
-    BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KINDS,
+    BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KINDS,
     REFERENT_CLASSES, REMIT_ACTS, REVOCATION_BASES, RUNG_KINDS, office_faction, require_member,
     title_domain,
 )
@@ -566,7 +566,7 @@ class Question:
     `None` (shipped) or nothing falls due. Not hashed, as the rest of a Question is not.
 
     `works` (B12c.19, `14_VERBS_MATERIAL_C` §3): the works he holds that are not yet made, `((works id, plan kind), ...)` in id order, computed by `queries/world_q.py::works_unmade` and stamped on the question he
-    answers (the head), the ids also as `Record` in `classes`. The plan rides the question because the class pair has no room for it (the interim; `Record.works` replaces the stamp at B25): `decision/options.py` --
+    answers (the head), the ids also as `Record` and, since B25.15 (S2A edit 2), `Record.works` in `classes` (`_stamped` carries both pairs; the interim class is replaced). The plan still rides the question because a class pair is `(id, class)` and has no room for it: `decision/options.py` --
     which holds no World -- forms `found` or `build` only on an id carried here whose plan the row's `rosters.yaml: works_verbs` roster holds. `()` for a man who holds no unmade works. Not hashed.
 
     `occasions` (v14 B48.01): which producer named each stamped id, `((id, name), ...)` -- the occasion's name, in its ordinary reading the
@@ -591,6 +591,14 @@ class Question:
         if cls is None:
             return self.referents
         return tuple(r for r, c in self.classes if c == cls)
+
+    def asked_about(self) -> tuple:
+        """WHAT THE QUESTION IS ABOUT (v12 B25.03): its plain `referents`, then the ids it carries in a class it is RAISED with
+        (`rosters.yaml: question_own_classes`: `Matter`, which `docket_question` and the sitting question carry in place of plain
+        referents), in their order, never twice. A standing occasion the splice stamps (a vacancy, a writ) is not what the question
+        is about and is not here. The class partition decides which rows FORM on an id (`referents_for`); this decides what the
+        question is about, read by `attention_key`, `_occasion_ids`, `_occasion_claim` and `view_ids`' `question_relevant` arm."""
+        return tuple(dict.fromkeys(self.referents + tuple(r for r, c in self.classes if c in QUESTION_OWN_CLASSES)))
 
     def __post_init__(self) -> None:
         bad = [rc for rc in self.classes

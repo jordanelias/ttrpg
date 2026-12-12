@@ -82,11 +82,14 @@ from ...decision.options import containing_rung_of, treasury_of      # B12c.12: 
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
 from ...data.rosters import FAULT_LEVELS, deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
-from ...queries.person_q import believed_clock                              # B21d.06: the Church party's own believed CI
+from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
+from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
+from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
+from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -654,23 +657,26 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     actor = w.persons[claimants[0]]
     rows = _social_rows()
     roles = {r.role for r in rows}
+    opposite = _opposite_of(w, claimants[0], subject, verb)                     # B25.04: an act on a SEAT is opposed by the holder the actor's ledger names, else by the stand-in; B25.06: an utterance by the room
     opposition = None
     if "opposes" in roles and subject != claimants[0]:
-        opposition = _opposing(w, subject, verb)
+        opposition = _opposing(w, opposite, verb)
     pool = faculty(w, actor, verb) if "dice" in roles else 0
     # THE `capability` SOURCE'S ROWS (B05.10): each `edge` row of the site whose `when` holds, with the value its side holds. A subject
     # who is the actor, or is no person, is read for nothing (nobody opposes himself).
-    other = w.persons.get(subject) if subject and subject != claimants[0] else None
+    other = w.persons.get(opposite) if opposite and opposite != claimants[0] else None
     subject_read = lambda row, key: None if other is None else (other, _held_at(other, row, key, verb))
     edge = _edge_reads(verb, actor, subject_read)
     circumstance = _edge_reads(verb, actor, subject_read, CIRCUMSTANCE)         # the `capability` obstacle term's rows (B05.15)
     office = _seat_modifier(w, via, room)                                       # the seat's own level, where its bench is over the room (B05.20)
-    regard = _regard_of(w, claimants[0], subject, room)                         # the counterparty's stance toward the actor, signed, in the clamp unit (B05.21)
+    regard = _regard_of(w, claimants[0], opposite, room)                         # the counterparty's stance toward the actor, signed, in the clamp unit (B05.21)
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition's counterparty is the one cohort that lives at the larder (OBS member 7)
         regard = _residents_regard(w, claimants[0], subject)
     bodies = (_body_of(actor), _body_of(other))                                 # the `wounds` source's operands: his own body, and a person subject's (B05.60)
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
-    counts = dict(rank_gap=_rank_gap_of(w, via, subject),                       # the subject's rank above the exercised seat (B21.09)
+    counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
+                  establishment=_sworn_men_of(w, subject),                      # the men already sworn to the seat the act names as its subject (B25.04, member 26)
+                  dissent=_dissenters_of(w, claimants[0], subject, verb, act.payload.get(SAID_KEY) if act is not None and isinstance(act.payload, dict) else None),   # the hearers his own ledger holds as believing the contrary of what he says (B25.06, member 13)
                   cross_chain=int(across_chains(w, via, seat)),                 # the named seat is of another chain than the exercised one (B21.61)
                   faction_power=_faction_power_of(w, via, subject) if seat is not None else 0)     # the holder's faction against the host's, where the act names a seat (B21.69)
     if _mends_a_body(verb):                                                     # B12c.06: a tending is made harder by how far down the patient stands (OBS member 28)
@@ -685,6 +691,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
         counts.update(stake_thirds=_stake_thirds_of(w, claimants[0], subject, act))
+    if _construes(verb):                                                        # B25.16: a reading of a writ is made harder by plain terms and an issuer he defers to (OBS members 24, 25)
+        counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
         counts.update(rival_tie=_rival_tie_of(w, via, subject), opinion_of_faction=_opinion_hostility_of(w, via, subject))
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
@@ -819,7 +827,7 @@ def _relation(a: Said, b: Said) -> Optional[str]:
 
 def _exhibits_of(w: Any, case: str, known: Optional[Any] = None) -> tuple:
     """THE EXHIBITS OF A CASE FILE, in the order filed: one `Item` for each `filed` stage, its id the stage's place on the file (`<case>#<index>`, the index an answer names), its `side`, `rung`,
-    `weight` and `origin` the stage's, its `kind` what the claim is as proof (`person_q.proof_kind`; a Record's is the kind its `matters` carrier names, as `_items_of`), its `cell` the claim's own, and
+    `weight` and `origin` the stage's, its `kind` what the claim is as proof (`person_q.proof_kind`; a Record's is the kind its `matters` carrier names, as `_items_of`, and a cited construal's `construal`, `world_q.matter_of_proposition`), its `cell` the claim's own, and
     its `pairs` the relation to every other filed claim (`_relation`). EVERY FILED STAGE IS AN EXHIBIT: the filing admitted it (B24.25 refuses a kind the row does not admit before the draw), so a
     claim `proof_kind` has no kind for (a cell, which the hearing's gates file) is a `testimony`, the kind of a claim a person holds and tells [ASSUMPTION; Jordan to correct; revert: drop such a stage;
     basis: `kind` is read by the sitting's admission and by neither the roll nor `standing`]. `answered_band` is the BEST band among the `answered` stages that name the exhibit
@@ -838,7 +846,7 @@ def _exhibits_of(w: Any, case: str, known: Optional[Any] = None) -> tuple:
             continue
         _, _, side, rung, ref, weight, origin, *_ = st
         rec = None if isinstance(ref, Said) else w.records.get(ref)
-        kind = (proof_kind(ref) or "testimony") if isinstance(ref, Said) else matter_of_record(rec.kind) if rec is not None else "record"
+        kind = (proof_kind(ref) or "testimony") if isinstance(ref, Said) else matter_of_record(rec.kind) if rec is not None else _world_q.matter_of_proposition(w, ref) or "record"      # B25.17: a cited construal is a `construal`
         iid = f"{case}#{i}"
         answers = [(_BAND_PLACE[sa[3]], sa[3], sa[4]) for sa in by_target.get(i, ())]      # the answers drawn against this exhibit
         best = max(answers)[1] if answers else None                                                                                   # the best band, as the sitting keeps it (B24.19)
@@ -1173,13 +1181,18 @@ def _tie_to_target_of(w: Any, plotter: Optional[str], man: Optional[str]) -> int
                    for t in p.tenures))
 
 
+def _favour_of(p: Any, who: str) -> float:
+    """`p`'S OWN STANCE ROWS TOWARD `who`, the favourable half in `[0, 1]` (`stance_toward / STANCE_MAX`, clamped): the one reading `_regard_of_target_of` and `_deference_of` share."""
+    return max(0.0, min(1.0, stance_toward(p, who) / STANCE_MAX))
+
+
 def _regard_of_target_of(w: Any, plotter: Optional[str], man: Optional[str]) -> float:
     """HOW FAR THE MAN INVITED REGARDS THE PLOT'S TARGET FAVOURABLY, in `[0, 1]` (B21b.18): `clamp(stance_toward(man, target) / STANCE_MAX, 0, 1)`, the favourable half of
     his own stance rows toward the holder the plot names (`regard`'s clamp unit, `_regard_of`'s reader of the same quantity toward the actor); his dislike of the target lowers
     nothing (nothing lowers an obstacle, `roll.py::obstacle`). `0` for no plot or no man."""
     plot = _plot_of(w, plotter)
     p = w.persons.get(man) if man else None
-    return 0.0 if plot is None or p is None else max(0.0, min(1.0, stance_toward(p, plot.subject) / STANCE_MAX))
+    return 0.0 if plot is None or p is None else _favour_of(p, plot.subject)
 
 
 def _invitee_tie_to_target_term(fx: Any, facts: dict) -> dict:
@@ -1195,6 +1208,77 @@ def _regard_of_target_term(fx: Any, facts: dict) -> dict:
     is `regard`'s own (`_regard_term`): both read a stance in the clamp unit, one of the man toward the plotter, one toward the target. His regard of the plotter is the existing
     `regard` member, never a second copy."""
     return _weighing("regard_of_target", float(facts.get("regard_of_target") or 0.0), fx.get("regard_step"))
+
+
+#: ONE `establishment` STEP PER THIS MANY MEN SWORN TO THE SEAT (S2B §4: "`establishment_step` per 5 sworn men").
+# [JUSTIFIED: S2B §4 states the unit, per five sworn men; the step is `Fixtures establishment_step`, and the unit is the source's, not a tuned value]
+ESTABLISHMENT_PER = 5
+
+
+def _sworn_men_of(w: Any, seat: Optional[str]) -> int:
+    """HOW MANY MEN ARE SWORN TO THE SEAT AN ACT NAMES AS ITS SUBJECT (B25.04, OBS §2 member 26): `world_q.establishment_of`'s length, the one owner of who serves a
+    seat. `0` where the subject is no seat in the world."""
+    return len(_world_q.establishment_of(w, seat)) if seat in w.offices else 0
+
+
+def _establishment_term(fx: Any, facts: dict) -> dict:
+    """`establishment`: the men already sworn to the seat a joiner offers himself to weigh against his oath (OBS §2 member 26; B25.04, S2B §4): `establishment_step x` one per
+    `ESTABLISHMENT_PER` men sworn (`facts["establishment"]`, `_sworn_men_of`; 0 where the record's builder read none). Not listed at `establishment_step` 0 (the control:
+    "equal at control", OBS §4 step 6+) or under five men."""
+    return _weighing("establishment", float((facts.get("establishment") or 0) // ESTABLISHMENT_PER), fx.get("establishment_step"))
+
+
+def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str, said: Any = None) -> int:
+    """HOW MANY HEARERS PRESENT THE SPEAKER'S OWN LEDGER HOLDS AS BELIEVING THE CONTRARY (B25.06, OBS §2 member 13, S2B §1; F8: his own ledger, nobody else's). For a row
+    that mints what it says (`mints_what_it_says`) and a subject: each person `h` his ledger places with him (`person_q.telling_hearers`, the one reader of whom a speaker
+    speaks before; `known` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
+    the same cell contradicts (same subject and predicate, another value). His ledger alone says what `h` believes, and what he says is his own reading of that cell, so
+    a hearer on record for another value is one who holds the contrary. WHERE THE ACT CARRIES WHAT IT SAYS (`said`, `Act.payload["said"]`, fixed at CHOOSE), the contrary is read
+    against THAT: a hearer who told him a value of the said cell other than the one said (so a hearer who told him the very value he now says dissents from nobody). Without
+    `said` (a hand-built act that names none) the reading above stands. `0` for any other row, no subject, or a speaker no person.
+    [ASSUMPTION; medium; Jordan to correct -- basis: S2B names "hearers present whom the speaker's own ledger holds as believing the contrary" and no reading of
+    "believing"; a told copy is the one record in his ledger of what another holds. revert: `0`.]"""
+    row = VERB_TABLE.get(verb)
+    p = w.persons.get(actor)
+    if row is None or p is None or subject is None or not mints_what_it_says(row):
+        return 0
+    about = [c for c in p.ledger if c.subject == subject]
+    if not about:
+        return 0
+    present = set(telling_hearers(p.ledger, actor, w.fixtures)) - {actor}
+    if said is not None:
+        return len({c.teller for c in about if c.teller in present and c.predicate == said.predicate and c.value != said.value})
+    return len({c.teller for c in about if c.teller in present
+                and any(o.predicate == c.predicate and o.value != c.value and o.teller != c.teller for o in about)})
+
+
+def _dissent_term(fx: Any, facts: dict) -> dict:
+    """`dissent`: the hearers present whom the speaker's own ledger holds as believing the contrary weigh against his being believed (OBS §2 member 13; B25.06, S2B §1):
+    `dissent_step x` one per such hearer (`facts["dissent"]`, `_dissenters_of`; 0 where the record's builder read none). Not listed at `dissent_step` 0 (the control:
+    "equal at control", OBS §4 step 6+) or where no hearer dissents."""
+    return _weighing("dissent", float(facts.get("dissent") or 0), fx.get("dissent_step"))
+
+
+def _opposite_of(w: Any, actor: str, subject: Optional[str], verb: str = "", *, believed: bool = False) -> Optional[str]:
+    """WHO STANDS OPPOSITE AN ACT ON A SEAT (B25.04, S2B §4: "the seat's live holder as opponent where the joiner's ledger names one, else the composer's stand-in"). Where the
+    roll's subject is a SEAT (an act of `a standing` on an Office: `oblige`'s joiner offers himself to it), the opponent is the live holder of it that the actor's OWN LEDGER names
+    (`person_q.holders_named`, the one reader of who holds a seat as a person believes it; the first, newest, who is a person and still holds it), else the subject stays the seat, which
+    is no person and so brings the composer's stand-in (`opposed_ob(pool_default)`, no regard, no rank gap). Any other subject is its own opposite.
+    B25.06 (S2B §1: *the opponent is the room -- the one composer's stand-in plus `dissent`*): AN UTTERANCE IS OPPOSED BY NOBODY IN PERSON. For a row that mints what it
+    says (`data/rosters.py::mints_what_it_says`, read off the row's columns), `None`: the person it is about is no party to whether the room believes it, so the stand-in
+    opposes, and the hearers who hold the contrary weigh as `dissent`.
+    `believed` (the believer's estimate, `odds_of` mode b; AX-2, no privileged access): the holder is the one his ledger names, whether or not he still holds the seat (a
+    stale belief is his), so the live-tenure read the dealt roll makes is not made."""
+    row = VERB_TABLE.get(verb)
+    if row is not None and mints_what_it_says(row):
+        return None
+    if subject not in w.offices or actor not in w.persons:
+        return subject
+    for h in holders_named(w.persons[actor].ledger, subject):
+        p = w.persons.get(h)
+        if p is not None and h != actor and (believed or any(t.kind == "hold" and t.live and t.object == subject for t in p.tenures)):
+            return h
+    return subject
 
 
 def _ruin_term(fx: Any, facts: dict) -> dict:
@@ -1233,12 +1317,53 @@ def _deed_band_term(fx: Any, facts: dict) -> dict:
     return {"obstacle_operands": ops} if ops else {}
 
 
+def _construes(verb: str) -> bool:
+    """IS AN ACT OF `verb` A READING OF A WRIT'S TERMS (B25.16)? Read off the row's typed cell, never a verb's name (`_mends_a_body`'s shape): the row asks whether the actor
+    reads the terms otherwise (`data/requires.py::READS_OTHERWISE_STEM`), so `clarity` and `deference` (OBS members 24, 25) are terms of its obstacle and no other row's.
+    `construe` is that row today."""
+    req = getattr(VERB_TABLE.get(verb), "requires_typed", None)
+    return req is not None and READS_OTHERWISE_STEM in req.stems()
+
+
+def _clarity_of(w: Any, writ: Optional[str]) -> int:
+    """`1` WHERE THE WRIT'S TERMS LEAVE LITTLE ROOM TO BEND, else `0` (B25.16, OBS §2 member 24, S2B §2: *a terms Proposition with predicate and value*): its terms name a
+    Proposition (`world_q.writ_terms`, the one owner of step 1) whose `predicate` is non-empty and whose `value` is not `None`."""
+    terms = _world_q.writ_terms(w, writ)
+    return int(terms is not None and bool(terms.predicate) and terms.value is not None)
+
+
+def _deference_of(w: Any, actor: str, writ: Optional[str]) -> float:
+    """HOW FAR THE CONSTRUER HOLDS THE WRIT'S ISSUER ABOVE HIMSELF, in the clamp unit (B25.16, OBS §2 member 25, S2B §2: *the construer holds the issuer above him by his own
+    stance rows*): the favourable half of `clamp(stance_toward(actor, issuer) / STANCE_MAX, 0, 1)` -- his OWN stance rows naming the issuer (`person_q.stance_toward`, his interior,
+    `_regard_of`'s unit read the other way), the issuer being the maker of the writ (`world_q.issuer_of`). `0.0` for no issuer, an issuer who is the actor, or an actor no person.
+    [ASSUMPTION; medium; Jordan to correct -- basis: S2B names the stance rows and no scale; `regard`'s clamp is the one unit a stance is read in. revert: `0.0`.]"""
+    p = w.persons.get(actor)
+    issuer = _world_q.issuer_of(w, writ)
+    if p is None or issuer is None or issuer == actor:
+        return 0.0
+    return _favour_of(p, issuer)
+
+
+def _clarity_term(fx: Any, facts: dict) -> dict:
+    """`clarity`: terms that leave little room to bend weigh against a construal taking (OBS §2 member 24; B25.16, S2B §2): `clarity_step x` 1 where the writ's terms have a predicate
+    and a value (`facts["clarity"]`, `_clarity_of`; 0 where the record's builder read none). Not listed at `clarity_step` 0 (the control: "equal at control", OBS §4 step 6+)."""
+    return _weighing("clarity", float(facts.get("clarity") or 0), fx.get("clarity_step"))
+
+
+def _deference_term(fx: Any, facts: dict) -> dict:
+    """`deference`: a construer who holds the issuer above him finds the terms harder to bend (OBS §2 member 25; B25.16, S2B §2): `deference_step x` his favourable stance toward the
+    issuer in the clamp unit (`facts["deference"]`, `_deference_of`; 0 where the record's builder read none). Not listed at `deference_step` 0 (the control) or where he holds the
+    issuer at or below indifference."""
+    return _weighing("deference", float(facts.get("deference") or 0.0), fx.get("deference_step"))
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
-    _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term)},
+    _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
+    _clarity_term, _deference_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)
@@ -1393,6 +1518,9 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
     ordinary = fx.get("believed_prior") == "ordinary"        # B05.62 (H-435): a person he holds no claim about is taken for an ordinary one
     key = VERB_CAPABILITY.get(verb)
     opposition = None
+    # B25.06: AN UTTERANCE IS OPPOSED BY THE ROOM, NOT BY THE PERSON IT IS ABOUT (`_opposite_of`), so the believer reads it as the dealt roll does: no person opposite.
+    if person_subject and VERB_TABLE.get(verb) is not None and mints_what_it_says(VERB_TABLE[verb]):
+        person_subject = False
     # THE TABLE'S TERMS, as the dealt roll reads them (`_read_social_roll`): no `opposes` row, no opposition term (and none to
     # be unknown about); no `dice` row, a pool of 0. A PERSON OPPOSITE BRINGS HIS SKILL SCORE PLUS HIS OPPOSING ATTRIBUTE (`_opposing`), and
     # BOTH ARE HIS TO KNOW ONLY BY A CLAIM IN THE BELIEVER'S OWN LEDGER: the skill's where the verb names one (a verb naming none, `lie`,
@@ -1560,9 +1688,12 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
                                             seat=seat, act=act,
                                             **hearing))
     case = _filed_case(w, room, subject)        # B24.43: the dealt record's own reading of where the proofs come from
-    inp = believed_input(believer, act.verb, subject, w.fixtures,
+    # B25.04: AN ACT ON A SEAT IS OPPOSED BY THE HOLDER THE BELIEVER'S OWN LEDGER NAMES (`_opposite_of`, as the dealt roll reads it), so his estimate opposes by that man's skill as he
+    # holds it, not by the stand-in alone; an utterance's (`None`) and any other subject's stay the subject.
+    opposite = _opposite_of(w, believer.id, subject, act.verb, believed=True) or subject
+    inp = believed_input(believer, act.verb, opposite, w.fixtures,
                          pool=faculty(w, believer, act.verb),
-                         person_subject=bool(subject) and subject in w.persons,
+                         person_subject=bool(opposite) and opposite in w.persons,
                          examined_record=examined is not None and examined in w.records,
                          room=believed_room if case is None or believed_room is None else {**believed_room, "proofs": 0.0},
                          heard=room is not None, effort=effort, office=_seat_modifier(w, act.via, room),

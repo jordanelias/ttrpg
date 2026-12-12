@@ -527,8 +527,8 @@ def test_in45_a_document_the_question_is_about_does_not_re_aim_a_classed_destina
     assert mg.payload.get("to") == THERE, mg.payload
     assert [c for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures)
             if c.verb == "petition"] == []
-    table = {**_options.VERB_TABLE,
-             "petition": dataclasses.replace(_options.VERB_TABLE["petition"], referent_class="")}
+    table = {**_options.VERB_TABLE,      # v12 B25.05: the REM-23 formation blanks `counterparty_class` too, so `to` keeps the document's reading
+             "petition": dataclasses.replace(_options.VERB_TABLE["petition"], referent_class="", counterparty_class="")}
     with mock.patch.object(_options, "VERB_TABLE", table):
         pet = [c for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures)
                if c.verb == "petition"]

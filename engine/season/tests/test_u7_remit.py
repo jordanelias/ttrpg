@@ -49,6 +49,7 @@ from ..epistemic import belief_contradicts
 from ..harness import probes as P
 from ..loop import resolve as _resolve
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..seam.contest import Resolution
 from ..loop.effects_information import PURSUIT_MOVED
 from ..queries import world_q
 from ..queries.world_q import WorldReader
@@ -96,6 +97,12 @@ def _world(**fx):
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
     return w, d
+
+
+def _knows(w, holder, subject, kind="Person"):
+    """v12 B25.09: AN OPENER CHARGES WHAT HE HOLDS -- `open_case`'s typed cell asks the opener's own ledger for a claim on the party (`charge`), so a test that has a man open a case on a
+    party he is not already told of first gives him the firsthand existence claim `_world` gives the Duke for `PARTY` and `OUTSIDER`."""
+    w.persons[holder].ledger.append(Claim(f"c_knows_{holder}_{subject}", holder, subject, f"exists:{kind}", 1, 0, "firsthand", 100, "own"))
 
 
 def _fold(w, d, *acts):
@@ -388,9 +395,10 @@ def test_19_two_determinations_of_one_matter_in_one_fold_the_second_refuses(monk
     # AND IT IS THE DOCKET THAT REFUSED, NOT THE EFFECT'S ONE-EDGE-PER-PAIR DECLINE (which would also refuse a second binding). B24.10 REPOINT: both acts were
     # admitted at RESOLVE (the matter was on the docket for each) and DECLARED; the second is refused at ENCOUNTER, where the seam finds the first has emptied the
     # docket (`world_q.proceeding_row`: *"is on no docket"*) and the fold is the row's refusal, which carries no `requires` read (ENCOUNTER re-checks no
-    # admission), so what is observed of the docket is the docket itself, empty.
+    # admission), so what is observed of the docket is the docket itself, empty. B25.27: the seam's refusal names itself, so the one read it carries is that name
+    # (`clause:refused`, the seam's status: the refusal is a `REFUSED` with no `refused[<key>]`), never a `requires` read.
     refused, = [e for e in out if e.kind == "determine.refused"]
-    assert refused.observed == () and world_q.docketed(w, PARTY) == []
+    assert [(o.subject, o.predicate, o.value) for o in refused.observed] == [(PARTY, "clause:refused", False)] and world_q.docketed(w, PARTY) == []
 
 
 @pytest.mark.parametrize("quorum", [1, 2, 3])
@@ -951,7 +959,8 @@ def test_sc03a_a_ban_holder_is_refused_service_and_seating():
     w, d = world(banned=False)
     assert "tenure.opened" in _kinds(_fold(w, d, confer))
     w, d = world(banned=False)
-    assert _kinds(_fold(w, d, oblige)) == ["duty.taken"]
+    w.step, w.frozen = Step.RESOLVE, False      # swearing to a seat is a draw (B25.04): the control plants a Success band, so it observes the admission and not the dice
+    assert _kinds(d._fold(w, mint_token(w, WriteClass.ACTS), oblige, Resolution("Success", {}))) == ["duty.taken"]
     w, d = world(banned=True)
     out = _kinds(_fold(w, d, confer))
     assert "tenure.opened" not in out and set(out) <= set(VERB_TABLE["confer"].emits_on_refusal), out

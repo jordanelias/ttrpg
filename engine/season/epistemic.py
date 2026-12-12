@@ -59,7 +59,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .queries import cache, world_q
 from .queries.inputs import SocialContestInput
-from .queries.person_q import DUTY_TAKEN, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DUTY_OATHS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -588,7 +588,7 @@ def _holds_sworn_seat(w: "World", e, pid) -> bool:
     that oath (`duty.taken`) -- `_ch_post_remit` widened from *the obligees of the seat that acted* to *the holder of the seat an act names*. The seat is the object of the `oblige` edge the Event's changes touch (`_tenure_by_id`;
     the act's own `via` is none, `oblige` being an `own` verb). He holds it `inferred`, as the channel mints: a seat-holder learns who swore to him from the business of the seat. READ ONLY WHILE `Fixtures.upkeep_lead` IS NOT `None` -- the
     clause exists for `world_q.upkeep_due`, which reads the claim -- so every world at the shipped `None` deposits as it did. No place clause: the oath reaches its lord wherever he stands."""
-    if e.kind != DUTY_TAKEN or w.fixtures.get("upkeep_lead") is None:
+    if e.kind not in DUTY_OATHS or w.fixtures.get("upkeep_lead") is None:
         return False
     for c in e.changes:
         t = _tenure_by_id(w, c.subject)
@@ -1050,7 +1050,7 @@ def _occasion_claim(w: "World", e: "Event", act, pid: str) -> Optional[str]:
     a = act if act is not None else causing_act(w, e)
     sc = w.acts.scene_of(a.id) if a is not None else None
     occ = getattr(sc, "occasion", None)
-    if occ is None or occ.source != "claim_landed" or subject_of(a) not in occ.referents:
+    if occ is None or occ.source != "claim_landed" or subject_of(a) not in occ.asked_about():     # v12 B25.03: a `Matter` is the question's own
         return None
     p = w.persons.get(pid)
     return occ.about if p is not None and any(c.id == occ.about for c in p.ledger) else None

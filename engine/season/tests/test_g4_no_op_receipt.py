@@ -49,6 +49,26 @@ def _driver(w):
     return d
 
 
+# B25.06 (S2B §1): `utter`, the host, is TYPED (`holds`: the speaker holds a claim on what he speaks of) and DRAWN (`contests: "a standing"`). The host act
+# therefore names a subject `p_low` holds a claim on, and folds at a PLANTED Partial -- the band whose kinds are the old undrawn act's (`proposition.uttered`
+# alone) -- through the same fold and gate (`_fold`), so every assertion below reads what it read before.
+HOST_SUBJECT = "Hh"
+
+
+def _host_act(w, act_id):
+    from engine.season.state.carriers import Claim
+    w.persons["p_low"].ledger.append(Claim(f"c_host_{act_id}", "p_low", HOST_SUBJECT, "seen", True, 0, "firsthand", 100, "own"))
+    return Act(id=act_id, actor="p_low", verb="utter", payload={"subject": HOST_SUBJECT})
+
+
+def _fold_host(w, act_id, d=None):
+    """The host `utter` folded at a planted Partial through the real fold and gate; the Events."""
+    from engine.season.seam.contest import Resolution
+    d = d or _driver(w)
+    w.step, w.frozen = Step.RESOLVE, False
+    return d._fold(w, mint_token(w, WriteClass.ACTS), _host_act(w, act_id), Resolution("Partial", {}))
+
+
 def _set_receipts_on(evs, sid):
     return [c for e in evs for c in e.changes
             if isinstance(c, Receipt) and c.subject == sid and c.mode == "set"]
@@ -69,8 +89,7 @@ def test_g4_an_effect_that_names_a_subject_and_moves_nothing_is_refused(monkeypa
     _plant(monkeypatch, "utter",
            lambda w, a, res=None: Change((Subject.entity("rungs", "Hh"),), lambda: None))
     w = P.tiny_world()
-    evs = _driver(w).resolve(mint_token(w, WriteClass.ACTS),
-                             [Act(id="g4_plant", actor="p_low", verb="utter")])
+    evs = _fold_host(w, "g4_plant")
     mine = [e for e in evs if e.causes and e.causes[0] == "g4_plant"]
     refused = [e for e in mine if e.kind == "utter.refused"]
     assert len(refused) >= 1, [e.kind for e in mine]
@@ -83,8 +102,7 @@ def test_g4_an_effect_that_names_a_subject_and_moves_nothing_is_refused(monkeypa
     # receipt on `Hh`; if it did not, the assertions above could not tell G4 from a broken effect.
     monkeypatch.setattr(World, "state_of", lambda self, s: object())
     w = P.tiny_world()
-    evs = _driver(w).resolve(mint_token(w, WriteClass.ACTS),
-                             [Act(id="g4_plant", actor="p_low", verb="utter")])
+    evs = _fold_host(w, "g4_plant")
     assert [e.kind for e in evs] == ["proposition.uttered"], [e.kind for e in evs]
     assert len(_set_receipts_on(evs, "Hh")) == 1
 
@@ -95,8 +113,7 @@ def test_g4_an_effect_still_on_the_retired_contract_is_refused_by_type(monkeypat
     _plant(monkeypatch, "utter", lambda w, a, res=None: ["Hh"])
     w = P.tiny_world()
     with pytest.raises(InstrumentDefect) as e:
-        _driver(w).resolve(mint_token(w, WriteClass.ACTS),
-                           [Act(id="g4_old", actor="p_low", verb="utter")])
+        _fold_host(w, "g4_old")
     assert "Change" in str(e.value), str(e.value)
 
 
@@ -118,8 +135,7 @@ def test_g4_an_unlawful_edge_write_is_not_yours_even_when_nothing_named_moved(mo
     w = P.tiny_world()
     with TRACE.recording():
         start = len(TRACE.rows)
-        evs = _driver(w).resolve(mint_token(w, WriteClass.ACTS),
-                                 [Act(id="g4_ny", actor="p_low", verb="utter")])
+        evs = _fold_host(w, "g4_ny")
         decided = [r.what for r in TRACE.rows[start:] if r.channel == "DECISION"]
     assert [e.kind for e in evs] == ["utter.refused"], [e.kind for e in evs]    # H-143: emitted, not raised
     assert [t.live for t in w.tenures if t.id == "t9"] == [True], "the unlawful closure stood"
@@ -139,7 +155,7 @@ def test_g4_an_unlawful_edge_write_is_not_yours_even_when_nothing_named_moved(mo
         w.write("exists", mint_token(w, WriteClass.ACTS), None, record_kind="Proposition",
                 fieldname="exists", driver="Act", actor="p_low",
                 change=_effects.EFFECTS["utter"](w, Act(id="g4_raw", actor="p_low", verb="utter")))
-    evs = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="g4_ny2", actor="p_low", verb="utter")])
+    evs = _fold_host(w, "g4_ny2", d)
     assert [e.kind for e in evs] == ["utter.refused"], [e.kind for e in evs]
 
 
@@ -153,8 +169,7 @@ def test_g4_a_no_op_puts_back_a_lawful_edge_its_closure_opened(monkeypatch):
         return Change((Subject.entity("rungs", "S"),), lambda: w.add_tenure(t))
     _plant(monkeypatch, "utter", plant)
     w = P.tiny_world()
-    evs = _driver(w).resolve(mint_token(w, WriteClass.ACTS),
-                             [Act(id="g4_side", actor="p_low", verb="utter")])
+    evs = _fold_host(w, "g4_side")
     assert [e.kind for e in evs] == ["utter.refused"], [e.kind for e in evs]
     assert not [t for t in w.tenures if t.id == "g4_side_hold"], "the refused write's edge stood"
 
@@ -164,8 +179,7 @@ def test_g4_a_no_op_puts_back_a_lawful_edge_its_closure_opened(monkeypatch):
         return Change((Subject.edge(t),), lambda: w.add_tenure(t))
     _plant(monkeypatch, "utter", named)
     w = P.tiny_world()
-    evs = _driver(w).resolve(mint_token(w, WriteClass.ACTS),
-                             [Act(id="g4_side", actor="p_low", verb="utter")])
+    evs = _fold_host(w, "g4_side")
     assert [e.kind for e in evs] == ["proposition.uttered"], [e.kind for e in evs]
     assert [t.live for t in w.tenures if t.id == "g4_side_hold"] == [True]
 
