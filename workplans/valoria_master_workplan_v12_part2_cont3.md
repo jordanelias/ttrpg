@@ -347,20 +347,9 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 292 | `engine/season/tests/test_vm_s2_b_word.py` | test file | B25.04 | — |
 | 293 | `engine/season/tests/test_vm_s2_c_case.py` | test file | B25.09 | — |
 | 294 | `engine/season/tests/test_vm_s2_d_tie.py` | test file | B25.19 | — |
-| 295 | `engine/season/tests/test_proceedings_residue.py` | test file | B27.01 | — |
-| 296 | `lapsed_at` | key or symbol | B27.01 | — |
-| 297 | `engine/season/tests/test_verdict_witnessed.py` | test file | B27.03 | — |
-| 298 | `engine/season/tests/test_argue_failure_moves_the_arguer.py` | test file | B27.07 | — |
-| 299 | `engine/season/tests/test_verdict_ladder.py` | test file | B27.12 | — |
 | 300 | `_eff_reverse` | key or symbol | B27.13 | — |
-| 301 | `proposals/v12_B27_one_act_several_matters.md` | design file | B27.14 | — |
-| 302 | `proposals/v12_B27_damages.md` | design file | B27.15 | — |
 | 303 | `_docket_crossings` | key or symbol | B27.18 | — |
 | 304 | `engine/season/tests/test_docket_crossing.py` | test file | B27.18 | — |
-| 305 | `proposals/v12_B27_legitimacy_index.md` | design file | B27.19 | — |
-| 306 | `proposals/v12_B27_membership_contests.md` | design file | B27.20 | — |
-| 307 | `proposals/v12_B27_person_predicate_writer.md` | design file | B27.22 | — |
-| 308 | `proposals/v12_B27_failure_seen.md` | design file | B27.23 | — |
 | 309 | `modules/bodies/__init__.py` | module | B37.04 | — |
 | 310 | `modules/bodies/spell.py` | module | B37.04 | — |
 | 311 | `engine/season/tests/test_season_opener_edge.py` | test file | B37.15 | — |

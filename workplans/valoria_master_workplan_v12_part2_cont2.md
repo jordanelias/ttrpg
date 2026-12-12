@@ -184,10 +184,6 @@
 | `S/tests/test_vm_s2_b_word.py` | B25.04 | S16 |
 | `S/tests/test_vm_s2_c_case.py` | B25.09 | S16 |
 | `S/tests/test_vm_s2_d_tie.py` | B25.19 | S16 |
-| `S/tests/test_proceedings_residue.py` | B27.01 | S16 |
-| `S/tests/test_verdict_witnessed.py` | B27.03 | S16 |
-| `S/tests/test_argue_failure_moves_the_arguer.py` | B27.07 | S16 |
-| `S/tests/test_verdict_ladder.py` | B27.12 | S16 |
 | `S/tests/test_docket_crossing.py` | B27.18 | S16 |
 | `S/tests/test_season_opener_edge.py` | B37.15 | S16 |
 | `S/tests/test_seat_holders_live_on_their_ground.py` | B37.16 | S16 |
