@@ -16,17 +16,18 @@ from typing import Any, Optional
 
 from engine.dice_engine import draw as _draw
 from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label
-from engine.season.queries.inputs import FieldOutcome, PartOutcome, SideOutcome
+from engine.season.queries.inputs import FieldOutcome, FieldReport, PartOutcome, PhaseSummary, SideOutcome
 from modules.mass_battle import rngsource
 from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
-                                        MIN_UNITS_PER_ARMY, ROLE_SPEC)
+                                        MIN_UNITS_PER_ARMY, OCTAGON_DMG_MULT, ROLE_SPEC, TICKS_PER_PHASE)
 from modules.mass_battle.armies import UNIT_CAP
 from modules.mass_battle.core.contact import _apply_order, command_roll, find_contacts
 from modules.mass_battle.core.contact_draw import COVER_WALLS
 from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
 from modules.mass_battle.orchestration import RALLY_OB, run_battle, between_turn_recovery, trace_event
 from modules.mass_battle.percell import file_key
+from modules.mass_battle.resolution import tracing
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
                                                build_unit as _build_oob_unit, validate_standing_orders)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
@@ -662,7 +663,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
 
     ticks, broke, bouts = 0, [], 0
     on_window, taken = _window_hook(decide, interventions, unit_a, unit_b, scale)    # B20.03/B20.04: no decider and nothing listed, no window
-    with rngsource.using(rng):
+    with rngsource.using(rng), tracing() as trace:    # B20.05: opened here, closed before this returns; the report reads it (`_report`)
         # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
         # A bout is `run_battle`'s one engagement turn; its draws are keyed by the bout `run_battle` counts on both armies. What
         # the loop carries from bout to bout is the armies' troops, stamina and morale, which are the two `Army`s held in this
@@ -686,10 +687,62 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     named = [((), ()) if namer is None else namer(army, scale) for namer, army in zip(namers, (unit_a, unit_b))]
     first = tuple(next((credit[i] for who, i in ran['broke'] if who == side and i < len(credit)), None)
                   for side, (_parts, credit) in zip('AB', named))
-    return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts, interventions=tuple(taken))
+    return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts, interventions=tuple(taken),
+                  report=_report(trace, unit_a, unit_b, scale))
 
 
-def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1, interventions=()):
+def _report(trace, unit_a, unit_b, scale):
+    """B20.05 (SCN §D): the field's `FieldReport`, read off the engine's own trace (`resolution.tracing()`, opened by `_run_and_grade` over the
+    whole field): what each phase cost each side. Pure reading, no draw. A phase is six ticks (`TICKS_PER_PHASE`), `(tick - 1) // 6`, and the phases of
+    every bout fold onto the same three. `casualty` events (an attributed hp loss, melee, volley or pursuit) give a side's loss, summed to a phase and
+    quantised the one way the module does (`_share`) at each phase's end, so a side's phases add to `scale - share` exactly; `broke` events (a unit
+    named broken, `battle_loop._note_breaks`) its parts broken; `melee` events (one per exchange, in the tick the last `tick` event opened) their
+    two `arc` fields (a side's mean octagon multiplier over its contact cells), a phase's mean of them at the flank's multiplier or above being a side
+    struck on the flank or rear (`_flanked`). The phases run from 0 to the last one the trace has an event in; a field with none is `FieldReport()`."""
+    lost, broke, arcs, last, tick = {}, {}, {}, -1, 0
+    for ev in trace:
+        cat = ev['cat']
+        if cat == 'tick':
+            tick = ev['t']
+            continue
+        if cat == 'casualty':
+            side, t = ev['faction'], ev['t']
+        elif cat == 'broke':
+            side, t = ev['side'], ev['t']
+        elif cat == 'melee':
+            phase = (tick - 1) // TICKS_PER_PHASE
+            for side, arc in (('A', ev['arc_a']), ('B', ev['arc_b'])):
+                total, n = arcs.get((phase, side), (0.0, 0))
+                arcs[phase, side] = (total + arc, n + 1)
+            last = max(last, phase)
+            continue
+        else:
+            continue
+        phase = (t - 1) // TICKS_PER_PHASE
+        last = max(last, phase)
+        if cat == 'casualty':
+            lost[phase, side] = lost.get((phase, side), 0.0) + ev['delta']
+        else:
+            broke[phase, side] = broke.get((phase, side), 0) + 1
+    ends = {}
+    for side, unit in (('A', unit_a), ('B', unit_b)):
+        total, share = 0.0, scale
+        for phase in range(last + 1):
+            total += lost.get((phase, side), 0.0)
+            after = _share(unit.hp_max - total, unit.hp_max, scale)
+            ends[phase, side], share = share - after, after
+    return FieldReport(phases=tuple(
+        PhaseSummary(phase, attacker=(ends[phase, 'A'], broke.get((phase, 'A'), 0)), defender=(ends[phase, 'B'], broke.get((phase, 'B'), 0)),
+                     flanked=tuple(_flanked(arcs.get((phase, side))) for side in 'AB')) for phase in range(last + 1)))
+
+
+def _flanked(arc):
+    """B20.05: whether a side's contact in a phase, `(sum of its arcs, exchanges)` or `None`, was on the flank or rear on the whole: the mean arc at the
+    flank's own multiplier or above (`OCTAGON_DMG_MULT['YELLOW']`)."""
+    return arc is not None and arc[0] >= OCTAGON_DMG_MULT['YELLOW'] * arc[1]
+
+
+def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1, interventions=(), report=FieldReport()):
     """A FINISHED battle's typed outcome (B17.03; B17.01's one reading, split out of `_run_and_grade` so it has one owner -- the walkthrough
     harness reads a run it has already fought through this, not a copy), and NO verdict. `unit_a` is the attacker. A side's share is its
     troops left over its troops at the start, `hp / hp_max`, quantised onto `scale` (`_share`: a side that took no casualty reads
@@ -704,12 +757,12 @@ def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None
     (B19.58: the namers fill `pursuit_loss` and `rallied` off the units, `rout_exits` having written them; a part's `share` is its men after
     the chase). B19.60: the namers fill `captured` too, of the men the chase felled the share taken alive (`orchestration.captured_exits`; 0 at `stand.arm: off`), so
     it is read here beside the rest and not computed. A RALLIED side is still the field's loser (A-3): its `routed` is cleared in the
-    engine, and the outcome says it routed all the same (`rallied`, it left the field)."""
+    engine, and the outcome says it routed all the same (`rallied`, it left the field). B20.05: `report` is `_report`'s, handed in by `_run_and_grade`."""
     parts = tuple(tuple(replace(p, fight_loss=max(0.0, (scale - p.share) / scale - p.pursuit_loss)) for p in side) for side in parts)
     ended ='rout' if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied else (
         'concession' if unit_conceded(unit_a) or unit_conceded(unit_b) else 'time')
     return FieldOutcome(ended=ended, ticks=int(ticks), attacker=_side_outcome(unit_a, scale, parts[0], broke_first[0]),
-                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts, interventions=interventions)
+                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts, interventions=interventions, report=report)
 
 
 def _side_outcome(unit, scale, parts, broke_first):
@@ -730,7 +783,7 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     (`engine/season/queries/inputs.py::MassBattleInput`) and the seeded `rng`. It never reads or writes
     `World`, holds no token, and keeps
     no state between calls: the draws are scoped to this call by `rngsource.using` (`_run_and_grade`), the
-    geography arrives on the record (`inp.geography`, the host's read), and no trace block is opened.
+    geography arrives on the record (`inp.geography`, the host's read), and the one trace block it opens (B20.05, `_report`) is closed before it returns.
 
     §C.5.1: *"units = PersonId[] at weight — one type. There is NO unit class, at any scale."* The
     record's `weights` are each side's `Person.weight`s (`state/carriers.py`: "A COHORT IS A PERSON AT

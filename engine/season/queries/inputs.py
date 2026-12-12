@@ -1163,6 +1163,27 @@ class SideOutcome:
 
 
 @dataclass(frozen=True)
+class PhaseSummary:
+    """What one phase of a battle (six ticks, `TICKS_PER_PHASE`) cost each side (B20.05, SCN §D). `phase` counts from 0; a bout's phases fold onto the
+    same three, so a field of several bouts has at most three. `attacker` and `defender` are each `(lost_share, parts_broken)`: the share of the side's
+    men the phase took, an integer on the body scale (the difference of the side's quantised survivors at the phase's two ends, so the phases of a side
+    add to `scale - share` exactly), and how many of its units broke in the phase. `flanked` is `(attacker, defender)`: whether the phase's contact struck that
+    side on the flank or rear on the whole (its mean octagon multiplier over the phase's exchanges at the flank's or above)."""
+    phase: int
+    attacker: tuple = (0, 0)
+    defender: tuple = (0, 0)
+    flanked: tuple = (False, False)
+
+
+@dataclass(frozen=True)
+class FieldReport:
+    """The report of a field, what a commander's after-action report says (B20.05, U-6): the members are declared here, each with a default so a
+    `FieldOutcome` built by any arm before its item lands stays valid, and each added by its own item. `phases` is the `PhaseSummary`s of the
+    battle in order, `()` where none was fought or none was traced."""
+    phases: tuple = ()
+
+
+@dataclass(frozen=True)
 class FieldOutcome:
     """What the mass-battle module's field returns (B17.03; A-3: no `verdict`, the host's `field_degree` reads the band off the two
     sides' flags). `ended` is `FIELD_ENDED`: `rout` when a side's army routed, `concession` when a side gave the field up,
@@ -1171,13 +1192,15 @@ class FieldOutcome:
     many bouts the field was fought in, `1..max_bouts`; `ticks` is the sum over them. The end state is the last bout's.
     `interventions` (B20.04, MGR §5, D-U1-11e) is the commander actions taken at the field's windows, `((side, window, CommanderAction), ...)` in the
     order taken, a `none` not listed: a decider's choices, or the listed ones of `MassBattleInput.interventions` that a field with no decider
-    applied. `()` is the delegated field. `resolve_field(replace(inp, interventions=out.interventions), rng)` returns `out`."""
+    applied. `()` is the delegated field. `resolve_field(replace(inp, interventions=out.interventions), rng)` returns `out`.
+    `report` (B20.05, SCN §D, D-U1-11e) is the field's `FieldReport`: what each phase cost each side, read off the engine's own trace."""
     ended: str
     ticks: int
     attacker: SideOutcome
     defender: SideOutcome
     bouts: int = 1
     interventions: tuple = ()
+    report: FieldReport = FieldReport()
 
     def __post_init__(self) -> None:
         if self.ended not in FIELD_ENDED:

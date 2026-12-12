@@ -150,6 +150,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             if atom.routed and (side, i) not in _named:
                 _named.add((side, i))
                 broke.append((side, i))
+                trace_event('broke', side=side, unit=i, t=t)   # B20.05: when it broke, for the field's report (`t` is the loop's own, read at the call)
     for t in range(1, max_ticks + 1):
         ticks = t
         trace_event('tick', t=t)

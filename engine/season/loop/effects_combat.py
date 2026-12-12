@@ -335,6 +335,23 @@ def field_observed(pid: str, part: "object | None", scale: int) -> tuple:
         + ((Observation(pid, CAPTURED_STEM, taken),) if taken > 0 else ())
 
 
+PHASE_SUMMARY_STEM = "phase_summary:"
+
+
+def phase_summary_observed(place: str, report: "object | None") -> tuple:
+    """B20.05 (SCN §D, D-U1-06): one Observation per phase of the field's report, `(place, "phase_summary:<phase>", ((lost, broke), (lost, broke), (flanked, flanked)))`
+    -- the attacker's `(lost_share, parts_broken)`, the defender's, and whether each was struck on the flank or rear (`PhaseSummary`'s fields,
+    attacker first) -- or `()` where no phase was fought (`Unopposed`, a field no trace reached). `place` is the territory fought over, so a phase is about
+    the ground and not any one person. The phase is in the predicate and not the value because WITNESS keeps one claim per `(subject, predicate)` of an Event
+    (`loop/witness.py`'s `seen_obs`), so three phases at one subject need three predicates. A named predicate beside `BROKE_STEM` and no member of
+    `rosters.yaml: observation_terms`, which is `epistemic.Seen`'s field list (`BROKE_STEM`'s precedent, B17.03): a member would be a fifth term of the
+    `seen` struct with no reader. The value is plain tuples of ints and bools, which the world's hash and a telling carry as they are, so a bystander's
+    account of a battle is something `tell` can carry. [ASSUMPTION; medium; Jordan to correct; basis: SCN §D names the carrier and not the predicate; revert:
+    the Observations]"""
+    phases = getattr(report, "phases", ()) or ()
+    return tuple(Observation(place, f"{PHASE_SUMMARY_STEM}{p.phase}", (tuple(p.attacker), tuple(p.defender), tuple(p.flanked))) for p in phases)
+
+
 FELL_TO_STEM = "fell_to"
 
 
@@ -893,11 +910,13 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         for s in (death_subjects(w, pid, loser_earns, fields=("body",)) if dies
                   else (Subject.entity("persons", pid, earns=loser_earns, fields=("body",),
                                        observed=broke_observed(pid, side_broke[win_side[pid]])),)))
-    return Change(losers_named + winners_named
-                  + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]))
-                          for pid in movers)
-                  + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
-                          for rid in dict.fromkeys(rid for rid, _ in debits)), perform)
+    # B20.05: the field's report rides the band Event, once (`carry_scene`): what each phase cost each side.
+    return Change(carry_scene(losers_named + winners_named
+                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]))
+                                      for pid in movers)
+                              + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
+                                      for rid in dict.fromkeys(rid for rid, _ in debits)),
+                              phase_summary_observed(target, None if outcome is None else outcome.report)), perform)
 
 
 def _siege(w: "World", target: str) -> Change:
