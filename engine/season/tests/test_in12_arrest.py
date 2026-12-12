@@ -23,9 +23,10 @@ What each block proves, and the control that stops it passing vacuously:
      `pardon`) opens no custody; the Duke's warrant beside it, in the same world, does, and is pardoned.
   5. FORMATION: `arrest` forms on a referent a held warrant names and on no other.
   6. STEP 5a, THE CHARGE: a hand-built `HOLDS` Proposition about the accused, a petition naming it (its
-     `terms`), and a witness's `commit` to it executing; the witness FORMS no such `commit` from the held
-     petition -- the named residue `hole_register.yaml` H-227 records, observed rather than assumed;
-     CONTROL in the same call: the `commit` on the petition itself (`rec:pt1`) does form.
+     `terms`), and a witness's `commit` to it executing; the witness the petition is addressed to FORMS that
+     `commit` on the charge from the petition he holds (H-227's route, `terms_sourced.commit`, built at
+     v10 IN-12 step 5a; B27.24 reads it through the real chooser, `test_a_witness_holding_a_petition_...`);
+     a plain referent naming the petition forms none on the petition itself (`rec:pt1`, a Record).
 
 MUTATIONS, run at the build 2026-10-22 (each RED, then restored and GREEN):
   * `loop/resolve.py::_refuse_party_gap` back to `row.emits_on_refusal` (the union) -> block 3's fold test
@@ -52,15 +53,18 @@ import yaml
 
 from ..data import verbs as VERBS
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
 from ..data.rosters import PURSUIT_AXES, RESTRAINT_KINDS, table, table_meta
 from ..data.verbs import _OPENERS_FROM_EFFECTS, COUNTERPARTY_CLAUSE, ELIGIBILITY_CLAUSE, VERB_TABLE, WRITE_CLAUSE
+from ..decision import assemble, options as OPTIONS
 from ..decision.options import seat_of
 from ..harness import probes as P
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Claim, Office, Question, Tenure
+from ..queries import world_q
+from ..state.attribution import event_by_id
+from ..state.carriers import Act, Claim, Office, Question, Sensation, Tenure
 from .test_in10_record_operands import _acts, _formed, _hold_document
 from .test_u7_remit import JUDGE
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -422,9 +426,10 @@ def test_in12_5a_a_hand_built_charge_a_petition_naming_it_and_a_witness_commit()
     """#453 §8.1 Charge: no new carrier -- an `utter` of a `HOLDS` Proposition whose `subject` is the
     accused, named by an accusation `petition`'s `terms` (`record_sourced_operands`' petition row), and a
     witness's testimony as his own `commit` to it. Hand-built: a computed `utter` mints `OUGHT` (the
-    `mood` source #453 names as the residue). The witness FORMS no `commit` from the held petition: a
-    petition is no held-writ occasion (`RECORD_REFERENT_KINDS`), so `terms_sourced` cannot name it --
-    H-227, observed here."""
+    `mood` source #453 names as the residue). RE-RECORDED AT B27.24 to the formed chain: the witness the
+    petition is addressed to FORMS `commit` on the charge from the held petition (`TERMS_SOURCED["commit"]`
+    admits `petition`: `HOLDING_RECORD_KINDS`, `data/verbs.py::_load_terms_sourced`), the formation asserted
+    at the end of this test; no assertion here changed."""
     w, d = _world()
     accuser, witness = DUKE, WATCHMAN
     assert _kinds(_fold(w, d, _act("u1", "utter", accuser, None, proposition="prop_charge",
@@ -467,3 +472,81 @@ def test_in12_5a_a_hand_built_charge_a_petition_naming_it_and_a_witness_commit()
     assert _kinds(out) == ["commitment.made"], _kinds(out)
     assert [t for t in w.tenures if t.kind == "commit" and t.subject == witness
             and t.object == "prop_charge" and t.live]
+
+
+def _reaches_petition(w, ev) -> bool:
+    """Does any Event or act on `ev`'s `causes[]` walk name a petition Record (a change receipted on one, or the act's own subject)?"""
+    seen, todo = set(), list(ev.causes)
+    while todo:
+        cid = todo.pop()
+        if cid in seen:
+            continue
+        seen.add(cid)
+        prior = event_by_id(w, cid)
+        if prior is not None:
+            if any(getattr(w.records.get(c.subject), "kind", None) == "petition" for c in prior.changes):
+                return True
+            todo.extend(prior.causes)
+        elif cid in w.acts._by_id and getattr(w.records.get(w.acts._by_id[cid].payload.get("subject")), "kind", None) == "petition":
+            return True
+    return False
+
+
+def _charge_chain():
+    """The chain, through the real fold and the real WITNESS step: the Duke's `utter` of a `HOLDS` charge; two petitions naming it, both addressed to the witness
+    (his, and one the outside man `p_king` filed and holds himself); the witness holds his and carries it (docketed). Returns `(w, d, formed)`; `formed(who, rec)` is
+    `(the acts probes.chooser forms, the question, the scenes)` for `who` on the question `questions_for` hands him that carries `rec` as a `Record`."""
+    w, d = _world()
+    events = _fold(w, d, _act("u1", "utter", DUKE, None, proposition="prop_charge", mood="HOLDS", subject=PRISONER, predicate="murdered the reeve", value=True))
+    events += _fold(w, d, _act("pt1", "petition", DUKE, None, subject="prop_charge", to=WATCHMAN, **{"from": "S"}))
+    events += _fold(w, d, _act("pt2", "petition", FAR, None, subject="prop_charge", to=WATCHMAN, **{"from": "S"}))
+    assert _kinds(events) == ["proposition.uttered", "petition.filed", "petition.filed"], _kinds(events)
+    for t in w.tenures:                                         # handed to the witness -- planted, as `_warrant_to_watchman` does; `give`'s own tests own the handing
+        if t.kind == "hold" and t.object == "rec:pt1" and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure("t_pt1_witness", WATCHMAN, "rec:pt1", "hold", since=w.tick))
+    events += _fold_at(w, d, "Success", _act("ca1", "carry", WATCHMAN, None, subject="rec:pt1"))        # docketed by the real `carry`
+    assert _kinds(events)[-1] == "petition.carried" and world_q.docketed(w, "prop_charge")[0]["petition"] == "rec:pt1"
+    assert d.witness(mint_token(w, WriteClass.INTERIOR), events), "WITNESS deposited nothing"          # the witness's content claim is the real deposit, not planted
+    w.step = Step.DELIBERATE
+
+    def formed(who, rec):
+        p = w.persons[who]
+        q = next(q for q in world_q.questions_for(w, p) if (rec, "Record") in q.classes)
+        scenes = P.chooser(w, only=who, verbs=frozenset({"commit"}))(p, assemble(p, q, w.fixtures.get("view_k")), Sensation(), lambda: 5)
+        return [a for s in scenes for a in s.acts], q, scenes
+    return w, d, formed
+
+
+def _fold_scenes(w, d, scenes):
+    """RESOLVE over the chooser's scenes, each act stamped with its scene as DELIBERATE's release does (`loop/deliberate.py`, `a.scene = sc.id`), so `causes[]` cites the occasion."""
+    for s in scenes:
+        for a in s.acts:
+            a.scene = s.id
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [a for s in scenes for a in s.acts], w.fixtures.get("contest_max_depth"), scenes={s.id: s for s in scenes})
+    w.log.extend(out)
+    return out
+
+
+def test_a_witness_holding_a_petition_commits_to_the_charge_it_names():
+    """B27.24 (H-227), through the real chooser (`_charge_chain`): `probes.chooser` forms the witness's `commit` on the charge (`prop_charge`) and never on the
+    petition (the register's measured failure), and the fold executes it. THE ROUTE IS ISOLATED IN A SECOND WORLD, because the question also stamps the charge
+    as a heard `Proposition` (`propositions_heard`: a held document whose `terms` name one), so the first arm cannot tell which route formed it: with that
+    term blanked the held petition alone forms it, `causes[]` then reach the petition (the claim_landed occasion, `world_q.occasioned_by`), and with
+    `terms_sourced.commit` cut back to `dispensation` as well nothing forms. CONTROL: `p_king`, holding the petition he filed (addressed to the witness), forms
+    nothing from it."""
+    w, d, formed = _charge_chain()
+    acts, q, scenes = formed(WATCHMAN, "rec:pt1")
+    assert [a.payload["subject"] for a in acts] == ["prop_charge"], [(a.verb, a.payload) for a in acts]    # on the charge; never on the petition
+    assert _kinds(_fold_scenes(w, d, scenes)) == ["commitment.made"]
+    w, d, formed = _charge_chain()
+    with mock.patch.object(world_q, "propositions_heard", lambda w_, p_: ()):
+        acts, q, scenes = formed(WATCHMAN, "rec:pt1")
+        assert "prop_charge" not in [r for r, _k in q.classes], q.classes                   # no other route stamps it: the held petition is the only one left
+        assert [a.payload["subject"] for a in acts] == ["prop_charge"], "the held petition alone formed no commit on its charge"
+        out = _fold_scenes(w, d, scenes)
+        assert _kinds(out) == ["commitment.made"] and _reaches_petition(w, out[0]), (_kinds(out), out[0].causes)
+        ctl, qc, _ = formed(FAR, "rec:pt2")
+        assert "prop_charge" not in [r for r, _k in qc.classes] and ctl == [], [(a.verb, a.payload) for a in ctl]
+        with mock.patch.object(OPTIONS, "TERMS_SOURCED", {**OPTIONS.TERMS_SOURCED, "commit": ("dispensation",)}):
+            assert formed(WATCHMAN, "rec:pt1")[0] == [], "a commit formed with the terms route cut: the arm observes nothing"
