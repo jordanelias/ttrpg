@@ -79,7 +79,7 @@ from ..queries import world_q
 from ..data.fixtures import Fixtures
 from ..data.matrix import Step, WriteClass
 from ..gaps import Forbidden, Unspecified
-from ..state.attribution import anchor_of, cover_at_logging
+from ..state.attribution import anchor_of
 from ..state.carriers import Event, Person, Proposition, Site, Tenure, View
 from ..state.gate import NotYours
 from ..state.world import World
@@ -6304,9 +6304,9 @@ def test_n3_an_act_cites_what_occasioned_it_and_a_telling_is_about_what_was_told
             # (naming him) does not. MEASURED: NPC-083 at seed 0, `p_c` tells `p_a` about himself (`said` `petition.filed`) while holding a
             # cover, and `subs` is `['rec:277a869566036a38']`, the cover Record, where `refs` is `['p_c']`. The mechanism is IN-12 step 10's,
             # unchanged; the trajectory that tells while covered did not occur before. The allowance is the cover the Event was logged with
-            # (`cover_at_logging`), nothing wider; the test's first clause above (the teller is not named) still holds. CONTROL: the parent tree
+            # (`w4._covers_logged[e.id]`, the anchor `World._on_logged` kept when the Event was logged: `cover_at_logging` read at the END of the run answers `None` for a cover whose stage matured since, as NPC-072's `p_a` at seed 0 after B12c.12 -- `term.matured`, a lie told while covered, `rec:2a7e2eafdf73677d`), nothing wider; the test's first clause above (the teller is not named) still holds. CONTROL: the parent tree
             # forms no such telling in this lane and passes the stricter form.
-            assert set(subs) <= set(refs) | ({cover_at_logging(w4, e)} - {None}), (
+            assert set(subs) <= set(refs) | ({w4._covers_logged.get(e.id)} - {None}), (
                 f"a telling's deposit named something the act did not: {subs}")
             checked += 1
     # ⚠ TWO GUARDS, AND THEY EXCLUDE DIFFERENT FAILURES. The first says tellings still HAPPEN
