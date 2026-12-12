@@ -34,7 +34,7 @@ from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS, kinds_of
 from .matrix import MATRIX, Step
 from .requires import (
-    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, VIA, AllOf, Existence, Relation,
+    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
@@ -316,6 +316,19 @@ class VerbRow:
         top = req.requirement
         return tuple(dict.fromkeys(c.of for c in (top.clauses if isinstance(top, AllOf) else (top,))
                                    if isinstance(c, Relation) and c.relation == WITH_STEM))
+
+    def docketed_operands(self) -> tuple:
+        """THE `of:` OPERANDS OF THE ROW'S `existence` CONJUNCTS OF A `DocketItem` WHOSE SAME CELL ASKS THE ACTOR TO SIT THE BENCH OVER THEM (`basis: bench`) (B27.31): the matter the row's actor closes,
+        `subject` for `determine`. A row whose cell asks a docket item alone (`speak`: a party or a witness is heard at a docket he need not know of) is no bench's close and reads none. Read off the
+        typed cell's TOP-LEVEL clauses as `with_operands` is, by each clause's form and kind, never a verb name; an untyped row has none. The one reader of the conjunct at formation
+        (`decision/options.py::opening_set`)."""
+        req = self.requires_typed
+        if req is None:
+            return ()
+        top = req.requirement
+        clauses = top.clauses if isinstance(top, AllOf) else (top,)
+        benched = {c.of for c in clauses if isinstance(c, Basis) and c.basis == "bench"}
+        return tuple(dict.fromkeys(c.of for c in clauses if isinstance(c, Existence) and c.kind == DOCKET_KIND and c.of in benched))
 
     def known_person_operands(self) -> tuple:
         """THE OPERANDS A CANDIDATE OF THIS ROW TAKES FROM SOMEBODY THE PERSON KNOWS, one bag per
@@ -2911,6 +2924,23 @@ if ACCUSABLE_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{ACCUSABLE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the accusable-person class in the closed roster",
                     law="B27.30 -- a class stamped by name must be one the roster declares")
+
+# B27.31: THE DOCKET'S OWN NAMES, moved here from `queries/world_q.py` (which re-binds them) because `decision/options.py` reads them and imports no `queries/` module (AX-2).
+# `DOCKET_KIND` is the write matrix's name for the carrier `World.docket` holds (`(DocketItem, matter)`), the kind an `existence` cell names to ask *is this matter on a docket*; `DOCKET_PETITION`
+# the docket item's key for the `petition` Record the matter rose from; `FIRED_KIND` CALENDAR's Event kind for a date that came due (a sitting).
+DOCKET_KIND = "DocketItem"
+DOCKET_PETITION = "petition"
+FIRED_KIND = "date.fired"
+# v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM, derived off the rows (no verb name, no kind literal): the success kinds of the rows that write a docket item's
+# `petition` key -- `_docket_item`'s whole shape, which only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter`
+# alone). Refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence.
+DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values() if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
+if not DOCKETING_KINDS:
+    raise Unspecified(
+        f"no verb-table row writes {DOCKET_KIND}.{DOCKET_PETITION}, so no Event kind is known to put a matter on a docket",
+        "verb_table.yaml -- writes",
+        needs="the docketing rows' `writes:` (`_docket_item`'s keys), or `docket_question` retired with them",
+        law="ID-13 -- a reader keyed on a kind no row emits answers 'none' for every world, which is a dead reader wearing a query's clothes")
 
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no

@@ -379,11 +379,11 @@ def _justice_world(crime):
     return w
 
 
-def _case_offers(w, pid):
-    """Every `open_case` Candidate the real formation path forms for `pid` (`questions_for` -> `opening_set`), as `(subject, question referents)`."""
+def _case_offers(w, pid, verb="open_case"):
+    """Every `verb` Candidate (`open_case` unless asked) the real formation path forms for `pid` (`questions_for` -> `opening_set`), as `(subject, question referents)`."""
     p = w.persons[pid]
     return [(c.subject, q.referents) for q in world_q.questions_for(w, p)
-            for c in opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "open_case"]
+            for c in opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures) if c.verb == verb]
 
 
 def test_a_witness_judge_is_offered_the_case_on_the_doer():
@@ -412,3 +412,39 @@ def test_a_witness_judge_is_offered_the_case_on_the_doer():
     assert world_q.accusables_held(honest, honest.persons[_CJ_DUKE]) == (), "fixture: the honest record left the Duke a dispute"
     offers = {pid: [s for s, _ in _case_offers(honest, pid)] for pid in (_CJ_DUKE, _CJ_KING, _CJ_WATCH, _CJ_COPYIST)}
     assert offers == {_CJ_DUKE: [], _CJ_KING: [], _CJ_WATCH: [], _CJ_COPYIST: []}, offers
+
+
+# --- B27.31: `determine` FORMS ONLY ON A MATTER THE JUDGE HOLDS DOCKETED -----------------------------------------------------------------------------------------------------------
+
+def test_determine_forms_only_on_a_matter_the_judge_holds_docketed():
+    """B27.31 (c_justice BS-2b, `walk.py` W3): `determine` is formed only on a matter whose docketing the judge holds a claim of in his own ledger (a `case.opened` or `petition.carried` claim, or the sitting he was
+    asked to sit on). W3's world, the crime arm, nothing docketed: no seat-holder or witness is offered `determine` on anybody (before the read the Duke was offered it on the clerk, the King, the watch, the copyist and
+    the forged record, each only because a question named them; CONTROL, so the loop observes formation: the Duke is still offered the case on the clerk). THEN THE DUKE OPENS THE CASE through the real fold (the
+    docket names the clerk): the Duke is offered `determine` on the clerk (the planted docketed matter forms it, as at the parent commit), and every `determine` anybody is offered names a matter the docket holds; the
+    King, whose ledger holds no docketing claim, is offered none. `checked` counts the offers read."""
+    from ..harness.flat_fold import flat_fold_fixtures
+    from ..harness.scenarios import step
+    from ..loop.driver import SeasonDriver
+    w = _justice_world(True)
+    people = (_CJ_DUKE, _CJ_KING, _CJ_WATCH, _CJ_CLERK, _CJ_COPYIST)
+    assert [s for s, _ in _case_offers(w, _CJ_DUKE)] == [_CJ_CLERK], "fixture: the Duke is offered the case on the doer"
+    assert w.docket == []
+    undocketed = {pid: _case_offers(w, pid, "determine") for pid in people}
+    assert undocketed == {pid: [] for pid in people}, f"`determine` formed with nothing docketed: {undocketed}"
+
+    d, played = SeasonDriver(w), w.fixtures
+    w.fixtures = flat_fold_fixtures(played)
+    try:
+        assert [e.kind for e in step(w, d, Act(id="oc", actor=_CJ_DUKE, verb="open_case", via="off_duke", payload={"subject": _CJ_CLERK}))] == ["case.opened"]
+    finally:
+        w.fixtures = played
+    assert [i["matter"] for i in w.docket] == [_CJ_CLERK]
+    assert [s for s, _ in _case_offers(w, _CJ_DUKE, "determine")] == [_CJ_CLERK], "the Duke holds the docketing and is offered the determination"
+    checked = 0
+    for pid in people:
+        for subject, _referents in _case_offers(w, pid, "determine"):
+            checked += 1
+            assert world_q.docketed(w, subject), f"{pid} is offered `determine` on {subject}, whom no docket item names"
+    assert checked >= 1
+    held = {pid: [c.predicate for c in w.persons[pid].ledger if c.predicate in world_q.DOCKETING_KINDS] for pid in people}
+    assert not held[_CJ_KING] and _case_offers(w, _CJ_KING, "determine") == [], held
