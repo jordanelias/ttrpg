@@ -187,6 +187,41 @@ def test_one_ladder_occasion_and_stance_scale_together():
     assert checked == 6
 
 
+def test_an_oath_to_a_seat_is_weighed_by_its_believed_holder():
+    """v14 B49.03 (H-195; `EV o1.md` A18): `oblige` binds a man to a SEAT, and the regard that weighs it is the regard of the man his OWN ledger names as holding that seat, not of the
+    seat id (which read 0.0, so the seat was chosen by noise). A person regards the believed holder of seat A at +25 and of seat B at -25 (`stance_toward`'s `(who, valence, weight)`
+    rows, `STANCE_MAX` 25): `oblige` on A reads above `oblige` on B in the stance term, and swapping the two regards swaps the ranks. Controls: a seat his ledger names no holder of reads
+    0.0 as before; a PERSON subject reads his own regard, whether or not the ledger also names him a holder (the edit touches Office subjects only)."""
+    from .test_fi_referents import hears_of
+    from ..decision import choose as CH
+    from ..state.carriers import Candidate
+    A, B, C, ha, hb = "off_wt_a", "off_wt_b", "off_wt_c", "p_holder_a", "p_holder_b"
+    w = P.tiny_world()
+    fx = w.fixtures
+    assert fx.get("stance_polarity") == "declared" and CH.VERB_TABLE["oblige"].referent_class == "Office", "fixture: the shipped arm, and `oblige`'s subject is a seat"
+
+    def person(regard_a, regard_b):
+        p = w.persons["p_mid"]
+        p.stance[:] = [(ha, regard_a // 5, 5), (hb, regard_b // 5, 5)]
+        p.ledger[:] = []
+        hears_of(p, A, ha, when=1)
+        hears_of(p, B, hb, when=2)
+        return p
+
+    p = person(25, -25)
+    assert CH.holders_named(p.ledger, A)[:1] == (ha,) and CH.holders_named(p.ledger, B)[:1] == (hb,) and not CH.holders_named(p.ledger, C), "fixture: his ledger names each holder and none for C"
+    arm = {s: CH._stance_arm(p, Candidate("oblige", s), fx, None) for s in (A, B, C)}
+    assert arm == {A: 25.0, B: -25.0, C: 0.0}, f"each seat reads its believed holder's regard, a seat with no named holder 0.0: {arm}"
+    assert CH.stance_term(p, Candidate("oblige", A), fx) > CH.stance_term(p, Candidate("oblige", B), fx), "the seat of a man he regards outranks the seat of a man he does not"
+    swapped = person(-25, 25)
+    assert CH.stance_term(swapped, Candidate("oblige", A), fx) < CH.stance_term(swapped, Candidate("oblige", B), fx), "swapping the two regards did not swap the ranks"
+    p = person(25, -25)
+    sign = CH.VERB_TABLE["speak"].regard_sign
+    assert sign != 0 and CH.VERB_TABLE["speak"].referent_class != "Office", "fixture: a signed row that declares no Office class"
+    assert CH._stance_arm(p, Candidate("speak", ha), fx, None) == sign * 25.0 and CH._stance_arm(p, Candidate("speak", hb), fx, None) == sign * -25.0, "control: a person subject reads his own regard"
+    assert CH._stance_arm(p, Candidate("speak", A), fx, None) == 0.0, "control: a row that declares no Office class reads the seat id, as before"
+
+
 def _arrest_rank(w, pid, prisoner):
     """The 0-based rank of `arrest` on `prisoner` among the candidates the officer's first question opens, by `score_total`; `None` where none is formed."""
     from ..decision import choose as CH, options as O

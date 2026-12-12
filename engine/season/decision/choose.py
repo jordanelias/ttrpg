@@ -51,6 +51,7 @@ from ..queries.person_q import (
     believed_capability, cited_support, confliction, deed_align, intent_named, intent_said, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
+    holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
 )
 from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, is_nonneg_number, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
@@ -117,8 +118,8 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
 
     A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it
     (`transfer.made` on a changed rung, under `claim_subject_rule: both`) -- nobody holds stance
-    about a rung -- where the ROLE reading would regard its HOLDER; that operand needs a `held_by`
-    claim (`H-195`).
+    about a rung. An OFFICE subject (a row declaring `referent_class: Office`) is regarded through the first
+    holder his own ledger names (`holders_named`; v14 B49.03, `H-195`), and reads as the seat id where it names none.
 
     `memo` caches `regard` per subject for one deliberation: it depends on the subject and `p`'s
     ledger alone, which do not change inside one `choose` call.
@@ -132,7 +133,6 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
 
     `q` (v12 B21d.06): the question answered; where it carries believed bands (`Question.bands`) the two stance triggers apply (`band_stance`). `None`, or
     a question with no bands -- every question while those switches are off -- returns the value above untouched."""
-    # ABSENT: H-195 holder  (an `absent` hole row, read by harness/register.py; nothing reads this marker)
     g, share = stance_scalers(fx)    # both refusals live there (v14 B48.03); the clamp to the bound is B10.10's (`stance_clamp`), inside `_stance_arm`, so `_stance_arm(...) * share` carries it
     t = _stance_arm(p, c, fx, memo) * share
     # v11 CR-87 (THE GRUDGE'S BOUND): on a VIOLENT row (`data/verbs.py::VIOLENT_VERBS`, off `rosters.yaml:
@@ -240,6 +240,10 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         subject = beneficiary_of(p, c) or subject
         if subject == p.id:
             subject = c.subject or ""
+    # v14 B49.03 (H-195): a subject that is an Office (the row's own `referent_class`) is regarded through the first holder HIS OWN ledger names (`holders_named`, newest first;
+    # over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger names no holder of reads the seat id, as before.
+    if row is not None and row.referent_class == "Office" and subject == (c.subject or ""):
+        subject = next(iter(holders_named(p.ledger, subject)), subject)
     if memo is None:
         memo = {}
     if subject not in memo:
