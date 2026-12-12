@@ -69,7 +69,7 @@ def _step_call(role: str):
 STOCK_REPORTS = roster("stock_reports")
 
 
-def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before: dict) -> tuple:
+def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before: dict, spoiled: bool = False) -> tuple:
     """THE STOCK REPORT ON A RUNG'S LAST MATTER WRITE (v10 CR-23, M17 taken (a), [ASSUMPTION; medium;
     Jordan to correct; revert: `stock_report = off`]): `(Observation(rid, "stores:<kind>", units),)` or
     `()`. `kind` is the fixtures' `default_store_kind` and `units` what the write leaves (the rung's stores
@@ -77,16 +77,23 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     `stores:<kind>`, the `requires` vocabulary (`f"{scalar}:{key}"`, `data/requires.py::Observation`), so
     the read a governor holds is the one `LedgerReader` and `decision/options.py::store_kind_of` read.
     `crossing`: only when `world_q.requisitionable` at the barrier's entry (`stocked_before`) differs from
-    after this write; `season`: every such write; `off`: never. The report carries the rung's NAME into a
-    seat's ledger, not its level as a fact the seat acts on: `world_q.larders_in_purview` still reads the
-    stock from the World (`vacancies`' precedent, in tension with AX-7)."""
+    after this write; `season`: every such write; `off`: never. The report carries the rung's NAME and, since
+    B12c.32/.34 at `larder_stock_read: believed`, its LEVEL (what the requisition offer reads from the seat's own ledger); at the `world` arm `world_q.larders_in_purview` reads the
+    stock from the World."""
     if mode == "off":
         return ()
     stores_after = {**(w.rungs[rid].stores or {}), **update}
     if mode == "crossing" and world_q.requisitionable(w, rid, stores_after) == stocked_before.get(rid):
         return ()
     kind = w.fixtures.get("default_store_kind")
-    return (Observation(rid, f"stores:{kind}", stores_after.get(kind, 0)),)
+    units = stores_after.get(kind, 0)
+    # B12c.03 + B12c.34 (terminal critique F1): the spoilage write at the barrier's end attaches its own report, and WITNESS keeps ONE `stores:<kind>` Observation per (rung, kind) per call, which
+    # one by hash order; so a report on a write BEFORE the spoilage reads the level AFTER it (`spoiled` False projects it, the spoilage write's own report is already net and passes True), and
+    # either report that is kept is the level the rung ends the season with.
+    rate = 0 if spoiled else _spoilage().get(kind, 0)
+    if rate and units:
+        units -= -(-units * rate // PER_MILLE)
+    return (Observation(rid, f"stores:{kind}", units),)
 
 
 # [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which `rosters.yaml: store_spoil` states its rates]
@@ -941,7 +948,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 # landed in (`None` at the control: nothing is drawn). A receipt field a chronicle may print; no reader in the loop branches on it.
                 spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, world_q.enclosing_territory(w, rid))))
         prior_s = w.last_emission_of("stores.changed", rid)
-        # v10 CR-23: the credit is this rung's LAST write in the barrier, so the stock report rides it.
+        # v10 CR-23: the credit is this rung's last write of the LARDER MOTION, so the stock report rides it (the spoilage write after it attaches a second, net of spoilage like this one).
         # `r.stores` already holds the debit above (the gate applies a write in the call).
         w.write("stores", token,
                 lambda r=r, credited=credited: r.stores.update(credited),
@@ -1112,7 +1119,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                     record_kind="Rung", fieldname="stores", driver="Event",
                     emits="stores.changed", subject=rid,
                     causes=[prior_s] if prior_s else [ROOT],
-                    observed=_stock_report(w, rid, left, stock_mode, stocked_before))
+                    observed=_stock_report(w, rid, left, stock_mode, stocked_before, spoiled=True))
     # ⚠ THE EMISSIONS `write()` MADE ARE PART OF WHAT MATTER PRODUCED. `emitted` is built by hand
     # from explicit `append`s, and `write()` appends to `w.log` and to this buffer but not to the
     # list `season()` hands to WITNESS; left out, `condition.worn` would be
