@@ -136,22 +136,25 @@ ORDER_BEHAVIOUR_TEXT = {
 
 
 def validate_standing_orders(rows, label: str = 'standing_orders') -> tuple:
-    """B20.01: `rows` as the `((trigger, behaviour), ...)` a unit row carries, or ValueError naming what is wrong. At most `STANDING_ORDER_CAP` rows; each
+    """B20.01: `rows` as the `((trigger, behaviour[, ally]), ...)` a unit row carries, or ValueError naming what is wrong. At most `STANDING_ORDER_CAP` rows; each
     trigger is of a kind in `ORDER_TRIGGERS` (its payload is the engine's own check, `Order`); each behaviour a non-empty dict of `ORDER_BEHAVIOURS`
-    keys with values the engine reads; `immediate` only as the last row (an unconditional first row starves the rest). Returns the rows as a tuple of
-    `(trigger, dict)`, so the caller stores the clean form."""
+    keys with values the engine reads; `immediate` only as the last row (an unconditional first row starves the rest). B20.20: a row on `ally_at` carries a third
+    element, the name of the sibling unit it watches, and a row on any other trigger refuses one. Returns the rows as a tuple of `(trigger, dict)` or
+    `(trigger, dict, ally)`, so the caller stores the clean form."""
     if not isinstance(rows, (tuple, list)):
-        raise ValueError(f"{label} must be a list of (trigger, behaviour) rows, got {rows!r}")
+        raise ValueError(f"{label} must be a list of (trigger, behaviour[, ally]) rows, got {rows!r}")
     if len(rows) > STANDING_ORDER_CAP:
         raise ValueError(f"{label}: {len(rows)} rows is more than standing_order_cap ({STANDING_ORDER_CAP})")
     out = []
     for i, row in enumerate(rows):
-        if not (isinstance(row, (tuple, list)) and len(row) == 2 and isinstance(row[0], str) and isinstance(row[1], dict)):
-            raise ValueError(f"{label}[{i}] must be (trigger, behaviour) with a text trigger and a dict behaviour, got {row!r}")
-        trigger, behaviour = row
+        if not (isinstance(row, (tuple, list)) and len(row) in (2, 3) and isinstance(row[0], str) and isinstance(row[1], dict)):
+            raise ValueError(f"{label}[{i}] must be (trigger, behaviour[, ally]) with a text trigger and a dict behaviour, got {row!r}")
+        trigger, behaviour = row[0], row[1]
         kind = trigger.split(':', 1)[0]
         if kind not in ORDER_TRIGGERS:
             raise ValueError(f"{label}[{i}]: trigger {trigger!r} is not of a kind in {ORDER_TRIGGERS}")
+        if (kind == 'ally_at') != (len(row) == 3):
+            raise ValueError(f"{label}[{i}]: a row on 'ally_at' names its ally as a third element, and a row on any other trigger takes none, got {row!r}")
         if kind == 'immediate' and i != len(rows) - 1:
             raise ValueError(f"{label}[{i}]: an immediate trigger is legal only as the last row (it would starve the rows after it)")
         if not behaviour:
@@ -166,8 +169,9 @@ def validate_standing_orders(rows, label: str = 'standing_orders') -> tuple:
         for flag in ('yielding', 'conceded', 'pursue', 'feign'):
             if flag in behaviour and not isinstance(behaviour[flag], bool):
                 raise ValueError(f"{label}[{i}]: {flag} must be true or false, got {behaviour[flag]!r}")
-        Order(trigger, dict(behaviour))          # the engine's own checks of the payload, the signal name and the route, at the boundary
-        out.append((trigger, dict(behaviour)))
+        ally = row[2] if len(row) == 3 else None
+        Order(trigger, dict(behaviour), ally=ally)          # the engine's own checks of the payload, the signal name, the route and the ally's form, at the boundary
+        out.append((trigger, dict(behaviour)) if ally is None else (trigger, dict(behaviour), ally))
     return tuple(out)
 
 
@@ -190,7 +194,7 @@ class UnitRow:
 
     `troops` is a headcount (the engine sizes the footprint from it). `role` is a `config.ROLE_SPEC` key from the troop
     type's gated menu (`roles_for`); None is a plain Line with no instructions. `posture` None takes the strategy's. `target`
-    is `TARGETINGS`. `standing_orders` is `((trigger, behaviour), ...)`, at most `STANDING_ORDER_CAP`, in priority order (B20.01,
+    is `TARGETINGS`. `standing_orders` is `((trigger, behaviour[, ally]), ...)`, at most `STANDING_ORDER_CAP`, in priority order (B20.01,
     `validate_standing_orders`): `_spec_for` builds one `Order` per row. A fall-back point is the row `(own_strength:F, {stance: retreat})`:
     the unit withdraws once it is down to the fraction F (strictly in (0, 1)) of its own starting strength."""
     name: str
@@ -260,7 +264,9 @@ def validate(oob: OrderOfBattle) -> None:
             raise ValueError(f"{sf.name!r}: posture {sf.posture!r} not in {POSTURES}")
         if sf.target not in TARGETINGS:
             raise ValueError(f"{sf.name!r}: target {sf.target!r} not in {TARGETINGS}")
-        validate_standing_orders(sf.standing_orders, f"{sf.name!r}: standing_orders")
+        for row in validate_standing_orders(sf.standing_orders, f"{sf.name!r}: standing_orders"):
+            if len(row) == 3 and (row[2] == sf.name or row[2] not in {u.name for u in oob.units}):      # B20.20: an ally is another unit of this order of battle
+                raise ValueError(f"{sf.name!r}: order {row[0]!r} names ally {row[2]!r}, which is no other unit of the order of battle")
         if sf.post is not None and sf.post not in _troops.formation(oob.formation)['posts']:
             raise ValueError(f"{sf.name!r}: post {sf.post!r} is not a post of the {oob.formation!r} formation "
                              f"(known: {sorted(_troops.formation(oob.formation)['posts'])})")
@@ -318,7 +324,7 @@ def _spec_for(sf: UnitRow, strategy: str) -> dict:
     if sf.officer is not None:
         spec['officer_record'] = sf.officer
     if sf.standing_orders:
-        spec['orders'] = [Order(trigger, dict(behaviour)) for trigger, behaviour in sf.standing_orders]   # B20.01: one Order per row, in the row's order
+        spec['orders'] = [Order(row[0], dict(row[1]), ally=row[2] if len(row) == 3 else None) for row in sf.standing_orders]   # B20.01: one Order per row, in the row's order; B20.20: a third element is the ally `build_army` resolves
     return spec
 
 

@@ -6,6 +6,7 @@ per-subunit spec dicts (`build_army`), with the frontage-aware deployment geomet
 and a module may not reach into `systems/` (the harness and workbench tree), so this module is its one owner
 (`systems/mass_battle/sim/engine.py` re-imports every name below)."""
 import math
+from dataclasses import replace
 
 from modules.mass_battle.config import BATTLEFIELD_SIZE, ROLE_SPEC, SIDE_A_START_ROW, SIDE_B_START_ROW
 from modules.mass_battle.troop_types import table as _troops
@@ -108,6 +109,29 @@ def _centered_line_cols(specs, anchor_col, gap=DEPLOY_GAP):
     cols = [max(-s[0], min(BATTLEFIELD_SIZE - 1 - s[1], c)) for c, s in zip(cols, spans)]
     return cols
 
+
+
+def _resolve_allies(subs):
+    """[B20.20] An order on `ally_at:D` names a sibling by its unit name (`Order.ally`): point each at that unit (`waypoint_ref`), here, where the units exist. ValueError
+    for an ally that is no sibling's name, is named by two units, or is the unit's own. The order is copied (`replace`), not set in place: the caller's `Order` may be shared with
+    another build. A unit with no ally order is untouched."""
+    named = [sub.name for sub in subs if sub.name is not None]
+    for sub in subs:
+        if not any(o.ally is not None for o in sub.orders):
+            continue
+        out = []
+        for o in sub.orders:
+            if o.ally is not None:
+                if o.ally not in named:
+                    raise ValueError(f"build_army: unit {sub.name!r}'s order {o.trigger!r} names ally {o.ally!r}, which is no unit of this army (known: {sorted(named)})")
+                if named.count(o.ally) > 1:
+                    raise ValueError(f"build_army: unit {sub.name!r}'s order {o.trigger!r} names ally {o.ally!r}, which two units of this army are called")
+                ally = next(x for x in subs if x.name == o.ally)
+                if ally is sub:
+                    raise ValueError(f"build_army: unit {sub.name!r}'s order {o.trigger!r} names itself as its ally")
+                o = replace(o, waypoint_ref=ally)
+            out.append(o)
+        sub.orders = tuple(out)
 
 
 def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale=6,  # [canonical: sim_mb_06_v9_historical_spec.md — T3 baseline P4/C4/D5/M6 defaults, same as build_unit]
@@ -318,6 +342,7 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
         if kw.get('volleys') is None and kw['unit_type'] == 'ranged':
             kw['volleys'] = _troops.volleys_of(tt)   # [B19.21] the stock of the arm in hand
         subs.append(Unit.of_type(tt, shape, tier, pos, **kw))
+    _resolve_allies(subs)
     return Army(name=name, faction=faction, power=power, command=command,
                 discipline=discipline, discipline_start=discipline,
                 morale=morale, morale_start=(morale if morale_start is None else morale_start),

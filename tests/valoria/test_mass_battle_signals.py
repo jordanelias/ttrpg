@@ -209,3 +209,67 @@ def test_more_units_on_one_signal_answer_together_less_often(monkeypatch):
         return got / 300
 
     assert obeyed_share(3) > obeyed_share(8) + 0.2
+
+
+# --- B20.20: `ally_at:D` has an ally -----------------------------------------------------------------------------------------------------------------
+
+from modules.mass_battle.armies import build_army  # noqa: E402
+
+
+def _two_units(trigger, ally=None, b_col=20):
+    """Unit `a` (col 10) holds one order on `trigger`; sibling `b` stands `b_col - 10` cells off it, built by `build_army` so a named ally is resolved there."""
+    held = Order(trigger, {'stance': 'aggressive'}, ally=ally) if ally else Order(trigger, {'stance': 'aggressive'})
+    specs = [dict(name='a', troop_type='infantry', shape='Line', starting_position=(25, 10), orders=[held]),
+             dict(name='b', troop_type='infantry', shape='Line', starting_position=(25, b_col))]
+    army = build_army(specs, 'pair', 'A')
+    return army, army.units[0], army.units[1]
+
+
+def test_ally_at_fires_only_after_the_named_ally_comes_within_the_distance():
+    army, a, b = _two_units('ally_at:3', ally='b')
+    check_orders(army, 1, [])
+    assert a._order_idx == 0, "ally_at:3 fired with the ally 10 cells off"
+    b.translate(0, -8)
+    check_orders(army, 2, [])
+    assert a._order_idx == 1, "ally_at:3 did not fire once the ally was within 3"
+    assert a.stance == 'aggressive'
+
+
+def test_enemy_range_does_not_fire_on_a_siblings_approach():
+    """The control: the same pair on `enemy_range:3`, `b` brought as near, with no enemy cell in view: nothing fires."""
+    army, a, b = _two_units('enemy_range:3')
+    b.translate(0, -8)
+    check_orders(army, 1, [])
+    assert a._order_idx == 0
+
+
+@pytest.mark.parametrize('make', [
+    lambda: Order('ally_at:3', {'stance': 'aggressive'}),                         # no ally
+    lambda: Order('tick:2', {'stance': 'aggressive'}, ally='b'),                  # an ally on another trigger
+    lambda: _two_units('ally_at:3', ally='nobody'),                               # an ally no sibling is named
+    lambda: _two_units('ally_at:3', ally='a'),                                    # the unit's own name
+], ids=['no-ally', 'ally-on-tick', 'unknown-ally', 'own-name'])
+def test_an_ally_order_is_refused_where_it_is_built(make):
+    with pytest.raises(ValueError):
+        make()
+
+
+def test_a_unit_rows_ally_reaches_the_built_order_and_fires_it():
+    """The row form `(trigger, behaviour, ally)` through `orderofbattle.build_unit` (`_spec_for` carries the ally, `build_army` resolves it); a row naming a unit the order
+    of battle lacks, or its own, or a third element on another trigger, is refused at the boundary."""
+    from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow, build_unit
+    row = ('ally_at:1', {'stance': 'aggressive'}, 'right')
+    oob = OrderOfBattle((UnitRow('left', 'heavy_infantry', 120, standing_orders=(row,)), UnitRow('right', 'heavy_infantry', 120)))
+    army = build_unit(oob, 'A-army', 'A', morale_start=6)
+    left, right = army.units
+    assert left.orders[0].waypoint_ref is right
+    gap = ((left.centroid()[0] - right.centroid()[0]) ** 2 + (left.centroid()[1] - right.centroid()[1]) ** 2) ** 0.5
+    assert gap > 1, "the two units began within 1: the order could not be seen to wait"
+    check_orders(army, 1, [])
+    assert left._order_idx == 0
+    right.translate(left.centroid()[0] - right.centroid()[0], left.centroid()[1] - right.centroid()[1])      # onto the left unit's centre
+    check_orders(army, 2, [])
+    assert left._order_idx == 1
+    for bad in (('ally_at:3', {'stance': 'aggressive'}, 'nobody'), ('ally_at:3', {'stance': 'aggressive'}, 'left'), ('tick:1', {'stance': 'aggressive'}, 'right')):
+        with pytest.raises(ValueError):
+            build_unit(OrderOfBattle((UnitRow('left', 'heavy_infantry', 120, standing_orders=(bad,)), UnitRow('right', 'heavy_infantry', 120))), 'A-army', 'A', morale_start=6)

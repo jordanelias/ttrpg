@@ -899,12 +899,6 @@
               {
                 "stance": "hold"
               }
-            ],
-            [
-              "ally_at:8",
-              {
-                "stance": "aggressive"
-              }
             ]
           ]
         }

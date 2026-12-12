@@ -13,7 +13,7 @@ THE SHAPE (`subject_matter`'s exact key set, which `rosters.yaml: record_kinds` 
                   `advance` and `defend` are off the record; a unit's posture is its own, set by a standing order)
     trained       ((cohort person id, troop type, count), ...)   troops raised and not yet in a unit
     units         ({name, troop_type, role, posture, target, standing_orders, assigned}, ...)
-                  where `assigned` is ((cohort person id, count), ...) and `standing_orders` is ((trigger, behaviour), ...), at most
+                  where `assigned` is ((cohort person id, count), ...) and `standing_orders` is ((trigger, behaviour[, ally]), ...), at most
                   `orderofbattle.STANDING_ORDER_CAP`, in priority order (B20.01; `(own_strength:F, {stance: retreat})` is the old fall-back point); a unit row may also carry `officer`, the id of the
                   person who commands it (absent -> none; `order` sets it), and `depth` and `width`, its unit formation in cells (absent ->
                   the troop file's depth and the width its troops fill; B19.17, `orderofbattle.cells_for`), and `post`, where it
@@ -237,7 +237,7 @@ def _post(record: dict, post) -> None:
 
 def order(record: dict, name: str, *, role=_UNSET, posture=_UNSET, target=_UNSET, standing_orders=_UNSET,
           officer=_UNSET, depth=_UNSET, width=_UNSET, post=_UNSET) -> dict:
-    """Set unit `name`'s tactics: its role (from its type's menu), posture, targeting preference, standing orders (`((trigger, behaviour), ...)`
+    """Set unit `name`'s tactics: its role (from its type's menu), posture, targeting preference, standing orders (`((trigger, behaviour[, ally]), ...)`, the ally the name of a sibling unit, required on `ally_at` and refused on any other trigger,
     from the closed sets `battle_orders.json` exports, at most the cap, `immediate` only last: `orderofbattle.validate_standing_orders`; None or `()` clears them),
     officer (a person id, or None for none: the key is dropped from the row) and unit formation, `depth` and `width` in cells (a whole
     number of at least 1, or None for the troop file's: the key is dropped from the row) and `post` (a post of the army's formation, or None for
@@ -259,6 +259,9 @@ def order(record: dict, name: str, *, role=_UNSET, posture=_UNSET, target=_UNSET
         sf['target'] = target
     if standing_orders is not _UNSET:
         sf['standing_orders'] = validate_standing_orders(() if standing_orders is None else standing_orders)
+        for row in sf['standing_orders']:
+            if len(row) == 3 and (row[2] == name or row[2] not in {u['name'] for u in record['units']}):      # B20.20: an ally is another unit of the record
+                raise ValueError(f"order {row[0]!r} names ally {row[2]!r}, which is no other unit of the record (units: {[u['name'] for u in record['units']]})")
     if officer is not _UNSET:
         if officer is None:
             sf.pop('officer', None)

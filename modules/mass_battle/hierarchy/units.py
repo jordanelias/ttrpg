@@ -252,7 +252,7 @@ _ORDER_NO_PAYLOAD = tuple(k for k in _ORDER_TRIGGER_KINDS if not k.endswith(':')
 @dataclass
 class Order:
     """[Stage C] A single timed/conditional instruction queued on a Unit. trigger:
-    'immediate' | 'tick:N' | 'enemy_range:D' | 'ally_at:D' (needs waypoint_ref) |
+    'immediate' | 'tick:N' | 'enemy_range:D' | 'ally_at:D' (needs `ally`, a sibling unit's name, which `build_army` resolves to `waypoint_ref`) |
     'own_strength:FRAC' (ED-MB-0030 — fires when this subunit's current troops fall to <= FRAC of its
     spawn count, e.g. 'own_strength:0.5' = "act once I'm down to half": withdraw a spent body, commit a
     weakened one, brace when thinned, etc.) | 'signal:NAME' (A4, ED-MB-0067 Part A — a go-code: fires
@@ -271,7 +271,8 @@ class Order:
     already-shipped feigned_retreat_recognized / feigned_retreat_check, unchanged by this field."""
     trigger: str
     behavior: dict = field(default_factory=dict)
-    waypoint_ref: Optional[object] = field(default=None, repr=False)  # only consulted for 'ally_at:D'
+    ally: Optional[str] = None                                         # B20.20: a sibling unit's name; required by, and lawful only with, an 'ally_at:D' trigger
+    waypoint_ref: Optional[object] = field(default=None, repr=False)  # the sibling `ally` names, resolved by `build_army`, never authored; read by 'ally_at:D'
 
     def __post_init__(self):
         if self.trigger not in _ORDER_NO_PAYLOAD and not self.trigger.startswith(tuple(k for k in _ORDER_TRIGGER_KINDS if k.endswith(':'))):
@@ -300,6 +301,10 @@ class Order:
                 elif _v < 0:
                     raise ValueError(f"Order.trigger {self.trigger!r}: {_pfx.rstrip(':')} payload must be >= 0")
                 break
+        if self.trigger.startswith('ally_at:') != (self.ally is not None):
+            raise ValueError("Order: 'ally_at:D' needs ally=<unit name>, and no other trigger takes one")
+        if self.ally is not None and not (isinstance(self.ally, str) and self.ally):
+            raise ValueError(f"Order.ally must be a unit's name (a non-empty str), got {self.ally!r}")
         bad = set(self.behavior) - _ORDER_SAFE_FIELDS
         if bad:
             raise ValueError(f"Order.behavior sets unsafe field(s) {sorted(bad)}; "

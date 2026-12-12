@@ -256,7 +256,7 @@ def check_orders(unit, t, enemy_cells, lull=False):
 
     Triggers: 'immediate' | 'tick:N' (t >= N) | 'enemy_range:D' (within D of the nearest OBSERVED
     enemy cell -- filtered per-sub-unit through _visible_enemy_cells, see A2) | 'ally_at:D' (within D
-    of order.waypoint_ref's centroid -- the allied Unit to watch) | 'own_strength:FRAC' (this
+    of order.waypoint_ref's centroid -- the sibling Unit `order.ally` names, resolved by `build_army`) | 'own_strength:FRAC' (this
     subunit's own casualty fraction) | 'signal:NAME' (A4 -- NAME is in `unit.fired_signals`) | 'enemy_broken' (B19.59 -- the unit it
     was fighting last tick has routed and the field goes on; `stand.arm` on only; an order of `stance: hold` or the `pursue` instruction
     is the unit's standing answer to it, read by `battle_loop.chase_step` -- see `chase_order` -- and consumed here unapplied).
@@ -309,9 +309,8 @@ def check_orders(unit, t, enemy_cells, lull=False):
                     fired = min(fmath.hypot(my[0] - er, my[1] - ec) for (er, ec) in visible) <= D
             elif order.trigger.startswith('ally_at:'):
                 D = float(order.trigger.split(':', 1)[1])
-                if order.waypoint_ref is not None:
-                    my = sub.centroid(); wp = order.waypoint_ref.centroid()
-                    fired = fmath.hypot(my[0] - wp[0], my[1] - wp[1]) <= D
+                my = sub.centroid(); wp = order.waypoint_ref.centroid()      # B20.20: `build_army` resolved the ally; None here is a build defect and raises, not waits forever
+                fired = fmath.hypot(my[0] - wp[0], my[1] - wp[1]) <= D
             elif order.trigger.startswith('own_strength:'):
                 # [ED-MB-0030] fire once THIS subunit is attrited to <= FRAC of its spawn count — a unit
                 # reacting to its OWN losses (withdraw a spent body / commit a weakened one / brace when
