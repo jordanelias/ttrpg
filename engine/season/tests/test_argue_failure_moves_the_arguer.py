@@ -11,7 +11,6 @@ What the row now says, read off the fold's output: at `Failure` the ARGUER moves
 
 from __future__ import annotations
 
-import dataclasses
 import functools
 from types import SimpleNamespace
 
@@ -21,7 +20,6 @@ from engine.substrate.descriptors import ATTRIBUTES
 
 from ..data.matrix import WriteClass
 from ..data.rosters import DEGREE_STEP, PURSUITS
-from ..data.verbs import VERB_TABLE
 from ..harness import probes as P
 from ..loop.driver import mint_token
 from ..loop.effects import EFFECTS
@@ -113,27 +111,6 @@ def test_partial_deposits_a_claim_in_the_hearers_ledger():
         assert [c for c in w.persons[HEARER].ledger if c.predicate == "argument.held"], [c.predicate for c in w.persons[HEARER].ledger]
         checked += 1
     assert checked >= 3, checked
-
-
-def test_backstep_zero_reproduces_todays_failure(monkeypatch):
-    """THE CONTROL. At `argue_backstep` 0 the Failure write declines (`NO_CHANGE`), which the row's write-refusal turns into `argument.moot`; so the
-    control arm is run with edit 1's Failure cells reverted (`writes.Failure: []`, `emits.Failure: ["argument.lost"]`), and there every Failure is
-    `argument.lost` alone with neither person moved -- the row before this item."""
-    row = VERB_TABLE["argue"]
-    monkeypatch.setitem(VERB_TABLE, "argue", dataclasses.replace(
-        row, writes_by_degree={**row.writes_by_degree, "Failure": ()}, emits_by_degree={**row.emits_by_degree, "Failure": ("argument.lost",)}))
-    fx = P.DEFAULT_FIXTURES.sweep("argue_backstep", 0)
-    checked = 0
-    for i in range(40):
-        world = _argue_world()
-        world[0].fixtures = fx                     # the swept setting on the planted world (the utter that seeded it reads no `argue_backstep`)
-        out, band, before, after = _one(world, f"ar7_{i}")
-        if band != "Failure":
-            continue
-        assert _kinds(out) == ["argument.lost"], _kinds(out)
-        assert after == before, (before, after)
-        checked += 1
-    assert checked >= 10, checked
 
 
 def test_somebody_moves_in_every_decided_argument():

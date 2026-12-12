@@ -137,6 +137,21 @@ lanes:
         behaviour: >-
           a claimant whose own ledger holds a seat he may claim empty carries the occasion `heir` on his question after the King
           dies, and a claimant who has not heard of the death does not (test_cp_t02_01_death_names_seats).
+      - batch: B27-sc-proceedings
+        added: 6
+        behaviour: "test_argue_failure_moves_the_arguer.py: a lost argument moves the arguer one step toward the hearer (two hearers, twice), a half-landed one emits argument.held, moves nobody and deposits a claim in the hearer's ledger, and every decided argument moves somebody over 300 planted arguments"
+      - batch: B27-sc-proceedings
+        added: 12
+        behaviour: "test_proceedings_residue.py: ballots count failures to dismissal, a party is bound once per sitting, a dismissed or lapsed matter is not reopened without something new, no case is opened on its actor, no argument is refused at Success, a petition names the seat its verdict disposes to, a vetoed motion persists as a citable record, a witness judge is offered the case on the doer, determine forms only on a matter the judge holds docketed, and the chooser's blocked skill score is a strict xfail"
+      - batch: B27-sc-proceedings
+        added: 5
+        behaviour: "test_verdict_ladder.py: a planted Success or Partial opens its edge at its own degree and a Failure dismisses, a quorumless sitting and a sitting with nothing left standing for the bearer are voided by the next convene and the matter stays docketed"
+      - batch: B27-sc-proceedings
+        added: 5
+        behaviour: "test_verdict_witnessed.py: every witness holds a claim naming the convicted, a judge's regard is signed by stance toward the convicted, a failed determination publishes no accused, sentence_gain orders three hearers and at zero moves no regard"
+      - batch: B27-sc-proceedings
+        added: 4
+        behaviour: "one test each in test_arrangements.py (a row's ballots default and bounds, band-mapped disposes), test_in12_arrest.py (a witness holding a petition commits to the charge it names), test_strife_flows.py (an arrester once a prisoner is not restrained by his own arrest) and test_u7_remit.py (a failed petition-borne matter dismisses and is reopenable), net of the tests each file retired"
   engine:
     base: 1043
     warrants:
