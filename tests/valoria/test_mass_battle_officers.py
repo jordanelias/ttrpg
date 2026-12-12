@@ -154,17 +154,6 @@ def _field_input(a_oob, b_oob, bouts=1, scale=100, interventions=()):
     return replace(inp, orders_of_battle=(a_oob, b_oob))
 
 
-def _standing_record(posts, riding):
-    """A three-unit army RECORD built through the record's own verbs (`van`, `centre`, `reserve`: 300 men of one cohort each, the posts `posts` names),
-    the commander riding with unit `riding`. Returns its order of battle, the one reader the battle uses."""
-    from modules.mass_battle import armyrecord as A
-    rec = A.new('fac_a')
-    for name, post in zip(('van', 'centre', 'reserve'), posts):
-        rec = A.assign(A.raised(A.form(rec, name, 'heavy_infantry'), 'c_' + name, 'heavy_infantry', 300), name, 'c_' + name, 300)
-        rec = A.order(rec, name, post=post)
-    return A.to_order_of_battle(A.set_commander_post(rec, riding))
-
-
 def test_three_signals_can_be_misread_and_one_cannot(monkeypatch):
     """27D gate 4. The same plan carried with one signal against with three, the same 200 seeds, the draw on: each of two wings waits on `close`, which the
     commander fires at the first window; in the three-signal plan each wing also holds an order on two signals (`hold_on`, `fall_back`) he does not fire.
