@@ -52,7 +52,7 @@ from engine.substrate import descriptors
 #  "PC's current Knot count < floor(Bonds/2) + 1"]
 KNOT_DISPOSITION_MIN = 5
 # CR-92 (5): the gate reads Attunement (the ten's `attr.social.attunement`), not the retired Bonds.
-KNOT_ATTUNEMENT_MIN = 5  # [ASSUMPTION; medium; Jordan to correct — the old threshold's number kept on the 1-7 scale; revert: 4]
+KNOT_ATTUNEMENT_MIN = 5  # [JUSTIFIED: CR-92 (5) -- the retired Bonds >= 5 gate's number kept on Attunement's 1-7 scale; ASSUMPTION, medium, Jordan to correct; revert: 4]
 KNOT_TS_MIN_PARTY = 30  # Either PC or NPC has TS ≥ 30
 
 # §3.2 formation roll
