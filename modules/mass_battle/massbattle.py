@@ -661,7 +661,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         unit_a.terrain_off_d += RIVER_CROSSING_OFF_D
         unit_a.speed = SPEED_TIERS[max(0, SPEED_TIERS.index(unit_a.speed) - 1)]
 
-    ticks, broke, bouts = 0, [], 0
+    ticks, broke, bouts, dropped = 0, [], 0, 0.0
     on_window, taken = _window_hook(decide, interventions, unit_a, unit_b, scale)    # B20.03/B20.04: no decider and nothing listed, no window
     with rngsource.using(rng), tracing() as trace:    # B20.05: opened here, closed before this returns; the report reads it (`_report`)
         # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
@@ -676,6 +676,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
             ran = run_battle(unit_a, unit_b, max_ticks=18, on_window=on_window)
             bouts, ticks = bout, ticks + ran['turns']
             broke += [b for b in ran['broke'] if b not in broke]
+            dropped += ran['truncated_troops']    # B20.07 (R-29): `run_battle`'s battle-scoped count; `ran` is the last bout's alone
             if (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied   # B19.58: a rallied side left the field and does not re-enter it
                     or unit_conceded(unit_a) or unit_conceded(unit_b)):
                 break
@@ -688,10 +689,10 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     first = tuple(next((credit[i] for who, i in ran['broke'] if who == side and i < len(credit)), None)
                   for side, (_parts, credit) in zip('AB', named))
     return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts, interventions=tuple(taken),
-                  report=_report(trace, unit_a, unit_b, scale))
+                  report=_report(trace, unit_a, unit_b, scale, dropped))
 
 
-def _report(trace, unit_a, unit_b, scale):
+def _report(trace, unit_a, unit_b, scale, dropped=0.0):
     """B20.05 (SCN §D): the field's `FieldReport`, read off the engine's own trace (`resolution.tracing()`, opened by `_run_and_grade` over the
     whole field): what each phase cost each side. Pure reading, no draw. A phase is six ticks (`TICKS_PER_PHASE`), `(tick - 1) // 6`, and the phases of
     every bout fold onto the same three. `casualty` events (an attributed hp loss, melee, volley or pursuit) give a side's loss, summed to a phase and
@@ -699,7 +700,8 @@ def _report(trace, unit_a, unit_b, scale):
     named broken, `battle_loop._note_breaks`) its parts broken; `melee` events (one per exchange, in the tick the last `tick` event opened) their
     two `arc` fields (a side's mean octagon multiplier over its contact cells), a phase's mean of them at the flank's multiplier or above being a side
     struck on the flank or rear (`_flanked`). B20.06: `order` events (a standing order applied) give `orders_fired`, `(tick, unit, trigger)`
-    in the order applied, the unit named as a window names it (`_unit_labels`). The phases run from 0 to the last one the trace has an event in; a field with none is `FieldReport()`."""
+    in the order applied, the unit named as a window names it (`_unit_labels`). The phases run from 0 to the last one the trace has an event in; a field with none has no phases. B20.07 (R-29): `dropped` is `run_battle`'s `truncated_troops`
+    summed over the field's bouts (troops in depth groups past `MAX_SUB_PHASES`, which fight no tick), `truncated_troops` its nearest whole number."""
     lost, broke, arcs, last, tick, fired = {}, {}, {}, -1, 0, []
     labels = {'A': _unit_labels(unit_a), 'B': _unit_labels(unit_b)}
     for ev in trace:
@@ -739,7 +741,7 @@ def _report(trace, unit_a, unit_b, scale):
     return FieldReport(phases=tuple(
         PhaseSummary(phase, attacker=(ends[phase, 'A'], broke.get((phase, 'A'), 0)), defender=(ends[phase, 'B'], broke.get((phase, 'B'), 0)),
                      flanked=tuple(_flanked(arcs.get((phase, side))) for side in 'AB')) for phase in range(last + 1)),
-        orders_fired=tuple(fired))
+        orders_fired=tuple(fired), truncated_troops=round(dropped))
 
 
 def _flanked(arc):

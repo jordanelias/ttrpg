@@ -1181,9 +1181,13 @@ class FieldReport:
     `FieldOutcome` built by any arm before its item lands stays valid, and each added by its own item. `phases` is the `PhaseSummary`s of the
     battle in order, `()` where none was fought or none was traced. `orders_fired` (B20.06, MGR §6) is `((tick, unit, trigger), ...)`, each standing order
     the engine applied, in the order applied: the tick, the name the unit goes by in a window's view and an action, and the order's trigger (`()` where none fired).
-    The commander's actions taken are not a second member: they are `FieldOutcome.interventions`, which the report is written beside (one copy)."""
+    The commander's actions taken are not a second member: they are `FieldOutcome.interventions`, which the report is written beside (one copy).
+    `truncated_troops` (B20.07, R-29) is the troops the engine dropped from the fight for want of a sub-phase: the engaged-troop weight of the pairs in
+    the depth groups past the fifth (`config.MAX_SUB_PHASES`), which deal no damage that tick, summed over every tick of every bout, a whole number.
+    A troop dropped on several ticks is counted on each. `0` is a field no group of which was past the bound."""
     phases: tuple = ()
     orders_fired: tuple = ()
+    truncated_troops: int = 0
 
 
 @dataclass(frozen=True)
