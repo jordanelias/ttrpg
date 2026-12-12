@@ -314,9 +314,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # The claim is the generic Event claim (`loop/witness.py`): `subject` the disposal edge's id, `predicate` the Event kind
             # (`DISPOSAL_EVENTS`), `value` True -- it names the judge and the edge and never the party, whose own `tenures` say the
             # edge is his. `decision/` never reads the log (`04` §B.9: `state/acts` is resolver-side): his own ledger and Tenures only.
+            # B27.03: THE CLAIM NOW NAMES THE CONVICTED AND THE SEAT (`epistemic._public_edge_ends` reads an imposed edge as its two ends), NOT THE EDGE'S OWN ID, so the
+            # party is read off the claim that names HIM, and which edge is the bench's off his own Tenure (`Tenure.imposed`), so an oath he swore to the same seat is not dropped.
             if refs:
                 found = {c.subject for c in p.ledger if c.predicate in _DISPOSAL_KINDS}
-                imposed = {t.object for t in live if t.id in found}
+                imposed = {t.object for t in live if t.id in found or (t.imposed and p.id in found)}
                 refs = tuple(r for r in refs if r not in imposed)
         # B11 lane A (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`): A `Record` ROW WHOSE CELL ASKS A SUB-KIND forms only
         # on a Record his own content claims say is of that kind (`documents_known_as`) -- `accept` on a challenge,

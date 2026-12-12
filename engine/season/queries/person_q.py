@@ -55,7 +55,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -446,7 +446,9 @@ def attackers_of(ledger, patient: str, kinds: frozenset, window: int = 1, strata
 # (an authored `deed:<kind>` cell, `align_kind`) enters for the doer a `seen` claim names.
 # B42.11: LESS THE KINDS WHOSE CLAIM IS ITS DOER'S (`rosters.yaml: kinds_whose_subject_is_the_doer`): a yield is emitted by two rows and earned by the
 # yielder alone, so its claim's subject IS its doer and is judged for its own subject, as an unpaired deed is.
-PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VERB and k not in DOER_SUBJECT_KINDS)
+# B27.03 (`rosters.yaml: counterparty_kinds`): PLUS THE KINDS A SENTENCE'S EVENT EMITS, whose claim subject is the one the deed was done to (`epistemic._public_edge_ends` names the convicted); one row emits each, so the
+# test above does not count them.
+PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VERB and k not in DOER_SUBJECT_KINDS) | COUNTERPARTY_KINDS
 # The strata of the rows that emit each paired kind: a `seen` claim pairs with a deed of that kind
 # only if what the witness saw was an act of one of them (`Seen.stratum`). Every channel showing
 # `who` shows `stratum` (`rosters.yaml: observation_terms.supplied_by`), so the test never drops a

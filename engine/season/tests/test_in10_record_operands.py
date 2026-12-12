@@ -37,7 +37,7 @@ MUTATIONS, run at the build 2026-10-16 (each RED, then restored byte-exact and G
     `places_named`, `larders_in_purview`, `writs_held`). The hook is kept, not observed in play.
   * `decision/choose.py::pack_scenes` minting `via=None` -> block 3's fold test, block 4's second
     and block 5 RED: the entry's `Act.via` falsifier observes it.
-  * `epistemic._hold_tenure_ends` returning `(subject,)` unexpanded -> block 5 RED (H-71's leak).
+  * `epistemic._public_edge_ends` returning `(subject,)` unexpanded -> block 5 RED (H-71's leak).
   * `issue`'s `terms` conjunct (and its refusal key) deleted from `verb_table.yaml` -> block 3's
     three tests RED (no fan: `to` is the referent again).
 """

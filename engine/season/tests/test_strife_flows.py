@@ -728,11 +728,9 @@ def test_holding_only_a_non_concluding_kind_he_reads_the_strand_open_while_concl
     assert "detention.ended" not in W.CONCLUDING_KINDS
 
 
-def test_his_restraint_arm_reads_the_custody_edge_and_never_the_arrester():
-    """Named gap (1), the restraint arm: the arrest's deposit names the arrester and the custody edge, never
-    the prisoner; a release names the edge too. A strand on the edge stays open until a release lands after
-    the arrest; the arrester's strand is not held open by his own arrest. The terminal claims are planted:
-    nothing that concludes names a custody edge in shipped play."""
+def test_his_restraint_arm_reads_the_prisoner_and_never_the_arrester():
+    """Named gap (1), the restraint arm (B27.03: a restraint edge is read as its two ends): the arrest's deposit names the arrester, the PRISONER and the seat; a release names the prisoner too. A strand on the
+    prisoner stays open until a release lands after the arrest; the arrester's strand is not held open by his own arrest. The terminal claims are planted: nothing that concludes names the prisoner in shipped play."""
     checked = 0
     for release_tick, want in ((None, False), (2, True), (0, False)):
         w = _world()
@@ -740,22 +738,36 @@ def test_his_restraint_arm_reads_the_custody_edge_and_never_the_arrester():
         arrest = ev(w, "e_arrest", "arrest.made", ["t_cust"], actor="p_mid", verb="arrest",
                     payload={"subject": "p_low"})
         subs = witness(w, "p_other", arrest)
-        assert set(subs) == {"p_mid", "t_cust"}, subs                # the prisoner is not named
+        assert set(subs) == {"p_mid", "p_low", "off_duke"}, subs     # the prisoner is named, and the edge's own id is not
         if release_tick is not None:
             free = ev(w, "e_free", "detention.ended", ["t_cust"], actor="p_high", verb="pardon",
                       payload={"subject": "p_low"}, tick=release_tick)
-            assert "t_cust" in witness(w, "p_other", free)
-        for x in ("t_cust", "p_mid"):
+            assert "p_low" in witness(w, "p_other", free)
+        for x in ("p_low", "p_mid"):
             hold(w, "p_other", x, "transfer.made", when=3)
         got = {tuple(r): done for r, done in reading(w, "p_other")}
-        assert got[("t_cust",)] is want, release_tick
+        assert got[("p_low",)] is want, release_tick
         assert got[("p_mid",)] is True, release_tick                 # the arrester is not restrained
-        # C16: an edge is told from a person by its Tenure kind, never by who still lives -- the arrester
-        # dead (gone from the cast) is no phantom restraint, and the custody edge reads as before.
+        # C16: a prisoner is told by the Tenure kind of an edge he is the subject of, never by who still lives -- the arrester
+        # dead (gone from the cast) is no phantom restraint, and the prisoner reads as before.
         w.persons.pop("p_mid")
         assert {tuple(r): done for r, done in reading(w, "p_other")} == got, release_tick
         checked += 1
     assert checked == 3
+
+
+def test_an_arrester_once_a_prisoner_is_not_restrained_by_the_arrest_he_made():
+    """The arrester who was himself the subject of a restraint edge once (the warden jailed before): he SAW the arrester act in that lap (a `seen` claim naming him), and the arm does not read it as a
+    restraint of him; the prisoner of the same arrest, in the same ledger, is read as restrained."""
+    from engine.season.epistemic import Seen
+    w = _world()
+    w.add_tenure(Tenure("t_old", "p_mid", "off_duke", DETAIN_KIND, 0))      # the arrester was a prisoner once
+    w.add_tenure(Tenure("t_cust", "p_low", "off_duke", DETAIN_KIND, 1))
+    arrest = ev(w, "e_arrest", "arrest.made", ["t_cust"], actor="p_mid", verb="arrest", payload={"subject": "p_low"})
+    witness(w, "p_other", arrest)
+    p = w.persons["p_other"]
+    p.ledger.append(Claim("c_seen_arrest", "p_other", "p_low", "seen", Seen("binding_decision", None, "p_mid", None), 1, "firsthand", 50, "own"))
+    assert W.open_referents_known(w, p, {"p_low", "p_mid"}) == [("restrained", "p_low")]
 
 
 def test_his_reading_of_a_record_claim_does_not_move_when_the_record_changes_hands():
@@ -886,16 +898,16 @@ def test_the_person_reading_reads_no_act_store(monkeypatch):
     witness(w, "p_low", e1)
     witness(w, "p_low", e2)
     hold(w, "p_low", "S4", "record.seized", when=3, doer="p_low")
-    # a custody edge he holds an arrest of: its referent is a RESTRAINT edge, so `open_referents_known` runs its
+    # a prisoner he holds an arrest of: his referent is the subject of a RESTRAINT edge, so `open_referents_known` runs its
     # ledger scan under the stubs (rung referents return before it)
     w.add_tenure(Tenure("t_cust", "p_other", "off_duke", DETAIN_KIND, 1))
     witness(w, "p_low", ev(w, "e_arrest", "arrest.made", ["t_cust"], actor="p_mid", verb="arrest",
                            payload={"subject": "p_other"}))
-    hold(w, "p_low", "t_cust", "transfer.made", when=3)
+    hold(w, "p_low", "p_other", "transfer.made", when=3)
     p = w.persons["p_low"]
     want = read_ids(w, p)
     assert want and not all(done for _, _, done in want)              # the stubs below meet a real reading, one held open by the scan
-    assert W.open_referents_known(w, p, {"t_cust"}) == [("restrained", "t_cust")]
+    assert W.open_referents_known(w, p, {"p_other"}) == [("restrained", "p_other")]
     monkeypatch.setattr(w, "acts", _NoStore())
     monkeypatch.setattr(w, "log", _NoStore())
     from engine.season.state import attribution

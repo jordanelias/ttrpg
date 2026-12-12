@@ -199,7 +199,11 @@ def test_step24_the_interior_shift_is_no_deed_and_is_judged_as_none():
     w.persons[PARTY].pursuits = dict(HELD)
     axis_w = person_q.projected_axes(w.persons[PARTY])
     deed = C.Claim("moved", PARTY, DUKE, "pursuit.moved", True, 0, "firsthand", 100, "own", 0)
-    control = C.Claim("decided", PARTY, DUKE, "matter.determined", True, 0, "firsthand", 100, "own", 0)
+    # B27.03: `matter.determined` is a COUNTERPARTY kind now (`PAIRED_KINDS`: judged for the doer a `seen` names, never by `deed_valence` on its subject), so the control is the first UNPAIRED deed kind
+    # the holder's pursuits read nonzero -- the zero above is still the cell's doing and the fixture still not inert.
+    kind = next(k for k in sorted(DEED_KINDS - person_q.PAIRED_KINDS)
+                if person_q.deed_valence(axis_w, C.Claim("c", PARTY, DUKE, k, True, 0, "firsthand", 100, "own", 0)) != 0.0)
+    control = C.Claim("decided", PARTY, DUKE, kind, True, 0, "firsthand", 100, "own", 0)
     assert person_q.deed_valence(axis_w, deed) == 0.0
     assert person_q.deed_valence(axis_w, control) != 0.0, "the control kind reads zero: the fixture is inert"
 

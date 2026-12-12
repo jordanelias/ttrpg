@@ -47,7 +47,7 @@ from engine.substrate import composition
 from .data.requires import Observation
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
+    REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
@@ -83,26 +83,33 @@ def _tenure_by_id(w: "World", tid: str):
     precedent `state/attribution.py::event_by_id` states for the log: a lookup that is not hot
     does not earn a second structure to keep in step with `w.tenures`. Not called on a hot path
     (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event
-    through `_hold_tenure_ends`, which is not enough to earn an index either."""
+    through `_public_edge_ends`, which is not enough to earn an index either."""
     for t in w.tenures:
         if t.id == tid:
             return t
     return None
 
 
-def _hold_tenure_ends(w: "World", subject: str) -> tuple:
+def _public_edge_ends(w: "World", subject: str) -> tuple:
     """`H-71`'s office-shaped rule, factored so `claim_subjects` and `seen_subject` answer *what is
-    this deposit really about* once rather than twice. If `subject` is a `hold` Tenure's own id --
-    the edge, not what it connects -- this returns its `(holder, held)` pair; any other subject,
-    including a non-`hold` Tenure id (`commit`/`oblige`/`succeed`/`tie`/`knot`), passes through
+    this deposit really about* once rather than twice. If `subject` is the id of an EDGE whose two ends are
+    public -- a `hold` Tenure (the edge, not what it connects), a restraint (`RESTRAINT_KINDS`: `detain`,
+    `ban`) or any edge a determination IMPOSED (`Tenure.imposed`: a sentence) -- this returns its
+    `(subject, object)` pair, or the one id where the two are the same; any other subject passes through
     unchanged, which is the safe default `claim_subjects` already documents for those kinds.
+
+    ⚠ B27.03 (SC_C edits 1-2, A-38): THE SCOPING THAT KEPT `commit`, SWORN `oblige`, `succeed`, `tie` AND `knot` OPAQUE
+    IS KEPT -- nobody has ruled an oath or a bond witnessable in this form. Only a restraint and an imposed edge are
+    widened: a sentence is done TO someone, and a witness who holds the sentence's own opaque id holds no claim that
+    names the convicted, so no one could learn who was sentenced. The two kinds a sentence's Event emits, `matter.determined`
+    and `arrest.made`, are then read as done TO the party (`rosters.yaml: counterparty_kinds`, unioned into `person_q.PAIRED_KINDS`).
 
     ⚠ ONE OWNER FOR BOTH CALLERS (`R8.1`): `seen_subject` must not deposit a `hold` Tenure's own
     opaque id -- unwitnessable, because no live Tenure has a Tenure's own id as its `object`
     (`questions_for`'s `mine`), so Q2 could never fire for exactly the office-conferral/revocation
     events `R8.4`'s last row names."""
     t = _tenure_by_id(w, subject)
-    if t is not None and t.kind == "hold":
+    if t is not None and (t.kind == "hold" or t.kind in RESTRAINT_KINDS or t.imposed):
         return (subject,) if t.subject == t.object else (t.subject, t.object)
     return (subject,)
 
@@ -166,9 +173,9 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
             # ends (`epistemic.py`, `_ch_document_key`: `t.kind == "hold" and t.subject == pid and
             # t.object == c.subject`) -- a search rather than an expansion, and keyed on the OBJECT
             # rather than the Tenure's own id, so it is a related read on the same restriction
-            # rather than the identical operation. A `commit`/`oblige`/`succeed`/`tie`/`knot`
-            # closure still deposits the Tenure's own opaque id -- the safe default, and correct: nobody has ruled those witnessable in this form.
-            for s in _hold_tenure_ends(w, c.subject):
+            # rather than the identical operation. A `commit`/sworn `oblige`/`succeed`/`tie`/`knot`
+            # closure still deposits the Tenure's own opaque id -- the safe default, and correct: nobody has ruled those witnessable in this form (B27.03: a restraint and an imposed edge are expanded).
+            for s in _public_edge_ends(w, c.subject):
                 _add(s)
         # ⚠ **AND WHAT THE ACT NAMED.** An Event that wrote
         # nothing has an empty `changes[]`, so every claim deposited from one is minted about
@@ -1114,7 +1121,7 @@ def seen_subject(w: "World", e: "Event", pid: str, mode: str) -> Optional[str]:
     the witness himself when he is among the changed subjects (B42.10: the struck man, whose
     body the blow changed, sees who struck him). Still one claim per (witness, event).
 
-    ⚠ AND EACH CHANGED SUBJECT PASSES THROUGH `_hold_tenure_ends` FIRST, FOR THE SAME REASON
+    ⚠ AND EACH CHANGED SUBJECT PASSES THROUGH `_public_edge_ends` FIRST, FOR THE SAME REASON
     `claim_subjects` ALREADY DOES (`H-71`). A `confer`/`revoke`/`release` on a `hold` Tenure
     reports the Tenure's OWN opaque id in `changes[]` -- correct as a Receipt, unwitnessable as a
     subject, since no live Tenure has a Tenure's id as its `object`: depositing that raw id means
@@ -1148,14 +1155,14 @@ def seen_subject(w: "World", e: "Event", pid: str, mode: str) -> Optional[str]:
     for c in e.changes:
         if not c.subject:
             continue
-        for s in _hold_tenure_ends(w, c.subject):
+        for s in _public_edge_ends(w, c.subject):
             if s not in changed:
                 changed.append(s)
     if changed:
         if mode == "total":
             return changed[0]
         if any(c.subject == pid for c in e.changes):   # B42.10: the struck man's own body is the thing HE holds -- his `seen` pairs the doer to his wound.
-            return pid                                  # The RAW subjects, not `changed`: a confer or give changes a hold Tenure, which `_hold_tenure_ends` expands to its holder, and he keeps the office he holds (R8.4).
+            return pid                                  # The RAW subjects, not `changed`: a confer or give changes a hold Tenure, which `_public_edge_ends` expands to its holder, and he keeps the office he holds (R8.4).
         mine = {t.object for t in w.persons[pid].tenures if t.live}
         return next((s for s in changed if s in mine), changed[0])
     return world_q.event_place(w, e)

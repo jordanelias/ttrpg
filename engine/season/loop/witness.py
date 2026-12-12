@@ -42,7 +42,7 @@ from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, C
 # only when `regime_gain` is not 0, so the control reads nothing new. Kept on the WITNESS side, not in
 # `decision/` (`refracted_confidence` takes no world-derived number: `decision/` stays an island, AX-2).
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (SEEN_PREDICATE, _hold_tenure_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, held_claim_ids, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
@@ -717,7 +717,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # Record carries `None`, so this rule deposits nothing for them.
     # ⚠ AND THE RECORD MAY BE NAMED THROUGH ITS `hold` (plan position `16`). `give`'s receipts name
     # the two custody EDGES, not the Record -- `_eff_confer`'s rule on what a receipt may assert --
-    # so each change passes through `_hold_tenure_ends` first, the one owner of *a `hold` receipt
+    # so each change passes through `_public_edge_ends` first, the one owner of *a `hold` receipt
     # is about its holder and what it holds* that `claim_subjects` and `seen_subject` already read.
     # That is r2 `02` §A.9's own trigger, *a `hold`-on-Record appearing in `changes[]`*. A Record
     # named directly (`record.created`) passes through unchanged, and a `release` of a Record's
@@ -732,15 +732,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # it at their own event, never gets listed as a holder anywhere and mints no `content:<kind>`
     # claim for it; the later dedup (below) then suppresses even the eventual C-side deposit if C
     # also witnessed the first event. UNREACHABLE ON THE CURRENT TREE: `give` is the only verb this
-    # loop's `_hold_tenure_ends` scan reaches (`oblige` opens no `hold`, so it never enters
+    # loop's `_public_edge_ends` scan reaches (`oblige` opens no `hold`, so it never enters
     # `newly_held` at all), and `give` is chooser-unreachable (untyped, `operands_for` never derives
     # it) -- no hand-built test exercises two gives of one Record in one lap either. A real fix
-    # keys this off the CHANGE's own before/after Tenure diff (`_hold_tenure_ends` already walks
+    # keys this off the CHANGE's own before/after Tenure diff (`_public_edge_ends` already walks
     # it) rather than a fresh `hold_force` read; not taken here, since nothing on the tree reaches
     # this branch to verify a fix against.
     for e in events:
         for c in e.changes:
-            for named in (_hold_tenure_ends(w, c.subject) if c.subject else ()):
+            for named in (_public_edge_ends(w, c.subject) if c.subject else ()):
                 rec = w.records.get(named)
                 if rec is None or rec.subject_matter is None:
                     continue
