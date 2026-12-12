@@ -1708,7 +1708,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # a bench closing a service disposal would be the obligee-side closer D-5 refused (*"no creditor
     # verb, no `call_in`, no obligee-side closer on an obligation exists or will"*, #453 §8.3), and
     # never a `hold` -- the planted falsifier in `test_u7_remit.py`.
-    if (via is not None and t.object == via
+    # B27.11 (PRES §8 part 1; A-38): THE ONE SERVED -- an OPENED imposed `oblige` whose object is a seat other than `via` is the same basis where the row it was opened under `disposes_to: petition`
+    # (`data/arrangements.py`): the sentence names the seat the petition names, and which seat that is the effect's (`_eff_determine`, off the docketed petition, which the write takes off the
+    # docket and this reads no more). Not a new basis: the writer is the determining judge and `may_determine` is asked unchanged.
+    served = (opened and t.kind == UNDECLARED_DISPOSAL and t.imposed and t.object in w.offices
+              and (ARRANGEMENTS.get(t.arranged_under) or {}).get("disposes_to") == "petition")
+    if (via is not None and (t.object == via or served)
             and ((opened and t.kind in DISPOSABLE_KINDS)
                  or (closed and t.kind in RESTRAINT_KINDS))
             and may_determine(w, actor, via, t.subject, t.arranged_under)):

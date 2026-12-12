@@ -733,6 +733,11 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     kind = kind_at(ARRANGEMENTS[row], res.degree if res is not None else "Success") if row is not None else UNDECLARED_DISPOSAL
     if kind is None:
         return NO_CHANGE
+    # B27.11 (PRES §8 part 1, SC_C item 4; A-38): A ROW THAT `disposes_to: petition` OPENS ITS `oblige` ON THE SEAT THE DOCKETED PETITION'S `terms` NAME (`petition_seat`, read off the item's `DOCKET_PETITION`: the item
+    # already names the petition, so it carries nothing more), the one served, where it names one; else the seat exercised, as today. No new edge kind and no new basis: the writer is still the determining judge
+    # (`state/gate.py`'s `determination`). A restraint (`detain`, `ban`) keeps the bench's seat.
+    if kind == UNDECLARED_DISPOSAL and row is not None and ARRANGEMENTS[row]["disposes_to"] == "petition":
+        seat = next((s for s in (petition_seat(w, i.get(DOCKET_PETITION)) for i in docketed(w, party)) if s is not None), seat)
     # v11 CR-35 (B21c.02): A SEAT-FILLING ROW OPENS ITS `hold` ON THE SEAT THE DOCKETED PETITION NAMES (`petitioned_seat`), not on the seat
     # exercised, and declines where that seat is held by anyone (one per object: a claim that executed first takes it) or names no seat.
     made = None
