@@ -1497,8 +1497,8 @@ DEFAULT_FIXTURES = Fixtures(
     task_draw_arm="on",                # `H-445`, swept off (control) / on (SHIPPED since B07.05; revert: `off`)
     # `H-456` (B09.03; B09.05; `16_PESSIMIST_CORE_a_refusal_is_remembered` edit 3). HOW HARD A REMEMBERED REFUSAL PUSHES A PERSON OFF RETRYING THE SAME
     # OPPORTUNITY: `decision/choose.py::admission_weight` puts `1 - refusal_memory * refused_before / confidence_default` on a candidate's
-    # pursuit term, `refused_before` the present confidence of his newest firsthand refusal of that subject (`queries/person_q.py`). `0.5` SHIPS
-    # (B09.05): half the pursuit weight is withheld at a fresh full-confidence refusal and returns as the claim fades at `claim_decay_per_season`.
+    # pursuit term (and, since B49.05, on its stance, fit, aim, duty and occasion terms; never `risk`), `refused_before` the present confidence of his newest
+    # firsthand refusal of that subject (`queries/person_q.py`). `0.5` SHIPS (B09.05): half the pursuit weight is withheld at a fresh full-confidence refusal and returns as the claim fades at `claim_decay_per_season`.
     # `0.0` is the CONTROL (the factor is exactly 1.0 and no ledger is read; the revert); `1.0` zeroes the term at a fresh full-confidence refusal.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0.0`, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-456 -- site: Fixtures refusal_memory, graded `assumption`; the source proposes 0.5 and gives no derivation, so it ships as an assumption for Jordan and is swept 0.0 / 0.5 / 1.0]

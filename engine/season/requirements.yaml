@@ -460,7 +460,7 @@ rows:
             `via` at least 1 after: `confer`, `establish`, `issue` at three of three seeds, `revoke` at two, `open_case` at one; `requisition`, `determine`, `convene` and `dispatch` read 0 at all three
           control: >-
             the aperture's own CONTROL line reads `content_hash EQUAL` at every seed on this tree; the base is the batch's open reading; the occasion's control is HZ-A's `occasion_steps` 0 arm
-            (seed 0, eight seasons: `confer`, `establish` and `march` made 0 times against 13, 14 and 6 on the shipped arm, `revoke` 0 against 1); the item-level controls are in each `Item:` commit's body
+            (seed 0, eight seasons, clean executions only, an act made and not refused: `confer` and `establish` 0 times against 13 and 14 on the shipped arm; `march` 0 against 1 (6 attempted, 5 refused) and `revoke` 0 against 1, and those two carry no `occasion_answers` row, so their difference is not the occasion's); the item-level controls are in each `Item:` commit's body
           does_not_show: >-
             that any of the nine is BUILT OUT (`one` reads no for `confer` and `establish`: a band of their kinds has no clean act through it at two seasons); `requisition`, `determine`, `convene`
             and `dispatch` (not moved); seeds' falls against the base (`issue` 7 -> 2 at seed 0, `accept` 2 -> 0 at seed 0, `march` and `open_case` 1 -> 0 at seed 2) are draw-stream moves of declared movers,
@@ -521,7 +521,20 @@ rows:
           control: "the base reading (@a390628, two seasons) read `ordered` 3 / 0 / 0, `answered` 0, `vacated` 0, `filled` 0 at seeds 0 / 1 / 2; `--world realm` reproduces `populated.run`'s `content_hash` (B21.74's test)"
           does_not_show: >-
             `closed True` at any seed (`persons` is at least 3 at all three, and the line still reads `closed False`: which clause of the exit is unmet is not read here; `responded` is 0 at all three);
-            `filled` 0 at seed 2 against `vacated` 2; that the horizon is the source's 8 for every other argv; `holds` stays `no`
+            `filled` 0 at seed 2 against `vacated` 2; that the horizon is the source's 8 for every other argv; an eight-season control (the base reading is two seasons at @a390628, on a different tree); `holds` stays `no`
+            ALSO READ BY B21d-fa-arc (B21d.02 to .04, the two clocks as folds of the log, read world-side and by each head; this conjunct's `argv` was NOT re-run: the clocks are
+            the strategic arc's pressure and the conjunct names no clock, so this is a neighbouring reading, not its `expects`). Tree 399e10f143c927a7ce2f492dc216eeaeec13ad7e
+            (B21d.07 to .09 reverted; game code b3ef95215's), 2026-11-28, `PYTHONHASHSEED=0 python -m engine.season.harness.clocks 2 0 1 2`, realm seeds 0, 1, 2, two seasons, every trigger off:
+            the true folds end at `church_influence` 28, 31, 30 and `turmoil` 0, 0, 2 (seeds 0, 1, 2); the six heads' believed folds read 27..28, 28..30, 28..29 and 0..0 for the same two clocks,
+            so a head holds a belief that differs from the true value by person (a head at 27 where the fold reads 28) and no head believes a band; pooled 0 of 3 seeds at season 1 and at season 2
+            on every mark of the table (five Church Influence bands, three Turmoil bands, breakdown, claim, `declare`, civil war, theocratic `declare`, Church `rung.seized`, and the
+            head-believes twin of each clock mark), so no clock band is crossed in a seeded realm at two seasons (Church Influence starts at 28 with a season cap of 5: no band at 40 or above
+            can read before season 3). CONTROL: `pytest test_cr89_clocks.py test_cr90_clock_marks.py` includes `test_feeder_weights_zero_read_never_on_every_clock_mark` and
+            `test_a_planted_log_reads_its_known_seasons` (a planted log reads its known seasons; not re-run for this record); the realm hash at seed 0, one season, reads `4f556eb89403c1d0723d302971c00a2b`
+            @fa040e476 (the base) and `bfceb151d386451cb116a9a4a8575a92` @107cb201b after B21d.05 (the duty weight, not a clock), unchanged by B21d.06's switches (off) @b3ef95215.
+            DOES NOT SHOW: that a clock moves a decision (no trigger is on: `clocks 2 0 1 2` read pooled 0 of 3 on every mark at seasons 1 and 2 on both arms of each of the three flips
+            B21d.07 to .09, equal arms, and the flips were reverted, so every clock reads and nothing reads a clock); a mark reached by the 8-season or 24-season arc (B99's `argv` or Jordan's call,
+            A-114); a Turmoil breakdown or a war at any seed; the four Church Influence band triggers, which stay off through B99 (their target is past two seasons)
       - id: R-04.c3
         text: >-
           social contests and debates: `headless --world hearing` prints the same content hash

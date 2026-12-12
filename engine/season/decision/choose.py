@@ -220,18 +220,13 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
-    """`stance_term`'s value at §F2's weight (gain 0): the arm `Fixtures.stance_polarity` names (H-194)."""
+def stance_referent(p: Person, c: Candidate, fx: "Fixtures") -> str:
+    """The id `_stance_arm` regards for `c`, the one owner of that substitution (the stance voice in `score_parts` names the same person): the subject, or at
+    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject."""
     subject = c.subject or ""
     arm = fx.get("stance_polarity")
-    # B10.10 (`U5a_CHAR_owed_amendments` §2, H-471): at `stance_clamp` the value read is bound to the row type's own bound before the polarity sign, so a sum past
-    # it (`stance_toward` has no ceiling) is read at `STANCE_MAX`. `False` is the control: the value is returned untouched.
-    clamp = fx.get("stance_clamp")
     if arm == "legacy":
-        return _bounded(stance_toward(p, subject), clamp)
-    require_member(arm, STANCE_POLARITIES, f"stance polarity {arm!r} is not in the roster", "H-194",
-                   law="§G -- declare it, default it, sweep it; an unknown arm silently reading "
-                       "`legacy` would make the sweep report the control twice")
+        return subject
     row = VERB_TABLE.get(c.verb)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
@@ -240,14 +235,31 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         subject = beneficiary_of(p, c) or subject
         if subject == p.id:
             subject = c.subject or ""
-    # v14 B49.03 (H-195): a subject that is an Office (the row's own `referent_class`) is regarded through the first holder HIS OWN ledger names (`holders_named`, newest first;
-    # over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger names no holder of reads the seat id, as before.
+    # v14 B49.03 (H-195): a subject that is an Office (the row's own `referent_class`) is regarded through the first holder HIS OWN ledger names, other than himself
+    # (`holders_named`, newest first; over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger
+    # names no other holder of reads the seat id, as before.
     if row is not None and row.referent_class == "Office" and subject == (c.subject or ""):
-        subject = next(iter(holders_named(p.ledger, subject)), subject)
+        subject = next((h for h in holders_named(p.ledger, subject) if h != p.id), subject)
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
     if row is not None and row.referent_class == "Record" and row.counterparty == "to" and subject == (c.subject or ""):
         subject = (c.operands or {}).get("to") or subject
+    return subject
+
+
+def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
+    """`stance_term`'s value at §F2's weight (gain 0): the arm `Fixtures.stance_polarity` names (H-194)."""
+    arm = fx.get("stance_polarity")
+    # B10.10 (`U5a_CHAR_owed_amendments` §2, H-471): at `stance_clamp` the value read is bound to the row type's own bound before the polarity sign, so a sum past
+    # it (`stance_toward` has no ceiling) is read at `STANCE_MAX`. `False` is the control: the value is returned untouched.
+    clamp = fx.get("stance_clamp")
+    if arm == "legacy":
+        return _bounded(stance_toward(p, c.subject or ""), clamp)
+    require_member(arm, STANCE_POLARITIES, f"stance polarity {arm!r} is not in the roster", "H-194",
+                   law="§G -- declare it, default it, sweep it; an unknown arm silently reading "
+                       "`legacy` would make the sweep report the control twice")
+    row = VERB_TABLE.get(c.verb)
+    subject = stance_referent(p, c, fx)
     if memo is None:
         memo = {}
     if subject not in memo:
@@ -386,7 +398,7 @@ def _believed_chance(p: Person, c: Candidate, odds: Callable) -> Optional[float]
 
 
 def admission_weight(p: Person, c: Candidate, fx: "Fixtures") -> float:
-    """THE FACTOR A REMEMBERED REFUSAL PUTS ON A CANDIDATE'S PURSUIT TERM (B09.03; `H-456`):
+    """THE FACTOR A REMEMBERED REFUSAL PUTS ON A CANDIDATE'S VALUE-BEARING TERMS BUT `risk` (B09.03 for `pursuit`; `H-456`; B49.05 for the rest, see `score_terms`):
     `1 - refusal_memory * refused_before(...) / confidence_default`, so a person refused this opportunity retries it at lower odds,
     never at none below `refusal_memory` 1.0.
 
@@ -396,11 +408,12 @@ def admission_weight(p: Person, c: Candidate, fx: "Fixtures") -> float:
 
     The remembered confidence is read at the person's own tick and the fixture's decay (`carriers.fade_of`, what `decision/`'s other
     readers take), so a refusal fades as any claim does; the own-ledger reader takes the person and no World (AX-2).
-    A `refusal_memory` outside `[0, 1]` (or NaN) raises: above 1 the factor goes negative and would invert the pursuit term."""
+    A `refusal_memory` outside `[0, 1]` (or NaN) raises: above 1 the factor goes negative and would invert the terms it weighs.
+    A negative term (a stance against, a duty's price) is pulled toward 0 as a positive one is, so a remembered refusal makes a cost smaller (H-456's own record for `pursuit`)."""
     memory = fx.get("refusal_memory")
     if not 0.0 <= memory <= 1.0:     # `not <= ... <=`, so a NaN is refused too
         raise ValueError(f"refusal_memory {memory} is not in [0, 1]: above 1 the factor goes negative and would invert the "
-                         "pursuit term it weighs (H-456)")
+                         "terms it weighs (H-456)")
     if memory == 0.0:
         return 1.0
     row = VERB_TABLE.get(c.verb)
@@ -621,8 +634,8 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
 
 def score_total(terms: tuple) -> float:
     """A candidate's score from its `score_terms`, the one sum (`make_chooser`, `harness/interactions.py` and
-    `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `risk`, a `duty` or an `occasion` of `0.0` -- every candidate at the shipped
-    weight and gains but a seated officer's (B21d.05), and every candidate at `occasion_steps` 0 -- adds nothing, not even a sign of zero, so the score is the two-term sum exactly."""
+    `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `risk`, a `duty` or an `occasion` of `0.0` -- `aim` and `risk` at their shipped gains, `fit` off a seating row, `duty` off a seated
+    officer's (B21d.05), `occasion` off an occasion-bearing row or at `occasion_steps` 0 -- adds nothing, not even a sign of zero, so the score is then the two-term sum exactly."""
     s = terms[0] + terms[1]
     if terms[2]:
         s = s + terms[2]
@@ -650,13 +663,12 @@ def choice_lean(key: str, value, axis: str) -> float:
 
 def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable] = None,
                 q: Optional[Question] = None) -> tuple:
-    """§F2's score, term by term: `(pursuit, stance, fit, aim, risk, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum, `fit`
-    being `0.0` at `confer_fit_weight`'s shipped `0.0`, `aim` at `aim_gain`'s, `risk` at `risk_gain`'s and `occasion` at `occasion_steps`'). `aim` is appended after `fit`, not set before it:
+    """§F2's score, term by term: `(pursuit, stance, fit, aim, risk, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum; `aim` is `0.0` at `aim_gain`'s shipped value and `risk` at `risk_gain`'s, `fit` is non-zero on a seating row at `confer_fit_weight`, `occasion` on an occasion-bearing row at `occasion_steps`). `aim` is appended after `fit`, not set before it:
     `fit` was the tuple's third element before `aim` landed (B04.22), and every reader of it by index keeps it. `risk` follows `aim`, fifth, for the same reason
     (the entry's `(pursuit, stance, aim, risk)` cannot hold: slot 3 is `fit`); `TERM_NAMES` is this tuple's names in order.
     The ONE owner of the formula (`CLAUDE.md` §8): `make_chooser`'s `score` calls this and adds, and
     a reading that wants to know WHICH TERM decided a ranking calls this and never re-derives one.
-    `admission_weight` is read once per candidate and prices every value-bearing term exactly once: `pursuit` and `occasion` inside their own formulas, `stance`, `fit`,
+    `admission_weight` is read here once per candidate (and again, value-equal, inside `occasion_term`) and prices every value-bearing term exactly once: `pursuit` and `occasion` inside their own formulas, `stance`, `fit`,
     `aim` and `duty` here (B49.05, `_priced`), `risk` never -- a cost is not made smaller by a refusal.
 
       * `pursuit` -- `damp * Σ_axis axis_w[axis] * (align(c.verb, axis) + Σ_(key, value) choice_lean(key, value, axis)) * odds_weight(...)` (the
@@ -1043,12 +1055,12 @@ def _sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:
         # that cannot do its job is not a weak guard but an absent one (`CLAUDE.md` §0.1 pt 2),
         # and a hang is the worst shape for one.
         g = _gumbel(draw, p.id, f"choice:{c.verb}:{c.subject or '-'}")
-        # the trailing two terms are a STABLE TOTAL ORDER for exact float ties, which continuous
+        # the trailing three terms are a STABLE TOTAL ORDER for exact float ties, which continuous
         # noise makes measure-zero; they are not the tie-break -- `g` is.
         # B49.04 (`EV o1.md` A10): candidates of one `(verb, subject)` that differ only in their counterparty (`argue`'s hearer) share `g` and tie exactly, and the tail
         # left them in FORMATION order, the sorted person id. A second keyed draw on the counterparty (the operand the row's `counterparty:` names, `counterparty_of`'s one
-        # read) orders them; `g` stays the primary key, so a fan's size biases nothing. With no counterparty the second key is the constant `'-'` -- one value for the whole
-        # group, so it orders nothing and formation order stands -- and is not drawn.
+        # read) orders them; `g` stays the primary key, so a fan's size biases nothing. With no counterparty the second key is the constant `0.0` (not drawn) -- one value for the whole
+        # group of candidates that all lack one, so it orders nothing there and formation order stands.
         cp = counterparty_of(c.verb, c.operands)
         g2 = _gumbel(draw, p.id, f"choice:{c.verb}:{c.subject or '-'}:{cp}") if cp is not None else 0.0
         keyed.append((-(score(c) / tau + g), c.verb, c.subject or "", -g2, c))

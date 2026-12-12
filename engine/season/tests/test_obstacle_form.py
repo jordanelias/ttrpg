@@ -626,7 +626,7 @@ def test_one_kind_of_proof_per_claim():
 
 
 def test_a_subject_above_the_exercised_seat_is_a_rank_gap_term_by_each_branch():
-    """B21.09's `rank_gap` (`sigma._rank_gap_of`), observed nonzero on a rolled `revoke` at `rank_step` 1.0 (set in this test only; shipped 0):
+    """B21.09's `rank_gap` (`sigma._rank_gap_of`), observed nonzero on a rolled `revoke` at `rank_step` 1.0 (set in this test only; shipped 0.25 since v14 B49.07):
     a reeve's seat at the settlement `S` (`rung_kinds` rank 3) acting on the duke, who holds `off_duke` at the duchy `D` (rank 6), reads a gap of
     3; the same act exercised through no seat (the actor's side rank 0) reads 6; a rung subject (`D` itself, the holding branch) reads 3.
     CONTROL: the duke through `off_duke` on the reeve, who stands below him, lists no `rank_gap` term (the gap is never below 0)."""

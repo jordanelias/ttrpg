@@ -20,7 +20,7 @@ from ..data.verbs import VERB_TABLE, align, align_kind
 from ..queries.person_q import crisis_weights, is_deed, knows_self, regard_parts
 from ..state.carriers import Candidate, Claim, Question
 from .choose import _DAMP, TERM_NAMES, admission_weight, answers_challenge, choice_lean, chosen_values, occasion_of, odds_weight, score_terms     # `occasion_of` (v14 B48.03): `occasion`'s owner
-from .choose import _AXIS_W, band_pursuit_gain       # B21d.06: the assertive band's gain, owned by the Church
+from .choose import _AXIS_W, band_pursuit_gain, stance_referent       # B21d.06: the assertive band's gain, owned by the Church
 from ..data.rosters import church_faction
 
 # The terms of `score_terms`' tuple that name an owner here, in the tuple's order. A term added to `score_terms` leaves this shorter than the
@@ -83,7 +83,7 @@ def _pursuit_parts(p, c: Candidate, fx, memo: dict, odds: Optional[Callable], to
 def score_parts(p, c: Candidate, fx, memo: dict, odds: Optional[Callable] = None, q: Optional[Question] = None) -> tuple:
     """Every owned part of `score_terms(p, c, fx, memo, odds, q)`, exactly once, each with a non-zero pull, sorted by |pull| descending then owner.
 
-    The pursuit term is split by held pursuit (`_pursuit_parts`); the stance term is one part owned by `c.subject`; `fit` one owned by the
+    The pursuit term is split by held pursuit (`_pursuit_parts`); the stance term is one part owned by the person `choose.stance_referent` names (the one it regards); `fit` one owned by the
     person the row seats (`operands["to"]`); `aim` one owned by the goal the question `q` was raised by; `risk` one owned by the prize the row
     contests; `duty` (B21d.05) one owned by the challenge it answers where it prices one (`choose.answers_challenge`), else by the goal `q` was raised by; `occasion` (v14 B48.03) one owned by the id of the occasion `choose.occasion_of` returns. The parts sum to `score_total` of the terms within summation reorder, at a person with no manner offset (`_pursuit_parts`)."""
     terms = score_terms(p, c, fx, memo, odds, q)
@@ -93,7 +93,7 @@ def score_parts(p, c: Candidate, fx, memo: dict, odds: Optional[Callable] = None
     row = VERB_TABLE.get(c.verb)
     parts = _pursuit_parts(p, c, fx, memo, odds, by["pursuit"], q)
     hit = occasion_of(p, c, q, fx) if by["occasion"] != 0.0 else None     # the matcher called, not re-derived: the voice names the occasion's id ("the vacant seat")
-    for kind, owner in (("stance", c.subject or ""), ("fit", (c.operands or {}).get("to") or c.subject or ""),
+    for kind, owner in (("stance", stance_referent(p, c, fx)), ("fit", (c.operands or {}).get("to") or c.subject or ""),
                         ("aim", q.about if q is not None else ""), ("risk", row.contests if row is not None else ""),
                         ("duty", (c.subject or "") if answers_challenge(c) else (q.about if q is not None else "")),
                         ("occasion", hit[0] if hit is not None else "")):

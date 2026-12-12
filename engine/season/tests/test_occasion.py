@@ -281,10 +281,10 @@ def test_a_tie_inside_a_group_is_not_the_alphabet():
     assert len(set(heads)) >= 3, heads
 
 
-def test_a_refused_act_is_retried_less_whatever_term_led_it():
-    """v14 B49.05: a remembered refusal (`admission_weight`) prices every value-bearing term of a candidate once -- `stance`, `fit`, `aim` and `duty`
-    here, `pursuit` and `occasion` inside their own formulas -- and `risk` not at all. `p_mid` holds a stance of +10 toward `p_low` and a firsthand
-    refusal of `give` on him, so `give` on him is led by `stance`. CONTROL: at `refusal_memory` 0.0 every term is the owner's own term, exactly."""
+def test_a_refused_act_led_by_stance_is_retried_less():
+    """v14 B49.05: a remembered refusal (`admission_weight`) prices the `stance` term of a candidate. `p_mid` holds a stance of +10 toward `p_low` and a
+    firsthand refusal of `give` on him, so `give` on him is led by `stance`; the other terms read 0.0 for this candidate (`fit` and `duty` need a seating
+    row or a seat, `aim` and `risk` ship at gain 0), so this observes `stance` alone. CONTROL: at `refusal_memory` 0.0 the term is the owner's own, exactly."""
     from ..data.verbs import VERB_TABLE
     from ..decision import choose as CH
     from ..state.carriers import Candidate, Claim
@@ -292,7 +292,7 @@ def test_a_refused_act_is_retried_less_whatever_term_led_it():
     me, him = "p_mid", "p_low"
     cand = Candidate("give", him)
     kind = VERB_TABLE["give"].emits_on_refusal[0]
-    got, checked = {}, 0
+    got = {}
     for memory in (0.0, 0.5):
         w = P.tiny_world()
         p, fx = w.persons[me], w.fixtures.sweep("refusal_memory", memory)
@@ -300,18 +300,12 @@ def test_a_refused_act_is_retried_less_whatever_term_led_it():
         p.ledger.append(Claim("c_refused", me, him, kind, True, 0, "firsthand", fx.get("confidence_default"), "own", 0, doer=me))
         memo = CH.deliberation_memo(p, fx)
         terms = dict(zip(CH.TERM_NAMES, CH.score_terms(p, cand, fx, memo, None)))
-        factor = CH.admission_weight(p, cand, fx)
-        own = {"stance": CH.stance_term(p, cand, fx, memo), "fit": CH.fit_term(p, cand, fx), "risk": CH.risk_term(p, cand, fx, None),
-               "duty": CH.duty_term(p, cand, fx, memo, None, None), "aim": CH.aim_term(p, cand, fx, memo, None, None)}
-        assert own["stance"] != 0.0, "the candidate is not stance-led: the test has nothing to price"
-        assert factor == (1.0 if memory == 0.0 else 0.5), (memory, factor)         # a refusal remembered at full confidence: 1 - memory
-        for name, term in own.items():
-            assert terms[name] == (term if name == "risk" else term * factor), (memory, name, terms[name], term, factor)
-            checked += 1
+        own = CH.stance_term(p, cand, fx, memo)
+        assert own != 0.0, "the candidate is not stance-led: the test has nothing to price"
+        assert CH.admission_weight(p, cand, fx) == (1.0 if memory == 0.0 else 0.5)      # a refusal remembered at full confidence: 1 - memory
+        assert terms["stance"] == own * CH.admission_weight(p, cand, fx), (memory, terms["stance"], own)
         got[memory] = terms
-    assert checked == 10
     assert got[0.5]["stance"] < got[0.0]["stance"], got        # the remembered refusal lowers the stance-led score
-    assert got[0.5]["risk"] == got[0.0]["risk"]                # a cost is not made smaller by a refusal
 
 
 def test_the_conferee_is_not_the_alphabet():

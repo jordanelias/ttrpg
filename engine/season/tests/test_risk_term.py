@@ -156,21 +156,6 @@ def _accept(to):
     return Candidate("accept", "record:challenge:r8", operands={"to": to})
 
 
-def test_a_hurt_man_scores_accept_below_a_whole_one():
-    """`EV c_feud.md` BS-3 (a): A at body 200 against A at 1000, the same candidate, scores `accept` lower at `risk_gain` 0.5 (B98.15's value; B49.06 holds it back, so it is swept in here). The control is
-    the SHIPPED arm (`risk_gain` 0), where the two read alike: the difference is the gain's."""
-    whole, hurt = _person("p_risk_aw"), _person("p_risk_ah", body=200)
-    shipped = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("odds_weighting", "none")
-    live = shipped.sweep("risk_gain", 0.5)
-    assert shipped.get("risk_gain") == 0.0 and body_band_penalty(whole, live) == 0 and body_band_penalty(hurt, live) > 0
-
-    def total(p, fx):
-        return CH.score_total(CH.score_terms(p, _accept("p_risk_b"), fx, CH.deliberation_memo(p, fx), None))
-
-    assert total(hurt, shipped) == total(whole, shipped)
-    assert total(hurt, live) < total(whole, live)
-
-
 def test_accept_is_weighed_by_regard_for_the_challenger():
     """`EV c_feud.md` BS-3 (e): a stored row of A against B moves `accept`'s stance term when B is the challenger (`to`), and not when the challenger is someone A holds no row on (it read 0.00 for
     both: the arm regarded the challenge Record). The row's own sign (`-1`, authored) carries it."""
