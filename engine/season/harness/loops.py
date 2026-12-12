@@ -128,6 +128,8 @@ STEM_READS = {
     # B12b.42: `world_q.cohort_ration` -- the draw's walk over the larders and the eaters' weights, through the containment and residence edges
     "ration.asked":  (("Rung.stores", "+"), ("Person.weight", "?")) + _TENURE,
     "ration.taken":  (("Rung.stores", "+"), ("Person.weight", "?")) + _TENURE,
+    # B12c.25: `world_q.makeable` -- the Site's rung's stores against a recipe's inputs, and the Site's condition against its floor
+    "makeable":      (("Rung.stores", "+"), ("Site.condition", "+")),
     "exists":       None,
 }
 

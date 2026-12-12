@@ -78,8 +78,9 @@ from engine.substrate import composition, descriptors
 from ...data.affiliations import AFFILIATION_CEILING
 from ...data.fixtures import CASE_FILE_ARM
 from ...decision.decider import decides_for, make_decider
+from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
-from ...data.rosters import FAULT_LEVELS, GRADED_TASKS, STANCE_MAX
+from ...data.rosters import FAULT_LEVELS, deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
@@ -87,7 +88,7 @@ from ...data.rosters import mints_what_it_says                            # B25.
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, PROCEEDS_DOCKET, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, _OPENERS_FROM_EFFECTS
+from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -107,7 +108,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
                                is_answered, is_filed, is_first, other_side)
 # The room's two resolver-side reads. The host READS them; the module composes the obstacle they move.
 from ...queries.faction_q import weight as faction_weight
-from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, hold_force, judging_set, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of
+from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked
 from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
@@ -564,11 +565,11 @@ def _levels_count(levels: tuple) -> tuple:
 def contest_input(w: Any, claimants: list, *, verb: str = "",
                   subject: Optional[str] = None, room: Optional[str] = None,
                   examined: Optional[str] = None, effort: int = 0, via: Optional[str] = None,
-                  heard_by: str = BENCH, toward: Optional[str] = None, seat: Optional[str] = None) -> SocialContestInput:
+                  heard_by: str = BENCH, toward: Optional[str] = None, seat: Optional[str] = None, act: Any = None) -> SocialContestInput:
     """THE HOST INPUT BUILDER's record alone: `_read_social_roll`'s first return (see it for the body, for the
     rows' reads and for the levels, which `resolve` takes from the same call)."""
     return _read_social_roll(w, claimants, verb=verb, subject=subject, room=room, examined=examined, effort=effort, via=via,
-                             heard_by=heard_by, toward=toward, seat=seat)[0]
+                             heard_by=heard_by, toward=toward, seat=seat, act=act)[0]
 
 
 def precedence_net(w: Any, a: Any, rng: Draw) -> float:
@@ -589,7 +590,7 @@ def precedence_net(w: Any, a: Any, rng: Draw) -> float:
 def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                       subject: Optional[str] = None, room: Optional[str] = None,
                       examined: Optional[str] = None, effort: int = 0, via: Optional[str] = None,
-                      heard_by: str = BENCH, toward: Optional[str] = None, seat: Optional[str] = None) -> tuple:
+                      heard_by: str = BENCH, toward: Optional[str] = None, seat: Optional[str] = None, act: Any = None) -> tuple:
     """THE HOST INPUT BUILDER (plan position `31a`, A-25): `World` -> the frozen record the roll reads. Returns
     `(record, reads, levels)`: the record `contest_input` hands out, for each `social_roll` row of `tables.capability_uses`
     (table order), `(row, value)` -- the value the row's reader read, so the record `resolve` returns names what fed the
@@ -612,6 +613,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     (`Act.via`), passed by the adapter: the `office` source reads its `modifier` where the room's bench is over it (`_seat_modifier`).
     `seat` is the seat the act names where its prize says an act names one (`loop/sides.py::seat_named_by`; B21.61): the `cross_chain` term
     prices the act where it and `via` are of different chains of seats (`gate.across_chains`).
+    `act` is the act itself where the caller holds it (`loop/resolve.py::_grade` passes it, through `seam/contest.py::grade`; `odds_of` passes the act it is asked of), `None` for a hand-built roll
+    that names none: the one read of its payload is a requisition's `kind` and `amount` (B12c.13, `stake_thirds`), and a roll with no act weighs no stake.
     The obstacle's operands are carried RAW (`even`'s `pool_add`,
     `difficulty`, `opposition` with `pool_default` and `opposition_rate`, `obstacle_ceiling`: `obstacle_operands` below); the module composes them.
 
@@ -665,7 +668,9 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     edge = _edge_reads(verb, actor, subject_read)
     circumstance = _edge_reads(verb, actor, subject_read, CIRCUMSTANCE)         # the `capability` obstacle term's rows (B05.15)
     office = _seat_modifier(w, via, room)                                       # the seat's own level, where its bench is over the room (B05.20)
-    regard = _regard_of(w, claimants[0], opposite, room)                        # the counterparty's stance toward the actor, signed, in the clamp unit (B05.21)
+    regard = _regard_of(w, claimants[0], opposite, room)                         # the counterparty's stance toward the actor, signed, in the clamp unit (B05.21)
+    if _takes_from_a_larder(verb):                                              # B12c.13: a requisition's counterparty is the one cohort that lives at the larder (OBS member 7)
+        regard = _residents_regard(w, claimants[0], subject)
     bodies = (_body_of(actor), _body_of(other))                                 # the `wounds` source's operands: his own body, and a person subject's (B05.60)
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
     counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
@@ -673,6 +678,18 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                   dissent=_dissenters_of(w, claimants[0], subject, verb),       # the hearers his own ledger holds as believing the contrary (B25.06, member 13)
                   cross_chain=int(across_chains(w, via, seat)),                 # the named seat is of another chain than the exercised one (B21.61)
                   faction_power=_faction_power_of(w, via, subject) if seat is not None else 0)     # the holder's faction against the host's, where the act names a seat (B21.69)
+    if _mends_a_body(verb):                                                     # B12c.06: a tending is made harder by how far down the patient stands (OBS member 28)
+        counts.update(wound=_floors_above(fx, "body", getattr(w.persons.get(subject), "body", None)))
+    if _mends_a_fabric(verb):                                                   # B12c.07: a mending is made harder by how far down the fabric stands (OBS member 27)
+        site = w.sites.get(subject)
+        counts.update(ruin=0 if site is None else _floors_above(fx, site.kind, site.condition))
+    if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
+        site = w.sites.get(subject)
+        counts.update(watch=0 if site is None else guard_weight(w, site.rung))
+    if _carries_a_store(verb):                                                  # B12c.12: a store move is made harder by how far it is carried (OBS member 20)
+        counts.update(distance=_carriage_of(w, actor, via, subject))
+    if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
+        counts.update(stake_thirds=_stake_thirds_of(w, claimants[0], subject, act))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
         counts.update(rival_tie=_rival_tie_of(w, via, subject), opinion_of_faction=_opinion_hostility_of(w, via, subject))
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
@@ -932,9 +949,12 @@ def _stakes_kind(fx: Any, verb: str, docketed: Optional[dict]) -> Optional[str]:
 def _stakes_term(fx: Any, facts: dict) -> dict:
     """`stakes`: the weight of what the act would take or impose (OBS §2 member 5; T13 T4): `Fixtures.stakes_ob` of the Tenure kind the act opens
     (`_stakes_kind`: `arrest` opens `detain`; `determine` the kind its docketed row `disposes:`). Not listed where the act opens no such kind or the
-    kind is sized 0."""
+    kind is sized 0. B12c.13: A VERB THE TABLE SIZES BY NAME (`requisition`) WEIGHS `stakes_ob[verb]` PER THIRD OF THE STOCK IT ASKS (`facts["stake_thirds"]`, 0 where the builder read none)."""
+    sized = fx.get("stakes_ob")
+    if facts["verb"] in sized:     # B12c.13: a verb the table sizes by name weighs it per third of the stock it asks (`stake_thirds`, `_stake_thirds_of`), `requisition`'s
+        return _weighing("stakes", float(facts.get("stake_thirds") or 0), float(sized[facts["verb"]]))
     kind = _stakes_kind(fx, facts["verb"], facts.get("docketed"))
-    return _weighing("stakes", float(fx.get("stakes_ob")[kind]) if kind is not None else 0.0, 1.0)
+    return _weighing("stakes", float(sized[kind]) if kind is not None else 0.0, 1.0)
 
 
 def _regard_term(fx: Any, facts: dict) -> dict:
@@ -1005,6 +1025,76 @@ def _faction_power_term(fx: Any, facts: dict) -> dict:
     the member reads nothing, as where it is the same, and the host's own faction is never priced. Not listed at `faction_power_step` 0 (the
     control: "equal at control", OBS §4 step 6+)."""
     return _weighing("faction_power", float(max(0, facts.get("faction_power") or 0)), fx.get("faction_power_step"))
+
+
+def _mends_a_body(verb: str) -> bool:
+    """DOES AN ACT OF `verb` MEND A PERSON'S BODY (B12c.06)? Read off the row's referent class, never a verb's name, as `_swears_to_exercised_seat` is: the row is offered
+    to `Wounded` (`data/verbs.py::WOUNDED_CLASS`), so `wound` (OBS member 28) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == WOUNDED_CLASS
+
+
+def _mends_a_fabric(verb: str) -> bool:
+    """DOES AN ACT OF `verb` MEND A SITE'S FABRIC (B12c.07)? `_mends_a_body`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Worn`
+    (`data/verbs.py::WORN_CLASS`), so `ruin` (OBS member 27) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == WORN_CLASS
+
+
+def _guards_a_fabric(verb: str) -> bool:
+    """DOES AN ACT OF `verb` BREAK A SITE'S FABRIC AGAINST ITS GUARD (B12c.08)? `_mends_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is offered to
+    `Resented` (`data/verbs.py::RESENTED_CLASS`), so `watch` (OBS member 22, `world_q.guard_weight` of the site's rung) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == RESENTED_CLASS
+
+
+def _carries_a_store(verb: str) -> bool:
+    """DOES AN ACT OF `verb` CARRY A STORE TO A PLACE IN NEED (B12c.12)? `_mends_a_body`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Needy`
+    (`data/verbs.py::NEEDY_CLASS`), so `distance` (OBS member 20) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == NEEDY_CLASS
+
+
+def _carriage_of(w: Any, p: Any, via: Optional[str], subject: Optional[str]) -> int:
+    """THE `contain` EDGES A STORE CROSSES from where the actor gives to the rung the act is about (B12c.12): `world_q.ladder_distance` of the giving rung and `subject`. The giving rung is
+    the one `decision/options.py::_derive_operand` binds to `from`, by the same two owners: the seat's rung (`treasury_of`) where the act is exercised through one, else the rung the
+    actor stands in (`containing_rung_of`). 0 where either end is none (the giver stands nowhere, or the subject is no rung): the term then weighs nothing. `p` is the actor, a Person."""
+    giver = treasury_of(p, via) if via else None
+    return ladder_distance(w, giver or containing_rung_of(p), subject)
+
+
+def _takes_from_a_larder(verb: str) -> bool:
+    """DOES AN ACT OF `verb` TAKE A STORE FROM A LARDER A SEAT REACHES (B12c.13)? `_mends_a_body`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Larder`
+    (`data/verbs.py::LARDER_CLASS`), so `stakes` (by the stock asked) and `regard` (of the cohort that lives there) are terms of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == LARDER_CLASS
+
+
+def _residents_regard(w: Any, actor: str, rung: Optional[str]) -> Optional[float]:
+    """THE STANCE TOWARD THE ACTOR OF THE ONE COHORT WHOSE `reside` EDGE IS `rung`, signed, in the clamp unit (B12c.13, `14_VERBS_MATERIAL_B` §4; `_regard_of`'s own clamp over `person_q.stance_toward`, its one
+    owner): `None` -- the term reads nothing -- where no cohort lives at the rung, or several do (a place of two peoples has no one regard to read), or `rung` is no rung. "AT" is the edge's own object: a cohort
+    that lives beneath the rung (in a hearth under a settlement) is not counted. His interior, read as a resolver (the dealt roll reads the World; the believer's record omits the term, as every host count)."""
+    if rung not in w.rungs:
+        return None
+    cohorts = [pid for pid, home in residence_of(w).items() if home == rung and w.persons[pid].is_cohort]
+    if len(cohorts) != 1:
+        return None
+    return max(-1.0, min(1.0, stance_toward(w.persons[cohorts[0]], actor) / STANCE_MAX))
+
+
+def _stake_thirds_of(w: Any, actor: str, rung: Optional[str], act: Any) -> int:
+    """HOW MANY THIRDS OF THE STOCK HE KNOWS A LARDER HOLDS THE ACT ASKS (B12c.13): `world_q.stock_thirds_asked` of the act's `kind` and `amount`. `0` -- the stake weighs nothing -- for a roll with no act
+    (a hand-built one, or a chooser's precedence draw), a payload that names no kind or amount, or a subject that is no rung."""
+    payload = act.payload if act is not None and isinstance(act.payload, dict) else {}
+    if rung not in w.rungs or "kind" not in payload or "amount" not in payload:
+        return 0
+    return stock_thirds_asked(w, w.persons[actor], rung, payload["kind"], payload["amount"])
+
+
+def _floors_above(fx: Any, kind: str, value: Any) -> int:
+    """HOW MANY OF `band_floors[kind]`'s FLOORS STAND ABOVE `value` (B12c.06, `14_VERBS_MATERIAL_A` §2 row 6): 0 for a value at or over the highest floor, and for none (`value` is
+    `None`: no person is the subject). The count is already in obstacle units (`_wound_term`, step 1); `ruin`'s reader (`restore`, B12c.07) counts a site's condition by the same function."""
+    return 0 if value is None else sum(1 for floor in fx.get("band_floors")[kind].values() if floor > value)
 
 
 def _swears_to_exercised_seat(verb: str) -> bool:
@@ -1177,12 +1267,48 @@ def _opposite_of(w: Any, actor: str, subject: Optional[str], verb: str = "") -> 
     return subject
 
 
+def _ruin_term(fx: Any, facts: dict) -> dict:
+    """`ruin`: the more worn the fabric, the harder it is to mend (OBS §2 member 27; B12c.04, `14_VERBS_MATERIAL_A` §2 row 6; `restore`'s [ASSUMPTION; medium; Jordan to correct;
+    revert: drop the member from `rosters.yaml: obstacle_terms`]): ONE STEP per `band_floors` floor of the site's kind above its condition, `facts["ruin"]` (a count; 0 where the
+    record's builder read none; `contest_input` reads it for the row offered to `Worn`, `_mends_a_fabric`, B12c.07). The step is 1, as `standard` and `stakes` read their sizes: the count is already in obstacle units."""
+    return _weighing("ruin", float(facts.get("ruin") or 0), 1.0)
+
+
+def _wound_term(fx: Any, facts: dict) -> dict:
+    """`wound`: the worse the PATIENT's injury, the harder it is to tend (OBS §2 member 28; B12c.04, row 6; `tend`'s [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
+    `rosters.yaml: obstacle_terms`]): ONE STEP per `band_floors.body` floor above the patient's body, `facts["wound"]` (a count; 0 where the builder read none). It is the patient's wound
+    and never the tender's own wound level, which is an A-8 level on his pool (`advantage_sources: wounds`), so no quantity is priced twice. Step 1, as `ruin`."""
+    return _weighing("wound", float(facts.get("wound") or 0), 1.0)
+
+
+def _watch_term(fx: Any, facts: dict) -> dict:
+    """`watch`: who is there to see or stop it (OBS §2 member 22; B12c.04, row 6; `sabotage`'s first; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
+    `rosters.yaml: obstacle_terms`]): `watch_step x` the count the row reads, `facts["watch"]` (0 where the builder read none). Not listed at `watch_step` 0 (the control, shipped)."""
+    return _weighing("watch", float(facts.get("watch") or 0), fx.get("watch_step"))
+
+
+def _distance_term(fx: Any, facts: dict) -> dict:
+    """`distance`: the farther a store is carried, the likelier it fails to arrive (OBS §2 member 20, U5c C-21; B12c.12, `14_VERBS_MATERIAL_B` §2, `transfer`'s; [ASSUMPTION; medium; Jordan to
+    correct; revert: drop the member from `rosters.yaml: obstacle_terms` and `distance_step`]): `distance_step x` the count of `contain` edges on the ladder path from the giving rung to the
+    receiving one, `facts["distance"]` (0 where the builder read none). Not listed at `distance_step` 0 (the control, shipped)."""
+    return _weighing("distance", float(facts.get("distance") or 0), fx.get("distance_step"))
+
+
+def _deed_band_term(fx: Any, facts: dict) -> dict:
+    """`deed_band`: a deed done well is noticed less often (OBS §2; B12c.09, `IS-B3-SE-05`; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from `rosters.yaml: obstacle_terms`
+    and `deed_band_step`]): the step of the band `facts["deed_band"]` names (`rosters.yaml: deed_band_step`: Overwhelming most, Failure none), one operand `("deed_band", 1, step)`. Read by the
+    notice draw's composer alone (`epistemic.py::notice`, for a deed Event whose own `degree` is a band of the ladder); no act's own roll carries the fact, so no record lists it. Not listed
+    where the step is 0 (Failure, or every band at the control)."""
+    ops = deed_band_operands(facts.get("deed_band"))
+    return {"obstacle_operands": ops} if ops else {}
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
-    _establishment_term, _dissent_term)},
+    _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)
@@ -1504,7 +1630,7 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
         hearing = {} if prize is None else dict(heard_by=prize.get("heard_by") or BENCH, toward=prize.get("toward"))
         return _odds_of_input(contest_input(w, parties, verb=act.verb, subject=subject, room=room,
                                             examined=examined, effort=effort, via=act.via,
-                                            seat=seat,
+                                            seat=seat, act=act,
                                             **hearing))
     case = _filed_case(w, room, subject)        # B24.43: the dealt record's own reading of where the proofs come from
     inp = believed_input(believer, act.verb, subject, w.fixtures,
@@ -1576,7 +1702,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *, rng: Draw,
             rung: Optional[str] = None,
             module_entry: Optional[str] = None, effort: int = 0, host: Any = None, via: Optional[str] = None,
             proceeds: Optional[tuple] = None, topic: Optional[str] = None, arranger: Optional[str] = None, rig: float = 0.0,
-            seat: Optional[str] = None, first_heard: bool = False, cited: tuple = (), answered_over: Optional[float] = None) -> dict:
+            seat: Optional[str] = None, first_heard: bool = False, cited: tuple = (), answered_over: Optional[float] = None, act: Any = None) -> dict:
     """Roll for one contested act: build the record, call the module entry, hold its return to a
     `Margin`, refuse S27.4. Returns a net/ob pair, NEVER a band and never a winner.
 
@@ -1662,7 +1788,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *, rng: Draw,
     # enters the obstacle (`contest_input`'s `examined`). A prize names a contest, which examines nothing.
     inp, reads, levels = _read_social_roll(w, claimants, verb=verb, subject=subject, room=heard,
                                    examined=subject if prize is None else None, effort=effort, via=via,
-                                   heard_by=(row or {}).get("heard_by") or BENCH, toward=(row or {}).get("toward"), seat=seat)
+                                   heard_by=(row or {}).get("heard_by") or BENCH, toward=(row or {}).get("toward"), seat=seat, act=act)
     entry, refusal = entry_for(prize, _PROVIDER, module_entry)
     if entry is None:
         return refusal

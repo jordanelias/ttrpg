@@ -903,7 +903,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 def _siege(w: "World", target: str) -> Change:
     """CP-T04-06 (`besiege`, AM-C-11): THE `Invested` BAND. Each `garrison` Site in `target`'s subtree loses `_fall(w, site)`
     of its condition -- `sabotage`'s one formula (`loop/effects_economy.py::_fall`: the footroom, taken at the commons'
-    share), so a siege and a saboteur are one quantity with one owner. WRITTEN DIRECTLY through the gate, in `perform`: wear
+    share), so a siege and a saboteur are one quantity with one owner. B12c.04: IT PASSES `_fall` NO `res` -- the siege is no task, its band `Invested` is a `march` band off the task ladder (`task_share` would refuse it), so the fall is whole. WRITTEN DIRECTLY through the gate, in `perform`: wear
     staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is
     RESOLVE-scoped, `World.stage`). No accumulator, no fixture and no ratio, and nobody is hurt or relocated: no `Person` and
     no `travel_leg` is written. Every fall is read before any is applied, and each Site is its own Subject.
@@ -1008,7 +1008,7 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return NO_CHANGE
     # v11 CP-T03-07: HEALS TOWARD THE PERSON'S OWN CEILING, never `condition_scale`: a marked man is restored to his mark.
     # B07.02 (18-A edit 5, D-05): the band lets a share of the headroom land (`_scaled`; share 1, or no band, is the whole).
-    whole = p.body + _scaled(max(p.body, p.body_ceiling) - p.body, res)
+    whole = p.body + _scaled(max(p.body, p.body_ceiling) - p.body, res, ceil=True)     # B12c premise check: a Partial on a unit of headroom moves it, not 'refused'
 
     def perform() -> None:
         p.body = whole

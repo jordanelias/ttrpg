@@ -79,11 +79,9 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
             assert 1 <= len(row.governing) <= 3 and len(set(row.governing)) == len(row.governing), verb
             assert set(row.governing) <= set(descriptors.ATTRIBUTES), verb
         checked += 1
-    assert checked == len(VERB_TABLE) == 71, checked      # B25.19: the `tie / knot` row split into two (A-28), 70 -> 71
+    assert checked == len(VERB_TABLE) == 72, checked      # B12c.25: 70 -> 71 (`craft`, a (b) row); B25.19: `tie / knot` split into two (A-28), 71 -> 72
     kinds = [k for r in VERB_TABLE.values() for k in _kinds_of(r)]
-    # v12 B25.04 (`oblige`), B25.06 (`utter`) and B25.14 (`interview`) each moved a row from (a) to (b) (each is drawn): 28 -> 25 and 32 -> 35. The first two
-    # left this pin at (28, 32) on their own commits (it read (26, 34) at B25.14's parent, 9470bf1); re-read here with the third.
-    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (25, 36, 4, 6), kinds   # B25.19: `tie / knot` (b) split into `tie` (b) and `knot` (b), 35 -> 36. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
+    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (23, 39, 4, 6), kinds   # v12 B25 merged with B12c: 26 / 35 -> 23 / 39 (B25.04 `oblige`, B25.06 `utter`, B25.14 `interview` each (a) -> (b), B25.19 `tie` and `knot` two (b) rows for one); # B12c.25: `craft` joined as a (b) row, 34 -> 35. B12c.14: `exchange` (a) -> (b), 27 / 33 -> 26 / 34. B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
     assert _check() is None                                                    # the shipped table passes the loader's own check
 
 
@@ -105,7 +103,7 @@ def test_a_brute_row_carrying_governing_or_a_difficulty_is_refused():
 
 
 def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch):
-    """`convene` (B21.14: `confer` until it was drawn), `utter`, `transfer` and `dispatch`, hand-built, each resolved on two deep copies of one built world: the
+    """`convene` (B21.14: `confer` until it was drawn), `utter` and `dispatch` (`transfer` was a fourth until B12c.12 drew it), hand-built, each resolved on two deep copies of one built world: the
     Event lists and `content_hash()` are equal, and no `roll:` stream is minted (the counter wraps `draw_factory`'s returned `draw`,
     the one stream every roll at `loop/resolve.py`'s two `"roll:..."` sites comes from) with `faculty` and `score` patched to raise.
     `engine/season/state/draw.py` does not exist; B06's keyed draw owner (`engine/dice_engine/draw.py`) re-points this counter."""
@@ -141,7 +139,6 @@ def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch)
         # B21.14: `confer` is drawn (`contests: a seat`), so the seat-authorised brute case is `convene`
         (gov, Act(id="b_convene", actor="p_high", verb="convene", payload={"subject": "S"}, via="off_duke")),
         (low, Act(id="b_forgive", actor="p_low", verb="forgive", payload={"subject": "p_mid"})),     # B25.06: `utter` is drawn now; `forgive` is the own-authorised brute case
-        (low, Act(id="b_transfer", actor="p_low", verb="transfer", payload={"from": "S", "to": "Hh", "kind": "grain", "amount": 3})),
         (gov, Act(id="b_dispatch", actor="p_high", verb="dispatch", via="off_duke", payload={"subject": "p_mid"})),
     )
     checked = 0

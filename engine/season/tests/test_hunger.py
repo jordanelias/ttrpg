@@ -27,6 +27,13 @@ from ..state.world import World, decode, encode
 from engine.substrate import composition
 
 
+@pytest.fixture(autouse=True)
+def _no_spoilage(monkeypatch):
+    """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    from engine.season.data import rosters
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+
+
 def test_h_it_reads_and_writes_nothing_and_the_census_reports_it():
     w = S.build()
     h0, stores0, log0 = w.content_hash(), {r: dict(x.stores or {}) for r, x in w.rungs.items()}, len(w.log)

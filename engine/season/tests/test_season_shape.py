@@ -79,7 +79,7 @@ from ..queries import world_q
 from ..data.fixtures import Fixtures
 from ..data.matrix import Step, WriteClass
 from ..gaps import Forbidden, Unspecified
-from ..state.attribution import anchor_of, cover_at_logging
+from ..state.attribution import anchor_of
 from ..state.carriers import Event, Person, Proposition, Site, Tenure, View
 from ..state.gate import NotYours
 from ..state.world import World
@@ -4525,7 +4525,7 @@ def test_the_revocation_branch_executes_in_the_fold_and_not_only_as_a_predicate(
         "the tenure survived a revocation the fold accepted")
 
 
-def _ten_seasons(w, seasons=10, verbs=None):
+def _ten_seasons(w, seasons=10, verbs=None, yields=None):
     """Run a world under the COMPUTED chooser and return per-season stores, the acts minted, and
     the driver. One owner, because three `W8` tests need the same run and a second copy would let
     them drift into describing different worlds.
@@ -4534,7 +4534,10 @@ def _ten_seasons(w, seasons=10, verbs=None):
     `W-C` adversarial pass found it did not have: `transfer` and `move` went live in the SAME run
     and a store movement was attributed to one of them by reading. Suppressing one verb re-runs
     the identical world with one variable removed, which is the only way to say which moved it
-    (§0.1 point 4). `None` means the full set, so the measured arm is unchanged."""
+    (§0.1 point 4). `None` means the full set, so the measured arm is unchanged.
+
+    `yields`, when a list is passed, receives each season's `{rung: yield map}` as MATTER left it
+    (`Rung.yield` is overwritten each season, so a total over the run is read nowhere else)."""
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     ch = make_chooser(w.fixtures, mint,
@@ -4553,6 +4556,8 @@ def _ten_seasons(w, seasons=10, verbs=None):
         d.season(spy, question=None,
                  contest_max_depth=w.fixtures.get("contest_max_depth"))
         hist.append({r: dict(w.rungs[r].stores) for r in w.rungs})
+        if yields is not None:
+            yields.append({r: dict(getattr(w.rungs[r], "yield") or {}) for r in w.rungs})
     return hist, minted, d
 
 
@@ -4610,7 +4615,7 @@ def test_w8_a_worn_site_produces_less_and_a_dead_one_produces_nothing():
     assert dead == 0, f"a site at zero condition still produced {dead}"
 
 
-def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
+def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(monkeypatch):
     """⚠ `PLAN.md` `W8`'s PROOF IS **STILL NOT MET**, AND THIS TEST WENT RED WHEN `H-94` CLOSED,
     WHICH IS WHAT IT PROMISED TO DO. Its previous wording ended *"this test goes red when `H-94`
     closes, which is exactly when the proof clause becomes reachable and must be re-run rather
@@ -4673,8 +4678,13 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     an operand beyond `subject`; it now pins that some DO, and that they carry only names from the
     closed `requires_operands` vocabulary. Deleting it would have removed the only place this run
     observes the operand channel at all."""
+    from engine.season.data import rosters      # the test follows ONE hearth's larder for ten seasons: grain does not spoil here (`store_spoil`'s control; B12c premise check shipped grain at 5)
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+    from engine.season.data.fixtures import DEFAULT_FIXTURES      # and the hands do not gate the yield: with `labour_mode` on, who stands at `S` moves its yield, so the arms that differ in `move` no longer agree (B12c.02, by design)
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     w = P.tiny_world()
-    hist, minted, d = _ten_seasons(w)
+    y_full: list = []
+    hist, minted, d = _ten_seasons(w, yields=y_full)
     hearth = [h["Hh"].get("grain", 0) for h in hist]
     settle = [h["S"].get("grain", 0) for h in hist]
     # ⚠⚠ PLAN POSITION `24f`, 2026-09-30: THIS ASSERTED THE HEARTH STARVES, AND ITS OWN MESSAGE WAS
@@ -4753,11 +4763,14 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     # attributed the settlement's fall to one of them by reading. These separate them, and they
     # are assertions rather than a paragraph because §0.1 point 4 is about what was RUN.
     ids = {e.id for e in w.log}
-    drained = sum(int((a.payload or {}).get("amount", 0))
+    # ⚠⚠ B12c.08 RE-RECORD: THE DRAIN IS NET OF A GRANTED TRANSFER *INTO* `S`. `sabotage` forms on a `Resented` Site and no longer on every Site referent, which moved the act mix: the full
+    # arm now grants one `transfer` carried INTO `S` (end 350 plus 1 requisitioned, against the suppressed arm's 350 with none), a channel this sum counted as 0 and the equality read as a
+    # -1 gap. Measured, `tiny_world`, ten seasons, full arm: `transfer.made` 1, `requisition.taken` 1, S_end 350; no_transfer arm: neither, S_end 350; (`S_end + requisition - inbound`
+    # == 350 in both). The sign is `_exchanged_into_s`'s, reversed: a transfer INTO `S` is a negative drain.
+    drained = sum(int((a.payload or {}).get("amount", 0)) * (1 if (a.payload or {}).get("from") == "S" else -1)
                   for a in d.resolved
                   if a.verb == "transfer"
-                  and (a.payload or {}).get("from") == "S"
-                  and (a.payload or {}).get("to") != "S"
+                  and ((a.payload or {}).get("from") == "S") != ((a.payload or {}).get("to") == "S")
                   and any(H(w.world_seed, t, a.actor, f"transfer.made:{a.id}") in ids
                           for t in range(len(hist) + 1)))
     # ASSERT THAT IT ASSERTED (§0.1 point 2): with nothing drained the equality below is 0 == 0
@@ -4783,7 +4796,8 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     # moved the larder — the confound this whole block exists to exclude. What is lost at zero is
     # only the ability to see the drain's MAGNITUDE attributed, and the `no_move` arm supplies it.
     # [GROUNDED: measured 2026-09-11 under `U1`, `tiny_world`, ten seasons, control from a worktree at 2ebab0c -- full-arm granted out-of-S drain 5 -> 0 while the `no_move` arm still drains 2; `tell` 32 -> 25 acts of which 20 now fail]
-    no_transfer, _, no_transfer_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"transfer"})
+    y_nt: list = []
+    no_transfer, _, no_transfer_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"transfer"}, yields=y_nt)
     # ⚠⚠ PLAN POSITION `24e`, 2026-09-29: `requisition` IS A SECOND ACT THAT MOVES `S`'s LARDER, AND IT HAD
     # BEEN HIDING INSIDE THIS EQUALITY SINCE POSITION `19` BY A COINCIDENCE. `19` made `requisition`
     # execute: the duke, exercising `off_duke`, `_shift`s grain out of `S` into his seat's treasury
@@ -4822,6 +4836,24 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
                 net += int(pl.get("amount", 0)) * (1 if pl.get("to") == "S" else -1)
         return net
     exchanged, nt_exchanged = _exchanged_into_s(d), _exchanged_into_s(no_transfer_d)
+    # ⚠⚠ B12c.14 RE-ATTRIBUTION: `restore` IS A FOURTH CHANNEL, THROUGH THE YIELD. The arms agreed on `S`'s production while every
+    # `restore` failed; since `restore` is DRAWN (B12c.07) a different scene mix can land one: at B12c.14 (`a10c836`, exchange names another
+    # place) the full and `no_transfer` arms land one `site.restored` (season 5, `site_harbour` 800 -> 960) and the `no_move` arm fails every
+    # attempt, so its harbour stays at 800 and its yield is 6, 8, 8, 8 lower in seasons 6-9. Measured, `tiny_world`, ten seasons, grain
+    # spoilage and `labour_mode` pinned off: S_end full 380 / no_transfer 380 / no_move 350, requisition 0, transfer out 0, lost draws 0,
+    # exchange 0 in all three; the 30 is that yield alone. Not a minted or destroyed grain: it is `season_factor` x condition over a site a
+    # granted `restore` repaired. Each arm's own season-by-season yield is read from `Rung.yield` and taken off its end state, as its other
+    # channels are, and the difference in yield is asserted to come from a difference in `site.restored`, not from anything else.
+    def _yielded_into_s(ys) -> int:
+        return sum(int(y["S"].get("grain", 0)) for y in ys)
+    def _restored(drv) -> int:
+        return sum(1 for e in drv.w.log if e.kind == "site.restored")
+    yielded, nt_yielded = _yielded_into_s(y_full), _yielded_into_s(y_nt)
+    assert min(yielded, nt_yielded) > 0 and len(y_full) == len(y_nt) == len(hist), (
+        "an arm recorded no yield into `S`: the yield term below would be 0 and attribute nothing")
+    assert yielded == nt_yielded or _restored(d) != _restored(no_transfer_d), (
+        f"the full and `no_transfer` arms produced {yielded} and {nt_yielded} into `S` with the same number of restored sites: "
+        "something other than `restore` is moving the yield")
     # ⚠⚠ AND THE POPULATION CHANNEL, BACK AGAIN AT `24e` AND NOW ACCOUNTED FOR RATHER THAN PINNED
     # ABSENT. `found` and `build` joining `resolvable_verbs()` move scene competition once more, and
     # `fight` wins a slot in the two suppression arms again (below). Once `Hh`'s larder is empty
@@ -4845,8 +4877,8 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
                 for c in e.changes if c.subject in eaters_at_build}
         return sum((len(hist) - 1 - k) * eaters_at_build[pid] for pid, k in died.items())
     lost, nt_lost = _lost_draws_on_s(d), _lost_draws_on_s(no_transfer_d)
-    gap = ((no_transfer[-1]["S"].get("grain", 0) - nt_exchanged + nt_requisitioned - grain_draw * nt_lost)
-           - (settle[-1] - exchanged + requisitioned - grain_draw * lost))
+    gap = ((no_transfer[-1]["S"].get("grain", 0) - nt_exchanged + nt_requisitioned - grain_draw * nt_lost - nt_yielded)
+           - (settle[-1] - exchanged + requisitioned - grain_draw * lost - yielded))
     assert gap == drained, (
         f"the settlement ends at {settle[-1]} (requisitioned {requisitioned}, {lost} lost draws) and at "
         f"{no_transfer[-1]['S'].get('grain', 0)} (requisitioned {nt_requisitioned}, {nt_lost} lost draws) with "
@@ -4871,7 +4903,8 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     # That is competition for slots, not a second economy — so the assertion moves from "the
     # number does not change" (which was true of one arm by accident) to "whatever the number is,
     # `transfer` accounts for all of it", which is the claim the docstring actually makes.
-    no_move, _, no_move_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"move"})
+    y_nm: list = []
+    no_move, _, no_move_d = _ten_seasons(P.tiny_world(), verbs=resolvable_verbs() - {"move"}, yields=y_nm)
     nm_ids = {e.id for e in no_move_d.w.log}
     nm_drained = sum(int((a.payload or {}).get("amount", 0))
                      for a in no_move_d.resolved
@@ -4952,9 +4985,14 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason():
     # [GROUNDED: measured 2026-09-30 at plan position `24f`, scratch script over `_ten_seasons`]
     nm_requisitioned, nm_lost = _requisitioned_from_s(no_move_d), _lost_draws_on_s(no_move_d)
     nm_exchanged = _exchanged_into_s(no_move_d)
+    nm_yielded = _yielded_into_s(y_nm)
+    assert nm_yielded > 0 and (nm_yielded == nt_yielded or _restored(no_move_d) != _restored(no_transfer_d)), (
+        f"the `no_move` and `no_transfer` arms produced {nm_yielded} and {nt_yielded} into `S` with the same number of restored sites: "
+        "something other than `restore` is moving the yield")
     undrained_nm = (no_move[-1]["S"].get("grain", 0) - nm_exchanged + nm_requisitioned + nm_drained
-                    - grain_draw * nm_lost)
-    undrained_nt = no_transfer[-1]["S"].get("grain", 0) - nt_exchanged + nt_requisitioned - grain_draw * nt_lost
+                    - grain_draw * nm_lost - nm_yielded)
+    undrained_nt = (no_transfer[-1]["S"].get("grain", 0) - nt_exchanged + nt_requisitioned - grain_draw * nt_lost
+                    - nt_yielded)
     assert undrained_nm == undrained_nt, (
         f"`S` ends at {no_move[-1]['S'].get('grain', 0)} (requisitioned {nm_requisitioned}, transferred out "
         f"{nm_drained}, {nm_lost} lost draws, "
@@ -6314,9 +6352,9 @@ def test_n3_an_act_cites_what_occasioned_it_and_a_telling_is_about_what_was_told
             # (naming him) does not. MEASURED: NPC-083 at seed 0, `p_c` tells `p_a` about himself (`said` `petition.filed`) while holding a
             # cover, and `subs` is `['rec:277a869566036a38']`, the cover Record, where `refs` is `['p_c']`. The mechanism is IN-12 step 10's,
             # unchanged; the trajectory that tells while covered did not occur before. The allowance is the cover the Event was logged with
-            # (`cover_at_logging`), nothing wider; the test's first clause above (the teller is not named) still holds. CONTROL: the parent tree
+            # (`w4._covers_logged[e.id]`, the anchor `World._on_logged` kept when the Event was logged: `cover_at_logging` read at the END of the run answers `None` for a cover whose stage matured since, as NPC-072's `p_a` at seed 0 after B12c.12 -- `term.matured`, a lie told while covered, `rec:2a7e2eafdf73677d`), nothing wider; the test's first clause above (the teller is not named) still holds. CONTROL: the parent tree
             # forms no such telling in this lane and passes the stricter form.
-            assert set(subs) <= set(refs) | ({cover_at_logging(w4, e)} - {None}), (
+            assert set(subs) <= set(refs) | ({w4._covers_logged.get(e.id)} - {None}), (
                 f"a telling's deposit named something the act did not: {subs}")
             checked += 1
     # ⚠ TWO GUARDS, AND THEY EXCLUDE DIFFERENT FAILURES. The first says tellings still HAPPEN
@@ -6662,15 +6700,17 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
     committed run artifacts move."""
     w = P.tiny_world()
     p = w.persons["p_low"]
-    q = Question("q:wa_contra", "need", ("Hh",))
+    # B12c.12: `transfer` forms on a `Needy`-classed referent and never on the rung it gives from (`distinct`), so it is offered toward `S`, the settlement above his hearth; the claim
+    # is still about `Hh`, the rung `from` binds to. B12c.14: `exchange` forms on a `Market`-classed referent and never on the rung it gives from, so it too is offered toward `S`
+    q = Question("q:wa_contra", "need", ("Hh",), classes=(("S", "Needy"), ("S", "Market")))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
 
     def offered():
         return {(c.verb, c.subject) for c in decision.opening_set(p, v, q, w.fixtures)}
 
     base = offered()
-    assert ("transfer", "Hh") in base, (
-        "`transfer x Hh` was never offered, so removing it proves nothing")
+    assert ("transfer", "S") in base, (
+        "`transfer x S` was never offered, so removing it proves nothing")
 
     def plant(value):
         p.ledger.clear()
@@ -6689,18 +6729,18 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
         return offered()
 
     empty_granary = plant(0)
-    assert ("transfer", "Hh") not in empty_granary, (
+    assert ("transfer", "S") not in empty_granary, (
         "a person who believes the hearth holds NO grain still offered themselves `transfer`. "
         "Clause 4 is not reading the verb's typed cell")
-    # RE-RECORDED AT v10 REM-2B (restoring v9 IN-33, H-58): `exchange x Hh` goes too, BY CONSTRUCTION -- its first
+    # RE-RECORDED AT v10 REM-2B (restoring v9 IN-33, H-58): `exchange` goes too, BY CONSTRUCTION -- its first
     # conjunct is `transfer`'s cell verbatim (`stores(from, kind) >= amount`, `from` the same hearth), so the one
-    # planted belief contradicts both rows' same requirement and nothing else.
-    assert base - empty_granary == {("transfer", "Hh"), ("exchange", "Hh")}, (
+    # planted belief contradicts both rows' same requirement and nothing else. B12c.14: it is `exchange x S` (a `Market`), no longer `exchange x Hh`.
+    assert base - empty_granary == {("transfer", "S"), ("exchange", "S")}, (
         f"the plant removed {sorted(base - empty_granary)} -- more than the Candidates whose "
         "requirement it contradicts. A filter that removes everything is not a filter")
 
     full_granary = plant(9)
-    assert ("transfer", "Hh") in full_granary, (
+    assert ("transfer", "S") in full_granary, (
         "a person who believes the hearth holds NINE grain was denied `transfer`. The filter "
         "fires on the PRESENCE of a claim rather than on its contradicting the requirement, "
         "which is the control this arm exists to run")
@@ -6890,7 +6930,7 @@ def test_wc_the_amount_sweep_runs_all_three_points_and_zero_spends_nothing():
         fx = DEFAULT_FIXTURES.sweep("default_transfer_amount", amount)
         w = P.tiny_world(fx)
         p = w.persons["p_low"]
-        q = Question("q:wc_sweep", "need", ("S",))
+        q = Question("q:wc_sweep", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
         v = View(p.id, [], w.fixtures.get("view_k"), q)
         c = next((c for c in decision.opening_set(p, v, q, w.fixtures) if c.verb == "transfer"),
                  None)
@@ -6984,7 +7024,7 @@ def test_wc_the_store_kind_sweep_runs_all_three_arms_and_an_unstocked_kind_refus
         # `coin` would both refuse and the sweep would have two arms wearing three names.
         w.rungs["Hh"].stores = dict(w.rungs["Hh"].stores or {}, salt=5)
         p = w.persons["p_low"]
-        q = Question("q:wc_kind_sweep", "need", ("S",))
+        q = Question("q:wc_kind_sweep", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
         v = View(p.id, [], w.fixtures.get("view_k"), q)
         c = next((c for c in decision.opening_set(p, v, q, w.fixtures) if c.verb == "transfer"),
                  None)
@@ -7056,7 +7096,7 @@ def test_wc_a_candidate_declines_when_its_hearth_cannot_be_derived():
     set, and this goes RED on the first assertion. Unmutated it is GREEN."""
     w = P.tiny_world()
     p = w.persons["p_low"]
-    q = Question("q:wc_decline", "need", ("S",))
+    q = Question("q:wc_decline", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     base = {(c.verb, c.subject) for c in decision.opening_set(p, v, q, w.fixtures)}
     assert ("transfer", "S") in base, (
@@ -7152,8 +7192,16 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     q = Question("q:wc_agree", "need", ("S", "Hh"),
                  classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("p_mid", "Disputant"),
-                          ("p_mid", "Complaint"), ("p_high", "Governor"),
-                          ("p_mid", "Matter")))   # v12 B25.03: `speak` forms only on a `Matter` (the docketed party), the same ground
+                          ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
+                          ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
+                          ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter")))   # v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
+    # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
+    # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
+    # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
+    # B12c.12: AND `S` RIDES AS `Needy` (`transfer`, formed on that class alone since the item), the settlement above his hearth, which is not the rung he gives from.
+    # B12c.06 / B12c.07 / B12c.08: AND `p_mid` RIDES AS `Wounded` (`tend`), the harbour AS `Worn` (`restore`) AND AS `Resented` (`sabotage`), each typed and formed only on its own stamped class
+    # since those items, on the same ground as `Disputant` (`challenge`): without them the three drop out of `cands`. The walk is about BINDING, not about who is told what
+    # (`fabric_known`, `wounded_with`, `fabric_resented`).
     # B11 lane A: AND `p_mid` RIDES AS A `Disputant`, for `challenge` (typed, formed only on that class since the lane) on
     # the same ground; and the Record sub-kind rule (`options.RECORD_SUBKINDS_BY_VERB`: a document he holds no reading of
     # forms no `carry`/`found`/`build`) is a FORMATION rule, so the walk -- about binding -- reads with it emptied, as it
@@ -7298,7 +7346,14 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     sink = w.fixtures.sweep("withheld_verbs", ())
     # B11 lane A: `carry`, `found` and `build` ask `held_by` of their subject and form only on a `Record`-classed referent, so the
     # held document rides as that class too (the sub-kind rule is emptied for this walk, above).
-    qh = Question("q:wc_held", "need", ("rec_wc_held",), classes=(("rec_wc_held", "Record"),))
+    # B12c.19: `found` and `build` form on an UNMADE WORKS he holds whose plan their roster holds (`Question.works`, the stamp `world_q.works_unmade` writes), so two works are held and
+    # carried: a hearth (`found`'s `rung_kinds`) and a harbour (`build`'s `site_kinds`). The petition above stays what `carry` rides on.
+    from .test_in10_record_operands import _hold_document as _hold_works
+    _hold_works(w, p, "works", {"plan": "hearth", "at": "Hh"}, rec_id="rec_wc_hearth")
+    _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
+    qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour"),
+                  classes=(("rec_wc_held", "Record"), ("rec_wc_hearth", "Record"), ("rec_wc_harbour", "Record")),
+                  works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]
     # B10-12 pin commit (P15): CP-T04-02 `marshal` and CP-T04-07 `surrender` ship WITHHELD and are `remit:dispatch`-only, as
@@ -7579,7 +7634,8 @@ def test_wc_the_matter_kind_comes_from_the_question_before_it_comes_from_the_fix
     it says."""
     w = P.tiny_world()
     p = w.persons["p_low"]
-    row = VERB_TABLE["transfer"]
+    # B12c.12: `transfer` is classed `Needy` now and a classed row's subject is not what a question's claim is about, so the reading under test is the PLAIN rows': the row as it was
+    row = dataclasses.replace(VERB_TABLE["transfer"], referent_class="", distinct=(), shortfall_sourced=False)
 
     p.ledger.append(Claim("c_kind", p.id, "Hh", "stores:salt", 4, 0, "firsthand", 100, "own"))
     q = Question("q:wc_kind", "claim_landed", ("Hh",), "c_kind")
@@ -7759,7 +7815,7 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     Restored, GREEN."""
     w = _wb_world("actor", grain=0)
     p, row = w.persons["p_low"], VERB_TABLE["transfer"]
-    q = Question("q:wb", "need", ("S",), "prop")
+    q = Question("q:wb", "need", ("S",), "prop", classes=(("S", "Needy"), ("S", "Market")))      # B12c.12: `transfer` forms on a `Needy`-classed referent; B12c.14: `exchange` on a `Market`
     ops = operands_for(p, row, q, "S", w.fixtures)
 
     # ---- CONTROL: nothing in the ledger, so nothing is contradicted.
@@ -8689,6 +8745,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # v12 B21b.16 (CP-T09-07 (a), AM-F-15): `retain` IS contested (`a standing`, `tell`'s and `issue`'s prize, against the person offered service, `to`), the
     # seventeenth entry, with its own measurement: `engine/season/tests/test_cp_t09_retain.py` folds it through the real seam (a won offer opens his `oblige`,
     # a lost one is `retain.declined`, and over dice seeds 0-9 a man with a rival tie declines more of the same offers).
+    # v12 B12c.08 (`14_VERBS_MATERIAL_A` §5): `sabotage` IS contested (`a task`, the first verb to name the prize: U5c §1 shape (b), Success and Failure write different cells), the
+    # nineteenth entry, with its own measurement: `engine/season/tests/test_vm_mat_a_mending.py::test_sabotage_spreads_over_seeds` folds it through the real seam over seeds 0-19.
+    # v12 B12c.21 (`14_VERBS_MATERIAL_C` §3 (c)): `found` and `build` ARE contested (`a task`, shape (b): the winning bands make the place, Failure only consumes the stake's share), the
+    # twentieth and twenty-first, with their own measurement: `engine/season/tests/test_vm_mat_c_works.py::test_the_payers_stores_spread_over_seeds` folds `build` through the real seam over seeds 0-19.
     assert contested == {"fight": "the body", "tell": "a standing", "march": "a field",
                          "accept": "the body", "speak": "a matter",
                          "determine": "a verdict", "argue": "a proposition",
@@ -8696,14 +8756,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
-                         # v12 B25.04 and B25.06: `oblige` and `utter` ARE contested (`a standing`, against the seat and against the room), the nineteenth and twentieth
-                         "oblige": "a standing", "utter": "a standing",
-                         # v12 B25.14 (S2C §3): `interview` IS contested (`a standing`, against the man questioned), the twenty-first entry, with its own measurement:
-                         # `engine/season/tests/test_vm_s2_c_case.py::test_the_questioned_answer_or_decline` folds it on the real draw over ten act ids (declined and asked both occur)
-                         "interview": "a standing",
-                         # v12 B25.19 (S2D edit 1): `tie` IS contested (`a standing`, against the partner), the twenty-second entry, with its own measurement:
-                         # `engine/season/tests/test_vm_s2_d_tie.py::test_tie_is_attempted_and_both_bands_occur` folds it on the real draw over twenty act ids (formed and refused both occur)
-                         "tie": "a standing"}, (
+                         "sabotage": "a task", "found": "a task", "build": "a task",
+                         # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
+                         "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -8731,7 +8786,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # [JUSTIFIED: the verb count is READ from verb_table.yaml, never chosen]
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
-    assert len(VERB_TABLE) == 70, len(VERB_TABLE)    # B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    assert len(VERB_TABLE) == 71, len(VERB_TABLE)    # B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.
@@ -8920,7 +8975,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 19 and "reconstruct" in armed, sorted(armed)
+    assert len(armed) == 19 and "reconstruct" in armed, sorted(armed)       # B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0

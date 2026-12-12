@@ -112,6 +112,12 @@ def _load_matter_tables() -> tuple:
             "rosters.yaml", needs="add the kind to `site_kinds`, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
     mk = set(roster("matter_kinds"))
+    priced = set(roster_map("price_base", "bases"))
+    if priced != mk:                       # B12c premise check: both directions, as the tables above (an unpriced kind made `price_of` raise out of `_eff_exchange`)
+        raise Forbidden(
+            f"price_base and matter_kinds disagree: unpriced {sorted(mk - priced)}, priced but no kind {sorted(priced - mk)}", "rosters.yaml",
+            needs="a `price_base` row for every matter kind and none for a kind no roster carries",
+            law="S42.2.1 -- a table keyed past or short of its own roster answers for a kind nobody declared, or raises for one")
     for sk, produced in yields.items():
         if set(produced) - mk:
             raise Forbidden(
@@ -670,7 +676,9 @@ DEFAULT_FIXTURES = Fixtures(
     # `world_q.requisitionable` flips across the barrier, at `season` on every such write, at `off` never
     # (the CONTROL: every content hash is the tree's before CR-23). The arms are `rosters.yaml:
     # stock_reports`; the reader is `loop/matter.py`. Injection site: this line.
-    stock_report="crossing",           # `H-243`, swept crossing / season / off
+    # B12c.34 (A-116, [ASSUMPTION; medium; Jordan to correct; revert: `crossing`]): SHIPPED AT `season`. "Each lap" is read as each season: the stock moves without an act only at MATTER,
+    # once a season; an act that moves it inside a season leaves an Event its witnesses learn. `crossing` is the control (the tree before B12c.34).
+    stock_report="season",             # `H-243`, swept crossing (the control) / season (SHIPPED, B12c.34) / off
     # ⚠ ITEM 3b. HOW MUCH BODY ONE UNIT OF UNMET SUBSISTENCE COSTS. `AX-5` names three
     # self-motions and BODIES IS THE ONE WITH NO WRITER; `04 §A.3.3` asks for the shortfall to
     # reach `Person.body` through the gate, and the write matrix licenses `(Person, body)` at
@@ -1378,7 +1386,7 @@ DEFAULT_FIXTURES = Fixtures(
     # four army verbs (`loop/effects_army.py`): their command is the act's payload, which no Candidate carries. [ASSUMPTION; medium;
     # Jordan to correct; the flip ON is a separate, declared hash-moving commit, IN-52's precedent.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-156 -- the formation-policy row; (a) and (b) are both defensible and lead to different corpora, so the arm ships at (a), today's state, and (b) is the declared second point]
-    withheld_verbs=("destroy_record", *ARMY_VERBS, "marshal", "surrender"),   # `H-156`, swept ("destroy_record", *ARMY_VERBS, "marshal", "surrender") (control, SHIPPED) / (*ARMY_VERBS, "marshal", "surrender") (the sink arm: it also un-withholds both new verbs, so a destroy_record sink measurement on it carries the marshal fan); `marshal` (CP-T04-02, `H-361`) and `surrender` (CP-T04-07) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
+    withheld_verbs=("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft"),   # `H-156`, swept ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft") (control, SHIPPED) / (*ARMY_VERBS, "marshal", "surrender", "craft") (the sink arm: it also un-withholds the new verbs, so a destroy_record sink measurement on it carries the marshal fan and `craft`'s formation on every referent, B12c.25); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue
@@ -1519,7 +1527,10 @@ DEFAULT_FIXTURES = Fixtures(
     # `tenure_kinds` roster (refused at load). `0` for every kind is the CONTROL (OBS §1: "control 0"): the term is not listed.
     # [ASSUMPTION; medium; Jordan to correct; revert: every kind 0.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-428 -- site: Fixtures stakes_ob, graded `assumption`; T13 T4 gives the live `oblige` 0, `detain` 0.5, `ban` 1.0 and no document derives them, so it is injected at the control and swept 0 / 0.5x / 1x / 2x of those]
-    stakes_ob={kind: 0 for kind in roster("tenure_kinds")},   # `H-428`, swept 0 (control, SHIPPED) / 0.5x / 1x / 2x
+    # B12c.13 (`14_VERBS_MATERIAL_B` §4): THE TABLE ALSO CARRIES A ROW OF `graded_tasks` THAT WEIGHS A STORE TAKEN, keyed by its VERB (`requisition`): the size of ONE THIRD of the stock the asker knows the larder
+    # holds (`world_q.stock_thirds_asked`; `sigma.py::_stakes_term`), `0.5` as the item writes it -- an ask of the whole larder weighs 1.5 in obstacle. Not a Tenure kind, so the load check below holds a verb
+    # key to `rosters.yaml: graded_tasks` and every Tenure kind to a size. Swept with the rest of the table under `H-428` (0 the control / 0.5x / 1x / 2x of 0.5).
+    stakes_ob={**{kind: 0 for kind in roster("tenure_kinds")}, "requisition": 0.5},   # `H-428`, swept 0 (control) / 0.5x / 1x / 2x; the Tenure kinds ship 0 (SHIPPED), `requisition` 0.5 (B12c.13)
     # `H-445` (B07.01; 18-A edit 7, UNDECIDED (11) (iii)). WHETHER THE LOOP TAKES A `graded_tasks` ROUTE THAT CARRIES `armed_by: task_draw_arm`
     # (`data/rosters.py::graded_route`, read by `loop/resolve.py` and `seam/wrappers/sigma.py::_rolled_as`): `off` -- each such verb (the 18 `task`
     # rows and `reconstruct`) folds flat, as before B07 (the control); `on` -- it is drawn through `seam.grade` and folded at its band. B07.05 flipped it (gate 5 read); the revert is the one value.
@@ -2019,6 +2030,69 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
     # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- the card ships route pricing off and rules no flip, so both arms are declared and swept off (the control, SHIPPED) / on]
     route_pricing="off",              # B12b.02, swept off (control, SHIPPED) / on
+    # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 2; OBS §2 member 22's fixture). WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT, in obstacle: the term `watch` is `watch_step x` the count the row reads
+    # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not
+    # listed, and no row names a raw until `sabotage`'s lands (B12c.08), so the proposed 0.5 is a sweep arm and not the shipped value.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
+    watch_step=0.0,                   # `H-554`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # B12c.12 (`14_VERBS_MATERIAL_B` §2; OBS §2 member 20's fixture). WHAT ONE `contain` EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE, in obstacle: the term `distance` is `distance_step x` the count of `contain`
+    # edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`; `sigma.py::_distance_term`, read for the row offered to `Needy`). `0` is the CONTROL and is SHIPPED:
+    # the term reads nothing and is not listed, so a `transfer` is the plain draw the item ships; the proposed 0.5 is a sweep arm, set by B98.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
+    distance_step=0.0,                # `H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
+    # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
+    # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's
+    # `{Overwhelming 1500, Success 1000, Partial 500}`: a band that wins big gets half again, a poor one half. When CP-T08-05 gives a price, par is that price and this table scales it.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `1000` at all three bands.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- site: Fixtures exchange_terms, graded `assumption`; the source proposes {Overwhelming 1500, Success 1000, Partial 500} and no document derives it, so it is injected at the proposal and swept against par 1000/1000/1000]
+    exchange_terms={"Overwhelming": 1500, "Success": 1000, "Partial": 500},   # `H-556`, swept 1000/1000/1000 (the control) / the proposal / each band off par
+    # B12c.16 (CP-T08-05 item 2, AM-E-16). HOW MANY SEASONS OF A PLACE'S PEOPLE'S WANT COUNT AS ITS NEED in `world_q.price_of` (`price_base x (demanded x price_horizon + 1) // (stock + 1)`): a whole, non-negative
+    # number. `1` is SHIPPED (one season's want; the B12c premise check): a place's prices rise with the mouths under it. `0` is the control: the need term is 1, so a place's prices differ only by its
+    # stocks, and are NOT par (`price_base x 1 // (stock + 1)` still moves with the stock); 2 is a sweep arm.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-558 -- site: Fixtures price_horizon, graded `assumption`; the card names the dial and no value, so it is injected and swept 0 / 1 / 2; shipped 1 on the B12c premise check's reading: at 0 the formula `price_base x 1 // (stock + 1)` still moves with stock, so the card's 'par barter' control is not par, and a price below `price_base` at every stock is no price]
+    price_horizon=1,                  # `H-558`, swept 0 (control: a price that only falls with stock) / 1 (SHIPPED: one season's want) / 2
+    # B12c.18 (CP-T08-08 as AM-E-19 repairs it). HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP: a holder whose own ledger holds a `duty.taken` claim for a man sworn to a seat of his, whose
+    # claimed season plus `oblige_term` falls within this many seasons of his newest claim and for whom he holds no later `term.renewed` claim, is asked the payment (`world_q.upkeep_due`: a `transfer` through the seat, from its rung, to where the
+    # man stands, for obligees x upkeep of the kind `default_store_kind`), and the oath's news reaches the holder of the seat it names (`epistemic._ch_post_remit`). `None` is the CONTROL and is SHIPPED: no question, no widened deposit, and every
+    # hash is as before. Otherwise a whole number of seasons, at least 1 (refused at the reader). The flip is B98's.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-559 -- site: Fixtures upkeep_lead, graded `assumption`; the card names the dial and no value, so it is injected and swept None / 1 / 2, shipped off]
+    upkeep_lead=None,                 # `H-559`, swept None (control, SHIPPED) / 1 / 2
+    # B12c.21 (`14_VERBS_MATERIAL_C` §3 (d)). WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE, BY BAND: per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded UP to whole units
+    # (`loop/effects_founding.py::_cost`, the one reader). For `found` the share of the stake CONSUMED: at a winning band the rest is CARRIED two-sided into the new Rung, so the payer always puts down the
+    # whole price and the band decides how much of it arrives; at Failure the share is lost and nothing is founded. For `build` the share CONSUMED, one-sided: under 1000 a band that builds cheap,
+    # over it an overrun, at Failure a loss with no Site. A payer that cannot meet a band's total declines (`found.refused` / `build.refused`), except a `Partial` it cannot meet, which is priced as
+    # `Failure`. It scales the stake CONSUMED, a different quantity from `task_fraction`'s share of an effect (U1 §3 "cost / price"), so it is the rows' own content table, not a second share table.
+    # A band the table names no share for declines: THE CONTROL is `found` 0 and `build` 1000 at the three winning bands and no `Failure` row (refused), which is the arithmetic before the draw.
+    # [ASSUMPTION; medium; Jordan to correct; revert: the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- site: Fixtures works_outlay, graded `assumption`; the source proposes these two rows and no document derives them, so they are injected at the proposal and swept against the control]
+    works_outlay={"found": {"Overwhelming": 0,   "Success": 350,  "Partial": 700,  "Failure": 350},
+                  # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- the `build` row of the same table, the source's proposal, swept against the control 1000/1000/1000 and Failure refused]
+                  "build": {"Overwhelming": 700, "Success": 1000, "Partial": 1350, "Failure": 500}},   # `H-560`, swept the control (found 0, build 1000, Failure refused) / the proposal (SHIPPED) / each band at the control in turn
+    # B12c.26 (`07_SE_capability_rate_B` §4 (c)). HOW MUCH A HELD SKILL MOVES AN UNTESTED MAGNITUDE: the `gain` of `descriptors.about_mid` that `seam/wrappers/pool.py::rate` reads for a verb row declaring
+    # `magnitude: rate` -- factor `1 + gain x (score - mid) / (mid - floor)` over the skill's own scale, EXACTLY 1 at `0`. `0` is the CONTROL and is SHIPPED: every factor is 1, so nothing moves and every
+    # hash is as before (no shipped row declares a rate; nothing yet multiplies by one). A number, at least 0 (a negative gain would pay the untrained more than the trained); the flip is B98's.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-562 -- site: Fixtures effect_rate_gain, graded `assumption`; the source names the dial and no value, so it is injected at the control and swept 0 / a half / 1]
+    effect_rate_gain=0,               # `H-562`, swept 0 (control, SHIPPED) / 0.5 / 1
+    # B12c.32 (A-116, J-02 option A). WHAT A LARDER IS OFFERED ON TO A SEAT-HOLDER WHOSE SEAT'S REACH IS `report` (`rosters.yaml: larder_reaches`): `world` (the control) offers it
+    # on the stock it holds, as before the item (every hash then as before B12c.32); `believed` (SHIPPED) offers it on the stock his OWN ledger holds of it (`stores:<default_store_kind>`, the report the seats
+    # over it were sent, or a told value), and a larder he holds no claim on is offered nothing. The fold still judges the World's stock. The arms are `rosters.yaml: larder_stock_reads`;
+    # the reader is `world_q._larders_reached`. SHIPPED AT `believed` since B12c.34 (A-116); `world` is the control (the tree before it).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `world`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-563 -- site: Fixtures larder_stock_read, graded `assumption`; the source gives the two readings and ships neither as a default, so it is injected at the control and swept world / believed]
+    larder_stock_read="believed",     # `H-563`, swept world (the control) / believed (SHIPPED, B12c.34)
+    # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `on` (SHIPPED) multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
+    # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`; `off` (the control) yields as before the hands counted, the ratio is 1 at every rung and nothing is read or traced.
+    # Shipped `on` by the B12c premise check (Jordan's direction): at `off` a producing rung with nobody standing at it yielded in full.
+    # A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-551 -- `site: Fixtures labour_mode`, graded `assumption`; the card shipped the arm `off`; Jordan's direction (the B12c premise check: `off` let a harbour with nobody at it yield in full) ships it `on`, the control `off` stays swept]
+    labour_mode="on",                 # `H-551`, swept on (SHIPPED) / off (the control: yield as before the hands counted) / on with every `site_crew` 0
     # B12b.08 (`16_PESSIMIST_WR_A_the_road_is_drawn` edit 1). WHETHER A JOURNEY THAT CROSSES A BORDER TAKES ONE DRAW ON HOW THE TRAVELLER ARRIVES: `off` (SHIPPED, the control)
     # draws nothing and every hash is what it was; `on` is the arm B12b.09 to .11 build behind (`world_q.road_input`, `_relocate`'s legs, the travel pass); B12b.12 calibrates the three
     # numbers below and flips it. A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
@@ -2123,8 +2197,10 @@ HUNGER_LOSS_PER_COHORT, HUNGER_LOSS_PER_HEAD = HUNGER_LOSS_ARMS
 #: B25.06: `utter_content`'s two arms, the control first (`off` mints the defaults; `on` mints the act's `said` in its `mood`, `loop/effects_information.py::_eff_utter`).
 UTTER_CONTENT_ARMS = ("off", "on")
 UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
-CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS,
-               "utter_content": UTTER_CONTENT_ARMS}
+#: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
+LABOUR_ARMS = ("off", "on")
+LABOUR_OFF, LABOUR_ON = LABOUR_ARMS
+CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}
@@ -2208,7 +2284,8 @@ def load() -> None:
                         needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}, a number of obstacle that is not negative, and a body fall that is a positive whole number",
                         law="B12b.08 (`16_PESSIMIST_WR_A` edit 1) -- the road's difficulty is a level the ladder names (A-29: the step a declared float), never a number made up here")
     kinds, stakes = set(roster("tenure_kinds")), set(DEFAULT_FIXTURES.get("stakes_ob"))
-    if stakes != kinds:
+    verbs = stakes - kinds                 # B12c.13: a size keyed by a VERB that weighs a store taken (`requisition`), held to the `graded_tasks` roster
+    if stakes - verbs != kinds or not verbs <= set(roster_map("graded_tasks", "values")):
         raise Forbidden(f"`Fixtures stakes_ob` sizes {sorted(stakes)}, and `rosters.yaml: tenure_kinds` names {sorted(kinds)}", "data/fixtures.py",
-                        needs="one size per Tenure kind",
-                        law="T13 T4 -- stakes are keyed by Tenure kind; a kind with no size is read by nothing, a size for no kind is read by nothing")
+                        needs="one size per Tenure kind, and beside them a size per `graded_tasks` verb that weighs what it takes",
+                        law="T13 T4 -- stakes are keyed by Tenure kind; a kind with no size is read by nothing, a size for no kind is read by nothing (B12c.13: or for a verb that is no task)")

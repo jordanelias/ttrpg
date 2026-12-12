@@ -1022,8 +1022,10 @@ STOCK = 40
 def _larder_world(told_of="S", grain_at_s=STOCK):
     """`tiny_world` with the realm `R` stocked too (outside `off_duke`'s purview, which is `D`'s
     subtree), `S`'s grain set to `grain_at_s`, and the Duke told of `told_of` by the deposit a
-    witnessed `stores.changed` leaves (planted, so the cause is controlled)."""
+    witnessed `stores.changed` leaves (planted, so the cause is controlled). B12c.34: the Duke holds no `stores:` claim, so the offer is read at `larder_stock_read: world` (the control the
+    flip to `believed` left; test_larder_reach.py owns the `believed` reading), the dial these tests do not test."""
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("larder_stock_read", "world")
     w.rungs["R"].stores = {"grain": STOCK}
     w.rungs["S"].stores["grain"] = grain_at_s
     w.persons[DUKE].ledger.append(Claim(f"c_told_{told_of}", DUKE, told_of, "stores.changed",
@@ -1102,12 +1104,12 @@ def test_in49_an_empty_larder_raises_no_requisition():
 def test_in49_a_requisition_never_forms_on_a_plain_referent():
     """THE PARTITION: a question whose plain referent is the clerk (`p_mid`), with nothing stamped,
     forms no `requisition` -- before the class it formed one on him and the fold refused it. CONTROL: the
-    same question with `S` riding it as a `Rung` forms the requisition on `S` and nowhere else."""
+    same question with `S` riding it as a `Larder` (B12c.13: the class `requisition` declares; was `Rung`) forms the requisition on `S` and nowhere else."""
     w, _ = _world()
     plain = _Question("q:claim:c_knows_p_mid", "claim_landed", (PARTY,), f"c_knows_{PARTY}")
     assert _computed_requisitions(w, q=plain) == []
     classed = _Question(plain.id, plain.source, plain.referents, plain.about,
-                        classes=(("S", "Rung"),))
+                        classes=(("S", "Larder"),))
     assert [a.payload.get("subject") for a in _computed_requisitions(w, q=classed)] == ["S"]
 
 
@@ -1126,12 +1128,12 @@ def test_in49_a_claim_the_question_is_about_does_not_set_a_classed_levys_matter(
     p.ledger.append(Claim("c_short_S", DUKE, "S", "shortfall:salt", 5, w.tick, "firsthand", 100,
                           "own"))
     q = _Question("q:claim:c_short_R", "claim_landed", ("R",), "c_short_R",
-                  classes=(("S", "Rung"),))
+                  classes=(("S", "Larder"),))
     (lv,) = _computed_requisitions(w, q=q)
     assert (lv.payload.get("kind"), lv.payload.get("amount")) == (
         w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount")), lv.payload
     own = _Question("q:claim:c_short_S", "claim_landed", ("S",), "c_short_S",
-                    classes=(("S", "Rung"),))
+                    classes=(("S", "Larder"),))
     assert [(a.payload.get("kind"), a.payload.get("amount"))
             for a in _computed_requisitions(w, q=own)] == [
         (w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount"))]
@@ -1144,37 +1146,44 @@ def _formed(w, verb, q):
             if c.verb == verb]
 
 
-def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matter():
+def _plain_transfer(monkeypatch):
+    """`transfer` as it was before B12c.12: no referent class, so it forms on the question's plain referents and reads the claim the question is about."""
+    monkeypatch.setitem(VERB_TABLE, "transfer", dataclasses.replace(VERB_TABLE["transfer"], referent_class="", distinct=(), shortfall_sourced=False))
+
+
+def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matter(monkeypatch):
     """THE OVERLAP (B-K close, COR 4 / LOG 1): the head question is about a `shortfall:salt` claim of
     5 on `S`, and `S` is ALSO stamped `Rung` -- the common case, since the claim about the larder
     ranks first. The classed `requisition` of `S` carries the fixtures' grain and amount, what the stamp
-    checked. CONTROL, one change of ROW: the plain-row `transfer` on the same question and the same
-    rung still reads the claim (19d's `salt`, 5) -- so the rule is the row's class, not the id's.
+    checked. CONTROL, one change of ROW: `transfer` with its `Needy` class and `shortfall_sourced` taken off (B12c.12: it was the plain row until it was classed;
+    `_plain_transfer`) on the same question and the same rung still reads the claim (19d's `salt`, 5) -- so the rule is the row's class, not the id's.
     MUTATION (seen red, 2026-10-16): `on_referent = q is None or subject in q.referents` restored in
     `_derive_operand` -> the requisition reads `("salt", 5)`."""
     w, _ = _world()
     w.persons[DUKE].ledger.append(Claim("c_short_S", DUKE, "S", "shortfall:salt", 5, w.tick,
                                         "firsthand", 100, "own"))
     q = _Question("q:claim:c_short_S", "claim_landed", ("S",), "c_short_S",
-                  classes=(("S", "Rung"),))
+                  classes=(("S", "Larder"),))
     fx = (w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount"))
     assert fx != ("salt", 5)                                     # anti-vacuity
     assert [(o.get("kind"), o.get("amount")) for o in _formed(w, "requisition", q)] == [fx]
+    _plain_transfer(monkeypatch)
     assert ("salt", 5) in [(o.get("kind"), o.get("amount")) for o in _formed(w, "transfer", q)
                            if o.get("to") == "S"]
 
 
-def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind():
+def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(monkeypatch):
     """`store_kind_of`'s guard made falsifiable: the head question is about a `stores:salt` level on
     `S`, `S` stamped `Rung`. The classed `requisition` carries the fixtures' kind; CONTROL, one change of
-    row: the plain `transfer` on the same question reads `salt`. MUTATION (seen red, 2026-10-16):
+    row: `transfer` made plain (B12c.12: `_plain_transfer`; it is classed `Needy` since) on the same question reads `salt`. MUTATION (seen red, 2026-10-16):
     `if on_referent` dropped from `_derive_operand`'s `kind` branch -> the requisition carries `salt`."""
     w, _ = _world()
     w.persons[DUKE].ledger.append(Claim("c_st_S", DUKE, "S", "stores:salt", 30, w.tick,
                                         "firsthand", 100, "own"))
-    q = _Question("q:claim:c_st_S", "claim_landed", ("S",), "c_st_S", classes=(("S", "Rung"),))
+    q = _Question("q:claim:c_st_S", "claim_landed", ("S",), "c_st_S", classes=(("S", "Larder"),))
     assert w.fixtures.get("default_store_kind") != "salt"        # anti-vacuity
     assert [o.get("kind") for o in _formed(w, "requisition", q)] == [w.fixtures.get("default_store_kind")]
+    _plain_transfer(monkeypatch)
     assert "salt" in [o.get("kind") for o in _formed(w, "transfer", q) if o.get("to") == "S"]
 
 

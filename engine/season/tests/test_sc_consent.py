@@ -79,7 +79,7 @@ def test_a_cession_without_a_held_resolution_is_unlicensed():
     assert _kinds(_give(w, d)) == ["give.unlicensed"]
 
 
-def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held():
+def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(monkeypatch):
     """`requisition`'s `licence` conjunct, asked after `stores`: the Duke's requisition of the settlement's grain is `requisition.unlicensed` and the
     larder keeps it; with the count in his hand it is `requisition.taken`. A requisition of more than the larder holds is still `requisition.refused`
     (the clauses stay apart)."""
@@ -88,6 +88,8 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held():
     assert _kinds(_fold(w, d, _requisition("rq"))) == ["requisition.unlicensed"] and w.rungs["S"].stores["grain"] == held
     assert _kinds(_fold(w, d, _requisition("rq_big", amount=999))) == ["requisition.refused"]
     _count(w)
+    from engine.season.loop import resolve as _resolve_mod      # B12c.13: `requisition` is a drawn row, a Partial takes half: plant the Success so the whole ask is what is read
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     assert _kinds(_fold(w, d, _requisition("rq_ok"))) == ["requisition.taken"] and w.rungs["S"].stores["grain"] == held - 5
 
 

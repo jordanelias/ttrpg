@@ -34,14 +34,15 @@ from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS
 from .matrix import MATRIX, Step
 from .requires import (
-    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, VIA, AllOf, Existence, Relation,
+    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
-    RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, CONTEXT_KEY, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
+    DOER_SUBJECT_KINDS,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
-    STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, load_yaml, require_member, roster,
+    STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, load_yaml, require_member, roster,
     roster_map,
     table,
     table_meta,
@@ -89,6 +90,10 @@ class Look:
     band deposits is `rosters.yaml: finding_terms`'s, the one band-keyed table. `queries/world_q.py::WorldReader.look` answers it (`.looks` for a whole row)."""
     of: str
     read: str
+
+
+#: B12c.26: the closed set of `VerbRow.magnitude`, `""` the declared absence.
+MAGNITUDES = ("", "rate")
 
 
 @dataclass(frozen=True)
@@ -231,6 +236,11 @@ class VerbRow:
     # loader requires it on every contested or graded row (no default by omission), refuses a value that is neither a
     # skill nor `none`, and refuses `none` with no `capability_note:` saying why nobody has a skill there.
     capability: str = ""
+    # B12c.26 (`07_SE_capability_rate_B` §4 (a); D-U1-09): WHETHER A HELD SKILL SETS THE ROW'S UNTESTED MAGNITUDE -- a member of `MAGNITUDES`: `""`, the declared absence (every row today), or
+    # `rate`, where the skill the row names (`capability:`) scales how much the act makes without a test (`seam/wrappers/pool.py::rate`; a factor of exactly 1 at `Fixtures effect_rate_gain` 0).
+    # The loader admits `capability:` on a row that neither contests nor is graded only when this is `rate`, and refuses `rate` on a `graded_tasks` row (one skill, one reading there: the pool
+    # the task's draw already rolls, so a second factor on its effect would be a second ladder for the one skill). ⚠ LAYER 1, NAMED AT THE SITE, as `public` below: `04` §B.13 inv. 10 admits the key once the loader knows it; `04` is not edited.
+    magnitude: str = ""
     # B05.25 (B05.24's row shape, `proposals/2026-11-13-verb-governing-attributes.md` §0): ONE KIND PER ROW. (a) `brute` --
     # `seat`, `own` or `counterparty`, with `brute_note` saying what authorises the act: it never rolls, it happens when its
     # gate is met and is refused at formation when it is not. (b) `governing` -- one to three `descriptors.ATTRIBUTES` keys,
@@ -276,6 +286,20 @@ class VerbRow:
     # `pardon`'s `[detain, ban]`); `()` for a row that closes nothing. The loader already read the column for loader invariant 6 and kept it
     # nowhere; `OWN_EDGE_DECLINES` is its first reader after the load, so the row carries it rather than a second parse of the file.
     domain: tuple = ()
+    # B12c.11 (`14_VERBS_MATERIAL_B` §2 "Formation"; CR-49's *read from a row column, never from the verb's name*): THE TWO OPERANDS A BAG MUST NOT BIND TO ONE
+    # THING -- `distinct: [from, to]`. `decision/options.py::opening_set` forms no Candidate whose bag carries the two named operands equal (a store moved or
+    # traded between a rung and itself: the fold would refuse it, and the refusal teaches nothing, the counterparty self-decline's reason). `()` is the declared
+    # absence (every row today). The loader requires exactly two different names, each an operand the row's `requires_typed:` cell BINDS, so the Candidate always
+    # carries the pair compared (`counterparty:`'s rule one column over); an untyped row binds none and may not declare it.
+    distinct: tuple = ()
+    # B12c.12 (`14_VERBS_MATERIAL_B` §2 "Formation"): A CLASSED ROW WHOSE `kind` AND `amount` ARE READ OFF THE NEWEST SHORTFALL CLAIM ABOUT ITS `to` -- `transfer` on a `Needy` rung.
+    # An unclassed row already reads the claim its question is about (`decision/options.py::_from_shortfall_claim`); a classed row's subject rides the question without being what
+    # it is about, so that reader answers it nothing and its operands are the fixtures'. `False` is the declared absence (every other row). The loader requires a classed row that
+    # binds both operands (`rosters.yaml: shortfall_sourced_operands`), or the column would read nothing.
+    shortfall_sourced: bool = False
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3): THE OPERANDS A ROW READS OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT ITS TWO PLACES -- `exchange`'s `[kind, return_kind]` (`rosters.yaml:
+    # stock_sourced_operands`; `decision/options.py::_stock_kinds`). `()` is the declared absence (every other row). The loader requires the pair, in the roster's order, bound by the row's typed cell.
+    stock_sourced: tuple = ()
 
     def referents_of(self, q) -> tuple:
         """THE REFERENTS OF QUESTION `q` A CANDIDATE OF THIS VERB MAY BE FORMED ON: `q`'s plain
@@ -1002,6 +1026,7 @@ def _load_verb_table() -> dict:
                       counterparty_class=str(r.get("counterparty_class") or "").strip(),
                       operation=str(r.get("operation") or "").strip(),
                       capability=str(r.get("capability") or "").strip(),
+                      magnitude=str(r.get("magnitude") or "").strip(),
                       governing=tuple(r.get("governing") or ()),
                       opposed_attribute=str(r["opposed_attribute"]).strip() if r.get("opposed_attribute") else None,
                       brute=str(r["brute"]).strip() if r.get("brute") else None,
@@ -1010,7 +1035,10 @@ def _load_verb_table() -> dict:
                       regard_sign=r.get("regard_sign"),
                       public=r["public"],
                       proceeds=_proceeds_entries(name, r.get("proceeds")),
-                      domain=tuple(r.get("domain") or ()))
+                      domain=tuple(r.get("domain") or ()),
+                      distinct=tuple(r.get("distinct") or ()),
+                      shortfall_sourced=bool(r.get("shortfall_sourced")),
+                      stock_sourced=tuple(r.get("stock_sourced") or ()))
         row = replace(row, observes=_build_looks(name, r.get("observes"), row))
         # B10.11: THE `regard_sign:` COLUMN, A `regard_signs` MEMBER OR THE LOAD REFUSES (a `True` is no sign: it equals 1 in a set). An absent
         # cell is the declared default -- `-1` on a row done against its subject (`opposed_to_subject`), else `+1` -- the sign `_stance_arm` read before the column.
@@ -1038,6 +1066,32 @@ def _load_verb_table() -> dict:
                 "`requires_typed:` cell does not bind (or, on an untyped row, which is no "
                 "`requires_operands` member). A counterparty is compared with the person forming "
                 "the Candidate, and only a bound operand is always carried.")
+        # B12c.11: `distinct:` NAMES TWO DIFFERENT OPERANDS THE ROW'S TYPED CELL BINDS, OR THE LOAD REFUSES. A name the cell does not bind is absent from every
+        # Candidate, so `opening_set`'s comparison of the pair would never see a bag equal and the column would be one nothing enforced (the `counterparty:` rule above).
+        if row.distinct:
+            bound = row.requires_typed.operands() if row.requires_typed is not None else ()
+            if (len(row.distinct) != 2 or len(set(row.distinct)) != 2
+                    or not all(isinstance(m, str) and m in bound for m in row.distinct)):
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `distinct: {list(row.distinct)}`. It names two different operands, each one its `requires_typed:` cell "
+                    f"binds (this row's cell binds {sorted(bound) or 'nothing -- the row is untyped'}): a Candidate is declined when the two are equal, "
+                    "and an operand no Candidate carries can never be compared.")
+        # B12c.12: `shortfall_sourced:` NAMES A CLASSED ROW THAT BINDS BOTH OPERANDS THE CLAIM ANSWERS, OR THE LOAD REFUSES. An unclassed row reads the claim already (its
+        # `on_referent` reading), and a row that binds neither `kind` nor `amount` would read nothing from the column.
+        if row.shortfall_sourced:
+            bound = row.requires_typed.operands() if row.requires_typed is not None else ()
+            if not row.referent_class or not SHORTFALL_SOURCED_OPERANDS <= set(bound):
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `shortfall_sourced: true`. It is a CLASSED row (`referent_class:`; an unclassed row reads the shortfall claim already) whose "
+                    f"`requires_typed:` cell binds {sorted(SHORTFALL_SOURCED_OPERANDS)} (this row's binds {sorted(bound) or 'nothing'}), or the column reads nothing.")
+        # B12c.14: `stock_sourced:` NAMES THE ROSTER'S TWO OPERANDS, IN ITS ORDER, ON A CLASSED ROW WHOSE TYPED CELL BINDS BOTH, OR THE LOAD REFUSES (a name the cell does not bind is never carried, so the
+        # column would read nothing; an unclassed row's question is about the place it trades with and its readers answer `kind` already).
+        if row.stock_sourced:
+            bound = row.requires_typed.operands() if row.requires_typed is not None else ()
+            if (row.stock_sourced != STOCK_SOURCED_OPERANDS or not row.referent_class or not set(STOCK_SOURCED_OPERANDS) <= set(bound)):
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `stock_sourced: {list(row.stock_sourced)}`. It is the roster's pair {list(STOCK_SOURCED_OPERANDS)}, on a CLASSED row "
+                    f"(`referent_class:`) whose `requires_typed:` cell binds both (this row's binds {sorted(bound) or 'nothing'}), or the column reads nothing.")
         # IN-53: A REFERENT CLASS IS A DECLARED ONE, OR THE LOAD REFUSES. A class the roster does not
         # name (a typo) would make the verb unformable from every question, silently -- the
         # always-false membership test `rosters.yaml`'s header refuses.
@@ -1202,6 +1256,10 @@ def _load_verb_table() -> dict:
         # as `beneficiary:` is required below. "No default by omission; `none` is spelled": a missing key, a value that
         # is neither a `CAPABILITIES` id nor `none`, `none` with no `capability_note:`, and a column on a row nothing
         # rolls for (a column nothing reads) are each refused here, naming the row.
+        # B12c.26: a `magnitude:` outside `MAGNITUDES` is refused first (its other rules follow the capability rule below).
+        if row.magnitude not in MAGNITUDES:
+            raise SystemExit(
+                f"verb_table.yaml: {name!r} declares `magnitude: {row.magnitude!r}`, which is not one of {list(MAGNITUDES)}.")
         if row.contests or _graded:
             if "capability" not in r:
                 raise SystemExit(
@@ -1217,10 +1275,21 @@ def _load_verb_table() -> dict:
                 raise SystemExit(
                     f"verb_table.yaml: {name!r} declares `capability: none` and no `capability_note:`. `none` is a "
                     "declaration, and a declaration with no reason is indistinguishable from a skill nobody named.")
-        elif "capability" in r:
+        elif "capability" in r and row.magnitude != "rate":
             raise SystemExit(
                 f"verb_table.yaml: {name!r} declares `capability: {row.capability!r}` and neither contests nor is "
-                "graded. Nothing rolls dice from a skill for it, so the column would be read by nothing.")
+                "graded, and declares no `magnitude: rate`. Nothing reads a skill for it, so the column would be read by nothing.")
+        # B12c.26 (`07_SE_capability_rate_B` §4 (a); D-U1-09): THE `magnitude:` COLUMN. A value outside `MAGNITUDES` is refused; `rate` is refused on a `graded_tasks` row (its skill is the
+        # pool its own draw rolls, and a factor on the effect as well would be a second ladder for one skill); and `rate` needs a skill to read (`capability:` a `CAPABILITIES` id, not `none`).
+        if row.magnitude == "rate":
+            if _graded:
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `magnitude: rate` and has a `graded_tasks` route. A task's skill is the pool its draw rolls; "
+                    "a rate on its effect as well would be a second ladder for one skill (D-U1-09).")
+            if row.capability not in CAPABILITIES:
+                raise SystemExit(
+                    f"verb_table.yaml: {name!r} declares `magnitude: rate` and `capability: {row.capability!r}`. A rate is a held skill's factor: "
+                    f"name a skill defined in `descriptor_registry.yaml: capabilities` ({sorted(CAPABILITIES)}).")
         # B05.14 (SC-B Edit A; D-U1-04): THE `difficulty:` COLUMN, REQUIRED ON A ROW THE SOCIAL ROLL DEALS AND ON NO OTHER -- the shape of
         # `capability:` above. A rolled row with no level (the roll would have no difficulty to compose), a level outside
         # `rosters.yaml: difficulty_levels`, and a level on a row nothing rolls (a column nothing reads) are each refused, naming the row.
@@ -2112,6 +2181,18 @@ def _check_strife_kinds(lists, event_kinds) -> dict:
     return lists
 
 
+def _check_fabric_news(lists, event_kinds) -> dict:
+    """B12c.07 (`rosters.yaml: fabric_news`): the three fabric-news lists are held to the Event-kind roster (`04` §B.13 invariant 7), or import refuses naming the members: a claim
+    of a kind no row emits is never in a ledger, and `fabric_known` would read as built and be reached by nobody. A function, so a test can plant a bad kind. Returns it."""
+    unknown = sorted({k for ks in lists.values() for k in ks if k not in event_kinds})
+    if unknown:
+        raise Unspecified(
+            f"`fabric_news` names {unknown}, which are not Event kinds the loop declares", "rosters.yaml -- fabric_news",
+            needs="name kinds in `data/verbs.py::EVENT_KINDS`",
+            law="04 §B.13 invariant 7 -- the Event-kind roster is derived from every emission column; a claim of a kind outside it is deposited from no one")
+    return lists
+
+
 def _check_standing_occasion_opened_by(by_class, event_kinds) -> dict:
     """B09.12 (`rosters.yaml: standing_occasion_opened_by`): every listed kind is an Event kind the loop declares
     (`EVENT_KINDS`: a verb row's `emits`, the fold's kinds, and the MATTER and CALENDAR kinds), by the same test
@@ -2159,6 +2240,7 @@ _check_done_to_holder(DONE_TO_HOLDER, DEED_KINDS, KIND_VERB)
 _check_doer_subject_kinds(DOER_SUBJECT_KINDS, DEED_KINDS)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
+_check_fabric_news(FABRIC_NEWS, EVENT_KINDS)
 _check_standing_occasion_opened_by(STANDING_OCCASION_OPENED_BY, EVENT_KINDS)
 _check_dominance_kinds(DOMINANCE_KINDS, DEED_KINDS)
 
@@ -2228,6 +2310,15 @@ def _derive_holding_record_kinds() -> frozenset:
 
 
 HOLDING_RECORD_KINDS = _derive_holding_record_kinds()
+
+
+# B12c.19 (`rosters.yaml: works_verbs`): A VERB IT NAMES MUST BE A ROW THE TABLE CARRIES WHOSE CELL ASKS A HELD WORKS -- else `opening_set` reads a line no row answers, and a misspelt verb
+# would leave the verb it meant to narrow forming on every Record (the roster loader refuses the plan family; this is the verb half, which `data/rosters.py` cannot see).
+_works_unasked = sorted(v for v in WORKS_VERBS if v not in VERB_TABLE or not _asks_subject_held(VERB_TABLE[v]))
+if _works_unasked:
+    raise Forbidden(
+        f"`rosters.yaml: works_verbs` names {_works_unasked}, which the verb table lacks or whose cell asks no held `subject`", "rosters.yaml",
+        needs="a `verb_table.yaml` verb whose `requires_typed` asks `held_by` of `subject`", law="14_VERBS_MATERIAL_C §3 (b) -- a works verb is a holding row")
 
 # B11 lane A (the duel chain's reach): `{verb: record sub-kinds}` -- per `Record`-classed row, the sub-kinds its own
 # cell asks `existence` of on `subject` (`_record_subkinds_answered`, the one owner both derivations above read).
@@ -2799,8 +2890,8 @@ def prize_step(contests: str) -> Optional[str]:
 def _derive_rung_remit_acts() -> frozenset:
     """v9 IN-49 `requisition` (H-163 limit 3, [ASSUMPTION; medium; Jordan to correct]): THE REMIT ACTS A
     SEAT EXERCISES ON A `Rung`-CLASSED REFERENT -- the act of every `remit:` eligibility alternative
-    on a row declaring `referent_class: Rung` (`requisition`: `issue`, `H-52`'s substitution, carried and not
-    decided here). Read off the rows, `RECORD_REFERENT_KINDS`' shape one class over, so the stamp
+    on a row declaring `referent_class: Rung` (until B12c.13 `requisition`: `issue`, `H-52`'s substitution, carried and not
+    decided here; since it, `requisition` declares `Larder` and `issue` is `LARDER_REMIT_ACTS`'). Read off the rows, `RECORD_REFERENT_KINDS`' shape one class over, so the stamp
     (`queries/world_q.py::larders_in_purview`, which offers a larder only to a holder of a seat
     granting one of these) and the fold's eligibility cannot name different acts, and no act literal
     lives at the stamp site. Empty when no `Rung` row is exercised through a seat (`migrate` is
@@ -2939,6 +3030,29 @@ if ASKER_CLASS not in REFERENT_CLASSES or ASKED_SOURCE not in roster("question_s
     raise Forbidden(f"{ASKER_CLASS!r}, {ASKED_SOURCE!r} or {ASKED_KIND!r} is not a `referent_classes` value, a `question_sources` member or a kind a row emits",
                     "rosters.yaml", needs="the asker class, the asked source and the asking kind, each where its owner declares it",
                     law="v12 B25.14 -- a class, source or kind named in code must be one the roster or the table declares")
+
+# B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb declares its plain class]): THE MATERIAL ACTS' FOUR CLASSES,
+# `Detainee`'s shape -- no collection, occasion-only (`rosters.yaml: occasion_only_classes`), each refused at import off `rosters.yaml: referent_classes`. NO ROW DECLARES ONE AND NO OCCASION
+# STAMPS ONE YET: `restore` declares `Worn`, `work` `Unfinished`, `sabotage` `Resented`, `tend` `Wounded`, each in the commit that builds the verb. B12c.12 adds `Needy` (`transfer`,
+# stamped by `queries/world_q.py::places_in_need`), `14_VERBS_MATERIAL_B` §2, the same shape.
+WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS = "Worn", "Unfinished", "Resented", "Wounded", "Needy"
+# B12c.13 (`14_VERBS_MATERIAL_B` §4): `Larder` -- a larder a seat of his granting the requisition's own act reaches (`queries/world_q.py::larders_to_requisition`), `Holding`'s shape:
+# the same rung is also stamped `Rung`. `requisition` declares it.
+LARDER_CLASS = "Larder"
+# B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2): `Market` -- a rung he has heard holds stores, `exchange`'s class (`queries/world_q.py::markets_known`) -- and `Settlement` -- a place he has been
+# told of that is a settlement rung, `migrate`'s (`queries/world_q.py::settlements_named`). `Larder`'s shape: the same rung is also stamped `Rung`.
+MARKET_CLASS, SETTLEMENT_CLASS = "Market", "Settlement"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS):
+    if _cls not in REFERENT_CLASSES:
+        raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                        needs="the material acts' class in the closed roster",
+                        law="B12c.04 -- a class stamped by name must be one the roster declares")
+# B12c.13: THE REMIT ACTS THE ROWS DECLARING `Larder` ARE ELIGIBLE BY -- `requisition`'s `issue`, read off its own eligibility cell, never spelt. The `Rung` stamp of a larder asks
+# `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS` (what it asked while `requisition` was `Rung`-classed, so `migrate`, `march` and `convene` do not move); the `Larder` stamp asks this set alone.
+LARDER_REMIT_ACTS = _remit_acts_of_class(LARDER_CLASS)
+# B12c.18 (CP-T08-08 as AM-E-19 repairs it): THE REMIT ACTS A SEAT PAYS UPKEEP THROUGH -- the act of every `remit:` alternative on a row declaring `Needy` (`transfer`'s `issue`), read off the row as `LARDER_REMIT_ACTS` is, so `queries/world_q.py::upkeep_due`
+# asks the seats the fold's eligibility admits and no act literal lives at the stamp site.
+NEEDY_REMIT_ACTS = _remit_acts_of_class(NEEDY_CLASS)
 
 # B21.08 (VB-A commit A2 [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s `referent_class: Rung`, drop the
 # value and the `Holding` term in `queries/world_q.py::questions_for`]): THE UNFOUNDED HOLDING, `Detainee`'s shape -- no

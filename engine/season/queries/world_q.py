@@ -34,36 +34,38 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.requires import (
-    KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
+    KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (
     ABSENT_PREDICATE, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, MATTERS, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
-    CONSENT_RUNG_KINDS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
-    RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
+    RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
+    RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID,
     remove_distance, require_member, require_mortal_cause,
-    roster_map, OCCASION_ANSWERS, COVERT_KINDS,
+    roster, roster_map, table_meta, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
 )
-from ..data.rosters import clocks as clock_rows          # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
+from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
 from .clock import SittingEvent, sittings_failed_of      # B21d.03: the breaking point's count, and the Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
-from ..data.rosters import PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction   # B21d.06: the bands the triggers read, and the Church
+from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
-from .person_q import SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds
+from .person_q import DUTY_TAKEN, SOVEREIGN_FACTION, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
 # v9 IN-49: the remit acts a seat exercises on a `Rung`-classed referent, the same way.
 # v9 IN-27: `_OPENERS_FROM_EFFECTS` is which verbs open which Tenure kind, derived off the effects
 # (`OPENERS-DERIVE`); `endings_reached` evaluates the `ENDINGS` vocabulary imported above.
 # v10 REM-21: `DECLARED_CLASSES`, the referent classes some row declares, the same way.
 from ..data.verbs import (
-    ANSWERS_KEY, CITED_KEY, CITES_KEY, COMPLAINT_CLASS, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, GOVERNOR_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS,
-    HOLDING_CLASS, HOLDING_RECORD_KINDS, MATTER_CLASS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET, RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS,
-    UNLICENSED_KINDS, VERB_TABLE, WARRANT_SOURCED, _OPENERS_FROM_EFFECTS,
+    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
+    ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
+    RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
+    NEEDY_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
+    _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
 )
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -79,9 +81,8 @@ from .person_q import (
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import holders_named, vacant_named
+from .person_q import held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
-from .person_q import addressees_of, content_kind, petition_addressee, recent_claims
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
 from .person_q import ABOUT_KEYS
 # B21b.18: how one person reads a seat-holder's standing, `plot_targets`' first reader (it had no game caller before).
@@ -135,7 +136,7 @@ from ..trace_log import TRACE
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_filed, is_first, written)
-from ..data.fixtures import SITE_YIELD, check_season_weather
+from ..data.fixtures import LABOUR_OFF, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
 
@@ -954,6 +955,23 @@ def works_target(kind: Optional[str], content) -> tuple:
     return (plan, at)
 
 
+def made_id(rec, plan: str) -> str:
+    """The id of what the works `rec` makes -- `<plan>:<works id>`, readable in a trace as *the hearth of works rec:...*, and the one owner for `found` and `build`
+    (`loop/effects_founding.py` calls it) and for `works_unmade` (B12c.19, which `places_in_need` reads: a works is unmade while this id names no rung and no site)."""
+    return f"{plan}:{rec.id}"
+
+
+def ladder_distance(w: World, a: Optional[str], b: Optional[str]) -> int:
+    """THE COUNT OF `contain` EDGES ON THE LADDER PATH FROM RUNG `a` TO RUNG `b` (B12c.12, OBS member 20's raw; U5c C-21): up from `a` to the lowest rung holding both, and down to
+    `b`. 0 for the same rung and where either is no rung (the term then weighs nothing). Two rungs on no common ladder are as far as their two walks to their roots, the longest
+    path the two trees give them. The walk is `containment.ancestry`, the one owner of the chain; it traces nothing."""
+    if a is None or b is None or a == b or a not in w.rungs or b not in w.rungs:
+        return 0
+    up_a, up_b = ancestry(w, a), ancestry(w, b)
+    pos = {r: i for i, r in enumerate(up_a)}
+    return next((pos[r] + j for j, r in enumerate(up_b) if r in pos), len(up_a) + len(up_b) - 2)
+
+
 def works_for(w: World, at: Optional[str], plan: Optional[str]) -> list:
     """EVERY LIVE WORKS PLANNING A `plan` AT `at` -- the one owner of *which works names this*.
 
@@ -1694,6 +1712,41 @@ def _site_rungs(w: World) -> list:
     return sorted({s.rung for s in w.sites.values()} & w.rungs.keys())
 
 
+def labour(w: World, rung_id: str) -> float:
+    """B12c.02 (CP-T08-01, AM-E-12) -- THE HANDS AT A RUNG: the sum, over the persons `presence` lists at `rung_id` (the exact rung, as `share`
+    reads it), of `weight x body / body scale`, the body scale being `condition_scale` (a person at full body counts his whole weight, one at half
+    body half of it). *"Every person present counts ... nobody is assigned and nobody is refused. Stored nowhere"*: it is read off the live `contain`
+    edges and the bodies every call. It WEIGHTS where `share` counts: a cohort of twenty is twenty hands, not one.
+
+    ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): while `labour_mode` is `on`, the yield reads presence and bodies, so every writer of a `contain`
+    edge (`move`, `migrate`, `march`'s `_relocate`, `raze`'s cascade, the world's own placing) and of `Person.body` (`fight`, `tend`, MATTER's body
+    fall) now moves output. `labour_ratios` below is the one reader that turns it into a yield factor."""
+    scale = w.fixtures.get("condition_scale")
+    return sum(w.persons[pid].weight * w.persons[pid].body / scale for pid in presence(w, rung_id))
+
+
+def labour_ratios(w: World) -> tuple:
+    """B12c.02: THE YIELD'S HANDS FACTOR, ONE PER RUNG -- `((rung, ratio), ...)` for every rung a Site stands on (`_site_rungs`), `ratio` being
+    `min(1, labour(w, rung) / sum(site_crew[kind] for the rung's producing Sites))`, so a person's hands are spent once however many Sites the rung
+    holds. A producing Site is one whose kind has a `site_yield` cell; its crew is `rosters.yaml: site_crew.hands[kind]`, and a producing kind with no
+    crew row is REFUSED rather than read as no crew. A rung whose producing Sites ask for no hands (the sum is 0) reads 1. `labour_mode` `off`
+    returns `()`, which `settlements.produce` reads as 1 at every rung, and reads nothing, so the control is today's season to the byte.
+    `MATTER` calls it once a season and hands it to `produce_input`."""
+    if w.fixtures.get("labour_mode") == LABOUR_OFF:
+        return ()
+    crews = roster_map("site_crew", "hands")
+    crew_at: dict = {}
+    for s in sorted(w.sites.values(), key=lambda x: x.id):
+        if not SITE_YIELD.get(s.kind):
+            continue
+        if s.kind not in crews:
+            raise Unspecified(f"Site {s.id!r} is a {s.kind!r}, which `site_yield` produces from and `rosters.yaml: site_crew` gives no hands", "rosters.yaml: site_crew",
+                              needs="a `hands:` row for the kind, or no `site_yield` cell for it",
+                              law="B12c.02 -- a producing kind with no crew would read as no crew needed, and its yield would ignore the hands silently")
+        crew_at[s.rung] = crew_at.get(s.rung, 0) + crews[s.kind]
+    return tuple((rid, min(1, labour(w, rid) / crew_at[rid]) if crew_at.get(rid) else 1) for rid in _site_rungs(w))
+
+
 def season_factors_by_rung(w: World) -> tuple:
     """v10 CL-EVENTS (1): THE PER-RUNG FACTOR `ProduceInput.factor` carries -- `((rung, factor), ...)`,
     sorted by rung, one entry per rung a Site stands on (`_site_rungs`), each the `season_factor_of` of
@@ -2017,21 +2070,21 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
     return tuple(out)
 
 
-def produce_input(w: World, scale, factor, larder_after: tuple) -> ProduceInput:
+def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = ()) -> ProduceInput:
     """THE PROJECTION `settlements.produce` reads (v9 IN-07 E3): the `SITE_YIELD` table, every Site
     (sorted by id) with its kind, own `rung` and `condition`, and the stores as they stand of every
     rung some Site stands on (a rung with no Site yields nothing, and a Site's rung that is not in
     `w.rungs` was never iterated) -- read by MATTER BEFORE its per-rung loop writes this season's
     debit, so the module overlays `larder_after` (`SubsistOutcome.larder_after`, E2) itself. `scale`
     and `factor` are MATTER's own reads (`condition_scale`; `season_factors_by_rung`, the per-territory
-    draw of the season, v10 CL-EVENTS (1)), handed through unchanged. Read-only; it writes and traces
-    nothing."""
+    draw of the season, v10 CL-EVENTS (1)), handed through unchanged, and so is `labour` (`labour_ratios`, B12c.02: `()` at `labour_mode: off`).
+    Read-only; it writes and traces nothing."""
     return ProduceInput(
         tuple((site_kind, tuple((bases or {}).items())) for site_kind, bases in SITE_YIELD.items()),
         scale, factor,
         tuple((s.id, s.kind, s.rung, s.condition) for s in sorted(w.sites.values(), key=lambda x: x.id)),
         tuple((rid, tuple((w.rungs[rid].stores or {}).items())) for rid in _site_rungs(w)),
-        larder_after, GROWN_KINDS)
+        larder_after, GROWN_KINDS, labour)
 
 
 def _draw_dict(record: DrawRecord) -> dict:
@@ -2614,6 +2667,56 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     else:
         band = next((name for name, floor in zip(HUNGER_FLOOR_BANDS, floors) if A < floor * D), HUNGER_FED)
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
+
+
+def makeable(w: World, site_id, kind) -> int:
+    """HOW MANY UNITS OF `kind` THE SITE `site_id` CAN MAKE NOW (B12c.25, CP-T08-04), the ONE reading of `rosters.yaml: recipes` that `craft`'s typed cell asks (`scalar_threshold`, `makeable:<kind>` against
+    `amount`) and `_eff_craft` makes by: `0` where the subject is no Site, the kind has no recipe, the Site's kind is not the recipe's workshop, or its condition is under the recipe's floor; otherwise the
+    least, over the recipe's inputs, of what its RUNG holds divided by what one unit consumes. So `makeable >= amount` is the card's *'the Site's kind admits the recipe; its condition is at or above
+    the floor; its rung holds inputs x amount'*, in one stem. UNKNOWN for a subject that is no Site (`ID-5`). The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's."""
+    site = w.sites.get(site_id)
+    if site is None:
+        return UNKNOWN
+    recipe = RECIPES.get(kind)
+    if recipe is None:
+        return 0
+    inputs, site_kind, floor = recipe
+    rung = w.rungs.get(site.rung)
+    if site.kind != site_kind or site.condition < floor or rung is None:
+        return 0
+    held = rung.stores or {}
+    return min(held.get(k, 0) // n for k, n in inputs)
+
+
+def price_of(w: World, rung_id: str, kind: str, draw: Optional[dict] = None) -> int:
+    """WHAT A PLACE ASKS OF ONE KIND, as a whole number in the unit `price_base` is stated in: `price_base[kind] x (need + 1) // (stock + 1)` (B12c.16, CP-T08-05 items 1-2 as AM-E-16
+    repairs it [ASSUMPTION; medium; Jordan to correct; revert: equal `price_base` and `price_horizon` 0, then the Query]). HIGHER WHERE IT HAS LITTLE AND NEEDS MUCH. A price is a ratio
+    between two kinds and only the ratio is read (`effects_economy._eff_exchange`), so the unit cancels; STORED NOWHERE (EC M10's shape), read when asked.
+
+        need  = demanded(w, rung_id, draw)[kind] x Fixtures.price_horizon     the seasons of the people's want the place counts as need (0: the term is `1`)
+        stock = the stores of `kind` at `rung_id` and every rung beneath it (`_subtree`), the sum `hunger` reads as A, restricted to the one kind
+        base  = `rosters.yaml: price_base` (`bases:`), one value per matter kind
+
+    ONE OWNER OF THE READS, NO SECOND RATIO: `demanded` and `Rung.stores` over the `_subtree` are what `hunger` reads (REM-50), and `draw` is the same optional record `hunger` takes, so a caller
+    with one pays for one walk. Integer floor division: a price is 0 only where the stock outweighs `base x (need + 1)`, and a caller dividing by it reads that (`_eff_exchange` refuses).
+    A ZERO STOCK IS NOT A DIVISION BY ZERO: `stock + 1`. The recipe-input term the source adds is dropped (CP-T08-04 is held).
+
+    ⚠ AT `price_horizon` 0 THE NEED TERM IS 1 BUT THE STOCK TERM STANDS: two kinds are equally priced at a place only where it holds equal stocks of them. `exchange_terms` is par when scaled by
+    1000; this Query is what par is made of. A kind `price_base` names no row for, or a rung the World does not hold, RAISES (`hunger`'s refusal), never reads 0."""
+    TRACE.query("price_of", "resolver")
+    if rung_id not in w.rungs:
+        raise InstrumentDefect(f"`price_of` asked of {rung_id!r}, which is not a rung")
+    bases = roster_map("price_base", "bases")
+    if kind not in bases:
+        raise Unspecified(f"`price_of` asked of {kind!r}, which `rosters.yaml: price_base` names no base for", "rosters.yaml: price_base",
+                          needs="a `bases:` row for the matter kind")
+    horizon = w.fixtures.get("price_horizon")
+    if isinstance(horizon, bool) or not isinstance(horizon, int) or horizon < 0:
+        raise Forbidden(f"fixture price_horizon is {horizon!r}", "B12c.16", needs="a whole, non-negative number of seasons (H-558's sweep is 0 / 1 / 2)",
+                        law="a need counted in fractions or in negative seasons would price a place below its base where it is hungry")
+    need = demanded(w, rung_id, draw).get(kind, 0) * horizon if horizon else 0
+    stock = sum((w.rungs[rid].stores or {}).get(kind, 0) for rid in _subtree(w, rung_id) if rid in w.rungs)
+    return bases[kind] * (need + 1) // (stock + 1)
 
 
 # ===========================================================================
@@ -5111,7 +5214,40 @@ def records_held_for_holding_rows(w: World, p: Person) -> tuple:
     `questions_for` (and the three rows' `referent_class`)."""
     return tuple(sorted({t.object for t in p.tenures
                          if t.kind == "hold" and t.live and t.object in w.records
-                         and w.records[t.object].kind in HOLDING_RECORD_KINDS}))
+                         and w.records[t.object].kind in HOLDING_RECORD_KINDS and w.records[t.object].kind != WORKS_KIND}))
+
+
+def works_unmade(w: World, p: Person) -> tuple:
+    """`((works id, plan kind), ...)` FOR THE WORKS RECORDS ON `p`'S OWN LIVE `hold` EDGES WHOSE MADE THING (`made_id`) IS NOT YET IN `w.rungs` / `w.sites` (B12c.19,
+    `14_VERBS_MATERIAL_C` §3 (a); [ASSUMPTION; medium; Jordan to correct; revert: `records_held_for_holding_rows` stamps the works kind again, drop this term in `questions_for` and
+    `rosters.yaml: works_verbs`]), in id order, each once. His own paper and what his own works has made: the own-edge clause of FI-01's R-03. A works whose plan is no plain id reads
+    as no works (`works_target`).
+
+    A STANDING OCCASION, `records_held_for_holding_rows`' shape, which it leaves the works kind to: `questions_for` stamps the ids as `Record` (`found` and `build` declare the class)
+    and carries each plan on the question (`Question.works`), so `decision/options.py::opening_set` forms `found` or `build` on a works whose plan the verb makes
+    (`rosters.yaml: works_verbs`), and on no other Record. ⚠ NO 'CAN THE RUNG PAY' DECLINE: a works whose paying rung holds less than the price is formed and refused by the fold's `write`
+    clause, the cost named and not prevented (B12c.20's question is what tells him). `places_in_need` reads the same pairs for the rung the works is paid from (B12c.12)."""
+    out = {}
+    for t in p.tenures:
+        if t.kind != "hold" or not t.live or t.object in out:
+            continue
+        rec = w.records.get(t.object)
+        plan = works_target(rec.kind, rec.subject_matter)[0] if rec is not None else None
+        if plan is not None and (made := made_id(rec, plan)) not in w.rungs and made not in w.sites:
+            out[t.object] = plan
+    return tuple(sorted(out.items()))
+
+
+def works_question(w: World, p: Person, rid: str) -> Question:
+    """THE STANDING QUESTION A MASTER OF AN UNMADE WORKS IS ASKED (B12c.20, `14_VERBS_MATERIAL_C` §3 (a)(ii); [ASSUMPTION; medium; Jordan to correct; revert: drop (ii) -- the call in
+    `questions_for` -- and the works waits on a referent coincidence]): `q:works:{rid}`, `claim_landed`, the works the one plain referent, `about` the newest content claim of it his OWN ledger holds
+    (`content_said`: the deposit WITNESS makes for a Record its holder has come to hold), the docket question's shape -- a matter that waits until it is disposed of, the works until it is made. A
+    master whose ledger holds no such claim (the authored works, minted with no Event) gets the `need` form `q:need:{rid}`, `about` the works itself, as a person with a vacancy and no question does.
+    No source is added. Which verb forms on it is `opening_set`'s (`Question.works`), never this question's."""
+    own = [c for c in p.ledger if c.subject == rid and content_said(c) is not None]
+    if not own:
+        return Question(f"q:need:{rid}", "need", (rid,), rid)
+    return Question(f"q:works:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id)
 
 
 def works_sites(w: World, p: Person) -> tuple:
@@ -5120,22 +5256,21 @@ def works_sites(w: World, p: Person) -> tuple:
     sorted by id: for each `works` Record on `p`'s own live `hold` edges, the Sites standing at the works' `at` rung
     whose kind is its `plan` -- `ceiling`'s own match (`works_for`: a works names a site when it plans that site's KIND
     at that site's RUNG), read from the works' side. H-165 limit 2's *'a person-side channel for a works'
-    `{plan, at}`'*: `work` declares `referent_class: Site` and `opening_set` forms it on a Site-classed referent only,
-    and no question a master answers is about the fabric his works names, so without this term `work` forms for nobody
-    even with a works held. A `plan` that is a Rung kind (a `hearth`) names no Site
+    `{plan, at}`'*: `work` declares `referent_class: Unfinished` (B12c.22; was `Site`) and `opening_set` forms it on an
+    `Unfinished`-classed referent only, and no question a master answers is about the fabric his works names, so without
+    this term `work` forms for nobody even with a works held. A `plan` that is a Rung kind (a `hearth`) names no Site
     and yields none.
 
     A STANDING OCCASION, `records_held_for_holding_rows`' shape: resolver-side and read-only, it reads `p`'s own edges
     and the Sites the works names, and supplies Site IDS that `questions_for` adds to the question he answers as
-    CLASSED referents (`_stamped`); whether the act then passes is the fold's (`work`'s typed cell: the site's
+    CLASSED referents (`questions_for` stamps them `Unfinished`, B12c.22); whether the act then passes is the fold's (`work`'s typed cell: the site's
     condition against the floor; its eligibility: he is present at the site; `_eff_work`: the works' rise, which a
-    site already at its ceiling stages as zero and the fold refuses as `work.unavailable`). ⚠ THE CLASS IS SHARED, as
-    `Record` and `Rung` are: `restore` declares `Site` too, so a master is offered `restore` on the same Sites (the
-    same fabric raised by the same formula, `_rise`). ⚠ NO 'ALREADY AT ITS CEILING' DECLINE: a Site the works names
+    site already at its ceiling stages as zero and the fold refuses as `work.unavailable`). ⚠ THE CLASS IS NO LONGER SHARED
+    with `restore` (`Worn`, B12c.07): a fabric is offered `work` for the works his hand holds and `restore` for the fall he
+    has heard of, by the same formula, `_rise`. ⚠ NO 'ALREADY AT ITS CEILING' DECLINE: a Site the works names
     that stands at full condition is offered and refused until the fabric the works builds is raised -- the cost is
-    named, not prevented. ⚠ TWO LINKS LIE BEYOND THIS TERM (`test_in45_works_sites.py`): `work`'s `floor` read
-    is UNKNOWN for a kind with no band floors (`dwelling`, `garrison`: `band_floors` ships `{}` for them), so a
-    dwelling works is offered `work` and the fold refuses it; and a fabric `build` has just stood is at condition 0,
+    named, not prevented. ⚠ ONE LINK LIES BEYOND THIS TERM: `work`'s `floor` read for a kind with no band floors
+    (`dwelling`, `garrison`) is the table's `default_cell` since B12c.22, so a dwelling works is workable; but a fabric `build` has just stood is at condition 0,
     which clears no floor, so on a kind WITH floors (`harbour`, `seam`) it is `restore` that raises the first course
     and `work` follows once it clears. REVERT: drop the term in `questions_for`."""
     targets = {works_target(w.records[t.object].kind, w.records[t.object].subject_matter)
@@ -5271,6 +5406,31 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
     return held > 0 and held >= amount
 
 
+def stock_thirds_asked(w: World, p: Person, rung: str, kind: str, amount) -> int:
+    """HOW MANY THIRDS OF THE STOCK `p` KNOWS `rung` HOLDS AN ASK OF `amount` OF `kind` IS, `1..3`, and `0` for an ask of nothing (B12c.13; [ASSUMPTION; medium; Jordan to correct; revert:
+    drop `sigma.py`'s `stake_thirds` and `stakes_ob.requisition`]). THE KNOWN STOCK is the newest `stores:<kind>` claim in his OWN ledger about the rung, read at the world's tick through the one
+    comparator (`_reader_at`; CR-23's stock report is what deposits it, and `decision/options.py::_amount_of_share` reads the same claim to size a chosen share); where he holds none the rung's own stores
+    stand in (a hand-built act of a man who was never told), and a larder that holds nothing is asked of whole, `3`. Resolver-side and read-only. THE ASK IS ROUNDED UP: `ceil(3 x amount / known)`."""
+    thirds = 3         # [canonical: proposals/2026-11-12-subsystem-audit-suite/proposals/14_VERBS_MATERIAL_B_stores.md §4] "per third of the known stock asked": the word's own; the size of a third is `Fixtures stakes_ob`'s
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        return 0
+    known = _reader_at(w, p.ledger).read(rung, f"stores:{kind}")
+    if isinstance(known, bool) or not isinstance(known, int):
+        held = w.rungs.get(rung)
+        known = (held.stores or {}).get(kind, 0) if held is not None else 0
+    if known <= 0:
+        return thirds
+    return min(thirds, -(-thirds * amount // known))
+
+
+def larder_reach_of(w: World, seat) -> str:
+    """HOW THIS SEAT'S HOLDER LEARNS WHAT A LARDER UNDER HIM HOLDS (B12c.30, A-116): `report` or `residence`, a member of `rosters.yaml: larder_reaches`.
+    THE ONE OWNER: the seat's row `larder_reach:` (`data/rosters.py::SEAT_LARDER_REACH`, keyed by row id, which an authored seat's `Office.id` is --
+    `boot/realm.py` builds `Office(row["id"], ...)`), else `report`. A seat no row authors (a minted seat, a hand-built world's) reads `report`.
+    World-gen content read at runtime as `state/gate.py` reads `SEAT_ROW_BY_ID`: no `Office` field carries it, so no encoding moves."""
+    return SEAT_LARDER_REACH.get(seat.id, "report")
+
+
 def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE LARDERS `p`'S SEAT MAY REQUISITION (v9 IN-49 `requisition`, H-163 limit 3, [ASSUMPTION; medium; Jordan
     to correct]), sorted by id: the Rungs among `person_q.ledger_names(p.ledger)` (he has been told of
@@ -5296,6 +5456,13 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     raised over one is the refusal H-163 limit 3 names (`requisition.refused` on the `stores` conjunct).
     The person still learns nothing he did not hold; a scarcity between this read and the fold (two
     requisitions on one larder) is the fold's (`requisition.refused`, §27.1).
+    B12c.32 (A-116, `Fixtures.larder_stock_read`, `rosters.yaml: larder_stock_reads`): THE STORES ARE READ IN ONE OF TWO PLACES, and the arm is the same for every seat whose reach is `report`
+    (`larder_reach_of`). At `world` (the control; `believed` ships since B12c.34) the level judged is the World's, `Rung.stores`, exactly as above. At `believed` it is the level the ASKER'S OWN ledger holds of the rung
+    (`stores:<default_store_kind>`, the newest claim by the one comparator: the report the seats over it were sent, or a told value), judged by the same `requisitionable` through its `stores=`;
+    a rung he holds no such claim on (`UNKNOWN`, or a value that is no count) is offered nothing, so a lord kept uninformed is offered no larder, a stale report offers an emptied store and a
+    told falsehood offers or withholds on the told value. A seat whose reach is not `report` reads the World's level at either arm. The fold still judges the World's stock.
+    B12c.33 (A-116, J-02 option B): A SEAT WHOSE REACH IS `residence` IS OFFERED THE LARDERS UNDER THE RUNG IT HOLDS (`descendants`) WHETHER OR NOT HIS LEDGER NAMES THEM -- candidates `named | descendants(s.rung)`,
+    the World's level, `purview_reaches` still asked. `questions_for` carries `added` as the question's own occasion (`need:<first>` where his ledger raised none), so the offer needs no claim to form on.
     ⚠ THE AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
     H-121), because that is what `decision/options.py::_derive_operand` carries on a CLASSED ROW
     (`requisition`'s `referent_class: Rung`): a claim the question is about (a stores level, a shortfall)
@@ -5304,23 +5471,60 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     ground does not reach (the gate's walk, not a new one here). `()` for a person granted no such
     act, which is nearly everyone, so nothing else is read for him. REVERT: drop the term in
     `questions_for` (or `requisition`'s `referent_class`, which only removes `issue` from `RUNG_REMIT_ACTS`, the union over the `Rung` rows). `named` is
-    `ledger_names(p.ledger)` when the caller holds it already."""
-    if not RUNG_REMIT_ACTS:
+    `ledger_names(p.ledger)` when the caller holds it already.
+    B12c.13: THE SEATS ARE THOSE GRANTING `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS` -- `requisition` declares `Larder` now and `issue` left `RUNG_REMIT_ACTS` with it, so the union is what the
+    `Rung` stamp has always asked, and `migrate`, `march` and `convene` do not move. `larders_to_requisition` asks the same walk of `LARDER_REMIT_ACTS` alone."""
+    return _larders_reached(w, p, named, RUNG_REMIT_ACTS | LARDER_REMIT_ACTS)
+
+
+def larders_to_requisition(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
+    """THE LARDERS A SEAT OF `p`'S THAT GRANTS THE REQUISITION'S OWN ACT REACHES (B12c.13, `14_VERBS_MATERIAL_B` §4 "Stamp"; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `requisition`'s `referent_class: Rung`]): the subset of `larders_in_purview` reached through a seat granting an act of `data/verbs.py::LARDER_REMIT_ACTS` (read off the
+    rows that declare `Larder`, `requisition`'s own `eligibility`; never spelt here), stamped by `questions_for` as `Larder`. Measured need (the source): at seed 2 four of ten computed
+    requisitions were `requisition.unauthorized`, each formed for a seat granting `dispatch` or `convene` only. `()` where no such row, or no such seat."""
+    return _larders_reached(w, p, named, LARDER_REMIT_ACTS)
+
+
+#: B12c.32 (`H-563`): the arms of `Fixtures.larder_stock_read`, `rosters.yaml: larder_stock_reads`.
+LARDER_STOCK_READS = roster("larder_stock_reads")
+
+
+def _larders_reached(w: World, p: Person, named: Optional[frozenset], acts: frozenset) -> tuple:
+    """`larders_in_purview`'s walk over the seats of `p` granting any of `acts`: the one body of the two stamps."""
+    if not acts:
         return ()
     seats = [w.offices[o] for o in dict.fromkeys(
         t.object for t in p.tenures
         if t.kind == "hold" and t.live and t.object in w.offices
-        and not RUNG_REMIT_ACTS.isdisjoint(t.granted_acts))]
+        and not acts.isdisjoint(t.granted_acts))]
     if not seats:
         return ()
     if named is None:
         named = ledger_names(p.ledger)
+    mode = w.fixtures.get("larder_stock_read")
+    require_member(mode, LARDER_STOCK_READS, f"larder stock read {mode!r} is not in the roster", "H-563",
+                   law="§G -- declare it, default it, sweep it; an unknown arm silently reading `world` would make the sweep report the control twice")
+    believed = mode == "believed"
+    kind = w.fixtures.get("default_store_kind")
+    told = _reader_at(w, p.ledger) if believed else None
+
+    def stocked(s, r) -> bool:
+        # v10 CR-23: the stocked test is `requisitionable`'s, never a copy here (its docstring). B12c.32: at `believed`, a `report` seat judges the level he was told of.
+        if told is None or larder_reach_of(w, s) != "report":
+            return requisitionable(w, r)
+        v = told.read(r, f"stores:{kind}")
+        return not isinstance(v, bool) and isinstance(v, int) and requisitionable(w, r, {kind: v})
+
+    # B12c.33 (A-116, J-02 option B): A SEAT WHOSE REACH IS `residence` ALSO HAS THE PLACES UNDER ITS OWN RUNG AS CANDIDATES (`descendants`, the one walk; it excludes the seat's own rung), named or
+    # not: he holds the place he resides over and finds what is there. `stocked` already reads the World's level for him (a non-`report` reach), and `purview_reaches` is still asked of every
+    # candidate, as of a named one. A `report` seat reads only what he was told of, as B12c.32 leaves him. The walk is made only for a residence seat, so a world with none reads as before.
+    under = {s.id: frozenset(descendants(w, s.rung)) for s in seats if s.rung is not None and larder_reach_of(w, s) == "residence"}
+    candidates = named.union(*under.values()) if under else named
     out = []
-    for r in sorted(named):
+    for r in sorted(candidates):
         if w.class_of(r) != "Rung":
             continue
-        # v10 CR-23: the stocked test is `requisitionable`'s, never a copy here (its docstring).
-        if requisitionable(w, r) and any(r != s.rung and purview_reaches(w, s, r) for s in seats):
+        if any(r != s.rung and (r in named or r in under.get(s.id, ())) and stocked(s, r) and purview_reaches(w, s, r) for s in seats):    # purview last: the stocked test is the cheap one
             out.append(r)
     return tuple(out)
 
@@ -5798,8 +6002,8 @@ def wounded_with(w: World, p: Person) -> tuple:
     executions on a man already whole by another person (one season / two): 1, 0, 0 / 1, 0, 1 before and after B12a.69,
     and no `tend` heals anybody in either arm (`body.tended` 0 at every seed), so the Observation is never written in the
     realm and the pairs forming `tend` on a healed man read 0 at every seed (the earlier 0, 3, 9 is not reproduced). Stamped by `questions_for`
-    as `Person` (`World.class_of`), so `tend` (`referent_class: Person`) forms on it -- and so do the other rows
-    declaring `Person` (the shared class; the fold disposes). Resolver-side and read-only. `()` for a whole man who
+    as `Wounded` (B12c.06; `data/verbs.py::WOUNDED_CLASS`, no collection), the class `tend` alone declares, so no other `Person`-classed row forms on a man because he is
+    hurt (it was `Person` before, and each of them formed on him). Resolver-side and read-only. `()` for a whole man who
     holds no belief of a wounded body beside him."""
     out = [p.id] if p.body < p.body_ceiling else []
     newest: dict = {}
@@ -5818,6 +6022,199 @@ def wounded_with(w: World, p: Person) -> tuple:
         return tuple(out)
     out += [q for q in sorted(newest)
             if newest[q][1] < scale and q in w.persons and place_of(w, q, homes) == here]
+    return tuple(out)
+
+
+def fabric_known(w: World, p: Person) -> tuple:
+    """((site, class), ...) FOR THE SITES STANDING AT THE RUNG `p` STANDS IN (B12c.07, `14_VERBS_MATERIAL_A` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `restore`'s `referent_class`]) about which the NEWEST claim of a `fabric_news` kind (`rosters.yaml: fabric_news`) in his OWN ledger is a `lowers` kind
+    (class `Worn`: what `restore` mends) or a `begun` kind (class `Unfinished`: what `work` will advance). A `raises` kind newest stamps nothing: a fabric he has heard rose is
+    no longer known worn. Sorted by site id. Newest by `(when, lap, ledger position)`, `wounded_with`'s rule (and its caveat: position is not arrival order).
+
+    THE LAWFUL-INPUT RULE: IT READS NO SITE'S CONDITION -- only the ledger `p` holds and where he and the Site stand (`Site.rung`, the maintained side, against `place_of(p)`).
+    A fabric that fell with nobody to see it is stamped for nobody (FI-01 R-03), and one he heard of at another rung is stamped when he stands there. The claim must be
+    about a Site (`(site, kind, True)`, the deposit WITNESS makes of the Event's subject); a claim about anything else is no news of a fabric. Resolver-side and read-only.
+    `()` for a person who has heard of no fabric, and with `fabric_news.lowers` and `begun` empty (the control arm)."""
+    lowers, raises, begun = FABRIC_NEWS["lowers"], FABRIC_NEWS["raises"], FABRIC_NEWS["begun"]
+    news = lowers | raises | begun
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        if c.predicate not in news or c.subject not in w.sites:
+            continue
+        key = (c.when, c.lap, i)
+        if c.subject not in newest or key > newest[c.subject][0]:
+            newest[c.subject] = (key, c.predicate)
+    here = place_of(w, p.id) if newest else None       # `place_of` alone rebuilds `home_map` per call: asked only of a man who holds news
+    if here is None:
+        return ()
+    return tuple((sid, WORN_CLASS if kind in lowers else UNFINISHED_CLASS)
+                 for sid, (_key, kind) in sorted(newest.items())
+                 if kind not in raises and w.sites[sid].rung == here)
+
+
+def fabric_resented(w: World, p: Person) -> tuple:
+    """((site, class), ...) FOR THE SITES STANDING AT THE RUNG `p` STANDS IN whose holder `p`'s OWN ledger names and he resents (B12c.08, `14_VERBS_MATERIAL_A` §5 [ASSUMPTION; medium;
+    Jordan to correct; revert: drop the term in `questions_for` and `sabotage`'s `referent_class`]), as class `Resented` -- what `sabotage` is aimed at. The rung is the first of his place's
+    ancestry (the place itself, then the one above it) of which his ledger names a holder (`person_q.holders_named`, FI-01 edit 1; persons only, `_persons_named`); the holder is resented
+    where `p` holds a stance row against him (`person_q.held_against`) or he is among `enemies_heard`. Sorted by site id.
+
+    THE LAWFUL-INPUT RULE: IT READS NO SITE'S CONDITION and no live `hold` -- only the claims `p` holds, his own stance and where he and the Site stand (`Site.rung`, the maintained side,
+    against `place_of(p)`); the `enemies_heard` read is the world-read `Enemy` is stamped by, as `plot_targets`' is. A man who has not heard who holds the rung resents nobody there.
+    Resolver-side and read-only. `()` for a person with no grievance and no war, who stands at no Site, or who has heard no holder named, and then the output is byte-identical."""
+    foes = enemies_heard(w, p)
+    if not foes and not any(len(row) >= 3 and float(row[1]) < 0 for row in p.stance):
+        return ()
+    here = place_of(w, p.id)
+    sites = [] if here is None else sorted(sid for sid, s in w.sites.items() if s.rung == here)
+    if not sites:
+        return ()
+    for rung in ancestry(w, here):
+        named = tuple(h for h in _persons_named(w, holders_named(p.ledger, rung)) if h != p.id)
+        if named:
+            if any(held_against(p, h) or h in foes for h in named):
+                return tuple((sid, RESENTED_CLASS) for sid in sites)
+            return ()
+    return ()
+
+
+def places_in_need(w: World, p: Person) -> tuple:
+    """THE RUNGS `p` HAS A REASON TO SEND STORES TO (B12c.12, `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
+    `transfer`'s `referent_class` to `Rung`]), sorted, each once, from his OWN ledger and OWN edges, never a rung he would give from (where he stands, `place_of`; or a held seat's
+    `seat_rung`, a seat's treasury: `decision/options.py::containing_rung_of` and `treasury_of`, which `queries/` may not import):
+
+      (a) a rung his newest claim of a `shortfall:<kind>` predicate is about (a positive amount short), or his newest `stores:<kind>` claim puts at 0 -- newest per
+          (rung, kind), by `(when, lap, ledger position)`, `wounded_with`'s rule (and its caveat: position is not arrival order);
+      (b) `Record.rung` of an unmade works on his own live `hold` -- the rung `loop/effects_founding.py::_cost` pays from: its made thing (`made_id`) is no rung and no site yet (`works_unmade`);
+      (c) where a person he knows to be obliged to a seat he holds stands: a live `oblige` on a seat of his live `hold`s, its subject among `ledger_names` of his ledger, at the
+          rung `home_of` gives it.
+
+    Only a rung the World classes `Rung` is stamped (`World.class_of`: a person's own `person`-kind rung is a Person). Stamped by `questions_for` as `Needy`
+    (`data/verbs.py::NEEDY_CLASS`, no collection): `transfer` alone declares it. Resolver-side and read-only. `()` for a man who has heard of no place short, holds no unmade
+    works and no seat with a known obligee, which is nearly everyone."""
+    held = [t for t in p.tenures if t.kind == "hold" and t.live]
+    out: set = set()
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if sep and kind and stem in (SHORTFALL_PREDICATE, "stores") and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
+            key = (c.when, c.lap, i)
+            if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
+                newest[(c.subject, c.predicate)] = (key, stem, c.value)
+    for (rung, _pred), (_key, stem, value) in newest.items():
+        if isinstance(value, int) and not isinstance(value, bool) and (value > 0 if stem == SHORTFALL_PREDICATE else value == 0):
+            out.add(rung)
+    out.update(w.records[rid].rung for rid, _plan in works_unmade(w, p))
+    seats = {t.object for t in held if t.object in w.offices}
+    if seats:
+        known = ledger_names(p.ledger)
+        homes = home_map(w)
+        out.update(homes[t.subject] for t in w.tenures
+                   if t.kind == "oblige" and t.live and t.object in seats and t.subject in known and t.subject in homes)
+    if not out:
+        return ()
+    giving = _giving_rungs(w, p, held)
+    return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung"))
+
+
+def _giving_rungs(w: World, p: Person, held: Optional[list] = None) -> set:
+    """THE RUNGS `p` WOULD GIVE FROM (B12c.12, `places_in_need`'s reading; one body with `markets_known`, B12c.14): where he stands (`place_of`) and the rung of each live seat he holds (`Tenure.seat_rung`, a seat's
+    treasury) -- `decision/options.py::containing_rung_of` and `treasury_of`, which `queries/` may not import. `held` is his live `hold` tenures where the caller has them."""
+    if held is None:
+        held = [t for t in p.tenures if t.kind == "hold" and t.live]
+    giving = {t.seat_rung for t in held if t.seat_rung}
+    here = place_of(w, p.id)
+    if here is not None:
+        giving.add(here)
+    return giving
+
+
+def markets_known(w: World, p: Person) -> tuple:
+    """THE RUNGS, OTHER THAN THE ONE HE WOULD GIVE FROM, ABOUT WHICH `p`'S NEWEST `stores:<kind>` CLAIM FOR SOME KIND IS POSITIVE (B12c.14, `14_VERBS_MATERIAL_B` §3, CR-49 [ASSUMPTION; medium; Jordan to
+    correct; revert: drop the term in `questions_for` and `exchange`'s `referent_class` to `Rung`]), sorted, each once -- a place he has heard holds stores, so one he could trade with. HIS OWN LEDGER ONLY:
+    the newest claim per `(rung, kind)` by `(when, lap, ledger position)`, `places_in_need`'s rule (and its caveat: position is not arrival order), positive meaning a whole number above 0. Never a rung he
+    would give from (`_giving_rungs`), and only a rung the World classes `Rung` (a person's own `person`-kind rung is a Person). Stamped by `questions_for` as `Market` (`data/verbs.py::MARKET_CLASS`,
+    no collection): `exchange` alone declares it, so a trade is formed with a place he knows has stock and no longer with whatever his question is about. Resolver-side and read-only. `()` for a man who
+    has heard of no stocked place beside his own."""
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if sep and kind and stem == STOCK_PREDICATE and c.subject in w.rungs:
+            key = (c.when, c.lap, i)
+            if (c.subject, kind) not in newest or key > newest[(c.subject, kind)][0]:
+                newest[(c.subject, kind)] = (key, c.value)
+    out = {rung for (rung, _kind), (_key, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool) and v > 0}
+    if not out:
+        return ()
+    giving = _giving_rungs(w, p)
+    return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung"))
+
+
+SETTLEMENT_KIND = "settlement"        # the highest rung kind a cohort may settle in (B12c.14); `HUNGER_KIND`'s own spelling, a second reading of the one roster member
+require_member(SETTLEMENT_KIND, RUNG_KINDS, f"rung kind {SETTLEMENT_KIND!r} is not a `RUNG_KINDS` member", "rosters.yaml -- rung_kinds",
+               law="`migrate` settles in a rung of the settlement's scale or below it; a kind the roster does not carry would stamp nobody")
+SETTLING_KINDS = frozenset(RUNG_KINDS[:RUNG_KINDS.index(SETTLEMENT_KIND) + 1])      # `rung_kinds` is ordered low to high: person, hearth, community, settlement
+
+
+def settlements_named(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
+    """THE PLACES `p` HAS BEEN TOLD OF AND COULD SETTLE IN THAT ARE OF THE SETTLEMENT'S SCALE OR BELOW IT (B12c.14, `U5d_SE_owed_edits` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `migrate`'s `referent_class` to `Rung`; THE STRICT READING, rungs of kind `settlement` alone, is `SETTLING_KINDS` cut to it, and drops every hearth and community a person may settle
+    in, which the capacity throttle (`test_migrate_capacity`) was built on]), sorted: `places_named`, the one owner of *a place he could settle in*, read to the rungs of kind `settlement`, `community` and
+    `hearth` -- a cohort may not `migrate` into a territory, a duchy or the realm (485, 76 and 1 such open pairs, the pessimist's reading), and a province is no place to live either. The restriction is HERE,
+    at the stamper that forms it, never a test of a verb's name. Stamped by `questions_for` as `Settlement` (`data/verbs.py::SETTLEMENT_CLASS`, no collection), the same rung ALSO stamped `Rung` as before,
+    so `move` forms as it did. `places_named` already leaves out the rung he lives under, so a settler is never offered his own residence: `_eff_migrate`'s `already lives there` decline is a hand-built
+    act's alone."""
+    return tuple(r for r in places_named(w, p, named) if w.rungs[r].kind in SETTLING_KINDS)
+
+
+#: THE KIND A PAYMENT OF UPKEEP RENEWS BY, as `transfer`'s row emits it beside `transfer.made` (`loop/effects_economy.py::_eff_transfer`, one per edge it renews).
+TERM_RENEWED = VERB_TABLE["transfer"].emits[1]
+
+
+def upkeep_due(w: World, p: Person) -> tuple:
+    """THE UPKEEP `p` IS ASKED TO PAY, as `((place, seat, amount), ...)` sorted (B12c.18, CP-T08-08 as AM-E-19 repairs it [ASSUMPTION; medium; Jordan to correct; revert: drop the call in `questions_for`,
+    `Question.owed` and `Fixtures.upkeep_lead`]). Built from his OWN held claims (AX-2): each `duty.taken` claim in his ledger, not told him, about an `oblige` edge to a seat he holds (an oath's second claim is
+    about the edge it opened, `epistemic.claim_subjects`' `per_change`; the World is asked which seat and who, since the claim itself names neither) whose claimed season plus `oblige_term` for every term he
+    holds a `term.renewed` claim on that edge to have wound on (one more per renewal, so the NEXT lapse is the one counted) falls within `upkeep_lead` seasons of his newest claim (the only clock he holds).
+    Grouped by where the obligee is (`home_map`, the owner of *where a person is*: the place `_renewals` clause 4 pays to, and not his residence -- H-174's other reading; the claim carries no place, so the world's
+    reading of where the man stands now is the last-known place), one entry per (seat, place): `amount` is obligees x `upkeep_of`, of the kind `default_store_kind` (at least 1: an upkeep of 0 renews every
+    obligee by any payment). A group is skipped where its place is the seat's own rung (`_renewals` clause 3 renews nothing there) and where that rung holds less than the amount of the kind (a bare treasury forms nothing).
+
+    The seats are those whose grant carries a remit act `transfer` declares on `Needy` (`NEEDY_REMIT_ACTS`) and which have a rung -- the seats a payment out of a treasury is exercised through. `()` while `upkeep_lead` is
+    `None`, as shipped (nothing is read past the fixture), while `oblige_term` is `None` (no term to run out), and for a man holding no claim of an oath. Resolver-side and read-only; stamped by `questions_for` as `Needy`
+    and carried on the question as `Question.owed`, which `decision/options.py::_derive_operand` reads for the amount."""
+    lead = w.fixtures.get("upkeep_lead")
+    if lead is None:
+        return ()
+    if not is_season_count(lead):
+        raise Forbidden(f"fixture upkeep_lead is {lead!r}", "B12c.18", needs="None (the source off) or a whole number of seasons >= 1 (H-559's sweep is None / 1 / 2)",
+                        law="CP-T08-08 as AM-E-19 repairs it -- a window of 0 seasons pays only a term that has already lapsed")
+    term = w.fixtures.get("oblige_term")
+    oaths = [c for c in p.ledger if c.predicate == DUTY_TAKEN and c.value is True and not c.chain]
+    seats = {t.object: t.seat_rung for t in p.tenures
+             if t.kind == "hold" and t.live and t.seat_rung and t.object in w.offices and NEEDY_REMIT_ACTS & set(t.granted_acts)}
+    if term is None or not oaths or not seats:
+        return ()
+    edges = {t.id: t for t in w.tenures if t.kind == "oblige" and t.live and t.term is not None and t.object in seats}
+    newest = max(c.when for c in p.ledger)
+    wound: dict = {}                                    # edge id -> the seasons he holds a renewal of it in
+    for c in p.ledger:
+        if c.predicate == TERM_RENEWED and c.subject in edges:
+            wound.setdefault(c.subject, set()).add((c.when, c.lap))
+    homes = home_map(w)
+    group: dict = {}
+    for c in oaths:
+        t = edges.get(c.subject)
+        if t is None or c.when + term * (1 + len(wound.get(t.id, ()))) - newest > lead:
+            continue
+        place = homes.get(t.subject)
+        if place is not None and place != seats[t.object]:
+            group.setdefault((place, t.object), set()).add(t.subject)
+    kind = w.fixtures.get("default_store_kind")
+    out = []
+    for (place, seat), men in sorted(group.items()):
+        amount = max(1, len(men) * upkeep_of(w, seat))
+        if getattr(w.rungs.get(seats[seat]), "stores", {}).get(kind, 0) >= amount:
+            out.append((place, seat, amount))
     return tuple(out)
 
 
@@ -6066,7 +6463,8 @@ OCCASION_TERMS = (
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "plot_target", "founder", "enemy",
-    "complaint", "governor", "petition_held")      # v12 B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "fabric", "resented", "needy", "upkeep", "market", "settlement",
+    "complaint", "governor", "petition_held")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -6595,6 +6993,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if (dq := docket_question(w, p)) is not None:
         out.append(dq)
 
+    # B12c.20 (`14_VERBS_MATERIAL_C` §3 (a)(ii); [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, and the works waits on a referent coincidence]): A MASTER OF AN UNMADE WORKS IS ASKED ABOUT
+    # IT -- one standing question per works he holds that is not yet made (`works_unmade`, read once here and below for the plan carried on the head), `claim_landed` about his own content claim on it, or the `need`
+    # form where he holds none (the authored works; `works_question`). No source is added; `attention_key` sorts it (a held works is among his own live-tenure objects: tier 1).
+    works = works_unmade(w, p)
+    out.extend(works_question(w, p, rid) for rid, _plan in works)
+
     # v9 IN-57: the order is `attention_key`'s tiered read of the person's own state; the
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
     # B10.71 (A-47): a MANDATORY question sorts ahead of every other, `attention_key` ordering within each side; with none
@@ -6624,7 +7028,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v10 REM-25 (AM-A-10, [ASSUMPTION; medium; Jordan to correct]): AND THE RECORDS HE HOLDS THAT A
     # ROW ASKING HIM TO HOLD THEM ANSWERS (`records_held_for_holding_rows`), directly after the writs,
     # as `Record` -- the same class, widened: `carry`, `found` and `build` declare it beside `comply`,
-    # so a held petition (or works) is a Record those rows form on. REVERT: drop the term.
+    # so a held petition is a Record those rows form on. B12c.19: THE WORKS KIND LEFT THIS TERM FOR `works_unmade`, stamped beside it as `Record` with the plan carried on the question
+    # (`Question.works`), so `found` and `build` form only on a works that plans their own family. REVERT: drop the term.
     # v9 IN-45 `migrate` (H-168 limit 1, [ASSUMPTION; medium; Jordan to correct]): AND SO DO THE
     # PLACES HE HAS BEEN TOLD OF AND COULD SETTLE IN (`places_named`), as `Rung`. REVERT: drop the term.
     # v11 CR-56 (reasons-to-convene RL1, [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND,
@@ -6648,9 +7053,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # (`own_referents_of_class`) -- no standing occasion, the question he answers read for its own
     # kinds. "Never twice" is `_stamped`'s one dedup (the first pair kept), not a filter per term
     # pair, so a later term composes by being appended. REVERT: drop the term.
-    # v10 IN-45 (ii) (B10-06; M5 option (B), [ASSUMPTION; medium; Jordan to correct]): AND, APPENDED, THE SITES A
-    # WORKS HE HOLDS NAMES (`works_sites`), as `Site` -- the channel from a held works to the fabric `work` raises,
-    # which no question a master answers carried. REVERT: drop the term.
+    # v10 IN-45 (ii) (B10-06; M5 option (B), [ASSUMPTION; medium; Jordan to correct]): AND THE SITES A WORKS HE HOLDS NAMES (`works_sites`) --
+    # the channel from a held works to the fabric `work` raises, which no question a master answers carried. Since B12c.22 they are stamped `Unfinished`, below, beside `fabric_known`. REVERT: drop the term.
     # v12 B12a.66 (`16_PESSIMIST_WR_B` edit 4; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, BESIDE THEM, THE SITES AT HIS RUNG A
     # CROSSING OR A BREAK HAS JUST BEEN WITNESSED OF (`crossed_sites`), as `Site` -- `restore` forms on them. A world with no crossing is byte-identical.
     # v11 CR-28 (G-04 (a); CP-T02-05's re-take; [ASSUMPTION; medium; Jordan to correct]): AND, APPENDED, THE
@@ -6666,9 +7070,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # CL-THRUST B3.2 (R2; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, APPENDED LAST, THE
     # REFERENTS OF THE STAGES HE HAS NOT PASSED (`stage_referents`), through the same class test as a question's own
     # referent. `()` while `goal_stages` is `[]`, so with no ladder the output is byte-identical.
-    # v11 CP-T03-08 ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, APPENDED, THE WOUNDED HE MAY
-    # TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Person` -- `tend`
-    # forms on them, reading no other person's true body.
+    # v11 CP-T03-08: THE WOUNDED HE MAY TEND (`wounded_with`) were APPENDED HERE as `Person`; B12c.06 moves the term to the classed tuple below (`held`), as `Wounded`.
     # v12 B11.78 (`proposals/v12_B11_a_conclusion_acted_on.md` §1; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, APPENDED AFTER THEM, THE DOERS A
     # CONCLUSION HE HAS UTTERED NAMES (`conclusions_held`), as `Person` -- `petition` (the accusation, addressed to the accused), `capture`, `open_case`, `dispatch` and
     # `tend` form on them. `()` for everyone while no computed act makes a `HOLDS` Proposition (B25's typed `utter`), so the output is byte-identical.
@@ -6709,10 +7111,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("holding", founding),
              ("territory", uncontrolled_in_purview(w, p)),
              ("own_referent", own_referents_of_class(w, out[0]) if out else ()),
-             ("works", works_sites(w, p)), ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
+             ("works", tuple(rid for rid, _plan in works)),      # B12c.19: the works he holds that are not yet made, as `Record` (their plan rides `Question.works`)
+             ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
              ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
              ("stage", stage_referents(w, p, ambs)),
-             ("wounded", wounded_with(w, p)), ("conclusion", conclusions_held(w, p)),
+             ("conclusion", conclusions_held(w, p)),
              ("flow_stake", flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()),
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
              # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
@@ -6744,6 +7147,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # term]): AND THE HOLDINGS HE MAY FOUND AN OFFICE OVER, AGAIN AS `Holding`, the class `establish` alone declares. The
     # `Rung` stamp above is kept, so `migrate`, `requisition`, `march` and `convene` form as they did.
     held_terms.append(("holding", tuple((r, HOLDING_CLASS) for r in founding)))
+    # B12c.13 (`14_VERBS_MATERIAL_B` §4 "Stamp"; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `requisition`'s `referent_class` to `Rung`]): AND THE LARDERS A SEAT OF HIS
+    # GRANTING THE REQUISITION'S OWN ACT REACHES (`larders_to_requisition`), AGAIN AS `Larder`, the class `requisition` alone declares. The `Rung` stamp above is kept, exactly as it was, so
+    # `migrate`, `march` and `convene` form as they did; the larder reached through a `dispatch`- or `convene`-only seat is no longer offered a requisition.
+    held_terms.append(("larder", tuple((r, LARDER_CLASS) for r in larders_to_requisition(w, p, told))))
     # v11 CR-87 ([ASSUMPTION; medium; Jordan to correct]): AND, AFTER THEM, THE ENEMIES OF A WAR HE KNOWS OF
     # (`enemies_heard`), as `Enemy` -- no row forms on it; the `fight` decline reads it as the war context. It
     # rides a question he already has and never raises one of its own (a war is a context, not a question). Empty
@@ -6753,6 +7160,35 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # grievance beside him, and then the output is byte-identical. A grievance raises a question of its own when he
     # has none (the `need` head below), as a prisoner does: it is an occasion, not a context.
     held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))))
+    # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
+    # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
+    # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
+    held_terms.append(("wounded", tuple((x, WOUNDED_CLASS) for x in wounded_with(w, p))))
+    # B12c.07 (`14_VERBS_MATERIAL_A` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `restore`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG HE HAS HEARD FELL OR WERE
+    # BEGUN (`fabric_known`), as `Worn` and `Unfinished` -- no collection, `Wounded`'s shape; `restore` alone declares `Worn`, and `work` (B12c.22) `Unfinished`. Empty for a man who has heard of no
+    # fabric at his rung, and then the output is byte-identical.
+    held_terms.append(("fabric", fabric_known(w, p)))
+    # B12c.22 (`14_VERBS_MATERIAL_A` §4; [ASSUMPTION; medium; Jordan to correct; revert: put `works_sites(w, p)` back as the `works` term of the `added` splice as `Site`, and `work`'s `referent_class` to `Site`]):
+    # AND THE SITES A WORKS HE HOLDS NAMES (`works_sites`), as `Unfinished` beside `fabric_known`'s `begun` pairs -- `work` alone declares it. The `Site` stamp they had is no longer made; `crossed_sites`
+    # keeps its own. Empty for a man who holds no works naming a standing Site, and then the output is byte-identical.
+    held_terms.append(("works", tuple((s, UNFINISHED_CLASS) for s in works_sites(w, p))))
+    # B12c.08 (`14_VERBS_MATERIAL_A` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `sabotage`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG WHOSE HOLDER HE
+    # RESENTS (`fabric_resented`), as `Resented` -- no collection, `Wounded`'s shape; `sabotage` alone declares it. Empty for a man with no grievance and no war, and then the output is byte-identical.
+    held_terms.append(("resented", fabric_resented(w, p)))
+    # B12c.12 (`14_VERBS_MATERIAL_B` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `transfer`'s `referent_class` to `Rung`]): AND THE PLACES HE HAS A REASON TO SEND STORES TO
+    # (`places_in_need`: a shortfall or an empty larder he has heard of, an unmade works he holds, where a man obliged to his seat stands), as `Needy` -- no collection, `Wounded`'s shape; `transfer` alone declares
+    # it, and never the rung he would give from. Empty for a man who has heard of no place in need, and then the output is byte-identical.
+    held_terms.append(("needy", tuple((r, NEEDY_CLASS) for r in places_in_need(w, p))))
+    # B12c.18 (CP-T08-08 as AM-E-19 repairs it; [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, `Question.owed` and the `owed` read in `decision/options.py::_derive_operand`]): AND THE PLACES WHERE AN OBLIGEE
+    # IS DUE HIS UPKEEP (`upkeep_due`), as `Needy` -- `transfer` forms on them through the seat -- with the amount carried on the question (`Question.owed`). Empty while `upkeep_lead` is `None`, as shipped, and
+    # then the output is byte-identical.
+    owed = upkeep_due(w, p)
+    held_terms.append(("upkeep", tuple((place, NEEDY_CLASS) for place, _seat, _amount in owed)))
+    # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines and `exchange`'s and `migrate`'s `referent_class` to `Rung`]): AND THE STOCKED
+    # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
+    # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
+    held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
+    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
@@ -6780,6 +7216,14 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v12 B21d.06: AND THE BANDS HE BELIEVES THE REALM IN ride the question he answers (`Question.bands`), only while a trigger reading them person-side is on.
     if out and any(w.fixtures.get(s) for s in PERSON_SIDE_TRIGGERS):
         out[:1] = [replace(out[0], bands=believed_bands(w, p))]
+    # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`), as the bands do; `()` for every man while `upkeep_lead` is `None`.
+    if out and owed:
+        out[:1] = [replace(out[0], owed=owed)]
+    # B12c.19 (`14_VERBS_MATERIAL_C` §3 (a); [ASSUMPTION; medium; Jordan to correct; revert: drop this stamp, `Question.works` and the `works_verbs` read in `decision/options.py::opening_set`]): AND THE PLAN
+    # KIND OF EACH UNMADE WORKS HE HOLDS rides the question he answers (`Question.works`), as `bands` and `owed` do: the works are stamped `Record` above (the interim class, `Record.works` at B25), and
+    # `found` and `build` form only on those whose plan their `works_verbs` roster holds. `()` for every man who holds no unmade works.
+    if out and works:
+        out[:1] = [replace(out[0], works=works)]
     return out
 
 
@@ -6967,12 +7411,17 @@ class WorldReader:
             if s is None:
                 return UNKNOWN
             floors = w.fixtures.get("band_floors").get(s.kind)
+            # B12c.22 (`14_VERBS_MATERIAL_A` §4; [ASSUMPTION; medium; Jordan to correct; revert: the `not floors` test below, which
+            # raises for `{}` as it did, so a dwelling works cannot be worked]): A KIND REGISTERED WITH NO USES (`{}`: `dwelling`,
+            # `garrison`, whose bands are empty on purpose, `24d-i`) HAS NO FLOOR, AND NO FLOOR IS THE TABLE'S OWN `default_cell` (0): a
+            # site of it clears the floor at any condition, so `work` can raise a dwelling a `build` has just stood at 0. It was the
+            # typed `Unspecified` below, which made a dwelling works unworkable. `min({}.values())` is still never reached.
+            if floors is not None and not floors:
+                return table_meta("band_floors")["default_cell"]
             if not floors:
                 # `_req_work`'s refusal, carried unchanged: `H-08` owns the per-kind floors and
                 # §42.2.1 forbids picking a plausible number for a kind nobody registered.
-                # `not floors` catches BOTH a missing kind (`None`) and a kind registered with no
-                # uses (`{}`, `dwelling`'s control-arm row, `24d-i`) -- `min({}.values())` is a bare
-                # `ValueError`, not this typed refusal, and `is None` alone let it through.
+                # `not floors` is now a MISSING kind (`None`) alone: the empty cell is read above.
                 raise Unspecified(
                     f"no band floors for site kind {s.kind!r}", "S12.1",
                     needs="a per-kind floor table -- register row H-08",
@@ -7085,6 +7534,10 @@ class WorldReader:
             if subject not in w.rungs:
                 return UNKNOWN
             return marches_into(w, subject)[0] if stem == "march.nth" else (w.fixtures.get("march_cap_per_territory") or 0)
+        if stem == "makeable":
+            # B12c.25 (CP-T08-04): WHAT THE SITE `subject` CAN MAKE OF `arg` -- `makeable`, the one owner (the recipe's workshop, floor and inputs in one read). UNKNOWN for a subject that is no Site.
+            # The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's to decide, not a belief.
+            return makeable(w, subject, arg)
         if stem in ("ration.asked", "ration.taken"):
             # v12 B12b.42 (`16_PESSIMIST_SE_A` edit 4): THE COHORT `subject`'S UNFED GAP, as `march.nth`/`march.cap`'s pair -- `cohort_ration`, the one owner, `(asked, taken)`
             # from `subsistence_draw`; `tend`'s `fed` conjunct holds `taken >= asked`. UNKNOWN for a subject that is no person (`ID-5`). The person side never answers either
