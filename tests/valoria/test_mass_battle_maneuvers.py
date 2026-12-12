@@ -132,3 +132,183 @@ def test_hold_order_keeps_horse_in_hand_in_some_fields():
     assert left(horse) == n and left(foot) == 0, 'no order: horse chases, foot holds'
     assert all(not d for *_x, d in pursue + horse + foot), 'a chase with no draw to take: order pursue, or no order'
     assert all(len(d) >= 1 for *_x, d in hold), 'an order of hold is drawn'
+
+
+# ─── B20.09 (MNV §2): TWO TRIGGERS, THREE BEHAVIOURS, THREE LULL ACTIONS ─────────────────────────────────────────
+# `enemy_broken` and `in_lull` are the engine's trigger kinds; `pursue`, `reform` and `feign` the behaviours a unit row's standing order may name;
+# `relieve`, `reform` and `commit` what a commander may do in a lull, the pause between two bouts of one field, each drawn as an order
+# (`contact.give_order`) and legal in a lull only (`massbattle._apply_window_action`). Each block runs the module's own field (`resolve_field`) or the
+# engine's own functions over armies it built; nothing reads a document. Lane: mass_battle (the file name); class: game state.
+
+def _lull_field(a_rows, b_rows, bouts=2, entry=(1.0, 1.0), interventions=(), scale=100000):
+    """Two orders of battle on open ground, at most `bouts` bouts, the module's entry called as the host calls it (`MassBattleInput` built by hand)."""
+    from dataclasses import replace
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import MassBattleInput
+    from modules.mass_battle.massbattle import OrderOfBattle
+    with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
+        geo = yaml.safe_load(f)
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None, loyalties=(0.0, 0.0),
+                          loyalty_gain=0, geography=geo, condition_scale=scale, members=(('a',), ('b',)), max_bouts=bouts, entry_stamina=entry,
+                          interventions=interventions)
+    return replace(inp, orders_of_battle=(OrderOfBattle(tuple(a_rows)), OrderOfBattle(tuple(b_rows))))
+
+
+def _watch_lull_actions(monkeypatch, kinds):
+    """Wrap `massbattle._apply_window_action` to record, for each action of `kinds` taken at a window, `(action, army, snapshot before, snapshot after)`,
+    a snapshot being `{unit name: (centroid, column stamina share, eff_stance, instructions)}` read off the engine's own army."""
+    from modules.mass_battle import massbattle as mb
+    from modules.mass_battle.core.contact import _stamina_of
+    seen, real = [], mb._apply_window_action
+
+    def snap(army):
+        return {u.name: (u.centroid(), _stamina_of(army, u), u.eff_stance, tuple(u.instructions)) for u in army.units}
+
+    def watching(action, army, t, foe=None, lull=False):
+        before = snap(army) if action.kind in kinds else None
+        real(action, army, t, foe, lull)
+        if before is not None:
+            seen.append((action, army, before, snap(army)))
+
+    monkeypatch.setattr(mb, '_apply_window_action', watching)
+    return seen
+
+
+_VAN_AND_SECOND = (('van', 'centre'), ('second', 'rear'))
+
+
+def test_relieve_brings_the_fresher_unit_forward(monkeypatch):
+    """MNV gate 5. A two-bout field whose van enters at a tenth of full stamina and whose second line enters fresh, side A holding both against one larger body:
+    at the lull A's commander relieves the van by the second line. Read off the engine's own army at that call, in every field: the unit that comes forward
+    reads higher column stamina than the one it replaced (the ledger is the men's, so neither reading moves), and the two have exchanged lines. Over the same
+    40 seeds the next bout's loss on the post (side A's share, bout 1 being the same draws in both arms) differs from the unrelieved control by more than the
+    control's spread (the control is the unrelieved field, same seeds). Lane: mass_battle. Class: game state. Runtime: about 11 s."""
+    import statistics
+    from engine.dice_engine import draw
+    from modules.mass_battle.massbattle import CommanderAction, UnitRow, resolve_field
+    seen = _watch_lull_actions(monkeypatch, ('relieve',))
+    rows_a = tuple(UnitRow(n, 'heavy_infantry', 300.0, post=p) for n, p in _VAN_AND_SECOND)
+    rows_b = (UnitRow('foe', 'heavy_infantry', 900.0),)
+    relieve = ('A', 3, CommanderAction('relieve', unit='second', arg='van'))     # window 3: the two inside bout 1 are 1 and 2, the lull is the third
+    relieved, control = [], []
+    for seed in range(40):
+        key = draw.H2('b20_09_relieve', seed)
+        got = resolve_field(_lull_field(rows_a, rows_b, entry=((0.1, 1.0), 1.0), interventions=(relieve,)), draw.seeded(key))
+        ctrl = resolve_field(_lull_field(rows_a, rows_b, entry=((0.1, 1.0), 1.0)), draw.seeded(key))
+        assert got.bouts == ctrl.bouts == 2 and got.interventions == (relieve,) and ctrl.interventions == (), (seed, got.bouts, ctrl.bouts)
+        relieved.append(got.attacker.share)
+        control.append(ctrl.attacker.share)
+    assert len(seen) == 40, f"the relief was taken in {len(seen)} of 40 fields"
+    checked = 0
+    for _action, _army, before, after in seen:
+        (van_pos, van_sta, *_v), (second_pos, second_sta, *_s) = before['van'], before['second']
+        assert second_sta > van_sta, "the second line was the fresher"
+        assert after['van'][0] == pytest.approx(second_pos) and after['second'][0] == pytest.approx(van_pos), "the two exchanged lines"
+        assert after['van'][1] == van_sta and after['second'][1] == second_sta, "a relief moves the men and nothing else: stamina is theirs wherever they stand"
+        checked += 1
+    assert checked >= 40
+    spread = statistics.pstdev(control)
+    gap = abs(statistics.mean(relieved) - statistics.mean(control))
+    assert gap > spread > 0, f"relief moved side A's share by {gap:.1f} of 100000, the control's spread is {spread:.1f}"
+    print(f"B20.09 gate 5, n 40: relieved {statistics.mean(relieved):.1f}, control {statistics.mean(control):.1f}, control spread {spread:.1f}")
+
+
+def test_enemy_broken_and_in_lull_fire():
+    """The two triggers fire where they are tested. `in_lull`: a unit row `(in_lull, {stance: hold})` fires in the lull of a two-bout field (the report names it
+    at tick 0, once) and never in a field of one bout, which has no lull; and in the lull's own call to `check_orders` only an `in_lull` order is read (a unit
+    whose queue starts with an `immediate` order keeps it). `enemy_broken`: the behaviour `pursue: false` is the hold the instruction spelled `stance: hold`
+    and `pursue: true` the pursuit the instruction `pursue` spelled, field for field over 20 fields (the units that left the fight, the draws taken), and a
+    wing ordered `pursue: false` stays in hand in some of them and leaves in others; `pursue` on any other trigger is refused by name."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.core.contact import check_orders
+    from modules.mass_battle.hierarchy.units import Order
+    from modules.mass_battle.massbattle import UnitRow, resolve_field
+    from modules.mass_battle.orderofbattle import OrderOfBattle, build_unit, validate_standing_orders
+    from modules.mass_battle.resolution import tracing
+    rows = (UnitRow('van', 'heavy_infantry', 300.0, standing_orders=(('in_lull', {'stance': 'hold'}),)),)
+    foe = (UnitRow('foe', 'heavy_infantry', 400.0),)
+    fired = {n: [e for e in resolve_field(_lull_field(rows, foe, bouts=n), draw.seeded(draw.H2('b20_09_lull', 0))).report.orders_fired] for n in (1, 2)}
+    assert fired[1] == [] and fired[2] == [(0, 'van', 'in_lull')], fired
+    army = build_unit(OrderOfBattle((UnitRow('w', 'heavy_infantry', 300.0, standing_orders=(('immediate', {'stance': 'hold'}),)),)), 'A', 'A', morale_start=5)
+    check_orders(army, 0, (), lull=True)
+    assert army.units[0]._order_idx == 0 and army.units[0].stance != 'hold', "the lull reads `in_lull` orders only: an `immediate` order waits for a bout"
+    army = build_unit(OrderOfBattle((UnitRow('w', 'heavy_infantry', 300.0, standing_orders=(('in_lull', {'stance': 'hold'}),)),)), 'A', 'A', morale_start=5)
+    check_orders(army, 1, ())
+    assert army.units[0]._order_idx == 0, "inside a bout `in_lull` never holds"
+    check_orders(army, 0, (), lull=True)
+    assert army.units[0]._order_idx == 1 and army.units[0].stance == 'hold'
+
+    def field(k, order):
+        """The wing of horse (A unit 0, Discipline 2) faces B unit 0, broken from the first tick while B's army stands: the units that left the fight and the chase draws."""
+        wing = {'troop_type': 'cavalry', 'shape': 'Line', 'tier': 3, 'discipline': 2, 'orders': (Order('enemy_broken', order),)}
+        a = build_army([wing, {'troop_type': 'heavy_infantry', 'shape': 'Line', 'tier': 3}], 'A', 'A')
+        b = build_army([{'troop_type': 'heavy_infantry', 'shape': 'Line', 'tier': 3} for _ in range(2)], 'B', 'B')
+        b.units[0].set_morale(0.0)
+        from modules.mass_battle import orchestration as orch
+        with rngsource.using(draw.seeded(draw.H2('b20_09_broken', k))), tracing() as tr:
+            ran = orch.run_battle(a, b, max_ticks=3)
+        return tuple(ran['chased']), sum(1 for e in tr if e.get('cat') == 'draw' and e.get('kind') == 'chase')
+
+    n = 20
+    for plain, old in (({'pursue': False}, {'stance': 'hold'}), ({'pursue': True}, {'instructions': ('pursue',)})):
+        new_rows, old_rows = [field(k, plain) for k in range(n)], [field(k, old) for k in range(n)]
+        assert new_rows == old_rows, f"{plain} is not the order {old} spelled differently"
+    held = [field(k, {'pursue': False}) for k in range(n)]
+    gone = [field(k, {'pursue': True}) for k in range(n)]
+    assert all(d >= 1 for _c, d in held) and all(d == 0 and ('A', 0) in c for c, d in gone), "the hold is drawn, the pursuit is not and always leaves"
+    assert 0 < sum(1 for c, _d in held if ('A', 0) in c) < n, "`pursue: false`: in hand in some fields, off after the runners in others"
+    with pytest.raises(ValueError, match='pursue'):
+        validate_standing_orders((('tick:3', {'pursue': True}),))
+    with pytest.raises(ValueError, match='pursue'):
+        Order('enemy_broken', {'pursue': 'yes'})
+    for ok in (('enemy_broken', {'pursue': False}), ('tick:3', {'feign': True}), ('in_lull', {'reform': {'depth': 2}})):
+        assert validate_standing_orders((ok,)) == (ok,), ok          # control: the three are admitted where they are legal
+
+
+def test_lull_actions_are_drawn_and_legal_only_in_a_lull(monkeypatch):
+    """`commit` releases a unit held in reserve, `reform` is accepted and applied as no change of shape (B31 owns its reader), `relieve` exchanges lines; each is
+    drawn as an order through `contact.give_order` (the obedience draw on: one `obey` call over the order's own behaviour). FALSIFIER: each of the three, taken
+    at a window inside a bout (window 1), is refused by name and the field is not fought on; the same action at the lull (window 3) is taken. A `commit` of a
+    unit nobody holds back, and a `reform` that names no shape, depth or width, are refused by name too. Lane: mass_battle. Class: game state."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import config as mbc
+    from modules.mass_battle.core import contact
+    from modules.mass_battle.massbattle import CommanderAction, UnitRow, resolve_field
+    rows = (UnitRow('van', 'heavy_infantry', 300.0, post='centre'), UnitRow('reserve', 'heavy_infantry', 300.0, post='reserve', posture='hold'))
+    foe = (UnitRow('foe', 'heavy_infantry', 400.0),)
+    actions = (CommanderAction('commit', unit='reserve'), CommanderAction('reform', unit='van', arg={'depth': 3}),
+               CommanderAction('relieve', unit='reserve', arg='van'))
+
+    def run(action, window, arm):
+        monkeypatch.setitem(mbc.ORDER_OBEY, 'arm', arm)
+        return resolve_field(_lull_field(rows, foe, interventions=(('A', window, action),)), draw.seeded(draw.H2('b20_09_legal', 0)))
+
+    for action in actions:
+        with pytest.raises(ValueError, match=action.kind):
+            run(action, 1, 'off')
+    asked = []
+    real = contact.obey
+    monkeypatch.setattr(contact, 'obey', lambda order, *a, **k: (asked.append(tuple(order.behavior)), real(order, *a, **k))[1])
+    for action in actions:
+        asked.clear()
+        seen = _watch_lull_actions(monkeypatch, (action.kind,))
+        got = run(action, 3, 'on')
+        assert got.interventions == (('A', 3, action),) and len(seen) == 1 and len(asked) >= 1, (action.kind, asked)
+        assert asked[0] == {'commit': ('instructions', 'stance'), 'reform': ('reform',), 'relieve': ('relieve',)}[action.kind], asked
+    for action in actions:                                                    # the effect, with the draw off (every order obeyed)
+        seen = _watch_lull_actions(monkeypatch, (action.kind,))
+        run(action, 3, 'off')
+        _a, _army, before, after = seen[0]
+        if action.kind == 'commit':
+            assert before['reserve'][2] == 'hold' and after['reserve'][2] == 'balanced' and 'reserve' not in after['reserve'][3], (before, after)
+        elif action.kind == 'reform':
+            assert after == before, "reform is no change of shape until its reader lands"
+        else:
+            assert before['reserve'][1] > before['van'][1], "the van fought bout 1 and the held reserve did not"
+            assert after['van'][0] == pytest.approx(before['reserve'][0]) and after['reserve'][0] == pytest.approx(before['van'][0]), "so the reserve comes forward"
+    for bad, why in ((CommanderAction('commit', unit='van'), 'not held in reserve'), (CommanderAction('reform', unit='van', arg={}), 'reform')):
+        with pytest.raises(ValueError, match=why):
+            run(bad, 3, 'off')
