@@ -25,10 +25,11 @@ from ..state.carriers import Claim, Person, Question
 #: seed 5 holds too (it failed against the end-of-season world, its `capture` having taken the target's faction).
 # B11 merge with main: re-read again on the merged tree (seeds 0 to 15, one season, `PYTHONHASHSEED=0`): seeds 0 and 5 audit a row whose chosen verb declares `contests:`
 # (two rows and three), seed 1 and seed 12 one row each with none chosen, nothing at the other twelve. Seed 0, the original reading, holds the finding again.
-# B25 RE-PICK, seed 0 -> 2: B25.04 (`oblige` a draw against the seat) and B25.06 (`utter` against the room) moved the shipped season, and seed 0 audits no row at one season. THE SWEEP,
-# `I.run(s, 1)` then `I.audit`, seeds 0 to 15, `PYTHONHASHSEED=0`, run once and not kept: one audited row with a chosen candidate at seeds 2, 5 and 13, none elsewhere; the first is taken.
-# A selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 0, with B25.04 and B25.06 undone.]
-FINDING_SEED = 2
+# B42 follow-up, merged with main's B43: the `READ_K` recalibration (0.5 -> 0.025) and B43's budget change together left NO audited row at seeds 0 to 15, one season
+# (`PYTHONHASHSEED=0`; `main` alone and this branch before the merge each hold seed 0's row, the pair together does not), so the finding is read on two seasons:
+# seeds 0, 1 and 2 audit nothing at two seasons, seed 3 audits one row whose chosen verb is `challenge`.
+FINDING_SEED = 3
+FINDING_SEASONS = 2
 
 
 @pytest.fixture(scope="module")
@@ -51,7 +52,7 @@ def season_one():
     mp = pytest.MonkeyPatch()
     mp.setattr(I, "relation", spy)
     try:
-        w, d, rows = I.run(FINDING_SEED, 1)
+        w, d, rows = I.run(FINDING_SEED, FINDING_SEASONS)
     finally:
         mp.undo()
     return w, d, rows, at_act

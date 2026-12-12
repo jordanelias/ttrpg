@@ -70,7 +70,7 @@ GATE: Batch B38-narrative-regimes
 GATE: Batch B39-procgen-and-cases
 GATE: Batch B40-inst-scenarios
 GATE: Batch B41-go-port-gate
-GATE: Batch B42-pc-residue
+GATE: Batch B42-pc-residue @8206a83c8
 GATE: Batch B43-fa-governance-residue
 GATE: Batch B44f-fi-reach
 GATE: Batch B45-settings-and-nine (R-06.a, R-08.a read B45.01's cells; R-06 reads `of 4` after B45.02)

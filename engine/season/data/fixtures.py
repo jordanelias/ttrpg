@@ -1099,7 +1099,7 @@ DEFAULT_FIXTURES = Fixtures(
     # hearer's own edge, so a tie by A to B changes nothing about what A tells B. `0` is the CONTROL: `tied` is not read and every weight is the tree before the term.
     # SHIPPED `0.5` -- IN-32's value (FI08 "The problem": `tie_gain` 0.5, the arm S2D's gate names against 0) -- under Jordan's ruling of 2026-12-07 (*"don't ship at 0
     # weighting for stuff"*); nobody derived the size. Swept {0, 0.5, 1.0} on `build_realm` seeds 0-2, two seasons (the receipt's reading). [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures tie_gain, graded `assumption`; S2D edit 4 gives the term and names no value, FI08 names 0.5, so it is injected and swept 0 / 0.5 / 1.0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-946 -- site: Fixtures tie_gain, graded `assumption`; S2D edit 4 gives the term and names no value, FI08 names 0.5, so it is injected and swept 0 / 0.5 / 1.0]
     tie_gain=0.5,                      # B25.20, swept 0 (control) / 0.5 (SHIPPED) / 1.0
     # `H-190` (telling `T7`, G9 declared intent; v9 IN-16, `ED-IN-0282`). HOW OFTEN A TELLER DECLARES
     # AN INTENT: the chance that a telling whose teller has CHOSEN a later act naming the telling's
@@ -1571,6 +1571,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: `stance_toward` is bounded in [-1, 1] once normalised, so the oath is weighed on the stance's own scale; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-459 -- site: Fixtures sworn_bond, graded `assumption`; the entry states no value, so it is injected at the control and swept 0.0 / 0.5 / 1.0]
     sworn_bond=0.0,                    # `H-459`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0
+    # `H-942` (B42.12; COMBAT-031, c_feud BS-7). HOW FAR KINSHIP BINDS A JUDGE TO THE VICTIM: for a judge whose own ledger holds a `bond:kin` claim of the deed's patient
+    # (`rosters.yaml: relation_grounds`, seeded by `boot/realm.py::seed_relations`), `queries/person_q.py::_bond` adds this to the allegiance `a` before its clamp, beside
+    # `sworn_bond`'s oath, so a kinsman weighs a deed done to his kin as the kin's ally does. It reaches only the paired-deed term (`lean * bond`). `0.0` is the CONTROL and
+    # SHIPS: `_bond` is the stored half alone and every content hash is the one before B42.12. The flip is B98's.
+    # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: the same stance scale as `sworn_bond`, kin ranked beside an oath; revert: 0.0, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures kin_bond, graded `assumption`; the entry states no value, so it is injected at the control and swept 0.0 / 0.5 / 1.0]
+    kin_bond=0.0,                      # `H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0
     # `H-464` (B10.04; `U5a_CHAR_owed_amendments` §2). HOW MUCH A FULL REGARD WEIGHS IN THE STANCE TERM: `decision/choose.py::stance_term` reads the arm's
     # value times `stance_scale / STANCE_MAX`, before either gain, so regard counts as a share of the stance bound. `STANCE_MAX` (25) is the CONTROL and
     # SHIPS: the quotient is exactly 1.0 and the term is today's. Swept 0.2 / 0.4 / 0.8, so that a full loyalty sits 4, 8 and 16 temperatures from zero at
