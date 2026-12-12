@@ -1,5 +1,4 @@
-"""`season.data.arrangements` -- THE ONE LOADER for `arrangements.yaml` and its `speech_kinds:`
-section. Plan position `18` (PROC-A), `21_RECONCILIATION.md` PHASE 2 step 6 / `19_PLAN.md` step 11 /
+"""`season.data.arrangements` -- THE ONE LOADER for `arrangements.yaml`. Plan position `18` (PROC-A), `21_RECONCILIATION.md` PHASE 2 step 6 / `19_PLAN.md` step 11 /
 `03_PARAMETERS.md` PART D.
 
 Modelled on `data/verbs.py::_load_verb_table` and `data/rosters.py::_load_offices` -- the two
@@ -15,6 +14,9 @@ derivation (15 - `registers`/`verdict_reasons`/`stakes_grade` + `quorum` = 13). 
 `reason_lean` are added, `order` is deleted (the bearer opens, the rest by precedence), `proofs` is renamed `admits` (a `MATTERS` member each) and
 `disposal` is renamed `close` (`bench`, `declared`, `hearers`, `consent`; `exchange` is `abridged(row)`'s alone). The file also carries the
 `rites:`, `context:` and `disposal:` blocks, loaded before the rows and exposed as `RITES`, `CONTEXT`, `DISPOSAL`.
+⚠ B27.16 (ARR edit 5) DELETES THE KEYS NOTHING READ -- `records_dissent`, `venue_min_rank`, `term_required`, `appeal_basis`, `interposed`, `disposal_reach` -- AND THE `speech_kinds:`
+roster with its loader: a key lands WITH the reader that needs it. `bench_basis` stays for `determining_arrangement` and `floor` for `seam/wrappers/sigma.py`; `appeal_to` (`state/gate.py::may_appeal`),
+`ballots` and `disposes_to` (`loop/effects_information.py`) have their readers. The row now carries fifteen keys (`ballots` and `disposes_to` optional, as `quorum` and `appeal_to` are).
 
 ⚠ C-1 IS REPORTED, NOT REFUSED, AND THE REASON IS STATED RATHER THAN QUIETLY DECIDED.
 `21_RECONCILIATION.md` PHASE 2 step 6 names a load check: *"every row's `disposes` kind must name
@@ -49,8 +51,8 @@ from typing import Any
 from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports nothing, so `data/` takes no cycle from it
 from . import files
 from .rosters import (
-    AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, GENRES, GROUNDS, INTERPOSITION_KINDS, ISSUE_RUNGS, LADDER_RUNGS, LADDERS, MATTERS,
-    PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, RUNG_KINDS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
+    AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, GROUNDS, ISSUE_RUNGS, LADDERS, MATTERS,
+    PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
 )
 
 
@@ -69,7 +71,6 @@ ARRANGEMENTS_YAML = files.ARRANGEMENTS_YAML
 # ---------------------------------------------------------------------------
 _CLOSE_VALUES = frozenset({"bench", "declared", "hearers", "consent"})     # `exchange` is `abridged`'s, never a row's (B24p.03)
 _FLOOR_FORMS = frozenset({"open", "closed", "admitted"})
-_DISPOSAL_REACH_FORMS = frozenset({"room", "body"})     # or a `RUNG_KINDS` member, checked separately
 # or a `TENURE_KINDS` member, checked separately (`yield` is a questioning's: what the questioned man gave up)
 _DISPOSES_LITERALS = frozenset({"Record", "none", "yield"})
 # B24p.03: THE RITE'S OWN GRAMMAR (V2 p2 §B) -- the sides a rite names and the values of its cells; the moves and the issues are rosters.
@@ -81,8 +82,7 @@ _IMPASSE = "impasse"          # the disposal table's band for a sitting that rea
 # roster-exempt: MECHANISM, same reason as the block above -- THE ROW'S OWN FIELD NAMES, the
 # identical shape `state/carriers.py::Rung._DECLARED` is exempted for. Not the game's vocabulary.
 _ARRANGEMENT_KEYS = frozenset({
-    "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "records_dissent",
-    "venue_min_rank", "term_required", "appeal_basis", "appeal_to", "interposed", "disposes", "disposal_reach", "quorum", "standard", "ballots",
+    "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "appeal_to", "disposes", "quorum", "standard", "ballots",
     "disposes_to",
 })
 # roster-exempt: MECHANISM, same reason as the block above -- the values of the row's own `disposes_to:` key (B27.11): who a verdict is FOR, where not the seat that heard it. Absent reads as the seat exercised.
@@ -95,7 +95,6 @@ _BENCH = "bench"       # the third key of a rite's `moves:` (the bench's own mov
 _REGIME_KEYS = frozenset({"unlawful", "gravity", "standard", "reason_lean", "admits_add", "admits_drop", "power", "silence", "floor"})
 _STRIFE_KEYS = frozenset({"turns", "unrest", "gravity", "care_want"})
 _CONTEXT_TABLES = ("eras", "regimes", "strife")
-_SPEECH_KIND_KEYS = frozenset({"id", "genres", "min_rank", "reachable_bands"})
 
 
 def _refuse_unknown(row: dict, declared: frozenset, name: str, kind: str) -> None:
@@ -150,28 +149,6 @@ def _parse_floor(name: str, raw: Any) -> tuple:
             f"arrangements.yaml: {name!r} has `floor: {raw!r}`, whose basis {basis!r} is not a "
             f"`remit_acts` member ({sorted(REMIT_ACTS)}).")
     return form, (basis or None)
-
-
-def _load_speech_kind(row: dict) -> dict:
-    if not isinstance(row, dict) or not row.get("id"):
-        raise SystemExit(f"arrangements.yaml: a `speech_kinds:` row has no `id`: {row!r}")
-    name = str(row["id"])
-    _refuse_unknown(row, _SPEECH_KIND_KEYS, name, "speech_kinds row")
-    genres = list(row.get("genres") or ())
-    _refuse_any_not_in(name, "speech_kinds row", "genre(s)", genres, GENRES, "`rosters.yaml: genres`")
-    min_rank = row.get("min_rank")
-    if min_rank is not None:
-        _refuse_not_in(name, "min_rank", min_rank, RUNG_KINDS, "a `rung_kinds` member",
-                       repr_fn=list)
-    bands = list(row.get("reachable_bands") or ())
-    _refuse_any_not_in(name, "speech_kinds row", "reachable band(s)", bands, DEGREE_BANDS,
-                       "`dice_engine.py: DEGREE_LABEL`")
-    # ⚠ Loader invariant per `19_PLAN.md` step 7: "the loader refuses a kind whose reachable
-    # bands name a band outside the ladder" -- carried as a code comment, not repeated per row,
-    # since `_refuse_any_not_in`'s message above already names the exact defect and the roster.
-    # roster-exempt: MECHANISM -- the return shape's own field names, not a second roster.
-    return {"id": name, "genres": tuple(genres), "min_rank": min_rank,
-            "reachable_bands": tuple(bands)}
 
 
 def _word(name: str, kind: str, key: str, value) -> str:
@@ -370,29 +347,12 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     if bench_basis != "none":
         _refuse_not_in(name, "bench_basis", bench_basis, REMIT_ACTS, "`none` or a `remit_acts` member")
     floor_form, floor_basis = _parse_floor(name, need("floor"))
-    records_dissent = need("records_dissent")
-    if not isinstance(records_dissent, bool):
-        raise SystemExit(f"arrangements.yaml: {name!r} has `records_dissent: {records_dissent!r}`, "
-                         "not `true`/`false`.")
-    venue_min_rank = need("venue_min_rank")
-    _refuse_not_in(name, "venue_min_rank", venue_min_rank, RUNG_KINDS, "a `rung_kinds` member",
-                   repr_fn=list)
-    term_required = need("term_required")
-    if not isinstance(term_required, bool):
-        raise SystemExit(f"arrangements.yaml: {name!r} has `term_required: {term_required!r}`, "
-                         "not `true`/`false`.")
-    appeal_basis = need("appeal_basis")
-    if appeal_basis != "none":
-        _refuse_not_in(name, "appeal_basis", appeal_basis, REMIT_ACTS, "`none` or a `remit_acts` member")
     # B24a.03 (CR-59, A-39): WHO MAY HEAR AN APPEAL FROM A RESTRAINT THIS ROW'S DETERMINATION OPENS -- an `offices.yaml: ladders` key (a faction's rank ladder; the
     # appellate bench is a seat of that ladder's faction, `state/gate.py::may_appeal`). Optional: a row naming none has no appeal; the polity rows
     # author `crown` (P4 critic finding 9), in `arrangements.yaml`, where Jordan reads it. [ASSUMPTION; medium; Jordan to correct; revert: delete the key on a row.]
     appeal_to = row.get("appeal_to")
     if appeal_to is not None:
         _refuse_not_in(name, "appeal_to", appeal_to, LADDERS, "an `offices.yaml: ladders` key")
-    interposed = list(need("interposed") or ())
-    _refuse_any_not_in(name, "arrangement", "interposed kind(s)", interposed, INTERPOSITION_KINDS,
-                       "`rosters.yaml: interposition_kinds`")
     # B27.02 (ARR edits 1-3, A-80): `disposes:` IS ONE KIND, OR A MAP FROM BAND TO KIND (a verdict's degree chooses its consequence). Every kind, scalar or in the map, passes the one check below. THE ROW
     # CARRIES BOTH FORMS, and neither reader is wrong: `disposes` stays the one kind (a scalar's own; a map's `Success` entry -- what a hand-built determination with no contest reads -- or, where `Success`
     # is not named, the entry of the highest band named: the kind the readers that ask a row for ONE kind, before any roll, read) and `disposes_by_band` is the authored map (`{}` for a scalar row); the one
@@ -425,11 +385,6 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     if close == "consent" and authority == "parties" and len(sides_with_moves) < 2:
         raise SystemExit(f"arrangements.yaml: {name!r} has `close: consent` under `authority: parties` on the rite {rite!r}, which gives moves "
                          f"to {sides_with_moves} alone -- the one party would consent with himself (A-139: one character may not fill every role).")
-    disposal_reach = need("disposal_reach")
-    if disposal_reach not in _DISPOSAL_REACH_FORMS and disposal_reach not in RUNG_KINDS:
-        raise SystemExit(
-            f"arrangements.yaml: {name!r} has `disposal_reach: {disposal_reach!r}`, not `room`, "
-            f"`body` or a `rung_kinds` member ({list(RUNG_KINDS)}).")
     # B05.21 (T13 edit 2): WHAT THE ROOM DEMANDS -- a `difficulty_levels` member (`Fixtures.difficulty_ob` sizes it; no second ladder), required
     # of every row and refused outside the roster, as `verb_table.yaml`'s `difficulty:` is.
     standard = need("standard")
@@ -466,10 +421,8 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     return {
         "id": name, "rite": rite, "turns": tuple(turns), "authority": authority, "reason_lean": reason_lean,
         "admits": tuple(admits), "close": close, "bench_basis": bench_basis,
-        "floor": floor_form, "floor_basis": floor_basis, "records_dissent": records_dissent,
-        "venue_min_rank": venue_min_rank, "term_required": term_required,
-        "appeal_basis": appeal_basis, "appeal_to": appeal_to, "interposed": tuple(interposed),
-        "disposes": disposes, "disposes_by_band": by_band, "disposal_reach": disposal_reach,
+        "floor": floor_form, "floor_basis": floor_basis, "appeal_to": appeal_to,
+        "disposes": disposes, "disposes_by_band": by_band,
         "quorum": quorum, "standard": standard, "ballots": ballots, "disposes_to": disposes_to,
     }
 
@@ -485,20 +438,10 @@ def kinds_of(row: dict) -> frozenset:
     return frozenset(row["disposes_by_band"].values()) if row["disposes_by_band"] else frozenset({row["disposes"]})
 
 
-def _load() -> tuple[dict, dict, dict, dict, dict]:
+def _load() -> tuple[dict, dict, dict, dict]:
     if not ARRANGEMENTS_YAML.exists():
         raise SystemExit(f"arrangements.yaml not found at {ARRANGEMENTS_YAML}")
     doc = load_yaml(ARRANGEMENTS_YAML.read_text(encoding="utf-8")) or {}
-    kinds: dict = {}
-    for r in doc.get("speech_kinds") or ():
-        row = _load_speech_kind(r)
-        if row["id"] in kinds:
-            raise SystemExit(f"arrangements.yaml: speech_kinds id {row['id']!r} appears more than once")
-        kinds[row["id"]] = row
-    if set(kinds) != set(LADDER_RUNGS):
-        raise SystemExit("arrangements.yaml: speech_kinds ids and rosters.yaml: ladder_rungs disagree -- "
-                         f"only in speech_kinds: {sorted(set(kinds) - set(LADDER_RUNGS))}; "
-                         f"only in the roster: {sorted(set(LADDER_RUNGS) - set(kinds))}")
     rites = _load_rites(doc.get("rites"))
     context = _load_context(doc.get("context"))
     disposal = _load_disposal(doc.get("disposal"))
@@ -513,10 +456,10 @@ def _load() -> tuple[dict, dict, dict, dict, dict]:
         if outlawed:
             raise SystemExit(f"arrangements.yaml: `context` row 'regimes.{rid}' outlaws {outlawed}, which are neither a rite nor an "
                              f"arrangement id ({sorted(rites)}; {sorted(arrangements)}).")
-    return rites, context, disposal, arrangements, kinds
+    return rites, context, disposal, arrangements
 
 
-RITES, CONTEXT, DISPOSAL, ARRANGEMENTS, SPEECH_KINDS = _load()
+RITES, CONTEXT, DISPOSAL, ARRANGEMENTS = _load()
 
 
 def abridged(row: dict) -> dict:
