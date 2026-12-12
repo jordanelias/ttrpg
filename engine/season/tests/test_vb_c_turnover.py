@@ -22,6 +22,7 @@ from engine.season.loop import predicates as _preds
 from engine.season.data.rosters import SUCCESSIONS
 from engine.season.harness import governance_spine
 from engine.season.loop.driver import SeasonDriver, mint_token
+from engine.season.state.carriers import Claim
 from engine.season.queries import world_q
 from engine.season.seam import Resolution
 from engine.season.seam.wrappers.sigma import HeardAct, audience_of
@@ -88,6 +89,9 @@ def _c3_world(seed: int):
     w.add_tenure(Tenure("t_c3_heir", HEIR, TITLE, "hold", 0))
     for p in (KING, HEIR):
         w.persons[p].attributes = {**(w.persons[p].attributes or {}), PRESENCE: 3}
+    # B49.02: `confer` and `succeed` form only on a seat the person's OWN ledger names vacant (`vacant_named`), so each has heard the seat empty
+    w.persons[KING].ledger.append(Claim("c_c3_king_hears", KING, VACANCY, "tenure.closed", True, 0, "firsthand", 100, "own"))
+    w.persons[HEIR].ledger.append(Claim("c_c3_heir_hears", HEIR, THRONE, "tenure.closed", True, 0, "firsthand", 100, "own"))
     return w, d
 
 
@@ -135,6 +139,10 @@ def test_c3_confer_revoke_succeed_band_on_a_hand_built_world():
         if band == "Failure":
             assert kinds == ["appointment.resisted"] and _hold(w, VACANCY) is None, kinds
             assert _heard(w, d, out, body | {CONFEREE}), "the resisted appointment is no remembered deed"
+            # B49.02: `confer` forms only on a seat his OWN ledger names vacant, and `appointment.resisted` is derived into `HOLD_OPEN_KINDS` (a kind a `hold` opener emits), so the
+            # resisted appointment is his newest seat news and reads the seat occupied; he re-forms once he hears it empty again
+            assert VACANCY not in _forms(w, KING, "confer"), "the resisted appointment still reads the seat vacant"
+            w.persons[KING].ledger.append(Claim("c_c3_king_rehears", KING, VACANCY, "tenure.closed", True, 1, "firsthand", 100, "own"))
             assert VACANCY in _forms(w, KING, "confer"), "the Failed conferral does not re-form"
         else:
             assert kinds == ["tenure.opened"], (band, kinds)
@@ -163,6 +171,9 @@ def test_c3_confer_revoke_succeed_band_on_a_hand_built_world():
             assert kinds == ["succession.contested"] and _hold(w, THRONE) is None, kinds
             assert _hold(w, TITLE) is not None and _hold(w, TITLE).subject == HEIR, "the Failed claim laid the title down"
             assert _heard(w, d, out, {HEIR}), "the contested claim is no remembered deed"
+            # B49.02, as above: `succession.contested` is a `hold` opener's kind, so the contested claim reads the throne occupied until he hears it empty again
+            assert THRONE not in _forms(w, HEIR, "succeed"), "the contested claim still reads the throne vacant"
+            w.persons[HEIR].ledger.append(Claim("c_c3_heir_rehears", HEIR, THRONE, "tenure.closed", True, 1, "firsthand", 100, "own"))
             assert THRONE in _forms(w, HEIR, "succeed"), "the Failed claim does not re-form"
         else:
             assert set(kinds) == {"succession.claimed", "tenure.closed"}, (band, kinds)
