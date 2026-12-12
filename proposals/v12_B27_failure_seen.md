@@ -185,9 +185,18 @@ content hash at seeds 0 to 2, one and two seasons, equals the parent commit's at
 
 ---
 
-## 2. Per row, the terminal write a failure seen by enough others fires
+## 2. Per row, the terminal write a failure seen by enough others fires — STOPPED (ID-13)
 
-**Decided: a terminal write is the write the row otherwise reaches only at its own limit; seen by enough
+**STOPPED under ID-13 (a fact nothing reads); point 1 (H-221's Failure arm) is the buildable part of this item, and this point is
+kept below as the stopped design, not built.** The terminal dismissal binds only where a row authors `ballots` ≥ 2 (this section's own
+`determine` row, below: *"at `ballots` 1 (every shipped row) the first failure already dismisses, so the terminal adds nothing there"*).
+No seeded row authors `ballots` (`engine/season/arrangements.yaml:66-69` names the key and no row sets it), the floor of point 3 ships
+at `None`, and `determine` executes 0 times in computed play (the aperture reading in `v12_B27_person_predicate_writer.md` § (4):
+`determine` 8 attempted / 0 executed at seeds 0 to 2 on `0370ba3cc`, not re-read here `[ASSUMPTION: that reading holds on this tree]`),
+so a build would add a step, a setting and a NUMBER row that nothing reaches. **Its trigger:** a seeded arrangement row authors
+`ballots` ≥ 2; then this point is buildable as written below, with its gate (§ 4 items 1, 3 and 4) and its mover (§ 5).
+
+**Decided (as the stopped design): a terminal write is the write the row otherwise reaches only at its own limit; seen by enough
 others, a failure reaches it at once.** One row in scope has a limit.
 
 | row | terminal write | reading |
@@ -345,6 +354,6 @@ set), or the two runs differ in anything but the dismissal and the placed person
 - **H-219's row** is closed by the build, not by this file: its `cite:` then names the build's test and
   this file; H-221's Failure arm closes with point 1.
 
-**Hash movers:** none here (a design file). The build declares two, separately: point 1 (where a computed
-`determine` fails before a leaning judge, at `pursuit_shift` > 0) and point 2 (none in the realm at the
-shipped `None` floor and `ballots` 1).
+**Hash movers:** none here (a design file). The buildable build declares one: point 1 (where a computed
+`determine` fails before a leaning judge, at `pursuit_shift` > 0). Point 2 is STOPPED and builds nothing; were its trigger met, it would
+move none in the realm at the shipped `None` floor and `ballots` 1.

@@ -52,7 +52,18 @@ beside the event-kind claim:
   And one deposit reads the witness's own `Seen` struct rather than a change: where the struct shows `who`
   and `marks` (only `co_located` supplies `marks`), the member of `marks` that is a `descriptors.HERITAGES`
   member → `(who, heritage, that member)` (§ (2)). Both shapes read only what the witness was already
-  handed; neither reads a `Person` field.
+  handed; neither reads a `Person` field. **The heritage branch's costs, read on the tree:** (1) it is keyed on the `Seen` struct, not on
+  the gate's receipt, so it DEPARTS from B11.60's precedent (`loop/witness.py:922-941`: *"keyed on the receipt the gate minted, never
+  on an event kind or a verb"*); the precedent covers `office`, `residence` and `grade` only, and the branch is taken because
+  `Person.heritage` is never written in play and so no Event's receipt carries it. (2) It DUPLICATES the `seen` claim's own `marks`
+  (`epistemic.py:946-951`, `_term_marks` at `:988-1003`: `(actor.heritage,)` is already in the struct) as a second claim in
+  `agreement`'s vocabulary, which pairs `person_predicates` only and not `seen`; B11.60's reason (one fact, two vocabularies) is the
+  one given, and it is a second copy all the same. (3) It has NO `zero_held`-style dedup: `zero_held` (`witness.py:933-935`) skips an
+  ending only where a 0 is already held, and nothing like it guards this deposit, whose claim id is `H(world_seed, tick, pid, ...)` per
+  Event. The value cannot change, so a witness who sees one man act N times holds N identical `heritage` claims, each a
+  `ledger_cap` slot (`ledger_cap=3200`, `data/fixtures.py:308`) that eviction takes from another claim. `[ASSUMPTION: the branch ships
+  without a dedup — basis: the quoted eviction bounds the ledger at the cap, and §4's reading counts the claims deposited; revert:
+  skip the deposit where the witness already holds `(who, heritage, member)` firsthand, one conjunct.]`
 
   The map from edge kind to predicate is **data the loader reads**, a key on the existing
   `rosters.yaml: person_predicates` entry `[ASSUMPTION: the key's name and shape, e.g.
@@ -167,6 +178,20 @@ the ones that DISAGREE (a `Partial` drift through `_told_value`, a stale seat, a
 is then a disagreement, `dis == paired`, and the gap reads `scale` exactly as it did with nothing paired:
 **a writer alone moves no gap and crosses no band**, except where the telling happens to precede his own
 firsthand claim. The limit is real, not cosmetic.
+
+**A hash mover this section did not state: REFRACTION.** `person_q.dissents` (`queries/person_q.py:3057`) reads, as its first prior, a
+claim ABOUT `p` on a `person_predicates` member against `p`'s FIRSTHAND self-claims (`agreement`, `:3087-3089`), and `_refract`
+(`loop/witness.py:292`, calling `refracted_confidence`, `person_q.py:3207`) cuts a deposit's confidence by `1 − gain · dissents(...)`.
+Today no firsthand self-claim on a person predicate is ever held (§ (1)'s writer is the first), so the term reads False for every told
+self-claim. Once the writer deposits them, EVERY told self-claim that disagrees with a held firsthand one lands with its confidence cut
+(factor `1 − gain` on that term, `refraction_gain=0.5` shipped, `data/fixtures.py:1253`), and the told deposit sites refract
+(`witness.py:1248`, `:1270`, `:1289`). Those are exactly the disagreeing tellings this section says are the ones that land, so the cut
+reaches every one. The design's position: **accept the discount as the intended effect** `[ASSUMPTION: no exemption for told self-claims —
+basis: it is `AX-7`'s *"(2) IS REVISABLE BY (3)"* seen from the receiving end, `dissents`' own docstring, so a man's firsthand word about
+himself resisting a contradicting telling is the designed reading, and an exemption would be a special case in `dissents` for one shape;
+the narrower of the two is to leave `dissents` and `_refract` as they are; revert: exempt a claim whose subject is the holder, one
+conjunct in `dissents`]`. It moves hashes wherever a witnessed act carries a predicate AND a disagreeing telling lands, and it is
+declared at the build with the writer's own move (§ (4), Control).
 
 **Decided: the guard is lifted for one shape, as the build's SECOND step, taken only if its gate (§ (4))
 reads red with the writer alone.** The shape is read off the claim, never a verb: the told claim's

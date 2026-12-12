@@ -105,9 +105,11 @@ finds a kind only among those some effect's `Tenure(...)` literal opens (`sigma.
 `damages` row would carry no stakes term at all (the `Record` rows' reading). The row the copied text names lands on
 B12c: MAT_B §4 already widens the table beyond Tenure kinds (*"`Fixtures stakes_ob` (SC-B's table) gains
 `requisition: 0.5`"*), and the build gates on B12c, so it composes on that widened key check rather than writing one.
-Two edits, both at the owner: the check admits `damages` beside the Tenure kinds; `_stakes_kind` returns the docketed
-row's `disposes` where it is `DAMAGES_DISPOSAL`. Shipped at `0` (every other row's control, H-428), swept with H-428's
-arms; its live value is `[ASSUMPTION]` and listed for Jordan (D-19).
+No edit here: `_stakes_kind` is not edited to name `DAMAGES_DISPOSAL`. The stake kind is derived from the row's
+effects, as `seam/wrappers/sigma.py:917-920` already does (`_OPENERS_FROM_EFFECTS`, never a verb's or a kind's
+name); the pricing term is inert at the shipped value `0` (every other row's control, H-428) and is deferred to
+B12c, with the widened key check, and swept with H-428's arms; its live value is `[ASSUMPTION]` and listed for
+Jordan (D-19).
 
 **Falsifier (1).** `DAMAGES_DISPOSAL in DISPOSABLE_KINDS` after the build, or any `Tenure(...)` constructed with kind
 `"damages"` (`git grep -n '"damages"' engine/season/loop/`), or a new name in `rosters.yaml: tenure_kinds`: each is
@@ -136,7 +138,8 @@ review (*a key lands WITH the reader that needs it*) keeps it.
 
 **Not scaled by the band.** B27.02 made the band map the one place a verdict's degree chooses its consequence (A-80);
 running `award` through `_scaled`/`task_fraction` as well would answer one question twice. A row that wants a smaller
-remedy at Partial maps Partial to another kind (point 4).
+remedy at Partial maps Partial to another kind (point 4); under `damages` itself Partial adjourns
+(`docket:adjourned`, the row's own cell) and the effect declines there, the matter staying docketed.
 
 **What the party holds.** The amount moved is `min(award, the party's person-rung's store of the kind)`; where that is
 less than one whole unit the determination declines (`NO_CHANGE`, `determine.refused` on the `write` clause) and the
@@ -170,8 +173,11 @@ the petitioner's are resolved, the band's `writes:` must name `Rung.stores` (rea
 Record site's check at `:760` is the precedent), the amount is (2)'s, and `Change` names BOTH rungs, the party's first,
 each `Subject.entity("rungs", id, earns=band_kind, fields=("stores",))` (`_eff_transfer`'s G4 shape, `effects_economy.py`
 after `:243`) — the `stores` receipt the item's build gate reads. The matter leaves the docket in the same `perform`
-as every disposal. `verb_table.yaml: determine` `writes:` gains `Rung.stores` at Overwhelming, Success and Partial,
-check-only on every other row as `Record.exists` is. Declines, each `NO_CHANGE` before anything is built: a docket item
+as every disposal. `verb_table.yaml: determine` `writes:` gains `Rung.stores` at Overwhelming and Success only,
+check-only on every other row as `Record.exists` is. Partial does not declare it and so the effect declines there
+(`NO_CHANGE`, the matter stays docketed), the row's own `docket:adjourned`: the Record site's precedent
+(`effects_information.py:752-761`, *a band that does not [name the write] (Partial: the disposal table's
+`docket:adjourned`) declines*). Declines, each `NO_CHANGE` before anything is built: a docket item
 naming no petition, a petition with no creating act, either person with no person-rung (`_eff_transfer`'s *a side that
 is no rung*, `:243`), and (2)'s held-nothing case. A party who is his own petitioner moves nothing (one store) and G4's
 no-op receipt refuses it with no line here.

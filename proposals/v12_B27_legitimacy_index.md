@@ -16,7 +16,7 @@ the authority for a social contest. For example, a territory that places little 
 proceeding that occurs in those lands be biased in favour of Church because the authority vested into the church is weak there."*
 
 **The decision in one sentence.** The draw takes R-36's term, but from no one's ledger: the share of a territory's people bound in public
-(a live `commit`) to a faction of the authority, read off World edges by the owner that already weighs a faction's members
+(a live `commit`) to the authority's own faction (`top.faction`), read off World edges by the owner that already weighs a faction's members
 (`faction_q.weight`), scales that authority's regime weight inside `seam/wrappers/sigma.py::_power`; a blend weight at 0 is the L ≡ 1 control
 and is identical in the draw to alternative B, so the two alternatives are one build's two arms, not two builds.
 
@@ -48,7 +48,9 @@ residence through `residence_of` and `enclosing_territory`, each live `commit` t
 43 persons hold a live faction `commit` (polity 32, church 7, guild 4), and none holds two. Over the BOUND residents of each territory
 (§3's denominator): 8 of 17 territories have none bound (the zero-denominator case, 0.5); of the other 9, the polity share is 1.0 in five
 (`terr_ALT`, `terr_T14`, `terr_T3`, `terr_T4`, `terr_T8`), 0.87 in `terr_T1`, 0.75 in `terr_T2`, 0.25 in `terr_T9` and 0.0 in `terr_T5`; the church share is 0.0 in seven, 0.07 in `terr_T1` and 0.75 in `terr_T9`. Over ALL residents instead, the
-church share is 0.0 in 15 of 17 territories (§3, why the denominator is the bound).
+church share is 0.0 in 15 of 17 territories (§3, why the denominator is the bound). That reading counted by authority CLASS; §4's numerator
+is now the one faction `top.faction`, so the polity shares quoted here are the class's and are not re-measured by this edit (the church and guild
+shares, one faction each, are unchanged).
 
 ---
 
@@ -59,7 +61,7 @@ The carry names two; P4's own form of the first is a third reading, stated so th
 | | the alternative | its falsifier (what would show it wrong, or show it is what was built) |
 |---|---|---|
 | **A** (P4 §3.6, as written) | L is a barrier index in `queries/cache`, built from residents' ledgers (their `opinion_of` the authority), read by the draw as a seat's weight × L | **F8's falsifier:** in a hand-built territory, a deed claim planted in ONE non-party resident's ledger, no edge changed, moves the authority's weight in the draw. Under A it must move; that motion is the breach §2 refuses. **Refused at §2.** |
-| **A′** (this design) | L is the share of the venue's territory's people bound in public to a faction of the authority (live `commit` Tenures: World edges, read off no ledger), computed when read and stored nowhere; it scales that authority's regime weight inside `_power` by `1 − k + k·L` | (a) two hand-built territories identical but for one resident's `commit`, at `k > 0`, give the authority's seat different `_power(...)[0]`, and equal ones at `k = 0`; (b) A's falsifier above reads **unmoved** (`==`, never `approx`): the draw does not see a ledger; (c) `_power(...)[1]` (precedence) is equal in every arm: L decides how much an authority weighs in the room, never who presides |
+| **A′** (this design) | L is the share of the venue's territory's people bound in public to the authority's own faction (live `commit` Tenures: World edges, read off no ledger), computed when read and stored nowhere; it scales that authority's regime weight inside `_power` by `1 − k + k·L` | (a) two hand-built territories identical but for one resident's `commit`, at `k > 0`, give the authority's seat different `_power(...)[0]`, and equal ones at `k = 0`; (b) A's falsifier above reads **unmoved** (`==`, never `approx`): the draw does not see a ledger; (c) `_power(...)[1]` (precedence) is equal in every arm: L decides how much an authority weighs in the room, never who presides |
 | **B** (the carry's alternative; research file 02 §3.5 as the armature cites it, `2026-10-30-social-contest-armature.md:82`, `:209`) | the draw takes no L term; hostility acts through persons' own later choices (summons obedience, warrant service, a ban's bite) | two proceedings identical but for the venue's territory's congregation give the authority's seat equal power and equal tilt. That is what B predicts, and it is exactly what R-36's own example forbids (*"may not have a heresy proceeding … be biased in favour of Church because the authority vested into the church is weak there"*) |
 
 **Taken: A′, with B as its control arm.** At `k = 0`, `1 − k + k·L` is exactly 1.0 and the draw is B's; so the build is one switch, and
@@ -134,16 +136,20 @@ weigh less where it is thin, never more than the regime says, and never less tha
 
 **The build's edit set, by symbol** (HELD on this file's merge):
 
-1. NEW `engine/season/queries/faction_q.py::authority_share(w, authority, territory) -> float` `[ASSUMPTION: the name — basis: the word
+1. NEW `engine/season/queries/faction_q.py::authority_share(w, faction, territory) -> float` `[ASSUMPTION: the name — basis: the word
    *legitimacy* already names `person_q.legitimacy`'s per-person reading, and one word for two quantities fails CLAUDE.md §4's word rule;
    this Query is a share of public membership]`, beside `weight`, on `weight`'s inputs: each person once, his `Person.weight`, his
-   territory `enclosing_territory(w, residence_of(w)[pid])`; numerator the bound residents committed to a faction whose
-   `AUTHORITY_BY_FACTION` is `authority`; denominator §3's. A Query: no `TRACE` write beyond what `members` already traces, no field, no
-   cache. Not a second carrier: the carrier is the `commit` Tenure (`members`: *"THIS IS THE WHOLE OF MEMBERSHIP AND THERE IS NO SECOND
-   ROUTE"*); this reads it. Why not `weight` summed over an authority's factions: a man committed to two factions of one authority would count
-   twice (0 such persons at the open; nothing forbids it in play).
+   territory `enclosing_territory(w, residence_of(w)[pid])`; numerator the bound residents committed, through `members`, to the authority's
+   own `top.faction` (the faction `_power` already reads, `sigma.py:1753`), not to any faction of its class; denominator §3's. `[ASSUMPTION:
+   the authority class is too coarse to measure political legitimacy — basis: `AUTHORITY_BY_FACTION` (`rosters.yaml:4257-4266`) maps seven
+   factions (Valorsmark, Hafenmark, Varfell, Löwenritter, Restoration Movement, Altonia, Schoenland) all to `polity`, so a territory wholly
+   bound to the Restoration Movement would read L = 1.0 for a crown court; revert: the class numerator, which reads exactly that.]` A Query:
+   no `TRACE` write beyond what `members` already traces, no field, no cache. Not a second carrier: the carrier is the `commit` Tenure
+   (`members`: *"THIS IS THE WHOLE OF MEMBERSHIP AND THERE IS NO SECOND ROUTE"*); this reads it. Why not `weight` summed over an authority's
+   factions: the class is the coarse reading just refused, and a man committed to two factions of one class would count twice; reading one
+   faction counts each person once with no argument about it.
 2. `engine/season/seam/wrappers/sigma.py::_power(w, pid, regime, territory=None)`: its regime term
-   `regime["power"].get(AUTHORITY_BY_FACTION.get(top.faction), 0.0)` multiplied by `1 − k + k · authority_share(w, authority, territory)`,
+   `regime["power"].get(AUTHORITY_BY_FACTION.get(top.faction), 0.0)` multiplied by `1 − k + k · authority_share(w, top.faction, territory)`,
    the Query skipped at `k = 0`; `rank`, `modifier` and the second member (precedence) untouched. Call sites: `:2048` (the tilt) and
    `:1887` (`Present.power`) pass the venue's territory (`_Sitting` gains it; `proceeding_input` holds `venue`); `:1989` and `:2000` read
    `[1]` only and pass none.
@@ -175,8 +181,8 @@ item. That is stated, not hidden: the build is R-36's mechanism, and R-36's exam
   at the shipped step it moves (declared) and is quoted; `python -m engine.season.harness.register --check` counts not risen.
 - **HASH MOVERS at the build:** at `k > 0`, every computed sitting with an arranger's tilt or a seated polity person in a territory whose
   polity share is not 1.0. Declared then; none at this design step.
-- **GLOSSARY at the build:** *authority share* (or the name the build takes): "the share of a territory's people bound in public to an
-  authority's factions, as a parish counts its congregation".
+- **GLOSSARY at the build:** *authority share* (or the name the build takes): "the share of a territory's people bound in public to the
+  authority's own faction, as a parish counts its congregation".
 
 ## 6. Assumptions and what is left to decide
 
