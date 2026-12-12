@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
-from ..data.arrangements import ARRANGEMENTS, DISPOSAL
+from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -520,7 +520,8 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
         for who in present:
             if who not in spoke and who not in card.decided_by:
                 facts.append(("heard", bearer, beats[-1].issue, (who,), None))
-        for write in DISPOSAL[ARRANGEMENTS[world_q.ending_arrangement(e)]["disposes"]].get(e.degree, ()):
+        row = ARRANGEMENTS[world_q.ending_arrangement(e)]
+        for write in DISPOSAL[kind_at(row, e.degree) or row["disposes"]].get(e.degree, ()):     # B27.02: the band's kind; a band-mapped row silent at this band (`Failure`) reads its one kind, as a scalar row does
             kind, weight = write.partition(":")[2], DISPOSAL_WRITES[write].get("weight")
             if kind in SITTING_CLAIMS and weight is not None and questioned is not None:
                 facts.append((kind, questioned, beats[-1].issue, (bearer,), int(round(conf * weight))))

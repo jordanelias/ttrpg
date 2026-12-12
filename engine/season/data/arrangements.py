@@ -49,7 +49,7 @@ from typing import Any
 from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports nothing, so `data/` takes no cycle from it
 from . import files
 from .rosters import (
-    AUTHORITIES, DEGREE_BANDS, DIFFICULTY_LEVELS, DISPOSAL_WRITES, GENRES, GROUNDS, INTERPOSITION_KINDS, ISSUE_RUNGS, LADDER_RUNGS, LADDERS, MATTERS,
+    AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, GENRES, GROUNDS, INTERPOSITION_KINDS, ISSUE_RUNGS, LADDER_RUNGS, LADDERS, MATTERS,
     PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, RUNG_KINDS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
 )
 
@@ -390,14 +390,30 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     interposed = list(need("interposed") or ())
     _refuse_any_not_in(name, "arrangement", "interposed kind(s)", interposed, INTERPOSITION_KINDS,
                        "`rosters.yaml: interposition_kinds`")
-    disposes = need("disposes")
-    if disposes not in _DISPOSES_LITERALS and disposes not in TENURE_KINDS:
-        raise SystemExit(
-            f"arrangements.yaml: {name!r} has `disposes: {disposes!r}`, not `Record`, `none`, `yield` or a "
-            f"`tenure_kinds` member ({sorted(TENURE_KINDS)}).")
-    if disposes not in disposal_table:
-        raise SystemExit(f"arrangements.yaml: {name!r} has `disposes: {disposes!r}` and the `disposal:` block has no row for it "
-                         f"({sorted(disposal_table)}); the fold would have no writes to perform (V2 p2 §J).")
+    # B27.02 (ARR edits 1-3, A-80): `disposes:` IS ONE KIND, OR A MAP FROM BAND TO KIND (a verdict's degree chooses its consequence). Every kind, scalar or in the map, passes the one check below. THE ROW
+    # CARRIES BOTH FORMS, and neither reader is wrong: `disposes` stays the one kind (a scalar's own; a map's `Success` entry -- what a hand-built determination with no contest reads -- or, where `Success`
+    # is not named, the entry of the highest band named: the kind the readers that ask a row for ONE kind, before any roll, read) and `disposes_by_band` is the authored map (`{}` for a scalar row); the one
+    # reader of a kind at a band is `kind_at`, which reads a scalar as the same kind at every band. WHICH bands a map may name is `determine`'s `writes:` cell, read off `VERB_TABLE` by
+    # `data/verbs.py::check_disposes_bands` (this loader cannot import it: `verbs.py` imports this module); here a key must be a rung of the ladder.
+    disposes_authored = need("disposes")
+    if isinstance(disposes_authored, dict):
+        by_band = dict(disposes_authored)
+        if not by_band:
+            raise SystemExit(f"arrangements.yaml: {name!r} has `disposes: {{}}`, a map naming no band.")
+        outside = sorted(set(by_band) - DEGREE_BANDS)
+        if outside:
+            raise SystemExit(f"arrangements.yaml: {name!r} has `disposes:` naming {outside}, not a band of the ladder ({sorted(DEGREE_BANDS)}).")
+        disposes = by_band["Success"] if "Success" in by_band else by_band[max(by_band, key=DEGREE_STEP.get)]
+    else:
+        by_band, disposes = {}, disposes_authored
+    for kind in (by_band.values() if by_band else (disposes,)):
+        if kind not in _DISPOSES_LITERALS and kind not in TENURE_KINDS:
+            raise SystemExit(
+                f"arrangements.yaml: {name!r} has `disposes: {kind!r}`, not `Record`, `none`, `yield` or a "
+                f"`tenure_kinds` member ({sorted(TENURE_KINDS)}).")
+        if kind not in disposal_table:
+            raise SystemExit(f"arrangements.yaml: {name!r} has `disposes: {kind!r}` and the `disposal:` block has no row for it "
+                             f"({sorted(disposal_table)}); the fold would have no writes to perform (V2 p2 §J).")
     # A-139 AS CORRECTED: a party may also adjudicate, so the loader refuses only the row that can seat ONE character in every role -- a rite that
     # gives moves to one side alone, closed by the parties' consent: the one party would consent with himself. Every other combination loads
     # (`acclamation`, a consent on the `rally` structure under `authority: none`, among them); the sitting-level invariant is `Input`'s.
@@ -444,9 +460,20 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
         "floor": floor_form, "floor_basis": floor_basis, "records_dissent": records_dissent,
         "venue_min_rank": venue_min_rank, "term_required": term_required,
         "appeal_basis": appeal_basis, "appeal_to": appeal_to, "interposed": tuple(interposed),
-        "disposes": disposes, "disposal_reach": disposal_reach,
+        "disposes": disposes, "disposes_by_band": by_band, "disposal_reach": disposal_reach,
         "quorum": quorum, "standard": standard, "ballots": ballots,
     }
+
+
+def kind_at(row: dict, band: str) -> str | None:
+    """B27.02 -- THE KIND A ROW DISPOSES AT `band`: the map's entry for a band-mapped row (`None` where it names none: that band's determination opens nothing), the one kind for a scalar row, at every
+    band. The ONE reader of a kind by band; a caller that asks a row for one kind before any roll reads `row["disposes"]`."""
+    return row["disposes_by_band"].get(band) if row["disposes_by_band"] else row["disposes"]
+
+
+def kinds_of(row: dict) -> frozenset:
+    """B27.02 -- EVERY KIND A ROW MAY DISPOSE: the map's values, or the one kind. What a gate or a guard that must admit any of them reads (`state/gate.py::DISPOSABLE_KINDS`, `_determinable`)."""
+    return frozenset(row["disposes_by_band"].values()) if row["disposes_by_band"] else frozenset({row["disposes"]})
 
 
 def _load() -> tuple[dict, dict, dict, dict, dict]:

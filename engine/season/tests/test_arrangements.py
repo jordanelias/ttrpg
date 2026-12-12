@@ -337,3 +337,77 @@ def test_ballots_is_one_where_a_row_names_none_and_a_row_may_author_more_but_nev
     for bad in (0, -1, 2.0, True, "3", None):
         with pytest.raises(SystemExit, match=r"has `ballots: .*`, not a whole number of 1 or more"):
             A._load_arrangement({**base, "ballots": bad})
+
+
+# ======================================================================================
+# B27.02 -- A VERDICT'S DEGREE CHOOSES ITS CONSEQUENCE: `disposes:` MAY BE A MAP FROM BAND TO KIND (ARR edits 1-3)
+# ======================================================================================
+
+def _row_text(row_id):
+    """The shipped row `row_id` as the yaml states it (the loader's input), so a planted `disposes:` goes through the real loader."""
+    doc = load_yaml(A.ARRANGEMENTS_YAML.read_text(encoding="utf-8"))
+    return next(r for r in doc["arrangements"] if r["id"] == row_id)
+
+
+def test_a_band_mapped_disposes_opens_the_kind_its_band_names(monkeypatch):
+    """A hand-docketed matter under a band-mapped row (`{Overwhelming: ban, Success: detain, Partial: oblige}`, loaded by the real loader), determined at three planted margins on three fresh worlds, opens
+    three different Tenure kinds -- one each, the party's only new edge -- and a scalar row opens one kind at all three. A fourth planted margin at `Failure` opens no Tenure on the mapped row (it writes the
+    `failed` stage), and a margin at a writing band the map does not name (`Partial` left out) declines (`determine.refused` territory: `NO_CHANGE`) rather than open the Success kind."""
+    from types import SimpleNamespace
+    from ..loop import effects_information as EI
+    from . import test_u7_remit as U
+    from ..queries import world_q
+    from ..queries.inputs import is_failed
+    from ..state.gate import NO_CHANGE
+    by_band = {"Overwhelming": "ban", "Success": "detain", "Partial": "oblige"}
+    row_id = U._row_disposing("oblige")
+
+    def determined(disposes, band):
+        monkeypatch.setitem(A.ARRANGEMENTS, row_id, A._load_arrangement({**_row_text(row_id), "disposes": disposes}))
+        w, d = U._world(**U.JUDGE)
+        assert U._kinds(U._fold(w, d, U._open("oc", arrangement=row_id, petition=U._petition(w)))) == ["case.opened"]
+        before, case = {t.id for t in w.tenures}, world_q.case_file_for(w, U.PARTY)        # the file is read before a dismissal takes the matter off the docket
+        change = EI._eff_determine(w, U._determine("dt"), SimpleNamespace(degree=band, result={}))
+        change.apply()
+        return w, change, sorted(t.kind for t in w.tenures if t.id not in before and t.subject == U.PARTY), case
+
+    opened = {band: determined(by_band, band)[2] for band in by_band}
+    assert opened == {band: [kind] for band, kind in by_band.items()}, opened
+    assert {band: determined("oblige", band)[2] for band in by_band} == {band: ["oblige"] for band in by_band}
+    w, change, new, case = determined(by_band, "Failure")
+    assert new == [] and any(is_failed(st) for st in w.records[case].stages)
+    w, change, new, _ = determined({"Overwhelming": "ban", "Success": "detain"}, "Partial")
+    assert new == [] and change is NO_CHANGE, (new, change.subjects)
+
+
+def test_a_scalar_disposes_normalises_to_itself():
+    """Every shipped row is scalar, and `kind_at` reads that kind at every band `determine` writes a Tenure at -- the ones off `VERB_TABLE`, not spelt -- so a scalar row is the map of one kind. The writing
+    bands are the three that open an edge (`Failure` writes the `failed` stage, B27.01). A map row's `disposes` is the entry a hand-built call with no contest reads (`Success`), and its `kind_at` is the map."""
+    assert _verbs.DISPOSING_BANDS == {"Overwhelming", "Success", "Partial"}, _verbs.DISPOSING_BANDS
+    checked = 0
+    for name, row in A.ARRANGEMENTS.items():
+        assert isinstance(row["disposes"], str) and row["disposes_by_band"] == {}, name
+        for band in _verbs.DISPOSING_BANDS:
+            assert A.kind_at(row, band) == row["disposes"], (name, band)
+            checked += 1
+    assert checked >= 3 * len(A.ARRANGEMENTS)
+    mapped = A._load_arrangement({**_row_text("arbitration"), "disposes": {"Overwhelming": "ban", "Partial": "oblige", "Success": "detain"}})
+    assert mapped["disposes"] == "detain" and A.kind_at(mapped, "Overwhelming") == "ban" and A.kind_at(mapped, "Partial") == "oblige"
+    assert A.kinds_of(mapped) == {"ban", "detain", "oblige"} and A.kind_at(mapped, "Failure") is None
+
+
+def test_a_map_naming_a_band_determine_does_not_write_at_is_refused():
+    """The map cannot reach the band the row does not write an edge at: `Failure` (its own write is the `failed` stage, B27.01) is refused by the load-time cross-check against `VERB_TABLE`
+    (`verbs.check_disposes_bands`, run at import over the shipped rows, which pass); a key outside the ladder, an empty map, and a value that is no kind or has no `disposal:` row are refused by the loader,
+    each naming the row."""
+    base = _row_text("arbitration")
+    _verbs.check_disposes_bands(A.ARRANGEMENTS)                                  # the shipped rows pass
+    planted = A._load_arrangement({**base, "disposes": {"Success": "detain", "Failure": "ban"}})
+    with pytest.raises(SystemExit, match=r"'arbitration'.*\['Failure'\]"):
+        _verbs.check_disposes_bands({"arbitration": planted})
+    refusals = 0
+    for bad, why in (({"Success": "detain", "Legendary": "ban"}, r"Legendary"), ({}, r"no band"), ({"Success": "hold_court"}, r"hold_court"), ({"Success": "knot"}, r"disposal")):
+        with pytest.raises(SystemExit, match=why):
+            A._load_arrangement({**base, "disposes": bad})
+        refusals += 1
+    assert refusals == 4
