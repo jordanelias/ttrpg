@@ -19,7 +19,7 @@ Words, paths and the batch block's head lines are the part's own; nothing here r
          FI-01's R-03."""
      ```
      `loop/effects_founding.py::_made_by` is deleted and its callers call `world_q.made_id` (one owner).
-  2. "`questions_for`: (i) each such works is stamped `Record.works` (SOCIAL2-A's qualified class) on the question he answers" — in this batch as the interim class `Record`, with the plan kind carried on the stamp (the head's sentence above); B25's `14_VERBS_SOCIAL2_A` edit 2 replaces it.
+  2. "`questions_for`: (i) each such works is stamped `Record.works` (SOCIAL2-A's qualified class) on the question he answers" — in this batch as the interim class `Record`, with the plan kind carried on the stamp (the head's sentence above); B25's (closed at c11937c4a7626ad0e58ae505aac4246ffe5913bc) `14_VERBS_SOCIAL2_A` edit 2 replaces it.
   3. "(b) `engine/season/rosters.yaml`. New roster, so the plan kind is read and never spelt:"
      ```yaml
        works_verbs:
@@ -27,7 +27,7 @@ Words, paths and the batch block's head lines are the part's own; nothing here r
          values: {found: rung_kinds, build: site_kinds}
      ```
      "`decision/options.py::opening_set`: a row named in `works_verbs` forms only on a `Record.works` referent whose `plan` (read from the person's own content claim on the works, `held_record_claims`; for an authored works with no claim, from `works_unmade`'s pair carried on the stamp) is a member of the roster that row maps to."
-  4. The class on both rows: `found` and `build` take `referent_class: Record` (interim; `Record.works` at B25) in this commit; their draw columns are B12c.21's.
+  4. The class on both rows: `found` and `build` take `referent_class: Record` (interim; `Record.works` at B25, closed at c11937c4a7626ad0e58ae505aac4246ffe5913bc) in this commit; their draw columns are B12c.21's.
 - WHERE: `engine/season/queries/world_q.py` (`records_held_for_holding_rows`, `works_unmade`, `made_id`, `questions_for`); `engine/season/loop/effects_founding.py` (`_made_by` removed; callers); `engine/season/rosters.yaml` (`works_verbs`); `engine/season/data/rosters.py` (`works_verbs`' loader: each value a roster that exists); `engine/season/decision/options.py` (`opening_set`); `engine/season/verb_table.yaml` (`found`, `build`: `referent_class`); NEW `engine/season/tests/test_vm_mat_c_works.py`.
 - TESTS: "`mat_probe.py` is a scratch probe not in the repository (U3 §6.2's rule): the batch first writes its reading as the first function of `engine/season/tests/test_vm_mat_c_works.py` (per seed, the subject-class counts of `found`/`build` Candidates and the executed kinds over four seasons [two, A-114]; expected reading below)" — `test_found_and_build_form_only_on_their_own_works` (the subject-class line reads `Record:works` alone, at seeds 0–2; `assert checked >= 3`); "Falsifiers. A `found` formed on a works that plans a Site kind" as `test_a_found_never_forms_on_a_site_plan` `[ASSUMPTION: test names]`; written first, red (today 819 formations a run on petitions, texts, covers and sheets).
 - FALSIFIER and CONTROL: the source's falsifier above. "Control. `planned_works: []` reproduces the no-works realm hash."

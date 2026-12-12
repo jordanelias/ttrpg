@@ -1,10 +1,10 @@
-# Workplan v12 — part 30: batches B20-mb-orders and B25-fi-questioning
+# Workplan v12 — part 30: batch B20-mb-orders (B25-fi-questioning closed and was expunged at c11937c4a7626ad0e58ae505aac4246ffe5913bc)
 
 ## Status: RATIFIED, ED-IN-0362 (a body part of workplan v12, drafted under `master/workplan_v12/`; adopted 2026-11-15 as the one active plan; resolves nothing at runtime, CLAUDE.md §0.05; not canon)
 
 ## Written against: the working tree at `9700714` (branch `ccr-62958c70-0kjhsw`), read 2026-11-12; author lane A30 of `master/workplan_v12/V12_STRUCTURE_part2.md` §4.2. Every item is written against the tree as the batches its `GATE:` lines name will leave it; where a symbol is named that does not exist at `9700714`, the item says which batch makes it.
 
-**What this part holds.** Two batches in execution order: `B20-mb-orders` (the commander's battle: standing orders, the window, the interventions list, the report, the scenario and the commander as a chooser) and `B25-fi-questioning` (formation on what is known, a word with content, a case with a charge, a question the questioned answer, and `tie`). B20's block is in this file; B25's block is in `valoria_master_workplan_v12_part30_cont.md`. A part cites another part's batch or item by handle only.
+**What this part holds.** `B20-mb-orders` (the commander's battle: standing orders, the window, the interventions list, the report, the scenario and the commander as a chooser). Batch `B25-fi-questioning` closed and was expunged at c11937c4a7626ad0e58ae505aac4246ffe5913bc; its record is `git show c11937c4a7626ad0e58ae505aac4246ffe5913bc:workplans/valoria_master_workplan_v12_part30_cont.md`. A part cites another part's batch or item by handle only.
 
 **Words.** `unified/U1_GLOSSARY.md`. A person's numbers: attribute, skill, skill score, martial skill, derived score (A-98). Armies: army, unit, army formation, unit formation, no size word (A-99, the MB lexicon); a unit's *posture* (the code field `stance` keeps its name). A *lap* is one pass of the season's scene budget; a *round* is one engagement of a fight (A-101). Copied source text that says "round" for the season's pass is corrected to "lap" where it is copied, and the correction is said. The riposte's code id is `finalblow_riposte` (none is named in this part).
 
@@ -547,4 +547,4 @@ R1 (`IS-MB-05`, IS-B1 P2-1.2, copied byte for byte): "at the close of B17, B20, 
 
 ---
 
-Batch B25-fi-questioning follows in `valoria_master_workplan_v12_part30_cont.md`. The last item this file wrote: B20.99.
+Batch B25-fi-questioning closed and was expunged at c11937c4a7626ad0e58ae505aac4246ffe5913bc (`git show c11937c4a7626ad0e58ae505aac4246ffe5913bc:workplans/valoria_master_workplan_v12_part30_cont.md`). The last item this file wrote: B20.99.
