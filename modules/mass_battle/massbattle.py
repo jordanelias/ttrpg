@@ -599,9 +599,10 @@ def _window_rally(army, sub, t):
     if army.command <= 0 or sub.routed:
         return
     labels = _unit_labels(army)
-    key = _draw.H2(rngsource.get().key, f"window_rally|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{labels[army.units.index(sub)]}")
+    name = labels[next(i for i, u in enumerate(army.units) if u is sub)]     # by identity, as `_report` and `_note_fired` find a unit (a dataclass `==` would read two alike units as one)
+    key = _draw.H2(rngsource.get().key, f"window_rally|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{name}")
     net, obstacle = command_roll(army, RALLY_OB, rng=_draw.seeded(key))
-    trace_event('draw', tick=t, side=army.faction, unit=labels[army.units.index(sub)], kind='rally', band=degree_label(net, obstacle))
+    trace_event('draw', tick=t, side=army.faction, unit=name, kind='rally', band=degree_label(net, obstacle))
     if degree_from_net(net, obstacle) in (Degree.OVERWHELMING, Degree.SUCCESS):
         sub.pull_morale(max(0, sub.eff_morale_start - sub.eff_morale))
 

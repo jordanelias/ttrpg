@@ -1470,6 +1470,10 @@ def _load_window_responses(rows) -> tuple:
             refuse(f"`arg` {arg!r} is not a name or a mapping of behaviours")
         if (kind == "order") != isinstance(arg, dict):
             refuse(f"`kind` {kind!r} {'needs `arg` a mapping of behaviours' if kind == 'order' else 'takes no mapping of behaviours'}")
+        if kind in ("relieve", "reform"):
+            refuse(f"`kind` {kind!r} cannot be authored: `relieve` names the unit relieved, which no row can know, and a `reform` behaviour cannot be built from a row (B20.19's NOT DONE)")
+        if (kind == "signal") != isinstance(arg, str):
+            refuse(f"`kind` {kind!r} {'needs `arg` the name of the signal' if kind == 'signal' else 'takes no signal name'}")
         if not (is_number(row["weight"]) and _math.isfinite(row["weight"])):
             refuse(f"`weight` {row['weight']!r} is no finite number")
         out.append(WindowResponse(row["window"], row["own"], kind, post, dict(arg) if isinstance(arg, dict) else arg, float(row["weight"])))

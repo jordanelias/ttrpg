@@ -84,8 +84,8 @@ def _roll_world(seed: int) -> Any:
     return w
 
 
-#: `field`'s opening act's actor and the seat he marches by: `field_scene.seat(field_scene.build(seed))` and his army's office, at every seed (the builder draws no person of its own; read, not
-#: assumed, by `test_field_scene.py::test_the_three_field_entries_print_one_hash`). A fixture's act is a static dict (B34's form), so the two ids are named here once.
+#: `field`'s opening act's actor and the seat he marches by: `field_scene.seat(field_scene.build(seed))` and his army's office, as the builder yields them at seed 0 (it draws no person of its own, so the seat is read at that
+#: seed, not assumed, by `test_field_scene.py::test_the_three_field_entries_print_one_hash`; a realm roster change is why it can go stale). A fixture's act is a static dict (B34's form), so the two ids are named here once.
 FIELD_SEAT_PERSON, FIELD_SEAT_OFFICE = "p_npc_050", "off_duchess_hafenmark"
 
 FIXTURES: dict[str, dict] = {

@@ -16,8 +16,7 @@ THE CONTROL IT IS (B20.02). The `line` row is what the edit that took `advance` 
 leave unchanged: it is read before the edit and after it, and a moved row means the edit changed a default field. The other two
 rows are the F-MB-21 reading (`advance` and `defend` lose to the default); they give no balance claim beyond this one field.
 
-A HAND-RUN INSTRUMENT. Its caller is a person (`registers/handoffs/HANDOFF_MB.md`'s hand-run list); nothing imports it and no
-gate runs it.
+A HAND-RUN INSTRUMENT. Its caller is a person running it by hand; nothing imports it, no gate runs it and no handoff lists it.
 
     python systems/mass_battle/sim/lever_probe.py [n]
 """

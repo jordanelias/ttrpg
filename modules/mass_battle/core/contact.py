@@ -175,15 +175,16 @@ def _roller_for(army, sub, source):
 def obey(order, roller, sub, army, t, link=0, enemy_cells=()):
     """Whether `roller`, passing `order` to `sub`, gets it carried out: 'obeyed', 'late' or 'not carried out' (27_MB_A section 4).
     At `arm: off`, and for an order that asks nothing (`keep`), 'obeyed' with NO draw consumed. Otherwise one draw on the one sampler and
-    the one ladder, keyed on (the field's key, bout, tick, army, unit, order, link) and purpose `obey` (A-30), so the draws do not depend
-    on who issued the order or on any other draw the field makes."""
+    the one ladder, keyed on (the field's key, bout, tick, army, unit, queue place, link, what the order says) and purpose `obey` (A-30), so the draws do not depend
+    on who issued the order or on any other draw the field makes. What it says is in the key because an obeyed improvised order takes no queue place: it and the standing
+    order due the next tick on the same unit would otherwise share one key and one net."""
     if ORDER_OBEY['arm'] != 'on':
         return _OBEYED
     terms = _obey_terms(order, roller, sub, army, enemy_cells)
     if terms is None:
         return _OBEYED
     pool, levels, obstacle = terms
-    key = _draw.H2(rngsource.get().key, f"obey|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{army.name}|{slot_of(army, sub)}|{sub._order_idx}|{link}")
+    key = _draw.H2(rngsource.get().key, f"obey|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{army.name}|{slot_of(army, sub)}|{sub._order_idx}|{link}|{sorted(order.behavior.items())!r}")
     net = roll_net_continuous(pool, rng=_draw.seeded(key)) + net_boost(levels, pool)
     band = degree_from_net(net, obstacle)
     trace_event('draw', tick=t, side=army.faction, unit=getattr(sub, 'name', '?'), kind='obey', band=degree_label(net, obstacle))

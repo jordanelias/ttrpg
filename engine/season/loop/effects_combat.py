@@ -899,7 +899,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:
         touched = []
-        if not movers and not debits:
+        if not movers and not debits and not retreat and not eased:
             return NO_CHANGE
     morale_w = w.fixtures.get("field_morale_weight")
     grudge_w = w.fixtures.get("field_grudge_weight")

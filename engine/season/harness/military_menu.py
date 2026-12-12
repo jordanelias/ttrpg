@@ -251,7 +251,7 @@ class WindowRow:
 def window_menu(view, odds: Callable[[str, Optional[str], Any], Optional[tuple]], postures: tuple) -> tuple:
     """The actions open to a commander at the window `view` (a `FieldWindowView`) shows, each with its odds (B20.17): an `order` of each posture in `postures` (the menu's own
     vocabulary) to each of his units that has not routed, then `withdraw` and `none`. `odds(kind, unit, arg)` is the module's reading of one action (`armyrecord.window_odds` on
-    the field's army), handed in; the menu adds no rule and decides nothing. A `signal` needs a name the plan chose, a `rally` a routed unit, a lull action its argument:
+    the field's army), handed in; the menu adds no rule and decides nothing. A `signal` needs a name the plan chose, a `rally` the unit it steadies (one that has not routed), a lull action its argument:
     NAMED LIMIT, none is listed."""
     rows = [WindowRow("order", name, {"stance": posture}, odds("order", name, {"stance": posture}))
             for name, _share, routed, *_rest in view.units if not routed for posture in postures]
