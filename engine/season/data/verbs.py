@@ -304,29 +304,28 @@ class VerbRow:
         return self.contested_against_subject() or (
             self.verb in opposed_without_prize and self.opponent_operand() == "subject")
 
+    def _top_clauses(self) -> tuple:
+        """THE TYPED CELL'S TOP-LEVEL CLAUSES (an `AllOf`'s, or the lone clause); `()` for an untyped row."""
+        req = self.requires_typed
+        if req is None:
+            return ()
+        top = req.requirement
+        return top.clauses if isinstance(top, AllOf) else (top,)
+
     def with_operands(self) -> tuple:
         """THE `of:` OPERANDS OF THE ROW'S `relation: with` CONJUNCTS (v12 B11.69, `14_VERBS_SOCIAL1_A` edit 3): the operands the cell asks to
         be WITH the actor -- `to` for `tell`, `lie`, `give`, `argue`, `accept`; `subject` for `tend`, `train`, `challenge`, `fight`, `capture`. Read off the typed
         cell's TOP-LEVEL clauses (an `AllOf`'s, or the lone clause; a `with` nested under another conjunction is not seen, no shipped cell nests
         one) by the relation's stem, never a verb name; an untyped row has none. The ONE reader of that conjunct at formation: where the
         person is offered an act (`decision/options.py::opening_set`) and which bags he forms (`::_person_bags`) both ask it."""
-        req = self.requires_typed
-        if req is None:
-            return ()
-        top = req.requirement
-        return tuple(dict.fromkeys(c.of for c in (top.clauses if isinstance(top, AllOf) else (top,))
-                                   if isinstance(c, Relation) and c.relation == WITH_STEM))
+        return tuple(dict.fromkeys(c.of for c in self._top_clauses() if isinstance(c, Relation) and c.relation == WITH_STEM))
 
     def docketed_operands(self) -> tuple:
         """THE `of:` OPERANDS OF THE ROW'S `existence` CONJUNCTS OF A `DocketItem` WHOSE SAME CELL ASKS THE ACTOR TO SIT THE BENCH OVER THEM (`basis: bench`) (B27.31): the matter the row's actor closes,
         `subject` for `determine`. A row whose cell asks a docket item alone (`speak`: a party or a witness is heard at a docket he need not know of) is no bench's close and reads none. Read off the
         typed cell's TOP-LEVEL clauses as `with_operands` is, by each clause's form and kind, never a verb name; an untyped row has none. The one reader of the conjunct at formation
         (`decision/options.py::opening_set`)."""
-        req = self.requires_typed
-        if req is None:
-            return ()
-        top = req.requirement
-        clauses = top.clauses if isinstance(top, AllOf) else (top,)
+        clauses = self._top_clauses()
         benched = {c.of for c in clauses if isinstance(c, Basis) and c.basis == "bench"}
         return tuple(dict.fromkeys(c.of for c in clauses if isinstance(c, Existence) and c.kind == DOCKET_KIND and c.of in benched))
 

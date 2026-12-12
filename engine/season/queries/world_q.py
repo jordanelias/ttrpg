@@ -97,7 +97,6 @@ from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
-from ..data.rosters import SEEN_PREDICATE      # B27.03: `open_referents_known` reads a sighting's `who`
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
@@ -133,8 +132,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_failed, is_filed, is_first, is_voided, written)
-from .inputs import EXCLUDED_CELLS, EXCLUDED_STAGE, FILED_STAGE        # B27.01: what `something_new` reads off a case file's stages
+                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
@@ -250,10 +248,6 @@ def hold_force(w: World, obj: str) -> Optional[Tenure]:
                         law="S15 -- `hold` cardinality is 1 PER OBJECT")
     return live[0] if live else None
 
-# `DOCKET_KIND` (the write matrix's name for the carrier `World.docket` holds, `(DocketItem, matter)`: the kind an `existence` cell names to ask *is this matter on a docket*,
-# `WorldReader.read`'s `docket` branch), `DOCKET_PETITION`, `FIRED_KIND` and `DOCKETING_KINDS` are `data/verbs.py`'s (B27.31: `decision/` reads them and imports no `queries/` module),
-# re-bound here by name for the readers that reach them as `world_q.<name>`.
-
 
 def docketed(w: World, matter: Optional[str]) -> list[dict]:
     """THE DOCKET ITEMS NAMING `matter` -- the one owner of *is this matter before a room* (plan
@@ -358,7 +352,8 @@ def reopening_barred(w: World, subject) -> bool:
     for r in w.records.values():
         if r.kind in (CASE_KIND, PETITION_RECORD_KIND) and any(is_dismissed(st) and st[3] in matters and within(st[0]) for st in r.stages):
             return True
-    return any(dock is not None and within(e.emitted_at) and _docketing_ref(w, dock) in matters | files
+    scope = matters | files
+    return any(dock is not None and within(e.emitted_at) and _docketing_ref(w, dock) in scope
                for e, dock in _lapse_pairs(w))
 
 
@@ -446,7 +441,7 @@ def something_new(w: World, a) -> bool:
     for r in w.records.values():
         if r.kind in (CASE_KIND, PETITION_RECORD_KIND) and (r.id in files or any((is_dismissed(st) or is_failed(st)) and st[3] in matters for st in r.stages)):
             spent += [st[4] for st in r.stages if is_filed(st)]
-            spent += [st[3] for st in r.stages if isinstance(st, tuple) and len(st) == EXCLUDED_CELLS and st[1] == EXCLUDED_STAGE]
+            spent += [st[3] for st in r.stages if is_excluded(st)]
     own = {c.id: c for c in p.ledger}
     held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
     for iid in dict.fromkeys(items):
@@ -618,10 +613,6 @@ def hearing_terms(w: World, a) -> tuple:
     return filing and _first_heard(w, f), _kinds_cited(f), _answer_over(w, f) if filing else None
 
 
-# CALENDAR's Event kind for a date that came due (`FIRED_KIND`, `data/verbs.py`): `loop/calendar.py` emits and chains on it, and `sittings_before` reads it; WITNESS deposits it as the
-# claim's predicate (`Claim.predicate` is `e.kind`).
-
-
 def slot_venue(w: World, item: dict) -> Optional[str]:
     """THE VENUE OF THE SITTING A DOCKET ITEM WAS FORMED FOR -- its Date's `venue` -- or `None` for a
     dateless item (`open_case`'s, where no sitting was convened) or a date the world no longer holds.
@@ -724,9 +715,6 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         if heard and p.id in judging_set(w, venue):
             out.append((did, _reader_at(w, heard).belief_among(), tuple(dict.fromkeys(matters))))
     return out
-
-
-# v10 CP-T05-04: `DOCKETING_KINDS`, the Event kinds that put a matter before a room, is `data/verbs.py`'s (above), refused at import there if no row writes it.
 
 
 def _docketing_ref(w: World, e) -> Optional[str]:
@@ -5935,7 +5923,7 @@ def wounded_with(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
-def disputes_held(w: World, p: Person) -> tuple:
+def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH (B11 lane A, the duel chain's second link [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for`]), sorted by id: each living person, other than `p`, whom his own
     ledger names (`person_q.ledger_names`, or a doer seen or a teller, `known_persons`) and of whose deeds his own
@@ -5950,8 +5938,8 @@ def disputes_held(w: World, p: Person) -> tuple:
     `with` stays world-only (IN-59): a challenge formed on a question's own referent is still the fold's to refuse.
     Resolver-side and read-only: it reads `p`'s own ledger and pursuits, which ids are living persons and where they
     stand. `()` for a man who holds no grievance beside him, and for a cohort, on either side (`challenge`'s `individual`
-    conjuncts: a population neither calls out nor is called out)."""
-    held = accusables_held(w, p)          # the one owner of the dispute; a cohort holds none (`challenge`'s `individual` of `actor`)
+    conjuncts: a population neither calls out nor is called out). `held` is `accusables_held(w, p)` where the caller already holds it (`questions_for`): one scan, not two."""
+    held = accusables_held(w, p) if held is None else held          # the one owner of the dispute; a cohort holds none (`challenge`'s `individual` of `actor`)
     if not held:
         return ()
     homes = home_map(w)
@@ -6665,10 +6653,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # DISPUTE WITH (`disputes_held`), as `Disputant` -- `challenge` forms on them. Empty for a man who holds no
     # grievance beside him, and then the output is byte-identical. A grievance raises a question of its own when he
     # has none (the `need` head below), as a prisoner does: it is an occasion, not a context.
-    held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))))
+    accused = accusables_held(w, p)
+    held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p, accused))))
     # B27.30 ([ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE MEN HE HOLDS A DISPUTE WITH, BESIDE HIM OR NOT (`accusables_held`), as `Accusable` --
     # `open_case` forms on them, a case being opened from afar. Empty for a man who holds no dispute, and then the output is byte-identical.
-    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in accusables_held(w, p))))
+    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in accused)))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
@@ -7941,13 +7930,12 @@ def open_referents_known(w: World, p: Person, referents, rd: Optional[_StrifeRea
     refs = frozenset(referents) & (rd or _StrifeReading(w)).prisoners
     if not refs:
         return []
-    # the arrester, once a prisoner himself, is not restrained by the arrest he made: a claim on `x` is not read where the holder SAW `x` act in its lap (`person_q.deed_doer`'s own test of a doer)
-    # ... and only at the kind's own stratum (`_KIND_STRATA`, as `deed_doer` reads it): seeing him GIVE or SPEAK in that lap is not seeing him make the arrest
-    acted = {(c.when, c.lap, c.value.who, c.value.stratum) for c in p.ledger if c.predicate == SEEN_PREDICATE and not c.chain and getattr(c.value, "who", None)}
+    # the arrester, once a prisoner himself, is not restrained by the arrest he made: a claim on `x` is not read where the holder SAW `x` act in its lap, and at the kind's own stratum (`person_q.deed_doer`'s own test of a doer: seeing him give or speak is not seeing the arrest)
+    acting = _seen_index(p.ledger)[1]
     live: set = set()
     for c in _ledger_in_order(p, lambda c: c.subject in refs and c.value is True):
         if c.predicate in KNOWN_RESTRAINT_KINDS:
-            if not any((c.when, c.lap, c.subject, st) in acted for st in _KIND_STRATA[c.predicate]):
+            if not any((c.subject, st) in acting.get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
                 live.add(c.subject)
         elif c.predicate in KNOWN_RESTRAINT_ENDED_KINDS:
             live.discard(c.subject)

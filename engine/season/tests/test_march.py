@@ -1330,7 +1330,7 @@ def _regard_falsifier(monkeypatch, won):
     regard = PQ.regard(wit, "p_npc_033", fx)
     # THE DEED IS THE CAUSE: the regard moved by exactly judged_gain x the deeds' valence, and with
     # those claims taken out of the ledger it is the stored half again.
-    judged, _told, _sentenced = PQ.deeds_judged(wit, "p_npc_033", fx.get("scar_weight_shift"))
+    judged, _told = PQ.deeds_judged(wit, "p_npc_033", fx.get("scar_weight_shift"))
     assert judged != 0.0 and regard == jg * judged, (regard, judged)
     kept = list(wit.ledger)
     wit.ledger = [c for c in kept if c not in deeds]

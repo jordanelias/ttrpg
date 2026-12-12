@@ -413,9 +413,9 @@ def test_the_dispute_reads_a_wrong_held_not_a_net_sum():
     for n, kind in enumerate(approved):
         p.ledger.append(Claim(f"c_ok_{n}", p.id, "p_king", kind, True, 0, "firsthand", 100, "own"))
     assert not person_q.holds_dispute(p, "p_king")
-    judged, told, _sentenced = person_q.deeds_judged(p, "p_king")
+    judged, told = person_q.deeds_judged(p, "p_king")
     p.ledger.append(Claim("c_wrong", p.id, "p_king", _WRONGS[1], True, 0, "firsthand", 100, "own"))
-    judged, told, _sentenced = person_q.deeds_judged(p, "p_king")
+    judged, told = person_q.deeds_judged(p, "p_king")
     assert judged + told > 0, "the approvals no longer outweigh the wrong: the test would not part the two readings"
     assert person_q.holds_dispute(p, "p_king")
     once = person_q.grievance_against(p, "p_king", _fx()).deeds

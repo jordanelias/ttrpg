@@ -293,7 +293,7 @@ def test_the_oath_scales_only_the_paired_term_and_never_the_stored_stance():
     term for it to scale -- and the stored stance half is untouched at any `sworn_bond`."""
     inert = _judge("j_inert", oath=True, stance=[(VICTIM, 3, 2)])
     inert.pursuits = {}
-    assert PQ.deeds_judged(inert, DOER, sworn_bond=1.0) == (0.0, 0.0, 0.0)
+    assert PQ.deeds_judged(inert, DOER, sworn_bond=1.0) == (0.0, 0.0)
     assert PQ.stance_toward(inert, VICTIM) == 6.0
     sworn = _judge("j_sworn", oath=True)
     assert PQ.stance_toward(sworn, DOER) == 0.0

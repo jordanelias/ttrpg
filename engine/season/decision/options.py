@@ -422,7 +422,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # docketing, so a man merely named is no matter before him (the fold refuses `docket` on him, a scene spent). His own ledger and the question, no World; it NARROWS and widens nothing.
         docket_read, docket_claim = "subject" in row.docketed_operands(), None
         if docket_read:
-            docket_claim = next((c for c in p.ledger if c.id == q.about and c.predicate in DOCKET_PREDICATES), None)
+            docket_claim = _claim_by_id(p, q.about)
+            docket_claim = docket_claim if docket_claim is not None and docket_claim.predicate in DOCKET_PREDICATES else None
         for subject in refs:
             if told is not None and subject not in told:
                 continue

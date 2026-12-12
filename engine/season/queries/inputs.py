@@ -531,6 +531,11 @@ def is_answered(st) -> bool:
     return isinstance(st, tuple) and len(st) == ANSWERED_CELLS and st[1] == ANSWERED_STAGE
 
 
+def is_excluded(st) -> bool:
+    """IS `st` AN EXCLUDED STAGE: a tuple of `EXCLUDED_CELLS` cells labelled `EXCLUDED_STAGE`."""
+    return isinstance(st, tuple) and len(st) == EXCLUDED_CELLS and st[1] == EXCLUDED_STAGE
+
+
 def exchanges(beats) -> tuple:
     """B24.14 -- THE EXCHANGE LIST OF A SITTING: `((kind, item id), ...)`, one for each item a beat entered or struck, in the beats' order and within a beat
     in `EXCHANGE_CELLS` order. The one owner of the list: `loop/resolve.py::_proceeding_ending` carries it on the Event's `ending` and
