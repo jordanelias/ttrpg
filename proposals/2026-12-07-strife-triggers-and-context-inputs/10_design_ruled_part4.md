@@ -1,6 +1,6 @@
 # Era, regime and strife: the ruled design, part 4 (sections 13.4 to 13.12, then Stage 0b and the parity round)
 
-## Status: PROPOSED (design only; resolves nothing at runtime, CLAUDE.md §0.05). Rulings R-1 to R-27 and R-15b were made on Jordan's delegation and are his to overrule; merging PR #668 ratifies them by default (ED-1094) EXCEPT the three calls held back at ED-WR-0025. Ledger rows: ED-WR-0024, ED-WR-0025, ED-IN-0408.
+## Status: PROPOSED (design only; resolves nothing at runtime, CLAUDE.md §0.05). Rulings R-1 to R-27 and R-15b were made on Jordan's delegation and are his to overrule; merging PR #668 ratifies them by default (ED-1094); the three calls held back at landing are ruled at ED-WR-0025. Ledger rows: ED-WR-0024, ED-WR-0025, ED-IN-0408.
 ## Lane: WR (Batch B51); the Layer-1 exception (R-15) is IN's (ED-IN-0408). Sequential parts, in reading order: `10_design_ruled_part1.md` to `_part4.md`. The plan text is `workplans/valoria_master_workplan_v14_part4.md`; the head and Jordan's rulings J-1 to J-6 are `00_head.md`.
 ## Evidence note: the measurements cited as `fable_work`, `opus_plan_work`, `parity_work` and `bias_work` were run in a session scratchpad and are not kept (CLAUDE.md §0.1 pt 3: the record is the number and the command in the text). Read counts as of the tree at `4091a14`, four seasons, seeds 0 and 1 unless stated.
 
@@ -75,7 +75,7 @@
    - At the global 4.5 it goes to 0.26 and 0.03, with voice 0.49 and 0.89.
    - No tested arm raised resistance. The placebo tolerance is 0.12 and 0.00.
 
-   The value of `steps` is how far a wronged person leans to voice. That is content for Jordan.
+   The value of `steps` is how far a wronged person leans to voice. It is content, drafted per D-19: it ships at 2.0 with B51.04 and is listed in the PR body (ED-WR-0025 (2)).
 2. **`riot` is the one opener a cohort or a hearth-homed commoner can form, so B38.82 to B38.84 are prerequisites of Stage 2's claim to reach the common people**, and B38.51's design owes two lines: `riot.made` is a member of `strife_kinds.opens` and of the `turmoil` feeders (R-1 said this), and the row's presence test is the settlement above the actor's home, not the exact rung, or the cohort homed at a hearth meets `sabotage`'s refusal again. I did not read B38.51's design body, so this is a requirement on it, not a correction of it.
    **[REVISED, parity round]** Three more lines are owed by B38.51.
    - **One subject per place.** `riot` forms on one subject per (cohort, place): the place's rung. A Site is an operand or the fold's choice. Noise is keyed by `(verb, subject)` (choose.py:1022), so each distinct subject is a separate draw group. In a toy at equal scores, five subjects against one `petition` take 0.83 of the draw. Operand copies take none (0.51 at any count).
@@ -153,7 +153,7 @@
 | 3 | what a person started reaches the others | **no longer "no new mechanism"**: one `event_reach` row and `strife_reach` (R-23). **[REVISED, parity round]** `turmoil` feeders made neutral: + `compliance.withheld` +1, + `arrest.made` +1 (both outcomes of a contest of force count), + `detention.ended` −1, `ban.ended` −1 (draft). EQUAL at shipped dials, unverified |
 | **3b (new)** | **the gathering** | `aggrieved_share`, the `gathering` occasion, three fixtures, the Layer-1 hunk, three tests (R-15, R-16). **[REVISED, parity round]** The ids are the holder (`Person`) and his place's rung; the answers are `petition` and `riot`; `evade / defy` is dropped |
 | **3c (new) [REVISED, parity round]** | **the holder's side** | R-15b. `occasion_of` takes a list `slot` (EQUAL); `defiance_known` and the `defiance` occasion, concession and force alike, behind `defiance_floor=None`. No Layer-1 hunk. After R-22 row 3 (`grievance_fades`) and B38.84 |
-| 4 | era and strife reach the court and the draw | unchanged. **[REVISED, parity round]** The turmoil consumer switched on here is `turmoil_violence_relief_on` alone (side-neutral, keyed on the prize `the body`). `turmoil_vassal_war_on` is one-sided and stays off |
+| 4 | era and strife reach the court and the draw | unchanged. **[REVISED, parity round]** The turmoil consumer switched on here is `turmoil_violence_relief_on` alone (side-neutral, keyed on the prize `the body`). `turmoil_vassal_war_on` stays off in B51 and is kept (ED-WR-0025 (3): ED-IN-0339, ED-IN-0341); its flip is B98's |
 | 5 | things end, and seats change hands | seat change is no longer a Stage 5 flip: it comes with `occasion_steps`, the first dial (R-25). Stage 5 keeps the strand lapse and the era's closing |
 | 6 | dials and the reading | the order is R-22's eight rows; the reading is R-20's four-arm instrument; `era_mandatory_vacancy` is struck from the list. **[REVISED, parity round]** The arms gain the parity reading, paired by seed with C (occasion live, row absent), T and a placebo P (`tend`). A revolt lean is shown if T − C in the resist share exceeds |P − C| |
 
@@ -198,9 +198,9 @@ B51.13 also carries the placebo arm and the paired-by-seed sign rule.
 **Overwrites ratified or ruled text, revised** (one line each):
 - **`holonic_ARCHITECTURE.md` §22.4 clause 2 and `04_CODE_ARCHITECTURE.md` §B.2 ("the ledger is never read by ANOTHER person"): one exception, a fourth clause and a second carve-out, text in 13.1 (R-15). Layer 1; authorized by Jordan 2026-12-09.**
 - `09_WORKED_EXAMPLES` §2: "There is no ambient anger" is qualified for the persons the gathering counts (R-15).
-- The strife master (ED-IN-0316): "none of it triggered" is overwritten for the `aggrieved` and `gathering` occasions, by J-4 (R-1, R-15).
+- The strife master (ED-IN-0316): §1's "none of it triggered" and ruling R1's "Nothing is triggered" are overwritten for the `aggrieved`, `gathering` and `defiance` occasions, by J-4 (R-1, R-15, R-15b).
 - ED-IN-0352 (3): the court is excepted, by J-3 (R-8). Unchanged.
-- ED-IN-0322: grievance may read present confidence, behind a switch (R-4). Unchanged.
+- B21d.05's stored-confidence weigh (CR-88 (2); not ED-IN-0322, whose ruling stands): grievance may read present confidence, behind a switch (R-4). Unchanged.
 - J-4 as the 2026-12-07 proposal read it (a per-rung sum across persons, a held clock, a Rung stamped on everyone): replaced by a per-seat weighted share that asks only those it counts (R-15); the earlier line "narrowed to an aggregate inside the holder (R-2)" is withdrawn.
 - B51's UNDECIDED (2): superseded (13.9).
 - v14 part 4, Batch B51: positions .02, .04, .06, .07 rewritten; .08 added; **.10 to .14 added; §16.12's "Layer 1. None is proposed" is no longer true and must be rewritten with the hunk.**
@@ -242,7 +242,7 @@ B51.13 also carries the placebo arm and the paired-by-seed sign rule.
 
 ---
 
-# Stage 0b and the parity round (Opus, 2026-12-11 and 2026-12-12; read with sections 13.11 and 13.12)
+# Stage 0b and the parity round (Opus, 2026-12-09 and 2026-12-12; read with sections 13.11 and 13.12)
 
 ## PART D — THE PLAN, REVISED
 
@@ -264,8 +264,8 @@ B51.13 also carries the placebo arm and the paired-by-seed sign rule.
 |---|---|---|---|---|---|
 | 0b.1 | `occasion_answers.larder: {answered_by: [requisition], slot: subject, needs: none, steps: null}` | `rosters.yaml` B48.02 block; one row | MOVER at `occasion_steps` > 0; EQUAL at 0 (the term multiplies `occasion_steps`), unverified | measured: S4 `requisition` chosen 9 / 13 (`m1b_L_*`). Control: the row absent, 0 / 1 | nothing |
 | 0b.2 | read whether MATTER's stock crossing reaches `governors_of` (so rulers know larders before S4) | a reading over `loop/witness.py:755-786` | none | rulers knowing a stocked larder at S1 above 0 | nothing |
-| 0b.3 | drop `licence` from `requisition`'s cell, keep `give` gated (a ruling: overwrites B24a.01's CR-58 reading) | `verb_table.yaml:1245-1295`, its declared revert | MOVER | measured with consent emptied: `taken` 4 / 6, `refused` 2 / 2, `failed` 1 / 4 at S4. Control: 0b.1 alone gives `unlicensed` 9 / 13, `taken` 0 | Jordan |
-| 0b.4 | a computed `open_case` against a person whose deed the opener holds condemned names the arrangement that disposes `detain`, so the court detains; the same case answers a refusal (M2 link 8) | `decision/options.py` `operands_for`; design-first | MOVER | planted: an official holding a refuser's `compliance.withheld` opens a case and `determine` detains, within two seasons; control: no held refusal, no case | 0b.1, 0b.3 |
+| 0b.3 | the licence stays (ED-WR-0025 (1)); takings in computed play wait on B50-sc-licence-route (B50.02) | none in B51 | — | before B50, a labelled PROXY arm may empty `consent_acts.rung_kinds` in-process; never shipped | B50.02 |
+| 0b.4 | a computed `open_case` against a person whose deed the opener holds condemned names the arrangement that disposes `detain`, so the court detains; the same case answers a refusal (M2 link 8) | `decision/options.py` `operands_for`; design-first | MOVER | planted: an official holding a refuser's `compliance.withheld` opens a case and `determine` detains, within two seasons; control: no held refusal, no case | 0b.1; B50.02 |
 | 0b.5 | `event_reach` row `arrest.made: settlement` | `rosters.yaml:427-430`; one row | expected EQUAL at shipped dials (no arrest is made), unverified | the M3 high plant: settlement band holders above 1 of 11 at S1 in both seeds. Control: no row, 1 of 11 | lands with B51.12 |
 
 **The 13.11 table, extended:**
@@ -301,7 +301,7 @@ B51.13 also carries the placebo arm and the paired-by-seed sign rule.
 
 - **R-9 (amend, not reverse):** the route through `turmoil` bands is right but is dead at two points today: the feeders omit refusals (`rosters.yaml:6085-6097`), and every consumer is switched off (`person_q.py:1036`, `fixtures.py:2066-2068`). R-9 should name the feeder row and the consumer Stage 4 switches on. Evidence: M2(b) link 6, no band for anyone in any arm.
 - **13.12 item 1 (refine):** "a gap of supply" becomes the five breaks above. Evidence: M1.
-- **R-22 (insert):** 0b.1 belongs before row 3 (`grievance_fades`), since rows 3 and 4 read grievance that only 0b supplies; 0b.3 waits on Jordan and is not a dial. Evidence: M1 L / LC.
+- **R-22 (insert):** 0b.1 belongs before row 3 (`grievance_fades`), since rows 3 and 4 read grievance that only 0b supplies; 0b.3 is withdrawn (ED-WR-0025 (1)). Evidence: M1 L / LC.
 - **R-23 part 3 (stands; one caveat added):** "the settlement where they happened" is the actor's settlement (`event_place`), which for a refusal is right and for a taking from afar is not. Evidence: M2(b) link 2.
 
 ### Layer-1 exceptions
@@ -321,7 +321,7 @@ The full adjudication is in `opus_parity_report.md`. This section records only w
 
 **What this changes in the earlier text above.**
 - **Link 6 and the Stage 3 row (line 282).** The single `compliance.withheld` feeder becomes the neutral set: `compliance.withheld` +1 and `arrest.made` +1 now, with `detention.ended` −1 and `ban.ended` −1 as drafts. B38.84 lands `riot.put_down` beside `riot.made`. A feeder that counts only the resister's win (`arrest.resisted`) and the risers' success leans the clock's construction toward disorder from below.
-- **Link 7 and the R-9 amendment (line 305).** The consumer Stage 4 switches on is named: `turmoil_violence_relief_on`, keyed on the prize, not the side. `turmoil_vassal_war_on` is one-sided and stays off; Jordan rules on its future.
+- **Link 7 and the R-9 amendment (line 305).** The consumer Stage 4 switches on is named: `turmoil_violence_relief_on`, keyed on the prize, not the side. `turmoil_vassal_war_on` stays off and is kept: it is the lever for ED-IN-0339 and ED-IN-0341 and adds no score term; its flip is B98's, read through B51.13's paired arms (ED-WR-0025 (3)).
 
 **Layer-1 exceptions:** still none.
 

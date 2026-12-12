@@ -1,6 +1,6 @@
 # Era, regime and strife: the ruled design, part 3 (sections 13.1 to 13.3: the mass-movement trigger, arcs and storylines, balance)
 
-## Status: PROPOSED (design only; resolves nothing at runtime, CLAUDE.md §0.05). Rulings R-1 to R-27 and R-15b were made on Jordan's delegation and are his to overrule; merging PR #668 ratifies them by default (ED-1094) EXCEPT the three calls held back at ED-WR-0025. Ledger rows: ED-WR-0024, ED-WR-0025, ED-IN-0408.
+## Status: PROPOSED (design only; resolves nothing at runtime, CLAUDE.md §0.05). Rulings R-1 to R-27 and R-15b were made on Jordan's delegation and are his to overrule; merging PR #668 ratifies them by default (ED-1094); the three calls held back at landing are ruled at ED-WR-0025. Ledger rows: ED-WR-0024, ED-WR-0025, ED-IN-0408.
 ## Lane: WR (Batch B51); the Layer-1 exception (R-15) is IN's (ED-IN-0408). Sequential parts, in reading order: `10_design_ruled_part1.md` to `_part4.md`. The plan text is `workplans/valoria_master_workplan_v14_part4.md`; the head and Jordan's rulings J-1 to J-6 are `00_head.md`.
 ## Evidence note: the measurements cited as `fable_work`, `opus_plan_work`, `parity_work` and `bias_work` were run in a session scratchpad and are not kept (CLAUDE.md §0.1 pt 3: the record is the number and the command in the text). Read counts as of the tree at `4091a14`, four seasons, seeds 0 and 1 unless stated.
 

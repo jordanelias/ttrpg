@@ -873,5 +873,5 @@ Each was read from `references/id_reservations.yaml` `next_free` at filing, in t
 
 **What it supersedes.** §16.9 Will-not-fix (5)'s "courts blind to … regime" (amended there). The strife master's sentences R6, "No timer retires a flow", "none of it triggered" and "Flows never write a faction's goal rows" join A-84's held rewording (§8.6). No position is retired and no file is deleted.
 
-**Layer 1.** None is proposed. The two readings a later ruling could open are already held: L1-R1 (a trigger naming its occasion) and `ED-IN-0352` (4)'s hunk for a weight inside `choose` (none is built).
+**Layer 1.** One exception is recorded under Jordan's authorization ("we can make exceptions to override Layer 1 or whatever as required", 2026-12-09), for Batch B51's gathering: a single resolver-side share of persons whose own grievance toward a seat's holder passes a bar (`ED-IN-0408`, B51.11); its text is applied to `architecture/` by the position that builds it. Otherwise none is proposed. The two readings a later ruling could open are already held: L1-R1 (a trigger naming its occasion) and `ED-IN-0352` (4)'s hunk for a weight inside `choose` (none is built).
 
