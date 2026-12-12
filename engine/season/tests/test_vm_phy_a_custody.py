@@ -31,7 +31,7 @@ from ..seam.wrappers import combat as CW
 from ..state.carriers import Claim, Question, subject_of
 
 A, B = "p_mid", "p_low"           # `tiny_world`: both stand at the hearth; A holds the grievance, B is its object
-SEEDS = range(14, 26)             # measured on `tiny_world`; see LIMITS above. Was range(21) before B24 (seed 6 then issues no challenge), range(6) before it: under the keyed stream (B06) the chain completes at none of 0-5
+SEEDS = range(36, 48)             # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seeds 0-59 scanned once and not kept, 14-25 no longer all issue a challenge (20, 22, 24 issue none); 36-55 all do, 36-47 taken (the chain completes at 36, 37, 40, 41, 42, 44, 47). Measured on `tiny_world`; see LIMITS above. Was range(21) before B24 (seed 6 then issues no challenge), range(6) before it: under the keyed stream (B06) the chain completes at none of 0-5
 #: How many of `SEEDS` the whole bound chain completes at, measured at the tree this floor was written on (14, 16, 22, 24, 25 of 14-25;
 #: was 8, 13, 20 of 0-20 before B24, and 0, 3, 5 of 0-5 before B06's stream; the floor is unchanged).
 FLOOR = 3

@@ -187,4 +187,4 @@ def test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige():
     # `fed` conjunct (neutralising it alone reads (40, 21), not (40, 31)); 9 choose an `examine` on their own id that the fold refuses (`exists:Site` 0), the act that stands where
     # the tend stood at x1 (one cohort is in both sets: 11 of the 13 accounted for, 2 not) -- why a refused `examine` outranks `tend` is NOT EXPLAINED here, an owner's (B12b/B98) to read.
     # 21 of the 22 untended are below their ceiling at the season's end, none dead.
-    assert (len(short), len(tended)) == (40, 18)      # B34.24, the seat-news draw (H-758): (40, 30) -> (40, 31), read at PYTHONHASHSEED=0
+    assert (len(short), len(tended)) == (40, 11)      # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96's rule after B12c.12; `PYTHONHASHSEED=0`, one season, seed 0): (40, 18) -> (40, 11), a colder draw's re-draw of who tends. B34.24, the seat-news draw (H-758): (40, 30) -> (40, 31), read at PYTHONHASHSEED=0

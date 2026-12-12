@@ -4282,8 +4282,10 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # `all_five` read deposits 890 / 429 / 500, ledgers [293, 298, 299] / [0, 209, 220] / [71, 209, 220], questions 299 / 176 / 209, acts 29 / 21 / 29 (three sets); at `b8bb8dd` (B43.01) 539 / 276 / 276, [177, 179, 183] / [0, 137, 139] x2,
     # 178 / 109 / 109, acts 22 / 13 / 13 (two: the narrow pair identical on every figure), and B43.02..B43.08 read the same. It is the `11a` state above, back: the channel that separated `all_five` from `presence_only`
     # (`reach`, inert here at the same sha, `test_w6_every_named_channel...`) admits nobody, so the pair is the same arm. What is asserted is that state by name, so `total` equal to a narrow arm (the fan-out stopped mattering) still fails.
-    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 2 and got["presence_only"][3] == got["all_five"][3] != got["total"][3], (
-        f"the resolved-act sets by arm: {got}. Expected exactly two distinct sets, the narrow pair equal and `total` apart (measured at B43.99) -- three would mean the narrow pair separated again (the B11-merge state), "
+    # ⚠⚠ 2 -> 3, CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96's rule after B12c.12; seed 0, three seasons, `PYTHONHASHSEED=0`): the narrow pair separates again (the B11-merge state above), so exactly three
+    # sets; the equality of the pair that B43.99 asserted no longer holds, and what must still fail is `total` equal to a narrow arm (the fan-out stopped mattering).
+    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 3, (
+        f"the resolved-act sets by arm: {got}. Expected exactly three distinct sets (the choice-temperature re-pin; B43.99 read two, the narrow pair equal) -- two would mean the narrow pair is one arm again, "
         "one that the fan-out stopped mattering to ACTS at all; re-measure rather than re-pin the count")
 
 

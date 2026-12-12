@@ -331,5 +331,6 @@ def test_in62_under_control_the_temperature_zero_column_reads_fewer_distinct_mul
     # 500+ at the open commit): seat grants narrowed to each row's named acts (B21.03) remove the `dispatch` and `confer` attempts offices
     # used to mint, so a season has fewer acts to spread; the spread comparison below is the assertion that can fail.
     # B11 merge with main re-traced it 350 -> 300 (measured 392 shipped / 348 control): both arms still play a whole season, which is all the floor is for.
-    assert shipped["acts"] >= 300 and control["acts"] >= 300, (shipped["acts"], control["acts"])
+    # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1) re-traced it 300 -> 250 (measured 357 shipped / 289 control): the hotter draw spreads over more verbs, so a season holds fewer acts at the control.
+    assert shipped["acts"] >= 250 and control["acts"] >= 250, (shipped["acts"], control["acts"])
     assert control["distinct_multisets_t0"] < shipped["distinct_multisets"], (control["distinct_multisets_t0"], shipped["distinct_multisets"])
