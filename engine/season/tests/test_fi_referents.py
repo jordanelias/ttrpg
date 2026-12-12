@@ -211,7 +211,7 @@ def test_a_witnessed_release_of_another_commitment_does_not_end_the_seat_hold():
 @pytest.fixture(scope="module")
 def known_hearers():
     """The shipped realm and a person who forms a `tell` on somebody he knows, with that somebody."""
-    w = build_realm(0)
+    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known"))     # B49.04 ships `seen_since_move`; `known` is the control
     for pid, p in sorted(w.persons.items()):
         for c in _candidates(w, pid):
             if c[0] == "tell" and dict(c[2]).get("to") in known_persons(p.ledger, pid):
@@ -225,7 +225,7 @@ def test_telling_hearers_seen_since_move(known_hearers):
     teller, hearer = known_hearers
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "seen_since_move"))
     tells = lambda: {dict(c[2]).get("to") for c in _candidates(w, teller) if c[0] == "tell"}
-    assert hearer in {dict(c[2]).get("to") for c in _candidates(build_realm(0), teller) if c[0] == "tell"}      # the control forms it
+    assert hearer in {dict(c[2]).get("to") for c in _candidates(build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known")), teller) if c[0] == "tell"}      # the control forms it
     assert hearer not in tells()                                                                                   # no sighting
     led = w.persons[teller].ledger
     led.append(Claim("c_saw", teller, hearer, SEEN_PREDICATE, Seen(stratum="speech", who=hearer), 0, "firsthand", 100, "own", 0))

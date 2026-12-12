@@ -1223,11 +1223,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-758 -- the three chances are an assumption the source proposes without derivation; 1.0 everywhere is the revert and reproduces the ungated seed]
     holder_known_chance={"same_settlement": 0.95, "same_faction_or_goal": 0.9, "elsewhere": 0.5},   # `H-758`, swept 1.0 everywhere (revert) / shipped / half the shipped
     # v12 B11.08 (`08_FI_02` edit 5). WHO A TELLER OFFERS A TELLING (or a gift, an argument: a row whose cell carries a `with`
-    # conjunct on `to`) TO: `known` (SHIPPED, the control) is every person he has any claim of (`person_q.known_persons`);
+    # conjunct on `to`) TO: `known` (the control) is every person he has any claim of (`person_q.known_persons`);
     # `seen_since_move` only those he holds a firsthand sighting of since his own newest movement (`person_q.present_persons`).
-    # The fold's `hearer` conjunct still refuses an absent one (`rosters.yaml: telling_hearer_arms`). Flipped by the batch's flip item.
-    # [JUSTIFIED: v12 B11.08 (08_FI_02 edit 5) -- no document gives who a teller offers a telling to, so both readings are declared and swept known / seen_since_move; shipped at the control]
-    telling_hearers="known",           # B11.08, swept known (control, SHIPPED) / seen_since_move
+    # The fold's `hearer` conjunct still refuses an absent one (`rosters.yaml: telling_hearer_arms`). Flipped to `seen_since_move` at v14 B49.04.
+    # [JUSTIFIED: v12 B11.08 (08_FI_02 edit 5) -- no document gives who a teller offers a telling to, so both readings are declared and swept known / seen_since_move; shipped at `seen_since_move` since B49.04]
+    telling_hearers="seen_since_move",           # B49.04 [ASSUMPTION; content; Jordan to correct; revert: known]; B11.08, swept known (control) / seen_since_move (SHIPPED)
     # v12 B11.22 (`08_FI_06` edit 6). WHETHER A TELLING CARRIES THE HAND THAT DID A DEED: under `on`, `queries/person_q.py::said_of` offers a person's deed claims
     # about what a subject DID (`attributed_deeds`) beside the claims whose subject he is, and a `PAIRED_KINDS` deed carries the sighting that names its doer
     # (`Said.pairing`); WITNESS deposits it as a told `seen` claim on the deed's chain, and `deed_doer` answers a told deed from it. `off` is the CONTROL (and the revert): a

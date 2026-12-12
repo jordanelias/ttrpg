@@ -54583,11 +54583,11 @@
     {
       "key": "engine.season.settings.telling_hearers",
       "name": "telling_hearers",
-      "value": "known",
+      "value": "seen_since_move",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "B11.08, swept known (control, SHIPPED) / seen_since_move",
+      "note": "B49.04 [ASSUMPTION; content; Jordan to correct; revert: known]; B11.08, swept known (control) / seen_since_move (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },

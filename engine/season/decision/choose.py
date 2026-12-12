@@ -1026,9 +1026,15 @@ def _sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:
         g = _gumbel(draw, p.id, f"choice:{c.verb}:{c.subject or '-'}")
         # the trailing two terms are a STABLE TOTAL ORDER for exact float ties, which continuous
         # noise makes measure-zero; they are not the tie-break -- `g` is.
-        keyed.append((-(score(c) / tau + g), c.verb, c.subject or "", c))
-    keyed.sort(key=lambda t: t[:3])
-    return [t[3] for t in keyed]
+        # B49.04 (`EV o1.md` A10): candidates of one `(verb, subject)` that differ only in their counterparty (`argue`'s hearer) share `g` and tie exactly, and the tail
+        # left them in FORMATION order, the sorted person id. A second keyed draw on the counterparty (the operand the row's `counterparty:` names, `counterparty_of`'s one
+        # read) orders them; `g` stays the primary key, so a fan's size biases nothing. With no counterparty the second key is the constant `'-'` -- one value for the whole
+        # group, so it orders nothing and formation order stands -- and is not drawn.
+        cp = counterparty_of(c.verb, c.operands)
+        g2 = _gumbel(draw, p.id, f"choice:{c.verb}:{c.subject or '-'}:{cp}") if cp is not None else 0.0
+        keyed.append((-(score(c) / tau + g), c.verb, c.subject or "", -g2, c))
+    keyed.sort(key=lambda t: t[:4])
+    return [t[4] for t in keyed]
 
 
 def sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:

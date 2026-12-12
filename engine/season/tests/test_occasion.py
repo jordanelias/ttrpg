@@ -253,3 +253,29 @@ def test_a_warrant_addressed_to_an_officer_lifts_arrest_on_its_man_to_the_top_of
     w.fixtures = w.fixtures.sweep("occasion_steps", STEPS)
     assert _arrest_rank(w, OFFICER, PRISONER) is None, "a warrant addressed to a third man forms no arrest for the officer"
     assert _arrest_rank(w, THIRD, PRISONER) is not None and _arrest_rank(w, THIRD, PRISONER) <= 2
+
+
+def test_a_tie_inside_a_group_is_not_the_alphabet():
+    """B49.04 (`EV o1.md` A10): candidates of one `(verb, subject)` that differ only in their counterparty share the group's Gumbel, so they tie EXACTLY, and the order inside
+    the tie was formation order, the sorted person id: `argue`'s head hearer was the alphabetical minimum every time. The tail now draws a second key on
+    `choice:{verb}:{subject}:{counterparty}`. Over twenty keyed seeds the head is not the minimum in every seed (the pre-item ordering takes it in 20 of 20); the control is a
+    group with no counterparty, whose second key is the constant, so it keeps formation order in every seed."""
+    from ..decision.choose import _sample_order
+    from ..state.carriers import Candidate
+    from ..state.ids import draw_factory
+    w = P.tiny_world()
+    p, fx = w.persons["p_mid"], w.fixtures
+    assert fx.get("choice_temperature") > 0, "fixture: a sampled order is the thing under test"
+    hearers = ["p_a", "p_b", "p_c", "p_d", "p_e"]
+    fanned = [Candidate("argue", "claim:x", {"to": h}) for h in hearers]          # one group: the same (verb, subject), the counterparty `to` the only difference
+    bare = [Candidate("speak", "claim:x", {"k": i}) for i in range(5)]            # the control: a row with no `counterparty:`, so the second key is the constant
+    flat = lambda c: 0.0                                                          # every score equal: the whole list is one exact tie
+    heads, kept_order = [], 0
+    for seed in range(20):
+        draw = draw_factory(seed, lambda: 0)
+        heads.append(_sample_order(list(fanned), flat, p, fx, draw)[0].operands["to"])
+        assert sorted(c.operands["to"] for c in _sample_order(list(fanned), flat, p, fx, draw)) == hearers
+        kept_order += _sample_order(list(bare), flat, p, fx, draw) == bare
+    assert len(heads) == 20 and kept_order == 20, "the control group keeps its formation order in every seed"
+    assert any(h != hearers[0] for h in heads), f"the head hearer is the alphabetical minimum in every one of twenty seeds: {heads}"
+    assert len(set(heads)) >= 3, heads
