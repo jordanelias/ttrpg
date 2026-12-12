@@ -93,10 +93,6 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 70 | `GeneralAction` → `CommanderAction` | B19.22 | — |
 | 71 | `taken` → `captured` | B19.53 | B19.60 |
 | 72 | `run_battle(max_turns=…)` → `max_ticks` | B19.58 | — |
-| 73 | `Subunit.officer_record` → `Unit.officer_record` | B20.16 | — |
-| 74 | `sf.name` → `row.name` | B20.20 | — |
-| 75 | `Subunit.of_type` → `Unit.of_type` | B20.20 | — |
-| 76 | `subs` → `units` | B20.20 | — |
 | 77 | `_hold_tenure_ends` → `_public_edge_ends` | B27.03 | — |
 | 78 | `mortal_ob["spell"]` → `mortal_wound_ob["spell"]` | B37.01 | — |
 | 79 | `bout_*` → `spell_*` | B37.01 | — |
@@ -338,10 +334,6 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 283 | `engine/season/tests/test_cr106_church_sites.py` | test file | B11F1.01 | — |
 | 284 | `engine/season/tests/test_cr107_cohort_identity.py` | test file | B11F1.03 | — |
 | 285 | `proposals/v12_B11F1_territory_caps.md` | design file | B11F1.06 (retired by v14, `ED-IN-0407`: territory caps are out of scope, `ED-IN-0352` (7); the file is never written) | — |
-| 286 | `systems/mass_battle/sim/lever_probe.py` | module | B20.02 | — |
-| 287 | `engine/season/tests/test_field_scene.py` | test file | B20.05 | — |
-| 288 | `tests/valoria/test_mass_battle_maneuvers.py` | test file | B20.09 | — |
-| 289 | `engine/season/harness/field_scene.py` | harness module | B20.11 | — |
 | 290 | `engine/season/tests/test_knots_season_form.py` | test file | B25.01 | — |
 | 291 | `engine/season/tests/test_vm_s2_a_formation.py` | test file | B25.02 | — |
 | 292 | `engine/season/tests/test_vm_s2_b_word.py` | test file | B25.04 | — |
@@ -650,7 +642,6 @@ Reading (hand-read): all seven are notes, not dependencies — each clause says 
 
 | U3 row (missing symbol or file) | U3's carrier | v12's carrier item |
 |---|---|---|
-| `engine/season/harness/field_scene.py` | B20 | B20.11 |
 | `tools/export_oracle_pins.py`, `harness/port_oracle.py` | B41 | B41.06 |
 | `engine/dice_engine/draw.py` (`Draw`), the A-30 key function | B06 | B06.03 |
 | `engine/dice_engine/fmath.py` | B06 | B06.01 |

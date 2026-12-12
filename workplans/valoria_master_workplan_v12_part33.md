@@ -25,7 +25,7 @@ GATE: Batch B10-character @c21e451f19f778fcd80d8c15e712b9b86ef61640
 GATE: Batch B12c-material-verbs-and-valley
 GATE: Batch B17-mb-scale @8a1c6eab3
 GATE: Batch B19-mb-field-calibration @8c054ba796f9646c33a311f87b22db011cb63fc3
-GATE: Batch B20-mb-orders
+GATE: Batch B20-mb-orders @036444bee
 GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B21b-fa-war @fa040e476
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
