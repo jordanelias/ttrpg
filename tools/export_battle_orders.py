@@ -9,7 +9,7 @@ through `engine/substrate/battle_orders.py`, a leaf. This is the same shape as `
 `export_composition.py`: one owner, one exporter with a blocking `--check`, one artifact, one leaf reader. A role added to
 `ROLE_SPEC` reaches the season's choosers by re-running this exporter; a hand edit of the JSON fails `--check`.
 
-THE STANDING ORDER'S ROW SETS (B20.01, MGR section 2). A unit row carries `standing_orders: ((trigger, behaviour), ...)`; the artifact carries the two closed sets
+THE STANDING ORDER'S ROW SETS (B20.01, MGR section 2). A unit row carries `standing_orders: ((trigger, behaviour[, ally]), ...)`; the artifact carries the two closed sets
 `triggers` and `behaviours` (members as `{name, text}`) and the scalar `standing_order_cap`, from `modules/mass_battle/orderofbattle.py` (`ORDER_TRIGGERS` from the
 engine's own `hierarchy/units.py::_ORDER_TRIGGER_KINDS`, `ORDER_BEHAVIOURS` a named subset of `_ORDER_SAFE_FIELDS`, `STANDING_ORDER_CAP`), so `armyrecord.order` and the
 season's menu read one set. A trigger the engine does not know is not exported.

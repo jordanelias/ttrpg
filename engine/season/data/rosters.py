@@ -1428,8 +1428,7 @@ def _load_window_responses(rows) -> tuple:
     or has no `kind`; a `kind` outside `WINDOW_KINDS` (a kind of `LULL_KINDS` at a `window` other than `lull`, which the field would refuse at the window); a `post` outside
     `FORMATION_POSTS`, or a post missing where the kind goes to a unit (`order`, `rally` and the lull kinds) or given where it does not (`signal`, `withdraw`, `none`); an `arg` that is
     not `None`, a non-empty name or a mapping of the standing order's behaviours (`engine/substrate/battle_orders.py::BEHAVIOURS`), which an `order` needs and nothing else takes; a `weight` that
-    is no finite number. Whether a behaviour's VALUE is one the engine reads is the module's refusal at the window (`validate_standing_orders`). NAMED LIMIT: a `reform` row's argument
-    is a formation, not a behaviour mapping, so none loads; a `relieve` row's argument is the name of the unit relieved, which no row can know, so it is carried as written."""
+    is no finite number. Whether a behaviour's VALUE is one the engine reads is the module's refusal at the window (`validate_standing_orders`). NAMED LIMIT: a row of kind `reform` or `relieve` is refused (`relieve` names the unit relieved, which no row can know; a `reform` kind's argument is a formation, not a behaviour mapping); an `order` row whose mapping carries a `reform` behaviour loads, and a malformed one is the module's refusal at the window."""
     from engine.substrate import battle_orders as _orders
     where = "rosters.yaml -- window_responses"
     if rows is None:
@@ -1471,7 +1470,7 @@ def _load_window_responses(rows) -> tuple:
         if (kind == "order") != isinstance(arg, dict):
             refuse(f"`kind` {kind!r} {'needs `arg` a mapping of behaviours' if kind == 'order' else 'takes no mapping of behaviours'}")
         if kind in ("relieve", "reform"):
-            refuse(f"`kind` {kind!r} cannot be authored: `relieve` names the unit relieved, which no row can know, and a `reform` behaviour cannot be built from a row (B20.19's NOT DONE)")
+            refuse(f"`kind` {kind!r} cannot be authored: `relieve` names the unit relieved, which no row can know, and a `reform` kind's argument is a formation, which a row's mapping cannot carry (B20.19's NOT DONE)")
         if (kind == "signal") != isinstance(arg, str):
             refuse(f"`kind` {kind!r} {'needs `arg` the name of the signal' if kind == 'signal' else 'takes no signal name'}")
         if not (is_number(row["weight"]) and _math.isfinite(row["weight"])):
