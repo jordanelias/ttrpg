@@ -1503,3 +1503,92 @@ def test_a_commander_told_a_false_strength_marches_where_a_truthful_one_does_not
     assert len(falses) >= 30 and None not in falses + trues
     assert all(f >= t for f, t in zip(falses, trues)), [(s, f, t) for s, (f, t) in enumerate(zip(falses, trues)) if f < t]
     assert sum(trues) / 30 < 0.5 < sum(falses) / 30, (sum(trues) / 30, sum(falses) / 30)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# B20.14 (SCN §G; A-80): AFTER A WON FIELD, THE ROUTED RE-HOMED AND A GRUDGE EASED.
+# ---------------------------------------------------------------------------------------------------------------------
+def _won_planted(w, defender_parts=()):
+    """A constructed `Won` (the defenders routed, the marchers whole) over the Crown's pair and the Church's six, folded through the real driver; the
+    marchers' arrival, the casualties and the aftermath are the effect's own. `defender_parts` are `(id, fraction, routed)` triples. Returns the Events."""
+    attackers = world_q.mustered(w, "set_s_014", CROWN)
+    defenders = world_q.mustered(w, "set_s_036", CHURCH)
+    out = field_outcome(1.0, 0.5, defender_out=True, defender_parts=defender_parts)
+    return _fold_planted(w, "Won", out, attackers, defenders)
+
+
+def test_won_rehomes_a_routed_defender():
+    """SCN gate 6, first half (B20.14): after a folded `field.won` with a routed defender the gate's `muster` basis admits (`may_muster`: sworn to the
+    Spymaster's seat, the seat the act exercises) whose faction holds another rung, `mustered(target, loser)` is empty -- he stands under the rung his faction
+    holds above the field (`terr_T9`) and no longer under the town, alive, with the journey written. Falsifier: a routed defender left on the lost field.
+    CONTROLS, one change each: `field_aftermath: off` leaves all six where the field beat them; a defender whose own part held stays (the write follows the
+    part, not the side); a `Lost` band re-homes nobody; and the SHIPPED realm's defenders, sworn to nobody of the aggressor's, stay mustered and the march
+    is not refused -- the gate's muster basis is the seat's own people's law (K-33, K-52), so a beaten rival's flight is not this act's to write (the
+    remainder is `hole_register.yaml`'s B20 row). Game state: the `contain` edges and `travel_leg` the real fold writes. Lane: season_loop; suite: mb."""
+    def sworn(w):
+        for i, pid in enumerate(world_q.mustered(w, "set_s_036", CHURCH)):
+            _swear(w, pid, "off_spymaster", f"t_b2014_{i}")
+        return world_q.mustered(w, "set_s_036", CHURCH)
+    w = build_realm(0)
+    assert w.fixtures.get("field_aftermath") == "withdraw"
+    defenders = sworn(w)
+    assert len(defenders) == 6
+    legs = {pid: len(w.persons[pid].travel_leg or []) for pid in defenders}
+    events = _won_planted(w)
+    assert ("field.won", "Won") in [(e.kind, e.degree) for e in events], [(e.kind, e.degree) for e in events]
+    assert world_q.mustered(w, "set_s_036", CHURCH) == [], "a routed defender was left on the field he lost"
+    homes = world_q.home_of(w)
+    for pid in defenders:
+        assert pid in w.persons, f"{pid} was removed: a withdrawal is no death"
+        assert homes[pid] == "terr_T9" and "set_s_036" not in world_q.ancestry(w, homes[pid]), (pid, homes[pid])
+        assert len(w.persons[pid].travel_leg) == legs[pid] + 1, f"{pid} made no journey"
+    off = build_realm(0)
+    sworn(off)
+    off.fixtures = off.fixtures.sweep("field_aftermath", "off")
+    _won_planted(off)
+    assert world_q.mustered(off, "set_s_036", CHURCH) == defenders, "control: `off` moved a defender"
+    part = build_realm(0)
+    sworn(part)
+    _won_planted(part, defender_parts=tuple((pid, 0.5, pid != defenders[0]) for pid in defenders))
+    assert world_q.mustered(part, "set_s_036", CHURCH) == [defenders[0]], "the defender whose part held did not stay, or a routed one did"
+    lost = build_realm(0)
+    sworn(lost)
+    _fold_planted(lost, "Lost", field_outcome(0.5, 1.0, attacker_out=True), world_q.mustered(lost, "set_s_014", CROWN), defenders)
+    assert world_q.mustered(lost, "set_s_036", CHURCH) == defenders, "a `Lost` band re-homed a defender"
+    rival = build_realm(0)
+    events = _won_planted(rival)
+    assert ("field.won", "Won") in [(e.kind, e.degree) for e in events], "the aftermath made the gate refuse the march"
+    assert world_q.mustered(rival, "set_s_036", CHURCH) == defenders, "the gate does not admit a rival's re-home: the filter must keep him"
+
+
+def test_a_won_field_eases_one_grudge_off_each_winner():
+    """SCN gate 6, second half (B20.14): a faction that loses, loses, then wins starts its next field one morale point above where two losses left it --
+    each winner who holds a negative row toward his own faction loses ONE (the newest), so the side's mean stance toward its own faction, which
+    `massbattle._morale_start` reads as morale, rises by exactly one (two weight-1 rows written, one eased). Read on the `stances` the next field's input
+    carries. Falsifier: a win that leaves every row (stance stays two below the start) or one that eases both (back at the start). CONTROL, one change:
+    `field_aftermath: off` leaves the two losses' rows. Game state: `Person.stance` the real folds write, read through `field_input`. Lane: season_loop; suite: mb."""
+    import importlib
+    from engine.season.seam.wrappers import mass_battle as MB
+    _mb = importlib.import_module("modules.mass_battle.massbattle")     # by name: an engine/ file never imports a subsystem
+
+    def run(aftermath):
+        w = build_realm(0)
+        w.fixtures = w.fixtures.sweep("field_aftermath", aftermath)
+        attackers = world_q.mustered(w, "set_s_014", CROWN)
+        defenders = world_q.mustered(w, "set_s_036", CHURCH)
+
+        def stance():
+            return MB.field_input(w, attackers, defenders, "set_s_036").stances[0]
+        start = stance()
+        for _ in range(2):
+            _fold_planted(w, "Lost", field_outcome(0.5, 1.0, attacker_out=True), attackers, defenders)
+        after_losses = stance()
+        _fold_planted(w, "Won", field_outcome(1.0, 0.5, defender_out=True), attackers, defenders)
+        return start, after_losses, stance(), _mb._morale_start
+
+    start, lost, won, morale = run("withdraw")
+    assert lost == start - 2, f"two lost fields write two weight-1 rows each: {start} -> {lost}"
+    assert won == lost + 1 == start - 1, f"the win eases one row off each winner: {lost} -> {won}"
+    assert morale(won) == morale(lost) + 1, "the eased row is a point of morale on the next field's start"
+    _s, _l, kept, _m = run("off")
+    assert kept == lost, "control: `off` eased a row"

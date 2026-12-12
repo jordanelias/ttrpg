@@ -3298,6 +3298,14 @@
             "engine"
           ]
         },
+        "field_aftermaths": {
+          "source": "B20.14 (SCN section G). What a WON field does to the beaten and to the winners' own grudges -- `field_winner_casualty_arms`' question asked of the field's aftermath.",
+          "note": "`off` is the field as B20.13 left it (a won field relocates the winners only; the routed defenders stay mustered where they were beaten, and no winner's grudge is eased). `withdraw` writes two things on `Won` and on no other band: each routed defender who is not removed is re-homed to the nearest rung his faction holds above the field (`loop/effects_combat.py::_withdrawal`), and each winner who holds a negative row toward his own faction loses one of them (the newest). A retreat is written under the gate's `muster` basis, so it reaches only a defender the act's seat may muster. Title never moves here: that is the aggressor's own `seize`.",
+          "values": [
+            "off",
+            "withdraw"
+          ]
+        },
         "march_postures": {
           "source": "CP-T04-06 (B10-12; AM-C-11 REPAIR). How a `march` meets an opposing side: `storm` fights the field (today); `besiege` sits before the walls and wears the garrison.",
           "note": "THE POSTURE A `march` DECLARES, A PAYLOAD KEY (`posture`) ON `confer`'s `term` PRECEDENT, NOT A `requires_operands` MEMBER: the closed operand vocabulary stays closed. Read by `seam/wrappers/mass_battle.py::resolve`, which answers an opposed `besiege` as `Invested` (no battle, `field_degree_bands`) and an unopposed one as `Unopposed`, as a storm would; `storm` is the default for an act that declares none. `loop/effects_combat.py::_eff_march` writes the wear on the `Invested` band: `condition -= _fall(w, site)` DIRECTLY, for each garrison Site in the target's subtree, because wear staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is RESOLVE-scoped). \u26a0 SHIPPED `[storm]`, AND A ONE-MEMBER ROSTER FANS NOTHING: `rosters.yaml: choice_sourced` ranges the posture, and `decision/options.py::_fanned_choices` skips a key whose range has one member, so no `march` Candidate carries a `posture` and every shipped season is what it was. `besiege` joins this list in its own declared-mover commit, whose body must state that `restore` executed on a garrison Site in a natural run (seeds 0-2) after REM-22: until then besiege-then-storm dominates storm, since the wear is permanent. `share` floors `n` at 1, so at a rung with one person present a single besiege act zeroes the walls. [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `choice_sourced` line and the `Invested` band, and a march is a storm.]",

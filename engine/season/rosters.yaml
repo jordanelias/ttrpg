@@ -1247,6 +1247,15 @@ rosters:
       winner takes the same body-to-0 and the same death write a loser does; `none` writes no body on either side.
     values: ["off", engine]     # quoted: bare `off` is YAML 1.1 False
 
+  field_aftermaths:
+    source: "B20.14 (SCN section G). What a WON field does to the beaten and to the winners' own grudges -- `field_winner_casualty_arms`' question asked of the field's aftermath."
+    note: >-
+      `off` is the field as B20.13 left it (a won field relocates the winners only; the routed defenders stay mustered where they were beaten, and
+      no winner's grudge is eased). `withdraw` writes two things on `Won` and on no other band: each routed defender who is not removed is re-homed to the
+      nearest rung his faction holds above the field (`loop/effects_combat.py::_withdrawal`), and each winner who holds a negative row toward his own
+      faction loses one of them (the newest). A retreat is written under the gate's `muster` basis, so it reaches only a defender the act's seat may muster. Title never moves here: that is the aggressor's own `seize`.
+    values: ["off", withdraw]     # quoted: bare `off` is YAML 1.1 False
+
   march_postures:
     source: "CP-T04-06 (B10-12; AM-C-11 REPAIR). How a `march` meets an opposing side: `storm` fights the field (today); `besiege` sits before the walls and wears the garrison."
     note: >-
