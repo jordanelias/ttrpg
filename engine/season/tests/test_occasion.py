@@ -90,6 +90,52 @@ def test_wt1_control_a_seat_vacant_in_the_world_his_ledger_does_not_name_carries
     assert checked == len(DRAW_SEEDS)
 
 
+def _formed(w, pid, verb, subject):
+    """The candidates of `verb` on `subject` that `opening_set` forms for `pid` over every question `questions_for` gives him."""
+    from ..decision import assemble
+    from ..decision.options import opening_set
+    p = w.persons[pid]
+    return [c for q in world_q.questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == verb and c.subject == subject]
+
+
+def test_a_held_seat_merely_told_of_forms_no_confer():
+    """WT-1's third control (v14 B49.02): a seat his ledger says is HELD (a `tenure.opened` he was told of, its holder alive and seated) rides his question as an `Office`
+    he was told of, not as a `vacancy`, so `confer` forms on it no more (it still formed one before the narrowing: `confer` does not declare `referent_named`); `oblige`, which
+    answers no occasion, still forms on it. Control: the same ledger once he hears it empty, `confer` forms on it again, and the question then carries the `vacancy`."""
+    from .test_fi_referents import hears_of
+    from ..state.carriers import Tenure
+    w, _ = _gov_world()
+    w.add_tenure(Tenure("t_reeve_held", "p_other", SEAT, "hold", 0))
+    assert any(t.live and t.object == SEAT for t in w.tenures), "fixture: the seat is held in the World"
+    king = w.persons[KING]
+    hears_of(king, SEAT, "p_other", kind="tenure.opened", when=-2)
+    named = {name for q in world_q.questions_for(w, king) for _, name in q.occasions}
+    assert any((SEAT, "Office") in q.classes for q in world_q.questions_for(w, king)), "fixture: the told-of seat is a referent of his question"
+    assert "vacancy" not in named, named
+    assert not _formed(w, KING, "confer", SEAT), "a held seat he was merely told of formed a confer"
+    assert _formed(w, KING, "oblige", SEAT), "control: a verb that answers no occasion forms on the told-of seat as before"
+    hears_of(king, SEAT, "p_other", kind="tenure.closed", when=-1)
+    assert "vacancy" in {name for q in world_q.questions_for(w, king) for _, name in q.occasions}, "control: heard empty, the question carries the vacancy"
+    assert _formed(w, KING, "confer", SEAT), "control: a seat he has heard empty forms a confer"
+
+
+def test_succeed_forms_only_on_a_seat_his_ledger_names_vacant():
+    """v14 B49.02 (`EV c_succ.md` L3): a titled claimant (the heir, holding `off_heir`) whose ledger says the throne is HELD forms no `succeed` on it (the throne is held in the World
+    too); once his own ledger names it vacant he forms the claim. His ledger and not the World decides: the control hears the throne empty while it is still held in the World, and
+    forms (the fold refuses it)."""
+    from .test_fi_referents import hears_of
+    from .test_in61_succession import THRONE, _holder, _realm
+    w, _, king, heir = _realm()
+    heir_p = w.persons[heir]
+    hears_of(heir_p, THRONE, king, kind="tenure.opened", when=1)
+    assert _holder(w, THRONE) == king, "fixture: the throne is held"
+    assert any((THRONE, "Office") in q.classes for q in world_q.questions_for(w, heir_p)), "fixture: the throne is a referent of his question"
+    assert not _formed(w, heir, "succeed", THRONE), "a titled claimant formed a claim on a throne his ledger names held"
+    hears_of(heir_p, THRONE, king, kind="tenure.closed", when=2)
+    assert _formed(w, heir, "succeed", THRONE), "control: he has heard the throne empty, so he forms the claim (the fold decides it)"
+    assert _holder(w, THRONE) == king, "control: the World still holds it: his ledger, not the World, decided"
+
+
 def test_an_addressed_writ_is_answered():
     checked = 0
     for ds in DRAW_SEEDS:

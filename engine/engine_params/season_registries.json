@@ -6130,7 +6130,8 @@
           "vacancy": {
             "answered_by": [
               "confer"
-            ]
+            ],
+            "narrows": true
           },
           "writ": {
             "answered_by": [

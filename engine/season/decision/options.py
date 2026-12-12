@@ -29,7 +29,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COVERT_KINDS, PURSUIT_AXES, SUCCESSIONS,
+    CHALLENGE_KIND, COVERT_KINDS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -47,7 +47,7 @@ from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
     cited_said, commanded_read, contradicts, competence, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers,
+    teller_weight, telling_hearers, vacant_named,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, seat_rank,      # B21d.05: the duty decline's readers
 )
@@ -294,11 +294,20 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # v10 IN-61 (`rosters.yaml: own_title_declines`, RS-27): A VERB A PERSON FORMS ONLY ON A SEAT WHOSE
         # `successions` TITLE HE HIMSELF HOLDS -- `succeed`, the person-side reading of the claim's title
         # conjunct (`state/gate.py::may_claim`). His own live `hold` objects against the roster (the law,
-        # not world state), no World. It NARROWS and widens nothing; the seat's vacancy stays the fold's.
+        # not world state), no World. It NARROWS and widens nothing; the claim itself is the fold's.
+        # v14 B49.02 (`EV c_succ.md` L3): AND ONLY A SEAT HIS OWN LEDGER NAMES VACANT (`person_q.vacant_named`: he has heard it empty), so a man holding the title forms
+        # no claim on a throne he believes held; a seat he has heard nothing of is not named vacant. The fold still decides the claim (`may_claim`'s vacancy is the store's).
         if verb in OWN_TITLE_DECLINES:
             if held is None:
                 held = _held_objects(p)
-            refs = tuple(r for r in refs if any(t in held for t in SUCCESSIONS.get(r, ())))   # B21.16: any listed title
+            refs = tuple(r for r in refs if any(t in held for t in SUCCESSIONS.get(r, ())) and vacant_named(p.ledger, r))   # B21.16: any listed title
+        # v14 B49.02 (`rosters.yaml: occasion_answers`' `narrows: true`): A VERB WHOSE EVERY ANSWERING ROW NARROWS FORMS ONLY ON AN ID HIS QUESTION CARRIES UNDER ONE OF THOSE
+        # OCCASIONS' NAMES (`Question.occasions`) -- `confer` only on a seat he believes vacant and his seat may fill, not on every seat he was told of. The roster names the
+        # verb, never this line. His question and no World; it NARROWS and widens nothing. [ASSUMPTION; medium; Jordan to correct; revert: drop the key.]
+        named_for = OCCASION_NARROWS.get(verb)
+        if named_for is not None and refs:
+            on = {i for i, name in q.occasions if name in named_for}
+            refs = tuple(r for r in refs if r in on)
         # VB-A commit A1 (B21.07, `rosters.yaml: own_edge_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE IS TIED TO BY A
         # LIVE EDGE OF A KIND THE ROW'S OWN `domain:` NAMES -- `release`, which the fold refuses on any referent he owns no
         # releasable edge toward (a person releasing the King, a cohort the settlement it lives in): no scene is spent on a refusal
