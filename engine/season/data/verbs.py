@@ -31,7 +31,7 @@ from typing import Optional
 from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
-from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS
+from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS, kinds_of
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, VIA, AllOf, Existence, Relation,
@@ -1607,11 +1607,9 @@ def arrangements_without_a_disposal_opener() -> list[str]:
             if not openers.get("oblige"):
                 out.append(name)
             continue
-        kind = row["disposes"]
-        if kind in _DISPOSES_LITERALS:
-            continue                      # C-1 is about a TENURE kind's opener; `Record`, `none` and `yield` are none
-        if "determine" not in (openers.get(kind) or ()):
-            out.append(name)
+        # B27.02: every kind a band-mapped row may dispose (`kinds_of`); a scalar row's one kind, as before
+        if any(kind not in _DISPOSES_LITERALS and "determine" not in (openers.get(kind) or ()) for kind in kinds_of(row)):
+            out.append(name)              # C-1 is about a TENURE kind's opener; `Record`, `none` and `yield` are none
     return out
 
 # B24p close: this report lived in `data/arrangements.py` and read this module's opener map by a deferred import; once `_check_proceeds` here
@@ -1619,6 +1617,23 @@ def arrangements_without_a_disposal_opener() -> list[str]:
 # `tenure_kinds_without_an_opener`, the same shape, and `arrangements.py` imports nothing from this file.
 
 VERB_TABLE = _load_verb_table()
+
+# B27.02 (ARR edit 1; B27.01 made `Failure` write the `failed` stage): THE BANDS AT WHICH A DETERMINATION OPENS AN EDGE -- those whose `determine` `writes:` cell names a `Tenure` field, read off the
+# table and never spelt. The bands a band-mapped `disposes:` may name (`check_disposes_bands`), and the branch `_eff_determine` takes first (a band not here is a failure and dismisses, not disposes).
+DISPOSING_BANDS = frozenset(band for band, writes in VERB_TABLE["determine"].writes_by_degree.items() if any(pair.startswith("Tenure.") for pair in writes))
+
+
+def check_disposes_bands(rows: dict) -> None:
+    """REFUSED AT IMPORT (below), over the shipped rows; a function so a test can plant a row: a row whose `disposes:` is a band map names only `DISPOSING_BANDS`. `Failure` is refused (its write is the
+    `failed` stage, not an edge) as is any band `determine` writes no edge at. Lives here, not in `data/arrangements.py::_load_arrangement`, because this module reads that one and the cycle runs one way."""
+    for name, row in rows.items():
+        outside = sorted(set(row["disposes_by_band"]) - DISPOSING_BANDS)
+        if outside:
+            raise SystemExit(f"arrangements.yaml: {name!r} has a `disposes:` map naming {outside}, a band `determine` writes no edge at (`verb_table.yaml: determine` `writes:`); "
+                             f"it may name {sorted(DISPOSING_BANDS)}.")
+
+
+check_disposes_bands(ARRANGEMENTS)
 
 
 def _quantity_stems(table: dict) -> frozenset:

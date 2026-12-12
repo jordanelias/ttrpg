@@ -17,7 +17,7 @@ from typing import Optional
 
 from engine.substrate import composition
 
-from ..data.arrangements import ARRANGEMENTS, RITES
+from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.matrix import matrix_row
 from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
 from ..data.rosters import (
@@ -27,7 +27,7 @@ from ..data.rosters import (
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
 )
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, VERB_TABLE
+from ..data.verbs import CITES_KEY, DISPOSING_BANDS, VERB_TABLE
 from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
@@ -214,7 +214,7 @@ def _determinable(row_id: str) -> bool:
     `disposes:` is `SEAT_DISPOSAL`, the `hold` a determination opens on the seat the docketed petition names (`election`, `succession`).
     v11 CR-36 (B21c.04): or `RECORD_DISPOSAL`, the `resolution` a determination mints (`parliamentary_debate`, `council_of_state`)."""
     row = ARRANGEMENTS[row_id]
-    return row["disposes"] in DETERMINABLE_DISPOSALS and row["close"] != "consent"
+    return kinds_of(row) <= DETERMINABLE_DISPOSALS and row["close"] != "consent"      # B27.02: every kind a band-mapped row may dispose; a scalar row's one, as before
 
 
 def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.0, case=None) -> dict:
@@ -721,14 +721,18 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     pursuit would turn `matter.undetermined` into `determine.refused` (`NoOpReceipt`). Named, not built."""
     party, seat = _operand(a, "subject"), a.via
     rows = docketed_under(w, party)
-    if res is not None and not any(pair.startswith("Tenure.") for pair in VERB_TABLE[a.verb].writes_at(res.degree)):
+    if res is not None and res.degree not in DISPOSING_BANDS:
         return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if seat is None or len(rows) > 1:
         return NO_CHANGE
     row = next(iter(rows), None)
     if row is not None and (row not in ARRANGEMENTS or not _determinable(row)):
         return NO_CHANGE                  # a hand-planted item naming no row `open_case` admits, or a `consent` row (B24.31: no edge under the judge's act)
-    kind = ARRANGEMENTS[row]["disposes"] if row is not None else UNDECLARED_DISPOSAL
+    # B27.02 (ARR edit 2): THE KIND IS THE BAND'S -- `kind_at` the margin's band; a hand-built call with no contest takes the row's `Success` entry (a scalar row's one kind, unchanged). A band-mapped row that
+    # names none at this band opens nothing: the determination declines, as it does for any row it cannot dispose.
+    kind = kind_at(ARRANGEMENTS[row], res.degree if res is not None else "Success") if row is not None else UNDECLARED_DISPOSAL
+    if kind is None:
+        return NO_CHANGE
     # v11 CR-35 (B21c.02): A SEAT-FILLING ROW OPENS ITS `hold` ON THE SEAT THE DOCKETED PETITION NAMES (`petitioned_seat`), not on the seat
     # exercised, and declines where that seat is held by anyone (one per object: a claim that executed first takes it) or names no seat.
     made = None
