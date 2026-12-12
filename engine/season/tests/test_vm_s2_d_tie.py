@@ -202,3 +202,18 @@ def test_a_tie_to_a_live_bond_is_refused_before_the_draw_and_leaves_one_edge():
         took += bonded
         assert len([1 for s, o, _ in _ties(w) if o == PARTNER]) == (1 if bonded else 0)
     assert took >= 1, "control: a person's tie to a present partner opens the edge"
+
+
+def test_a_refusal_for_an_unbound_operand_names_its_clause_as_its_last_read():
+    """B25.27's one spelling holds when an EARLIER conjunct read True and a later operand is unbound: a `tie` naming nobody reads `individual` True, then refuses (`to` unbound, UNKNOWN
+    reads nothing), and the Event's LAST read is `clause:<failed>` -- not the True read, which the readers of `Event.observed` would take as the one that decided. CONTROL: a refusal
+    decided by a typed read (a live bond) keeps that read last and carries no `clause:` read."""
+    w, d = _world()
+    (e,) = scenarios.step(w, d, Act("tu0", ACTOR, "tie", payload={}))
+    assert e.kind == "tie.refused" and e.observed, e
+    assert any(o.predicate.startswith("individual") and o.value is True for o in e.observed), e.observed
+    assert e.observed[-1].predicate.startswith("clause:") and e.observed[-1].value is False, e.observed
+    w, d = _world()
+    w.add_tenure(Tenure("t_live", ACTOR, PARTNER, "tie", since=1, degree="Success"))
+    (c,) = scenarios.step(w, d, Act("tu1", ACTOR, "tie", payload={"to": PARTNER}))
+    assert not any(o.predicate.startswith("clause:") for o in c.observed) and c.observed[-1].value is False, c.observed

@@ -521,8 +521,9 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # naming predicate refused at; an unnamed cell and a bare-bool predicate carry `None`, which only a flat row reaches.
             kinds = _demand_earned(w, a, row.refusal_for(verdict.failed), True) or (FOLD_REFUSED,)
             # B25.27: a named clause that left NO read of its own -- a predicate's (it carries none) or an unbound typed operand's (UNKNOWN reads nothing) -- is named on the Event;
-            # a typed conjunct that read keeps its own read as the last one (`_names_clause`).
-            if verdict.failed is not None and not verdict.observed:
+            # a typed conjunct that read keeps its own read as the last one (`_names_clause`). An UNKNOWN verdict reads nothing at its deciding conjunct whatever the earlier
+            # conjuncts read, so it is named even when `observed` holds their True reads (a `tie` naming nobody: `individual` read True, `to` unbound).
+            if verdict.failed is not None and (not verdict.observed or verdict.value is UNKNOWN):
                 verdict = _names_clause(verdict, a, verdict.failed)
             return (False, kinds, verdict)
     # ⚠ PLAN POSITION `14` (U7-own): THE SECOND PARTY, ASKED HERE AND NOWHERE ELSE. `ED-IN-0210`
