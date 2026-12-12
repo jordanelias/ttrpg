@@ -19,22 +19,34 @@ fixtures are not touched (`REALM_FIXTURES.sweep` returns a new value) and `build
 THE POLICY (`Policy`, `Sight`). A policy is what the seat's player chooses: `march(sight)` is the posture to march on the foe with this season (`storm`,
 `besiege`) or `None` to sit; `window(view)` answers a `FieldWindowView` with a `CommanderAction` (`None`: no action). A policy sees
 `Sight`: the season, the military menu, `estimate()` (the odds a field would deal, `field_estimate`, drawn only when asked) and the last field the
-world drew. B20.12 adds the closed mapping `POLICIES` of named ones.
+world drew. B20.12 adds the closed mapping `POLICIES` of named ones, `ending_kind`, `render` and `main` (the command line).
+
+THE COMMAND LINE (B20.12, `IS-MB-01` steps 1, 3):
+    python -m engine.season.harness.field_scene --seed S --policy NAME [--seasons N]      # prints the Report; its last line names the ending kind
+
+A STANDING ORDER REACHES THE ARMY BY THE VERB THAT SETS IT. A policy's `orders(menu)` names, per unit, the `((trigger, behaviour), ...)` rows of its standing orders;
+`apply_orders` folds each as the hand-built `order_unit` act `military_menu.act_for` builds -- the way `army_presets.install` folds its commands between seasons,
+for the army verbs are withheld (their command rides a payload no Candidate carries) and stay so. It runs once, in `play`'s `on_build`, before the first season.
 
 [ASSUMPTION: `Sight.last` is the last field's `FieldRecord`, read off its band Event and not the module's `FieldOutcome`, which no seam hands a client
 -- the Event carries the same phases, orders and actions (B20.05, B20.06); revert: spy the module entry, which every client would then repeat]
 """
 from __future__ import annotations
 
+import argparse
+import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Callable, Optional
+
+from engine.substrate import battle_orders, composition
 
 from ..boot.realm import build_realm
 from ..data import rosters, verbs
 from ..data.fixtures import REALM_FIXTURES
 from ..data.verbs import VERB_TABLE
 from ..decision.options import exercisable_seats
+from ..loop.driver import SeasonDriver
 from ..queries import world_q
 from ..queries.inputs import PlayHost
 from ..seam.wrappers.mass_battle import field_estimate
@@ -42,11 +54,12 @@ from ..state.carriers import Site, Tenure
 from ..state.world import World
 from . import military_menu
 from .flat_fold import flat_fold_fixtures
-from .army_presets import install
+from .army_presets import _fold, install
 
 # `CommanderAction` and `FieldWindowView` are the mass-battle module's own types, named in annotations only: `engine/` names no subsystem by import
 # (`tests/valoria/test_engine_does_not_import_systems.py`), and a policy that answers a window builds its `CommanderAction` where it is written.
-__all__ = ["PLAYED", "FOE", "HOME", "TARGET", "FIELD_KINDS", "Policy", "Sight", "FieldRecord", "PersonRow", "Report", "build", "seat", "field_ending", "play"]
+__all__ = ["PLAYED", "FOE", "HOME", "TARGET", "FIELD_KINDS", "POLICIES", "Policy", "Sight", "FieldRecord", "PersonRow", "ArmyRow", "Report", "build", "seat", "field_ending",
+           "ending_kind", "apply_orders", "window_decider", "play", "render", "main"]
 
 #: The two factions of the scenario, and the settlement each holds and its commander stands in. Ids of this builder's own world (as `scenarios.inquiry_world`'s
 #: are), never game vocabulary: each is a Hafenmark / Varfell cohort town of the realm, 10 cohorts of weight 2 a side, so the armies are the same size.
@@ -82,11 +95,14 @@ class Sight:
 @dataclass(frozen=True)
 class Policy:
     """A player-proxy: what the seat's player chooses. `march(sight)` -> the posture (`rosters.MARCH_POSTURES`'s `storm` or `besiege`) to march on `target`
-    with this season, or `None` for no march; `window(view)` -> the `CommanderAction` at a window of the attacking side the player commands (`None`, or no `window`: no action at
-    any window, which equals the battle delegated)."""
+    with this season, or `None` for no march; `march` itself `None` is no callback at all (`auto`): the seat's pick is the chooser's ranking, whole.
+    `window(view)` -> the `CommanderAction` at a window of the attacking side the player commands (`None`, or no `window`: no action at any window, which equals
+    the battle delegated). `orders(menu)` -> `((unit, ((trigger, behaviour), ...)), ...)`, the standing orders to give the units of the played army before the first
+    season (`None`: none given), `menu` being the seat's `military_menu.menu`."""
     name: str
-    march: Callable[[Sight], Optional[str]]
+    march: Optional[Callable[[Sight], Optional[str]]]
     window: Optional[Callable[["FieldWindowView"], Optional["CommanderAction"]]] = None
+    orders: Optional[Callable[[military_menu.MilitaryMenu], tuple]] = None
 
 
 @dataclass(frozen=True)
@@ -110,11 +126,22 @@ class PersonRow:
 
 
 @dataclass(frozen=True)
+class ArmyRow:
+    """One army as the run leaves it: its `faction`, `commander`, the rung he `place`s it at (an army is where its commander is), and its `units`, each
+    `(name, troops, ((cohort, body before, body after), ...))`: the troops the unit row holds and what the casualty loop did to the cohorts they were drawn from
+    (`_eff_march` scales a losing army's cohorts' bodies; the record keeps the men it raised)."""
+    faction: str
+    commander: str
+    place: Optional[str]
+    units: tuple
+
+
+@dataclass(frozen=True)
 class Report:
     """What `play` hands back. `choices` are the seat's marches, `(season, target, posture)`; `estimates` the estimate shown with each (a dict); `fields` each
     band Event the world drew, in order (`FieldRecord`); `bands` `(season, kind, degree)` of each; `people` every named person's row; `hurt` the persons whose
-    `body` fell; `ending` the scenario's name for how it ended and `kind` its member of `ENDING_KINDS`; `standing` who holds each settlement at the end; `hash` the
-    world's `content_hash`."""
+    `body` fell; `ending` the scenario's name for how it ended and `kind` its member of `ENDING_KINDS`; `standing` who holds each settlement at the end; `armies` each
+    army's `ArmyRow` at the end (the last block of the report: where each stands and what its unit rows lost); `hash` the world's `content_hash`."""
     seed: int
     policy: str
     seasons: int
@@ -127,6 +154,7 @@ class Report:
     ending: str
     kind: str
     standing: tuple
+    armies: tuple
     hash: str
 
 
@@ -204,6 +232,11 @@ def field_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[st
 FIELD_KINDS = {"holds_both": "won", "loses_both": "lost", "line_extinct": "lost", "time": "drawn"}
 
 
+def ending_kind(report: "Report") -> Optional[str]:
+    """`won`, `lost` or `drawn` for the played faction: the `FIELD_KINDS` row applied to the name `field_ending` gave the run, `None` while the run had not ended."""
+    return FIELD_KINDS.get(report.ending)
+
+
 # ======================================================================================
 # THE PLAY
 # ======================================================================================
@@ -238,6 +271,43 @@ def _named(w: World) -> dict:
 
 def _row(w: World, named: dict) -> dict:
     return {p: (w.persons[p].body, tuple(w.persons[p].stance), world_q.home_of(w).get(p)) for p in named if p in w.persons}
+
+
+def window_decider(policy: Policy) -> Callable:
+    """The `PlayHost` decider for the field role that answers for side A, the attacker the played faction is, with `policy.window`; for side B and for a policy with
+    no `window` it answers `None`, no action, which the module takes as a decider answering `none` (`massbattle._window_hook`)."""
+    def decide(view: "FieldWindowView") -> Optional["CommanderAction"]:
+        return policy.window(view) if policy.window is not None and view.side == "A" else None
+    return decide
+
+
+def apply_orders(w: World, policy: Policy) -> tuple:
+    """Give the played army the standing orders `policy.orders` names, as hand-built `order_unit` acts folded between seasons (`army_presets._fold`: the fold
+    `install` raises the army through), and return the event kinds folded, `()` for a policy that gives none. A refusal is the verb's: each fold must be an `army.ordered`."""
+    if policy.orders is None:
+        return ()
+    who = seat(w)
+    driver, kinds = SeasonDriver(w), []
+    for unit, rows in policy.orders(military_menu.menu(w, who)):
+        got = _fold(w, driver, military_menu.act_for(w, who, "order_unit", name=unit, standing_orders=tuple(rows)))
+        if got != ["army.ordered"]:
+            raise ValueError(f"policy {policy.name!r}: the standing orders for unit {unit!r} were not taken ({got})")
+        kinds += got
+    return tuple(kinds)
+
+
+def _armies(w: World, before: dict, after: dict) -> tuple:
+    """Each army's `ArmyRow` as the run leaves it, the played one first."""
+    out = []
+    for faction in (PLAYED, FOE):
+        rid = world_q.army_of(w, faction)
+        if rid is None:
+            continue
+        who, record = _army_holder(w, faction), w.records[rid].subject_matter
+        out.append(ArmyRow(faction, who, world_q.home_of(w).get(who), tuple(
+            (u["name"], sum(n for _c, n in u["assigned"]), tuple((c, before[c][0], after[c][0]) for c, _n in u["assigned"] if c in before and c in after))
+            for u in record["units"])))
+    return tuple(out)
 
 
 def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
@@ -276,18 +346,16 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
                 return [i]
         return []
 
-    def decide(view: "FieldWindowView") -> Optional["CommanderAction"]:
-        """`None` is no action: the module takes none for it, which is a decider answering `none` (`massbattle._window_hook`)."""
-        return policy.window(view) if policy.window is not None and view.side == "A" else None
-
     playing: set = set()                  # the persons the host plays: the seat, known once the world is built (`on_build`); `PlayHost` reads it by `in`
 
     def on_build(w: World) -> None:
         playing.add(seat(w))
+        apply_orders(w, policy)         # a WRITE, the one `on_build` makes: the standing orders are the army's own record, given before any season as `install` raised it
         held.update(w=w, tick0=w.tick, asked=set(), named=_named(w))
         held["before"] = _row(w, held["named"])
     with _both_postures():
-        out = scenarios.run("field", seed, seasons, pick=pick, on_build=on_build, host=PlayHost(playing, deciders={FIELD_ROLE: decide}))
+        out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,
+                            host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
     w, named = out["world"], held["named"]
     before, after = held["before"], _row(w, named)
     fields = _records(w, held["tick0"])
@@ -295,4 +363,86 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
         seed, policy.name, out["seasons"], tuple(chosen), tuple(shown), fields, tuple((f.season, f.kind, f.degree) for f in fields),
         tuple(PersonRow(p, named[p], (before[p][0], after[p][0]), (before[p][1], after[p][1]), (before[p][2], after[p][2])) for p in sorted(before) if p in after),
         frozenset(p for p in before if p in after and after[p][0] < before[p][0]), out["ending"], out["kind"],
-        tuple((rung, world_q.holder_faction_of(w, rung)) for rung in (HOME, TARGET)), out["hash"])
+        tuple((rung, world_q.holder_faction_of(w, rung)) for rung in (HOME, TARGET)), _armies(w, before, after), out["hash"])
+
+
+# ======================================================================================
+# THE POLICIES (B20.12, `IS-MB-01` step 1)
+# ======================================================================================
+def _massbattle():
+    """The mass-battle module, reached by the role `mass_battle.resolve_field` (`engine/` names no subsystem by import): the policies below build the module's own
+    `CommanderAction` from it where they are written, at a window, long after import."""
+    return sys.modules[composition.require(FIELD_ROLE).__module__]
+
+
+def _storm_at_once(sight: Sight) -> Optional[str]:
+    return rosters.STORM if sight.season == 0 else None
+
+
+def _fall_back_rows(menu: military_menu.MilitaryMenu) -> tuple:
+    """Every unit's standing order `(own_strength:F, {stance: retreat})` at the highest `F` the closed set offers (`battle_orders.RETREAT_AT` less `none`): the unit
+    turns and gives ground once it is down to that share of its starting strength."""
+    f = max(float(share) for share in battle_orders.RETREAT_AT if share != "none")
+    return tuple((unit, ((f"own_strength:{f}", {"stance": "retreat"}),)) for unit, _roles in menu.orders)
+
+
+#: The signal the `signal_then_hold` script fires, and the posture it orders its unit to. The names are this script's own (`ORDER_BEHAVIOURS`' `stance`, `Order`'s signal name).
+SCRIPT_SIGNAL = "advance"
+SCRIPT_HOLD = {"stance": "hold"}
+
+
+def _signal_then_hold(view) -> Optional["CommanderAction"]:
+    """MGR gate 2's script: fire a signal at window 1; at window 2 order the first unit still in the field to hold."""
+    if view.window == 1:
+        return _massbattle().CommanderAction("signal", arg=SCRIPT_SIGNAL)
+    if view.window == 2:
+        unit = next((row[0] for row in view.units if not row[2]), None)           # a row is (name, share, routed, ...)
+        return None if unit is None else _massbattle().CommanderAction("order", unit=unit, arg=dict(SCRIPT_HOLD))
+    return None
+
+
+#: The closed mapping of name to player-proxy (`besiege_then_storm` joins when `IS-MB-02` lands, B22). `storm`: march at once, no action at any window.
+#: `fall_back_early`: `storm` with every unit's fall-back point at its highest. `signal_then_hold`: `storm` with the window script above. `auto`: no callback; the
+#: chooser decides the seat's pick whole and nobody acts at a window (the delegated battle, until B20.19 gives an unplayed commander a decider).
+POLICIES = {p.name: p for p in (
+    Policy("storm", _storm_at_once),
+    Policy("fall_back_early", _storm_at_once, orders=_fall_back_rows),
+    Policy("signal_then_hold", _storm_at_once, window=_signal_then_hold),
+    Policy("auto", None),
+)}
+
+
+# ======================================================================================
+# THE COMMAND LINE (`IS-MB-01` step 3)
+# ======================================================================================
+def render(r: Report) -> str:
+    """The Report as text: the seat's marches and what it was shown, each band the world drew, who was hurt, then the last block (where each army stands, each unit
+    row's losses, who holds each settlement), the `content_hash` and, last, the ending and its kind -- a draw is a state a player can act on, never a blank."""
+    out = [f"field seed={r.seed} policy={r.policy} seasons={r.seasons}"]
+    out += [f"march  season {s}: {t} on posture {p}" for s, t, p in r.choices] or ["march  none"]
+    out += [f"shown  {', '.join(f'{k} {v:.2f}' for k, v in e.items() if isinstance(v, float) and k != 'samples')}" for e in r.estimates]
+    out += [f"band   season {s}: {k} ({d})" for s, k, d in r.bands] or ["band   none drawn"]
+    out.append("hurt   " + (", ".join(sorted(r.hurt)) or "nobody"))
+    for a in r.armies:
+        out.append(f"army   {a.faction} under {a.commander} stands at {a.place}")
+        for name, troops, cohorts in a.units:
+            out.append(f"  unit {name}: {troops} troops; cohort bodies " + ", ".join(f"{c} {b0} -> {b1}" for c, b0, b1 in cohorts))
+    out.append("holds  " + ", ".join(f"{rung} by {holder}" for rung, holder in r.standing))
+    out.append(f"content_hash {r.hash}")
+    out.append(f"ending {r.ending}: {ending_kind(r)}")
+    return "\n".join(out)
+
+
+def main(argv: Optional[list] = None) -> int:
+    """`python -m engine.season.harness.field_scene --seed S --policy NAME [--seasons N]`: play the `field` scenario under a named policy and print its Report."""
+    ap = argparse.ArgumentParser(prog="field_scene", description=main.__doc__)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--policy", choices=sorted(POLICIES), default="storm")
+    ap.add_argument("--seasons", type=int, default=2, help="the season cap: a run still undecided at it ends `time`, a draw")
+    a = ap.parse_args(argv)
+    print(render(play(a.seed, POLICIES[a.policy], a.seasons)))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
