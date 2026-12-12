@@ -8,27 +8,34 @@ Event itself is the observation (`test_u7_remit.py` section 10). Nothing here as
 
 from __future__ import annotations
 
+import copy
+import dataclasses
 from types import SimpleNamespace
 
 import pytest
+from engine.substrate.descriptors import PURSUITS
 
 from ..boot.realm import build_realm
 from ..harness.populated import run
 
 from ..data import arrangements as A
+from ..data import verbs as V
 from ..data.matrix import WriteClass
 from ..data.requires import binding_from_act, evaluate
 from ..data.verbs import VERB_TABLE
-from ..decision import opening_set
+from ..decision import assemble, choose as CH, opening_set
 from ..loop import effects_information as EI
-from ..loop.driver import mint_token
+from ..loop.driver import mint_token, resolvable_verbs
 from ..queries import world_q
 from ..queries.inputs import is_dismissed, is_failed
 from ..queries.world_q import WorldReader
+from ..seam.wrappers import pool, sigma
 from ..state.attribution import causing_act
-from ..state.carriers import Office, Question, Record, View, is_clock_stage
+from ..state.carriers import Act, Claim, Office, Question, Record, View, is_clock_stage
+from ..state.ids import draw_factory
 from .test_in10_record_operands import _resolve
 from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world, _kinds as _argue_kinds
+from .test_cr36_nomination import NOMINEE, PETITION, ROW as MOTION_ROW, _court, _determine as _motion
 from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _row_disposing, _fold, _kinds, _open, _ready, _world as _world_ready          # noqa: F401  (the fixture and its acts)
 
 pytestmark = pytest.mark.flat_fold
@@ -243,3 +250,88 @@ def test_a_petition_naming_a_seat_disposes_to_that_seat(monkeypatch):
     out = _fold(w, d, _determine("dt"))
     assert _kinds(out) == ["matter.determined"], _kinds(out)
     assert [t.object for t in w.tenures if t.kind == "detain" and t.subject == PARTY] == [SEAT]
+
+
+# --- B27.21: P-4 and V-4, each read on the base before anything was built -------------------------------------------------------------------
+
+def test_a_carried_and_vetoed_motion_persists_as_a_citable_record():
+    """B27.21 P-4 (EXIT: "a carried-and-vetoed motion persists as a citable record"). The motion is `test_cr36_nomination._court`'s petition `pet_clerk`, docketed under `parliamentary_debate`; its
+    determination is handed the `Failure` the item says a veto folds at, and applied as the fold applies it. THE TREE HAS NO VETO to plant: `sigma.py`'s `declared` close is the quorum-th best seat's
+    margin with 'no veto' (`test_sc_proceeding_host.py::test_declared_reads_the_quorum_th_best_seat_and_sets_no_veto`), so the item's "votes carry and the result is vetoed" is read as its stated
+    fold, the band. After it: the matter is off the docket, the motion's own Record carries the `failed` stage (B27.01), no `resolution` was minted (the motion did not carry), and a later `speak` by the
+    Record's holder that cites it is not refused and files it as a `record` item. CONTROLS: before the determination the Record carries no `failed` stage and the matter is docketed under the row; a
+    speaker who holds no such Record citing the same id is refused (the cite check can fail)."""
+    w, d = _court(**JUDGE)
+    assert [i[world_q.DOCKET_ARRANGEMENT] for i in world_q.docketed(w, NOMINEE)] == [MOTION_ROW] and not any(is_failed(st) for st in w.records[PETITION].stages)
+    cite = Act(id="sp_later", actor=NOMINEE, verb="speak", payload={"subject": NOMINEE, world_q.CITES_KEY: [PETITION]})
+    stranger = Act(id="sp_other", actor="p_king", verb="speak", payload={"subject": NOMINEE, world_q.CITES_KEY: [PETITION]})
+    assert world_q.filings(w, stranger).refused is not None, "control: a speaker holding no such Record is refused"
+
+    ch = EI._eff_determine(w, _motion("vetoed"), SimpleNamespace(degree="Failure", result={}))
+    ch.apply()
+    assert world_q.docketed(w, NOMINEE) == []
+    assert any(is_failed(st) for st in w.records[PETITION].stages), w.records[PETITION].stages
+    assert not [r for r in w.records.values() if r.kind == "resolution"]
+    filed = world_q.filings(w, cite)
+    assert filed.refused is None and [(i.ref, i.kind) for i in filed.items] == [(PETITION, "record")], filed
+
+
+def _twins(skill):
+    """`_argue_world`'s arguer and a deep copy of him under another id, the pair identical in every number (pursuits set to one vector on both, the arguer's ledger carrying the hearer as a known
+    person so `argue` forms: `telling_hearers` `known`), the twin alone holding `skill` in the `argue` skill when it is not `None`. Returns the world and the proposition."""
+    w, _d, pid, _ = _argue_world()
+    w.fixtures = w.fixtures.sweep("telling_hearers", "known")
+    a = w.persons[ARGUER]
+    a.pursuits = {n: 1.0 for n in PURSUITS}                  # roster-exempt: TEST FIXTURE pursuits, one vector, so only the skill score can part the pair
+    a.ledger.append(Claim(f"c_k_{HEARER}", a.id, HEARER, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    twin = copy.deepcopy(a)
+    twin.id = twin.name = "p_twin"
+    twin.ledger = [dataclasses.replace(c, holder=twin.id) for c in a.ledger]
+    if skill is not None:
+        twin.capability = {"argue": skill}
+    w.persons[twin.id] = twin
+    return w, pid
+
+
+def _argue_share(w, pid, who, seeds=200):
+    """`(deliberations in which `argue` was formed, those in which it heads the sampled order)` for `who` over `seeds` seeds of the real ranker (`make_ranker`: the formed set from `opening_set`, his
+    believed odds from `sigma.believed_odds_query`, the draw `draw_factory(seed, tick)`), on one question about the proposition."""
+    p = w.persons[who]
+    q = Question(f"q:argue:{pid}", "claim_landed", (pid,), None, ((pid, VERB_TABLE["argue"].referent_class),))
+    formed = headed = 0
+    for seed in range(seeds):
+        v = assemble(p, q, w.fixtures.get("view_k"))
+        v.odds = sigma.believed_odds_query(w, p)
+        order = CH.make_ranker(w.fixtures, resolvable_verbs(), draw_factory(seed, lambda: w.tick))(p, v)
+        formed += any(c.verb == "argue" for c in order) and len(order) > 1
+        headed += order[0].verb == "argue"
+    return formed, headed
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="BLOCKED (CHAR: the chooser does not price a skill score)")
+def test_two_persons_differing_only_in_a_skill_score_choose_differently(monkeypatch):
+    """B27.21 V-4 (EXIT: "two persons differing only in an acquired technique choose differently in one situation"). The situation: the planted arguer's real formed set on one proposition, `argue` among
+    others, the shipped table carrying no `argue` alignment cell (`test_cr17_odds_weighting`'s seam), so one is planted at 0.5 on `grandiose_humble`: at 0.1 to 0.3 `argue` heads no order, at 1.0 every
+    order, at 0.5 about one in five [ASSUMPTION: the cell's value -- basis: the first value at which the share is interior, so a difference in either direction can show]. Over 200 seeds the share of
+    deliberations `argue` heads is read for the two persons, equal in every number but one holding the skill at 8 (the other the untrained score), and must part by more than three standard errors of
+    the difference. CONTROL, asserted first: the same pair with equal skill scores parts by no more than that spread, and `argue` was formed in all 200 deliberations of each (`checked`)."""
+    table = {ax: dict(row) for ax, row in V.ALIGNMENT.items()}
+    table.setdefault("grandiose_humble", {})["argue"] = 0.5
+    monkeypatch.setattr(V, "ALIGNMENT", table)
+
+    def spread(a, b, n=200):
+        p = (a + b) / (2 * n)
+        return 3 * (2 * p * (1 - p) / n) ** 0.5 * n + 1          # three standard errors of the difference, in counts, and one for the count's grain
+
+    w, pid = _twins(None)
+    (fa, ha), (fb, hb) = _argue_share(w, pid, ARGUER), _argue_share(w, pid, "p_twin")
+    checked = min(fa, fb)
+    assert checked >= 200 and 0 < ha < 200 and 0 < hb < 200, (fa, fb, ha, hb)
+    assert abs(ha - hb) <= spread(ha, hb), f"control: equal skill scores part by {abs(ha - hb)} of 200 (spread {spread(ha, hb):.1f})"
+
+    w, pid = _twins(8)
+    assert pool.score(w, w.persons["p_twin"], "argue") != pool.score(w, w.persons[ARGUER], "argue"), "the pair's skill scores do not differ"
+    (fa, ha), (fb, hb) = _argue_share(w, pid, ARGUER), _argue_share(w, pid, "p_twin")
+    checked = min(fa, fb)
+    assert checked >= 200, (fa, fb)
+    assert abs(ha - hb) > spread(ha, hb), f"skill scores 2 and 8 part the share by {abs(ha - hb)} of 200 (spread {spread(ha, hb):.1f}): the chooser reads no skill score"
