@@ -1402,3 +1402,104 @@ def test_a_seats_obligee_standing_in_a_town_is_its_occupation():
     assert occupying_faction(w, "off_spymaster", "set_s_036") is None            # one against one: a tie
     _station(w, church[:1], "b_s_014_barracks", "t_b21b04_last_away")
     assert occupying_faction(w, "off_spymaster", "set_s_036") == CROWN
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# B20.13 (RES §5 with SCN §F; A-1, A-30): A COMMANDER MAY WEIGH A FIELD BY WHAT HE BELIEVES.
+# ---------------------------------------------------------------------------------------------------------------------
+_BELIEVER, _SEAT, _TARGET = "p_npc_033", "off_spymaster", "set_s_036"
+
+
+def _small_field(seed, samples=None):
+    """The shipped realm at `seed` with the Church's six at `set_s_036` cut to two of weight 2 (the other four stand at the Crown's barracks,
+    outside the muster) against the Crown's two at `set_s_014`: a field the marchers lose, at a cost of a fraction of a second a sample (six of
+    weight 1 costs half a second, and a field this small is the swingiest the model deals: two of weight 1 are won on some seeds).
+    `samples` sweeps `believed_field_samples` for a test that asks many times."""
+    w = build_realm(seed)
+    _station(w, world_q.mustered(w, _TARGET, CHURCH)[2:], "b_s_014_barracks", "t_b2013_away")
+    _weigh(w, world_q.mustered(w, _TARGET, CHURCH), 2)
+    assert len(world_q.mustered(w, _TARGET, CHURCH)) == 2 and len(world_q.mustered(w, "set_s_014", CROWN)) == 2
+    SeasonDriver(w)                       # the module entries are registered by building a driver, as `fold` builds one
+    return w if samples is None else _with_samples(w, samples)
+
+
+def _with_samples(w, n):
+    w.fixtures = w.fixtures.sweep("believed_field_samples", n)
+    return w
+
+
+def _truth(w):
+    """The defenders' true strength: the weight of the Church's persons mustered at the target."""
+    return sum(w.persons[pid].weight for pid in world_q.mustered(w, _TARGET, CHURCH))
+
+
+def _told(w, strength=None, walls=None, subject=_TARGET):
+    """The Spymaster holds a claim of the target's defenders' strength (`STRENGTH_CLAIM`, troops) and, if given, of its walls (`WALLS_CLAIM`),
+    in his OWN ledger, as `B14.24`'s kit claims are held (no depositor exists today; the reading is what is built). Returns `w`."""
+    from engine.season.state.carriers import Claim
+    for n, (predicate, value) in enumerate(((PQ.STRENGTH_CLAIM, strength), (PQ.WALLS_CLAIM, walls))):
+        if value is not None:
+            w.persons[_BELIEVER].ledger.append(Claim(f"c_b2013_{n}", _BELIEVER, subject, predicate, value, w.tick, "told", 5, "own"))
+    return w
+
+
+def _chance(w, bands=("Won",)):
+    from engine.season.seam.wrappers import sigma
+    act = _march_act(_BELIEVER, _TARGET, _SEAT, "b2013")
+    return sigma.believed_chance(w, w.persons[_BELIEVER], act, bands)
+
+
+def test_no_claim_no_estimate():
+    """A believer who holds no claim of the defenders' strength gets `None` ("cannot say"), never the world's figure: not for the field's
+    bands, not with a claim of another place's strength, not with a claim of the walls alone, and not for another's act or a band the field's
+    ladder does not carry. CONTROL: the same world with the strength claim told reads a figure (so the `None`s are the absence of the claim,
+    not of the reading)."""
+    from engine.season.seam.wrappers import sigma
+    w = _small_field(0, samples=2)
+    assert _chance(w) is None and _chance(w, ("Won", "Lost", "Drawn", "Unopposed")) is None
+    assert _chance(_told(_small_field(0, 2), strength=_truth(w), subject="set_s_014")) is None
+    assert _chance(_told(_small_field(0, 2), walls=0.5)) is None
+    told = _told(_small_field(0, 2), strength=_truth(w))
+    assert _chance(told) is not None
+    other = _march_act("p_npc_013", _TARGET, "off_cardinal_prudence", "b2013o")
+    assert sigma.believed_chance(told, told.persons[_BELIEVER], other, ("Won",)) is None          # another's act
+    assert sigma.believed_chance(told, told.persons[_BELIEVER], _march_act(_BELIEVER, _TARGET, _SEAT), ()) is None
+    assert _chance(told, ("Won", "Invested")) is None                                               # `march`'s own `Invested` is not the field's band
+
+
+def test_an_unchosen_estimate_leaves_the_hash():
+    """`content_hash` and the season draw are those of a world that never asked: the believed estimate reads and writes nothing, takes no
+    season draw, shows one figure on every ask in a tick, and runs `believed_field_samples` fields (not the display's `estimate_samples`).
+    CONTROL: a world told a different strength reads a different figure over the same stream (the figure is the claim's, not a constant)."""
+    n = 4
+    control, called = (_told(_small_field(0, n), strength=_truth(_small_field(0))) for _ in range(2))
+    assert control.content_hash() == called.content_hash() and control.draw == called.draw
+    first, again = _chance(called, ("Won", "Lost")), _chance(called, ("Won", "Lost"))
+    assert first is not None and first == again, (first, again)
+    assert called.content_hash() == control.content_hash(), "the believed estimate moved the world's content hash"
+    assert called.draw == control.draw and called.new_draw() == control.new_draw(), "the believed estimate took a season draw"
+    assert abs(first * n - round(first * n)) < 1e-9, (first, n)                      # a share of `n` fields, not of the display's 400
+    shipped = build_realm(0).fixtures
+    assert shipped.get("believed_field_samples") == 40 != shipped.get("estimate_samples")
+    assert _chance(_told(_small_field(0, n), strength=1)) != _chance(called)
+
+
+def test_a_commander_told_a_false_strength_marches_where_a_truthful_one_does_not():
+    """RES §5's gate over seeds 0 to 29 (the world's seed keys the estimate's stream), on `_small_field` and four fields a belief: told the
+    TRUE strength (4) the commander's believed chance of `Won`, pooled over the seeds, is below one half; told a FALSE one (a defence of 1) it
+    is above, and no seed shows the false-told commander less sure than the truthful one: the false-told commander has the field he marches
+    on, the truthful one does not. (Pooled, because a field this small is swingy: one seed's four fields are not a verdict.) WHAT IS OBSERVED IS
+    THE BELIEVED CHANCE, not a march chosen: `march` writes in every band, so the chooser's own odds query asks the sum of all of them (`Invested`
+    is not the field's, `test_no_claim_no_estimate`) and prices every march alike. FALSIFIER: an estimate built from a strength no claim of his names --
+    with no claim there is no figure (`test_no_claim_no_estimate`), and one that read the world's would give both claims the same."""
+    falses, trues = [], []
+    for seed in range(30):
+        w = _small_field(seed, 4)
+        ledger = list(w.persons[_BELIEVER].ledger)
+        falses.append(_chance(_told(w, strength=1)))
+        w.persons[_BELIEVER].ledger[:] = ledger
+        assert _truth(w) == 4
+        trues.append(_chance(_told(w, strength=4)))
+    assert len(falses) >= 30 and None not in falses + trues
+    assert all(f >= t for f, t in zip(falses, trues)), [(s, f, t) for s, (f, t) in enumerate(zip(falses, trues)) if f < t]
+    assert sum(trues) / 30 < 0.5 < sum(falses) / 30, (sum(trues) / 30, sum(falses) / 30)
