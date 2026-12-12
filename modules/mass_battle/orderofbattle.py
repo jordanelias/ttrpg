@@ -188,6 +188,12 @@ def doctrine_orders(doctrine: str, troop_type: str) -> tuple:
     return None, ()
 
 
+for _doctrine in _troops.doctrines():       # the shipped doctrines' orders are held to the unit row's own validator as this module loads (`troop_types/table.py` cannot import it: that cycle)
+    for _row in _troops.doctrine(_doctrine):
+        validate_standing_orders(_row['standing_orders'], f"doctrine {_doctrine!r}")
+del _doctrine, _row
+
+
 @dataclass(frozen=True)
 class UnitRow:
     """One unit of the order of battle: a body of troops of ONE type, with how it fights.

@@ -327,9 +327,8 @@ def _check_formations(rows: dict) -> None:
 
 def _check_doctrines(rows: dict, posts: dict) -> None:
     """Each doctrine is `{commander_post, rows}` (B20.17): a post of the `line` formation (the commander's, never null) and a list of rows of exactly `DOCTRINE_COLUMNS`: classes of
-    `MATCHUP_CLASSES` (each in one row of the doctrine at most, since a unit takes the one row of its class), a post of the `line` formation or null, and standing orders the unit row's own
-    validator accepts (`orderofbattle.validate_standing_orders`, imported here and not at the top: that module reads this one). `balanced`, today's doctrine, is there and gives no order."""
-    from modules.mass_battle.orderofbattle import validate_standing_orders
+    `MATCHUP_CLASSES` (each in one row of the doctrine at most, since a unit takes the one row of its class), a post of the `line` formation or null, and standing orders, a list the unit row's own
+    validator accepts: `orderofbattle` runs it over every shipped doctrine when it loads, and `doctrine_orders` runs it again at each read (this module imports nothing of that one, which reads it). `balanced`, today's doctrine, is there and gives no order."""
     if not isinstance(rows, dict) or 'balanced' not in rows or not isinstance(rows['balanced'], dict) or rows['balanced'].get('rows'):
         raise TroopFileError("doctrines: a mapping with the doctrine 'balanced', whose rows are an empty list (today's doctrine gives no order), is required")
     for name, doctrine in rows.items():
@@ -355,10 +354,8 @@ def _check_doctrines(rows: dict, posts: dict) -> None:
                     raise TroopFileError(f"{rw}.classes: {cls!r} is in an earlier row of the doctrine (a unit takes the one row of its class)")
                 taken.add(cls)
             _member(rw, row['post'], posts, 'post')
-            try:
-                validate_standing_orders(row['standing_orders'], f"{rw}.standing_orders")
-            except ValueError as exc:
-                raise TroopFileError(str(exc)) from exc
+            if not isinstance(row['standing_orders'], list):
+                raise TroopFileError(f"{rw}.standing_orders: a list of rows is required; got {row['standing_orders']!r}")
             if not row['standing_orders']:
                 raise TroopFileError(f"{rw}.standing_orders: a row that gives no order is no row")
 
