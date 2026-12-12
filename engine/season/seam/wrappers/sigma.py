@@ -676,7 +676,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
     counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
                   establishment=_sworn_men_of(w, subject),                      # the men already sworn to the seat the act names as its subject (B25.04, member 26)
-                  dissent=_dissenters_of(w, claimants[0], subject, verb, (act.payload or {}).get(SAID_KEY) if act is not None else None),   # the hearers his own ledger holds as believing the contrary of what he says (B25.06, member 13)
+                  dissent=_dissenters_of(w, claimants[0], subject, verb, act.payload.get(SAID_KEY) if act is not None and isinstance(act.payload, dict) else None),   # the hearers his own ledger holds as believing the contrary of what he says (B25.06, member 13)
                   cross_chain=int(across_chains(w, via, seat)),                 # the named seat is of another chain than the exercised one (B21.61)
                   faction_power=_faction_power_of(w, via, subject) if seat is not None else 0)     # the holder's faction against the host's, where the act names a seat (B21.69)
     if _mends_a_body(verb):                                                     # B12c.06: a tending is made harder by how far down the patient stands (OBS member 28)
