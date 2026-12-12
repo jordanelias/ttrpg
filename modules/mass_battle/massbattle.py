@@ -698,12 +698,17 @@ def _report(trace, unit_a, unit_b, scale):
     quantised the one way the module does (`_share`) at each phase's end, so a side's phases add to `scale - share` exactly; `broke` events (a unit
     named broken, `battle_loop._note_breaks`) its parts broken; `melee` events (one per exchange, in the tick the last `tick` event opened) their
     two `arc` fields (a side's mean octagon multiplier over its contact cells), a phase's mean of them at the flank's multiplier or above being a side
-    struck on the flank or rear (`_flanked`). The phases run from 0 to the last one the trace has an event in; a field with none is `FieldReport()`."""
-    lost, broke, arcs, last, tick = {}, {}, {}, -1, 0
+    struck on the flank or rear (`_flanked`). B20.06: `order` events (a standing order applied) give `orders_fired`, `(tick, unit, trigger)`
+    in the order applied, the unit named as a window names it (`_unit_labels`). The phases run from 0 to the last one the trace has an event in; a field with none is `FieldReport()`."""
+    lost, broke, arcs, last, tick, fired = {}, {}, {}, -1, 0, []
+    labels = {'A': _unit_labels(unit_a), 'B': _unit_labels(unit_b)}
     for ev in trace:
         cat = ev['cat']
         if cat == 'tick':
             tick = ev['t']
+            continue
+        if cat == 'order':                 # B20.06: one event per standing order applied (`contact._note_fired`); it opens no phase
+            fired.append((ev['t'], labels[ev['side']][ev['ix']], ev['trigger']))
             continue
         if cat == 'casualty':
             side, t = ev['faction'], ev['t']
@@ -733,7 +738,8 @@ def _report(trace, unit_a, unit_b, scale):
             ends[phase, side], share = share - after, after
     return FieldReport(phases=tuple(
         PhaseSummary(phase, attacker=(ends[phase, 'A'], broke.get((phase, 'A'), 0)), defender=(ends[phase, 'B'], broke.get((phase, 'B'), 0)),
-                     flanked=tuple(_flanked(arcs.get((phase, side))) for side in 'AB')) for phase in range(last + 1)))
+                     flanked=tuple(_flanked(arcs.get((phase, side))) for side in 'AB')) for phase in range(last + 1)),
+        orders_fired=tuple(fired))
 
 
 def _flanked(arc):

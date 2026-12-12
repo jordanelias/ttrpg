@@ -300,7 +300,7 @@ def _fight(rows, seed, turns, enemy=3000):
 
 def test_standing_orders_fire_and_report():
     """MGR gate 3: a unit with `((enemy_range:4, {stance: hold}), (own_strength:0.6, {stance: retreat}))` holds when the enemy comes
-    within four and retreats at 60%. Its `orders_fired` half (the report names them) is completed at B20.06; here the Order queue's
+    within four and retreats at 60%. Its `orders_fired` half (B20.06: the report names them) is the last block; before it the Order queue's
     own cursor is what reports. The rows are built through the unit row (`build_unit`) and checked at `check_orders`, with the enemy
     placed by hand and the unit's strength cut to 55% by hand (a fight's own attrition is a draw, not a given). Control: the same unit
     with no rows keeps its posture and fires nothing; and one whole fight shows the first row reaching the engine's field."""
@@ -323,6 +323,35 @@ def test_standing_orders_fire_and_report():
     assert ctrl._order_idx == 0 and ctrl.stance == 'balanced', "control: no rows, no order"
     held = _fight(_HOLD_THEN_RETREAT[:1], 7, 40)
     assert held._order_idx == 1 and held.stance == 'hold', "a whole fight: the row reaches the field and fires there"
+    # B20.06 (MGR gate 3, second half): the same two firings, read back off the report. `orders_fired` is `((tick, unit, trigger), ...)`
+    # in the order the engine applied them, from the one `order` trace event at the point `check_orders` applies a behaviour.
+    from modules.mass_battle import massbattle as _mb
+    from modules.mass_battle.resolution import tracing
+    army, su = unit(_HOLD_THEN_RETREAT)
+    r0, c0 = su.centroid()
+    with tracing() as trace:
+        check_orders(army, 1, [(r0 - 40, c0)])
+        check_orders(army, 2, [(r0 - 3, c0)])
+        su.cell_troops = {k: v * 0.55 for k, v in su.cell_troops.items()}
+        check_orders(army, 3, [(r0 - 3, c0)])
+    report = _mb._report(trace, army, _unit_army('B', 1200, posture='aggressive'), 1000)
+    assert report.orders_fired == ((2, 'w', 'enemy_range:4'), (3, 'w', 'own_strength:0.6')), report.orders_fired
+
+
+def test_orders_fired_is_empty_with_no_orders():
+    """MGR falsifier/control: a field with no orders reports `orders_fired == ()`, and a unit whose order never comes due reports none
+    either (the report names what fired, not what was queued). The same calls as the firing test, over a unit with no rows and one whose
+    rows' triggers never hold."""
+    from modules.mass_battle import massbattle as _mb
+    from modules.mass_battle.resolution import tracing
+    for rows in ((), _HOLD_THEN_RETREAT):
+        army = _unit_army('A', 1200, rows)
+        r0, c0 = army.units[0].centroid()
+        with tracing() as trace:
+            for t in (1, 2, 3):
+                check_orders(army, t, [(r0 - 40, c0)])        # the enemy stays 40 off, the strength stays whole
+        report = _mb._report(trace, army, _unit_army('B', 1200, posture='aggressive'), 1000)
+        assert report.orders_fired == (), (rows, report.orders_fired)
 
 
 def test_unknown_trigger_refused_by_name():
