@@ -2,7 +2,7 @@
 
 THE CARRIER, NAMED BEFORE THE FIRST EDIT: the Receipt's changes. A dead holder's `hold` leaves the
 owner-first store with him (`World.tenures` iterates `persons`), so WITNESS cannot expand that Tenure's
-id into the seat (`epistemic._hold_tenure_ends`). Each seat `hold` the death closes is named to the gate
+id into the seat (`epistemic._public_edge_ends`). Each seat `hold` the death closes is named to the gate
 as `Subject.seat(t)`: read as an edge (moved iff G3 lists it), RECEIPTED UNDER THE OFFICE'S ID, earning
 `tenure.closed` (`state/gate.py::death_subjects`). The claim WITNESS deposits per change is then about
 the Office. No Claim field, no Event field, no world stamp; `chronicle` carries the kind to everyone

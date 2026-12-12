@@ -2070,7 +2070,7 @@ class Subject:
         lists it, `edge`'s rule) and NAMED BY THE OFFICE IT WAS ON (`t.object`), not by the Tenure's
         own id. THE CARRIER CHOICE: the receipt is what WITNESS deposits a claim about
         (`epistemic.claim_subjects`), and a dead holder's `hold` leaves the owner-first store with him
-        (`World.tenures` iterates `persons`), so `_hold_tenure_ends` can no longer expand its id into
+        (`World.tenures` iterates `persons`), so `_public_edge_ends` can no longer expand its id into
         the seat. The Office id on the receipt is the seat itself: no Claim field, no Event field and
         no world stamp is added. It earns `tenure.closed` alone.
 
@@ -2081,7 +2081,7 @@ class Subject:
         names the OFFICE with the write's own field (`body`/`exists`), which is no write on an Office. The
         reason is the alternative's cost: a
         dead man's Tenures leave `World.tenures` with him, so a Receipt on a Tenure id cannot be expanded to
-        the seat by `_hold_tenure_ends`; that is H-206's option (b), which is not built.
+        the seat by `_public_edge_ends`; that is H-206's option (b), which is not built.
         Its one known misreader is `harness/arc.py::_Records.of`; `read_arcs` skips a seat Receipt on a
         `tenure.closed` Event (nothing in the game reads it, so no hash depends on it).
 

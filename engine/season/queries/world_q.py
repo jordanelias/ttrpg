@@ -96,6 +96,7 @@ from .person_q import deed_doers, stance_toward   # `stance_toward`: B43.09, a f
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
+from ..data.rosters import SEEN_PREDICATE      # B27.03: `open_referents_known` reads a sighting's `who`
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
@@ -7344,6 +7345,11 @@ class _StrifeReading:
     def tenures(self) -> dict:
         return {t.id: t for t in self.w.tenures}
 
+    @functools.cached_property
+    def prisoners(self) -> frozenset:
+        """B27.03: the persons who are the SUBJECT of a restraint edge (`RESTRAINT_KINDS`), ever -- a kind and a subject never change, so no liveness is read (`open_referents_known`)."""
+        return frozenset(t.subject for t in self.tenures.values() if t.kind in RESTRAINT_KINDS)
+
     def ancestry(self, r: str) -> tuple:
         a = self._anc.get(r)
         if a is None:
@@ -7818,14 +7824,14 @@ def incompatible_span(w: World, strand: Strand) -> bool:
 # (`epistemic.claim_subjects`, shipped `both`: an act-caused Event names its ACTOR and each change's subject,
 # a `hold` edge read as its two ends and every other edge by its own Tenure id; the act's `subject` only when
 # the Event changed nothing):
-#   * RESTRAINT -- KEPT, keyed on THE CUSTODY EDGE. `arrest.made` (`_eff_arrest`) deposits the arrester and
-#     the `detain` edge's own id, NEVER THE PRISONER (a `detain` edge is not read as its ends); `detention.ended`
-#     / `ban.ended` (`_eff_pardon`, one kind per closed edge) deposit the pardoner and the closed edge's id. The
-#     one subject the two share is the edge, so "on the same party" is, as a ledger holds it, on the same
-#     restraint: an `arrest.made` claim on a referent that is a restraint edge (a `RESTRAINT_KINDS` Tenure id,
-#     told by its kind and never by whether the arrester still lives), with no later release claim on it.
-#     A person subject of an arrest is its ARRESTER, who is not restrained, and is not read as one. A
-#     restraint a bench imposed earns only `matter.determined`, and a revocation's ban only `tenure.closed`:
+#   * RESTRAINT -- KEPT, keyed on THE PRISONER (B27.03: `epistemic._public_edge_ends` reads a restraint edge as its two ends). `arrest.made`
+#     (`_eff_arrest`) deposits the arrester, the prisoner and the seat; `detention.ended` / `ban.ended` (`_eff_pardon`, one kind per
+#     closed edge) deposit the pardoner, the prisoner and the seat. The subject the two share is the prisoner, so "on the same
+#     party" is on the same person: an `arrest.made` claim on a referent that is the subject of a restraint edge (`_StrifeReading.prisoners`:
+#     a `RESTRAINT_KINDS` Tenure's subject, told by the edge's kind and never by whether the arrester still lives), with no later
+#     release claim on him. The ARRESTER is not restrained and is not read as one: he is no edge's subject, and where he was once a
+#     prisoner too, a claim his own ledger holds of the lap he was SEEN acting in (`seen.who` names him) is not read as a
+#     restraint of him. A restraint a bench imposed earns only `matter.determined`, and a revocation's ban only `tenure.closed`:
 #     neither kind says a restraint opened, so neither is a source.
 #   * DOCKET -- DROPPED PERSON-SIDE, NO LEDGER SOURCE NAMES THE MATTER. `case.opened` (`_eff_open_case`) mints
 #     the case file, so it deposits the opener and the file, not the matter docketed; `petition.carried`
@@ -7900,20 +7906,22 @@ def flows_known(w: World, p: Person) -> tuple:
 
 def open_referents_known(w: World, p: Person, referents, rd: Optional[_StrifeReading] = None) -> list:
     """The person-side A10 test, AS HIS LEDGER HOLDS IT (named gap (1), above): each referent he holds under a
-    live restraint, as `("restrained", x)` -- an `arrest.made` claim on `x`, `x` a restraint edge (a Tenure id of
-    a `RESTRAINT_KINDS` kind: the custody edge), and no release claim on `x` landed after it. The docket and war
+    live restraint, as `("restrained", x)` -- an `arrest.made` claim on `x`, `x` a PRISONER (the subject of a
+    `RESTRAINT_KINDS` Tenure, B27.03) not seen acting in that lap, and no release claim on `x` landed after it. The docket and war
     arms have no ledger source and are dropped. `w` is read for the tenure index only (`rd`'s, when a reading
-    passes one), and only for an id's kind (immutable): never whether the edge, or anyone on it, is live. Empty
+    passes one), and only for an edge's kind and subject (immutable): never whether the edge, or anyone on it, is live. Empty
     means no open referent he knows of remains. `rd` is for ONE reading only: its tenure index is built on first
     use, so an `rd` reused after `w.tenures` grows misses a new custody edge."""
-    edges = (rd or _StrifeReading(w)).tenures
-    refs = frozenset(r for r in referents if r in edges and edges[r].kind in RESTRAINT_KINDS)
+    refs = frozenset(referents) & (rd or _StrifeReading(w)).prisoners
     if not refs:
         return []
+    # the arrester, once a prisoner himself, is not restrained by the arrest he made: a claim on `x` is not read where the holder SAW `x` act in its lap (`person_q.deed_doer`'s own test of a doer)
+    acted = {(c.when, c.lap, c.value.who) for c in p.ledger if c.predicate == SEEN_PREDICATE and not c.chain and getattr(c.value, "who", None)}
     live: set = set()
     for c in _ledger_in_order(p, lambda c: c.subject in refs and c.value is True):
         if c.predicate in KNOWN_RESTRAINT_KINDS:
-            live.add(c.subject)
+            if (c.when, c.lap, c.subject) not in acted:
+                live.add(c.subject)
         elif c.predicate in KNOWN_RESTRAINT_ENDED_KINDS:
             live.discard(c.subject)
     return [("restrained", x) for x in sorted(live)]

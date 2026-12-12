@@ -1188,7 +1188,7 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     G4 -- WHAT IT NAMES: the two edges, OPENED FIRST as `_eff_confer` names them. Both are `edge`
     subjects the tenure diff judges, and both earn the object's kind (`record.given`, or `rung.ceded`). The receipts
     therefore name TENURES, not the Record -- `_eff_confer`'s lesson on what a receipt may assert --
-    and every reader that wants the Record goes through `epistemic._hold_tenure_ends`, which is
+    and every reader that wants the Record goes through `epistemic._public_edge_ends`, which is
     `claim_subjects`' and `seen_subject`'s route and, since this position, WITNESS's deposit rule's.
 
     THE RECEIVER'S EDGE ID carries the act (`hold:<record>:<act>`): a Record handed A -> B -> A
