@@ -4,9 +4,12 @@ Game state: a real field (the module's own `resolve_field`, not a planted outcom
 Observations the band Event carries. Lane: season_loop (`engine/season/tests/`); suite: mb (`references/season_test_suites.yaml`)."""
 from __future__ import annotations
 
+from functools import lru_cache
 from types import SimpleNamespace
 
 from ..data.matrix import Step, WriteClass
+from ..data.verbs import VERB_TABLE
+from ..decision.options import exercisable_seats
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.effects_combat import INTERVENTION_STEM, ORDER_FIRED_STEM, PHASE_SUMMARY_STEM
 from ..queries import world_q
@@ -134,3 +137,162 @@ def test_two_policies_end_in_different_bands():
     assert a.hurt and b.hurt and a.hurt != b.hurt, f"storm and besiege-then-storm hurt the same persons: {sorted(a.hurt)}"
     assert {a.kind, b.kind, c.kind} <= {"won", "lost", "drawn"}
     assert (c.bands, c.hurt) != (a.bands, a.hurt), "the same policy at two seeds drew the same field"
+
+
+# ======================================================================================
+# B20.12: the policies, the command line, the ending kinds (`IS-MB-01` steps 1, 3)
+#
+# The three 200-seed tests compare MODULE-LEVEL fields, not scenario runs: a scenario run is a season of the whole realm (13-20 s); a field is the module's entry on the input
+# the seam built (~0.2 s at the size below). `_captured_field` folds ONE real march through the real driver under a policy -- the standing orders folded into the army record
+# by `apply_orders`, the window decider the host's -- and keeps the input and keywords the seam handed the module; `.fight(s)` replays that call on the stream `s`. So the
+# chain tested is policy -> army record -> `field_input` -> module, and only the draw varies. SHRINK scales every unit's troops down (both armies, by hand, in the test's own
+# world): the smallest field that still reaches a standing order's own_strength mark; the scenario's own size is 10x this and takes 2 s a field.
+# ======================================================================================
+SHRINK = 0.1
+SEEDS = range(200)
+
+
+class _Captured:
+    """One folded march's field, as the seam handed it to the module: `.fight(s)` is the module's `FieldOutcome` on the draw stream `s`."""
+
+    def __init__(self, policy_name: str, drawn_on: "int | None" = None, shrink: float = SHRINK):
+        from ..harness import field_scene as FS
+        from ..queries.inputs import PlayHost
+        from ..seam.wrappers import mass_battle as MB
+        from ..state.ids import draw_factory
+        policy = FS.POLICIES[policy_name]
+        self.w = w = FS.build(0)
+        FS.apply_orders(w, policy)
+        for faction in (FS.PLAYED, FS.FOE):                           # the size of the fight: an instrument budget, as COHORTS_PER_SIDE is
+            rec = w.records[world_q.army_of(w, faction)].subject_matter
+            rec["units"] = tuple({**u, "assigned": tuple((c, max(1, int(n * shrink))) for c, n in u["assigned"])} for u in rec["units"])
+        self.actor = FS.seat(w)
+        self.before = {c: w.persons[c].body for c in FS._named(w) if c in w.persons}
+        via = exercisable_seats(w.persons[self.actor], VERB_TABLE["march"])[0]
+        self.seen = seen = []
+        self.stream = draw_factory(w.world_seed, lambda: w.tick)
+        real_entry_for = MB.entry_for
+
+        def spy(prize, module):
+            entry, refusal = real_entry_for(prize, module)
+            if entry is None:
+                return entry, refusal
+
+            def fn(inp, rng, **kw):
+                seen.append((entry.fn, inp, kw))
+                return entry.fn(inp, rng if drawn_on is None else self.stream(self.actor, f"field{drawn_on}"), **kw)
+            return SimpleNamespace(fn=fn), refusal
+        MB.entry_for = spy
+        try:
+            host = PlayHost({self.actor}, {FS.FIELD_ROLE: FS.window_decider(policy)})
+            d = SeasonDriver(w)
+            w.step, w.frozen = Step.RESOLVE, False
+            act = Act(id="m1", actor=self.actor, verb="march", payload={"subject": FS.TARGET}, via=via)
+            events = d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
+            self.events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2, host=host)
+        finally:
+            MB.entry_for = real_entry_for
+        assert len(seen) == 1, "the march drew one field"
+        self.windowed = "decide" in seen[0][2]
+
+    def fight(self, s: int):
+        fn, inp, kw = self.seen[0]
+        return fn(inp, self.stream(self.actor, f"field{s}"), **kw)
+
+
+def _result(out) -> tuple:
+    """What the battle came to: how it ended, its ticks, both sides' outcomes (share, routed, parts, who broke first). Not `report` (a record of which orders fired
+    and which actions were taken: it differs whenever an order is present, which is the order being there, not the battle changing) and not `interventions`."""
+    return (out.ended, out.ticks, out.bouts, out.attacker, out.defender)
+
+
+def test_every_ending_kind_is_reached_and_each_writes():
+    """IS-MB-01's first test, read at the battle (A-3's end states `won`, `lost`, `drawn`) and not the scenario: the delegated battle -- no standing order, no window
+    action: what `auto` fights while no unplayed commander acts (B20.19 ships no cell) -- at the scenario's own size, on draws 0-59 (it stops at the first draw that
+    completes the three kinds), reaches `drawn` and at least one of `won` and `lost` (`assert` on the count of battles read), and for each kind reached a real march folded with the field drawn on that stream leaves its band Event, with
+    the phases it cost and a fall in somebody's body (A-81: every end state leaves a durable write).
+    Why not the scenario's own kinds: under `auto` the played seat takes the chooser's ranking whole and the ranking never marches on the foe (60 seeds, one season each,
+    run once and not kept: 60 `time`/`drawn`, no band drawn), so `won` and `lost` are not reachable there before B20.19/B23; the scenario's `drawn` is read by the
+    command-line test. Falsifier: a kind whose draw leaves no Event, or one whose Event carries no phase. Game state: the module's `FieldOutcome` and the real fold's
+    Events. Lane: season_loop; suite: mb."""
+    from ..seam.ladder import field_degree
+    delegated = _Captured("storm", shrink=1.0)          # `auto`'s battle is `storm`'s: one march on the foe, no order, no window action; the scenario's own size
+    degrees, first = [], {}
+    for s in range(60):
+        degrees.append(field_degree(delegated.fight(s)))
+        first.setdefault(degrees[-1], s)
+        if len(first) == 3:
+            break
+    assert len(degrees) >= len(first) >= 2, f"battles read: {len(degrees)}"
+    assert "Drawn" in first and ({"Won", "Lost"} & set(first)), f"kinds reached over {len(degrees)} draws: {sorted(first)}"
+    for degree, draw in sorted(first.items()):
+        got = _Captured("storm", drawn_on=draw, shrink=1.0)
+        bands = [e for e in got.events if str(e.kind).startswith("field.")]
+        assert len(bands) == 1 and str(bands[0].degree) == degree, f"{degree}: the fold wrote {[(str(e.kind), str(e.degree)) for e in bands]}"
+        assert any(str(o.predicate).startswith(PHASE_SUMMARY_STEM) for o in bands[0].observed), f"{degree}: the band Event carries no phase"
+        assert any(got.w.persons[c].body < b for c, b in got.before.items()), f"{degree}: the field wrote no fall in any body"
+
+
+@lru_cache(maxsize=None)
+def _storm_results() -> tuple:
+    storm = _Captured("storm")
+    return tuple(_result(storm.fight(s)) for s in SEEDS)
+
+
+def test_a_fall_back_point_changes_some_battle():
+    """B20.01's falsifier (MGR: "a standing order that cannot change an outcome at any of 200 seeds"; P-3 read 1 of 1,500 cells): `storm` against `fall_back_early`
+    (every unit of the played army told to turn at `own_strength` 0.5, set by the `order_unit` verb into the army record), the same field on the same 200 draws, differs in
+    the battle's result at some seed. Control: the same policy replayed on one draw gives the same result (the comparison can see equality), and a draw at which the two
+    differ is one at which the order fired (the unit's `report.orders_fired`), so the difference is the fall-back and not a stream shifted. Game state: the module's
+    `FieldOutcome` on the input the real fold built from the army record. Lane: season_loop; suite: mb."""
+    storm, fallback = _Captured("storm"), _Captured("fall_back_early")
+    base = _storm_results()
+    assert base[0] == _result(storm.fight(0)), "control: one draw, one result"
+    checked, differ, fired_where_differ = 0, 0, 0
+    for s in SEEDS:
+        out = fallback.fight(s)
+        checked += 1
+        if _result(out) != base[s]:
+            differ += 1
+            fired_where_differ += bool(out.report.orders_fired)
+    assert checked >= 200, checked
+    assert differ > 0, f"a fall-back point changed no battle in {checked} draws: the choice is cosmetic"
+    assert fired_where_differ == differ, f"{differ - fired_where_differ} differing battles show no order fired"
+
+
+def test_a_window_action_changes_some_battle():
+    """MGR gate 2: `storm` against `signal_then_hold` (a signal at window 1, one unit ordered to hold at window 2, side A's decider), the same field on the same 200
+    draws, differs in the battle's result at some seed, and the actions are taken (`FieldOutcome.interventions`). Control: `storm`'s own decider is `none` at every
+    window and its field takes no action. Game state: the module's `FieldOutcome`. Lane: season_loop; suite: mb."""
+    storm, scripted = _Captured("storm"), _Captured("signal_then_hold")
+    assert storm.windowed and scripted.windowed, "both fields were fought with the host's window decider in the call"
+    base = _storm_results()
+    checked, differ, acted = 0, 0, 0
+    for s in SEEDS:
+        out = scripted.fight(s)
+        checked += 1
+        acted += bool(out.interventions)
+        differ += _result(out) != base[s]
+    assert checked >= 200, checked
+    assert acted == checked, f"the script acted in {acted} of {checked} fields"
+    assert storm.fight(0).interventions == (), "control: `storm` takes no action at any window"
+    assert differ > 0, f"a window action changed no battle in {checked} draws: the choice is cosmetic"
+
+
+def test_same_seed_twice_is_one_hash(capsys):
+    """The scenario's command line, twice at one seed (`python -m engine.season.harness.field_scene --seed 0 --policy storm`): one `content_hash`, exit 0, and a Report
+    whose last line names the ending and its kind (`time: drawn` at the season cap, a state a player can act on: the block before it says where each army stands, what
+    each unit row's cohorts lost and who holds each settlement). Control, run elsewhere (`test_two_policies_end_in_different_bands`): storm at two seeds differs.
+    Falsifier: two hashes, or a last line with no kind. Game state: the scenario's world hash. Lane: season_loop; suite: mb."""
+    from ..harness import field_scene as FS
+    from ..harness.scenarios import ENDING_KINDS
+    lines = []
+    for _ in range(2):
+        assert FS.main(["--seed", "0", "--policy", "storm", "--seasons", "1"]) == 0
+        lines.append(capsys.readouterr().out.splitlines())
+    hashes = [next(x for x in out if x.startswith("content_hash ")) for out in lines]
+    assert hashes[0] == hashes[1] and len(hashes[0].split()[1]) == 32, hashes
+    assert lines[0] == lines[1], "the whole Report is the same"
+    kind = lines[0][-1].rpartition(": ")[2]
+    assert kind in ENDING_KINDS, lines[0][-1]
+    assert any(x.startswith("army   ") for x in lines[0]) and any(x.startswith("holds  ") for x in lines[0]), "the last block says where each army stands and who holds what"
