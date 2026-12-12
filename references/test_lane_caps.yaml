@@ -188,6 +188,9 @@ lanes:
         added: 3
         behaviour: 'test_vm_s2_c_case.py (B25.27): each of the four refusals of interrogate (a man held in no custody, one held for another seat, one outside the seat''s purview, one no docket item charges) reads its own clause as the Event''s last read, drawing nothing, where all four read alike before, and an admitted one reads none; a speech refused by the seam reads the seam''s key and no longer reads like the undocketed one, while the undocketed speak and the non-bench determine keep the typed read that decided them; a tie to himself, whose every conjunct read True, reads the counterparty clause and no claim of it reaches any ledger, while a tie to a live bond keeps its untied read and gains none'
       - batch: B25-fi-questioning
+        added: 2
+        behaviour: 'test_vm_s2_b_word.py (B25.16): on a writ whose terms are a HOLDS Proposition and two holders of it, a planted Success mints the copyist''s own HOLDS reading of the terms'' cell with his value and leaves the clerk''s and the writ''s, so the two hold different readings; a planted Partial leaves the witnesses holding terms.distorted of the reading; a planted Failure mints nothing (construal.failed); the drawn obstacle carries clarity and deference at the shipped steps and neither at 0; and the clerk, whose value is the terms'', is refused construal.impossible with no draw and no Proposition while the copyist reaches the draw'
+      - batch: B25-fi-questioning
         added: 5
         behaviour: 'test_vm_s2_a_formation.py (B25.15): a writ and a faction sheet held by one person carry both Record pairs (the bare class and the kind''s) and `construe`, `comply` and `evade / defy` form on the writ alone; `research` and `seize` still form on a Record of any kind; the loader refuses a Record qualifier the row''s existence cell does not name, a bare-class cell asked a sub-kind, and a row with no such cell (three cases)'
   engine:

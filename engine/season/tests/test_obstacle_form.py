@@ -53,7 +53,7 @@ def _fold(terms):
 
 
 ROSTER = obstacle_bound("host")                  # B24p.05: the members the HOST reads (`bound: host`); the module-bound four are `proceeding.py`'s own
-CONDITIONAL = ("standard", "stakes", "rank_gap", "regard", "cross_chain", "faction_power", "rival_tie", "opinion_of_faction", "invitee_tie_to_target", "regard_of_target", "ruin", "wound", "watch", "deed_band", "distance", "establishment", "dissent")      # B12c.12: `distance` (`transfer`'s, the row offered to `Needy`; `distance_step` ships 0, so it weighs nothing). B12c.09: `deed_band` (the notice draw's alone, `epistemic.notice`; no act's roll carries it). B12c.04: `ruin`, `wound`, `watch` (no row names a raw yet, so they weigh nothing). B21b.18: `invitee_tie_to_target`, `regard_of_target`. B05.21 (B21.09: `rank_gap`; B21.61: `cross_chain`; B21.69: `faction_power`; B21b.16: `rival_tie`, `opinion_of_faction`): members listed in an act's terms only where they weigh (the rest of the roster stands at 0.0)
+CONDITIONAL = ("standard", "stakes", "rank_gap", "regard", "cross_chain", "faction_power", "rival_tie", "opinion_of_faction", "invitee_tie_to_target", "regard_of_target", "ruin", "wound", "watch", "deed_band", "distance", "establishment", "dissent", "clarity", "deference")      # B25.16: `clarity`, `deference` (a reading of a writ's terms alone, `sigma._construes`). B12c.12: `distance` (`transfer`'s, the row offered to `Needy`; `distance_step` ships 0, so it weighs nothing). B12c.09: `deed_band` (the notice draw's alone, `epistemic.notice`; no act's roll carries it). B12c.04: `ruin`, `wound`, `watch` (no row names a raw yet, so they weigh nothing). B21b.18: `invitee_tie_to_target`, `regard_of_target`. B05.21 (B21.09: `rank_gap`; B21.61: `cross_chain`; B21.69: `faction_power`; B21b.16: `rival_tie`, `opinion_of_faction`): members listed in an act's terms only where they weigh (the rest of the roster stands at 0.0)
 STANDING = tuple(n for n in ROSTER if n not in CONDITIONAL)
 LANE_A_STEPS = ("forgery",)                        # outside the roster (U-6); lane A's `room` step left it at B05.17 (the hostile half is the `reception` member, the rest leverage)
 BOUNDS = ("ceiling", "floor")
@@ -65,7 +65,8 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "conspire",                                                                                                             # B21b.18
           "sabotage",                                                                                                             # B12c.08: the prize `a task`
           "found", "build",
-          "oblige", "utter", "interview", "tie")                                                                                                       # B12c.21: the prize `a task`
+          "oblige", "utter", "interview", "tie",
+          "construe")                                                                                                             # B25.16: drawn (`contests: "a proposition"`)                                                                                                       # B12c.21: the prize `a task`
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)

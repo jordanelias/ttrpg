@@ -115,6 +115,8 @@ STEM_READS = {
     "case_file":    (("Record.exists", "?"),) + _TENURE,
     # v12 B25.28: `world_q.tie_live` -- the actor's own live `tie` edge to the partner
     "untied":       _TENURE,
+    # v12 B25.16: `world_q.construal` -- the writ's terms (its content and the Proposition it names) and the actor's own claim on the terms' cell
+    "reads_otherwise": (("Record.subject_matter", "?"), ("Proposition.exists", "?"), ("Person.claim_ledger", "?")),
     "claim.held":   (("Person.claim_ledger", "+"),),
     # v11 CR-87: `person_q.holds_dispute` -- the actor's own deed claims, judged by his own pursuits; B21d.05 (CR-88 (4)): the deed half of
     # `grievance_against`, which also reads his own live `hold` Tenures (a deed on what he holds is done to him)

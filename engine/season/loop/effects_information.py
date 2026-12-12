@@ -1,6 +1,6 @@
 """`season.loop.effects_information` -- records, propositions, matters: create_record, issue,
 covenant, conceal, open_case, carry, determine, argue, petition, survey, forge, give, seize, arrest,
-destroy_record, utter, commit, challenge, marshal, surrender.
+destroy_record, utter, construe, commit, challenge, marshal, surrender.
 
 Holds the document/proposition/
 matter cluster: the one mint (`_mint_document`) that `create_record`, `issue`, `petition` and
@@ -38,6 +38,7 @@ from ..queries.world_q import (
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
+    HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
 )
 from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -172,10 +173,10 @@ def _makers_hold(w: "World", actor: str, obj: str) -> Tenure:
     here. The id is `H(seed, tick, actor, f"hold:{obj}")`, unsalted by the act (a maker makes one
     thing per id). ⚠ `"hold"` STAYS A STRING LITERAL IN THIS FILE: `data/verbs.py::OPENERS-DERIVE`
     walks a decorated effect into the same-file helpers it calls and reads the kind off the literal,
-    so the seven minters reaching this call -- `create_record`, `issue`, `open_case`, `petition`, `survey`,
-    `forge` (through `_mint_document`) and `utter` (through `_eff_utter`) -- remain `hold`'s openers.
+    so the minters reaching this call -- `create_record`, `issue`, `open_case`, `petition`, `survey`,
+    `forge` (through `_mint_document`), `utter` (through `_eff_utter`) and, since B25.16, `construe` (through `_mint_utterance`) -- remain `hold`'s openers.
 
-    ⚠ NONE OF THE SEVEN DECLARES `Tenure.since` IN ITS `writes:`. The hold opens inside the declared
+    ⚠ NONE OF THEM DECLARES `Tenure.since` IN ITS `writes:`. The hold opens inside the declared
     `Proposition.exists` / `Record.exists` write, and only the authority check (`refuse_unauthored`)
     sees it. CONVENTION against `04` §C.2/§C.4 and PART D's rows on matrix and step: no scan sees it.
     Declaring it would add a gated write and move the hash, so it is not done."""
@@ -1575,6 +1576,29 @@ def _mint_utterance(w: "World", actor: str, pid: str, mood: str, subject: str, p
     mints every mood through it and `_eff_declare` the WAR one, so a Proposition and its maker's hold are built in one place. The caller decides whether `pid` is
     free and writes both in its own `perform`. `"hold"` stays a literal in `_makers_hold`, which the opener walk reads through this call."""
     return Proposition(pid, mood, subject, predicate, value, w.tick, support=support), _makers_hold(w, actor, pid)
+
+
+@effect_for("construe")
+def _eff_construe(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """v12 B25.16 (S2B §2): A READING OF AN ORDER, DRAWN. Writes `(Proposition, exists)` at Overwhelming, Success and Partial (the fold calls no effect at Failure,
+    whose `writes_at` is empty). Typed in: the act's `subject`, a writ (`Record.dispensation`). The construer attempts a `HOLDS` reading of the writ's terms' subject
+    and predicate with his own held value; the draw decided that it takes; THE WRIT IS UNCHANGED (H-36: what refracts is the premise, minted per receiver, never the
+    emission). Steps 1-2 are `world_q.construal`'s, the one owner, which the row's `reads_otherwise` conjunct asked before the draw: here it is asked again of the
+    fold's world, and where the terms name no Proposition or his value is now theirs the act is declined (`NO_CHANGE` -> `construal.impossible`). Step 3: the reading
+    is minted through `_mint_utterance`, the one mint of a Proposition and its maker's `hold` (`_eff_utter`'s and `_eff_declare`'s; S2B's `_mint_proposition` would
+    be a second owner), as `prop:<act id>` in `HOLDS_MOOD`; an id already minted is declined (immutable, §14). Out: `Change` naming the Proposition, whose receipt
+    earns the band's kinds. [ASSUMPTION; medium; Jordan to correct; revert: delete this effect and the row's banded `writes:`.]"""
+    read = construal(w, a.actor, _operand(a, "subject"))
+    pid = f"prop:{a.id}"
+    if read is None or pid in w.propositions:
+        return NO_CHANGE
+    terms, his = read
+    prop, held = _mint_utterance(w, a.actor, pid, HOLDS_MOOD, terms.subject, terms.predicate, his)
+
+    def perform() -> None:
+        w.propositions[pid] = prop
+        w.add_tenure(held)
+    return Change((Subject.entity("propositions", pid),), perform)
 
 
 def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str) -> Tenure:

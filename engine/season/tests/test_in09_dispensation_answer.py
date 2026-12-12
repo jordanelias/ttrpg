@@ -53,22 +53,27 @@ from engine.season.loop.effects import EFFECTS
 from engine.season.loop.witness import content_value
 from engine.season.queries import world_q
 from engine.season.queries.world_q import hold_force
-from engine.season.state.carriers import Act, Claim
+from engine.season.seam.contest import Resolution
+from engine.season.state.carriers import Act, Claim, Proposition
 
 from .test_in53_vacancy_need import _formed, _sig
 
 THREE = ("comply", "evade / defy", "construe")
 EMITS = {"comply": "compliance.given", "evade / defy": "compliance.withheld",
-         "construe": "terms.distorted"}
+         "construe": "terms.construed"}         # B25.16: the Success band's kind (was `terms.distorted`, which moved to Partial)
 REFUSAL = {"comply": "compliance.impossible", "evade / defy": "compliance.impossible",
            "construe": "construal.impossible"}
 HOLDER, OTHER = "p_low", "p_mid"                  # `tiny_world`: both in Hh
 WRIT = "rec_writ"
 _CONTENT = RECORD_CONTENT["predicate"]
 TERMS = {"terms": OTHER, "to": [HOLDER], "at": None, "force": None}
+#: B25.16 (S2B §2): `construe` is drawn and forms only where its reader reads the writ's terms otherwise (`reads_otherwise`), so ITS writ's `terms` name a
+#: Proposition (this one, on the seam's condition) and its reader holds another value of that cell (`_reads_otherwise`); `_fold` plants its band at Success.
+#: The other two answer any terms, and keep `TERMS`.
+READING = ("prop:in09_terms", "site_seam", "condition", 12)
 
 
-def _with_writ(kind="dispensation"):
+def _with_writ(kind="dispensation", terms=OTHER):
     """`tiny_world` at a RESOLVE barrier, `HOLDER` holding a Record of `kind` minted through the real
     fold (`create_record` declaring the kind: the one mint `issue` shares). No claim on it is in
     anyone's ledger yet -- WITNESS has not run."""
@@ -76,7 +81,7 @@ def _with_writ(kind="dispensation"):
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
     w.step = Step.RESOLVE
-    sm = TERMS if kind == "dispensation" else None
+    sm = {**TERMS, "terms": terms} if kind == "dispensation" else None
     out = d._fold(w, mint_token(w, WriteClass.ACTS),
                   Act(id="mk", actor=HOLDER, verb="create_record",
                       payload={"record": WRIT, "kind": kind, "subject_matter": sm}))
@@ -97,10 +102,27 @@ def _read_terms(w, pid):
            f"c_terms_{pid}")
 
 
+def _writ_for(verb):
+    """`_with_writ()`, and for `construe` (B25.16) the writ whose terms name `READING`'s Proposition."""
+    if verb != "construe":
+        return _with_writ()
+    w, d = _with_writ(terms=READING[0])
+    w.propositions[READING[0]] = Proposition(READING[0], "HOLDS", *READING[1:], 0)
+    return w, d
+
+
+def _reads_otherwise(w, verb, pid):
+    """B25.16: for `construe`, `pid`'s own other value of the terms' cell (what he would construe them to); nothing for the other two."""
+    if verb == "construe":
+        _claim(w, pid, READING[1], READING[2], READING[3] - 9, f"c_read_{pid}")
+
+
 def _fold(w, d, actor, verb, subject, key):
+    # B25.16: a contested row (`construe`) is folded at a PLANTED Success, the fold's question here, not the draw's (`test_vm_s2_b_word.py` reads the draw)
+    res = Resolution("Success", {}) if VERB_TABLE[verb].contests else None
     return [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS),
                                     Act(id=key, actor=actor, verb=verb,
-                                        payload={"subject": subject}))]
+                                        payload={"subject": subject}), res)]
 
 
 # (1) ----------------------------------------------------------------------------------------------
@@ -111,17 +133,22 @@ def test_in09_each_row_is_typed_resolvable_classed_and_emission_only(verb):
     assert row.requires_typed is not None, f"{verb}: the cell is still untyped"
     assert not row.requires_decline_note, f"{verb}: a stale `requires_decline_note:`"
     assert verb in resolvable_verbs(), f"{verb}: the fold still cannot carry it"
-    # B21.57 (A-24): `comply` alone writes -- the man's own legs, when the writ it answers names a place (`_eff_comply`) -- and emits
-    # `travel.ordered` beside its answer; `evade / defy` and `construe` stay emission-only, with no effect the fold never calls.
+    # B21.57 (A-24): `comply` writes -- the man's own legs, when the writ it answers names a place (`_eff_comply`) -- and emits
+    # `travel.ordered` beside its answer; B25.16 (S2B §2): `construe` writes the reader's own reading (`_eff_construe`, a Proposition) at the bands
+    # where it takes; `evade / defy` stays emission-only, with no effect the fold never calls.
     if verb == "comply":
         assert row.writes == ("Person.travel_leg", "Tenure.until", "Tenure.since") and verb in EFFECTS
+    elif verb == "construe":
+        assert row.writes == ("Proposition.exists",) and verb in EFFECTS
     else:
         assert row.writes == (), f"{verb}: declares writes {row.writes} -- not emission-only"
         assert verb not in EFFECTS, f"{verb}: an effect the fold never calls (`ID-13`)"
     assert (row.referent_class, row.referent_named) == ("Record.dispensation", True)      # B25.15: the qualified class, the kind its cell asks
     # B10.24: `evade / defy` and `construe` also declare `scruple.overridden` (the refusable rows, kept only where the fold finds the act's scruple overridden)
     emitted = tuple(k for k in row.emits if k not in ("scruple.overridden", "travel.ordered"))
-    assert (emitted, row.emits_on_refusal) == ((EMITS[verb],), (REFUSAL[verb],))
+    # B25.16: `construe` emits by band (S2B §2), so its kinds are the band union, the Success band's (`EMITS`) first
+    want = (EMITS[verb],) if verb != "construe" else (EMITS[verb], "construal.credited", "terms.distorted", "construal.failed")
+    assert (emitted, row.emits_on_refusal) == (want, (REFUSAL[verb],))
 
 
 def test_in09_the_record_class_is_declared_by_the_three_alone_and_answers_dispensations():
@@ -186,7 +213,8 @@ def test_in09_the_loader_refuses_a_record_row_naming_no_record_kind(monkeypatch,
 def test_in09_falsifier_no_claim_of_the_terms_refuses_and_holding_one_admits(verb):
     """*A row evaluable for a person whose ledger holds no claim of the terms -> fail*. The actor
     holds the writ and it IS a dispensation, so the one conjunct left to refuse is the ledger's."""
-    w, d = _with_writ()
+    w, d = _writ_for(verb)
+    _reads_otherwise(w, verb, HOLDER)
     assert not [c for c in w.persons[HOLDER].ledger if c.subject == WRIT], "fixture: a claim held"
     assert _fold(w, d, HOLDER, verb, WRIT, "a1") == [REFUSAL[verb]], (
         f"`{verb}` admitted for a person whose ledger holds no claim of the terms")
@@ -213,8 +241,9 @@ def test_in09_a_reader_of_the_terms_who_does_not_hold_the_writ_is_admitted(verb)
     """A claim of its terms is the whole cell (§E3 `:430`, `:431`, `:432`); formation (5) is what offers
     it to the holder alone in computed play. `construe` is the HOLDER's reading by that formation and not
     by a `held_by` conjunct (the checkpoint's third conjunct, not ported: the module docstring)."""
-    w, d = _with_writ()
+    w, d = _writ_for(verb)
     _read_terms(w, OTHER)
+    _reads_otherwise(w, verb, OTHER)
     assert _fold(w, d, OTHER, verb, WRIT, "c3") == [EMITS[verb]]
 
 

@@ -874,12 +874,17 @@ OWN_STATE_STEMS = SENSITIVITY_STEMS | frozenset({"held_by", "dispute", "individu
 # ⚠ v12 B25.28: `untied`: `relation` (form 5) asked of the act's `to` and the actor -- *has the actor NO live `tie` to him* (`queries/world_q.py::tie_live`, negated, the one owner). `tie`'s `already` conjunct. The
 # grammar has no `not`, so the absence is the stem's own name (`case_file`'s and `stage_open`'s shape). WORLD-ONLY (below), `case_file`'s reason: whether a bond is live NOW is the world's to decide and no witness's belief to
 # hold. One stem; no form, no operand.
+# ⚠ v12 B25.16: `reads_otherwise`: `relation` (form 5) asked of the act's SUBJECT (a writ) and the actor -- *does the actor read the writ's terms otherwise* (the terms name a
+# Proposition and his own ledger's newest claim on its cell holds another value; `queries/world_q.py::construal`, the one owner). `construe`'s third conjunct: S2B §2's steps
+# 1-2 asked before the draw, so a refused act costs no draw. WORLD-ONLY (below): the terms' value is the writ's, which his ledger need not hold. One stem; no form, no operand.
+# Named once (`READS_OTHERWISE_STEM`) for this roster pair and the obstacle's row test (`sigma._construes`); the reader's branch (`world_q.WorldReader.read`) spells the literal, which the stem closure reads.
+READS_OTHERWISE_STEM = "reads_otherwise"
 # roster-exempt: MECHANISM. The grammar's own predicate stems (what a REQUIREMENT MAY ASK), not the game's vocabulary; `rosters.yaml` says what the world contains.
 REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "floor", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
-    "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "untied",
+    "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "untied", READS_OTHERWISE_STEM,
 }) | OWN_STATE_STEMS
 
 # THE STEMS A `relation` CELL SPELLS `<stem>:<operand>` (v10 PC-10b): asked of `of` and the named operand,
@@ -929,7 +934,7 @@ PRECEDENCE_STEM = "precedence"
 CLAUSE_STEM = "clause"
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute",
                               "stage_open", "command", "admitted",
-                              "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "untied", PRECEDENCE_STEM,
+                              "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "untied", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
                               CLAUSE_STEM}) | SENSITIVITY_STEMS
 
 # THE STEMS A LEDGER CLAIM IS A *CELL* OF -- one `(subject, predicate)` slot that holds one value at a

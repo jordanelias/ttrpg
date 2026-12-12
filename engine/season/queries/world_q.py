@@ -318,6 +318,41 @@ def tie_live(w: World, actor: Optional[str], to: Optional[str]) -> bool:
     return any(t.kind == TIE_KIND and t.subject == actor and t.object == to and t.live for t in w.tenures)
 
 
+HOLDS_MOOD = "HOLDS"   # the mood of a reading a person holds to be so (S2B §2: "a `HOLDS` reading"); `rosters.yaml: utter_mood_by_source`'s `claim_landed` mood, named here for `construal`'s mint
+
+
+def writ_terms(w: World, writ) -> Optional[Proposition]:
+    """v12 B25.16 (S2B §2, step 1): THE PROPOSITION A WRIT'S TERMS NAME -- the id under its kind's about-key (`person_q.ABOUT_KEYS`, the one owner: `terms` for a
+    dispensation) where it is a Proposition the world holds; `None` for no Record, a kind with no about-key, or terms that name anything else (a place, a person).
+    Read by `construal` and by the `clarity` member of the obstacle (`seam/wrappers/sigma.py::_clarity_of`)."""
+    rec = w.records.get(writ) if isinstance(writ, str) else None
+    content = getattr(rec, "subject_matter", None)
+    tid = content.get(ABOUT_KEYS.get(rec.kind)) if isinstance(content, dict) else None
+    return w.propositions.get(tid) if isinstance(tid, str) else None
+
+
+def construal(w: World, actor: Optional[str], writ) -> Optional[tuple]:
+    """v12 B25.16 (S2B §2, steps 1-2): WHAT A PERSON READS A WRIT'S TERMS TO BE, WHERE HE READS THEM OTHERWISE -- `(terms, his value)`: the writ's terms Proposition
+    (`writ_terms`) and the value of the newest claim his OWN ledger holds on the terms' `(subject, predicate)` (`LedgerReader`'s comparator at the world's tick,
+    `_reader_at`; F8: the actor's own ledger and no other's). `None` where the writ's terms name no Proposition, he holds no claim on that cell, or his value is the
+    terms' own: he has nothing to construe. THE ONE OWNER of steps 1-2, asked before the draw by the `reads_otherwise` stem (`construe`'s conjunct, so a refused act
+    costs no draw) and again by `loop/effects_information.py::_eff_construe`, which mints the reading from it."""
+    terms = writ_terms(w, writ)
+    p = w.persons.get(actor) if isinstance(actor, str) else None
+    if terms is None or p is None:
+        return None
+    his = _reader_at(w, p.ledger).read(terms.subject, terms.predicate)
+    return None if his is UNKNOWN or his == terms.value else (terms, his)
+
+
+def issuer_of(w: World, rid) -> Optional[str]:
+    """v12 B25.16 (OBS §2 member 25): THE PERSON WHO MADE THE RECORD `rid` -- the actor of the Act that caused its creating Event (`_creating_act`, `issuing_seat`'s read),
+    or `None` (a hand-planted Record, an Event no act caused). The issuer a construer may hold above himself (`seam/wrappers/sigma.py::_deference_of`)."""
+    act = _creating_act(w, rid) if isinstance(rid, str) else None
+    actor = getattr(act, "actor", None)
+    return actor if actor in w.persons else None
+
+
 def case_file_held(w: World, item: dict) -> bool:
     """v12 B24a.05 (CR-61): IS THE FILE A DOCKET ITEM NAMES STILL THERE -- true for an item naming none (a hand-built or calendar-formed item: nothing to lose), else exactly when
     the Record `case_file_of` names is in the world (`destroy_record` removes it; a holder's death closes his `hold` and leaves the file standing, the same meaning
@@ -7515,6 +7550,14 @@ class WorldReader:
             if subject not in w.persons or arg not in w.persons:
                 return UNKNOWN
             return not tie_live(w, arg, subject)
+        if stem == "reads_otherwise":      # `data/requires.py::READS_OTHERWISE_STEM`, spelt out: the stem closure reads a reader's source for the literal (`test_wa_an_unknown_predicate_stem_refuses_at_load`)
+            # v12 B25.16 (S2B §2, steps 1-2 asked before the draw): DOES THE ACTOR (`arg`) READ THE WRIT `subject`'S TERMS OTHERWISE -- `construal`, the one owner: the terms
+            # name a Proposition and his OWN ledger's newest claim on its cell holds another value (F8: this reader's own actor, and no other's ledger). UNKNOWN for an actor
+            # who is not this reader's or no person, or a subject that is no Record (`ID-5`). WORLD-ONLY (`WORLD_ONLY_STEMS`): the terms' value is the writ's, which his
+            # ledger need not hold, so the person forms the Candidate and the fold refuses it before the draw (`construal.impossible`).
+            if arg != self._actor or arg not in w.persons or subject not in w.records:
+                return UNKNOWN
+            return construal(w, arg, subject) is not None
         if stem == "case_file":
             # v12 B24a.05 (CR-61): IS THE CASE FILE THE MATTER'S DOCKET ITEM NAMES STILL HELD -- `case_file_held`, the one owner, over every item docketed for `subject` (a matter on
             # no docket reads true: `determine`'s `docket` conjunct is the one that asks it). The actor `arg` is not asked: the file is held by whoever holds it. WORLD-ONLY.

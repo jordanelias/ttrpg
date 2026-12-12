@@ -8759,7 +8759,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
                          "sabotage": "a task", "found": "a task", "build": "a task",
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
-                         "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing"}, (
+                         "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
+                         # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
+                         "construe": "a proposition"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "

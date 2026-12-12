@@ -85,6 +85,7 @@ from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
 from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
+from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
@@ -690,6 +691,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
         counts.update(stake_thirds=_stake_thirds_of(w, claimants[0], subject, act))
+    if _construes(verb):                                                        # B25.16: a reading of a writ is made harder by plain terms and an issuer he defers to (OBS members 24, 25)
+        counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
         counts.update(rival_tie=_rival_tie_of(w, via, subject), opinion_of_faction=_opinion_hostility_of(w, via, subject))
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
@@ -1303,12 +1306,53 @@ def _deed_band_term(fx: Any, facts: dict) -> dict:
     return {"obstacle_operands": ops} if ops else {}
 
 
+def _construes(verb: str) -> bool:
+    """IS AN ACT OF `verb` A READING OF A WRIT'S TERMS (B25.16)? Read off the row's typed cell, never a verb's name (`_mends_a_body`'s shape): the row asks whether the actor
+    reads the terms otherwise (`data/requires.py::READS_OTHERWISE_STEM`), so `clarity` and `deference` (OBS members 24, 25) are terms of its obstacle and no other row's.
+    `construe` is that row today."""
+    req = getattr(VERB_TABLE.get(verb), "requires_typed", None)
+    return req is not None and READS_OTHERWISE_STEM in req.stems()
+
+
+def _clarity_of(w: Any, writ: Optional[str]) -> int:
+    """`1` WHERE THE WRIT'S TERMS LEAVE LITTLE ROOM TO BEND, else `0` (B25.16, OBS §2 member 24, S2B §2: *a terms Proposition with predicate and value*): its terms name a
+    Proposition (`world_q.writ_terms`, the one owner of step 1) whose `predicate` is non-empty and whose `value` is not `None`."""
+    terms = _world_q.writ_terms(w, writ)
+    return int(terms is not None and bool(terms.predicate) and terms.value is not None)
+
+
+def _deference_of(w: Any, actor: str, writ: Optional[str]) -> float:
+    """HOW FAR THE CONSTRUER HOLDS THE WRIT'S ISSUER ABOVE HIMSELF, in the clamp unit (B25.16, OBS §2 member 25, S2B §2: *the construer holds the issuer above him by his own
+    stance rows*): the favourable half of `clamp(stance_toward(actor, issuer) / STANCE_MAX, 0, 1)` -- his OWN stance rows naming the issuer (`person_q.stance_toward`, his interior,
+    `_regard_of`'s unit read the other way), the issuer being the maker of the writ (`world_q.issuer_of`). `0.0` for no issuer, an issuer who is the actor, or an actor no person.
+    [ASSUMPTION; medium; Jordan to correct -- basis: S2B names the stance rows and no scale; `regard`'s clamp is the one unit a stance is read in. revert: `0.0`.]"""
+    p = w.persons.get(actor)
+    issuer = _world_q.issuer_of(w, writ)
+    if p is None or issuer is None or issuer == actor:
+        return 0.0
+    return max(0.0, min(1.0, stance_toward(p, issuer) / STANCE_MAX))
+
+
+def _clarity_term(fx: Any, facts: dict) -> dict:
+    """`clarity`: terms that leave little room to bend weigh against a construal taking (OBS §2 member 24; B25.16, S2B §2): `clarity_step x` 1 where the writ's terms have a predicate
+    and a value (`facts["clarity"]`, `_clarity_of`; 0 where the record's builder read none). Not listed at `clarity_step` 0 (the control: "equal at control", OBS §4 step 6+)."""
+    return _weighing("clarity", float(facts.get("clarity") or 0), fx.get("clarity_step"))
+
+
+def _deference_term(fx: Any, facts: dict) -> dict:
+    """`deference`: a construer who holds the issuer above him finds the terms harder to bend (OBS §2 member 25; B25.16, S2B §2): `deference_step x` his favourable stance toward the
+    issuer in the clamp unit (`facts["deference"]`, `_deference_of`; 0 where the record's builder read none). Not listed at `deference_step` 0 (the control) or where he holds the
+    issuer at or below indifference."""
+    return _weighing("deference", float(facts.get("deference") or 0.0), fx.get("deference_step"))
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
-    _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term)},
+    _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
+    _clarity_term, _deference_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)

@@ -1679,7 +1679,8 @@ rosters:
   # (`contest_owed`, below), exactly one, or `data/verbs.py` refuses it at load naming it. A member whose `writes:` touch
   # another's body, a seat-`hold` Tenure, a Tenure the actor does not hold or `Rung.stores` is refused unless its row
   # declares `brute:` (the loader's existing column for a write with no roll, its `brute_note:` validated at load).
-  # Rows writing nothing and finding nothing (`comply`, `construe`, `evade / defy`) are outside the refusal.
+  # Rows writing nothing and finding nothing (`evade / defy`) are outside the refusal. `construe` was such a row (in no class roster) until B25.16 (S2B §2, U-6):
+  # whether a reading takes is drawn (`contests: "a proposition"`), so it is class `contest` and no roster names it.
   bookkeeping_verbs:
     source: >-
       `proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_task_draw_for_uncontested_verbs.md`
@@ -2047,6 +2048,12 @@ rosters:
       the source's): `dissent_step x` one per such hearer (`sigma.py::_dissenters_of`, the speaker's own-ledger read, F8: a person his ledger places with him who told him
       another value of a cell he holds), read for an utterance (a row that mints what it says); not listed at `dissent_step` 0 (the control: "equal at control") or
       where no hearer dissents.
+      B25.16 adds `clarity` and `deference` (host, last; OBS §2 members 24 and 25, S2B §2; the names are the source's [ASSUMPTION; medium; Jordan to correct; revert: the two
+      members, their `bound:` cells, `clarity_step` and `deference_step`]), each read for a reading of a writ's terms (a row whose cell asks `reads_otherwise`,
+      `sigma.py::_construes`) and listed only where it weighs: `clarity` -- terms that leave little room to bend, `clarity_step x` 1 where the writ's terms Proposition has a
+      predicate and a value (`world_q.writ_terms`, `sigma.py::_clarity_of`); `deference` -- the construer holds the issuer above him, `deference_step x` the favourable half of his
+      OWN stance toward the writ's issuer in the clamp unit (`person_q.stance_toward` / `STANCE_MAX`, `world_q.issuer_of`, `sigma.py::_deference_of`). Not listed at a step of 0
+      (the control: "equal at control").
       B24p.05: EVERY MEMBER IS BOUND (`bound:` below) to ONE reader, never both and never neither. `host` -- read by its function in
       `sigma.OBSTACLE_TERMS` (the eight above). `module` -- the proceeding's own, supplied by `modules/social_contest/proceeding.py` (its
       `TERMS`, B24p.07) as a raw operand and a step on the record the one composer (`roll.py::obstacle`) reads, so there is no second
@@ -2076,7 +2083,7 @@ rosters:
       (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first, and `comply`, `move`
       and `migrate` name the same member when their lanes land.
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2108,6 +2115,8 @@ rosters:
       watch: host
       deed_band: host
       distance: host
+      clarity: host
+      deference: host
 
   lifepaths:
     source: >-
