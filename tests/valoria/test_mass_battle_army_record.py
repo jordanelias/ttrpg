@@ -152,9 +152,9 @@ def test_order_sets_a_units_formation_and_the_battle_row_carries_it():
 
 def test_record_to_order_of_battle_scales_by_fitness_and_drops_the_empty():
     a = A.assign(A.assign(_army(), 'wall', 'c1', 60), 'wall', 'c2', 40)
-    a = A.order(A.set_strategy(a, 'advance'), 'wall', standing_orders=(('own_strength:0.5', {'stance': 'retreat'}),))
+    a = A.order(A.set_strategy(a, 'envelopment'), 'wall', standing_orders=(('own_strength:0.5', {'stance': 'retreat'}),))
     oob = A.to_order_of_battle(a)                      # 'bows' has nobody assigned: dropped
-    assert [s.name for s in oob.units] == ['wall'] and oob.strategy == 'advance'
+    assert [s.name for s in oob.units] == ['wall'] and oob.strategy == 'envelopment'
     assert oob.units[0].troops == 100 and oob.units[0].standing_orders == (('own_strength:0.5', {'stance': 'retreat'}),)
     hurt = A.to_order_of_battle(a, fitness=lambda c: 0.5 if c == 'c1' else 1.0)
     assert hurt.units[0].troops == 60 * 0.5 + 40
@@ -285,7 +285,7 @@ def test_apply_runs_each_season_command_and_refuses_each_rule_it_breaks():
     assert A.unassigned(r, 'c1', 'heavy_infantry') == 20 and A.by_type(r) == {'heavy_infantry': 40}
     r = A.apply(_cmd(r, 'order', name='wall', posture='hold'))
     assert r['units'][0]['posture'] == 'hold'
-    assert A.apply(_cmd(r, 'order', strategy='defend'))['strategy'] == 'defend'
+    assert A.apply(_cmd(r, 'order', strategy='refused_flank'))['strategy'] == 'refused_flank'
     assert A.apply(_cmd(r, 'validate')) == r
     # the recruit limit is per cohort: a second cohort has its own population, the first has spent 40 of its cap
     cap = R.under_arms_cap(12)

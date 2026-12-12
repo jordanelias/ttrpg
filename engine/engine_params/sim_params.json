@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 564,
-    "uncited": 439,
+    "total": 565,
+    "uncited": 440,
     "of_which_assumption_grade": 7
   },
-  "count": 564,
+  "count": 565,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 48,
-    "mass_battle": 162,
+    "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -50890,6 +50890,17 @@
       "module": "mass_battle",
       "file": "modules/mass_battle/orderofbattle.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "mass_battle.STANDING_ORDER_CAP",
+      "name": "STANDING_ORDER_CAP",
+      "value": 4,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/orderofbattle.py",
+      "note": "[JUSTIFIED: B20.01, D-U1-11f: the cap is a SEED, the form (a cap on a unit row's orders) is what is decided; exported as `standing_order_cap`]",
       "citation": null,
       "citation_grade": null
     },

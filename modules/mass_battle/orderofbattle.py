@@ -64,7 +64,7 @@ STRATEGIES.update({name: dict(STRATEGIES['line']) for name in _troops.formations
 
 def formation_of(strategy: str) -> str:
     """The formation row an army's `strategy` names: the strategy itself where it is a row of `references/troops.yaml: formations`, else `line`
-    (`advance` and `defend` are postures of the one line)."""
+    (an army RECORD's strategy is always one of these rows, B20.02; `advance` and `defend` are `STRATEGIES` rows of an order of battle a host builds, read as the one line)."""
     return strategy if strategy in _troops.formations() else _troops.DEFAULT_FORMATION
 
 # Rows. Side 'A' (the attacker) advances toward -row, side 'B' toward +row (`armies.build_army`'s convention), and a
@@ -98,7 +98,7 @@ _UNIT_POWER, _UNIT_COMMAND, _UNIT_DISCIPLINE = 4, COMMAND_DEFAULT, 5  # (command
 # --- B20.01 (MGR section 2): A UNIT ROW'S STANDING ORDERS, FROM CLOSED SETS ---------------------------------------------------------------
 #: The most standing orders one unit row carries, in priority order (D-U1-11f). A SEED: the form (a cap) is what is decided. Exported as the
 #: scalar `standing_order_cap` by `tools/export_battle_orders.py`; no literal of it lives in `armyrecord`.
-STANDING_ORDER_CAP = 4
+STANDING_ORDER_CAP = 4  # [JUSTIFIED: B20.01, D-U1-11f: the cap is a SEED, the form (a cap on a unit row's orders) is what is decided; exported as `standing_order_cap`]
 
 #: The kinds of trigger a row may name: the engine's own (`hierarchy/units.py::_ORDER_TRIGGER_KINDS`, each without its `:` payload mark), so a
 #: trigger the engine does not know is not exported and a row naming it is refused. `flanked` and `volleys_spent` (`04_MB_unit_loadout_and_weapon_in_hand_B`,

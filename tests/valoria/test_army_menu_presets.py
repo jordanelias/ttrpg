@@ -160,7 +160,7 @@ def test_a_menu_driven_army_reaches_the_battle():
     m = MM.menu(w, who)
     assert "assign_troops.refused" in _fold(w, MM.act_for(w, who, "assign_troops", name=sf0, cohort=c0, count=-(n0 + 1)))
     assert not m.assign and sum(n for _s, _c, n in m.release) == len(cohorts) * cap and m.orders == (("host", ("Support", "Reserve")),)
-    assert "army.ordered" in _fold(w, MM.act_for(w, who, "order_unit", strategy="defend"))
+    assert "army.ordered" in _fold(w, MM.act_for(w, who, "order_unit", strategy="refused_flank"))
     assert "levy_never_closes" in {a[0] for a in MM.menu(w, who).advisories}
     # and it can be undone, which is what makes a wrong choice recoverable
     assert "army.disbanded" in _fold(w, MM.act_for(w, who, "disband_unit", name="host"))
@@ -273,11 +273,11 @@ def _realm_crown_army(strategy="line", sites=True):
 
 
 def test_install_raises_a_whole_organised_army_through_the_real_fold():
-    w, got = _realm_crown_army("advance")
+    w, got = _realm_crown_army("envelopment")
     kinds = got[CROWN]
     assert kinds[0] == "record.created" and not [k for k in kinds if k.endswith(".refused")], kinds
     rec = w.records[world_q.army_of(w, CROWN)].subject_matter
-    assert rec["strategy"] == "advance" and not rec["trained"], "everything raised is in a unit"
+    assert rec["strategy"] == "envelopment" and not rec["trained"], "everything raised is in a unit"
     sizes = {sf["name"]: sum(n for _c, n in sf["assigned"]) for sf in rec["units"]}
     assert set(sizes) == {"heavy_infantry", "crossbow", "cavalry", "levy"}, sizes
     assert min(sizes.values()) >= UNIT_ROUT_FLOOR and sum(sizes.values()) == CROWN_COHORTS * R.under_arms_cap(CROWN_COHORT_WEIGHT) == 9600
@@ -329,7 +329,7 @@ SEEDS = range(17, 33)
 
 
 def _wins_vs_the_churchs_territory(sites):
-    w, got = _realm_crown_army("advance", sites=sites)
+    w, got = _realm_crown_army("line", sites=sites)
     cmd = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == world_q.army_of(w, CROWN))
     origin = next(r for r in world_q.ancestry(w, world_q.home_of(w)[cmd]) if w.rungs[r].kind == "settlement")
     att = world_q.mustered(w, origin, CROWN)

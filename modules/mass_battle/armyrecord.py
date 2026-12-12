@@ -9,7 +9,8 @@ a `World`.
 THE SHAPE (`subject_matter`'s exact key set, which `rosters.yaml: record_kinds` mirrors):
 
     faction       the faction Proposition id the army belongs to
-    strategy      an `orderofbattle.STRATEGIES` key; it also names the army's formation (`orderofbattle.formation_of`, B19.18)
+    strategy      a formation's name (`troop_types.table.formations()`, default `line`): the army's formation and nothing else (B20.02: the army-wide postures
+                  `advance` and `defend` are off the record; a unit's posture is its own, set by a standing order)
     trained       ((cohort person id, troop type, count), ...)   troops raised and not yet in a unit
     units         ({name, troop_type, role, posture, target, standing_orders, assigned}, ...)
                   where `assigned` is ((cohort person id, count), ...) and `standing_orders` is ((trigger, behaviour), ...), at most
@@ -35,7 +36,7 @@ from typing import Callable, Optional
 
 from modules.mass_battle.armies import UNIT_CAP
 from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY
-from modules.mass_battle.orderofbattle import (POSTURES, STRATEGIES, TARGETINGS, OrderOfBattle, UnitRow, formation_of,
+from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, formation_of,
                                                validate_standing_orders)
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, recruit_limit
@@ -52,10 +53,16 @@ KEYS = ('faction', 'strategy', 'trained', 'units', 'commander_post')
 _OPTIONAL_KEYS = ('commander_post',)
 
 
+def _check_strategy(strategy) -> None:
+    """Refuse a strategy that is not a formation's name (B20.02). The accepted set is the troop file's own rows, read where it is read;
+    `orderofbattle.STRATEGIES` is the engine's posture table for an order of battle a host builds, not the record's roster."""
+    if strategy not in _troops.formations():
+        raise ValueError(f"unknown strategy {strategy!r} (known: {sorted(_troops.formations())})")
+
+
 def new(faction: str, strategy: str = 'line') -> dict:
     """An empty army record for `faction`."""
-    if strategy not in STRATEGIES:
-        raise ValueError(f"unknown strategy {strategy!r} (known: {sorted(STRATEGIES)})")
+    _check_strategy(strategy)
     return {'faction': faction, 'strategy': strategy, 'trained': (), 'units': (), 'commander_post': None}
 
 
@@ -274,9 +281,8 @@ def order(record: dict, name: str, *, role=_UNSET, posture=_UNSET, target=_UNSET
 
 
 def set_strategy(record: dict, strategy: str) -> dict:
-    """The record under a different `orderofbattle.STRATEGIES` strategy. Refused if a unit stands at a post the strategy's formation has no row for."""
-    if strategy not in STRATEGIES:
-        raise ValueError(f"unknown strategy {strategy!r} (known: {sorted(STRATEGIES)})")
+    """The record under a different strategy (a formation's name). Refused if a unit stands at a post the strategy's formation has no row for."""
+    _check_strategy(strategy)
     out = {**record, 'strategy': strategy}
     for sf in out['units']:
         if sf.get('post') is not None:
@@ -296,8 +302,7 @@ def validate(record: dict) -> None:
     count, a duplicate unit name, or more than `UNIT_CAP` units. Raises ValueError."""
     if not set(KEYS) - set(_OPTIONAL_KEYS) <= set(record) <= set(KEYS):
         raise ValueError(f"army record keys {sorted(record)} are not {sorted(KEYS)} (optional: {sorted(_OPTIONAL_KEYS)})")
-    if record['strategy'] not in STRATEGIES:
-        raise ValueError(f"unknown strategy {record['strategy']!r}")
+    _check_strategy(record['strategy'])
     for c, t, n in record['trained']:
         _type(t)
         _pos(n)
@@ -454,7 +459,7 @@ def options(q) -> dict:
     idle = sum(n for _c, _t, n in r['trained'])
     if idle:
         notes.append(('unassigned', None, idle, 0))
-    return {'strategies': tuple(sorted(STRATEGIES)), 'postures': POSTURES, 'targets': TARGETINGS,
+    return {'strategies': tuple(sorted(_troops.formations())), 'postures': POSTURES, 'targets': TARGETINGS,
             'troop_types': tuple((t, tuple(roles_for(t)), (TRAINING_SITE.get(t) or (None,))[0])
                                  for t in sorted(TROOP_TYPE_STATS)),
             'raise': tuple(rows), 'advisories': tuple(notes)}
