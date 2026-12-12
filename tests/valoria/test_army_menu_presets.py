@@ -160,7 +160,7 @@ def test_a_menu_driven_army_reaches_the_battle():
     m = MM.menu(w, who)
     assert "assign_troops.refused" in _fold(w, MM.act_for(w, who, "assign_troops", name=sf0, cohort=c0, count=-(n0 + 1)))
     assert not m.assign and sum(n for _s, _c, n in m.release) == len(cohorts) * cap and m.orders == (("host", ("Support", "Reserve")),)
-    assert "army.ordered" in _fold(w, MM.act_for(w, who, "order_unit", strategy="defend"))
+    assert "army.ordered" in _fold(w, MM.act_for(w, who, "order_unit", strategy="refused_flank"))
     assert "levy_never_closes" in {a[0] for a in MM.menu(w, who).advisories}
     # and it can be undone, which is what makes a wrong choice recoverable
     assert "army.disbanded" in _fold(w, MM.act_for(w, who, "disband_unit", name="host"))
@@ -273,11 +273,11 @@ def _realm_crown_army(strategy="line", sites=True):
 
 
 def test_install_raises_a_whole_organised_army_through_the_real_fold():
-    w, got = _realm_crown_army("advance")
+    w, got = _realm_crown_army("envelopment")
     kinds = got[CROWN]
     assert kinds[0] == "record.created" and not [k for k in kinds if k.endswith(".refused")], kinds
     rec = w.records[world_q.army_of(w, CROWN)].subject_matter
-    assert rec["strategy"] == "advance" and not rec["trained"], "everything raised is in a unit"
+    assert rec["strategy"] == "envelopment" and not rec["trained"], "everything raised is in a unit"
     sizes = {sf["name"]: sum(n for _c, n in sf["assigned"]) for sf in rec["units"]}
     assert set(sizes) == {"heavy_infantry", "crossbow", "cavalry", "levy"}, sizes
     assert min(sizes.values()) >= UNIT_ROUT_FLOOR and sum(sizes.values()) == CROWN_COHORTS * R.under_arms_cap(CROWN_COHORT_WEIGHT) == 9600
@@ -329,7 +329,7 @@ SEEDS = range(17, 33)
 
 
 def _wins_vs_the_churchs_territory(sites):
-    w, got = _realm_crown_army("advance", sites=sites)
+    w, got = _realm_crown_army("line", sites=sites)
     cmd = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == world_q.army_of(w, CROWN))
     origin = next(r for r in world_q.ancestry(w, world_q.home_of(w)[cmd]) if w.rungs[r].kind == "settlement")
     att = world_q.mustered(w, origin, CROWN)
@@ -346,3 +346,74 @@ def test_a_preset_army_with_sites_beats_a_town_s_levy_and_the_sites_are_why():
     assert with_sites >= len(SEEDS) // 2, with_sites
     assert with_sites > levy_only, ("CONTROL: the same troops as levy alone", with_sites, levy_only)
 
+
+
+# ------------------------------------------------------------------------------- B20.17 (27D-3): who commands, where he rides
+def test_the_menu_offers_officer_and_post_from_their_closed_sets():
+    """27D-3. For a faction's army the menu lists the closed sets `order_unit` takes for two choices: `commander_posts`, the NAMES of the army's units (where
+    the commander rides), and `officers`, the persons of the faction (who commands a unit; its cohorts are no officers), with `unofficered` (units naming none)
+    and `post_names_no_unit` (posts of the army's formation no unit stands at) beside them. Each listed act folds and the record says so; an act outside the set is
+    refused by the fold (a unit that is none; a person of another faction), the record unchanged. The doctrines' `commander_post` is a post of that formation,
+    `reserve` for every one (the control: today's rear centre), and resolves to the unit standing at the post, or to none. Last, the menu prints the odds of each
+    window action off a live field's army, and they are `contact.obey_odds`'s of the same order (the menu adds no rule)."""
+    from modules.mass_battle import config as mbc, massbattle as MB
+    from modules.mass_battle.core import contact
+    from modules.mass_battle.orderofbattle import build_unit
+    from modules.mass_battle.troop_types import table
+    w, who = _fresh()
+    cohorts = _governed_cohorts(w, CROWN)
+    for c in cohorts:
+        assert "army.recruited" in _fold(w, MM.act_for(w, who, "recruit", cohort=c, troop_type="levy", count=R.under_arms_cap(2)))
+    half = len(cohorts) // 2
+    for name, mine in (("host", cohorts[:half]), ("second", cohorts[half:])):
+        assert "army.formed" in _fold(w, MM.act_for(w, who, "form_unit", name=name, troop_type="levy"))
+        for c in mine:
+            assert "army.assigned" in _fold(w, MM.act_for(w, who, "assign_troops", name=name, cohort=c, count=R.under_arms_cap(2)))
+    record = lambda: w.records[world_q.army_of(w, CROWN)].subject_matter
+    persons = sorted(p for p in world_q.members(w, CROWN) if not w.persons[p].is_cohort)
+    stranger = next(p for p in world_q.members(w, HAFEN) if not w.persons[p].is_cohort)
+    posts = set(table.formation("line")["posts"])
+    m = MM.menu(w, who)
+    assert m.commander_posts == ("host", "second") and m.officers == tuple(persons) and len(persons) >= 2, (m.commander_posts, m.officers)
+    assert stranger not in m.officers and not set(m.officers) & set(cohorts), "an officer is a person of the faction, never a cohort or a stranger"
+    assert m.unofficered == ("host", "second") and set(m.post_names_no_unit) == posts - {"centre"}, (m.unofficered, m.post_names_no_unit)
+    # each listed choice folds, and the record says it
+    officer = m.officers[0]
+    assert "army.ordered" in _fold(w, MM.act_for(w, who, "order_unit", name="host", officer=officer))
+    assert "army.ordered" in _fold(w, MM.act_for(w, who, "order_unit", commander_post="second"))
+    assert "army.ordered" in _fold(w, MM.act_for(w, who, "order_unit", name="second", post="reserve"))
+    assert [sf.get("officer") for sf in record()["units"]] == [officer, None] and record()["commander_post"] == "second"
+    m = MM.menu(w, who)
+    assert m.unofficered == ("second",) and "reserve" not in m.post_names_no_unit and "centre" not in m.post_names_no_unit, (m.unofficered, m.post_names_no_unit)
+    # an act outside the closed set is refused and the record is as it was
+    before = record()
+    for bad in (dict(name="host", officer=stranger), dict(name="host", officer=""), dict(commander_post="no_such_unit")):
+        assert "order_unit.refused" in _fold(w, MM.act_for(w, who, "order_unit", **bad)), bad
+        assert record() == before, bad
+    # the doctrines' commander_post: a post of the formation, `reserve` throughout, resolved to the unit standing there (or to none)
+    assert table.doctrines() and {table.doctrine_commander_post(d) for d in table.doctrines()} == {"reserve"} <= posts
+    with pytest.raises(KeyError):
+        table.doctrine_commander_post("no_such_doctrine")
+    assert {A.commander_unit_for(record(), d) for d in table.doctrines()} == {"second"}, "the unit at the reserve post"
+    assert {A.commander_unit_for(A.order(record(), "second", post=None), d) for d in table.doctrines()} == {None}, "no unit at the post: the rear centre, as before"
+    # the odds the menu prints beside each window action are the dice owner's, read off the field's own army
+    army = build_unit(A.to_order_of_battle(record()), "a", "A", morale_start=6)
+    for arm in ("off", "on"):
+        mbc.ORDER_OBEY["arm"] = arm
+        try:
+            view = MB._window_view(1, "A", army, set(), 100)
+            rows = MM.window_menu(view, lambda kind, unit, arg: A.window_odds(army, kind, unit, arg), m.vocabulary["postures"])
+            orders = [r for r in rows if r.kind == "order"]
+            assert len(orders) == 2 * len(m.vocabulary["postures"]) and all(len(r.odds) == 3 for r in orders), rows
+            assert [r.odds for r in rows if r.kind in ("withdraw", "none")] == [None, None], "an action that draws no obedience prints no odds"
+            for r in orders:
+                sub = army.units[[u[0] for u in view.units].index(r.unit)]
+                assert r.odds == contact.obey_odds(army, sub, r.arg), r
+            text = MM.describe_window(rows)
+        finally:
+            mbc.ORDER_OBEY["arm"] = "off"
+        if arm == "on":
+            assert any(r.odds[0] < 1.0 for r in orders), "vacuous: with the draw on, some order is not certain"
+            assert f"{orders[0].odds[0]:.2f}" in text
+        else:
+            assert {r.odds for r in orders} == {(1.0, 0.0, 0.0)}, "the draw off: every order is obeyed at once"

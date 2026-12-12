@@ -1093,7 +1093,16 @@ class MassBattleInput:
       * `max_bouts` -- B19.22: the most bouts the field is fought in (`references/troops.yaml: deployment.max_bouts`, read by
                        `field_input`; a whole number of at least 1). A bout is one run of the engine's battle (18 ticks); a later one is
                        fought when the bout before ended with neither side out, after a lull that rests the columns
-                       (`orchestration.between_turn_recovery`). `1`, the default, is the field as it was: one bout, no lull."""
+                       (`orchestration.between_turn_recovery`). `1`, the default, is the field as it was: one bout, no lull;
+      * `interventions` -- B20.04 (MGR §5): `((side, window, CommanderAction), ...)`, `side` 'A' or 'B', `window` 1-based as
+                       `FieldWindowView.window` is, at most one a side a window. When `resolve_field` is given no `decide`, the module
+                       applies each listed action at its window; given a `decide`, the decider's choices are used and this is not read.
+                       `()`, the default, is the delegated field: the standing orders decide. Feeding back `FieldOutcome.interventions`
+                       replays a commanded field as it was;
+      * `officer_pools` -- B20.16 (27D-2, 7b-16): `(attacker, defender)`, each `((unit name, pool or None), ...)`, one for each unit of that side's order of battle
+                       whose officer carries a `CommandRecord`: the dice of that officer AS THE SIDE'S COMMANDER BELIEVES THEM, built by `seam/wrappers/mass_battle.py::field_input`
+                       from the claims in his own ledger, `None` where he holds none. The module copies each into the commander's `FieldWindowView` and never reads the
+                       officer's own record for it. `((), ())`, the default, is a side with none: every `officer_pool` in a view reads `None`, and nothing else reads this."""
     weights: tuple
     territory: Optional[str]
     fort_level: float
@@ -1114,6 +1123,8 @@ class MassBattleInput:
     obey_task: float = 0.0
     entry_stamina: tuple = (1.0, 1.0)
     max_bouts: int = 1
+    interventions: tuple = ()
+    officer_pools: tuple = ((), ())
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter
@@ -1157,17 +1168,57 @@ class SideOutcome:
 
 
 @dataclass(frozen=True)
+class PhaseSummary:
+    """What one phase of a battle (six ticks, `TICKS_PER_PHASE`) cost each side (B20.05, SCN §D). `phase` counts from 0; a bout's phases fold onto the
+    same three, so a field of several bouts has at most three. `attacker` and `defender` are each `(lost_share, parts_broken)`: the share of the side's
+    men the phase took, an integer on the body scale (the difference of the side's quantised survivors at the phase's two ends, so the phases of a side
+    add to `scale - share` exactly), and how many of its units broke in the phase. `flanked` is `(attacker, defender)`: whether the phase's contact struck that
+    side on the flank or rear on the whole (its mean octagon multiplier over the phase's exchanges at the flank's or above)."""
+    phase: int
+    attacker: tuple = (0, 0)
+    defender: tuple = (0, 0)
+    flanked: tuple = (False, False)
+
+
+@dataclass(frozen=True)
+class FieldReport:
+    """The report of a field, what a commander's after-action report says (B20.05, U-6): the members are declared here, each with a default so a
+    `FieldOutcome` built by any arm before its item lands stays valid, and each added by its own item. `phases` is the `PhaseSummary`s of the
+    battle in order, `()` where none was fought or none was traced. `orders_fired` (B20.06, MGR §6) is `((tick, unit, trigger), ...)`, each standing order
+    the engine applied, in the order applied: the tick, the name the unit goes by in a window's view and an action, and the order's trigger (`()` where none fired).
+    The commander's actions taken are not a second member: they are `FieldOutcome.interventions`, which the report is written beside (one copy).
+    `truncated_troops` (B20.07, R-29) is the troops the engine dropped from the fight for want of a sub-phase: the engaged-troop weight of the pairs in
+    the depth groups past the fifth (`config.MAX_SUB_PHASES`), which deal no damage that tick, summed over every tick of every bout, a whole number.
+    A troop dropped on several ticks is counted on each. `0` is a field no group of which was past the bound.
+    `draws` (B20.23, 27_MB_C 27C-1) is `((bout, tick, side, unit, kind, band), ...)`, each named draw the field made, in the order it fell: the bout it fell in
+    (counted from 1), then the tick (bout-local; `None` for a draw made outside a tick: the recall, the feint), the side `A` or `B`, the unit, the kind (`stand`,
+    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
+    field's duration, `bouts x deployment.scale.bout_minutes`; `0` where no field was traced."""
+    phases: tuple = ()
+    orders_fired: tuple = ()
+    truncated_troops: int = 0
+    draws: tuple = ()
+    minutes: int = 0
+
+
+@dataclass(frozen=True)
 class FieldOutcome:
     """What the mass-battle module's field returns (B17.03; A-3: no `verdict`, the host's `field_degree` reads the band off the two
     sides' flags). `ended` is `FIELD_ENDED`: `rout` when a side's army routed, `concession` when a side gave the field up,
     `time` when the ticks ran down; `ticks` is the field's ticks run. Shares are integers on the body scale, quantised at this seam
     (A-29: the engine's floats are declared floats now; this is not an integer-state commitment). `bouts` (B19.22, D-U1-11e) is how
-    many bouts the field was fought in, `1..max_bouts`; `ticks` is the sum over them. The end state is the last bout's."""
+    many bouts the field was fought in, `1..max_bouts`; `ticks` is the sum over them. The end state is the last bout's.
+    `interventions` (B20.04, MGR §5, D-U1-11e) is the commander actions taken at the field's windows, `((side, window, CommanderAction), ...)` in the
+    order taken, a `none` not listed: a decider's choices, or the listed ones of `MassBattleInput.interventions` that a field with no decider
+    applied. `()` is the delegated field. `resolve_field(replace(inp, interventions=out.interventions), rng)` returns `out`.
+    `report` (B20.05, SCN §D, D-U1-11e) is the field's `FieldReport`: what each phase cost each side, read off the engine's own trace."""
     ended: str
     ticks: int
     attacker: SideOutcome
     defender: SideOutcome
     bouts: int = 1
+    interventions: tuple = ()
+    report: FieldReport = FieldReport()
 
     def __post_init__(self) -> None:
         if self.ended not in FIELD_ENDED:
@@ -1533,6 +1584,7 @@ class ArmyPresetQuery:
     cohorts: tuple
     full: float
     others: tuple
+    doctrine: str = 'balanced'      # B20.10: a key of `references/troops.yaml: doctrines`; B22 (SCN §E) sets it from the faction's own, until then every army is planned on `balanced`, which gives no order
 
 
 # v9 IN-52: the `settlements.provision` query's records -- the levy-to-field feed. Built per side by

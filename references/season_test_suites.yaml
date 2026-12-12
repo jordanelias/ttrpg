@@ -25,6 +25,7 @@ suites:
     - rem31_grid_suspension
     - vm_phy_a_custody
   mb:
+    - field_scene
     - in36_march_cap
     - levy_feed
     - march

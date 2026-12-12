@@ -1051,6 +1051,29 @@ def believed_body(p: Person, other: str, tick: int = 0, decay: int = 0):
     return _latest_claim(p, other, BODY_CLAIM, tick, decay)
 
 
+# B20.13 (RES §5 with SCN §F): THE CLAIMS A PERSON HOLDS ABOUT A PLACE'S DEFENCE, the kit claim's own shape (`Claim(subject=<the place's rung id>,
+# predicate=<stem>, value=<what he believes>)`) and, like it, a READING: NOTHING DEPOSITS ONE TODAY, so `believed_strength` and `believed_walls` answer
+# `None` for every person in a built realm until a depositor exists. `STRENGTH_CLAIM` holds the troops he believes the place's defenders field (a whole
+# number, the unit `Person.weight` is); `WALLS_CLAIM` holds the fortification he believes it has, in [0, 1] (`world_q.fortification_of`'s scale).
+STRENGTH_CLAIM = "strength:defenders"
+WALLS_CLAIM = "walls:fortification"
+
+
+def believed_strength(p: Person, place: str, tick: int = 0, decay: int = 0) -> Optional[int]:
+    """The troops `p` believes the defenders of `place` field, from his OWN ledger alone: his latest `STRENGTH_CLAIM` about it as a whole number, else
+    `None` -- unknown, never the world's figure and never a guess. A value that is not a number (a bool is none) or is below 0 is no figure.
+    Person-side (AX-2)."""
+    said = _latest_claim(p, place, STRENGTH_CLAIM, tick, decay)
+    return int(said) if isinstance(said, (int, float)) and not isinstance(said, bool) and said >= 0 else None
+
+
+def believed_walls(p: Person, place: str, tick: int = 0, decay: int = 0) -> Optional[float]:
+    """The fortification `p` believes `place` has (in [0, 1]), from his OWN ledger alone: his latest `WALLS_CLAIM` about it, else `None`. A value
+    outside [0, 1] or not a number is no figure. Person-side (AX-2)."""
+    said = _latest_claim(p, place, WALLS_CLAIM, tick, decay)
+    return float(said) if isinstance(said, (int, float)) and not isinstance(said, bool) and 0.0 <= said <= 1.0 else None
+
+
 def has_seen(p: Person, other: str) -> bool:
     """Has `p` SEEN `other`: does his ledger hold an untold `seen` claim whose `who` is `other` (`heritage_regard` reads the same deposit)? The
     reading of a person he has laid eyes on; a person known only by report or not at all is not seen. Person-side (AX-2)."""

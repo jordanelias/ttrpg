@@ -148,6 +148,9 @@ lanes:
         behaviour: >-
           a claimant whose own ledger holds a seat he may claim empty carries the occasion `heir` on his question after the King
           dies, and a claimant who has not heard of the death does not (test_cp_t02_01_death_names_seats).
+      - {batch: B20-mb-orders, added: 10, behaviour: "a field resolved through the season's own entry reports who broke first, which orders fired and what the commander did, ends in each kind of ending, differs between two policies and between a fall-back point and none, takes one hash on one seed through all three entries, and an unplayed commander's window decider draws nothing from the battle's stream"}
+      - {batch: B20-mb-orders, added: 5, behaviour: "a march's believed estimate is absent without a claim and leaves the hash when unchosen, a commander told a false strength marches where a truthful one does not, a won field re-homes a routed defender and eases one grudge off each winner"}
+      - {batch: B20-mb-orders, added: 2, behaviour: "every field folds to won, lost or drawn from its end state alone, and a field over five depth groups reports the troops its truncation dropped"}
   engine:
     base: 1043
     warrants:
@@ -205,6 +208,10 @@ lanes:
       - batch: B19-mb-field-calibration
         added: 1
         behaviour: "a body that drifts to a Line keeps its cell morale on the live ids: at the instant of the drift its broken men stand in the rearmost cells of the Line at the share they held and stay broken, every cell carries its group's troop-weighted morale and start-weighted break-point, no old id remains, and the next break check breaks nothing (test_stochastic_rout.py)"
+      - {batch: B20-mb-orders, added: 10, behaviour: "a window view holds no unit object nor an enemy out of contact, an officer pool is believed or unknown, a decider-less field is today's field, a replay from the interventions is identical, the report lists every named draw, and a chooser-served commander with no cell is the delegated battle"}
+      - {batch: B20-mb-orders, added: 6, behaviour: "standing orders fire at their triggers and the report names them, an order's obedience draw agrees with its shown odds and is the same whoever issued it, a row's ally reaches the built order and fires it only once near, and three signals can be misread where one cannot"}
+      - {batch: B20-mb-orders, added: 5, behaviour: "a relieved unit brings the fresher forward, an enemy-broken order fires in a lull, lull actions are drawn and legal only in a lull, and a feigned flight ends three ways"}
+      - {batch: B20-mb-orders, added: 1, behaviour: "the army menu offers the officer and the post from their closed sets"}
   social_contest:
     base: 0
     warrants: []

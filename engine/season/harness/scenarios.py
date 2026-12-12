@@ -575,6 +575,15 @@ SCENARIOS["hearing"] = Scenario(build=build_hearing, seat=lambda w: ACCUSER, end
 
 
 # ======================================================================================
+# THE FIELD ROW (B20.11, SCN §A with `IS-MB-01` step 2): two factions with an army each, the played faction's commander seated, the verbs the realm offers (`verbs=None`),
+# and the field role the scenario exists to enter. `harness/field_scene.py::play` is a client of `run` and writes no loop of its own.
+# ======================================================================================
+from . import field_scene       # after `Scenario` and `SCENARIOS`: `field_scene` reaches this module only inside its functions
+
+SCENARIOS["field"] = Scenario(build=field_scene.build, seat=field_scene.seat, ending=field_scene.field_ending, role="mass_battle.resolve_field", kinds=field_scene.FIELD_KINDS)
+
+
+# ======================================================================================
 # THE VALLEY ROW (B12c.29, `IS-B3-SE-01`): the settlement layer's standalone world (`harness/valley.py`, `valley.yaml`), the steward seated, the chooser's whole verb set,
 # the step call every season of it enters, and the endings and unreached roles the valley's own module reads and states.
 # ======================================================================================

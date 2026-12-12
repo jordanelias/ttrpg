@@ -44,3 +44,5 @@ def test_opposite_temperaments_rank_two_retreat_at_values_in_opposite_order(monk
     assert V.align_choice("retreat_at", _EARLY, _AXIS) == 0.3
     ranked = (_rank(a, plus, monkeypatch), _rank(b, minus, monkeypatch))
     assert ranked == ([_EARLY, _LATE], [_LATE, _EARLY]), ranked  # one cell on one axis, opposite weights: opposite orders
+
+

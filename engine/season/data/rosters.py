@@ -787,6 +787,19 @@ if set(RECORD_KIND_KEYS.get(ORDER_KIND, ())) != {ORDER_AT_KEY} | {ORDER_ROLE_KEY
             "`reserve` and `general` are not keys")
 ORDER_ROLES = roster("order_roles", ordered=True)
 ORDER_RETREAT_AT = roster("order_retreat_at", ordered=True)
+# B20.19 (`IS-MB-03`): THE CLOSED SETS OF A COMMANDER'S ANSWER AT A WINDOW, and the key of the choice. `WINDOW_KINDS` is what a commander may do at a window (the mass-battle module's
+# `massbattle.WINDOW_KINDS`, a pointer: `rosters.yaml: window_kinds`), `LULL_KINDS` the ones legal only in a lull, `FORMATION_POSTS` the post names of the army's formations
+# (`commander_post`'s set). `COMMANDER_ACTION_KEY` is the choice (`data/verbs.py::CHOICE_RANGES`), chosen in the battle at the window and fanned at no verb.
+# `WINDOW_PHASES` and `WINDOW_BANDS` are what a `window_responses` row's `window` and `own` name, and the host reads off a `FieldWindowView` by one rule each
+# (`seam/wrappers/mass_battle.py::window_phase`, `window_band`): the window a bout's own, or the lull between two; his own side `broken` when any unit of it has routed.
+WINDOW_KINDS = roster("window_kinds", ordered=True)
+LULL_KINDS = roster("lull_kinds", ordered=True)
+FORMATION_POSTS = roster("formation_posts", ordered=True)
+COMMANDER_ACTION_KEY = "commander_action"
+BOUT, LULL = "bout", "lull"
+UNBROKEN, BROKEN = "unbroken", "broken"
+WINDOW_PHASES = (BOUT, LULL)
+WINDOW_BANDS = (UNBROKEN, BROKEN)
 # v11 CR-36 (B21c.04): THE `record_kinds` MEMBER A BODY'S RESOLUTION IS -- `terms` the seat it names, the addressee key (`content.addressee`)
 # the person it names. Named once here, `ORDER_KIND`'s shape, for the mint (`loop/effects_information.py::_eff_determine`) and the read
 # (`queries/world_q.py::confirming_resolutions`). Refused at import if the roster stops carrying exactly those two keys: the mint would write a
@@ -1464,6 +1477,80 @@ def matter_of_record(kind: str) -> str:
 
 # B24p.03: THE TYPED WRITES OF `arrangements.yaml: disposal:` (V2 p2 §J). `MATTERS` absorbed the `proofs` roster, which was deleted here.
 DISPOSAL_WRITES = _load_disposal_writes(_roster_rows("disposal_writes"))
+
+
+class WindowResponse(NamedTuple):
+    """One `window_responses` row, checked: the window `phase` and own-side `band` it holds at, the `kind` it offers, the `post` naming the unit it goes to (`None`: no unit), the `arg`
+    and the `weight` it adds to the offered value's score."""
+    window: str
+    own: str
+    kind: str
+    post: Optional[str]
+    arg: object
+    weight: float
+
+
+def _load_window_responses(rows) -> tuple:
+    """B20.19 (`IS-MB-03` step 3): `rosters.yaml: window_responses` rows `{window, own, value: {kind, post, arg}, weight}` -> a tuple of `WindowResponse`, in the file's order. `None` or
+    `[]` is the shipped table and loads: an unplayed commander then has `none` alone to answer with. Refused at load, naming the row (its place and its text): a row that is no mapping
+    or that carries a key beyond those four or lacks one; a `window` outside `WINDOW_PHASES` or an `own` outside `WINDOW_BANDS`; a `value` that is no mapping of `kind`, `post`, `arg`
+    or has no `kind`; a `kind` outside `WINDOW_KINDS` (a kind of `LULL_KINDS` at a `window` other than `lull`, which the field would refuse at the window); a `post` outside
+    `FORMATION_POSTS`, or a post missing where the kind goes to a unit (`order`, `rally` and the lull kinds) or given where it does not (`signal`, `withdraw`, `none`); an `arg` that is
+    not `None`, a non-empty name or a mapping of the standing order's behaviours (`engine/substrate/battle_orders.py::BEHAVIOURS`), which an `order` needs and nothing else takes; a `weight` that
+    is no finite number. Whether a behaviour's VALUE is one the engine reads is the module's refusal at the window (`validate_standing_orders`). NAMED LIMIT: a row of kind `reform` or `relieve` is refused (`relieve` names the unit relieved, which no row can know; a `reform` kind's argument is a formation, not a behaviour mapping); an `order` row whose mapping carries a `reform` behaviour loads, and a malformed one is the module's refusal at the window."""
+    from engine.substrate import battle_orders as _orders
+    where = "rosters.yaml -- window_responses"
+    if rows is None:
+        rows = []
+    if not isinstance(rows, list):
+        raise Unspecified(f"`window_responses` is {rows!r}, no list of rows", where, needs="a list of `{window, own, value: {kind, post, arg}, weight}` rows, `[]` shipped",
+                          law="B20.19 (IS-MB-03) -- a row is how a commander responds to what he sees; a table of another shape answers nothing")
+    out = []
+    for i, row in enumerate(rows):
+        def refuse(why: str):
+            raise Unspecified(f"`window_responses` row {i} {row!r}: {why}", where,
+                              needs="`{window: bout|lull, own: unbroken|broken, value: {kind, post, arg}, weight: <number>}` with `kind` of `window_kinds`, `post` of `formation_posts`, `arg` of the standing order's behaviours",
+                              law="B20.19 (IS-MB-03 step 3) -- a row names a closed kind, post and argument, or it offers a commander something the field would refuse at the window")
+        if not isinstance(row, dict) or set(row) != {"window", "own", "value", "weight"}:
+            refuse("is no mapping of exactly `window`, `own`, `value` and `weight`")
+        if row["window"] not in WINDOW_PHASES:
+            refuse(f"`window` {row['window']!r} is not one of {list(WINDOW_PHASES)}")
+        if row["own"] not in WINDOW_BANDS:
+            refuse(f"`own` {row['own']!r} is not one of {list(WINDOW_BANDS)}")
+        value = row["value"]
+        if not isinstance(value, dict) or "kind" not in value or set(value) - {"kind", "post", "arg"}:
+            refuse("`value` is no mapping of `kind` and optionally `post` and `arg`")
+        kind, post, arg = value["kind"], value.get("post"), value.get("arg")
+        if kind not in WINDOW_KINDS:
+            refuse(f"`kind` {kind!r} is not one of {list(WINDOW_KINDS)}")
+        if kind in LULL_KINDS and row["window"] != LULL:
+            refuse(f"`kind` {kind!r} is legal only in a lull, and the row's window is {row['window']!r}")
+        if post is not None and post not in FORMATION_POSTS:
+            refuse(f"`post` {post!r} is not one of {list(FORMATION_POSTS)}")
+        goes_to_a_unit = kind not in ("signal", "withdraw", "none")      # the kinds of `WINDOW_KINDS` that act on the army or on nothing; every other one acts on one unit
+        if goes_to_a_unit != (post is not None):
+            refuse(f"`kind` {kind!r} {'names the unit it goes to by a `post`' if goes_to_a_unit else 'goes to no unit, and takes no `post`'}")
+        if isinstance(arg, dict):
+            stray = sorted(set(arg) - set(_orders.BEHAVIOURS))
+            if not arg or stray:
+                refuse(f"`arg` {arg!r} is {'empty' if not arg else f'beyond the standing order behaviours {list(_orders.BEHAVIOURS)}: {stray}'}")
+        elif not (arg is None or (isinstance(arg, str) and arg)):
+            refuse(f"`arg` {arg!r} is not a name or a mapping of behaviours")
+        if (kind == "order") != isinstance(arg, dict):
+            refuse(f"`kind` {kind!r} {'needs `arg` a mapping of behaviours' if kind == 'order' else 'takes no mapping of behaviours'}")
+        if kind in ("relieve", "reform"):
+            refuse(f"`kind` {kind!r} cannot be authored: `relieve` names the unit relieved, which no row can know, and a `reform` kind's argument is a formation, which a row's mapping cannot carry (B20.19's NOT DONE)")
+        if (kind == "signal") != isinstance(arg, str):
+            refuse(f"`kind` {kind!r} {'needs `arg` the name of the signal' if kind == 'signal' else 'takes no signal name'}")
+        if not (is_number(row["weight"]) and _math.isfinite(row["weight"])):
+            refuse(f"`weight` {row['weight']!r} is no finite number")
+        out.append(WindowResponse(row["window"], row["own"], kind, post, dict(arg) if isinstance(arg, dict) else arg, float(row["weight"])))
+    return tuple(out)
+
+
+#: B20.19 (`IS-MB-03`): HOW A COMMANDER NOBODY PLAYS RESPONDS TO A WINDOW, `rosters.yaml: window_responses`, shipped `()`: the one owner of the table. Read by
+#: `seam/wrappers/mass_battle.py::window_pick`, which turns a window's view into the values he may choose among and the weight each row adds.
+WINDOW_RESPONSES = _load_window_responses(_roster_rows("window_responses"))
 # ED-IN-0256 rulings (2) and (3): HOW A SEAT IS FILLED and WHO MAY STRIP IT.
 # Bound at import: an unbound roster is the one whose absence goes unnoticed.
 # `Office.__post_init__` refuses a declared basis off either; `state/gate.py`'s
@@ -2164,6 +2251,7 @@ FIELD_BANDS = roster("field_degree_bands", ordered=True)
 DECLARED, WON, LOST, UNOPPOSED, INVESTED, DRAWN = FIELD_BANDS     # CP-T04-06 appends `Invested`, B17.01 `Drawn`: the positions before them do not move
 FIELD_CASUALTY_MODELS = roster("field_casualty_models")
 FIELD_WINNER_CASUALTY_ARMS = roster("field_winner_casualty_arms")     # CR-24 (`H-360`)
+FIELD_AFTERMATHS = roster("field_aftermaths")     # B20.14 (SCN section G)
 MARCH_TARGET_KINDS = roster("march_target_kinds")
 #: v12 B21b.13 (CR-91 (1), A-103): the grounds a claim to a territory may be uttered on, in the order they are asked. ORDERED: the first that
 #: holds is the claim's ground. What each member means is `queries/world_q.py::CASUS_GROUND_READERS`, which refuses an unknown member at import.

@@ -570,19 +570,22 @@ rows:
         expects: "`field.won + field.lost` above 0 at seeds 0-2, `field.unopposed` printed beside; `test_field_scene.py` green"
         holds: "unread"
         reading:
-          tree: "59af76a709853d9bb1b3dbfbf4407b4edc31b710 (B21b.26, the last item commit before B21b.99, with B21b.99's pin edits and the close's fixes in the working tree); the before-reading on 42e35ac05 (the in-flight row's `open`, the remainder's opening; a detached worktree)"
-          date: "2026-11-27"
+          tree: "0e95c7a86 (B20.23, the last item commit before B20.99; read with B20.99's record edits in the working tree); the before-reading on 6a0af8592 (the in-flight row's `open`; a detached worktree)"
+          date: "2026-12-12"
           seed: "0, 1, 2"
           seasons: 1
           line: |-
-            FOUGHT FIELDS  won+lost+drawn 0  unopposed 0  stance receipts on the losing side 0   (realm seeds 0, 1, 2, both trees; the spine worlds the same)
-            `march` at the realm, seeds 0 / 1 / 2: formed 4 / 4 / 3, offered 4 / 4 / 3, attempted 0 / 0 / 0, executed 0, refused 0 (both trees equal)
+            `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 1 s`: FOUGHT FIELDS won+lost+drawn 0, unopposed 0, stance receipts on the losing side 0 (seeds 0, 1, 2); `mass_battle.resolve_field` entered 0 / 0 / 0
+            `march` at the realm, seeds 0 / 1 / 2: formed 5 / 9 / 6, offered 5 / 9 / 6, attempted 0 / 0 / 0
+            two seasons (`aperture 2 s`): seed 2 `march` formed 8, attempted 3, executed 2, refused 2 (`march.refused` 2), `mass_battle.resolve_field` entered 1, `field.unopposed` 1 event from 1 act, `field.won` / `field.lost` / `field.drawn` / `siege.pressed` never emitted; seeds 0 and 1 emit no `field.*` kind and enter `resolve_field` 0 times
+            the played field (`field_scene --seed 0 --policy storm`, two seasons, run twice): one `content_hash` e9f508a50ce985de31b79f2656b5b9cd, last line `ending time: drawn`
           control: >-
-            the same command on the opening tree `42e35ac05` read the same lines: the batch's remainder moved neither the field line nor `march`'s funnel at one season;
-            the earlier record (this conjunct's `in_loop:`, @c32198f) read `march` attempted 6, 4, 5 and `mass_battle.resolve_field` entered 0, 0, 2 times, so the chooser attempted `march` then and does not at either tree read here
+            `aperture 2 s`, s = 0, 1, 2 is byte-identical between 6a0af8592 and this tree (md5 of each log equal), and the realm's one-season `content_hash` at seeds 0, 1, 2 is equal on both
+            (1239058541120d341a45f02f7c636a83 / f6d4b94b7fe3e5d2767a3d63a50f9ac7 / 332de8c7b86fc1b9a014e987de086585): the batch moved no realm at these seeds and horizons. The played field is a world that does fold a fought band:
+            its hash read d673208bc50a76b7780a8ef5cedbe56a on 05c81f5d1 (B20.20) and reads e9f508a5 here, B20.23 being the only behaviour item between the two (B20.21 edits harness files), so the instrument sees a mover where a field is fought
           does_not_show: >-
-            why `march` forms and is offered and is never attempted at one season (not traced here; the plan expected no value, the war's target set and the cap moving it both ways); a season-two reading;
-            that `test_field_scene.py` is green (not run for this record); `holds` stays `unread`
+            a field fought in the realm at either horizon (the "above 0" expectation is B22's close, v13 MB section 1.3); why `march` is attempted 0 at one season (not traced here); that `test_field_scene.py` is green on this tree
+            (the batch gate runs it at the close); `holds` stays `unread` (A-114)
       - id: R-04.c5
         text: >-
           personal combat and grid combat with units: (i) a duel resolves in computed play at seeds
@@ -600,23 +603,18 @@ rows:
         expects: "(i) `challenge` executed above 0 at seeds 0-2; (ii) c4; (iii) and the grid green"
         holds: "unread"
         reading:
-          tree: "ba5a5d32a66126c5b74c745aa1129d0246b6faf1"
-          date: "2026-12-07"
+          tree: "0e95c7a86 (B20.23, the last item commit before B20.99; read with B20.99's record edits in the working tree); the before-reading on 6a0af8592 (the in-flight row's `open`; a detached worktree)"
+          date: "2026-12-12"
           seed: "0, 1, 2"
           seasons: 2
-          line: >-
-            clause (i) only, `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 <s>`, the REALM section's
-            `challenge` row, formed / offered / att / ex: seed 0 27 / 27 / 6 / 6, seed 1 25 / 25 / 3 / 3, seed 2
-            27 / 27 / 4 / 4; `challenge.issued` 6, 3, 4; `duel.yielded` 2, 0, 1; the `accept` row, formed / offered /
-            att / ex / ref: seed 0 3 / 3 / 2 / 2 / 0, seed 1 3 / 3 / 0 / 0 / 0, seed 2 2 / 2 / 4 / 3 / 1
+          line: |-
+            clause (i), `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 s`, the `challenge` row, formed / offered / att / ex: seed 0 26 / 26 / 2 / 2, seed 1 25 / 25 / 0 / 0, seed 2 27 / 27 / 2 / 2 (`ex` is not above 0 at seed 1)
+            clause (ii): as c4 (no field fought in the realm at one or two seasons; the played field `field_scene --policy storm` folds `field.drawn`)
+            clause (iii): `tests/valoria/test_army_battle.py::test_none_decider_equals_no_decider` passes (1 passed in 25 s, `checked >= 200`)
           control: >-
-            the open reading, `challenge` ex 5 / 3 / 3 at `9dd9455b7` (B42.07); the counts
-            moved with the tree between the two readings (twenty batches of commits; the move is not bisected to an
-            item) and `ex` stayed above 0
+            the `aperture 2 s` output is byte-identical to 6a0af8592's at all three seeds, so clause (i)'s seed-1 reading (`challenge` ex 0) is the open tree's and not this batch's; the earlier record read `challenge` ex 3 at seed 1 on ba5a5d32a (B42), and the move between is not bisected here
           does_not_show: >-
-            clauses (ii) and (iii) and the grid, which stay B19's, B20's and B30's; that a duel is FOUGHT at
-            seed 1 (its `accept` reads att 0 / ex 0: the chooser picks another act, a reading and not a gap);
-            two seasons, not the horizon (B99's); `holds` stays as B99 decides (A-114)
+            the grid of named persons (`test_squad_field.py`, B30's); that clause (i) holds at seed 1; two seasons, not the horizon (B99's); `holds` stays as B99 decides (A-114)
       - id: R-04.c6
         text: >-
           settlement management, city building: `python -m engine.season.harness.valley`
@@ -938,6 +936,17 @@ rows:
         argv: ["python", "-m", "engine.season.harness.aperture", "1", "--seeds", "0", "1", "2"]
         expects: "`field.won + field.lost` above 0 at seeds 0-2, the losing side's `Person.stance` receipt quoted, `field.unopposed` beside"
         holds: "unread"
+        reading:
+          tree: "0e95c7a86 (B20.23, the last item commit before B20.99; read with B20.99's record edits in the working tree); the before-reading on 6a0af8592 (the in-flight row's `open`; a detached worktree)"
+          date: "2026-12-12"
+          seed: "0, 1, 2"
+          seasons: 1
+          line: >-
+            `aperture 1 s`: `field.won` + `field.lost` 0 at seeds 0, 1, 2, `field.unopposed` 0 beside, no `Person.stance` receipt on a losing side (no field fought); at two seasons seed 2 reads `field.unopposed` 1 and won + lost 0
+          control: >-
+            as c4: `aperture 2 s` byte-identical to 6a0af8592's; the played field's hash moved at B20.23. The receipt that `_eff_march` writes is read by `test_a_won_field_eases_one_grudge_off_each_winner` (B20.14) on a planted field, not in the realm
+          does_not_show: >-
+            a fought field in computed play (B22's close carries "above 0"); `holds` stays `unread` (A-114)
       - id: R-07.d
         text: >-
           a feeling, attitude or relationship changes a decision: a planted regard changes the top

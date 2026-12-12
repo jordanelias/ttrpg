@@ -101,10 +101,10 @@ def test_the_orders_a_faction_sets_reach_the_battle():
     w, _ = _world()
     base = _input(w).orders_of_battle[0]
     rec = w.records["army_a"]
-    rec.subject_matter = A.set_strategy(A.order(rec.subject_matter, "wall", posture="hold", fall_back_at=0.4), "advance")
+    rec.subject_matter = A.set_strategy(A.order(rec.subject_matter, "wall", posture="hold", standing_orders=(("own_strength:0.4", {"stance": "retreat"}),)), "envelopment")
     oob = _input(w).orders_of_battle[0]
     sf = oob.units[0]
-    assert (oob.strategy, sf.posture, sf.fall_back_at) == ("advance", "hold", 0.4)
+    assert (oob.strategy, sf.posture, sf.standing_orders) == ("envelopment", "hold", (("own_strength:0.4", {"stance": "retreat"}),))
     assert (base.strategy, base.units[0].posture) == ("line", None), "vacuous if the base already had the orders"
 
 
@@ -254,3 +254,344 @@ def test_draw_trace_names_each_draw_site_that_fired(monkeypatch):
     assert next(e for e in draws if e["kind"] == "obey")["unit"] == "post"
     fire()   # outside tracing(): the call is a no-op, nothing is recorded anywhere
     assert [e for e in events if e["cat"] == "draw"] == draws
+
+
+# ─── B20.23 (27C-1, the report half): the field's report lists the named draws ───────────────────────────────
+
+def test_report_draws_lists_every_named_draw_that_fired():
+    """GAME STATE · lane mass_battle. 27C-1: `FieldOutcome.report.draws` is every `draw` event the field's own trace holds, in the order
+    it fell, `(bout, tick, side, unit, kind, band)` (the bout the draw fell in, then the five of the trace event). The field is one person
+    a side on open ground at four bouts, seeds 0 to 23 (0.1 s each): the stand's draw and the rally's fall in it, some in a bout after the
+    first. Read against an enclosing `tracing()` block, which the field's own block hands its events to on close (B20.05), so the report
+    is compared with the engine's trace and not with itself. Control: a field that drew nothing (seeds 4 and 14) reports `()`.
+    `report.minutes` is `bouts x deployment.scale.bout_minutes` (26 §3's duration line)."""
+    import dataclasses
+    from modules.mass_battle.massbattle import resolve_field
+    from modules.mass_battle.resolution import tracing
+    from modules.mass_battle.troop_types import table
+    inp, minutes = dataclasses.replace(_window_record(), max_bouts=4), table.deployment()["scale"]["bout_minutes"]
+    kinds, later, empty, listed = set(), 0, 0, 0
+    for seed in range(24):
+        with tracing() as events:
+            out = resolve_field(inp, draw.seeded(draw.H2("b20_23", seed)))
+        fired = [(e["tick"], e["side"], e["unit"], e["kind"], e["band"]) for e in events if e["cat"] == "draw"]
+        assert [d[1:] for d in out.report.draws] == fired, (seed, out.report.draws, fired)
+        bouts = [d[0] for d in out.report.draws]
+        assert bouts == sorted(bouts) and all(1 <= b <= out.bouts for b in bouts), (seed, out.bouts, bouts)
+        assert out.report.minutes == out.bouts * minutes, (seed, out.bouts, out.report.minutes)
+        kinds |= {d[4] for d in out.report.draws}
+        later += sum(b > 1 for b in bouts)
+        empty += not fired
+        listed += len(fired)
+    assert listed >= 15 and later >= 3 and empty >= 1 and kinds >= {"stand", "rally"}, (listed, later, empty, kinds)
+
+
+# ─── B20.03 (MGR §4): A COMMANDER'S ACTION AT EACH WINDOW OF THE SAME CALL ────────────────────────────────────
+
+def _window_record():
+    """A hand-built field of two one-person headcount sides on open ground, the smallest that reaches a window (the first phase
+    boundary of its one bout): `resolve_field` called as the module's entry is, with no `World` built."""
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import MassBattleInput
+    with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
+        geo = yaml.safe_load(f)
+    return MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None,
+                           origin=None, loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100,
+                           members=(("a",), ("b",)))
+
+
+def test_none_decider_equals_no_decider():
+    """MGR gate 1: seeds 0 to 199 on a field, `decide=None` and a decider that always returns `none` give an equal outcome AND an equal
+    count of draws from `rng` (`Draw.n`: a decider that drew from the field's stream would move it). The decider is handed a view at
+    every window it is reached at, so the loop asserts that a window was reached, and that it asserted."""
+    from modules.mass_battle.massbattle import CommanderAction, FieldWindowView, resolve_field
+    inp, checked, windows = _window_record(), 0, 0
+    for seed in range(200):
+        base_rng = draw.seeded(draw.H2("b20_03", seed))
+        base = resolve_field(inp, base_rng)
+        seen = []
+
+        def decide(view, seen=seen):
+            seen.append(view)
+            return CommanderAction("none")
+
+        rng = draw.seeded(draw.H2("b20_03", seed))
+        got = resolve_field(inp, rng, decide=decide)
+        assert got == base, f"seed {seed}: a decider answering `none` moved the outcome"
+        assert rng.n == base_rng.n, f"seed {seed}: a decider answering `none` changed the draws taken from rng"
+        assert all(isinstance(v, FieldWindowView) for v in seen)
+        windows += len(seen)
+        checked += 1
+    assert checked >= 200
+    assert windows >= 200, f"the decider was handed {windows} views in 200 fields: no window was reached"
+
+
+def test_a_window_view_holds_no_unit_object():
+    """MGR §4 / gate 7's spirit at the view: what a decider is handed is plain values. Every element of `FieldWindowView.units` is a tuple of
+    str / int / float / bool / None, `signals_fired` a tuple of str, and the view names the side it is for and the window it is at (1-based);
+    the decider is called once for each side at each window, each handed its own side's units only."""
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    plain = (str, int, float, bool, type(None))
+    views = []
+
+    def decide(view):
+        views.append(view)
+        return CommanderAction("none")
+
+    resolve_field(_window_record(), draw.seeded(draw.H2("b20_03", 0)), decide=decide)
+    assert views and {v.side for v in views} == {"A", "B"}
+    assert sorted({v.window for v in views}) == list(range(1, max(v.window for v in views) + 1)) and views[0].window == 1
+    checked = 0
+    for view in views:
+        assert isinstance(view.signals_fired, tuple) and all(isinstance(s, str) for s in view.signals_fired)
+        assert view.units and isinstance(view.units, tuple)
+        for row in view.units:
+            assert type(row) is tuple and len(row) == 9, row    # B20.16: + reach_steps, steady, officer_pool
+            assert all(type(v) in plain for v in row), f"a view row holds a non-plain value: {row!r}"
+            checked += 1
+    assert checked >= 2
+
+
+# ─── B20.04 (MGR §5): THE INTERVENTIONS LIST -- THE COMMANDED BATTLE REPLAYED WITH NO DECIDER ─────────────────
+
+def test_replay_from_interventions_is_identical():
+    """MGR gate 2: a scripted decider (side A fires a signal at window 1; side B orders its unit to `hold` at window 2) gives an outcome that differs
+    from the delegated control at some seed, and feeding the `interventions` it returned back with no decider gives an outcome equal field by field
+    (and an equal count of draws from `rng`) at every one of the 200 seeds. The loop asserts that it asserted: every replay compares all of
+    `FieldOutcome`'s fields, and the scripted actions were taken."""
+    import dataclasses
+    from dataclasses import replace
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    inp, checked, differed, taken = _window_record(), 0, 0, 0
+
+    def decide(view):
+        if view.side == "A" and view.window == 1:
+            return CommanderAction("signal", arg="go")
+        if view.side == "B" and view.window == 2:
+            return CommanderAction("order", unit=view.units[0][0], arg={"stance": "hold"})
+        return CommanderAction("none")
+
+    for seed in range(200):
+        key = draw.H2("b20_04", seed)
+        control = resolve_field(inp, draw.seeded(key))
+        assert control.interventions == (), f"seed {seed}: the delegated field reported an intervention"
+        cmd_rng = draw.seeded(key)
+        cmd = resolve_field(inp, cmd_rng, decide=decide)
+        assert [(s, w, a.kind) for s, w, a in cmd.interventions] == [("A", 1, "signal"), ("B", 2, "order")], cmd.interventions
+        rep_rng = draw.seeded(key)
+        rep = resolve_field(replace(inp, interventions=cmd.interventions), rep_rng)
+        for f in dataclasses.fields(cmd):
+            assert getattr(rep, f.name) == getattr(cmd, f.name), f"seed {seed}: replay differs in FieldOutcome.{f.name}"
+        assert rep_rng.n == cmd_rng.n, f"seed {seed}: replay took {rep_rng.n} draws, the commanded field {cmd_rng.n}"
+        differed += cmd != control
+        taken += len(cmd.interventions)
+        checked += 1
+    assert checked >= 200
+    assert taken >= 400, f"the scripted decider took {taken} actions in 200 fields"
+    assert differed > 0, "the scripted decider's outcome never differed from the delegated control: the replay compared two equal fields"
+
+
+# ─── B20.16 (27D-2): WHAT A COMMANDER IS SHOWN AT A WINDOW ───────────────────────────────────────────────────
+# Lane: mass_battle (this file, the field's own entry `resolve_field`, and `field_input` for the host half). Class: game state throughout:
+# each test reads the view a decider is handed, or the outcome the field returns, off a field the module runs.
+
+_A_NAMES, _B_NAMES = ("van", "centre", "reserve"), ("b_left", "b_right", "b_rear")
+
+
+def _wing_field(officer_pools=((), ()), officers=(), bouts=1):
+    """Two three-unit orders of battle on open ground (side A's `van`, `centre`, `reserve`, side B's `b_left`, `b_right`, `b_rear`: the names are
+    distinct so a view that held an enemy unit could be told by its name), the module's entry called as the host calls it. `officers` names the
+    units of side A that carry an officer's `CommandRecord` (true score 3); `officer_pools` is the input's believed pools."""
+    from dataclasses import replace
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import CommandRecord, MassBattleInput
+    from modules.mass_battle.massbattle import OrderOfBattle, UnitRow
+    with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
+        geo = yaml.safe_load(f)
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
+                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100, members=(("a",), ("b",)),
+                          max_bouts=bouts, officer_pools=officer_pools)
+    rec = CommandRecord("p_officer", 3, 0, 0.0, None, ())
+    posts = ("centre", "left", "reserve"), ("left", "right", "reserve")      # the third of each stands two rows back, out of the first clash
+    rows = tuple(UnitRow(n, "heavy_infantry", 300.0, officer=rec if n in officers else None, post=p) for n, p in zip(_A_NAMES, posts[0]))
+    return replace(inp, orders_of_battle=(OrderOfBattle(rows),
+                                          OrderOfBattle(tuple(UnitRow(n, "heavy_infantry", 300.0, post=p) for n, p in zip(_B_NAMES, posts[1])))))
+
+
+def test_the_window_view_shows_no_enemy_unit_out_of_contact(monkeypatch):
+    """Gate 5 (27D). Every view a decider is handed holds the nine fields of exactly its own side's units, in unit order, and no enemy unit's name
+    anywhere; `in_contact` is the contact the engine found at that window (`find_contacts`, read off the call the window made), no more and no less.
+    The loop asserts that it asserted: some window has an enemy unit out of contact (so the claim has something to exclude) and some own unit in
+    contact (so `in_contact` is not all False). FALSIFIER, run once: a view that held the enemy's units adds rows named `b_*` to side A's and the
+    first assertion fails on the first view. 200 fields, about 12 s."""
+    from modules.mass_battle import massbattle as MBT
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    inp = _wing_field()
+    truth, armies = {}, {}
+    real = MBT.find_contacts
+
+    def spy(unit_a, unit_b):
+        pairs = real(unit_a, unit_b)
+        for side, army, key in (("A", unit_a, "atom_a"), ("B", unit_b, "atom_b")):
+            hit = {id(p[key]) for p in pairs}
+            truth[side] = {label for label, u in zip(MBT._unit_labels(army), army.units) if id(u) in hit}
+        armies["A"], armies["B"] = unit_a, unit_b
+        return pairs
+
+    monkeypatch.setattr(MBT, "find_contacts", spy)
+    own, foe = {"A": set(_A_NAMES), "B": set(_B_NAMES)}, {"A": set(_B_NAMES), "B": set(_A_NAMES)}
+    stats = dict(views=0, in_contact=0, foe_out_of_contact=0)
+
+    def decide(view):
+        assert [row[0] for row in view.units] == [n for n in (_A_NAMES if view.side == "A" else _B_NAMES)], view.units
+        assert all(len(row) == 9 for row in view.units), view.units
+        shown = repr(view)
+        assert not any(name in shown for name in foe[view.side]), f"an enemy unit is in {view.side}'s view: {view}"
+        assert {row[0] for row in view.units if row[3]} == truth[view.side], (view.units, truth[view.side])
+        stats["views"] += 1
+        stats["in_contact"] += sum(1 for row in view.units if row[3])
+        stats["foe_out_of_contact"] += len(foe[view.side] - truth["B" if view.side == "A" else "A"])
+        return CommanderAction("none")
+
+    for seed in range(200):
+        resolve_field(inp, draw.seeded(draw.H2("b20_16_view", seed)), decide=decide)
+    assert stats["views"] >= 400, stats
+    assert stats["in_contact"] > 0 and stats["foe_out_of_contact"] > 0, stats
+
+
+def test_no_decider_and_no_orders_is_todays_field():
+    """Gate 6 (27D), the control. `test_none_decider_equals_no_decider` holds a decider answering `none` equal to none at 200 seeds on a field with
+    no believed pool; this holds what B20.16 adds to that. The same three-unit field with believed officer pools on its input and officers on the
+    units: with NO decider the outcome and the draws taken from the field's stream equal those of the field without the pools (the pools are read
+    only to build a view, which is built only for a decider); with a decider that reads them and answers `none`, equal again, and the decider WAS
+    handed a non-None pool (so the pools were there to move something). A `signal` carrying `reasons` comes back in `FieldOutcome.interventions` with
+    those reasons untouched and takes the same draws as the same signal without them. 60 seeds (each of the five fields a seed runs costs about 0.06 s)."""
+    from dataclasses import replace
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    bare = _wing_field(officers=("van", "centre"))
+    pooled = replace(bare, officer_pools=((("van", 7), ("centre", None)), ()))
+    why = ("the line is not yet closed", ("odds", 0.4))
+    seen, signals = [], 0
+
+    def reads(view):
+        seen.extend(row[8] for row in view.units if view.side == "A")
+        return CommanderAction("none")
+
+    def signal(reasons):
+        return lambda view: CommanderAction("signal", arg="go", reasons=reasons) if view.side == "A" and view.window == 1 else None
+
+    for seed in range(60):
+        key = draw.H2("b20_16_control", seed)
+        rng_bare, rng_pooled, rng_read = (draw.seeded(key) for _ in range(3))
+        base = resolve_field(bare, rng_bare)
+        assert resolve_field(pooled, rng_pooled) == base and rng_pooled.n == rng_bare.n, f"seed {seed}: a believed pool moved a field with no decider"
+        assert resolve_field(pooled, rng_read, decide=reads) == base and rng_read.n == rng_bare.n, f"seed {seed}: reading the pools moved the field"
+        rng_with, rng_without = draw.seeded(key), draw.seeded(key)
+        with_why = resolve_field(pooled, rng_with, decide=signal(why))
+        without = resolve_field(pooled, rng_without, decide=signal(()))
+        assert [a.reasons for _s, _w, a in with_why.interventions] == [why] and [a.reasons for _s, _w, a in without.interventions] == [()], seed
+        assert replace(with_why, interventions=()) == replace(without, interventions=()) and rng_with.n == rng_without.n, f"seed {seed}: reasons moved the field"
+        signals += 1
+    assert signals >= 60 and 7 in seen, "no decider was handed the believed pool"
+
+
+def test_officer_pool_is_believed_or_unknown():
+    """D-42 / 7b-16. The view's `officer_pool` is the value the host handed in beside the officer's `CommandRecord`: a unit whose officer the commander
+    holds no claim of shows `None`, a unit with a claim shows the claim's value (a false one included), and the officer's TRUE score (3 here, on the
+    record the module holds) is shown nowhere. Then the host half, `field_input` on a built world: the commander's own claim about his officer (a
+    `capability:command` claim in HIS ledger) becomes the pool the rule `pool_of` gives it on the field's own addition and floor; no claim reads `None`;
+    a claim another person holds reads `None`; a side with no officer hands nothing. Last, the whole chain: a field run on that input shows the
+    decider the believed pool of the officer, not his true one."""
+    from engine.dice_engine.sigma_leverage import pool_of
+    from engine.season.queries.person_q import CAPABILITY_CLAIM
+    from engine.season.seam.wrappers import mass_battle as MB
+    from engine.season.state.carriers import Claim
+    from modules.mass_battle import armyrecord as A
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    # the module's half: it copies what it is handed
+    views = {}
+
+    def decide(view):
+        views.setdefault(view.side, {r[0]: r[8] for r in view.units})
+        return CommanderAction("none")
+
+    for pools in (((("van", 7),), ()), ((), ())):
+        views.clear()
+        resolve_field(_wing_field(officer_pools=pools, officers=("van", "centre")), draw.seeded(draw.H2("b20_16_pool", 1)), decide=decide)
+        assert views["A"] == {"van": 7 if pools[0] else None, "centre": None, "reserve": None}, views
+        assert set(views["B"].values()) == {None}, "side A's believed pools reached side B's view"
+    # the host's half
+    w, _ = _world()
+    commander = world_q.hold_force(w, "army_a").subject
+    officer = next(p for p in world_q.members(w, ATTACKER) if p != commander and p in w.persons and p != CA)
+    bystander = next(p for p in world_q.members(w, DEFENDER) if p in w.persons)
+    w.records["army_a"].subject_matter = A.order(w.records["army_a"].subject_matter, "wall", officer=officer)
+    true = MB.command_record(w, officer).score
+
+    def claim(holder, value):
+        w.persons[holder].ledger.append(Claim("c_" + holder, holder, officer, CAPABILITY_CLAIM + "command", value, w.tick, "firsthand", 3, "own"))
+
+    inp = _input(w)
+    assert inp.officer_pools == ((("wall", None),), ()), "no claim held: the officer is unknown to him"
+    false = true + 3
+    claim(bystander, false)                                                         # a claim the commander does not hold is not his
+    assert _input(w).officer_pools == ((("wall", None),), ()), "another person's claim reached the commander's view"
+    claim(commander, false)
+    inp = _input(w)
+    assert inp.officer_pools == ((("wall", pool_of(false, 0, inp.pool_add, inp.pool_floor)),), ()), inp.officer_pools
+    assert pool_of(false, 0, inp.pool_add, inp.pool_floor) != pool_of(true, 0, inp.pool_add, inp.pool_floor), "vacuous: the false claim is the true score"
+    shown = []
+    resolve_field(inp, draw.seeded(draw.H2("b20_16_chain", 1)),
+                  decide=lambda v: shown.extend(r[8] for r in v.units if v.side == "A") or CommanderAction("none"))
+    assert shown and set(shown) == {pool_of(false, 0, inp.pool_add, inp.pool_floor)}, shown
+
+
+# ─── B20.19 (`IS-MB-03`): A COMMANDER NOBODY PLAYS, SERVED BY THE CHOOSER WITH NOTHING AUTHORED ───────────────
+
+def test_a_chooser_served_commander_with_no_cell_is_the_delegated_battle(monkeypatch):
+    """IS-MB-03's control: with `npc_decider_roles` naming the field's role and NOTHING authored (no `window_responses` row, no `commander_action` cell: the shipped state) each
+    commander is the chooser's `make_decider` over his own interior, handed every window, and he answers `none` at all of them -- the battle is the delegated battle, field for
+    field AND draw for draw, at 200 seeds (the one real march of this file's realm, drawn on 200 streams; 0.06 s a field, 25 s the two arms). The 200 is the plan's, and it is
+    wider than the claim: one legal value draws nothing by construction (`test_a_single_legal_value_draws_nothing`), so the seeds are what let a decider that DID draw from the
+    battle's stream (or answered anything but `none`) move some field's count or result. The loop asserts that it asserted, that the served arm was handed a decider and the
+    delegated arm none, and that the served commanders were asked at every seed. The falsifier's other half (a row and a cell that DO move the battle) is
+    `engine/season/tests/test_field_scene.py::test_two_commanders_opposed_on_one_axis_act_differently_at_a_window`. Game state: the provider's whole return and the stream's count.
+    Lane: mass battle (`tests/valoria`)."""
+    from engine.season.data import rosters
+    from engine.season.seam.wrappers import mass_battle as MB
+    assert rosters.WINDOW_RESPONSES == (), "the shipped table is empty: the control is the shipped state"
+    role = "mass_battle.resolve_field"
+    real = MODULE_ENTRIES[role]
+    handed, asked = [], []
+
+    def fn(inp, rng, **kw):
+        handed.append("decide" in kw)
+        if "decide" in kw:
+            inner = kw["decide"]
+            kw = dict(kw, decide=lambda view: asked.append(inner(view)) or asked[-1])
+        return real.fn(inp, rng, **kw)
+    monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
+    w, _ = _world()
+    act = _march_act()
+    w.acts.append(act)
+    attackers = world_q.mustered(w, ORIGIN, ATTACKER)
+    shipped, served = w.fixtures, w.fixtures.sweep("npc_decider_roles", (role,))
+    checked, windows = 0, 0
+    for seed in range(200):
+        key = draw.H2("b20_19", seed)
+        rng_delegated, rng_served = draw.seeded(key), draw.seeded(key)
+        w.fixtures = shipped
+        delegated = resolve(w, attackers, [act.id], "a field", subject=DEFENDER, rung=TARGET, rng=rng_delegated)
+        before = len(asked)
+        w.fixtures = served
+        auto = resolve(w, attackers, [act.id], "a field", subject=DEFENDER, rung=TARGET, rng=rng_served)
+        assert delegated["status"] == "RESOLVED" and not delegated["result"].interventions
+        assert auto == delegated, f"seed {seed}: a served commander with nothing authored moved the field"
+        assert rng_served.n == rng_delegated.n, f"seed {seed}: the decider took {rng_served.n - rng_delegated.n} draws from the battle's stream"
+        assert handed[-2:] == [False, True], f"seed {seed}: the delegated arm was handed a decider, or the served arm none"
+        assert len(asked) > before and all(a is None for a in asked[before:]), f"seed {seed}: a served commander was not asked, or acted"
+        windows += len(asked) - before
+        checked += 1
+    assert checked >= 200 and windows >= 200, (checked, windows)

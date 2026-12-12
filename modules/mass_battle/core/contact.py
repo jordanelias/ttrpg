@@ -13,12 +13,12 @@ from modules.mass_battle.geometry import *
 from types import SimpleNamespace
 from engine.dice_engine import draw as _draw
 from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label      # the one degree ladder (A-5)
-from modules.mass_battle.percell import slot_of
-from modules.mass_battle.resolution import trace_event   # the module's one trace call: a no-op outside a `tracing()` block
-from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, net_boost, pool_of, roll_net_continuous  # the one sampler, boost and pool rule (A-5, A-6)
+from modules.mass_battle.percell import column_stamina_share, file_keys, slot_of
+from modules.mass_battle.resolution import trace_event, tracing_on   # the module's one trace call: a no-op outside a `tracing()` block
+from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, band_odds, net_boost, pool_of, roll_net_continuous  # the one sampler, its closed form, boost and pool rule (A-5, A-6)
 from modules.mass_battle import rngsource
 
-__all__ = ['command_roll', 'check_orders', 'chase_order', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
+__all__ = ['command_roll', 'check_orders', 'give_order', 'obey_odds', 'chase_order', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom']
 
 
 def _visible_enemy_cells(sub, enemy_cells):
@@ -66,7 +66,7 @@ def _visible_enemy_cells(sub, enemy_cells):
 _OBEYED, _LATE, _NOT_CARRIED_OUT = 'obeyed', 'late', 'not carried out'
 #: The record a side with no commander record is rolled on: `COMMAND_DEFAULT` as the score, no dice added, no levels (27A control).
 _DEFAULT_ROLLER = SimpleNamespace(person='', score=COMMAND_DEFAULT, addends=0, levels=0.0, post=None, fed_by=())
-_PSEUDO_FIELDS = ('fire_signal', 'feign_retreat')    # order keys that are not a posture (see `check_orders`)
+_PSEUDO_FIELDS = ('fire_signal', 'feign_retreat', 'feign')    # order keys that are not a posture (see `check_orders`); `feign` is `feign_retreat`'s plain name (B20.09)
 
 
 def _holds(sub, key, value):
@@ -77,8 +77,8 @@ def _holds(sub, key, value):
 def _order_kind(order, sub):
     """The kind of an order, the key of `ORDER_OBEY['step']` (26_MASS_BATTLE_maneuver_orders section 1): `keep` (the posture it sets is the
     one the unit holds: nothing is asked), `restrain` (a signalled halt: `stance: hold` on a signal), `signal` (any other change
-    on a signal) or `change`. The trigger `in_lull` and a `recall` order do not exist here (B20), so
-    `restrain` is reached by a signalled halt only."""
+    on a signal) or `change`. A `recall` order does not exist here (B20), so `restrain` is reached by a signalled halt only. A lull action
+    (`relieve`, `reform`, `commit`, B20.09) is a `change`: each asks the unit for something it is not doing."""
     posture = {k: v for k, v in order.behavior.items() if k not in _PSEUDO_FIELDS}
     if all(_holds(sub, k, v) for k, v in posture.items()):
         return 'keep'
@@ -110,6 +110,14 @@ def _distance_steps(roller, sub, army):
     return max(0, int(fmath.hypot(here[0] - post[0], here[1] - post[1]) / ORDER_OBEY['reach']) - 1)
 
 
+def steadiness(sub):
+    """B20.16: how steady a unit is, `'disciplined' | 'ordinary' | 'unsteady'`, by its Discipline (`eff_discipline`): at or below 1 it is `unsteady` (the draw's
+    `unsteady` obstacle term), at 4 or more `disciplined` (A-25: a `minor` level on whoever rolls for it), else `ordinary`. THE ONE OWNER of both cut points:
+    `_obey_terms` reads them here, and a commander's view of his unit (`massbattle._window_view`) shows the same word."""
+    discipline = sub.eff_discipline
+    return 'unsteady' if discipline <= 1 else 'disciplined' if discipline >= 4 else 'ordinary'
+
+
 def _in_contact(sub, enemy_cells):
     """True when an enemy cell's body is within reach of one of the unit's cells: centres no farther apart than the two body radii plus
     the unit's own weapon reach (`reach_for`), on the live float positions."""
@@ -128,10 +136,10 @@ def _obey_terms(order, roller, sub, army, enemy_cells):
     obstacle = (army.obey_task + step
                 + (spec['distance'] * _distance_steps(roller, sub, army) if spec['distance'] else 0)
                 + spec['across'] * max(0, waiting - 3)
-                + (spec['unsteady'] if sub.eff_discipline <= 1 else 0)
+                + (spec['unsteady'] if steadiness(sub) == 'unsteady' else 0)
                 + (spec['in_contact'] if spec['in_contact'] and _in_contact(sub, enemy_cells) else 0))
     # A-25 [ASSUMPTION as the source marks it]: a body with Discipline 4 or more raises its roller by a `minor` level.
-    pool, levels = pool_terms(roller, army, LEVEL_SIGMA['minor'] if sub.eff_discipline >= 4 else 0.0)
+    pool, levels = pool_terms(roller, army, LEVEL_SIGMA['minor'] if steadiness(sub) == 'disciplined' else 0.0)
     return pool, levels, obstacle
 
 
@@ -167,15 +175,16 @@ def _roller_for(army, sub, source):
 def obey(order, roller, sub, army, t, link=0, enemy_cells=()):
     """Whether `roller`, passing `order` to `sub`, gets it carried out: 'obeyed', 'late' or 'not carried out' (27_MB_A section 4).
     At `arm: off`, and for an order that asks nothing (`keep`), 'obeyed' with NO draw consumed. Otherwise one draw on the one sampler and
-    the one ladder, keyed on (the field's key, bout, tick, army, unit, order, link) and purpose `obey` (A-30), so the draws do not depend
-    on who issued the order or on any other draw the field makes."""
+    the one ladder, keyed on (the field's key, bout, tick, army, unit, queue place, link, what the order says) and purpose `obey` (A-30), so the draws do not depend
+    on who issued the order or on any other draw the field makes. What it says is in the key because an obeyed improvised order takes no queue place: it and the standing
+    order due the next tick on the same unit would otherwise share one key and one net."""
     if ORDER_OBEY['arm'] != 'on':
         return _OBEYED
     terms = _obey_terms(order, roller, sub, army, enemy_cells)
     if terms is None:
         return _OBEYED
     pool, levels, obstacle = terms
-    key = _draw.H2(rngsource.get().key, f"obey|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{army.name}|{slot_of(army, sub)}|{sub._order_idx}|{link}")
+    key = _draw.H2(rngsource.get().key, f"obey|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{army.name}|{slot_of(army, sub)}|{sub._order_idx}|{link}|{[(k, slot_of(army, v) if hasattr(v, 'troop_total') else v) for k, v in sorted(order.behavior.items())]!r}")      # a unit a behaviour names (`relieve`) by its slot, never by its state
     net = roll_net_continuous(pool, rng=_draw.seeded(key)) + net_boost(levels, pool)
     band = degree_from_net(net, obstacle)
     trace_event('draw', tick=t, side=army.faction, unit=getattr(sub, 'name', '?'), kind='obey', band=degree_label(net, obstacle))
@@ -202,14 +211,17 @@ def _chase_intent(order):
     """'pursue' or 'hold' for an `enemy_broken` order that says one (see `chase_order`), else None."""
     if order.trigger != 'enemy_broken':
         return None
+    if 'pursue' in order.behavior:     # [B20.09] the behaviour `pursue: true | false`: the same two answers as the instruction and the hold, named plainly
+        return 'pursue' if order.behavior['pursue'] else 'hold'
     if 'pursue' in order.behavior.get('instructions', ()):
         return 'pursue'
     return 'hold' if order.behavior.get('stance') == 'hold' else None
 
 
-def _verdict(order, sub, army, t, enemy_cells):
-    """`obey` over every link of the order; the first that does not obey stops it. `(verdict, that link's roller)`."""
-    source = 'signal' if order.trigger.startswith('signal:') else 'standing'
+def _verdict(order, sub, army, t, enemy_cells, source=None):
+    """`obey` over every link of the order; the first that does not obey stops it. `(verdict, that link's roller)`. `source` is `_roller_for`'s;
+    None reads it off the order's trigger (a `signal` or a `standing` order)."""
+    source = source or ('signal' if order.trigger.startswith('signal:') else 'standing')
     for link, roller in enumerate(_roller_for(army, sub, source)):
         verdict = obey(order, roller, sub, army, t, link, enemy_cells)
         if verdict != _OBEYED:
@@ -235,7 +247,7 @@ def _misread(sub, order):
     return None
 
 
-def check_orders(unit, t, enemy_cells):
+def check_orders(unit, t, enemy_cells, lull=False):
     """[Stage C] Fire each subunit's pending orders (Unit.orders, a Tuple[Order,...]) whose trigger
     condition is met this tick. Called once per tick per side, BEFORE assign_targets (an order's
     behavior dict may itself set target_condition/target_delay_ticks/etc., so orders must land first).
@@ -245,7 +257,7 @@ def check_orders(unit, t, enemy_cells):
 
     Triggers: 'immediate' | 'tick:N' (t >= N) | 'enemy_range:D' (within D of the nearest OBSERVED
     enemy cell -- filtered per-sub-unit through _visible_enemy_cells, see A2) | 'ally_at:D' (within D
-    of order.waypoint_ref's centroid -- the allied Unit to watch) | 'own_strength:FRAC' (this
+    of order.waypoint_ref's centroid -- the sibling Unit `order.ally` names, resolved by `build_army`) | 'own_strength:FRAC' (this
     subunit's own casualty fraction) | 'signal:NAME' (A4 -- NAME is in `unit.fired_signals`) | 'enemy_broken' (B19.59 -- the unit it
     was fighting last tick has routed and the field goes on; `stand.arm` on only; an order of `stance: hold` or the `pursue` instruction
     is the unit's standing answer to it, read by `battle_loop.chase_step` -- see `chase_order` -- and consumed here unapplied).
@@ -262,12 +274,19 @@ def check_orders(unit, t, enemy_cells):
     different signal, MISREAD (the other is answered now, `_misread`); not carried out -> stays pending, not drawn again in the same
     phase (`Unit._obey_block`). Each link that has to pass the order on draws once (`_roller_for`). At 'off' nothing is drawn.
 
+    [B20.09] `lull` True is the call the lull between two bouts makes (`massbattle._run_and_grade`, `t` 0: the tick before the next bout's first), and in it
+    ONLY an order on the trigger `in_lull` is read: the first order of a unit's queue that is on any other trigger is left as it is, so the lull fires no
+    `tick`, `own_strength` or `immediate` order a bout would. `in_lull` is true in that call and in no other; in a bout it never holds and, like any
+    trigger not yet met, keeps the orders behind it waiting.
+
     Byte-exact: Unit.orders defaults to () -- the while loop body never executes for any existing
     Unit, the identical safe-default pattern as the already-shipped target_delay_ticks: int = 0; and `arm: off` applies every fired
     order as before."""
     for sub in unit.units:
         while sub._order_idx < len(sub.orders):
             order = sub.orders[sub._order_idx]
+            if lull and order.trigger != 'in_lull':
+                break                                                    # [B20.09] the lull reads the `in_lull` orders only
             fired = False
             carried = bool(sub._order_due) and t >= sub._order_due      # [27A-4] a late order, now due: applied without a new draw
             if sub._order_due and not carried:
@@ -291,9 +310,8 @@ def check_orders(unit, t, enemy_cells):
                     fired = min(fmath.hypot(my[0] - er, my[1] - ec) for (er, ec) in visible) <= D
             elif order.trigger.startswith('ally_at:'):
                 D = float(order.trigger.split(':', 1)[1])
-                if order.waypoint_ref is not None:
-                    my = sub.centroid(); wp = order.waypoint_ref.centroid()
-                    fired = fmath.hypot(my[0] - wp[0], my[1] - wp[1]) <= D
+                my = sub.centroid(); wp = order.waypoint_ref.centroid()      # B20.20: `build_army` resolved the ally; None here is a build defect and raises, not waits forever
+                fired = fmath.hypot(my[0] - wp[0], my[1] - wp[1]) <= D
             elif order.trigger.startswith('own_strength:'):
                 # [ED-MB-0030] fire once THIS subunit is attrited to <= FRAC of its spawn count — a unit
                 # reacting to its OWN losses (withdraw a spent body / commit a weakened one / brace when
@@ -311,6 +329,8 @@ def check_orders(unit, t, enemy_cells):
                 # unreached own_strength threshold).
                 name = order.trigger.split(':', 1)[1]
                 fired = name in unit.fired_signals
+            elif order.trigger == 'in_lull':
+                fired = lull                    # [B20.09] the bout has ended drawn and a lull is open: true in the lull's own call, false in every tick of a bout
             elif order.trigger == 'enemy_broken':
                 fired = enemy_broken(sub)       # [B19.59] the unit it was fighting has routed and the field goes on (`stand.arm` on)
                 if fired and _chase_intent(order):
@@ -330,10 +350,114 @@ def check_orders(unit, t, enemy_cells):
                     if answered is None:
                         sub._order_due = t + 1 + (_distance_steps(roller, sub, unit) if ORDER_OBEY['distance'] else 0)
                     else:
+                        _note_fired(unit, sub, answered, t)
                         _apply_order(unit, sub, answered, t)
                     break
+            _note_fired(unit, sub, order, t)
             _apply_order(unit, sub, order, t)
             sub._order_idx += 1
+
+
+class _Given(_u.Order):
+    """An order a commander gave a unit at a window (`give_order`) that the draw did not carry out at once and that waits in the unit's queue as
+    an `immediate` order: it is applied like any other, but it is not a STANDING order, so `_note_fired` does not report it (`orders_fired`)."""
+
+
+def _foe_cells(foe):
+    """The enemy cells the `in_contact` term reads for an order given to a unit of the other army `foe` (None: none): `()` unless the draw is on and `in_contact` is a seed."""
+    return {c for u in foe.units for c in u.cells()} if foe is not None and ORDER_OBEY['arm'] == 'on' and ORDER_OBEY['in_contact'] else ()
+
+
+def give_order(army, sub, behaviour, t, foe=None):
+    """B20.08 (MNV section 1, 27_MB_A section 3, third row): a commander's improvised order at the window ending tick `t` -- one behaviour dict, already
+    checked against the closed set -- drawn as a standing order is, once for each person who has to pass it on (`_roller_for`, source `improvised`:
+    the commander, then the unit's officer), through the same `_verdict` and so the same `obey`, keyed on the tick it first takes effect, `t + 1`,
+    as a standing order's of that tick is: the draws do not depend on who decided. Returns the verdict.
+    OBEYED: applied now (`_apply_order`, the one site). LATE or NOT CARRIED OUT: the order waits in the unit's queue as an `immediate` order, at the head,
+    with `_order_due` (late: the standing order's `t + 1 + distance steps`) or `_obey_block` (not carried out: drawn again a phase later) set as
+    `check_orders` sets them, so from there it is what a standing order is. [ASSUMPTION: an improvised order that is not carried out "stays pending
+    and may fire again", as the band says of any order -- basis: MNV section 1's bands carry no exception for the order's issuer, and gate 2 asks
+    equal outcomes whoever issued it; reversible: drop the queue insert and a failed order is lost.] Behind a late order already in flight (the
+    unit's `_order_due` set) it is queued behind it with no clock of its own and drawn afresh when it reaches the head. `foe`, the other Army, only
+    supplies the enemy cells of the `in_contact` term (a seed of 0). `arm: off`: `obey` draws nothing and every order is obeyed, as before."""
+    order = _Given('immediate', behaviour)
+    cells = _foe_cells(foe)
+    due = t + 1
+    verdict, roller = _verdict(order, sub, army, due, cells, 'improvised')
+    if verdict == _OBEYED:
+        _apply_order(army, sub, order, t)
+        return verdict
+    at = sub._order_idx + (1 if sub._order_due else 0)
+    sub.orders = tuple(sub.orders[:at]) + (order,) + tuple(sub.orders[at:])
+    if at == sub._order_idx:
+        if verdict == _LATE:
+            sub._order_due = due + 1 + (_distance_steps(roller, sub, army) if ORDER_OBEY['distance'] else 0)
+        else:
+            sub._obey_block = due
+    return verdict
+
+
+def obey_odds(army, sub, behaviour, me=None, foe=None):
+    """B20.15 (27D-1): `(p_at_once, p_late, p_not)`, the chance that `give_order(army, sub, behaviour, ...)`'s draw reads obeyed, late or not carried out. The closed
+    form of that ONE draw, not a second rule and not a field's odds: for each link `_roller_for` names for an improvised order it takes `_obey_terms`, the one
+    composition of pool, levels and obstacle `obey` draws on, through `band_odds` (the dice owner's closed form of the one sampler) with the boost `obey` adds,
+    `net_boost(levels, pool)`; at once is the Success and Overwhelming bands, late the Partial, not carried out the Failure. Links are taken in order and the first
+    that does not obey stops the order, as `_verdict` has it, so at once is the PRODUCT of the links' at-once shares and each later verdict's share is weighed by
+    the links before it having obeyed. `me`, the commander's own record (None: the army's, or `_DEFAULT_ROLLER`), replaces the first link's roller; `foe` supplies the
+    enemy cells of the `in_contact` term as in `give_order`. `arm: off` and an order that asks nothing read `(1.0, 0.0, 0.0)`, as `obey` draws nothing for them.
+    Draws nothing and reads no stream. `behaviour` is one behaviour dict, as `give_order`'s; the view and the commander's action of the window are the host's, who
+    names the unit and the behaviour (`CommanderAction.arg`); a `FieldWindowView` holds plain values only, which `_obey_terms` cannot read, so it takes the unit."""
+    if ORDER_OBEY['arm'] != 'on':
+        return 1.0, 0.0, 0.0
+    order = _Given('immediate', behaviour)
+    cells = _foe_cells(foe)
+    rollers = _roller_for(army, sub, 'improvised')
+    if me is not None:
+        rollers = (me,) + rollers[1:]
+    still, late, not_carried = 1.0, 0.0, 0.0        # the share that has passed every link so far, and the shares stopped at each verdict
+    for roller in rollers:
+        terms = _obey_terms(order, roller, sub, army, cells)
+        if terms is None:
+            continue
+        pool, levels, obstacle = terms
+        fail, partial, success, overwhelming = band_odds(pool, obstacle, net_boost(levels, pool))
+        late += still * partial
+        not_carried += still * fail
+        still *= success + overwhelming
+    return still, late, not_carried
+
+
+def _stamina_of(army, sub):
+    """`sub`'s own stamina as a share of full, off the column ledger (`percell.column_stamina_share` over the files its live cells stand in)."""
+    return column_stamina_share(army, file_keys(army, sub, [cid for cid, _pos, troops in sub.iter_cells() if troops > 0]))
+
+
+def _exchange_lines(army, sub, other):
+    """B20.09, THE RELIEF (MNV section 2: "relief moves the fresher unit's columns to the front and that is all it does"): of `sub` and `other`, units of
+    one army, the fresher (the higher stamina share, `_stamina_of`) stands in the more forward place of the two, the unit nearer the enemy along its
+    line of advance; when it already does, or they read equal, nothing moves. Each unit is moved whole to where the other stood (`Unit.translate`, its
+    centroid to the other's): its files, troops and stamina are its own wherever it stands, so nothing else changes. The next bout's `separate_all_bodies`
+    clears any overlap of two shapes that are not alike."""
+    sub_sta, other_sta = _stamina_of(army, sub), _stamina_of(army, other)
+    fresher, tired = (sub, other) if sub_sta > other_sta else (other, sub)
+    if sub_sta == other_sta or _forward(fresher) >= _forward(tired):
+        return
+    (fr, fc), (tr, tc) = fresher.centroid(), tired.centroid()
+    fresher.translate(tr - fr, tc - fc)
+    tired.translate(fr - tr, fc - tc)
+
+
+def _forward(sub):
+    """How far along its own line of advance a unit stands: its centroid's row times the way it advances (larger is nearer the enemy)."""
+    return sub.centroid()[0] * sub.advance_dir
+
+
+def _note_fired(unit, sub, order, t):
+    """B20.06 (MGR §6): the one `order` trace event, at the point `check_orders` applies a standing order's behaviour (obeyed now, late and due,
+    or the misread order answered in its place): the tick, the side, which of the army's units (`ix`, its place in `unit.units`: a unit may
+    have no name, so the report labels it as a window does) and the trigger. A no-op outside a `tracing()` block; draws nothing."""
+    if tracing_on() and not isinstance(order, _Given):
+        trace_event('order', t=t, side=unit.faction, ix=next(i for i, u in enumerate(unit.units) if u is sub), trigger=order.trigger)
 
 
 def _apply_order(unit, sub, order, t):
@@ -352,12 +476,20 @@ def _apply_order(unit, sub, order, t):
             # delay, never more" is the honest guarantee, not "always next call".
             unit.fired_signals.add(v)
             continue
-        if k == 'feign_retreat':
+        if k in ('feign_retreat', 'feign'):
             # [C4, ED-MB-0067 Part C / ED-MB-0071] Same shape as fire_signal immediately above: not a real Unit
             # attribute, so it is set on the ISSUING ARMY instead -- PP-256's Feigned Retreat is an Army-wide tactic
             # (Army.feigned), not a per-subunit one. This is the trigger for PP-256's resolution machinery
             # (feigned_retreat_recognized / feigned_retreat_check / resolve_feigned_retreat, all in orchestration.py).
-            unit.feigned = bool(v)
+            unit.feigned = bool(v)     # [B20.09] `feign` is the same pseudo-field under its plain name
+            sub._feigner = bool(v)     # [B20.10] the unit that feigns is the one whose own draw the feint's resolution makes first (`orchestration._feint_baits`)
+            continue
+        if k in ('pursue', 'reform'):
+            # [B20.09] `pursue` is read at the chase site (`chase_order`) and the order that carries it is consumed unapplied, so it is never applied here; `reform`
+            # has no reader until B31 (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 4): applied as no change of shape. Neither is a Unit attribute.
+            continue
+        if k == 'relieve':
+            _exchange_lines(unit, sub, v)
             continue
         if k == 'stance':
             sub._stance_explicit = True   # [MB-04] an Order's stance (even 'balanced') beats a role keyword

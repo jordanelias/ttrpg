@@ -229,6 +229,15 @@ _ORDER_SAFE_FIELDS = frozenset({
     'feign_retreat',
     # [B19.60] `captured` is a real unit attribute: `0` is the standing order "no prisoners" (the unit as a pursuer takes none alive). Only 0 is admitted (see `Order.__post_init__`).
     'captured',
+    # [B20.09, MNV section 2] Four more PSEUDO-fields, none a real Unit attribute (`core/contact._apply_order` reads each, none is `setattr`-ed):
+    #   `pursue` (bool) is the standing answer to `enemy_broken`, read by `core/contact.chase_order` at the chase site and consumed unapplied, so it is
+    #     legal only on that trigger; `feign` (bool) is `feign_retreat` under its plain name, the same Army-wide `feigned` (both spellings stay accepted);
+    #   `reform` ({shape, depth, width}) changes a unit's formation: accepted and applied as NO CHANGE OF SHAPE until its reader lands
+    #     (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 4, B31) [ASSUMPTION: the reading that changes less -- basis: MNV "a row that needs one
+    #     [mechanism] names it"; reversible: `_apply_order`'s one `reform` branch];
+    #   `relieve` (the Unit this one relieves) is the commander's lull action, never a standing order's behaviour: `orderofbattle.ORDER_BEHAVIOURS`,
+    #     the closed set a unit row draws on, does not name it, and `massbattle._apply_window_action` takes it in a lull only.
+    'pursue', 'feign', 'reform', 'relieve',
 })
 
 # Recognized trigger prefixes -- validated eagerly at construction so a
@@ -236,19 +245,21 @@ _ORDER_SAFE_FIELDS = frozenset({
 # for the rest of the battle (the two failure modes -- "malformed trigger" and "condition legitimately
 # never met" -- are otherwise behaviourally indistinguishable to a caller; a condition that's correctly
 # never satisfied SHOULD stay pending forever, that's by design, but a typo should not get that far).
-_ORDER_TRIGGER_KINDS = ('immediate', 'enemy_broken', 'tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')   # `enemy_broken` (B19.59) carries no payload
+_ORDER_TRIGGER_KINDS = ('immediate', 'enemy_broken', 'in_lull', 'tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')   # `enemy_broken` (B19.59) and `in_lull` (B20.09) carry no payload
+_ORDER_NO_PAYLOAD = tuple(k for k in _ORDER_TRIGGER_KINDS if not k.endswith(':'))   # the kinds that are a bare name
 
 
 @dataclass
 class Order:
     """[Stage C] A single timed/conditional instruction queued on a Unit. trigger:
-    'immediate' | 'tick:N' | 'enemy_range:D' | 'ally_at:D' (needs waypoint_ref) |
+    'immediate' | 'tick:N' | 'enemy_range:D' | 'ally_at:D' (needs `ally`, a sibling unit's name, which `build_army` resolves to `waypoint_ref`) |
     'own_strength:FRAC' (ED-MB-0030 — fires when this subunit's current troops fall to <= FRAC of its
     spawn count, e.g. 'own_strength:0.5' = "act once I'm down to half": withdraw a spent body, commit a
     weakened one, brace when thinned, etc.) | 'signal:NAME' (A4, ED-MB-0067 Part A — a go-code: fires
     once NAME is in the issuing Army's `fired_signals` set, e.g. a caller does
     `unit.fired_signals.add('advance')` to release every pending order whose trigger is
-    'signal:advance', on every subunit, in one act — see check_orders). behavior: a dict of
+    'signal:advance', on every subunit, in one act — see check_orders) | 'enemy_broken' (B19.59: the unit it was fighting has routed) |
+    'in_lull' (B20.09: the bout has ended drawn and a lull is open; tested only in the lull between two bouts, `check_orders(..., lull=True)`). behavior: a dict of
     attribute->value, applied via setattr when the trigger fires (e.g. {'stance':'balanced',
     'instructions':('envelop',)}) -- restricted to _ORDER_SAFE_FIELDS (behavioral/targeting switches,
     including escort_of/escort_offset -- a subunit can switch INTO escort mode mid-battle via an
@@ -260,10 +271,11 @@ class Order:
     already-shipped feigned_retreat_recognized / feigned_retreat_check, unchanged by this field."""
     trigger: str
     behavior: dict = field(default_factory=dict)
-    waypoint_ref: Optional[object] = field(default=None, repr=False)  # only consulted for 'ally_at:D'
+    ally: Optional[str] = None                                         # B20.20: a sibling unit's name; required by, and lawful only with, an 'ally_at:D' trigger
+    waypoint_ref: Optional[object] = field(default=None, repr=False)  # the sibling `ally` names, resolved by `build_army`, never authored; read by 'ally_at:D'
 
     def __post_init__(self):
-        if self.trigger not in ('immediate', 'enemy_broken') and not self.trigger.startswith(('tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')):
+        if self.trigger not in _ORDER_NO_PAYLOAD and not self.trigger.startswith(tuple(k for k in _ORDER_TRIGGER_KINDS if k.endswith(':'))):
             raise ValueError(f"Order.trigger {self.trigger!r} unrecognized; expected one of {_ORDER_TRIGGER_KINDS}")
         # [A4, ED-MB-0067 Part A] 'signal:NAME' carries a NAME, not a number -- validated separately,
         # outside the numeric-payload loop immediately below (which would otherwise try float(NAME)
@@ -289,6 +301,10 @@ class Order:
                 elif _v < 0:
                     raise ValueError(f"Order.trigger {self.trigger!r}: {_pfx.rstrip(':')} payload must be >= 0")
                 break
+        if self.trigger.startswith('ally_at:') != (self.ally is not None):
+            raise ValueError("Order: 'ally_at:D' needs ally=<unit name>, and no other trigger takes one")
+        if self.ally is not None and not (isinstance(self.ally, str) and self.ally):
+            raise ValueError(f"Order.ally must be a unit's name (a non-empty str), got {self.ally!r}")
         bad = set(self.behavior) - _ORDER_SAFE_FIELDS
         if bad:
             raise ValueError(f"Order.behavior sets unsafe field(s) {sorted(bad)}; "
@@ -302,6 +318,25 @@ class Order:
             _fs = self.behavior['fire_signal']
             if not isinstance(_fs, str) or not _fs:
                 raise ValueError(f"Order.behavior['fire_signal'] must be a non-empty string name, got {_fs!r}")
+        # [B20.09] The four pseudo-fields' values, refused at construction as `fire_signal`'s is: `pursue` and `feign` are true or false, `pursue` only on
+        # `enemy_broken` (the one site that reads it consumes the order unapplied, `contact.chase_order`); `reform` is `{shape, depth, width}`, a non-empty
+        # subset of those keys (a shape a name, a depth and a width whole numbers of at least 1); `relieve` is the Unit relieved.
+        for _flag in ('pursue', 'feign'):
+            if _flag in self.behavior and not isinstance(self.behavior[_flag], bool):
+                raise ValueError(f"Order.behavior[{_flag!r}] must be true or false, got {self.behavior[_flag]!r}")
+        if 'pursue' in self.behavior and self.trigger != 'enemy_broken':
+            raise ValueError(f"Order.behavior['pursue'] answers the trigger 'enemy_broken' and no other; this order's trigger is {self.trigger!r}")
+        if 'reform' in self.behavior:
+            _rf = self.behavior['reform']
+            if not (isinstance(_rf, dict) and _rf and set(_rf) <= {'shape', 'depth', 'width'}):
+                raise ValueError(f"Order.behavior['reform'] must be a non-empty dict of shape, depth and width, got {_rf!r}")
+            if 'shape' in _rf and not (isinstance(_rf['shape'], str) and _rf['shape']):
+                raise ValueError(f"Order.behavior['reform']['shape'] must be a shape name, got {_rf['shape']!r}")
+            for _k in ('depth', 'width'):
+                if _k in _rf and (isinstance(_rf[_k], bool) or not isinstance(_rf[_k], int) or _rf[_k] < 1):
+                    raise ValueError(f"Order.behavior['reform'][{_k!r}] must be a whole number of at least 1, got {_rf[_k]!r}")
+        if 'relieve' in self.behavior and not isinstance(self.behavior['relieve'], Unit):
+            raise ValueError(f"Order.behavior['relieve'] must be the Unit relieved, got {self.behavior['relieve']!r}")
         # [B19.60] `captured`'s one value is 0 ("no prisoners"); any other is refused at construction, not read as a share.
         if 'captured' in self.behavior and (isinstance(self.behavior['captured'], bool) or self.behavior['captured'] != 0):
             raise ValueError(f"Order.behavior['captured'] must be 0 (no prisoners), got {self.behavior['captured']!r}")
@@ -1806,6 +1841,17 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         c = self.cells()
         if not c: return self.starting_position
         return (sum(r for r, x in c) / len(c), sum(x for r, x in c) / len(c))
+
+    def translate(self, dr, dc):
+        """B20.09: the whole unit moved `(dr, dc)` as it stands, every cell by the same step, nothing else changed (its facing, its files, its troops and
+        its stamina are the men's, wherever they stand): the one move a relief's exchange of lines makes. Node path: the live floats, the anchor and the
+        last tick's positions with them (so the next tick reads no step). Grid path: the spawn lattice moved by the whole cells nearest the step."""
+        if MB_NODE_COHESION and hasattr(self, '_node_pos'):
+            self._node_anchor = (self._node_anchor[0] + dr, self._node_anchor[1] + dc)
+            self._node_pos = {cid: (r + dr, c + dc) for cid, (r, c) in self._node_pos.items()}
+            self._node_prev_pos = {cid: (r + dr, c + dc) for cid, (r, c) in self._node_prev_pos.items()}
+        else:
+            self.starting_position = (self.starting_position[0] + round(dr), self.starting_position[1] + round(dc))
 
     def mean_position(self, cids, pos=None):
         """The mean live float position of the cells `cids` (ids) this atom holds, summed in the order given, or None when it holds none of

@@ -65,11 +65,12 @@ imports are dotted `modules.mass_battle.*`, a package, so it needs no path seam.
 """
 from __future__ import annotations
 
-from dataclasses import replace
-from typing import Any, Optional
+import sys
+from dataclasses import dataclass, replace
+from typing import Any, Callable, Optional
 
 from engine.dice_engine.draw import Draw
-from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, opposed_ob
+from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, opposed_ob, pool_of
 
 # `providers` is imported by module, as combat.py and sigma.py do (see their notes on the manifest
 # import order); the entry lookup is `_entry.py`'s, which imports `registrar` and `registry` the same way.
@@ -78,12 +79,15 @@ from ...data.geography import geography
 from ...data.rosters import SUBTREE_OCCUPATION_KINDS, require_use_site, territory_id_of
 from ...data import rosters
 from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, STORM, UNOPPOSED, WON, require_member
+from ...decision.decider import TERM_NAMES, decides_for, make_decider
 from ...loop.sides import sides_of
 from ...queries.inputs import ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput
+from ...queries import person_q
 from ...queries.person_q import stance_toward
 from ...queries import world_q
 from engine.substrate import composition, troops as _troops
-from ...state.carriers import Act
+from ...state.carriers import Act, interior_of
+from ...state.ids import draw_factory
 from ...state.gate import seat_faction
 import engine.season.seam.wrappers.pool as pool   # the module, not its names: a test replaces `pool.skill_score` under the builder (a `from . import pool` is a package edge, and a cycle)
 from ._entry import entry_for, played_by
@@ -101,6 +105,7 @@ COMMAND = "command"                         # the skill the site's `dice` row ke
 # fought or unopposed field into (`Declared` is the band RESOLVE writes before anything is fought, not an ending; `Invested`
 # fights no field).
 ESTIMATE_BANDS = (WON, LOST, DRAWN, UNOPPOSED)
+BELIEVED_DEFENDERS = "believed.defenders"    # B20.13: the one member id a believed defending line stands under (`members` keeps one per `weights` entry; nobody holds it)
 # A result no field was fought for (an unopposed march, an invested garrison) carries the four flags all unset, so it is
 # the field's shape for `degree_of` and `field_degree` reads its `unopposed`/`invested` marker first.
 _NO_FLAGS = dict.fromkeys(FIELD_FLAGS, False)
@@ -263,12 +268,39 @@ def _side_commander(w: Any, oob: Any, side: list, actor: Optional[str], via: Opt
     return command_record(w, actor, via) if actor in side else None
 
 
+def _believed_officer_pools(w: Any, oob: Any, pool_add: int, pool_floor: int) -> tuple:
+    """B20.16 (27D-2, 7b-16): `((unit name, pool or None), ...)`, for each unit of `oob` whose officer carries a `CommandRecord`, the dice of that officer AS THE ARMY'S COMMANDER
+    BELIEVES THEM: his latest `capability:command` claim about the officer (`person_q.believed_capability`, read from his OWN ledger at the tick and the fixture's claim decay, as
+    `believed_field` reads the strength claim), run through the one pool rule `sigma_leverage.pool_of` on the field's own addition and floor, with no addends (the practice
+    behind a pool is not a thing he believes). `None` where he holds no claim, where the value is not a number (a bool is none) or is below 0, and for every unit when the
+    side has no commander `World` holds. Never `UnitRow.officer`'s own score: that is the officer's, and the view is the commander's. `()` for a side with no order of battle
+    and for one none of whose units has an officer, so the input of a field with no officers is the input it was."""
+    if oob is None:
+        return ()
+    believer = w.persons.get(oob.commander.person) if oob.commander is not None else None
+    at = (w.tick, w.fixtures.claim_decay())
+    pools = []
+    for u in oob.units:
+        if u.officer is None:
+            continue
+        said = None if believer is None else person_q.believed_capability(believer, u.officer.person, COMMAND, *at)
+        ok = isinstance(said, (int, float)) and not isinstance(said, bool) and said >= 0
+        pools.append((u.name, pool_of(said, 0, pool_add, pool_floor) if ok else None))
+    return tuple(pools)
+
+
 def _standing_order(w: Any, faction: Optional[str], place: Optional[str]) -> Optional[FieldOrder]:
     """CP-T04-02: the standing order `faction`'s line fights `place` under, as the module reads it, or `None`.
     Which Record is `world_q.standing_order`'s (the newest holder edge among the faction's seats' orders about the place);
     this lifts its content into the typed `FieldOrder` and decides nothing."""
     rec = world_q.standing_order(w, faction, place)
     return None if rec is None else FieldOrder(rec.subject_matter[ORDER_ROLE_KEY], rec.subject_matter[ORDER_RETREAT_KEY])
+
+
+def _walls_dr(w: Any, fort: float) -> Optional[int]:
+    """CP-T04-05: graded walls. `None` (shipped) is today's flat row; else the `field_walls_dr` fixture scaled by the garrison's condition `fort`,
+    FLOORED (`int`, never `round`: banker's rounding gives 3 x 0.5 -> 2 and 1 x 0.5 -> 0). The one owner: the world's field and a believed one both ask."""
+    return None if (dr := w.fixtures.get("field_walls_dr")) is None else int(dr * fort)
 
 
 def field_input(w: Any, claimants: list, other: list, rung: str,
@@ -325,7 +357,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         stances=(_side_stance(w, claimants), _side_stance(w, other)),
         # CP-T04-05: graded walls. `None` (shipped) is today's flat row; else the fixture's value scaled by the garrison's
         # condition, FLOORED (`int`, never `round`: banker's rounding gives 3 x 0.5 -> 2 and 1 x 0.5 -> 0).
-        walls_dr=None if (dr := w.fixtures.get("field_walls_dr")) is None else int(dr * fort),
+        walls_dr=_walls_dr(w, fort),
         origin=_origin_of(w, claimants),
         loyalties=(_side_stance(w, claimants, _creed_referent), _side_stance(w, other, _creed_referent)),
         loyalty_gain=w.fixtures.get("field_morale_loyalty_gain"),
@@ -336,6 +368,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         units=w.fixtures.get("field_units"),
         orders=None if orders == (None, None) else orders,
         commanders=commanders, pool_add=pool_add, pool_floor=pool_floor,
+        officer_pools=tuple(_believed_officer_pools(w, oob, pool_add, pool_floor) for oob in oobs),
         obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
         max_bouts=_troops.MAX_BOUTS)
 
@@ -413,6 +446,118 @@ def _fed(w: Any, inp: MassBattleInput, treasuries: tuple) -> list:
     return fed
 
 
+# ======================================================================================
+# B20.19 (`IS-MB-03`): A COMMANDER NOBODY PLAYS ACTS AT A WINDOW
+#
+# NO SECOND DECIDER IS WRITTEN. The field's commander is `decision/decider.py::make_decider` over his frozen `PersonInterior`, `key` `commander_action`: what is here is the host's
+# half of it -- turning a window's view (`FieldWindowView`, plain values) and the rows of `rosters.yaml: window_responses` into the values he may choose among (`window_pick`) and the
+# weight each row adds (`bias`) -- and the closure that binds the two (`_npc_window_decider`). The rule of WHAT a commander does is the person's own alignment cells and the rows;
+# neither is authored (`window_responses` ships empty, and `commander_action` has no cell), so with nothing authored the legal values are `none` alone and nothing is drawn.
+# ======================================================================================
+@dataclass(frozen=True)
+class _WindowOption:
+    """One value a commander may choose at a window: the `CommanderAction` kind, the unit it goes to (the unit standing at the row's `post`, resolved here) and its argument."""
+    kind: str
+    unit: Optional[str]
+    arg: Any
+
+
+@dataclass(frozen=True)
+class _WindowPick:
+    """What `make_decider` is handed at a window: the `legal` values, `none` first, and the summed weight of the rows that offer each (`weights`, parallel to `legal`)."""
+    legal: tuple
+    weights: tuple
+
+    def weight_of(self, option: _WindowOption) -> float:
+        return self.weights[self.legal.index(option)]
+
+
+def window_phase(view: Any) -> str:
+    """The `window_responses` `window` a view is at: the lull between two bouts, or a window of a bout."""
+    return rosters.LULL if view.lull else rosters.BOUT
+
+
+def window_band(view: Any) -> str:
+    """The `window_responses` `own` band of a view: `broken` when any unit of his own side has routed (a row's third cell), else `unbroken`."""
+    return rosters.BROKEN if any(row[2] for row in view.units) else rosters.UNBROKEN
+
+
+def window_pick(view: Any, rows: tuple, holders: dict) -> _WindowPick:
+    """THE VIEW-TO-LEGAL-VALUES MAPPING (`IS-MB-03` step 1): `none`, and for each `window_responses` row that holds at this view (its `window` the view's phase, its `own` the view's band)
+    the value it offers. A row with a `post` offers its value only if one of his own units stands at that post (`holders`, `{unit name: post}`, the army Record's own reading) and has not
+    routed -- the first, in the view's order; a row whose post holds none offers nothing. Rows offering one value add their weights. Decides nothing and draws nothing."""
+    phase, band = window_phase(view), window_band(view)
+    legal, weights = [_WindowOption("none", None, None)], [0.0]
+    for r in rows:
+        if r.window != phase or r.own != band:
+            continue
+        unit = None
+        if r.post is not None:
+            unit = next((name for name, _share, routed, *_rest in view.units if not routed and holders.get(name) == r.post), None)
+            if unit is None:
+                continue
+        option = _WindowOption(r.kind, unit, r.arg)
+        if option in legal:
+            weights[legal.index(option)] += r.weight
+        else:
+            legal.append(option)
+            weights.append(r.weight)
+    return _WindowPick(tuple(legal), tuple(weights))
+
+
+def _module_of(role: str) -> Any:
+    """The module a composition role's callable lives in, found by the role (`engine/` names no subsystem by import): where `CommanderAction` and `post_holders` are."""
+    return sys.modules[composition.require(role).__module__]
+
+
+def _npc_window_decider(w: Any, person: str, rung: str, holders: dict) -> Callable:
+    """`decide(view) -> CommanderAction | None` FOR ONE COMMANDER NOBODY PLAYS: `make_decider` over his frozen `PersonInterior` (taken here, the clock fixed for the call), `key`
+    `commander_action`, `bias` the rows' summed weight for the value. Its draw is `draw_factory`'s stream for him on the scope `<role>:<rung>:<side>:<window>`, a stream of its own
+    and never the battle's. One legal value (`none`: no row holds) returns without a draw; `none` answers `None`, no action. The action carries `reasons`, the winner's two terms
+    (`decider.TERM_NAMES`: his alignment pull and the rows' weight), which the module returns untouched in `FieldOutcome.interventions`."""
+    fx, tick = w.fixtures, w.tick
+    me = interior_of(w.persons[person], tick, fx.claim_decay())
+    base = draw_factory(w.world_seed, lambda: tick)
+    action = _module_of(_FIELD_ROLE).CommanderAction
+
+    def decide(view: Any) -> Optional[Any]:
+        pick, winner = window_pick(view, rosters.WINDOW_RESPONSES, holders), []
+        chosen = make_decider(
+            me, fx, lambda who, purpose: base(who, f"{_FIELD_ROLE}:{rung}:{view.side}:{view.window}:{purpose}"), key=rosters.COMMANDER_ACTION_KEY, of=lambda o: (o.kind,),
+            bias=lambda pk, o: pk.weight_of(o),
+            watch=lambda _p, _v, ranked, terms, sampled: winner.append(terms[ranked.index(sampled[0])]))(pick)
+        if chosen.kind == "none":
+            return None
+        return action(chosen.kind, chosen.unit, dict(chosen.arg) if isinstance(chosen.arg, dict) else chosen.arg, tuple(zip(TERM_NAMES, winner[0])) if winner else ())
+    return decide
+
+
+def _field_decider(w: Any, inp: MassBattleInput, rung: str, factions: tuple, sides: tuple, host: Any, hosted: Optional[Callable]) -> Optional[Callable]:
+    """THE `decide=` OF A FIELD, ONE DECIDER PER COMMANDER (`IS-MB-03` step 4): the host's (`hosted`, `_entry.py::played_by`'s product) for a commander the host plays, and for
+    one it does not, `_npc_window_decider` -- but only where `Fixtures npc_decider_roles` names the field's role (`decider.decides_for`); otherwise `hosted`, which is today's call
+    whole. A side with no commander `World` holds has no decider (`None`: no action at its windows). `sides` is the two sides' persons, `factions` their faction ids."""
+    if not decides_for(w.fixtures, _FIELD_ROLE, False):
+        return hosted
+    played = getattr(host, "persons", frozenset())
+    deciders = []
+    for i, (faction, side) in enumerate(zip(factions, sides)):
+        cmd = inp.commanders[i]
+        person = None if cmd is None or cmd.person not in w.persons else cmd.person
+        if person is None:
+            deciders.append(None)
+        elif not decides_for(w.fixtures, _FIELD_ROLE, person in played):
+            deciders.append(hosted)                 # the host plays him: its decider for the role, or none (a client may play fights and leave this to the engine)
+        else:
+            holders = {}
+            rid, _who = _army_commander(w, faction, list(side))
+            if rosters.WINDOW_RESPONSES and rid is not None and inp.orders_of_battle is not None and inp.orders_of_battle[i] is not None:
+                holders = _module_of(world_q.ARMY_ORDER).post_holders(w.records[rid].subject_matter)
+            deciders.append(_npc_window_decider(w, person, rung, holders))
+    if not any(deciders):
+        return None
+    return lambda view: None if deciders["AB".index(view.side)] is None else deciders["AB".index(view.side)](view)
+
+
 @provider("contest", _PROVIDER)
 def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
             verb: str = "", subject: Optional[str] = None,
@@ -422,8 +567,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     call is uniform.
 
     `effort` (CP-T01-05) is accepted and NOT USED HERE: the seam's call is uniform, and a field battle has no
-    scene slots to spend. `host` (v10 REM-31) is read by `_entry.py::played_by` alone, the party test every provider shares (B34.15); no shipped host has a
-    decider for the field's role, so the call is today's.
+    scene slots to spend. `host` (v10 REM-31) is read by `_entry.py::played_by`, the party test every provider shares (B34.15), and by `_field_decider` (B20.19), which names each
+    commander's decider: the host's for one it plays, `make_decider`'s for one nobody plays where `Fixtures npc_decider_roles` names the field's role (shipped `()`). No shipped host has a
+    decider for the field's role and none is named, so the call is today's.
 
     `claimants`: one side's `PersonId[]`, expected already resolved (§C.5.1) by whoever called
     `contest()`: `loop/sides.py::sides_of` builds them for a `march`.
@@ -495,8 +641,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # own number, which the module reads from its terrain table -- this adapter decides none of it.
     # ED-IN-0306 phase 3: the attacker's faction is the seat the marching act was exercised through (the one
     # `loop/sides.py::sides_of` mustered `claimants` under), the defender's is `subject`.
+    factions = (seat_faction(w, act.via) if act is not None else None, subject)
     inp = field_input(w, claimants, other, rung,
-                      factions=(seat_faction(w, act.via) if act is not None else None, subject),
+                      factions=factions,
                       origin_place=world_q.march_origin(w, act.actor) if act is not None else None,
                       actor=act.actor if act is not None else None, via=act.via if act is not None else None)
     if inp.orders_of_battle is not None:
@@ -508,8 +655,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     treasuries = (_seat_treasury(w, act.via if act is not None else None), _defender_treasury(w, rung))
     fed = _fed(w, inp, treasuries)
     # B34.15: THE PARTY TEST, ONCE (`_entry.py::played_by`): a host playing a person on either side, with a decider for this entry's role, hands it down as
-    # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` takes the keyword and reads it nowhere yet (B20).
-    decide = played_by(host, _FIELD_ROLE, [*claimants, *other])
+    # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` reads the keyword at each window of the field (B20.03): the decider is called once for each side, handed that side's `FieldWindowView`.
+    # B20.19 (`IS-MB-03` step 4): a commander the host does not play is decided by `make_decider` where `npc_decider_roles` names this role (shipped `()`: the line below is the call).
+    decide = _field_decider(w, inp, rung, factions, (claimants, other), host, played_by(host, _FIELD_ROLE, [*claimants, *other]))
     result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops) if decide is None
               else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide))
     if isinstance(result, dict):
@@ -533,9 +681,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
 
 
 def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str],
-                   order: Optional[FieldOrder] = None) -> dict:
+                   order: Optional[FieldOrder] = None, believed: Optional[dict] = None) -> dict:
     """THE ODDS A FIELD WOULD DEAL, SAMPLED LIVE (CP-T04-08; `-08` AM-C-02's shape, `fight_estimate`'s sibling; MODE (a),
-    THE PLAYER'S DISPLAY ONLY -- no NPC reads it, AQ-X1, and DELIBERATE never calls it).
+    THE PLAYER'S DISPLAY, AND, GIVEN `believed`, A COMMANDER'S OWN ESTIMATE ON HIS CLAIMS -- DELIBERATE never calls it).
 
     Builds the `MassBattleInput` `resolve` would build for `actor` marching on `target` through the seat `via` (the sides are
     `loop/sides.py::sides_of`'s, the same function the fold uses; the input is `field_input`'s; the troops are `_fed`'s),
@@ -550,35 +698,67 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     sides'); a `FieldOrder` given is the ATTACKER's order for this estimate in the standing one's place (the defender's
     standing order stays), so the player can ask what a role or a retreat line would change before he issues it.
 
+    BELIEVED (B20.13; SCN §F, RES §5): `believed` is a mapping the host builds from the actor's OWN claims about the defenders (`believed_field`:
+    `strength`, the troops, and `walls`, a fortification in [0, 1] or `None`), and the DEFENDING SIDE IS BUILT FROM IT INSTEAD OF FROM THE WORLD: one
+    headcount line of `strength` troops (never provisioned: he knows nothing of their larder), no order of battle, no standing order, no commander and
+    no stance (he holds no claim of them), behind `walls` (no claim of walls reads none). The attacker is his own side as the fold builds it, and the
+    place's terrain is the geography's. A mapping without a `strength` is a person who knows nothing: `PARTY-GAP`, no estimate. The count is
+    `believed_field_samples` (a belief is not a measurement; the display's `estimate_samples` stays the display's) and the stream is keyed
+    `(world_seed, tick, actor, "estimate.field")` (A-30). THE AQ-X1 RULE STANDS AS RESTATED: no NPC reads the WORLD's odds -- the world's defenders,
+    walls and orders are not read on this arm -- and any person may reckon on what he believes. NO CLOSED FORM (A-1; MGR §8): the shares are the one resolver
+    sampled. No cache is kept: a cache keyed on the frozen input is lawful and nothing asks twice in a tick that is not already one private stream.
+
     ⚠ THE RNG IS PRIVATE AND IS NOT A SEASON DRAW (`_estimate.py`): `content_hash` and the draw counter are those of a
     world that never asked, and the shares are the distribution the field is drawn from, not a forecast of the battle the
     fold deals (it seeds its own from the causing act). Reads `World`; writes nothing."""
     if w.persons.get(actor) is None:
         return dict(status="PARTY-GAP", why=f"a march needs an actor who is a person; got {actor!r}", module=_PROVIDER)
-    n = samples_of(w)
+    n = samples_of(w, "estimate_samples" if believed is None else "believed_field_samples")
     claimants, subject, rung = sides_of(w, Act(id="estimate", actor=actor, verb="march", via=via), target, _PRIZE)
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant", module=_PROVIDER)
-    other = world_q.mustered(w, rung, subject) if subject is not None else []
-    if not other:
+    if believed is None:
+        other = world_q.mustered(w, rung, subject) if subject is not None else []
+        empty = not other
+    else:
+        strength = believed.get("strength")
+        if strength is None:
+            return dict(status="PARTY-GAP", why="the believer holds no claim of the defenders' strength", module=_PROVIDER)
+        other, empty = [], strength < 1
+    if empty:
         return dict(status="ESTIMATED", module=_PROVIDER, samples=0, **{b: float(b == UNOPPOSED) for b in ESTIMATE_BANDS})
     entry, refusal = entry_for(_PRIZE, _PROVIDER)
     if entry is None:
         return refusal
-    inp = field_input(w, claimants, other, rung, factions=(seat_faction(w, via), subject),
+    inp = field_input(w, claimants, other, rung, factions=(seat_faction(w, via), subject if believed is None else None),
                       origin_place=world_q.march_origin(w, actor), actor=actor, via=via)
+    if believed is not None:
+        walls = believed.get("walls") or 0.0
+        inp = replace(inp, weights=(inp.weights[0], (strength,)), members=(inp.members[0], (BELIEVED_DEFENDERS,)),
+                      fort_level=walls, walls_dr=_walls_dr(w, walls))
     if order is not None:
         inp = replace(inp, orders=(order, inp.orders[1] if inp.orders is not None else None))
-    fed = _fed(w, inp, (_seat_treasury(w, via), _defender_treasury(w, rung)))
-    rng = rng_of(w, actor)
+    fed = _fed(w, inp, (_seat_treasury(w, via), _defender_treasury(w, rung) if believed is None else None))
+    troops = (fed[0].troops, fed[1].troops if believed is None else strength)
+    rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)
     for _ in range(n):
-        got = entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops)
+        got = entry.fn(inp, rng, troops_a=troops[0], troops_b=troops[1])
         if isinstance(got, dict):
             # B17.04: a field the module refuses is refused every sample alike; `resolve`'s dict, as for any refusal here.
             return dict(got, module=_PROVIDER)
         tally[field_degree(got)] += 1
     return dict(status="ESTIMATED", module=_PROVIDER, samples=n, **{b: c / n for b, c in tally.items()})
+
+
+def believed_field(w: Any, believer: Any, place: str) -> Optional[dict]:
+    """THE MAPPING `field_estimate(believed=)` TAKES, built from `believer`'s OWN ledger alone (B20.13): `strength`, the troops he believes the defenders of
+    `place` field (`person_q.believed_strength`), and `walls`, the fortification he believes it has (`person_q.believed_walls`, `None` where he holds none).
+    `None` where he holds no claim of the strength -- a person who knows nothing gets no estimate; his claim of the walls alone is not an estimate of
+    a field. Read at the believer's tick and the fixture's claim decay, as `combat.believed_picture` reads his. Reads nothing of the world."""
+    at = (w.tick, w.fixtures.claim_decay())
+    strength = person_q.believed_strength(believer, place, *at)
+    return None if strength is None else dict(strength=strength, walls=person_q.believed_walls(believer, place, *at))
 
 
 @provider("estimate", _PROVIDER)
@@ -588,3 +768,20 @@ def estimate(w: Any, act: Any, claimants: list, target: Optional[str]) -> Option
     unused here beyond being non-empty (`field_estimate` derives the sides itself, from the act's actor, seat and target)."""
     got = field_estimate(w, act.actor, act.via, target)
     return tuple(got[b] for b in ESTIMATE_BANDS) if got["status"] == "ESTIMATED" else None
+
+
+@provider("believed_estimate", _PROVIDER)
+def believed_estimate(w: Any, believer: Any, act: Any, claimants: list, bands: Any, target: Optional[str] = None) -> Optional[float]:
+    """THIS PROVIDER'S CASE FOR `sigma.believed_chance` (B20.13; `U5b_MB_residue` §5): the believer's chance that the field `act` marches on lands in ANY of
+    `bands`, the sum of `field_estimate(believed=)`'s shares over them -- the one resolver sampled on his own claims of the defenders (`believed_field`), no
+    closed form and no table. `None` for another's act, for a person who holds no claim of the defenders' strength ("cannot say": the chooser prices that as
+    it priced it before, a prior and not a certainty), for a refusal, and for a band the field's ladder does not carry (`ESTIMATE_BANDS`: no figure here speaks
+    for `Invested` or `Declared`, so a row that writes in either is not priced by this figure -- `march`'s does, today). READ-ONLY: a private stream and no
+    season draw."""
+    if not claimants or target is None or believer.id != act.actor or not bands or any(b not in ESTIMATE_BANDS for b in bands):
+        return None
+    held = believed_field(w, believer, target)
+    if held is None:
+        return None
+    got = field_estimate(w, act.actor, act.via, target, believed=held)
+    return sum(got[b] for b in dict.fromkeys(bands)) if got["status"] == "ESTIMATED" else None   # the bands in the order asked, once each: a set sums in hash-seed order
