@@ -173,6 +173,8 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     for c in p.ledger:
         if c.subject != referent or c.predicate not in COUNTERPARTY_KINDS or not is_deed(c):
             continue
+        if any((c.subject, st) in seen()[1].get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
+            continue                # `referent` was seen DOING it (the judge's or arrester's own claim, deposited on the act's anchor): a sentence is held of the one it was done TO
         judge = deed_doer(c, seen())
         relation = 1.0 if judge is None else 1.0 + regard_gain * max(-1.0, min(1.0, stance_toward(p, judge) / STANCE_MAX))
         total -= relation

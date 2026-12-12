@@ -143,6 +143,8 @@ def test_sentence_gain_orders_three_planted_hearers():
     want = {"p_king": 1.0 - rg, "p_other": 1.0, "p_low": 1.0 + rg}
     assert fall == pytest.approx(want), (fall, want)
     assert fall["p_king"] < fall["p_other"] < fall["p_low"], fall
+    # CONTROL (B27 close, Phase 4): the JUDGE is the doer, not the one it was done to: his claim from the same act is seen at the kind's stratum, so no hearer's regard for him carries the sentence
+    assert {who: person_q.sentenced_deeds(w.persons[who], DUKE, w.fixtures.get("regard_gain")) for who in SIGHTED} == {who: 0.0 for who in SIGHTED}
     assert {who: _fall(w, who, 2.0) for who in SIGHTED} == pytest.approx({who: 2.0 * v for who, v in want.items()})
     assert STANCE_MAX == 25                                  # the three stances above are the scale's two ends and its middle
 

@@ -1535,7 +1535,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-694` (B27.04; SC_C edits 3-4, `16_PESSIMIST_SC_C_a_verdict_names_its_party`). HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED: for each
     # sentence (`rosters.yaml: counterparty_kinds`, a `matter.determined` or `arrest.made` claim) a person holds of `x`, `queries/person_q.py::regard` adds
     # `0 - sentence_gain x relation(p, judge)`, `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)` (the relation `teller_weight`
-    # applies to a teller; `1` where `p` cannot name the judge). `0.0` is the CONTROL and SHIPS: the third half reads nothing into `regard` and every content hash
+    # applies to a teller; `1` where `p` cannot name the judge). `0.0` is the CONTROL and SHIPS: `regard_parts`' `sentenced` addend reads nothing into `regard` and every content hash
     # is the one before B27.04. The flip is B98's; the source proposes 1.0.
     # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: no document gives the magnitude, so one valence step at weight 1 on the stance scale is the proposed first live value; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-694 -- site: Fixtures sentence_gain, graded `assumption`; no document gives how far a sentence moves regard for the convicted, so it is injected at the control and swept 0 / 1 / 2]
