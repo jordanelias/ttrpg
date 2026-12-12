@@ -764,3 +764,21 @@ def test_a_joiners_estimate_opposes_by_the_holder_his_ledger_names_as_the_dealt_
     assert sigma._opposite_of(w, "p_low", "off_duke", "oblige") == "p_high"
     dealt, believed = sigma.odds_of(w, act), sigma.odds_of(w, act, believer=p)
     assert dealt == believed and believed != stand_in, (dealt, believed, stand_in)
+
+
+def test_the_estimate_opposes_by_the_holder_he_believes_not_the_one_who_holds():
+    """AX-2: a believer's estimate reads his ledger, not the world's tenures. His ledger names `p_high` as the seat's holder; the seat's live hold is `p_high`'s (the dealt roll opposes by
+    him). Close the hold in the world and leave the ledger alone: the dealt roll falls back to the stand-in while his estimate still opposes by the man he believes holds it."""
+    from engine.season.state.carriers import Claim
+    w = P.tiny_world()
+    w.tick = 2
+    SeasonDriver(w)
+    p = w.persons["p_low"]
+    p.ledger.append(Claim("c_seat", "p_low", "off_duke", "tenure.opened", True, 1, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_man", "p_low", "p_high", "tenure.opened", True, 1, "firsthand", 100, "own"))
+    assert sigma._opposite_of(w, "p_low", "off_duke", "oblige") == "p_high"
+    for t in w.persons["p_high"].tenures:
+        if t.kind == "hold" and t.object == "off_duke":
+            t.until = w.tick
+    assert sigma._opposite_of(w, "p_low", "off_duke", "oblige") == "off_duke", "the dealt roll still found a live holder"
+    assert sigma._opposite_of(w, "p_low", "off_duke", "oblige", believed=True) == "p_high", "his estimate read the world's tenures, not his ledger"

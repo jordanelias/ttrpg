@@ -45,6 +45,7 @@ from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v
 from ..gaps import Forbidden
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
+from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
     cited_said, commanded_read, contradicts, competence, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
@@ -1154,51 +1155,6 @@ def _admitted_through(p: Person, row: "VerbRow", trace: bool) -> tuple:
     for note in pending:
         TRACE.note(note)
     return (False, ())
-
-
-def containing_rung_of(p: Person) -> Optional[str]:
-    """WHERE THE ACTOR IS, READ OFF THE ACTOR: the object of their own live `contain` Tenure.
-
-    A person's live `contain` Tenure. The tenure store is on the Person so a person-side function
-    can ask this without a World: #353 `:730` gives a Person "every Tenure whose subject they are",
-    and where you are is one of them.
-
-    ⚠ IT IS NOT A CHOICE, AND THAT IS WHY IT IS DERIVED RATHER THAN OFFERED. `H-94` asked where
-    `transfer`'s operands come from and the answer differs per operand: where the actor is, is
-    STATE (the actor is somewhere, and it is wherever they are), the receiver is the question's
-    referent, and `kind`/`amount` are values the design does not supply at all. Only the third
-    kind needs a fixture. Reading the first as a choice would invent an option the person does not
-    have; reading it as a fixture would invent a place.
-
-    ⚠ THE NAME IS NOT `hearth_of`. §54 item 7 writes `stores(hearth(giver), kind) >= amount` and
-    supplies THE TOKEN AND NO DEFINITION (`ARCHITECTURE.md:1898`, `ARCHITECTURE_V2.md:418`) --
-    while `hearth` is SEPARATELY a member of `rosters.yaml: rung_kinds` (`person, hearth,
-    community, settlement, territory, province, duchy, realm`; `ARCHITECTURE.md:376`). So the term
-    has a second, narrower reading the document neither states nor excludes, and a function named
-    for it would claim the document had chosen.
-
-      READING A (this one, SHIPPED): the actor's containing rung, WHATEVER ITS KIND.
-      READING B (the alternative, NAMED so the choice is visible): walk up the containment ladder
-        to the nearest rung whose `kind` is `hearth`.
-
-    A person may legitimately sit ABOVE a hearth in a hand-built world -- `tiny_world` seats the
-    Duke in the settlement and the King in the realm, deliberately -- and there the two readings
-    differ.
-
-    ⚠ READING B IS REFUSED ON ARCHITECTURE (§0 test 5). It is not
-    person-side: `Rung.kind` and `Query.parent_of` are WORLD reads, and this function is exactly
-    the site §F1's L2 keeps World-free -- a person knows WHICH rung contains them, because that
-    Tenure is their own, and does not know WHAT KIND of rung it is, because kinds are the world's.
-    Giving it a `World` turns
-    `test_w5_sense_is_still_the_only_world_taking_non_decision_function` red, which is the
-    falsifier for this paragraph rather than a claim about it. The remaining alternative -- let
-    the FOLD compute `hearth(giver)`, which does have a World -- gives one operand two owners
-    again.
-
-    `None` for a person with no live containment -- a person nowhere cannot give from a store, and
-    the Candidate is not formed. That is a REFUSAL and not a hole in the design: #353 seats every
-    person on the ladder, so a person off it is a WORLD the case failed to build."""
-    return next((t.object for t in p.tenures if t.kind == "contain" and t.live), None)
 
 
 def treasury_of(p: Person, seat: str) -> Optional[str]:

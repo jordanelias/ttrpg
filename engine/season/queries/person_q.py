@@ -2574,6 +2574,51 @@ DUTY_PROBATION, = _verbs.VERB_TABLE["oblige"].emits_at("Partial")   # B25.04: th
 DUTY_OATHS = (DUTY_TAKEN, DUTY_PROBATION)   # every kind of oath whose edge is live: `commands` (`world_q.establishment_of`) counts both, so the readers of an oath read both (§0.1 pt 1)
 
 
+def containing_rung_of(p: Person) -> Optional[str]:
+    """WHERE THE ACTOR IS, READ OFF THE ACTOR: the object of their own live `contain` Tenure.
+
+    A person's live `contain` Tenure. The tenure store is on the Person so a person-side function
+    can ask this without a World: #353 `:730` gives a Person "every Tenure whose subject they are",
+    and where you are is one of them.
+
+    ⚠ IT IS NOT A CHOICE, AND THAT IS WHY IT IS DERIVED RATHER THAN OFFERED. `H-94` asked where
+    `transfer`'s operands come from and the answer differs per operand: where the actor is, is
+    STATE (the actor is somewhere, and it is wherever they are), the receiver is the question's
+    referent, and `kind`/`amount` are values the design does not supply at all. Only the third
+    kind needs a fixture. Reading the first as a choice would invent an option the person does not
+    have; reading it as a fixture would invent a place.
+
+    ⚠ THE NAME IS NOT `hearth_of`. §54 item 7 writes `stores(hearth(giver), kind) >= amount` and
+    supplies THE TOKEN AND NO DEFINITION (`ARCHITECTURE.md:1898`, `ARCHITECTURE_V2.md:418`) --
+    while `hearth` is SEPARATELY a member of `rosters.yaml: rung_kinds` (`person, hearth,
+    community, settlement, territory, province, duchy, realm`; `ARCHITECTURE.md:376`). So the term
+    has a second, narrower reading the document neither states nor excludes, and a function named
+    for it would claim the document had chosen.
+
+      READING A (this one, SHIPPED): the actor's containing rung, WHATEVER ITS KIND.
+      READING B (the alternative, NAMED so the choice is visible): walk up the containment ladder
+        to the nearest rung whose `kind` is `hearth`.
+
+    A person may legitimately sit ABOVE a hearth in a hand-built world -- `tiny_world` seats the
+    Duke in the settlement and the King in the realm, deliberately -- and there the two readings
+    differ.
+
+    ⚠ READING B IS REFUSED ON ARCHITECTURE (§0 test 5). It is not
+    person-side: `Rung.kind` and `Query.parent_of` are WORLD reads, and this function is exactly
+    the site §F1's L2 keeps World-free -- a person knows WHICH rung contains them, because that
+    Tenure is their own, and does not know WHAT KIND of rung it is, because kinds are the world's.
+    Giving it a `World` turns
+    `test_w5_sense_is_still_the_only_world_taking_non_decision_function` red, which is the
+    falsifier for this paragraph rather than a claim about it. The remaining alternative -- let
+    the FOLD compute `hearth(giver)`, which does have a World -- gives one operand two owners
+    again.
+
+    `None` for a person with no live containment -- a person nowhere cannot give from a store, and
+    the Candidate is not formed. That is a REFUSAL and not a hole in the design: #353 seats every
+    person on the ladder, so a person off it is a WORLD the case failed to build."""
+    return next((t.object for t in p.tenures if t.kind == "contain" and t.live), None)
+
+
 def commanded_read(p: Person, via: Optional[str] = None) -> frozenset:
     """WHOM `p` CAN READ AS COMMANDED -- the persons a seat of his may order, as his OWN state names them (B21.55, A-22; the
     formation half of `queries/world_q.py::commands`, which decides at the fold). Person-side, `p.tenures` and `p.ledger` only (AX-2).

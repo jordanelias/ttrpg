@@ -55,7 +55,7 @@ from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determin
 from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
-from .person_q import DUTY_OATHS, SOVEREIGN_FACTION, TIE_KIND, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
+from .person_q import DUTY_OATHS, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
 # v9 IN-49: the remit acts a seat exercises on a `Rung`-classed referent, the same way.
 # v9 IN-27: `_OPENERS_FROM_EFFECTS` is which verbs open which Tenure kind, derived off the effects
@@ -317,7 +317,7 @@ def tie_live(w: World, actor: Optional[str], to: Optional[str]) -> bool:
     return any(t.kind == TIE_KIND and t.subject == actor and t.object == to and t.live for t in w.tenures)
 
 
-HOLDS_MOOD = "HOLDS"   # the mood of a reading a person holds to be so (S2B §2: "a `HOLDS` reading"); `rosters.yaml: utter_mood_by_source`'s `claim_landed` mood, named here for `construal`'s mint
+HOLDS_MOOD = "HOLDS"   # the mood of a reading a person holds to be so (S2B §2: "a `HOLDS` reading"); named here for `construal`'s mint (the S2B §2 mood, not a question source's: `utter_mood_by_source` is a different table that happens to hold the same word)
 
 
 def writ_terms(w: World, writ) -> Optional[Proposition]:
@@ -6355,12 +6355,6 @@ def plot_targets(w: World, p: Person) -> tuple:
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 
-def _stands_at(p: Person) -> Optional[str]:
-    """Where `p` stands: the object of his own live `contain` edge -- the place a petition of his rises from (`decision/options.py::containing_rung_of`'s
-    reading, which `decision/` owns and this module may not import), read off his own edge."""
-    return next((t.object for t in p.tenures if t.kind == "contain" and t.live), None)
-
-
 def complaints_held(w: World, p: Person) -> tuple:
     """THE MATTERS `p` MAY PETITION ABOUT (v12 B25.05, v14 D-21 (a); c_famine BS-6 (a), c_justice BS-3), as `Complaint`: from his OWN ledger, the store asked only to
     class an id (B48.02's D-6). Two kinds, in this order:
@@ -6371,7 +6365,7 @@ def complaints_held(w: World, p: Person) -> tuple:
         accusation, which formed `petition` on a `Person` stamp before this class). Persons only, never himself, each once.
     [ASSUMPTION; medium; Jordan to correct; revert: drop the term and `petition` declares `Person`.] A burden writ and a grievance creed are not matters here (the
     row's `referent_class_note`). Resolver-side and read-only."""
-    here = _stands_at(p)
+    here = containing_rung_of(p)
     short = here is not None and any(c.subject == here and str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE
                                      for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
     accused = tuple(dict.fromkeys(x for x in deed_doers(p.ledger, {"kinds": sorted(COVERT_KINDS)}, p.id) + conclusions_held(w, p)
@@ -6394,13 +6388,13 @@ def complaints_held(w: World, p: Person) -> tuple:
 
 def governors_named(w: World, p: Person) -> tuple:
     """THE SEAT-HOLDERS `p` CAN PETITION (v12 B25.05, S2B §3 copied: *the holders `person_q.holders_named` gives for the seats over the petitioner's home*; v14
-    D-21 (b)), as `Governor`, NEAREST FIRST (v12 B25.24): for every seat whose purview reaches where he stands (`_stands_at`, the place the petition rises from -- the gate's own line, `every to holds a seat reaching the petition's from`; `state/gate.py::purview_reaches`, the one owner; the store asked only to gate a seat), the persons his OWN ledger names as holding it
+    D-21 (b)), as `Governor`, NEAREST FIRST (v12 B25.24): for every seat whose purview reaches where he stands (`person_q.containing_rung_of`, the place the petition rises from -- the gate's own line, `every to holds a seat reaching the petition's from`; `state/gate.py::purview_reaches`, the one owner; the store asked only to gate a seat), the persons his OWN ledger names as holding it
     (`holders_named`, never the live `hold`: what he believes), less himself. THE ORDER IS THE ANSWER: the seats rank by how soon the walk up from his home
     (`ancestry`) reaches their rung -- the lowest seat first -- then by the roster's seat order (`SEAT_ROW_BY_ID`; an unrostered seat after, by id), never a draw; a
     seat's holders keep `holders_named`' order (newest first); a man who holds two of the seats is named once, at the first. `person_q.petition_addressee` takes the
     first that is not the matter, so a matter goes to ONE lord. `()` for a man whose ledger names no such holder, and then he forms no petition (S2B's falsifier
     §3). [ASSUMPTION; medium; Jordan to correct; revert: sort the ids and fan over all of them, as B25.05 built.]"""
-    here = _stands_at(p)
+    here = containing_rung_of(p)
     if here is None:
         return ()
     chain = ancestry(w, here)

@@ -1259,14 +1259,16 @@ def _dissent_term(fx: Any, facts: dict) -> dict:
     return _weighing("dissent", float(facts.get("dissent") or 0), fx.get("dissent_step"))
 
 
-def _opposite_of(w: Any, actor: str, subject: Optional[str], verb: str = "") -> Optional[str]:
+def _opposite_of(w: Any, actor: str, subject: Optional[str], verb: str = "", *, believed: bool = False) -> Optional[str]:
     """WHO STANDS OPPOSITE AN ACT ON A SEAT (B25.04, S2B §4: "the seat's live holder as opponent where the joiner's ledger names one, else the composer's stand-in"). Where the
     roll's subject is a SEAT (an act of `a standing` on an Office: `oblige`'s joiner offers himself to it), the opponent is the live holder of it that the actor's OWN LEDGER names
     (`person_q.holders_named`, the one reader of who holds a seat as a person believes it; the first, newest, who is a person and still holds it), else the subject stays the seat, which
     is no person and so brings the composer's stand-in (`opposed_ob(pool_default)`, no regard, no rank gap). Any other subject is its own opposite.
     B25.06 (S2B §1: *the opponent is the room -- the one composer's stand-in plus `dissent`*): AN UTTERANCE IS OPPOSED BY NOBODY IN PERSON. For a row that mints what it
     says (`data/rosters.py::mints_what_it_says`, read off the row's columns), `None`: the person it is about is no party to whether the room believes it, so the stand-in
-    opposes, and the hearers who hold the contrary weigh as `dissent`."""
+    opposes, and the hearers who hold the contrary weigh as `dissent`.
+    `believed` (the believer's estimate, `odds_of` mode b; AX-2, no privileged access): the holder is the one his ledger names, whether or not he still holds the seat (a
+    stale belief is his), so the live-tenure read the dealt roll makes is not made."""
     row = VERB_TABLE.get(verb)
     if row is not None and mints_what_it_says(row):
         return None
@@ -1274,7 +1276,7 @@ def _opposite_of(w: Any, actor: str, subject: Optional[str], verb: str = "") -> 
         return subject
     for h in holders_named(w.persons[actor].ledger, subject):
         p = w.persons.get(h)
-        if p is not None and h != actor and any(t.kind == "hold" and t.live and t.object == subject for t in p.tenures):
+        if p is not None and h != actor and (believed or any(t.kind == "hold" and t.live and t.object == subject for t in p.tenures)):
             return h
     return subject
 
@@ -1688,7 +1690,7 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
     case = _filed_case(w, room, subject)        # B24.43: the dealt record's own reading of where the proofs come from
     # B25.04: AN ACT ON A SEAT IS OPPOSED BY THE HOLDER THE BELIEVER'S OWN LEDGER NAMES (`_opposite_of`, as the dealt roll reads it), so his estimate opposes by that man's skill as he
     # holds it, not by the stand-in alone; an utterance's (`None`) and any other subject's stay the subject.
-    opposite = _opposite_of(w, believer.id, subject, act.verb) or subject
+    opposite = _opposite_of(w, believer.id, subject, act.verb, believed=True) or subject
     inp = believed_input(believer, act.verb, opposite, w.fixtures,
                          pool=faculty(w, believer, act.verb),
                          person_subject=bool(opposite) and opposite in w.persons,
