@@ -65,7 +65,7 @@ def test_corroboration_is_noisy_or_by_origin():
     agree = (("b", "agrees"),)
     two = [_it("a", "for", 0.5, "o1", agree), _it("b", "for", 0.5, "o2", (("a", "agrees"),))]
     one = [replace(i, origin="o1") for i in two]
-    got, struck, faults = _standing(two)
+    got, struck, faults, _ = _standing(two)
     assert [(i.id, i.weight) for i in got] == [("a", 0.75)] and struck == () and faults == ()
     assert [(i.id, i.weight) for i in _standing(one)[0]] == [("a", 0.5)]
     assert _standing(two, cap=0.6)[0][0].weight == 0.6                      # the cap limits the gain, it does not lower an item
@@ -96,7 +96,7 @@ def test_an_off_rung_item_enters_at_half_and_a_same_origin_second_adds_less():
 def test_an_answer_of_the_same_value_strikes_nothing():
     """EVID_B falsifier: an answer that says what the item says is AGREEMENT (rule 3), whatever its band: neither counts, nothing is struck, nothing is owed."""
     for band in ("Failure", "Partial", "Success", "Overwhelming"):
-        got, struck, faults = _standing([_it("a", "for", 1.0, "o1", (("b", "agrees"),), band=band), _it("b", "against", 1.0, "o2", (("a", "agrees"),))])
+        got, struck, faults, _ = _standing([_it("a", "for", 1.0, "o1", (("b", "agrees"),), band=band), _it("b", "against", 1.0, "o2", (("a", "agrees"),))])
         assert (got, struck, faults) == ((), (), ()), band
 
 
@@ -110,12 +110,12 @@ def test_an_answer_acts_by_its_band_on_the_item_it_answers():
     ws = lambda b, f=(), **kw: {i.id: i.weight for i in _standing(board(b, **kw), f)[0]}
     assert ws(None) == ws("Failure") == {"t": 1.0, "r": 0.5, "m": 1.0}
     assert ws("Partial") == {"t": 0.5, "r": 0.25, "m": 1.0}
-    assert _standing(board("Success"))[1:] == (("t",), ()) and _standing(board("Overwhelming"))[1:] == (("t",), ())
+    assert _standing(board("Success"))[1:3] == (("t",), ()) and _standing(board("Overwhelming"))[1:3] == (("t",), ())
     assert _standing(board("Overwhelming", sincere=False))[2] == (("self_contradiction", "for"),)
     checked = 0
     for band, want in (("Failure", ((), ())), ("Partial", ((), ())), ("Success", (("t",), ())),
                        ("Overwhelming", (("t", "m"), (("forgery_found", "for"),)))):
-        _, struck, faults = _standing(board(band), findings=("t",))
+        _, struck, faults, _v = _standing(board(band), findings=("t",))
         assert (struck, faults) == want, band
         checked += 1
     assert ws("Partial", ("t",)) == {"t": 0.5, "r": 0.5, "m": 1.0} and checked == 4         # a forgery's Partial halves the Record alone
@@ -136,7 +136,7 @@ def test_a_sitting_strikes_an_answered_item_by_the_rule_over_the_bands_drawn():
         st, _ = P.exchange(inp, _sit(inp), a, Choice("present", None, "i1"), _key("ans", k))
         st, _ = P.exchange(inp, st, b, Choice("present", None, "j1"), _key("ans", k + 100))
         st, beat = P.exchange(inp, st, b, Choice("answer", ground, "i1"), _key("ans", k + 200))
-        held, struck, _faults = _standing([i for i, _ in st.board])
+        held, struck, _faults, _v = _standing([i for i, _ in st.board])
         band = {i.id: i.answered_band for i, _ in st.board}["i1"]
         assert [(i.id, s) for i, s in st.board] == [("i1", "struck" if "i1" in struck else "answered"), ("j1", "stands")]    # the board is the rule's reading
         assert beat.struck == tuple(struck) and ("i1" in struck) == (band in ("Success", "Overwhelming"))
@@ -307,7 +307,7 @@ def test_an_answer_strikes_by_its_band_in_a_share_strictly_between_0_and_1():
         band = out[0].degree
         target = items[0]
         assert target.answered_band == band and target.id == f"{case}#3", (seed, band, items)
-        held, gone, _faults = ev.standing(tuple(items), (), 2.0)
+        held, gone, _faults, _v = ev.standing(tuple(items), (), 2.0)
         weights = {i.id: i.weight for i in held}
         if band == "Failure":
             assert len(items) == 1 and weights == {target.id: 1.0}, (seed, items)                  # the answer's item was excluded, the target stands whole
@@ -336,9 +336,9 @@ def test_an_impeachment_strikes_origin_wide_only_at_overwhelming():
         w, case, out, items = _answered(seed, (("c_found",), (3,)), planted, [Claim("c_found", G.ACCUSER, rec, "record.forged", True, 0, "firsthand", 100, "own")])
         band, record = out[0].degree, items[0]
         assert record.forged_found and record.answered_band == band and not items[1].forged_found, (seed, items)
-        before, _g, _f = ev.standing(tuple(replace(i, answered_band=None, forged_found=False) for i in items), (), 2.0)
+        before, _g, _f, _v = ev.standing(tuple(replace(i, answered_band=None, forged_found=False) for i in items), (), 2.0)
         assert {i.id: i.weight for i in before if i.side == "against"} == {record.id: 1.0, items[1].id: 1.0}, seed       # a forgery counts, as a true Record does, until it is answered
-        held, gone, faults = ev.standing(tuple(items), (record.id,), 2.0)
+        held, gone, faults, _v = ev.standing(tuple(items), (record.id,), 2.0)
         if band == "Failure":
             assert gone == () and faults == (), (seed, gone, faults)
         elif band == "Partial":

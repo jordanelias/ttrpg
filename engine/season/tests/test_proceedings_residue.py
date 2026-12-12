@@ -59,7 +59,7 @@ def test_ballots_count_failures_to_dismissal(monkeypatch):
     """At the shipped `ballots` 1 a planted `Failure` leaves no docket item naming the party and one `dismissed` stage (and one `failed`); at 3, two planted failures leave the item and two `failed`
     stages, and the third dismisses. No Tenure opens at any of them, and each receipt names the case file and earns the kind its band declares for it. CONTROL: a planted `Success` on the same world
     still opens the disposal and earns `matter.determined`, writing no failed stage (the branch must not swallow the binding bands)."""
-    undetermined, dismissed = VERB_TABLE["determine"].emits_at("Failure")
+    undetermined, dismissed, _voided = VERB_TABLE["determine"].emits_at("Failure")
     w, d = _ready("determine", **JUDGE)
     tenures, case = len(w.tenures), _file(w)
     ch = _failure(w, "f1")

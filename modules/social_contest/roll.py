@@ -174,7 +174,7 @@ def proof_levels(inp: SocialContestInput) -> tuple:
     `standing`, so it adds none. These are LEVERAGE and nothing else: they never enter `obstacle` (A-25)."""
     if not inp.exhibits:
         return 0, 0
-    held, _, _ = standing(tuple(inp.exhibits), tuple(it.id for it in inp.exhibits if it.forged_found), inp.evidence_cap)
+    held, *_ = standing(tuple(inp.exhibits), tuple(it.id for it in inp.exhibits if it.forged_found), inp.evidence_cap)
     return standing_levels(held, inp.side)
 
 

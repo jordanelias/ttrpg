@@ -33,6 +33,7 @@ from typing import Optional
 from engine.dice_engine import dice_engine
 
 CONTRADICTS, AGREES = "contradicts", "agrees"
+FOR = "for"                                        # the side that bears the matter (`Item.side`; the sitting's `bears`): the one whose items a `voided` sitting has none left of
 _ORD = {label: dice_engine.DEGREE_ORDINAL[deg] for deg, label in dice_engine.DEGREE_LABEL.items()}      # the ladder owner's own two maps, joined
 FAILURE, PARTIAL, SUCCESS, OVERWHELMING = (_ORD[b] for b in ("Failure", "Partial", "Success", "Overwhelming"))
 
@@ -58,15 +59,17 @@ def _rank(it) -> tuple:
 # [JUSTIFIED: a memo bound on a pure function over frozen Items -- it changes no output, only how many results are kept; not a game quantity]
 @functools.lru_cache(maxsize=4096)
 def standing(presented: tuple, findings: tuple = (), cap: Optional[float] = None) -> tuple:
-    """`(standing, struck, faults)` over `presented` (the `Item`s shown, at the weight they were entered at, in the order shown).
+    """`(standing, struck, faults, voided)` over `presented` (the `Item`s shown, at the weight they were entered at, in the order shown).
 
     `findings` -- the ids of the items a filed finding names forged; `cap` -- `evidence_cap` (`None`: uncapped).
     `standing` -- the items that count, in the order shown, each at the weight it now carries; `struck` -- the ids struck; `faults` -- `((a
-    `proceeding_faults` member, who bears it), ...)`. Pure: the same board gives the same answer, so a caller
+    `proceeding_faults` member, who bears it), ...)`; `voided` (B27.12, VERD edit 3) -- every `for` item shown was struck origin-wide by an `Overwhelming` impeachment (rule 1's
+    third band), so the side that bore the matter has nothing left and the sitting cannot lawfully decide: the host writes a `voided` stage, `standing` only says so. `False` where no
+    `for` item was shown, or one was struck any other way. Pure: the same board gives the same answer, so a caller
     recomputes it at every change rather than keeping what a past change left."""
     by_id = {it.id: it for it in presented}
     forged = frozenset(findings)
-    struck, halved, faults = set(), set(), []
+    struck, halved, faults, wide = set(), set(), [], set()
     for it in presented:                                                         # 1. forgery
         b = band_of(it.answered_band)
         if b is None or it.id not in forged:
@@ -76,7 +79,9 @@ def standing(presented: tuple, findings: tuple = (), cap: Optional[float] = None
         elif b >= SUCCESS:                                                       # Failure: it stands, and the impeacher's cost is the answering act's Event, not a fault
             struck.add(it.id)
             if b == OVERWHELMING:
-                struck.update(o.id for o in presented if it.origin is not None and o.origin == it.origin)
+                reach = {it.id, *(o.id for o in presented if it.origin is not None and o.origin == it.origin)}
+                struck.update(reach)
+                wide.update(reach)
                 faults.append(("forgery_found", it.side))
     for it in presented:                                                         # 2. contradiction
         b = band_of(it.answered_band)
@@ -126,7 +131,8 @@ def standing(presented: tuple, findings: tuple = (), cap: Optional[float] = None
             seen.add(it.id)
             out.append(kept[it.id])
     out = tuple(out)
-    return out, tuple(sorted(struck, key=lambda i: [p.id for p in presented].index(i))), tuple(faults)
+    bearer = {it.id for it in presented if it.side == FOR}
+    return out, tuple(sorted(struck, key=lambda i: [p.id for p in presented].index(i))), tuple(faults), bool(bearer) and bearer <= wide
 
 
 def newly_owed(before: tuple, after: tuple) -> tuple:
