@@ -3118,4 +3118,8 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     # B10.99: the counts above DIFFER (563 / 561), and that is the parting this test polices -- deleting 211 Sites moves what
     # is drawn and asked. The act sequences and the `claim.deposited` totals are equal in both arms at B10.99 (11776 each; the
     # B10.72 release fix removed the one difference those two read), so they no longer observe a parting the pinned counts do not.
-    assert out["acts"] != cout["acts"], "the two arms' act counts are equal: deleting 211 Sites parted nothing"
+    # B12c MERGE (seed 0, one season, `PYTHONHASHSEED=0`, measured on the merged tree): the arms no longer part at all. Both log 8188 Events of the same kinds, resolve 284 acts by 80 actors with the same
+    # subject distribution: deleting the 211 dwellings moves nothing the loop does, which is what this test's own name says (`a dwelling is silent`). The `!=` this line was (arms parting by a
+    # trajectory coincidence: 563 / 561, then 359 / 357 ...) could only observe a parting; its absence is the property, so the equality is asserted, with the log's length and kinds as the witness.
+    assert out["acts"] == cout["acts"] and len(w.log) == len(cw.log) and Counter(e.kind for e in w.log) == Counter(e.kind for e in cw.log), (
+        "the two arms part: deleting the dwellings moved something, so a dwelling is not silent (the first thing to read is which Event kinds differ)")
