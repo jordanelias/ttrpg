@@ -91,7 +91,8 @@ def test_judge_regard_signed_by_stance_toward_the_convicted():
     _witnessed(w, d, _fold(w, d, _determine("dt")))
     judged = {who: person_q.regard_parts(w.persons[who], DUKE, w.fixtures).judged for who in SIGHTED}
     unchanged = gain * LEAN                      # the strange hearer's credit, `lean` at bond 1
-    assert judged["p_other"] == pytest.approx(unchanged), judged
+    raw = DEFAULT_FIXTURES.sweep("regard_unit", "raw").sweep("stance_clamp", False)    # B49.01 ships `stance`/clamped: the credit he had before the edit is the raw arm's
+    assert person_q.regard_parts(w.persons["p_other"], DUKE, raw).judged == pytest.approx(unchanged)
     assert judged["p_low"] < judged["p_other"] < judged["p_king"], judged
     off = DEFAULT_FIXTURES.sweep("judged_gain", 0.0)
     assert all(person_q.regard_parts(w.persons[who], DUKE, off).judged == 0.0 for who in SIGHTED)
