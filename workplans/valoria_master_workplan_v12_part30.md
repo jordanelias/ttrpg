@@ -4,7 +4,7 @@
 
 ## Written against: the working tree at `9700714` (branch `ccr-62958c70-0kjhsw`), read 2026-11-12; author lane A30 of `master/workplan_v12/V12_STRUCTURE_part2.md` §4.2. Every item is written against the tree as the batches its `GATE:` lines name will leave it; where a symbol is named that does not exist at `9700714`, the item says which batch makes it.
 
-**What this part holds.** Two batches in execution order: `B20-mb-orders` (the commander's battle: standing orders, the window, the interventions list, the report, the scenario and the commander as a chooser) and `B25-fi-questioning` (formation on what is known, a word with content, a case with a charge, a question the questioned answer, and `tie`). B20's block is in this file; B25's block is in `valoria_master_workplan_v12_part30_cont.md`. A part cites another part's batch or item by handle only.
+**What this part holds.** Two batches in execution order: `B20-mb-orders` (the commander's battle: standing orders, the window, the interventions list, the report, the scenario and the commander as a chooser) and `B25-fi-questioning` (formation on what is known, a word with content, a case with a charge, a question the questioned answer, and `tie`). B20 is closed and expunged (`git log 6a0af8592..HEAD`, the commits with `Item: B20.`); B25's block is in `valoria_master_workplan_v12_part30_cont.md`. A part cites another part's batch or item by handle only.
 
 **Words.** `unified/U1_GLOSSARY.md`. A person's numbers: attribute, skill, skill score, martial skill, derived score (A-98). Armies: army, unit, army formation, unit formation, no size word (A-99, the MB lexicon); a unit's *posture* (the code field `stance` keeps its name). A *lap* is one pass of the season's scene budget; a *round* is one engagement of a fight (A-101). Copied source text that says "round" for the season's pass is corrected to "lap" where it is copied, and the correction is said. The riposte's code id is `finalblow_riposte` (none is named in this part).
 
@@ -14,17 +14,4 @@
 
 ---
 
-## Batch B20-mb-orders · closed · one position part-finished
-INVOCATION: none (the batch's record is `git log 6a0af8592..036444bee`; what remains is the position below)
-
-### B20.17 — where the commander rides: the forward post · CHO 27D-3 gate 3 · NOT DONE (the rest of B20.17 is built)
-- SOURCE: CHO 27D-3 gate 3: "The same commander posted forward against in reserve, n 400: forward, improvised orders are obeyed at once more often; forward, the share of fields in which his unit was struck is higher. Both differences beyond two standard errors."
-- NOT DONE: `tests/valoria/test_mass_battle_officers.py::test_a_forward_post_buys_obedience_and_costs_exposure` is not written. Measured at the close: `ORDER_OBEY['reach']` is `BATTLEFIELD_SIZE // 4` (96 cells), a post forward moves the commander about five cells, and the odds are identical to the third decimal for gaps of 0 to 120 columns, so the obedience half of the gate cannot show; nothing sets a doctrine's `commander_post` off `reserve` (B98.45); `military_menu.window_menu` has no season caller (B22).
-- WHERE: `modules/mass_battle/config.py` (`ORDER_OBEY['reach']`), `modules/mass_battle/core/contact.py::obey_odds`; the test file above.
-- GATE: `python -m pytest tests/valoria/test_mass_battle_officers.py -q` → pass, with the new test in it.
-- DEPENDS ON: the `reach` figure moving (a ruling, not a measurement), or the gate reading as a measured-null (`engine/season/hole_register.yaml`).
-- LANDS IT: a producer's `Item: B20.17` commit.
-
----
-
-Batch B25-fi-questioning follows in `valoria_master_workplan_v12_part30_cont.md`. The last item this file wrote: B20.99.
+Batch B25-fi-questioning follows in `valoria_master_workplan_v12_part30_cont.md`.

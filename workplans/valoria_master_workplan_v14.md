@@ -506,7 +506,6 @@ Each is also stated where it is invoked (the batch block's lines, the item's fie
 | B12c-material-verbs-and-valley | `valoria_master_workplan_v12_part28.md`, `_part28_cont.md` |
 | B41-go-port-gate | `valoria_master_workplan_v12_part29.md`, `_part29_cont.md` |
 | B11F1-flow-se | `valoria_master_workplan_v12_part29_cont.md` |
-| B20-mb-orders | `valoria_master_workplan_v12_part30.md` |
 | B25-fi-questioning | `valoria_master_workplan_v12_part30_cont.md` |
 | B27-sc-proceedings | `valoria_master_workplan_v12_part31.md`, `_part31_cont.md` |
 | B37-happenings | `valoria_master_workplan_v12_part32.md` |

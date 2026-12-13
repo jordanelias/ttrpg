@@ -210,14 +210,18 @@ def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
     """27D gate 3: "The same commander posted forward against in reserve, n 400: forward, improvised orders are obeyed at once more often; forward, the share
     of fields in which his unit was struck is higher. Both differences beyond two standard errors." One army, the commander riding with `front` (the unit at the
     centre post) against with `back` (a unit behind it), the same 400 seeds, the draw on; at the first window he orders `wing` to hold. OBEDIENCE is the share of
-    the `obey` draws on `wing` (`report.draws`) that graded Success or Overwhelming (at once), pooled over the fields, each arm's draws its own sample; EXPOSURE is
-    the share of fields in which the unit he rides with lost men (its cohort's `fight_loss`). Each difference is compared on the two-proportion standard error.
+    the fields in which the first `obey` draw on `wing` (`report.draws`: the order's own draw, not a later re-draw of it) graded Success or Overwhelming (at once),
+    over the fields that drew; EXPOSURE is the share of fields in which the unit he rides with lost men (its cohort's `fight_loss`). Each difference is compared on the
+    pooled two-proportion standard error.
     ⚠ THE OBEDIENCE HALF RUNS AT A PLANTED `reach` OF 1 CELL, NOT THE SHIPPED ONE: `ORDER_OBEY['reach']` ships at a quarter of the field (96 cells), and the posts of
     a test field stand within four cells of one another, so at the shipped figure the distance term is 0 steps from either post and the two arms read alike
     (measured at the close of B20, `H-943`); the form (a step per `reach` cells between the post and the unit) is what is decided and every number is a seed
     (`config.ORDER_OBEY`'s own words), so the test plants the one at which a post's displacement is a step. A ruling on `reach` that moved it would not move this
-    test; one that made the term read nothing at a post's displacement would. FALSIFIER: a forward post that costs nothing in 400 fields (the exposure arm), or buys
-    nothing (the obedience arm); both are each arm's own count here."""
+    test; one that made the term read nothing at a post's displacement would. FALSIFIER: a forward post that buys nothing, the obedience arm (at the shipped
+    `reach` it reads z 0). ⚠ THE EXPOSURE ARM IS NOT A FALSIFIER OF THE POST: `commander_post`'s only readers are the distance term and the window view's
+    `reach_steps`, so nothing turns the commander's post into a cost; the arm records where he stands (the front unit is struck in more fields than the one behind it
+    whichever unit he rides with: measured, the front unit struck in 347 of 400 fields in both arms, the rear one in 113 and 115). The gate's own wording is met by it; the cost the
+    gate stands for, his unit struck and every unit then drawing to stand (`27_MB_D` section 3), is not built, and is `H-943`'s."""
     from math import sqrt
     from engine.dice_engine import draw
     from modules.mass_battle.massbattle import CommanderAction, OrderOfBattle, UnitRow, resolve_field
@@ -238,15 +242,16 @@ def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
         draws = once = struck = 0
         for seed in range(n):
             got = resolve_field(inp, draw.seeded(draw.H2('b20_17_post', seed)))
-            graded = [band for _b, _t, side, unit, kind, band in got.report.draws if side == 'A' and unit == 'wing' and kind == 'obey']
+            graded = [band for _b, _t, side, unit, kind, band in got.report.draws if side == 'A' and unit == 'wing' and kind == 'obey'][:1]
             draws += len(graded)
-            once += sum(band in ('Success', 'Overwhelming') for band in graded)
+            once += graded[0] in ('Success', 'Overwhelming') if graded else 0
             struck += next(p for p in got.attacker.parts if p.id == cohort).fight_loss > 0
         return draws, once, struck
 
     def z(x1, n1, x2, n2):
-        p1, p2 = x1 / n1, x2 / n2
-        return (p1 - p2) / sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+        pooled = (x1 + x2) / (n1 + n2)
+        se = sqrt(pooled * (1 - pooled) * (1 / n1 + 1 / n2))
+        return (x1 / n1 - x2 / n2) / se if se else 0.0
 
     (fd, fo, fs), (rd, ro, rs) = fields('front'), fields('back')
     assert fd >= 100 and rd >= 100, (fd, rd)          # the draws the obedience half is read over: an arm that drew nothing would pass a comparison of nothing

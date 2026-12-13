@@ -212,7 +212,7 @@ lanes:
       - {batch: B20-mb-orders, added: 6, behaviour: "standing orders fire at their triggers and the report names them, an order's obedience draw agrees with its shown odds and is the same whoever issued it, a row's ally reaches the built order and fires it only once near, and three signals can be misread where one cannot"}
       - {batch: B20-mb-orders, added: 5, behaviour: "a relieved unit brings the fresher forward, an enemy-broken order fires in a lull, lull actions are drawn and legal only in a lull, and a feigned flight ends three ways"}
       - {batch: B20-mb-orders, added: 1, behaviour: "the army menu offers the officer and the post from their closed sets"}
-      - {batch: B20-mb-orders, added: 1, behaviour: "a commander riding with the front unit has his orders obeyed at once more often and his unit struck in more fields than one riding behind it, each beyond two standard errors in 400 fields"}
+      - {batch: B20-mb-orders, added: 1, behaviour: "a commander riding with the front unit has his improvised order obeyed at once more often than one riding behind it, and the unit he rides with struck in more fields, each beyond two standard errors in 400 fields"}
   social_contest:
     base: 0
     warrants: []
