@@ -124,6 +124,6 @@ def test_a_rival_ranks_hostile_acts_higher_than_a_stranger():
         named = {_pid(t) for h, t, *_ in SIX if h == holder}
         stranger = next(pid for pid in sorted(w.persons) if pid != p.id and pid not in named and pid.startswith("p_npc_")
                         and CH.stance_term(p, Candidate("challenge", pid), fx) == 0.0)
-        # the act done against him (`challenge`, regard_sign -1) is a pull toward a rival and no pull on a stranger; `confer` (regard_sign +1) falls the other way
+        # the act done against him (`challenge`, regard_sign -1) is a pull toward a rival and no pull on a stranger; `dispatch` (regard_sign +1, no Office class) falls the other way
         assert CH.stance_term(p, Candidate("challenge", rival), fx) > CH.stance_term(p, Candidate("challenge", stranger), fx) == 0.0, holder
-        assert CH.stance_term(p, Candidate("confer", rival), fx) < CH.stance_term(p, Candidate("confer", stranger), fx) == 0.0, holder
+        assert CH.stance_term(p, Candidate("dispatch", rival), fx) < CH.stance_term(p, Candidate("dispatch", stranger), fx) == 0.0, holder

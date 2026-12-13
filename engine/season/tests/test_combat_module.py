@@ -542,7 +542,7 @@ def _forms_fight(w, monkeypatch) -> bool:
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
     odds = sigma.believed_odds_query(w, w.persons[_A])
-    CH.make_chooser(w.fixtures, lambda *a: "act")(person, SimpleNamespace(question=object(), odds=odds), SimpleNamespace(), lambda: 1)
+    CH.make_chooser(w.fixtures, lambda *a: "act")(person, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=odds), SimpleNamespace(), lambda: 1)
     assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
     return seen["ranked"][0] == "fight"
 

@@ -444,24 +444,27 @@ rows:
         expects: "for each of the nine, the `BUILT OUT` block's `via` column at least 1"
         holds: "no"
         reading:
-          tree: "a7ee3a94795e2dc5a3dd697eb6e464e54812cd10 plus the merge of main at 0062dc8 (B25 after B25.17; the working tree at B25.99's commit), against the open tree cfa3252 (the batch's base, a clean `git worktree` at that sha)"
+          tree: "701c32b (B49-chooser-movers after B49.08; game code is that tree's, the batch's open is 6a0af85)"
           date: "2026-12-12"
-          seed: "0, 1, 2 (realm world, `aperture 2 --seeds 0 1 2`, `PYTHONHASHSEED=0`)"
+          seed: "0, 1, 2 (realm world only, `aperture 2 <s>`, `PYTHONHASHSEED=0`)"
           seasons: 2
           line: |-
-            B25-fi-questioning, realm seeds 0/1/2, two seasons; open tree cfa3252 -> this tree. `via` column of the nine, per seed (0/1/2):
-              open_case                                         1/1/1 -> 0/1/1 (BUILT OUT 3 of 3 -> 2 of 3: seed 0 attempted 0 of 8 formed at the close)
-              issue                                             7/3/4 -> 2/4/6
-              establish, confer, dispatch, determine, convene, requisition, revoke   0/0/0 on both trees
-              `via` at least 1 at every seed: `issue` on both trees; `open_case` on the open tree only (seed 0 reads 0 after)
-            The batch's three BUILT OUT conditions: `construe` 0 of 3 seeds on both trees (formed 9 -> 8, attempted 1 -> 0), `interrogate` 0 of 3 on both (formed 0), `tie` 0 of 3 -> 1 of 3 (seed 2). `interview` BUILT OUT 3 of 3 -> 1 of 3, `utter` and `oblige` 3 of 3 on both.
-            Pooled, executed above 0 at the open and 0 at the close: `accept`, `carry`, `challenge`, `construe`, `tend`, `transfer` (H-948; not attributed to B25: main's merges sit between the trees). Content hashes (build / end, seeds 0-2, one and two seasons) moved at every seed on both horizons, as the batch declares; the hole rows are H-947 (Reading R1 zero) and H-948.
+            `BUILT OUT` block, the nine and four neighbours, `clean` (made, not refused) and `via`; base @6a0af85 -> after @701c32b, seeds 0 / 1 / 2:
+              confer         0/0/0 -> 5/6/3      via 0/0/0 -> 5/6/3     not BUILT OUT (kinds yes, wrote yes, `one` no)
+              establish      0/0/0 -> 11/7/8     via 0/0/0 -> 11/7/8    not BUILT OUT (same shape)
+              issue          7/3/5 -> 2/3/4      BUILT OUT on both trees at every seed; via 7/3/5 -> 2/3/4
+              revoke         0/0/0 -> 0/2/1      BUILT OUT at seed 1 (via 2); seed 2 `wrote` no
+              open_case      0/1/1 -> 0/1/0      BUILT OUT at seed 1 on both trees; seed 2 1 -> 0
+              requisition, determine, convene, dispatch   0 on both trees at every seed
+              neighbours: comply 0/0/0 -> 2/3/4; accept 2/0/1 -> 0/0/1 (seed 0 falls to 0; seed 2 now BUILT OUT); succeed, march, restore, arrest 0 -> 0 except march seed 2 1 -> 0
+            `via` at least 1 after: `confer`, `establish`, `issue` at three of three seeds, `revoke` at two, `open_case` at one; `requisition`, `determine`, `convene` and `dispatch` read 0 at all three
           control: >-
-            the open tree is read by the same instrument and the same seeds in a clean worktree, not inferred from the working tree; every figure above is the aperture's own `BUILT OUT` / pooled block, parsed by the same pattern on both trees;
-            the previous reading (B21d, realm seed 0 only) read `open_case` with no clean execution, so the open tree's 1/1/1 is already a change other batches' merges sit between (not attributed here)
+            the aperture's own CONTROL line reads `content_hash EQUAL` at every seed on this tree; the base is the batch's open reading; the occasion's control is HZ-A's `occasion_steps` 0 arm
+            (seed 0, eight seasons, clean executions only, an act made and not refused: `confer` and `establish` 0 times against 13 and 14 on the shipped arm; `march` 0 against 1 (6 attempted, 5 refused) and `revoke` 0 against 1, and those two carry no `occasion_answers` row, so their difference is not the occasion's); the item-level controls are in each `Item:` commit's body
           does_not_show: >-
-            that `open_case`'s fall at seed 0 is B25's rather than the draw's (one batch, one realm world per seed; the two trees also differ by main's merges); a span past two seasons (B99's `argv`);
-            that `construe`, `interrogate` or `tie` reach the realm (they execute on their items' hand-built worlds); `holds` stays `no`, `status:` is not edited (A-114)
+            that all nine are BUILT OUT (`issue` is, at every seed; `revoke` and `open_case` at seed 1; `one` reads no for `confer` and `establish`: a band of their kinds has no clean act through it at two seasons); `requisition`, `determine`, `convene`
+            and `dispatch` (not moved); seeds' falls against the base (`issue` 7 -> 2 at seed 0, `accept` 2 -> 0 at seed 0, `march` and `open_case` 1 -> 0 at seed 2) are draw-stream moves of declared movers,
+            not attributed to one item; the four seasons of the source (B99's `argv`); `holds` stays `no`
       - id: R-04.b
         text: >-
           no second driver; the faction view is tested (`engine/mc_v18.py` absent, read in this
@@ -507,19 +510,18 @@ rows:
         expects: "exit `closed True` at seeds 0-2"
         holds: "no"
         reading:
-          tree: "a39062867105f1f270c263a2043a744430e32b84"
-          date: "2026-11-25"
+          tree: "701c32b (B49-chooser-movers after B49.08), HZ-A (B49.09)"
+          date: "2026-12-12"
           seed: "0, 1, 2 (`PYTHONHASHSEED=0`)"
-          seasons: "2 (the 8 of the argv is B99's, A-114; 8 is a season count: `play`'s second positional is the season cap, read from its `ended after N season(s)` line)"
+          seasons: "8 (the argv's own horizon, A-114 re-read by D-13)"
           line: |-
-            governance_spine play 0 2 --world realm  ->  loop: ordered 3, answered 0, responded 0, vacated 0, filled 0; persons 1; closed False
-            governance_spine play 1 2 --world realm  ->  loop: ordered 0, answered 0, responded 0, vacated 0, filled 0; persons 0; closed False
-            governance_spine play 2 2 --world realm  ->  loop: ordered 0, answered 0, responded 0, vacated 0, filled 0; persons 0; closed False
-          control: "`--world realm` reproduces `populated.run`'s `content_hash` for the same seed and seasons (B21.74's `test_world_realm_reproduces_populated_run_hash`); the three runs are the shipped chooser with nobody played, read as built"
+            governance_spine play 0 8 --world realm  ->  loop: ordered 9, answered 12, responded 0, vacated 2 (revocation x1, term x1), filled 2; persons 13; closed False
+            governance_spine play 1 8 --world realm  ->  loop: ordered 3, answered 5, responded 0, vacated 4 (death x1, revocation x2, term x1), filled 3; persons 5; closed False
+            governance_spine play 2 8 --world realm  ->  loop: ordered 8, answered 12, responded 0, vacated 2 (revocation x1, term x1), filled 0; persons 12; closed False
+          control: "the base reading (@a390628, two seasons) read `ordered` 3 / 0 / 0, `answered` 0, `vacated` 0, `filled` 0 at seeds 0 / 1 / 2; `--world realm` reproduces `populated.run`'s `content_hash` (B21.74's test)"
           does_not_show: >-
-            the source's eight-season target (read at two, A-114); that the loop closes in the hand-built situations (the
-            spine's `recall` and `vacancy` plays are B21.72's and B21.74's gate (1) and (2)); only `ordered` is above 0, at seed 0
-            alone, and no writ was answered at any seed, so the exit's `persons` of at least 3 is unmet at all three
+            `closed True` at any seed (`persons` is at least 3 at all three, and the line still reads `closed False`: which clause of the exit is unmet is not read here; `responded` is 0 at all three);
+            `filled` 0 at seed 2 against `vacated` 2; that the horizon is the source's 8 for every other argv; an eight-season control (the base reading is two seasons at @a390628, on a different tree); `holds` stays `no`
             ALSO READ BY B21d-fa-arc (B21d.02 to .04, the two clocks as folds of the log, read world-side and by each head; this conjunct's `argv` was NOT re-run: the clocks are
             the strategic arc's pressure and the conjunct names no clock, so this is a neighbouring reading, not its `expects`). Tree 399e10f143c927a7ce2f492dc216eeaeec13ad7e
             (B21d.07 to .09 reverted; game code b3ef95215's), 2026-11-28, `PYTHONHASHSEED=0 python -m engine.season.harness.clocks 2 0 1 2`, realm seeds 0, 1, 2, two seasons, every trigger off:

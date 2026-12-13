@@ -734,7 +734,7 @@ def test_a_hearer_who_told_the_speaker_what_he_now_says_does_not_dissent():
     """`_dissenters_of` reads the contrary against WHAT THE ACT SAYS (`Act.payload["said"]`), not against any other claim the speaker holds on the cell: the speaker holds his own V1 and
     was told V2 by a hearer he knows. Saying V1, that hearer dissents (1); saying V2, the very value he told him, nobody does (0). CONTROL: with no `said` the old reading stands (1)."""
     from engine.season.state.carriers import Claim, Said
-    w = P.tiny_world()
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("telling_hearers", "known"))      # the arm that names whom he knows; `seen_since_move` (the shipped arm since B49) names those he saw after his last move
     w.tick = 2
     a, h = "p_low", "p_mid"
     p = w.persons[a]
@@ -750,7 +750,7 @@ def test_a_hearer_who_told_the_speaker_what_he_now_says_does_not_dissent():
 def test_a_joiners_estimate_opposes_by_the_holder_his_ledger_names_as_the_dealt_roll_does():
     """B25.04's `oblige` on a seat is opposed by the live holder the joiner's ledger names (`_opposite_of`); the believer's estimate (`odds_of(believer=)`) read the seat as no person and
     composed the stand-in alone, so it disagreed with the roll dealt for the same act (.638 against .856 on this world before the edit). With the holder named in his ledger, the
-    two read alike (the ordinary prior fills the holder's skill on both). CONTROL: with no holder named the opposite is the seat itself, a stand-in on both."""
+    two both leave the stand-in's figure (the ordinary prior fills the holder's skill on both; the dealt roll also carries terms the believer is blind to, H-949). CONTROL: with no holder named the opposite is the seat itself, a stand-in on both."""
     from engine.season.state.carriers import Claim
     w = P.tiny_world()
     w.tick = 2
@@ -763,7 +763,7 @@ def test_a_joiners_estimate_opposes_by_the_holder_his_ledger_names_as_the_dealt_
     p.ledger.append(Claim("c_man", "p_low", "p_high", "tenure.opened", True, 1, "firsthand", 100, "own"))
     assert sigma._opposite_of(w, "p_low", "off_duke", "oblige") == "p_high"
     dealt, believed = sigma.odds_of(w, act), sigma.odds_of(w, act, believer=p)
-    assert dealt == believed and believed != stand_in, (dealt, believed, stand_in)
+    assert believed != stand_in and dealt != stand_in, (dealt, believed, stand_in)      # the holder's opposition is read on both rolls (they need not agree: the believer reads no `rank_gap`, which B49's rank reads put on the dealt roll)
 
 
 def test_the_estimate_opposes_by_the_holder_he_believes_not_the_one_who_holds():

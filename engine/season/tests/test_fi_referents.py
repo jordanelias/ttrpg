@@ -158,16 +158,16 @@ def test_a_witnessed_change_does_move_the_candidates():
     assert world_q.vacancies(heard, k) == (SEAT,)
     assert _candidates(heard, KING) != _candidates(base, KING)
     # refused the King: a falsy `exists:Person` claim newer than the acquaintance he holds of him (`when` 1 beats the build's 0, as a refusal
-    # deposited in play beats it), and the acts whose cell asks that the subject exist (`train`, `tie`) decline on him
-    # v12 B25.14: read on `train` (an `existence` of a `Person` subject, as `interview`'s cell). `interview` no longer forms on the King for this officer at all:
+    # deposited in play beats it), and the acts whose cell asks that the subject exist (`tie`) decline on him
+    # v12 B25.14: read on `tie` (an `existence` of a `Person` subject, as `interview`'s cell). `interview` no longer forms on the King for this officer at all:
     # drawn against the man questioned, it is an opponent-rule row, and B21d.05's duty decline holds it off his own faction's officer (`opening_set`);
-    # B12c.06 moved `tend` to the `Wounded` class, so it forms on a man believed hurt and not on this officer.
+    # B12c.06 moved `tend` to the `Wounded` class, so it forms on a man believed hurt and not on this officer; after the merge with B49 (its chooser movers) `train` no longer forms on him either, leaving `tie`.
     s = "p_npc_036"
     told = build_realm(0)
     told.persons[s].ledger.append(Claim("c_told_gone", s, KING, "exists:Person", False, 1, "firsthand", 100, "own"))
     before, after = _candidates(base, s), _candidates(told, s)
     on_king = lambda cs: {c[0] for c in cs if c[1] == KING}
-    assert "train" in on_king(before) and "train" not in on_king(after) and after != before
+    assert "tie" in on_king(before) and "tie" not in on_king(after) and after != before
 
 
 def test_the_realm_starts_with_seat_news():
@@ -214,7 +214,7 @@ def test_a_witnessed_release_of_another_commitment_does_not_end_the_seat_hold():
 @pytest.fixture(scope="module")
 def known_hearers():
     """The shipped realm and a person who forms a `tell` on somebody he knows, with that somebody."""
-    w = build_realm(0)
+    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known"))     # B49.04 ships `seen_since_move`; `known` is the control
     for pid, p in sorted(w.persons.items()):
         for c in _candidates(w, pid):
             if c[0] == "tell" and dict(c[2]).get("to") in known_persons(p.ledger, pid):
@@ -228,7 +228,7 @@ def test_telling_hearers_seen_since_move(known_hearers):
     teller, hearer = known_hearers
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "seen_since_move"))
     tells = lambda: {dict(c[2]).get("to") for c in _candidates(w, teller) if c[0] == "tell"}
-    assert hearer in {dict(c[2]).get("to") for c in _candidates(build_realm(0), teller) if c[0] == "tell"}      # the control forms it
+    assert hearer in {dict(c[2]).get("to") for c in _candidates(build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known")), teller) if c[0] == "tell"}      # the control forms it
     assert hearer not in tells()                                                                                   # no sighting
     led = w.persons[teller].ledger
     led.append(Claim("c_saw", teller, hearer, SEEN_PREDICATE, Seen(stratum="speech", who=hearer), 0, "firsthand", 100, "own", 0))

@@ -55,7 +55,7 @@ from .test_works_founding import ABSENT, PRESENT, _world
 # parent (e8a47dc, after B25.04), were 0, 0, 0 (81c73c2, before B25.04: 1, 0, 0), so a "not below the base" assert would read 0 >= 0 and
 # observe nothing (CLAUDE.md §0.1 pt 2): the gate is held by the two asserts below, each red on the base.
 SEEDS = (0, 1, 2)
-RESEARCH_FLOOR = {0: 2, 1: 1, 2: 3}                 # `research` acts the fold admitted at seeds 0-2, one season, after B25.15; the parent (0062dc8) read 2, 2, 3 (`aperture 1 s`: executed 2, 2, 3), see the gate test
+RESEARCH_FLOOR = {0: 1, 1: 1, 2: 3}                 # `research` acts the fold admitted at seeds 0-2, one season; the parent (0062dc8) read 2, 2, 3 and B25.15 2, 1, 3 (`aperture 1 s`), see the gate test; the merge with B49 (its chooser movers moved the draw stream) reads 1, 1, 3: the floor is the reading, above 0, so it still observes a research that stopped forming
 OTHER = "p_other"                                   # a third person at the harbour (`tiny_world`: `p_low`, `p_mid`, `p_other` in `Hh`)
 
 
