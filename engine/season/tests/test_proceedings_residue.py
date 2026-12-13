@@ -356,7 +356,7 @@ def _justice_world(crime):
     d.matter(mint_token(w, WriteClass.MATTER), [])
     w.propositions[FAC] = Proposition(FAC, "HOLDS", "Valorsmark", "is a faction of this world", True, 0)
     for p in w.persons.values():
-        p.pursuits = {"justice": 1.0, "stability": 0.5, "honour": 0.5}
+        p.pursuits = {k: (1.0 if k == "justice" else 0.5) for k in PURSUITS}
     hear(w, _CJ_CLERK, FAC)
     played, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)
     try:
