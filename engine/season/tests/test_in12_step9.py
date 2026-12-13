@@ -456,12 +456,14 @@ def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_fo
     add = w.fixtures.get("pool_add")
     # B07.01 (UNDECIDED (11) (iv)): `survey` and `reconstruct` now name `inquiry` too (4 -> 6 verbs); the pinned
     # SET, not a count, so a verb leaving or joining the skill is a named change here
-    assert set(inquiries) == {"examine", "interrogate", "research", "surveil", "survey", "reconstruct"}     # the key's verbs, the proceeding's `interrogate` among them
+    # B25.14: `interview` is drawn (a contest on `inquiry`, `contest_owed` left), so it names the skill too (6 -> 7 verbs)
+    assert set(inquiries) == {"examine", "interrogate", "interview", "research", "surveil", "survey", "reconstruct"}     # the key's verbs, the proceeding's `interrogate` among them
     inquiries = [v for v in inquiries if not VERB_TABLE[v].proceeds]                                     # B24p.99: the pool is read where the verb rolls the single roll
     assert {sigma.faculty(w, p, v) for v in inquiries} == {default + 4 + add}
     # B24.10 REPOINT: `determine` was the `argue` key's pooled roll (B24p.99: `argue` proceeds); it proceeds now, so no pooled verb names `argue`: the rank
     # reaches the dice through the proceeding's `Present.rank` (`sigma._rank_key`), and a pooled verb of another key (`arrest`, `arms`) reads the default
-    assert not [v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds]
+    # B25.16: `construe` (a reading of a writ, drawn against its plain terms) is the one pooled verb that names `argue`
+    assert [v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds] == ["construe"]
     assert sigma.faculty(w, p, "arrest") == default + add
     # a verb drawing on no vocation still rolls the untrained man's pool (B05.25: `conceal`, was `lie`; a brute verb like `transfer` rolls nothing)
     assert sigma.faculty(w, p, "conceal") == default + add, "a verb drawing on no vocation still rolls the default"

@@ -1218,7 +1218,7 @@ ESTABLISHMENT_PER = 5
 def _sworn_men_of(w: Any, seat: Optional[str]) -> int:
     """HOW MANY MEN ARE SWORN TO THE SEAT AN ACT NAMES AS ITS SUBJECT (B25.04, OBS §2 member 26): `world_q.establishment_of`'s length, the one owner of who serves a
     seat. `0` where the subject is no seat in the world."""
-    return len(_world_q.establishment_of(w, seat)) if seat in w.offices else 0
+    return len(_world_q.establishment_of(w, seat)) if seat in getattr(w, "offices", ()) else 0      # a stand-in world holds no offices
 
 
 def _establishment_term(fx: Any, facts: dict) -> dict:
@@ -1272,7 +1272,7 @@ def _opposite_of(w: Any, actor: str, subject: Optional[str], verb: str = "", *, 
     row = VERB_TABLE.get(verb)
     if row is not None and mints_what_it_says(row):
         return None
-    if subject not in w.offices or actor not in w.persons:
+    if subject not in getattr(w, "offices", ()) or actor not in w.persons:      # a stand-in world (the module's own tests) holds no offices: the subject stays
         return subject
     for h in holders_named(w.persons[actor].ledger, subject):
         p = w.persons.get(h)
