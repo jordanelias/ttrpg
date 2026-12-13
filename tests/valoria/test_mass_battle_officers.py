@@ -204,3 +204,53 @@ def test_three_signals_can_be_misread_and_one_cannot(monkeypatch):
     assert not misreads, f"a misreading in the one-signal plan: {misreads}"
     print(f"\nB20.17 gate 4, n 200: misreads three {len(seen_three)}, one {len(misreads)}; both wings closed three {sum(three)}, one {sum(one)}")
     assert sum(three) < sum(one), "the three-signal plan closed both wings no less often than the one-signal plan"
+
+
+def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
+    """27D gate 3: "The same commander posted forward against in reserve, n 400: forward, improvised orders are obeyed at once more often; forward, the share
+    of fields in which his unit was struck is higher. Both differences beyond two standard errors." One army, the commander riding with `front` (the unit at the
+    centre post) against with `back` (a unit behind it), the same 400 seeds, the draw on; at the first window he orders `wing` to hold. OBEDIENCE is the share of
+    the `obey` draws on `wing` (`report.draws`) that graded Success or Overwhelming (at once), pooled over the fields, each arm's draws its own sample; EXPOSURE is
+    the share of fields in which the unit he rides with lost men (its cohort's `fight_loss`). Each difference is compared on the two-proportion standard error.
+    ⚠ THE OBEDIENCE HALF RUNS AT A PLANTED `reach` OF 1 CELL, NOT THE SHIPPED ONE: `ORDER_OBEY['reach']` ships at a quarter of the field (96 cells), and the posts of
+    a test field stand within four cells of one another, so at the shipped figure the distance term is 0 steps from either post and the two arms read alike
+    (measured at the close of B20, `H-943`); the form (a step per `reach` cells between the post and the unit) is what is decided and every number is a seed
+    (`config.ORDER_OBEY`'s own words), so the test plants the one at which a post's displacement is a step. A ruling on `reach` that moved it would not move this
+    test; one that made the term read nothing at a post's displacement would. FALSIFIER: a forward post that costs nothing in 400 fields (the exposure arm), or buys
+    nothing (the obedience arm); both are each arm's own count here."""
+    from math import sqrt
+    from engine.dice_engine import draw
+    from modules.mass_battle.massbattle import CommanderAction, OrderOfBattle, UnitRow, resolve_field
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'on')
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'reach', 1)
+    foe = OrderOfBattle((UnitRow('b_centre', 'heavy_infantry', 300.0, post='centre'), UnitRow('b_left', 'cavalry', 100.0, post='left'),
+                         UnitRow('b_right', 'cavalry', 100.0, post='right')))
+    hold = (('A', 1, CommanderAction('order', unit='wing', arg={'stance': 'hold'})),)
+
+    def plan(rides):
+        return OrderOfBattle((UnitRow('front', 'heavy_infantry', 300.0, post='centre'), UnitRow('wing', 'cavalry', 100.0, post='left'),
+                              UnitRow('back', 'heavy_infantry', 100.0, post='reserve')), commander_post=rides,
+                             drawn=(('front', 'cf', 300.0), ('wing', 'cw', 100.0), ('back', 'cb', 100.0)))
+
+    def fields(rides, n=400):
+        inp = _field_input(plan(rides), foe, scale=100000, interventions=hold)
+        cohort = {'front': 'cf', 'back': 'cb'}[rides]
+        draws = once = struck = 0
+        for seed in range(n):
+            got = resolve_field(inp, draw.seeded(draw.H2('b20_17_post', seed)))
+            graded = [band for _b, _t, side, unit, kind, band in got.report.draws if side == 'A' and unit == 'wing' and kind == 'obey']
+            draws += len(graded)
+            once += sum(band in ('Success', 'Overwhelming') for band in graded)
+            struck += next(p for p in got.attacker.parts if p.id == cohort).fight_loss > 0
+        return draws, once, struck
+
+    def z(x1, n1, x2, n2):
+        p1, p2 = x1 / n1, x2 / n2
+        return (p1 - p2) / sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+
+    (fd, fo, fs), (rd, ro, rs) = fields('front'), fields('back')
+    assert fd >= 100 and rd >= 100, (fd, rd)          # the draws the obedience half is read over: an arm that drew nothing would pass a comparison of nothing
+    obey_z, exposed_z = z(fo, fd, ro, rd), z(fs, 400, rs, 400)
+    print(f"\nB20.17 gate 3, n 400: at once forward {fo}/{fd}, reserve {ro}/{rd} (z {obey_z:.1f}); struck forward {fs}/400, reserve {rs}/400 (z {exposed_z:.1f})")
+    assert obey_z > 2, f"forward orders were not obeyed at once more often, beyond two standard errors: z {obey_z:.2f}"
+    assert exposed_z > 2, f"the forward commander's unit was not struck in more fields, beyond two standard errors: z {exposed_z:.2f}"
