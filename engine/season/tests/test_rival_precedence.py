@@ -42,6 +42,13 @@ THRONE, HEIR, REGENT = "off_king", "off_heir", "off_widow_regent"      # `roster
 HASH_ARM_BASE = {0: "df1baf950bb196af844536e57a4c82d0", 1: "7261c5a7e858343f1f52f62dd365dca5", 2: "c1d2f2779709dc79de7e2c7b81da6ea0"}
 
 
+@pytest.fixture(autouse=True)
+def _no_spoilage(monkeypatch):
+    """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    from engine.season.data import rosters
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+
+
 def _arm(arm, **fx):
     f = DEFAULT_FIXTURES.sweep("task_draw_arm", "off")
     for k, v in fx.items():

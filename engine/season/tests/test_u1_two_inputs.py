@@ -154,10 +154,10 @@ def test_the_governing_attribute_is_the_held_one_else_none():
     assert pool.governing_attribute(p, VERB) == 6
     p.attributes = {}
     assert pool.governing_attribute(p, VERB) is None
-    # B05.25: a verb drawing on no skill still names attributes (`conceal`; B24p.99: was `lie`, which proceeds and names none), so it reads the held one; a brute row names none
+    # B05.25: a verb drawing on no skill still names attributes (`conceal`; B24p.99: was `lie`, which proceeds and names none), so it reads the held one; a brute row names none (B12c.12: `give`, `transfer` being drawn now)
     p.attributes = {VERB_TABLE["conceal"].governing[0]: 5}
     assert VERB_CAPABILITY.get("conceal") is None and pool.governing_attribute(p, "conceal") == 5
-    assert not VERB_TABLE["transfer"].governing and pool.governing_attribute(p, "transfer") is None
+    assert not VERB_TABLE["give"].governing and pool.governing_attribute(p, "give") is None
 
 
 def _untrained_none(monkeypatch, key):

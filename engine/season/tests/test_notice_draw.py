@@ -12,6 +12,7 @@ seeds (the key is `H(seed, tick, pid, "notice:" + event id)`, so the seed is the
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 
 from engine.season import epistemic
 from engine.season.data import rosters
@@ -193,6 +194,24 @@ def test_cover_quality_lowers_notice():
     none = [rank[b] for b in _bands(w, "p_mid", e)]
     assert all(g <= n for g, n in zip(good, none)) and any(g < n for g, n in zip(good, none)), (sum(good), sum(none))
     assert 0 < sum(n > 0 for n in none) / len(SEEDS) < 1 and 0 < sum(g > 0 for g in good) / len(SEEDS) < 1
+
+
+def test_a_better_sabotage_is_noticed_less_often():
+    """B12c.09 (`IS-B3-SE-05`): a deed done well is noticed less often. The same Event, the same witness, the same 200 world seeds, only the deed's own band (`Event.degree`) differs: the
+    share of seeds on which he notices it (any band above Failure) falls strictly from a Failure to an Overwhelming deed, no band's share is 0 or 1, and no seed notices a better deed that
+    it missed at a worse one (the draw is keyed to the pair and the Event, so the seeds are paired). `plain` is the level, so no heavier term saturates at the ceiling. CONTROL: a deed with
+    no band reads as a Failure's, the term not listed."""
+    w, _d, e = _forged(ON.sweep("notice_ob", "plain"))
+    seen = {band: [b != "Failure" for b in _bands(w, "p_mid", replace(e, degree=band))] for band in BANDS}
+    assert [b != "Failure" for b in _bands(w, "p_mid", replace(e, degree=None))] == seen["Failure"], "a deed with no band moved a draw"
+    checked = len(seen["Failure"])
+    assert checked >= 200 and all(len(v) == checked for v in seen.values())
+    share = {band: sum(v) / checked for band, v in seen.items()}
+    assert share["Failure"] > share["Partial"] > share["Success"] > share["Overwhelming"], share
+    assert all(0 < x < 1 for x in share.values()), share
+    ranked = [seen[b] for b in BANDS]
+    for worse, better in zip(ranked, ranked[1:]):
+        assert all(w_ or not b_ for w_, b_ in zip(worse, better)), "a seed noticed a better deed that it missed at a worse one"
 
 
 def test_the_scope_of_a_draw():

@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import dataclasses
 
+import pytest
+
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.verbs import LIE_VERBS, VERB_TABLE
@@ -41,6 +43,14 @@ T, HOLDER, KNOWNOT = "p_low", "p_mid", "p_other"     # all three stand in `Hh`
 CELL = ("Hh", "stores:grain")
 TRUE_VALUE = 8
 TELL_KINDS = {k for row in (VERB_TABLE["tell"],) for k in (*row.emits, *row.emits_on_refusal)}
+
+
+@pytest.fixture(autouse=True)
+def _no_season_stock_report(monkeypatch):
+    """This file isolates a lie's and a partial telling's deposit from every other claim: `stock_report` is `crossing` here (the control; B12c.34 shipped `season`, which deposits a `stores:grain`
+    claim into a seat-holder's ledger at MATTER and moved what the liar and the knower hold)."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF
+    monkeypatch.setitem(_DF._v, "stock_report", "crossing")
 
 
 def _world(lie_offered=True, record_gain=None):

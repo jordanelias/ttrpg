@@ -95,6 +95,13 @@ SHIPPED_ARM = P.DEFAULT_FIXTURES.get("body_step")
 LIVE_ARMS = [arm for arm in H125["sweep"] if arm != CONTROL_ARM]
 
 
+@pytest.fixture(autouse=True)
+def _no_spoilage(monkeypatch):
+    """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    from engine.season.data import rosters
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+
+
 def _cohorts(w) -> dict:
     return {pid: p for pid, p in w.persons.items() if p.is_cohort}
 

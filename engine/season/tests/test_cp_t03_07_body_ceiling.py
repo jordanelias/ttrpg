@@ -161,10 +161,14 @@ def _falsifier_failures() -> list:
     return bad
 
 
+# B12c.06: `tend` is drawn on the shipped arm (a share of the headroom at Partial, none at Failure; `test_vm_mat_a_mending.py`), so the two tests that pin the whole
+# magnitude, the ceiling a tend heals to, read the flat fold: the band is not what they ask.
+@pytest.mark.flat_fold
 def test_falsifier_tend_heals_a_marked_man_to_799_and_an_unmarked_one_to_1000():
     assert _falsifier_failures() == []
 
 
+@pytest.mark.flat_fold
 def test_a_fight_then_tend_end_to_end():
     w, d = _world()
     _fight(w, party_state(**DEEPEST))

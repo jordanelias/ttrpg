@@ -42,6 +42,17 @@ HEARTH_WORKS, DWELLING_WORKS = "works_hearth_auerheim", "works_dwelling_court"
 DUKE, STEWARD = "p_npc_020", "p_npc_009"          # off_duke_valorsmark's holder; off_lord_steward's
 
 
+@pytest.fixture(autouse=True)
+def _no_spoilage(monkeypatch):
+    """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    from engine.season.data import rosters
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+    from engine.season.data.fixtures import DEFAULT_FIXTURES        # and the hands do not gate the yield here (`Fixtures labour_mode`'s control `off`; shipped `on`)
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
+    from .test_works_founding import plant_band                     # and `found`/`build`, drawn since B12c.21, fold at `Success` on `works_outlay`'s control (the whole price, as pinned here)
+    plant_band(monkeypatch)
+
+
 def _build(monkeypatch, rows):
     """`build_realm(0)` with the venues file's `planned_works` replaced by `rows` (`[]` is the control arm)."""
     real = _load

@@ -3,8 +3,8 @@
 (i) `queries/world_q.py::wounded_with`, one more term appended to `questions_for`'s `added` splice (REM-21's shared
 stamp registry; no second one): the asker himself when his OWN body is below his OWN `body_ceiling` (CP-T03-07), then
 each other living person `with` him whom HIS LEDGER'S newest `(person, "body", v)` claim (CP-T03-02's Observation, or a
-told copy) puts below `condition_scale`. Stamped as `Person` (`World.class_of`). (ii) `tend` declares
-`referent_class: Person` (`verb_table.yaml`), so it forms only on a `Person`-classed referent.
+told copy) puts below `condition_scale`. Stamped as `Person` (`World.class_of`) here; B12c.06 stamps it `Wounded` (the classed tuple of `questions_for`). (ii) `tend` declares
+`referent_class: Wounded` (`verb_table.yaml`; `Person` here), so it forms only on a `Wounded`-classed referent.
 [ASSUMPTION; medium; Jordan to correct; revert: the row's column and the term -- `revert_cp_t03_08`]
 
   FALSIFIER (hand-built): the home's case 5 -- a DETAINED man below his ceiling is stamped for himself, `tend` forms on
@@ -37,6 +37,13 @@ from .test_in10_record_operands import _acts, _resolve
 from .test_in12_step9 import _world
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _no_labour(monkeypatch):
+    """`labour_mode` is `off` here (the control; B12c.12 shipped `on`, whose site crews change who is free to tend and so the count this file pins)."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF
+    monkeypatch.setitem(_DF._v, "labour_mode", "off")
+
 pytestmark = pytest.mark.flat_fold
 
 A, B = "p_low", "p_mid"            # `tiny_world`: both stand at the hearth (`with` each other)
@@ -64,8 +71,8 @@ def _tends(w, pid):
 
 # ---- (i) the row, the stem ---------------------------------------------------------------------------------------
 
-def test_tend_declares_person():
-    assert VERB_TABLE["tend"].referent_class == "Person"
+def test_tend_declares_wounded():
+    assert VERB_TABLE["tend"].referent_class == "Wounded"      # B12c.06: was `Person`; `wounded_with` stamps the class, `questions_for`
 
 
 # ---- (ii) the falsifier: case 5, through the fold ----------------------------------------------------------------
@@ -78,7 +85,7 @@ def test_case_5_a_detained_man_below_his_ceiling_forms_tend_on_himself_and_is_ra
     p.body_ceiling, p.body = 799, 450
     assert world_q.wounded_with(w, p) == (B,)
     q = world_q.questions_for(w, p)[0]
-    assert (B, "Person") in q.classes, q
+    assert (B, "Wounded") in q.classes, q
     cands = [c for c in _tends(w, B) if c.subject == B]
     assert cands, "case 5: no tend formed on himself"
     assert [e.kind for e in _resolve(w, d, *_acts(w, B, cands[:1]))] == ["body.tended"]

@@ -133,8 +133,11 @@ def test_a_person_forms_a_holding_row_only_on_a_record_he_holds():
         w.add_tenure(Tenure(f"t_{held[kind]}", A, held[kind], "hold", since=0))
         w.add_tenure(Tenure(f"t_{other[kind]}", B, other[kind], "hold", since=0))
     ids = [rid for kind in sm for rid in (held[kind], other[kind])]
-    q = Question("q:holding", "need", tuple(ids), None, tuple((rid, "Record") for rid in ids))
     p = w.persons[A]
-    formed = {(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
-    # the kind is the fold's (`existence`), so each row forms on every document he holds and on none another holds
-    assert {(v, s) for v, s in formed if v in rows} == {(v, rid) for v in rows for rid in held.values()}, formed
+    # the kind is the fold's (`existence`), so `carry` forms on every document he holds and on none another holds. RE-RECORDED AT B12c.19 (`rosters.yaml: works_verbs`): `found` and
+    # `build` form only on a works the question STAMPS (`Question.works`: here BOTH works, so the `held_by` decline is what is asked) whose plan is their own family -- so the
+    # same question is read twice, once with a Rung plan stamped (`found` forms on the works he holds) and once with a Site plan (`build` does); the petitions are formed on by neither.
+    for plan, verb in (("hearth", "found"), ("dwelling", "build")):
+        q = Question("q:holding", "need", tuple(ids), None, tuple((rid, "Record") for rid in ids), works=tuple((rid, plan) for rid in (held["works"], other["works"])))
+        formed = {(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
+        assert {(v, s) for v, s in formed if v in rows} == {("carry", rid) for rid in held.values()} | {(verb, held["works"])}, (plan, formed)

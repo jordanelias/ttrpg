@@ -37,11 +37,19 @@ from ..data.verbs import VERB_TABLE
 from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop import effects as EF
+from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state import gate as G
 from ..state.carriers import Act, Office, Tenure, Term
 from ..state.gate import RENEWAL, T_N, Change, NotYours, Subject
+
+@pytest.fixture(autouse=True)
+def _a_payment_arrives_whole(monkeypatch):
+    """B12c.12: `transfer` is a drawn task (what arrives is the band's share, and a lost draw moves nothing), and every payment here is a hand-built act whose
+    band is not what is asked: it is planted at `Success`, the whole delivery, so the renewals count what the payment covers."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+
 
 SEAT, DUKE, TREASURY, HOME = "off_duke", "p_high", "D", "Hh"
 DUKES_HEARTH = "S"
