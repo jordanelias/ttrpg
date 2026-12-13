@@ -43,6 +43,7 @@ from .rosters import (
     DOER_SUBJECT_KINDS,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, load_yaml, require_member, roster,
+    roster_list,
     roster_map,
     table,
     table_meta,
@@ -2819,6 +2820,21 @@ def _load_bodily_prizes(prizes) -> frozenset:
 
 
 BODILY_PRIZES = _load_bodily_prizes(roster("bodily_prizes"))
+
+
+def _load_bodily_licensing(verbs) -> frozenset:
+    """`rosters.yaml: bodily_prizes`' `licensing_verbs` (v14 B49.06 (c)): rows that contest no prize and are exposed all the same, because they license a
+    bodily contest. Refused at import for a verb the table lacks or one that already contests a prize (it would be exposed twice over)."""
+    out = frozenset(verbs)
+    bad = sorted(v for v in out if v not in VERB_TABLE or VERB_TABLE[v].contests)
+    if bad:
+        raise Forbidden(f"`rosters.yaml: bodily_prizes` `licensing_verbs` names {bad}: no such verb, or one that already contests a prize",
+                        "rosters.yaml", needs="verbs of the table that contest no prize",
+                        law="v14 B49.06 (c) -- an exposed candidate is one whose row contests a listed prize, or licenses a bodily contest")
+    return out
+
+
+BODILY_LICENSING_VERBS = _load_bodily_licensing(roster_list("bodily_prizes", "licensing_verbs"))
 
 
 def _load_opposed_without_prize(values) -> frozenset:

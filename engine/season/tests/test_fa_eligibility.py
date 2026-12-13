@@ -81,11 +81,11 @@ def _confer_terms(w, seat, to):
 
 
 def test_cross_chain_term_reads_zero_at_control():
-    """A `confer` across factions composes an obstacle that lists no `cross_chain` term at `cross_chain_step` 0 (the control, shipped: the
+    """A `confer` across factions composes an obstacle that lists no `cross_chain` term at `cross_chain_step` 0 (the control, shipped before v14 B49.07: the
     obstacle of every `confer` is the one it had) and one step at 1; a `confer` inside one chain lists none at either."""
     w, _ = _church_world()
     shipped = w.fixtures
-    assert shipped.get("cross_chain_step") == 0, "the shipped step is the control"
+    w.fixtures = shipped.sweep("cross_chain_step", 0)   # the control: `cross_chain_step` ships 1 since v14 B49.07, so the control arm is pinned to 0
     assert "cross_chain" not in _confer_terms(w, CHURCH_SEAT, INDIVIDUAL), "a term listed at the control"
     w.fixtures = shipped.sweep("cross_chain_step", 1)
     across, within = _confer_terms(w, CHURCH_SEAT, INDIVIDUAL), _confer_terms(w, SEAT, INDIVIDUAL)
