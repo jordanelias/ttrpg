@@ -214,6 +214,9 @@ def test_step24_three_findings_move_one_judges_lean_toward_judging_by_a_printed_
     term = lambda: sum(w.persons[DUKE].pursuits[e] * _lean(e) for e in HELD)
     readings = [term()]
     for i, party in enumerate(("p_mid", "p_low", "p_other")):
+        # B25.09: a case file carries its opener's charge, so he must hold a claim on the party to open one (else `case.refused`, the `charge` key): planted, as `_world` plants his on PARTY
+        if not any(c.subject == party for c in w.persons[DUKE].ledger):
+            w.persons[DUKE].ledger.append(C.Claim(f"c_chg{i}", DUKE, party, "seen", True, 0, "firsthand", 100, "own", 0))
         assert _kinds(_fold(w, d, _open(f"oc{i}", subject=party))) == ["case.opened"]
         out = _fold(w, d, _determine(f"dtt{i}", subject=party))
         assert out[0].degree in ("Overwhelming", "Success"), out[0].degree

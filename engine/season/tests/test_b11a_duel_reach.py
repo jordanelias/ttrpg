@@ -104,9 +104,11 @@ def test_a_grievance_against_a_man_elsewhere_is_not_stamped():
     assert world_q.disputes_held(w, w.persons[A]) == ()
 
 
-def test_the_subject_of_a_challenge_is_its_opponent_and_obliges_is_not():
+def test_the_subject_of_a_challenge_is_its_opponent_and_obliges_is_its_seats_holders_draw():
     assert O.subject_is_opponent(VERB_TABLE["challenge"])
-    assert not O.subject_is_opponent(VERB_TABLE["oblige"])
+    # B25.04 (D-31, A-24): swearing to a seat is a draw against the seat (`contests: a standing`, `counterparty: subject`), so `oblige` IS contested against its subject; it authors
+    # `regard_sign: 1` (liking the holder pulls toward the oath), which the loader's opposed default (-1) would reverse
+    assert O.subject_is_opponent(VERB_TABLE["oblige"]) and VERB_TABLE["oblige"].regard_sign == 1
 
 
 def test_the_import_refuses_an_opposed_row_whose_second_side_is_not_its_subject():
