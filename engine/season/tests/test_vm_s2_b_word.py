@@ -782,3 +782,24 @@ def test_the_estimate_opposes_by_the_holder_he_believes_not_the_one_who_holds():
             t.until = w.tick
     assert sigma._opposite_of(w, "p_low", "off_duke", "oblige") == "off_duke", "the dealt roll still found a live holder"
     assert sigma._opposite_of(w, "p_low", "off_duke", "oblige", believed=True) == "p_high", "his estimate read the world's tenures, not his ledger"
+
+
+def test_an_utterance_cites_the_claims_that_hold_what_it_says():
+    """H-947 (B25 close): the `utter` the chooser forms cites the claims of his OWN ledger that hold the cell it says (`c_seam`), and the Proposition the fold mints stores them as its
+    `support` (`_held_cites` checks he holds each). CONTROLS: a second claim of his on the same subject holding ANOTHER value is not cited; the same act with its `cites` taken off
+    mints the Proposition with an empty support (the shape before this edit)."""
+    from engine.season.state.carriers import Claim
+    w, d = _speaker_world()
+    w.persons[SPEAKER].ledger.append(Claim("c_other", SPEAKER, TOPIC, SAID[0], SAID[1] + 1, 0, "seen", 40, "own"))
+    cands = _utters(w)
+    said_here = [c for c in cands if tuple(c.operands["said"][:3]) == (TOPIC, *SAID)]
+    assert said_here and all(c.operands.get("cites") == ("c_seam",) for c in said_here), [c.operands for c in cands]
+    a = _act(w)
+    assert a.payload["cites"] == ("c_seam",), a.payload
+    _fold_at(w, d, a, "Partial")
+    assert w.propositions[f"prop:{a.id}"].support == ("c_seam",), w.propositions[f"prop:{a.id}"]
+    w, d = _speaker_world()
+    a = _act(w, "u_nocites")
+    a.payload.pop("cites")
+    _fold_at(w, d, a, "Partial")
+    assert w.propositions[f"prop:{a.id}"].support == (), "support with no cites on the act"

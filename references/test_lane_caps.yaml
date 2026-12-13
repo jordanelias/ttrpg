@@ -208,6 +208,9 @@ lanes:
           names; occasion and stance scale together under one stance_scale; a remembered refusal prices the stance term; accept is
           weighed by regard for its challenger; challenge is exposed to the risk term once risk_gain is above zero. Each is the only
           observer of that behaviour in the lane, and a later batch (B98's risk_gain flip, B99's re-pins) could silently change it.
+      - batch: B25-fi-questioning
+        added: 1
+        behaviour: 'test_vm_s2_b_word.py (H-947, B25 close): the utter the chooser forms cites the claims of his own ledger that hold the cell it says and not another value of it, and the Proposition the fold mints stores them as its support; the same act with its cites taken off mints an empty support'
   engine:
     base: 1043
     warrants:

@@ -622,6 +622,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             cand_ops[SAID_RANK_KEY] = said_rank
                     if mood is not None:         # B25.06: the mood rides beside what he says (the creed's own mood overrides it below)
                         cand_ops = {**cand_ops, MOOD_OPERAND: mood}
+                        # B25 close (H-947; the `CITES_KEY` comment of `data/verbs.py`): AN UTTERANCE CITES WHAT IT IS UTTERED FROM -- the claims of his OWN ledger that hold the very cell he
+                        # says (`said`'s subject, predicate and value), read off the row's `choice_sourced` line (`cites`) and no verb name, never a filing variant (`cites_of`: `utter` is no
+                        # speech to a bench). `_eff_utter` stores them as `Proposition.support` (`_held_cites` checks he holds each). No claim of his holds it (a said of a refracted value): none cited.
+                        if said is not None and CITES_KEY in CHOICE_SOURCED.get(verb, ()) and verb not in FILING_VERBS:
+                            held_for_said = tuple(c.id for c in p.ledger if c.subject == said.subject and c.predicate == said.predicate and c.value == said.value)
+                            if held_for_said:
+                                cand_ops = {**cand_ops, CITES_KEY: held_for_said}
                     # v12 B25.14 (S2C §3): A ROW THAT ASKS CARRIES WHAT IT ASKS ABOUT -- `_derive_operand`'s `on`, no free choice -- and, as `said`, the claim of his own
                     # the question is about (`asked_about_said`), which the told channel passes on at `interview.disclosed` (`rosters.yaml: told_on_kinds`). Like
                     # `mood` neither is a `requires_operands` member: `binding_of` drops both. A question about no claim he holds carries no `said`, so nothing is disclosed.
