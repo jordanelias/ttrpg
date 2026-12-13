@@ -803,3 +803,7 @@ def test_an_utterance_cites_the_claims_that_hold_what_it_says():
     a.payload.pop("cites")
     _fold_at(w, d, a, "Partial")
     assert w.propositions[f"prop:{a.id}"].support == (), "support with no cites on the act"
+    from engine.season.data.fixtures import UTTER_CONTENT_OFF
+    w, d = _speaker_world()
+    w.fixtures = w.fixtures.sweep("utter_content", UTTER_CONTENT_OFF)
+    assert all("cites" not in c.operands for c in _utters(w)), "the control arm cites: its act ids are no longer the parent's"

@@ -25,6 +25,7 @@ import itertools
 from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
+from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
@@ -624,8 +625,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = {**cand_ops, MOOD_OPERAND: mood}
                         # B25 close (H-947; the `CITES_KEY` comment of `data/verbs.py`): AN UTTERANCE CITES WHAT IT IS UTTERED FROM -- the claims of his OWN ledger that hold the very cell he
                         # says (`said`'s subject, predicate and value), read off the row's `choice_sourced` line (`cites`) and no verb name, never a filing variant (`cites_of`: `utter` is no
-                        # speech to a bench). `_eff_utter` stores them as `Proposition.support` (`_held_cites` checks he holds each). No claim of his holds it (a said of a refracted value): none cited.
-                        if said is not None and CITES_KEY in CHOICE_SOURCED.get(verb, ()) and verb not in FILING_VERBS:
+                        # speech to a bench). `_eff_utter` stores them as `Proposition.support` (`_held_cites` checks he holds each). No claim of his holds it (a said of a refracted value): none cited. NOT AT THE `utter_content` CONTROL (that arm mints the word as before B25.06, so its act ids and support are the parent's) and NOT ON THE FOUNDER'S CREED (`FACTION_CREED` replaces the cell below, so the claims of the cell he said are not the creed's).
+                        if said is not None and CITES_KEY in CHOICE_SOURCED.get(verb, ()) and verb not in FILING_VERBS and fx.get("utter_content") == UTTER_CONTENT_ON and not (founding and subject == p.id):
                             held_for_said = tuple(c.id for c in p.ledger if c.subject == said.subject and c.predicate == said.predicate and c.value == said.value)
                             if held_for_said:
                                 cand_ops = {**cand_ops, CITES_KEY: held_for_said}
