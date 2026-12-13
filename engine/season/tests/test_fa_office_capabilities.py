@@ -70,7 +70,7 @@ def test_a_seat_row_may_name_a_defined_skill_or_null(tmp_path, monkeypatch):
 
 
 # ======================================================================================
-# B04.22 -- the conferrer weighs the candidate, behind `confer_fit_weight` (shipped 0.0)
+# B04.22 -- the conferrer weighs the candidate, behind `confer_fit_weight` (shipped 0.5 since v14 B49.07)
 # ======================================================================================
 # `decision/choose.py::score_terms` gains a `fit` term over a seating row's `to` operand: the conferrer's regard for him
 # (`person_q.regard`) and, where the seat's row names a skill, the skill his own ledger holds of the candidate

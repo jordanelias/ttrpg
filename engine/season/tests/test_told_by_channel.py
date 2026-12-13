@@ -239,6 +239,7 @@ def test_t1_what_hearers_receive_is_decided_at_choose_not_at_witness():
     from ..state.carriers import Question, Sensation
 
     w = P.tiny_world()
+    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     teller, hearer, subject = "p_low", "p_mid", "Hh"
     tp = w.persons[teller]
     tp.ledger.append(Claim("c_held", teller, subject, "stores:grain", 8, 0, "firsthand", 37, "own"))
@@ -901,6 +902,7 @@ def test_t4_a_planted_false_with_claim_in_the_tellers_ledger_does_not_decline_th
 
     def tells_to_hearer(plant: bool) -> list:
         w = P.tiny_world()
+        w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
         teller, hearer, subject = "p_low", "p_mid", "Hh"
         tp = w.persons[teller]
         tp.ledger.append(Claim("c_held", teller, subject, "stores:grain", 8, 0, "firsthand", 37, "own"))
@@ -1852,7 +1854,7 @@ def _g2_ranked(arm, cands, stance, monkeypatch):
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
     fx = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("stance_polarity", arm)
-    CH.make_chooser(fx, lambda *a: "act")(p, SimpleNamespace(question=object()),
+    CH.make_chooser(fx, lambda *a: "act")(p, SimpleNamespace(question=SimpleNamespace(occasions=())),
                                          SimpleNamespace(), lambda: 1)
     assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
     return seen["ranked"]

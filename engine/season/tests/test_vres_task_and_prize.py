@@ -212,7 +212,7 @@ def test_absent_claim_removes_the_person_until_a_newer_sighting():
     else removes nothing (the control: no `absent` claim about him, the same reading as before). FALSIFIER: a candidate formed on a man the holder's
     newest claim says is absent."""
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "seen_since_move"))
-    control = build_realm(0)
+    control = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known"))     # B49.04 ships `seen_since_move`; `known` is the control
     teller = hearer = None
     for pid in sorted(control.persons):
         for c in _candidates(control, pid):

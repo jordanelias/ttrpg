@@ -359,7 +359,8 @@ def test_the_precondition_refuses_what_is_not_a_give(to, actor):
 def _give_candidates(w, pid, referents):
     p = w.persons[pid]
     q = Question("q:give", "need", tuple(referents))
-    return [c for c in opening_set(p, View(pid, [], w.fixtures.get("view_k")), q, w.fixtures)
+    fx = w.fixtures.sweep("telling_hearers", "known")     # B49.04 flipped the shipped arm: this file reads every person the giver knows
+    return [c for c in opening_set(p, View(pid, [], fx.get("view_k")), q, fx)
             if c.verb == "give"]
 
 

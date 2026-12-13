@@ -273,7 +273,7 @@ Items B38.19 to B38.25 are in this part's continuation file. The second half (fr
 - LANDS IT: B38's producer; `Item: B38.05`, `[skip ci]`.
 
 ### B38.06 — a seat's believed holder enters the stance term: set by B49.03 since v14 · `20_NARRATIVE_C` edits 4 and 5 (commit 3) · POINTER (set by B49.03) · HASH EQUAL
-- SOURCE: `proposals/20_NARRATIVE_C_who_holds_what.md` "Exact edits" 4 and 5; v14 D-11: B49.03 regards an Office subject through the holder the person's own ledger names, at `_stance_arm`'s `ABSENT: H-195 holder` marker, deletes the marker and re-grades H-195 with B49.03 as its carrier (`valoria_master_workplan_v14_part2.md` B49.03). No `holder_gain` fixture is written.
+- SOURCE: `proposals/20_NARRATIVE_C_who_holds_what.md` "Exact edits" 4 and 5; v14 D-11: B49.03 regards an Office subject through the holder the person's own ledger names, at `_stance_arm`'s `ABSENT: H-195 holder` marker, deletes the marker and re-grades H-195 with B49.03 as its carrier (`valoria_master_workplan_v14_part2.md`, expunged, `FORK:b7909a5`, B49.03). No `holder_gain` fixture is written.
 - INSTRUCTION: none; U5's form for a row its owner set: record `set by B49.03 @<sha>` in the batch's PR body. Edit 5's `release` sign (`regard_sign: -1`, B10's Addendum) is read at B49.03's open, not here.
 - GATE: B49.03's GATE, quoted.
 - DEPENDS ON: Batch B49-chooser-movers (B49.03). COST and TIER: reading; `sonnet`, `low`. LANDS IT: no commit.
