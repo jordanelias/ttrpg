@@ -427,9 +427,10 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     }
 
 
-def kind_at(row: dict, band: str) -> str | None:
+def kind_at(row: dict, band: str | None = None) -> str | None:
     """B27.02 -- THE KIND A ROW DISPOSES AT `band`: the map's entry for a band-mapped row (`None` where it names none: that band's determination opens nothing), the one kind for a scalar row, at every
     band. The ONE reader of a kind by band; a caller that asks a row for one kind before any roll reads `row["disposes"]`."""
+    band = band or "Success"                      # a hand-built call with no contest (`band` None) takes the row's `Success` entry; the literal lives here because no `loop/effects_*.py` may name a band (`test_task_draw.py::test_no_effect_names_a_band`)
     return row["disposes_by_band"].get(band) if row["disposes_by_band"] else row["disposes"]
 
 

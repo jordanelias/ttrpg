@@ -729,7 +729,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return NO_CHANGE                  # a hand-planted item naming no row `open_case` admits, or a `consent` row (B24.31: no edge under the judge's act)
     # B27.02 (ARR edit 2): THE KIND IS THE BAND'S -- `kind_at` the margin's band; a hand-built call with no contest takes the row's `Success` entry (a scalar row's one kind, unchanged). A band-mapped row that
     # names none at this band opens nothing: the determination declines, as it does for any row it cannot dispose.
-    kind = kind_at(ARRANGEMENTS[row], res.degree if res is not None else "Success") if row is not None else UNDECLARED_DISPOSAL
+    kind = kind_at(ARRANGEMENTS[row], res.degree if res is not None else None) if row is not None else UNDECLARED_DISPOSAL
     if kind is None:
         return NO_CHANGE
     # B27.11 (PRES §8 part 1, SC_C item 4; A-38): A ROW THAT `disposes_to: petition` OPENS ITS `oblige` ON THE SEAT THE DOCKETED PETITION'S `terms` NAME (`petition_seat`, read off the item's `DOCKET_PETITION`: the item
