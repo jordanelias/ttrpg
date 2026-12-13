@@ -197,6 +197,8 @@ def _load_sources():
     _AMBIGUOUS.update(ambiguous)
     ce = json.load(open(os.path.join(REPO, 'engine', 'engine_params', 'combat_engine_v1.json')))
     for section, body in ce['sections'].items():
+        if not isinstance(body, dict):      # a list section (B42.04's `round_choices`, a line of text per choice) holds no constant
+            continue
         for k, v in body.items():
             if isinstance(v, (int, float, bool)):
                 vals[f'combat.{section}.{k}'] = v

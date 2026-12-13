@@ -1,6 +1,6 @@
 # B15.14: the survivor's grudge, the cause and the one repair
 
-## Status: PROPOSED
+## Status: PROPOSED; Stage 1 (touch points 1 and 2) BUILT by B42.13 and ratified by the merge of its PR (ED-1094); Stage 2 and the `_bond` ruling stay PROPOSED
 
 Item: B15.14 (CP-T03-06), `workplans/valoria_master_workplan_v12_part18.md` lines 317-329. The BUILD is
 held for a later batch, on this design's merge. This file explains a judgment about readings that already

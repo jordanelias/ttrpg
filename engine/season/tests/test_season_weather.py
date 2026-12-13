@@ -37,6 +37,13 @@ from ..state.world import World
 DEFAULT = POP.P.DEFAULT_FIXTURES
 
 
+@pytest.fixture(autouse=True)
+def _no_spoilage(monkeypatch):
+    """This file sizes a world by exact stocks: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    from engine.season.data import rosters
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
+
+
 def _digest(w) -> tuple:
     seq = [f"{e.kind}|{e.id}" for e in w.log]
     return len(seq), hashlib.sha256("\n".join(seq).encode()).hexdigest()

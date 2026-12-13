@@ -219,9 +219,9 @@ def test_a_switch_debits_one_act_threshold():
     the switch: the `switch_paid` event's readiness is `ACT_THRESHOLD` below what it was, at the shipped threshold and at an overlaid one,
     and A takes fewer actions over the seeds. (2) THE HAND: a spear-and-dagger fighter who switches opens the round with the dagger,
     the round's `DuelState.form` records it, the next round (no switch) still holds it, and the carry follows: the figure
-    `carry_short` reads is the secondary's entry of `short`, the spear now the carried weapon. (3) THE CLOSED SET: a fighter with no secondary
-    never forms `switch` by the default rule (every weapon, both measures) and a decider that answers it raises as any answer outside
-    the set does; with a secondary the same answer is taken."""
+    `carry_short` reads is the secondary's entry of `short`, the spear now the carried weapon. (3) THE CLOSED SET: a decider that answers `switch`
+    for a fighter with no secondary raises as any answer outside the set does; with a secondary the same answer is taken. (4) NO DEFAULT TRIGGER: the
+    engine switches no one that no host answers for."""
     import pytest
     from engine.dice_engine import draw
     from engine.season.queries.inputs import DuelRoundInput, DuelState, PersonalCombatInput
@@ -279,22 +279,26 @@ def test_a_switch_debits_one_act_threshold():
 
     # (3) the closed set
     alone = record(("spear", None, "light"))
-    for key in C.WEAPONS:
-        c = C.Combatant("X", weapon=key)
-        assert not any(S.switch_wanted(c, closed, CFG) for closed in (True, False)), key
     with pytest.raises(ValueError):
         entry.fight(alone, draw.seeded(draw.H2("switch_set", 0)), decide=lambda view: "switch")
     answered = lambda sd: entry.fight(rec, draw.seeded(draw.H2("switch_set", sd)), decide=lambda view: "switch" if view.round == 1 else "withdraw")
     taken = next((t for t in map(answered, range(40)) if any(e["kind"] == "switch" for e in t.trace)), None)   # the answer is taken where the round closes
     assert taken is not None and [e["by"] for e in taken.trace if e["kind"] == "switch"] == ["A"]
 
-    # (4) THE DEFAULT RULE SEES ITSELF FIRE: a spear in hand with a dagger carried switches on a closed measure and on none else; the dagger in hand
-    # with the spear carried never does; a fighter at the collapse line does not
-    spear_dagger = C.Combatant("X", weapon="spear", secondary="dagger")
-    assert S.switch_wanted(spear_dagger, True, CFG) and not S.switch_wanted(spear_dagger, False, CFG)
-    assert not S.switch_wanted(C.Combatant("X", weapon="dagger", secondary="spear"), True, CFG)
-    spent = C.Combatant("X", weapon="spear", secondary="dagger"); spent.stamina = CFG['STAMINA_COLLAPSE']
-    assert not S.switch_wanted(spent, True, CFG)
+    # (4) THE ENGINE HAS NO SWITCH TRIGGER OF ITS OWN (H-590, measured: the default it once had switched the spearman against a yari in nine fights in ten and
+    # cut his decisive wins from 54% to 10%): a spear with an arming sword carried, against a yari at light armour, switches in none of 200 default fights; the
+    # same fights under a host's `switch` answer do switch, and each payment is one ACT_THRESHOLD
+    reach_rec = record(("spear", "arming", "light"), kit_b=("yari", None, "light"))
+    checked = switched = 0
+    for seed in range(200):
+        default = entry.fight(reach_rec, draw.seeded(draw.H2("switch_default", seed)))
+        assert not [e for e in default.trace if e["kind"] in ("switch", "switch_paid")], seed
+        answered = entry.fight(reach_rec, draw.seeded(draw.H2("switch_default", seed)), decide=lambda view: "switch" if view.round == 1 else "engage")
+        paid = [e for e in answered.trace if e["kind"] == "switch_paid"]
+        switched += bool(paid)
+        assert all(abs((e["was"] - e["ready"]) - CFG['ACT_THRESHOLD']) < 1e-9 for e in paid), seed
+        checked += 1
+    assert checked == 200 and switched >= 1, (checked, switched)   # the host's answer fired somewhere, so an absent default switch is not an absent switch
 
     # (5) THE SWAP AND ITS PAYMENT ARE ONE ACT, AT THE FIRST CLOSED BEAT: against a longer weapon at light armour the round may end in the approach; there
     # nothing was swapped or paid and the weapon in hand, and every blow of that round, is the one he began with
@@ -314,15 +318,13 @@ def test_a_switch_debits_one_act_threshold():
                 assert "switch" not in kinds and in_hand == "spear", (seed, in_hand)
     assert void_n >= 1 and paid_n >= 1, (void_n, paid_n)   # both outcomes were seen, so neither branch went unchecked
 
-    # (6) `engage` IS THE ENGINE'S DEFAULT, NOT 'NO ONE SWITCHES': a decider that answers it every round plays the identical fight to no decider (REM-31's
-    # AUTOMATED and PLAYABLE replay equal), a party with a secondary included, and including a round that follows a paid switch: the rule is read off the
-    # round's own Combatants in both (a decider's up-front pair holds the weapon the fight began with and would switch him back)
-    after_a_switch = 0
+    # (6) `engage` IS NO DECIDER: a decider that answers it every round plays the identical fight to no decider (REM-31's AUTOMATED and PLAYABLE replay
+    # equal), a party with a secondary included, and neither switches (the same fights, answered `switch` in round 1, do)
+    rounds_run = 0
     for seed in range(12):
         auto = entry.fight(close_rec, draw.seeded(draw.H2("switch_engage", seed)))
         played = entry.fight(close_rec, draw.seeded(draw.H2("switch_engage", seed)), decide=lambda view: "engage")
-        assert auto == played, seed
-        paid_in = [e["round"] for e in auto.trace if e["kind"] == "switch_paid"]
-        after_a_switch += bool(paid_in) and auto.rounds > paid_in[0]
-    assert after_a_switch >= 1, "no fight had a round after a paid switch: the equality above could not have failed"
+        assert auto == played and not [e for e in auto.trace if e["kind"] == "switch"], seed
+        rounds_run += auto.rounds
+    assert rounds_run > 12, "the fights ran one round each at most: the equality above saw no later round"
 

@@ -369,9 +369,7 @@ def test_every_constant_defined_in_the_five_modules_is_exported():
 
 
 # ── B34.07: the standing order's closed sets are exported with a name and a line of text ───────────────────────
-# (the fight's round choices are NOT exported yet: `engine/engine_params/combat_engine_v1.json` and `modules/combat/*.py` are hashed into B19a's
-# measured duel table's fingerprint, so a text line added there would stale the table, whose re-measure took 8.9 h; B34.07's combat half waits on
-# an owner outside that fingerprint.)
+# (the fight's round choices ride `combat_engine_v1.json`'s `round_choices` section, `wrapper.ROUND_CHOICE_TEXT` their owner; B42.04.)
 def test_each_closed_choice_set_is_exported_with_a_line_of_text(monkeypatch):
     """The standing order's roles and `retreat_at` values ship to the port as `{name, text}` members of the LIVE closed sets (so the client shows a
     named move), and an exporter handed a member with no text refuses it rather than shipping the member bare."""
@@ -389,3 +387,12 @@ def test_each_closed_choice_set_is_exported_with_a_line_of_text(monkeypatch):
     monkeypatch.setattr(massbattle, 'ORDER_ROLE_TEXT', dict(massbattle.ORDER_ROLE_TEXT, Hold=' '))
     with pytest.raises(SystemExit, match='no text'):
         ebo.build()
+    # the fight's round choices, the combat half: the export holds the live closed set, each with a line of text
+    from modules.combat import wrapper
+    import export_engine_params as eep
+    combat = json.loads((PARAMS / 'combat_engine_v1.json').read_text(encoding='utf-8'))
+    assert [m['name'] for m in combat['sections']['round_choices']] == list(wrapper.ROUND_CHOICES)
+    assert all(m['text'].strip() for m in combat['sections']['round_choices'])
+    monkeypatch.setattr(wrapper, 'ROUND_CHOICE_TEXT', dict(wrapper.ROUND_CHOICE_TEXT, withdraw=' '))
+    with pytest.raises(SystemExit, match='no text'):
+        eep.derive()

@@ -43,6 +43,13 @@ def _engine_available():
     if C.engine() is None:
         pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
 
+@pytest.fixture(autouse=True)
+def _no_season_stock_report(monkeypatch):
+    """`stock_report` is `crossing` here (the control; B12c.34 shipped `season`, whose `stores:grain` claim deposits at MATTER and moves what this file counts)."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF
+    monkeypatch.setitem(_DF._v, "stock_report", "crossing")
+
+
 _KEY = "cr85_test_arms"   # a test-local capability key: no roster row is added
 _ARMS = "arms"             # the roster key BA1.01 authors scores on
 

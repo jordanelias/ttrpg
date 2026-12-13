@@ -1,0 +1,32 @@
+# THE VALLEY — three towns, one granary, one seat; the world `harness/valley.py` builds (B12c.28).
+#
+# ⚠⚠ A TEST FIXTURE, NOT CANON. It names no place or person from `canon/`. Every id and number below is
+# `[ASSUMPTION; medium; Jordan to correct; revert: edit the row]`, sized so the settlement layer BINDS inside a few
+# seasons and a reader can hold the whole world: a field town (grain), a harbour town (salt, a little grain), a seam
+# village (ore and timber, no food); cohorts of weight 4, 3, 2 within each place's dwellings (5, 4, 3); a granary at the
+# territory rung holding what the village lacks; one territory seat (`remit: [issue]`, so `transfer` and `requisition`
+# are his `via` it) whose holder lives at the field town; two residents with ends of their own.
+#
+# THE LOADER (`harness/valley.py::rows`) holds a CLOSED KEY SET per section and refuses an unknown key by name, and a site
+# kind `rosters.yaml: site_kinds` does not hold. It admits, beyond the keys shown, those the first-playable story needs:
+# on a person `age_years` (admitted, and REFUSED at build naming B37, the writer that reads it), on a seat `conferral`,
+# `sworn_to` and `holders` (a seat with several holders, beside the singular `holder`). `obligees: N` mints N sworn men
+# at the seat holder's home; a seat's holder is not his own obligee.
+meta: {authority: "A TEST FIXTURE, NOT CANON. Three places and one seat, sized to make the settlement layer bind."}
+territory: {id: terr_valley}
+settlements:
+  - {id: set_field,   sites: [field, field],  dwellings: 5, stores: {grain: 80, salt: 6}}
+  - {id: set_harbour, sites: [harbour],       dwellings: 4, stores: {grain: 10, salt: 30}}
+  - {id: set_seam,    sites: [seam],          dwellings: 3, stores: {ore: 50, timber: 10}}
+granary: {rung: terr_valley, stores: {grain: 16, salt: 8}}
+cohorts:
+  - {rung: set_field, weight: 4}
+  - {rung: set_harbour, weight: 3}
+  - {rung: set_seam, weight: 2}
+seats:
+  - {id: off_steward, rung: terr_valley, remit: [issue], holder: p_steward, lives: set_field, obligees: 2}
+persons:
+  - {id: p_reeve, lives: set_harbour, holds: set_harbour}
+  - {id: p_miller, lives: set_field}
+planned_works:
+  - {id: works_second_field, kind: works, plan: field, at: set_field, rung: set_field, master: p_miller, terms: 3}

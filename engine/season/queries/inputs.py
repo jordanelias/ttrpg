@@ -815,8 +815,8 @@ class DuelRoundInput:
       * `round`       -- 1-based;
       * `prev_closed` -- the measure the last round ended in;
       * `switch`      -- who changes weapon in the round, at its first closed beat (B18.09): the ids of the parties who put their secondary in hand, each of whom must carry one;
-                         `()` is none, and `None` is the engine's own default for each party (`wrapper.round_switchers`: the weapon in hand serves the measure
-                         `prev_closed` names strictly worse than the one carried). A switch costs one `ACT_THRESHOLD` of the switcher's readiness."""
+                         `()` is none, and `None` is no one (`wrapper.round_switchers`: the engine has no trigger of its own; only a host's answer
+                         switches). A switch costs one `ACT_THRESHOLD` of the switcher's readiness."""
     fighters: PersonalCombatInput
     states: tuple
     plans: tuple
@@ -906,7 +906,9 @@ class SceneShape:
       * `blows`       -- wounding blows LANDED, by claimant id (a `wound` event is emitted only for a blow that took Health);
       * `first_blood` -- who landed the first wounding blow, `None` where none landed;
       * `lead_changes`-- times the party ahead on Health fraction changed (a tie is no lead and no change);
-      * `nearest`     -- each party's lowest Health remaining during the scene, in points (his Health when no blow reached him).
+      * `nearest`     -- each party's lowest Health remaining during the scene, in points (his Health when no blow reached him);
+      * `shaken`, `rallied` -- the yield roll's `shaken` and `rallied` events, counted by the party they befell (B42.01; `rallied` is an overwhelming yield roll, not a recovery from `shaken`: only about 3 percent of rallied events follow a shaken for the same man, and the count carries no round); a party with
+        none is absent, so a scene with neither is the shape it was.
     A party whose Combatant carries no tracker has no full Health to read a fraction against: it is absent from `nearest`
     and the scene's `lead_changes` is `0`."""
     rounds: int
@@ -914,6 +916,8 @@ class SceneShape:
     first_blood: Optional[str]
     lead_changes: int
     nearest: Mapping[str, int]
+    shaken: Mapping[str, int] = field(default_factory=dict)
+    rallied: Mapping[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -1382,7 +1386,9 @@ class ProduceInput:
       * `larder_after` -- `SubsistOutcome.larder_after` (E2): the debited rungs and kinds only. The module
                           overlays it on `stores`, because MATTER credits a rung after that rung's debit;
       * `grown`        -- `frozenset` of the matter kinds the season's factor multiplies
-                          (`rosters.yaml: grown_kinds`); a kind outside it yields at factor 1 (B12b.22)."""
+                          (`rosters.yaml: grown_kinds`); a kind outside it yields at factor 1 (B12b.22);
+      * `labour`       -- `((rung, ratio), ...)`, B12c.02: the rung's ONE hands ratio, `world_q.labour_ratios`, multiplying every Site's yield there; a rung
+                          it does not list reads 1, and `()` (`labour_mode: off`) is 1 at every rung."""
     table: tuple
     scale: object
     factor: tuple
@@ -1390,6 +1396,7 @@ class ProduceInput:
     stores: tuple
     larder_after: tuple
     grown: frozenset
+    labour: tuple = ()
 
 
 @dataclass(frozen=True)

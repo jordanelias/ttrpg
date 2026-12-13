@@ -2,7 +2,7 @@
 
 One owner for every revocation: `revoke` (with its optional `keeps`, the acts the holder keeps) is the verb and the draw, the write gate's `T-o`
 (`state/gate.py::tenure_write_basis`) is the basis for a re-stamp that drops an act, and `establish` refuses a re-stamp that narrows a sitting
-grant. The roll's `faction_power` term (`faction_power_step`, shipped 0) prices the holder's faction against the host's (`faction_q.weight`).
+grant. The roll's `faction_power` term (`faction_power_step`, shipped 1.0 since v14 B49.07) prices the holder's faction against the host's (`faction_q.weight`).
 The hand-built world is `test_g3_not_yours._gov_world`: `p_king` on `off_crown` above the duke `p_high` on `off_duke`.
 """
 from __future__ import annotations
@@ -145,7 +145,7 @@ def _share(bands: list) -> float:
 
 def test_a_foreign_holders_reduction_is_harder_against_a_stronger_faction():
     """200 seeds per arm of the same reduction, the duke's faction heavier than the King's and lighter: success shares (anything but Failure)
-    strictly ordered, the heavier one lower. `faction_power_step` is 1 inside the test only (shipped 0: at 0 the shares cannot order).
+    strictly ordered, the heavier one lower. `faction_power_step` is pinned at 1.0 inside the test (the shipped value since v14 B49.07; at 0 the shares cannot order).
     CONTROLS, same weights and seeds with the step at 0: only the stronger foreign holder's rolls move (the weaker foreign holder's and the
     SAME faction's, however heavy, are band for band what they were), and the stronger one's share falls."""
     stronger, weaker = _bands(1, 5, False, 1), _bands(5, 1, False, 1)

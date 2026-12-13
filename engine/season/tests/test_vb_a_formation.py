@@ -128,12 +128,12 @@ def test_a2_establish_forms_only_on_an_unfounded_holding():
     assert q.referents_for(holding_cls) == ("T",), q.classes
     assert _forms(w, "p_king", "establish", q) == ["T"]
 
-    # a place that is no holding, carried as a `Rung`: no `establish`, while `migrate` (which declares `Rung`) is untouched
+    # a place that is no holding, carried as a `Rung`: no `establish`, while `move` (which declares `Rung`) is untouched (B12c.14: `migrate` declares `Settlement` now)
     stray = Question("q:vba2", "need", (), "T2", classes=(("T2", "Rung"),))
     assert _forms(w, "p_king", "establish", stray) == [], "establish formed on a Rung that is no holding"
-    assert _forms(w, "p_king", "migrate", stray) == ["T2"]
+    assert _forms(w, "p_king", "move", stray) == ["T2"]
     # CONTROL: the holding is still stamped as a Rung, so the sibling Rung rows form on it as before
-    assert ("T", "Rung") in q.classes and _forms(w, "p_king", "migrate", q) == ["T"]
+    assert ("T", "Rung") in q.classes and _forms(w, "p_king", "move", q) == ["T"]
 
     # the founding executes; the holding is then founded, so it is no longer stamped as one and no `establish` forms on it
     founding = _found_act(w, d, "e_vba2", "p_king", "off_king", {"subject": "T"})

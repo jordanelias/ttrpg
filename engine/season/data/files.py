@@ -98,6 +98,9 @@ ENDINGS_CLASSIFIED_YAML = PACKAGE_DIR / "ENDINGS_CLASSIFIED.yaml"
 # narrower than a bare grep for `__file__` (see the module docstring above): this module owns
 # every path to a registry the package loads.
 GOVERNANCE_SPINE_YAML = PACKAGE_DIR / "governance_spine.yaml"
+# `valley.yaml` -- B12c.28: the authored small world `harness/valley.py` builds (three towns, one granary, one seat), a test fixture
+# and not canon. Anchored here for the same reason `GOVERNANCE_SPINE_YAML` is: one path owner, never a local `__file__`.
+VALLEY_YAML = PACKAGE_DIR / "valley.yaml"
 # `offices.yaml` -- the governance ladder's titles and the authored seats. Anchored here for the
 # same reason `GOVERNANCE_SPINE_YAML` is: one path owner, never a local `__file__` a house move rots.
 OFFICES_YAML = PACKAGE_DIR / "offices.yaml"

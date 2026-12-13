@@ -4,6 +4,7 @@
 # AUTHORITY: ED-779 / PP-707 (canonical workplan) / PP-709 (reconciliation)
 # Coordinate system: 1920×2880, origin top-left, +x east, +y south.
 # Status: PROVISIONAL — calibration values tunable in Phase 4 (ED-781).
+# PROSPERITY IS A SETTLEMENT FACT ONLY. Each settlement's `stats` triplet [Prosperity, Defense, Order] is the one place a Prosperity value lives. Provinces carried a `starting_pros` until f71e341; it disagreed with the frozen territory table in `engine_params/params_tables.yaml` in 11 of 17 territories (counted before that file was retired; see FORK:be24c71e) and with this file's own settlement sums in 13, nothing read it, and a value over many settlements cannot be a field (T-a). A territory figure is a query over its settlements, written the day a reader needs one.
 
 meta:
   schema_version: "1.0"
@@ -26,7 +27,6 @@ provinces:
     fort_level: 2
     spiritual_weight: 2
     proximity_calamity: 3
-    starting_pros: 6
     settlements: [S-001, S-002, S-003]
     description: Crown capital. River-sea nexus, eastern coast at Valoris river outflow.
   T2:
@@ -39,7 +39,6 @@ provinces:
     fort_level: 1
     spiritual_weight: 1
     proximity_calamity: 4
-    starting_pros: 4
     settlements: [S-004, S-005, S-006]
     description: Crown heartland between capital and northern pass. Italian-coded farmland.
   T3:
@@ -52,7 +51,6 @@ provinces:
     fort_level: 3
     spiritual_weight: 0
     proximity_calamity: 5
-    starting_pros: 2
     settlements: [S-007, S-008]
     description: NE Altonian pass. Primary chokepoint. Fort Level 3 (max 4).
   T4:
@@ -65,7 +63,6 @@ provinces:
     fort_level: 0
     spiritual_weight: 2
     proximity_calamity: 3
-    starting_pros: 2
     settlements: [S-026, S-027]
     description: NE shore of Lake Eidursjø. Highland timber, Einhir heritage.
   T5:
@@ -78,7 +75,6 @@ provinces:
     fort_level: 0
     spiritual_weight: 0
     proximity_calamity: 2
-    starting_pros: 5
     settlements: [S-009, S-010, S-011]
     description: Crown breadbasket. Hafenmark food dependency anchor.
   T6:
@@ -91,7 +87,6 @@ provinces:
     fort_level: 0
     spiritual_weight: 1
     proximity_calamity: 1
-    starting_pros: 2
     settlements: [S-012, S-013]
     description: Calamity-adjacent. Southern Crown gate to Askeheim (Gate 2).
   T7:
@@ -104,7 +99,6 @@ provinces:
     fort_level: 0
     spiritual_weight: 0
     proximity_calamity: 4
-    starting_pros: 2
     settlements: [S-016, S-017]
     description: Hafenmark timber valley. Forested. Remote.
   T8:
@@ -117,7 +111,6 @@ provinces:
     fort_level: 1
     spiritual_weight: 0
     proximity_calamity: 4
-    starting_pros: 4
     settlements: [S-018, S-019, S-020]
     description: Hafenmark constitutional capital. West sea trade. Schoenland route.
   T9:
@@ -130,7 +123,6 @@ provinces:
     fort_level: 2
     spiritual_weight: 4
     proximity_calamity: 4
-    starting_pros: 3
     settlements: [S-036]
     description: Church seat. Cathedral on the mountain ridge between passes. Altonian containment-placement.
   T10:
@@ -143,7 +135,6 @@ provinces:
     fort_level: 2
     spiritual_weight: 0
     proximity_calamity: 4
-    starting_pros: 2
     settlements: [S-021, S-022]
     description: NW Altonian pass. Secondary chokepoint. Fort Level 2.
   T11:
@@ -156,7 +147,6 @@ provinces:
     fort_level: 0
     spiritual_weight: 1
     proximity_calamity: 3
-    starting_pros: 2
     settlements: [S-028, S-029, S-030]
     description: Varfell central fjords. North-of-lake. Spartfell border contact.
   T12:
@@ -169,7 +159,6 @@ provinces:
     fort_level: 1
     spiritual_weight: 1
     proximity_calamity: 2
-    starting_pros: 3
     settlements: [S-031, S-032, S-033]
     description: "Varfell seat. West shore of Lake Eidursjø. Vaynard's court."
   T13:
@@ -182,7 +171,6 @@ provinces:
     fort_level: 0
     spiritual_weight: 2
     proximity_calamity: 1
-    starting_pros: 2
     settlements: [S-034, S-035]
     description: Varfell southern gate to Askeheim (Gate 1). Calamity-adjacent.
   T14:
@@ -195,7 +183,6 @@ provinces:
     fort_level: 3
     spiritual_weight: 1
     proximity_calamity: 3
-    starting_pros: 3
     settlements: [S-014, S-015]
     description: Crown military hinge. Löwenritter base. 5-way connection. Fort Level 3.
   T15:
@@ -208,7 +195,6 @@ provinces:
     fort_level: 0
     spiritual_weight: 5
     proximity_calamity: 0
-    starting_pros: 0
     settlements: []
     wound: {kind: harbour, condition: 0}   # [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     description: "Calamity epicenter. Forgetting zone. Two gates: Oastad (T13) and Stillhelm (T6)."
@@ -222,7 +208,6 @@ provinces:
     fort_level: 1
     spiritual_weight: 0
     proximity_calamity: 4
-    starting_pros: 3
     settlements: [S-037]
     description: Independent island republic. Altonian trade. Naval choke control.
   T17:
@@ -235,7 +220,6 @@ provinces:
     fort_level: 0
     spiritual_weight: 0
     proximity_calamity: 4
-    starting_pros: 3
     settlements: [S-023, S-024, S-025]
     description: Northern mines. Iron and copper. Guild operations.
 

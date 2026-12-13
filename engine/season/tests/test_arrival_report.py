@@ -15,6 +15,8 @@ is one. The `off` control (the write carries nothing; the base hash) was read on
 
 from __future__ import annotations
 
+import pytest
+
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..harness import probes as P
@@ -23,6 +25,15 @@ from ..state.carriers import Act, Tenure
 
 TRAVELLER, RESIDENT, STAYER = "p_low", "p_high", "p_mid"   # `Hh`, `S`, `Hh` at build
 STORES = "stores:grain"
+
+
+@pytest.fixture(autouse=True)
+def _hands_do_not_gate_the_yield(monkeypatch):
+    """This file builds worlds with nobody standing at the producing rungs and reads what they yield: `labour_mode` is off here (its control; B12c premise check shipped it on, where a producing rung with nobody present yields nothing)."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
+    from engine.season.data import rosters      # and grain does not spoil here (`store_spoil`'s control; shipped 5 per-mille, rounded up: it takes a unit off a stock of 40)
+    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
 
 
 def _world(**fx):

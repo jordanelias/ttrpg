@@ -1317,7 +1317,7 @@ def _witnessed_field(monkeypatch, won):
 
 def _regard_falsifier(monkeypatch, won):
     w, wit, kind = _witnessed_field(monkeypatch, won)
-    fx = w.fixtures
+    fx = w.fixtures.sweep("regard_unit", "raw")     # B49.01 shipped `stance`; this arm's identity regard == judged_gain x deeds_judged is the raw unit's
     jg = float(fx.get("judged_gain"))
     assert jg > 0, "the shipped judged gain is the treatment; 0 is the control"
     # Every firsthand DEED claim about the marcher -- the band's kind, and on `Won` the arrival beside

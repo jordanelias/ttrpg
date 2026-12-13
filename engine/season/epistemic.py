@@ -46,10 +46,11 @@ from engine.substrate import composition
 
 from .data.requires import Observation
 from .data.rosters import (
-    CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE
+from .data.rosters import deed_band_operands
+from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, live_cover
 from .state.containment import ancestry
@@ -58,7 +59,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .queries import cache, world_q
 from .queries.inputs import SocialContestInput
-from .queries.person_q import LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DUTY_TAKEN, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -216,8 +217,19 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
         # three arms — the rate made inert by a fix, which is the `ID-10` defect class arriving
         # from the direction nobody watches. One claim per witnessed Event either way, so the
         # eviction pressure this sweep measures against is unchanged.
-        if not any(c.subject for c in e.changes) and any(refs or ()):
+        #
+        # ⚠ **EXCEPT A VIOLENT ROW'S DECLARED DEED (B42.09, COMBAT-016).** "A claim minted from a telling is about what was
+        # told" does not describe a blow: `fight.declared` wrote nothing, so its referent was the struck man, and
+        # `person_q.attributed_deeds` reads a claim's subject as the doer (H-192 (a)), so every witness held the VICTIM as the
+        # wrongdoer. Such an Event keeps the actor (`out` above), which is the doer.
+        if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS):
             out = [r for r in (refs or ()) if r]
+    # ⚠ B42.11: A KIND WHOSE ONE EARNER IS ITS DOER (`rosters.yaml: kinds_whose_subject_is_the_doer`) IS ABOUT THE ONE WHO EARNED IT. `duel.yielded`
+    # is on `fight`'s and `accept`'s rows and earned by the yielder alone (`effects_combat.py`), so the `changes[]` name him; the anchor is the act's
+    # actor, who is the yielder only when the accepter gives way, and under `both` it made every hearer of a CHALLENGER's yield also hold "the
+    # accepting actor yielded". Dropped unless a change names him (the anchor is then the yielder, and kept). `actor` and every other kind untouched.
+    if rule == "both" and e.kind in DOER_SUBJECT_KINDS and anchor not in {c.subject for c in e.changes}:
+        out = [s for s in out if s != anchor]
     # ⚠ G1b: AN EVENT NOTHING ANCHORS IS DEPOSITED ABOUT NOTHING, NOT ABOUT `None`.
     # `anchor_of` answers `None` for an Event with no act, no change and
     # no anchored antecedent. The channel predicates already admit nobody for one, but the `total`
@@ -566,11 +578,23 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
     named beats a saving nothing here is currently paying for)."""
     act = causing_act(w, e)
     seat = w.offices.get(act.via) if act is not None and act.via else None
-    if seat is None:
+    if seat is None or pid not in world_q.establishment_of(w, seat.id) or not purview_reaches(w, seat, world_q.place_of(w, pid)):
+        return _holds_sworn_seat(w, e, pid)
+    return True
+
+
+def _holds_sworn_seat(w: "World", e, pid) -> bool:
+    """THE OATH'S SEAT-HOLDER (B12c.18, CP-T08-08 as AM-E-19 repairs it [ASSUMPTION; medium; Jordan to correct; revert: drop this function and its call in `_ch_post_remit`]): `pid` holds the seat an `oblige` names, and the Event is
+    that oath (`duty.taken`) -- `_ch_post_remit` widened from *the obligees of the seat that acted* to *the holder of the seat an act names*. The seat is the object of the `oblige` edge the Event's changes touch (`_tenure_by_id`;
+    the act's own `via` is none, `oblige` being an `own` verb). He holds it `inferred`, as the channel mints: a seat-holder learns who swore to him from the business of the seat. READ ONLY WHILE `Fixtures.upkeep_lead` IS NOT `None` -- the
+    clause exists for `world_q.upkeep_due`, which reads the claim -- so every world at the shipped `None` deposits as it did. No place clause: the oath reaches its lord wherever he stands."""
+    if e.kind != DUTY_TAKEN or w.fixtures.get("upkeep_lead") is None:
         return False
-    if pid not in world_q.establishment_of(w, seat.id):
-        return False
-    return purview_reaches(w, seat, world_q.place_of(w, pid))
+    for c in e.changes:
+        t = _tenure_by_id(w, c.subject)
+        if t is not None and t.kind == "oblige":
+            return any(h.kind == "hold" and h.live and h.subject == pid and h.object == t.object for h in w.persons[pid].tenures) if pid in w.persons else False
+    return False
 
 
 def _seat_place(w: "World", e) -> "str | None":
@@ -853,7 +877,9 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     ODDS. His pool is `queries/cache.py::notice_pools`' and his net sigma `notice_edges`' (both barrier maps, built beside the presence index: WITNESS computes neither). The obstacle is
     composed by the one composer (`social_contest.roll`, which composes `modules/social_contest/roll.py::obstacle` and rolls `roll_net_continuous` on it): the difficulty of the
     level `Fixtures.notice_ob` names, raised ONE LEVEL (to the next member of `difficulty_levels`, the heaviest holding at the heaviest) where `ch` is not the precedence head and one
-    more where the kind is in `rosters.yaml: covert_kinds`, and the doer's live cover's `forgery_quality` (`conceal`'s band, as an examination of the cover reads it) where he holds one.
+    more where the kind is in `rosters.yaml: covert_kinds`, the doer's live cover's `forgery_quality` (`conceal`'s band, as an examination of the cover reads it) where he holds one, and
+    (B12c.09, `IS-B3-SE-05`) the `deed_band` member where the deed Event's own `degree` is a band of the ladder: `rosters.yaml: deed_band_step`'s step for it, Overwhelming most and Failure
+    not at all (a deed done well is noticed less often; a deed with no band, or a combat degree, lists no term).
     [ASSUMPTION; medium; Jordan to correct: "one level" is the next member of the ladder -- basis: `difficulty_levels` is the one ordered ladder, sized by `difficulty_ob`.]
     THE DRAW is keyed `H(world_seed, tick, pid, "notice:" + e.id)` (A-30): his own stream for this Event, so it moves no other draw. Nothing is written.
 
@@ -877,8 +903,9 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     cover = live_cover(w, act.actor) if act is not None else None
     quality = float(w.records[cover].forgery_quality) if cover is not None else 0.0
     pool = cache.notice_pools(w)[pid]
+    operands = deed_band_operands(e.degree)       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band; the one owner is `data/rosters.py`
     inp = SocialContestInput(
-        pool=pool, opposition=None, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
+        pool=pool, opposition=None, obstacle_operands=operands, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
         leverage=cache.notice_edges(w)[pid], difficulty=fx.get("difficulty_ob")[raised], pool_default=untrained(fx), pool_add=pool_pair(fx, cache.NOTICE_SITE)[0],
         opposition_rate=fx.get("opposition_rate"), forgery_quality=quality, ceiling_per_pool=fx.get("ceiling_per_pool"), ceiling_form=fx.get("ceiling_form"))
     margin = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(pid, f"notice:{e.id}"))
@@ -1099,8 +1126,9 @@ def seen_subject(w: "World", e: "Event", pid: str, mode: str) -> Optional[str]:
     changed thing among `pid`'s live Tenure objects (the same set `questions_for` calls `mine`,
     read the same way -- `w.persons[pid].tenures`, not a fresh scan of `w.tenures` filtered by
     subject, which is `O(fan size x |w.tenures|)` over a barrier's whole fan instead of the one
-    person's own list), else the first changed thing, else the rung. Still one claim per
-    (witness, event).
+    person's own list), else the first changed thing, else the rung -- and BEFORE ALL OF THESE
+    the witness himself when he is among the changed subjects (B42.10: the struck man, whose
+    body the blow changed, sees who struck him). Still one claim per (witness, event).
 
     ⚠ AND EACH CHANGED SUBJECT PASSES THROUGH `_hold_tenure_ends` FIRST, FOR THE SAME REASON
     `claim_subjects` ALREADY DOES (`H-71`). A `confer`/`revoke`/`release` on a `hold` Tenure
@@ -1142,6 +1170,8 @@ def seen_subject(w: "World", e: "Event", pid: str, mode: str) -> Optional[str]:
     if changed:
         if mode == "total":
             return changed[0]
+        if any(c.subject == pid for c in e.changes):   # B42.10: the struck man's own body is the thing HE holds -- his `seen` pairs the doer to his wound.
+            return pid                                  # The RAW subjects, not `changed`: a confer or give changes a hold Tenure, which `_hold_tenure_ends` expands to its holder, and he keeps the office he holds (R8.4).
         mine = {t.object for t in w.persons[pid].tenures if t.live}
         return next((s for s in changed if s in mine), changed[0])
     return world_q.event_place(w, e)

@@ -114,7 +114,7 @@ def _returned(out: dict, what: str, called: str):
 
 
 def grade(w: World, claimants: list[str], causes: list[str], route: dict, *,
-          verb: str, subject: Optional[str] = None, rng: Optional[Any] = None, effort: int = 0):
+          verb: str, subject: Optional[str] = None, rng: Optional[Any] = None, effort: int = 0, act: Optional[Any] = None):
     """v9 FI-01 (`ED-FI-0009`, J-22 option (A)): AN INQUIRY'S ROLL, ROUTED WITHOUT A PRIZE.
 
     `route` is the verb's `graded_tasks` row (`rosters.yaml`): the provider registered under
@@ -137,7 +137,7 @@ def grade(w: World, claimants: list[str], causes: list[str], route: dict, *,
             law="S43 -- a missing provider is a STARTUP FAILURE WITH A NAME IN IT; "
                 "`check_graded_tasks` refuses it at driver construction")
     out = _run(w, claimants, causes, None, verb=verb, subject=subject, rng=rng,
-               module_entry=route.get("module_entry"), effort=effort)
+               module_entry=route.get("module_entry"), effort=effort, act=act)
     return _returned(out, f"the inquiry {verb!r}", f"inquiry {verb!r}")
 
 

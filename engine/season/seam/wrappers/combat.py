@@ -182,8 +182,8 @@ _MORTAL_SITE = require_use_site("mortal")    # the `capability_use_sites` site w
 _MORTAL_PURPOSE = "fight.mortal"              # the mortal draw's purpose in its key (PHY_A A3, A-30): one draw per felled party per tick
 
 
-def _ally_value(w: Any, pid: str, fought: tuple, row: Any) -> Any:
-    """THE `ally` SIDE OF A `mortal` ROW: the most of `row.key` held by a person at `pid`'s place (`home_of`, the one owner of where a person is)
+def _tender_value(w: Any, pid: str, fought: tuple, row: Any) -> Any:
+    """THE `tender` SIDE OF A `mortal` ROW: the most of `row.key` held by a person at `pid`'s place (`home_of`, the one owner of where a person is)
     who is neither of the two who fought (`fought`) and for whom the row's `when` holds; `None` where nobody there holds any. The place map is
     built only when someone holds the key, so a realm where nobody holds it pays one pass over the persons."""
     held = [(q, v) for q in w.persons if q not in fought
@@ -202,7 +202,7 @@ def _mortal_operands(w: Any, pid: str, fought: tuple, terms: str, keyed: bool = 
         default and `mortal_wound_ob[terms]`; a term outside `mortal_causes` is refused there;
       * the levels -- the `mortal` site's `edge` rows (`rosters.yaml: tables.capability_uses`) summed by the ONE `edge` reader
         (`ADVANTAGE_SOURCES[CAPABILITY]`, as `loop/resolve.py::_crisis_net_sigma` reads the crisis site): an `actor` row at what the felled man
-        holds (his Endurance as the governing attribute, A-7), an `ally` row at what his best tending ally holds (`_ally_value`); then the
+        holds (his Endurance as the governing attribute, A-7), a `tender` row at what his best tending ally holds (`_tender_value`); then the
         `wounds` source's levels against him for his body band (A-8, as `_carried_of` and the mark roll read it).
         ⚠ HIS HELD ENDURANCE, NOT `party_end`: under `carried_wound_model` `endurance_cut` `party_end` has already taken a point a body band, and
         the band is charged here once, as levels (one ladder for one quantity, CLAUDE.md §0.06 S). `party_end` is passed to `mortal_terms`, whose
@@ -225,14 +225,14 @@ def _mortal_operands(w: Any, pid: str, fought: tuple, terms: str, keyed: bool = 
             continue
         if row.side == "actor":
             holder, value = p, _held_at(p, row, row.key, "")
-        elif row.side == "ally":
-            holder, value = p, _ally_value(w, pid, fought, row)
+        elif row.side == "tender":
+            holder, value = p, _tender_value(w, pid, fought, row)
             if value is None:
                 continue
         else:
             raise Unspecified(f"a `mortal` row has side {row.side!r}", "rosters.yaml -- tables: capability_uses",
-                              needs="`side: actor` or `side: ally`", law="B15.07 (PHY_A A3) -- the draw reads the felled man and his tending ally")
-        if row.side == "ally" or when_holds(row, holder):
+                              needs="`side: actor` or `side: tender`", law="B15.07 (PHY_A A3) -- the draw reads the felled man and his tending ally")
+        if row.side == "tender" or when_holds(row, holder):
             reads.append((row, row.key, value))
     cap_for, cap_against = ADVANTAGE_SOURCES[CAPABILITY](fx, {EDGE: tuple(reads)})
     _subject, wound_against = ADVANTAGE_SOURCES[WOUNDS](fx, {"body": body_of.body, "body_ceiling": body_of.body_ceiling})
@@ -626,15 +626,17 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
                 # ⚠ An undecided fight is a RULED outcome (Jordan, 2026-06-02: *"an undecided fight is a legitimate
                 # outcome."*), and nothing here retries it into a decision.
                 wound_state=_wounds,
+                # B42.01 (H-577): each felled party's mortal-draw BAND, lifted from the module's field (`MortalResult.degree`), computed
+                # nowhere here: `_wounds` above has overwritten `felled` with the draw, so this is where a spared man stays readable.
+                mortal={pid: got.mortal[pid].degree for pid in got.mortal},
                 # §11.4: `None` unless a yield ended the scene (nobody felled, the yielder standing).
                 surrender=None if got.surrender is None else dataclasses.asdict(got.surrender),
                 # THE WOUND THAT ENDED IT: `None` when nobody was felled.
                 beat=None if got.beat is None else dataclasses.asdict(got.beat),
                 # THE SCENE'S COURSE, folded from its trace by the module entry (B14.15): `_eff_kill` puts it on the act's Events.
                 shape=dataclasses.asdict(got.shape),
-                rounds=got.rounds,
                 # PC-06 M-1: THE SCENE'S OWN TRACE, AS THE MODULE ENTRY CAPTURED IT, returned for a grid display or
                 # B-3's per-event measure. Nothing here or downstream folds it into `World`: `contest()` hands this
-                # dict to `_fold` as `Resolution.result`, whose effects read `wound_state`, `surrender`, `beat` and `shape`
+                # dict to `_fold` as `Resolution.result`, whose effects read `wound_state`, `mortal`, `surrender`, `beat` and `shape`
                 # (`loop/effects_combat.py`); `trace` is read by none, so this key moves no hash by itself.
                 trace=list(got.trace))

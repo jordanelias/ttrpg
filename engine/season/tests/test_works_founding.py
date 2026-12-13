@@ -33,6 +33,7 @@ import pytest
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..harness import probes as P
+from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.carriers import Act
@@ -41,6 +42,24 @@ pytestmark = pytest.mark.flat_fold
 
 HARBOUR, SETTLEMENT, HEARTH = "site_harbour", "S", "Hh"
 PRESENT, ABSENT = "p_high", "p_low"          # at `S`, the harbour's rung / at `Hh`, below it
+
+#: B12c.21: `Fixtures works_outlay` AT ITS CONTROL ARM -- `found` consumes none of its stake and `build` all of it at each winning band, and no `Failure` row (a lost draw is refused):
+#: the arithmetic before `found` and `build` were drawn (`14_VERBS_MATERIAL_C` §3 (d)).
+CONTROL_OUTLAY = {"found": {"Overwhelming": 0, "Success": 0, "Partial": 0}, "build": {"Overwhelming": 1000, "Success": 1000, "Partial": 1000}}
+
+
+def plant_band(monkeypatch, band="Success", outlay=CONTROL_OUTLAY):
+    """B12c.21: `found` and `build` contest the prize `a task` (they were folded flat), so their band is drawn; a test whose question is the FOLD plants the band (`sabotage`'s
+    precedent, B12c.08) and the outlay table, never a dice seed."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: band)
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "works_outlay", outlay)
+
+
+@pytest.fixture(autouse=True)
+def _control_outlay_at_success(monkeypatch):
+    """B12c.21: every test of this file asks what a founding or a building MAKES and PAYS, which is the control's arithmetic at a winning band, so each runs at `Success` on
+    `CONTROL_OUTLAY` -- and so reads the control: the payer's whole stake carried into a founded Rung, a build's whole price consumed."""
+    plant_band(monkeypatch)
 
 
 def _world(**fx):
@@ -570,7 +589,7 @@ from ..decision.choose import pack_scenes as _pack
 from ..state.ids import H as _H
 
 
-def _formed_on(w, pid, referent, verbs, q=None):
+def _formed_on(w, pid, referent, verbs, q=None, klass=None):     # B12c.22: `klass` stamps the referent as that class (`work` declares `Unfinished`, which no plain referent carries)
     """The computed acts `pid` forms for `verbs` on a question naming `referent`. The question is
     `q` when given, else a `claim_landed` Question about nothing in his ledger, AS THE SPLICE DELIVERS
     IT (v10 REM-22): carrying its own referents of every stamped class (`world_q.own_referents_of_class`,
@@ -580,7 +599,7 @@ def _formed_on(w, pid, referent, verbs, q=None):
     p = w.persons[pid]
     if q is None:
         q = Question(f"q:{referent}", "claim_landed", (referent,), None)
-        q = world_q._stamped(q, world_q.own_referents_of_class(w, q), w)
+        q = world_q._stamped(q, world_q.own_referents_of_class(w, q), w, ((referent, klass),) if klass else ())
     cands = [c for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb in verbs]
     mint = lambda who, verb, subj: _H(w.world_seed, w.tick, who, f"act:{verb}:{subj}")
     return [a for s in _pack(p, cands, 99, w.fixtures, mint) for a in s.acts]
@@ -620,11 +639,11 @@ def test_rem25_found_and_build_form_on_the_works_the_maker_holds_and_a_text_form
     head of `questions_for`) carries each he HOLDS as a `Record` -- `records_held_for_holding_rows`, kinds
     `HOLDING_RECORD_KINDS` -- so `found` and `build` form on both, and the real fold disposes exactly as
     the unclassed formation's did: `rung.founded` for the hearth under `found`, `site.built` for the
-    dwelling under `build`, each verb's other works refused by its own effect. A question merely ABOUT a
-    Record (a later question) carries no class and forms neither. THE CONTROL, the same body with the
-    Records declared `text`: a text is no holding kind, so the Record is no holding-record referent; since CR-10 the
-    maker's own tier-1 act claim about his text still stamps it (REM-21's kind-blind own-referent term), so a formation
-    can exist and is REFUSED by the fold (`found.refused` / `build.refused`), and nothing is founded or built."""
+    dwelling under `build`. RE-RECORDED AT B12c.19 (`rosters.yaml: works_verbs`): each verb forms only on the works that plans its own family -- `found` on the
+    hearth, `build` on the dwelling -- so the other verb's works is no longer formed on and refused by its own effect (was four formations, now two). A question merely
+    ABOUT a Record (a later question) carries no class and forms neither. THE CONTROL, the same body with the Records declared `text`: a text is no holding kind and
+    no works, so the Record is no holding-record referent; since CR-10 the maker's own tier-1 act claim about his text still stamps it (REM-21's kind-blind own-referent
+    term), and RE-RECORDED AT B12c.19 no formation is made on it at all (was `found.refused` / `build.refused`): the person-side decline stops the wrong-kind formation."""
     w, d = _maker_declares_two_works(kind)
     p = w.persons[ABSENT]
     qs = world_q.questions_for(w, p)
@@ -637,22 +656,21 @@ def test_rem25_found_and_build_form_on_the_works_the_maker_holds_and_a_text_form
         # this test pins (`records_held_for_holding_rows`) carries no text, and every formation on the text is
         # refused by the fold's own effect. [ASSUMPTION; medium; Jordan to correct; revert: restore the two
         # assertions and make `own_referents_of_class` kind-aware.]
-        assert not world_q.records_held_for_holding_rows(w, p)
-        formed = [a for q in qs for a in _formed_on(w, ABSENT, "wh", ("found", "build"), q=q)]
-        assert formed, "the own-referent route no longer reaches the text (re-read this control)"
-        assert all(_kinds(_fold(w, d, a)) in (["found.refused"], ["build.refused"]) for a in formed), formed
+        # B12c.19: THE FORMATION ITSELF NOW STOPS -- `opening_set` forms `found`/`build` only on a stamped unmade works (`Question.works`), so the text, which the
+        # own-referent route still carries as a `Record`, is formed on by neither.
+        assert not world_q.records_held_for_holding_rows(w, p) and not world_q.works_unmade(w, p)
+        assert any(("wh", "Record") in q.classes for q in qs), "the own-referent route no longer carries the text (re-read this control)"
+        assert not [a for q in qs for a in _formed_on(w, ABSENT, "wh", ("found", "build"), q=q)]
         return
     assert {("wd", "Record"), ("wh", "Record")} <= set(head.classes), head
     acts = _formed_on(w, ABSENT, "wh", ("found", "build"), q=head)
-    assert sorted((a.payload.get("subject"), a.verb) for a in acts) == [
-        ("wd", "build"), ("wd", "found"), ("wh", "build"), ("wh", "found")], acts
+    assert sorted((a.payload.get("subject"), a.verb) for a in acts) == [("wd", "build"), ("wh", "found")], acts      # B12c.19: was all four (the other verb's works, refused)
     got = {}
     for key in ("wh", "wd"):
         for a in sorted((a for a in acts if a.payload.get("subject") == key),
                         key=lambda a: a.verb != "found"):
             got[(key, a.verb)] = _kinds(_fold(w, d, a))
-    assert got == {("wh", "found"): ["rung.founded"], ("wh", "build"): ["build.refused"],
-                   ("wd", "found"): ["found.refused"], ("wd", "build"): ["site.built"]}, got
+    assert got == {("wh", "found"): ["rung.founded"], ("wd", "build"): ["site.built"]}, got
     assert "hearth:wh" in w.rungs and w.sites["dwelling:wd"].condition == 0
     about = [q for q in qs[1:] if {"wh", "wd"} & set(q.referents)]
     assert about and not [a for q in about for a in _formed_on(w, ABSENT, "wh", ("found", "build"), q=q)]
@@ -672,8 +690,10 @@ def test_in45_found_and_build_form_on_a_works_its_maker_is_asked_about_and_execu
     v10 REM-25 (B10-05): READ WITH `found`'S AND `build`'S `referent_class: Record` BLANKED IN-PROCESS
     (`_without_holding_class`) -- the formation of the REM-24 tree, which these assertions were written
     against; the shipped route (the held Record carried as a class by the head question) is the test above's.
-    The assertions are unchanged and still execute: a question ABOUT the Record forms the two verbs on it, the
-    fold executes the works arm and refuses the text arm."""
+    RE-RECORDED AT B12c.19 (`rosters.yaml: works_verbs`, `opening_set`): even with the class blanked, `found` and `build` form only on a works the question STAMPS
+    (`Question.works`, the head's), so a question about a text forms neither verb on it, the question about the hearth works that IS the head forms `found` on it alone (was
+    `found` and `build`, the second refused), and the later question about the dwelling works, which carries no stamp, forms neither (was both). The execution this test pinned (`rung.founded` on the hearth, `site.built` on
+    the dwelling) is the shipped route's, `test_rem25_...` above and `test_vm_mat_c_works.py`; nothing is folded here."""
     w, d = _maker_declares_two_works(kind)
     p = w.persons[ABSENT]
     asked = {}
@@ -681,20 +701,13 @@ def test_in45_found_and_build_form_on_a_works_its_maker_is_asked_about_and_execu
         for r in q.referents:
             asked.setdefault(r, q)
     assert {"wh", "wd"} <= set(asked), sorted(asked)          # the maker is asked about both
-    got = {}
+    formed = set()
     with _without_holding_class():
         for key in ("wh", "wd"):
-            acts = _formed_on(w, ABSENT, key, ("found", "build"), q=asked[key])
-            assert sorted(a.verb for a in acts) == ["build", "found"], (key, acts)
-            assert all(a.payload.get("subject") == key for a in acts), acts
-            for a in acts:
-                got[(key, a.verb)] = _kinds(_fold(w, d, a))
-    if kind == world_q.WORKS_KIND:
-        assert got == {("wh", "found"): ["rung.founded"], ("wh", "build"): ["build.refused"],
-                       ("wd", "found"): ["found.refused"], ("wd", "build"): ["site.built"]}, got
-        assert "hearth:wh" in w.rungs and w.sites["dwelling:wd"].condition == 0
-    else:
-        assert set(map(tuple, got.values())) == {("found.refused",), ("build.refused",)}, got
+            formed |= {(a.payload["subject"], a.verb) for a in _formed_on(w, ABSENT, key, ("found", "build"), q=asked[key])}
+    # the works arm: `wh`'s question is the head (it carries the stamp), `wd`'s is a later one (no stamp): `found` on the hearth and nothing on the dwelling's
+    assert formed == ({("wh", "found")} if kind == world_q.WORKS_KIND else set()), formed
+    assert "hearth:wh" not in w.rungs and "dwelling:wd" not in w.sites
 
 
 def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a_works_names(
@@ -721,10 +734,10 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     _ripen(w, d, 1)
     harbour, seam = w.sites[HARBOUR], w.sites["site_seam"]
     harbour.condition, seam.condition = 500, 500
-    (on_harbour,) = _formed_on(w, ABSENT, HARBOUR, ("work",))
+    (on_harbour,) = _formed_on(w, ABSENT, HARBOUR, ("work",), klass="Unfinished")
     assert on_harbour.payload["site"] == HARBOUR
     assert _kinds(_fold(w, d, on_harbour)) == ["site.worked"] and harbour.condition == 1000
-    (on_seam,) = _formed_on(w, ABSENT, "site_seam", ("work",))
+    (on_seam,) = _formed_on(w, ABSENT, "site_seam", ("work",), klass="Unfinished")
     assert _kinds(_fold(w, d, on_seam)) == ["work.unavailable"] and seam.condition == 500
     harbour.condition = 500
     # The question about the works' CONTENT claim. That claim is what the candidate reads
@@ -886,3 +899,75 @@ def test_in28_a_plan_with_no_price_is_refused_and_body_is_among_them():
         _declare(w, d, key, plan, "D")
         out = _fold(w, d, Act(id=f"a:{key}", actor=ABSENT, verb=verb, payload={"subject": key}))
         assert _kinds(out) == [want], (plan, _kinds(out))
+
+
+# ---------------------------------------------------------------------------------------------
+# B12c.26 -- A SKILL'S RATE ON AN UNTESTED MAGNITUDE (`07_SE_capability_rate_B` §4 (a), (c); D-U1-09)
+# ---------------------------------------------------------------------------------------------
+
+def _rate_row(monkeypatch, verb="give", capability="arms"):
+    """PLANTED: `verb`'s row declaring `magnitude: rate` on `capability` (no shipped row does), in the one table `pool.rate` and `pool.score` read."""
+    import dataclasses
+    from ..data import verbs as V
+    row = dataclasses.replace(V.VERB_TABLE[verb], magnitude="rate", capability=capability)
+    from ..seam.wrappers import pool as _pool
+    # `pool` binds both dicts at ITS import; a test that reloads `data.verbs` (`test_cr85`'s `importlib`) leaves `V`'s names new objects and `pool`'s the old ones, so each table is planted
+    # in every object that is read (one object when nothing reloaded).
+    for table, value in ((V.VERB_TABLE, row), (_pool.VERB_TABLE, row)):
+        monkeypatch.setitem(table, verb, value)
+    for table in (V.VERB_CAPABILITY, _pool.VERB_CAPABILITY):
+        monkeypatch.setitem(table, verb, capability)
+
+
+def test_rate_is_one_without_magnitude_rate_or_at_gain_zero(monkeypatch):
+    """A row declaring `magnitude: rate` gives unequal factors to two persons of unequal held score at a non-zero `effect_rate_gain`, equal factors (exactly 1) at 0; a row declaring none
+    gives exactly 1 at the same non-zero gain, and so does a missing person; and reading a rate writes nothing (the world's hash is what it was)."""
+    from fractions import Fraction
+    from ..seam.wrappers import pool
+    _rate_row(monkeypatch)
+    w, _ = _world(effect_rate_gain=1)
+    w.persons["p_high"].capability = {"arms": 6}
+    w.persons["p_low"].capability = {"arms": 3}
+    before = w.content_hash()
+    hi, lo = pool.rate(w, w.persons["p_high"], "give"), pool.rate(w, w.persons["p_low"], "give")
+    assert isinstance(hi, Fraction) and hi > 1 > lo > 0, (hi, lo)
+    assert pool.rate(w, w.persons["p_high"], "tell") == pool.rate(w, w.persons["p_low"], "tell") == 1, "a row declaring no rate reads 1"
+    assert pool.rate(w, None, "give") == 1
+    assert w.content_hash() == before
+    w0, _ = _world(effect_rate_gain=0)
+    w0.persons["p_high"].capability = {"arms": 6}
+    w0.persons["p_low"].capability = {"arms": 3}
+    assert pool.rate(w0, w0.persons["p_high"], "give") == pool.rate(w0, w0.persons["p_low"], "give") == 1
+
+
+def test_a_task_row_declaring_magnitude_rate_is_refused_at_load():
+    """D-U1-09: a `graded_tasks` row declaring `magnitude: rate` never loads (one skill, one reading there), nor does a value outside `MAGNITUDES` or a rate with no skill to read;
+    CONTROL: a non-task row naming a skill and `magnitude: rate` loads, and the same row with the skill and no magnitude is still refused (the column nothing reads)."""
+    import copy
+    from unittest import mock
+    import yaml
+    from ..data import verbs as V
+    src = yaml.safe_load(V.VERB_TABLE_YAML.read_text())
+
+    def loads(verb, **cells):
+        doc = copy.deepcopy(src)
+        next(r for r in doc["verbs"] if r["verb"] == verb).update(cells)
+        with mock.patch.object(V, "VERB_TABLE_YAML") as fake:
+            fake.exists.return_value = True
+            fake.read_text.return_value = yaml.safe_dump(doc, allow_unicode=True)
+            try:
+                return V._load_verb_table(), None
+            except SystemExit as e:
+                return None, str(e)
+
+    assert "work" in V.GRADED_TASKS and "give" not in V.GRADED_TASKS
+    _, msg = loads("work", magnitude="rate")
+    assert msg and "`magnitude: rate`" in msg and "graded_tasks" in msg, msg
+    table, msg = loads("give", capability="arms", magnitude="rate")
+    assert msg is None and table["give"].magnitude == "rate" and table["give"].capability == "arms", msg
+    _, msg = loads("give", capability="arms")
+    assert msg and "neither contests nor is graded, and declares no `magnitude: rate`" in msg, msg
+    _, msg = loads("give", magnitude="rate")
+    assert msg and "name a skill" in msg, msg
+    _, msg = loads("give", capability="arms", magnitude="scale")
+    assert msg and "not one of" in msg, msg
