@@ -1239,12 +1239,6 @@ GROWN_KINDS = _check_grown_kinds(roster("grown_kinds"), roster("matter_kinds")) 
 ARMS_KINDS = _check_arms_kinds(roster_map("arms_kinds", "kinds"), roster("matter_kinds"), _combat_kit.FIELDS)
 ARMS_AT_BUILD = _check_arms_at_build(roster_map("arms_at_build", "kinds"), RUNG_KINDS, ARMS_KINDS)
 REMIT_ACTS = roster("remit_acts")
-# `data/arrangements.py`'s four content rosters (PROC-A). Bound here beside
-# their nearest kin (`RUNG_KINDS`/`REMIT_ACTS`, both read by the same loader) rather than left to a
-# bare `roster(...)` call at the one call site, on this file's own established convention.
-INTERPOSITION_KINDS = roster("interposition_kinds")
-GENRES = roster("genres")
-LADDER_RUNGS = roster("ladder_rungs", ordered=True)
 # B24.03: the faults a sitting records (`rosters.yaml: proceeding_faults`), a tuple in the file's order beside the charge ladder.
 PROCEEDING_FAULTS = roster("proceeding_faults", ordered=True)
 
@@ -1450,7 +1444,7 @@ def _load_authority_by_faction(mapping: dict, authorities, factions, templated) 
     return dict(mapping)
 
 
-# B24p.01: THE PROCEEDING'S CLOSED SETS (V2 p2 §B, §C.2, §C.5, §G, §H), bound here beside `LADDER_RUNGS` so an absent or malformed
+# B24p.01: THE PROCEEDING'S CLOSED SETS (V2 p2 §B, §C.2, §C.5, §G, §H), bound here beside `PROCEEDING_FAULTS` so an absent or malformed
 # row refuses at import. Nothing reads them until B24p.07; the module reads cells, never an id (`effect`, `draw`, `reason`).
 GROUNDS = _load_grounds(_roster_rows("grounds"))
 PROCEEDING_ENDS = roster("proceeding_ends", ordered=True)
@@ -2123,6 +2117,9 @@ DONE_TO_HOLDER = roster("done_to_holder")
 # against the verb table's deed kinds at import, in `data/verbs.py::_check_doer_subject_kinds`; read by `queries/person_q.py::PAIRED_KINDS`
 # and `epistemic.claim_subjects`.
 DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
+# B27.03 (SC_C edit 2): the deed kinds a sentence's Event emits -- the claim's subject may be the one the deed was done TO. Checked against the verb table's deed kinds at import, in
+# `data/verbs.py::_check_counterparty_kinds`; unioned into `queries/person_q.py::PAIRED_KINDS`.
+COUNTERPARTY_KINDS = roster("counterparty_kinds")
 
 
 def _load_strife_kinds(lists: dict) -> dict:

@@ -30,7 +30,7 @@ from ..state.attribution import actor_of, causing_act, event_by_id
 
 CHANCE = 0.6                  # the on-arm's own value; the shipped one is 0.0
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
-SEED = 0
+SEED = 1                     # re-picked from 0: B27's declared movers left seed 0 at 97 eligible deposits, under the floor (precedent 1fbd72039)
 
 
 def _play(chance=None, seasons=SEASONS, seed=SEED):

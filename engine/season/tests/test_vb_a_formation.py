@@ -89,9 +89,9 @@ def test_a1_a_bench_imposed_edge_is_not_released_by_its_party():
     assert _kinds(out) == ["release.refused"], _kinds(out)
     assert edge.live and edge.until is None, "a party released the edge a bench imposed"
 
-    # THE FORMATION HALF: the finding is deposited into his own ledger (the generic Event claim, `subject` the disposal edge)
+    # THE FORMATION HALF: the finding is deposited into his own ledger (the generic Event claim; B27.03: its `subject` is the convicted, where it was the disposal edge's own id)
     d.witness(mint_token(w, WriteClass.INTERIOR), [e for e in w.log if e.kind == "matter.determined"])
-    heard = [c for c in w.persons[PARTY].ledger if c.predicate == "matter.determined" and c.subject == edge.id]
+    heard = [c for c in w.persons[PARTY].ledger if c.predicate == "matter.determined" and c.subject == PARTY]
     assert heard and heard[0].value is True, "the party's ledger holds no claim of his own determination"
     assert _formed(w, PARTY, [SEAT]) == [], "a party forms a release of the edge a bench imposed on him"
 

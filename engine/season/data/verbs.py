@@ -31,15 +31,15 @@ from typing import Optional
 from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
-from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS
+from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS, kinds_of
 from .matrix import MATRIX, Step
 from .requires import (
-    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Existence, Relation,
+    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, COMMANDER_ACTION_KEY, CONTEXT_KEY, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
-    RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES, FABRIC_NEWS,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, COMMANDER_ACTION_KEY, CONTEXT_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
     roster_list,
@@ -334,18 +334,30 @@ class VerbRow:
         return self.contested_against_subject() or (
             self.verb in opposed_without_prize and self.opponent_operand() == "subject")
 
+    def _top_clauses(self) -> tuple:
+        """THE TYPED CELL'S TOP-LEVEL CLAUSES (an `AllOf`'s, or the lone clause); `()` for an untyped row."""
+        req = self.requires_typed
+        if req is None:
+            return ()
+        top = req.requirement
+        return top.clauses if isinstance(top, AllOf) else (top,)
+
     def with_operands(self) -> tuple:
         """THE `of:` OPERANDS OF THE ROW'S `relation: with` CONJUNCTS (v12 B11.69, `14_VERBS_SOCIAL1_A` edit 3): the operands the cell asks to
         be WITH the actor -- `to` for `tell`, `lie`, `give`, `argue`, `accept`; `subject` for `tend`, `train`, `challenge`, `fight`, `capture`. Read off the typed
         cell's TOP-LEVEL clauses (an `AllOf`'s, or the lone clause; a `with` nested under another conjunction is not seen, no shipped cell nests
         one) by the relation's stem, never a verb name; an untyped row has none. The ONE reader of that conjunct at formation: where the
         person is offered an act (`decision/options.py::opening_set`) and which bags he forms (`::_person_bags`) both ask it."""
-        req = self.requires_typed
-        if req is None:
-            return ()
-        top = req.requirement
-        return tuple(dict.fromkeys(c.of for c in (top.clauses if isinstance(top, AllOf) else (top,))
-                                   if isinstance(c, Relation) and c.relation == WITH_STEM))
+        return tuple(dict.fromkeys(c.of for c in self._top_clauses() if isinstance(c, Relation) and c.relation == WITH_STEM))
+
+    def docketed_operands(self) -> tuple:
+        """THE `of:` OPERANDS OF THE ROW'S `existence` CONJUNCTS OF A `DocketItem` WHOSE SAME CELL ASKS THE ACTOR TO SIT THE BENCH OVER THEM (`basis: bench`) (B27.31): the matter the row's actor closes,
+        `subject` for `determine`. A row whose cell asks a docket item alone (`speak`: a party or a witness is heard at a docket he need not know of) is no bench's close and reads none. Read off the
+        typed cell's TOP-LEVEL clauses as `with_operands` is, by each clause's form and kind, never a verb name; an untyped row has none. The one reader of the conjunct at formation
+        (`decision/options.py::opening_set`)."""
+        clauses = self._top_clauses()
+        benched = {c.of for c in clauses if isinstance(c, Basis) and c.basis == "bench"}
+        return tuple(dict.fromkeys(c.of for c in clauses if isinstance(c, Existence) and c.kind == DOCKET_KIND and c.of in benched))
 
     def known_person_operands(self) -> tuple:
         """THE OPERANDS A CANDIDATE OF THIS ROW TAKES FROM SOMEBODY THE PERSON KNOWS, one bag per
@@ -1687,11 +1699,9 @@ def arrangements_without_a_disposal_opener() -> list[str]:
             if not openers.get("oblige"):
                 out.append(name)
             continue
-        kind = row["disposes"]
-        if kind in _DISPOSES_LITERALS:
-            continue                      # C-1 is about a TENURE kind's opener; `Record`, `none` and `yield` are none
-        if "determine" not in (openers.get(kind) or ()):
-            out.append(name)
+        # B27.02: every kind a band-mapped row may dispose (`kinds_of`); a scalar row's one kind, as before
+        if any(kind not in _DISPOSES_LITERALS and "determine" not in (openers.get(kind) or ()) for kind in kinds_of(row)):
+            out.append(name)              # C-1 is about a TENURE kind's opener; `Record`, `none` and `yield` are none
     return out
 
 # B24p close: this report lived in `data/arrangements.py` and read this module's opener map by a deferred import; once `_check_proceeds` here
@@ -1699,6 +1709,23 @@ def arrangements_without_a_disposal_opener() -> list[str]:
 # `tenure_kinds_without_an_opener`, the same shape, and `arrangements.py` imports nothing from this file.
 
 VERB_TABLE = _load_verb_table()
+
+# B27.02 (ARR edit 1; B27.01 made `Failure` write the `failed` stage): THE BANDS AT WHICH A DETERMINATION OPENS AN EDGE -- those whose `determine` `writes:` cell names a `Tenure` field, read off the
+# table and never spelt. The bands a band-mapped `disposes:` may name (`check_disposes_bands`), and the branch `_eff_determine` takes first (a band not here is a failure and dismisses, not disposes).
+DISPOSING_BANDS = frozenset(band for band, writes in VERB_TABLE["determine"].writes_by_degree.items() if any(pair.startswith("Tenure.") for pair in writes))
+
+
+def check_disposes_bands(rows: dict) -> None:
+    """REFUSED AT IMPORT (below), over the shipped rows; a function so a test can plant a row: a row whose `disposes:` is a band map names only `DISPOSING_BANDS`. `Failure` is refused (its write is the
+    `failed` stage, not an edge) as is any band `determine` writes no edge at. Lives here, not in `data/arrangements.py::_load_arrangement`, because this module reads that one and the cycle runs one way."""
+    for name, row in rows.items():
+        outside = sorted(set(row["disposes_by_band"]) - DISPOSING_BANDS)
+        if outside:
+            raise SystemExit(f"arrangements.yaml: {name!r} has a `disposes:` map naming {outside}, a band `determine` writes no edge at (`verb_table.yaml: determine` `writes:`); "
+                             f"it may name {sorted(DISPOSING_BANDS)}.")
+
+
+check_disposes_bands(ARRANGEMENTS)
 
 
 def _quantity_stems(table: dict) -> frozenset:
@@ -2210,6 +2237,14 @@ def _check_doer_subject_kinds(kinds, deed_kinds) -> frozenset:
         "B42.11 -- a kind no row emits is the doer's claim of nothing; the roster would read as built and change no reading")
 
 
+def _check_counterparty_kinds(kinds, deed_kinds) -> frozenset:
+    """B27.03 (`rosters.yaml: counterparty_kinds`): every member is a DEED kind the verb table emits -- a misspelled or refusal kind would leave `PAIRED_KINDS` as it was and the roster as built."""
+    return _check_deed_kinds(
+        kinds, deed_kinds, "`counterparty_kinds` {bad} are not deed kinds the verb table emits",
+        "rosters.yaml -- counterparty_kinds",
+        "B27.03 -- a kind no row emits is a deed done to nobody; the roster would read as built and change no reading")
+
+
 def _check_tally_axes(axes, event_kinds) -> dict:
     """B12b.13 (`rosters.yaml: tally_axes`): every kind an axis `counts` is an Event kind the loop declares (`EVENT_KINDS`), by
     `_check_standing_occasion_opened_by`'s test, or import refuses naming the axes -- a claim of a kind no one emits is never in a
@@ -2229,6 +2264,7 @@ def _check_tally_axes(axes, event_kinds) -> dict:
 _check_covert_kinds(COVERT_KINDS, DEED_KINDS)
 _check_done_to_holder(DONE_TO_HOLDER, DEED_KINDS, KIND_VERB)
 _check_doer_subject_kinds(DOER_SUBJECT_KINDS, DEED_KINDS)
+_check_counterparty_kinds(COUNTERPARTY_KINDS, DEED_KINDS)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
 _check_fabric_news(FABRIC_NEWS, EVENT_KINDS)
@@ -2423,6 +2459,10 @@ CITED_KEY = "cited"
 # B24.25 (EVID_B rules 1-2): `ANSWERS_KEY` IS THE FILED STAGES AN ACT ANSWERS, a tuple of their places on the case file (`Record.stages` indexes, the number an exhibit's id ends in), carried beside
 # `cites`. The act's own band is the `answered_band` of each (`queries/inputs.py::ANSWERED_STAGE`). Read by `queries/world_q.py::filings`; bound by no cell and not a choice (as `CITED_KEY`).
 ANSWERS_KEY = "answers"
+# B27.01 (PRES §4.5): `NEW_ITEMS_KEY` IS WHAT A RE-OPENING ACT BRINGS THAT IS NEW, a tuple of ids, each a held item (a `Claim` in the actor's own ledger or a Record he holds, `cites`' sense) the matter's earlier
+# case files do not already carry as `filed` or `excluded`. Carried by an `open_case` or `carry` on a matter a dismissal or lapse bars; with it the `fresh` conjunct is waived for that act (`loop/resolve.py::_admits`,
+# `queries/world_q.py::something_new`). Bound by no cell, dropped by `binding_of`, and not a choice (no `CHOICE_RANGES` entry: a computed act carries none, so it never re-opens a barred matter).
+NEW_ITEMS_KEY = "new_items"
 CHOICE_CARRIER = {ORDER_ROLE_KEY: "Record.exists", ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
                   CONCLUDED_KEY: CONCLUSION_KIND}
@@ -3040,6 +3080,31 @@ if ASKER_CLASS not in REFERENT_CLASSES or ASKED_SOURCE not in roster("question_s
     raise Forbidden(f"{ASKER_CLASS!r}, {ASKED_SOURCE!r} or {ASKED_KIND!r} is not a `referent_classes` value, a `question_sources` member or a kind a row emits",
                     "rosters.yaml", needs="the asker class, the asked source and the asking kind, each where its owner declares it",
                     law="v12 B25.14 -- a class, source or kind named in code must be one the roster or the table declares")
+# B27.30 (c_justice BS-1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and the stamp, `open_case` declares `Person`]): A PERSON THE ASKER HOLDS A DISPUTE WITH,
+# BESIDE HIM OR NOT, `Disputant`'s shape -- no collection (the id is a `Person`), stamped by name by the standing occasion `queries/world_q.py::accusables_held`, refused at
+# import off `rosters.yaml: referent_classes`. `open_case` declares it: stamped as `Disputant`, `challenge` would form on a man a case is opened on from afar.
+ACCUSABLE_CLASS = "Accusable"
+if ACCUSABLE_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{ACCUSABLE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the accusable-person class in the closed roster",
+                    law="B27.30 -- a class stamped by name must be one the roster declares")
+
+# B27.31: THE DOCKET'S OWN NAMES, moved here from `queries/world_q.py` (which re-binds them) because `decision/options.py` reads them and imports no `queries/` module (AX-2).
+# `DOCKET_KIND` is the write matrix's name for the carrier `World.docket` holds (`(DocketItem, matter)`), the kind an `existence` cell names to ask *is this matter on a docket*; `DOCKET_PETITION`
+# the docket item's key for the `petition` Record the matter rose from; `FIRED_KIND` CALENDAR's Event kind for a date that came due (a sitting).
+DOCKET_KIND = "DocketItem"
+DOCKET_PETITION = "petition"
+FIRED_KIND = "date.fired"
+# v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM, derived off the rows (no verb name, no kind literal): the success kinds of the rows that write a docket item's
+# `petition` key -- `_docket_item`'s whole shape, which only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter`
+# alone). Refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence.
+DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values() if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
+if not DOCKETING_KINDS:
+    raise Unspecified(
+        f"no verb-table row writes {DOCKET_KIND}.{DOCKET_PETITION}, so no Event kind is known to put a matter on a docket",
+        "verb_table.yaml -- writes",
+        needs="the docketing rows' `writes:` (`_docket_item`'s keys), or `docket_question` retired with them",
+        law="ID-13 -- a reader keyed on a kind no row emits answers 'none' for every world, which is a dead reader wearing a query's clothes")
 
 # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb declares its plain class]): THE MATERIAL ACTS' FOUR CLASSES,
 # `Detainee`'s shape -- no collection, occasion-only (`rosters.yaml: occasion_only_classes`), each refused at import off `rosters.yaml: referent_classes`. NO ROW DECLARES ONE AND NO OCCASION

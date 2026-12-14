@@ -157,8 +157,8 @@ def test_regard_parts_sum_to_regard():
     for unit in sorted(REGARD_UNITS):
         fx = DEFAULT_FIXTURES.sweep("regard_unit", unit)
         parts = PQ.regard_parts(p, _SUBJECT, fx)
-        judged, told = (PQ.deeds_judged_steps if unit == "stance" else PQ.deeds_judged)(p, _SUBJECT, fx.get("scar_weight_shift"), fx.get("sworn_bond"),
-                                                                                           fx.get("deed_counterparty"))
+        judged, told, *_ = (PQ.deeds_judged_steps if unit == "stance" else PQ.deeds_judged)(p, _SUBJECT, fx.get("scar_weight_shift"), fx.get("sworn_bond"),
+                                                                                              fx.get("deed_counterparty"))
         assert parts.judged == fx.get("judged_gain") * judged and parts.told == fx.get("told_valence_gain") * told, unit
         assert parts.heritage == PQ.heritage_regard(p, _SUBJECT, fx), unit
         assert 0.0 not in (parts.stored, parts.judged, parts.told, parts.heritage), (unit, parts)           # every addend is observed carrying something

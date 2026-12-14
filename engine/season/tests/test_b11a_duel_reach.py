@@ -52,7 +52,7 @@ def revert_b11a(monkeypatch) -> None:
     monkeypatch.setitem(VERB_TABLE, "challenge", replace(row, referent_class="",
                                                          requires_typed=TypedRequires(AllOf(kept), req.names)))
     monkeypatch.setitem(VERB_TABLE, "capture", replace(VERB_TABLE["capture"], referent_class=""))
-    monkeypatch.setattr(world_q, "disputes_held", lambda w, p: ())
+    monkeypatch.setattr(world_q, "disputes_held", lambda w, p, held=None: ())
     monkeypatch.setattr(world_q, "challenges_heard", lambda w, p, named=None: ())
     monkeypatch.setattr(O, "RECORD_SUBKINDS_BY_VERB", {})
     monkeypatch.setattr(O, "document_read", lambda p, rid, *fade: None)      # B09.01: `tick`, `decay`

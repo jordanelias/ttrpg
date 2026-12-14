@@ -207,15 +207,11 @@ def test_step23_he_opens_a_case_against_one_of_them_who_may_have_said_nothing(mo
                                         q, wc.fixtures))
 
 
-def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_where_the_crossing_question_is_answered():
-    """THE SHIPPED BEHAVIOUR of the test above (v10 CP-T05-04, B10-05): `open_case` declares `referent_class:
-    Person`. CLOSED ROUTE, observed: the crossing question as `questions_for` lists it (not the one he answers,
-    so the splice stamps nothing on it) carries no class, and the shipped row forms NO `open_case` on the
-    origin from it. OPEN ROUTE: the question he ANSWERS is stamped by REM-21's term (its own plain referents of
-    a declared class, as `questions_for` stamps `out[0]`), here the same crossing question made the one he
-    answers; it carries the origin as a `Person`, `open_case` forms on him and on the other two tellers (the
-    question's persons) and on nothing else, and the case is opened through the same chain and cites the
-    crossing."""
+def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_where_he_is_an_accusable():
+    """THE SHIPPED BEHAVIOUR of the test above (v10 CP-T05-04, B10-05; B27.30 changed it): `open_case` declares `referent_class: Accusable`. CLOSED ROUTE, observed: the crossing question as `questions_for`
+    lists it carries no class, and the shipped row forms NO `open_case` from it. ANSWERED ROUTE: the question he ANSWERS is stamped by REM-21's term with the crossing's tellers as plain `Person`s, and the
+    row still forms NO `open_case` on any of them (a Person is not an Accusable). Only where the bailiff holds a dispute with the origin (`world_q.accusables_held` stamps the class; here the stamp is
+    planted) does `open_case` form, on the origin alone, and the case is opened through the same chain and cites the crossing."""
     w, d = _world()
     for who in TELLERS:                    # B25.09: an opener charges what he holds (`open_case`'s `charge` conjunct), so the bailiff holds that each teller exists
         _knows(w, BAILIFF, who)
@@ -227,10 +223,17 @@ def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_wher
     assert not [c for c in opening_set(bailiff, view, q, w.fixtures) if c.verb == "open_case"]
     answered = world_q._stamped(q, world_q.own_referents_of_class(w, q), w)
     assert answered.classes == tuple((t, "Person") for t in TELLERS), answered
-    cands = [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), answered), answered,
+    # B27.30: `open_case` declares `referent_class: Accusable` (a man the judge holds a dispute with), so the crossing's
+    # plain Person referents no longer form it: the pressure raises a question, and the case follows only where the
+    # bailiff holds a dispute with the origin (`world_q.accusables_held`, which stamps the Accusable class).
+    assert not [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), answered), answered,
+                                       w.fixtures) if c.verb == "open_case"]
+    import dataclasses
+    accused = dataclasses.replace(answered, classes=answered.classes + ((ORIGIN, "Accusable"),))
+    cands = [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), accused), accused,
                                     w.fixtures) if c.verb == "open_case"]
-    assert sorted(c.subject for c in cands) == sorted(TELLERS), cands
-    _open_the_case(w, d, bailiff, answered, [c for c in cands if c.subject == ORIGIN])
+    assert [c.subject for c in cands] == [ORIGIN], cands
+    _open_the_case(w, d, bailiff, accused, cands)
 
 
 # ======================================================================================

@@ -37,7 +37,7 @@ from ..data.requires import (
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (
-    ABSENT_PREDICATE, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
+    ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
@@ -67,6 +67,8 @@ from ..data.verbs import (
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
     NEEDY_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
+    NEW_ITEMS_KEY, ACCUSABLE_CLASS,
+    DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -97,7 +99,7 @@ from ..data.pursuits import pursuit_cosine_axes, to_axes
 # v9 IN-67: `goal_referents` reads a goal's `object:` off the ONE loader and a `deed_doers` goal's
 # doers off the person-side family.
 from ..data import goals as _goals
-from .person_q import deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
+from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
@@ -136,7 +138,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_filed, is_first, written)
+                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import LABOUR_OFF, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
@@ -252,10 +254,6 @@ def hold_force(w: World, obj: str) -> Optional[Tenure]:
                         law="S15 -- `hold` cardinality is 1 PER OBJECT")
     return live[0] if live else None
 
-# The write matrix's name for the carrier `World.docket` holds (`(DocketItem, matter)`) -- the kind an
-# `existence` cell names to ask *is this matter on a docket* (`WorldReader.read`'s `docket` branch).
-DOCKET_KIND = "DocketItem"
-
 
 def docketed(w: World, matter: Optional[str]) -> list[dict]:
     """THE DOCKET ITEMS NAMING `matter` -- the one owner of *is this matter before a room* (plan
@@ -286,7 +284,6 @@ def docketed(w: World, matter: Optional[str]) -> list[dict]:
 # charge the petition's `terms` names, is #453 §10.4 step 5's, not yet built). A computed `open_case`
 # carries neither -- no operand channel names them (`H-80`/§F1) -- and writes both as `None`.
 DOCKET_ARRANGEMENT = "arrangement"
-DOCKET_PETITION = "petition"
 # B24.01 (`IS-B2-SC-02`): THE CASE FILE THE ITEM NAMES -- the `Record` `open_case` minted for the matter, written by `_docket_item`. A computed or
 # calendar-formed item without one reads `None`; `carry` writes none, a carried petition being its own file (`case_file_of`).
 DOCKET_CASE = "case"
@@ -359,6 +356,153 @@ def case_file_held(w: World, item: dict) -> bool:
     which restarts a matter whose file is gone."""
     rid = case_file_of(w, item)
     return rid is None or rid in w.records
+
+
+# B27.01 (ACQ edits 2-3, PRES §4.3-§4.6) -- A DISMISSED OR LAPSED MATTER, READ BACK. A failed determination is written on the case file as a `failed` stage and, at the file's `ballots`-th, a
+# `dismissed` one (`queries/inputs.py::FAILED_STAGE`); a docket item held too long lapses by MATTER's own `matter.lapsed` Event and writes NO stage (`(Record, stages)` is a RES cell, so a MATTER append
+# would be refused by the gate). The three readers below are the one owner of each reading; the `sitting` and `fresh` conjuncts, `_eff_determine` and `_admits` ask them and keep no copy.
+LAPSED_KIND = "matter.lapsed"       # the kind `loop/matter.py`'s lapse pass emits; named here once for its reader
+(DETERMINE_REFUSED,) = VERB_TABLE["determine"].refusal_for("bench")     # the one kind every key of `determine`'s `emits_on_refusal` answers (`refusal_note`); `void_cause` reads it
+
+
+def _lapse_pairs(w: World) -> list:
+    """EVERY `matter.lapsed` EVENT OF THE LOG with the docketing Event it cites (`causes[0]`: the `case.opened` or `petition.carried` that put the item there, `lapsing_items`), `[(lapsed, docketing or None)]`.
+    The log is the record of a lapse (the item is gone from the docket and no stage was written), so this is read from it; `[]` where nothing ever lapsed (one pass over the log, a second only then)."""
+    lapsed = [e for e in w.log if e.kind == LAPSED_KIND]
+    if not lapsed:
+        return []
+    wanted = {c for e in lapsed for c in e.causes}
+    by_id = {e.id: e for e in w.log if e.id in wanted}
+    return [(e, by_id.get(e.causes[0]) if e.causes else None) for e in lapsed]
+
+
+def _matters_of(w: World, subject) -> tuple:
+    """`(matters, files)` A SUBJECT STANDS FOR WHEN PUT BEFORE A ROOM: a person is his own matter; a petition (a `carry`'s subject) is its own file and its `terms` (what it is ABOUT, `ABOUT_KEYS`) the matter."""
+    matters, files = {subject}, set()
+    rec = w.records.get(subject) if isinstance(subject, str) else None
+    if rec is not None and rec.kind == PETITION_RECORD_KIND:
+        files.add(subject)
+        about = ABOUT_KEYS.get(rec.kind)
+        said = (rec.subject_matter or {}).get(about) if about else None
+        if isinstance(said, str):
+            matters.add(said)
+    return matters, files
+
+
+def reopening_barred(w: World, subject) -> bool:
+    """B27.01 (PRES §4.5) -- IS `subject` BARRED FROM BEING PUT BEFORE A ROOM AGAIN WITHOUT SOMETHING NEW: a case file carries a `dismissed` stage naming it, or a `matter.lapsed` Event cites a docket item
+    that was put there for it, within `Fixtures docket_lapse` seasons of now (`None`, the control, bars for ever: nothing lapses, but a dismissal stands). The ONE reader of `fresh`. A matter the
+    docket still holds is no lapse's or dismissal's concern here (`open_case` and `carry` decline it on `docketed`)."""
+    matters, files = _matters_of(w, subject)
+    lapse = w.fixtures.get("docket_lapse")
+
+    def within(tick: int) -> bool:
+        return lapse is None or w.tick - tick <= lapse
+    for r in w.records.values():
+        if r.kind in (CASE_KIND, PETITION_RECORD_KIND) and any(is_dismissed(st) and st[3] in matters and within(st[0]) for st in r.stages):
+            return True
+    scope = matters | files
+    return any(dock is not None and within(e.emitted_at) and _docketing_ref(w, dock) in scope
+               for e, dock in _lapse_pairs(w))
+
+
+def sitting_asked(w: World, subject) -> bool:
+    """B27.01 (PRES §4.4) -- HAS THE BENCH ALREADY FAILED THIS MATTER AT THE SITTING ITS DOCKET ITEM IS HEARD AT: the case file carries a `failed` stage whose tick is at or after the tick the item's Date
+    fired (CALENDAR fires a Date at its `due_at`); an item with no Date has no sitting, so the tick is the present one (a bench asked twice in one fold). The ONE reader of `sitting`: with `ballots` 1 it
+    cannot bind (a failure dismisses, and the matter leaves the docket); it is what stops a bench with `ballots` 3 asking three times in one fold."""
+    for item in docketed(w, subject):
+        rec = w.records.get(case_file_of(w, item))
+        if rec is None:
+            continue
+        date = w.dates.get(item.get("date"))
+        since = date.get("due_at") if date is not None else None
+        if any(is_failed(st) and st[0] >= (w.tick if since is None else since) for st in rec.stages):
+            return True
+    return False
+
+
+def void_cause(e) -> Optional[str]:
+    """B27.12 (VERD edit 2) -- THE CONJUNCT A `determine.refused` EVENT REFUSED AT, where it is one that leaves a sitting unable to decide: `"bench"` (the `bench` basis read False: nobody who may
+    determine sits over the matter) or `"quorum"` (the bench is smaller than the Fixture `bench_quorum`), else `None`. Read off the Event's own `observed`, which a refusal carries up to and including the clause that
+    refused it (the kind is one for every key, `refusal_note`): the last read is the clause's own, and the `quorum` clause is two reads, the bench's size and the threshold it is held against.
+    Every other clause (`party`, `docket`, `case`, `sitting`, `write`) is no sitting that could not decide, and answers `None`."""
+    if e.kind != DETERMINE_REFUSED or not e.observed:
+        return None
+    last = e.observed[-1]
+    if last.predicate.partition(":")[0] == "bench" and last.value is False:
+        return "bench"
+    size = next((o.value for o in e.observed if o.predicate == "bench.size"), None)
+    if last.predicate == "quorum" and isinstance(size, (int, float)) and isinstance(last.value, (int, float)) and size < last.value:
+        return "quorum"
+    return None
+
+
+def unvoided_refusals(w: World, venue: Optional[str]) -> list:
+    """B27.12 (VERD edit 2; C-17) -- THE SITTINGS OF `venue` THAT COULD NOT DECIDE AND HAVE LEFT NO MARK: `[(case file id, cause, refused act id), ...]` in log order, one for each `determine.refused` Event
+    that `void_cause` reads, whose act named a matter still docketed at a Date of `venue` (`slot_venue`) with a case file the world holds, emitted at or after the tick that Date fired (`due_at`: an earlier
+    refusal was another sitting's), and whose act the case file carries no `voided` stage for. A refused act writes nothing (`04` §C.4), so the refusal path is not edited: this is the READ the next
+    `convene` of the venue writes from, and a matter a later determination or dismissal took off the docket is no longer one (`docketed` names it no more). Computed when asked, stored nowhere."""
+    if venue is None:
+        return []
+    out, seen = [], set()
+    for e in w.log:
+        cause = void_cause(e)
+        if cause is None:
+            continue
+        a = causing_act(w, e)
+        matter = a.payload.get("subject") if a is not None and isinstance(a.payload, dict) else None
+        for item in docketed(w, matter):
+            file, date = case_file_of(w, item), w.dates.get(item.get("date")) or {}
+            if file not in w.records or date.get("venue") != venue or e.emitted_at < date.get("due_at", 0) or (file, a.id) in seen:
+                continue
+            if not any(is_voided(st) and st[3] == a.id for st in w.records[file].stages):
+                out.append((file, cause, a.id))
+                seen.add((file, a.id))
+    return out
+
+
+#: THE VERBS WHOSE CELL CARRIES THE `fresh` CONJUNCT, read off the table (the rows that put a matter before a room): the acts `something_new` reads `NEW_ITEMS_KEY` on.
+REOPENING_VERBS = frozenset(v for v, row in VERB_TABLE.items() if row.requires_typed is not None and "fresh" in row.requires_typed.conjuncts())
+
+
+def new_items_malformed(a) -> bool:
+    """B27.01 (PRES §4.5 (b)) -- AN ACT'S `new_items` THAT IS NO LIST OF IDS: the Act-schema half of the rule, refused by the effect (`_eff_open_case`, `_eff_carry`) as its other payload keys are, before anything is written. Absent is well-formed."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    items = d.get(NEW_ITEMS_KEY)
+    return items is not None and (not isinstance(items, (list, tuple)) or not items or any(not isinstance(i, str) for i in items))
+
+
+def something_new(w: World, a) -> bool:
+    """B27.01 (PRES §4.5 (b)) -- DOES THE ACT BRING SOMETHING NEW to a matter a dismissal or lapse bars: it carries `new_items`, and each is HELD by the actor (a `Claim` in his own ledger, or a Record he holds, as `filings`
+    reads a cite) and is not among what the matter's earlier case files already carry as `filed` or `excluded` (a claim compared by the `Said` it is cited as, a Record by its id). `False` for any other verb, an absent
+    or malformed key, an item he does not hold, or one already put to the bench. The ONE reader of the waiver: `loop/resolve.py::_admits` reads `fresh` as True for the act that passes it."""
+    if a.verb not in REOPENING_VERBS or new_items_malformed(a):
+        return False
+    items = (a.payload if isinstance(a.payload, dict) else {}).get(NEW_ITEMS_KEY)
+    p = w.persons.get(a.actor)
+    if not items or p is None:
+        return False
+    subject = a.payload.get("subject")
+    if not isinstance(subject, str):
+        return False
+    matters, files = _matters_of(w, subject)
+    spent = []
+    for r in w.records.values():
+        if r.kind in (CASE_KIND, PETITION_RECORD_KIND) and (r.id in files or any((is_dismissed(st) or is_failed(st)) and st[3] in matters for st in r.stages)):
+            spent += [st[4] for st in r.stages if is_filed(st)]
+            spent += [st[3] for st in r.stages if is_excluded(st)]
+    own = {c.id: c for c in p.ledger}
+    held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    for iid in dict.fromkeys(items):
+        if iid in own:
+            ref = cited_said(own[iid])
+        elif iid in held and iid in w.records:
+            ref = iid
+        else:
+            return False
+        if any(ref == s for s in spent):
+            return False
+    return True
 
 
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
@@ -528,12 +672,6 @@ def hearing_terms(w: World, a) -> tuple:
     return filing and _first_heard(w, f), _kinds_cited(f), _answer_over(w, f) if filing else None
 
 
-# CALENDAR's Event kind for a date that came due, named once: `loop/calendar.py` emits and chains
-# on it, and `sittings_before` reads it; WITNESS deposits it as the claim's predicate
-# (`Claim.predicate` is `e.kind`).
-FIRED_KIND = "date.fired"
-
-
 def slot_venue(w: World, item: dict) -> Optional[str]:
     """THE VENUE OF THE SITTING A DOCKET ITEM WAS FORMED FOR -- its Date's `venue` -- or `None` for a
     dateless item (`open_case`'s, where no sitting was convened) or a date the world no longer holds.
@@ -636,24 +774,6 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         if heard and p.id in judging_set(w, venue):
             out.append((did, _reader_at(w, heard).belief_among(), tuple(dict.fromkeys(matters))))
     return out
-
-
-# v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM, derived off the rows
-# (no verb name, no kind literal): the success kinds of the rows that write a docket item's `petition` key
-# -- `_docket_item`'s whole shape, which only the two docketing acts declare (`open_case` by remit, `carry`
-# by right; `determine` clears a matter and declares `DocketItem.matter` alone). Refused at import if no
-# row writes it, `WORKS_KIND`'s reason: `docket_question` would otherwise match nothing for ever and read
-# as an honest absence.
-DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values()
-                            if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
-if not DOCKETING_KINDS:
-    raise Unspecified(
-        f"no verb-table row writes {DOCKET_KIND}.{DOCKET_PETITION}, so no Event kind is known to put a "
-        "matter on a docket",
-        "verb_table.yaml -- writes",
-        needs="the docketing rows' `writes:` (`_docket_item`'s keys), or `docket_question` retired with them",
-        law="ID-13 -- a reader keyed on a kind no row emits answers 'none' for every world, which is a "
-            "dead reader wearing a query's clothes")
 
 
 def _docketing_ref(w: World, e) -> Optional[str]:
@@ -6263,7 +6383,7 @@ def upkeep_due(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
-def disputes_held(w: World, p: Person) -> tuple:
+def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH (B11 lane A, the duel chain's second link [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for`]), sorted by id: each living person, other than `p`, whom his own
     ledger names (`person_q.ledger_names`, or a doer seen or a teller, `known_persons`) and of whose deeds his own
@@ -6278,19 +6398,29 @@ def disputes_held(w: World, p: Person) -> tuple:
     `with` stays world-only (IN-59): a challenge formed on a question's own referent is still the fold's to refuse.
     Resolver-side and read-only: it reads `p`'s own ledger and pursuits, which ids are living persons and where they
     stand. `()` for a man who holds no grievance beside him, and for a cohort, on either side (`challenge`'s `individual`
-    conjuncts: a population neither calls out nor is called out)."""
-    if p.is_cohort:                       # a population calls no man out (`challenge`'s `individual` of `actor`)
-        return ()
-    shift, sworn, kin = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("kin_bond")
-    arm, hold, mass = w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
-    named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
-    held = [r for r in sorted(named)
-            if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass, kin)]
+    conjuncts: a population neither calls out nor is called out). `held` is `accusables_held(w, p)` where the caller already holds it (`questions_for`): one scan, not two."""
+    held = accusables_held(w, p) if held is None else held          # the one owner of the dispute; a cohort holds none (`challenge`'s `individual` of `actor`)
     if not held:
         return ()
     homes = home_map(w)
     here = place_of(w, p.id, homes)
     return tuple(r for r in held if here is not None and place_of(w, r, homes) == here)
+
+
+def accusables_held(w: World, p: Person) -> tuple:
+    """THE PERSONS `p` HOLDS A DISPUTE WITH, WHEREVER THEY STAND (B27.30, c_justice BS-1, the justice chain's J3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `open_case`'s `referent_class: Person`]), sorted by id: `disputes_held` before its beside-him filter (`disputes_held` composes on this), so a duel (a man beside him) and a case
+    (opened from afar, by the seat that judges) are two occasions over the one owner of the dispute, `person_q.holds_dispute`. `p` himself is excluded, and a cohort on either side
+    (a population opens no case, and none is opened on one). Stamped by `questions_for` as `Accusable` (`data/verbs.py::ACCUSABLE_CLASS`, a class of its own), so `open_case`
+    (`referent_class: Accusable`) forms on a man he holds a wrong of and no other row forms on it. Resolver-side and read-only: it reads `p`'s own ledger and pursuits and which
+    ids are living persons. `()` for a man who holds no dispute."""
+    if p.is_cohort:
+        return ()
+    shift, sworn, kin = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("kin_bond")
+    arm, hold, mass = w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
+    named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
+    return tuple(r for r in sorted(named)
+                 if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass, kin))
 
 
 # --- B21b.18 (CP-T09-09, AM-F-17): A PLOT WITH BACKERS, AS AN OCCASION --------------------------------------------------------------------------------------------
@@ -6507,7 +6637,7 @@ OCCASION_TERMS = (
     "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
-    "detainee", "dispute", "plot_target", "founder", "enemy",
+    "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
     "complaint", "governor", "petition_held")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
@@ -7214,7 +7344,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # DISPUTE WITH (`disputes_held`), as `Disputant` -- `challenge` forms on them. Empty for a man who holds no
     # grievance beside him, and then the output is byte-identical. A grievance raises a question of its own when he
     # has none (the `need` head below), as a prisoner does: it is an occasion, not a context.
-    held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p))))
+    accused = accusables_held(w, p)
+    held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p, accused))))
+    # B27.30 ([ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE MEN HE HOLDS A DISPUTE WITH, BESIDE HIM OR NOT (`accusables_held`), as `Accusable` --
+    # `open_case` forms on them, a case being opened from afar. Empty for a man who holds no dispute, and then the output is byte-identical.
+    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in accused)))
     # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
     # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
@@ -7369,8 +7503,9 @@ class WorldReader:
     predicates -- the strings `Observation` derives from the seven forms -- not verbs, entities or
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
-    def __init__(self, w, actor: str):
-        self._w, self._actor = w, actor
+    def __init__(self, w, actor: str, waived: bool = False):
+        # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
+        self._w, self._actor, self._waived = w, actor, waived
 
     def _ancestry(self, start: str) -> list:
         return ancestry(self._w, start)
@@ -7571,6 +7706,14 @@ class WorldReader:
             # v12 B24a.05 (CR-61): IS THE CASE FILE THE MATTER'S DOCKET ITEM NAMES STILL HELD -- `case_file_held`, the one owner, over every item docketed for `subject` (a matter on
             # no docket reads true: `determine`'s `docket` conjunct is the one that asks it). The actor `arg` is not asked: the file is held by whoever holds it. WORLD-ONLY.
             return all(case_file_held(w, i) for i in docketed(w, subject))
+        if stem == "sitting":
+            # v12 B27.01 (PRES §4.4): HAS THE BENCH NOT YET FAILED THE MATTER AT THIS SITTING -- `sitting_asked`, the one owner, negated. The actor `arg` is not asked. UNKNOWN for a subject that is no id
+            # (`ID-5`). WORLD-ONLY: which sitting a failure fell in is the world's to decide, no witness's belief.
+            return UNKNOWN if not isinstance(subject, str) else not sitting_asked(w, subject)
+        if stem == "fresh":
+            # v12 B27.01 (PRES §4.5): IS THE MATTER FREE TO BE PUT BEFORE A ROOM AGAIN -- no dismissal or lapse bars it (`reopening_barred`, the one owner), or the act brings something new (`waived`). The actor `arg` is
+            # not asked. UNKNOWN for a subject that is no id (`ID-5`). WORLD-ONLY, as `sitting`.
+            return UNKNOWN if not isinstance(subject, str) else (True if self._waived else not reopening_barred(w, subject))
         if stem == "consent":
             # v12 B24a.01 (CR-58): HAS THE ACTOR (`arg`) THE COUNCIL'S COUNT THE ACT ON `subject` NEEDS -- `consented`, the one owner (vacuously
             # true off the rungs `rosters.yaml: consent_acts` lists). UNKNOWN for an actor who is no person (`ID-5`). The person side never answers
@@ -7981,6 +8124,11 @@ class _StrifeReading:
     @functools.cached_property
     def tenures(self) -> dict:
         return {t.id: t for t in self.w.tenures}
+
+    @functools.cached_property
+    def prisoners(self) -> frozenset:
+        """B27.03: the persons who are the SUBJECT of a restraint edge (`RESTRAINT_KINDS`), ever -- a kind and a subject never change, so no liveness is read (`open_referents_known`)."""
+        return frozenset(t.subject for t in self.tenures.values() if t.kind in RESTRAINT_KINDS)
 
     def ancestry(self, r: str) -> tuple:
         a = self._anc.get(r)
@@ -8456,14 +8604,14 @@ def incompatible_span(w: World, strand: Strand) -> bool:
 # (`epistemic.claim_subjects`, shipped `both`: an act-caused Event names its ACTOR and each change's subject,
 # a `hold` edge read as its two ends and every other edge by its own Tenure id; the act's `subject` only when
 # the Event changed nothing):
-#   * RESTRAINT -- KEPT, keyed on THE CUSTODY EDGE. `arrest.made` (`_eff_arrest`) deposits the arrester and
-#     the `detain` edge's own id, NEVER THE PRISONER (a `detain` edge is not read as its ends); `detention.ended`
-#     / `ban.ended` (`_eff_pardon`, one kind per closed edge) deposit the pardoner and the closed edge's id. The
-#     one subject the two share is the edge, so "on the same party" is, as a ledger holds it, on the same
-#     restraint: an `arrest.made` claim on a referent that is a restraint edge (a `RESTRAINT_KINDS` Tenure id,
-#     told by its kind and never by whether the arrester still lives), with no later release claim on it.
-#     A person subject of an arrest is its ARRESTER, who is not restrained, and is not read as one. A
-#     restraint a bench imposed earns only `matter.determined`, and a revocation's ban only `tenure.closed`:
+#   * RESTRAINT -- KEPT, keyed on THE PRISONER (B27.03: `epistemic._public_edge_ends` reads a restraint edge as its two ends). `arrest.made`
+#     (`_eff_arrest`) deposits the arrester, the prisoner and the seat; `detention.ended` / `ban.ended` (`_eff_pardon`, one kind per
+#     closed edge) deposit the pardoner, the prisoner and the seat. The subject the two share is the prisoner, so "on the same
+#     party" is on the same person: an `arrest.made` claim on a referent that is the subject of a restraint edge (`_StrifeReading.prisoners`:
+#     a `RESTRAINT_KINDS` Tenure's subject, told by the edge's kind and never by whether the arrester still lives), with no later
+#     release claim on him. The ARRESTER is not restrained and is not read as one: he is no edge's subject, and where he was once a
+#     prisoner too, a claim his own ledger holds of the lap he was SEEN acting in (`seen.who` names him) is not read as a
+#     restraint of him. A restraint a bench imposed earns only `matter.determined`, and a revocation's ban only `tenure.closed`:
 #     neither kind says a restraint opened, so neither is a source.
 #   * DOCKET -- DROPPED PERSON-SIDE, NO LEDGER SOURCE NAMES THE MATTER. `case.opened` (`_eff_open_case`) mints
 #     the case file, so it deposits the opener and the file, not the matter docketed; `petition.carried`
@@ -8538,20 +8686,22 @@ def flows_known(w: World, p: Person) -> tuple:
 
 def open_referents_known(w: World, p: Person, referents, rd: Optional[_StrifeReading] = None) -> list:
     """The person-side A10 test, AS HIS LEDGER HOLDS IT (named gap (1), above): each referent he holds under a
-    live restraint, as `("restrained", x)` -- an `arrest.made` claim on `x`, `x` a restraint edge (a Tenure id of
-    a `RESTRAINT_KINDS` kind: the custody edge), and no release claim on `x` landed after it. The docket and war
+    live restraint, as `("restrained", x)` -- an `arrest.made` claim on `x`, `x` a PRISONER (the subject of a
+    `RESTRAINT_KINDS` Tenure, B27.03) not seen acting in that lap, and no release claim on `x` landed after it. The docket and war
     arms have no ledger source and are dropped. `w` is read for the tenure index only (`rd`'s, when a reading
-    passes one), and only for an id's kind (immutable): never whether the edge, or anyone on it, is live. Empty
+    passes one), and only for an edge's kind and subject (immutable): never whether the edge, or anyone on it, is live. Empty
     means no open referent he knows of remains. `rd` is for ONE reading only: its tenure index is built on first
     use, so an `rd` reused after `w.tenures` grows misses a new custody edge."""
-    edges = (rd or _StrifeReading(w)).tenures
-    refs = frozenset(r for r in referents if r in edges and edges[r].kind in RESTRAINT_KINDS)
+    refs = frozenset(referents) & (rd or _StrifeReading(w)).prisoners
     if not refs:
         return []
+    # the arrester, once a prisoner himself, is not restrained by the arrest he made: a claim on `x` is not read where the holder SAW `x` act in its lap, and at the kind's own stratum (`person_q.deed_doer`'s own test of a doer: seeing him give or speak is not seeing the arrest)
+    acting = _seen_index(p.ledger)[1]
     live: set = set()
     for c in _ledger_in_order(p, lambda c: c.subject in refs and c.value is True):
         if c.predicate in KNOWN_RESTRAINT_KINDS:
-            live.add(c.subject)
+            if not any((c.subject, st) in acting.get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
+                live.add(c.subject)
         elif c.predicate in KNOWN_RESTRAINT_ENDED_KINDS:
             live.discard(c.subject)
     return [("restrained", x) for x in sorted(live)]

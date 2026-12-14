@@ -1735,7 +1735,7 @@ def test_w2_the_class_column_is_derived_and_cross_checked():
 #   (c) the two loader functions' own RETURN-DICT LITERALS (`_load_speech_kind`,
 #       `_load_arrangement`) -- the parsed row handed back to the caller, keyed by the same field
 #       names as (b) and not a second roster for having been typed out as a dict once more.
-# Content rosters (`interposition_kinds`, `genres`, `proofs`, `ladder_rungs`) went to
+# Content rosters (`proofs`, and `interposition_kinds`, `genres`, `ladder_rungs` until the B27 close dropped them as read by nothing) went to
 # `rosters.yaml`, exactly as `04_CODE_ARCHITECTURE.md:131` asks; the degree ladder did NOT get a
 # `rosters.yaml` roster of its own at all -- a `degree_bands` roster with the same four values
 # collided with a pre-existing, unrelated literal in `tests/test_mass_battle_provider.py` (this
@@ -2713,8 +2713,10 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # ⚠ RE-RECORDED AT v12 B25.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `petition.ignored` is a single-emitter kind (`petition`) and the item authors
     # its three `deed:` cells (`hierarchical_equal`, `partisan_equitable`, `grandiose_humble`; [ASSUMPTION; content]), so the neglect is not judged at the
     # petitioner's own alignment; every other axis falls back to `petition`'s cell (null on each).
+    # ⚠ RE-RECORDED AT B27 (Phase 2 close, C1), THE SAME TRIPWIRE: `matter.dismissed` is a single-emitter kind (a Failed `determine` at the file's last ballot, B27.01) and authors `deed:matter.dismissed` = 0.0
+    # under both stance tables, as `matter.undetermined` does -- a dismissal is no deed of the judge's, so no witness credits him for it as for a conviction.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "commitment.ended", "petition.ignored"}, (
+        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -5547,11 +5549,11 @@ def test_h71_others_half_a_non_hold_tenure_release_stays_opaque():
 
     ⚠ v9 IN-11 (A2, MEASURED): THIS PASSES BECAUSE ITS FIXTURE HAS A `commit` AND NO `hold`. The
     computed shape is utter -> commit -> release, and there the release closes the utterer's maker's
-    `hold` beside the `commit`; the hold's receipt expands (`epistemic._hold_tenure_ends`,
+    `hold` beside the `commit`; the hold's receipt expands (`epistemic._public_edge_ends`,
     `claim_subject_rule: both`), so every non-actor witness DOES hold `(Proposition,
     commitment.ended, True)` -- observed by `test_in11_utter_hold_commit.py::test_in11_a_witnessed_
     mixed_release_names_the_proposition_to_every_witness`. ACCEPTED AS INERT while a Proposition is
-    outside every non-maker's `reach` (that test asserts it is). Scoping `_hold_tenure_ends` to
+    outside every non-maker's `reach` (that test asserts it is). Scoping `_public_edge_ends` to
     Office/Record objects would restore this guardrail for the mixed shape, but it moves the
     witnessed claims and the hashes and nothing reads the leaked claim today: in this reader's
     judgment it is warranted the day a Proposition enters a non-maker's reach, not before -- not
@@ -7201,7 +7203,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("rec_wc", "Record.petition"), ("rec_wc", "Record.works"), ("p_mid", "Disputant"),
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
-                          ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter")))   # v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
+                          ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter"), ("p_mid", "Accusable")))   # v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
     # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
     # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
@@ -7334,6 +7336,11 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     from .test_in10_record_operands import _hold_document
     _hold_document(w, duke, "dispensation", {"terms": "Hh", "to": ["p_mid"], "at": None, "force": None},
                    rec_id="rec_wc_warrant")
+    # B27.31: `determine` forms only on a matter the judge holds docketed in his own ledger (`VerbRow.docketed_operands`; `options.py`'s `DOCKET_PREDICATES`): the question he answers is about a claim of a docketing Event.
+    import dataclasses
+    from ..decision.options import DOCKET_PREDICATES
+    duke.ledger.append(Claim("c_wc_docketed", duke.id, "rec_wc_dock", sorted(DOCKET_PREDICATES)[0], True, 0, "firsthand", 100, "own"))
+    q = dataclasses.replace(q, about="c_wc_docketed")
     remit = [c for c in decision.opening_set(duke, View(duke.id, [], w.fixtures.get("view_k"), q),
                                              q, w.fixtures) if c.verb in WALK_REMIT | WALK_WARRANT]
     assert {c.verb for c in remit} == WALK_REMIT | WALK_WARRANT, sorted({c.verb for c in remit})

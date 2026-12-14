@@ -177,10 +177,6 @@
 | `S/tests/test_cr88_duty_of_office.py` | B21d.05 | S15 |
 | `S/tests/test_cr106_church_sites.py` | B11F1.01 | S16 |
 | `S/tests/test_cr107_cohort_identity.py` | B11F1.03 | S16 |
-| `S/tests/test_proceedings_residue.py` | B27.01 | S16 |
-| `S/tests/test_verdict_witnessed.py` | B27.03 | S16 |
-| `S/tests/test_argue_failure_moves_the_arguer.py` | B27.07 | S16 |
-| `S/tests/test_verdict_ladder.py` | B27.12 | S16 |
 | `S/tests/test_docket_crossing.py` | B27.18 | S16 |
 | `S/tests/test_season_opener_edge.py` | B37.15 | S16 |
 | `S/tests/test_seat_holders_live_on_their_ground.py` | B37.16 | S16 |

@@ -268,7 +268,7 @@ The batch block's head (the GATE lines, BATCH GATE, RE-PIN, IDS, UNDECIDED U1 to
 - GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_verdict_witnessed.py -q` → pass; the three values quoted; `HASH(0, 2)` recorded.
 - HASH MOVERS: every world where a sentence is witnessed. EXPECTED RED UNTIL B98.99: the `_realm_goldens` readers.
 - REVERT: `sentence_gain` → 0.0.
-- DEPENDS ON: V12 Batch B27, B27.03, B27.04. COST and TIER: calibration; `sonnet`, high; `opus` reads the reading against the source's target before the commit (U8; repair lane V1, `CHK_K11.md` finding 6). LANDS IT: B98's producer; `Item: B98.48`, `[skip ci]`.
+- DEPENDS ON: V12 B27.03 @1fe6b2694, B27.04 @1997b3fb4 (landed in Batch B27's partial close; its held remainder is not read here). COST and TIER: calibration; `sonnet`, high; `opus` reads the reading against the source's target before the commit (U8; repair lane V1, `CHK_K11.md` finding 6). LANDS IT: B98's producer; `Item: B98.48`, `[skip ci]`.
 
 ### B98.49 — `docket_crossing_floors` stays empty · row 59; B27; TL §8 row B4.1 · BLOCKED (content: TL B6.n, held) · HASH EQUAL
 - SOURCE: part 2 §4 row 59; part 31's line: "TL §8 row B4.1 names the control `()` only; the floors are authored with the ladders, TL B6.n, content held for Jordan".

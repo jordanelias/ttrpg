@@ -520,6 +520,11 @@ DEFAULT_FIXTURES = Fixtures(
     # _eff_determine`. `0` is the CONTROL: no consequence write, every determination as before.
     # [JUSTIFIED: engine/season/hole_register.yaml H-221 -- `site: Fixtures pursuit_shift`, graded `assumption`; no document gives how far a consequence moves a conviction, so it is injected and swept 0 / 0.1 / 0.25]
     pursuit_shift=0.1,                 # `H-221`, swept 0 (control) / 0.1 (SHIPPED) / 0.25
+    # `H-695` (B27.06; SC_D edit 4, `16_PESSIMIST_SC_D_an_argument_moves_someone`). THE SIZE OF THE ARGUER'S BACKWARD STEP: a band below Partial moves the
+    # ARGUER, by `abs(DEGREE_STEP[band]) x argue_backstep` ladder steps (`queries/person_q.py::argued_pursuits`), read by `loop/effects_information.py::_argued`'s backward-step arm (B27.07). At `0` the Failure band's write declines (`NO_CHANGE`), which the row's
+    # write-refusal turns into `argument.moot`, so the control arm is run with B27.07's `writes.Failure` reverted. Shipped 1.0, the source's.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-695 -- `site: Fixtures argue_backstep`, graded `assumption`; the source states 1.0 but no document grounds the size, so it is swept 0 (control) / 0.5 / 1.0 (SHIPPED)]
+    argue_backstep=1.0,                # `H-695`, swept 0 (control) / 0.5 / 1.0 (SHIPPED)
     # B07.02 (18-A edit 5): `default_forgery_quality` (H-210) is RETIRED -- the forgery quality a drawn `forge` / `conceal` writes is
     # `rosters.yaml: forge_quality`'s, by band (`data/rosters.py::forge_quality_at`).
     # v9 SC-02 `22b` step 23 (`19_PLAN.md` step 23): THE STANDING BANDS -- floors on `decision/options.py::
@@ -1033,27 +1038,6 @@ DEFAULT_FIXTURES = Fixtures(
     # `0` is the CONTROL and SHIPS; the gate is armed nowhere (`refusal_axis` None); B10.32 read the arming (H-146, H-475) and did NOT ship it: `0.2` is B98's, after BA1's cells. Must be >= 0. [ASSUMPTION; medium; Jordan to correct; revert: 0, the threshold.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- site: Fixtures scruple_temperature, graded `assumption`; the proposal's own gate arm is 0.2 and Jordan gave no value, so it is injected at the control and swept 0 / 0.1 / 0.2 / 0.4]
     scruple_temperature=0.0,           # `H-475`, swept 0 (control, SHIPPED) / 0.1 / 0.2 (the arm B10.32 read and did not ship) / 0.4
-    # `H-153` (D-6, `19_PLAN.md:952-955`) -- THE ONE CORPUS FAULT THAT DOES NOT RECONCILE WITH
-    # FAIL-FORWARD: *"whoever touches it is killed"* has no corpus-supplied next move. Swept
-    # fixture, in the `H-128` shape: nothing reads it (the speech-kind resolution ladder this
-    # would gate is not built), so the control arm changes no behaviour. `"removal"` is shipped -- the design's own two options are *"treat it as
-    # the one place the ladder's failure is not the outcome -- the outcome is removal from the
-    # world, which is a different contest entirely"* or *"soften the corpus."* D-6 itself: *"Handed
-    # forward unsoftened."* Softening a corpus figure this position did not author is the invented
-    # direction; the unsoftened reading is the one the source states, so it is the default rather
-    # than a coin flip. [JUSTIFIED: engine/season/hole_register.yaml H-153 -- swept fixture, not Jordan's, `18`/PROC-A part 4]
-    speech_kind_terminal_fault="removal",   # `H-153`, swept removal (control, SHIPPED) / softened
-    # `H-154` (D-7 branch a, `19_PLAN.md:957`) -- WHETHER A DETAILED DENIAL OUTPERFORMS A BRIEF
-    # ONE. *"Data authoring, per branch, low stakes, sweepable either way."* `"equal"` is the
-    # control: the reading under which the resolution ladder (unbuilt, same reason as `H-153`
-    # above) draws no distinction between the two, so shipping it changes nothing today.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-154 -- swept fixture, not Jordan's, `18`/PROC-A part 4]
-    denial_detail_outperforms="equal",      # `H-154`, swept equal (control, SHIPPED) / detailed / brief
-    # `H-154`'s second branch (D-7 branch b) -- WHETHER DISPLAYED ANGER EXTRACTS CONCESSIONS, and
-    # *"the study marks the evidence for the second unverified itself"* -- the weakest-warranted
-    # branch in this position's whole set. `False` is the control (no extraction effect), matching
-    # `H-128`'s neutral-start convention; nothing reads it today for the same reason as above.
-    displayed_anger_extracts_concessions=False,   # `H-154`, swept False (control, SHIPPED) / True
     # `H-155` (r2 `02_THE_WRIT_AND_THE_WORD.md` §A.10.2, `ED-IN-0222`). HOW
     # FAR A RUMOUR MAY DRIFT A BARE NUMBER at `Partial`. r2's own words give the fixture its
     # licence on `default_transfer_amount`'s precedent (`:432-436` above): "direction ruled,
@@ -1370,8 +1354,7 @@ DEFAULT_FIXTURES = Fixtures(
     # docstring), so this is the stand-in for that key, `record_stage_term`'s shape.
     # `1` is SHIPPED and it is the LOOSEST value, not an argued one: `arbitration`, a seeded
     # arrangement whose disposal is a Tenure (since v9 SC-03a, four others are -- `detain`, `ban`),
-    # has ONE decider, so a bench of one must be able to sit --
-    # `speech_kinds`' *"the loosest floor rather than an authored restriction"* (`arrangements.yaml`).
+    # has ONE decider, so a bench of one must be able to sit: the loosest floor rather than an authored restriction.
     # At `1` the conjunct cannot refuse an actor the bench conjunct admitted (he is himself a member),
     # which is stated, not hidden: it is observable at `2` and `3`, where a lone judge is refused.
     # [JUSTIFIED: engine/season/hole_register.yaml H-161 -- the bench quorum; the observable rules THAT a determination below quorum refuses, and no document gives the number for a bench-disposal arrangement, so it is injected and swept 1 / 2 / 3]
@@ -1615,6 +1598,14 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: the same stance scale as `sworn_bond`, kin ranked beside an oath; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures kin_bond, graded `assumption`; the entry states no value, so it is injected at the control and swept 0.0 / 0.5 / 1.0]
     kin_bond=0.0,                      # `H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0
+    # `H-694` (B27.04; SC_C edits 3-4, `16_PESSIMIST_SC_C_a_verdict_names_its_party`). HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED: for each
+    # sentence (`rosters.yaml: counterparty_kinds`, a `matter.determined` or `arrest.made` claim) a person holds of `x`, `queries/person_q.py::regard` adds
+    # `0 - sentence_gain x relation(p, judge)`, `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)` (the relation `teller_weight`
+    # applies to a teller; `1` where `p` cannot name the judge). `0.0` is the CONTROL and SHIPS: `regard_parts`' `sentenced` addend reads nothing into `regard` and every content hash
+    # is the one before B27.04. The flip is B98's; the source proposes 1.0.
+    # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: no document gives the magnitude, so one valence step at weight 1 on the stance scale is the proposed first live value; revert: 0.0, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-694 -- site: Fixtures sentence_gain, graded `assumption`; no document gives how far a sentence moves regard for the convicted, so it is injected at the control and swept 0 / 1 / 2]
+    sentence_gain=0.0,                 # `H-694`, swept 0 (control, SHIPPED) / 1 / 2
     # `H-464` (B10.04; `U5a_CHAR_owed_amendments` §2). HOW MUCH A FULL REGARD WEIGHS IN THE STANCE TERM: `decision/choose.py::stance_term` reads the arm's
     # value times `stance_scale / STANCE_MAX`, before either gain, so regard counts as a share of the stance bound. `STANCE_MAX` (25) is the CONTROL and
     # SHIPS: the quotient is exactly 1.0 and the term is today's. Swept 0.2 / 0.4 / 0.8, so that a full loyalty sits 4, 8 and 16 temperatures from zero at
