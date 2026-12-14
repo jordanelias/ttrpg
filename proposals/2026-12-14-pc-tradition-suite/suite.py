@@ -103,6 +103,7 @@ def capabilities(name):
     if len(r.get('mode_elements') or []) >= 2: cap.add('multi_mode')
     cap.add('reach_close' if reach < REACH_CLOSE else 'reach_long' if reach >= REACH_LONG else 'reach_mid')
     if 'reach_long' in cap: cap.add('long')
+    if reach >= REACH_CLOSE: cap.add('reach')            # not a close-range weapon
     if r['wclass'] == 'bladed' and 'short' in cap: cap.add('bladed')   # a dagger is a bladed weapon too
     return cap
 
@@ -128,30 +129,26 @@ FAMILY = {n: family(n) for n in _WEAPONS}
 # (`wrapper.ROUND_CHOICES`, precedent B18.09 `switch`). status: what exists today. `site` was read on 6a0af85.
 ACTIONS = {
     'counter_window': dict(kind='gate', status='NEEDS-GATE', site='wrapper.py:397 `if read_win and commit>=S.deep_commit(...)`',
-                           does='the counter attempt is offered at a shallower commit than the engine\'s deep edge (splits the block from the steal)'),
+                           does='when the holder wins the read, the counter attempt is offered at a shallower commit than the deep edge (splits the block from the steal)'),
     'steal_window': dict(kind='gate', status='NEEDS-GATE', site='wrapper.py:397, the Indes steal inside the same block',
-                         does='the initiative steal is offered at a shallower commit'),
+                         does='when the holder wins the read, the initiative steal is offered at a shallower commit'),
     'grab_open': dict(kind='gate', status='NEEDS-GATE', site='contact.py:27-36 `grab_available`',
-                      does='a grab is offered from a closed exchange without a prior opening'),
-    'disengage_open': dict(kind='gate', status='NEEDS-GATE', site='combat_systems.py:863 `disengage_attempt_p` (`bind_deficit`)',
-                           does='the fighting withdrawal is attempted when not out-levered in the bind'),
-    'halfsword': dict(kind='choice', status='NEEDS-CHOICE', site='combat_systems.py:775 `halfsword_target` (`want_half`, today automatic)',
-                      does='the fighter takes the half-sword grip by choice; the weapon must afford it (`affords_halfsword`)'),
-    'gather': dict(kind='choice', status='NEEDS-CHOICE', site='wrapper.py:230 `grip_position = S.grip_target(...)` (today derived per beat)',
-                   does='the fighter gathers a long shaft in by choice; the weapon must have regrip freedom (`grip_choke_max`)'),
+                      does='a grab is offered from a closed exchange without a prior opening (already open to dagger-class weapons, so useless to them)'),
+    'disengage_open': dict(kind='gate', status='NEEDS-GATE', site='combat_systems.py:863 `disengage_attempt_p`',
+                           does='a floor under the fighting withdrawal\'s attempt rate when the holder is not out-levered in the bind (the site is a continuous logistic, not an `if`: the gate is a floor on `bind_deficit`)'),
 }
 
 # ── LEVER -> SKILL DOMAIN ─────────────────────────────────────────────────────────────────────────────────────────
-# The axis a lever's own site already reads (balance_eff, mode_sigma, bind_sigma, grab_sigma). A lever with no entry is
-# perceptual or purely physical (`reading` is Perception alone, PC-18) and no skill gates it. [ASSUMPTION; medium]
+# The axis a lever's own site already reads (balance_eff, mode_sigma, bind_sigma, grab_sigma). A lever with no entry has no axis its
+# site reads and carries NO skill gate: perceptual levers (`reading` is Perception alone, PC-18), the counter pair and `tempo`
+# (reflex, tempo, disposition), `stophit`, `disengage`, `close`, `handling`, `armour_work`, and `edge_grab`, whose own term already
+# subtracts skill('grab') (contact.py:45), so a grab tier on it would zero the effect. [ASSUMPTION; medium]
 HEAVY = frozenset({'visual', 'precommit', 'tempo', 'balance', 'measure'})
 LEVER_SKILL = {
-    'balance': 'balance', 'measure': 'balance', 'tempo': 'balance', 'close': 'balance', 'pursuit': 'balance',
-    'disengage': 'balance', 'stophit': 'balance', 'anti_overcommit': 'balance',
-    'tactile': 'bind', 'leverage': 'bind', 'spine_press': 'bind',
-    'guard_prior_parry': 'parry', 'counter_select': 'parry', 'counter_success': 'parry',
-    'guard_prior_dodge': 'dodge', 'guard_prior_wind': 'bind',
-    'edge_grab': 'grab', 'grapple_control': 'grab',
+    'balance': 'balance', 'measure': 'balance', 'pursuit': 'balance',           # balance_eff: foot_meas (reach_sigma), pursuit_sigma
+    'tactile': 'bind', 'leverage': 'bind', 'spine_press': 'bind',              # bind_sigma reads skill('bind')
+    'guard_prior_parry': 'parry', 'guard_prior_dodge': 'dodge', 'guard_prior_wind': 'bind',   # the mode the guard prior weights (mode_sigma)
+    'grapple_control': 'grab',                                                  # grab_sigma
 }
 
 # ── TRADITIONS ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -160,14 +157,14 @@ TRADITIONS = {
     'binding_hand':       ('The Binding Hand', 'sword', {'bladed', 'cut'}, 'longsword'),
     'commit_reader':      ('The Commit Reader', 'sword', {'bladed'}, 'arming'),
     'armoured_close':     ('Armoured Close Work', 'sword', {'halfsword'}, 'longsword'),
-    'tempo_fencing':      ('Tempo Fencing', 'fencing', {'bladed', 'thrust'}, 'rapier'),
+    'tempo_fencing':      ('Tempo Fencing', 'fencing', {'bladed', 'thrust', 'reach'}, 'rapier'),
     'blade_and_dagger':   ('Blade and Dagger', 'fencing', {'one_hand', 'thrust'}, 'rapier'),
     'point_and_distance': ('Point and Distance', 'spear', {'hafted', 'thrust', 'long'}, 'spear'),
     'shaft_and_bind':     ('Shaft and Bind', 'spear', {'hafted', 'choke'}, 'spear'),
     'reach_and_sweep':    ('Reach and Sweep', 'polearm', {'hafted', 'cut', 'long'}, 'glaive'),
     'inside_the_head':    ('Inside the Head', 'polearm', {'hafted', 'choke'}, 'glaive'),
-    'weight_and_timing':  ('Weight and Timing', 'hammer_mace', {'percuss'}, 'bec_de_corbin'),
-    'breaking_armour':    ('Breaking Armour', 'hammer_mace', {'percuss'}, 'mace'),
+    'weight_and_timing':  ('Weight and Timing', 'hammer_mace', {'percuss', 'hafted'}, 'bec_de_corbin'),
+    'breaking_armour':    ('Breaking Armour', 'hammer_mace', {'percuss', 'hafted'}, 'mace'),
     'close_grappling':    ('Close Grappling', 'other', {'short'}, 'dagger'),
     'staff_and_pole':     ('Staff and Pole', 'other', {'hafted', 'percuss', 'choke'}, 'staff'),
 }
@@ -190,68 +187,71 @@ def _ab(tid, aid, role, lever, op, value, opens=(), needs=(), skill=None, req=()
 _ab('binding_hand', 'bh_feel', 'F', 'tactile', '*', 1.20, skill=('bind', 1), text="feels the other blade's pressure and intent through the bind")
 _ab('binding_hand', 'bh_wrest', 'D', 'leverage', '*', 1.20, skill=('bind', 2), req=('bh_feel',), text="turns a held bind to their disadvantage with the strong part of the blade")
 _ab('binding_hand', 'bh_ridge', 'D', 'spine_press', '*', 1.50, needs=('spine',), skill=('bind', 2), req=('bh_feel',), text="presses along the back of a single-edged blade")
-_ab('binding_hand', 'bh_take_the_lead', 'K', None, None, None, opens=('steal_window',), skill=('bind', 3), req=('bh_wrest',), text="a won bind takes the initiative even from a shallow commit")
+_ab('binding_hand', 'bh_take_the_lead', 'K', None, None, None, opens=('steal_window',), skill=('bind', 3), req=('bh_wrest',), text="feels a bind forming and, winning the read, takes the initiative from a shallower commit")
 
 _ab('commit_reader', 'cr_whole_body', 'F', 'visual', '*', 1.05, text="watches the whole body, not the blade, so the coming action is seen earlier")
-_ab('commit_reader', 'cr_wait', 'D', 'counter_select', '*', 1.30, skill=('parry', 1), req=('cr_whole_body',), text="reaches for the in-tempo counter more readily")
-_ab('commit_reader', 'cr_answer', 'D', 'counter_success', '+', 0.12, skill=('parry', 2), req=('cr_whole_body',), text="lands the counter more often")
-_ab('commit_reader', 'cr_early_door', 'K', 'anti_overcommit', '+', 0.20, opens=('counter_window',), skill=('parry', 3), req=('cr_wait', 'cr_answer'), text="counters off a shallower commit, and does not overextend doing it")
+_ab('commit_reader', 'cr_wait', 'D', 'counter_select', '*', 1.30, req=('cr_whole_body',), text="reaches for the in-tempo counter more readily")
+_ab('commit_reader', 'cr_answer', 'D', 'counter_success', '+', 0.12, req=('cr_whole_body',), text="lands the counter more often")
+_ab('commit_reader', 'cr_early_door', 'K', 'anti_overcommit', '+', 0.20, opens=('counter_window',), req=('cr_wait', 'cr_answer'), text="counters off a shallower commit, and does not overextend doing it")
 
-_ab('armoured_close', 'ac_shorten', 'F', 'balance', '*', 1.12, opens=('halfsword',), needs=('halfsword',), skill=('balance', 1), text="takes the half-sword grip by choice and keeps a stable base inside")
-_ab('armoured_close', 'ac_gap_thrust', 'D', 'handling', '*', 0.80, needs=('halfsword',), skill=('balance', 2), req=('ac_shorten',), text="the shortened grip costs less weapon handling")
+_ab('armoured_close', 'ac_shorten', 'F', 'balance', '*', 1.12, needs=('halfsword',), skill=('balance', 1), text="keeps a stable base inside, in the half-sword grip")
+_ab('armoured_close', 'ac_gap_thrust', 'D', 'handling', '*', 0.80, needs=('halfsword',), req=('ac_shorten',), text="the shortened grip costs less weapon handling")
 _ab('armoured_close', 'ac_wrestle', 'D', 'grapple_control', '*', 1.25, skill=('grab', 1), req=('ac_shorten',), text="controls the other fighter once in contact")
 _ab('armoured_close', 'ac_close_throw', 'K', None, None, None, opens=('grab_open',), skill=('grab', 2), req=('ac_gap_thrust', 'ac_wrestle'), text="takes hold from a closed exchange with no opening made first")
 
-_ab('tempo_fencing', 'tf_time', 'F', 'tempo', '*', 1.05, skill=('balance', 1), text="acts in the other's slow moments and keeps the initiative once taken")
+_ab('tempo_fencing', 'tf_time', 'F', 'tempo', '*', 1.05, text="acts in the other's slow moments and keeps the initiative once taken")
 _ab('tempo_fencing', 'tf_measure', 'D', 'measure', '*', 1.05, skill=('balance', 2), req=('tf_time',), text="holds the distance at which the point threatens and the other cannot")
 _ab('tempo_fencing', 'tf_intent', 'D', 'precommit', '*', 1.08, req=('tf_time',), text="reads the attack in its preparation, before it is committed")
-_ab('tempo_fencing', 'tf_stop', 'K', 'stophit', '*', 1.25, opens=('steal_window',), needs=('thrust',), skill=('balance', 2), req=('tf_measure', 'tf_intent'), text="meets the approach with the point and takes the initiative")
+_ab('tempo_fencing', 'tf_stop', 'K', 'stophit', '*', 1.25, opens=('counter_window',), needs=('thrust',), req=('tf_measure', 'tf_intent'), text="meets the approach with the point, and answers a deep commit from a shallower one")
 
 _ab('blade_and_dagger', 'bd_guard', 'F', 'guard_prior_parry', '*', 1.30, skill=('parry', 1), text="a habitual parry when the read is lost")
-_ab('blade_and_dagger', 'bd_profile', 'D', 'facing_regime', '*', 1.25, req=('bd_guard',), text="presents a narrow profile")
+_ab('blade_and_dagger', 'bd_poise', 'D', 'balance', '*', 1.12, skill=('balance', 1), req=('bd_guard',), text="a narrow, stable stance behind the parry")
 _ab('blade_and_dagger', 'bd_hidden', 'D', 'edge_read', '*', 1.25, needs=('edges',), req=('bd_guard',), text="hides the line of the return with a double edge")
-_ab('blade_and_dagger', 'bd_riposte_hand', 'K', 'close', '*', 1.25, opens=('counter_window',), needs=('one_hand',), skill=('parry', 2), req=('bd_guard', 'bd_hidden'), text="the off-hand parry opens a counter from a shallower commit, and the closing step follows")
+_ab('blade_and_dagger', 'bd_riposte_hand', 'K', 'close', '*', 1.25, opens=('counter_window',), needs=('one_hand',), req=('bd_guard', 'bd_hidden'), text="the off-hand parry opens a counter from a shallower commit, and the closing step follows")
 
 _ab('point_and_distance', 'pd_footing', 'F', 'balance', '*', 1.12, skill=('balance', 1), text="keeps a stable, mobile base")
-_ab('point_and_distance', 'pd_break', 'D', 'disengage', '*', 1.25, skill=('balance', 2), req=('pd_footing',), text="breaks away cleanly from a lost bind")
-_ab('point_and_distance', 'pd_run_down', 'D', 'pursuit', '*', 1.20, skill=('balance', 2), req=('pd_footing',), text="catches a withdrawing fighter")
-_ab('point_and_distance', 'pd_keep_away', 'K', 'guard_prior_dodge', '*', 1.25, opens=('disengage_open',), skill=('balance', 3), req=('pd_break',), text="withdraws and re-presents the point without first being out-levered")
+_ab('point_and_distance', 'pd_break', 'D', 'disengage', '*', 1.25, req=('pd_footing',), text="breaks away cleanly from a lost bind")
+_ab('point_and_distance', 'pd_threaten', 'D', 'stophit', '*', 1.25, req=('pd_footing',), text="the long point threatens whoever closes")
+_ab('point_and_distance', 'pd_keep_away', 'K', 'guard_prior_dodge', '*', 1.25, opens=('disengage_open',), skill=('dodge', 2), req=('pd_break',), text="withdraws and re-presents the point without first being out-levered")
 
-_ab('shaft_and_bind', 'sb_gather', 'F', 'choke_control', '*', 0.75, opens=('gather',), needs=('choke',), text="gathers a long shaft in without telegraphing it")
+_ab('shaft_and_bind', 'sb_gather', 'F', 'choke_control', '*', 0.75, needs=('choke',), text="gathers a long shaft in without telegraphing it")
 _ab('shaft_and_bind', 'sb_leverage', 'D', 'leverage', '*', 1.20, skill=('bind', 1), req=('sb_gather',), text="levers along the shaft")
 _ab('shaft_and_bind', 'sb_wind_habit', 'D', 'guard_prior_wind', '*', 1.30, skill=('bind', 2), req=('sb_gather',), text="a habitual bind when the read is lost")
-_ab('shaft_and_bind', 'sb_beat_aside', 'K', 'facing_regime', '*', 1.25, opens=('counter_window',), skill=('bind', 3), req=('sb_leverage', 'sb_wind_habit'), text="beats a deep thrust aside and answers it from a shallower commit")
+_ab('shaft_and_bind', 'sb_beat_aside', 'K', 'tactile', '*', 1.20, opens=('counter_window',), skill=('bind', 3), req=('sb_leverage', 'sb_wind_habit'), text="feels a deep thrust arrive along the shaft and answers it from a shallower commit")
 
 _ab('reach_and_sweep', 'rs_reach', 'F', 'measure', '*', 1.05, skill=('balance', 1), text="uses the length: stays where only the head threatens")
-_ab('reach_and_sweep', 'rs_weight', 'D', 'anti_overcommit', '+', 0.25, skill=('balance', 1), req=('rs_reach',), text="recovers a heavy head after a swing")
-_ab('reach_and_sweep', 'rs_follow', 'D', 'tempo', '*', 1.05, skill=('balance', 2), req=('rs_reach',), text="follows one swing with the next before the other can answer")
-_ab('reach_and_sweep', 'rs_sweep', 'K', 'leverage', '*', 1.20, opens=('steal_window',), skill=('bind', 2), req=('rs_weight', 'rs_follow'), text="a sweep that takes the initiative from a shallower commit")
+_ab('reach_and_sweep', 'rs_weight', 'D', 'anti_overcommit', '+', 0.25, req=('rs_reach',), text="recovers a heavy head after a swing")
+_ab('reach_and_sweep', 'rs_follow', 'D', 'tempo', '*', 1.05, req=('rs_reach',), text="follows one swing with the next before the other can answer")
+_ab('reach_and_sweep', 'rs_sweep', 'K', 'leverage', '*', 1.20, opens=('steal_window',), skill=('bind', 2), req=('rs_weight', 'rs_follow'), text="answers a shallower commit with a sweep that takes the initiative")
 
-_ab('inside_the_head', 'ih_gather', 'F', 'choke_control', '*', 0.75, opens=('gather',), needs=('choke',), text="gathers the shaft in to fight when closed upon")
-_ab('inside_the_head', 'ih_step_in', 'D', 'close', '*', 1.25, skill=('balance', 1), req=('ih_gather',), text="closes the shorter weapon's gap quickly")
+_ab('inside_the_head', 'ih_gather', 'F', 'choke_control', '*', 0.75, needs=('choke',), text="gathers the shaft in to fight when closed upon")
+_ab('inside_the_head', 'ih_shaft_lever', 'D', 'leverage', '*', 1.20, skill=('bind', 1), req=('ih_gather',), text="levers close along a gathered shaft")
 _ab('inside_the_head', 'ih_butt', 'D', 'grapple_control', '*', 1.20, skill=('grab', 1), req=('ih_gather',), text="uses the butt and shaft in contact")
-_ab('inside_the_head', 'ih_press', 'K', None, None, None, opens=('grab_open',), skill=('grab', 2), req=('ih_step_in', 'ih_butt'), text="takes hold from a closed exchange with no opening made first")
+_ab('inside_the_head', 'ih_press', 'K', None, None, None, opens=('grab_open',), skill=('grab', 2), req=('ih_shaft_lever', 'ih_butt'), text="takes hold from a closed exchange with no opening made first")
 
-_ab('weight_and_timing', 'wt_heft', 'F', 'handling', '*', 0.80, skill=('balance', 1), text="a heavy head demands less of the hands")
-_ab('weight_and_timing', 'wt_recover', 'D', 'anti_overcommit', '+', 0.20, skill=('balance', 1), req=('wt_heft',), text="recovers a heavy head after a swing")
+_ab('weight_and_timing', 'wt_heft', 'F', 'handling', '*', 0.80, text="a heavy head demands less of the hands")
+_ab('weight_and_timing', 'wt_recover', 'D', 'anti_overcommit', '+', 0.20, req=('wt_heft',), text="recovers a heavy head after a swing")
 _ab('weight_and_timing', 'wt_poise', 'D', 'balance', '*', 1.12, skill=('balance', 2), req=('wt_heft',), text="swings from a stable base")
-_ab('weight_and_timing', 'wt_rebound', 'K', 'counter_success', '+', 0.10, opens=('counter_window',), skill=('parry', 2), req=('wt_recover', 'wt_poise'), text="lets the rebound of a blocked blow answer from a shallower commit")
+_ab('weight_and_timing', 'wt_rebound', 'K', 'counter_success', '+', 0.10, opens=('counter_window',), req=('wt_recover', 'wt_poise'), text="lets the rebound of a blocked blow answer from a shallower commit")
 
-_ab('breaking_armour', 'ba_work', 'F', 'armour_work', '*', 1.20, skill=('balance', 1), text="places the blow where the harness gives")
+_ab('breaking_armour', 'ba_work', 'F', 'armour_work', '*', 1.20, text="places the blow where the harness gives")
 _ab('breaking_armour', 'ba_feel', 'D', 'tactile', '*', 1.20, skill=('bind', 1), req=('ba_work',), text="feels where the plate gives under the head")
-_ab('breaking_armour', 'ba_close', 'D', 'close', '*', 1.25, skill=('balance', 2), req=('ba_work',), text="closes on an armoured fighter")
-_ab('breaking_armour', 'ba_shock', 'K', 'grapple_control', '*', 1.20, opens=('steal_window',), skill=('grab', 2), req=('ba_feel', 'ba_close'), text="a crushing blow takes the initiative, and the grip holds him there")
+_ab('breaking_armour', 'ba_close', 'D', 'close', '*', 1.25, req=('ba_work',), text="closes on an armoured fighter")
+_ab('breaking_armour', 'ba_shock', 'K', 'grapple_control', '*', 1.20, opens=('steal_window',), skill=('grab', 2), req=('ba_feel', 'ba_close'), text="answers a shallower commit with a crushing blow that takes the initiative, and the grip holds him there")
 
-_ab('close_grappling', 'cg_grip', 'F', 'edge_grab', '*', 0.50, skill=('grab', 1), text="seizes a live blade with less hurt")
-_ab('close_grappling', 'cg_inside', 'D', 'close', '*', 1.25, skill=('balance', 1), req=('cg_grip',), text="gets inside the longer weapon")
+_ab('close_grappling', 'cg_grip', 'F', 'edge_grab', '*', 0.50, text="seizes a live blade with less hurt")
+_ab('close_grappling', 'cg_inside', 'D', 'close', '*', 1.25, req=('cg_grip',), text="gets inside the longer weapon")
 _ab('close_grappling', 'cg_hold', 'D', 'grapple_control', '*', 1.25, skill=('grab', 2), req=('cg_grip',), text="controls what it holds")
-_ab('close_grappling', 'cg_throw', 'K', 'balance', '*', 1.12, opens=('grab_open',), skill=('grab', 3), req=('cg_inside', 'cg_hold'), text="takes hold and puts the other down from a closed exchange, no opening first")
+_ab('close_grappling', 'cg_throw', 'K', 'balance', '*', 1.12, opens=('steal_window',), skill=('balance', 2), req=('cg_inside', 'cg_hold'), text="a hold that puts the other down takes the initiative from a shallower commit")
 
-_ab('staff_and_pole', 'sp_gather', 'F', 'choke_control', '*', 0.75, opens=('gather',), needs=('choke',), text="gathers a long shaft in without telegraphing it")
+_ab('staff_and_pole', 'sp_gather', 'F', 'choke_control', '*', 0.75, needs=('choke',), text="gathers a long shaft in without telegraphing it")
 _ab('staff_and_pole', 'sp_measure', 'D', 'measure', '*', 1.05, skill=('balance', 1), req=('sp_gather',), text="keeps the other at the length of the staff")
 _ab('staff_and_pole', 'sp_lever', 'D', 'leverage', '*', 1.20, skill=('bind', 1), req=('sp_gather',), text="levers with both hands along the shaft")
-_ab('staff_and_pole', 'sp_keep_off', 'K', 'guard_prior_parry', '*', 1.25, opens=('disengage_open',), skill=('balance', 2), req=('sp_measure', 'sp_lever'), text="parries by habit and breaks away to the staff's length")
+_ab('staff_and_pole', 'sp_keep_off', 'K', 'guard_prior_parry', '*', 1.25, opens=('disengage_open',), skill=('parry', 2), req=('sp_measure', 'sp_lever'), text="parries by habit and breaks away to the staff's length")
 
+
+# Both parties wear it in --measure; the engine's default is 'light', which is not rigid, so the half-sword never fires and armour defeat sees no plate.
+ARMOUR_VS = {'armoured_close': 'heavy', 'breaking_armour': 'heavy'}
 
 # ── LINEAGE ───────────────────────────────────────────────────────────────────────────────────────────────────────
 # Each of the nine abilities authored in `ability_primitives.ABILITIES` is a primitive this suite already holds: the suite
@@ -380,16 +380,15 @@ def check():
         ck(depth(aid) <= 3, f"{aid}: chain deeper than 3")
         ck(len(usable(aid)) >= 1, f"{aid}: no weapon it can act on")
         ck(aid not in AP.ABILITIES, f"{aid}: collides with a live ability")
-        if a['lever'] in LEVER_SKILL and a['skill'] is not None:
-            ck(a['skill'][0] == LEVER_SKILL[a['lever']] or a['opens'], f"{aid}: skill {a['skill'][0]} is not its lever's axis {LEVER_SKILL[a['lever']]}")
+        if a['lever'] is not None:   # no exemption for an ability that opens an action: a lever's skill is the axis its site reads, or none
+            ck((a['skill'][0] if a['skill'] else None) == LEVER_SKILL.get(a['lever']), f"{aid}: skill {a['skill']} is not its lever's axis {LEVER_SKILL.get(a['lever'])}")
         if a['lever'] is not None:
             v, op = a['value'], a['op']
             ok = (1.03 <= v <= 1.15) if a['lever'] in HEAVY else (op == '+' and 0.10 <= v <= 0.25 or op == '*' and (1.15 <= v <= 1.60 or 0.40 <= v <= 0.90))
             ck(ok, f"{aid}: value {op}{v} outside the placement range for its lever")
-        # an action's own weapon requirement must hold on something the tradition can use
-        for o in a['opens']:
-            if o == 'halfsword': ck('halfsword' in (a['needs'] | TRADITIONS[a['tradition']][2]), f"{aid}: opens halfsword without needing it")
-            if o == 'gather': ck('choke' in (a['needs'] | TRADITIONS[a['tradition']][2]), f"{aid}: opens gather without needing choke")
+        # a gate that is already open on every weapon the tradition can practise opens nothing (grab_open on dagger-class weapons)
+        if 'grab_open' in a['opens']:
+            ck(any('short' not in CAPS[n] for n in usable(aid)), f"{aid}: grab_open is already open on every weapon it acts on")
     authored = {k for k, a in AP.ABILITIES.items() if a['grade'] != 'GENERIC'}
     ck(set(LINEAGE) == authored, f"LINEAGE covers {sorted(set(LINEAGE) ^ authored)} wrongly: the live authored abilities are {sorted(authored)}")
     for old, new in LINEAGE.items():
@@ -438,11 +437,11 @@ def check():
             eq = {k: 1 for k, a in ABILITIES.items() if a['tradition'] == tid and lever_status(a['lever']) == 'LIVE'}
             other = 'german'
             same = 0
-            for s in range(20):
+            for s in range(200):
                 r1 = W.fight(Combatant('A', weapon=rep, tradition=other, equipped=eq), Combatant('B', weapon=rep), CFG, draw.seeded(draw.H2("suite_inert", s)))
                 r0 = W.fight(Combatant('A', weapon=rep, tradition=other), Combatant('B', weapon=rep), CFG, draw.seeded(draw.H2("suite_inert", s)))
                 same += (r1 == r0)
-            ck(same == 20, f"{tid}: an untaught holder's result changed on {20 - same} of 20 seeds")
+            ck(same == 200, f"{tid}: an untaught holder's result changed on {200 - same} of 200 seeds")
     finally:
         AP.ABILITIES.clear(); AP.ABILITIES.update(saved_ab)
         AP.TRADITION_KIT.clear(); AP.TRADITION_KIT.update(saved_kit)
@@ -459,7 +458,7 @@ def measure(n=300):
     sys.path.insert(0, wb)
     from fight_trace import run_traced_fight
     saved_ab, saved_kit = dict(AP.ABILITIES), {k: list(v) for k, v in AP.TRADITION_KIT.items()}
-    print("| tradition | weapon | live-lever abilities held | dScore (pts) | flip % | texture % |\n|---|---|---|---|---|---|")
+    print("| tradition | weapon | armour | live-lever abilities held | dScore (pts) | flip % | texture % |\n|---|---|---|---|---|---|---|")
     try:
         for aid, a in ABILITIES.items():
             if lever_status(a['lever']) == 'LIVE':
@@ -467,14 +466,15 @@ def measure(n=300):
                 AP.TRADITION_KIT.setdefault(a['tradition'], []).append(aid)
         for tid, (_t, _h, _n, rep) in TRADITIONS.items():
             eq = {k: 1 for k, a in ABILITIES.items() if a['tradition'] == tid and lever_status(a['lever']) == 'LIVE'}
+            arm = ARMOUR_VS.get(tid, 'light')   # the two harness traditions are tested against a harness; `light` is the engine's default
             on, off, tex = [], [], 0
             for s in range(n):
-                r1, e1 = run_traced_fight(Combatant('A', weapon=rep, tradition=tid, equipped=eq), Combatant('B', weapon=rep, tradition=tid), cfg=CFG, seed=s)
-                r0, e0 = run_traced_fight(Combatant('A', weapon=rep, tradition=tid), Combatant('B', weapon=rep, tradition=tid), cfg=CFG, seed=s)
+                r1, e1 = run_traced_fight(Combatant('A', weapon=rep, tradition=tid, equipped=eq, armor=arm), Combatant('B', weapon=rep, tradition=tid, armor=arm), cfg=CFG, seed=s)
+                r0, e0 = run_traced_fight(Combatant('A', weapon=rep, tradition=tid, armor=arm), Combatant('B', weapon=rep, tradition=tid, armor=arm), cfg=CFG, seed=s)
                 on.append(r1); off.append(r0); tex += repr(e1) != repr(e0)
             d = (sum(on) - sum(off)) / n * 100
             flip = sum(a != b for a, b in zip(on, off)) / n * 100
-            print(f"| {tid} | {rep} | {len(eq)} | {d:+.1f} | {flip:.1f} | {tex / n * 100:.1f} |", flush=True)
+            print(f"| {tid} | {rep} | {arm} | {len(eq)} | {d:+.1f} | {flip:.1f} | {tex / n * 100:.1f} |", flush=True)
     finally:
         AP.ABILITIES.clear(); AP.ABILITIES.update(saved_ab)
         AP.TRADITION_KIT.clear(); AP.TRADITION_KIT.update(saved_kit)
