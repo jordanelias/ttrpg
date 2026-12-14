@@ -453,8 +453,8 @@ canon via the ledger and re-export — never hand-edit a value into the `.gd` si
 
 `godot/godot_conversion_strategy_v1.md` is the conversion plan — **PROPOSED, Jordan-vetoable throughout**,
 with an open register and unexecuted Gate-0 preconditions; the season loop's ratified Godot mapping is `04` §C.12. `references/module_contracts.yaml` shows which
-modules have `doc: null` and which resolvers are `[ASSUMPTION]`-grade; porting beyond the combat slice
-waits on the port gate (batch `B41-go-port-gate` of the active master workplan, which `CURRENT.md` names). The older
+modules have `doc: null` and which resolvers are `[ASSUMPTION]`-grade; porting the engine
+waits on the port gate (the active plan names it); the parity kernel and the view client are exempt (ED-GO-0010). The older
 `godot/` docs predate the `d+σ` model, carry `⚠️ STALE` banners and ship wrong schemas: implement from
 none of them.
 
