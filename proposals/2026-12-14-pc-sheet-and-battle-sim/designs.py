@@ -1,8 +1,11 @@
 """designs.py — the WEAPON DESIGNER and the ABILITY DESIGNER, and the one install that lets a sheet or the battle simulator use what they make.
 PROPOSED, NOT WIRED. Both read `designs.json`; neither writes anything outside this directory; both end in a plain-language report.
 
-A DESIGN IS A RECORD OF PRIMITIVES, NEVER A NUMBER FOR A RESULT. The weapon designer takes lengths, masses and a head, builds the same located-part
-record `modules/combat/weapons.py` holds for every roster weapon, bakes it as that file's import loop does, and lets the ENGINE say what it is
+A DESIGN IS A RECORD OF PRIMITIVES, NEVER A NUMBER FOR A RESULT. The weapon designer takes what a weapon IS in the engine's own record: located, materialed
+parts (striking elements, guards, a haft, a pommel or butt: position, extent, mass), the five geometry primitives, the grip count, and the head token (which the
+engine calls an authoring judgment). Everything the parts fix (head length, grip length, mass, bladed or hafted, hand-protection) is DERIVED from them by one
+rule each, and each rule is checked against the whole roster (`--derive`). It then builds the same record `modules/combat/weapons.py` holds for every roster
+weapon, bakes it as that file's import loop does, and lets the ENGINE say what it is
 (reach, balance, heft, handling, spine, edges, capabilities, family, who can practise it). The ability designer takes a lever, an op and a value
 inside #679's grammar and lets #679's own `suite.py --check` say whether it conforms. Both then FIGHT the design against references on paired seeds
 (the same instrument as `suite.py --measure` and `probe.py`) and place it among the roster: a design is judged by what it does, not by what it claims.
@@ -16,6 +19,7 @@ WHAT THE DESIGNERS DO NOT DO: a weapon with a second fight-mode (`mode_elements`
 record or a mapping in `weapons.py`); a designed weapon with `grippable` is refused rather than shown a capability that would act on nothing.
 
     python -I designs.py --check               the shipped designs conform, install and fight; the generated report equals what --md prints
+    python -I designs.py --derive              each derivation rule against the whole roster
     python -I designs.py --weapon ID           the weapon report (engine figures, neighbours, who can practise it, its rank against the roster)
     python -I designs.py --ability ID          the ability report (the suite's own check on the swapped suite, and the fight measure)
     python -I designs.py --md                  `03_designs.md`
@@ -63,62 +67,118 @@ BAKED = ('gap', 'geo', '_derived', 'hand_guard', 'blade_guard')
 
 
 # ══ THE WEAPON DESIGNER ═══════════════════════════════════════════════════════════════════════════════════════════
+DER = DESIGNS['_derive']
+PART_KEYS = {'element': {'x_m', 'mass_kg', 'extent_m', 'orient_deg', 'material'}, 'guard': {'x_m', 'mass_kg', 'extent_m', 'orient_deg', 'material', 'type'},
+             'haft': {'x_m', 'mass_kg', 'extent_m'}, 'pommel': {'x_m', 'mass_kg'}, 'butt': {'x_m', 'mass_kg'}}
+
+
+def parts_of(rec):
+    """A roster or designed record as the flat part list a design is written in (`kind` + the part's own fields)."""
+    return ([dict(kind='element', **e) for e in rec['elements']] + [dict(kind='guard', **g) for g in rec.get('guards', [])] + [dict(kind='haft', **rec['haft'])] +
+            [dict(kind=k, **rec[k]) for k in ('pommel', 'butt') if k in rec])
+
+
+def derived_fields(parts):
+    """What the parts alone fix, by one rule each (x = 0 at the working hand, + toward the tip): `head_len` is the farthest tip of any striking element;
+    `grip_len` the farthest point behind the hand (the haft's rear end, or a pommel or butt); `mass` the sum of the parts; `hafted` whether the haft runs
+    beyond the grip; `hilt` the hand-protection (a hafted weapon, or a bladed one with no guard or a head no longer than the dagger limit, has none;
+    a ring, shell or crescent guard is compound; any other guard is simple). The rules are fitted to the roster and checked against it (`derivation_check`)."""
+    els = [p for p in parts if p['kind'] == 'element']
+    haft = next(p for p in parts if p['kind'] == 'haft')
+    guards = [p for p in parts if p['kind'] == 'guard']
+    tip = max(e['x_m'] + e['extent_m'] / 2 for e in els)
+    grip = -min([haft['x_m'] - haft['extent_m'] / 2] + [p['x_m'] for p in parts if p['kind'] in ('pommel', 'butt')])
+    hafted = haft['extent_m'] > grip + DER['length_tol_m']
+    if hafted: hilt = V.HILT_NONE
+    elif {g['type'] for g in guards} & set(DER['compound_guard_types']): hilt = V.HILT_COMPOUND
+    elif not guards or tip <= DER['hilt_none_max_head_len_m']: hilt = V.HILT_NONE
+    else: hilt = V.HILT_SIMPLE
+    return dict(head_len=round(tip, 4), grip_len=round(grip, 4), mass=round(sum(p['mass_kg'] for p in parts), 4), hafted=hafted, hilt=hilt)
+
+
 def weapon_record(spec):
-    """The located-part record for one weapon design, laid out by the conventions every roster record follows (x = 0 at the working hand, + toward the
-    tip): a `blade` build puts the blade centred along `head_len` with the grip and pommel behind the hand; a `pole` build puts the striking element at the
-    tip of a shaft that runs `head_len` ahead of the hand and `grip_len` behind it. `mass` is the sum of the parts, as the roster's is."""
-    b, m = spec['build'], spec['material']
-    if b == 'blade':
-        L, g = spec['blade_len_m'], spec['grip_len_m']
-        el = dict(x_m=round(L / 2, 4), mass_kg=spec['blade_mass_kg'], extent_m=L, orient_deg=0, material=m)
-        rec = dict(head_len=L, grip_len=g, wclass='bladed', elements=[el],
-                   guards=[dict(x_m=0.0, mass_kg=spec['guard']['mass_kg'], extent_m=spec['guard']['extent_m'], type=spec['guard']['type'], orient_deg=90, material=m)] if spec.get('guard') else [],
-                   haft=dict(x_m=round(-g / 2, 4), mass_kg=spec['grip_mass_kg'], extent_m=g))
-        if spec['pommel_mass_kg']: rec['pommel'] = dict(x_m=-g, mass_kg=spec['pommel_mass_kg'])
-    elif b == 'pole':
-        H, g, e = spec['head_len_m'], spec['grip_len_m'], spec['head_element_len_m']
-        el = dict(x_m=round(H - e / 2, 4), mass_kg=spec['head_mass_kg'], extent_m=e, orient_deg=spec.get('head_orient_deg', 0), material=m)
-        rec = dict(head_len=H, grip_len=g, wclass=spec['wclass'], elements=[el], haft=dict(x_m=round((H - g) / 2, 4), mass_kg=spec['shaft_mass_kg'], extent_m=round(H + g, 4)))
-        if spec['butt_mass_kg']: rec['butt'] = dict(x_m=-g, mass_kg=spec['butt_mass_kg'])
-    else:
-        raise ValueError(f"build must be 'blade' or 'pole', not {b!r}")
-    if spec.get('edges'): el['edges'] = dict(spec['edges'])
-    parts = [rec['elements'][0]['mass_kg'], rec['haft']['mass_kg']] + [x['mass_kg'] for x in rec.get('guards', [])] + [rec.get(k, {}).get('mass_kg', 0) for k in ('pommel', 'butt')]
-    rec.update(mass=round(sum(parts), 4), hands=spec['hands'], head=spec['head'], hilt=spec['hilt'], geometry=dict(spec['geometry']))
+    """The located-part record for one weapon design: its parts as written, the five geometry primitives and the grip count, with `head_len`, `grip_len`,
+    `mass`, `hilt` and the bladed-or-hafted class taken from the parts (`derived_fields`). Only the head token (the engine calls it an authoring judgment) and,
+    for a hafted weapon, which hafted class it is (`hafted_class`, default `hafted_tip`) are stated."""
+    parts, d = spec['parts'], derived_fields(spec['parts'])
+    rec = dict(head_len=d['head_len'], grip_len=d['grip_len'], mass=d['mass'], hands=spec['hands'], head=spec['head'], hilt=d['hilt'],
+               wclass=spec.get('hafted_class', 'hafted_tip') if d['hafted'] else 'bladed', geometry=dict(spec['geometry']),
+               elements=[{k: v for k, v in p.items() if k != 'kind'} for p in parts if p['kind'] == 'element'],
+               haft={k: v for k, v in next(p for p in parts if p['kind'] == 'haft').items() if k != 'kind'})
+    for k in ('guard', 'pommel', 'butt'):                       # a part kind the weapon lacks leaves no key, as in the roster
+        found = [{x: v for x, v in p.items() if x != 'kind'} for p in parts if p['kind'] == k]
+        if found: rec[k + 's' if k == 'guard' else k] = found if k == 'guard' else found[0]
     if spec.get('reach_adj'): rec['reach_adj'] = spec['reach_adj']
     return rec
 
 
 def weapon_problems(spec):
-    """Every refusal of a weapon design, as strings: the record's schema (`weapons.py`'s docstring and its build assertions) and the physical sanity a
-    derivation would otherwise hide (a fractional mass, a part outside the weapon)."""
+    """Every refusal of a weapon design, as strings: the parts' shape, the record's schema (`weapons.py`'s docstring and its build assertions) and the
+    physical sanity a derivation would otherwise hide (a part outside the weapon, a fractional mass)."""
     p, bad = [], lambda m: p.append(f"{spec.get('id', '?')}: {m}")
     wid = spec.get('id', '')
     if not wid.isidentifier() or wid.endswith('_halfsword'): bad("id must be a plain identifier and not a half-sword form")
     if wid in WPN.WEAPONS and wid not in DESIGNS['weapons']: bad("id collides with a roster weapon")
-    try:
-        rec = weapon_record(spec)
-    except (KeyError, ValueError) as e:
-        return p + [f"{wid}: cannot build the record: {e!r}"]
+    parts = spec.get('parts', [])
+    kinds = [x.get('kind') for x in parts]
+    if set(kinds) - set(PART_KEYS): bad(f"unknown part kind(s) {sorted(set(kinds) - set(PART_KEYS), key=str)}")
+    if kinds.count('haft') != 1 or kinds.count('element') < 1 or kinds.count('pommel') > 1 or kinds.count('butt') > 1: bad("a weapon is one haft, one or more striking elements, and at most one pommel and one butt")
+    for x in parts:
+        miss = PART_KEYS.get(x.get('kind'), set()) - set(x)
+        if miss: bad(f"a {x.get('kind')} part lacks {sorted(miss)}")
+    if p: return p
+    rec, d = weapon_record(spec), derived_fields(parts)
     if spec['head'] not in V.HEADS - {V.HEAD_CUT}: bad(f"head {spec['head']} is not a native head token")
-    if rec['wclass'] not in ('bladed', 'hafted_tip', 'hafted_block'): bad(f"wclass {rec['wclass']}")
-    if rec['hilt'] not in (V.HILT_COMPOUND, V.HILT_SIMPLE, V.HILT_NONE): bad(f"hilt {rec['hilt']}")
+    if 'hafted_class' in spec and not d['hafted']: bad("`hafted_class` is for a hafted weapon; the haft ends at the grip, so this one is bladed")
+    if rec['wclass'] not in ('bladed', 'hafted_tip', 'hafted_block'): bad(f"class {rec['wclass']}")
     if rec['hands'] not in (1, 2): bad("hands must be 1 or 2")
     if spec.get('grippable'): bad("grippable (a half-sword grip) needs a second record and a `HALFSWORD_FORM` row in weapons.py; not designable here")
     g = rec['geometry']
     if set(g) != {'curvature', 'point_concentration', 'cross_section', 'edge_keenness', 'strike_concentration'} or not all(0 <= v <= 1 for v in g.values()): bad("geometry must be the five primitives, each 0-1")
-    ed = rec['elements'][0].get('edges')
-    if ed:
+    haft = rec['haft']
+    if not haft['x_m'] - haft['extent_m'] / 2 < 0 <= haft['x_m'] + haft['extent_m'] / 2 + DER['length_tol_m']: bad("the haft must run through the working hand (x = 0)")
+    if any(x['x_m'] > 0 for x in parts if x['kind'] in ('pommel', 'butt')): bad("a pommel or butt lies behind the hand")
+    edged = [e for e in rec['elements'] if e.get('edges')]
+    for e in edged:
+        ed = e['edges']
         if ed['sides'] not in (0, 1, 2): bad("edges.sides must be 0, 1 or 2")
         if ed['sides'] == 0 and g['edge_keenness'] > 0.1: bad("an edgeless element must have edge_keenness <= 0.1 (test_combat_edges)")
         if ed.get('false_edge_frac', 0) > 0 and ed['sides'] != 1: bad("a false edge needs a single-edged blade (sides = 1)")
-    if spec['head'] == V.HEAD_BLUNT and ed: bad("a blunt head carries no edges row")
-    if spec['head'] != V.HEAD_BLUNT and not ed: bad("a cutting or thrusting head needs an `edges` row")
-    if min(x['mass_kg'] for x in [rec['elements'][0], rec['haft']]) <= 0: bad("the striking element and the haft need mass")
+    if spec['head'] == V.HEAD_BLUNT and edged: bad("a blunt head carries no edges row (no element has one; a weapon with an edged and a blunt element needs `mode_elements`, not designable here)")
+    if spec['head'] != V.HEAD_BLUNT and not edged: bad("a cutting or thrusting head needs an `edges` row on a striking element")
+    if spec['head'] == V.HEAD_BLUNT and not d['hafted']: bad("a blunt head sits on a haft that runs beyond the grip (every blunt roster weapon is hafted)")
+    if rec['wclass'] == 'hafted_block' and spec['head'] != V.HEAD_BLUNT: bad("hafted_block is the blunt-headed class")
+    if min(x['mass_kg'] for x in parts if x['kind'] in ('element', 'haft')) <= 0: bad("the striking element and the haft need mass")
     if not 0.2 <= rec['mass'] <= 8: bad(f"total mass {rec['mass']} kg is outside 0.2-8")
     if not 0.1 <= rec['head_len'] <= 3 or not 0.05 <= rec['grip_len'] <= 1.2: bad("head or grip length is outside 0.1-3 m and 0.05-1.2 m")
-    if rec['wclass'] == 'hafted_block' and spec['head'] != V.HEAD_BLUNT: bad("hafted_block is the blunt-headed class")
     return p
+
+
+def derivation_check():
+    """Each `derived_fields` rule against every roster record (the half-sword forms are grips, not weapons): `{field: [weapons it does not reproduce]}`, plus the
+    two laws `weapon_problems` enforces (a blunt head is hafted; with no `mode_elements`, a head is blunt exactly when no element carries an edges row)."""
+    miss = {k: [] for k in ('head_len', 'grip_len', 'mass', 'hafted', 'hilt', 'law_blunt_hafted', 'law_blunt_edgeless')}
+    tol = DER['length_tol_m']
+    for n, r in WPN.WEAPONS.items():
+        if n.endswith('_halfsword') or n in DESIGNS['weapons']: continue
+        d = derived_fields(parts_of(r))
+        if abs(d['head_len'] - r['head_len']) > tol: miss['head_len'].append(n)
+        if abs(d['grip_len'] - r['grip_len']) > tol: miss['grip_len'].append(n)
+        if abs(d['mass'] - r['mass']) > tol: miss['mass'].append(n)
+        if d['hafted'] != (r['wclass'] != 'bladed'): miss['hafted'].append(n)
+        if d['hilt'] != r['hilt']: miss['hilt'].append(n)
+        if r['head'] == V.HEAD_BLUNT and r['wclass'] == 'bladed': miss['law_blunt_hafted'].append(n)
+        if not r.get('mode_elements') and (r['head'] == V.HEAD_BLUNT) != (not any(e.get('edges') for e in r['elements'])): miss['law_blunt_edgeless'].append(n)
+    return miss
+
+
+def head_neighbours(spec_geometry, exclude=()):
+    """The roster weapons whose five geometry primitives lie nearest a design's, as `[(weapon, head)]`: a cross-check on the stated head token, not a derivation
+    (the roster's tokens are not a function of the geometry: a greatsword is `straight_cut` and a longsword `cut_thrust` on near-equal geometry)."""
+    ks = ('curvature', 'point_concentration', 'cross_section', 'edge_keenness', 'strike_concentration')
+    near = sorted((n for n, r in WPN.WEAPONS.items() if not n.endswith('_halfsword') and n not in DESIGNS['weapons'] and n not in exclude),
+                  key=lambda n: sum((WPN.WEAPONS[n]['geometry'][k] - spec_geometry[k]) ** 2 for k in ks))
+    return [(n, WPN.WEAPONS[n]['head']) for n in near[:DER['head_neighbours']]]
 
 
 def bake(rec):
@@ -288,13 +348,20 @@ def weapon_report(wid, base=None):
     L, P = [], lambda s='': L.append(s)
     probs = weapon_problems({**spec, 'id': wid})
     P(f"### Weapon `{wid}` — {spec['title']}\n")
-    P(f"- Build: {spec['build']}, {spec['hands']} hand(s), `{spec['head']}` head, `{spec['wclass'] if spec['build'] == 'pole' else 'bladed'}`. {spec['note']}")
+    kinds = [x['kind'] for x in spec['parts']]
+    P(f"- Parts: {', '.join(f'{kinds.count(k)} {k}' for k in PART_KEYS if k in kinds)}; {spec['hands']} hand(s); stated head `{spec['head']}`. {spec['note']}")
+    if not any(m.endswith('cannot build the record') for m in probs) and all(kinds.count(k) for k in ('haft', 'element')):
+        d = derived_fields(spec['parts'])
+        P(f"- **Taken from the parts:** head length {d['head_len']} m, grip length {d['grip_len']} m, mass {d['mass']} kg, {'hafted' if d['hafted'] else 'bladed'}, hilt `{d['hilt']}`.")
     P(f"- **Conformance** (the record's schema and the build assertions of `weapons.py`): {'PASSES' if not probs else 'FAILS'}.")
     for f in probs: P(f"  - {f}")
     if probs:
         P('')
         return '\n'.join(L), probs
     n = DESIGNS['_measure']['weapon_seeds']
+    nb = head_neighbours(spec['geometry'])
+    P(f"- **Head cross-check:** the roster weapons nearest in the five geometry primitives are {', '.join(f'{a} (`{h}`)' for a, h in nb)}; the stated head `{spec['head']}` " +
+      ('matches at least one.' if spec['head'] in {h for _, h in nb} else 'matches none of them (a judgment worth a second look; the roster itself is not a function of geometry).'))
     with installed():
         f = weapon_figures(wid)
         P(f"- **Derived by the engine:** mass {f['mass']} kg, length {f['length']} m, balance {f['pob_cm']} cm from the hand, reach {f['reach']}, heft {f['heft']}, handling {f['handling']}, spine {f['spine']}, edge lines {f['edge_lines']}, choke {f['choke']}; heads afforded {', '.join(f['heads'])}.")
@@ -316,12 +383,25 @@ def weapon_report(wid, base=None):
     return '\n'.join(L), probs
 
 
+def derivation_md():
+    m, N = derivation_check(), len([n for n in WPN.WEAPONS if not n.endswith('_halfsword') and n not in DESIGNS['weapons']])
+    rows = [('head_len', 'the farthest tip of any striking element'), ('grip_len', 'the farthest point behind the hand (haft rear, pommel, butt)'), ('mass', 'the sum of the part masses'),
+            ('hafted', 'the haft runs beyond the grip'), ('hilt', f"hafted: none; ring, shell or crescent guard: compound; no guard or head <= {DER['hilt_none_max_head_len_m']} m: none; else simple"),
+            ('law_blunt_hafted', 'a blunt head sits on a hafted weapon'), ('law_blunt_edgeless', 'with no `mode_elements`, a head is blunt exactly when no element carries an edges row')]
+    L = ["## What the parts fix, checked against the roster\n",
+         f"A weapon design is written as parts, the five geometry primitives, the grip count and a head token. These fields are taken from the parts by one rule each, "
+         f"and each rule is run on all {N} roster records. The head token is not derived: the roster's tokens are not a function of the geometry (see each weapon's head cross-check).\n",
+         "| field | rule | roster records reproduced | not reproduced (hand-authored in the roster) |", "|---|---|---|---|"]
+    for k, rule in rows: L.append(f"| `{k}` | {rule} | {N - len(m[k])} of {N} | {', '.join(m[k]) or 'none'} |")
+    return '\n'.join(L) + '\n'
+
+
 # ══ OUTPUT AND CHECK ══════════════════════════════════════════════════════════════════════════════════════════════
 def md():
     head = ("# Designs — generated by `designs.py --md`; do not edit\n\n"
             "## Status: PROPOSED. The designs are in `designs.json` and are INV and [ASSUMPTION; low]; every figure below is derived or fought by the live engine and "
             "#679's `suite.py` in this run. A design that FAILS is shown failing: that is the designers working.\n\n")
-    out, base = [head, "## Weapons\n"], None
+    out, base = [head, derivation_md(), "## Weapons\n"], None
     base = roster_scores(DESIGNS['_measure']['weapon_seeds'])
     for wid in DESIGNS['weapons']:
         out.append(weapon_report(wid, base)[0])
@@ -344,6 +424,17 @@ def check():
         got = probs + (suite_check_with(aid, spec) if 'replaces' in spec and spec['replaces'] in SUITE.ABILITIES else [])
         if spec.get('expect') == 'fail': ck(bool(got), f"ability {aid} is meant to be refused and was not")
         else: ck(not got, f"ability {aid}: {got}")
+    # the derivation rules reproduce the roster except where it is hand-authored, and the exceptions are real (a pinned exception the rule now reproduces is stale)
+    m = derivation_check()
+    for k, v in m.items(): ck(v == sorted(DER['exceptions'].get(k, [])) or sorted(v) == sorted(DER['exceptions'].get(k, [])), f"derivation `{k}` reproduces the roster except {v}, not the pinned {DER['exceptions'].get(k, [])}")
+    # the derivation can fail: moving the pommel changes the grip, dropping the guard changes the hilt, lengthening the haft makes a bladed weapon hafted
+    base = DESIGNS['weapons']['back_sword']['parts']
+    move = [dict(x, x_m=x['x_m'] - 0.1) if x['kind'] == 'pommel' else x for x in base]
+    ck(derived_fields(move)['grip_len'] != derived_fields(base)['grip_len'], "moving the pommel did not move the grip: the derivation cannot see it")
+    ck(derived_fields([x for x in base if x['kind'] != 'guard'])['hilt'] != derived_fields(base)['hilt'], "dropping the guard did not change the hilt")
+    ck(derived_fields([dict(x, extent_m=1.5, x_m=0.5) if x['kind'] == 'haft' else x for x in base])['hafted'], "a haft running past the grip did not make the weapon hafted")
+    ck(weapon_problems({**DESIGNS['weapons']['back_sword'], 'id': 'x1', 'hafted_class': 'hafted_tip'}), "a bladed weapon with a `hafted_class` was not refused")
+    ck(weapon_problems({**DESIGNS['weapons']['back_sword'], 'id': 'x2', 'parts': [x for x in base if x['kind'] != 'haft']}), "a weapon with no haft was not refused")
     # the install is real and reversible: a designed weapon is in the engine's tables inside, out of them after, and the engine's own tables are unchanged
     before = (set(WPN.WEAPONS), set(AP.ABILITIES), set(SUITE.ABILITIES), dict(SUITE.CAPS).keys())
     with installed():
@@ -363,6 +454,8 @@ if __name__ == '__main__':
     arg = sys.argv[1] if len(sys.argv) > 1 else '--check'
     if arg == '--md':
         sys.stdout.write(md() + '\n')
+    elif arg == '--derive':
+        print(derivation_md())
     elif arg == '--weapon':
         print(weapon_report(sys.argv[2])[0])
     elif arg == '--ability':

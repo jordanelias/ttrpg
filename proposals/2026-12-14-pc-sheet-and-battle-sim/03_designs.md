@@ -3,12 +3,28 @@
 ## Status: PROPOSED. The designs are in `designs.json` and are INV and [ASSUMPTION; low]; every figure below is derived or fought by the live engine and #679's `suite.py` in this run. A design that FAILS is shown failing: that is the designers working.
 
 
+## What the parts fix, checked against the roster
+
+A weapon design is written as parts, the five geometry primitives, the grip count and a head token. These fields are taken from the parts by one rule each, and each rule is run on all 51 roster records. The head token is not derived: the roster's tokens are not a function of the geometry (see each weapon's head cross-check).
+
+| field | rule | roster records reproduced | not reproduced (hand-authored in the roster) |
+|---|---|---|---|
+| `head_len` | the farthest tip of any striking element | 49 of 51 | mace, poleaxe |
+| `grip_len` | the farthest point behind the hand (haft rear, pommel, butt) | 50 of 51 | unarmed |
+| `mass` | the sum of the part masses | 51 of 51 | none |
+| `hafted` | the haft runs beyond the grip | 50 of 51 | unarmed |
+| `hilt` | hafted: none; ring, shell or crescent guard: compound; no guard or head <= 0.3 m: none; else simple | 51 of 51 | none |
+| `law_blunt_hafted` | a blunt head sits on a hafted weapon | 51 of 51 | none |
+| `law_blunt_edgeless` | with no `mode_elements`, a head is blunt exactly when no element carries an edges row | 51 of 51 | none |
+
 ## Weapons
 
 ### Weapon `back_sword` — Back-sword
 
-- Build: blade, 1 hand(s), `cut_thrust` head, `bladed`. A one-handed cutting sword with a single edge and a thick back: the cheap, strong, common sword of a garrison.
+- Parts: 1 element, 1 guard, 1 haft, 1 pommel; 1 hand(s); stated head `cut_thrust`. A one-handed cutting sword with a single edge and a thick back: the cheap, strong, common sword of a garrison.
+- **Taken from the parts:** head length 0.82 m, grip length 0.2 m, mass 1.24 kg, bladed, hilt `simple`.
 - **Conformance** (the record's schema and the build assertions of `weapons.py`): PASSES.
+- **Head cross-check:** the roster weapons nearest in the five geometry primitives are arming (`cut_thrust`), paired_short (`cut_thrust`), tsurugi (`cut_thrust`); the stated head `cut_thrust` matches at least one.
 - **Derived by the engine:** mass 1.24 kg, length 1.02 m, balance 16.8 cm from the hand, reach 5.74, heft 1.198, handling 0.0, spine 0.9, edge lines 0.1, choke 0.0; heads afforded cut_thrust.
 - **Capabilities:** bladed, cut, edges, one_hand, reach, reach_mid, spine. **Family:** sword. On the map: range 1.
 - **Nearest roster weapons** (reach, mass, balance): tachi, katana, nandao.
@@ -17,8 +33,10 @@
 
 ### Weapon `boar_spear` — Boar spear
 
-- Build: pole, 2 hand(s), `point` head, `hafted_tip`. A short, heavy-headed spear for a hunter who expects the animal to come onto it.
+- Parts: 1 element, 1 haft, 1 butt; 2 hand(s); stated head `point`. A short, heavy-headed spear for a hunter who expects the animal to come onto it.
+- **Taken from the parts:** head length 1.5 m, grip length 0.4 m, mass 2.0 kg, hafted, hilt `none`.
 - **Conformance** (the record's schema and the build assertions of `weapons.py`): PASSES.
+- **Head cross-check:** the roster weapons nearest in the five geometry primitives are spear (`point`), kama_yari (`cut_thrust`), dangpa (`point`); the stated head `point` matches at least one.
 - **Derived by the engine:** mass 2.0 kg, length 1.9 m, balance 65.5 cm from the hand, reach 7.51, heft 0.833, handling 0.345, spine 0.0, edge lines 1.0, choke 1.0; heads afforded cut, point.
 - **Capabilities:** choke, cut, edges, hafted, long, reach, reach_long, thrust, two_hand. **Family:** spear. On the map: range 2.
 - **Nearest roster weapons** (reach, mass, balance): spear, sparr_axe, podao.
@@ -27,9 +45,10 @@
 
 ### Weapon `edged_hammer` — Edged hammer (refused)
 
-- Build: pole, 1 hand(s), `blunt` head, `hafted_block`. A blunt head that also carries an edge: the record's own rule refuses it, because a blunt head has no edges row.
+- Parts: 1 element, 1 haft; 1 hand(s); stated head `blunt`. A blunt head that also carries an edge: the record's own rule refuses it, because a blunt head has no edges row.
+- **Taken from the parts:** head length 0.5 m, grip length 0.2 m, mass 1.25 kg, hafted, hilt `none`.
 - **Conformance** (the record's schema and the build assertions of `weapons.py`): FAILS.
-  - edged_hammer: a blunt head carries no edges row
+  - edged_hammer: a blunt head carries no edges row (no element has one; a weapon with an edged and a blunt element needs `mode_elements`, not designable here)
 
 ## Abilities
 

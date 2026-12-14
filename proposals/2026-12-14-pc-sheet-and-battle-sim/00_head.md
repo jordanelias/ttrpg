@@ -12,7 +12,7 @@ Built on `c821e30` (the merge of #679). Direction, Jordan, 2026-12-14, four mess
 
 - **The sheet** (`sheet.py`, `01_sheets.md`): eight characters (four players, four enemies) with attributes, skills, kit, wounds, stamina, concentration, reach, movement, and every one of the suite's 52 abilities shown in one of four states: *engine* (reaches the fight), *paper* (the lever or gate does not exist yet), *inert* (learned but its weapon or skill gate is unmet) and *unlearned*. `--check` builds each sheet's combatant through the fight's own record (`ENTRY._combatants(FR.record_of(...))`) and compares health, wound interval, wounds, stamina, concentration, equipped kit, attributes and axes; it fails if any of the four states is unobserved in the roster.
 - **The battle simulator** (`battle.py`, `02_replay.html`, scenario in `scenario.json`): a 12×9 grid, eight units, player phase then enemy phase for eight turns. Every clash is one call to `fight_round`, with the cumulative damage, stamina, concentration, poise and form carried between clashes in the unit. Before each attack a Monte Carlo forecast (the same entry on 150 other keyed draws) is shown as a Fire Emblem–style panel. `--check`: legality of every move, same seed gives the same log, a unit that duels alone through the loop produces exactly the trace `fight.fight` gives (60 of 60: five pairs, twelve seeds), and a forecast control (see "What was falsified").
-- **The weapon designer** (`designs.py`, `designs.json`): a spec (build, hands, head, parts) becomes a located-part record, is checked against the schema and build assertions of `weapons.py`, baked, installed, and fought against six reference weapons. Two of three designed weapons pass; one is refused.
+- **The weapon designer** (`designs.py`, `designs.json`): a design is written from primitives, as the engine's own record is: located parts (striking elements, guards, a haft, a pommel or butt; each with position, extent and mass), the five geometry primitives, the grip count and a head token. Head length, grip length, mass, bladed-or-hafted and hand-protection are taken from the parts by one rule each, and each rule was run on all 51 roster records (see below). The record is then checked against the schema and build assertions of `weapons.py`, baked, installed, and fought against six reference weapons. Two of three designed weapons pass; one is refused.
 - **The ability designer** (same files): a spec is checked for its fields and its slot (it replaces an ability of the same tradition and role), the suite's own `check()` is run on the suite with the swap, and the ability is fought against six reference weapons at n = 200. One of two passes; one is refused.
 
 ## Vocabulary (fixed here, because the engine's "turn" is a round index)
@@ -52,13 +52,17 @@ Ability gating on the sheet is #679's grammar and its skill tiers, which are #67
 
 ## The designers (`designs.py`; data `designs.json`; generated `03_designs.md`)
 
-**Weapon designer.** Builds blade and pole records, and runs three checks: schema and build assertions (the same ones `weapons.py` makes at import), the engine's derived figures (mass, reach, spine, edge lines, afforded heads), and a fight against six reference weapons (arming, longsword, rapier, spear, glaive, mace) at 40 seeds, reported as a rank among the 52 existing weapons.
+**Weapon designer.** The input is parts and geometry, not a template: nothing is chosen as "blade build" or "pole build". Three checks follow: schema and build assertions (the same ones `weapons.py` makes at import, plus the parts' shape), the engine's derived figures (mass, reach, spine, edge lines, afforded heads), and a fight against six reference weapons (arming, longsword, rapier, spear, glaive, mace) at 40 seeds, reported as a rank among the 52 existing weapons.
+
+**What the parts fix, and what they do not** (`python -I designs.py --derive`; each rule run on the 51 roster records): mass 51 of 51; hand-protection 51 of 51; head length 49 (not `mace`, `poleaxe`); grip length and hafted-or-bladed 50 (not `unarmed`); a blunt head is hafted, and without `mode_elements` a head is blunt exactly when no element has an edges row, 51 of 51 each. The exceptions are hand-authored roster records and are pinned in `designs.json`, so a rule that stops matching fails the check. **Not derivable:** the head token (a greatsword is `straight_cut` and a longsword `cut_thrust` on near-equal geometry; the engine's own docstring calls it an authoring judgment), the hafted class (`hafted_tip` against `hafted_block`: `staff` and `mace` are one blunt element on one haft), the hand count, and the five geometry values. These stay stated, and each report cross-checks the stated head against the three roster weapons nearest in geometry. The derivation thresholds (the dagger-length limit 0.3 m, the guard types that make a hilt compound) are `[ASSUMPTION; low] [SIM-CALIBRATE]`, fitted to the roster.
+
+The three designs were converted from the earlier template form and the new builder gives records identical to the old one's for all three, so no fight figure moved.
 
 | design | verdict | figures |
 |---|---|---|
 | `back_sword` | passes | mass 1.24 kg, reach 5.74, spine 0.9; unlocks `bh_ridge`, which a longsword does not; mean −0.167, rank 30 of 52 (roster span −0.983 to +0.879) |
 | `boar_spear` | passes | reach 7.51, range 2; nearest existing weapon is the spear; mean +0.650, rank 13 of 52 |
-| `edged_hammer` | refused | a blunt head carries no edges row (a control: the designer must be able to say no) |
+| `edged_hammer` | refused | a blunt head carries no edges row; a weapon with an edged and a blunt element needs `mode_elements`, which is not designable (a control: the designer must be able to say no) |
 
 **Ability designer.** An ability replaces one of its tradition's four so that the roster's structure holds (four per tradition, one ability per lever, lineage kept). It is installed as a *variant* of the replaced ability and the suite's own `suite.check()` is run on the swapped suite. The measure is a fight of a holder against an untrained mirror, n = 200, on six weapons, as a difference in points against the one-technique band of 2.
 
@@ -72,7 +76,7 @@ Ability gating on the sheet is #679's grammar and its skill tiers, which are #67
 - **Duel equivalence:** the loop's round-by-round duel equals `fight.fight`'s trace, 60 of 60. A loop that dropped a state would fail it.
 - **Forecast control:** a control that cannot fail is not one. At 22 damage the right-state and fresh-state forecasts both read about 0, so the first control was void; it now uses Konrad at 44 cumulative damage (6 of 50 health left), stamina ×0.6, against Hakon: forecast fell probability 0.46, observed 0.427, fresh-state forecast 0.0. The check fails if the wrong-state forecast is as close to the observed rate as the right-state one.
 - **States:** the roster first failed "a state is never observed" for *inert*; `bh_ridge` (Konrad, longsword has no spine, needs bind 2, has 0) and `rs_sweep` (Odalys, same cause) were added so the state is observed.
-- **Designers:** each carries a design that must be refused, and each has a measured figure that the rule must agree with (`cr_force_counter`).
+- **Designers:** each carries a design that must be refused, and each has a measured figure that the rule must agree with (`cr_force_counter`). The weapon derivation has its own falsifiers: moving the pommel must move the grip, dropping the guard must change the hilt, a haft past the grip must make the weapon hafted, and a pinned exception that a rule now reproduces fails as stale.
 
 ## Engine behaviour the map inherits (stated so no reader mistakes them for choices here)
 
@@ -110,6 +114,7 @@ Every character, scenario number, movement and range rule, the AI, the forecast 
 python -I sheet.py --check          # 0 failures; 01_sheets.md equals --md
 python -I battle.py --check         # about 20 s; 02_replay.html equals --html
 python -I designs.py --check        # about 2.5 min; 03_designs.md equals --md
+python -I designs.py --derive       # each derivation rule against the roster
 python -I sheet.py --md > 01_sheets.md
 python -I battle.py --html > 02_replay.html
 python -I designs.py --md > 03_designs.md
