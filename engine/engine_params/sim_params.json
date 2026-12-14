@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 574,
-    "uncited": 449,
+    "total": 578,
+    "uncited": 453,
     "of_which_assumption_grade": 7
   },
-  "count": 574,
+  "count": 578,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 50,
-    "mass_battle": 162,
+    "engine.season": 51,
+    "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 286,
+    "engine.season.settings": 288,
     "engine.season.realm": 10
   },
   "params": [
@@ -364,6 +364,17 @@
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/harness/decision_spread.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.COHORTS_PER_SIDE",
+      "name": "COHORTS_PER_SIDE",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/field_scene.py",
       "note": "",
       "citation": null,
       "citation_grade": null
@@ -50916,6 +50927,17 @@
       "citation_grade": null
     },
     {
+      "key": "mass_battle.STANDING_ORDER_CAP",
+      "name": "STANDING_ORDER_CAP",
+      "value": 4,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/orderofbattle.py",
+      "note": "[JUSTIFIED: B20.01, D-U1-11f: the cap is a SEED, the form (a cap on a unit row's orders) is what is decided; exported as `standing_order_cap`]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "mass_battle._ACROSS_SIDE",
       "name": "_ACROSS_SIDE",
       "value": {
@@ -51777,6 +51799,304 @@
             "overwhelming": 0.75
           },
           "status": "seed"
+        },
+        "doctrines": {
+          "balanced": {
+            "commander_post": "reserve",
+            "rows": []
+          },
+          "stand_and_receive": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "foot_pole",
+                  "foot_pike"
+                ],
+                "post": "centre",
+                "standing_orders": [
+                  [
+                    "immediate",
+                    {
+                      "stance": "hold"
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "hold_the_horse": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "horse_shock",
+                  "horse_light"
+                ],
+                "post": "rear",
+                "standing_orders": [
+                  [
+                    "tick:0",
+                    {
+                      "stance": "hold"
+                    }
+                  ],
+                  [
+                    "signal:charge",
+                    {
+                      "stance": "aggressive"
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "refuse_to_chase": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "foot_short",
+                  "foot_pole",
+                  "foot_pike",
+                  "foot_missile"
+                ],
+                "post": null,
+                "standing_orders": [
+                  [
+                    "enemy_broken",
+                    {
+                      "pursue": false
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "feigned_flight": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "horse_light"
+                ],
+                "post": null,
+                "standing_orders": [
+                  [
+                    "tick:3",
+                    {
+                      "feign": true,
+                      "stance": "retreat"
+                    }
+                  ],
+                  [
+                    "enemy_range:8",
+                    {
+                      "stance": "aggressive"
+                    }
+                  ]
+                ]
+              },
+              {
+                "classes": [
+                  "foot_pole"
+                ],
+                "post": "rear",
+                "standing_orders": [
+                  [
+                    "tick:0",
+                    {
+                      "stance": "hold"
+                    }
+                  ],
+                  [
+                    "signal:turn",
+                    {
+                      "stance": "aggressive"
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "envelopment": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "foot_pole",
+                  "foot_pike"
+                ],
+                "post": "centre",
+                "standing_orders": [
+                  [
+                    "immediate",
+                    {
+                      "yielding": true
+                    }
+                  ]
+                ]
+              },
+              {
+                "classes": [
+                  "horse_shock",
+                  "horse_light"
+                ],
+                "post": null,
+                "standing_orders": [
+                  [
+                    "tick:0",
+                    {
+                      "stance": "hold"
+                    }
+                  ],
+                  [
+                    "signal:close",
+                    {
+                      "stance": "aggressive"
+                    }
+                  ],
+                  [
+                    "enemy_broken",
+                    {
+                      "pursue": false
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "refused_flank": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "foot_short"
+                ],
+                "post": "rear",
+                "standing_orders": [
+                  [
+                    "immediate",
+                    {
+                      "stance": "hold"
+                    }
+                  ]
+                ]
+              },
+              {
+                "classes": [
+                  "foot_pole",
+                  "foot_pike"
+                ],
+                "post": "centre",
+                "standing_orders": [
+                  [
+                    "immediate",
+                    {
+                      "stance": "aggressive"
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "line_relief": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "foot_short"
+                ],
+                "post": "rear",
+                "standing_orders": [
+                  [
+                    "tick:0",
+                    {
+                      "stance": "hold"
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "reserve_against_a_turn": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "foot_short"
+                ],
+                "post": "reserve",
+                "standing_orders": [
+                  [
+                    "tick:0",
+                    {
+                      "stance": "hold"
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "fighting_withdrawal": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "foot_short"
+                ],
+                "post": "rear",
+                "standing_orders": [
+                  [
+                    "immediate",
+                    {
+                      "stance": "hold"
+                    }
+                  ]
+                ]
+              },
+              {
+                "classes": [
+                  "foot_pole",
+                  "foot_pike",
+                  "foot_missile",
+                  "horse_shock",
+                  "horse_light",
+                  "horse_missile"
+                ],
+                "post": null,
+                "standing_orders": [
+                  [
+                    "own_strength:0.7",
+                    {
+                      "yielding": true
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "pursue_to_destruction": {
+            "commander_post": "reserve",
+            "rows": [
+              {
+                "classes": [
+                  "horse_shock",
+                  "horse_light",
+                  "horse_missile"
+                ],
+                "post": null,
+                "standing_orders": [
+                  [
+                    "enemy_broken",
+                    {
+                      "pursue": true
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
         },
         "troops": {
           "levy": {
@@ -54258,6 +54578,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.field_aftermath",
+      "name": "field_aftermath",
+      "value": "withdraw",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B20.14, swept off (control) / withdraw (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.scar_excludes_actor",
       "name": "scar_excludes_actor",
       "value": false,
@@ -54518,6 +54849,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-568`, swept 30 / 60 (SHIPPED, B14.24) / 400",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.believed_field_samples",
+      "name": "believed_field_samples",
+      "value": 40,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "B20.13, swept 20 / 40 (SHIPPED) / 400",
       "citation": null,
       "citation_grade": null
     },

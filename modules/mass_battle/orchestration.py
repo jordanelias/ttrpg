@@ -67,6 +67,7 @@ from modules.mass_battle.core.contact_draw import resolve_melee_pair, pursuit_da
 from modules.mass_battle.core.volley import volley_phase, _atom_distance  # B19.10 (ED-1043): Phase 2 volley
 from modules.mass_battle.troop_types.registry import *  # [Stage-1] troop-type stats/roles extracted
 from modules.mass_battle.hierarchy.units import *  # [Stage-1] Unit/Army data model extracted
+from modules.mass_battle.hierarchy.units import _FEINT_KEYWORDS  # `_feint_baits`: the instruction keywords that declare a feint (B20.10)
 from modules.mass_battle.resolution import *  # [Stage-1] sigma head (roll/degree/morale-sigma/trace) — restored: import rode into hierarchy with the class block
 from modules.mass_battle.resolution import _subunit_braced  # the one brace reading `stand_draw` and the charge's situation share
 # [canonical: designs/provincial/mass_battle_v30.md §units — 15×15 cell unit grid fits T4 pattern]
@@ -957,7 +958,7 @@ def between_turn_recovery(unit):
 # What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
 # sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
 FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
-Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall; `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
+Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall | feint (B20.10: the bait's own draw, no term of a shock); `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
 
@@ -1026,7 +1027,7 @@ def stand_draw(unit, atom, shock):
         obstacle += terms['struck_flank']
     elif shock.arc == 'rear':
         obstacle += terms['struck_rear']
-    if atom.eff_morale_start and atom.eff_morale < 0.5 * atom.eff_morale_start:
+    if atom.eff_morale_start and atom.eff_morale < 0.5 * atom.eff_morale_start and shock.kind != 'feint':   # a feint's bait is in an army that has routed, so its morale is nothing: the draw reads its Discipline against `base` (B20.10)
         obstacle += terms['shaken']
     if getattr(atom, 'reforming', False):   # nothing sets it yet: no state of a body says it is re-forming (troops.yaml: stand)
         obstacle += terms['reforming']
@@ -1234,24 +1235,35 @@ def feigned_retreat_check(pursuer):
     return net >= FEIGNED_RETREAT_OB
 
 
-def resolve_feigned_retreat(pursuer, feigning_unit):
+def _feint_baits(army):
+    """The units of `army` that declared the feint: those an applied order set `feign` on (`contact._apply_order` marks `_feigner`, whoever gave the order) and those
+    carrying a `lure` instruction. A stub army with no `units` has none."""
+    return [a for a in getattr(army, 'units', ()) if getattr(a, '_feigner', False) or any(k in _FEINT_KEYWORDS for k in getattr(a, 'instructions', ()))]
+
+
+def resolve_feigned_retreat(pursuer, feigning_unit, tick=0):
     """Resolve a Feigned Retreat when `pursuer` begins chasing a `feigning_unit`. Inert unless
-    MB_FEIGNED_RETREAT is ON. Two-stage per §A.12: recognise (Command Ob 2) then, if deceived,
-    Discipline Ob 1. On a failed Discipline check the pursuer is marked OVEREXTENDED (its next
+    MB_FEIGNED_RETREAT is ON. Three-stage (B20.10 puts the bait's own draw first): the bait's own Discipline (`stand_draw` with no shock term, so against `STAND` `base` and
+    the terms of its own state) -- a bait that BREAKS is not feigning, its flight is real, nothing else is drawn and the pursuer is neither deceived nor
+    overextended (`real`); then recognise (Command Ob 2), then, if deceived, Discipline Ob 1 per §A.12. On a failed Discipline check the pursuer is marked OVEREXTENDED (its next
     engagement pool is cut by OVEREXTEND_PENALTY — see multi.base_combat_pool). Returns a dict
-    describing the outcome, or None if the feint did not apply.
+    describing the outcome (`recognized`, `overextended`, `real`), or None if the feint did not apply. The bait's draw is behind `STAND['arm']` (at `off` there is none).
     [canonical: PP-256, mass_battle_v30.md §A.12 / §B.4 tactic card — Overextended]"""
     # [MB-04] A 'lure' instruction (the Feint role) declares the same feint the 'feign_retreat' order
     # pseudo-field does; read live here (hierarchy.units.unit_lures), never copied onto `.feigned`.
     if not MB_FEIGNED_RETREAT or not (getattr(feigning_unit, 'feigned', False) or unit_lures(feigning_unit)):
         return None
+    if STAND['arm'] == 'on':
+        for bait in _feint_baits(feigning_unit):
+            if stand_draw(feigning_unit, bait, Shock('feint', tick, 'front', False)) == STAND_BREAKS:
+                return {'recognized': False, 'overextended': False, 'real': True}
     if feigned_retreat_recognized(pursuer):
-        return {'recognized': True, 'overextended': False}
+        return {'recognized': True, 'overextended': False, 'real': False}
     # Deceived — Discipline check to avoid overextending.
     held = feigned_retreat_check(pursuer)
     if not held:
         pursuer.overextended = True
-    return {'recognized': False, 'overextended': not held}
+    return {'recognized': False, 'overextended': not held, 'real': False}
 
 
 RALLIED_MORALE = 1   # [ASSUMPTION: "one step above zero" is the smallest whole step of the morale scale, not the side's start -- basis: 16_PESSIMIST_MB_rout_has_two_exits step 1 ("not to its start"); reversible: this value]
@@ -1286,7 +1298,7 @@ def rout_exits(unit_a, unit_b, tick):
     lost = 0.0
     chasers = [a for a in winner.units if not a.routed and not a.disordered and may_pursue(a)]
     if chasers and not winner.routed and not winner.disordered:
-        resolve_feigned_retreat(winner, routed)
+        resolve_feigned_retreat(winner, routed, tick)
         for atom in chasers:
             if routed.hp <= 0:
                 break

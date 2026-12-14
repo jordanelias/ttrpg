@@ -11,20 +11,27 @@ each side and the part that broke first.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
+from typing import Any, Optional
 
-from engine.season.queries.inputs import FieldOutcome, PartOutcome, SideOutcome
+from engine.dice_engine import draw as _draw
+from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label
+from engine.season.queries.inputs import FieldOutcome, FieldReport, PartOutcome, PhaseSummary, SideOutcome
 from modules.mass_battle import rngsource
 from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
-                                        MIN_UNITS_PER_ARMY, ROLE_SPEC)
+                                        MIN_UNITS_PER_ARMY, OCTAGON_DMG_MULT, ROLE_SPEC, TICKS_PER_PHASE)
 from modules.mass_battle.armies import UNIT_CAP
+from modules.mass_battle.core.contact import (_DEFAULT_ROLLER, _apply_order, _distance_steps, check_orders, command_roll, find_contacts, give_order,
+                                                steadiness)
 from modules.mass_battle.core.contact_draw import COVER_WALLS
 from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
-from modules.mass_battle.orchestration import run_battle, between_turn_recovery
+from modules.mass_battle.orchestration import RALLY_OB, run_battle, between_turn_recovery, trace_event
 from modules.mass_battle.percell import file_key
+from modules.mass_battle.resolution import tracing
+from modules.mass_battle.troop_types import table as _table
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
-                                               build_unit as _build_oob_unit)
+                                               build_unit as _build_oob_unit, validate_standing_orders)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
 from modules.mass_battle.terrain import (FOREST_BROKEN, RIVER_CROSSING, RIVER_CROSSING_OFF_D,
                                              SPEED_TIERS, UPHILL, UPHILL_ATTACKER_OFF_D,
@@ -216,6 +223,11 @@ def _role_fields(role):
     return dict(shape=spec['shape'], role=role, instructions=spec['instructions'])
 
 
+#: What a unit does when it falls back: the `retreat` posture AND the order's own mark `conceded`. The one behaviour of `_retreat_orders`' row and
+#: of a commander's `withdraw` (B20.03): a withdrawal at a window is the retreat a `retreat_at` order sets, applied now to every unit.
+_RETREAT_BEHAVIOUR = {'stance': 'retreat', 'conceded': True}
+
+
 def _retreat_orders(retreat_at):
     """CP-T04-03: a standing order's `retreat_at` as the Orders each of the side's units carries -- one
     `own_strength:FRAC` Order whose action is the `retreat` stance (the primitive `orderofbattle`'s `fall_back_at` writes,
@@ -228,7 +240,7 @@ def _retreat_orders(retreat_at):
         return ()
     if retreat_at not in ORDER_RETREAT_AT:
         raise ValueError(f"order retreat_at {retreat_at!r} is not one of {ORDER_RETREAT_AT}")
-    return (Order(f'own_strength:{float(retreat_at)}', {'stance': 'retreat', 'conceded': True}),)
+    return (Order(f'own_strength:{float(retreat_at)}', dict(_RETREAT_BEHAVIOUR)),)
 
 
 def _line_spec(role, troops):
@@ -450,12 +462,216 @@ def _oob_unit(oob, weight, side, morale_start, foe=None):
     if oob is None:
         # B17.16: the headcount line is cut into units as every headcount side is (`_cut`), named `line`, `line_2`, ...
         sizes, _owners = _cut([max(float(under_arms_cap(weight)), _MIN_TROOPS)])
-        oob = OrderOfBattle(tuple(UnitRow('line' if i == 0 else f'line_{i + 1}', _HEADCOUNT_LINE_TYPE, t)
+        oob = OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t)
                                   for i, t in enumerate(sizes)))
     return _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
 
 
-def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1):
+# ─── B20.03 (MGR §4): ONE COMMANDER'S ACTION AT EACH WINDOW OF THE SAME CALL ──────────────────────────────────────────────
+#: What a commander may do at a window (MGR §4's table): fire a `signal`, give an improvised `order` to one unit, `rally` one unit, `withdraw`
+#: the army, or do `none`. One action a window, per side. B20.09 (MNV section 2): the three LULL actions join them, legal only in a lull (`LULL_KINDS`),
+#: the pause between two bouts, which is a window like the others and is counted among them: `relieve` (two units exchange lines: `unit` is the one that
+#: relieves, `arg` the name of the one it relieves), `reform` (`unit` takes a new formation, `arg` is `{shape, depth, width}`) and `commit` (`unit`, held in
+#: reserve, takes its place in the line).
+LULL_KINDS = ('relieve', 'reform', 'commit')
+WINDOW_KINDS = ('signal', 'order', 'rally', 'withdraw', 'none') + LULL_KINDS
+
+
+@dataclass(frozen=True)
+class FieldWindowView:
+    """One side's own view at a window, built by the module and never a `Unit` (a decider is handed plain values only). `window` is 1-based and
+    counts the field's windows across its bouts; `side` is 'A' (the attacker) or 'B'. `units` is one row for each of the side's own units,
+    in unit order: `(name, share, routed, in_contact, in_hand, orders_pending, reach_steps, steady, officer_pool)` -- `share` its men now on the field's body scale
+    (`_share`), `in_contact` whether an enemy unit is in contact with it (the whole of what a decider learns of the other side), `in_hand` the
+    arm it holds (None: no unit carries one until B31), `orders_pending` how many of its standing orders have not fired. B20.16 (27D-2): `reach_steps` the
+    whole distance steps from the commander's post to the unit, by `contact._distance_steps`, the function the obedience draw reads (never a second rule);
+    `steady` `'disciplined' | 'ordinary' | 'unsteady'`, `contact.steadiness` of the unit's Discipline; `officer_pool` the dice of the unit's officer AS THE
+    COMMANDER BELIEVES THEM, copied from `MassBattleInput.officer_pools` (`None`: unknown, he holds no claim of that officer, or the unit has none),
+    never read off `Unit.officer_record`, whose score is the officer's own. A unit with no name
+    is `line`, `line_2`, ... as a headcount side's units are named on an order of battle's field (`_oob_unit`). `signals_fired` is the signals
+    this side has fired, sorted. `lull` is True at the window the lull between two bouts is (the only window the three lull actions are legal at)."""
+    window: int
+    side: str
+    units: tuple
+    signals_fired: tuple
+    lull: bool = False
+
+
+@dataclass(frozen=True)
+class CommanderAction:
+    """What a commander does at a window. `kind` is one of `WINDOW_KINDS`; `unit` names the unit an `order`, a `rally` or a lull action is for (a name in the
+    side's `FieldWindowView.units`); `arg` is the signal's name (`signal`), one behaviour dict of `ORDER_BEHAVIOURS` (`order`), the name of the unit relieved
+    (`relieve`) or the new formation `{shape, depth, width}` (`reform`). B20.16: `reasons` is what the chooser says moved it, opaque to the module, never read by
+    it and returned untouched in `FieldOutcome.interventions` (the action is kept whole); `()` is none given."""
+    kind: str
+    unit: Optional[str] = None
+    arg: Any = None
+    reasons: tuple = ()
+
+
+def _line_name(i):
+    """The name of the `i`th unit of a side that has none of its own: `line`, `line_2`, ... by place."""
+    return 'line' if i == 0 else f'line_{i + 1}'
+
+
+def _unit_labels(army):
+    """The name each of `army`'s units goes by in a view and in an action: its own, else `line`, `line_2`, ... by place (`_oob_unit`'s)."""
+    return tuple(a.name or _line_name(i) for i, a in enumerate(army.units))
+
+
+def _window_view(window, side, army, touching, scale, lull=False, pools=()):
+    """`side`'s `FieldWindowView`: plain values read off its own units (`touching` is the ids of the units an enemy unit is in contact with; `pools` is
+    `MassBattleInput.officer_pools` for this side, `((unit name, believed pool), ...)`, copied in and never read off a unit's own officer record, B20.16).
+    `reach_steps` is the one distance rule the obedience draw reads, from the commander the side has (`_DEFAULT_ROLLER`'s no-post reading where it has none)."""
+    believed = dict(pools)
+    roller = army.commander if army.commander is not None else _DEFAULT_ROLLER
+    rows = tuple((label, _share(a.troop_total(), getattr(a, '_start_troops', 0) or a.troop_count, scale), bool(a.routed), id(a) in touching,
+                  getattr(a, 'in_hand', None), len(a.orders) - a._order_idx, _distance_steps(roller, a, army), steadiness(a), believed.get(label))
+                 for label, a in zip(_unit_labels(army), army.units))
+    return FieldWindowView(window, side, rows, tuple(sorted(army.fired_signals)), lull)
+
+
+def _unit_named(army, name, kind):
+    labels = _unit_labels(army)
+    if name not in labels:
+        raise ValueError(f"CommanderAction {kind!r}: unit {name!r} is not one of this side's units {labels}")
+    return army.units[labels.index(name)]
+
+
+def _apply_window_action(action, army, t, foe=None, lull=False):
+    """Apply one `CommanderAction` to `army` at the window ending tick `t`, by the primitive each names (MGR §4's table), refusing a malformed one
+    by name. `signal` adds the name to the army's `fired_signals` (every order waiting on it fires, on every unit; each unit's own order on it is
+    drawn by `check_orders`, one draw per unit waiting on it, as 27_MB_A section 3's second row says -- the signal itself is not drawn a second
+    time); `order` is `contact.give_order`, the obedience draw on the commander and then the unit's officer, then the one site an order takes
+    effect (B20.08); `withdraw` sets `_RETREAT_BEHAVIOUR` on every unit; `rally` is `_window_rally`, its own draw on the commander's `command`
+    (MGR §4; neither is drawn again through `obey`, B20.08's reading of U-12). `foe` is the other army, for `give_order`'s `in_contact` term.
+    B20.09: a lull action (`LULL_KINDS`) is legal only in a lull (`lull` True, the window `_run_and_grade` opens between two bouts) and refused by name at
+    any other; each is drawn as an order (`give_order`, B20.08's call to `obey`) over the behaviour `_lull_behaviour` builds."""
+    if not isinstance(action, CommanderAction) or action.kind not in WINDOW_KINDS:
+        raise ValueError(f"a decider returns a CommanderAction of kind {WINDOW_KINDS}; got {action!r}")
+    if action.kind == 'none':
+        return
+    if action.kind in LULL_KINDS and not lull:
+        raise ValueError(f"CommanderAction {action.kind!r} is legal only in a lull, the pause between two bouts, not at a window inside a bout")
+    if action.kind == 'signal':
+        Order('immediate', {'fire_signal': action.arg})      # the engine's own check of a signal's name (a non-empty str)
+        army.fired_signals.add(action.arg)
+    elif action.kind == 'order' or action.kind in LULL_KINDS:
+        sub, behaviour = _action_order(action, army)
+        give_order(army, sub, behaviour, t, foe)
+    elif action.kind == 'withdraw':
+        for sub in army.units:
+            _apply_order(army, sub, Order('immediate', dict(_RETREAT_BEHAVIOUR)), t)
+    else:
+        _window_rally(army, _unit_named(army, action.unit, 'rally'), t)
+
+
+def _action_order(action, army):
+    """`(the unit, the behaviour)` a window action that is an order to one unit hands `give_order`: an `order`'s `arg` checked as a standing order is, or a lull action's
+    `_lull_behaviour`; None for the actions that are no order to one unit (`signal`, `withdraw`, `rally`, `none`). The one place an action becomes an order: `_apply_window_action`
+    applies it and `armyrecord.window_odds` reads its odds off it."""
+    if action.kind == 'order':
+        (_trigger, behaviour), = validate_standing_orders([('immediate', action.arg)], 'CommanderAction order')
+        return _unit_named(army, action.unit, 'order'), behaviour
+    if action.kind in LULL_KINDS:
+        sub = _unit_named(army, action.unit, action.kind)
+        return sub, _lull_behaviour(action, army, sub)
+    return None
+
+
+def _lull_behaviour(action, army, sub):
+    """The behaviour a lull action orders `sub` to take (B20.09), refusing by name what cannot be done. `relieve`: `{relieve: the unit relieved}` (`action.arg`
+    names another of the army's units; neither may have routed or lost its order); `reform`: `{reform: {shape, depth, width}}` as `Order` checks it
+    (applied as no change of shape until B31); `commit`: the release of a unit held in reserve (`reserve` among its instructions, or a posture of `hold`):
+    its `reserve` instruction dropped and, if it held, the posture `balanced`, which is a unit in the line. A unit that is not held is refused. In a lull a
+    reform costs no ticks and a relief moves nothing but the units."""
+    if sub.routed or sub.disordered:
+        raise ValueError(f"CommanderAction {action.kind!r}: unit {action.unit!r} has {'routed' if sub.routed else 'lost its order'} and takes no order")
+    if action.kind == 'relieve':
+        other = _unit_named(army, action.arg, 'relieve')
+        if other is sub or other.routed or other.disordered:
+            raise ValueError(f"CommanderAction 'relieve': {action.unit!r} cannot relieve {action.arg!r} (itself, or a unit routed or out of order)")
+        return {'relieve': other}
+    if action.kind == 'reform':
+        return {'reform': action.arg}
+    if 'reserve' not in sub.instructions and sub.eff_stance != 'hold':
+        raise ValueError(f"CommanderAction 'commit': unit {action.unit!r} is not held in reserve")
+    behaviour = {'instructions': tuple(i for i in sub.instructions if i != 'reserve')}
+    if sub.eff_stance == 'hold':
+        behaviour['stance'] = 'balanced'
+    return behaviour
+
+
+def _window_rally(army, sub, t):
+    """THE COMMANDER'S RALLY OF ONE UNIT: his pool (`contact.command_roll`) against `obey.task + RALLY_OB`, on a keyed draw of the field, the bout, the
+    tick, the side and the unit (A-30: no other draw moves it, and the field's stream is not drawn from). Success or better restores the unit's
+    morale to its start (`Unit.pull_morale`, which caps at `eff_morale_start`). A commander who is out (`command <= 0`) and a unit already
+    routed do not roll: a routed unit's rally is the end-of-field draw (`orchestration.rally_roll`). [ASSUMPTION: `orchestration.rally_check` is
+    an empty hook that stays empty (16_PESSIMIST_MB_rout_has_two_exits step 1), so this is the draw `rally_roll` makes, on the unit and at `RALLY_OB`
+    with no armour step, and Success restores all the deficit -- basis: MGR §4 asks "a draw on the commander's `command` skill restoring morale
+    toward its start"; reversible: this function.]"""
+    if army.command <= 0 or sub.routed:
+        return
+    labels = _unit_labels(army)
+    name = labels[next(i for i, u in enumerate(army.units) if u is sub)]     # by identity, as `_report` and `_note_fired` find a unit (a dataclass `==` would read two alike units as one)
+    key = _draw.H2(rngsource.get().key, f"window_rally|{getattr(army, '_bout', 0)}|{t}|{army.faction}|{name}")
+    net, obstacle = command_roll(army, RALLY_OB, rng=_draw.seeded(key))
+    trace_event('draw', tick=t, side=army.faction, unit=name, kind='rally', band=degree_label(net, obstacle))
+    if degree_from_net(net, obstacle) in (Degree.OVERWHELMING, Degree.SUCCESS):
+        sub.pull_morale(max(0, sub.eff_morale_start - sub.eff_morale))
+
+
+def _scripted_actions(interventions):
+    """`MassBattleInput.interventions` as `{(side, window): action}`, refusing by name an entry that is not `(side, window, CommanderAction)`, a side
+    that is not 'A' or 'B', a window that is not a whole number from 1, and a second action for one side at one window (one action a window)."""
+    scripted = {}
+    for i, entry in enumerate(interventions):
+        if not (isinstance(entry, tuple) and len(entry) == 3 and isinstance(entry[2], CommanderAction)):
+            raise ValueError(f"interventions[{i}]: expected (side, window, CommanderAction); got {entry!r}")
+        side, window, action = entry
+        if side not in ('A', 'B') or not isinstance(window, int) or isinstance(window, bool) or window < 1:
+            raise ValueError(f"interventions[{i}]: side is 'A' or 'B' and window a whole number from 1; got ({side!r}, {window!r})")
+        if (side, window) in scripted:
+            raise ValueError(f"interventions[{i}]: side {side!r} already acts at window {window} (one action a window)")
+        scripted[(side, window)] = action
+    return scripted
+
+
+def _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools=((), ())):
+    """The `on_window` of one field (`run_battle`'s, called at each window of every bout; `_run_and_grade` calls it once more at each lull with `lull=True`,
+    B20.09) and the list it fills with the actions taken, `(side, window,
+    action)` in the order taken, a `none` not among them (B20.04: `FieldOutcome.interventions`). WITH a decider each side's view is built in turn (both
+    built before either action is applied, so neither commander sees the other's act of this window), the decider is called and its one action
+    applied; WITHOUT one the actions `interventions` lists for the window are applied, side A's then side B's, and no view is built. The count of
+    windows runs on through the field's bouts. `decide` draws nothing from the field's stream; whatever it returns is refused by name if malformed.
+    Neither a decider nor a listed action: no hook, the field as it was."""
+    taken = []
+    if decide is None and not interventions:
+        return None, taken
+    scripted = {} if decide is not None else _scripted_actions(interventions)
+    count = [0]
+
+    def on_window(t, lull=False):
+        count[0] += 1
+        armies = (('A', unit_a), ('B', unit_b))
+        if decide is None:
+            chosen = [(side, army, scripted.get((side, count[0]))) for side, army in armies]
+        else:
+            pairs = find_contacts(unit_a, unit_b)
+            touching = (({id(p['atom_a']) for p in pairs}), ({id(p['atom_b']) for p in pairs}))
+            views = [_window_view(count[0], side, army, touched, scale, lull, pools)
+                     for (side, army), touched, pools in zip(armies, touching, officer_pools)]
+            chosen = [(side, army, decide(view)) for (side, army), view in zip(armies, views)]
+        for side, army, action in chosen:
+            if action is None:
+                continue
+            _apply_window_action(action, army, t, unit_b if army is unit_a else unit_a, lull)
+            if action.kind != 'none':
+                taken.append((side, count[0], action))
+    return on_window, taken
+
+
+def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1, decide=None, interventions=(), officer_pools=((), ())):
     """`run_battle` plus the finished field's typed outcome (`_grade`; `resolve_field` is its only caller).
 
     `walls_dr` (plan position `20-v`, `H-150`): the strength of the WALLS row, on A.9's DR scale. `None` -- the
@@ -511,35 +727,115 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         unit_a.terrain_off_d += RIVER_CROSSING_OFF_D
         unit_a.speed = SPEED_TIERS[max(0, SPEED_TIERS.index(unit_a.speed) - 1)]
 
-    ticks, broke, bouts = 0, [], 0
-    with rngsource.using(rng):
+    ticks, broke, bouts, dropped = 0, [], 0, 0.0
+    on_window, taken = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools)    # B20.03/B20.04: no decider and nothing listed, no window
+    with rngsource.using(rng), tracing(spatial=False) as trace:    # B20.05: opened here, closed before this returns; the report reads it (`_report`)
         # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
         # A bout is `run_battle`'s one engagement turn; its draws are keyed by the bout `run_battle` counts on both armies. What
         # the loop carries from bout to bout is the armies' troops, stamina and morale, which are the two `Army`s held in this
         # frame -- nothing is held by the host. A later bout is fought when the one before ended with neither side out (rout or
-        # concession: the field is still drawn) and `max_bouts` is not spent; the lull between two applies the standing orders only
-        # (the decider's `CommanderAction` is B20's) and rests the columns by the ledger's one lull rule. `max_bouts` 1 is one
-        # `run_battle` and no lull: the field as it was.
+        # concession: the field is still drawn) and `max_bouts` is not spent; the lull between two rests the columns by the ledger's one lull rule, fires the
+        # units' `in_lull` standing orders and opens one commander's window (B20.09; a decider's other `CommanderAction`s are taken at the windows inside a
+        # bout, B20.03). `max_bouts` 1 is one `run_battle` and no lull: the field as it was.
         for bout in range(1, max_bouts + 1):
             # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6), the canon engine's own default]
-            ran = run_battle(unit_a, unit_b, max_ticks=18)
+            trace_event('bout', n=bout)    # B20.23: where a bout begins, for the report's draws (no RNG; a no-op outside a trace)
+            ran = run_battle(unit_a, unit_b, max_ticks=18, on_window=on_window)   # [JUSTIFIED: the bout's tick bound is unchanged from before B20.03 (`max_ticks=18`); `on_window` is the only new argument]
             bouts, ticks = bout, ticks + ran['turns']
             broke += [b for b in ran['broke'] if b not in broke]
+            dropped += ran['truncated_troops']    # B20.07 (R-29): `run_battle`'s battle-scoped count; `ran` is the last bout's alone
             if (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied   # B19.58: a rallied side left the field and does not re-enter it
                     or unit_conceded(unit_a) or unit_conceded(unit_b)):
                 break
             if bout < max_bouts:
                 between_turn_recovery(unit_a)
                 between_turn_recovery(unit_b)
+                # [B20.09] THE LULL IS OPEN (the bout ended drawn, neither side out, and the loop goes on): the units' `in_lull` standing orders fire (`check_orders`
+                # with `lull`, tick 0, the tick before the next bout's first, so a late order is due at its tick 1 and the draw is keyed on the bout that ended), then
+                # the commander's window, the same hook a bout's windows are, called with `lull=True` (the three lull actions are legal there and nowhere else).
+                # Neither runs on a field of one bout (no lull), and with no `in_lull` order and no hook this adds no draw and moves no state.
+                check_orders(unit_a, 0, (), lull=True)
+                check_orders(unit_b, 0, (), lull=True)
+                if on_window is not None:
+                    on_window(0, lull=True)
     ran = dict(ran, broke=broke, turns=ticks)
 
     named = [((), ()) if namer is None else namer(army, scale) for namer, army in zip(namers, (unit_a, unit_b))]
     first = tuple(next((credit[i] for who, i in ran['broke'] if who == side and i < len(credit)), None)
                   for side, (_parts, credit) in zip('AB', named))
-    return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts)
+    return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts, interventions=tuple(taken),
+                  report=_report(trace, unit_a, unit_b, scale, dropped, bouts))
 
 
-def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1):
+def _report(trace, unit_a, unit_b, scale, dropped=0.0, bouts=1):
+    """B20.05 (SCN §D): the field's `FieldReport`, read off the engine's own trace (`resolution.tracing()`, opened by `_run_and_grade` over the
+    whole field): what each phase cost each side. Pure reading, no draw. A phase is six ticks (`TICKS_PER_PHASE`), `(tick - 1) // 6`, and the phases of
+    every bout fold onto the same three. `casualty` events (an attributed hp loss, melee, volley or pursuit) give a side's loss, summed to a phase and
+    quantised the one way the module does (`_share`) at each phase's end, so a side's phases add to `scale - share` exactly; `broke` events (a unit
+    named broken, `battle_loop._note_breaks`) its parts broken; `melee` events (one per exchange, in the tick the last `tick` event opened) their
+    two `arc` fields (a side's mean octagon multiplier over its contact cells), a phase's mean of them at the flank's multiplier or above being a side
+    struck on the flank or rear (`_flanked`). B20.06: `order` events (a standing order applied) give `orders_fired`, `(tick, unit, trigger)`
+    in the order applied, the unit named as a window names it (`_unit_labels`). The phases run from 0 to the last one the trace has an event in; a field with none has no phases. B20.07 (R-29): `dropped` is `run_battle`'s `truncated_troops`
+    summed over the field's bouts (troops in depth groups past `MAX_SUB_PHASES`, which fight no tick), `truncated_troops` its nearest whole number.
+    B20.23 (27_MB_C 27C-1; 26 §3): `draw` events (a named draw, B19.06's sites) give `draws`, `(bout, tick, side, unit, kind, band)` in the order they fell, the
+    bout counted by the `bout` event `_run_and_grade` opens each with (a draw before the first is bout 1: none is); `minutes` is `bouts` times the troop file's
+    `deployment.scale.bout_minutes`. The pair's roll and the cells' breakpoints are no `draw` event and so are not listed (B19.06 traced the named sites only)."""
+    lost, broke, arcs, last, tick, fired, drawn, bout = {}, {}, {}, -1, 0, [], [], 1
+    labels = {'A': _unit_labels(unit_a), 'B': _unit_labels(unit_b)}
+    for ev in trace:
+        cat = ev['cat']
+        if cat == 'tick':
+            tick = ev['t']
+            continue
+        if cat == 'bout':
+            bout = ev['n']
+            continue
+        if cat == 'draw':                  # B20.23: one event per named draw (`trace_event('draw', ...)` at B19.06's sites); it opens no phase
+            drawn.append((bout, ev['tick'], ev['side'], ev['unit'], ev['kind'], ev['band']))
+            continue
+        if cat == 'order':                 # B20.06: one event per standing order applied (`contact._note_fired`); it opens no phase
+            fired.append((ev['t'], labels[ev['side']][ev['ix']], ev['trigger']))
+            continue
+        if cat == 'casualty':
+            side, t = ev['faction'], ev['t']
+        elif cat == 'broke':
+            side, t = ev['side'], ev['t']
+        elif cat == 'melee':
+            phase = (tick - 1) // TICKS_PER_PHASE
+            for side, arc in (('A', ev['arc_a']), ('B', ev['arc_b'])):
+                total, n = arcs.get((phase, side), (0.0, 0))
+                arcs[phase, side] = (total + arc, n + 1)
+            last = max(last, phase)
+            continue
+        else:
+            continue
+        phase = (t - 1) // TICKS_PER_PHASE
+        last = max(last, phase)
+        if cat == 'casualty':
+            lost[phase, side] = lost.get((phase, side), 0.0) + ev['delta']
+        else:
+            broke[phase, side] = broke.get((phase, side), 0) + 1
+    ends = {}
+    for side, unit in (('A', unit_a), ('B', unit_b)):
+        total, share = 0.0, scale
+        for phase in range(last + 1):
+            total += lost.get((phase, side), 0.0)
+            after = _share(unit.hp_max - total, unit.hp_max, scale)
+            ends[phase, side], share = share - after, after
+    return FieldReport(phases=tuple(
+        PhaseSummary(phase, attacker=(ends[phase, 'A'], broke.get((phase, 'A'), 0)), defender=(ends[phase, 'B'], broke.get((phase, 'B'), 0)),
+                     flanked=tuple(_flanked(arcs.get((phase, side))) for side in 'AB')) for phase in range(last + 1)),
+        orders_fired=tuple(fired), truncated_troops=round(dropped), draws=tuple(drawn),
+        minutes=bouts * _table.deployment()['scale']['bout_minutes'])
+
+
+def _flanked(arc):
+    """B20.05: whether a side's contact in a phase, `(sum of its arcs, exchanges)` or `None`, was on the flank or rear on the whole: the mean arc at the
+    flank's own multiplier or above (`OCTAGON_DMG_MULT['YELLOW']`)."""
+    return arc is not None and arc[0] >= OCTAGON_DMG_MULT['YELLOW'] * arc[1]
+
+
+def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1, interventions=(), report=FieldReport()):
     """A FINISHED battle's typed outcome (B17.03; B17.01's one reading, split out of `_run_and_grade` so it has one owner -- the walkthrough
     harness reads a run it has already fought through this, not a copy), and NO verdict. `unit_a` is the attacker. A side's share is its
     troops left over its troops at the start, `hp / hp_max`, quantised onto `scale` (`_share`: a side that took no casualty reads
@@ -554,12 +850,12 @@ def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None
     (B19.58: the namers fill `pursuit_loss` and `rallied` off the units, `rout_exits` having written them; a part's `share` is its men after
     the chase). B19.60: the namers fill `captured` too, of the men the chase felled the share taken alive (`orchestration.captured_exits`; 0 at `stand.arm: off`), so
     it is read here beside the rest and not computed. A RALLIED side is still the field's loser (A-3): its `routed` is cleared in the
-    engine, and the outcome says it routed all the same (`rallied`, it left the field)."""
+    engine, and the outcome says it routed all the same (`rallied`, it left the field). B20.05: `report` is `_report`'s, handed in by `_run_and_grade`."""
     parts = tuple(tuple(replace(p, fight_loss=max(0.0, (scale - p.share) / scale - p.pursuit_loss)) for p in side) for side in parts)
     ended ='rout' if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied else (
         'concession' if unit_conceded(unit_a) or unit_conceded(unit_b) else 'time')
     return FieldOutcome(ended=ended, ticks=int(ticks), attacker=_side_outcome(unit_a, scale, parts[0], broke_first[0]),
-                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts)
+                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts, interventions=interventions, report=report)
 
 
 def _side_outcome(unit, scale, parts, broke_first):
@@ -580,7 +876,7 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     (`engine/season/queries/inputs.py::MassBattleInput`) and the seeded `rng`. It never reads or writes
     `World`, holds no token, and keeps
     no state between calls: the draws are scoped to this call by `rngsource.using` (`_run_and_grade`), the
-    geography arrives on the record (`inp.geography`, the host's read), and no trace block is opened.
+    geography arrives on the record (`inp.geography`, the host's read), and the one trace block it opens (B20.05, `_report`) is closed before it returns.
 
     §C.5.1: *"units = PersonId[] at weight — one type. There is NO unit class, at any scale."* The
     record's `weights` are each side's `Person.weight`s (`state/carriers.py`: "A COHORT IS A PERSON AT
@@ -656,7 +952,12 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     module's constants are read off the config this tree was built from, so a config that is not this tree's own is
     refused here by name, not run as if it were: a variant is a tree built from it
     (`systems/mass_battle/sim/variant.py`), whose own `resolve_field` accepts it. `decide` and `duel` are the seams
-    for a decision hook and a duel resolver, `None` and passed by nothing yet (B20, B30)."""
+    for a decision hook and a duel resolver. B20.03: `decide(view)` is read at each window of each bout (`_window_hook`): called once for
+    each side, handed that side's `FieldWindowView`, it returns a `CommanderAction`; `None`, the default, takes no window and the field is the
+    field as it was, and a decider answering `none` at every window gives the same outcome and the same draws. B20.04: the actions taken come back as `FieldOutcome.interventions`, and `inp.interventions` is what a field
+    with no `decide` applies at each window, so `resolve_field(replace(inp, interventions=out.interventions), rng)` is the commanded field again, outcome
+    and draws; the draws that name a window's action are keyed by field, bout, tick, side and unit (`_window_rally`), never by who chose it.
+    `duel` is read by nothing yet (B30)."""
     if cfg is not None and asdict(cfg) != asdict(_config.DEFAULT):
         raise ValueError("resolve_field: cfg is not this engine's config; build the engine from it "
                          "(systems/mass_battle/sim/variant.py) and call that engine's resolve_field")
@@ -717,4 +1018,5 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     return _run_and_grade(unit_a, unit_b,
                           terrain_row_for_territory(inp.territory, inp.fort_level, crossing,
                                                     geography=inp.geography),
-                          rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts)
+                          rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts, decide=decide,
+                          interventions=inp.interventions, officer_pools=inp.officer_pools)

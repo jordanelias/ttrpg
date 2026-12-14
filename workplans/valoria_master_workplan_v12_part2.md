@@ -87,7 +87,6 @@ Columns: the wave and step as the structure had them, and now (a change in bold)
 | B11F2-flow-in | IN | W17 | S17 | 2 | 32_cont | 12 (B8 P2 H2) | MOVER (conditional 1) | 7.3 | B09, B10, B11F1 |
 | B12c-material-verbs-and-valley | SE+WR | W15 | S15 | 0 | 28, 28_cont | 36 (B29 P2 R3 H1 DF1) | MOVER (behaviour 13, conditional 1; R2c) | 16.9 | B12b, B15 +R1, B34 +R1 |
 | B19-mb-field-calibration | MB | W15 | S15 | 0 | 26, 26_cont, 27, 27_cont | 49 (B44 P1 R1 H2 BL1) | MOVER (behaviour 15; B19.60 counted, K6 F1) | 24.1 | B00, B01, B02, B16L, B04, B05, B06, B15, B16, B17, B19a, B29 +R |
-| B20-mb-orders | MB | W16 | S16 | 0 | 30 | 23 (B21 P1 R1) | MOVER (behaviour 4) | 11.7 | B00, B01, B02, B16L, B05, B15, B16, B17, B19, B34 +R |
 | S14 | B12b (SE+WR) |
 | S15 | B12c (SE+WR), B19 (MB) — B24a closed and B41 no longer here |
 | B21s-strife-supply | IN | W16 | S18 | 3 | 35_cont | 3 (B3) | **EQUAL** (§2.2: per entry) | 3.7 | B12c, B21, B24a +R, B29 +R |
@@ -130,7 +129,6 @@ Every batch's boundary row with the part and line it sits on, whether its text i
 | B12c-material-verbs-and-valley | 28_cont:277 | yes | 3 | yes | none | —, R1: B15, B34 |
 | B17-mb-scale | 11:401 | yes | 7 | yes | none | — |
 | B19-mb-field-calibration | 27_cont:157 | yes | 12 | yes | none | B29 |
-| B20-mb-orders | 30:514 | yes | 10 | yes | none | — |
 | B21s-strife-supply | 35_cont:456 | yes | 4 | yes | none | — |
 | B22-mb-armies | 33_cont:337 | yes | 14 | yes | none | — |
 | B23-land | 37:359 | yes | 12 | yes | none | —, R1: B26 |
@@ -168,7 +166,6 @@ One row per batch in schedule order: the position handles (the part after the do
 | S15 | B12c | 06, 07, 08, 12, 13, 14, 15, 16, 19, 20, 21, 22, 34 | — | 09 (R2c, K6 F14) | `B12c.99` | 1 of 5 movers |
 | S15 | B19 | 12, 13, 23, 24, 25, 26, 51, 58, 60, 61, 63, 64, 70, 67, 68 | — | — | `B19.99` | 3 of 5 movers |
 | S16 | B11F1 | 02, 04, 05 | — | — | `B11F1.99` | 1 of 5 movers |
-| S16 | B20 | 05, 06, 13, 14 | — | — | `B20.99` | 2 of 5 movers |
 | S16 | B25 | 02, 03, 04, 05, 06, 09, 10, 14, 15, 16, 19 | — | — | `B25.99` | 3 of 5 movers |
 | S16 | B27 | 01, 03, 07, 08, 09, 10, 11, 12, 13, 24, 29 | — | — | `B27.99` | 4 of 5 movers |
 | S16 | B37 | 08, 09, 10, 16 | — | — | `B37.99` | 5 of 5 movers |
