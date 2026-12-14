@@ -4,7 +4,7 @@
 ## Lane: IN, covering all nine lanes (MB, PC, FI, SC, FA, WR, IN, GO, SE: `tools/ci_common.py::LANE_CODES`). The one active plan for every lane (CLAUDE.md §2).
 ## Grade under CLAUDE.md §0.2: `paper`. A plan. It moves no row of THE NINE (`engine/season/requirements.yaml`) except as a slice closer records, by re-running each conjunct on `main`'s tip.
 ## Written against: `73fd52c41` (2026-12-14). Design: `evidence/2026-12-14-state-of-the-union/fable_rewrite.md` §F, §G (outcomes, falsifiers and absorbed positions, here redistributed by requirement), amended by `decisions.md` (Opus's ten decisions, `ED-IN-0410`), `01_RECONCILED_PLAN.md` (R1 to R5) and `godot_decision.md` §7. Position census: a regex read of v14's 52 files, 657 open rows. A source pointer `v14:<file>#<handle>` names a row's text, which this plan does not copy; after the retirement commit it reads `FORK:81e389745:workplans/<file>`.
-## Head length: §1 runs to line 148, inside the 150-line budget, with the parallel rules Jordan asked for (§1.4).
+## Head length: about 200 lines (§1), widened from 150 for the parallel rules Jordan asked for (§1.4) and the critic's fixes.
 
 **Reading order:** §1 the rules · §2 the verb ledger · §3 trunk T0 · §4 the nine slices S-R01 to S-R09 · §5 after the nine (THE COUNT; the engine port) · §6 every v14 batch's disposition · §7 for Jordan · §8 step 0 · §9 unplaced or uncertain.
 
