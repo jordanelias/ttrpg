@@ -257,7 +257,7 @@ line.** This is the one claim here a session **cannot satisfy by writing**.
   `register --requirements`, still not execution). It declares itself DOC-DERIVED.
 - For a juncture with running code, "authoring the design doc" is **not** the deliverable: verify the
   code against the sim and record the contract; the doc may follow verified behaviour.
-- **A position done in code and open in its plan is a PLAN defect, not a work item.**
+- **A position done in code and open in its plan is a PLAN defect, not a work item.** **Nothing ships inert or turned off: a setting, switch or code path with a justification is on; one without is deleted (RULED, Jordan, 2026-12-14).**
 
 ### 0.3 No SessionStart banner (RULED)
 
