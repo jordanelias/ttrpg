@@ -161,29 +161,25 @@
  },
  "abilities": {
   "rs_second_cut": {
-   "tradition": "reach_and_sweep",
-   "role": "D",
+   "note": "reads the other's preparation, so the second cut is ready before the first has landed",
    "replaces": "rs_follow",
    "lever": "precommit",
    "op": "*",
    "value": 1.08,
    "req": [
     "rs_reach"
-   ],
-   "text": "reads the other's preparation, so the second cut is ready before the first has landed"
+   ]
   },
   "cr_force_counter": {
-   "tradition": "commit_reader",
-   "role": "D",
-   "replaces": "cr_answer",
+   "note": "an over-strong counter: a heavy lever at x1.4 and not on the lever the lineage needs (refused on purpose)",
    "expect": "fail",
+   "replaces": "cr_answer",
    "lever": "tempo",
    "op": "*",
    "value": 1.4,
    "req": [
     "cr_whole_body"
-   ],
-   "text": "an over-strong counter: a heavy lever at x1.4 and not on the lever the lineage needs (refused on purpose)"
+   ]
   }
  }
 }

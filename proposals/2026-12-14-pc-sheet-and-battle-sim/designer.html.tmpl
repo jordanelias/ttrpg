@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valoria — weapon and ability designer (PROPOSED)</title>
+<meta name="claude:search" content="An interactive designer for a tabletop-style combat game. Build a weapon from located parts and shape values, or an ability from a lever, value, gates and requirements; the page refuses what the rules refuse and fights your design in the real combat engine, run in the browser, to show how it performs against reference weapons. Dark workbench with forms, tables and bars. Also called a weapon or skill builder.">
+<style>
+  :root { --bg:#16181d; --panel:#1f232b; --panel2:#262b35; --line:#323845; --ink:#e6e8ee; --dim:#9aa3b5; --acc:#4f8cff; --ok:#58b368; --warn:#d9a441; --bad:#d9645f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; flex-wrap:wrap; gap:8px 20px; align-items:baseline; }
+  header h1 { margin:0; font-size:17px; }
+  #status { color:var(--dim); font-size:12px; }
+  #status.err { color:var(--bad); }
+  nav { display:flex; gap:4px; padding:8px 16px 0; border-bottom:1px solid var(--line); }
+  nav button { background:transparent; border:1px solid var(--line); border-bottom:none; color:var(--dim); padding:6px 14px; border-radius:6px 6px 0 0; cursor:pointer; font:inherit; }
+  nav button.on { background:var(--panel); color:var(--ink); }
+  main { display:grid; grid-template-columns:minmax(320px,1fr) minmax(320px,1fr); gap:14px; padding:14px 16px 50px; max-width:1300px; margin:0 auto; }
+  main[hidden] { display:none; }
+  @media (max-width:860px) { main { grid-template-columns:minmax(0,1fr); } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-width:0; }
+  h2 { font-size:13px; margin:0 0 6px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; }
+  h3 { font-size:13px; margin:12px 0 4px; color:#cfd6e6; }
+  label { display:inline-flex; align-items:center; gap:5px; margin:2px 10px 2px 0; font-size:13px; }
+  input, select, button.b { background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:3px 6px; font:inherit; }
+  input[type=number] { width:78px; } input[type=text] { width:150px; }
+  input[type=range] { width:140px; padding:0; }
+  button.b { cursor:pointer; padding:4px 10px; } button.b:hover { border-color:var(--acc); } button.b:disabled { opacity:.5; cursor:default; }
+  button.go { background:var(--acc); border-color:var(--acc); color:#fff; }
+  table { border-collapse:collapse; font-size:12.5px; width:100%; } th, td { border:1px solid var(--line); padding:3px 6px; text-align:left; vertical-align:middle; }
+  th { color:var(--dim); font-weight:600; background:var(--panel2); } .tw { overflow-x:auto; }
+  .row { margin:3px 0; } .dim { color:var(--dim); } .small { font-size:12px; }
+  .banner { padding:6px 10px; border-radius:6px; margin:4px 0 8px; font-weight:600; }
+  .banner.ok { background:#1d3326; color:#9be0ab; border:1px solid #2c5a3b; } .banner.no { background:#3a2020; color:#f2a6a2; border:1px solid #6a3030; } .banner.wait { background:var(--panel2); color:var(--dim); border:1px solid var(--line); }
+  ul.p { margin:2px 0 0 18px; padding:0; color:#f2a6a2; } ul.p li { margin:2px 0; }
+  .chip { display:inline-block; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:0 8px; margin:1px 3px 1px 0; font-size:12px; }
+  .chip.live { border-color:var(--ok); color:#9be0ab; } .chip.paper { border-color:var(--warn); color:#e6c27a; }
+  .bar { position:relative; height:12px; background:var(--panel2); border:1px solid var(--line); border-radius:3px; min-width:140px; }
+  .bar i { position:absolute; top:0; bottom:0; } .bar b { position:absolute; left:50%; top:-1px; bottom:-1px; width:1px; background:var(--dim); }
+  .part { border:1px solid var(--line); border-radius:6px; padding:4px 6px; margin:4px 0; background:var(--panel2); }
+  .part label { margin:2px 8px 2px 0; } .x { float:right; color:var(--bad); border-color:var(--bad); }
+  details { margin:4px 0; } summary { cursor:pointer; color:var(--dim); }
+</style>
+</head>
+<body>
+<header><h1>Valoria — weapon and ability designer <span class="dim">(PROPOSED)</span></h1><span id="status">starting the engine…</span></header>
+<nav><button id="tabW" class="on">Weapon</button><button id="tabA">Ability</button></nav>
+<main id="viewW"></main>
+<main id="viewA" hidden></main>
+
+<script id="workerSrc" type="text/plain">
+let py = null;
+self.onmessage = async (e) => {
+  const m = e.data;
+  try {
+    if (m.cmd === 'init') {
+      importScripts(m.base + 'pyodide.js');
+      // the viewer serves only some file types, so the standard library (a zip) ships as base64 text and is decoded here
+      const b64 = await (await fetch(m.base + 'python_stdlib.b64.txt')).text();
+      const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      py = await loadPyodide({ indexURL: m.base, lockFileURL: m.base + 'pyodide-lock.json', stdLibURL: URL.createObjectURL(new Blob([bin])) });
+      let n = 0;
+      for (const [p, t] of Object.entries(m.files)) {
+        const full = '/app/' + p;
+        py.FS.mkdirTree(full.slice(0, full.lastIndexOf('/')));
+        py.FS.writeFile(full, t); n++;
+      }
+      py.runPython("import sys\nsys.path.insert(0, '/app/" + m.apidir + "')\nimport designer_api as A");
+      postMessage({ id: m.id, ok: true, files: n });
+    } else {
+      py.globals.set('_args', JSON.stringify(m.args));
+      const r = py.runPython('import json\nA.' + m.fn + '(*json.loads(_args))');
+      postMessage({ id: m.id, ok: true, result: r });
+    }
+  } catch (err) { postMessage({ id: m.id, ok: false, error: String(err && err.message || err) }); }
+};
+</script>
+
+<script>
+"use strict";
+const PYODIDE = new URL('pyodide/', document.baseURI).href;   // the runtime ships beside the page: the viewer blocks fetches to other hosts
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x)) ? '—' : Number(x).toFixed(d);
+const sgn = (x, d = 1) => (x >= 0 ? '+' : '') + Number(x).toFixed(d);
+
+// ── the engine, in a worker ──────────────────────────────────────────────────────────────────────────
+let worker, seq = 0; const waiting = new Map(); let CAT = null, ROSTER = null;
+function send(msg) { return new Promise((res, rej) => { const id = ++seq; waiting.set(id, { res, rej }); worker.postMessage({ ...msg, id }); }); }
+async function call(fn, ...args) { const r = await send({ cmd: 'call', fn, args }); return JSON.parse(r); }
+const setStatus = (t, err) => { const s = $('#status'); s.textContent = t; s.className = err ? 'err' : ''; };
+
+async function boot() {
+  try {
+    setStatus('loading the engine sources…');
+    const [tree, roster] = await Promise.all([fetch('tree.json').then((r) => r.json()), fetch('roster_scores.json').then((r) => r.json())]);
+    ROSTER = roster;
+    const blob = new Blob([$('#workerSrc').textContent], { type: 'text/javascript' });
+    worker = new Worker(URL.createObjectURL(blob));
+    worker.onmessage = (e) => { const w = waiting.get(e.data.id); if (!w) return; waiting.delete(e.data.id); e.data.ok ? w.res(e.data.result ?? e.data) : w.rej(new Error(e.data.error)); };
+    worker.onerror = (e) => setStatus('worker error: ' + e.message, true);
+    setStatus('starting Python (about 10 MB, first load only)…');
+    await send({ cmd: 'init', base: PYODIDE, files: tree.files, apidir: tree.apidir });
+    CAT = await call('catalog');
+    setStatus('engine ready · built from ' + (tree.built_from || 'an unknown commit'));
+    initWeapon(); initAbility();
+  } catch (e) { setStatus('could not start the engine: ' + e.message, true); }
+}
+
+// ── tabs ─────────────────────────────────────────────────────────────────────────────────────────────
+for (const [t, v] of [['#tabW', '#viewW'], ['#tabA', '#viewA']]) $(t).onclick = () => {
+  for (const [t2, v2] of [['#tabW', '#viewW'], ['#tabA', '#viewA']]) { $(t2).classList.toggle('on', t2 === t); $(v2).hidden = v2 !== v; }
+};
+
+const num = (v) => (typeof v !== 'string' && typeof v !== 'number') || v === '' || Number.isNaN(Number(v)) ? v : Number(v);
+const opt = (vals, cur, labels = {}) => vals.map((v) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(labels[v] ?? v)}</option>`).join('');
+const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
+
+// ══ WEAPON ═══════════════════════════════════════════════════════════════════════════════════════════
+let WS = null, wRun = 0;
+function blankWeapon() {
+  return { hands: 1, head: 'cut_thrust', hafted_class: '', geometry: { curvature: 0, point_concentration: 0.5, cross_section: 0.6, edge_keenness: 0.7, strike_concentration: 0 },
+    parts: [{ kind: 'element', x_m: 0.4, extent_m: 0.8, mass_kg: 0.6, orient_deg: 0, material: 'steel', edges: { sides: 2, false_edge_frac: 0 } },
+            { kind: 'guard', x_m: 0, extent_m: 0.16, mass_kg: 0.1, orient_deg: 90, material: 'steel', type: 'cross' },
+            { kind: 'haft', x_m: -0.1, extent_m: 0.2, mass_kg: 0.09 }, { kind: 'pommel', x_m: -0.2, mass_kg: 0.3 }] };
+}
+function weaponSpec() {
+  const s = { hands: num(WS.hands), head: WS.head, geometry: Object.fromEntries(Object.entries(WS.geometry).map(([k, v]) => [k, num(v)])), parts: WS.parts.map((p) => {
+    const q = {}; for (const [k, v] of Object.entries(p)) { if (k === 'edges') { if (v && v.sides !== '') q.edges = { sides: num(v.sides), false_edge_frac: num(v.false_edge_frac || 0) }; } else q[k] = ['kind', 'material', 'type'].includes(k) ? v : num(v); }
+    return q; }) };
+  if (WS.hafted_class) s.hafted_class = WS.hafted_class;
+  return s;
+}
+function initWeapon() {
+  WS = blankWeapon();
+  $('#viewW').innerHTML = `
+  <section id="wIn"><h2>Weapon: write it as parts and shape</h2>
+    <div class="row"><label>Start from <select id="wStart"><option value="">(a blank back-sword-like blade)</option>${opt(Object.keys(CAT.weapons), '')}</select></label><button class="b" id="wLoad">Load</button> <span class="small dim" id="wLoadNote"></span></div>
+    <div class="row"><label>Hands <select id="wHands">${opt([1, 2], WS.hands)}</select></label>
+      <label>Head <select id="wHead">${opt(CAT.heads, WS.head)}</select></label>
+      <label title="Only for a weapon whose haft runs beyond the grip">Hafted class <select id="wClass">${opt(['', 'hafted_tip', 'hafted_block'], WS.hafted_class, { '': '(default hafted_tip)' })}</select></label></div>
+    <h3>Parts <span class="small dim">metres and kilograms; x = 0 at the working hand, + toward the tip</span></h3>
+    <div id="wParts"></div>
+    <div class="row"><button class="b" data-add="element">+ striking element</button> <button class="b" data-add="guard">+ guard</button> <button class="b" data-add="pommel">+ pommel</button> <button class="b" data-add="butt">+ butt</button></div>
+    <h3>Shape <span class="small dim">the five geometry values, 0 to 1</span></h3><div id="wGeo"></div>
+  </section>
+  <section id="wOut"><h2>What the engine makes of it</h2><div id="wCheck"></div><div id="wFig"></div>
+    <h3>Performance</h3>
+    <div class="row"><label>Seeds per reference <select id="wN">${opt([10, 20, 40, 80], 20)}</select></label><button class="b go" id="wFight" disabled>Fight it</button> <span class="small dim" id="wProg"></span></div>
+    <div id="wPerf"></div></section>`;
+  $('#wLoad').onclick = () => { const k = $('#wStart').value; if (!k) { WS = blankWeapon(); } else { const r = CAT.weapons[k]; WS = { hands: r.hands, head: r.head, hafted_class: r.hafted_class || '', geometry: clone(r.geometry), parts: clone(r.parts) };
+    $('#wLoadNote').textContent = [r.modes ? `${k} has a second fight-mode that a designed weapon cannot carry.` : '', r.reach_adj ? `Its roster reach residual (${r.reach_adj}) is not carried.` : ''].filter(Boolean).join(' ') + ' This loads parts and shape only.'; }
+    syncWeapon(true); };
+  for (const [id, key] of [['#wHands', 'hands'], ['#wHead', 'head'], ['#wClass', 'hafted_class']]) $(id).onchange = (e) => { WS[key] = e.target.value; refreshWeapon(); };
+  $('#viewW').addEventListener('click', (e) => { const a = e.target.dataset.add; if (a) { WS.parts.push(newPart(a)); syncWeapon(true); } });
+  $('#wFight').onclick = fightWeapon;
+  syncWeapon(true);
+}
+function newPart(kind) {
+  const m = { element: { kind, x_m: 0.4, extent_m: 0.2, mass_kg: 0.3, orient_deg: 0, material: 'steel', edges: { sides: '', false_edge_frac: 0 } }, guard: { kind, x_m: 0, extent_m: 0.1, mass_kg: 0.1, orient_deg: 90, material: 'steel', type: 'cross' },
+    pommel: { kind, x_m: -0.2, mass_kg: 0.2 }, butt: { kind, x_m: -0.4, mass_kg: 0.2 }, haft: { kind, x_m: -0.1, extent_m: 0.2, mass_kg: 0.1 } };
+  return m[kind];
+}
+function syncWeapon(full) {
+  $('#wHands').value = WS.hands; $('#wHead').value = WS.head; $('#wClass').value = WS.hafted_class;
+  $('#wParts').innerHTML = WS.parts.map((p, i) => {
+    const f = (k, label, step) => (k in p) ? `<label>${label} <input type="number" step="${step}" data-i="${i}" data-k="${k}" value="${p[k]}"></label>` : '';
+    return `<div class="part"><button class="b x" data-del="${i}">remove</button><b>${esc(p.kind)}</b> ${f('x_m', 'x', 0.01)}${f('extent_m', 'extent', 0.01)}${f('mass_kg', 'mass', 0.01)}${f('orient_deg', 'orient°', 5)}
+      ${'material' in p ? `<label>material <input type="text" list="mats" data-i="${i}" data-k="material" value="${esc(p.material)}"></label>` : ''}
+      ${'type' in p ? `<label>type <input type="text" list="gtypes" data-i="${i}" data-k="type" value="${esc(p.type)}"></label>` : ''}
+      ${p.kind === 'element' ? `<label>edges <select data-i="${i}" data-edge="sides">${opt(['', 0, 1, 2], p.edges ? p.edges.sides : '', { '': 'none' })}</select></label><label>false edge <input type="number" step="0.05" min="0" max="1" data-i="${i}" data-edge="false_edge_frac" value="${p.edges ? p.edges.false_edge_frac : 0}"></label>` : ''}</div>`; }).join('')
+    + `<datalist id="mats">${CAT.materials.map((m) => `<option value="${esc(m)}">`).join('')}</datalist><datalist id="gtypes">${CAT.guard_types.map((m) => `<option value="${esc(m)}">`).join('')}</datalist>`;
+  $('#wGeo').innerHTML = CAT.geometry_keys.map((k) => `<div class="row"><label style="min-width:190px">${k.replace('_', ' ')}</label><input type="range" min="0" max="1" step="0.01" data-g="${k}" value="${WS.geometry[k]}"> <input type="number" step="0.01" min="0" max="1" data-g="${k}" value="${WS.geometry[k]}"></div>`).join('');
+  refreshWeapon();
+}
+document.addEventListener('input', (e) => {
+  const t = e.target; if (!WS || !$('#viewW').contains(t)) return;
+  if (t.dataset.g) { WS.geometry[t.dataset.g] = t.value; for (const o of $('#wGeo').querySelectorAll(`[data-g="${t.dataset.g}"]`)) if (o !== t) o.value = t.value; refreshWeapon(); }
+  else if (t.dataset.k !== undefined) { WS.parts[t.dataset.i][t.dataset.k] = t.value; refreshWeapon(); }
+  else if (t.dataset.edge !== undefined) { const p = WS.parts[t.dataset.i]; p.edges = p.edges || { sides: '', false_edge_frac: 0 }; p.edges[t.dataset.edge] = t.value; refreshWeapon(); }
+});
+document.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.edge !== undefined && WS && $('#viewW').contains(t)) { const p = WS.parts[t.dataset.i]; p.edges = p.edges || { sides: '', false_edge_frac: 0 }; p.edges[t.dataset.edge] = t.value; refreshWeapon(); } });
+document.addEventListener('click', (e) => { const d = e.target.dataset && e.target.dataset.del; if (d !== undefined && d !== '' && WS && $('#viewW').contains(e.target)) { WS.parts.splice(Number(d), 1); syncWeapon(true); } });
+
+const refreshWeapon = () => { wRun++; $('#wFight').disabled = true; $('#wCheck').innerHTML = '<div class="banner wait">checking…</div>'; checkWeapon(); };   // a change cancels a run at once; the check waits for typing to pause
+const checkWeapon = debounce(async () => {
+  wRun++; $('#wPerf').innerHTML = ''; $('#wProg').textContent = ''; $('#wFight').disabled = true;
+  $('#wCheck').innerHTML = '<div class="banner wait">checking…</div>';
+  const spec = JSON.stringify(weaponSpec());
+  let chk, ev;
+  try { chk = await call('weapon_check', spec); } catch (e) { $('#wCheck').innerHTML = `<div class="banner no">${esc(e.message)}</div>`; return; }
+  const d = chk.derived;
+  const derived = d ? `<div class="tw"><table><tr><th colspan="2">Taken from the parts</th></tr><tr><td>head length</td><td>${d.head_len} m</td></tr><tr><td>grip length</td><td>${d.grip_len} m</td></tr><tr><td>mass</td><td>${d.mass} kg</td></tr><tr><td>class</td><td>${d.hafted ? 'hafted' : 'bladed'}</td></tr><tr><td>hilt</td><td>${d.hilt}</td></tr></table></div>` : '';
+  if (chk.problems.length) { $('#wCheck').innerHTML = `<div class="banner no">Refused</div><ul class="p">${chk.problems.map((p) => `<li>${esc(p.replace(/^[^:]*: /, ''))}</li>`).join('')}</ul>${derived}`; $('#wFig').innerHTML = ''; return; }
+  $('#wCheck').innerHTML = `<div class="banner ok">Passes the engine's own record rules</div>${derived}`;
+  ev = await call('weapon_evaluate', spec); const f = ev.figures;
+  const near = chk.head_neighbours.map(([n, h]) => `${esc(n)} (<code>${esc(h)}</code>)`).join(', ');
+  $('#wFig').innerHTML = `<div class="tw"><table><tr><th colspan="2">Derived by the engine</th></tr>
+    <tr><td>length</td><td>${f.length} m</td></tr><tr><td>balance point from the hand</td><td>${f.pob_cm} cm</td></tr><tr><td>reach</td><td>${f.reach}</td></tr><tr><td>heft</td><td>${f.heft}</td></tr><tr><td>handling</td><td>${f.handling}</td></tr><tr><td>spine</td><td>${f.spine}</td></tr><tr><td>edge lines</td><td>${f.edge_lines}</td></tr><tr><td>choke</td><td>${f.choke}</td></tr><tr><td>heads afforded</td><td>${f.heads.join(', ')}</td></tr><tr><td>map attack range</td><td>${ev.range}</td></tr></table></div>
+    <div class="row">${f.caps.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
+    <div class="row small"><b>Family</b> ${esc(f.family)} · <b>nearest in reach, mass and balance</b> ${ev.near.map(esc).join(', ')}</div>
+    <div class="row small"><b>Head cross-check</b> nearest in shape: ${near}; stated head <code>${esc(WS.head)}</code> ${chk.head_neighbours.some((x) => x[1] === WS.head) ? 'matches' : '<span style="color:var(--warn)">matches none of them</span>'}.</div>
+    <div class="row small"><b>Traditions that can practise it</b> ${ev.practise.map((t) => esc(t.title)).join(', ') || 'none'}${ev.unlocks.length ? ` · <b>unlocks, beyond a longsword</b> ${ev.unlocks.join(', ')}` : ''}</div>`;
+  $('#wFight').disabled = false;
+}, 250);
+
+function rankOf(mean) { const all = [...Object.values(ROSTER.weapons), mean].sort((a, b) => b - a); return all.indexOf(mean) + 1; }
+async function fightWeapon() {
+  const run = ++wRun, n = Number($('#wN').value), spec = JSON.stringify(weaponSpec()); const refs = CAT.references;
+  $('#wFight').disabled = true; $('#wPerf').innerHTML = ''; const res = [];
+  const t0 = performance.now();
+  for (let i = 0; i < refs.length; i++) {
+    $('#wProg').textContent = `fighting ${refs[i]} (${i + 1} of ${refs.length}) …`;
+    const r = await call('weapon_fight', spec, refs[i], n); if (run !== wRun) return; res.push(r);
+    drawPerf(res, n, false);
+  }
+  $('#wProg').textContent = `done in ${((performance.now() - t0) / 1000).toFixed(1)} s`; $('#wFight').disabled = false; drawPerf(res, n, true);
+}
+function drawPerf(res, n, done) {
+  const mean = res.reduce((a, r) => a + r.mean, 0) / res.length; const noise = 0.04 * Math.sqrt(ROSTER.n / n);
+  const bar = (v) => `<div class="bar"><b></b><i style="${v >= 0 ? `left:50%;width:${v * 50}%;background:var(--ok)` : `right:50%;width:${-v * 50}%;background:var(--bad)`}"></i></div>`;
+  $('#wPerf').innerHTML = `<div class="tw"><table><tr><th>against</th><th>result (win +1, loss −1)</th><th></th></tr>${res.map((r) => `<tr><td>${esc(r.ref)}</td><td>${sgn(r.mean, 3)}</td><td>${bar(r.mean)}</td></tr>`).join('')}
+    <tr><th>mean</th><th>${sgn(mean, 3)}</th><th>${bar(mean)}</th></tr></table></div>` +
+    (done ? `<div class="row small">Rank <b>${rankOf(mean)} of ${Object.keys(ROSTER.weapons).length + 1}</b> against the roster's own ${Object.keys(ROSTER.weapons).length} weapons (their means run ${sgn(Math.min(...Object.values(ROSTER.weapons)), 3)} to ${sgn(Math.max(...Object.values(ROSTER.weapons)), 3)}, measured the same way at ${ROSTER.n} seeds). Equal default fighters, light harness, paired seeds, both orders, ${2 * n} fights per reference. Noise on one mean is about ±${noise.toFixed(2)}; two designs closer than that are not told apart.</div>` : '');
+}
+
+// ══ ABILITY ══════════════════════════════════════════════════════════════════════════════════════════
+let AS = null, aRun = 0;
+function blankAbility() { return { tradition: 'reach_and_sweep', req: ['rs_reach'], lever: 'precommit', op: '*', value: 1.08, opens: [], needs: [], skill_tier: '', skill_axis: '', replaces: 'rs_follow', note: '' }; }
+function abilitySpec() {
+  const s = { replaces: AS.replaces, req: AS.req.slice(), opens: AS.opens.slice(), needs: AS.needs.slice() };
+  if (!AS.req.length) s.tradition = AS.tradition;
+  if (AS.lever) { s.lever = AS.lever; s.op = AS.op; s.value = num(AS.value); if (AS.skill_tier) s.skill_tier = num(AS.skill_tier); }
+  else if (AS.skill_tier && AS.skill_axis) s.skill = [AS.skill_axis, num(AS.skill_tier)];
+  if (AS.note) s.note = AS.note;
+  return s;
+}
+function initAbility() {
+  AS = blankAbility(); const L = CAT.levers;
+  $('#viewA').innerHTML = `
+  <section><h2>Ability: write it as a lever, a value and what it needs</h2>
+    <div class="row"><label>Start from <select id="aStart"><option value="">(blank)</option>${opt(Object.keys(CAT.abilities), '')}</select></label><button class="b" id="aLoad">Load</button></div>
+    <div class="row"><label>Tradition <select id="aTrad">${opt(Object.keys(CAT.traditions), AS.tradition, Object.fromEntries(Object.entries(CAT.traditions).map(([k, v]) => [k, v.title])))}</select></label> <span class="small dim" id="aTradNote"></span></div>
+    <h3>Requires <span class="small dim">abilities of the tradition; the chain's depth fixes the role</span></h3><div id="aReq"></div>
+    <h3>Lever effect</h3>
+    <div class="row"><label>Lever <select id="aLever"><option value="">(none — a gate-only ability)</option>${opt(Object.keys(L), AS.lever, Object.fromEntries(Object.entries(L).map(([k, v]) => [k, `${k} — ${v.status === 'LIVE' ? 'live' : 'paper'}`])))}</select></label>
+      <label>Op <select id="aOp">${opt(['*', '+'], AS.op, { '*': '× multiply', '+': '+ add' })}</select></label>
+      <label>Value <input type="number" step="0.01" id="aVal" value="${AS.value}"></label></div>
+    <div class="row small dim" id="aBands"></div>
+    <h3>Gates it opens</h3><div id="aGates">${Object.entries(CAT.gates).map(([g, d]) => `<div class="row small"><label><input type="checkbox" data-gate="${g}"> <b>${g}</b></label> <span class="dim">${esc(d)}</span></div>`).join('')}</div>
+    <h3>Weapon needs <span class="small dim">beyond the tradition's own</span></h3><div id="aNeeds">${CAT.capabilities.map((c) => `<label><input type="checkbox" data-need="${c}"> ${c}</label>`).join('')}</div>
+    <h3>Skill gate</h3>
+    <div class="row"><label>Tier <select id="aTier">${opt(['', ...CAT.tiers], '', { '': 'none' })}</select></label><label id="aAxisWrap">Axis <select id="aAxis">${opt(['', ...CAT.skill_axes], '', { '': '—' })}</select></label> <span class="small dim" id="aAxisNote"></span></div>
+    <h3>Slot</h3>
+    <div class="row"><label>Replaces <select id="aRepl"></select></label></div>
+    <div class="row"><label>Note <input type="text" id="aNote" style="width:260px" placeholder="optional description"></label></div>
+  </section>
+  <section><h2>What the engine makes of it</h2><div id="aCheck"></div><div id="aDer"></div>
+    <h3>Performance</h3>
+    <div id="aWeap" class="row small"></div>
+    <div class="row"><label>Seeds per weapon <select id="aN">${opt([25, 50, 100, 200], 50)}</select></label><button class="b go" id="aMeasure" disabled>Measure it</button> <button class="b" id="aSuite" disabled>Run the suite's whole check (slow)</button> <span class="small dim" id="aProg"></span></div>
+    <div id="aPerf"></div><div id="aSuiteOut"></div></section>`;
+  $('#aLoad').onclick = () => { const k = $('#aStart').value; if (!k) AS = blankAbility(); else { const a = CAT.abilities[k];
+    AS = { tradition: a.tradition, req: a.req.slice(), lever: a.lever || '', op: a.op || '*', value: a.value ?? 1.1, opens: a.opens.slice(), needs: a.needs.slice(), skill_tier: a.skill ? a.skill[1] : '', skill_axis: a.skill && !a.lever ? a.skill[0] : '', replaces: k, note: '' }; }
+    syncAbility(); };
+  const bind = (id, key, ev = 'onchange') => { $(id)[ev] = (e) => { AS[key] = e.target.value; if (key === 'tradition') { AS.req = []; AS.replaces = ''; } syncAbility(); }; };
+  bind('#aTrad', 'tradition'); bind('#aLever', 'lever'); bind('#aOp', 'op'); bind('#aVal', 'value', 'oninput'); bind('#aTier', 'skill_tier'); bind('#aAxis', 'skill_axis'); bind('#aRepl', 'replaces'); bind('#aNote', 'note', 'oninput');
+  $('#aGates').onchange = (e) => { const g = e.target.dataset.gate; AS.opens = AS.opens.filter((x) => x !== g); if (e.target.checked) AS.opens.push(g); refreshAbility(); };
+  $('#aNeeds').onchange = (e) => { const g = e.target.dataset.need; AS.needs = AS.needs.filter((x) => x !== g); if (e.target.checked) AS.needs.push(g); refreshAbility(); };
+  $('#aReq').onchange = (e) => { const g = e.target.dataset.req; AS.req = AS.req.filter((x) => x !== g); if (e.target.checked) AS.req.push(g); syncAbility(); };
+  $('#aMeasure').onclick = measureAbility; $('#aSuite').onclick = suiteAbility;
+  syncAbility();
+}
+function tradOfReq() { return AS.req.length ? CAT.abilities[AS.req[0]].tradition : AS.tradition; }
+function syncAbility() {
+  const tr = tradOfReq(); AS.tradition = tr; const T = CAT.traditions[tr];
+  $('#aTrad').value = tr; $('#aTradNote').textContent = AS.req.length ? 'taken from the requirement' : `home family ${T.home}; needs ${T.needs.join(', ')}`;
+  const mine = Object.entries(CAT.abilities).filter(([, a]) => a.tradition === tr);
+  $('#aReq').innerHTML = mine.map(([k, a]) => `<label><input type="checkbox" data-req="${k}"${AS.req.includes(k) ? ' checked' : ''}> ${k} <span class="dim">(${a.role})</span></label>`).join('');
+  $('#aRepl').innerHTML = `<option value="">(choose)</option>` + mine.map(([k, a]) => `<option value="${k}"${AS.replaces === k ? ' selected' : ''}>${k} — role ${a.role}, ${a.lever ? a.lever + ' ' + a.op + a.value : 'opens ' + a.opens.join(', ')}</option>`).join('');
+  $('#aLever').value = AS.lever; $('#aOp').value = AS.op; $('#aVal').value = AS.value; $('#aTier').value = AS.skill_tier; $('#aAxis').value = AS.skill_axis; $('#aNote').value = AS.note;
+  for (const c of $('#aGates').querySelectorAll('input')) c.checked = AS.opens.includes(c.dataset.gate);
+  for (const c of $('#aNeeds').querySelectorAll('input')) c.checked = AS.needs.includes(c.dataset.need);
+  const lv = CAT.levers[AS.lever];
+  $('#aBands').innerHTML = lv ? `placement range on <b>${esc(AS.lever)}</b>: ${lv.bands.map(([o, lo, hi]) => `${o === '*' ? '×' : '+'}${lo} to ${hi}`).join(' · ')}${lv.heavy ? ' (a heavy lever: it acts on every draw)' : ''}` : '';
+  $('#aAxisWrap').hidden = !!AS.lever; $('#aAxisNote').textContent = lv ? (lv.axis ? `axis: ${lv.axis} (taken from the lever)` : 'this lever has no skill axis its site reads: no tier') : 'a gate-only ability states its axis';
+  $('#aTier').disabled = !!lv && !lv.axis; $('#aOp').disabled = $('#aVal').disabled = !lv;
+  refreshAbility();
+}
+const refreshAbility = () => { aRun++; $('#aMeasure').disabled = $('#aSuite').disabled = true; checkAbility(); };
+const checkAbility = debounce(async () => {
+  aRun++; $('#aPerf').innerHTML = ''; $('#aSuiteOut').innerHTML = ''; $('#aProg').textContent = ''; $('#aMeasure').disabled = $('#aSuite').disabled = true;
+  const spec = JSON.stringify(abilitySpec());
+  let c; try { c = await call('ability_check', spec); } catch (e) { $('#aCheck').innerHTML = `<div class="banner no">${esc(e.message)}</div>`; return; }
+  const d = c.derived;
+  const der = d ? `<div class="tw"><table><tr><th colspan="2">Taken from the primitives</th></tr><tr><td>tradition</td><td>${esc(CAT.traditions[d.tradition] ? CAT.traditions[d.tradition].title : '?')}</td></tr>
+    <tr><td>role</td><td>${d.role} (requirement chain depth ${d.depth})</td></tr><tr><td>skill</td><td>${d.skill ? d.skill[0] + ' tier ' + d.skill[1] : 'none'}</td></tr><tr><td>effect</td><td>${esc(d.label)}</td></tr>
+    <tr><td>lever</td><td>${d.lever_status ? `<span class="chip ${d.lever_status === 'LIVE' ? 'live' : 'paper'}">${d.lever_status === 'LIVE' ? 'live: it moves a fight today' : 'paper: the lever is not built, so no fight can show it'}</span>` : 'none (a gate)'}</td></tr>
+    <tr><td>can act on</td><td>${d.usable.length} of ${Object.keys(CAT.weapons).length} roster weapons<details><summary>list</summary>${d.usable.map(esc).join(', ')}</details></td></tr></table></div>` : '';
+  if (c.problems.length) { $('#aCheck').innerHTML = `<div class="banner no">Refused</div><ul class="p">${c.problems.map((p) => `<li>${esc(p.replace(/^[^:]*: /, ''))}</li>`).join('')}</ul>`; $('#aDer').innerHTML = der; $('#aWeap').innerHTML = ''; return; }
+  $('#aCheck').innerHTML = `<div class="banner ok">Passes the shape rules</div>`; $('#aDer').innerHTML = der;
+  const rep = CAT.traditions[d.tradition].rep; const def = [rep, ...CAT.references.slice(0, 3)].filter((v, i, a) => a.indexOf(v) === i);
+  $('#aWeap').innerHTML = `<b>Weapons to measure on</b> ` + Object.keys(CAT.weapons).map((w) => `<label><input type="checkbox" data-w="${w}"${def.includes(w) ? ' checked' : ''}> ${w}</label>`).join('');
+  $('#aMeasure').disabled = false; $('#aSuite').disabled = false;
+}, 250);
+async function measureAbility() {
+  const run = ++aRun, n = Number($('#aN').value), spec = JSON.stringify(abilitySpec());
+  const ws = [...$('#aWeap').querySelectorAll('input:checked')].map((c) => c.dataset.w); if (!ws.length) { $('#aProg').textContent = 'choose a weapon'; return; }
+  $('#aMeasure').disabled = true; $('#aPerf').innerHTML = ''; const out = []; const t0 = performance.now();
+  for (let i = 0; i < ws.length; i++) {
+    $('#aProg').textContent = `fighting on ${ws[i]} (${i + 1} of ${ws.length}) …`; const r = await call('ability_measure', spec, ws[i], n); if (run !== aRun) return;
+    if (r.paper) { $('#aPerf').innerHTML = `<div class="banner wait">Its lever or gate is not in the engine, so no fight can show it (paper).</div>`; $('#aProg').textContent = ''; $('#aMeasure').disabled = false; return; }
+    out.push(r);
+    const noise = CAT.measure.noise_pts * Math.sqrt(CAT.measure.ability_seeds / n), mean = out.reduce((a, x) => a + x.d, 0) / out.length;
+    const bar = (v) => { const w = Math.min(50, Math.abs(v) * 2.5); return `<div class="bar"><b></b><i style="${v >= 0 ? `left:50%;width:${w}%;background:var(--ok)` : `right:50%;width:${w}%;background:var(--bad)`}"></i></div>`; };
+    const band = CAT.measure.band_pts;
+    $('#aPerf').innerHTML = `<div class="tw"><table><tr><th>weapon</th><th>score change (points)</th><th></th><th>results that flip</th></tr>${out.map((x) => `<tr><td>${esc(x.weapon)}</td><td>${sgn(x.d)}</td><td>${bar(x.d)}</td><td>${x.flips.toFixed(1)}%</td></tr>`).join('')}
+      <tr><th>mean</th><th>${sgn(mean)}</th><th>${bar(mean)}</th><th></th></tr></table></div>
+      <div class="row small">Held at level 1 by a fighter of its tradition against the same fighter untaught, paired seeds, ${n} per weapon. Noise on one difference is about ±${noise.toFixed(1)} points; one technique should sit within ±${band}. Mean ${sgn(mean)}: ${Math.abs(mean) <= noise ? '<b>inside the noise at this n</b>; a fight cannot tell it from nothing.' : Math.abs(mean) <= band + noise ? '<b>within the one-technique band</b>.' : '<b style="color:var(--warn)">above the one-technique band</b>: too strong for one ability.'}</div>`;
+  }
+  $('#aProg').textContent = `done in ${((performance.now() - t0) / 1000).toFixed(1)} s`; $('#aMeasure').disabled = false;
+}
+async function suiteAbility() {
+  const run = ++aRun; $('#aSuite').disabled = true; $('#aSuiteOut').innerHTML = ''; $('#aProg').textContent = 'running the suite\'s own check: it fights every tradition, so this takes a few minutes …';
+  const t0 = performance.now(); const r = await call('ability_suite_check', JSON.stringify(abilitySpec())); if (run !== aRun) return;
+  $('#aProg').textContent = `done in ${((performance.now() - t0) / 1000).toFixed(0)} s`; $('#aSuite').disabled = false;
+  $('#aSuiteOut').innerHTML = r.failures.length ? `<div class="banner no">The suite's own check fails with this ability in the slot</div><ul class="p">${r.failures.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : `<div class="banner ok">The suite's own check passes with this ability in the slot</div>`;
+}
+
+boot();
+</script>
+</body>
+</html>

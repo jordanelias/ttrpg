@@ -195,21 +195,21 @@ def bake(rec):
 
 # ══ THE INSTALL ═══════════════════════════════════════════════════════════════════════════════════════════════════
 @contextlib.contextmanager
-def installed(designs=True):
+def installed(designs=True, weapons=None, abilities=None):
     """Lay into this process's copy of the engine's tables (and take out again on exit): the suite's LIVE-lever abilities (as suite.py's own checks do);
-    with `designs`, every designed weapon and every designed ability (as a variant). Re-entrant; nothing is written to disk."""
+    with `designs`, every designed weapon and every designed ability (as a variant): those of `designs.json`, or `weapons` / `abilities` (`{id: spec}`) where given. Re-entrant; nothing is written to disk."""
     saved = dict(ab=dict(AP.ABILITIES), kit={k: list(v) for k, v in AP.TRADITION_KIT.items()}, w=dict(WPN.WEAPONS), geo=dict(WPN.GEOMETRY),
                  ck=dict(CK._WEAPON_RECORDS), caps=dict(SUITE.CAPS), fam=dict(SUITE.FAMILY), wl=list(SUITE._WEAPONS), sab=dict(SUITE.ABILITIES))
     try:
         if designs:
-            for wid, spec in DESIGNS['weapons'].items():
+            for wid, spec in (DESIGNS['weapons'] if weapons is None else weapons).items():
                 if spec.get('expect') == 'fail': continue   # a design meant to be refused is never installed
                 rec = bake(weapon_record({**spec, 'id': wid}))
                 WPN.WEAPONS[wid], WPN.GEOMETRY[wid] = rec, rec['geometry']
                 CK._WEAPON_RECORDS[wid] = {k: v for k, v in rec.items() if k not in BAKED}
                 SUITE.CAPS[wid], SUITE.FAMILY[wid] = SUITE.capabilities(wid), SUITE.family(wid)
                 SUITE._WEAPONS[:] = sorted(set(SUITE._WEAPONS) | {wid})
-            for aid, spec in DESIGNS['abilities'].items():
+            for aid, spec in (DESIGNS['abilities'] if abilities is None else abilities).items():
                 if spec.get('expect') != 'fail':
                     SUITE.ABILITIES[aid] = ability_entry(aid, spec)
         for aid, a in SUITE.ABILITIES.items():
@@ -225,26 +225,103 @@ def installed(designs=True):
 
 
 # ══ THE ABILITY DESIGNER ══════════════════════════════════════════════════════════════════════════════════════════
+# An ability is written in #679's own primitives: the lever it moves, the op and value, the gates it opens, the weapon capabilities it needs, a skill tier,
+# the abilities it requires, and the tradition (taken from the requirement where there is one). Its ROLE comes from the depth of its requirement chain, its
+# skill AXIS from the axis its lever's own site reads, and its label from the lever and value; each rule is checked against the suite's 52 (`ability_derivation_check`).
+def value_bands(lever):
+    """The placement ranges a value may take on `lever`, as `[(op, low, high)]`: the five heavy levers take a factor 1.03-1.15; every other lever an additive
+    0.10-0.25, an amplifier 1.15-1.60 or a mitigator 0.40-0.90 (`suite.check`'s own rule, read there and restated here so a design can be refused without a fight)."""
+    if lever is None: return []
+    return [('*', 1.03, 1.15)] if lever in SUITE.HEAVY else [('+', 0.10, 0.25), ('*', 1.15, 1.60), ('*', 0.40, 0.90)]
+
+
+def chain_depth(spec, known=None):
+    """Depth of a design's requirement chain: 1 with none, else 1 + the deepest requirement (`suite.depth`'s rule, for a spec not yet in the suite)."""
+    known = known or SUITE.ABILITIES
+    return 1 + max((SUITE.depth(r) for r in spec.get('req', ()) if r in known), default=0)
+
+
+def ability_derived(spec):
+    """What the primitives fix: the tradition (a requirement's), the role (F, D or K by chain depth), the skill (axis from the lever, or stated for a gate-only
+    ability, with the stated tier), the label, the status of its lever, and the weapons it can act on."""
+    req = [r for r in spec.get('req', ()) if r in SUITE.ABILITIES]
+    trad = SUITE.ABILITIES[req[0]]['tradition'] if req else spec.get('tradition')
+    lever, tier = spec.get('lever'), spec.get('skill_tier')
+    axis = SUITE.LEVER_SKILL.get(lever) if lever else (spec.get('skill') or [None])[0]
+    if not lever and spec.get('skill'): tier = spec['skill'][1]
+    skill = (axis, tier) if axis and tier else None
+    d = chain_depth(spec)
+    bits = ([f"{lever} {spec['op']}{spec['value']}"] if lever else []) + [f"opens {o}" for o in spec.get('opens', ())]
+    needs = set(SUITE.TRADITIONS[trad][2]) | set(spec.get('needs', ())) if trad in SUITE.TRADITIONS else set()
+    return dict(tradition=trad, role='FDK'[min(d, 3) - 1], depth=d, skill=skill, label=', '.join(bits) or 'nothing',
+                lever_status=SUITE.lever_status(lever) if lever else None,
+                usable=[w for w in SUITE._WEAPONS if needs <= SUITE.CAPS[w]] if needs else [])
+
+
 def ability_entry(aid, spec):
-    """One ability design as the suite's own record (`suite._ab`'s fields)."""
-    return dict(tradition=spec['tradition'], role=spec['role'], lever=spec.get('lever'), op=spec.get('op'), value=spec.get('value'), opens=tuple(spec.get('opens', ())),
-                needs=set(spec.get('needs', ())), skill=tuple(spec['skill']) if spec.get('skill') else None, req=tuple(spec.get('req', ())), text=spec['text'], variant_of=spec.get('replaces'))
+    """One ability design as the suite's own record (`suite._ab`'s fields), the derived fields filled from the primitives."""
+    d = ability_derived(spec)
+    return dict(tradition=d['tradition'], role=d['role'], lever=spec.get('lever'), op=spec.get('op'), value=spec.get('value'), opens=tuple(spec.get('opens', ())),
+                needs=set(spec.get('needs', ())), skill=d['skill'], req=tuple(spec.get('req', ())), text=spec.get('note') or d['label'], variant_of=spec.get('replaces'))
 
 
 def ability_problems(aid, spec):
-    """Refusals the suite's whole-suite check cannot give for ONE candidate: a malformed design, and `replaces` naming nothing in the same tradition and role."""
+    """Every refusal that needs no fight: the primitives' shape and `suite.check`'s per-ability rules (restated here so a design can be refused at once;
+    `ability_derivation_check` shows they accept all 52 suite abilities), and the slot (`replaces` must be an ability of the same tradition and role).
+    The suite's whole-suite check, which fights, is `suite_check_with`."""
     p, bad = [], lambda m: p.append(f"{aid}: {m}")
     if aid in SUITE.ABILITIES and aid not in DESIGNS['abilities']: bad("id collides with a suite ability")
     if aid in AP.ABILITIES and AP.ABILITIES[aid].get('grade') != 'SUITE': bad("id collides with an engine ability")
-    need = {'tradition', 'role', 'text', 'replaces'}
-    if need - set(spec): bad(f"missing {sorted(need - set(spec))}")
-    if p: return p
-    old = SUITE.ABILITIES.get(spec['replaces'])
-    if old is None or old['tradition'] != spec['tradition'] or old['role'] != spec['role']: bad(f"`replaces` must name an ability of {spec['tradition']} in role {spec['role']}")
-    if spec['role'] not in ('F', 'D', 'K'): bad("role is F, D or K")
-    owners = sorted(h for h, n in SUITE.LINEAGE.items() if n == spec['replaces'])
-    if owners: bad(f"`{spec['replaces']}` is the suite's lineage target of {', '.join(owners)} (a live authored ability); replacing it orphans that lineage (suite.py's own check would crash on it)")
+    if not aid.isidentifier(): bad("id must be a plain identifier")
+    lever, op, value = spec.get('lever'), spec.get('op'), spec.get('value')
+    opens = tuple(spec.get('opens', ()))
+    if lever is None and not opens: bad("an ability moves a lever or opens a gate; this does neither")
+    if lever is not None and SUITE.lever_status(lever) == 'MISSING': bad(f"lever {lever} is neither live nor specified")
+    if lever is not None and (op is None or value is None): bad("a lever effect needs an op and a value")
+    if lever is None and (op is not None or value is not None): bad("a gate-only ability has no op or value")
+    if any(o not in SUITE.ACTIONS for o in opens): bad(f"unknown gate in {sorted(opens)}; the four are {sorted(SUITE.ACTIONS)}")
+    if lever is not None and op is not None and value is not None and not any(o == op and lo <= value <= hi for o, lo, hi in value_bands(lever)):
+        bad(f"value {op}{value} is outside the placement range for `{lever}`: " + ', '.join(f"{o}{lo}-{hi}" for o, lo, hi in value_bands(lever)))
+    req = list(spec.get('req', ()))
+    if any(r not in SUITE.ABILITIES for r in req): bad(f"requirement not in the suite: {[r for r in req if r not in SUITE.ABILITIES]}")
+    d = ability_derived(spec) if not p else None
+    if d is None: return p
+    if not d['tradition'] or d['tradition'] not in SUITE.TRADITIONS: bad("a tradition is needed (taken from a requirement, or stated)")
+    elif any(SUITE.ABILITIES[r]['tradition'] != d['tradition'] for r in req if r in SUITE.ABILITIES): bad("requirements must all be of one tradition")
+    if d['depth'] > 3: bad(f"requirement chain depth {d['depth']} is deeper than 3")
+    if spec.get('needs') and not set(spec['needs']) <= set().union(*SUITE.CAPS.values()): bad(f"unknown weapon capability in {sorted(spec['needs'])}")
+    if d['tradition'] in SUITE.TRADITIONS and not d['usable']: bad("no roster weapon can practise this tradition with these needs: it could never act")
+    ax = SUITE.LEVER_SKILL.get(lever) if lever else None
+    if lever and spec.get('skill_tier') and not ax: bad(f"`{lever}` has no skill axis its site reads, so it takes no skill tier")
+    if lever and spec.get('skill'): bad("`skill` is for a gate-only ability; a lever ability takes `skill_tier` and its axis comes from the lever")
+    if not lever and spec.get('skill') and (spec['skill'][0] not in SUITE.SKILL_AXES or spec['skill'][1] not in SUITE.TIER): bad(f"bad skill {spec['skill']}")
+    if d['skill'] and d['skill'][1] not in SUITE.TIER: bad(f"skill tier {d['skill'][1]} is not one of {sorted(SUITE.TIER)}")
+    if 'grab_open' in opens and d['usable'] and not any('short' not in SUITE.CAPS[w] for w in d['usable']): bad("grab_open is already open on every weapon it acts on")
+    if 'replaces' not in spec: bad("`replaces` names the suite ability this one takes the place of")
+    else:
+        old = SUITE.ABILITIES.get(spec['replaces'])
+        if old is None or old['tradition'] != d['tradition'] or old['role'] != d['role']:
+            bad(f"`replaces` must name an ability of {d['tradition']} in role {d['role']} (the role is fixed by the requirement chain: depth {d['depth']})")
+        owners = sorted(h for h, n in SUITE.LINEAGE.items() if n == spec['replaces'])
+        if owners: bad(f"`{spec['replaces']}` is the suite's lineage target of {', '.join(owners)} (a live authored ability); replacing it orphans that lineage (suite.py's own check would crash on it)")
     return p
+
+
+def ability_derivation_check():
+    """Each ability rule against the suite's 52: `{rule: [abilities not reproduced]}` (role by chain depth; skill axis equals the lever's; the shape and value rules
+    accept it). The shape rules are run on each suite ability as if it were a design replacing itself."""
+    miss = {'role_by_depth': [], 'skill_axis': [], 'ability_problems': []}
+    for aid, a in SUITE.ABILITIES.items():
+        if a.get('variant_of'): continue
+        spec = dict(tradition=a['tradition'], lever=a['lever'], op=a['op'], value=a['value'], opens=list(a['opens']), needs=sorted(a['needs']), req=list(a['req']), replaces=aid)
+        if a['skill']:
+            spec['skill_tier' if a['lever'] else 'skill'] = a['skill'][1] if a['lever'] else list(a['skill'])
+        d = ability_derived(spec)
+        if d['role'] != a['role']: miss['role_by_depth'].append(aid)
+        if d['skill'] != a['skill']: miss['skill_axis'].append(aid)
+        pr = [m for m in ability_problems(aid, spec) if 'lineage target' not in m and 'collides' not in m]
+        if pr: miss['ability_problems'].append(aid)
+    return miss
 
 
 def suite_check_with(aid, spec):
@@ -284,28 +361,35 @@ def measure_ability(aid, spec, seeds=None):
     if SUITE.lever_status(spec.get('lever')) != 'LIVE':
         return None
     n = seeds or DESIGNS['_measure']['ability_seeds']
-    rep = SUITE.TRADITIONS[spec['tradition']][3]
-    out = []
+    trad = ability_derived(spec)['tradition']
+    return [measure_on(aid, spec, w, n) for w in dict.fromkeys([SUITE.TRADITIONS[trad][3], *REFERENCES[:3]])]
+
+
+def measure_on(aid, spec, w, n):
+    """The ability held at level 1 by a fighter of its tradition against the same fighter untaught, both on weapon `w`, `n` paired seeds: `(w, d score in points,
+    results that flip in %)`. The lever must be live."""
+    trad = ability_derived(spec)['tradition']
+    on = off = flips = 0
     with installed(designs=False):
-        AP.ABILITIES[aid] = dict(tradition=spec['tradition'], grade='SUITE', lever=spec['lever'], op=spec['op'], value=spec['value'], desc=spec['text'])
-        AP.TRADITION_KIT.setdefault(spec['tradition'], []).append(aid)
-        for w in dict.fromkeys([rep, *REFERENCES[:3]]):
-            on = off = flips = 0
-            for s in range(n):
-                key = lambda: KD.seeded(KD.H2(KD.H2('designs', 1), f"{aid}:{w}:{s}"))
-                r1 = W.fight(Combatant('A', weapon=w, tradition=spec['tradition'], equipped={aid: 1}), Combatant('B', weapon=w), CFG, key())
-                r0 = W.fight(Combatant('A', weapon=w, tradition=spec['tradition']), Combatant('B', weapon=w), CFG, key())
-                on += r1; off += r0; flips += r1 != r0
-            out.append((w, (on - off) / n * 100, flips / n * 100))
-    return out
+        AP.ABILITIES[aid] = dict(tradition=trad, grade='SUITE', lever=spec['lever'], op=spec['op'], value=spec['value'], desc=ability_entry(aid, spec)['text'])
+        AP.TRADITION_KIT.setdefault(trad, []).append(aid)
+        for s in range(n):
+            key = lambda: KD.seeded(KD.H2(KD.H2('designs', 1), f"{aid}:{w}:{s}"))
+            r1 = W.fight(Combatant('A', weapon=w, tradition=trad, equipped={aid: 1}), Combatant('B', weapon=w), CFG, key())
+            r0 = W.fight(Combatant('A', weapon=w, tradition=trad), Combatant('B', weapon=w), CFG, key())
+            on += r1; off += r0; flips += r1 != r0
+    return (w, (on - off) / n * 100, flips / n * 100)
 
 
 def ability_report(aid):
     spec = DESIGNS['abilities'][aid]
     L, P = [], lambda s='': L.append(s)
-    P(f"### Ability `{aid}` — {spec['text']}\n")
-    P(f"- Slot: {SUITE.TRADITIONS[spec['tradition']][0]}, role {spec['role']}; replaces `{spec['replaces']}` (`{SUITE.ABILITIES[spec['replaces']]['lever']}` {SUITE.ABILITIES[spec['replaces']]['op']}{SUITE.ABILITIES[spec['replaces']]['value']}).")
-    P(f"- Effect: lever `{spec.get('lever')}` ({SUITE.lever_status(spec.get('lever'))}) {spec.get('op')}{spec.get('value')}; opens {', '.join(spec.get('opens', [])) or 'nothing'}; needs {', '.join(spec.get('needs', [])) or 'nothing'}; skill gate {spec.get('skill') or 'none'}; requires {', '.join(spec.get('req', [])) or 'nothing'}.")
+    d = ability_derived(spec)
+    P(f"### Ability `{aid}` — {spec.get('note') or d['label']}\n")
+    old = SUITE.ABILITIES.get(spec.get('replaces'))
+    P(f"- **Written as:** lever `{spec.get('lever')}` {spec.get('op')}{spec.get('value')}; opens {', '.join(spec.get('opens', [])) or 'nothing'}; needs {', '.join(spec.get('needs', [])) or 'nothing'}; skill tier {spec.get('skill_tier') or spec.get('skill') or 'none'}; requires {', '.join(spec.get('req', [])) or 'nothing'}; replaces `{spec.get('replaces')}`.")
+    P(f"- **Taken from the primitives:** tradition {SUITE.TRADITIONS[d['tradition']][0] if d['tradition'] in SUITE.TRADITIONS else '?'}; role {d['role']} (requirement chain depth {d['depth']}); skill {d['skill'] or 'none'}; lever {d['lever_status'] or 'none'}; can act on {len(d['usable'])} of {len(SUITE._WEAPONS)} roster weapons." +
+      (f" The slot it takes holds `{old['lever']}` {old['op']}{old['value']}." if old else ''))
     probs = ability_problems(aid, spec)
     fails = suite_check_with(aid, spec) if spec.get('replaces') in SUITE.ABILITIES else []
     P(f"- **Conformance** (the suite's own `--check`, on the suite with this ability in that slot): {'PASSES' if not (probs or fails) else 'FAILS'}.")
@@ -393,6 +477,14 @@ def derivation_md():
          f"and each rule is run on all {N} roster records. The head token is not derived: the roster's tokens are not a function of the geometry (see each weapon's head cross-check).\n",
          "| field | rule | roster records reproduced | not reproduced (hand-authored in the roster) |", "|---|---|---|---|"]
     for k, rule in rows: L.append(f"| `{k}` | {rule} | {N - len(m[k])} of {N} | {', '.join(m[k]) or 'none'} |")
+    am, NA = ability_derivation_check(), len([a for a, v in SUITE.ABILITIES.items() if not v.get('variant_of')])
+    L += ["\n## What the primitives fix in an ability, checked against the suite\n",
+          f"An ability is written as a lever, an op and a value, the gates it opens, the weapon capabilities it needs, a skill tier and the abilities it requires (and a tradition where it requires none). "
+          f"The rest is taken from those, and each rule is run on the suite's {NA} abilities.\n",
+          "| field | rule | suite abilities reproduced | not reproduced |", "|---|---|---|---|"]
+    for k, rule in (('role_by_depth', 'role F, D or K by the depth of the requirement chain (1, 2, 3)'), ('skill_axis', "the skill axis is the one the lever's own site reads (a gate-only ability states its axis)"),
+                    ('ability_problems', 'the shape rules (value inside the lever\'s placement range, known gates, one tradition, chain depth, a weapon it can act on) accept it')):
+        L.append(f"| `{k}` | {rule} | {NA - len(am[k])} of {NA} | {', '.join(am[k]) or 'none'} |")
     return '\n'.join(L) + '\n'
 
 
@@ -435,6 +527,13 @@ def check():
     ck(derived_fields([dict(x, extent_m=1.5, x_m=0.5) if x['kind'] == 'haft' else x for x in base])['hafted'], "a haft running past the grip did not make the weapon hafted")
     ck(weapon_problems({**DESIGNS['weapons']['back_sword'], 'id': 'x1', 'hafted_class': 'hafted_tip'}), "a bladed weapon with a `hafted_class` was not refused")
     ck(weapon_problems({**DESIGNS['weapons']['back_sword'], 'id': 'x2', 'parts': [x for x in base if x['kind'] != 'haft']}), "a weapon with no haft was not refused")
+    am = ability_derivation_check()
+    for k, v in am.items(): ck(not v, f"ability rule `{k}` does not reproduce the suite's {v}")
+    ab = DESIGNS['abilities']['rs_second_cut']
+    ck(ability_problems('x3', {**ab, 'replaces': 'rs_reach'}), "a role-D design replacing a role-F ability was not refused: the role is not read from the chain")
+    ck(ability_problems('x4', {**ab, 'skill_tier': 2}), "a skill tier on a lever with no axis was not refused")
+    ck(ability_problems('x5', {**ab, 'value': 1.5}), "a heavy lever at x1.5 was not refused")
+    ck(ability_derived({**ab, 'req': ['rs_reach']})['role'] == 'D' and ability_derived({**ab, 'req': ['rs_follow']})['role'] == 'K', "role does not follow the chain depth")
     # the install is real and reversible: a designed weapon is in the engine's tables inside, out of them after, and the engine's own tables are unchanged
     before = (set(WPN.WEAPONS), set(AP.ABILITIES), set(SUITE.ABILITIES), dict(SUITE.CAPS).keys())
     with installed():

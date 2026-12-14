@@ -17,6 +17,16 @@ A weapon design is written as parts, the five geometry primitives, the grip coun
 | `law_blunt_hafted` | a blunt head sits on a hafted weapon | 51 of 51 | none |
 | `law_blunt_edgeless` | with no `mode_elements`, a head is blunt exactly when no element carries an edges row | 51 of 51 | none |
 
+## What the primitives fix in an ability, checked against the suite
+
+An ability is written as a lever, an op and a value, the gates it opens, the weapon capabilities it needs, a skill tier and the abilities it requires (and a tradition where it requires none). The rest is taken from those, and each rule is run on the suite's 52 abilities.
+
+| field | rule | suite abilities reproduced | not reproduced |
+|---|---|---|---|
+| `role_by_depth` | role F, D or K by the depth of the requirement chain (1, 2, 3) | 52 of 52 | none |
+| `skill_axis` | the skill axis is the one the lever's own site reads (a gate-only ability states its axis) | 52 of 52 | none |
+| `ability_problems` | the shape rules (value inside the lever's placement range, known gates, one tradition, chain depth, a weapon it can act on) accept it | 52 of 52 | none |
+
 ## Weapons
 
 ### Weapon `back_sword` — Back-sword
@@ -54,8 +64,8 @@ A weapon design is written as parts, the five geometry primitives, the grip coun
 
 ### Ability `rs_second_cut` — reads the other's preparation, so the second cut is ready before the first has landed
 
-- Slot: Reach and Sweep, role D; replaces `rs_follow` (`tempo` *1.05).
-- Effect: lever `precommit` (LIVE) *1.08; opens nothing; needs nothing; skill gate none; requires rs_reach.
+- **Written as:** lever `precommit` *1.08; opens nothing; needs nothing; skill tier none; requires rs_reach; replaces `rs_follow`.
+- **Taken from the primitives:** tradition Reach and Sweep; role D (requirement chain depth 2); skill none; lever LIVE; can act on 16 of 51 roster weapons. The slot it takes holds `tempo` *1.05.
 - **Conformance** (the suite's own `--check`, on the suite with this ability in that slot): PASSES.
 - **Effect measured** (level 1, against the same fighter untaught, paired seeds, n = 200 per weapon; about ±4 points of noise on a difference; #679's one-technique band is 2 points):
 
@@ -70,10 +80,10 @@ A weapon design is written as parts, the five geometry primitives, the grip coun
 
 ### Ability `cr_force_counter` — an over-strong counter: a heavy lever at x1.4 and not on the lever the lineage needs (refused on purpose)
 
-- Slot: The Commit Reader, role D; replaces `cr_answer` (`counter_success` +0.12).
-- Effect: lever `tempo` (LIVE) *1.4; opens nothing; needs nothing; skill gate none; requires cr_whole_body.
+- **Written as:** lever `tempo` *1.4; opens nothing; needs nothing; skill tier none; requires cr_whole_body; replaces `cr_answer`.
+- **Taken from the primitives:** tradition The Commit Reader; role D (requirement chain depth 2); skill none; lever LIVE; can act on 27 of 51 roster weapons. The slot it takes holds `counter_success` +0.12.
 - **Conformance** (the suite's own `--check`, on the suite with this ability in that slot): FAILS.
-  - cr_force_counter: `cr_answer` is the suite's lineage target of indes (a live authored ability); replacing it orphans that lineage (suite.py's own check would crash on it)
+  - cr_force_counter: value *1.4 is outside the placement range for `tempo`: *1.03-1.15
   - cr_force_counter: value *1.4 outside the placement range for its lever
 - **Effect measured** (level 1, against the same fighter untaught, paired seeds, n = 200 per weapon; about ±4 points of noise on a difference; #679's one-technique band is 2 points):
 
