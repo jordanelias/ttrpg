@@ -10,6 +10,7 @@
 |---|---|
 | `01_RECONCILED_PLAN.md`, `decisions.md`, `analysis_fable.md` | the adjudication (Opus, ten decisions), the realm-start analysis and plan (Fable), and their reconciliation into one sequence |
 | `fable_rewrite.md` | Fable's test of the 'spinning wheels' diagnosis against THE NINE, narrative, arcs and gameplay, and its nine-slice rewrite of the workplan (nothing applied) |
+| `godot_decision.md` | Opus's adjudication of whether to port everything to Godot/GDScript now (it reads `jordanelias/valoria-game`, attached read-only for the purpose); nothing applied |
 | `00_ADDRESS.md` | the synthesis: verdict, batches in union, gap triage, inert/dead/waiting, premise-checks, architecture and practices, gameplay, decisions needed |
 | `batch_cards_1..4_*.md` | one card per batch or work item for four date windows (67 cards) |
 | `gap_triage_1..4.md` | a verdict for each of the 571 rows of `engine/season/hole_register.yaml`, in four slices |
