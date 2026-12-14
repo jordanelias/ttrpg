@@ -451,10 +451,10 @@ the registry still marks IN FLUX.
 **Rule: a port never corrects its oracle in place (ED-1050).** If port and Python oracle disagree, fix
 canon via the ledger and re-export — never hand-edit a value into the `.gd` side.
 
-`godot/godot_conversion_strategy_v1.md` is the conversion plan — **PROPOSED, Jordan-vetoable throughout**,
-with an open register and unexecuted Gate-0 preconditions; the season loop's ratified Godot mapping is `04` §C.12. `references/module_contracts.yaml` shows which
+The conversion strategy is retired (`FORK:` row, ED-GO-0010); the season loop's ratified Godot mapping is
+`04` §C.12. `references/module_contracts.yaml` shows which
 modules have `doc: null` and which resolvers are `[ASSUMPTION]`-grade; porting the engine
-waits on the port gate (the active plan names it); the parity kernel and the view client are exempt (ED-GO-0010). The older
+waits on THE COUNT of the active plan, which `CURRENT.md` names; the parity kernel and the view client are exempt (ED-GO-0010). The older
 `godot/` docs predate the `d+σ` model, carry `⚠️ STALE` banners and ship wrong schemas: implement from
 none of them.
 
