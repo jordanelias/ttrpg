@@ -78,6 +78,14 @@ If the lane's Open table (`registers/handoffs/HANDOFF_<LANE>.md`) holds an in-fl
 ROW), that batch is the one to continue, whatever the invocation text says. An invocation whose text
 does not match it stops and reports it (`STOPPED`); it never opens a second batch.
 
+**Plan v15 and later run tracks in parallel (ED-IN-0411).** An invocation `Slice <n> Track <t>` names a
+TRACK, and a lane's Open table may hold SEVERAL in-flight rows at once, one per track, keyed `<slice>.<track>`
+and pre-registered on `main` by the coordinator before any session starts. The resume check keys on THIS
+track's row: continue it if it is in flight; a row for another track is not yours (leave it alone, never
+continue it); an invocation whose track has no row on `main` stops (`STOPPED`: *no claim*). One track never
+opens a second track. A position's source pointer may read `FORK:<sha>:workplans/<file>#<handle>`: its
+instruction text is `git show <sha>:workplans/<file>`; a shallow clone runs `git fetch --unshallow` first.
+
 1. **Check the row against the tree.** Every `built` handle must have a commit in `open..HEAD`
    carrying `Item: <handle>`, and every such trailer there must be in the row. Where they disagree the
    commits win: correct the row and say so; if they cannot be reconciled, ask.
