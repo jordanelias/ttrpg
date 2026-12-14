@@ -127,9 +127,19 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
     return _apply(w, a, "discharge", _payload(a, "cohort", "troop_type", "count"), "army.discharged")
 
 
+def faction_officers(w: "World", faction: str) -> tuple:
+    """The persons of `faction` who may command a unit (B20.17, 27D-3): its members who are people, a cohort being a body of men and no officer. The one reading, the verb's
+    refusal and the menu's closed set both ask it."""
+    return tuple(p for p in world_q.members(w, faction) if not w.persons[p].is_cohort)
+
+
 @effect_for("order_unit")
 def _eff_order_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target` and `fall_back_at`
-    (a field the payload leaves out is unchanged), or the army's `strategy` alone."""
-    return _apply(w, a, "order", _payload(a, "name", "role", "posture", "target", "fall_back_at", "strategy"),
-                  "army.ordered")
+    """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target`, `standing_orders` and `post` (a post of the army's formation; B20.10: a doctrine's row names one)
+    (`((trigger, behaviour), ...)`, the closed sets `battle_orders.json` exports; a field the payload leaves out is unchanged), and (B20.17) its `officer`, a person of the
+    faction (`faction_officers`, handed to the module as the fact the closed set is), or the army's `strategy` alone, or the unit it rides with, `commander_post`, alone."""
+    args = _payload(a, "name", "role", "posture", "target", "standing_orders", "post", "officer", "strategy", "commander_post")
+    rec = _army(w, a)
+    if "officer" in args and rec is not None:
+        args["persons"] = faction_officers(w, rec.subject_matter["faction"])
+    return _apply(w, a, "order", args, "army.ordered")

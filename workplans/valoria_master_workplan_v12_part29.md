@@ -22,7 +22,7 @@ GATE: Batch B03g-go-early-landings @51f3afe00
 GATE: Batch B06-keyed-draw @bcbe3ed5e595ff465e12dbe246c29f1216d14f3a
 GATE: Batch B34-go-surface @dd2333bd8
 GATE: Batch B17-mb-scale @8a1c6eab3
-GATE: Batch B20-mb-orders
+GATE: Batch B20-mb-orders @036444bee
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").
 REQUIREMENT: none — the port's pins (CLAUDE.md §6; `V12_STRUCTURE.md` §2.2): what a port is built against (the contract) and checked against (the behaviour pins), so a port that is wrong about a duel, a field, an offer or a halt is shown wrong. It serves GO's "S7 integrated" (`master/instructions/IS_B3_FA_SE_WR_GO_part2.md` §6.1) and moves no row of the nine; the close quotes the nine lines unchanged
 BATCH GATE (read once, on the closing tree; `PYTHONHASHSEED=0` on every seeded command unless a line names others):

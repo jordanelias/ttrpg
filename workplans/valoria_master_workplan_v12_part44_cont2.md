@@ -317,8 +317,8 @@ The batch block's head, its position table and items B98.01 to B98.22 are in `va
 - COST and TIER: reading; `sonnet`, `low`.
 - LANDS IT: B98's producer; no commit (B98.99's body).
 
-### B98.91 — the field's decider role stays unlisted: no field choice cell · B20.19 step 6 (`part30.md:451`); B98.90 (2) · BLOCKED (content: no field choice cell) · HASH EQUAL
-- SOURCE: B98.90's INSTRUCTION names B20's decider role as a separate position (B98.91) and part 2 §4's "Not B98 members" sentence names "B20's and B24's roles are B98's BLOCKED rows: row 108 and B98.91"; `part30.md:451`: "`mass_battle.resolve_field` is not added to that tuple here (its control and shipped value `()`) … adding it is B98's, beside `npc_decider_roles`".
+### B98.91 — the field's decider role stays unlisted: no field choice cell · B20.19 step 6 (expunged at B20's close); B98.90 (2) · BLOCKED (content: no field choice cell) · HASH EQUAL
+- SOURCE: B98.90's INSTRUCTION names B20's decider role as a separate position (B98.91) and part 2 §4's "Not B98 members" sentence names "B20's and B24's roles are B98's BLOCKED rows: row 108 and B98.91"; B20.19 step 6, expunged at B20's close: "`mass_battle.resolve_field` is not added to that tuple here (its control and shipped value `()`) … adding it is B98's, beside `npc_decider_roles`".
 - INSTRUCTION: none; flip nothing. Record in B98.99's body: `mass_battle.resolve_field` not in `npc_decider_roles`; blocked on content (the field's choice cells per key are Jordan's, IS-B2-CHAR-02), and on B20's `CHOICE_RANGES` keys if B20 lands none (`data/verbs.py::_check_choice_cells` refuses a key outside `CHOICE_RANGES`, B98.90 (2)'s finding). The PR body lists it as a content row (D-19).
 - GATE: `python -c "from engine.season.data.fixtures import DEFAULT_FIXTURES as F; print('mass_battle.resolve_field' in F.get('npc_decider_roles'))"` → False on the closing tree. B99 QUOTES: the value as left.
 - DEPENDS ON: Batch B20 (its step 6 and `DIALS AT CONTROL` line). COST and TIER: reading; `sonnet`, `low`. LANDS IT: no commit; B98.99's body.
