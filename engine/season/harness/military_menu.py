@@ -20,6 +20,12 @@ world and writes nothing. `callback` returns the Acts a client chose; DELIBERATE
 
 NAMED LIMIT: the menu covers the army record, not WHERE the army goes -- `march` is an ordinary verb a person already forms,
 and the general who decides it is MB-08's.
+
+B20.17 (27D-3): who commands each unit and where the commander rides are choices with odds, so the menu lists the closed sets `order_unit` takes for them
+(`MilitaryMenu.officers`, `.commander_posts`, with `.unofficered` and `.post_names_no_unit`), and `window_menu` prints, beside each action a commander may take at
+a window of a field, the odds its obedience draw gives it. The odds are the module's (`contact.obey_odds`), handed in as a function: `engine/` names no module code by
+import, and a `FieldWindowView` holds plain values, so the one who holds the field's army (`armyrecord.window_odds`) supplies them. NAMED LIMIT: nothing in the season
+loop calls `window_menu`; a `resolve_field` decider is handed the view and no army, so a surface that prints odds is built by a host that holds both.
 """
 from __future__ import annotations
 
@@ -27,11 +33,12 @@ import hashlib
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
-from engine.substrate import composition
+from engine.substrate import battle_orders, composition
 
 from ..data.rosters import ARMY_VERBS, FACTION_BY_PROP
 from ..data.verbs import VERB_TABLE
 from ..decision.options import exercisable_seats
+from ..loop.effects_army import faction_officers
 from ..loop.effects_information import _army_mintable
 from ..queries import world_q
 from ..queries.inputs import ArmyOptionsQuery
@@ -42,7 +49,7 @@ from ..state.gate import may_levy
 #: How many "can raise" rows `describe` spells out before saying "and N more". [canonical: none -- a display length]
 SHOWN = 12  # [canonical: ED-IN-0306 -- display length only, no game meaning]
 
-__all__ = ["MilitaryMenu", "menu", "act_for", "callback", "describe", "cohorts_raisable"]
+__all__ = ["MilitaryMenu", "menu", "act_for", "callback", "describe", "cohorts_raisable", "WindowRow", "window_menu", "describe_window"]
 
 
 @dataclass(frozen=True)
@@ -56,8 +63,14 @@ class MilitaryMenu:
       * `discharge`       -- ((cohort, troop type, most that may be sent home), ...)
       * `disband`         -- (unit name, ...)
       * `orders`          -- ((unit, the roles its type allows), ...)
-      * `vocabulary`      -- the module's own: strategies, postures, targets, troop_types (type, roles, site kind)
-      * `advisories`      -- ((kind, subject, have, floor), ...), what is wrong with the army as it stands"""
+      * `vocabulary`      -- the module's own: strategies, postures, targets, troop_types (type, roles, site kind), and the standing-order
+                             sets `triggers` and `behaviours` (member names, read from `battle_orders.json` through `engine/substrate/battle_orders.py`)
+                             and `standing_order_cap`
+      * `advisories`      -- ((kind, subject, have, floor), ...), what is wrong with the army as it stands
+      * `commander_posts` -- (unit name, ...), the units the commander may ride with (`order_unit`'s `commander_post`)
+      * `officers`        -- (person id, ...), the persons of the faction who may command a unit (`order_unit`'s `officer`), as the verb takes them
+                             (`effects_army.faction_officers`)
+      * `unofficered`, `post_names_no_unit` -- the module's own (`army_options`): the units with no officer, and the posts of the army's formation no unit stands at"""
     actor: str
     faction: Optional[str]
     army: Optional[str]
@@ -71,6 +84,10 @@ class MilitaryMenu:
     orders: tuple = ()
     vocabulary: Optional[dict] = None
     advisories: tuple = ()
+    commander_posts: tuple = ()
+    officers: tuple = ()
+    unofficered: tuple = ()
+    post_names_no_unit: tuple = ()
 
 
 #: The army verbs a SEAT licenses (`verb_table.yaml`: eligibility `remit:dispatch`, B21.59): the act names the seat it is exercised through.
@@ -136,15 +153,19 @@ def menu(w, actor: str) -> MilitaryMenu:
         actor, faction, rid, True, False, raise_=opts["raise"], assign=assign, release=release,
         discharge=tuple((c, t, n) for c, t, n in rec["trained"]), disband=tuple(sf["name"] for sf in sfs),
         orders=tuple((sf["name"], roles[sf["troop_type"]]) for sf in sfs),
-        vocabulary={k: opts[k] for k in ("strategies", "postures", "targets", "troop_types")},
-        advisories=opts["advisories"])
+        vocabulary={**{k: opts[k] for k in ("strategies", "postures", "targets", "troop_types")},
+                    "triggers": battle_orders.TRIGGERS, "behaviours": battle_orders.BEHAVIOURS,
+                    "standing_order_cap": battle_orders.STANDING_ORDER_CAP},
+        advisories=opts["advisories"], commander_posts=tuple(sf["name"] for sf in sfs), officers=faction_officers(w, faction),
+        unofficered=opts["unofficered"], post_names_no_unit=opts["post_names_no_unit"])
 
 
 def act_for(w, actor: str, verb: str, **payload: Any) -> Act:
     """The Act that gives one army command. `verb` is `create_record` (mint the faction's empty army; the payload may name its
     `strategy`) or one of the six army verbs, whose payload is the command (`recruit`: cohort, troop_type, count;
     `form_unit`: name, troop_type, role?; `assign_troops`: name, cohort, count (negative releases); `order_unit`: name and
-    any of role, posture, target, fall_back_at, or strategy alone; `disband_unit`: name; `discharge_troops`: cohort,
+    any of role, posture, target, standing_orders (`((trigger, behaviour[, ally]), ...)` from `menu`'s `vocabulary`), post, officer (one of `menu`'s `officers`), or strategy alone, or
+    `commander_post` alone (one of `menu`'s `commander_posts`); `disband_unit`: name; `discharge_troops`: cohort,
     troop_type, count). The army is the actor's faction's. `recruit` and `discharge_troops` carry `via`: the actor's seat that may levy the cohort. The id is derived from the tick, the actor, the verb and the
     payload (the same command gives the same id; folding it twice applies it twice). Builds, does not check: the fold's refusals are the check."""
     faction = faction_holding(w, actor)
@@ -211,4 +232,36 @@ def describe(m: MilitaryMenu) -> str:
                     "army_routs": f"Warning: the army fields {have} troops; under {floor} it routs at once.",
                     "unassigned": f"{have} trained troops are in no unit and will not fight.",
                     "levy_never_closes": f"{subject} is levy and will not close to contact."}.get(kind, f"{kind}: {subject}"))
+    if m.commander_posts:
+        out.append("The commander may ride with " + ", ".join(m.commander_posts) + (f"; {', '.join(m.unofficered)} have no officer" if m.unofficered else "")
+                   + (f"; no unit stands at {', '.join(m.post_names_no_unit)}" if m.post_names_no_unit else "") + ".")
     return " ".join(out)
+
+
+@dataclass(frozen=True)
+class WindowRow:
+    """One action a commander may take at a window, and what it would odds: `kind` and `unit` and `arg` as a `CommanderAction` names them, `odds` the
+    `(at once, late, not carried out)` shares of its obedience draw, or None for an action that draws none (`withdraw`, `none`)."""
+    kind: str
+    unit: Optional[str]
+    arg: Any
+    odds: Optional[tuple]
+
+
+def window_menu(view, odds: Callable[[str, Optional[str], Any], Optional[tuple]], postures: tuple) -> tuple:
+    """The actions open to a commander at the window `view` (a `FieldWindowView`) shows, each with its odds (B20.17): an `order` of each posture in `postures` (the menu's own
+    vocabulary) to each of his units that has not routed, then `withdraw` and `none`. `odds(kind, unit, arg)` is the module's reading of one action (`armyrecord.window_odds` on
+    the field's army), handed in; the menu adds no rule and decides nothing. A `signal` needs a name the plan chose, a `rally` the unit it steadies (one that has not routed), a lull action its argument:
+    NAMED LIMIT, none is listed."""
+    rows = [WindowRow("order", name, {"stance": posture}, odds("order", name, {"stance": posture}))
+            for name, _share, routed, *_rest in view.units if not routed for posture in postures]
+    return tuple(rows) + (WindowRow("withdraw", None, None, None), WindowRow("none", None, None, None))
+
+
+def describe_window(rows: tuple) -> str:
+    """The window's actions in plain words, the odds beside each: `order van stance=hold: 0.78 at once, 0.12 late, 0.10 not carried out`."""
+    out = []
+    for r in rows:
+        what = r.kind + (f" {r.unit}" if r.unit else "") + (" " + ", ".join(f"{k}={v}" for k, v in r.arg.items()) if isinstance(r.arg, dict) else "")
+        out.append(what + (f": {r.odds[0]:.2f} at once, {r.odds[1]:.2f} late, {r.odds[2]:.2f} not carried out" if r.odds else ""))
+    return "\n".join(out)

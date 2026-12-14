@@ -22,7 +22,7 @@ tier are unrelated senses and stay.
 
 | | | binds |
 |---|---|---|
-| **Layer 0** | **this file**, `CURRENT.md`, `HANDOFF.md`, and the user-level `CLAUDE.md` where one is loaded | the AGENT — how a session works, what may be built, what counts as done |
+| **Layer 0** | **this file**, `CURRENT.md`, `HANDOFF.md`, `.claude/rules/` (path-scoped, subordinate to this file), and the user-level `CLAUDE.md` where one is loaded | the AGENT — how a session works, what may be built, what counts as done |
 | **Layer 1** | `architecture/` (RATIFIED, ED-IN-0204) | how code is written |
 | **Layer 1 scripts** | guards derived from Layer 1 | Layer 2 |
 | **Layer 2** | the game code | the game |

@@ -47,7 +47,7 @@ GATE: Batch B17-mb-scale @8a1c6eab3
 GATE: Batch B18-pc-content @5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
 GATE: Batch B19a-mb-contact-instrument @28044a573
 GATE: Batch B19-mb-field-calibration @8c054ba796f9646c33a311f87b22db011cb63fc3
-GATE: Batch B20-mb-orders
+GATE: Batch B20-mb-orders @036444bee
 GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B21b-fa-war @fa040e476
 GATE: Batch B21c-fa-seats @441d779c8
@@ -222,7 +222,7 @@ The position table, in landing order (the handles follow part 2 §4's rows, UNDE
 | B98.88 | a man will not do what he holds wrong, and gives way by a draw: `refusal_axis` and `scruple_temperature` leave control | no row of §4; B10.32 (the reading only); B10.22 gate 2; `U5a_CHAR_owed_amendments` §8 item 2; `16_PESSIMIST_CHAR_C` | BUILD (flip, two settings) | MOVER(behaviour) | Batch B10; Batch BA1 |
 | B98.89 | the telling ships `unshared_first` and `seen_since_move`, if the two-hop gate reads | no row of §4; B11.85 (not made); `U5c_FI_residue` §6 and §2 row 3; `08_FI_02` edits 4 and 5 | BUILD (flip, two settings, conditional) | MOVER(behaviour) | Batch B11-fi-readers @8142371d0 |
 | B98.90 | the hearing's two settings stay at control: `fault_step`, and the hearing's decider role | B24 DIALS AT CONTROL; B24.07 (H-662); B24.13; H-482 | BLOCKED (design: no target reading; content: no hearing choice cell) | EQUAL | Batch B24-sc-hearing; Batch B16-pc-round (B16.09 step 6) |
-| B98.91 | the field's decider role stays unlisted: no field choice cell | B20.19 step 6 (`part30.md:451`); B98.90 (2)'s form | BLOCKED (content: no field choice cell) | EQUAL | Batch B20 |
+| B98.91 | the field's decider role stays unlisted: no field choice cell | B20.19 step 6 (expunged at B20's close; quoted in B98.91); B98.90 (2)'s form | BLOCKED (content: no field choice cell) | EQUAL | Batch B20 |
 | B98.92 | `ceiling_form` becomes `soft` only if the calibration grid reads green at it | H-430; B05.55 (held) | BUILD (flip, conditional) | MOVER(behaviour) only if flipped | Batch B05; B98.02; B98.58 |
 | B98.93 | an oath to the victim's seat binds the judge: `sworn_bond` leaves 0, if the realm shows it | H-459; B09.20 | BUILD (flip) | MOVER(behaviour) | Batch B09 |
 | B98.94 | a man doubts what he is told of himself by one he does not trust: `self_told_floor` at its gate value, if the realm shows it | H-483; B10.65; `U5a_CHAR_self_knowledge_is_a_belief` edit 6 (a), Gate 3 | BUILD (flip) | MOVER(behaviour) | Batch B10; Batch B45 |

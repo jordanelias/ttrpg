@@ -23,6 +23,19 @@ ROLES = tuple(m['name'] for m in _DATA['roles'])
 #: The values of an order's `retreat_at` (`none`, or the share of starting strength at which the side falls back).
 RETREAT_AT = tuple(m['name'] for m in _DATA['retreat_at'])
 
+#: The kinds of trigger a unit's standing order may name (`tick`, `enemy_range`, `own_strength`, `signal`, ...; the payload follows a colon in a row), the
+#: behaviours it may set, and the most rows one unit carries (`standing_order_cap`, in priority order). Owner `modules/mass_battle/orderofbattle.py`
+#: (`ORDER_TRIGGERS`, `ORDER_BEHAVIOURS`, `STANDING_ORDER_CAP`, B20.01), cooked by `tools/export_battle_orders.py`.
+TRIGGERS = tuple(m['name'] for m in _DATA['triggers'])
+BEHAVIOURS = tuple(m['name'] for m in _DATA['behaviours'])
+STANDING_ORDER_CAP = _DATA['standing_order_cap']
+
+#: B20.19 (`IS-MB-03`): what a commander may do at a window (`massbattle.WINDOW_KINDS`), the three of those legal only in a lull (`LULL_KINDS`), and the post names of the
+#: army's formations (`POSTS`, `troops.yaml: formations.<name>.posts`). Owners `modules/mass_battle/massbattle.py` and `references/troops.yaml`, cooked by `tools/export_battle_orders.py`.
+WINDOW_KINDS = tuple(_DATA['window_kinds'])
+LULL_KINDS = tuple(_DATA['lull_kinds'])
+POSTS = tuple(_DATA['posts'])
+
 #: The order-draw block (`arm`, `step`, `across`, `unsteady`, `in_contact`, `reach`, `distance`, `signal_reach`): every
 #: number a seed, `arm: 'off'` today's certainty. Owner `modules/mass_battle/config.py::ORDER_OBEY`.
 ORDER_OBEY = _DATA['obey']
