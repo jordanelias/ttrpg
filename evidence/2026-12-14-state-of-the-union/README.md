@@ -8,6 +8,7 @@
 
 | file | holds |
 |---|---|
+| `01_RECONCILED_PLAN.md`, `decisions.md`, `analysis_fable.md` | the adjudication (Opus, ten decisions), the realm-start analysis and plan (Fable), and their reconciliation into one sequence |
 | `00_ADDRESS.md` | the synthesis: verdict, batches in union, gap triage, inert/dead/waiting, premise-checks, architecture and practices, gameplay, decisions needed |
 | `batch_cards_1..4_*.md` | one card per batch or work item for four date windows (67 cards) |
 | `gap_triage_1..4.md` | a verdict for each of the 571 rows of `engine/season/hole_register.yaml`, in four slices |
@@ -18,7 +19,7 @@
 
 ## How it was made
 
-Commits and ledger rows were extracted by script (`git log --since=2026-11-14 --numstat`; rows of `registers/editorial_ledger*.jsonl` dated in the window; hub files = files touched by six or more batch handles). The gap register was joined to the plan by a script that matched row ids to batch headings in `workplans/*.md`; 380 of the 571 ids appear in no workplan, so the verdicts are judgments, made by four agents reading the full rows. 24 read-only agents then produced the cards, triage, traces, premise-checks and surveys; none edited the repository. The synthesis in `00_ADDRESS.md` is the orchestrating session's.
+Commits and ledger rows were extracted by script (`git log --since=2026-11-14 --numstat`; rows of `registers/editorial_ledger*.jsonl` dated in the window; hub files = files touched by six or more batch handles). The gap register was joined to the plan by a script that matched row ids to batch headings in `workplans/*.md`; 380 of the 571 ids appear in no workplan, so the verdicts are judgments, made by four agents reading the full rows. 24 read-only agents then produced the cards, triage, traces, premise-checks and surveys; none edited the repository. The synthesis in `00_ADDRESS.md` is the orchestrating session's. Afterwards, at Jordan's direction, an Opus agent adjudicated the open decisions on his behalf (`decisions.md`; it re-ran the failing tests and the golden-modes check), a Fable agent analysed why mechanisms never start in a realm (`analysis_fable.md`), and the orchestrating session reconciled the two (`01_RECONCILED_PLAN.md`). Those three are model output and were not independently re-run, except where `decisions.md` says it re-ran.
 
 ## What was re-run by the orchestrator, and what was not
 

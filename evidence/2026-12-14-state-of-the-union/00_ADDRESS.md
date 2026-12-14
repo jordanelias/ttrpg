@@ -4,7 +4,7 @@ Reference only (CLAUDE.md §0.05); feeds no tool. Kept under Jordan's exception 
 
 ## Verdict
 
-The month widened what exists far more than what runs. 33 batches closed and 21 closed partly, yet THE NINE stands where it stood (3 met, 5 partial, 1 not met; 20 of 37 conjuncts held; 13 of the 17 unmet are `unread`, so most are unmeasured, not failed). The engine is deterministic and architecturally clean, but a populated realm of 86 people is static (no deaths or births in four seasons), 95% of its log is witness bookkeeping, and in all nine subsystems the mechanism works when hand-fed and breaks where the decision layer must offer it, or where a setting ships off. The tree is also not green: ten tests fail at HEAD that no batch owns **(checked)**.
+The month widened what exists far more than what runs. 33 batches closed and 21 closed partly, yet THE NINE stands where it stood (3 met, 5 partial, 1 not met; 20 of 37 conjuncts held; 13 of the 17 unmet are `unread`, so most are unmeasured, not failed). The engine is deterministic and architecturally clean, but a populated realm of 86 people is static (no deaths or births in four seasons), 95% of its log is witness bookkeeping, and in all nine subsystems the mechanism works when hand-fed and breaks where the decision layer must offer it, or where a setting ships off. The tree is also not green: ten tests fail at HEAD that no batch owns **(checked)**; the later adjudication re-ran them and found 14, plus the blocking field-goldens CI job red on three modes.
 
 ## 1. The month, by batch
 
@@ -86,7 +86,7 @@ One pattern: **the mechanisms are built and the world never invokes them.** Offe
 
 **Holds, checked by an agent by running or reading:** `engine/` imports no subsystem (the subprocess-import test passes); the game core has no edge to `harness/`; modules import only a stdlib leaf; facts live in YAML with almost no inline constants; nine of ten exporter `--check`s are green; the lane ratchet binds exactly (5,716 collected = 5,716 cap); seven of eight sampled tests observe their failure.
 
-**Does not hold:** `export_mb_contact --check` is red and outside CI's check list **(checked)**; `build_realm` is 949 lines, `witness` 816, `world_q.py` 8,758; `hole_register.yaml` is 1.95 MB, churned by 37 batches and read only by the harness; hash-order nondeterminism escapes every gate (all local checks pin `PYTHONHASHSEED=0`, CI sets none; `fd87df6b3` fixed one by accident); no linter or type check; about 13 of 19 blocking validators govern only process (§0.1 pt 5); 52 workplan files across three generations against "one plan"; 66% of commit subjects over 72 characters, 37% `[skip ci]`; `README.md` points to a nonexistent `deprecated/`. The `fight_round` parameters `deciders=` and `plans` are inert.
+**Does not hold:** `export_mb_contact --check` is red and outside CI's check list **(checked)**; `build_realm` is 949 lines, `witness` 816, `world_q.py` 8,758; `hole_register.yaml` is 1.95 MB, churned by 37 batches and read only by the harness; hash-order nondeterminism was reported as ungated, but the adjudication found `test_go07_…_two_hash_seeds` (two processes) passing and not deselected, so the seed-0 one-season realm is gated and this claim is withdrawn; no linter or type check; about 13 of 19 blocking validators govern only process (§0.1 pt 5); 52 workplan files across three generations against "one plan"; 66% of commit subjects over 72 characters, 37% `[skip ci]`; `README.md` points to a nonexistent `deprecated/`. The `fight_round` parameters `deciders=` and `plans` are inert.
 
 ## 6. The game, and what remains
 
@@ -101,11 +101,16 @@ Remaining capability, by owner: a world that happens by itself (B37, B37p, B38, 
 - 56 verbs is 72.
 - I called `m1_acceptance`'s stub row a pass; it cannot fail.
 - The practices agent's "stale goldens" omitted that you ruled the deferral.
+- "Ten failing tests" is 14, and the field-goldens CI job is red too (`decisions.md`).
+- "Hash-order nondeterminism escapes every gate" is wrong (`test_go07`).
+- `ENDINGS_CLASSIFIED.yaml` and `vocab_store.py` are not deletion candidates.
 
 ## 8. Rulings and approvals needed, in order
 
+**Since taken:** Opus adjudicated these on Jordan's delegation (`decisions.md`), Fable explained why nothing starts in a realm (`analysis_fable.md`), and `01_RECONCILED_PLAN.md` joins them. Only one question survives, flee. The list below is the original ask, kept as the record.
+
 1. **A green baseline before the next lanes open** (B22, B26, B28, B45, B50). Ten reds plus `test_cr37_deposition` and three `export_mb_contact` tests are owned by no batch. I recommend one repair batch; your call whether it precedes them.
-2. **Approve or strike the deletion list** (`deletion_candidates.md`): settings (14), fields (8), dead code (42), the two unread tools, and whether the process-only blocking validators go.
+2. **Approve or strike the deletion list** (`deletion_candidates.md`): settings (14), fields (8), dead code (42), the two unread tools, and whether the process-only blocking validators go. (The adjudication keeps `ENDINGS_CLASSIFIED.yaml` and `tools/vocab_store.py`, which earlier rulings protect.)
 3. **Build-or-delete for the WAITING items.** `construe` and `interrogate` wait on your design rulings (H-951), not on a build.
 4. **Obey and defy must differ** in the writ roster row, or defiance stays free.
 5. **Does `choice_temperature` 0.1 stand?** H-96's own test reads 301 of 498 at tau 0.25.
