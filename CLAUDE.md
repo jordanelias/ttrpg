@@ -67,7 +67,7 @@ is reported in. Name the conflict; never silently rank them.
     WORK FOR A FUTURE SESSION?** If yes, drop it. If it only explains a judgment about an artifact that
     ALREADY EXISTS, it is reference and it may stay. *"X is wrong and here is why"* passes; *"and
     therefore someone should build Y"* is a queue and fails. **The record dies when its subject
-    dies.** If the exception becomes the general case, delete it and restore the flat ban. **Ruled exception (Jordan, 2026-12-06):** `evidence/2026-12-06-v13-review/` keeps the v13 review's work products with PR #661; it is reference only, feeds no tool, and is deleted when the plan it reviews is expunged.
+    dies.** If the exception becomes the general case, delete it and restore the flat ban. **Ruled exception (Jordan, 2026-12-06):** `evidence/2026-12-06-v13-review/` keeps the v13 review's work products with PR #661; it is reference only, feeds no tool, and is deleted when the plan it reviews is expunged. **Ruled exception (Jordan, 2026-12-14, "Overrule Claude.md"):** `evidence/2026-12-14-state-of-the-union/` keeps the state-of-the-union audit (the month's batches, the gap triage, the repository survey); reference only, feeds no tool, creates no queue, and is deleted when the next such audit replaces it.
   - **`needs_jordan` IS NOT A PARKING SPACE** (RULED): *"I don't believe that I need to be involved in
     the vast majority of pending decisions. Those decisions should be answerable as superseded or
     irrelevant, by our design documents, by precedents, or by whatever makes most sense for code
