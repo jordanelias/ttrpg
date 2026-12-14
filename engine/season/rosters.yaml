@@ -2388,10 +2388,16 @@ rosters:
       answer it at the medium and heavy tiers). With `kinds:` emptied `kit_of` returns the Combatant default for
       everyone and every fight is dealt exactly as before the mechanism existed (the Gate-4 control).
     kinds:
+      # A RANK IS THE ENGINE'S MEASURED ORDER, NOT A PRICE (premise-check, combat, 2026-12-14): a person who stocks two weapon
+      # kinds fights with the higher-ranked, so a rank that disagrees with the fight makes holding more arms a handicap. Measured
+      # (module entry, light armour, score 3, n=600 per pair): spear beats longsword 0.915 and the arming sword 0.987, longsword beats the
+      # arming sword 0.782, the arming sword beats the dagger 0.923. The old ranks (dagger 1, spear 2, arming sword 3, longsword 4) put the
+      # spear below both, and a spear-and-sword holder lost to a spear-only holder in 249 of 250 fights.
+      # `test_cp_t03_03_kit.py::test_the_shipped_ranks_are_the_engines_measured_order` fights each pair and fails on a disagreement.
       arms_dagger: {field: weapon, key: dagger, rank: 1}
-      arms_spear: {field: weapon, key: spear, rank: 2}
-      arms_sword: {field: weapon, key: arming, rank: 3}
-      arms_longsword: {field: weapon, key: longsword, rank: 4}
+      arms_sword: {field: weapon, key: arming, rank: 2}
+      arms_longsword: {field: weapon, key: longsword, rank: 3}
+      arms_spear: {field: weapon, key: spear, rank: 4}
       harness_light: {field: armor, key: light, rank: 1}
       harness_mail: {field: armor, key: medium, rank: 2}
       harness_plate: {field: armor, key: heavy, rank: 3}

@@ -4045,19 +4045,19 @@
               "key": "dagger",
               "rank": 1
             },
-            "arms_spear": {
-              "field": "weapon",
-              "key": "spear",
-              "rank": 2
-            },
             "arms_sword": {
               "field": "weapon",
               "key": "arming",
-              "rank": 3
+              "rank": 2
             },
             "arms_longsword": {
               "field": "weapon",
               "key": "longsword",
+              "rank": 3
+            },
+            "arms_spear": {
+              "field": "weapon",
+              "key": "spear",
               "rank": 4
             },
             "harness_light": {
