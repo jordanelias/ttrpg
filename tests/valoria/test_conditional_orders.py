@@ -270,3 +270,263 @@ def test_a_late_order_held_at_a_late_tick_does_not_freeze_the_queue_across_a_lul
                 applied_at = t
                 break
     assert applied_at is not None and su.stance == 'hold'
+
+
+# ─── B20.01 (MGR §2): standing orders on the unit row, from closed sets ─────────────────────────────────────
+# A unit row carries `standing_orders: ((trigger, behaviour), ...)`: the triggers and behaviours are the closed sets
+# `battle_orders.json` exports, at most `STANDING_ORDER_CAP` rows, `immediate` only as the last. `orderofbattle._spec_for` builds one
+# `Order` per row, and the row `(own_strength:F, {stance: retreat})` is what `fall_back_at` was.
+
+from engine.season.queries.inputs import ArmyCommand  # noqa: E402
+from modules.mass_battle import armyrecord as _A  # noqa: E402
+from modules.mass_battle.orderofbattle import STANDING_ORDER_CAP, OrderOfBattle, UnitRow, build_unit  # noqa: E402
+
+_HOLD_THEN_RETREAT = (('enemy_range:4', {'stance': 'hold'}), ('own_strength:0.6', {'stance': 'retreat'}))
+
+
+def _unit_army(side, troops, standing_orders=(), posture=None):
+    oob = OrderOfBattle((UnitRow('w', 'heavy_infantry', troops, posture=posture, standing_orders=standing_orders),))
+    return build_unit(oob, side, side, morale_start=5)
+
+
+def _fight(rows, seed, turns, enemy=3000):
+    """Side A (1200 heavy infantry, `rows` its standing orders) against an aggressive B of `enemy` troops; returns A's unit."""
+    ua, ub = _unit_army('A', 1200, rows), _unit_army('B', enemy, posture='aggressive')
+    su = ua.units[0]
+    with rngsource.using(draw.seeded(draw.H2("test_conditional_orders", seed))):
+        resolve_battle(ua, ub, 'Line', 'Line', {}, kind='multi', max_battle_turns=turns)
+    return su
+
+
+def test_standing_orders_fire_and_report():
+    """MGR gate 3: a unit with `((enemy_range:4, {stance: hold}), (own_strength:0.6, {stance: retreat}))` holds when the enemy comes
+    within four and retreats at 60%. Its `orders_fired` half (B20.06: the report names them) is the last block; before it the Order queue's
+    own cursor is what reports. The rows are built through the unit row (`build_unit`) and checked at `check_orders`, with the enemy
+    placed by hand and the unit's strength cut to 55% by hand (a fight's own attrition is a draw, not a given). Control: the same unit
+    with no rows keeps its posture and fires nothing; and one whole fight shows the first row reaching the engine's field."""
+    def unit(rows):
+        army = _unit_army('A', 1200, rows)
+        return army, army.units[0]
+
+    army, su = unit(_HOLD_THEN_RETREAT)
+    r0, c0 = su.centroid()
+    check_orders(army, 1, [(r0 - 40, c0)])                       # an enemy 40 off: neither row holds
+    assert su._order_idx == 0 and su.stance == 'balanced'
+    check_orders(army, 2, [(r0 - 3, c0)])                        # within four: the first row fires, the second waits on strength
+    assert su._order_idx == 1 and su.stance == 'hold', (su._order_idx, su.stance)
+    su.cell_troops = {k: v * 0.55 for k, v in su.cell_troops.items()}   # down to 55% of its start
+    check_orders(army, 3, [(r0 - 3, c0)])
+    assert su._order_idx == 2 and su.stance == 'retreat', (su._order_idx, su.stance)
+    ctrl_army, ctrl = unit(())
+    ctrl.cell_troops = {k: v * 0.55 for k, v in ctrl.cell_troops.items()}
+    check_orders(ctrl_army, 3, [(r0 - 3, c0)])
+    assert ctrl._order_idx == 0 and ctrl.stance == 'balanced', "control: no rows, no order"
+    held = _fight(_HOLD_THEN_RETREAT[:1], 7, 40)
+    assert held._order_idx == 1 and held.stance == 'hold', "a whole fight: the row reaches the field and fires there"
+    # B20.06 (MGR gate 3, second half): the same two firings, read back off the report. `orders_fired` is `((tick, unit, trigger), ...)`
+    # in the order the engine applied them, from the one `order` trace event at the point `check_orders` applies a behaviour.
+    from modules.mass_battle import massbattle as _mb
+    from modules.mass_battle.resolution import tracing
+    army, su = unit(_HOLD_THEN_RETREAT)
+    r0, c0 = su.centroid()
+    with tracing() as trace:
+        check_orders(army, 1, [(r0 - 40, c0)])
+        check_orders(army, 2, [(r0 - 3, c0)])
+        su.cell_troops = {k: v * 0.55 for k, v in su.cell_troops.items()}
+        check_orders(army, 3, [(r0 - 3, c0)])
+    report = _mb._report(trace, army, _unit_army('B', 1200, posture='aggressive'), 1000)
+    assert report.orders_fired == ((2, 'w', 'enemy_range:4'), (3, 'w', 'own_strength:0.6')), report.orders_fired
+
+
+
+
+def test_unknown_trigger_refused_by_name():
+    """MGR gate 3: a row with an unknown trigger (or a behaviour outside the set) is refused by name at `order_unit` (the command it
+    runs, `armyrecord.apply`), and the refusal names what was wrong."""
+    rec = _A.form(_A.new('f'), 'wall', 'heavy_infantry')
+    refused = 0
+    for bad, name in ((('tickk:4', {'stance': 'hold'}), 'tickk'), (('wheel:3', {'stance': 'hold'}), 'wheel'),
+                      (('tick:4', {'shape': 'Line'}), 'shape'), (('tick:4', {}), 'behaviour')):
+        with pytest.raises(ValueError, match=name):
+            _A.apply(ArmyCommand(rec, 'order', {'name': 'wall', 'standing_orders': (bad,)}))
+        refused += 1
+    assert refused == 4
+    ok = _A.apply(ArmyCommand(rec, 'order', {'name': 'wall', 'standing_orders': (('tick:4', {'stance': 'hold'}),)}))
+    assert ok['units'][0]['standing_orders'] == (('tick:4', {'stance': 'hold'}),), "control: a row of the closed sets is admitted"
+
+
+def test_more_than_standing_order_cap_rows_refused():
+    rec = _A.form(_A.new('f'), 'wall', 'heavy_infantry')
+    rows = tuple((f'tick:{i + 1}', {'stance': 'hold'}) for i in range(STANDING_ORDER_CAP + 1))
+    assert STANDING_ORDER_CAP >= 1
+    assert len(_A.order(rec, 'wall', standing_orders=rows[:STANDING_ORDER_CAP])['units'][0]['standing_orders']) == STANDING_ORDER_CAP
+    with pytest.raises(ValueError, match='standing_order_cap'):
+        _A.order(rec, 'wall', standing_orders=rows)
+
+
+def test_immediate_only_as_the_last_row():
+    rec = _A.form(_A.new('f'), 'wall', 'heavy_infantry')
+    now, later = ('immediate', {'stance': 'hold'}), ('tick:4', {'stance': 'retreat'})
+    with pytest.raises(ValueError, match='immediate'):
+        _A.order(rec, 'wall', standing_orders=(now, later))
+    assert _A.order(rec, 'wall', standing_orders=(later, now))['units'][0]['standing_orders'] == (later, now)
+
+
+# ─── B20.08 (MNV §1): THE OBEDIENCE DRAW ON A WHOLE FIELD, AND WHOEVER ISSUED THE ORDER ───────────────────────
+
+def _headcount_field(standing_orders=()):
+    """The smallest field that reaches a window: side A one 300-man unit named `line` holding `standing_orders`, side B a one-person headcount
+    side, open ground, one bout; `resolve_field` called as the module's entry is."""
+    from dataclasses import replace
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import MassBattleInput
+    from modules.mass_battle.massbattle import OrderOfBattle, UnitRow
+    with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
+        geo = yaml.safe_load(f)
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
+                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100, members=(("a",), ("b",)))
+    oob = OrderOfBattle((UnitRow('line', 'heavy_infantry', 300.0, standing_orders=standing_orders),))
+    return replace(inp, orders_of_battle=(oob, None))
+
+
+
+
+def test_three_issuers_equal_outcomes(monkeypatch):
+    """MNV gate 2: the same 200 seeds, one order `{stance: hold}` for the one unit, issued (1) as a standing order `tick:7`, (2) by a decider at
+    window 1 (the end of tick 6, so it first takes effect at tick 7), (3) from the interventions list the decider returned, replayed with no
+    decider: equal outcomes (the report's `orders_fired` and `interventions`, which name who issued it, set aside) and an equal count of obedience
+    draws and of draws from the field's stream. The draw is keyed on the tick the order first takes effect, so a verdict (obeyed, late, not
+    carried out and drawn again a phase later) is the same whoever decided; the unit has no officer, so the commander is the one link of each."""
+    import dataclasses
+    from dataclasses import replace
+    from modules.mass_battle.massbattle import CommanderAction, resolve_field
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'on')
+    from modules.mass_battle.core import contact
+    calls = [0]
+    real = contact.roll_net_continuous
+
+    def counting(*a, **kw):
+        calls[0] += 1
+        return real(*a, **kw)
+
+    monkeypatch.setattr(contact, 'roll_net_continuous', counting)
+    standing = _headcount_field((('tick:7', {'stance': 'hold'}),))
+    bare = _headcount_field()
+
+    def decide(view):
+        if view.side == 'A' and view.window == 1:
+            return CommanderAction('order', unit='line', arg={'stance': 'hold'})
+        return CommanderAction('none')
+
+    def run(inp, key, **kw):
+        calls[0] = 0
+        rng = draw.seeded(key)
+        out = resolve_field(inp, rng, **kw)
+        return out, calls[0], rng.n
+
+    def issuer_free(out):
+        return replace(out, interventions=(), report=replace(out.report, orders_fired=()))
+
+    checked = obey_draws = late_or_not = 0
+    for seed in range(200):
+        key = draw.H2("b20_08_issuers", seed)
+        a, n_a, rng_a = run(standing, key)
+        b, n_b, rng_b = run(bare, key, decide=decide)
+        assert [(s, w, x.kind) for s, w, x in b.interventions] == [('A', 1, 'order')], b.interventions
+        c, n_c, rng_c = run(replace(bare, interventions=b.interventions), key)
+        assert issuer_free(a) == issuer_free(b), f"seed {seed}: a standing order and a decider's order ended differently"
+        for f in dataclasses.fields(b):
+            assert getattr(c, f.name) == getattr(b, f.name), f"seed {seed}: replay differs in FieldOutcome.{f.name}"
+        assert n_a == n_b == n_c and rng_a == rng_b == rng_c, (seed, (n_a, n_b, n_c), (rng_a, rng_b, rng_c))
+        obey_draws += n_a
+        late_or_not += bool(a.report.orders_fired) and a.report.orders_fired[0][0] != 7
+        checked += 1
+    assert checked >= 200 and obey_draws >= 200, (checked, obey_draws)
+    assert late_or_not > 0, "no field made the order late or not carried out: the comparison never reached the draw's other two bands"
+
+
+# ─── B20.15 (27D-1): the odds of one improvised order, the closed form of the one draw `obey` takes ────────────────────────────────────
+# `obey_odds(army, sub, behaviour, me, foe)` is `band_odds` over the terms `obey` composes (`_obey_terms`), link by link. It draws nothing.
+# The sampled side below is `_verdict` at `source: improvised` -- the very call `give_order` makes -- over 2,000 keyed draws, one per tick.
+
+_OBEY_DRAWS = 2000
+
+
+def _odds_world(commander=4, officer=None, gap=0, discipline=3, obey_task=0.0, pool_add=0, foe_near=False, slot=1):
+    """A two-unit army (`post`, then `u1` `gap` columns away) and the unit `slot` an order is given; `foe` is a one-unit army touching `u1`."""
+    army = _army_with(_hold_at_3(), n_units=2, officer=officer, commander=_rec(score=commander), post_name='post', gap=gap)
+    army.units[1].officer_record = officer if slot == 1 else None
+    army.units[0].officer_record = officer if slot == 0 else None
+    for u in army.units:
+        u.discipline = discipline
+    army.obey_task, army.obey_pool_add = obey_task, pool_add
+    foe = None
+    if foe_near:
+        sub = army.units[slot]
+        r, c = sub.centroid()
+        foe = Army(name='foe', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6,
+                   units=[Unit(shape='Line', troop_type='infantry', tier=2, starting_position=(round(r) + 1, round(c)), advance_dir=-1,
+                               stance='balanced', unit_type='melee')])
+    return army, army.units[slot], foe
+
+
+# (name, world kwargs): twenty situations that cross a one-link and a two-link order with the terms that move the obstacle and the pool.
+_SITUATIONS = [
+    ('lone commander, strong', dict(commander=6)),
+    ('lone commander, weak', dict(commander=1)),
+    ('lone commander, task 2', dict(commander=4, obey_task=2.0)),
+    ('lone commander, task 4', dict(commander=4, obey_task=4.0)),
+    ('lone commander, near the post, task 3', dict(commander=5, obey_task=3.0, gap=2)),
+    ('lone commander, far from the post, task 3', dict(commander=5, obey_task=3.0, gap=30)),
+    ('lone commander, unsteady unit, task 2', dict(commander=4, obey_task=2.0, discipline=1)),
+    ('lone commander, disciplined unit, task 3', dict(commander=4, obey_task=3.0, discipline=5)),
+    ('lone commander, pool added, task 3', dict(commander=3, obey_task=3.0, pool_add=2)),
+    ('lone commander, foe in contact, task 2', dict(commander=4, obey_task=2.0, foe_near=True)),
+    ('officered, both strong', dict(commander=6, officer=_rec(score=6))),
+    ('officered, weak officer, task 2', dict(commander=5, officer=_rec(score=1), obey_task=2.0)),
+    ('officered, weak commander, task 2', dict(commander=1, officer=_rec(score=5), obey_task=2.0)),
+    ('officered, both middling, task 3', dict(commander=4, officer=_rec(score=4), obey_task=3.0)),
+    ('officered, far, task 3', dict(commander=4, officer=_rec(score=4), obey_task=3.0, gap=30)),
+    ('officered, officer with levels, task 3', dict(commander=4, officer=_rec(score=4, levels=2 * _MINOR), obey_task=3.0)),
+    ('officered, officer with bad levels, task 3', dict(commander=4, officer=_rec(score=4, levels=-2 * _MINOR), obey_task=3.0)),
+    ('officered, unsteady, foe in contact, task 2', dict(commander=4, officer=_rec(score=4), obey_task=2.0, discipline=1, foe_near=True)),
+    ('officered, post unit, task 2', dict(commander=3, officer=_rec(score=3), obey_task=2.0, slot=0)),
+    ('officered, no command at all, task 1', dict(commander=0, officer=_rec(score=0), obey_task=1.0)),
+]
+
+
+def test_obey_odds_agrees_with_two_thousand_draws_of_obey(monkeypatch):
+    """CHO gate 1: for 20 hand-built situations the three shares `obey_odds` returns lie within the sampling band of 2,000 draws of `obey` (through
+    `_verdict`, the call `give_order` makes, source `improvised`, one draw per tick) on the same inputs. The band is 4.5 standard errors of a share and one
+    draw. Two controls: the situations reach all three verdicts and a two-link order, so a function that returned one band or ignored the officer would fail;
+    and `arm: off` and an order that asks nothing (`keep`) read (1, 0, 0), as `obey` returns them with no draw."""
+    from modules.mass_battle.core import contact
+    _on(monkeypatch, in_contact=1)
+    behaviour = {'stance': 'hold'}
+    checked = 0
+    reached = {'late': 0, 'not': 0, 'two_link': 0}
+    for name, kw in _SITUATIONS:
+        army, sub, foe = _odds_world(**kw)
+        odds = contact.obey_odds(army, sub, behaviour, army.commander, foe)
+        assert len(odds) == 3 and abs(sum(odds) - 1.0) < 1e-9, (name, odds)
+        cells = {c for u in foe.units for c in u.cells()} if foe is not None else ()
+        order = contact._Given('immediate', behaviour)
+        seen = {'obeyed': 0, 'late': 0, 'not carried out': 0}
+        with rngsource.using(draw.seeded(draw.H2("b20_15", name))):
+            for t in range(1, _OBEY_DRAWS + 1):
+                seen[contact._verdict(order, sub, army, t, cells, 'improvised')[0]] += 1
+        for share, p, label in zip((seen['obeyed'], seen['late'], seen['not carried out']), odds, ('at once', 'late', 'not')):
+            band = 4.5 * math.sqrt(p * (1.0 - p) / _OBEY_DRAWS) + 1.0 / _OBEY_DRAWS
+            assert abs(share / _OBEY_DRAWS - p) <= band, f"{name}: {label} drew {share / _OBEY_DRAWS:.4f}, odds said {p:.4f} (band {band:.4f})"
+        reached['late'] += odds[1] > 0.05
+        reached['not'] += odds[2] > 0.05
+        reached['two_link'] += sub.officer_record is not None
+        checked += 1
+    assert checked >= 20, checked
+    assert reached['late'] >= 5 and reached['not'] >= 5 and reached['two_link'] >= 8, reached
+    army, sub, foe = _odds_world(commander=0, obey_task=4.0)
+    assert contact.obey_odds(army, sub, {'stance': 'balanced'}, army.commander, foe) == (1.0, 0.0, 0.0)          # `keep`: nothing is asked
+    monkeypatch.setitem(_mb_config.ORDER_OBEY, 'arm', 'off')
+    assert contact.obey_odds(army, sub, behaviour, army.commander, foe) == (1.0, 0.0, 0.0)                         # `arm: off` is certainty
+

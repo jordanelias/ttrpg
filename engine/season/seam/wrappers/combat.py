@@ -501,13 +501,14 @@ def estimate(w: Any, act: Any, claimants: list, target: Optional[str]) -> Option
 
 
 @provider("believed_estimate", _PROVIDER)
-def believed_estimate(w: Any, believer: Any, act: Any, claimants: list, bands: Any) -> Optional[float]:
+def believed_estimate(w: Any, believer: Any, act: Any, claimants: list, bands: Any, target: Optional[str] = None) -> Optional[float]:
     """THIS PROVIDER'S CASE FOR `sigma.believed_chance` (B14.24; `U5b_PC_residue` §8 item 1): the believer's chance that the person the act is aimed at
     (`claimants[1]`, the one its writes land on) ends the fight in ANY of `bands`, the sum of `fight_estimate(believed=True)`'s `subject_bands` over
     them: the resolver sampled on the believer's own picture of him (`believed_picture`), no closed form and no table. The bands are read by the
     scene's own grader (`ladder.party_degree`), so the figure is the chance of the cells the verb's `writes:` lands on the subject, as `believed_chance`
     reads the social roll's bands. `None` for a party gap or a refusal, for another's act (the believer is the act's first claimant), and for a band
-    the combat ladder does not carry (no figure here speaks for it). READ-ONLY: a private stream and no season draw."""
+    the combat ladder does not carry (no figure here speaks for it). `target` (B20.13: the role's sixth argument, the field's place) is unused here: the
+    fight's second party is `claimants[1]`. READ-ONLY: a private stream and no season draw."""
     if len(claimants) < 2 or claimants[0] != believer.id or not bands or any(b not in COMBAT_BANDS for b in bands):
         return None
     got = fight_estimate(w, claimants[0], act.via, claimants[1], act.verb, record_of(act), believed=True, context=context_of(act))

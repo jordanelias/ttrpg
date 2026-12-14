@@ -70,9 +70,14 @@ def chase_step(unit_a, unit_b, t, chasing):
             broken.pursuit_lost += max(0.0, before - broken.cur_troops)
 
 
-def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
+def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
     """Run one engagement turn (up to 3 phases = 18 ticks).
     max_ticks=18 = one battle turn's engagement cap (3 phases).
+
+    B20.03 (MGR §4): `on_window(t)`, when given, is called at each phase boundary the bout goes on past, after `phase_boundary` has run and
+    its breaks are named: a WINDOW, a pause at which a commander may act (`massbattle._window_hook`). The boundary the bout ends on (`t` is
+    `max_ticks`) and one reached with a side routed, rallied or conceded are no window: nothing follows them for a commander to change, so
+    an 18-tick bout has two. `None`, the default, is the bout as it was.
     Multi-turn battles call this repeatedly with persistent unit state.
     [canonical: Jordan direction — "limit of three phases per simultaneous
      engagement per turn"]
@@ -98,7 +103,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
         resolve_engagements, resolve_engagements_cascading, resolve_toi_and_commit, separate_all_bodies,
-        sync_col_grid, trace_event, tracing_on, turn_to_face_aggressors, update_stamina, volley_phase,
+        sync_col_grid, trace_event, tracing_on, tracing_spatial, turn_to_face_aggressors, update_stamina, volley_phase,
     )
     # [movement-substrate review 06 — coordinate-field migration] The continuous COORDINATE FIELD requires
     # the node float path: field-ON stores/emits true floats only via _node_pos (MB_NODE_COHESION). A
@@ -145,6 +150,7 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
             if atom.routed and (side, i) not in _named:
                 _named.add((side, i))
                 broke.append((side, i))
+                trace_event('broke', side=side, unit=i, t=t)   # B20.05: when it broke, for the field's report (`t` is the loop's own, read at the call)
     for t in range(1, max_ticks + 1):
         ticks = t
         trace_event('tick', t=t)
@@ -453,11 +459,14 @@ def run_battle(unit_a, unit_b, max_ticks=18):  # [canonical: mass_battle_v30.md 
             phase_boundary(unit_a, unit_b, current_phase)
             _note_breaks('A', unit_a)
             _note_breaks('B', unit_b)
+            if (on_window is not None and t < max_ticks and not (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied)
+                    and not (unit_conceded(unit_a) or unit_conceded(unit_b))):
+                on_window(t)
         # A cell with enemies on it turns toward them (per cell, rate-limited); then no two bodies interpenetrate at the
         # end of any tick, whatever step last wrote a position.
         turn_to_face_aggressors(unit_a, unit_b)
         separate_all_bodies(unit_a, unit_b)
-        if tracing_on():
+        if tracing_spatial():
             trace_event('positions', t=t, a=_unit_snapshot(unit_a), b=_unit_snapshot(unit_b))
     for _atom, _broken, _n, _side, _slot in chasing.values():   # [B19.59] a chaser re-enters the next bout with one clash's drain off its columns per tick it chased
         _army = unit_a if _side == 'A' else unit_b

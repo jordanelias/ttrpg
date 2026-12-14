@@ -1402,3 +1402,195 @@ def test_a_seats_obligee_standing_in_a_town_is_its_occupation():
     assert occupying_faction(w, "off_spymaster", "set_s_036") is None            # one against one: a tie
     _station(w, church[:1], "b_s_014_barracks", "t_b21b04_last_away")
     assert occupying_faction(w, "off_spymaster", "set_s_036") == CROWN
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# B20.13 (RES §5 with SCN §F; A-1, A-30): A COMMANDER MAY WEIGH A FIELD BY WHAT HE BELIEVES.
+# ---------------------------------------------------------------------------------------------------------------------
+_BELIEVER, _SEAT, _TARGET = "p_npc_033", "off_spymaster", "set_s_036"
+
+
+def _small_field(seed, samples=None):
+    """The shipped realm at `seed` with the Church's six at `set_s_036` cut to two of weight 2 (the other four stand at the Crown's barracks,
+    outside the muster) against the Crown's two at `set_s_014`: a field the marchers lose, at a cost of a fraction of a second a sample (six of
+    weight 1 costs half a second, and a field this small is the swingiest the model deals: two of weight 1 are won on some seeds).
+    `samples` sweeps `believed_field_samples` for a test that asks many times."""
+    w = build_realm(seed)
+    _station(w, world_q.mustered(w, _TARGET, CHURCH)[2:], "b_s_014_barracks", "t_b2013_away")
+    _weigh(w, world_q.mustered(w, _TARGET, CHURCH), 2)
+    assert len(world_q.mustered(w, _TARGET, CHURCH)) == 2 and len(world_q.mustered(w, "set_s_014", CROWN)) == 2
+    SeasonDriver(w)                       # the module entries are registered by building a driver, as `fold` builds one
+    return w if samples is None else _with_samples(w, samples)
+
+
+def _with_samples(w, n):
+    w.fixtures = w.fixtures.sweep("believed_field_samples", n)
+    return w
+
+
+def _truth(w):
+    """The defenders' true strength: the weight of the Church's persons mustered at the target."""
+    return sum(w.persons[pid].weight for pid in world_q.mustered(w, _TARGET, CHURCH))
+
+
+def _told(w, strength=None, walls=None, subject=_TARGET):
+    """The Spymaster holds a claim of the target's defenders' strength (`STRENGTH_CLAIM`, troops) and, if given, of its walls (`WALLS_CLAIM`),
+    in his OWN ledger, as `B14.24`'s kit claims are held (no depositor exists today; the reading is what is built). Returns `w`."""
+    from engine.season.state.carriers import Claim
+    for n, (predicate, value) in enumerate(((PQ.STRENGTH_CLAIM, strength), (PQ.WALLS_CLAIM, walls))):
+        if value is not None:
+            w.persons[_BELIEVER].ledger.append(Claim(f"c_b2013_{n}", _BELIEVER, subject, predicate, value, w.tick, "told", 5, "own"))
+    return w
+
+
+def _chance(w, bands=("Won",)):
+    from engine.season.seam.wrappers import sigma
+    act = _march_act(_BELIEVER, _TARGET, _SEAT, "b2013")
+    return sigma.believed_chance(w, w.persons[_BELIEVER], act, bands)
+
+
+def test_no_claim_no_estimate():
+    """A believer who holds no claim of the defenders' strength gets `None` ("cannot say"), never the world's figure: not for the field's
+    bands, not with a claim of another place's strength, not with a claim of the walls alone, and not for another's act or a band the field's
+    ladder does not carry. CONTROL: the same world with the strength claim told reads a figure (so the `None`s are the absence of the claim,
+    not of the reading)."""
+    from engine.season.seam.wrappers import sigma
+    w = _small_field(0, samples=2)
+    assert _chance(w) is None and _chance(w, ("Won", "Lost", "Drawn", "Unopposed")) is None
+    assert _chance(_told(_small_field(0, 2), strength=_truth(w), subject="set_s_014")) is None
+    assert _chance(_told(_small_field(0, 2), walls=0.5)) is None
+    told = _told(_small_field(0, 2), strength=_truth(w))
+    assert _chance(told) is not None
+    other = _march_act("p_npc_013", _TARGET, "off_cardinal_prudence", "b2013o")
+    assert sigma.believed_chance(told, told.persons[_BELIEVER], other, ("Won",)) is None          # another's act
+    assert sigma.believed_chance(told, told.persons[_BELIEVER], _march_act(_BELIEVER, _TARGET, _SEAT), ()) is None
+    assert _chance(told, ("Won", "Invested")) is None                                               # `march`'s own `Invested` is not the field's band
+
+
+def test_an_unchosen_estimate_leaves_the_hash():
+    """`content_hash` and the season draw are those of a world that never asked: the believed estimate reads and writes nothing, takes no
+    season draw, shows one figure on every ask in a tick, and runs `believed_field_samples` fields (not the display's `estimate_samples`).
+    CONTROL: a world told a different strength reads a different figure over the same stream (the figure is the claim's, not a constant)."""
+    n = 4
+    control, called = (_told(_small_field(0, n), strength=_truth(_small_field(0))) for _ in range(2))
+    assert control.content_hash() == called.content_hash() and control.draw == called.draw
+    first, again = _chance(called, ("Won", "Lost")), _chance(called, ("Won", "Lost"))
+    assert first is not None and first == again, (first, again)
+    assert called.content_hash() == control.content_hash(), "the believed estimate moved the world's content hash"
+    assert called.draw == control.draw and called.new_draw() == control.new_draw(), "the believed estimate took a season draw"
+    assert abs(first * n - round(first * n)) < 1e-9, (first, n)                      # a share of `n` fields, not of the display's 400
+    shipped = build_realm(0).fixtures
+    assert shipped.get("believed_field_samples") == 40 != shipped.get("estimate_samples")
+    assert _chance(_told(_small_field(0, n), strength=1)) != _chance(called)
+
+
+def test_a_commander_told_a_false_strength_marches_where_a_truthful_one_does_not():
+    """RES §5's gate over seeds 0 to 29 (the world's seed keys the estimate's stream), on `_small_field` and four fields a belief: told the
+    TRUE strength (4) the commander's believed chance of `Won`, pooled over the seeds, is below one half; told a FALSE one (a defence of 1) it
+    is above, and the false-told commander is the surer one in at least five seeds for every one that shows him less sure: the false-told commander has the field he marches
+    on, the truthful one does not. (Pooled and counted, because a field this small is swingy: one seed's four fields are not a verdict, and the float `sum`s of
+    the sampled bouts differ by Python version (3.12 compensates), moving seed 7 under CI's 3.11 from 0.0/0.0 to 0.0/0.25.) WHAT IS OBSERVED IS
+    THE BELIEVED CHANCE, not a march chosen: `march` writes in every band, so the chooser's own odds query asks the sum of all of them (`Invested`
+    is not the field's, `test_no_claim_no_estimate`) and prices every march alike. FALSIFIER: an estimate built from a strength no claim of his names --
+    with no claim there is no figure (`test_no_claim_no_estimate`), and one that read the world's would give both claims the same."""
+    falses, trues = [], []
+    for seed in range(30):
+        w = _small_field(seed, 4)
+        ledger = list(w.persons[_BELIEVER].ledger)
+        falses.append(_chance(_told(w, strength=1)))
+        w.persons[_BELIEVER].ledger[:] = ledger
+        assert _truth(w) == 4
+        trues.append(_chance(_told(w, strength=4)))
+    assert len(falses) >= 30 and None not in falses + trues
+    surer, unsure = sum(f > t for f, t in zip(falses, trues)), sum(f < t for f, t in zip(falses, trues))
+    assert surer >= 5 * unsure and surer >= 10, (surer, unsure)
+    assert sum(trues) / 30 < 0.5 < sum(falses) / 30, (sum(trues) / 30, sum(falses) / 30)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# B20.14 (SCN §G; A-80): AFTER A WON FIELD, THE ROUTED RE-HOMED AND A GRUDGE EASED.
+# ---------------------------------------------------------------------------------------------------------------------
+def _won_planted(w, defender_parts=()):
+    """A constructed `Won` (the defenders routed, the marchers whole) over the Crown's pair and the Church's six, folded through the real driver; the
+    marchers' arrival, the casualties and the aftermath are the effect's own. `defender_parts` are `(id, fraction, routed)` triples. Returns the Events."""
+    attackers = world_q.mustered(w, "set_s_014", CROWN)
+    defenders = world_q.mustered(w, "set_s_036", CHURCH)
+    out = field_outcome(1.0, 0.5, defender_out=True, defender_parts=defender_parts)
+    return _fold_planted(w, "Won", out, attackers, defenders)
+
+
+def test_won_rehomes_a_routed_defender():
+    """SCN gate 6, first half (B20.14): after a folded `field.won` with a routed defender the gate's `muster` basis admits (`may_muster`: sworn to the
+    Spymaster's seat, the seat the act exercises) whose faction holds another rung, `mustered(target, loser)` is empty -- he stands under the rung his faction
+    holds above the field (`terr_T9`) and no longer under the town, alive, with the journey written. Falsifier: a routed defender left on the lost field.
+    CONTROLS, one change each: `field_aftermath: off` leaves all six where the field beat them; a defender whose own part held stays (the write follows the
+    part, not the side); a `Lost` band re-homes nobody; and the SHIPPED realm's defenders, sworn to nobody of the aggressor's, stay mustered and the march
+    is not refused -- the gate's muster basis is the seat's own people's law (K-33, K-52), so a beaten rival's flight is not this act's to write (the
+    remainder is `hole_register.yaml`'s B20 row). Game state: the `contain` edges and `travel_leg` the real fold writes. Lane: season_loop; suite: mb."""
+    def sworn(w):
+        for i, pid in enumerate(world_q.mustered(w, "set_s_036", CHURCH)):
+            _swear(w, pid, "off_spymaster", f"t_b2014_{i}")
+        return world_q.mustered(w, "set_s_036", CHURCH)
+    w = build_realm(0)
+    assert w.fixtures.get("field_aftermath") == "withdraw"
+    defenders = sworn(w)
+    assert len(defenders) == 6
+    legs = {pid: len(w.persons[pid].travel_leg or []) for pid in defenders}
+    events = _won_planted(w)
+    assert ("field.won", "Won") in [(e.kind, e.degree) for e in events], [(e.kind, e.degree) for e in events]
+    assert world_q.mustered(w, "set_s_036", CHURCH) == [], "a routed defender was left on the field he lost"
+    homes = world_q.home_of(w)
+    for pid in defenders:
+        assert pid in w.persons, f"{pid} was removed: a withdrawal is no death"
+        assert homes[pid] == "terr_T9" and "set_s_036" not in world_q.ancestry(w, homes[pid]), (pid, homes[pid])
+        assert len(w.persons[pid].travel_leg) == legs[pid] + 1, f"{pid} made no journey"
+    off = build_realm(0)
+    sworn(off)
+    off.fixtures = off.fixtures.sweep("field_aftermath", "off")
+    _won_planted(off)
+    assert world_q.mustered(off, "set_s_036", CHURCH) == defenders, "control: `off` moved a defender"
+    part = build_realm(0)
+    sworn(part)
+    _won_planted(part, defender_parts=tuple((pid, 0.5, pid != defenders[0]) for pid in defenders))
+    assert world_q.mustered(part, "set_s_036", CHURCH) == [defenders[0]], "the defender whose part held did not stay, or a routed one did"
+    lost = build_realm(0)
+    sworn(lost)
+    _fold_planted(lost, "Lost", field_outcome(0.5, 1.0, attacker_out=True), world_q.mustered(lost, "set_s_014", CROWN), defenders)
+    assert world_q.mustered(lost, "set_s_036", CHURCH) == defenders, "a `Lost` band re-homed a defender"
+    rival = build_realm(0)
+    events = _won_planted(rival)
+    assert ("field.won", "Won") in [(e.kind, e.degree) for e in events], "the aftermath made the gate refuse the march"
+    assert world_q.mustered(rival, "set_s_036", CHURCH) == defenders, "the gate does not admit a rival's re-home: the filter must keep him"
+
+
+def test_a_won_field_eases_one_grudge_off_each_winner():
+    """SCN gate 6, second half (B20.14): a faction that loses, loses, then wins starts its next field one morale point above where two losses left it --
+    each winner who holds a negative row toward his own faction loses ONE (the newest), so the side's mean stance toward its own faction, which
+    `massbattle._morale_start` reads as morale, rises by exactly one (two weight-1 rows written, one eased). Read on the `stances` the next field's input
+    carries. Falsifier: a win that leaves every row (stance stays two below the start) or one that eases both (back at the start). CONTROL, one change:
+    `field_aftermath: off` leaves the two losses' rows. Game state: `Person.stance` the real folds write, read through `field_input`. Lane: season_loop; suite: mb."""
+    import importlib
+    from engine.season.seam.wrappers import mass_battle as MB
+    _mb = importlib.import_module("modules.mass_battle.massbattle")     # by name: an engine/ file never imports a subsystem
+
+    def run(aftermath):
+        w = build_realm(0)
+        w.fixtures = w.fixtures.sweep("field_aftermath", aftermath)
+        attackers = world_q.mustered(w, "set_s_014", CROWN)
+        defenders = world_q.mustered(w, "set_s_036", CHURCH)
+
+        def stance():
+            return MB.field_input(w, attackers, defenders, "set_s_036").stances[0]
+        start = stance()
+        for _ in range(2):
+            _fold_planted(w, "Lost", field_outcome(0.5, 1.0, attacker_out=True), attackers, defenders)
+        after_losses = stance()
+        _fold_planted(w, "Won", field_outcome(1.0, 0.5, defender_out=True), attackers, defenders)
+        return start, after_losses, stance(), _mb._morale_start
+
+    start, lost, won, morale = run("withdraw")
+    assert lost == start - 2, f"two lost fields write two weight-1 rows each: {start} -> {lost}"
+    assert won == lost + 1 == start - 1, f"the win eases one row off each winner: {lost} -> {won}"
+    assert morale(won) == morale(lost) + 1, "the eased row is a point of morale on the next field's start"
+    _s, _l, kept, _m = run("off")
+    assert kept == lost, "control: `off` eased a row"
