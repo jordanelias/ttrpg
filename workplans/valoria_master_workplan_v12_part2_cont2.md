@@ -177,8 +177,6 @@
 | `S/tests/test_cr88_duty_of_office.py` | B21d.05 | S15 |
 | `S/tests/test_cr106_church_sites.py` | B11F1.01 | S16 |
 | `S/tests/test_cr107_cohort_identity.py` | B11F1.03 | S16 |
-| `S/tests/test_field_scene.py` | B20.05 | S16 |
-| `S/tests/valoria/test_mass_battle_maneuvers.py` | B20.09 | S16 |
 | `S/tests/test_knots_season_form.py` | B25.01 | S16 |
 | `S/tests/test_vm_s2_a_formation.py` | B25.02 | S16 |
 | `S/tests/test_vm_s2_b_word.py` | B25.04 | S16 |
@@ -299,7 +297,6 @@
 | `modules/mass_battle/core/contact_draw.py` | B19.10 | code: imported by the items that consume it (a library file, no CI caller owed) |
 | `modules/mass_battle/core/volley.py` | B19.10 | code: imported by the items that consume it (a library file, no CI caller owed) |
 | `engine/season/harness/clocks.py` | B21d.04 | a gate command |
-| `engine/season/harness/field_scene.py` | B20.11 | **none found in the item text** (accretion pass) |
 | `modules/bodies/__init__.py` | B37.04 | a composition row |
 | `modules/bodies/spell.py` | B37.04 | a composition row |
 | `engine/season/harness/access.py` | B28.22 | a gate command |
@@ -472,7 +469,6 @@ Not held, though HD-33 lists them: `holders_named` and `notice` (B11 builds them
 | B11F2-flow-in | IN | ED-IN-0393..0394 (0+2) | H-506..H-522 (12+5) | ED shifted |
 | B12c-material-verbs-and-valley | SE+WR | ED-SE-0063..0064 (0+2) | H-550..H-566 (12+5) | H count 11 → 12 |
 | B19-mb-field-calibration | MB | ED-MB-0090..0092 (1+2) | H-600..H-604 (0+5) | H shifted |
-| B20-mb-orders | MB | ED-MB-0093..0094 (0+2) | H-605..H-609 (0+5) | H shifted |
 | B21s-strife-supply | IN | ED-IN-0395..0396 (0+2) | H-642..H-646 (0+5) | ED shifted, H shifted |
 | B22-mb-armies | MB | ED-MB-0095..0096 (0+2) | H-647..H-653 (2+5) | H shifted |
 | B23-land | FA | ED-FA-0048..0049 (0+2) | H-654..H-660 (2+5) | H shifted |

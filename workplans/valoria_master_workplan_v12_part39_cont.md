@@ -14,7 +14,7 @@ GATE: Batch B16L-mb-words @ae7955b7ad09ccd08df79409bed53ac0cfafc05e
 GATE: Batch B17-mb-scale @8a1c6eab3
 GATE: Batch B18-pc-content @5daf448d7 (the closing commit before the squash of PR #650; the squash's own SHA is owed here at the merge)
 GATE: Batch B19-mb-field-calibration @8c054ba796f9646c33a311f87b22db011cb63fc3
-GATE: Batch B20-mb-orders
+GATE: Batch B20-mb-orders @036444bee
 GATE: Batch B22-mb-armies
 GATE: Batch B42-pc-residue @8206a83c8 (B42 edits `modules/combat/*.py` and `combat_engine_v1.json`, which `engine_fingerprint` hashes (`tools/calibrate_mb_contact.py:95-110`); B31.20's re-measure must read the engine B42 leaves; a read-after-write edge, v13 head chapter 15 V13 §4; two edits landed after B42's close and move the engine B31.20 re-measures: the default weapon switch was cut (`wrapper.py::round_switchers`, `combat_systems.py::switch_wanted` deleted, `ED-PC-0073`) and `config.py` `READ_K` is 0.025 (`ED-PC-0072`); B31.20 re-measures once, after both)
 HASH READING: `PYTHONHASHSEED=0 python -c "import sys; from engine.season.boot.realm import build_realm; from engine.season.harness.populated import run; s, k = int(sys.argv[1]), int(sys.argv[2]); w = build_realm(s); run(k, s, w=w); print(w.content_hash())" <s> <k>` → the realm content hash at seed `<s>` after `<k>` seasons: `<k>` = 1, one season, unless the gate names two (never more before B99, D-17); `<k>` = 0 reads the build hash; per item `<s>` = 0 (a mover's reading, E-2), at `.99` `<s>` = 0, 1, 2; each value quoted `reading @<sha>`, the tree it was read on (`valoria_master_workplan_v14.md` §3.B, "the hash reading").

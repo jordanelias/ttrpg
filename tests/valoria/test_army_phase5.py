@@ -67,7 +67,7 @@ def _governed_cohorts(w, faction):
                   and world_q.holder_faction_of(w, res[p]) == faction)
 
 
-def _crown_levy(w, strategy="advance", troop_type="levy"):
+def _crown_levy(w, strategy="line", troop_type="levy"):
     """The Crown's whole levy under arms in one unit, through the real verbs, commanded by ACTOR. A trained
     type needs its Site: one full barracks is planted in each cohort's town, as a faction that had built them would
     have (the shipped realm seats none, so it can only raise levy, and a levy line does not advance)."""
@@ -228,7 +228,7 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     cohort of the losing side whole (its unit untouched, and the assertion that every cohort of the loser bleeds fails), and 8 is the one
     that passes every assertion."""
     w = build_realm(8)
-    cohorts = _crown_levy(w, strategy="advance", troop_type="spearmen")
+    cohorts = _crown_levy(w, strategy="line", troop_type="spearmen")
     hafen = _governed_cohorts(w, HAFEN)
     cmdr = world_q.members(w, HAFEN)[0]
     inside = sorted(world_q.descendants(w, "set_s_016"))[0]

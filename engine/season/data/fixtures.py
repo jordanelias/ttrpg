@@ -971,6 +971,11 @@ DEFAULT_FIXTURES = Fixtures(
     # (a treasury short of salt fields nobody) and is the control. Read only under `field_provisioning`: OFF in a hand-built world, ON in the shipped (uncapped) realm.
     # [JUSTIFIED: engine/season/hole_register.yaml H-241 -- `site: Fixtures field_ration_kinds`, graded `assumption`; U5d_SE §4 ships the list at `["grain"]` and the source gives no other value]
     field_ration_kinds=("grain",),  # `H-241`, swept ("grain",) (SHIPPED) / ("grain", "salt") (the larder's whole ration, control)
+    # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed to the nearest rung his faction holds
+    # above the field and eases one negative row toward his own faction off each winner; `off` is the field as B20.13 left it, and is the control. Read by
+    # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
+    # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]
+    field_aftermath="withdraw",  # B20.14, swept off (control) / withdraw (SHIPPED)
     # IN-08 H3 (`ED-IN-0261`'s scar model). The scar is a COUNT per pursuit, one per observer per
     # violated pursuit (`loop/resolve.py::_scar_witnesses`), so it has no magnitude to sweep. What IS open is WHETHER THE ACTOR COUNTS AS AN OBSERVER OF
     # HIS OWN ACT, and that is this arm. Injection site: this line, read by `_scar_witnesses`.
@@ -1171,6 +1176,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: set it to `estimate_samples`' value, one re-pin]
     # [JUSTIFIED: engine/season/hole_register.yaml H-568 -- `site: Fixtures believed_fight_samples`, graded `assumption`; no document gives how often a person runs a fight in his head, so it is injected and swept 30 / 60 / 400]
     believed_fight_samples=60,         # `H-568`, swept 30 / 60 (SHIPPED, B14.24) / 400
+    # B20.13 (RES §5 with SCN §F). HOW MANY FIELDS A COMMANDER'S BELIEF ABOUT A FIELD SAMPLES: `seam/wrappers/sigma.py::believed_chance` on a row whose prize
+    # binds `mass_battle` runs `mass_battle.field_estimate(believed=...)` this many times, on the believer's own claims of the defenders' strength and walls
+    # and the private stream keyed `estimate.field`. A belief is not a measurement (`believed_fight_samples`' reason), and a field costs more than a fight:
+    # the display's `estimate_samples` stays the display's. A whole number >= 1; anything else raises in the reader (`_estimate.samples_of`).
+    # [JUSTIFIED: B20.13 (RES §5, `U5b_MB_residue.md`) -- the item names this count (seed 40); no document gives how often a commander runs a field in his head, so it is injected and swept 20 / 40 / 400]
+    believed_field_samples=40,         # B20.13, swept 20 / 40 (SHIPPED) / 400
     # `H-202` (v9 IN-25, BOUND-STAKES). HOW HARD §F2's STANCE TERM PULLS ON A CHOICE: the term
     # `stance_polarity` signs is read at `1 + this` (`decision/choose.py::stance_term`), so a grudge
     # or a judged deed outweighs a person's pursuits sooner as it rises. §F2 weights the term 1 and

@@ -20,7 +20,7 @@ from engine.dice_engine.sigma_leverage import levels_to_net_sigma, pool_of
 from engine.substrate import composition, descriptors
 
 from ..data.rosters import (
-    DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
+    DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
     WOUND_HARM_MODELS, BODY_MARK_MODELS, require_member,
 )
 from ..data.matrix import matrix_row
@@ -28,7 +28,8 @@ from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, held_against
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, garrison_sites, holder_faction_of, home_of, restrained
+from ..queries import faction_q
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -333,6 +334,61 @@ def field_observed(pid: str, part: "object | None", scale: int) -> tuple:
     return ((Observation(pid, RALLIED_STEM, True),) if part.rallied else ()) \
         + ((Observation(pid, PURSUIT_LOSS_STEM, felled),) if felled > 0 else ()) \
         + ((Observation(pid, CAPTURED_STEM, taken),) if taken > 0 else ())
+
+
+PHASE_SUMMARY_STEM = "phase_summary:"
+
+
+def phase_summary_observed(place: str, report: "object | None") -> tuple:
+    """B20.05 (SCN §D, D-U1-06): one Observation per phase of the field's report, `(place, "phase_summary:<phase>", ((lost, broke), (lost, broke), (flanked, flanked)))`
+    -- the attacker's `(lost_share, parts_broken)`, the defender's, and whether each was struck on the flank or rear (`PhaseSummary`'s fields,
+    attacker first) -- or `()` where no phase was fought (`Unopposed`, a field no trace reached). `place` is the territory fought over, so a phase is about
+    the ground and not any one person. The phase is in the predicate and not the value because WITNESS keeps one claim per `(subject, predicate)` of an Event
+    (`loop/witness.py`'s `seen_obs`), so three phases at one subject need three predicates. A named predicate beside `BROKE_STEM` and no member of
+    `rosters.yaml: observation_terms`, which is `epistemic.Seen`'s field list (`BROKE_STEM`'s precedent, B17.03): a member would be a fifth term of the
+    `seen` struct with no reader. The value is plain tuples of ints and bools, which the world's hash and a telling carry as they are, so a bystander's
+    account of a battle is something `tell` can carry. [ASSUMPTION; medium; Jordan to correct; basis: SCN §D names the carrier and not the predicate; revert:
+    the Observations]"""
+    phases = getattr(report, "phases", ()) or ()
+    return tuple(Observation(place, f"{PHASE_SUMMARY_STEM}{p.phase}", (tuple(p.attacker), tuple(p.defender), tuple(p.flanked))) for p in phases)
+
+
+ORDER_FIRED_STEM = "order_fired:"
+INTERVENTION_STEM = "intervention:"
+
+
+def orders_observed(place: str, outcome: "object | None") -> tuple:
+    """B20.06 (MGR §6, D-U1-06): the field's orders and actions as Observations on the band Event, as `phase_summary_observed` writes the phases (same carrier,
+    same subject `place`, a named predicate that is no member of `rosters.yaml: observation_terms`, and an index in the predicate because WITNESS keeps one
+    claim per `(subject, predicate)`). `order_fired:<i>` is `(tick, unit, trigger)`, the i-th of `outcome.report.orders_fired`, a standing order the engine applied; `intervention:<i>` is
+    `(side, window, kind, unit, arg)`, the i-th of `outcome.interventions`, a commander's action taken at a window (read there and not copied into the
+    report: the outcome already carries it, so there is one copy). An `arg` that is a behaviour dict rides as its sorted `(field, value)` pairs, so the value is
+    plain tuples the world's hash and a telling carry. `()` for a field that fired no order and took no action, and for no outcome (`Unopposed`).
+    [ASSUMPTION; medium; Jordan to correct; basis: MGR §6 names the carrier and not the predicates; revert: the Observations]"""
+    if outcome is None:
+        return ()
+    fired = tuple(Observation(place, f"{ORDER_FIRED_STEM}{i}", tuple(o)) for i, o in enumerate(getattr(outcome.report, "orders_fired", ()) or ()))
+    taken = tuple(Observation(place, f"{INTERVENTION_STEM}{i}",
+                              (side, window, act.kind, act.unit, tuple(sorted(act.arg.items())) if isinstance(act.arg, dict) else act.arg))
+                  for i, (side, window, act) in enumerate(getattr(outcome, "interventions", ()) or ()))
+    return fired + taken
+
+
+DRAW_STEM = "draw:"
+
+
+def draws_observed(place: str, outcome: "object | None") -> tuple:
+    """B20.23 (27_MB_C 27C-1, D-U1-06): the named draws the field made, as Observations on the band Event, beside the phases and the orders (same carrier, same subject
+    `place`). One Observation per KIND that fired, `(place, "draw:<kind>", ((bout, tick, side, unit, band), ...))`, the kind's draws of `outcome.report.draws` in the
+    order they fell: WITNESS keeps one claim per `(subject, predicate)`, and the kind is the predicate the plan names (`draw:<kind>`), so a kind's draws ride as
+    one value, plain tuples the world's hash and a telling carry. A named predicate and no member of `rosters.yaml: observation_terms` (`epistemic.Seen`'s field list; the
+    form B20.05 and B20.06 took, `BROKE_STEM`'s precedent), so the plan's "appended to `observation_terms`" is not done. `()` for a field that made no named draw and for no
+    outcome (`Unopposed`). Every draw of the report is written, not only those that changed the end state: which did is a counterfactual the field does not run.
+    [ASSUMPTION; medium; Jordan to correct; basis: 27_MB_C names the carrier and the predicate form; revert: the Observations]"""
+    by_kind: dict = {}
+    for bout, tick, side, unit, kind, band in getattr(getattr(outcome, "report", None), "draws", ()) or ():
+        by_kind.setdefault(kind, []).append((bout, tick, side, unit, band))
+    return tuple(Observation(place, f"{DRAW_STEM}{kind}", tuple(rows)) for kind, rows in by_kind.items())
 
 
 FELL_TO_STEM = "fell_to"
@@ -688,6 +744,13 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     and the arrival. The treasuries are NOT re-derived here: they are what the provider bounded the troops
     by, and the debit must land on the store that was read. Empty while `field_provisioning` is off.
 
+    ⚠ B20.14 (SCN section G, `field_aftermath`; A-80, A-57/58/66's "a routed defender is re-homed"), `Won` ONLY AND `withdraw` SHIPPED: each routed defender who
+    is not removed is re-homed by `_relocate` (`_withdrawal` names where: the nearest rung his own faction holds above the field, else a rung one of the
+    faction's seats sits at), and each winner who holds a negative row toward his own faction loses ONE (the newest: a field's morale row is written last). A
+    defender is routed when his own part is, else when his side is (the `side` arm names no part), and a side that conceded took all its people off. Title never
+    moves here (R-6): the defenders' faction still holds the town, and the aggressor's own `seize` is what passes it. `off` is the field as it was. [ASSUMPTION;
+    medium; Jordan to correct; revert: `field_aftermath = off`. The row `loses one` names no order; the newest is read because it is the one the last field wrote.]
+
     ⚠ B19.60 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 4, "what the season writes"): a loser's body is cut by his part's `share` (its men after the
     fight and the whole chase), so the men the chase TOOK ALIVE leave his body as the men it felled do: custody is NOT WIRED, and until it is they are lost to the
     loser and gained by nobody. The loser's Subject carries the part's `field:rallied`, `field:pursuit_loss` and `field:captured` (`field_observed`: the cohort's
@@ -803,7 +866,32 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if model == "total":
         movers = [pid for pid in movers if pid not in win_share]     # a winner the arm kills does not arrive
     debits = _ration_debits(w, res)
-    if not touched and not movers and not debits and not win_share:
+    aftermath = w.fixtures.get("field_aftermath")
+    require_member(
+        aftermath, FIELD_AFTERMATHS, f"field-aftermath arm {aftermath!r} is not in the roster",
+        "B20.14", law="`field_winner_casualties`' own precedent -- an unrecognised arm silently falling back would make every measurement of this switch read the control")
+    # B20.14: THE AFTERMATH OF A WON FIELD, decided BEFORE perform so each Subject is named for what it will be written by. `retreat` is `{pid: the rung he is re-homed to}`
+    # for each routed defender who is not removed (under `total` every loser dies, so none is); `eased` is `{pid: his own faction}` for each winner who holds a row against it
+    # and does not die (under `total` a winner who took a casualty does: `win_share`'s keys).
+    retreat, eased = {}, {}
+    if aftermath == "withdraw" and res.degree == WON:
+        homes = home_of(w) if model != "total" else {}
+        for pid in (pid for pid in losers if pid in w.persons and model != "total"):
+            part, side = part_of(1, pid), sides[1]
+            # ⚠ THE GATE'S `muster` BASIS ADMITS A RE-HOME ONLY OF A PERSON THE ACT'S SEAT MAY MUSTER (`may_muster`: committed to the seat's faction, or sworn to it), as
+            # `_not_yet_under` asks of the marchers; a beaten defender is the OTHER faction's, so the gate refuses the whole march (`march.refused`, casualties and all) the
+            # moment his `contain` is rewritten under this act. He is asked of here for `_eff_seize`'s reason (an act the precondition admitted is not killed at the gate), which
+            # leaves the retreat reaching only a defender the seat may muster: SEE THE RECEIPT, the defenders of the shipped realm are not.
+            if (side.conceded or (part.routed if part is not None else side.routed)) and may_muster(w, a.actor, a.via, pid):
+                dest = _withdrawal(w, target, pid, homes.get(pid))
+                if dest is not None:
+                    retreat[pid] = dest
+        victors = fielded[0] if fielded[0] is not None else attackers
+        for pid in dict.fromkeys(victors):
+            fac = faction_holding(w, pid) if pid in w.persons and not (model == "total" and pid in win_share) else None
+            if fac is not None and held_against(w.persons[pid], fac):
+                eased[pid] = fac
+    if not touched and not movers and not debits and not win_share and not retreat and not eased:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
     defender_faction = holder_faction_of(w, target)
@@ -811,7 +899,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:
         touched = []
-        if not movers and not debits:
+        if not movers and not debits and not retreat and not eased:
             return NO_CHANGE
     morale_w = w.fixtures.get("field_morale_weight")
     grudge_w = w.fixtures.get("field_grudge_weight")
@@ -837,6 +925,15 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         # THE ARRIVAL, AFTER THE CASUALTIES: on `Won` the losers are the defenders, never a mover.
         for pid in movers:
             _relocate(w, a, target, mover=pid)
+        # B20.14: THE BEATEN WITHDRAW, and each winner's newest row against his own faction is eased (read now, after the casualties: a loser's own rows are not his).
+        for pid, dest in retreat.items():
+            _relocate(w, a, dest, mover=pid)
+        for pid, fac in eased.items():
+            p = w.persons[pid]
+            row = held_against(p, fac)[-1]
+            rows = list(p.stance)
+            rows.pop(len(rows) - 1 - rows[::-1].index(row))
+            p.stance = rows
         # v9 IN-52 [LF-3]: THE FIELD EATS ITS RATION from each side's treasury, last.
         for rid, consumed in debits:
             for kind, units in consumed:
@@ -882,22 +979,43 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     losers_named = tuple(
         s for pid in touched
         for s in (death_subjects(w, pid, loser_earns, fields=fields) if dies
-                  else (Subject.entity("persons", pid, earns=loser_earns, fields=fields,
+                  else (Subject.entity("persons", pid, earns=loser_earns, fields=None if pid in retreat else fields,     # B20.14: a retreater is WHOLE, as a mover is
                                        observed=broke_observed(pid, side_broke[loser_side])
                                        + (field_observed(pid, part_of(loser_side, pid), scale) if sides[loser_side] is not None else ())),)))
     # CR-24: a winner who also moves is ONE Subject -- the mover's, whole-entity -- so only a winner who stays is named
     # here, by `body` alone (the field he is written by); under `total` a dying winner is named by his death.
+    # B20.14: and a winner whose row is eased is one Subject too, `stance` beside the `body` he may be written by; one who is only eased carries no `broke` Observation.
     movers_set = set(movers)
     winners_named = tuple(
-        s for pid in win_share if pid not in movers_set
-        for s in (death_subjects(w, pid, loser_earns, fields=("body",)) if dies
-                  else (Subject.entity("persons", pid, earns=loser_earns, fields=("body",),
-                                       observed=broke_observed(pid, side_broke[win_side[pid]])),)))
-    return Change(losers_named + winners_named
-                  + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]))
-                          for pid in movers)
-                  + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
-                          for rid in dict.fromkeys(rid for rid, _ in debits)), perform)
+        s for pid in dict.fromkeys(list(win_share) + list(eased)) if pid not in movers_set
+        for s in (death_subjects(w, pid, loser_earns, fields=("body",)) if dies and pid in win_share
+                  else (Subject.entity("persons", pid, earns=loser_earns,
+                                       fields=(("body",) if pid in win_share else ()) + (("stance",) if pid in eased else ()),
+                                       observed=broke_observed(pid, side_broke[win_side[pid]]) if pid in win_share else ()),)))
+    # B20.05: the field's report rides the band Event, once (`carry_scene`): what each phase cost each side.
+    return Change(carry_scene(losers_named + winners_named
+                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]))
+                                      for pid in movers)
+                              + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
+                                      for rid in dict.fromkeys(rid for rid, _ in debits)),
+                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform)
+
+
+def _withdrawal(w: "World", target: str, pid: str, home: "str | None") -> "str | None":
+    """B20.14 (SCN section G): WHERE A ROUTED DEFENDER GOES, or `None` where he stays. The rung is the nearest one his own faction holds ABOVE the field
+    on his own chain (`governing_hold`, read from each rung above `target` in `ancestry(home)`, the first whose hold is his faction's): not one at or
+    under `target`, which would leave him on the field. Failing that, a rung one of his faction's seats sits at (`faction_q.resolve(...).seats`, the first by
+    id whose rung is not under `target`). A person committed to no faction, or one with no home, has neither and stays. Reads `World`, writes nothing."""
+    fac = faction_holding(w, pid)
+    chain = ancestry(w, home) if home is not None else ()
+    if fac is None or target not in chain:
+        return None
+    for rung in chain[chain.index(target) + 1:]:
+        t = governing_hold(w, rung)
+        if t is not None and t.object in w.rungs and faction_holding(w, t.subject) == fac:
+            return t.object
+    return next((o.rung for o in (w.offices[i] for i in faction_q.resolve(w, fac).seats)
+                 if o.rung is not None and o.rung in w.rungs and target not in ancestry(w, o.rung)), None)
 
 
 def _siege(w: "World", target: str) -> Change:

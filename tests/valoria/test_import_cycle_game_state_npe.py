@@ -143,8 +143,10 @@ def test_exactly_four_cycles_remain_and_they_are_the_expected_families():
     # B12c.29 (`IS-B3-SE-01`) adds `engine.season.harness.valley` to the member set: `scenarios` registers the `valley` row from `valley`'s `build`/`ending`/`KINDS`, and `valley.run`
     # IS `scenarios.run` (one loop, its own deleted), reached by a function-local import: one edge each way, the registry and its entry. Same exit, same entry: it leaves the set
     # when the runner leaves, and the entry still names every member.
+    # B20.11 adds `engine.season.harness.field_scene` the same way: `scenarios` registers the `field` row from `field_scene`'s `build`/`seat`/`field_ending`/`FIELD_KINDS`, and
+    # `field_scene.play` is a client of `scenarios.run`, reached by a function-local import. Same exit, same entry.
     harness_runner = [c for c in cycles
-                      if set(c) == {'engine.season.harness.aperture', 'engine.season.harness.governance_spine',
+                      if set(c) == {'engine.season.harness.aperture', 'engine.season.harness.field_scene', 'engine.season.harness.governance_spine',
                                     'engine.season.harness.play_surface', 'engine.season.harness.scenarios',
                                     'engine.season.harness.valley'}]
     # The massbattle<->units family is DELETED, not merely absent — asserted so a future edit that
