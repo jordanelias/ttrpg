@@ -1,0 +1,41 @@
+{
+  "_status": "PROPOSED. The designs below are INV and [ASSUMPTION; low]: examples that show the designers working, one of each kind refused on purpose (expect: fail). A weapon is lengths, masses and a head, in metres and kilograms; the engine derives the rest. An ability is a lever, an op and a value in the suite's grammar, in the slot of the ability it replaces.",
+  "_measure": {"references": ["arming", "longsword", "rapier", "spear", "glaive", "mace"], "weapon_seeds": 40, "ability_seeds": 200, "noise_pts": 4, "band_pts": 2},
+  "weapons": {
+    "back_sword": {
+      "title": "Back-sword", "note": "A one-handed cutting sword with a single edge and a thick back: the cheap, strong, common sword of a garrison.",
+      "build": "blade", "hands": 1, "head": "cut_thrust", "hilt": "simple", "material": "steel",
+      "blade_len_m": 0.82, "blade_mass_kg": 0.7, "grip_len_m": 0.2, "grip_mass_kg": 0.09, "pommel_mass_kg": 0.35,
+      "guard": {"type": "cross", "extent_m": 0.16, "mass_kg": 0.1},
+      "edges": {"sides": 1, "false_edge_frac": 0.1},
+      "geometry": {"curvature": 0.1, "point_concentration": 0.6, "cross_section": 0.7, "edge_keenness": 0.8, "strike_concentration": 0.0}
+    },
+    "boar_spear": {
+      "title": "Boar spear", "note": "A short, heavy-headed spear for a hunter who expects the animal to come onto it.",
+      "build": "pole", "wclass": "hafted_tip", "hands": 2, "head": "point", "hilt": "none", "material": "steel/iron",
+      "head_len_m": 1.5, "grip_len_m": 0.4, "head_element_len_m": 0.3, "head_mass_kg": 0.5, "shaft_mass_kg": 1.3, "butt_mass_kg": 0.2,
+      "edges": {"sides": 2, "false_edge_frac": 0.0},
+      "geometry": {"curvature": 0.0, "point_concentration": 0.78, "cross_section": 0.82, "edge_keenness": 0.4, "strike_concentration": 0.0}
+    },
+    "edged_hammer": {
+      "title": "Edged hammer (refused)", "note": "A blunt head that also carries an edge: the record's own rule refuses it, because a blunt head has no edges row.",
+      "expect": "fail",
+      "build": "pole", "wclass": "hafted_block", "hands": 1, "head": "blunt", "hilt": "none", "material": "steel/iron",
+      "head_len_m": 0.5, "grip_len_m": 0.2, "head_element_len_m": 0.12, "head_mass_kg": 1.0, "shaft_mass_kg": 0.25, "butt_mass_kg": 0.0, "head_orient_deg": 90,
+      "edges": {"sides": 1, "false_edge_frac": 0.0},
+      "geometry": {"curvature": 0.0, "point_concentration": 0.02, "cross_section": 0.85, "edge_keenness": 0.0, "strike_concentration": 0.45}
+    }
+  },
+  "abilities": {
+    "rs_second_cut": {
+      "tradition": "reach_and_sweep", "role": "D", "replaces": "rs_follow",
+      "lever": "precommit", "op": "*", "value": 1.08, "req": ["rs_reach"],
+      "text": "reads the other's preparation, so the second cut is ready before the first has landed"
+    },
+    "cr_force_counter": {
+      "tradition": "commit_reader", "role": "D", "replaces": "cr_answer", "expect": "fail",
+      "lever": "tempo", "op": "*", "value": 1.4, "req": ["cr_whole_body"],
+      "text": "an over-strong counter: a heavy lever at x1.4 and not on the lever the lineage needs (refused on purpose)"
+    }
+  }
+}
