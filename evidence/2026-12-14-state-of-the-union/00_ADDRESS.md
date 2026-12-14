@@ -92,7 +92,7 @@ One pattern: **the mechanisms are built and the world never invokes them.** Offe
 
 A run is an audit trail of rolls, not a story: no prose layer exists, and no Godot project is in this repo. B34's surface is a text transcript with a scripted pick. B48/B49 did move the "offered, never attempted" finding (one seed, with a pre-B48 control): `establish`, `confer`, `convene`, `march`, `revoke` went from 0 attempts to 14, 11, 2, 1, 1; `move` from 0 to 82 attempts but 2 executed; `requisition`, `dispatch` and `accept` are still dark; `oblige` rose from 24% to 48% of all acts **(agent)**.
 
-Remaining capability, by owner: a world that happens by itself (B37, B37p, B38, B51); governance built out (B43, B45, B32, B23, B33, B28, B50); military at cell scale (B20 done, B22, B30, B31); the port gate (B41). **No batch carries** Portrait retirement, the Scene Slate or a narrative-text layer.
+Remaining capability, by owner: a world that happens by itself (B37, B37p, B38, B51); governance built out (B43, B45, B32, B23, B33, B28, B50); military at cell scale (B20 done, B22, B30, B31); the port gate (B41). **Corrected by the later analysis (`fable_rewrite.md`):** narrative-text and legibility positions do exist (B36.06, .08, .14; B38.74 to .77; B41.11), all at waves 17 to 20 and the gate of nothing; only Portrait retirement is carried by no plan file.
 
 ## 7. Corrections to what I reported earlier in this session
 
