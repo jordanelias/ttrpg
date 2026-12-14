@@ -8,8 +8,8 @@ at the build, `build_realm(s)` + two seasons read the base hashes at seeds 0-2 w
 
 What each block proves, and the control that stops it passing vacuously:
 
-  1. THE ROW: untyped, contested, `counterparty: subject`, the `Detainee` class, `[]` at every band, ONE
-     KIND PER BAND, `uncelled:`, resolvable. PLANTED FAILURE: the row's ground for the driver's gate clause
+  1. THE ROW: untyped, contested, `counterparty: subject`, the `Detainee` class, `Record.stages` at the three
+     winning bands and `[]` at `Failure` (B25.10; `[]` at every band before), ONE KIND PER BAND, `uncelled:`, resolvable. PLANTED FAILURE: the row's ground for the driver's gate clause
      (its `counterparty: subject`) withdrawn -> it leaves `resolvable_verbs()` while its precondition and
      effect gates still pass, so the clause is what admits it.
   2. THE FALSIFIER: the Duke holds `off_duke` (grants `determine`), the clerk is detained to it, and a
@@ -96,7 +96,8 @@ def test_in12_interrogate_row_is_untyped_contested_one_kind_per_band_and_resolva
     assert row.requires_typed is None and row.contests == "a proposition"
     assert row.counterparty == "subject" and row.referent_class == DETAINEE_CLASS == "Detainee"
     assert row.eligibility == ("remit:determine",)
-    assert all(row.writes_at(b) == () for b in BANDS)
+    # B25.10 (S2C §5): the three winning bands file the confession on the case file (`Record.stages`), `Failure` writes nothing (H-226 closed for this row, route (b))
+    assert [row.writes_at(b) for b in BANDS] == [("Record.stages",), ("Record.stages",), ("Record.stages",), ()]
     kinds = [tuple(row.emits_by_degree[b]) for b in BANDS]
     assert all(len(k) == 1 for k in kinds) and len({k[0] for k in kinds}) == 4, kinds
     assert ("confession.made",) in kinds and ("confession.withheld",) in kinds

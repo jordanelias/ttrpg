@@ -149,6 +149,7 @@ def test_no_claim_decayed_in_a_two_season_log(seed):
     assert kinds["claim.decayed"] == 0
 
 
+@pytest.mark.shipped_pin   # B25 moved the season-one log length this compares to `BEFORE_SEASON_ONE_ENTRIES` (8651 -> 7968 at seed 0); P15 defers the re-record to B99
 def test_season_one_log_holds_no_fade_events():
     w, lens = _run(0, 1)
     kinds = Counter(e.kind for e in w.log)

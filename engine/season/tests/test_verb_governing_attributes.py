@@ -79,9 +79,9 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
             assert 1 <= len(row.governing) <= 3 and len(set(row.governing)) == len(row.governing), verb
             assert set(row.governing) <= set(descriptors.ATTRIBUTES), verb
         checked += 1
-    assert checked == len(VERB_TABLE) == 71, checked      # B12c.25: 70 -> 71 (`craft`, a (b) row)
+    assert checked == len(VERB_TABLE) == 72, checked      # B12c.25: 70 -> 71 (`craft`, a (b) row); B25.19: `tie / knot` split into two (A-28), 71 -> 72
     kinds = [k for r in VERB_TABLE.values() for k in _kinds_of(r)]
-    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (26, 35, 4, 6), kinds   # B12c.25: `craft` joined as a (b) row, 34 -> 35. B12c.14: `exchange` (a) -> (b), 27 / 33 -> 26 / 34. B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
+    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (22, 40, 4, 6), kinds   # B25.16: `construe` (a) -> (b), 23 / 39 -> 22 / 40 (it is drawn). v12 B25 merged with B12c: 26 / 35 -> 23 / 39 (B25.04 `oblige`, B25.06 `utter`, B25.14 `interview` each (a) -> (b), B25.19 `tie` and `knot` two (b) rows for one); # B12c.25: `craft` joined as a (b) row, 34 -> 35. B12c.14: `exchange` (a) -> (b), 27 / 33 -> 26 / 34. B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
     assert _check() is None                                                    # the shipped table passes the loader's own check
 
 
@@ -138,7 +138,7 @@ def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch)
     cases = (
         # B21.14: `confer` is drawn (`contests: a seat`), so the seat-authorised brute case is `convene`
         (gov, Act(id="b_convene", actor="p_high", verb="convene", payload={"subject": "S"}, via="off_duke")),
-        (low, Act(id="b_utter", actor="p_low", verb="utter")),
+        (low, Act(id="b_forgive", actor="p_low", verb="forgive", payload={"subject": "p_mid"})),     # B25.06: `utter` is drawn now; `forgive` is the own-authorised brute case
         (gov, Act(id="b_dispatch", actor="p_high", verb="dispatch", via="off_duke", payload={"subject": "p_mid"})),
     )
     checked = 0

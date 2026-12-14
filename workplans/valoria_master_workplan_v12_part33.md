@@ -599,7 +599,7 @@ EST: 6 h [estimate: the structure's §2.4 formula; nothing timed]
 - GATE: `PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_vm_mil_c_muster.py -q` → green; `aperture 2 s`, s = 0 to 2 → the wrong-kind refusals of `carry`, `comply`, `found`, `build` read 0 (before: 2 / 3 / 2 a season, `reading @<sha>`).
 - HASH MOVERS: formation of `carry`, `comply`, `found`, `build` in every seeded world (declared; B22's one re-pin).
 - DEPENDS ON: V12 B22.19; EXISTS-IN-TREE `engine/season/decision/options.py::opening_set`, `::held_record_claims` `[ASSUMPTION: present — cited]`.
-- RE-BASE (V1): if `Batch B25` has merged, run this item's GATE reading first. If the wrong-kind refusals of `carry`, `comply`, `found`, `build` already read 0 (B25.15's qualified class stops them at formation), the item closes as a READING with that table and builds nothing; B22.21 and B22.23 read 'B22.20's recorded reading' as before; B22.99's mover list drops it. If B25 has not merged, build as written.
+- RE-BASE (V1): if `Batch B25` has merged (closed at c11937c4a7626ad0e58ae505aac4246ffe5913bc), run this item's GATE reading first. If the wrong-kind refusals of `carry`, `comply`, `found`, `build` already read 0 (B25.15's qualified class, expunged at c11937c4a7626ad0e58ae505aac4246ffe5913bc, stops them at formation), the item closes as a READING with that table and builds nothing; B22.21 and B22.23 read 'B22.20's recorded reading' as before; B22.99's mover list drops it. If B25 has not merged, build as written.
 - GLOSSARY: none.
 - COST and TIER: small build; `sonnet`, high.
 - LANDS IT: B22's producer; `Item: B22.20`, `[skip ci]`.

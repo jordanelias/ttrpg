@@ -63,7 +63,8 @@ def _admit(w, joiner, fac, tag):
     `joiner` and `fac` and commits to it. The tests below were each a unilateral join."""
     who = next(m for m in sorted(w.persons) if gate.may_admit(w, m, fac))
     d = SeasonDriver(w)
-    said = _fold(w, d, Act(id=f"in27_say_{tag}", actor=who, verb="utter", payload={"mood": "OUGHT", "subject": joiner, "value": fac}))
+    from ._utter_helpers import utter_logged          # B25.06: `utter` is typed and drawn -- the held claim planted, folded at the undrawn band
+    said = [e.kind for e in utter_logged(w, d, Act(id=f"in27_say_{tag}", actor=who, verb="utter", payload={"mood": "OUGHT", "subject": joiner, "value": fac}))]
     yes = _fold(w, d, Act(id=f"in27_yes_{tag}", actor=who, verb="commit", payload={"subject": f"prop:in27_say_{tag}"}))
     assert said == ["proposition.uttered"] and yes == ["commitment.made"], (said, yes)
 

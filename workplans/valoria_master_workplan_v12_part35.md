@@ -28,7 +28,7 @@ GATE: Batch B11-fi-readers @8142371d0
 GATE: Batch B15-pc-calibration @9be2363f6
 GATE: Batch B21-fa-governance @52f923a4a
 GATE: Batch B24p-sc-proceeding @5497f488b
-GATE: Batch B25-fi-questioning
+GATE: Batch B25-fi-questioning @c11937c4a7626ad0e58ae505aac4246ffe5913bc
 GATE: Batch B27-sc-proceedings
 GATE: Batch B24a-sc-outside-the-room @74fc1c032
 GATE: Batch B45-settings-and-nine (B45.04 raises J-10 as ED-SC-0055: the seven verb-row inserts below ship its plan assumption (the five rows roll) and name the revert; B28 does not open until that row exists)
@@ -66,7 +66,7 @@ C(B28-social-verbs): this batch's entries; the plan's head parts; `unified/U1_GL
   the tests named in the items; instruments: `aperture`, `corpus_run`, `access` (new, B28.22), `register`, `tools/m1_acceptance.py`, `tools/tests_for_diff.py`; `engine/season/tests/_realm_goldens.py` (B02);
   `proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` §4 row 4.2 and §8 row B4.2 (B28.32); the closing SHA of B27 (G-14's `determine` reading);
   read whole, because three items copy their design from it: `proposals/28_CORE_scene_access_A_occupancy_and_precedence.md` §1 to §5 (the two rules and the precedence table) and B28.01's design file once written;
-  the closing SHAs of B00, B01, B02, B05, B07, B08, B11, B15, B21, B25 (and of B26, B22, B11F2 where they merge before this batch in S17); the permanent surface.
+  the closing SHAs of B00, B01, B02, B05, B07, B08, B11, B15, B21, B25 (`c11937c4a7626ad0e58ae505aac4246ffe5913bc`) (and of B26, B22, B11F2 where they merge before this batch in S17); the permanent surface.
 PARALLEL: S17 with B11F2 (IN), B22 (MB), B26 (FI), B32 (FA), B37p (WR). Shared hot files (`V12_STRUCTURE_part3.md` §7.3), each edited here in keys and functions no sibling's item names, as the coordinator checks from the census at the step's open: `rosters.yaml`, `verb_table.yaml`, `data/fixtures.py`, `queries/world_q.py`, `queries/person_q.py`, `loop/effects_information.py`, `decision/options.py`, `seam/wrappers/sigma.py`, `data/verbs.py` (all six batches); `loop/witness.py` (B26); `state/gate.py`, `loop/effects_governance.py`, `loop/effects_shared.py` (B32, U3 §5.1); `loop/matter.py` is not edited here (S1-B and S1-D say so). Merge order in S17 (§7.4): after B11F2, B22 and B26; before B32 and B37p; this batch re-pins once on B26's merge. **B32 reads two symbols this batch lands** (`state/carriers.py::OBEYED_WRIT`, B28.03; `world_q.covenant_in_force`, B28.09; B32.04's `STOPS IF`): the coordinator merges B28 before B32 and B32 rebases on that merge before the item that reads them; if B28 is not merged when B32 reaches that item, B32 stops there, as its `STOPS IF` says. Not an added batch edge: B28 → B32 would put B32, a critical-path batch, a wave later (H2 to confirm).
 PARALLEL ITEMS: B28.22 ‖ B28.23; B28.25 ‖ B28.28. Built together in producer worktrees, one `Item:` commit each in plan order (§2.1 (f)); every other item of the batch builds alone.
 COST: small builds across the social rows, the scene-access core and one instrument; producer `valoria-author` on `sonnet`, `high`; judgment nodes on `opus`: B28.01 (with a `ners` critic), the contested rows and `_eff_comply` (S1-B "Tier"), the four drawn rows of S1-D, `lie`'s told-deposit confidence (S1-C), `IS-B2-SC-05` step (4), and the reads of the 20-seed band tables; the close's terminal critique `opus`.
@@ -78,7 +78,7 @@ SERIAL EDGES (written last, E-11): within the batch: B28.01 → B28.26 (the desi
 
 | pos | item | source | state | hash | gates on |
 |---|---|---|---|---|---|
-| B28.01 | how an ask for an audience reaches its host as a `commit` referent | `IS-B2-CORE-05` (its BLOCKED (DESIGN) part); 28B "INCOMPLETE" item 2 | DESIGN-FIRST | EQUAL | Batch B25 |
+| B28.01 | how an ask for an audience reaches its host as a `commit` referent | `IS-B2-CORE-05` (its BLOCKED (DESIGN) part); 28B "INCOMPLETE" item 2 | DESIGN-FIRST | EQUAL | Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc |
 | B28.02 | a document reaches its addressee: the `give` occasion, a drawn hand-over, service | S1-B §1 | BUILD | MOVER(behaviour) | Batch B11, Batch B21, Batch B07 |
 | B28.03 | an order is obeyed, botched, evaded or defied by a draw | S1-B §2 | BUILD | MOVER(behaviour) | B28.02; Batch B21 |
 | B28.04 | a petition is carried to a named room by a draw | S1-D §1 | BUILD | MOVER(behaviour) | B28.02 |
@@ -92,12 +92,12 @@ SERIAL EDGES (written last, E-11): within the batch: B28.01 → B28.26 (the desi
 | B28.10 | a hearer's contrary commitment stands against an argument | S1-C §1 | BUILD | MOVER(behaviour) | B28.08 |
 | B28.11 | a lie's bands differ: confidence by band, a caught liar exposed | S1-C §2 (with the corpus check's `emits_at` key set, U4c) | BUILD | MOVER(behaviour) | B28.10; Batch B04 |
 | B28.12 | a cover is drawn and has a quality | S1-C §3 | BUILD | MOVER(behaviour) | B28.11; Batch B07 |
-| B28.13 | the negotiation is opened by `covenant` | `IS-B2-SC-05` | BUILD | MOVER(behaviour), at `sitting_exchanges` above 0 only | B28.09; Batch B25 (B24's negotiation edits 1–5) |
+| B28.13 | the negotiation is opened by `covenant` | `IS-B2-SC-05` | BUILD | MOVER(behaviour), at `sitting_exchanges` above 0 only | B28.09; Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc (B24's negotiation edits 1–5) |
 | B28.14 | a negotiated exchange of stores | `IS-B2-SC-06` | DESIGN-FIRST, then BUILD (lane D4) | MOVER(behaviour) | B28.13; Batch B12c (B12c.14, `STOPS IF`); Batch B24 (B24.30) |
 | B28.15 | scene access in order; its two blocked parts placed | `IS-B2-CORE-05` | POINTER | — | B28.01, B28.29 |
 | B28.16 | which rows engage their counterparty, read off the cell | 28A commit 1 | BUILD | EQUAL | Batch B08 |
 | B28.17 | the `engagement` setting and the driver's lap-local seat, deferral and receipt sets | 28A commit 2 | BUILD | EQUAL | B28.16 |
-| B28.18 | a call on an engaged person is refused; a received person's own scene waits | 28A commit 3 | BUILD | EQUAL | B28.17; Batch B25 (B24's sitting) |
+| B28.18 | a call on an engaged person is refused; a received person's own scene waits | 28A commit 3 | BUILD | EQUAL | B28.17; Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc (B24's sitting) |
 | B28.19 | the kept-waiting claim is about the host | 28A commit 4 | BUILD | EQUAL | B28.18 |
 | B28.20 | a received scene costs the host one scene action | 28A commit 5 | BUILD | EQUAL | B28.18 |
 | B28.21 | office rank, and a precedence draw over the claims on one person's lap | 28A commit 6 | BUILD | EQUAL | B28.18; Batch B08 (`rival_key`) |
@@ -105,7 +105,7 @@ SERIAL EDGES (written last, E-11): within the batch: B28.01 → B28.26 (the desi
 | B28.23 | the termed-promise table and the `appointments` setting | 28B commit 1 | BUILD | EQUAL | B28.16 |
 | B28.24 | a commit to an ask carries a term | 28B commit 2 | BUILD | EQUAL | B28.23, B28.08 |
 | B28.25 | the appointment reads, and the precedence draw's second level | 28B commit 3 | BUILD | EQUAL | B28.24, B28.21 |
-| B28.26 | a person kept waiting can ask for an audience | 28B commit 4 (with B28.01's design) | BUILD | EQUAL | B28.25, B28.01; Batch B25 (typed `utter`) |
+| B28.26 | a person kept waiting can ask for an audience | 28B commit 4 (with B28.01's design) | BUILD | EQUAL | B28.25, B28.01; Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc (typed `utter`) |
 | B28.27 | the chronicle tells what became of an appointment | 28B commit 5 | BUILD | EQUAL | B28.25 |
 | B28.28 | arguing a proposition one does not hold stays allowed | H-286 (the intake `:441`; E8 CF-E8-3) | BUILD | EQUAL | B28.10 |
 | B28.29 | scene access measured; engagement and precedence switched on if the rows pass | 28A commit 8 | BUILD | MOVER(behaviour), if the flip fires | B28.16 to B28.22, B28.25 |
@@ -115,7 +115,7 @@ SERIAL EDGES (written last, E-11): within the batch: B28.01 → B28.26 (the desi
 | B28.33 | a citation is a dispensation to the party, served by `give`; unanswered, it lapses in sight (Patched: P-28) | CR-61's citation clause (E2 BLOCK CR-61: "the citation clause moves to B28"; the intake `:436`) | BUILD | MOVER(behaviour) | B28.02; Batch B24a (B24a.05) |
 | B28.34 | what the teller brings and what the hearer weighs: the persuasion terms, and who opposes a self-plea | `2026-11-13-verb-governing-attributes` §2.6, §2.7; Jordan 2026-11-13 | DESIGN-FIRST | EQUAL | B28.10, B28.11; Batch B05 (B05.25) |
 | B28.35 | the persuasion terms at control, and the self-plea opposed by its accuser | B28.34 | BUILD | MOVER(behaviour) | B28.34 |
-| B28.36 | how `open_case` on a person competes with the effort acts aimed at an institution | B24.40 (STOPPED in B24; B28.31's carried reading) | BUILD | MOVER(behaviour) | B28.31; Batch B25 (B25.03) |
+| B28.36 | how `open_case` on a person competes with the effort acts aimed at an institution | B24.40 (STOPPED in B24; B28.31's carried reading) | BUILD | MOVER(behaviour) | B28.31; Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc (B25.03) |
 | B28.99 | re-pin and close readings | `V12_STRUCTURE_part4.md` E-1 | BUILD | MOVER (the re-pin) | B28.01 to B28.38 |
 
 Not in this batch, and where each is: 28C (`28_CORE_scene_access_C_the_petition_that_waits.md`: `waiting`, `rebuffs`, `kept_waiting`, `petition_state`) is B38; S1-D's folded edges (1) and (2) (the `waiting` leverage source on `carry`, and `carry.refused` counted as a rebuff) are 28C's edits in B38 and are not written here; the `accept` effect's forgiveness mark after a fought duel, which S1-D §3's last bullet gives PHYSICAL ("owner: PHYSICAL; named here"), is now this batch's B28.37 (v14 D-23: its write is B28.05's mark); c_feud's other links (v14 D-23): BS-1, BS-2, BS-6 and BS-7 are the PC lane's (B42.09 to B42.12), BS-3 is B49.06 (with BS-3 (d), the declined challenge, B28.06), BS-4 is B28.07 (carried); PAP-D's `ban.opened`, `detention.opened` (B33); `16_PESSIMIST_CORE_a_refusal_is_remembered.md` reads `visitor.kept_waiting` with no edit (28A "Dependencies").
@@ -135,7 +135,7 @@ Not in this batch, and where each is: 28C (`28_CORE_scene_access_C_the_petition_
 - FALSIFIER and CONTROL: the design states the edit without the planted reading of (1), or states a reach term whose control would move the hash at `appointments: off`. Control: the tree is unchanged (no code).
 - GATE: the file exists and states (1) to (5), each with its falsifier; `git diff --stat <batch-start-sha>..HEAD -- engine` → empty for this commit (no code).
 - HASH MOVERS: none.
-- DEPENDS ON: V12 Batch B25 (`14_VERBS_SOCIAL2_B_a_word_with_content.md` §1: the typed `utter` and its `mood` operand); EXISTS-IN-TREE `queries/world_q.py::questions_for`, `::own_referents_of_class`, `state/carriers.py::Proposition` (`mood`, `subject`, `predicate`, `value`).
+- DEPENDS ON: V12 Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc (`14_VERBS_SOCIAL2_B_a_word_with_content.md` §1: the typed `utter` and its `mood` operand); EXISTS-IN-TREE `queries/world_q.py::questions_for`, `::own_referents_of_class`, `state/carriers.py::Proposition` (`mood`, `subject`, `predicate`, `value`).
 - GLOSSARY: none (the words *ask*, *appointment* are added by B28.23).
 - COST and TIER: design; `opus`, `high`, with a `ners` critic (`IS-B2-CORE-05`).
 - LANDS IT: B28's `valoria-author` producer at `opus`, `isolation: worktree`; one `Item: B28.01` commit, `[skip ci]`.
@@ -462,7 +462,7 @@ Not in this batch, and where each is: 28C (`28_CORE_scene_access_C_the_petition_
 - FALSIFIER and CONTROL: "Falsified if the opener's draw, not the counterparty's own act, makes the agreement." Control: "`sitting_exchanges` 0 leaves `covenant` the single draw SOCIAL1_B defines" (read with the dial set to 0 in a scratch run, B24.37 having set it above 0 before this batch: the seed-0 hash with `sitting_exchanges` 0 equals the seed-0 hash of B28.12's tree also read at `sitting_exchanges` 0, both `reading @<sha>`; at the shipped value it moves only where a covenant executes).
 - GATE: `python -m pytest engine/season/tests/test_sc_hearing_negotiation.py -q -k test_a_computed_covenant_opens_a_negotiation` → pass; "`aperture 2 0` shows `covenant` executed above its opening reading (0 of 3 attempted at `b07fc1c`, one season)", quoted against B28.09's reading.
 - HASH MOVERS: "declared, wherever a `covenant` executes with `sitting_exchanges` above 0": B24.37 has set `sitting_exchanges` above 0 before this batch (not a B98 member, C-07), so this item moves the realm wherever a `covenant` executes; with the dial at 0 it is EQUAL. Declared; B28's one re-pin covers it.
-- DEPENDS ON: V12 B28.09 (`covenant_in_force`, the drafting draw); V12 Batch B25, through B24 (`05_SC_negotiation_scene.md` edits 1 to 5; HEAR_B edit 1; `Input`, B24p.02); CR-63: "no longer needed for this edit" (`IS-B2-SC-05`); EXISTS-IN-TREE `verb_table.yaml: covenant` (`counterparty: to`), `arrangements.yaml: negotiation` (`disposal: mutual`, `disposes: oblige`).
+- DEPENDS ON: V12 B28.09 (`covenant_in_force`, the drafting draw); V12 Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc, through B24 (`05_SC_negotiation_scene.md` edits 1 to 5; HEAR_B edit 1; `Input`, B24p.02); CR-63: "no longer needed for this edit" (`IS-B2-SC-05`); EXISTS-IN-TREE `verb_table.yaml: covenant` (`counterparty: to`), `arrangements.yaml: negotiation` (`disposal: mutual`, `disposes: oblige`).
 - GLOSSARY: row *negotiation* (if absent, NEW): "a sitting with no bench in which two parties trade terms and each binds himself by his own act"; owner the `disposal: mutual` arrangement row and `covenant` (T).
 - NAMES: "the round" (step 5) → the lap (B04.01).
 - COST and TIER: small build; `sonnet`, `high`, with the batch's `opus` read of step (4) (`IS-B2-SC-05`).

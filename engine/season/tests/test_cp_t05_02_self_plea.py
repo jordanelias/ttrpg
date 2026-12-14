@@ -101,7 +101,7 @@ def _docketed_party():
 def _speak_formed(w, pid=PARTY):
     p = w.persons[pid]
     q = world_q.docket_question(w, p)
-    assert q is not None and pid in q.referents, q
+    assert q is not None and (pid, "Matter") in q.classes, q
     return [(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "speak"]
 
 
@@ -113,8 +113,9 @@ def test_a_docketed_party_forms_the_self_plea_under_the_column_and_none_without_
     assert _speak_formed(w) == []                  # the decline is the revert: the column
 
 
-def test_the_column_is_on_speak_alone_and_confers_own_column_is_another():
-    assert [v for v, r in VERB_TABLE.items() if r.subject_may_be_self] == ["speak"]
+def test_the_column_is_on_speak_and_utter_alone_and_confers_own_column_is_another():
+    # v12 B25.06: `utter` is the second row (the founder's creed names its own maker as the subject: `subject_may_be_self` is the one column a self-subject act needs).
+    assert [v for v, r in VERB_TABLE.items() if r.subject_may_be_self] == ["speak", "utter"]
     assert [v for v, r in VERB_TABLE.items() if r.counterparty_may_be_self] == ["confer"]
 
 

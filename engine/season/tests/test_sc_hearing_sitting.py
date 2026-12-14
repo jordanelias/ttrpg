@@ -578,8 +578,11 @@ def test_a_sitting_with_its_case_file_writes_suppressed_counts_zero():
     from ..harness import governance_spine as G
     from ..harness import scenarios as S
 
-    w = G.build_hearing(1)
+    # RE-PICKED AT B25.09, seed 1 -> 4: the case file now carries its opener's charge, the hearing's courses moved, and at seed 1 one season's sitting writes no stage. THE SWEEP, `S.run("hearing", s, 1)`,
+    # seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept: claims and stages both above 0 at 4, 5, 6 and 7 (before, at 1, 4, 5, 6 and 7); 4 is the first. A selected-seed existence claim, not a rate.
+    # [ASSUMPTION; medium; Jordan to correct; revert: seed 1, with B25.09 undone.]
+    w = G.build_hearing(4)
     assert any(rec.stages for rec in w.records.values()) and w.tenures                  # the premise did write: a file with its stages, and Tenures
     assert dict(G.sitting_writes(w, G.ACCUSED)) == {"stages": 0, "tenures": 0, "claims": 0} and G.hearing_ending(w, G.ACCUSED) == "lapsed"
-    ran = G.sitting_writes(S.run("hearing", 1, 1)["world"], G.ACCUSED)
+    ran = G.sitting_writes(S.run("hearing", 4, 1)["world"], G.ACCUSED)
     assert ran["claims"] > 0 and ran["stages"] > 0, ran

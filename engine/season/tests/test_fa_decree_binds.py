@@ -19,6 +19,7 @@ import pytest
 
 from ..data.matrix import WriteClass
 from ..data.rosters import RECORD_CONTENT
+from ..data.verbs import VERB_TABLE
 from ..loop import witness as WIT
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
@@ -155,19 +156,40 @@ def _issue_scene():
     return w, d
 
 
+GRAIN_TERMS = "prop:fa_terms"      # B25.16: the OUGHT a construable writ carries (`_eff_issue`'s `terms`: the Proposition the act names)
+
+
+def _construe_scene():
+    """B25.16 (S2B §2): `construe` forms only where its reader reads the writ's terms otherwise (`reads_otherwise`), so its arm is `_issue_scene` with the writ
+    issued on a Proposition of the grain (the Duke holding a claim of it: `issue`'s `terms` conjunct) and the addressee holding another value of that cell."""
+    from ..state.carriers import Proposition
+    w, d = _world()
+    w.propositions[GRAIN_TERMS] = Proposition(GRAIN_TERMS, "OUGHT", "S", "stores:grain", 8, 0)
+    w.persons[DUKE].ledger.append(Claim("c_fa_terms", DUKE, GRAIN_TERMS, "seen", True, 0, "firsthand", 100, "own"))
+    out = _resolve(w, d, Act(id="fa_is", actor=DUKE, verb="issue", via=SEAT, payload={"subject": GRAIN_TERMS, "to": OTHER}))
+    assert [e.kind for e in out] == ["dispensation.issued"], [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    w.persons[OTHER].ledger.append(Claim("c_fa_other", OTHER, "S", "stores:grain", 2, w.tick, "seen", 80, "own"))
+    return w, d
+
+
 @pytest.mark.parametrize("verb,netted", [("comply", True), ("evade / defy", True), ("construe", False)])
 def test_writs_addressed_nets_an_answered_writ(verb, netted):
     """Edit 3's third clause: an addressee who has complied or withheld compliance (a claim of his own doing on the writ,
     in his own ledger) is not offered the writ again; a construal is a reading, not an answer, and nets nothing. CONTROL:
     a witnessed answer on the same writ (the claim, no `doer`) leaves the writ offered."""
-    w, d = _issue_scene()
+    w, d = _issue_scene() if verb != "construe" else _construe_scene()
     rec, other = w.records["rec:fa_is"], w.persons[OTHER]
     other.ledger.append(Claim("c_seen_answer", OTHER, rec.id, EMITS["comply"], True, w.tick, "firsthand", 100, "own"))
     assert world_q.writs_addressed(w, other) == (rec.id,), "a witnessed answer is not his own"
     out = _resolve(w, d, Act(id="fa_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))
-    assert EMITS[verb] in [e.kind for e in out], [e.kind for e in out]
+    # B25.16: `construe` is drawn (S2B §2), so its act's kind is its band's -- the reading taking (`terms.construed`) or not (`construal.failed`), never its refusal
+    answered = EMITS[verb] if verb != "construe" else out[0].kind
+    assert answered in [e.kind for e in out] and answered in VERB_TABLE[verb].emits, [e.kind for e in out]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    assert any(c.subject == rec.id and c.predicate == EMITS[verb] and c.doer == OTHER for c in other.ledger), \
+    # B25.16: a construal's Event names the reading he minted where it took (the deposit is about it and about him), never only the writ
+    about = (rec.id,) if verb != "construe" else (rec.id, "prop:fa_ans", OTHER)
+    assert any(c.subject in about and c.predicate == answered and c.doer == OTHER for c in other.ledger), \
         "WITNESS deposited no claim of his own answer: the fixture moved"
     assert world_q.writs_addressed(w, other) == (() if netted else (rec.id,))
     assert bool(_offered(w, OTHER, rec.id)) is not netted

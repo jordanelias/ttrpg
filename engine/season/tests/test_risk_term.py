@@ -162,7 +162,7 @@ def test_accept_is_weighed_by_regard_for_the_challenger():
     p = _person("p_risk_a8")
     p.stance = [("p_risk_b", -3, 2)]
     row = VERB_TABLE["accept"]
-    assert row.referent_class == "Record" and row.counterparty == "to"
+    assert row.referent_class == "Record.challenge" and row.counterparty == "to"      # B25.15: `accept`'s cell reads a challenge, so the class is qualified
     fx = _fx(0.5)
     memo = CH.deliberation_memo(p, fx)
     held, stranger = (CH.stance_term(p, _accept(to), fx, memo) for to in ("p_risk_b", "p_risk_c"))

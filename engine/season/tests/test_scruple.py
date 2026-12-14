@@ -18,7 +18,7 @@ from ..data.rosters import _ROSTERS, PURSUIT_AXES, refusable
 from ..decision import choose as _choose
 from ..decision import options as _options
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..state.carriers import subject_of
+from ..state.carriers import effort_of, subject_of
 from .test_cr21_cells import _deontological_axis
 
 
@@ -109,18 +109,19 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
 
     def spy_terms(p, c, fx, memo, odds=None, q=None):
         t = inner_terms(p, c, fx, memo, odds, q)
-        scored.append((p.id, c.verb, c.subject or "", _choose.score_total(t)))
+        scored.append((p.id, c.verb, c.subject or "", (c.operands or {}).get("effort", 0), _choose.score_total(t)))
         return t
 
     def spy_release(p, ranked, n_scenes, fx, mint, q, draw=None, geo=None):
         scenes = inner_release(p, ranked, n_scenes, fx, mint, q, draw)
-        seg, scored[:] = dict(((v, s), sc) for _, v, s, sc in scored), []
+        # B25.04: a drawn act is scored once per effort it may spend and the Scene's lead is the settled one, so the oracle keys a score by (verb, subject, effort), as the act carries it
+        seg, scored[:] = dict(((v, s, e), sc) for _, v, s, e, sc in scored), []
         margin = _options.scruple(planted, axis, _options.refusal_tolerance(p, axis))
         seen["struck_persons"] += margin > 0
         for sc in scenes:
             lead = sc.acts[0]
-            lead_score = seg[(lead.verb, subject_of(lead))]
-            want = {(planted, s) for (v, s) in seg if v == planted and margin > 0 and seg[(v, s)] > lead_score}
+            lead_score = seg[(lead.verb, subject_of(lead), effort_of(lead))]
+            want = {(planted, s) for (v, s, e) in seg if v == planted and margin > 0 and seg[(v, s, e)] > lead_score}
             assert {(v, s) for v, s, _ in sc.forgone} == want, (p.id, lead.verb, sc.forgone, want)
             assert all(m == margin and m > 0 for _, _, m in sc.forgone)
             seen["scenes"] += 1

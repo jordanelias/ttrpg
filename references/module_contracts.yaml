@@ -370,7 +370,6 @@ modules:
       source: systems/fieldwork/sim/knots.py
       state:
         - {name: "knot strain", bucket: clock, writable: true}   # bucket track->clock [verification A4: advances to capacity-break] — knots_v30 §5
-        - {name: "Bonds", bucket: track, writable: true}   # knots_v30 §3.4 capacity (ED-780)
         - {name: "Disposition Track", bucket: track, writable: true}   # fieldwork_v30 §5.1; knots.py reads and drops Disposition (apply_knot_loss)
         - {name: "Evidence Track", bucket: clock, writable: true}   # fieldwork_v30 §4.1; NO code holds it, knots.py included: prose-only, not a track `find` keeps
       gates:
@@ -385,9 +384,9 @@ modules:
           "on": "knot strain"
           source: "knots_v30 §5"
         - id: g_bond5
-          when: "Bonds >= 5"
+          when: "Attunement >= 5"
           then: "knot operations eligible (Memory-Query-checked prerequisite)"
-          "on": "Bonds"
+          "on": "Attunement"      # v12 B25.01: the retired `bonds` gate reads Attunement (CR-92 (5); `KNOT_ATTUNEMENT_MIN`)
           source: "key_substrate_v30 §8.4"
     gap_notes:
       - "v9 FI-03 (`ED-FI-0002`): the knots state and gates under `unplugged:` describe `systems/fieldwork/sim/knots.py`, UNPLUGGED (IN-06/IN-32); the module's one entry today is `find` (`modules/fieldwork/find.py`, what a graded finding uncovers of a covert trail). IN-32 plugs `fieldwork.form_knot` under this same row."

@@ -60,7 +60,7 @@ def test_found_and_build_form_only_on_their_own_works(seed, monkeypatch):
 @pytest.mark.flat_fold          # the hand-built fold asks the verbs' fold, not the task draw (`test_works_founding.py`'s mark); B12c.21's draw is planted at `Success`
 def test_a_found_never_forms_on_a_site_plan(monkeypatch):
     """THE FALSIFIER, HAND-BUILT (the maker's real `create_record`, WITNESS's content deposit, `questions_for`, `opening_set`, `pack_scenes`, the fold): a hearth works and a dwelling works are
-    held by one maker. His question carries both as `Record` with the plan on `Question.works`; `found` forms on the hearth works alone and `build` on the dwelling works alone -- never a `found` on
+    held by one maker. His question carries both as `Record` and `Record.works` (B25.15) with the plan on `Question.works`; `found` forms on the hearth works alone and `build` on the dwelling works alone -- never a `found` on
     the Site plan, never a `build` on the Rung plan, and neither on a `text` he holds. THE CONTROL, `not yet made`: once the hearth is founded its works is no longer carried and `found`
     forms on nothing."""
     from .test_works_founding import ABSENT, _fold, _formed_on, _kinds, _maker_declares_two_works, plant_band
@@ -69,7 +69,7 @@ def test_a_found_never_forms_on_a_site_plan(monkeypatch):
     p = w.persons[ABSENT]
     head = world_q.questions_for(w, p)[0]
     assert dict(head.works) == {"wh": "hearth", "wd": "dwelling"}, head.works
-    assert {("wh", "Record"), ("wd", "Record")} <= set(head.classes)
+    assert {("wh", "Record"), ("wd", "Record"), ("wh", "Record.works"), ("wd", "Record.works")} <= set(head.classes)      # B25.15: both pairs; `Record.works` replaced the interim class
     acts = _formed_on(w, ABSENT, "wh", ("found", "build"), q=head)
     assert sorted((a.payload["subject"], a.verb) for a in acts) == [("wd", "build"), ("wh", "found")], acts
     assert [_kinds(_fold(w, d, a)) for a in sorted(acts, key=lambda a: a.verb)] == [["site.built"], ["rung.founded"]]

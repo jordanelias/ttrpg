@@ -920,7 +920,7 @@ def seed_creed_news(w: World) -> list:
     conf = w.fixtures.get("confidence_default")
     when = landing_floor(w)[0] - 1
     source = CHANNEL_CLAIM_SOURCE["reach"]
-    kind, = VERB_TABLE["utter"].emits
+    kind, = VERB_TABLE["utter"].emits_at("Failure")     # B25.06: `utter` is banded; that he said it is not in doubt, so every band reports this kind
     seated = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons})
     written = []
     for lap, fid in enumerate(f for f in sorted(FACTION_BY_PROP) if f in w.propositions):

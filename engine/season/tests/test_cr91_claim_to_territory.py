@@ -25,6 +25,15 @@ TOWN = "set_s_016"                                              # a Hafenmark-he
 OTHER = "set_s_017"                                             # a second, seized beside it and never claimed: the plain war's wider target set
 
 
+def _uttered(w, d, act):
+    """B25.06: a hand-built `utter` is typed (`holds`) and drawn, so the claimant's held claim on the faction is planted and the act folds at the undrawn band
+    (`_utter_helpers.utter`); the Events, logged as `_fold` logs them."""
+    from ._utter_helpers import utter
+    out = utter(w, d, act)
+    w.log.extend(out)
+    return out
+
+
 def _claim(pid, faction, rung, act_id="a_claim"):
     return Act(act_id, pid, "utter", payload={"mood": Q.CLAIM_MOOD, "subject": faction, "value": rung})
 
@@ -44,11 +53,11 @@ def test_a_planted_seizure_gives_the_loser_ground_and_his_claim_executes():
     (`claim:fac_hafenmark:set_s_016`, subject the faction, value the rung) and held by her. The control, the same claim before the seizure, is refused."""
     ctrl = build_realm(0)
     d = SeasonDriver(ctrl)
-    assert [e.kind for e in _fold(ctrl, d, _claim(DUCHESS, HAF, TOWN))] == ["utter.refused"], "control failed -- a claim with no seizure behind it executed"
+    assert [e.kind for e in _uttered(ctrl, d, _claim(DUCHESS, HAF, TOWN))] == ["utter.refused"], "control failed -- a claim with no seizure behind it executed"
     w = _seized()
     d = SeasonDriver(w)
     assert Q.casus_ground(w, DUCHESS, HAF, TOWN) == "seized_from_faction"
-    assert [e.kind for e in _fold(w, d, _claim(DUCHESS, HAF, TOWN))] == ["proposition.uttered"]
+    assert [e.kind for e in _uttered(w, d, _claim(DUCHESS, HAF, TOWN))] == ["proposition.uttered"]
     cid = Q.claim_id(HAF, TOWN)
     c = w.propositions[cid]
     assert (c.mood, c.subject, c.value) == (Q.CLAIM_MOOD, HAF, TOWN)
@@ -66,7 +75,7 @@ def test_with_no_ground_the_claim_is_refused_naming_the_ground():
     before = set(w.propositions)
     assert tuple(_req_utter(w, _claim(DUCHESS, HAF, crown_town))) == (False, "ground")
     assert tuple(_req_utter(w, _claim(DUCHESS, CROWN, crown_town))) == (False, "claimant")
-    assert [e.kind for e in _fold(w, d, _claim(DUCHESS, HAF, crown_town))] == ["utter.refused"]
+    assert [e.kind for e in _uttered(w, d, _claim(DUCHESS, HAF, crown_town))] == ["utter.refused"]
     assert set(w.propositions) == before, "a groundless claim minted a Proposition"
 
 
@@ -77,7 +86,7 @@ def test_a_held_claim_is_declares_occasion_and_its_target_set_is_the_claimed_run
     w = _seized()
     d = SeasonDriver(w)
     assert _declare_candidates(w, DUCHESS, CROWN) == [], "control failed -- declare forms on the Crown with no claim held"
-    _fold(w, d, _claim(DUCHESS, HAF, TOWN))
+    _uttered(w, d, _claim(DUCHESS, HAF, TOWN))
     assert Q.claim_creeds(w, w.persons[DUCHESS]) == (CROWN,)
     cand = _declare_candidates(w, DUCHESS, CROWN)
     assert cand, "a held claim raised no declare"

@@ -104,7 +104,7 @@ def view_ids(p: Person, q: Any, k: int, rule: str) -> list:
         ranked = sorted(p.ledger, key=lambda c: (-present_confidence(c.confidence, c.when, tick, decay), c.id))
         return [c.id for c in ranked[:k]]
     if rule == "question_relevant":
-        refs = set(getattr(q, "referents", ()) or ())
+        refs = set(q.asked_about()) if q is not None else set()      # v12 B25.03: what it is about, a `Matter` included
         near = [c for c in p.ledger if c.subject in refs]
         rest = [c for c in p.ledger if c.subject not in refs]
         # Relevant first, then the incumbent order for the remainder -- a person brings what the

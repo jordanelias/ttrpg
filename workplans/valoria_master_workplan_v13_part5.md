@@ -167,7 +167,7 @@ Unmet conjuncts at 9dd9455b7 (`requirements.yaml`, `holds` ≠ `yes`), the batch
 
 | conjunct | today | reader (v12 / this part) | can that reader make it true? |
 |---|---|---|---|
-| R-04.a | no | B12c (`requisition`), B25 (`open_case`), B32 (`determine`, `convene`; `confer` B32.13, `revoke` B32.14 built but not in its REQUIREMENT line) | partly: **`establish` — catch-all only** (no remaining item makes it execute with `via`; review D (a)) |
+| R-04.a | no | B12c (`requisition`), B25 (`open_case`; closed at c11937c4a7626ad0e58ae505aac4246ffe5913bc with its BUILT OUT gate unmet, H-948), B32 (`determine`, `convene`; `confer` B32.13, `revoke` B32.14 built but not in its REQUIREMENT line) | partly: **`establish` — catch-all only** (no remaining item makes it execute with `via`; review D (a)) |
 | R-04.c1 | unread | B22 (`train`), B36 (the chronicle) | yes |
 | R-04.c2 | no | — | **catch-all only** (carriers B21, B23 landed; no item targets writs answered in the realm) |
 | R-04.c4 | unread | B22 (moved from B20 by `06` §1; B19 and B20 carry the decider) | yes (the decider) |

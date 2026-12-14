@@ -420,7 +420,9 @@ def test_the_remove_cli_with_no_name_prints_the_name_and_a_verdict_pair_per_seed
 def _uttered(subject):
     """`tiny_world`, one season in which `p_low` utters about `subject`, the witness step run as a season
     runs it. Returns `(w, act)`: the one act of the store."""
+    from ..state.carriers import Claim
     w = P.tiny_world()
+    w.persons["p_low"].ledger.append(Claim("c_uttered", "p_low", subject, "seen", True, 0, "firsthand", 100, "own"))     # B25.06: `utter` asks that he holds a claim on what he speaks of
 
     def choose(p, v, s, ask_budget):
         return [P.Act_(w, p, "utter", payload={"subject": subject})] if p.id == "p_low" else []

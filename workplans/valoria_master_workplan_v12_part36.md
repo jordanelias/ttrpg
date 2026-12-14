@@ -61,7 +61,7 @@ C(B35-wr-thread): this batch's entries; the plan's head parts; `unified/U1_GLOSS
   `engine/season/verb_table.yaml` (`thread_read`, `release`, `restore`, `knot`, the four new rows), `engine/season/rosters.yaml` (`tenure_kinds`, `graded_tasks`, `contest_subsystems.prizes`, `inquiry_modules`, `knowledge_kinds`, `thread_operations`, `site_kinds`, `band_floors`, `wear_per_season`, `tables.affiliation_engagement`, `tables.capability_uses`, `capability_use_sites`, `contest_owed`), `engine/season/write_matrix.yaml`, `engine/season/hole_register.yaml`, `references/module_contracts.yaml`, `references/descriptor_registry.yaml`, `systems/settlements/valoria_geography_v30.yaml`;
   `tools/export_engine_params.py`, `engine/engine_params/threadwork_params.json` (B03.68), `tools/export_descriptors.py`, `tools/export_sim_params.py`, `tools/ci_sim_fabrication_check.py`; the tests named in the items; instruments: `aperture`, `play_surface`, `scene`, `storybar`, `corpus_run`, `register`, `tools/m1_acceptance.py`, `tools/tests_for_diff.py`; `engine/season/tests/_realm_goldens.py` (B02);
   read only: `master/eval/E1.md` §Carry-forward `### CR-13` to `### WR-01` (`:723-1144`), `master/eval/E4.md` `:1269-1445`, `master/eval/E5.md` Blocks C3 to C11, C39 to C41 (the card's homes and their amendments, read whole for B35.03 and B35.10 to B35.20: the items copy what executes);
-  the closing SHAs of B00, B01, B02, B03, B05, B09, B11, B12c, B32, B34 (and through them B03c, B04, B06, B07, B12a, B25); the permanent surface (CLAUDE.md, `CURRENT.md`, `HANDOFF.md`, `registers/handoffs/HANDOFF_WR.md`, the skill and `methodology-close`).
+  the closing SHAs of B00, B01, B02, B03, B05, B09, B11, B12c, B32, B34 (and through them B03c, B04, B06, B07, B12a, B25 (`c11937c4a7626ad0e58ae505aac4246ffe5913bc`)); the permanent surface (CLAUDE.md, `CURRENT.md`, `HANDOFF.md`, `registers/handoffs/HANDOFF_WR.md`, the skill and `methodology-close`).
 SERIAL EDGES: written after the position table, at the end of the batch block (part 4 E-11): see "Serial edges and file census of B35" below the last item.
 PARALLEL: S18 with B21s-strife-supply (IN), B23-land (FA), B30-mb-nested (MB), B41-go-port-gate (GO) (moved into S18 by H2 HD-10; hash EQUAL, merges at any position; R2d). Shared hot files (U3 §5.1): `engine/season/rosters.yaml` and `verb_table.yaml` and `data/fixtures.py` with B23 (B23 edits its own rows and keys; B35 adds new rows at the end of their families' blocks, CIP part 2 §5 note 1, and the `thread_*` keys); kept by hand at merge in §2.1's order (`V12_STRUCTURE_part3.md` §7.3). No file under `modules/mass_battle/` or the SE supply files is edited here. All four batches move pins: B35 merges last in S18 (its §2.1 position), rebases on the merged head, re-reads the step's last after-reading as its baseline and re-pins once (§7.4).
 PARALLEL ITEMS: B35.01 ‖ B35.02 ‖ B35.03; B35.20 ‖ B35.22; B35.23 ‖ B35.24. Built together in producer worktrees, one `Item:` commit each in plan order (§2.1 (f)); every other item of the batch builds alone.
@@ -89,7 +89,7 @@ UNDECIDED:
 | B35.06 | the practitioner cannot read himself | `09_WR_B…` edit 3 points 1 and 3 | BUILD | EQUAL | B35.05 |
 | B35.07 | `thread_read` stage 1: a graded reading of another person | `14_VERBS_PHYSICAL_D` stage 1 | BUILD | MOVER(behaviour) | B35.06; Batch B11, Batch B32 (B07's `graded_tasks`) |
 | B35.08 | a thread-substrate claim is held only by a sensitive hearer | `17_CENSUS_REST_2` W3 | BUILD | MOVER(behaviour) | B35.07 |
-| B35.09 | a person witnesses through a knot he owns | `08_FI_08` §1 | BUILD | EQUAL | Batch B32 (B25's `knot` row) |
+| B35.09 | a person witnesses through a knot he owns | `08_FI_08` §1 | BUILD | EQUAL | Batch B32 (B25's `knot` row; B25 closed at c11937c4a7626ad0e58ae505aac4246ffe5913bc) |
 | B35.10 | the one working host and the one writer of `Person.coherence` | `IS-B3-WR-01`; CP-T07-02 with H-47, H-62 (AM-E-02, HR-6, HR-7) | BUILD | MOVER(encoding) | B35.05, B35.06, B35.03 |
 | B35.11 | `weave` and `lock` on Sites | CP-T07-03 (AM-E-03) | BUILD | MOVER(encoding) | B35.10 |
 | B35.12 | in equilibrium is decided by place | CP-T07-05 (AM-E-05) | BUILD | MOVER(behaviour) | B35.11 |
@@ -108,7 +108,7 @@ UNDECIDED:
 | B35.25 | at zero coherence a person cannot be understood | `U5d_WR_zero_coherence_unknowable`; `IS-B3-WR-04` | BUILD | EQUAL (curve `()`) | B35.10; Batch B05, Batch B09, Batch B34 |
 | B35.26 | each territory's Thread ground, its drawn motion, the operation on it, perceived by a draw | `12_ARCS_substrate_as_ground` | BUILD | MOVER(encoding and behaviour) | B35.01, B35.25, B35.10; Batch B12c |
 | B35.27 | the wound at Askeheim is T15's Thread ground | `IS-B3-WR-05` | BUILD | MOVER(behaviour) | B35.26 |
-| B35.30 | `knot`'s formation and effect, designed | `H2_DECISIONS.md` HD-25; `08_FI_08` §1, §4 (lane H3) | DESIGN-FIRST | EQUAL | B35.24, B35.02; Batch B25 |
+| B35.30 | `knot`'s formation and effect, designed | `H2_DECISIONS.md` HD-25; `08_FI_08` §1, §4 (lane H3) | DESIGN-FIRST | EQUAL | B35.24, B35.02; Batch B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc |
 | B35.28 | `knot` gets an effect | `IS_A_NINE.md` §6 row B35 | HELD (B35.30 merged) | — | B35.24, B35.30 |
 | B35.29 | R-05 re-taken at B35 | `IS_A_NINE_part2.md` §12.2 row B35; `IS-A-08` | READING | — | B35.27 |
 | B35.99 | re-pin and close readings | part 4 E-1 | BUILD | MOVER (the re-pin) | B35.01 to B35.30 |
@@ -318,7 +318,7 @@ Not in this batch, and where each is: `09_WR_threadwork_module` edit 3 and the `
 - FALSIFIER and CONTROL: "if any shipped builder plants a one-sided `knot` and a test relied on the partner witnessing through it, that test reddens; that is the defect surfacing, to be fixed at the builder (plant both edges)." Control: "`build_realm(0..2)` one-season hashes equal the base" ("no `knot` has a producer"); the base is the last recorded reading.
 - GATE: `python -m pytest engine/season/tests/test_knot_witness.py -q` → pass; the realm hash (`HASH READING`) at seeds 0 to 2, one season → equal to the last recorded reading.
 - HASH MOVERS: none.
-- DEPENDS ON: EXISTS-IN-TREE `epistemic.py::_ch_witness_key`, `queries/cache.py::tenure_index` (`knots`), `harness/probes.py::tiny_world`; V12 Batch B32 (through B25: `14_VERBS_SOCIAL2_D_tie` splits the `knot` row).
+- DEPENDS ON: EXISTS-IN-TREE `epistemic.py::_ch_witness_key`, `queries/cache.py::tenure_index` (`knots`), `harness/probes.py::tiny_world`; V12 Batch B32 (through B25 @c11937c4a7626ad0e58ae505aac4246ffe5913bc: `14_VERBS_SOCIAL2_D_tie` splits the `knot` row).
 - GLOSSARY: row *knot*: its owner column names `epistemic._ch_witness_key` as its reader, directed.
 - COST and TIER: edit; `sonnet`, `high`.
 - LANDS IT: B35's producer; `Item: B35.09`, `[skip ci]`.

@@ -334,11 +334,6 @@ These are the two tables `V12_STRUCTURE_part3.md` §7.2 asks of part 2 and lane 
 | 283 | `engine/season/tests/test_cr106_church_sites.py` | test file | B11F1.01 | — |
 | 284 | `engine/season/tests/test_cr107_cohort_identity.py` | test file | B11F1.03 | — |
 | 285 | `proposals/v12_B11F1_territory_caps.md` | design file | B11F1.06 (retired by v14, `ED-IN-0407`: territory caps are out of scope, `ED-IN-0352` (7); the file is never written) | — |
-| 290 | `engine/season/tests/test_knots_season_form.py` | test file | B25.01 | — |
-| 291 | `engine/season/tests/test_vm_s2_a_formation.py` | test file | B25.02 | — |
-| 292 | `engine/season/tests/test_vm_s2_b_word.py` | test file | B25.04 | — |
-| 293 | `engine/season/tests/test_vm_s2_c_case.py` | test file | B25.09 | — |
-| 294 | `engine/season/tests/test_vm_s2_d_tie.py` | test file | B25.19 | — |
 | 300 | `_eff_reverse` | key or symbol | B27.13 | — |
 | 303 | `_docket_crossings` | key or symbol | B27.18 | — |
 | 304 | `engine/season/tests/test_docket_crossing.py` | test file | B27.18 | — |

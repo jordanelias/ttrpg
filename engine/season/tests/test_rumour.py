@@ -7,7 +7,7 @@ other` (`queries/person_q.py::said_of`). The realm tests read the shipped fixtur
 
 ⚠ `test_two_hop_chains_at_two_of_three_seeds` READS RED AT THE B11 CLOSE ({0: 0, 1: 0, 2: 0}), and is the item's FALSIFIER reported, not tuned. The edits it
 waited on (`16_PESSIMIST_FI_A` edits 1-3) landed as B11.51 to B11.53 and it still reads 0: B11.85 (the position that was to move it) was not made, its gate not
-reading; B98 takes it with `notice_arm`. No hole row carries it (the reading names no cause: none was measured).
+reading; B98 takes it with `notice_arm`. H-950 carries it (B25.19 was built past the stop this reading is; the test named above is not in this file, `reading` is).
 """
 from __future__ import annotations
 

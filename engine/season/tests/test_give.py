@@ -152,7 +152,7 @@ def test_the_previous_holders_document_key_stops_firing_and_the_receivers_starts
 # ======================================================================================
 
 def _two_seasons(w):
-    """Season 1: `p_low` petitions `p_mid` (a Record with content, held by `p_low`). Season 2:
+    """Season 1: `p_low` petitions about `p_mid`, to `p_other` (a Record with content, held by `p_low`). Season 2:
     `p_low` gives it to `p_mid`, who stands in the same hearth. Returns `(rid, t_mint, t_give,
     receiver's content claims after season 1)`."""
     seen = {}
@@ -165,8 +165,10 @@ def _two_seasons(w):
             # the mint, and `term.matured` names the Record in `changes[]` -- which would hand the
             # new holder the content through the Record's own id and let the control below pass
             # without observing the handover's receipts at all (found by that control failing).
+            # v12 B25.05 (H-299): ADDRESSED TO A THIRD MAN, NOT THE RECEIVER -- a petition is now sent to its addressee
+            # (`rosters.yaml: read_to_addressee`), so one addressed to the receiver would hand him its content at the mint.
             return [P.Act_(w, p, "petition",
-                           payload={"record": "rec_s", "subject": RECEIVER, "to": RECEIVER,
+                           payload={"record": "rec_s", "subject": RECEIVER, "to": "p_other",
                                     "from": "Hh", "stages": [(w.tick + 50, "stage1", "t")]})]
         seen["t_give"] = w.tick
         return [P.Act_(w, p, "give", payload={"subject": "rec_s", "to": RECEIVER})]

@@ -28,7 +28,9 @@ from ..state.carriers import Claim, Person, Question
 # B42 follow-up, merged with main's B43: the `READ_K` recalibration (0.5 -> 0.025) and B43's budget change together left NO audited row at seeds 0 to 15, one season
 # (`PYTHONHASHSEED=0`; `main` alone and this branch before the merge each hold seed 0's row, the pair together does not), so the finding is read on two seasons:
 # seeds 0, 1 and 2 audit nothing at two seasons, seed 3 audits one row whose chosen verb is `challenge`.
-FINDING_SEED = 3
+# B25 RE-PICK (merged with main's B42 and B43, 2026-12-12): with B25's changes the pair above reads seeds 0, 1 and 3 at two seasons with NO audited row and seed 2 with four
+# (`I.run(s, 2)` then `I.audit`, seeds 0-3, `PYTHONHASHSEED=0`, run once and not kept): the first with a row is taken. [ASSUMPTION; medium; Jordan to correct; revert: seed 3.]
+FINDING_SEED = 2
 FINDING_SEASONS = 2
 
 

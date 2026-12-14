@@ -93,15 +93,19 @@ def test_the_rosters_name_three_graded_and_the_skip_names_finding_none():
     # B07.05 ships the arm on, so every armed route is live at the shipped fixtures; the three CARRIED inquiries are the routes live with it off.
     live = {v for v in GRADED_TASKS if graded_route(v, DEFAULT_FIXTURES.sweep("task_draw_arm", "off")) is not None}
     assert live == set(GRADED), sorted(live)
-    assert UNDEPOSITED_KINDS == frozenset({"finding.none", "inquiry.refused"}), UNDEPOSITED_KINDS   # B11.12: the refusal is its own kind
+    # B11.12: the refusal is its own kind. v12 B25.14: `interview.refused`, the kind `interview` took for `inquiry.refused` when it became contested, so a
+    # refused interview still makes no event-kind claim.
+    assert UNDEPOSITED_KINDS == frozenset({"finding.none", "inquiry.refused", "interview.refused"}), UNDEPOSITED_KINDS
     for verb in GRADED:
         row = VERB_TABLE[verb]
         assert set(row.emits_by_degree) == {"Overwhelming", "Success", "Partial", "Failure"}, verb
         assert row.emits_at("Failure") == ("finding.none",) and "inquiry.refused" in row.emits_on_refusal
     off = DEFAULT_FIXTURES.sweep("task_draw_arm", "off")
-    for verb in (PROMPT, *WAITING):
+    # v12 B25.14 (S2C §3): the prompt is drawn now -- its band is its own contest (`contests: "a standing"`, against the man questioned), never a task route.
+    assert graded_route(PROMPT, off) is None and VERB_TABLE[PROMPT].contests == "a standing", PROMPT
+    for verb in WAITING:
         assert graded_route(verb, off) is None and not VERB_TABLE[verb].emits_by_degree, (
-            f"{verb!r} is graded, and it is a prompt or waits ({WAITING.get(verb, 'K-36')})")
+            f"{verb!r} is graded, and it waits ({WAITING[verb]})")
     for verb in ARMED:       # armed: not routed with the arm off, graded (band-keyed) by the row once armed
         assert graded_route(verb, off) is None and graded_route(verb, DEFAULT_FIXTURES) is not None, verb
 
