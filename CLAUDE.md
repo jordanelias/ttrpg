@@ -273,7 +273,7 @@ Timings: `CLAUDE_RATIONALE.md` §0.4 — re-measure rather than quote them.
 1. **The full suite runs AT MOST once per commit, and only when it can observe something CI will not (RULED).**
    CI runs it on every push not marked `[skip ci]`, and §11 bars you from reading that result: for a code change the suite can reach, your close run is the only result before the commit. Name what a local run would catch first; a diff of prose, ledgers, skills
    or links runs only the test files that read what it touched (`grep -rl <path> tests/`).
-2. **Mid-session, run only the file covering what you touched.** If you cannot name it, find it. At the close, `python tools/tests_for_diff.py` names the lane each edit belongs to (`-m season_loop` or `-m <subsystem>`; the full gates where no lane owns it); a `methodology-execute` batch runs its plan's lanes instead.
+2. **Mid-session, run only the file covering what you touched.** If you cannot name it, find it. At the close, `python tools/tests_for_diff.py` names the lane each edit belongs to (`-m season_loop` or `-m <subsystem>`; the full gates where no lane owns it); a `methodology-execute` batch runs its plan's lanes instead. **Run the lane, never the whole suite where a lane owns the edit (RULED, Jordan, 2026-12-14).**
 3. **Never re-run to re-confirm a green you already hold.**
 4. **A red close run re-runs the FAILING FILE ONLY while you fix it.** The suite comes back once, when you
    believe you are done, over only what the fix diff reaches (`tests_for_diff.py --base`). Red is not a licence to loop the gate.
@@ -343,7 +343,7 @@ read it as authority.** Not a licence for a second such tree.
   commit** — delete + exact-file `FORK:` row (§1), carrying forward any content the new plan still
   needs; "superseded but kept on disk" is not a state. A shallow clone runs `git fetch --unshallow` to
   write the `FORK:` row; it does not defer. Finished positions leave the plan; the commit is their
-  record. A reader's discipline (§0.1 pt 5).
+  record. A reader's discipline (§0.1 pt 5). **A plan may re-pin only after a GROUP of batches has closed, never inside an item, a `.99` or one batch's close, and names its groups (RULED, Jordan, 2026-12-14; applies to plans written after v14, whose P15 stands as written).**
 
 ---
 
@@ -379,7 +379,7 @@ says where an old path went. Only what those cannot tell you:
   search all of them, not only the main one.** **Never edit** the frozen ED fragments in `registers/archive/`:
   `tools/validate_ed_citations.py` reads them; deleting one makes valid citations read as fabricated.
 - **`tools/`** — all CI checks, validators, generators; every rule lives once (§8). Check
-  `references/ci_checks_registry.yaml` before assuming a module has an automated caller.
+  `references/ci_checks_registry.yaml` before assuming a module has an automated caller. **A tool whose subject has died is deleted, with its `FORK:` row, not kept (RULED, Jordan, 2026-12-14).**
 - **`tests/`** — `tests/valoria/` is the pytest unit suite, the only executable tests here; its
   narrative `.md` is **prose, not executable spec**. `tests/sim/` is unrelated to the dissolved `sim/`.
 - **`.audit/`** — the surviving audit corpus, **HIDDEN** like `.designs/`. A **rename** of `audit/`, not
