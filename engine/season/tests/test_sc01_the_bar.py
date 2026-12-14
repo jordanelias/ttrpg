@@ -41,9 +41,9 @@ from ..queries import world_q
 from ..state.carriers import Act
 from ._closure_scan import branches_on_ids, game_code
 
-# THE KIND THE LOST ARM READS: `verb_table.yaml: determine` emits `matter.undetermined` at the Failure band -- the bench heard the matter and did not dispose of it, nothing opens.
-# [ASSUMPTION: `matter.dismissed` is B27's (`05_SC_acquittal`), not emitted by the tree today -- basis: no `emits` row of `verb_table.yaml` names it; B27 re-points `LOST` here.]
-BOUND, LOST = "matter.determined", "matter.undetermined"
+# THE KIND THE LOST ARM READS: `verb_table.yaml: determine` emits `matter.dismissed` at the Failure band when the failure is the file's `ballots`-th (every seeded row's first: B27.01) -- the bench heard the matter
+# and did not dispose of it, nothing opens, the matter leaves the docket. (`matter.undetermined` is the Failure kind of a row that authors `ballots` above 1, none of the shipped rows.)
+BOUND, LOST = "matter.determined", "matter.dismissed"
 SEEDS = range(40)
 
 

@@ -712,7 +712,7 @@ def _rigs(w, **fx):
     fixtures = w.fixtures
     for name, value in fx.items():
         fixtures = fixtures.sweep(name, value)
-    q = Question("q_rig", "need", ("p_mid",), "p_mid", classes=(("p_mid", "Person"),))
+    q = Question("q_rig", "need", ("p_mid",), "p_mid", classes=(("p_mid", "Accusable"),))
     king = w.persons["p_king"]
     v = View(king.id, [], fixtures.get("view_k"), q, odds=S.believed_odds_query(w, king))
     return [c.operands.get("rig") for c in opening_set(king, v, q, fixtures) if c.verb == "open_case"]
@@ -730,7 +730,7 @@ def test_rig_is_offered_only_over_a_power_gap(monkeypatch):
     assert _rigs(only_a_party) == [None]
     from ..decision import opening_set
     from ..state.carriers import Question, View
-    q = Question("q_rig", "need", ("p_mid",), "p_mid", classes=(("p_mid", "Person"),))
+    q = Question("q_rig", "need", ("p_mid",), "p_mid", classes=(("p_mid", "Accusable"),))
     blind = View("p_king", [], w.fixtures.get("view_k"), q, odds=lambda act, bands: None)        # a query that answers odds and not arrangements
     assert [c.operands.get("rig") for c in opening_set(w.persons["p_king"], blind, q, w.fixtures) if c.verb == "open_case"] == [None]
 
@@ -923,7 +923,8 @@ def test_a_rally_moves_each_carried_hearer_and_no_other():
     change = EFFECTS["argue"](w, act, SimpleNamespace(degree="Success", result=result))
     change.apply()
     moved = {who for who in heard if w.persons[who].pursuits != {a: 0.2, b: 0.4}}
-    assert moved == {"p_other", "p_king"} and {s.id for s in change.subjects} == moved, moved                        # Overwhelming and Success carried; Partial and Failure did not
+    assert moved == {"p_other", "p_king"} and {s.id for s in change.subjects} == moved | {"p_low"}, moved           # Overwhelming and Success carried; Partial and Failure did not
+    assert w.persons["p_low"].pursuits[a] < 1.0, w.persons["p_low"].pursuits                                        # B27.07: p_mid's Failure moves the ARGUER toward him
     over, success = (w.persons[who].pursuits for who in ("p_other", "p_king"))
     assert over[a] - 0.2 > 1.5 * (success[a] - 0.2) > 0, (over, success)                                                # each at his own band: the one ladder's steps
     for close, read in (("bench", heard), ("hearers", ())):                  # another close, and a yield that decided the band (no verdict did)

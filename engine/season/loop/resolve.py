@@ -46,7 +46,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, something_new
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, effort_of, operand_of, subject_of
@@ -461,7 +461,9 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # `WorldReader.read` might grow for a different reason is not silently swallowed with
             # it -- the same discipline `PARTY-GAP`'s own catch states for `ENGINE-UNAVAILABLE`.
             try:
-                verdict = evaluate(row.requires_typed, WorldReader(w, a.actor),
+                # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
+                # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
+                verdict = evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a)),
                                    binding_from_act(a))
             except Unspecified as e:
                 if e.where != "S12.1":

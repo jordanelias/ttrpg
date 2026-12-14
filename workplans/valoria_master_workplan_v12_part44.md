@@ -179,7 +179,7 @@ The position table, in landing order (the handles follow part 2 §4's rows, UNDE
 | B98.45 | every doctrine's commander stays in reserve; the forward post is read, not shipped | row 55; B20.17; CHO gate 3 | BLOCKED (content: which doctrine rides forward) | EQUAL | Batch B20 |
 | B98.46 | four obstacle steps of the word verbs leave 0 | row 56; B25.04, B25.06, B25.13, B25.16; S2B §1, §2, §4; S2C §4; OBS §4 step 6+ | BUILD (flip) | MOVER(behaviour) | Batch B25 |
 | B98.47 | a tie weighs the teller, at IN-32's value | row 57; B25.20; S2D edit 4; FI08 §3 | BUILD (flip) | MOVER(behaviour) | Batch B25 |
-| B98.48 | a sentence moves the hearers' regard | row 58; B27.04; SC_C "Gate" | BUILD (flip) | MOVER(behaviour) | Batch B27 |
+| B98.48 | a sentence moves the hearers' regard | row 58; B27.04; SC_C "Gate" | BUILD (flip) | MOVER(behaviour) | B27.03 @1fe6b2694, B27.04 @1997b3fb4 |
 | B98.49 | `docket_crossing_floors` stays empty | row 59; B27; TL §8 row B4.1 | BLOCKED (content: TL B6.n, held) | EQUAL | Batch B27 |
 | B98.50 | enmity can move a man to kill: the floor is set inside the realm's band | row 60; B37.13; `22_HAPPENINGS_C` | BUILD (flip) | MOVER(behaviour) | Batch B37 |
 | B98.51 | the opener of an unexpected attack has an edge | row 61; B37.15; UPR §6 | BUILD (flip) | MOVER(behaviour) | B98.50; Batch B37 |

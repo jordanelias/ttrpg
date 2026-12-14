@@ -1298,4 +1298,4 @@ def proceed(inp: Input, rng, decide: Optional[Callable] = None, deciders: Option
             st = replace(st, ended="rested")
     st = replace(st, ended=st.ended or "budget")
     verdicts, ruled = _close(inp, st, rng, rulings, beats=tuple(beats), margins=heard_by)
-    return Outcome(tuple(beats), st, st.ended, ended_by, verdicts, ruled, tuple(_standing(inp, st.board)), tuple(f for f, _ in st.faults))
+    return Outcome(tuple(beats), st, st.ended, ended_by, verdicts, ruled, tuple(_standing(inp, st.board)), tuple(f for f, _ in st.faults), _ruled(inp, st.board, inp.exhibits)[3])

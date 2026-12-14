@@ -25,7 +25,7 @@ from typing import Any, Callable, Optional
 # ⚠ 04 §A.2:164 says the gate "may read: the write matrix"; §C.2 (04:572-611) has it read seats,
 # purview and a bench's ground, hence data/rosters, data/arrangements and the stores (layer-
 # conformance B4, disposition 3: §C.2 is the later, more specific row, and is the one taken).
-from ..data.arrangements import ARRANGEMENTS
+from ..data.arrangements import ARRANGEMENTS, kinds_of
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
@@ -229,9 +229,12 @@ SEAT_DISPOSAL = "hold"
 # not a Tenure kind, so not a `DISPOSABLE_KINDS` member; `loop/effects_information.py::_eff_determine` mints a `resolution` into the
 # determiner's hand under it, and `_determinable` admits it. The gate admits that mint as any mint (the maker's own `hold`, `T-m`).
 RECORD_DISPOSAL = "Record"
+# B27.02 (ARR edit 3): THE UNION OVER A BAND-MAPPED ROW'S VALUES (`arrangements.kinds_of`), so a verdict that opens `ban` at one band and `oblige` at another is admitted at both. ⚠ LAYER 1, NAMED AT THE
+# SITE (`skills/layer-conformance` B4, third disposition): `04` §B.8's tenure-kind list (`[hold, contain, commit, oblige, succeed, tie, knot]`) names neither `ban` nor `detain`; the code already ships
+# both as disposal kinds (the `determination` basis, `04` §C.2) and this union extends it. The spec row is behind the code; it is not edited to match (CLAUDE.md §0.05).
 DISPOSABLE_KINDS = frozenset(
-    {UNDECLARED_DISPOSAL} | {row["disposes"] for row in ARRANGEMENTS.values()
-                             if row["disposes"] in TENURE_KINDS and row["disposes"] != SEAT_DISPOSAL})
+    {UNDECLARED_DISPOSAL} | {kind for row in ARRANGEMENTS.values() for kind in kinds_of(row)
+                             if kind in TENURE_KINDS and kind != SEAT_DISPOSAL})
 # The two disposals a determination makes OFF `via`, about the seat the docketed petition's `terms` name (`world_q.petition_seat`), and the
 # whole set a determination may dispose of (`loop/effects_information.py::_determinable`, `_eff_open_case`).
 PETITIONED_DISPOSALS = frozenset({SEAT_DISPOSAL, RECORD_DISPOSAL})
@@ -1705,7 +1708,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # a bench closing a service disposal would be the obligee-side closer D-5 refused (*"no creditor
     # verb, no `call_in`, no obligee-side closer on an obligation exists or will"*, #453 §8.3), and
     # never a `hold` -- the planted falsifier in `test_u7_remit.py`.
-    if (via is not None and t.object == via
+    # B27.11 (PRES §8 part 1; A-38): THE ONE SERVED -- an OPENED imposed `oblige` whose object is a seat other than `via` is the same basis where the row it was opened under `disposes_to: petition`
+    # (`data/arrangements.py`): the sentence names the seat the petition names, and which seat that is the effect's (`_eff_determine`, off the docketed petition, which the write takes off the
+    # docket and this reads no more). Not a new basis: the writer is the determining judge and `may_determine` is asked unchanged.
+    served = (opened and t.kind == UNDECLARED_DISPOSAL and t.imposed and t.object in w.offices
+              and (ARRANGEMENTS.get(t.arranged_under) or {}).get("disposes_to") == "petition")
+    if (via is not None and (t.object == via or served)
             and ((opened and t.kind in DISPOSABLE_KINDS)
                  or (closed and t.kind in RESTRAINT_KINDS))
             and may_determine(w, actor, via, t.subject, t.arranged_under)):
@@ -2067,7 +2075,7 @@ class Subject:
         lists it, `edge`'s rule) and NAMED BY THE OFFICE IT WAS ON (`t.object`), not by the Tenure's
         own id. THE CARRIER CHOICE: the receipt is what WITNESS deposits a claim about
         (`epistemic.claim_subjects`), and a dead holder's `hold` leaves the owner-first store with him
-        (`World.tenures` iterates `persons`), so `_hold_tenure_ends` can no longer expand its id into
+        (`World.tenures` iterates `persons`), so `_public_edge_ends` can no longer expand its id into
         the seat. The Office id on the receipt is the seat itself: no Claim field, no Event field and
         no world stamp is added. It earns `tenure.closed` alone.
 
@@ -2078,7 +2086,7 @@ class Subject:
         names the OFFICE with the write's own field (`body`/`exists`), which is no write on an Office. The
         reason is the alternative's cost: a
         dead man's Tenures leave `World.tenures` with him, so a Receipt on a Tenure id cannot be expanded to
-        the seat by `_hold_tenure_ends`; that is H-206's option (b), which is not built.
+        the seat by `_public_edge_ends`; that is H-206's option (b), which is not built.
         Its one known misreader is `harness/arc.py::_Records.of`; `read_arcs` skips a seat Receipt on a
         `tenure.closed` Event (nothing in the game reads it, so no hash depends on it).
 

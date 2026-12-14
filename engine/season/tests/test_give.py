@@ -199,7 +199,7 @@ def test_control_without_reading_through_the_hold_the_receiver_learns_nothing(mo
     """The deposit trigger read `changes[]` as Record ids before this position; `give`'s receipts
     name the two custody edges. Undo the widening and the receiver's belief never forms -- so the
     test above observes the widening and not some other path."""
-    monkeypatch.setattr(_witness, "_hold_tenure_ends", lambda w, subject: (subject,))
+    monkeypatch.setattr(_witness, "_public_edge_ends", lambda w, subject: (subject,))
     w = P.tiny_world()
     rid, _t_mint, _t_give, _before = _two_seasons(w)
     assert hold_force(w, rid).subject == RECEIVER, "the handover itself did not happen"

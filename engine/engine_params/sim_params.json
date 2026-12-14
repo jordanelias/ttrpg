@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 578,
-    "uncited": 453,
+    "total": 577,
+    "uncited": 452,
     "of_which_assumption_grade": 7
   },
-  "count": 578,
+  "count": 577,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 51,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 288,
+    "engine.season.settings": 287,
     "engine.season.realm": 10
   },
   "params": [
@@ -53950,6 +53950,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.argue_backstep",
+      "name": "argue_backstep",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-695`, swept 0 (control) / 0.5 / 1.0 (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.standing_band_floors",
       "name": "standing_band_floors",
       "value": [
@@ -54644,39 +54655,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.speech_kind_terminal_fault",
-      "name": "speech_kind_terminal_fault",
-      "value": "removal",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-153`, swept removal (control, SHIPPED) / softened",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.denial_detail_outperforms",
-      "name": "denial_detail_outperforms",
-      "value": "equal",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-154`, swept equal (control, SHIPPED) / detailed / brief",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.displayed_anger_extracts_concessions",
-      "name": "displayed_anger_extracts_concessions",
-      "value": false,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-154`, swept False (control, SHIPPED) / True",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.told_drift_band",
       "name": "told_drift_band",
       "value": 0.5,
@@ -55326,6 +55304,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.sentence_gain",
+      "name": "sentence_gain",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-694`, swept 0 (control, SHIPPED) / 1 / 2",
       "citation": null,
       "citation_grade": null
     },
