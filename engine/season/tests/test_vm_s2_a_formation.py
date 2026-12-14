@@ -103,9 +103,14 @@ def test_speak_and_open_case_partition_the_docket():
     docket = next(q for q in qs if q.id.startswith("q:docket:"))
     assert docket.classes == ((P, "Matter"),) and docket.referents == (), docket
     on_docket = formed(docket)
-    on_q = formed(next(q for q in qs if q.referents == (Q,)))
+    q_known = next(q for q in qs if q.referents == (Q,))
+    on_q = formed(q_known)
     assert on_docket.get("speak") == {P} and Q not in on_docket.get("open_case", set()) and P not in on_docket.get("open_case", set()), on_docket
-    assert on_q.get("open_case") == {Q} and "speak" not in on_q, on_q
+    # B27.30 (c_justice BS-1) moved `open_case` from `Person` to `Accusable`, a man the asker holds a dispute with (stamped by `world_q.accusables_held`): a man merely known and undocketed is
+    # offered no `open_case` any more, and no `speak` (the half B25.03 owns), and stamped as an accusable he is offered `open_case` and still no `speak`
+    assert "open_case" not in on_q and "speak" not in on_q, on_q
+    on_accusable = formed(dataclasses.replace(q_known, classes=q_known.classes + ((Q, "Accusable"),)))
+    assert on_accusable.get("open_case") == {Q} and "speak" not in on_accusable, on_accusable
 
 
 def _summoned_world():
