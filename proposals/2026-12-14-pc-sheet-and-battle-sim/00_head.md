@@ -81,7 +81,8 @@ Ability gating on the sheet is #679's grammar and its skill tiers, which are #67
 3. **Terrain has no combat effect.** The fight has no input for it; terrain costs movement only.
 4. **Map distance is not fed to the engine.** A clash starts at the engine's own open measure and approach, whatever the tiles say.
 5. **A yield is rolled under any terms.**
-6. **There is no switch-weapon, retreat, objective or human-order action**; the only end conditions are a routed side or the turn limit.
+6. **The exchange's `degree` is the striker's roll, not the defender's.** The defence enters that roll as a sigma term and the obstacle. A *read* (`read_win`) only chooses which defence the defender uses (`chosen_by: read` against `random`); it does not win the exchange. So "reads it and winds" can still take a blow, and "does not read it and dodges" can still hold. The log now names whose roll it is and whether the defence held (a reader's first reading of the earlier wording was the reverse).
+7. **There is no switch-weapon, retreat, objective or human-order action**; the only end conditions are a routed side or the turn limit.
 
 ## Decisions for Jordan, ranked
 

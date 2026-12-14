@@ -208,9 +208,11 @@ def steps_of_round(trace, names, full):
             c, rd, md, ro = ev.get('commit', {}), ev.get('read', {}), ev.get('mode', {}), ev.get('roll', {})
             agg, dfn = e['aggressor'], e['defender']
             verb = {'parry': 'parries', 'dodge': 'dodges', 'wind': 'winds'}[e['mode']]
+            # `degree` is the STRIKER's roll (defence enters it as a sigma term and the Ob): a read only picks the defender's mode, it does not win the exchange.
             line = [f"{N(agg)} strikes with a {'deep' if c.get('commit', 0) >= c.get('deep', 9) else 'shallow'} commit ({c.get('commit')}); "
-                    f"{N(dfn)} {'reads it' if rd.get('read_win') else 'does not read it'} and {verb};"]
-            line.append(f"the roll is {e['degree']}.")
+                    f"{N(dfn)} {'reads it' if rd.get('read_win') else 'does not read it'} and {verb}."]
+            line.append(f"{N(agg)}'s strike roll: {e['degree']}" + (f" — {N(dfn)}'s {e['mode']} does not hold." if ws else "."))
+            if e['degree'] == 'fail': line[-1] = f"{N(agg)}'s strike roll: fail — {N(dfn)}'s {e['mode']} holds."
             if ws: line.append(' '.join(f"{N(w['victim'])} takes {w['damage']} ({w['source']})." for w in ws))
             if e.get('bind'): line.append("The blades bind.")
             if e.get('riposte'): line.append(f"{N(dfn)} ripostes.")
