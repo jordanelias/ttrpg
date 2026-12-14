@@ -9280,6 +9280,45 @@ rows:
     cite:      "MEASURED by the orchestrator at B20's close: the three one-season realm hashes at seeds 0 to 2 (equal at the open sha and at every item), an `obey_odds` sweep over the commander's score, Discipline and gap, the `ally_at` probe, and `engine/season/tests/test_field_scene.py` and `tests/valoria/test_conditional_orders.py` run green on the closing tree; the producers' figures labelled above are theirs and were not re-run. See `modules/mass_battle/config.py` (`ORDER_OBEY`), `engine/season/rosters.yaml` (`window_responses`, `npc_decider_roles`), `engine/season/seam/wrappers/mass_battle.py` (`resolve`) and `engine/season/harness/field_scene.py`."
     source:    "workplan v12 B20-mb-orders close (open 6a0af8592; `git log 6a0af8592..036444bee`); needs_jordan false (every item is B98's dial, B22's caller or a measured null, none a design call between games)"
 
+  - id:        H-944
+    tier:      1
+    hole:      "`determine` NEVER FORMS IN A SEEDED SEASON, SO B27'S HELD POSITIONS HAVE NO TRIGGER -- measured at FORMS. `python -m engine.season.harness.aperture 2 --seeds 0 1 2` on the tree after B27's partial close and the merges of `main` reads `determine` formed 0, offered 0, executed 0 at all three seeds (eligible 8, 13 and 8 persons); `open_case` formed 8, 0 and 8, attempted only at seed 2 (2 attempts, both refused as `case.unauthorized`, 0 executed); the `reverse` row has no line (nobody is offered an act that is not in the table). B27.31 made `determine` form only on a matter the judge holds docketed, and nothing in a seeded season dockets one for a person who would take it. So four BUILD positions that read a running `determine` are held on that trigger and three were built and FALSIFIED by it: B27.13 (the `reverse` row and `appeal_basis`'s reader; falsified @0370ba3cc), B27.18 (the threshold-raised docket crossing, floors at `()`; @4df723fb9), B27.26 (the four `oblige` consequences of a sentence, measured; @a86487887). Behind them, by the plan's own serial edges, B27.28, B27.29, B27.33 and B27.34 (the proceeding's bounded writes and fade, the failed impeachment's cost, a witness-opened case carrying his cited claims, `case.opened` and `matter.determined` citing their occasioning Events) cannot open. Making `determine` form is a change to what the chooser offers a person, which is a batch of its own and not a B27 item."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/decision/` (the chooser's candidate set, where `determine` is dropped for want of a docketed matter a person holds); `queries/world_q.py::docket_question` and `::occasioned_by` for what dockets a matter; the plan rows B27.13, B27.18, B27.26, B27.28, B27.29, B27.33 and B27.34 in `workplans/valoria_master_workplan_v12_part31.md` and `_part31_cont.md`, which stay in the plan because B32, B33, B36, B38, B50 and B98 gate on them"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a seeded season in which a person is offered `determine`, so the verdict ladder, reversal, the docket crossing and a sentence's consequences are reachable by play and the seven held positions can be built; B27.17 is held separately on B25 (no commit of it on `main`) and B27.35 on ED-SC-0056, both named in the plan, not repeated here"
+    cite:      "MEASURED by the orchestrator, re-run for this row on HEAD 5a1b2272e: `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 --seeds 0 1 2` (the `determine`, `open_case` and `reverse` lines of the three per-seed tables); the same reading on the tree before the merges of `main` agreed at every line. FALSIFIED commits cited by sha above are the attempts' own records. See `engine/season/loop/effects_information.py` (`_eff_determine`, `_eff_open_case`) and `engine/season/verb_table.yaml` (`determine`)."
+    source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`); needs_jordan false (the fix is a chooser batch, not a design call between games)"
+
+  - id:        H-945
+    tier:      1
+    hole:      "A DOCKETED ACCUSED CANNOT BE AN OCCASION FOR A WARRANT -- B27.32 (v14 D-22 (3); c_justice BS-4), built and FALSIFIED @00b42ab15. The `issue` row's `referent_class` is single-valued (`Proposition`), so a docketed accused (an `Accusable`) cannot be named as the thing a warrant is about without turning the row's class into a list or adding a second warrant row; and the position's WHERE excludes `verb_table.yaml`, where either change would be made. `world_q.py::docket_question` is also edited by B25.03, so the file is shared with another lane. Not a draw and not a number: two defensible shapes (a list-valued referent class on `issue`; a separate warrant row keyed on the accused) lead to different row tables, and the plan's position names neither. The STOPS IF was written against Batch B48's squash commit @b9bfa3800."
+    kind:      "ABSENT_RULE"
+    owner:     "`engine/season/verb_table.yaml` (`issue`'s `referent_class`) and `engine/season/data/verbs.py` (the loader that reads it); plan row B27.32 in `workplans/valoria_master_workplan_v12_part31_cont.md`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "B27.32: a docketed accused as an occasion for a warrant; widening WHERE to `verb_table.yaml` and choosing the shape is what the position needs"
+    cite:      "MEASURED by the orchestrator at B27.32's attempt (commit @00b42ab15, its body holds the reading); not re-run for this row. See `engine/season/verb_table.yaml` (`issue`) and `engine/season/queries/world_q.py` (`docket_question`)."
+    source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592); v14 D-22 (3); needs_jordan not asserted: the plan's position names the two options and the choice is a row-table shape"
+
+  - id:        H-946
+    tier:      1
+    hole:      "B27'S RECORDED DEPARTURES AND LATENT ITEMS, none reaching shipped play (no seeded row authors a band map or `new_items`), listed once so the close commits' bodies stop being their only home. DEPARTURES: (A1) the person-side decline of a barred reopening was not built (`fresh` and `sitting` are world-only; PRES section 4.5 says a barred reopening 'does not form'), so a person is still offered a reopening the world then refuses; (A2) `world_q.lapsed_at` was deleted against plan item 8, which named it (a second reader of `_lapse_pairs`; `reopening_barred` is the one reader of `fresh`); (B27.30) a standing-crossing question no longer forms `open_case` by itself. LATENT: (A10) the gate's `served` clause does not check the named seat; (A12, B3, C4) the single-kind `row['disposes']` readers (`sigma.py` card outcomes, `effects_information`'s petitioned-disposal test, the hand-built Success read) disagree with a band map, and `witness.py` has a fallback; (B1) `ballots` above 1 on a dated docket item cannot reach ballot 2 because `sitting_asked` reads `due_at`; (C5) the `void_cause` bench reading is actor-relative: count `matter.voided` with cause `bench` and an unseated refused actor over seeds 0 to 2 before any fix; (a) `something_new`'s spent set reads exhibits only from files carrying a failed or dismissed stage, so a lapse-barred matter's earlier exhibits are not spent; (b) `open_referents_known`'s arrester exemption reads untold sightings only, so a told copy of an arrest by a man once detained reads him restrained. OBSERVATIONS: `strife_kinds` (rosters.yaml) places none of `matter.dismissed`, `matter.voided`, `argument.held`, `argument.moot`; `EXEMPT_CEILING` in `test_season_shape.py` was not checked."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/queries/world_q.py` (`reopening_barred`, `something_new`, `open_referents_known`, `sitting_asked`), `engine/season/loop/effects_information.py` (the petitioned-disposal test), `engine/season/sigma.py` and `engine/season/witness.py` (the `disposes` readers), `engine/season/rosters.yaml` (`strife_kinds`)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a band-mapped `disposes` row and a dated multi-ballot docket item that nothing seeded authors yet; fix each at the batch that first authors one, reading its own line here"
+    cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
+    source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
