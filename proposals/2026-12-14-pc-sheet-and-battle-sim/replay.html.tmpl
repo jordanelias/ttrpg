@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valoria — battle replay (PROPOSED)</title>
+<style>
+  :root { --bg:#16181d; --panel:#1f232b; --line:#323845; --ink:#e6e8ee; --dim:#9aa3b5; --pl:#4f8cff; --en:#e0564f; --ok:#58b368; --warn:#d9a441; --bad:#d9645f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:baseline; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  #phase { font-weight:600; padding:2px 10px; border-radius:10px; }
+  #phase.player { background:#223a66; color:#bcd3ff; } #phase.enemy { background:#5a2523; color:#ffc9c5; }
+  #status { color:var(--dim); }
+  main { display:grid; grid-template-columns:minmax(420px,1fr) 380px; gap:12px; padding:12px 16px; align-items:start; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:0 0 8px; font-weight:600; }
+  #controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  button, select { background:#2a303b; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 12px; font:inherit; cursor:pointer; }
+  button:hover:not(:disabled) { background:#343c4a; } button:disabled { opacity:.4; cursor:default; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--pl); outline-offset:2px; }
+  #scrub { flex:1 1 160px; min-width:120px; }
+  svg { width:100%; height:auto; display:block; background:#10131a; border-radius:6px; }
+  .unit { transition:transform .35s ease; cursor:pointer; }
+  .unit.out { opacity:.35; }
+  .legend { color:var(--dim); font-size:12px; margin-top:6px; }
+  table.fc { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.fc td, table.fc th { padding:3px 6px; border-bottom:1px solid var(--line); text-align:right; }
+  table.fc td:first-child, table.fc th:first-child { text-align:left; color:var(--dim); }
+  table.fc th { font-weight:600; }
+  .pl { color:var(--pl); } .en { color:var(--en); }
+  .chip { display:inline-block; font-size:11px; padding:0 7px; border-radius:9px; margin-left:4px; }
+  .chip.engine { background:#1e4d2b; color:#9be3ae; } .chip.paper { background:#5a4a1a; color:#f0d58a; } .chip.inert { background:#5a2523; color:#ffc9c5; }
+  .card small { color:var(--dim); } .card .ab { margin:4px 0; }
+  .bar { height:8px; background:#2b303b; border-radius:4px; overflow:hidden; margin:2px 0 6px; } .bar > i { display:block; height:100%; background:var(--ok); }
+  #log { max-height:300px; overflow:auto; font-size:13px; }
+  #log div { padding:2px 0; color:var(--dim); border-bottom:1px solid #262b35; }
+  #log div.h { color:var(--ink); font-weight:600; padding-top:8px; }
+  #log div.cur { color:var(--ink); background:#2a303b; border-left:3px solid var(--warn); padding-left:6px; }
+  .empty { color:var(--dim); font-style:italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <span id="turn"></span><span id="phase"></span><span id="status"></span>
+</header>
+<main>
+  <section>
+    <div class="panel">
+      <div id="controls" role="group" aria-label="Replay controls">
+        <button id="back" title="Step back (←)">◀ Back</button>
+        <button id="fwd" title="Step forward (→)">Forward ▶</button>
+        <label>Step by <select id="gran" aria-label="Step by">
+          <option value="ex">Exchange</option><option value="round">Round</option><option value="phase">Phase</option><option value="turn">Turn</option>
+        </select></label>
+        <button id="play">Play</button>
+        <input id="scrub" type="range" min="-1" value="-1" aria-label="Position in the replay">
+      </div>
+      <svg id="map" role="img" aria-label="Battle map"></svg>
+      <div class="legend">Blue: player side. Red: enemy side. Dark tiles are walls; green tiles are forest (cost 2 to enter; no combat effect). Click a unit for its sheet.
+      <b>Exchange</b> = one blow and its answer; <b>Round</b> = one unit's action (one engine round); <b>Phase</b> = one side's whole action; <b>Turn</b> = both phases.</div>
+    </div>
+  </section>
+  <aside style="display:grid;gap:12px">
+    <div class="panel"><h2>Battle forecast</h2><div id="forecast"><span class="empty">Shown when a unit attacks.</span></div></div>
+    <div class="panel card"><h2>Unit sheet</h2><div id="card"><span class="empty">Click a unit.</span></div></div>
+    <div class="panel"><h2>Log</h2><div id="log"></div></div>
+  </aside>
+</main>
+<script>
+const LOG = /*LOG*/;
+const T = 50, MAPW = LOG.map[0].length, MAPH = LOG.map.length;
+const U = Object.fromEntries(LOG.units.map(u => [u.id, u]));
+const STEPS = LOG.steps;
+const BOUND = {
+  ex:    new Set(['exchange','stophit','move','forecast','battle_end','phase_start','turn_end','end','disengage']),
+  round: new Set(['unit_done','phase_start','end']),
+  phase: new Set(['phase_end','end']),
+  turn:  new Set(['turn_end','end']),
+};
+let cur = -1, selected = null, timer = null;
+
+const el = (tag, attrs = {}, text) => { const e = document.createElementNS(attrs.ns || 'http://www.w3.org/1999/xhtml', tag); for (const [k, v] of Object.entries(attrs)) if (k !== 'ns') e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
+const svg = (tag, attrs, text) => el(tag, { ns: 'http://www.w3.org/2000/svg', ...attrs }, text);
+
+function stateAt(i) {
+  const s = { pos: {}, hp: {}, stam: {}, conc: {}, status: {}, actor: null, target: null, turn: 0, phase: '', forecast: null };
+  for (const u of LOG.units) { s.pos[u.id] = u.start.slice(); s.hp[u.id] = u.hp; s.status[u.id] = 'active'; s.stam[u.id] = u.card.figures.stamina; s.conc[u.id] = u.card.figures.concentration; }
+  for (let k = 0; k <= i; k++) {
+    const st = STEPS[k];
+    s.turn = st.t; s.phase = st.ph;
+    if (st.k === 'move') { s.pos[st.unit] = st.path[st.path.length - 1].slice(); s.actor = st.unit; s.target = null; s.forecast = null; }
+    if (st.k === 'forecast') { s.actor = st.agg; s.target = st.dfn; s.forecast = st; }
+    if (st.hp) Object.assign(s.hp, st.hp);
+    if (st.k === 'battle_end') for (const [id, v] of Object.entries(st.units)) { s.hp[id] = v.hp; s.stam[id] = v.stamina; s.conc[id] = v.conc; s.status[id] = v.status; }
+    if (st.k === 'unit_done' || st.k === 'phase_start') { if (st.k === 'phase_start') { s.actor = null; s.target = null; s.forecast = null; } }
+    if (st.k === 'unit_done') { s.actor = st.unit; if (st.action !== 'attack') s.target = null; }
+  }
+  return s;
+}
+
+function drawMap(s) {
+  const m = document.getElementById('map');
+  m.setAttribute('viewBox', `0 0 ${MAPW * T} ${MAPH * T}`);
+  m.replaceChildren();
+  for (let y = 0; y < MAPH; y++) for (let x = 0; x < MAPW; x++) {
+    const c = LOG.map[y][x];
+    m.append(svg('rect', { x: x * T, y: y * T, width: T, height: T, fill: c === '#' ? '#2a2d36' : c === 'f' ? '#1f3a29' : '#232a22', stroke: '#171a20' }));
+    if (c === 'f') m.append(svg('text', { x: x * T + T / 2, y: y * T + T / 2 + 6, 'text-anchor': 'middle', 'font-size': 18, fill: '#3f7a52' }, '♣'));
+    if (c === '#') m.append(svg('text', { x: x * T + T / 2, y: y * T + T / 2 + 6, 'text-anchor': 'middle', 'font-size': 18, fill: '#4a4f5c' }, '▦'));
+  }
+  if (s.actor && s.target && s.status[s.target]) {
+    const a = s.pos[s.actor], d = s.pos[s.target];
+    m.append(svg('line', { x1: a[0] * T + T / 2, y1: a[1] * T + T / 2, x2: d[0] * T + T / 2, y2: d[1] * T + T / 2, stroke: '#d9a441', 'stroke-width': 3, 'stroke-dasharray': '6 4' }));
+  }
+  for (const u of LOG.units) {
+    const [x, y] = s.pos[u.id], out = s.status[u.id] !== 'active', col = u.side === 'player' ? '#4f8cff' : '#e0564f';
+    const g = svg('g', { class: 'unit' + (out ? ' out' : ''), transform: `translate(${x * T},${y * T})`, tabindex: 0, role: 'button', 'aria-label': `${u.name}, ${s.hp[u.id]} of ${u.hp} health` });
+    g.append(svg('circle', { cx: T / 2, cy: T / 2 - 3, r: 17, fill: col, stroke: s.actor === u.id ? '#fff' : s.target === u.id ? '#d9a441' : '#0d0f14', 'stroke-width': s.actor === u.id || s.target === u.id ? 3 : 2 }));
+    g.append(svg('text', { x: T / 2, y: T / 2 + 3, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#fff' }, out ? '✕' : u.name[0]));
+    g.append(svg('rect', { x: 6, y: T - 9, width: T - 12, height: 5, fill: '#0d0f14' }));
+    g.append(svg('rect', { x: 6, y: T - 9, width: Math.max(0, (T - 12) * s.hp[u.id] / u.hp), height: 5, fill: s.hp[u.id] / u.hp > .5 ? '#58b368' : s.hp[u.id] / u.hp > .25 ? '#d9a441' : '#d9645f' }));
+    g.addEventListener('click', () => { selected = u.id; render(); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter') { selected = u.id; render(); } });
+    m.append(g);
+  }
+}
+
+const pct = v => Math.round(v * 100) + '%';
+function drawForecast(s) {
+  const box = document.getElementById('forecast');
+  const f = s.forecast;
+  if (!f) { box.replaceChildren(el('span', { class: 'empty' }, 'Shown when a unit attacks.')); return; }
+  const A = f.f[f.agg], D = f.f[f.dfn];
+  const rows = [['Health', x => `${x.hp} / ${x.hp_full}`], ['Chance to fell', x => pct(x.fell)], ['Chance to yield', x => pct(x.yield_)], ['Blows landing', x => pct(x.hit)],
+    ['Damage per blow', x => x.dmg.toFixed(1)], ['Overwhelming', x => pct(x.over)], ['Blows struck', x => x.attempts.toFixed(1)], ['Opens the round', x => pct(x.first)]];
+  const t = el('table', { class: 'fc' });
+  const h = el('tr'); h.append(el('th', {}, ''), el('th', { class: U[f.agg].side === 'player' ? 'pl' : 'en' }, U[f.agg].name), el('th', { class: U[f.dfn].side === 'player' ? 'pl' : 'en' }, U[f.dfn].name)); t.append(h);
+  for (const [name, fn] of rows) { const r = el('tr'); r.append(el('td', {}, name), el('td', {}, fn(A)), el('td', {}, fn(D))); t.append(r); }
+  const note = el('div', { class: 'legend' }, `From ${f.f.samples} trial rounds of the engine from these exact states (keys the played round does not use); ${f.f.exchanges} exchanges a round. The engine's coin, not the attacker, decides who opens.`);
+  box.replaceChildren(t, note);
+}
+
+function drawCard(s) {
+  const box = document.getElementById('card');
+  const id = selected || s.target || s.actor;
+  if (!id) { box.replaceChildren(el('span', { class: 'empty' }, 'Click a unit.')); return; }
+  const u = U[id], c = u.card, f = c.figures;
+  const frag = document.createDocumentFragment();
+  frag.append(el('div', {}, `${c.name} — ${c.tradition}`), el('small', {}, `${c.role} · ${c.side} · ${c.weapon}, ${c.armour} harness · ${c.family}`));
+  const bar = el('div', { class: 'bar' }); bar.append(el('i', { style: `width:${100 * s.hp[id] / u.hp}%` })); frag.append(bar);
+  frag.append(el('div', {}, `Health ${s.hp[id]}/${u.hp} · Stamina ${Math.round(s.stam[id])}/${Math.round(f.stamina)} · Concentration ${Math.round(s.conc[id])}/${Math.round(f.concentration)}${s.status[id] !== 'active' ? ' · ' + s.status[id].toUpperCase() : ''}`));
+  frag.append(el('div', {}, `Move ${f.move} · range ${f.range} · reach ${f.reach} · pool ${f.pool} · wound every ${f.wound_interval}`));
+  frag.append(el('div', {}, Object.entries(c.attributes).map(([k, v]) => `${k} ${v}`).join(' · ')));
+  const ax = Object.entries(c.axes).map(([k, v]) => `${k} +${v}`).join(', ');
+  frag.append(el('div', {}, `Fighting skill ${c.arms}` + (ax ? ` · axes ${ax}` : '')));
+  for (const a of c.abilities) {
+    const d = el('div', { class: 'ab' }); d.append(document.createTextNode(`${a.id} `)); d.append(el('span', { class: 'chip ' + a.state }, a.state));
+    d.append(el('br'), el('small', {}, a.text + (a.gate ? ` — ${a.gate}` : ''))); frag.append(d);
+  }
+  box.replaceChildren(frag);
+}
+
+function drawLog() {
+  const box = document.getElementById('log');
+  box.replaceChildren();
+  let last = null;
+  for (let k = 0; k <= cur; k++) {
+    const st = STEPS[k];
+    if (st.k === 'unit_done' || !st.text) continue;
+    const head = ['phase_start', 'turn_end', 'end'].includes(st.k);
+    const d = el('div', { class: head ? 'h' : '' }, st.text);
+    box.append(d); last = d;
+  }
+  if (last && cur >= 0) last.classList.add('cur');
+  box.scrollTop = box.scrollHeight;
+}
+
+function render() {
+  const s = stateAt(cur);
+  document.getElementById('title').textContent = `${LOG.scenario} — replay of the engine's fight`;
+  document.getElementById('turn').textContent = cur < 0 ? 'Before turn 1' : `Turn ${s.turn}`;
+  const ph = document.getElementById('phase'); ph.textContent = cur < 0 ? '' : s.phase.toUpperCase() + ' PHASE'; ph.className = s.phase;
+  const alive = side => LOG.units.filter(u => u.side === side && s.status[u.id] === 'active').length;
+  document.getElementById('status').textContent = `Player ${alive('player')} standing · Enemy ${alive('enemy')} standing · step ${cur + 1}/${STEPS.length}` + (cur === STEPS.length - 1 ? ` · ${STEPS[cur].text}` : '');
+  drawMap(s); drawForecast(s); drawCard(s); drawLog();
+  document.getElementById('back').disabled = cur < 0; document.getElementById('fwd').disabled = cur >= STEPS.length - 1;
+  document.getElementById('scrub').value = cur;
+}
+
+function go(dir) {
+  const set = BOUND[document.getElementById('gran').value];
+  if (dir > 0) { let k = cur + 1; while (k < STEPS.length - 1 && !set.has(STEPS[k].k)) k++; cur = Math.min(k, STEPS.length - 1); }
+  else { let k = cur - 1; while (k >= 0 && !set.has(STEPS[k].k)) k--; cur = Math.max(k, -1); }
+  render();
+}
+function stop() { clearInterval(timer); timer = null; document.getElementById('play').textContent = 'Play'; }
+document.getElementById('fwd').onclick = () => { stop(); go(1); };
+document.getElementById('back').onclick = () => { stop(); go(-1); };
+document.getElementById('play').onclick = () => {
+  if (timer) return stop();
+  if (cur >= STEPS.length - 1) cur = -1;
+  document.getElementById('play').textContent = 'Pause';
+  timer = setInterval(() => { if (cur >= STEPS.length - 1) return stop(); go(1); }, 700);
+};
+const scrub = document.getElementById('scrub'); scrub.max = STEPS.length - 1;
+scrub.oninput = () => { stop(); cur = +scrub.value; render(); };
+document.addEventListener('keydown', e => { if (e.target.tagName === 'SELECT') return; if (e.key === 'ArrowRight') { stop(); go(1); } if (e.key === 'ArrowLeft') { stop(); go(-1); } });
+render();
+</script>
+</body>
+</html>
