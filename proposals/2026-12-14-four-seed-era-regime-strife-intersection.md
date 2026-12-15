@@ -168,6 +168,33 @@ A reader of these runs would see one turn into a troubled era near season 0 and 
 
 **For Jordan:** nothing new survives the ladder. If R01.motion finds that recommendation 3 cannot be built without touching `concludes`, then "does a covenant offer that would hold, but is unaccepted, conclude a strand" becomes a choice between two readings of the ratified XS code (`strife_moves.yaml:103`, ends 4). That is the only item here that could reach him.
 
+## 7. Does the plan make era, regime and strife move play? (added after a second check)
+
+**Verdict: strife partly, era and regime not yet, and no realm line in v15 would show the difference.** "Move play" is J-3's goal (`proposals/2026-12-07-strife-triggers-and-context-inputs/00_head.md` §1): era, regime and strife reach the six chooser channels and the court context, so a person chooses or may act differently because of them. v15 builds the mechanisms (B51.01, .02, .04, .06, B38.57 to .60) and gives their slice one outcome sentence, "wrongs and hunger become petitions, a gathering and defiance; an era turns; a strand concludes" (`workplans/valoria_workplan_v15.md:298`).
+
+| strand of the goal | built by | would a v15 realm falsifier observe it moving play? |
+|---|---|---|
+| **Strife as a trigger** (a person's grievance forces an occasion; J-4, J-6) | B51.04, .11, .15 (R01.motion) | **Yes, one chain.** Falsifier (2): "one chain where a hunger season precedes a gathering", control the `dearth` row off (`:299`). One chain in the nine slices' favoured seeds is thin, but it is a FIRES line with a control |
+| **Strife as court context** (`turns`, `gravity`, `unrest`; `arrangements.yaml:236-249`) | B51.06 | **No.** No falsifier reads the context a proceeding ran under. Today all 148 calls a season read `peace` (**run**); nothing in v15 would turn that into a count above 0 |
+| **Era turning** | B38.57 to .59 | **No.** The outcome says "an era turns" but falsifiers (1) to (3) (`:297-299`) do not read an era. Today the era opens once, early, on a foreign march or a refused writ, and nothing a principal does turns it (§2, B38.57 row) |
+| **Regime (constitution) changing what may be done** | B51.01 (reader), B51.02 (`unlawful` not offered) | **No, and it cannot yet.** Under `crown` `unlawful` is empty (`arrangements.yaml:239`), and the head seat never changes (F1), so B51.01 reads `crown` throughout. The route that changes a constitution, a Record, is **design-first only** (B51.52, `:316`); no built position changes the constitution in force. So B51.02's refusal has nothing to refuse in a shipped realm |
+| **Regime as a camp of shared opinion** (channels 3 to 5: regard lean, credit, manner) | B38.17 to .23 (`creed_bodies`, `credit_form`) | **[GAP]** I did not trace these channels or their falsifiers; this section does not claim either way |
+
+Two conditions the era needs from other tracks are missing from the dumps, so even a built B51.06 would read `peace` at three seeds of four: a `foreign_war` opener on the declarer's own commit (recommendation 2 of section 6 covers it) and a realm spell Event for `dearth` (R04.c6's B98.27 to .31; MATTER's shortfall "EMITS NOTHING", `engine/season/loop/matter.py:757`).
+
+**What this means.** v15's own gate rule (§1.2 pt 1) says a position that makes a mechanism start carries a realm line and its switch. B51.01 and B51.06 start mechanisms and carry none. This is the gate rule applied, not a new rule, so it answers on the ladder (step 4, precedent) without Jordan. The line below is drafted as BR-7 for the harmonisation session.
+
+### BR-7: a realm line that shows era, regime and strife moving play (R01.motion; lane WR; MOVER)
+
+- **Goal.** Each of the three inputs is observed to change something a person or a proceeding does in a shipped realm, against a control with the input off.
+- **Where it reads.** S-R01's falsifier list gains three lines; where an emitter lives on another track (R04.c4 war, R04.c6 spell), the line is read by the closer of the later of the two tracks and cross-referenced as an *also moves* line (v15 §1.2 pt 7). It is not gated on a track that cannot yet satisfy it, which §1.2 pt 4 would otherwise revert.
+- **Lines** (seeds 0, 1, 2; 4 seasons; `PYTHONHASHSEED=0`; "2 of 3" as v15):
+  1. *Strife input moved.* A proceeding resolved under a strife row other than `peace`: count above 0 in 2 of 3. **Control:** B51.06's switch at its control value, where every call reads `peace` (148 calls a season at seed 1, today). Instrument: the one function B51.06 reads the context through, wrapped in a scratch script and not committed (BR-2's method).
+  2. *Era turned.* A second era opened by a rule or condition turn after the first season, in 2 of 3. **Control:** `era_turns` on the parent sha, which opens once. Read by `world_q.era_turns`, not by a strand's opener.
+  3. *Regime moved something.* The same act refused `unlawful` under one constitution and admitted under another, **in a hand-built world** (HAND, as the proposal's §7 already specifies), plus a count of constitutions in force in the shipped realm. Expect 1 (`crown`) until B51.52 builds a Record route; the line then reads "regime does not move play in the shipped realm" and says so. That is the honest reading, not a failure to hide.
+- **Do not.** Do not name a faction or a person to make a line pass (scripting drift). Do not edit B51.06 to force a non-`peace` row. Do not read a count of tables as movement.
+- **Falsifier of this brief.** Land B51.06 with its switch on and the war and spell emitters absent: lines 1 and 2 must read 0, as predicted. If they read above 0 without those emitters, section 1 point 2 of this file is wrong.
+
 ## Tags
 
 - [ASSUMPTION] Recommendations 2 to 5 are drafted answers on the ladder and are open to Jordan's correction. None is built.

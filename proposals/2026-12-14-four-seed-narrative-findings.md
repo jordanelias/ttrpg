@@ -6,11 +6,11 @@
 > - **"Challenges have no answering step" / "never answered" is wrong.** The `accept` row exists (`engine/season/verb_table.yaml:1247`); `accept.declared` and `duel.yielded` occur at seeds 1, 3 and 4. What is true: a fought duel settles nothing (plan F3a).
 > - **"Covenants have no acceptance kind" is wrong.** Acceptance is the counterparty's own `commit`, the paper handed on by `give` (`verb_table.yaml:381`, `:399`). What is true: 181–192 are offered a seed and almost none is delivered (plan F4a).
 > - **Section 6's "three acts in four are decided by a draw, not by pursuit, stance or fit" misreads the label.** `Scene.decided == 'draw'` means the sampler's top was not the score's top, or the top scores tied (`engine/season/decision/choose.py:1105-1112`); the realm draws at `choice_temperature` 0.1 by design. The realm-wide base rate is 53–66% (plan (a)); most of the four's ties are among candidates of one verb. The motive-legibility conclusions in section 6 are withdrawn; the "famine as occasion, 81 acts" count is not a defect and was not reproducible.
-> - **`tend` is healing, not a famine verb;** and "Almud razes himself" is one act in seed 4 (`raze`, Almud → Almud, via `off_king`) among 17 `raze` acts aimed at him, mostly by others — the real finding is `raze` aimed at a person, which the row (requires a Rung) always refuses (plan F15).
+> - **`tend` is healing, not a famine verb;** and "Almud razes himself" is one act in seed 4 (`raze`, Almud → Almud, via `off_king`) among 16 `raze` acts aimed at him, 15 of them by others — the real finding is `raze` aimed at a person, which the row (requires a Rung) always refuses (plan F15).
 > - Sections 3, 4, 7 and 8 inherit these errors wherever they say "no answering kind", "no acceptance kind", or tie Baralta's plot to her conviction loss (the latter was already withdrawn in section 6's own text, and the plan's F23 drops it).
 
 
-**Verdict.** The engine produces a great deal of *activity* around the four principals and almost no *consequence* for them. Across seeds 1–4 (8 seasons each, shipped realm, `PYTHONHASHSEED=0`) none of King Almqvist, Duchess Baralta, Duke Vaynard or the Confessor Himlensendt moves, dies, loses or gains a top seat, or changes stance. Plots are laid and joined, never fired. A famine kills the same dozen cohorts every run, and no principal acts on it. The narratives below are therefore constructed *from* the log, not read *off* it: each depends on my pairing of events that the engine does not itself connect. Era, regime and the arc reader are inert in play (section 5).
+**Verdict.** The engine produces a great deal of *activity* around the four principals and almost no *consequence* for them. Across seeds 1–4 (8 seasons each, shipped realm, `PYTHONHASHSEED=0`) none of King Almqvist, Duchess Baralta, Duke Vaynard or the Confessor Himlensendt moves, dies, loses or gains a top seat, or changes stance. Plots are laid and joined, never fired. A famine kills the same dozen cohorts every run, and no principal acts on it. The narratives below are therefore constructed *from* the log, not read *off* it: each depends on my pairing of events that the engine does not itself connect. The arc reader returns 0 arcs, and era, regime and strife are held at the constants `plain`, `crown`, `peace` (section 5, as corrected).
 
 Nothing in the repository was modified. All numbers come from my own dumps of the four runs (scratch directory `out/`, `out/v2/`, `out/v3/`).
 
@@ -48,7 +48,7 @@ Cross-seed regularities (all four seeds):
 - **Same plot skeleton.** Baralta against `off_king`; Vaynard against `off_duchess_hafenmark`; Torvi against `off_confessor`; Maret Uln against `off_duke_varfell`. No plot fires: no `succession.claimed`, no top seat changes hands.
 - **Famine.** The same ~12 settlement and guard cohorts die in s5–s7 in every seed. Almud's ledger holds 277–282 `stores:grain` claims and 10–18 `shortfall:grain` claims from s3. The other three hold one to three shortfall claims each. Verbs that could answer it (`give`, `requisition`, `transfer`, `tend`) appear only as `tend.refused` ×27–49, `transfer.refused` ×1, `record.given` ×1. No principal acts on grain.
 - **External war.** Zoe Palaiologina declares war on `fac_valorsmark` at s0 in every seed. Marches arrive unopposed (seed 1: s2 to `set_s_003`; seed 2: s1 on `set_s_006`, plus Njal Torberg's war at `terr_T4`, s1, and march, s2). In seeds 1, 3 and 4 no principal holds a war claim. In seed 2 all four are told of Njal's `war.declared` and do nothing.
-- **Covenants.** 181–192 `covenant.offered` per seed. There is no acceptance kind in `verb_table.yaml:374-403`; they cannot be answered.
+- **Covenants.** 181–192 `covenant.offered` per seed. Acceptance is the counterparty's own `commit` on the paper, handed on by `give` (`verb_table.yaml:381`, `:399`); `record.given` is 0–1 per seed, so almost none is delivered.
 - **Knowledge asymmetry.** Plot targets mostly hold no claim about their plotters (Himlensendt holds none about Torvi's plot; Vaynard none about Maret or Nessa). Baralta and Vaynard see each other's refusals firsthand (about 16–27 claims).
 
 ---
@@ -92,7 +92,7 @@ Each narrative is written as a chronicler would write it, followed by a table th
 | Baralta's `revoke` is "resisted" | recorded | `revocation.resisted` | an authentic Failure kind, the only revoke she makes that is not `revoke.unauthorized` — the one place a rule produced a story |
 | Baralta lays a plot against the King at s7, inviting Vaynard | recorded | `plot.laid` Success; her commit is on the plot | |
 | "…the one man who might be expected to want it" | constructed | **Vaynard's commit is not on the plot**; he is not recorded as accepting | the invitee is simply the one invited; the engine has no model of who would want it |
-| Edeyja challenges Vaynard s4–s7; Nessa challenges Baralta ×6 | recorded | `challenge.issued` events | **no answer exists** — never answered, never expires, no consequence |
+| Edeyja challenges Vaynard s4–s7; Nessa challenges Baralta ×6 | recorded | `challenge.issued` events | an `accept` row exists (`verb_table.yaml:1247`) and some challenges are accepted at seeds 1, 3 and 4; I did not trace whether these particular challenges were; a fought duel settles nothing |
 | Njal's war reaches all four principals as a claim | recorded | `war.declared` claim in each of the four ledgers, s1 | claim received, no verb used |
 | Frieda's plot "invites Nessa" at s0 | recorded | `plot.laid` | the two later appear on opposing sides; the narrative of a falling-out is mine |
 
@@ -144,7 +144,7 @@ Himlensendt's single success of the whole study — a `plot.laid` against Yrsa V
 
 **What is not there.** Almud's, Himlensendt's and Vaynard's convictions, pursuits and stance do not change in any seed. `arc.read_arcs` returns 0 arcs on all four seeds because no `on_thrust` input is authored (`thrust_axes` is B10-05); the instrument for the question cannot answer it today.
 
-**Depth/legibility.** *Depth*: very low. A character's recorded interior is fixed apart from one element on one person, and three acts in four are decided by a draw (section 6). *Legibility*: the Baralta conviction event is the one place a reader can say "this happened to her and then she did that"; it is legible but its causal link is mine.
+**Depth/legibility.** *Depth*: very low. A character's recorded interior is fixed apart from one element on one person, (section 6's draw reading is withdrawn in the errata). *Legibility*: the Baralta conviction event is the one place a reader can say "this happened to her and then she did that"; it is legible but its causal link is mine.
 
 ---
 
@@ -152,7 +152,7 @@ Himlensendt's single success of the whole study — a `plot.laid` against Yrsa V
 
 **Era.** Defined in `engine/season/queries/world_q.py` as the realm's one flow; `strife.py` reads it. Seeds 1 and 2 open their eras on the outside war (OW); seeds 3 and 4 open them on `compliance.withheld`, i.e. ordinary refusals. Era counts: seed 1: 3 eras, 1 of 4 strands concluded, open era 86 moves. Seed 2: 1 open era, 104 moves, 2 of 8 concluded. Seed 3: 3 eras (2 concluded). Seed 4: 2 eras (1 concluded, 1 open at 93 moves). Era *naming* from `arrangements.yaml` (plain / age_of_faith / mercantile) is a cell-delta table the social-contest rite wrapper consumes; **I found no code that derives an era or a regime from world state.** A player has no sentence "we are in an Age of Faith" to read.
 
-**Regime.** Crown / theocracy / commune are cell-delta tables (`arrangements.yaml:236-249`). `regime_gain=0.5` (`data/fixtures.py:1313`) governs witness credit. **No hearing, sitting or verdict event occurs in any of the four runs**, so the regime tables are never read in play. `date.scheduled`/`date.fired` do appear in seeds 2–4 (Frieda Kessler's `convene`) and `matter.lapsed` in seeds 3 and 4, but no sitting results. The one world in which "regime" would be visible (a trial) does not run.
+**Regime.** Crown / theocracy / commune are cell-delta tables (`arrangements.yaml:236-249`). `regime_gain=0.5` (`data/fixtures.py:1313`) governs witness credit. **No docketed hearing, sitting or verdict event occurs in any of the four runs.** [CORRECTION: the regime and strife tables are read in play: every `speak`, `argue`, `lie` and `tell` act resolves through `proceeding_input` (`sigma.py:2218`), 148 calls in one season at seed 1, always at the constants `plain`, `crown`, `peace` (`sigma.py:1942`).] `date.scheduled`/`date.fired` do appear in seeds 2–4 (Frieda Kessler's `convene`) and `matter.lapsed` in seeds 3 and 4, but no sitting results. What does not run is a docketed trial; the tables are read, at their default row, by speech acts.
 
 **Strife.** `strife.py` classifies Events into 40 codes (`strife_moves.yaml`).
 
@@ -192,11 +192,11 @@ All the deepest chains are institutional staffing. None surfaces a plot, the war
 
 (Per-principal cells are draw-decided acts over that principal's acts in the run; the denominators match section 2.)
 
-**Reading.** Three acts in four are decided by a draw, not by pursuit, stance or fit: the engine chose among options that nothing in the character separated. Almud's acts are draw-decided in 44–54 of 51–55 per run; his pursuit appears in 1–9 acts per seed. Vaynard is the most character-driven (stance or fit takes part in 27 of his 56 acts in seed 1), Himlensendt the least.
+**Reading (withdrawn in part; see the errata).** `decided == 'draw'` covers an outvoted score or a tie, and the realm base rate is 53–66% by design (`choose.py:1105-1112`); the claim below that "three acts in four" were chosen without character is wrong, since most ties are among candidates of one verb (the verb was score-chosen and the operand drawn). The per-principal counts are as recorded. Almud's acts are draw-decided in 44–54 of 51–55 per run; his pursuit appears in 1–9 acts per seed. Vaynard is the most character-driven (stance or fit takes part in 27 of his 56 acts in seed 1), Himlensendt the least.
 
 **Baralta's plots against the King.** Her `conspire` acts in s4–s7 are decided by `draw` in all but a few: two `stance` acts in seed 1 (s5), two `pursuit+stance` acts in seed 4 (s6); the rest, including the s6/s7 acts of seeds 1–3 and the s7 act of seed 4, are draws. [ASSUMPTION: I did not isolate which of these acts carried the King's office as target; the dump records the occasion, not the plot id.] In seeds 3 and 4 the plot follows her conviction loss, but the deciding term of her late `conspire` acts is mostly a draw, not the lost conviction. **The construction in section 3 that her plot "follows from" her loss of orthodoxy is therefore not supported by the engine: it is a narrative I supplied.** Her occasions are mostly her own recorded `interview.declined` claims (seed 1: s3–s5), `plot.refused` claims (seed 2: 29 of the four principals' acts) or `seen` claims.
 
-**Famine as occasion.** My earlier statement that no principal acts on grain stands for *verbs chosen*, but the claim is not unseen: `shortfall:grain` is the recorded occasion of 15–24 principal acts per seed (81 of 829 across seeds 1–4: covenant 27, issue 18, argue 18, confer 12, conspire 6). All 81 are decided by draw, and none is a grain verb. **The engine looks at the famine and does something else.** [CORRECTION: section 2's "no principal acts on grain" — the famine is the stated occasion of 81 acts, none of them a response.]
+**Famine as occasion.** My earlier statement that no principal acts on grain stands for *verbs chosen*, but the claim is not unseen: `shortfall:grain` is the recorded occasion of 15–24 principal acts per seed (81 of 829 across seeds 1–4: covenant 27, issue 18, argue 18, confer 12, conspire 6). All 81 are decided by draw, and none is a grain verb. The count of 81 is unverified as an occasion of any consequence: the occasion is the question that opened the deliberation, and a newest-claim coincidence is not a decision (plan (d)). [CORRECTION: section 2's "no principal acts on grain" — the famine is the stated occasion of 81 acts, none of them a response.]
 
 ---
 
@@ -206,8 +206,8 @@ All the deepest chains are institutional staffing. None surfaces a plot, the war
 |---|---|---|
 | a reason a principal does a thing | `Scene.decided` terms and pursuits exist; no authored thrust (`arc.read_arcs` = 0) | large |
 | a plot that resolves | `plot.laid`/`joined`/`refused` only; no succession event in four runs | total |
-| a challenge that is answered | `challenge.issued` ×6–8/season by Nessa; no answering kind | total |
-| a covenant that is accepted | no acceptance kind, `verb_table.yaml:374-403` | total |
+| a duel with an aftermath | `accept` exists and duels are fought; a fought duel causes deposits only | total |
+| a covenant delivered and in force | acceptance is the counterparty's `commit`; `record.given` 0–1 a seed | near-total |
 | a famine that costs a ruler something | cohorts die; rulers' ledgers hold the shortfall; no verb is chosen | total |
 | a war that costs a ruler something | marches arrive unopposed; no battle in any seed | total |
 | a duel with an aftermath | bodies drop; nothing follows | total |
@@ -221,9 +221,9 @@ All the deepest chains are institutional staffing. None surfaces a plot, the war
 ## 8. Defects, worst first
 
 1. **No consequence layer for the top of the tree.** Plots, challenges, covenants, wars, famine and a duel all terminate without effect on the four principals. (Evidence: stasis check, section 1.)
-2. **Principals act on the wrong objects.** Almud razes himself (seed 4 s6), confers cross-chain seats he has been refused eight to eleven times, and utters dispensations whose terms are the string 'Valorsmark'. Baralta makes 12–14 `revoke.unauthorized` against offices she has no right to revoke. Himlensendt conspires against Yrsa 3–10 times with one success. The chooser spends most acts on refusals: about 2,100–2,500 of ~4,040 acts per seed end in a `*.refused` kind.
+2. **Principals act on the wrong objects.** Almud razes himself once (seed 4 s6; 15 more `raze` acts are aimed at him by others), confers cross-chain seats he has been refused eight to eleven times, and utters dispensations whose terms are the string 'Valorsmark'. Baralta makes 12–14 `revoke.unauthorized` against offices she has no right to revoke. Himlensendt conspires against Yrsa 3–10 times with one success. The chooser spends most acts on refusals: about 2,100–2,500 of ~4,040 acts per seed end in a `*.refused` kind.
 3. **The engine's most-connected chain is staffing.** The chronicle instrument and the strife instrument both read routine rostering as the realm's story.
-4. **Regime/era contexts never exercised.** No hearing runs, so the tables are untested in play.
+4. **Regime/era/strife are constants in play.** The tables are read (148 `proceeding_input` calls in one season at seed 1) but always at `plain`/`crown`/`peace`; no docketed hearing runs.
 5. **Authored "concerns" rows from `npcs.yaml` never become interactions** (Vaynard concerns NPC-021 Himlensendt; Almud concerns NPC-071 Torvi, and so on).
 6. **Knowledge asymmetry produces no drama.** Targets of plots hold no claim of them; a plot against a ruler cannot be answered by that ruler because he cannot know it.
 7. **Famine is the same twelve cohorts every seed.** [UNVERIFIED: whether this is by design or because the cohorts are the only populations the hunger rule reaches.]
