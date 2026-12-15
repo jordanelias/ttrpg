@@ -1,23 +1,23 @@
-# CHECKS on workplan v16 (definitive)
+# CHECKS on workplan v16 (definitive), second pass
 
-Run 2026-12-15 on the working tree of branch `claude/v16-integration-1781499000` (`main` `e041d6b` plus evidence commits; HEAD `8e3b90c`), by `checks.py` over the four written plan files. Every block below is the script's output, verbatim. The scripts are in the session scratchpad (`v16final/`): `base.py` (v14 text and edge readers), `final_map.py` (the track map and the hand-stated edges), `dag.py`, `where2.py`, `disp.py`, `checks.py`.
+Run 2026-12-15 on the working tree of branch `claude/v16-workplan-1781500000` (HEAD `cc034b2`; `main` `55a9fc3` plus evidence commits), by `checks.py` over the five written plan files. Every block below is the script's output, verbatim. **The scripts are not in the repository:** they are in the session scratchpad (`/tmp/claude-0/s/289966943522/scratchpad/fable2/`: `base.py`, the v14 text and edge readers; `final_map.py`, the track map and the hand-stated edges; `dag.py`; `where2.py`; `disp.py`; `f2audit.py`, the audit fold; `build2.py` and the `gen_*.py` it calls, which write the plan; `checks.py`). Until the orchestrator copies them beside this file (plan §12 item 10), this file can be re-run only from that folder. The first draft's checks read a range written "B41.02 to B41.12" as its two ends; `base.py::handles_in` now expands it, which is why check 2 counts more edges than the first draft's file did.
 
-Files checked: `2026-12-15-workplan-v16-definitive.md` (502 lines), `2026-12-15-workplan-v16-definitive_part2.md` (423 lines), `2026-12-15-workplan-v16-definitive_part3.md` (333 lines), `2026-12-15-workplan-v16-definitive_part4.md` (452 lines)
+Files checked: `2026-12-15-workplan-v16-definitive.md` (725 lines), `2026-12-15-workplan-v16-definitive_part2.md` (450 lines), `2026-12-15-workplan-v16-definitive_part3.md` (389 lines), `2026-12-15-workplan-v16-definitive_part4.md` (553 lines), `2026-12-15-workplan-v16-definitive_part5.md` (258 lines)
 
 ## Check 1. Placed handles: count and uniqueness
 
 Method: parse every row table under a `#### track` heading in the plan (and §8's tables); expand handle cells; compare with the track map the graph was computed from
 
 ```
-handles parsed from the plan      : 430
-handles in the track map           : 430
+handles parsed from the plan      : 429
+handles in the track map           : 429
 placed more than once in the plan  : NONE
 in the map, not in the plan        : NONE
 in the plan, not in the map        : NONE
 track differs (plan vs map)        : NONE
 PR number differs (plan vs map)    : NONE
-by track: COUNT 13, R01.motion 49, R01.readers 18, R02.ch 5, R03.in 4, R04.c1 21, R04.c1g 1, R04.c2 16, R04.c2d 14, R04.c3 49, R04.c4 43, R04.c4w 12, R04.c5 26, R04.c6 32, R04.c7 23, R04.closer 1, R05.del 7, R05.thread 35, R06.ch 11, R07.ch 9, R07.fi 7, R08.in 8, R09.engine 2, R09.kernel 2, R09.mb 6, T0.in 11, T0.mb 3, T0.obs 2
-of them v14 census rows            : 343 | rows no v14 batch owns: 87 | HELD: 36
+by track: COUNT 13, R01.era 18, R01.motion 31, R01.readers 11, R02.ch 4, R03.in 4, R04.c1 21, R04.c1g 1, R04.c2 16, R04.c2d 14, R04.c3 28, R04.c3j 22, R04.c4 44, R04.c4w 12, R04.c5 19, R04.c5g 7, R04.c6 32, R04.c7 23, R04.closer 1, R05.del 7, R05.thread 35, R06.ch 11, R07.ch 9, R07.fi 7, R08.in 8, R09.engine 2, R09.kernel 2, R09.mb 6, T0.in 9, T0.mb 3, T0.obs 9
+of them v14 census rows            : 341 | rows no v14 batch owns: 88 | HELD: 36
 ```
 
 What it cannot see: a handle written in prose and not in a row table; B44.08, B47.01 and B45.03 are counted from T0.03's "Absorbs" clause.
@@ -27,17 +27,28 @@ What it cannot see: a handle written in prose and not in a row table; B44.08, B4
 Method: whole `DEPENDS ON` line of each scheduled v14 row at 81e389745 (no cut at EXISTS-IN-TREE), plus the edges new rows' cards state; classified under the plan's track and PR assignment
 
 ```
-  254  same PR
-   64  other track, ordered (a path of arrows exists)
-   20  same track, earlier PR
-   13  read-gate (orders a reading, not a merge)
-   12  named on the line but not an order (listed below)
-    6  to or from close-time rows (THE COUNT, S-R04's closer)
+  243  same PR
+   71  other track, ordered (a path of arrows exists)
+   33  same track, earlier PR
+   31  read-gate (orders a reading, not a merge)
+   13  named on the line but not an order (listed below)
+    9  to or from close-time rows (THE COUNT, S-R04's closer)
     1  to or from the closing deletion group (taken at S-R05's close)
-  370  edges in all, from 240 rows
+  401  edges in all, from 248 rows
 UNORDERED or inverted: NONE
 
-edges named on a DEPENDS ON line that are not orders (15):
+edges to or from close-time rows, each with its direction and its decision:
+  B41.08[COUNT] needs B41.06[R04.c1]: a close-time row needs a scheduled row: met by construction (THE COUNT and the closer read after every PR)
+  B41.09[COUNT] needs B41.03[R04.c1]: a close-time row needs a scheduled row: met by construction (THE COUNT and the closer read after every PR)
+  B41.09[COUNT] needs B41.06[R04.c1]: a close-time row needs a scheduled row: met by construction (THE COUNT and the closer read after every PR)
+  B41.09[COUNT] needs B41.08[COUNT]: both at close time
+  B41.10[COUNT] needs B41.08[COUNT]: both at close time
+  B41.13[R04.c1] needs B41.08[COUNT]: NOT AN ORDER: the freeze covers the contract half: `godot_decision.md` section 7 steps 6 and 9, recorded as `ED-GO-0010`, place B41.13 with the contract items and the behaviour pins at THE COUNT
+  B41.13[R04.c1] needs B41.09[COUNT]: NOT AN ORDER: the same decision; the `halts` roster B41.09 builds is added under B41.13's own rule (a change to a contract item writes an `ED-GO-` row)
+  B41.13[R04.c1] needs B41.10[COUNT]: NOT AN ORDER: the same decision; a behaviour pin re-runs `--build` in its own commit and writes no ledger row
+  B41.14[COUNT] needs B41.13[R04.c1]: a close-time row needs a scheduled row: met by construction (THE COUNT and the closer read after every PR)
+
+edges named on a DEPENDS ON line that are not orders (23):
   B19.71 -> B19.67: NOT: a re-run rule, not a dependency
   B22.05 -> B22.16: NOT: its own text: "until then" the term reads false; B22.05 lands first
   B22.05 -> B22.21: NOT: its own text: "until then" the recall arm reads nothing; B22.05 lands first
@@ -48,94 +59,134 @@ edges named on a DEPENDS ON line that are not orders (15):
   B37.19 -> B37.08: NOT: its own text: B37.08 lands after it
   B38.51 -> B38.82: NOT: its own text: B38.82 is built after it
   B38.57 -> B38.59: NOT: named as the user of a deferred row's symbol, not as a dependency
+  B41.13 -> B41.08: NOT: the freeze covers the contract half: `godot_decision.md` section 7 steps 6 and 9, recorded as `ED-GO-0010`, place B41.13 with the contract items and the behaviour pins at THE COUNT
+  B41.13 -> B41.09: NOT: the same decision; the `halts` roster B41.09 builds is added under B41.13's own rule (a change to a contract item writes an `ED-GO-` row)
+  B41.13 -> B41.10: NOT: the same decision; a behaviour pin re-runs `--build` in its own commit and writes no ledger row
   B44.06 -> B22.01: NOT: cited as a precedent
   B45.03 -> B98.94: NOT: a register row naming the item it describes
   B51.06 -> B51.15: NOT: "(lane order)": v14's one-batch queue, dropped with it
+  B51.18 -> B51.17: READ: a reading: `requisition` through a seat is read once the larder row is on `main`
   B51.52 -> B32.01: READ: a design file; "through Batch B38"; it reads the registry once merged
+  B51.52 -> B32.02: READ: a design file; "through Batch B38"; it reads the registry once merged
+  B51.52 -> B32.03: READ: a design file; "through Batch B38"; it reads the registry once merged
+  B51.52 -> B32.04: READ: a design file; "through Batch B38"; it reads the registry once merged
   B51.52 -> B32.05: READ: a design file; "through Batch B38"; it reads the registry once merged
+  B98.94 -> B45.03: NOT: it names a register row's text (H-483), which T0.03 edits; B98.94 cites the row by id and reads the realm
 
-edges to open rows the plan does not place: 41 (16 to cut rows, 25 to 17 deferred rows; each decided in the plan's section 9.1)
-control, v15's own placement with each line cut at EXISTS-IN-TREE (the first cross-check's method): 40 edges, 15 to cut rows, 25 to 20 deferred rows (V10 verified 40 / 15 / 25 to 20)
-edges to open rows that a cut at the first EXISTS-IN-TREE clause would hide: 127 (the first cross-check read 502 edges that way)
+edges to open rows the plan does not place: 42 (17 to cut rows, 25 to 17 deferred rows; each decided in the plan's section 9.1)
+control, v15's own placement with each line cut at EXISTS-IN-TREE (the first cross-check's method): 41 edges, 16 to cut rows, 25 to 20 deferred rows (V10 verified 40 / 15 / 25 to 20)
+edges to open rows that a cut at the first EXISTS-IN-TREE clause would hide: 129 (the first cross-check read 502 edges that way)
 
 GATE: lines (handles named on a row's GATE line; informational):
-   42  gate names a row not placed (or closed)
+   43  gate names a row not placed (or closed)
    37  gate names a row of the same track
     5  gate names a row of another track, NOT ordered (a read-gate candidate)
     3  gate names a row of another track, already ordered before it
     B37.14[R04.c5] gate names B37.08[R04.c2d/1]
     B37.14[R04.c5] gate names B37.10[R04.c2d/1]
     B38.52[R06.ch] gate names B38.51[R01.motion/1]
-    B38.71[R01.motion/1] gate names B35.22[R05.thread]
+    B38.71[R01.era/3] gate names B35.22[R05.thread]
     B98.71[R07.ch] gate names B99.01[COUNT]
 ```
 
-What it cannot see: an order that no `DEPENDS ON` line and no card states; a `DEPENDS ON` clause that names a batch, a document or a symbol and no handle; whether a named handle is a true need (the 15 overrides above were read by hand, clause by clause).
+What it cannot see: an order that no `DEPENDS ON` line and no card states; a `DEPENDS ON` clause that names a batch, a document or a symbol and no handle; whether a named handle is a true need (the 23 overrides above were read by hand, clause by clause).
 
-## Check 3. Cycle detection over the PR graph
+## Check 3. Cycle detection over the PR graph, and the track and lane views of it
 
-Method: Tarjan strongly connected components over every arrow: the two rule arrows (trunk close first; slate repair before realm-reading PRs), the HARD edges of check 2 lifted to PRs, and each track's own PR order
+Method: Tarjan strongly connected components over every arrow: the one rule arrow (`T0.in/1` before every PR that moves a hash), the HARD edges of check 2 lifted to PRs, and each track's own PR order; then the same edges collapsed to tracks and to lanes
 
 ```
-landings 34 (incl. the trunk close `T0`); cycles: NONE
-layer 0 (width 3): T0.in, T0.mb, T0.obs
-layer 1 (width 1): T0
-layer 2 (width 5): R01.readers, R05.del/1, R08.in/1, R09.engine, R09.mb
-layer 3 (width 13): R02.ch, R03.in, R04.c1/1, R04.c2, R04.c2d/1, R04.c3/1, R04.c4/1, R04.c6/1, R04.c7, R06.ch, R07.fi, R08.in/2, R09.kernel
-layer 4 (width 7): R01.motion/1, R04.c1g, R04.c3/2, R04.c4/2, R04.c4w, R04.c5, R04.c6/2
-layer 5 (width 5): R01.motion/2, R04.c1/2, R04.c2d/2, R04.c3/3, R07.ch
-one longest chain: T0.in -> T0 -> R08.in/1 -> R04.c3/1 -> R01.motion/1 -> R07.ch  (6 landings)
-landings on the last layer: R01.motion/2, R04.c1/2, R04.c2d/2, R04.c3/3, R07.ch
-arrows in all: 82
+PRs 40; cycles: NONE
+layer 0 (width 3): R09.engine, T0.in/1, T0.obs
+layer 1 (width 18): R01.era/1, R01.readers, R02.ch, R04.c1/1, R04.c2, R04.c2d/1, R04.c3/1, R04.c3j/1, R04.c4/1, R04.c6/1, R04.c7, R05.del/1, R06.ch, R07.fi, R08.in/1, R09.kernel, T0.in/2, T0.mb
+layer 2 (width 14): R01.era/2, R01.motion/1, R03.in, R04.c1/2, R04.c1g, R04.c3/2, R04.c3j/2, R04.c4w, R04.c5, R04.c5g, R04.c6/2, R07.ch, R08.in/2, R09.mb
+layer 3 (width 5): R01.era/3, R01.motion/2, R04.c2d/2, R04.c3/3, R04.c4/2
+one longest chain: T0.in/1 -> T0.mb -> R09.mb -> R04.c4/2  (4 landings)
+landings on the last layer: R01.era/3, R01.motion/2, R04.c2d/2, R04.c3/3, R04.c4/2
+arrows in all: 78 | of them rule arrows only: 31
+the same graph with the two audit rows (AUD-L09b-01, AUD-L09b-05) removed: identical layers and depth: True
+track-level view (a track's PRs collapsed into one node): cycles: NONE
+   a track-level cycle is expected wherever a track was cut into PRs to break one: the PR graph above is the merge order, and it has none
+lane-level view (all of a lane's PRs collapsed): cycles: [['IN', 'MB', 'PC', 'SC', 'SE', 'WR']]
+   lanes are not merge units; every cross-lane arrow is listed here:
+     WR R01.era/1 -> GO R04.c1/2: B38.75 needs B38.04; B38.75 needs B38.05; B38.75 needs B38.58; B38.75 needs B38.62; B38.76 needs B38.57; B38.76 needs B38.58; B38.76 needs B
+     WR R01.era/1 -> IN R07.ch: B38.07 needs B38.04
+     WR R01.readers -> GO R04.c1/2: B38.76 needs B36.06
+     SC R04.c3/1 -> WR R01.motion/1: B51.01 needs S-R04.c3.07; B51.06 needs S-R04.c3.07
+     SC R04.c3/1 -> PC R04.c5: B28.06 needs B28.02; B28.06 needs B28.05; B28.37 needs B28.05
+     SC R04.c3/2 -> WR R01.era/3: S-R01.motion.02 needs B28.09
+     SC R04.c3/2 -> WR R01.motion/2: B51.15 needs B50.02; B51.15 needs B51.20
+     MB R04.c4/1 -> FA R04.c4w: B23.04 needs B22.28; B23.04 needs B22.30; B23.10 needs B22.29; B23.10 needs B22.30; B23.10 needs B22.31; B23.12 needs B22.29; S-R04.c4.05 ne
+     PC R04.c5 -> IN R04.c2d/2: B37.16 needs B37.14
+     SE R04.c6/1 -> WR R01.era/2: B11F2.02 needs B11F1.01
+     SE R04.c6/1 -> MB R04.c4/2: B22.11 needs B22.06; B22.11 needs B22.08; B98.55 needs B98.33
+     IN R08.in/1 -> WR R01.motion/2: B51.15 needs B51.17
+     IN R08.in/1 -> SC R04.c3/2: B51.20 needs B51.17
+     IN R08.in/1 -> SE R04.c6/2: B11F1.08 needs B51.17
+     IN R08.in/2 -> SC R04.c3/3: B28.03 needs B43.11
+     IN R09.engine -> GO R09.kernel: GO.04 needs GO.03
+     MB T0.mb -> PC R04.c5: B98.38 needs B52.05
+     WR T0.obs -> GO R04.c1/1: B39.11 needs B36.16; B39.12 needs B36.16
+     WR T0.obs -> IN R04.c2d/1: B37.04 needs B36.17
+     WR T0.obs -> IN R06.ch: B38.03 needs B38.01; B38.03 needs B38.02
 ```
 
-What it cannot see: the row-level graph inside one PR is checked apart (a topological sort over the 394 scheduled rows found no cycle once the overrides of check 2 were applied).
+What it cannot see: the row-level graph inside one PR is checked apart (a topological sort over the 393 scheduled rows found no cycle once the overrides of check 2 were applied).
 
 ## Check 4. Same function, same key: every identifier two or more tracks name
 
 Method: (file, identifier) pairs from the `WHERE` lines of scheduled v14 rows and the owner cells of new rows, grouped by PR under the plan's map; each must have one owner or a named order (the plan's section 1.4.9 table prints the order)
 
 ```
-32 identifiers named by two or more tracks
+41 identifiers named by two or more tracks
    1  a key name in different verb rows: no clash
    8  append-only block
-   6  one function / **fixed**
-  14  one function / free
+  11  one function / **fixed**
+  18  one function / free
    1  one row / free
    1  one setting / **fixed**
    1  one setting / free
 identifiers of this list absent from the plan's table: NONE
-  `boot/realm.py::build_realm`: `R04.c2d/1` (B37.19), then `R04.c6/1` (B47.08), then `R01.motion/1` (B38.04) [one function; free]
+  `boot/realm.py::build_realm`: `R01.era/1` (B38.04), then `R04.c2d/1` (B37.19), then `R04.c6/1` (B47.08) [one function; free]
   `boot/realm.py::seat_cohorts`: `R06.ch` (S-R06.ch.04), then `R04.c6/2` (B11F1.03) [one function; free]
-  `data/fixtures.py::held_reading`: `R01.readers` (B38.01), then `R06.ch` (B38.03) [one setting; **fixed**]
+  `data/fixtures.py::held_reading`: `T0.obs` (B38.01), then `R06.ch` (B38.03) [one setting; **fixed**]
   `data/fixtures.py::withheld_verbs`: `R04.c7` (B26.06, B26.10, B26.13), then `R04.c4/2` (B22.23, B22.27, B22.34) [one setting; free]
   `data/verbs.py::KIND_VERB`: `R04.c4/1` (B22.31), then `R04.c4w` (B23.04) [one function; **fixed**]
-  `decision/options.py::opening_set`: `R04.c7` (B26.08, B26.11, B26.13, B26.15), then `R01.motion/1` (B51.10), then `R04.c4/2` (B22.20), then `R04.c4w` (B23.17), then `R04.c3/3` (S-R04.c3.06) [one function; free]
-  `harness/aperture.py::report`: `R01.readers` (B36.17), then `R04.c2d/1` (B37.05) [one function; **fixed**]
+  `decision/options.py::opening_set`: `R04.c3j/1` (S-R04.c3.06), then `R04.c7` (B26.08, B26.11, B26.13, B26.15), then `R04.c4w` (B23.17), then `R01.motion/2` (B51.10), then `R04.c4/2` (B22.20) [one function; free]
+  `harness/aperture.py::report`: `T0.obs` (B36.17), then `R04.c2d/1` (B37.05) [one function; **fixed**]
   `harness/chronicle.py::lines`: `R01.readers` (B36.03, B36.06), then `R04.c1/2` (B38.76) [one function; **fixed**]
-  `harness/storybar.py::ARMS`: `R01.readers` (B36.01, B36.12), then `R01.motion/1` (B38.71) [one function; **fixed**]
-  `harness/strife.py::strands_block`: `R01.readers` (B36.02, B36.04), then `R01.motion/1` (B11F2.03, B38.57, B38.59, B38.64) [one function; **fixed**]
-  `loop/effects_combat.py::_eff_march`: `R04.c6/1` (B22.07), then `R04.c4/2` (B22.04), then `R04.c4w` (B23.05, B23.09) [one function; free]
+  `harness/chronicle.py::main`: `T0.obs` (B36.01), then `R01.readers` (B36.06) [one function; **fixed**]
+  `harness/storybar.py::ARMS`: `T0.obs` (B36.01), then `R01.readers` (B36.12), then `R01.era/3` (B38.71) [one function; **fixed**]
+  `harness/storybar.py::drive`: `T0.obs` (B36.01), then `R01.readers` (B36.12) [one function; **fixed**]
+  `harness/storybar.py::main`: `T0.obs` (B36.04), then `R01.readers` (B36.05, B36.15) [one function; **fixed**]
+  `harness/storybar.py::overlaps`: `T0.obs` (B38.02), then `R01.readers` (B36.13) [one function; **fixed**]
+  `harness/strife.py::strands_block`: `T0.obs` (B36.02, B36.04), then `R01.era/1` (B38.57, B38.59, B38.64), then `R01.era/2` (B11F2.03) [one function; **fixed**]
+  `loop/driver.py::_questions_at_barrier`: `R01.era/2` (B11F2.07), then `R01.motion/1` (B51.04) [one function; free]
+  `loop/effects_combat.py::_eff_march`: `R04.c6/1` (B22.07), then `R04.c4w` (B23.05, B23.09), then `R04.c4/2` (B22.04) [one function; free]
   `loop/effects_information.py::_eff_create_record`: `R04.c7` (B26.07), then `R04.c4/2` (B22.22) [one function; free]
+  `loop/effects_information.py::_eff_determine`: `R04.c3/2` (B50.02), then `R04.c3j/2` (B27.28) [one function; free]
   `loop/effects_information.py::_eff_give`: `R04.c3/1` (B28.02), then `R04.c4w` (B23.17) [one function; free]
-  `loop/effects_information.py::_take_hold`: `R04.c4/2` (B23.14), then `R04.c4w` (B23.02) [one function; free]
+  `loop/effects_information.py::_eff_open_case`: `R04.c3j/2` (B27.33), then `R04.c3/3` (B28.33) [one function; free]
+  `loop/effects_information.py::_take_hold`: `R04.c4w` (B23.02), then `R04.c4/2` (B23.14) [one function; free]
   `queries/person_q.py::_bond`: `R04.c2` (B37p.02), then `R07.ch` (S-R07.02) [one function; free]
-  `queries/person_q.py::legitimacy`: `R04.c2` (B32.07), then `R04.c3/3` (B33.51) [one function; free]
+  `queries/person_q.py::deeds_judged`: `R04.c3/1` (B28.05), then `R04.c3j/2` (B27.29) [one function; free]
+  `queries/person_q.py::legitimacy`: `R04.c2` (B32.07), then `R04.c3j/2` (B33.51) [one function; free]
   `queries/world_q.py::field_defender`: `R04.c4/1` (B22.29), then `R04.c4w` (B23.10) [one function; **fixed**]
-  `queries/world_q.py::questions_for`: `R04.c7` (B26.12), then `R01.motion/1` (B11F2.07, B21s.03), then `R04.c3/3` (B27.18) [one function; free]
+  `queries/world_q.py::questions_for`: `R04.c7` (B26.12), then `R01.era/2` (B11F2.07), then `R01.motion/1` (B21s.03), then `R04.c3j/2` (B27.18) [one function; free]
   `queries/world_q.py::reception`: `R04.c2` (B32.14), then `R04.c3/1` (B28.05) [one function; free]
+  `queries/world_q.py::strand_state`: `R01.era/1` (B38.64), then `R01.motion/2` (B51.05) [one function; **fixed**]
   `rosters.yaml::choice_sourced`: `R04.c7` (B26.01, B26.13), then `R04.c5` (B28.06), then `R04.c3/3` (B32.05) [append-only block]
-  `rosters.yaml::contest_owed`: `R04.c7` (B26.11), then `R04.c4/2` (B23.14), then `R04.c3/3` (B32.26) [append-only block]
+  `rosters.yaml::contest_owed`: `R04.c7` (B26.11), then `R04.c3j/2` (B32.26), then `R04.c4/2` (B23.14) [append-only block]
   `rosters.yaml::covert_kinds`: `R04.c7` (B26.10, B26.14), then `R01.motion/1` (B39.20) [append-only block]
   `rosters.yaml::graded_tasks`: `R04.c3/1` (B28.05), then `R04.c4/1` (B22.31), then `R04.c7` (B26.09, B26.13), then `R04.c3/3` (B28.03) [append-only block]
   `rosters.yaml::observation_terms`: `R04.c2d/1` (B37.04), then `R04.c6/1` (B22.07), then `R04.c4/2` (B22.05) [append-only block]
-  `rosters.yaml::occasion_answers`: `R08.in/1` (B51.17), then `R04.c7` (B26.18), then `R04.c6/2` (B11F1.08), then `R04.c3/3` (B27.32) [append-only block]
-  `rosters.yaml::record_kinds`: `R04.c5` (B30.04), then `R04.c3/3` (B32.03) [append-only block]
-  `rosters.yaml::referent_classes`: `R04.c4/1` (B22.29, B22.30), then `R04.c7` (B26.10), then `R04.c4/2` (B23.13, B23.14), then `R04.c3/3` (B32.04, B32.24, B32.25) [append-only block]
-  `seam/wrappers/mass_battle.py::resolve`: `R04.c4w` (B23.09), then `R04.c5` (B30.03, B30.05) [one function; free]
-  `seam/wrappers/sigma.py::contest_input`: `R04.c3/1` (B28.02), then `R04.c2` (B32.14), then `R04.c6/1` (B22.13), then `R04.c5` (B28.06), then `R04.c3/3` (B28.03, B32.26) [one function; free]
+  `rosters.yaml::occasion_answers`: `R04.c7` (B26.18), then `R08.in/1` (B51.17), then `R04.c3j/2` (B27.32), then `R04.c6/2` (B11F1.08) [append-only block]
+  `rosters.yaml::record_kinds`: `R04.c5g` (B30.04), then `R04.c3/3` (B32.03) [append-only block]
+  `rosters.yaml::referent_classes`: `R04.c4/1` (B22.29, B22.30), then `R04.c7` (B26.10), then `R04.c3j/2` (B32.24, B32.25), then `R04.c3/3` (B32.04), then `R04.c4/2` (B23.13, B23.14) [append-only block]
+  `seam/wrappers/mass_battle.py::resolve`: `R04.c4w` (B23.09), then `R04.c5g` (B30.03, B30.05) [one function; free]
+  `seam/wrappers/sigma.py::contest_input`: `R04.c3/1` (B28.02), then `R04.c2` (B32.14), then `R04.c6/1` (B22.13), then `R04.c3j/2` (B32.26), then `R04.c5` (B28.06), then `R04.c3/3` (B28.03) [one function; free]
   `seam/wrappers/sigma.py::proceeding_input`: `R04.c3/1` (S-R04.c3.07), then `R01.motion/1` (B51.01, B51.06), then `R04.c3/3` (B28.13, B28.35) [one function; free]
-  `verb_table.yaml::emits_on_refusal`: `R04.c2d/1` (B37p.04), then `R01.motion/1` (B51.02), then `R04.c3/3` (B27.13) [a key name in different verb rows: no clash]
+  `verb_table.yaml::emits_on_refusal`: `R04.c2d/1` (B37p.04), then `R01.motion/1` (B51.02), then `R04.c3j/2` (B27.13) [a key name in different verb rows: no clash]
   `verb_table.yaml::surveil`: `R04.c7` (B26.15), then `R04.c6/2` (B12c.10) [one row; free]
 ```
 
@@ -146,7 +197,7 @@ What it cannot see: a function a `WHERE` line does not name (a row that names on
 Method: every `FORK:81e389745:workplans/<file>#<handle>` in the plan: `git cat-file -e 81e389745:workplans/<file>`, then the handle must be a heading of that file; then, for every scheduled v14 row, the file that holds its heading must be named in its own row's pointer cell
 
 ```
-explicit pointers: 107 | distinct files: 33 | unresolved: NONE
+explicit pointers: 108 | distinct files: 33 | unresolved: NONE
 other FORK: forms in the plan (prose, not row pointers): ['FORK:81e389745`', 'FORK:<adopting-parent-sha>:<path>`']
 scheduled v14 rows whose source file is not named in their row's pointer cell: 0
 ```
@@ -165,12 +216,12 @@ FA: blocks [(59, 59), (60, 69), (70, 79)] | starts at next_free 59: True | conti
 FI: blocks [(16, 25), (26, 35)] | starts at next_free 16: True | contiguous: True | no id twice: True | above ledger max 9: True | next_free after: 36
 GO: blocks [(11, 20), (21, 30), (31, 40)] | starts at next_free 11: True | contiguous: True | no id twice: True | above ledger max 10: True | next_free after: 41
 IN: blocks [(412, 421), (422, 431), (432, 441), (442, 451), (452, 461), (462, 471), (472, 481), (482, 491), (492, 501)] | starts at next_free 412: True | contiguous: True | no id twice: True | above ledger max 411: True | next_free after: 502
-MB: blocks [(105, 114), (115, 124), (125, 134)] | starts at next_free 105: True | contiguous: True | no id twice: True | above ledger max 104: True | next_free after: 135
+MB: blocks [(105, 114), (115, 124), (125, 134), (135, 144)] | starts at next_free 105: True | contiguous: True | no id twice: True | above ledger max 104: True | next_free after: 145
 PC: blocks [(74, 83)] | starts at next_free 74: True | contiguous: True | no id twice: True | above ledger max 73: True | next_free after: 84
-SC: blocks [(57, 66)] | starts at next_free 57: True | contiguous: True | no id twice: True | above ledger max 56: True | next_free after: 67
+SC: blocks [(57, 66), (67, 76)] | starts at next_free 57: True | contiguous: True | no id twice: True | above ledger max 56: True | next_free after: 77
 SE: blocks [(66, 75)] | starts at next_free 66: True | contiguous: True | no id twice: True | above ledger max 65: True | next_free after: 76
-WR: blocks [(26, 35), (36, 45), (46, 55), (56, 65)] | starts at next_free 26: True | contiguous: True | no id twice: True | above ledger max 25: True | next_free after: 66
-hole blocks: 24 blocks H-1101..H-1580 | contiguous: True | no id twice: True | above the register's highest id H-951: True | next free after: H-1581
+WR: blocks [(26, 35), (36, 45), (46, 55), (56, 65), (66, 75)] | starts at next_free 26: True | contiguous: True | no id twice: True | above ledger max 25: True | next_free after: 76
+hole blocks: 27 blocks H-1101..H-1640 | contiguous: True | no id twice: True | above the register's highest id H-951: True | next free after: H-1641
 all lanes pass: True
 ```
 
@@ -202,9 +253,9 @@ Method: re-derive v15's own table from v15's placement as a control; then count 
 
 ```
 control, v15 as written: placed 329 | deferred 255 | cut 73 (v15 states 329 / 255 / 73)
-v16 from the plan's tables: placed 343 (HELD 35) | deferred 239 | cut 75 | sum 657 | census 657
+v16 from the plan's tables: placed 341 (HELD 35) | deferred 241 | cut 75 | sum 657 | census 657
 a cut row that is also placed: NONE
-the plan's printed totals (open, placed, HELD, deferred, cut): ('657', '343', '35', '239', '75')
+the plan's printed totals (open, placed, HELD, deferred, cut): ('657', '341', '35', '241', '75')
 match: True
 ```
 
@@ -227,7 +278,7 @@ What it cannot see: whether a HELD setting is named by a scheduled row (S-R05.01
 
 ## Check 10. Verified-WRONG, CHANGED and NOT REPRODUCED claims are absent from the plan
 
-Method: case-sensitive search of the four parts for the wording of each false or superseded claim; 0 hits wanted
+Method: case-sensitive search of the five parts for the wording of each false or superseded claim; 0 hits wanted
 
 ```
   0  '0 wars, as today'  (V01-54: war.declared is 2, 1, 2)
@@ -272,13 +323,32 @@ Method: case-sensitive search of the four parts for the wording of each false or
   0  'No proceeding runs'  (V01-37)
   0  'person_q.py:990'  (line cite)
   0  '1 of 8 at seed 5'  (V09: restated as 3 of 40)
-  0  'wave 0'  (not a wave)
   0  '§6.1'  (old section number)
   0  '§1.4.11'  (old section number)
-total hits: 0
+  0  "trunk's close"  (there is no trunk close)
+  0  'merge train'  (there is no train)
+  0  'report-only job'  (T0.01 is deferred (CI-only))
+  0  'union rule ('  (replaced by section 1.4.2)
+  0  '`isolation: worktree`, the base sha'  (not a create_session parameter)
+  0  'arms nothing but the 20-minute'  (the coordinator arms no timer)
+  0  'S-R04.c1.03'  (a handle no card holds (H074))
+  0  "B41.07's word"  (V03-70: B41.11)
+  0  'the last R04 track'  (S-R04's closer is named)
+  0  '[not in the aperture table]'  (knot is in the PER VERB table)
+  0  '49.9% of acts'  (the share is of attempted acts)
+  0  'twelve live at once'  (the session count changed)
+  0  'verb_table.yaml:1545'  (V06-32: cite by key)
+  0  'closer amends H-259'  (R04.c2 has no closer)
+  0  'No red but the named clause'  (the trunk does not require a green suite)
+  0  'waits behind it, or is deferred at S-R02'  (B98.15 is deferred now)
+  0  'delete 10 settings'  (S-R05.01 holds nine)
+  0  'B52.99'  (cut)
+  0  '| T0.01 |'  (T0.01 is not a row)
+total hits in parts 1 to 4: 0
+the same patterns in part 5, which quotes the critic's words and is not the plan's claim (informational): {'5 of 27': 1, 'RE:rosters\\.yaml:\\d': 1}
 ```
 
-What it cannot see: a false claim worded differently from these 45 patterns. The claim-by-claim map is in CHANGES_v15_to_v16.md section 4.
+What it cannot see: a false claim worded differently from these 63 patterns. The claim-by-claim map is in CHANGES_v15_to_v16.md section 4.
 
 ## Check 11. The base reading the plan quotes as "today"
 
@@ -347,20 +417,99 @@ What it cannot see: anything at 8 seasons or at seeds 3 and 4; a reading on the 
 
 ## Check 12. Tags and leftovers in the plan
 
-Method: count tags; search for review-provenance tags and unfilled placeholders that must not remain
+Method: count tags over the five parts; search for review-provenance tags and unfilled placeholders that must not remain
 
 ```
-  24  [UNVERIFIED
+  29  [UNVERIFIED
    2  [NOT REPRODUCED
-  38  [ASSUMPTION
-  14  [ENTRY
+  44  [ASSUMPTION
+  13  [ENTRY
    5  [GAP
-   3  [CONFIDENCE
+   4  [CONFIDENCE
 provenance tags left ([from H..], [H..], [V..], [ERS..]): 0
 placeholders left: NONE
 "TBD" in the plan: 0
 em dashes used as punctuation in hand-written sections are not checked; deprecated-name hits: 0
+the counts section 13 prints: ('29', '2', '44', '13', '5', '4') | equal to the counts above: True
 ```
 
 What it cannot see: prose quality.
+
+## Check 13. The deletion lists against every other scheduled row
+
+Method: each name S-R05.01, .02, .03 and the audit additions delete, searched as a whole word in the carried text (at 81e389745) of every scheduled row that is not R05.del's
+
+```
+names on the lists of `R05.del/1`: 48
+  intent_disclosure: named by B44.08[T0.in/2]
+  record_concluders: named by B98.19[R07.fi]
+  obligee_report: named by B98.12[R06.ch]
+  ENDINGS_CLASSIFIED: named by B11F2.03[R01.era/2]
+names moved OUT of `R05.del/1` to the closing group because another row reads them:
+  telling_privacy: named by no carried text (a card states the reader)
+  confidence.broken: named by B98.89[R07.fi]
+  removal_arm: named by B36.01[T0.obs]
+  score_parts: named by B43.04[R04.c2]
+```
+
+What it cannot see: a reader the carried text does not name; `returned`, `stratum` and `holdings` are left out as ordinary words (each matches unrelated text). The four hits above are explained on the cards: `intent_disclosure` is named by a register row T0.03 trims; `record_concluders` by B98.19, whose half of it S-R05.01 deletes by that row's own text; `obligee_report` by B98.12 as a reader to adjust, which it now skips; `ENDINGS_CLASSIFIED` by B11F2.03, which says the file is read by nothing.
+
+## Check 14. The fold of PR #692
+
+Method: every finding id of the three extraction tables must appear exactly once as a row of part 5; dispositions counted; the two scheduled findings must be rows of a track
+
+```
+findings in the extraction tables: 215 | rows in part 5: 215 | distinct: 215 | missing: NONE | twice: NONE
+critic verdicts: {'PARTLY': 78, 'CONFIRMED': 135, 'REFUTED': 2}
+dispositions: {'condition': 24, 'deferred (CI)': 5, 'deletion': 33, 'dropped': 2, 'fixed': 1, 'held': 3, 'no action': 22, 'owned': 5, 'residue': 118, 'row': 2} | sum 215
+scheduled as rows, and placed on a track by the plan's tables: {'AUD-L09b-01': 'R04.c4', 'AUD-L09b-05': 'R04.c4'}
+PARTLY findings whose row prints the audit group's original sentence instead of the critic's correction: NONE
+REFUTED findings scheduled, conditioned or deleted: NONE
+findings whose risk note is HIGH and that are scheduled, conditioned or deleted: [('L09b-12', 'condition'), ('L13-02', 'condition')]
+```
+
+What it cannot see: whether a disposition is right: each was decided by hand. The HIGH-risk rows listed are AUD-L13-02 (the contact table's re-measure, which is B52.05 itself) and AUD-L09b-12 (a caution on a row that adds one trace call).
+
+## Check 15. Batch-named DEPENDS ON clauses
+
+Method: every clause of a scheduled row's DEPENDS ON line that names a batch and no handle, where the batch still has open census rows; the symbols it names searched in engine/, modules/, references/, tools/
+
+```
+clauses: 52
+  B11F2.02 names symbols absent from the tree: ['site_owner', 'faction_q.owner_of'] -> EDGE ADDED
+  B32.04 names symbols absent from the tree: ['covenant_in_force'] -> EDGE ADDED (in track)
+  B39.11 names symbols absent from the tree: ['match_beats'] -> EDGE ADDED
+  B51.05 names symbols absent from the tree: ['flow_stakes_within'] -> EDGE ADDED
+  B98.55 names symbols absent from the tree: ['standing_ration'] -> EDGE ADDED (in track)
+  26  FOUND IN THE TREE
+  11  RE-READ AT OPEN
+   5  EDGE ADDED
+   2  NOT AN ORDER
+   2  EDGE
+   1  READ-GATE on `R01.era/2`
+   1  READ-GATE on `R04.c3/3`
+   1  SOFT by its own text
+   1  moot
+   1  DEFERRED
+   1  MET by construction
+```
+
+What it cannot see: a clause that names a design section and no symbol (the RE-READ AT OPEN rows); a symbol that exists under the same name with another meaning (the search is by word).
+
+## Check 16. The naming gate and the compliance check
+
+Method: `git add -N` the new part, then `python tools/ci_naming_check.py` and `python tools/compliance_check.py --check-only --repo-state .` on the tree; `git grep` for the deprecated project name under proposals/ and evidence/
+
+```
+$ python tools/ci_naming_check.py   (exit 0)
+   Naming check: no new use of a deprecated name.
+$ python tools/compliance_check.py --check-only --repo-state .   (exit 0)
+   [COMPLIANCE] CI mode — checking local repo state
+   [COMPLIANCE ⚠] 1 warning(s):
+     [WARN] size_exceeded: references/npc_registry.yaml (19,786 tokens, threshold 15,000)
+   [COMPLIANCE ✓] 1 warning(s), 0 errors
+$ git grep -c <the deprecated name> -- proposals evidence   (exit 1; 1 means no match)
+```
+
+What it cannot see: a file that is neither tracked nor added with `git add -N` (the naming check reads tracked content).
 

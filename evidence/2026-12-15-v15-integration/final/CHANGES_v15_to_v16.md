@@ -1,25 +1,90 @@
 # CHANGES v15 to v16
 
-Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Written 2026-12-15 against merged `main` (`e041d6b`). It says where every harmonised cluster and every verified-wrong, changed or not-reproduced claim landed in `proposals/2026-12-15-workplan-v16-definitive.md` (four parts), and what changed in the plan's shape.
+Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Written 2026-12-15; this is the second version of this file, for the plan as the second Fable rewrote it. It says where every harmonised cluster, every verified-wrong, changed or not-reproduced claim, every challenge item and every finding of the code audit landed in `proposals/2026-12-15-workplan-v16-definitive.md` (five parts), and what changed in the plan's shape. Why each challenge item was accepted, changed or rejected is in `JUDGMENT.md` beside this file.
 
-## 1. The shape
+## 0. What the second pass changed in the first draft
+
+### 0.1 The shape
+
+| first draft | this version | why |
+|---|---|---|
+| three trunk tracks and one trunk close; no PR merges before the close | three trunk tracks and NO close; the base reading is taken by `T0.obs` on its own branch; `T0.in` lands in two PRs, and `T0.in/1` (three rows) is the only PR every hash-moving PR waits on | Jordan, relayed: lanes not the whole suite; maximal parallelism. The close was a rule of the plan, not of CI (`main` has no required check) |
+| the trunk's falsifier: no red but one clause of `test_cr17` | T0.06, the named-reds list: every red with an owner or the ruling that declares it (§4.2) | CHALLENGE I2 (it could never pass: five partition tests are red); Jordan's first note |
+| the slate repair `R08.in/1` merges before the 22 PRs that read the realm | a read-gate for every realm line; four PRs of other tracks wait on it to merge, each for a row that needs its roster rows | it edits roster rows and one fixture value, no function another track edits; CHALLENGE P4, P5 |
+| a PR merges `main` and re-reads its realm line before every merge; PRs merge one at a time | a reading stands until the same function is edited; no queue | CHALLENGE P1 |
+| closes one at a time; each re-runs every conjunct of all nine rows | close readings side by side; each of the 28 distinct commands once, concurrently, one reading per sha; S-R05's commit last | CHALLENGE P2; measured: 30 min 29 s a reading. A-114 itself is Jordan's and stays in force (§11 C13) |
+| 23 tracks, 31 PRs, 6 PRs deep, 11 serial steps | 26 tracks, 38 PRs, 4 PRs deep, 7 serial steps | §3.3 |
+| `R01.motion` 49 rows; `R04.c3` 49 rows; `R04.c5` 26 rows; `R01.readers` 18 rows | `R01.era` + `R01.motion`; `R04.c3` + `R04.c3j`; `R04.c5` + `R04.c5g`; `T0.obs` (now 9 rows) + `R01.readers` (11) | CHALLENGE P3; §3.10 |
+| T0.01 (a report-only CI job); B52.05 adds a CI line; the 13 pins watched by CI | deferred to THE COUNT with the other CI-only items (§1.4.7) | Jordan, relayed: CI advisory until the tracks are built |
+| only closers re-record any pin | `T0.in/1` and `T0.mb` re-record the stale sets once; closers the stored pins no lane test reads; a PR re-records a pin its own lane reads (the contact table, the pin vector) | a PR's lanes must be green to merge; CHALLENGE I3, I4 |
+| the coordinator arms the 20-minute timer | the coordinator arms nothing; each track session's skill arms its own | CHALLENGE F5; CLAUDE.md §11 |
+| S-R04's closer: "the last R04 track to merge" | `R04.c2d` | CHALLENGE F6 |
+| THE COUNT "reads" the nine | a pass rule; a statement of what it certifies; CI read again there | CHALLENGE E1, E2 |
+| four parts | five: `_part5` is §14, the code audit | Jordan, relayed: fold PR #692 |
+
+### 0.2 Rows
+
+**Moved** (55 + 1): to `T0.obs`: B36.01, B36.02, B36.04, B36.16, B36.17, B38.01, B38.02 (the readers other tracks wait on; B38.01 came from `R01.readers`, where the first draft had put it); to `R04.c3`: B52.03 (from `T0.in`, beside S-R04.c3.07, which needs it); to the new `R01.era`: B11F2.03, B11F2.06, B38.04, B38.05, B38.57, B38.58, B38.59, B38.60, B38.62, B38.63, B38.64, B11F2.02, B11F2.05, B11F2.07, B11F2.08, B11F2.09, S-R01.motion.02, B38.71; to the new `R04.c3j`: S-R04.c3.01, S-R04.c3.02, S-R04.c3.03, S-R04.c3.04, S-R04.c3.05, S-R04.c3.06, B27.13, B27.17, B27.18, B27.26, B27.28, B27.29, B27.32, B27.33, B27.34, B32.22, B32.24, B32.25, B32.26, B33.51, B44.02, B98.93; to the new `R04.c5g`: B30.01, B30.02, B30.03, B30.04, B30.05, B30.06, B30.07. Between PRs of one track: B11F1.01 into `R04.c6/1` (B11F2.02 needs its `site_owner`); S-R08.04 into `R08.in/1` (one slate, one temperature); B51.05, .07, .10, .13, .14 into `R01.motion/2` (B51.05 needs B11F2.07).
+
+**Deferred from placed** (2): B98.15 (its unblock, `fight_estimate`'s `actor_felled` tally, is held by no row: CHALLENGE I12); B98.54 (it reads `entry_stamina`, whose writers are deferred B31's: CHALLENGE I7). Placed 341, deferred 241, cut 75.
+
+**New rows** (3): T0.06 (the named-reds list); AUD-L09b-01 and AUD-L09b-05 (two audit findings, in `R04.c4`). **Rows that left** (2, neither a census row): T0.01 (deferred, CI-only); B52.99 (cut: there is no trunk close).
+
+**Names moved out of the first deletion group to the closing one:** `removal_arm` (B36.01's text keeps it); `telling_privacy` with `confidence.broken` (B98.89 quotes its counts; the held thread rows build on it; deleted only on a "delete" to §11 C1). `decision/score_parts.py`, which the audit lists as dead, goes to the closing group and not the first, because B43.04's reading prints from it.
+
+### 0.3 Edges
+
+| edge | first draft | this version | why |
+|---|---|---|---|
+| B41.13 → B41.08, .09, .10 | not seen (the range "B41.02 to B41.12" was read as its two ends) | seen; decided NOT AN ORDER under `ED-GO-0010` (§9.1) | CHALLENGE I1 |
+| B51.52 → B32.02, .03, .04 | not seen (the same range bug) | READ-GATES, like B32.01 and .05 | found by the fixed reader |
+| B19.67 → B19.52 | not seen | counted: 42 edges to unplaced rows, 17 to cut rows | CHALLENGE I11 |
+| B11F2.02 → B11F1.01; B51.05 → B11F2.07; B32.04 → B28.09; B39.11 → B36.16; B98.55 → B22.16 | not seen (each is a batch-named clause) | arrows, or in-track orders (§9.2) | CHALLENGE I7 |
+| B38.03 → B11F2.03, .06 | not seen | a READ-GATE on `R01.era/2` | CHALLENGE I6 |
+| S-R04.c3.06, S-R04.c2.01, .02, S-R04.c5.01, S-R02.03, B98.08, S-R06.ch.04, S-R01.motion.03 → S-R08.02 or .03; B51.18 → B51.17 | merge orders | READ-GATES | `R08.in/1` edits none of their functions |
+| B98.94 → B45.03 | a merge order (`T0.in` → `R07.fi`) | NOT AN ORDER: it names a register row's text | read at the clause |
+| B36.01 → T0.02 | a merge order | dropped: B36.01's `WHERE` names no function of `arc.py`; both rows are now in `T0.obs` | read at the clause |
+| T0.mb → R04.c5, R04.c5g | none | arrows: one key each (the contact table; the field digests) | CHALLENGE I3 |
+| T0.in/1 → every PR that moves a hash | the trunk close before every PR | one rule arrow | §3.7 |
+
+### 0.4 Text corrections (CHALLENGE F1 to F4, F6, and what the rewrite found)
+
+- H082 and H162: the display words are B41.11's, not B41.07's. H074: no owner (B98.32 is deferred; §11 C10). H086: H-294 is T0.03's alone. H167: cites the key, not a line. H105: 42 edges, 17 to cut rows.
+- `oblige`'s share is of attempted acts (513 of 1,063; 654 of 1,081; 544 of 1,090), wherever it is quoted.
+- `knot` is in the aperture's PER VERB table: formed 86, offered 0, at seed 0, two seasons.
+- S-R05.02: `Act.contests` and `.stratum` are deleted; the condition v15 set is met.
+- B47.04 flips a shipped value on a ledger row that is still `proposed`: listed in §11 (item 11).
+- R-04.c1's conjunct command exits 2 on this tree (`--seasons` is required): §4.4, §5, §11 (item 12).
+- Five figures now carry their seed, or an `[UNVERIFIED]` tag where none was recorded.
+- §13's tag counts are computed over the five parts, and CHECKS 12 compares them.
+
+### 0.5 The code audit (PR #692)
+
+215 findings; the critic left 135 CONFIRMED, 78 PARTLY, 2 REFUTED. Where they went (§14 of the plan has one row for each): 2 rows; 24 conditions on placed rows; 5 already owned; 33 into the deletion group; 5 deferred with the CI-only items; 3 held with threadwork; 1 fixed since (AUD-L12-01, by PR #691); 22 with no action on the critic's own word or a standing ruling; 118 listed as residue and not scheduled.
+
+**Dropped as REFUTED** (the reason is the critic's): AUD-L15b-10 (the docstring does state the scope; rooting the scan on `MODULE_CODE_DIRS` would drop `engine/season` and `engine/dice_engine`); AUD-L16-02 (`config.rebind` IS called, from `systems/mass_battle/sim/variant.py:82`; the `combat.round` half was inconclusive and is not carried).
+
+**Not carried from a PARTLY finding** (the half the critic found wrong): the petition half of AUD-L01a-05 (`PETITION_RECORD_KIND` exists); the holder-query unification of AUD-L01a-06 and AUD-L01b-05 (it cannot work through `edges_of`); the delete option of AUD-L02-05 (the plan switches `notice_arm` on); the delete advice of AUD-L02-09 (the coherence row is held with threadwork); the `eff_ob` and `sigma_space_ob_shift` deletions of AUD-L04-04; the `partition_lookup` deletion of AUD-L05a-09; AUD-L03-10, AUD-L05a-04 and AUD-L05b-06 (`SystemExit` is the loader convention).
+
+## 1. The shape, v15 to v16 (as it now stands)
 
 | v15 | v16 | why |
 |---|---|---|
 | cut by slice (nine cards), tracks listed under each | cut **by lane** (§7.1 to §7.9), each lane section readable alone; the nine acceptance cards kept as §5 | Jordan: by lane, interdependencies checked |
-| one serial trunk `T0` | three trunk tracks (`T0.in`, `T0.mb`, `T0.obs`) and one close | parallel; the observer repairs (T0.02, T0.04) and the red triage (T0.05) are in it |
-| a track is one PR | seven tracks land in two or three numbered PRs (`R08.in`, `R04.c3`, `R04.c4`, `R04.c6`, `R04.c2d`, `R01.motion`, `R04.c1`); 31 PRs in all | a dependant waits on a few rows |
-| merge order: T0, slate repair, deletion group, then whole tracks in a partial order (no valid order as written: five two-track cycles and one loop of eight; a chain eight tracks long once the findings were folded) | arrows between PRs, computed, no cycle; the longest chain is 6 PRs | §3 |
-| S-R07 closes after S-R04 closes; the deletion group merges third | S-R07's close waits on three PRs; the deletion group merges when ready | not load-bearing (§3.6) |
-| edges read from `DEPENDS ON` lines cut at the first `EXISTS-IN-TREE` clause (502 edges) | the whole line read; 127 more edges to open rows found, and the handful that are not orders named | the cut had hidden real edges (B37.13, .14 on B37.11, .12; B37.16 on B37.14) |
+| one serial trunk `T0`, and no track merges before it | three trunk tracks (`T0.in`, `T0.mb`, `T0.obs`), no trunk close, one small PR (`T0.in/1`) ahead of the PRs that move a hash | §3.6, §3.7 |
+| a track is one PR | ten tracks land in two or three numbered PRs; 38 PRs in all | a dependant waits on a few rows |
+| merge order: T0, slate repair, deletion group, then whole tracks in a partial order (no valid order as written: five two-track cycles and one loop of eight) | arrows between PRs, computed, no cycle; the longest chain is 4 PRs | §3 |
+| S-R07 closes after S-R04 closes; the deletion group merges third; closes one at a time | S-R07's reading waits on four PRs; the deletion group merges when ready; close readings side by side | §3.6 |
+| edges read from `DEPENDS ON` lines cut at the first `EXISTS-IN-TREE` clause (502 edges) | the whole line read, ranges expanded; 129 more edges to open rows found, and the ones that are not orders named | the cut had hidden real edges |
+| the whole suite at a close; CI as the gate | the lanes a diff reaches; CI advisory until THE COUNT | CLAUDE.md §0.4; Jordan, relayed 2026-12-15 |
 
-**Rows moved by v16** (17): B38.01 to `R01.readers`; B37.11 to `R04.c5`; B37.12 to `R04.c5`; B22.13 to `R04.c6`; B47.08 to `R04.c6`; B36.07 to `R01.readers`; B39.37 to `R04.c1`; B28.14 to `R04.c3`; B98.92 to `R04.c3`; B32.33 to `R04.c2`; B37p.02 to `R04.c2`; B23.18 to `R04.c4w`; B23.13 to `R04.c4`; B23.14 to `R04.c4`; B44.02 to `R04.c3`; B37p.04 to `R04.c2d`; B37p.05 to `R04.c2d`.
+**Rows moved by the first draft** (17; three of them moved on in the second pass, §0.2): B38.01 to `T0.obs`; B37.11 to `R04.c5`; B37.12 to `R04.c5`; B22.13 to `R04.c6`; B47.08 to `R04.c6`; B36.07 to `R01.readers`; B39.37 to `R04.c1`; B28.14 to `R04.c3`; B98.92 to `R04.c3`; B32.33 to `R04.c2`; B37p.02 to `R04.c2`; B23.18 to `R04.c4w`; B23.13 to `R04.c4`; B23.14 to `R04.c4`; B44.02 to `R04.c3j`; B37p.04 to `R04.c2d`; B37p.05 to `R04.c2d`.
 
-**Rows moved by the first fold (r1) and kept** (8): B51.21 to `R01.motion`; B38.71 to `R01.motion`; B51.13 to `R01.motion`; B51.14 to `R01.motion`; B41.06 to `R04.c1`; B37p.01 to `R04.c2`; B28.03 to `R04.c3`; B98.14 to `R02.ch`. r1 placed B38.02 in R01.readers while B38.01 stayed in R06.ch, which made a two-track cycle; v16 moves B38.01.
+**Rows moved by the first fold (r1) and kept** (8): B51.21 to `R01.motion`; B38.71 to `R01.era`; B51.13 to `R01.motion`; B51.14 to `R01.motion`; B41.06 to `R04.c1`; B37p.01 to `R04.c2`; B28.03 to `R04.c3`; B98.14 to `R02.ch`.
 
-**Rows re-entered from deferred** (20), **deferred** (4), **cut** (2), **done on `main`** (2): listed under the table of §9.
+**Rows re-entered from deferred** (20), **deferred** (6), **cut** (2), **done on `main`** (2): listed under the table of §9.
 
-**New rows of v16:** T0.05 (red triage; PR #688 WP-4); S-R01.motion.04 (a `duty.*` kind for a matured term); S-R04.c2.06 (the plot terminal, design only); S-R04.c5.06 (the reach reading). New rows of the first fold, kept: T0.04; S-R01.readers.01; S-R01.motion.02, .03; S-R04.c2.04, .05; S-R04.c3.06, .07; S-R04.c4.05; S-R04.c6.03, .05; S-R04.c7.05; S-R06.ch.03, .04; S-R09.mb.02 to .04. Not carried from the PRs because already on `main`: PR #688's T0.04 (unarmed fixtures) and S-R04.c5.05 (`fight.refused`).
+**New rows of v16:** T0.05 (red triage; PR #688 WP-4); T0.06 (the named reds); S-R01.motion.04 (a `duty.*` kind for a matured term); S-R04.c2.06 (the plot terminal, design only); S-R04.c5.06 (the reach reading); AUD-L09b-01, AUD-L09b-05. New rows of the first fold, kept: T0.04; S-R01.readers.01; S-R01.motion.02, .03; S-R04.c2.04, .05; S-R04.c3.06, .07; S-R04.c4.05; S-R04.c6.03, .05; S-R04.c7.05; S-R06.ch.03, .04; S-R09.mb.02 to .04. Not carried from the PRs because already on `main`: PR #688's T0.04 (unarmed fixtures) and S-R04.c5.05 (`fight.refused`).
 
 ## 2. The 247 harmonised clusters
 
@@ -29,7 +94,7 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H002 | OBSERVER-REPAIR | T0.02 (extended) | planned in `T0.obs` |
 | H003 | FALSIFIER-REPAIR | B36.14 (card line) | planned in `R01.readers` |
 | H004 | CONDITION-ON-POSITION | B52.01 | planned in `T0.in` |
-| H005 | CONDITION-ON-POSITION | B52.03 | planned in `T0.in` |
+| H005 | CONDITION-ON-POSITION | B52.03 | planned in `R04.c3` |
 | H006 | CONDITION-ON-POSITION | B52.05 (+B19.71) | planned in `T0.mb` |
 | H007 | REGISTER-ROW | T0.03 | planned in `T0.in` |
 | H008 | REGISTER-ROW | B52.02 | planned in `T0.in` |
@@ -41,14 +106,14 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H014 | CONDITION-ON-POSITION | B36.06 | planned in `R01.readers` |
 | H015 | FALSIFIER-REPAIR | B36.06 | planned in `R01.readers` |
 | H016 | CONDITION-ON-POSITION | B36.06, B51.14 | planned in `R01.readers` |
-| H017 | CONDITION-ON-POSITION | B36.04 | planned in `R01.readers` |
+| H017 | CONDITION-ON-POSITION | B36.04 | planned in `T0.obs` |
 | H018 | CONDITION-ON-POSITION | B36.08 | planned in `R01.readers` |
 | H019 | FALSIFIER-REPAIR | S-R04.c1 card | planned: R04.c1 |
 | H020 | CONDITION-ON-POSITION | B36.14 | planned in `R01.readers` |
 | H021 | FALSIFIER-REPAIR | B36.14, B36.15 | planned in `R01.readers` |
-| H022 | FALSIFIER-REPAIR | B36.01 | planned in `R01.readers` |
-| H023 | TEXT-CORRECTION | B36.01, B36.14 | planned in `R01.readers` |
-| H024 | CONDITION-ON-POSITION | B36.16 | planned in `R01.readers` |
+| H022 | FALSIFIER-REPAIR | B36.01 | planned in `T0.obs` |
+| H023 | TEXT-CORRECTION | B36.01, B36.14 | planned in `T0.obs` |
+| H024 | CONDITION-ON-POSITION | B36.16 | planned in `T0.obs` |
 | H025 | POSITION-NEW | S-R01.01 | planned: R01.readers |
 | H026 | CONDITION-ON-POSITION | S-R08.04 close reading; B51.14 | planned in `R08.in` |
 | H027 | FALSIFIER-REPAIR | B98.12, B36.16 | planned in `R06.ch` |
@@ -65,8 +130,8 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H038 | CONDITION-ON-POSITION | B28.04, B28.02 | planned in `R04.c3` |
 | H039 | CONDITION-ON-POSITION | B51.11, B38.84 | planned in `R01.motion` |
 | H040 | CONDITION-ON-POSITION | B51.15, B51.16 | planned in `R01.motion` |
-| H041 | CONDITION-ON-POSITION | B38.57, B38.58, B38.59 | planned in `R01.motion` |
-| H042 | CONDITION-ON-POSITION | B38.59 | planned in `R01.motion` |
+| H041 | CONDITION-ON-POSITION | B38.57, B38.58, B38.59 | planned in `R01.era` |
+| H042 | CONDITION-ON-POSITION | B38.59 | planned in `R01.era` |
 | H043 | FALSIFIER-REPAIR | S-R01 card (2) | planned: R01.motion |
 | H044 | FALSIFIER-REPAIR | S-R01 card | planned: R01.motion + R01.readers |
 | H045 | TEXT-CORRECTION | B51.01-.19 | planned in `R01.motion` |
@@ -79,8 +144,8 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H052 | TEXT-CORRECTION | R02.ch hot keys | planned: R02.ch |
 | H053 | ROW-MOVE | B98.14 (from R06.ch); S-R02.01 deleted | planned in `R02.ch` |
 | H054 | CONDITION-ON-POSITION | B98.14 | planned in `R02.ch` |
-| H055 | CONDITION-ON-POSITION | B98.15 | planned in `R02.ch` |
-| H056 | TEXT-CORRECTION | B98.15 | planned in `R02.ch` |
+| H055 | CONDITION-ON-POSITION | B98.15 | deferred with B98.15 (§9) |
+| H056 | TEXT-CORRECTION | B98.15 | deferred: B98.15 (§9); its unblock is held by no row |
 | H057 | FALSIFIER-REPAIR | B98.08 | planned in `R02.ch` |
 | H058 | REGISTER-ROW | S-R02.02 | planned in `R02.ch` |
 | H059 | TEXT-CORRECTION | S-R02.03 | planned in `R02.ch` |
@@ -98,7 +163,7 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H071 | DROP | — | cut: documented design D-21; nothing to build (ladder 3) |
 | H072 | FALSIFIER-REPAIR | R-03.a | planned: R03.in (closer) |
 | H073 | READING | — | reading; no build |
-| H074 | TEXT-CORRECTION | S-R04.c1.03 (replaces reversed B98.32) | planned: R04.c1 |
+| H074 | TEXT-CORRECTION | — (B98.32 is deferred) | held for Jordan: §11 C10 (v16 neither drafts nor builds it; no row) |
 | H075 | TEXT-CORRECTION | R-04.a | planned: S-R04 closer |
 | H076 | READING | R-04.a | reading; no build |
 | H077 | FALSIFIER-REPAIR | S-R04.c1.01 | planned in `R04.c1` |
@@ -106,11 +171,11 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H079 | TEXT-CORRECTION | GO.07 | planned in `R04.c1` |
 | H080 | FALSIFIER-REPAIR | B22.13 | planned in `R04.c6` |
 | H081 | TEXT-CORRECTION | GO.08 | planned in `R04.c1g` |
-| H082 | CONDITION-ON-POSITION | B41.07 | planned in `R04.c1` |
+| H082 | CONDITION-ON-POSITION | B41.11 | planned in `R04.c1` |
 | H083 | CONDITION-ON-POSITION | B28.03 | planned in `R04.c3` |
 | H084 | CONDITION-ON-POSITION | S-R04.c2.02 | planned in `R04.c2` |
 | H085 | READING | B37.17, B43.04 | reading; no build (read on `R04.c2d`) |
-| H086 | REGISTER-ROW | — | planned: a register or ledger row (T0.03, or adoption §12) |
+| H086 | REGISTER-ROW | T0.03 (H-294); `R04.c2`'s B43.04 (H-259, H-615 (2)) | planned in `T0.in` (H-294) and `R04.c2` (H-259, H-615 (2)): one owner each |
 | H087 | POSITION-NEW | S-R04.c2.04 | planned in `R04.c2` |
 | H088 | DROP | — | cut: optional by its own text; no row edits `_eff_requisition` (ladder 5) |
 | H089 | POSITION-NEW | S-R04.c2.05 (waiting) | planned in `R04.c2` |
@@ -136,19 +201,19 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H109 | TEXT-CORRECTION | — | landed in the plan's rules (§1) or cards |
 | H110 | TEXT-CORRECTION | B22.04, B22.07, B23.09 | planned in `R04.c4` |
 | H111 | TEXT-CORRECTION | — | landed in the plan's rules (§1) or cards |
-| H112 | POSITION-NEW | S-R04.c3.06 (was SCPC-1) | planned in `R04.c3` |
+| H112 | POSITION-NEW | S-R04.c3.06 (was SCPC-1) | planned in `R04.c3j` |
 | H113 | CONDITION-ON-POSITION | B28.36 | planned in `R04.c3` |
-| H114 | TEXT-CORRECTION | S-R04.c3.03 | planned in `R04.c3` |
+| H114 | TEXT-CORRECTION | S-R04.c3.03 | planned in `R04.c3j` |
 | H115 | READING | — | reading; no build |
-| H116 | CONDITION-ON-POSITION | B27.13, B27.26, B27.34, B36.07 | planned in `R04.c3` |
+| H116 | CONDITION-ON-POSITION | B27.13, B27.26, B27.34, B36.07 | planned in `R04.c3j` |
 | H117 | POSITION-NEW | S-R04.c7.05 (provisional) | planned in `R04.c7` |
-| H118 | TEXT-CORRECTION | B44.02 | planned in `R04.c3` |
+| H118 | TEXT-CORRECTION | B44.02 | planned in `R04.c3j` |
 | H119 | FALSIFIER-REPAIR | B36.07 | planned in `R01.readers` |
 | H120 | FALSIFIER-REPAIR | R-04.c3 | planned: R04.c3 (closer) |
 | H121 | FALSIFIER-REPAIR | R-04.c7 | planned: R04.c7 |
 | H122 | FALSIFIER-REPAIR | B26.12 | planned in `R04.c7` |
 | H123 | TEXT-CORRECTION | S-R04.c7.01 | planned in `R04.c7` |
-| H124 | TEXT-CORRECTION | S-R04.c3.01 first | planned in `R04.c3` |
+| H124 | TEXT-CORRECTION | S-R04.c3.01 first | planned in `R04.c3j` |
 | H125 | READING | B51.20 | reading; no build (read on `R04.c3`) |
 | H126 | CONDITION-ON-POSITION | B28.02, B28.09 | planned in `R04.c3` |
 | H127 | POSITION-NEW | S-R04.c3.07 (was SCPC-2) | planned in `R04.c3` |
@@ -186,7 +251,7 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H159 | CONDITION-ON-POSITION | B11F1.08-.11 | planned in `R04.c6` |
 | H160 | FALSIFIER-REPAIR | B11F1.09, c6 card | planned in `R04.c6` |
 | H161 | CONDITION-ON-POSITION | B11F1.09 | planned in `R04.c6` |
-| H162 | CONDITION-ON-POSITION | B41.07; c6 card | planned in `R04.c1` |
+| H162 | CONDITION-ON-POSITION | B41.11; c6 card | planned in `R04.c1` |
 | H163 | FALSIFIER-REPAIR | B98.31, c6 card | planned in `R04.c6` |
 | H164 | FALSIFIER-REPAIR | R-04.c6 | planned: R04.c6 (closer) |
 | H165 | TEXT-CORRECTION | B11F1.08 | planned in `R04.c6` |
@@ -206,7 +271,7 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H179 | THREADWORK-HELD | B35.* | held with threadwork (§11 C1) |
 | H180 | THREADWORK-HELD | S-R05.05, S-R05.01 | held with threadwork (§11 C1) |
 | H181 | TEXT-CORRECTION | S-R05.03 | planned in `R05.del` |
-| H182 | TEXT-CORRECTION | R05.del | landed in the plan's rules (§1) or cards |
+| H182 | TEXT-CORRECTION | R05.del | landed: `R05.del`'s write set (§7.1) |
 | H183 | TEXT-CORRECTION | S-R05.04 | planned in `R05.del` |
 | H184 | TEXT-CORRECTION | S-R05.01 | planned in `R05.del` |
 | H185 | TEXT-CORRECTION | S-R05.02 | planned in `R05.del` |
@@ -248,12 +313,12 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | H221 | FALSIFIER-REPAIR | S-R08.03 | planned in `R08.in` |
 | H222 | FALSIFIER-REPAIR | S-R08 falsifier 3 | planned: R08.in |
 | H223 | TEXT-CORRECTION | B51.17, S-R08.03 | planned in `R08.in` |
-| H224 | TEXT-CORRECTION | S-R08.05 | planned in `R08.in` |
+| H224 | TEXT-CORRECTION | S-R08.05 | landed: `R08.in`'s card (§7.1) names `roll.py::obstacle` and no longer `score_parts.py`, which goes in S-R05.06 after B43.04's reading |
 | H225 | TEXT-CORRECTION | S-R08.03 | planned in `R08.in` |
 | H226 | FALSIFIER-REPAIR | S-R09.01, R-09.b | planned in `R09.engine` |
 | H227 | READING | S-R09 closer | reading; no build |
 | H228 | TEXT-CORRECTION | GO.04 | planned in `R09.kernel` |
-| H229 | TEXT-CORRECTION | R09.mb | landed in the plan's rules (§1) or cards |
+| H229 | TEXT-CORRECTION | R09.mb | landed: `R09.mb`'s write set (§7.5) |
 | H230 | FALSIFIER-REPAIR | B19.68 | planned in `R09.mb` |
 | H231 | FALSIFIER-REPAIR | S-R09 card | planned: R09.mb |
 | H232 | READING | GO.03, GO.04 | reading; no build (read on `R09.engine`) |
@@ -286,14 +351,14 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | K07 | PC688-9, 44, 45, 77 | held for Jordan | §11 C11; S-R04.c5.06 reads it at B37.18; no re-tune is built |
 | K08 | PC688-11 | planned | S-R04.c5.02, .03 (design first; does not gate S-R04's close) |
 | K09 | PC688-29, 42, 50, 57, 64, 69 | built | PR #682 added it (two fixtures were computed by hand where no generator was found, a departure its own plan flagged); whether amended P15 reaches module-scale fixtures is §11 item 7 |
-| K10 | PC688-30 | planned | T0.in's tests gain `combat`, `pc_season`, `fi_season` |
+| K10 | PC688-30 | planned | T0.06 runs every lane once to name the reds; each trunk track then runs the lanes its own diff reaches |
 | K11 | PC688-54 | built | PR #682 merged first; T0.03 deletes the rewritten H-263 and H-350 rows |
 | K12 | PC688-24, 25 | reading | no build |
 | K13 | PC688-47 | reading | §1.4.9's generated-file rule names it; no row owns a fix `[UNVERIFIED: the PR's reading, not re-run]` |
 | K14 | PC688-65, 66 | reading | §13 |
-| K15 | ERS-1, 2, 11, 26, 27, 39, 40, 49 | planned | B51.06 (R01.motion/1), read-gated on a B38.59 condition emitter |
+| K15 | ERS-1, 2, 11, 26, 27, 39, 40, 49 | planned | B51.06 (`R01.motion/1`), read-gated on a B38.59 condition emitter |
 | K16 | ERS-3, 10, 12, 13, 32, 41, 50, 51 | planned | B38.57 to .59 with the war-reader edit `[ASSUMPTION; Jordan to correct]`; B51.01's line is HAND until B51.52's Record route |
-| K17 | ERS-4, 5, 14, 24, 28, 35, 36, 42, 46 | planned | B38.60 as written, plus its covenant clause in R01.motion/2 after B28.09; S-R01.motion.02. To Jordan only if the clause cannot avoid touching `concludes` (§11) |
+| K17 | ERS-4, 5, 14, 24, 28, 35, 36, 42, 46 | planned | B38.60 as written, plus its covenant clause in R01.era/3 after B28.09; S-R01.motion.02. To Jordan only if the clause cannot avoid touching `concludes` (§11) |
 | K18 | ERS-6, 22, 23, 30, 43 | planned | S-R01.motion.04 (a `duty.*` kind in `never`) `[ASSUMPTION; Jordan to correct]`; B21s.04's instrument refinement |
 | K19 | ERS-7, 15, 34, 44 | planned | B21s.04 reclassed MOVER where a kind enters `opens` or `joins`; default placements drafted `[ASSUMPTION; Jordan to correct]` |
 | K20 | ERS-9, 21, 45 | cut | B38.61 and B98.77 are cut (ladder step 1); no code to delete: the setting does not exist |
@@ -303,7 +368,7 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | K24 | ERS-25 | held for Jordan | §11 C12 |
 | K25 | ERS-29, 31, 54 | reading | §13: `[UNVERIFIED]`, dumps not kept |
 | K26 | ERS-33 | planned | S-R01's falsifier (2) control restated; a read-gate on R04.c6's B98.29 |
-| K27 | ERS-47, 52, 53 | planned | S-R01's falsifier (4) `[ASSUMPTION; Jordan to correct]`; regime as a camp of shared opinion is untraced `[GAP]` (§11 C3) |
+| K27 | ERS-47, 52, 53 | planned | the regime-and-strife lines of `R01.motion` and the era-turn line of `R01.era` `[ASSUMPTION; Jordan to correct]`; regime as a camp of shared opinion is untraced `[GAP]` (§11 C3) |
 
 ## 4. Every WRONG, CHANGED and NOT REPRODUCED verifier row
 
@@ -313,7 +378,7 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 |---|---|---|
 | V01-05 | CONFIRMED (unit correction) | corrected: B36.04's row says 6 of the 15 close-cell writes, by 13 Events |
 | V01-10 | CONFIRMED (line numbers CHANGED) | a line cite only: the plan cites the key or symbol, not the line (§1.2 pt 9) |
-| V01-24 | CHANGED | carried at its new value: S-R01's falsifier (4) is on R01.motion's card (§7.2) |
+| V01-24 | CHANGED | carried at its new value: the era-turn line is on R01.era's card and the regime-and-strife lines on R01.motion's (§7.2) |
 | V01-35 | CHANGED | a line cite only: the plan cites the key or symbol, not the line (§1.2 pt 9) |
 | V01-37 | CONFIRMED (premise false) | corrected: B51.06 is a MOVER and waits on no docket; the 1,012-call reading is on its row |
 | V01-44 | CONFIRMED (BR-1 step 4 as written is wrong) | removed: no kind leaves `concludes`; B38.60's covenant clause replaces the list move |
@@ -386,7 +451,7 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | c4 control: "the hostility rows removed, 0 wars, as today" | `war.declared` 2, 1, 2 at seeds 0, 1, 2, at two and four seasons |
 | c7 control for `research`: "parent sha, 0" | 0, 2, 4 at two seasons; 3, 3, 5 at four |
 | S-R03: "about one act in seven to eight" | 16.2% and 12.5% on dumps that were not kept (unverified) |
-| S-R08: "`oblige`: 48% of acts at a worth of 0.03" | 48.3%, 60.5%, 49.9%; median candidate worth 0.0255, median picked worth 0.47 |
+| S-R08: "`oblige`: 48% of acts at a worth of 0.03" | 48.3%, 60.5%, 49.9% of attempted acts; median candidate worth 0.0255, median picked worth 0.47 |
 | S-R07: "`stance.moved` is 0 today, so the regard that leads four picks in five is fixed at build" | regard is computed when read; 769 of 7,310 pairs move (seed 0, two seasons) |
 | S-R06 hot key `scruple_temper` | the setting is `scruple_temperature` |
 | S-R04.c7.02 owner (as the reports read it): `[ENTRY]` | `proposal` |
@@ -397,4 +462,3 @@ Reference only (CLAUDE.md §0.05); feeds no tool; deleted with this folder. Writ
 | S-R05.01 deletes `rival_gain`; S-R05.02 deletes `Act.changes`; S-R05.03 deletes `engine/reference/degree-sweep/` | `rival_gain` is kept on by B98.16; `Act.changes` has two readers; the degree-sweep reference has 19 importers and is kept |
 | R-06.e "n of n" holds | 83 of 86 hold a vector |
 | R-03.c holds today | `test_scene_sequence.py` reads 6 passed, 1 failed |
-

@@ -1,0 +1,21 @@
+from elib import rep, rep_all, T
+# ---- structure edits for the lane cut: falsifier bullets follow the row moves
+MEND = "; wounded **named** persons (a wound Event) fewer at season 2 than at season 1 with `body_mend` on (control: `body_mend` off, none mend; a body count alone would pass with no duel) [from H154]"
+rep('move', MEND, "", 'c5 falsifier')
+rep('move', "- **c2, c2d:** deaths caused by age or illness", "- **c2d:** deaths caused by age or illness", 'c2d falsifier')
+rep('move', "so the line reads the cause) [from H102]; a `succession.claimed` per death", "so the line reads the cause) [from H102]" + MEND.replace('; wounded', '; wounded', 1) + ".\n- **c2:** a `succession.claimed` per death", 'c2 falsifier')
+rep('move', "R-04.c5 (i) to (iii), (iii)'s grid read through B30's rows", "the mend line is R04.c2d's (B37p.04, .05 moved there); R-04.c5 (i) to (iii), (iii)'s grid read through B30's rows", 'c5 falsifier')
+rep('move', "an appeal, a regard, a record) above 0 [from H116]; `open_case`, `determine` via a seat;", "an appeal, a regard, a record) above 0 [from H116], both read through R01.readers' B36.07 (a read-gate on that PR); `open_case`, `determine` via a seat;", 'c3 falsifier')
+rep('move', "ARC-47's beats met on the realm (B39.37; control: the starved-of-news arm, beats unmet)", "ARC-47's beats met on the realm (B39.37, in R04.c1's first PR; control: the starved-of-news arm, beats unmet)", 'S-R06 falsifier')
+rep('move', "a beaten rival toward the victor (B32.33, B23.18), a survivor (S-R07.02), kin harm (B37p.02),", "a beaten rival toward the victor (B32.33 in R04.c2, B23.18 in R04.c4w), a survivor (S-R07.02), kin harm (B37p.02 in R04.c2),", 'S-R07 falsifier')
+rep('move', "R-07.c at 4 seasons in 2 of 3 after S-R04 closes (the losers' regard toward the victor; control: parent sha, no field) [from H144]", "R-07.c at 4 seasons in 2 of 3, read once R04.c4's second PR and R04.c4w are on `main` (the losers' regard toward the victor; control: parent sha; a fought field reads 1, 0, 0 today, so the line also needs R04.c4's fields) [from H144]", 'S-R07 falsifier')
+rep('move', "`ceiling_form` becomes `soft` only if the calibration grid reads green at it (control: `hard`, today's); the partition", "the partition", 'S-R09 falsifier')
+rep('V06;V11', " **Inside R04.c3, S-R04.c3.01 lands first**; B27.17 stays held until `construe` is live [from H124].", " **Inside R04.c3's third PR, S-R04.c3.06 and then S-R04.c3.01 land first**; B27.17 stays held until `construe` is live [from H124].", 'S-R04 head')
+rep('track', "- `R05.thread` · **HELD** (threadwork is left dead for now, Jordan; hold or delete is his, §7 C1)", "- `R05.thread` · **HELD** (threadwork is left dead for now, Jordan; hold or delete is his, §11 C1)", 'S-R05 tracks')
+rep('order', "(no sentence is pronounced in the realm today): after c3 [H204]", "(no sentence is pronounced in the realm today): a read-gate on S-R04.c3.01 [H204]", 'B98.48')
+rep('order', "lands inside c3 before R01.motion's `sigma.py` edits; after T0's B52.03", "lands in R04.c3's first PR, before R01.motion's `proceeding_input` edits; after T0.in's B52.03", 'S-R04.c3.07')
+rep('order', "build the licence route (c3 before c6) [H161]", "build the licence route (a read-gate on R04.c3's second and third PRs) [H161]", 'B11F1 row')
+rep('order', "re-homes above 0 (control: parent sha); after R04.c4 [from H140]", "re-homes above 0 (control: parent sha); after R04.c4's first PR [from H140]", 'S-R04.c4.05')
+rep('trunk', "and `accusables_held` is not narrowed; after T0 and S-R08; before S-R04.c3.01 and B28.36", "and `accusables_held` is not narrowed; after the slate repair; before S-R04.c3.01 and B28.36", 'S-R04.c3.06')
+rep('trunk', "by the noise band (T0 records no story count)", "by the noise band (the trunk records no story count)", 'S-R01 falsifier 1')
+rep('H062;V02-C13,-C14', "('A person continues his own line' has no code owner and no instrument; it is HELD with threadwork, §7 C1, and is not read at this close [from H062].)", "('A person continues his own line' has no code owner and no instrument today: a reader's count gave 3.0% of acts, against v15's 2.6% from an instrument that is not in the tree. Its nearest owner is the HELD thread track, and no row builds it in other terms (§11 C1, C3); this close quotes T0.02's reading and does not gate on it.)", 'S-R02 outcome')
