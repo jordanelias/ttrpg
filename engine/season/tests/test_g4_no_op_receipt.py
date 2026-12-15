@@ -227,7 +227,7 @@ def test_g4_kill_is_judged_on_body_and_existence_and_a_refused_wound_scars_nobod
     assert _kill(w, "g4_k0n", _wounded("p_mid", 10, 10)) == ["capability.raised"]
     w = _with_pursuits()
     body = w.persons["p_mid"].body
-    assert _kill(w, "g4_k0", _wounded("p_mid", 10, 10)) == ["kill.refused"]
+    assert _kill(w, "g4_k0", _wounded("p_mid", 10, 10)) == ["fight.refused"]
     assert w.persons["p_mid"].body == body
     scarred = {pid: p.scar for pid, p in w.persons.items() if p.scar}
     assert not scarred, f"a refused wound scarred {scarred}"

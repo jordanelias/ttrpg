@@ -1397,7 +1397,7 @@ rows:
       than reinvented. MEASURED 2026-09-04 in `tiny_world`, one act per band, seed as the world
       sets it: at `scene_fraction` the three bands give (deleted) / (alive, body 1000 -> 650) /
       (alive, body 1000); at `total` they give (deleted) / (deleted) / (alive); at `none` they
-      give (deleted) / (alive, unchanged, `kill.refused`) / (alive). ⚠ AND THE CONTROL ARM IS
+      give (deleted) / (alive, unchanged, `fight.refused`) / (alive). ⚠ AND THE CONTROL ARM IS
       VISIBLY WRONG IN A SECOND WAY, WHICH IS WHY IT IS A CONTROL AND NOT A CANDIDATE: at `total`
       the fold deletes the person and still emits `body.changed`, i.e. a success report for
       something that did not happen -- `ID-9`, asserted directly in the test.

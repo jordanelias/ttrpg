@@ -3685,7 +3685,7 @@ def test_w6_h33s_declared_sweep_runs_and_the_deposit_count_falls():
     # them: (i) THE FLOOD -- `total` floods and the narrowed arms do not; (ii) THE CAP IS EXACT -- the `while` above. Its
     # equality to the SHIPPED cap was incidental to the act mix, not to either claim: CR-82 raised `L` 200 -> 3200, and on
     # the base tree (`d2847e7b`, read in a scratch export) `total`'s three ledgers were [3196, 3200, 3200] -- one of the
-    # three already short of the cap. CR-87's contexts remove the context-free `fight` (Carin's `kill.refused` and the
+    # three already short of the cap. CR-87's contexts remove the context-free `fight` (Carin's `fight.refused` and the
     # laps that follow it), so `total` reads 9892 events / 8476 deposits / [2824, 2825, 2827], against 11202 / 9598
     # on the base. THE FLOOD HAS NOT GONE AWAY: the narrowed arms read 276 deposits / [0, 137, 139] (base 304 / [0, 150,
     # 154]), so `total`'s fullest ledger is still twenty times theirs (base: 3200 against 154). (i) is asserted as that
@@ -8512,7 +8512,7 @@ def test_we_a_contested_acts_consequence_differs_by_degree():
 
     # ── THE SECOND CONTROL. `none` isolates the WRITE SET from the VALUE. ──
     ctl2 = _we_bands(model="none")
-    # CP-T03-00: RE-PINNED from `["kill.refused"]`. The fight also fells the other party, so the act
+    # CP-T03-00: RE-PINNED from `["fight.refused"]`. The fight also fells the other party, so the act
     # moved something and is not refused; what the arm still isolates is the WRITE SET: the wounded
     # party's BODY is not written, and no body Event names him. B05.09 (B05.99 rewrite): as a survivor he is raised in `arms`,
     # so his one Event is `capability.raised`, never `body.changed` (was: no Event at all).
