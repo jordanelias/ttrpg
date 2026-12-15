@@ -1,6 +1,6 @@
 # CHECKS on workplan v16 (definitive)
 
-Run 2026-12-15 on the working tree of branch `claude/v16-integration-1781499000` (`main` `e041d6b` plus evidence commits; HEAD `3dcad24`), by `checks.py` over the four written plan files. Every block below is the script's output, verbatim. The scripts are in the session scratchpad (`v16final/`): `base.py` (v14 text and edge readers), `final_map.py` (the track map and the hand-stated edges), `dag.py`, `where2.py`, `disp.py`, `checks.py`.
+Run 2026-12-15 on the working tree of branch `claude/v16-integration-1781499000` (`main` `e041d6b` plus evidence commits; HEAD `8e3b90c`), by `checks.py` over the four written plan files. Every block below is the script's output, verbatim. The scripts are in the session scratchpad (`v16final/`): `base.py` (v14 text and edge readers), `final_map.py` (the track map and the hand-stated edges), `dag.py`, `where2.py`, `disp.py`, `checks.py`.
 
 Files checked: `2026-12-15-workplan-v16-definitive.md` (502 lines), `2026-12-15-workplan-v16-definitive_part2.md` (423 lines), `2026-12-15-workplan-v16-definitive_part3.md` (333 lines), `2026-12-15-workplan-v16-definitive_part4.md` (452 lines)
 
@@ -359,7 +359,7 @@ Method: count tags; search for review-provenance tags and unfilled placeholders 
 provenance tags left ([from H..], [H..], [V..], [ERS..]): 0
 placeholders left: NONE
 "TBD" in the plan: 0
-em dashes used as punctuation in hand-written sections are not checked; deprecated-name hits: 0
+em dashes used as punctuation in hand-written sections are not checked; Galbados: 0
 ```
 
 What it cannot see: prose quality.
