@@ -329,6 +329,64 @@ def test_a_plated_subject_fells_the_actor_at_the_homes_rate_and_the_unplated_pai
     assert armed_share - control > 0.2, (armed_share, control)
 
 
+def _felled_shares(w, n):
+    """`(actor felled, subject felled)`: the share of `n` fights through the registered module entry (the seam's own) in which each
+    party is felled and the other is not, from the input `combat_input` builds for `fight`."""
+    entry, refusal = entry_for(combat._PRIZE, combat._PROVIDER)
+    assert entry is not None, refusal
+    inp = combat.combat_input(w, [ACTOR, SUBJECT], "fight")
+    rng = draw.seeded(draw.H2("test_cp_t03_03_kit", "rank"))
+    a = b = 0
+    for _ in range(n):
+        ws = entry.fn(inp, rng).wounds
+        a += bool(ws[ACTOR].felled) and not bool(ws[SUBJECT].felled)
+        b += bool(ws[SUBJECT].felled) and not bool(ws[ACTOR].felled)
+    return a / n, b / n
+
+
+def _holders(actor_kinds, subject_kinds):
+    """`tiny_world` with each party holding one rung that stocks the named arms kinds (the shipped roster, unplanted)."""
+    w = P.tiny_world()
+    for pid, kinds in ((ACTOR, actor_kinds), (SUBJECT, subject_kinds)):
+        w.rungs[f"Own_{pid}"] = Rung(f"Own_{pid}", "hearth", stores={k: 1 for k in kinds})
+        w.add_tenure(Tenure(f"t_own_{pid}", pid, f"Own_{pid}", "hold", since=0))
+    return w
+
+
+def test_the_shipped_ranks_are_the_engines_measured_order():
+    """PREMISE-CHECK, COMBAT (2026-12-14): `kit_of` fights a person with the highest-ranked kind he stocks, so a rank that disagrees with
+    the fight makes holding more arms a handicap. The old ranks put the spear (it fells the arming sword's holder in about 99 of 100
+    fights) below the arming sword, and a man holding both lost to a spear-only holder in 249 of 250. This fights every pair of the
+    shipped kinds within each field, the higher-ranked kind against the lower (n = 200 a pair; the closest shipped pair, longsword
+    against arming sword, is 0.78 against 0.26 at n = 600, about 9 sd apart at this n), and asserts the higher rank is felled LESS.
+    `checked` is asserted so a roster that collapsed to nothing cannot pass."""
+    n, checked = 200, 0
+    by_field = {}
+    for kind, (field, key, rank) in ARMS_KINDS.items():
+        by_field.setdefault(field, []).append((rank, kind))
+    for field, rows in by_field.items():
+        rows.sort()
+        for i, (_lo_rank, lo) in enumerate(rows):
+            for _hi_rank, hi in rows[i + 1:]:
+                w = _holders((hi,), (lo,)) if field == "weapon" else _holders((hi, "arms_sword"), (lo, "arms_sword"))
+                hi_felled, lo_felled = _felled_shares(w, n)
+                assert hi_felled < lo_felled, (f"{hi} outranks {lo} in `rosters.yaml: arms_kinds` yet is felled MORE often "
+                                               f"({hi_felled:.2f} against {lo_felled:.2f}, n = {n}): a person stocking both would fight with the weaker")
+                checked += 1
+    assert checked >= 9, checked    # 6 weapon pairs + 3 armour pairs
+
+
+def test_a_person_stocking_two_weapon_kinds_fights_with_the_stronger_and_is_no_worse_for_the_second():
+    """The inversion's own falsifier, on the road the premise-check found it: a man holding a spear AND a sword fights with the spear,
+    and is felled no more often than a man holding the spear alone (the control: the same pair, spear against spear, is a coin toss).
+    Both weapons sit on one rung here (holdings, none in residence); across sources `kit_of` takes holdings first, whatever the rank."""
+    assert world_q.kit_of(_holders(("arms_spear", "arms_sword"), ()), ACTOR)[:2] == ("spear", "arming")
+    both, alone = _felled_shares(_holders(("arms_spear", "arms_sword"), ("arms_spear",)), 200)
+    ctrl_a, ctrl_b = _felled_shares(_holders(("arms_spear",), ("arms_spear",)), 200)
+    assert abs(ctrl_a - ctrl_b) < 0.15, (ctrl_a, ctrl_b)             # the control is even, so a gap below is not the harness
+    assert abs(both - alone) < 0.15, f"the man with two weapons is felled {both:.2f}, the man with the spear alone {alone:.2f}"
+
+
 def test_combat_input_carries_a_kit_per_party_in_claimants_order(armed):
     w = _world()
     inp = combat.combat_input(w, [ACTOR, SUBJECT], "fight")

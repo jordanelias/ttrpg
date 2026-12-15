@@ -194,7 +194,7 @@ def test_g3_every_live_violation_is_refused_without_its_basis_and_admitted_with_
     out = d._fold(w, mint_token(w, WriteClass.ACTS),
                   Act(id="kw0", actor="p_low", verb="fight", payload={"subject": "p_mid"}),
                   _felled("p_mid"))
-    assert [e.kind for e in out] == ["kill.refused"], [e.kind for e in out]
+    assert [e.kind for e in out] == ["fight.refused"], [e.kind for e in out]
     assert all(t.live for t in victim_edges), "the refused cascade left the victim's edges closed"
     refused.append("fight")
 

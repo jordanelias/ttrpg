@@ -13,9 +13,9 @@ captive -> the capturer's `via` seat, `off_watch`). Per route, as built:
       both it is the `Detainee` stamp -- the Duke MADE his warrant, he is not its addressee, and the capturer holds none.
       CONTROL: close the `detain` (a release) and the same actor, world and question form no `fight` on him.
   (b) ADMISSION. The formed act, packed by `pack_scenes` and folded through `SeasonDriver.resolve`, is admitted:
-      `fight.declared`, and not `kill.refused` (the row's one refusal kind; the access gate's `with` conjunct wants the
+      `fight.declared`, and not `fight.refused` (the row's one refusal kind; the access gate's `with` conjunct wants the
       attacker where his target is). CONTROL, so that the read can see a refusal at all: the arrest-route Duke stands at
-      `S`, the prisoner at the hearth `Hh` inside it, and the same act from there IS `kill.refused` -- co-location is what
+      `S`, the prisoner at the hearth `Hh` inside it, and the same act from there IS `fight.refused` -- co-location is what
       the fixture arranges (`_colocate`), not something the held state supplies.
       The encounter then ran the fight to a death at every one of 60 act ids tried, and either party was the one who died.
 
@@ -150,7 +150,7 @@ def test_fight_forms_for_the_holder_on_a_held_party_as_crime_and_the_fold_admits
     assert _context(w, holder, victim) == "crime"
     assert (victim, "Detainee") in _question(w, holder).classes
     act, kinds = _fold_fight(w, d, holder, victim)
-    assert "fight.declared" in kinds and "kill.refused" not in kinds, (route, kinds)
+    assert "fight.declared" in kinds and "fight.refused" not in kinds, (route, kinds)
 
 
 @pytest.mark.parametrize("route", sorted(ROUTES))
@@ -171,7 +171,7 @@ def test_control_the_admission_read_sees_a_refusal_when_the_holder_stands_elsewh
     w, d, holder, victim = _arrest_route(colocated=False)
     assert _fights(w, holder, victim)
     act, kinds = _fold_fight(w, d, holder, victim)
-    assert "kill.refused" in kinds and "fight.declared" not in kinds, kinds
+    assert "fight.refused" in kinds and "fight.declared" not in kinds, kinds
 
 
 # ---------------------------------------------------------------------------------------------------------------

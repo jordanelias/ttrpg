@@ -86,7 +86,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
       * the dead person's own `person`-kind rung, popped by the same owner -- the same reasoning.
     THE NO-OP THIS MAKES VISIBLE: a `Wounded` outcome under `scene_fraction` whose fraction
     rounds back to the body it started from (`max(1, body * left // full)` at `body == 1`, or a
-    scene that took no health) is `kill.refused`, not `body.changed` over an unchanged body.
+    scene that took no health) is `fight.refused`, not `body.changed` over an unchanged body.
 
     ⚠ AND THE TWO `Unspecified` RAISES COME BEFORE ANYTHING IS WRITTEN: both are read while the
     `Change` is built, which touches nothing.
@@ -280,7 +280,7 @@ def _grown(w: "World", a: "Act", parties, bands: dict, bodies: dict) -> dict:
     and his opposition and fight score do not move (`pool.score` is `max(untrained score, rank)`); his social pool gains a die (`pool.faculty` adds the raw rank).
     ⚠ ONLY WHERE BLOOD WAS DRAWN, AND THE REASON IS THE FOLD, NOT TASTE: `fight`'s and `accept`'s `Untouched` band
     writes nothing, so the fold never runs this effect there (`loop/resolve.py`, `_pairs`); declaring a
-    `Person.capability` write on it would turn every untouched fight between non-holders into `kill.refused`
+    `Person.capability` write on it would turn every untouched fight between non-holders into `fight.refused`
     (the gate's no-op refusal) where it emits `contest.undecided`. `capture` runs this effect at `Untouched` (its
     `Tenure.since`), and the same rule (`bands` empty) holds it to the same answer.
     [ASSUMPTION; medium; Jordan to correct; revert: return `{}` here, and the three bands' `Person.capability`

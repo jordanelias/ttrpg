@@ -1763,14 +1763,14 @@ def test_g1_a_told_by_deed_with_an_empty_chain_is_told_not_judged():
 
 def test_g1_a_refusal_is_no_deed():
     """A REFUSAL REPORTS AN ACT THAT DID NOT HAPPEN (`data/verbs.py::REFUSAL_KINDS`): a firsthand
-    `kill.refused` about V judges nothing. `kill.refused` has a `KIND_VERB` (one row emits it), so
+    `fight.refused` about V judges nothing. `fight.refused` has a `KIND_VERB` (one row emits it), so
     without the exclusion it would be scored as that verb's deed. `tell.refused`, the refusal CP-T05-03
     split off `tell`'s lost telling (`news.untold`, now a deed like `argument.lost`), is no deed either."""
     from ..data import verbs as V
     from ..data.pursuits import to_axes
     from ..data.rosters import PURSUIT_AXES, PURSUITS
     from ..queries import person_q as PQ
-    kind = "kill.refused"
+    kind = "fight.refused"
     assert kind in V.REFUSAL_KINDS and V.KIND_VERB.get(kind), "the falsifier needs a scored kind"
     w = P.tiny_world()
     a = w.persons["p_low"]
