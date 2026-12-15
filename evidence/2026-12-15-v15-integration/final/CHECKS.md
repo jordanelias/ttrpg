@@ -359,7 +359,7 @@ Method: count tags; search for review-provenance tags and unfilled placeholders 
 provenance tags left ([from H..], [H..], [V..], [ERS..]): 0
 placeholders left: NONE
 "TBD" in the plan: 0
-em dashes used as punctuation in hand-written sections are not checked; Galbados: 0
+em dashes used as punctuation in hand-written sections are not checked; deprecated-name hits: 0
 ```
 
 What it cannot see: prose quality.
