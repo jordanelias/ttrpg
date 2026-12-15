@@ -1,6 +1,6 @@
 {
  "_": "Reference armour-interaction table (ED-PC-0040). Regenerate ONLY with `python workbench/armour_participation.py --update`, and treat the resulting diff as the required disclosure of what a change moved. Cells are [decided_rate, share_of_decided|null] vs the arming sword, position-swapped, deterministically seeded.",
- "generated_at_sha": "0c040fc723d462f8215ed78778992128cc93b0a3",
+ "generated_at_sha": "1770798654acde71b1e68f96c400694332ef4e67",
  "n": 40,
  "reference_weapon": "arming",
  "table": {
@@ -938,6 +938,24 @@
    "none": [
     1.0,
     0.55
+   ]
+  },
+  "unarmed": {
+   "heavy": [
+    0.375,
+    0.0
+   ],
+   "light": [
+    1.0,
+    0.05
+   ],
+   "medium": [
+    1.0,
+    0.0
+   ],
+   "none": [
+    1.0,
+    0.025
    ]
   },
   "voulge": {
