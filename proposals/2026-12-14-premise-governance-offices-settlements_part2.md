@@ -75,7 +75,8 @@ the PR's correction list. Nothing built. Hash: EQUAL.
   (as S-R04.c1.01 composes) already gives two arms on one seed.
 - **Must not disturb.** H4, H7 (conservation; no people from nothing).
 - **Hash.** EQUAL (tests and a reading). **Risk.** If the FIRES clause reads no difference in
-  3 of 3, that is F-19 standing on the realm: report it in c6's close with J1; do not build.
+  3 of 3, that is F-19 standing on the realm: report it in c6's close, where J1's ruling
+  (option B, *S-R04.c6.05*) is the answer; do not build anything else.
 
 ### C2 — *S-R04.c6.03*: `scarce.governed` stops hiding its walk
 
@@ -86,8 +87,47 @@ the PR's correction list. Nothing built. Hash: EQUAL.
   shipped arm and asserts what the comment at `:149-151` says (no shortfall is carried), so
   the dead chain is visible, not hidden. Control: the swept arm carries it.
 - **Hash.** EQUAL. **Risk.** Several test files call `governed`; find them first
-  (`grep -rl "scarce" engine/season/tests`). If J1 is answered for a bounded walk, this
-  position shrinks to deleting the sweep.
+  (`grep -rl "scarce" engine/season/tests`). J1 is ruled for a bounded walk (option B): when
+  *S-R04.c6.05* flips, re-read whether the sweep to `first` is still needed and delete it if not.
+
+### J1B — *S-R04.c6.05* (R04.c6, WAITING behind B11F1.09): the larder walk stops at the nearest seated rung
+
+Jordan's ruling on J1 (option B). **Not a one-line flip: the mode does not exist yet.**
+- **Owner.** `queries/world_q.py::larder_input` (line 2120: it builds each cohort's ladder, the
+  home first, cut at the first id that is not a rung) and `data/fixtures.py: larder_walk` (the
+  new value; `through` stays the shipped default until the flip). The cut reuses
+  `queries/world_q.py::treasury_above` (line 3635), already "the one owner of *whose treasury
+  relieves this place*": the nearest rung strictly above the home at which an Office sits. The
+  ladder is cut AT that rung, which stays drawable; what lies above it is not eaten. `[ASSUMPTION;
+  the cut sits in `larder_input` so that `modules/settlements/larder.py::larder_draw` stays a pure
+  rule over the ladder it is handed and keeps raising on an unknown walk; the implementer confirms
+  by reading, and moves it into the module only if the input cannot carry it.]`
+- **A town with no seated rung on its ladder** (`treasury_above` is None; Schoenland's is the
+  documented case): the ladder is left whole, since stock above with no keeper is nobody's to send
+  down. `[ASSUMPTION; Jordan to correct; revert: cut to the home alone.]` Listed for overrule.
+- **Trigger (§1.2 pt 5, reachable).** The first S-R04 close reading in which B11F1.09's relief
+  `transfer` executes above 0 in 2 of 3 seeds, or a reading in which a cohort starves while its
+  lord holds stock and is never offered the act (option B's own condition). If neither happens,
+  the item is deleted at S-R04's close and J1 stays recorded as ruled with the reading.
+- **Gate rule (§1.2 pt 1): it makes a mechanism START**, so it carries its realm line and its
+  switch in one position: the new value, and the flip of the shipped `larder_walk` to it.
+  Realm line: `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 --seeds 0 1 2`, a
+  shortfall claim carried to a seat above 0 in 2 of 3 seeds; control: the parent sha, which reads
+  the old value. (Today `scarce.py:149-151` says the shipped walk leaves no shortfall to carry.)
+- **Falsifier (HAND).** One chain: cohort, home rung, a seated rung above it, a stocked rung
+  above that. New value: the cohort draws no further than the seated rung (the stocked rung's
+  units are untouched after the season); control `through`: it draws them. Then the seated
+  holder's `transfer` down to the cohort executes and the cohort's body rises above the arm with
+  no transfer. A levy by the seat on a stock above the cut is not redrawn by the cohort. Store
+  totals are conserved across arms (H4, H7); a seatless ladder is left whole (the ruled edge).
+- **Must not disturb.** H4, H7; the standing order that matter moves only by `transfer`
+  (`ED-SE-0053`) and delivers nothing across a `contain` edge; the module's raise on an unknown
+  walk.
+- **Hash.** MOVER (behaviour), declared in the PR body; the closer re-records (P14). `[GAP: a
+  balance claim, that towns under thinly stocked seats now starve more, needs a campaign-level
+  instrument, which has no live successor (CLAUDE.md §7); the realm line reads sense and
+  reachability only.]`
+- **Revert** (once the value exists): set `larder_walk` back to `through`, one line.
 
 ### D1 — refusals keyed at their owners (two small items)
 
@@ -167,9 +207,9 @@ it (D10).
 
 T0 → S-R08's slate repair (carries B43.11) → then independently: **R04.c2** (A1, B1, D1a, D2,
 G1; E1 waits), **R04.c2d** (B2), **R04.c6** (C1, C2, D1b), **R04.c4** (F1, after R09.mb),
-**R04.c1** (W1). J1 blocks nothing: C1 and C2 are written to stand under either answer.
-Critical path for the report's main finding: R04.c6's `transfer` executing (B11F1.09) → C1's
-FIRES clause → J1's answer read against it.
+**R04.c1** (W1). J1 is ruled (option B), so nothing waits on Jordan; *S-R04.c6.05* waits behind
+B11F1.09 on its own trigger. Critical path for the report's main finding: R04.c6's `transfer`
+executing (B11F1.09) → C1's FIRES clause → *S-R04.c6.05*'s trigger read → the walk's flip.
 
 ---
 
@@ -190,19 +230,20 @@ FIRES clause → J1's answer read against it.
 | Q11 | Must an appointee belong to the body? | step 3 | No: H-353, settled (triage_3:80). |
 | Q12 | Should capacity follow dwelling condition? | step 3 | The formula is ruled (`ED-SE-0051`). No change. |
 
-**For Jordan (one survivor).**
+**For Jordan: none open.** The one survivor, J1, is ruled (below).
 
-**J1. How far up does a town eat?** This is `ED-SE-0065` call (2), already yours; the finding
-adds what it costs the game. Today a cohort draws from every rung above its home, so a
-ruler's levy takes nothing a town will miss, a ruler's relief gives nothing the town would
-not have drawn anyway, and a starving town under a full treasury cannot happen. Governing a
-town changes its hunger only when grain crosses to another ladder. *Option A (shipped):* keep
-the full walk; hunger is a realm-wide pool and the seat matters to it only through what
-drains the treasury. *Option B (recommended):* the walk stops at the nearest seated rung
-above the home, the rule the granary seed already uses, so stock above that is a holder's to
-send down by `transfer` and a levy bites. Sense and bound only; no number. Flip it only
-after R04.c6 shows relief firing, or towns starve under lords who are never offered the act.
-**Revert in one line:** `larder_walk: through`.
+**J1 — RULED: option B (Jordan, 2026-12-15, *"Set J1 to option B in the PR"*).** How far up does
+a town eat? This is `ED-SE-0065` call (2). Today a cohort draws from every rung above its home,
+so a ruler's levy takes nothing a town will miss, a ruler's relief gives nothing the town would
+not have drawn anyway, and a starving town under a full treasury cannot happen. Governing a town
+changes its hunger only when grain crosses to another ladder. *Option A (shipped, not chosen):*
+keep the full walk; hunger is a realm-wide pool and the seat matters to it only through what
+drains the treasury. **Option B (CHOSEN):** the walk stops at the nearest seated rung above the
+home, the rule the granary seed already uses (`world_q.treasury_above`), so stock above that is a
+holder's to send down by `transfer` and a levy bites. Sense and bound only; no number. Its flip
+waits: only after R04.c6 shows relief firing, or towns starve under lords who are never offered
+the act (*S-R04.c6.05*, §5). The mode must be built first (§5 and WO-11); the earlier "one-line
+revert" was true only once it exists. Revert once built: `larder_walk: through`.
 
 **Listed for overrule, not questions:** E1 (Q4); F1's re-homing (Q9); W1's drafted words;
 G1's readings of the draw rates.
@@ -242,7 +283,7 @@ G1's readings of the draw rates.
 | `loop/effects_founding.py::_eff_raze` | F1 | R04.c4 (B22.30, .31); R04.c6 has `_eff_found`, `_eff_build` | distinct functions; F1 belongs to c4, D1b to c6 |
 | `loop/effects_migration.py::_eff_migrate` | D1b | R04.c6 (S-R04.c6.01, B22.06 to .09) | same track; fold D1b into S-R04.c6.01's one edit if the reading lands there |
 | `harness/scarce.py::governed` | C2 | no track lists it; 18 test files import `scarce` | C2 names its test files in its first commit |
-| `data/fixtures.py: larder_walk` | J1 only | R04.c6's fixtures fields | nobody flips it without J1 |
+| `data/fixtures.py: larder_walk`; `queries/world_q.py::larder_input` | J1B (*S-R04.c6.05*) | R04.c6's fixtures fields | a new value only; the flip waits on the trigger; no other track edits the key |
 | `references/names_index.yaml` | W1 | R04.c1 (B41.07) | same position |
 | `hole_register.yaml` rows | R1 | T0 trims first; append-only after | R1 rides T0.03 or a closer, never a third session |
 
@@ -262,7 +303,7 @@ Rows tagged "premise-check" in the register already cover: the decree (H-259 to 
 collisions on: `comply` / `evade / defy` (a decision-making or social-contest premise will find
 the twin answer and the free refusal: A1, B43.11); `opening_set` forming what the fold refuses
 (any premise: S-R08, B1); the social roll's inputs (a proceedings premise: G1, B28.34); the
-larder walk and relief (a world or economy premise: C1, J1); `tend` and hunger (a combat or
+larder walk and relief (a world or economy premise: C1, J1B); `tend` and hunger (a combat or
 bodies premise: B37p.04); display words (every premise: W1 should be ONE table edit for all of
 them).
 
@@ -277,8 +318,11 @@ them).
 4. A waiting item names the position it waits behind and a trigger that can be reached
    (§1.2 pt 5): E1 → S-R04.c3.01, an election `determine` above 0 in 2 of 3. No trigger, no
    item.
-5. A Jordan item goes to v15 §7 with its recommendation and its one-line revert, and leaves
-   no position blocked on it: J1 amends `ED-SE-0065`, it does not open a new row.
+5. A Jordan item goes to v15 §7 with its recommendation and its revert, and leaves no position
+   blocked on it. **J1 is already answered** (option B, Jordan, 2026-12-15): the folding session
+   records that answer on `ED-SE-0065` call (2) as a new ledger row, id from the host track's block
+   (§7 (a)), quoting *"Set J1 to option B in the PR"*, BEFORE it deletes these files, so the ruling
+   is not lost with them; and it places *S-R04.c6.05* as a waiting item (item 4).
 6. Update v15's write-set table (§1.4.11) and the conflict table (§1.4.9) for any file a new
    handle adds (`harness/scarce.py` for R04.c6).
 7. Delete this PR's proposal files (both parts) in the fold commit, with one exact-file
@@ -363,7 +407,8 @@ arm is refused with a named clause; store totals equal across arms (H4, H7);
 `assert checked >= N`. Rebuild the world per arm (a deep copy breaks the log). Run that file.
 FIRES clause for the track's realm line: where `transfer.made` is above 0, one receiving
 cohort's body at season 4 is above the control arm's (`occasion_steps` 0). Hash: EQUAL. If
-the held and closed arms read the same, do not build anything: report it with J1.
+the held and closed arms read the same, do not build anything: report it in the close, where
+J1's ruling (option B, WO-11) is the answer.
 
 **WO-05 (C2; R04.c6).**
 Goal: `scarce.governed` builds on the fixtures it is given. Read `harness/scarce.py` 125-175
@@ -417,8 +462,35 @@ electing arrangement names, by the `basis` clause, on the `nominated` precedent
 (`loop/predicates.py:176-180`); test both arms; realm line as section 5, E1. If the trigger is
 not met at S-R04's close, delete the item and leave H-292 open with the reading.
 
-**No work order** for J1 (Jordan's), F-06, F-08, F-16, F-17, F-18, F-22 (answered or cut), or
-the register rows (R1 rides T0.03 or a closer).
+**WO-11 (J1B; R04.c6; WAITING).** Do not start until the trigger of *S-R04.c6.05* is met: a
+reading in which B11F1.09's relief `transfer` executes above 0 in 2 of 3 seeds, or one in which a
+cohort starves while its lord holds stock and is never offered the act. Goal: the larder walk
+stops at the nearest seated rung (Jordan's ruling, option B). Read: `modules/settlements/larder.py`
+(the module docstring and `larder_draw`'s walk check); `queries/world_q.py::larder_input` (line
+2120) and `::treasury_above` (line 3635); `data/fixtures.py` line 823-825 (`larder_walk`, its
+`[ASSUMPTION]` and `[JUSTIFIED]` tags); `engine/season/queries/inputs.py::LarderInput`;
+`harness/scarce.py` lines 149-153; `tests/test_larder_reach.py`, `test_in22_shortfall_reach.py`.
+Write set: `queries/world_q.py::larder_input`, `data/fixtures.py: larder_walk` (the new value and,
+in the same commit, the flip of the shipped default: gate rule), one test file in suite `se`.
+Steps: (1) add the third walk value to `Fixtures.larder_walk`'s accepted set (find where the set
+is checked; `larder_draw` still raises on anything but its two); (2) in `larder_input`, for the new
+value cut each cohort ladder at the rung `treasury_above` names for its home, that rung kept, and
+hand the module `walk="through"` over the shorter ladder; where `treasury_above` is None leave the
+ladder whole; (3) test, rebuilding the world per arm: one chain (cohort, home, seated rung, stocked
+rung above): under the new value the stocked rung is untouched and the cohort goes short; under
+`through` it is drawn; the seated holder's `transfer` then feeds the cohort and its body ends
+above the no-transfer arm's; a seatless chain draws as `through` does; total stock is conserved;
+`assert checked >= N`; (4) flip the shipped value; run `PYTHONHASHSEED=0 python -m
+engine.season.harness.aperture 2 --seeds 0 1 2` before and after on the merged tree, quoting the
+sha: shortfall claims carried above 0 in 2 of 3 seeds, control (parent) reads the old value;
+(5) re-read whether `scarce.governed`'s sweep (WO-05) is still needed and delete it if not. Run
+only the test files you edited, once each. Hash: MOVER (behaviour); read and quote seed 0 before
+and after; never re-record a pin. Stop after one repair round if the realm line reads 0, revert
+the flip (keep the mode) and report. Do not choose a number, do not edit `larder.py`'s rule, do
+not add a delivery that skips `transfer`.
+
+**No work order** for F-06, F-08, F-16, F-17, F-18, F-22 (answered or cut), or
+the register rows (R1 rides T0.03 or a closer). J1 itself is ruled; its work is WO-11.
 
 ---
 

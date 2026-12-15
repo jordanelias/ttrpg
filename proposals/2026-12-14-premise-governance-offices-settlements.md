@@ -10,6 +10,27 @@ v15. The request sets the scope (CLAUDE.md §0, "the request is the scope"); the
 the breach as small as it can be: **one document under `proposals/`** (two files, because of its length), no directory, no id
 allocated, nothing scheduled, deleted with a `FORK:` row by the folding session.
 
+## Ruling recorded after drafting: J1 is answered, option B (Jordan, 2026-12-15)
+
+Jordan, relayed in the session that wrote this document: *"Set J1 to option B in the PR."* J1 is
+`ED-SE-0065` call (2): how far up a town eats. **Option B: the larder walk stops at the nearest
+seated rung above the town's home**, so stock above that rung is the holder's to send down by
+`transfer` and a levy bites. The ruling is Jordan's own and stands whether or not this PR merges;
+the rest of the document stays PROPOSED and held back. Where it changes the plan:
+- J1 is no longer a question. §6 records it as RULED; the folding session has no Jordan item left
+  from this document.
+- **[CORRECTION: the plan called option B "one line, revert `larder_walk: through`".** That is
+  wrong until the mode exists. `modules/settlements/larder.py::larder_draw` accepts only
+  `"first"` and `"through"` and raises on any other value, so option B needs a third walk value
+  and its host edit. §5 adds it as the waiting position *S-R04.c6.05*, and §8 adds WO-11.]
+- Option B's own flip condition is kept as written: flip only after R04.c6 shows relief firing,
+  or towns starve under lords who are never offered the act. `[ASSUMPTION: "set to option B" means
+  option B as the plan stated it, condition included; Jordan to correct if the walk is to flip
+  with no wait; the revert is to drop the condition from S-R04.c6.05.]`
+- **Owed, not written here:** the ledger row that records this answer on `ED-SE-0065`. This PR
+  allocates no id, and ids come from the host track's block (§7 (a)). The fold checklist (§7 (e)
+  item 5) carries the duty so the ruling is not lost when these files are deleted.
+
 This document is in two parts, in reading order. This part holds sections 1 to 4 (findings,
 coverage, challenges, root causes). `2026-12-14-premise-governance-offices-settlements_part2.md`
 holds sections 5 to 9 (resolution, rulings, folding notes, work orders, residual uncertainty).
@@ -300,7 +321,7 @@ would SEE this finding, not merely name its topic.
 | F-16 appointee need not belong to the body | DELIBERATE | H-353 settled by ladder step 3 (triage_3:80) | — | — | nothing |
 | F-17 dead-actor refusal unkeyed | not a defect | `act.ineligible` has one cause, which its kind names (`loop/resolve.py:267-296`) | — | — | drop |
 | F-18 a migrating holder keeps the seat | DELIBERATE | H-309 settled by ladder step 4 (triage_3:33) | — | — | nothing |
-| **F-19 the seat does not move a town's fortunes** | **PARTLY; root HELD** | relief chain `B11F1.08-.11` (v15:430); levy `B51.17`, `.18` (v15:519, :398); `B21s.03` (v15:321); `B51.15` (v15:316); seat-impact reading `S-R04.c1.01` (v15:392). Root: `ED-SE-0065` call (2), `needs_jordan` | c6: "`transfer.made` above 0 (control: parent, refused `clause:stores`)" (v15:385) | **No.** It counts the act, not what the act did to the town | C1 (falsifier clause), C2 (fixture), Part 4 J1 |
+| **F-19 the seat does not move a town's fortunes** | **PARTLY; root RULED (option B)** | relief chain `B11F1.08-.11` (v15:430); levy `B51.17`, `.18` (v15:519, :398); `B21s.03` (v15:321); `B51.15` (v15:316); seat-impact reading `S-R04.c1.01` (v15:392). Root: `ED-SE-0065` call (2), ruled option B 2026-12-15 (see the ruling note above) | c6: "`transfer.made` above 0 (control: parent, refused `clause:stores`)" (v15:385) | **No.** It counts the act, not what the act did to the town | C1 (falsifier clause), C2 (fixture), J1 RULED option B: *S-R04.c6.05* (waiting) |
 | F-20a hunger: no flight, no unrest | ADDRESSED | S-R01 falsifier (2) (v15:299); `S-R04.c6.01` (v15:431); `B38.84` riot (v15:318); `B21s.03` | "one chain where a hunger season precedes a gathering (control: the `dearth` row off)"; c6 "hunger deaths above 0 with `famine_loss` on" | **Yes** | nothing |
 | F-20b loss scales with headcount (H-305) | PARTLY | `B98.31` (v15:435); triage_3:29 "flip BLOCKED no target reading" | none | No | one line in c6's close reading (C3) |
 | F-20c a starving cohort tends itself whole (H-304) | ADDRESSED | `B37p.04`, R04.c5 (v15:426) | c5: "wounded persons fewer at season 2 … with `body_mend` on" | Not this case | condition on B37p.04 (C3) |
@@ -438,12 +459,12 @@ non-decreasing in food).
    chain. Three v15 positions would pass their realm lines and be inert in effect.
 2. *Build a governance effect on fortunes.* Fails N: the acts exist; what is missing is that
    they can matter. Fails E (overhead with no choice behind it) and the redesign's P1.
-3. *Let the walk's reach be the one fact that decides it, and let Jordan decide it* (J1), and
-   meanwhile make v15's falsifier able to see the consequence across ladders, where relief
+3. *Let the walk's reach be the one fact that decides it, and let Jordan decide it* (J1: ruled,
+   option B), and make v15's falsifier able to see the consequence across ladders, where relief
    already can matter. N: holds top-down (a lord's relief or levy changes a town), bottom-up
    (a short cohort's fate turns on someone's act), lateral (sibling towns), and with no player
    (a negligent seat produces a famine). S: one rule for whose granary a stock is. E: one
-   falsifier clause now; one setting's arm if J1 is answered. **Chosen.**
+   falsifier clause now, and one new walk value, waiting on its trigger (*S-R04.c6.05*). **Chosen.**
 
 ### D. Some refusals are legible only off the Event (F-10b, F-11a, F-23, F-24)
 
