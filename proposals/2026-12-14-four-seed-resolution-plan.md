@@ -1,6 +1,6 @@
 # Four-seed narrative findings against workplan v15: extraction, verification, map and resolution briefs
 
-## Status: PROPOSED — a resolution plan for harmonisation into workplan v15 by a later session; adopts nothing, moves no row of THE NINE, feeds no tool.
+## Status: PROPOSED, HELD BACK (merge does NOT ratify it; it is adopted only when a harmonisation session folds it into v15) — a resolution plan for harmonisation into workplan v15 by a later session; adopts nothing, moves no row of THE NINE, feeds no tool.
 ## Lane: IN (cross-lane briefs; each brief names its own lane). Findings source: `2026-12-14-four-seed-narrative-findings.md`.
 
 Written 2026-12-14/15 against `/home/user/ttrpg` at `1aa0d8a9a` (v15 adopted). Read-only: nothing in the repository was edited, created or deleted, and no git write was run. Source write-up: `/tmp/claude-0/s/492796457768/scratchpad/valoria_four_seed_narratives.md` (read in full). My own scratch (scripts and outputs, not in the repository): `/tmp/claude-0/s/492796457768/scratchpad/fable/` (`drawsplit2.py`, `drawsplit2_s1.json`, `drawsplit2_s2.json`). Reference only (CLAUDE.md §0.05); it feeds no tool.

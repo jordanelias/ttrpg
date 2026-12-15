@@ -1,6 +1,6 @@
 # Valoria: four seeds, eight seasons each — narrative construction against engine state
 
-## Status: PROPOSED — reference only (CLAUDE.md §0.05); feeds no tool. Resolution plan: `2026-12-14-four-seed-resolution-plan.md`.
+## Status: PROPOSED, HELD BACK (merge does NOT ratify it) — reference only (CLAUDE.md §0.05); feeds no tool. Resolution plan: `2026-12-14-four-seed-resolution-plan.md`.
 
 > **ERRATA (read first).** The resolution plan checked this write-up against the code at `1aa0d8a9a` and found four claims here wrong as stated. Where this file disagrees with that plan, the plan governs.
 > - **"Challenges have no answering step" / "never answered" is wrong.** The `accept` row exists (`engine/season/verb_table.yaml:1247`); `accept.declared` and `duel.yielded` occur at seeds 1, 3 and 4. What is true: a fought duel settles nothing (plan F3a).
