@@ -13,3 +13,8 @@ Procedure.
 4. The plan's status line: PROPOSED, reference only, adopted only on Jordan's word; its section for Jordan carries every item that survives the ladder with a recommendation, and none blocks a lane.
 Constraints: write only the plan files, CHANGES, CHECKS, JUDGMENT, SCHEDULE under evidence/2026-12-15-v15-integration/final/ and proposals/2026-12-15-workplan-v16-definitive*.md; no other repo file; do not commit or push. No invented value, id, ruling or Jordan quotation. Canadian English, plain words, define coined terms.
 FINAL MESSAGE (<= 50 lines): your judgment in five lines; counts of challenge items accepted/modified/rejected/routed; what changed in the plan; the final critical path and schedule in five lines; the results of each check; what you could not verify; the items for Jordan; file paths with line counts.
+
+## Added after the first draft's CI run (rules for every file you write)
+- `tools/ci_naming_check.py` (blocking in CI) fails on the deprecated project name wherever it appears, including inside a line that reports a count of it. Never write that name in any file (the canonical name is Solmund). Run `python tools/ci_naming_check.py` before you finish and put its output in CHECKS.md.
+- Also run `python tools/compliance_check.py` if it runs locally and report any cap it flags; the check named 'Compliance Check' passed on the first draft.
+- CI is red on `main` for stale reasons unrelated to this work (Golden Modes, the Validator Unit Tests mass-battle and export_mb_contact rows, Season Loop Tests); that is T0's work in the plan and is not yours to fix.
