@@ -378,7 +378,8 @@ def test_the_shipped_ranks_are_the_engines_measured_order():
 
 def test_a_person_stocking_two_weapon_kinds_fights_with_the_stronger_and_is_no_worse_for_the_second():
     """The inversion's own falsifier, on the road the premise-check found it: a man holding a spear AND a sword fights with the spear,
-    and is felled no more often than a man holding the spear alone (the control: the same pair, spear against spear, is a coin toss)."""
+    and is felled no more often than a man holding the spear alone (the control: the same pair, spear against spear, is a coin toss).
+    Both weapons sit on one rung here (holdings, none in residence); across sources `kit_of` takes holdings first, whatever the rank."""
     assert world_q.kit_of(_holders(("arms_spear", "arms_sword"), ()), ACTOR)[:2] == ("spear", "arming")
     both, alone = _felled_shares(_holders(("arms_spear", "arms_sword"), ("arms_spear",)), 200)
     ctrl_a, ctrl_b = _felled_shares(_holders(("arms_spear",), ("arms_spear",)), 200)
