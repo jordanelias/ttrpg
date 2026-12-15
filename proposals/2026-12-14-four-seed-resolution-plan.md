@@ -3,7 +3,7 @@
 ## Status: PROPOSED, HELD BACK (merge does NOT ratify it; it is adopted only when a harmonisation session folds it into v15) — a resolution plan for harmonisation into workplan v15 by a later session; adopts nothing, moves no row of THE NINE, feeds no tool.
 ## Lane: IN (cross-lane briefs; each brief names its own lane). Findings source: `2026-12-14-four-seed-narrative-findings.md`.
 
-> **CORRECTED by `2026-12-14-four-seed-era-regime-strife-intersection.md` (read it before dispatching BR-1 or BR-2).** (1) BR-2's premise is false: proceedings run today (148 `proceeding_input` calls in one season at seed 1, reproduced), so the ordering edge "B51.06 after S-R04.c3.01" is not needed and B51.06 is a hash mover. (2) F19's "ADDRESSED" is wrong for DA and FA: their kinds are `never` in the ratified list. (3) BR-1 step 4 misreads `concludes`: it is derived by ED-IN-0316's rule, not a list to move kinds in and out of; B38.60 already stops unanswered offers concluding until B28.09. (4) B21s.04 is not hash-EQUAL: it forces game-list placements for `plot.*` and `war.declared`. (5) No v15 realm falsifier observes era, regime or strife moving play; see that file's §7 and BR-7.
+> **CORRECTED by `2026-12-14-four-seed-era-regime-strife-intersection.md` (read it before dispatching BR-1 or BR-2).** (1) BR-2's premise is false: proceedings run today (148 `proceeding_input` calls in one season at seed 1, reproduced), so the ordering edge "B51.06 after S-R04.c3.01" is not needed and B51.06 is a hash mover. (2) F19's "ADDRESSED" is wrong for DA and FA: their kinds are `never` in the ratified list. (3) BR-1 step 4 misreads `concludes`: it is derived by ED-IN-0316's rule, not a list to move kinds in and out of; B38.60 already stops unanswered offers concluding until B28.09. (4) B21s.04 is not hash-EQUAL: it forces game-list placements for `plot.*` and `war.declared`. (5) No v15 realm falsifier observes era, regime or strife moving play; see that file's §7, and BR-7 and H9 below.
 
 Written 2026-12-14/15 against `/home/user/ttrpg` at `1aa0d8a9a` (v15 adopted). Read-only: nothing in the repository was edited, created or deleted, and no git write was run. Source write-up: `/tmp/claude-0/s/492796457768/scratchpad/valoria_four_seed_narratives.md` (read in full). My own scratch (scripts and outputs, not in the repository): `/tmp/claude-0/s/492796457768/scratchpad/fable/` (`drawsplit2.py`, `drawsplit2_s1.json`, `drawsplit2_s2.json`). Reference only (CLAUDE.md §0.05); it feeds no tool.
 
@@ -63,7 +63,7 @@ Counts (28 rows): confirmed as a defect or gap 18 (F1, F2, F3a, F4a, F5, F6, F7,
 
 ## Resolution briefs
 
-Six briefs. BR-1 to BR-5 fold into an existing v15 track; BR-6 is design-first and conditional on Jordan. None adds a guard, an instrument file, a directory or a standing document. Each is written for a Sonnet author who has not seen this conversation; **paste the "Rules every brief inherits" block with whichever brief you dispatch.**
+Seven briefs. BR-1 to BR-5 and BR-7 fold into an existing v15 track; BR-6 is design-first and conditional on Jordan. (BR-2 and BR-1 step 4 are corrected by the intersection file; BR-7 was added after it.) None adds a guard, an instrument file, a directory or a standing document. Each is written for a Sonnet author who has not seen this conversation; **paste the "Rules every brief inherits" block with whichever brief you dispatch.**
 
 ### Rules every brief inherits (paste with each)
 
@@ -156,6 +156,19 @@ Six briefs. BR-1 to BR-5 fold into an existing v15 track; BR-6 is design-first a
 - **Deliverable.** One proposal file under `proposals/` (design, no code), with an `opus` author and a `ners` critic, ending in a realm line for the build that follows (a plot's terminal act attempted above 0 in 2 of 3 at 4 seasons; control: the parent sha, 0). **Lane** FA. **Hash class** EQUAL (design only).
 - **Do not.** Do not build. Do not add a verb. Do not let a plot fire by a timer or a count with no act (the engine resolves acts; a clock that deposes a king is a scripted outcome).
 
+### BR-7 — a realm line that shows era, regime and strife moving play (the goal of ED-WR-0024, ED-WR-0025 and ED-IN-0408)
+
+- **Goal.** Each of the three inputs is observed to change something a person or a proceeding does in a shipped realm, against a control with the input off. Today none of v15's realm falsifiers would show it (the reading is in `2026-12-14-four-seed-era-regime-strife-intersection.md` §7).
+- **Folds into.** Track `R01.motion` (lane WR), positions **B51.01, B51.06, B38.57 to .59**, as three lines appended to S-R01's realm falsifiers (card amendment **H9**). New handle `S-R01.02` (S-R01.01 is the arcs premise PR's, #685; `S-R01.nn` per v15 §1.1) only if the harmonisation session prefers a position to a falsifier line; otherwise no handle. This is v15 §1.2 pt 1 (the gate rule) applied: a position that makes a mechanism start carries a realm line.
+- **Lines** (seeds 0, 1, 2; 4 seasons; `PYTHONHASHSEED=0`; "2 of 3" as v15):
+  1. *Strife input moved.* A proceeding resolved under a strife row other than `peace`: count above 0 in 2 of 3. **Control:** B51.06's switch at its control value, where every call reads `peace` (148 calls in one season at seed 1 on the tip). Instrument: wrap the one function B51.06 reads the context through, in a scratch script not committed (BR-2's method).
+  2. *Era turned.* A second era opened by a rule or condition turn after the first season, in 2 of 3. **Control:** `era_turns` on the parent sha, which opens once. Read through `world_q.era_turns`, not a strand's opener.
+  3. *Regime moved something.* The same act refused `unlawful` under one constitution and admitted under another, in a hand-built world (HAND, as the proposal's §7 specifies), plus the count of constitutions in force in the shipped realm. Expect 1 (`crown`) until B51.52 builds a Record route; the line then states "regime does not move play in the shipped realm". That is the honest reading, not a failure to hide.
+- **Where it is read.** Lines 1 and 2 need emitters on other tracks (a `foreign_war` opener on the declarer's own commit, section 6 recommendation 2 of the intersection file; a realm spell Event for `dearth`, R04.c6's B98.27 to .31). Read them at the closer of the later of the two tracks, cross-referenced as an *also moves* line (v15 §1.2 pt 7), so §1.2 pt 4 does not revert B51.06 for a 0 that only an unmerged track can lift.
+- **Falsifier of this brief.** Land B51.06 with its switch on and both emitters absent: lines 1 and 2 must read 0, as predicted. If they read above 0 without those emitters, the intersection file's section 1 point 2 is wrong.
+- **Do not.** Do not name a faction or a person to make a line pass (scripting drift). Do not edit B51.06 to force a non-`peace` row. Do not count a table's rows as movement. Do not build B51.52 here (it is design-first, v15 `:316`).
+- **Write set.** None beyond the scratch reading; the lines live in S-R01's card. **Lane** WR. **Hash class** EQUAL (a reading); the positions it observes are MOVERs.
+
 ---
 
 ## Harmonisation notes (for the session that folds this and sibling premise PRs into v15)
@@ -193,17 +206,24 @@ Append: "`read_arcs` is called with `on_thrust=ambition_thrusts(w)`; its default
 
 **H7 — a note for R04.c5's B37p.04, not an amendment.** Every `tend` act in four 8-season dumps (27, 49, 38, 36) is a starving cohort tending itself, and every one is refused. The clause that refuses it was not read [GAP]. Whoever builds B37p.04 should read it first: a population that may `tend` (A-56, quoted at `verb_table.yaml:420`) and never can is either a formation leak or a missing arm.
 
+**H9 — S-R01's realm falsifiers do not observe era, regime or strife moving play** (v15 `:297-299`; BR-7).
+Quote: "(3) R-01.a, .b, .c re-run by their `argv`s (re-readings: they hold today)."
+Append, as falsifier (4): "(4) At 4 seasons: a proceeding resolved under a strife row other than `peace` in 2 of 3 (control: B51.06's switch at its control value, every call `peace`); a second era opened by a rule or condition turn in 2 of 3 (control: the parent sha, one era); the count of constitutions in force quoted, and a hand-built world where one act is refused `unlawful` under one constitution and admitted under another. Lines 1 and 2 are read at the closer of the later of R01.motion and the track that supplies the war and spell emitters (R04.c4, R04.c6), as an *also moves* line."
+Basis: intersection file §7; the outcome sentence at `:298` says "an era turns", which no falsifier reads.
+
 **H8 — how S-R08's closer should quote the draw.** Quote `decision_spread`'s split by `draw_kind`, and beside it how many ties are among candidates of one verb. Base from this session (two seasons, first picks; seeds 1 and 2): `draw` on 53% and 66% of deliberations realm-wide, of which ties 160 and 229, outvoted 151 and 149; ties among one verb's candidates 103 of 160 and 191 of 229; all-zero fields 20 and 16. A headline "share decided by a draw" without that split will be misread, as it was in the write-up.
 
 ### Ordering constraints
 
-1. **B51.06 (R01.motion) cannot be read before S-R04.c3.01 (R04.c3) merges** (BR-2). v15 lets the closes land in any order but S-R07 after S-R04 and S-R05 last (§1.4.3 pt 5). Add: "S-R01's closer reads B51.06's line only on a tree containing S-R04.c3.01; if S-R01 closes first, B51.06 moves to R04.c3's closer as an *also moves* line and is not deleted for a 0 reading."
+1. **(Corrected.) B51.06 does NOT wait for S-R04.c3.01**: proceedings run today (148 `proceeding_input` calls in one season at seed 1), and B51.06 is a hash mover. What its realm line waits for is an emitter a B38.59 condition can open on (BR-7: the war opener, R04.c6's spell). Read BR-7's lines 1 and 2 at the later of those closers.
 2. **BR-1 step 1 after R01.readers** (v15 already serialises `harness/strife.py` and `storybar.py`: R01.readers first). BR-1 step 4 after R04.c3's B28.09, because B28.09 makes `covenant.offered` degree-keyed and that changes what B38.60 reads.
 3. **BR-4 after S-R08's slate repair and after S-R05.05** (the `tie` revert removes 130 to 234 refused acts a seed and S-R08.02 narrows `oblige`; both move the base BR-4's line is read against). v15 already merges R03.in after S-R08.
 4. **BR-5: B26.07 before B26.10 inside R04.c7**; and R04.c7 and R04.c4 both list `loop/effects_information.py`. v14's B26 head notes B22 edits near `_eff_create_record`; treat the pair as function-level and serialise if either names that function.
+5. **BR-7 after BR-2's build** (B51.01 and B51.06 must exist to be observed); BR-7 line 3 (HAND) reads at R01.motion's own close.
 
 ### Likely collisions with other slices' cards
 
+- **Sibling premise PRs on `main` (#683, #685, #686, #687), read for overlap only:** the arcs PR (#685) adds a new position `S-R01.01` (a who-changed reading in `harness/arc.py`, closer S-R01's) and prints `draw_kind` in `--threads`; this plan's H8 asks S-R08's closer to quote the same split, so one reading should serve both. The social-contests PR (#687) records that `sigma.py::_items_of` is a different function from R01.motion's `proceeding_input` and `STRIFE`; BR-2 and BR-7 sit on the latter, so the two tracks stay disjoint if each keeps to its function. Neither PR touches the era, regime or strife falsifiers BR-7 amends [GAP: #683 and #686 were not read for this].
 - **`rosters.yaml: strife_kinds`** (BR-1 step 4) is not named as a hot key in v15 §1.4.9. R01.motion should be its owner; R04.c3 (new kinds from proceedings) and R04.c4w (`seize_place`) will want to append kinds to `opens`/`joins`. Add a row: "`strife_kinds.lists` | R01.motion | c3, c4w | append a kind once; moving a kind between lists is R01.motion's".
 - **Every "0 today" control in v15 was read at two seasons, seed 0** (v15 `:194`). Four of them are false at eight seasons or at another seed (H1 to H4). Other premise PRs will find more of the same class. A single sentence in §1.1's "realm line" row would stop the pattern: "a control stated as '0 today' is re-read by the track at the line's own horizon before the line is trusted".
 - **The verb ledger's deletion test cannot see a verb that executes and produces nothing** (`conspire`, F2; `covenant` before BR-3; `create_record` before BR-5). If sibling PRs report more of these, the common shape is "executes, and its product has no reader", which is `fable_rewrite.md` §C's "consequence to memory written / read" row, not a verb-ledger row.

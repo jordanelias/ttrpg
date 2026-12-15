@@ -182,18 +182,11 @@ A reader of these runs would see one turn into a troubled era near season 0 and 
 
 Two conditions the era needs from other tracks are missing from the dumps, so even a built B51.06 would read `peace` at three seeds of four: a `foreign_war` opener on the declarer's own commit (recommendation 2 of section 6 covers it) and a realm spell Event for `dearth` (R04.c6's B98.27 to .31; MATTER's shortfall "EMITS NOTHING", `engine/season/loop/matter.py:757`).
 
-**What this means.** v15's own gate rule (§1.2 pt 1) says a position that makes a mechanism start carries a realm line and its switch. B51.01 and B51.06 start mechanisms and carry none. This is the gate rule applied, not a new rule, so it answers on the ladder (step 4, precedent) without Jordan. The line below is drafted as BR-7 for the harmonisation session.
+**What this means.** v15's own gate rule (§1.2 pt 1) says a position that makes a mechanism start carries a realm line and its switch. B51.01 and B51.06 start mechanisms and carry none. This is the gate rule applied, not a new rule, so it answers on the ladder (step 4, precedent) without Jordan. BR-7 (in the resolution plan) is drafted for the harmonisation session.
 
-### BR-7: a realm line that shows era, regime and strife moving play (R01.motion; lane WR; MOVER)
+### BR-7
 
-- **Goal.** Each of the three inputs is observed to change something a person or a proceeding does in a shipped realm, against a control with the input off.
-- **Where it reads.** S-R01's falsifier list gains three lines; where an emitter lives on another track (R04.c4 war, R04.c6 spell), the line is read by the closer of the later of the two tracks and cross-referenced as an *also moves* line (v15 §1.2 pt 7). It is not gated on a track that cannot yet satisfy it, which §1.2 pt 4 would otherwise revert.
-- **Lines** (seeds 0, 1, 2; 4 seasons; `PYTHONHASHSEED=0`; "2 of 3" as v15):
-  1. *Strife input moved.* A proceeding resolved under a strife row other than `peace`: count above 0 in 2 of 3. **Control:** B51.06's switch at its control value, where every call reads `peace` (148 calls a season at seed 1, today). Instrument: the one function B51.06 reads the context through, wrapped in a scratch script and not committed (BR-2's method).
-  2. *Era turned.* A second era opened by a rule or condition turn after the first season, in 2 of 3. **Control:** `era_turns` on the parent sha, which opens once. Read by `world_q.era_turns`, not by a strand's opener.
-  3. *Regime moved something.* The same act refused `unlawful` under one constitution and admitted under another, **in a hand-built world** (HAND, as the proposal's §7 already specifies), plus a count of constitutions in force in the shipped realm. Expect 1 (`crown`) until B51.52 builds a Record route; the line then reads "regime does not move play in the shipped realm" and says so. That is the honest reading, not a failure to hide.
-- **Do not.** Do not name a faction or a person to make a line pass (scripting drift). Do not edit B51.06 to force a non-`peace` row. Do not read a count of tables as movement.
-- **Falsifier of this brief.** Land B51.06 with its switch on and the war and spell emitters absent: lines 1 and 2 must read 0, as predicted. If they read above 0 without those emitters, section 1 point 2 of this file is wrong.
+The brief itself (its three lines, controls, ordering and write set) lives once, in `2026-12-14-four-seed-resolution-plan.md` (BR-7 and card amendment H9); this file holds only the reading that motivates it.
 
 ## Tags
 
