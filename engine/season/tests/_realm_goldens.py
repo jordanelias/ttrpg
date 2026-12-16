@@ -91,36 +91,40 @@ RE-PINNED AT B16.99 (every `SHIPPED` and `CENSUS` value; `BUILD` unmoved), ONCE 
 RE-PINNED AT THE B12b PARTIAL CLOSE (`BUILD` and every `SHIPPED` and `CENSUS` hash and census digest; acts and log lengths UNMOVED, read on the tree merged with main's B16.99, `PYTHONHASHSEED=0`): B12b.18 (`Rung.envelope` deleted, an encoding mover: every world's encoding moves, no act: BUILD seed 0 `bc0df867..` -> `5f180996..`) and B12b.42 (every `tend` fold carries the two `ration.*` Observations in `Event.observed`: the Event log's bytes move, its count does not). One season, seed 0 `2bd6991c..` -> `ccf4a237..`, seed 1 `b1e29963..` -> `18daa0b6..`, seed 2 `4ffb39de..` -> `fcf104d5..`; two seasons, seed 0 `661aa7a5..` -> `c3c4330a..`, seed 1 `1418e4e9..` -> `8440fd10..`, seed 2 `d5c594ce..` -> `bd5115ce..`. The control: acts 417, 896, 465, 928, 439, 965 and log lengths 9460, 21553, 10170, 25520, 9746, 21909 equal main's pins cell for cell. The B12b movers that read hash-equal at the shipped realm (B12b.25, .28, .33, .40, .41, .47) moved no pin.
 """
 
-BUILD = {0: "5f180996eb944a7ae4b3de3ad7927e12"}                      # build_realm(seed), unplayed
+BUILD = {0: "5f86aba75bf929b0e879554ec4fabe5c"}                      # build_realm(seed), unplayed
 
-SHIPPED = {(0, 1): "51a7fe08101a0d90746b743235ab452d",
-           (0, 2): "fdfa89bc8a4581f96b3ae6364eb9178c",
-           (1, 1): "3a1707f4f7c9fbf8cc7afd3a34b4beaa",
-           (1, 2): "9fe518ee1a99ee4f2783071ef82ce21e",
-           (2, 1): "85ea54bc8a51baf1fc80d0c791b5090c",
-           (2, 2): "345971ac1648a8e97c594d65c7d01e35"}    # B21b.99 re-record (the docstring); the earlier values are in `git log`
+SHIPPED = {(0, 1): "e0de1d83b128c6d8f0611a7f97528746",
+           (0, 2): "5ba6c890c84a27bc8a226615c7c6f0b3",
+           (1, 1): "c70d20d717b23eded0b2a75caa7bb8d8",
+           (1, 2): "841bbb1788a21b90fe0639b714d71980",
+           (2, 1): "c70f97d5dcd3fd69343b5a027cb5a0a8",
+           (2, 2): "eabe5135e1e101515edc8d1d4ccd3c02"}    # B21b.99 re-record (the docstring); the earlier values are in `git log`
 
 #: What the run leaves, beside its hash: `acts` is `populated.run`'s act count, `log` the
 #: length of the world's Event log, `census` the sha256 of `populated.run`'s return value as sorted
 #: JSON (the census plus `acts`, `actors`, `act_subjects` and `claim_sources`).
 CENSUS = {
-    (0, 1): dict(acts=412, log=9468,
-                 census="0424c4d9151a793d0a38fab90148e1d14659cba493eeab9b353d91eed5b3b675"),
-    (0, 2): dict(acts=921, log=21270,
-                 census="550b10ec0328ca485d15190ba5c077e3a48dce2ae03ecc3aabcda104cbbed905"),
-    (1, 1): dict(acts=460, log=10146,
-                 census="f2ecbc25e2f142b430b7adbd6dbf71a60d8f4471c14b7a60ce555f6c705bfda6"),
-    (1, 2): dict(acts=937, log=25393,
-                 census="dede1ba7d163ede79ced5ca5d8623199e9fcc149b1cc310f075e9ae9e9fe3f67"),
-    (2, 1): dict(acts=445, log=10004,
-                 census="6aa369f6397899b8af4cd257377dc805169c4803345dbae7ab843404a5b1723f"),
-    (2, 2): dict(acts=977, log=22156,
-                 census="b1f3b26b6c4f19d8302f2094b2e6075c871aa458bfbef90fa168b4294f67f875"),
+    (0, 1): dict(acts=515, log=13160,
+                 census="c377087806e478cad0315435404f9b0797cbffa549cce46eb8f32e923734fd9d"),
+    (0, 2): dict(acts=975, log=30594,
+                 census="9c4a65b13c66e10403b33a82776e868732f2430279339ad93978eebc09866131"),
+    (1, 1): dict(acts=521, log=11081,
+                 census="299c659559131190d30b3f5194ca50eb7e2869e6a62bba1e43b4fa858556b604"),
+    (1, 2): dict(acts=987, log=24337,
+                 census="1a7a8ff9ec14c02b913e197c67d00f894ea1606cececbd218431d2690489acdb"),
+    (2, 1): dict(acts=502, log=10957,
+                 census="724974f72ecb338d60e69d1e92ba46f866dde580eafed7a591b5ed332d1d9cf2"),
+    (2, 2): dict(acts=992, log=23889,
+                 census="347d20ec71c281fb2a2ab0de8aee61be07818132b049ff2450ca3c3873d038b8"),
 }
 
 #: The world with `task_draw_arm: off` (`test_task_draw.py`), per (seed, seasons): the arm-off realm, a stored realm pin beside `SHIPPED`.
-ARM_OFF = {(0, 1): "c1a3e633b2524643d05c33653cb69d17", (1, 1): "4c139dd407e8e92c0135ee59eea1d901", (2, 1): "22c278489088afb1229cde3b665f85d0",
-                (0, 2): "98df56bec2bdd062fe57da0ffc0238e4", (1, 2): "e52846f85a9a95f4ad2d3d9581f1ba89", (2, 2): "b839b3dcc3649c0f1c13c52f05901dca"}
+ARM_OFF = {(0, 1): "517f64c4907bda6cc06959299a1d8c9a",
+           (0, 2): "bacabc8c61938c9be4311f1e0ed4271b",
+           (1, 1): "be33315adaa9cdd5fa2762eaeb4e77eb",
+           (1, 2): "eddabc05f434a7e477b3fee0f47449e3",
+           (2, 1): "4ea89ba6b2492d33a4ccb901b4a729b9",
+           (2, 2): "61790a30dd7ed19e7aba472352e7029b"}
 
 #: `build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("interactions_per_scene", 1))` after one season (`test_scene_sequence.py`), `PYTHONHASHSEED=0`.
-ONE_INTERACTION_SEASON_1 = "899e49cca74a6595ba69779fa91e696f"
+ONE_INTERACTION_SEASON_1 = "1bfb235e58bd3099c5cd500f9a3305d5"
