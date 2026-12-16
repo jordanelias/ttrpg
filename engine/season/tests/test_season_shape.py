@@ -8780,7 +8780,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
                          # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
-                         "construe": "a proposition"}, (
+                         "construe": "a proposition",
+                         # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
+                         "give": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -8997,7 +8999,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 19 and "reconstruct" in armed, sorted(armed)       # B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
+    assert len(armed) == 20 and "reconstruct" in armed, sorted(armed)       # R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0
