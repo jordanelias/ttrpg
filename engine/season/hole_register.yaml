@@ -4789,7 +4789,7 @@ rows:
     default:   "`any` -- the CONTROL, SHIPPED at B38.01: every key stored above zero, which is the reading before the fixture, so `World.content_hash()` at seeds 0, 1, 2 and every `confliction` sum read as before [ASSUMPTION; medium; Jordan to correct; revert: `any`, the shipped value]"
     site:      "Fixtures held_reading (`data/fixtures.py`), a member of `rosters.yaml: held_readings`, read once per call by `world_q._held`, `decision/choose.py::deliberation_memo` (`confliction`) and `loop/resolve.py` (`broken_by`, `conviction_after_crisis`, `_crisis_obstacle`); a value outside the roster is refused where read"
     sweep:     ["any (control, SHIPPED -- every key stored above zero)", "stands (live -- the affiliations he stands for, an intensity above the scale's midpoint)"]
-    unblocks:  "B38.03's flip to `stands`: commensurate takes its three values, strain counts only affiliations a person stands for, a creed held below the midpoint is no longer scarred (`broken_by`), and a crisis folds only into a held creed"
+    unblocks:  "B38.03's flip to `stands` (R06.ch built it and REVERTED it: gate 1 read three signs at one seed of three, `Falsified: B38.03`; its gate 2 is read-gated on B11F2.03, .06): commensurate takes its three values, strain counts only affiliations a person stands for, a creed held below the midpoint is no longer scarred (`broken_by`), and a crisis folds only into a held creed"
     cite:      "B38.01 (`Item: B38.01`, T0.obs, ED-WR-0056). `test_commensurate_takes_three_values_only_at_stands` reads `{-1, 0, +1}` at `stands` and `{-1, 1}` at `any` on `build_realm(0)`."
     source:    "`20_NARRATIVE_A_stands_for` (workplan v12 part 40, B38.01), v16 `T0.obs`"
 
@@ -6150,11 +6150,11 @@ rows:
 
   - id:        H-481
     tier:      1
-    hole:      "HOW FAR A PERSON'S OWN MANNER MAY SIT FROM WHAT HIS PURSUITS MAKE IT -- `manner_offset_bound` (B10.58; `IS-B2-CHAR-07`, A-108). `data/cast.py::manner_offset_of` refuses a cast row's `manner:` value outside plus or minus this, on each of the three axes of `rosters.yaml: manner_offset_axes`; `queries/person_q.py::projected_axes` adds the stored offset to the projected axis. A-108 rules that a person may carry a stored offset on those axes and names no size; CL-PERSON drafts 0.15. No cast row authors an offset yet (the values are the content pass's), so the bound moves nothing in the shipped world."
+    hole:      "HOW FAR A PERSON'S OWN MANNER MAY SIT FROM WHAT HIS PURSUITS MAKE IT -- `manner_offset_bound` (B10.58; `IS-B2-CHAR-07`, A-108). `data/cast.py::manner_offset_of` refuses a cast row's `manner:` value outside plus or minus this, on each of the three axes of `rosters.yaml: manner_offset_axes`; `queries/person_q.py::projected_axes` adds the stored offset to the projected axis. A-108 rules that a person may carry a stored offset on those axes and names no size; CL-PERSON drafts 0.15. Ten cast rows author one (S-R06.01, R06.ch: NPC-001, 002, 004, 008, 009, 011, 013, 052, 075, 080; each [ASSUMPTION; Jordan to correct]), so the bound is read in the shipped world."
     kind:      "NUMBER"
     owner:     "data/cast.py::manner_offset_of"
     grade:     "assumption"
-    default:   "0.15 -- CL-PERSON's draft, SHIPPED; read only where a cast row authors a `manner:`, which none does: BA1.02's ten drafted rows (the IS-A-11 draft's table (a) `manner:` column) are held back for Jordan because they took R-06.d's strict-top share at seed 0 from 255 to 249 of 498, and two of them (-0.15) would refuse at the swept 0.1 point; nothing executes the sweep [ASSUMPTION; medium; Jordan to correct; revert: none needed]"
+    default:   "0.15 -- CL-PERSON's draft, SHIPPED; read only where a cast row authors a `manner:`, which ten do since S-R06.01 (R06.ch; the IS-A-11 draft's table (a) `manner:` column; R-06.d's seed-0 share stayed above one half), and three of them (NPC-004, NPC-008 at -0.15 and NPC-052 at +0.15) would refuse at the swept 0.1 point; nothing executes the sweep [ASSUMPTION; medium; Jordan to correct; revert: none needed]"
     site:      "Fixtures manner_offset_bound, read by `boot/realm.py::build_realm` and handed to `data/cast.py::manner_offset_of`; a `manner:` value outside plus or minus it raises at build"
     sweep:     ["0.1", "0.15 (SHIPPED)", "0.3"]
     unblocks:  "the cast's offsets (BA1-cast-content, which authors the `manner:` values) and CL-PERSON's personality falsifier read at live offsets (`decision_spread --arms`: no decision moved means the offset is inert)"
@@ -8333,6 +8333,32 @@ rows:
     unblocks:  "a band-mapped `disposes` row and a dated multi-ballot docket item that nothing seeded authors yet; fix each at the batch that first authors one, reading its own line here"
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
+
+  - id:        H-1421
+    tier:      1
+    hole:      "THE CRISIS OF FAITH NEVER FIRES, SO B98.12 SHIPS NOTHING (R06.ch). With `crisis_arm=drawn` at each obstacle level (plain, routine, demanding, hard), seeds 0 to 3, two seasons: 0 crisis rolls, 0 `conviction.moved` Events, 0 persons moved; the drawn hash equals the rule hash. At four seasons on the shipped realm, hard, seeds 0, 1, 2: `_conviction_crisis` entered 372, 302, 315 times over 3244, 2685, 2424 scarred persons and put no one in crisis; the rule arm's state diff of `conviction` on the parent tree is also 0 at all three. Cause: no held creed reaches `SCAR_CRISIS_AT` (3); at seed 0, two seasons, scar counts on held creeds are {0: 107, 1: 34}; scars land on pursuits, not affiliations. The card's own clause reverts B98.12 on a 0, so `crisis_arm` stays `rule`."
+    kind:      "ABSENT_RULE"
+    owner:     "`engine/season/loop/resolve.py` (`_conviction_crisis`; where a scar is written) and `Fixtures crisis_arm`, `crisis_obstacle` (`data/fixtures.py`)"
+    grade:     "measured"
+    default:   "`rule` (shipped); `crisis_obstacle` None"
+    site:      "Fixtures crisis_arm"
+    sweep:     ["rule (shipped)", "drawn (live, reads 0 at every level and seed)"]
+    unblocks:  "R-06's `conviction.moved` realm line; B98.12's flip, once scars reach a held creed"
+    cite:      "MEASURED by the R06.ch producer (probe scripts in the session scratchpad, not kept); not re-run for this row. Also found, not committed (hash-neutral stop conditions B98.12 names): `loop/resolve.py::_refuse_after_the_fact` replaces a refused staged act's `conviction.moved` Events (cannot fire today: `work`, `restore` have no `affiliation_engagement` cell); `harness/corpus_run.py` degrees and `harness/aperture.py::_band_declaration` count `CONVICTION_MOVED`, whose band is the observer's crisis band, not an act's roll. B98.12's gate test (a sixth in `test_crisis_draw.py`) does not exist; the file has 5."
+    source:    "R06.ch (workplan v16 S-R06), B98.12; needs_jordan false (reverts by the card's own clause)"
+
+  - id:        H-1422
+    tier:      1
+    hole:      "B98.88 SHIPS NOTHING: ITS LICENCE READS RED AT ALL THREE SEEDS, AND THE ONLY REPAIR IS CONTENT (R06.ch). Armed on `deontological_instrumental`, built realm, no season, verb level: 46 of 46 cast refuse at least one verb at seeds 0, 1, 2; per verb `forge` 46, `construe` 46, `evade / defy` 46, `lie` 43; `move`, `transfer`, `exchange` are never refused. Cast shares run -0.564 to +0.692 and the cells `forge` 0.8, `construe` 0.7, `evade / defy` 0.7 lie past every one, so the flip tells no person apart. Repair is the alignment cells or `pursuit_axes.refusable` in `rosters.yaml` (BA1 / `16_PESSIMIST_CHAR_B` content, which the row forbids correcting). `refusal_axis` stays None and `scruple_temperature` stays 0.0; the refusal Event and `Scene.forgone` read were not built (it would ship off)."
+    kind:      "RULING"
+    owner:     "`engine/season/rosters.yaml` (`tables.alignment`, `pursuit_axes.refusable`); `data/fixtures.py` (`refusal_axis`, `scruple_temperature`)"
+    grade:     "measured"
+    default:   "`refusal_axis` None, `scruple_temperature` 0.0 (shipped)"
+    site:      "Fixtures refusal_axis, scruple_temperature"
+    sweep:     ["None (shipped)", "deontological_instrumental (reads red: refuses 46 of 46)"]
+    unblocks:  "R-06's 'scruple refusals above 0 in 2 of 3' realm line; B98.88's flip"
+    cite:      "MEASURED by the R06.ch producer (scratch probe, not kept); not re-run for this row. `conceal` (0.4) and `sabotage` (0.6) are B45.01's drafted values, not refusals (plan B98.88); their cells landed on this branch after the producer's tree was cut, so the per-verb counts above do not read them."
+    source:    "R06.ch (workplan v16 S-R06), B98.88; needs_jordan true: a content call on which verbs a cast member refuses is two defensible games"
 
   - id:        H-1261
     tier:      1

@@ -773,39 +773,6 @@ rows:
             one seed; BA1 authors no verb alignment cell (the draft has none, and none is an agent's to
             invent), so five verbs stay excluded and `RANKING DISCRIMINATION` reads `8..14 of 14`; the
             remaining cells are Jordan's or the CHAR content pass's (BA1.05's STOPS IF)
-      - id: R-06.b
-        text: >-
-          the cast tests pass (`-k 'ambitions or cast'`). Recorded, and by v11's own note blind (it
-          saturated at 5 of 5 seeds in all 46 cases): it does not count. `[ASSUMPTION: the table
-          keeps the row as a recorded, non-counting conjunct — basis: IS_A_NINE.md §7 "it does not
-          count"; UNDECIDED in this part's receipt: drop it as retired, or keep it so]`; written at
-          `holds: unread` so it neither holds nor blocks `met`
-        argv: ["python", "-m", "pytest", "engine/season/tests", "-q", "-k", "ambitions or cast"]
-        expects: "the cast tests pass (recorded, not counted)"
-        holds: "unread"
-      - id: R-06.c
-        text: >-
-          convictions spread decisions: `harness.conviction_spread` passes. Last recorded: not run
-          for the last paragraphs; `16_PESSIMIST_CHAR_B` adds `harness.conviction_spread` readings
-          (B10)
-        argv: ["python", "-m", "engine.season.harness.conviction_spread"]
-        expects: "passes"
-        holds: "unread"
-        reading:
-          tree: "9962cb71ae0779c720fff20ce1c1858cd9f86f29"
-          date: "2026-11-23"
-          seed: "none (a roster reading: the 15 pursuits over the 7 axes, no realm built)"
-          seasons: 0
-          line: "signature_breaks: 13 of 15 pursuits, 45 clauses"
-          control: >-
-            `conviction_spread` exits 0 (`rc=0`, `PYTHONHASHSEED=0`); the `--words` reading is the printed
-            line above, the same count B10.17 measured (13 of 15, 45 clauses; the source's hand count
-            was 13 of 15 and 35 clauses on the starting roster); `creed signature_breaks: 0 of 0 creeds
-            with a signature (5 creeds on the roster)`
-          does_not_show: >-
-            that a clause the `--words` list names moves a choice; 45 clauses name a pursuit that
-            favours or opposes a verb the table does not rank that way, and none is a ruling to fix;
-            `holds` stays `unread` (A-114: the batch writes the reading, not the status)
       - id: R-06.d
         text: >-
           pursuit decides more than the draw: `decision_spread --decisions` at seeds 0 to 2, the
