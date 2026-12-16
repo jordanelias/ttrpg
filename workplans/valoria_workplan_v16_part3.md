@@ -1,6 +1,6 @@
 # Valoria workplan v16, part 3 of 5: lanes SC, FA, MB, PC, FI, SE and GO; after the nine
 
-## Status: PROPOSED; part of `proposals/2026-12-15-workplan-v16-definitive.md`, whose head (§1) governs. Reference only until adopted (CLAUDE.md §0.05).
+## Status: RATIFIED (2026-12-16, `ED-IN-0412`); part of `workplans/valoria_workplan_v16.md`, whose head (§1) governs. Resolves nothing at runtime (CLAUDE.md §0.05).
 
 ### 7.3 Lane SC: Social contest
 
@@ -362,7 +362,7 @@
 
 **THE COUNT** (the final integration read, not a tenth slice; the old B99 re-take). Opens when all nine closes have merged; taken on `main`'s tip by one session the coordinator names. It reads: every conjunct by its own `argv` (B99.01, at its source horizon, P10 exception (1)); every §6 row started or deleted; 8 seasons × seeds 0, 1, 2 all-on against the base reading (HZ-C); the six roles' fifty-five settings re-read (B98.87); `choice_temperature` by H-96's rule; the L and D tables against the base reading; the open items (an unfinished flee; the HELD threadwork rows; every `[UNVERIFIED]` figure of §13 that its 8-season reading settles) listed. Then the 13 `shipped_pin` tests are re-selected (§1.3 (a)), the full gates run once (`pytest tests/valoria -n auto`, `engine/season/tests`, `engine/tests`), and **GO step 9**: B41's behaviour pins (B41.08 to .10, .14; B41.06's export is R04.c1's, so they wait on `R04.c1/1`) recorded on the count's tree; their exit lines name the engine port's layers as consumers. Its commit re-records nothing a closer did not declare; a red is owned by the last close (§1.4.2 (e)).
 
-**Pass rule.** THE COUNT passes when all nine rows read `met` on its tree. A row that reads `partial` or `no` is listed with the conjunct that fails, the track that owns it and where it goes: back to that track for one repair round, or to Jordan with the reading. THE COUNT is not done on a list alone: the engine port below opens on a pass, or on Jordan's word.
+**Pass rule.** THE COUNT passes when all nine rows read `met` on its tree. A row that reads `partial` or `no` is listed with the conjunct that fails, the track that owns it and where it goes: back to that track for one repair round, or to Jordan with the reading. THE COUNT also reads the held thread rows once and decides them as §11 C1 (ruled 2026-12-16) says: revived by then, or deleted in a deletion group of their own, each row with its `FORK:` row. THE COUNT is not done on a list alone: the engine port below opens on a pass, or on Jordan's word.
 
 **What it certifies.** An engine that carries the nine requirements, each read on the shipped realm. Not the game: §11 C3 lists what no requirement names (an ending, saving, onboarding, character creation, the passage between scales), and nothing here builds them.
 

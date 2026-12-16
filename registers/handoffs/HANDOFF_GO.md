@@ -5,7 +5,7 @@
 ## Open
 | item | where it lives | next step |
 |---|---|---|
-| port gate (`B41-go-port-gate`) → v15 S-R04.c1 (contract half), THE COUNT (pins) | `FORK:81e389745:workplans/valoria_master_workplan_v12_part2.md` (its batch row), `FORK:81e389745:workplans/valoria_master_workplan_v12_part29.md` | per the batch card; v11's B10-20 card (`FORK:1b7c2f87:workplans/valoria_master_workplan_v11_part3.md` §1) is superseded |
+| port gate (`B41-go-port-gate`) → v16 S-R04.c1 (contract half), THE COUNT (pins) | `FORK:81e389745:workplans/valoria_master_workplan_v12_part2.md` (its batch row), `FORK:81e389745:workplans/valoria_master_workplan_v12_part29.md` | per the batch card; v11's B10-20 card (`FORK:1b7c2f87:workplans/valoria_master_workplan_v11_part3.md` §1) is superseded |
 
 ## Standing orders — do not re-raise, do not do
 | order | source |

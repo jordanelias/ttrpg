@@ -1,6 +1,6 @@
 # Valoria workplan v16, part 4 of 5: dispositions, findings, for Jordan, adoption, unverified
 
-## Status: PROPOSED; part of `proposals/2026-12-15-workplan-v16-definitive.md`, whose head (§1) governs. Reference only until adopted (CLAUDE.md §0.05).
+## Status: RATIFIED (2026-12-16, `ED-IN-0412`); part of `workplans/valoria_workplan_v16.md`, whose head (§1) governs. Resolves nothing at runtime (CLAUDE.md §0.05).
 
 ## 9. Every v14 row's disposition
 
@@ -432,6 +432,23 @@ The full view by finding. 247 clusters were made from the nine premise-check rep
 
 ## 11. For Jordan (what survived the ladder; each with a recommendation; none blocks a lane)
 
+**Ruled on 2026-12-16 (Jordan: *"Approve rulings."*, with *"Retire v15. Adopt v16."*) and applied.** Read as approval of every recommendation put below `[ASSUMPTION: "Approve rulings" covers each "Recommend:" in this section, including the held design calls and the decide-or-confirm items; Jordan to correct]`. The questions are kept below as put, for the record; where they differ, this block governs. Recorded as `ED-IN-0412` (adoption) and the rows of §12 item 4.
+- **C1 threadwork:** hold until THE COUNT opens; if not revived by then, delete `R05.thread`'s rows and their settings in a deletion group of their own, each with its `FORK:` row (THE COUNT, §8). S-R05.05 stays HELD meanwhile.
+- **C2 the stronger closure rule:** adopted as written; in force at §1.2 pt 4.
+- **C3 scope beyond the nine:** each stays out of the plan; which of them, if any, enters as a requirement is Jordan's to say before THE COUNT opens (nothing is built for them meanwhile).
+- **C4:** 26 live tracks confirmed; the coordinator may run fewer, longest sessions first; the later detection of a cross-lane regression is accepted.
+- **C5 PR #686's F-1 (the envelopment shock):** the second option: a share of the army's men lost that tick, with a gain R09.mb drafts `[ASSUMPTION; Jordan to correct]`; `ED-MB-0115`, `needs_jordan: false`.
+- **C6 B98.08 row 9:** `ED-IN-0411` decided it; one repair round (`scar_hold` primary), else the shift reverts.
+- **C7 the plot's terminal:** the bloodless form: a plot ends in `succeed` or `revoke` on the seat it was laid for, its commits read in B32.14; S-R04.c2.06 designs on that answer.
+- **C8 `_bond`:** no; a man struck in a fight keeps the grudge; S-R07.02 may build on that answer.
+- **C9:** stays on the ladder through S-R03.01's design row; not asked.
+- **C10 `management_orders`:** **not decided.** The recommendation only asks him to say whether management orders are in the game before R04.c1 closes; it stays open and B98.32 stays deferred.
+- **C11 reach in personal combat:** kept through S-R04's close, re-read at S-R04.c5.06; `ED-PC-0074`, `needs_jordan: false`.
+- **C12 `turmoil_vassal_war_on`:** deleted in S-R05.06.
+- **C13:** adopted: a close re-reads its own row and the rows its union diff reaches; all nine at THE COUNT (§1.3). **C14:** CI advisory until the tracks are built, confirmed as written; read again at THE COUNT, which decides there which jobs gate `main`; no workflow edited. **C15:** a trunk without a gate, reds named and not zero, confirmed.
+- **Decide or confirm, 1 to 12:** each recommendation taken: 1 the default ending route; 2 portrait: no owner is named, nothing builds it; 3 the drafted horizons and R-04.a's reading; 4 `ED-IN-0409` (5) is R-05.b's ruling; 5 the drafted content ships for correction; 6 the Godot seat's default timing; 7 the pin rule's reading; 8 the held values kept; 9 P9 superseded by "nothing ships inert"; 10 not asked; 11 `ED-IN-0405` (1) is ruled, so B47.04 ships `hash`; 12 S-R04's closer corrects R-04.c1's `argv`.
+- **The v14 §8.6 design calls** keep their recommendations (a pardon lifts a computed sentence's live effects and leaves the verdict on record; a peace offer is the defender's way out; a faction head alone may declare; theft out of scope until R-04.c6 holds; the insult is a `challenge` ground; kit production and loss deferred with B31); every row they touch stays deferred, so nothing is built on them yet. **The "listed for overrule" items stand,** none overruled.
+
 **Answered on 2026-12-14 and applied:** v15 adopted, v14 retired; A-114 and P15 amended (§1.3); the player is any seated person and thread one tradition among others (S-R06.02); flee is built, design first (S-R04.c5.02, .03); `valoria-game`'s stale tree deleted (GO.02); nine parallel slices by requirement; parallel sessions (§1.4).
 
 **Answered on 2026-12-15 (relayed) and applied:**
@@ -498,7 +515,7 @@ The full view by finding. 247 clusters were made from the nine premise-check rep
 
 ## 12. Adoption: what the adopting commit owes (the orchestrator does these)
 
-One `[design]` commit on Jordan's word, citing `ED-IN-0411`, with no re-audit of the fold. This plan is PROPOSED until then; it edits nothing but its own files. **Before writing any id,** re-read `references/id_reservations.yaml`'s `next_free` (2026-12-15 on merged `main`: MB 105, PC 74, FI 16, SC 57, FA 59, WR 26, IN 412, GO 11, SE 66); if any moved, re-derive §4.5's table from the new values.
+**Done in the adopting commit (2026-12-16, `ED-IN-0412`), on Jordan's word (*"Retire v15. Adopt v16. Approve rulings. Merge and close session."*): items 1 to 7 and 10 below. Still owed: item 8 (both clauses) and the first claims commits (§4.1 item 2), which belong to each slice's opening.** The ids below were re-read against `main` (`next_free` MB 105, PC 74, FI 16, SC 57, FA 59, WR 26, IN 412, GO 11, SE 66, unchanged since the plan was written) before any row took a number.
 
 1. **Land the id blocks** (§4.5) in `references/id_reservations.yaml` as a `track_blocks:` map and bump each lane's `next_free` past its blocks, before any row below takes a number.
 2. **Move this plan** to `workplans/valoria_workplan_v16.md` and its four parts beside it (`_part2` to `_part5`), flip its `## Status:` to RATIFIED, and re-point its own part references.
@@ -517,7 +534,7 @@ One `[design]` commit on Jordan's word, citing `ED-IN-0411`, with no re-audit of
 
 ---
 9. **What adoption does not touch.** No file under `.github/workflows/` (§1.4.7; §11 C14). `references/lane_assignments.yaml` is not edited for the new tracks: nothing reads it and it is in the deletion group (AUD-L13-10). CLAUDE.md is not edited by this plan; if Jordan confirms §11 C14, the sentence of CLAUDE.md §8 that calls CI the authoritative tier is his to amend.
-10. **The check scripts.** `CHECKS.md` was produced by scripts in the session scratchpad. The adopting commit copies them beside their output (`evidence/2026-12-15-v15-integration/scripts/v16final/`), or the folder's README says the checks cannot be re-run from the tree.
+10. **The check scripts.** `CHECKS.md` was produced by scripts in the session scratchpad. The adopting commit copies them beside their output (`evidence/2026-12-15-v15-integration/scripts/final/`, as committed), or the folder's README says the checks cannot be re-run from the tree.
 
 ---
 

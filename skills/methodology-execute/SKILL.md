@@ -1,10 +1,10 @@
 ---
 name: methodology-execute
 description: >
-  METHODOLOGY-EXECUTE — invoked as `/methodology-execute <free-text task>`. Builds every item a
-  task or workplan area names, as ordered BATCHES, then verifies once per batch (`methodology-close`'s
-  Phases 1–4 plus an accretion pass) instead of once per item; between batches the finished positions
-  are deleted from the plan and the context window is cleared. The run order, the approval stop and
+  METHODOLOGY-EXECUTE — invoked as `/methodology-execute <free-text task>`, or, under workplan v16,
+  `/methodology-execute Lane <L> Track <t> [PR <n>]`. Builds every item a task or workplan area names,
+  as ordered BATCHES, then verifies once per batch (`methodology-close`'s Phases 1–4 plus an accretion
+  pass) instead of once per item; between batches the finished positions are deleted from the plan and the context window is cleared. The run order, the approval stop and
   the status line a driver reads are in the body. Use for: "run methodology-execute",
   "/methodology-execute <task>", "build out this phase/area", a workplan position, phase or free-text
   area of work that has not been built yet and needs both building and verifying before `/close`.
@@ -41,8 +41,8 @@ review roles and never name a producer. **This skill's BATCH-CLOSE *is* `methodo
 
 **Cadence.** The expensive pass — the premise-check run, the agonist/antagonist fan, `/code-review`→`/simplify`→
 `layer-conformance`, the batch's lane suite, the terminal critique — runs once per batch, never per item
-(CLAUDE.md §0.4; RULED, Jordan 2026-10-06: *"code review and simplify to be at batch close"*). Every
-item still gets its own commit. Deferred is not skipped: a batch whose items were built and which
+(plan v16: once per slice, by its closer, TRACKS pt 6; CLAUDE.md §0.4; RULED, Jordan 2026-10-06:
+*"code review and simplify to be at batch close"*). Every item still gets its own commit. Deferred is not skipped: a batch whose items were built and which
 never reached BATCH-CLOSE has closed nothing, and reporting it "closed" is the false claim
 `methodology-close`'s falsifier table already catches.
 
@@ -75,16 +75,17 @@ One spine, in execution order. Steps 0–3 happen once per invocation; 4–8 onc
 ### 0. Resume check — the first act of any invocation
 
 If the lane's Open table (`registers/handoffs/HANDOFF_<LANE>.md`) holds an in-flight row (§THE IN-FLIGHT
-ROW), that batch is the one to continue, whatever the invocation text says. An invocation whose text
-does not match it stops and reports it (`STOPPED`); it never opens a second batch.
+ROW) for this invocation, that batch is the one to continue, whatever the invocation text says. An invocation
+whose text does not match it stops and reports it (`STOPPED`); it never opens a second batch.
 
-**Plan v15 and later run tracks in parallel (ED-IN-0411).** An invocation `Slice <n> Track <t>` names a
-TRACK, and a lane's Open table may hold SEVERAL in-flight rows at once, one per track, keyed `<slice>.<track>`
-and pre-registered on `main` by the coordinator before any session starts. The resume check keys on THIS
-track's row: continue it if it is in flight; a row for another track is not yours (leave it alone, never
-continue it); an invocation whose track has no row on `main` stops (`STOPPED`: *no claim*). One track never
-opens a second track. A position's source pointer may read `FORK:<sha>:workplans/<file>#<handle>`: its
-instruction text is `git show <sha>:workplans/<file>`; a shallow clone runs `git fetch --unshallow` first.
+**Workplan v16 runs tracks in parallel (its §1.4, §4; TRACKS below).** An invocation `Lane <L> Track <t>`
+(with `PR <n>` where the track has several) names a TRACK, and a lane's Open table may hold SEVERAL in-flight
+rows at once, one per track, keyed by its handle (`R04.c3`), pre-registered on `main` by the coordinator's claims
+commit. The resume check keys on THIS track's row and PR: continue it if it is in flight; a row for another
+track is not yours (leave it alone, never continue it); an invocation whose track has no row on `main`, or whose
+row names another session, stops (`STOPPED`: *no claim*). One track never opens a second track. A position's
+source pointer may read `FORK:<sha>:workplans/<file>#<handle>`: its instruction text is `git show
+81e389745:workplans/<file>`; a shallow clone runs `git fetch --unshallow` (or `git fetch origin 81e389745`) first.
 
 1. **Check the row against the tree.** Every `built` handle must have a commit in `open..HEAD`
    carrying `Item: <handle>`, and every such trailer there must be in the row. Where they disagree the
@@ -268,7 +269,7 @@ working-tree diff. A batch has one close unless the live plan names a **range cl
      B99 re-records them (P15; Jordan, 2026-11-26); no batch re-records a golden or runs one. The batch's lanes are the SUBSYSTEM SUITE the live plan maps its `lane` column to
      (v12: part 2 §1's table, mapped by the head's rule P18; every `engine/season/tests` file carries exactly one suite
      marker, placed in `references/season_test_suites.yaml`, so a batch runs its own lane's suite and never `-m season_loop` whole; Jordan, 2026-11-26)
-     and any lane an item's `TESTS:` or `GATE:` line names. This skill chooses no lane and does not use `tools/tests_for_diff.py`. It runs at most once per
+     and any lane an item's `TESTS:` or `GATE:` line names. This skill chooses no lane and does not use `tools/tests_for_diff.py`, except in a v16 slice close (TRACKS pt 6), whose lanes are that tool's, `--base` over the slice's union diff. It runs at most once per
      batch, only if it can observe something CI will not (CLAUDE.md §0.4 cl.1), and no item runs it.
    - **It starts as Phase 2 opens, in the background**, on the snapshot step 0 took, launched as
      *Running a slow instrument* step 2 says: Phase 2's critics are read-only and need no CPU it holds,
@@ -404,7 +405,8 @@ Runs after BATCH-CLOSE's reconciliations are committed, after **every** batch in
    allows; what BATCH-CLOSE found and applied is already in the commits; a finding nobody can apply
    without a decision becomes a ledger row only if it is `needs_jordan` after CLAUDE.md §0's
    five-step ladder, and is otherwise dropped — nothing is kept "for the next batch".
-2. **Merge `main` into the branch — the run's last step before the stop.** GitHub squash-merges each
+2. **Merge `main` into the branch — the run's last step before the stop** (a v16 track: TRACKS pt 3 instead).
+   GitHub squash-merges each
    batch's PR, so `main` holds the previous close's squash while this branch still holds that close's
    commits one by one, and the files the expunge edits conflict with it. **`git fetch origin main`
    first, then skip when `git rev-list HEAD..origin/main` is empty** — a test against a ref not yet
@@ -438,6 +440,8 @@ the human-readable report:
 - `METHODOLOGY-EXECUTE: NEXT <batch handle, as its plan writes it>` — a batch closed and was expunged;
   at least one remains and its first item's gates are met. A driver copies the handle into the next
   invocation as `[next: <handle>]`.
+- `METHODOLOGY-EXECUTE: READY <PR handle, as the plan writes it>` — a v16 track's PR is ready to merge (TRACKS
+  pt 4); the coordinator reads it, not a driver, and the session ends its turn.
 - `METHODOLOGY-EXECUTE: COMPLETE` — the sequence is exhausted, `/close` ran and the last expunge landed.
 - `METHODOLOGY-EXECUTE: STOPPED <one-line reason>` — anything that needs a person: the approval stop;
   `approved:` text that matches nothing; an unmet gate or a `JORDAN` item; a `needs_jordan` ruling
@@ -448,6 +452,41 @@ the human-readable report:
 
 CI state goes in the report, never on this line. An invocation that dies before the line produces no
 line, and **a driver treats absence as `STOPPED`**. The line is defined here and nowhere else.
+
+## TRACKS — workplan v16 (`Lane <L> Track <t> [PR <n>]`)
+
+Plan: `workplans/valoria_workplan_v16.md` (§1.4, §4.1 to §4.3), read there, never restated. A track's batch is a PR.
+
+1. **Arguments.** `Lane <L> Track <t>`: the lane and the track's handle (`R04.c3`, `T0.in`). `PR <n>` is the
+   track's n-th PR (`R04.c3/2`); a one-PR track omits it, a several-PR track that omits it is `STOPPED`. The
+   coordinator's prompt also gives the base sha, the id blocks and what each PR waits on. The plan is the
+   approved sequence: step 3's stop is skipped as `approved:` skips it.
+2. **What is read, from the plan:** the lane's §7 section, the track's card (tests, hash class, functions and
+   keys, write set, PRs, arrows, read-gates, audit conditions, realm lines with controls) and row table, §1, the
+   requirement's card in §5, and the track's id blocks (§4.5; an exhausted block is `STOPPED`). Row text is
+   read at its pointer (step 0). The PR's rows are the batch's items; the first commit's body names the
+   functions and keys it will edit in each shared file (§1.4.9). An arrow orders the MERGE, not the build
+   (§1.4.2 (a)): the ready line names one not yet met; a row that cannot be built without code not yet on the
+   branch is `STOPPED`.
+3. **Each PR opens from `main`'s tip** after the track's earlier PR has merged: `git fetch origin main`, then
+   `git merge-base --is-ancestor <the earlier PR's last commit> origin/main`; if it is not, `STOPPED`. The
+   branch's `open <sha>` is that tip. The in-flight row stays between a track's PRs; the last PR's BOUNDARY
+   deletes it. A track expunges no plan row (a closed slice is deleted by its close commit, plan §1.2 pt 6).
+   Merge `main` in only on a git conflict or when an arrow's PR has merged since the branch opened (§1.4.2
+   (b)); never rebase or force-push.
+4. **Report "ready to merge".** After its last `Item:` commit the session runs `python tools/tests_for_diff.py
+   --run` over its own diff and the realm lines no read-gate holds (§1.2 pt 12), then ends its report with the
+   four conditions of plan §1.4.3, each quoted as written there with the evidence that it holds, then the `READY`
+   line. It never merges, never reads a CI result (plan §1.4.7) and never polls (CLAUDE.md §11).
+5. **A read-gated line** is read only when the coordinator says the named row has landed. Then confirm it
+   (`git fetch origin main`; the row's commit is an ancestor of `origin/main`), merge `main`, read the line
+   there and report it; a 0 gets the one repair round, as a follow-up PR (plan §1.4.3 pt 4).
+6. **One close per slice, by the closer plan §5 names** (`Closer:`), once the coordinator says every PR
+   feeding the slice has merged; a track that is not the closer runs no BATCH-CLOSE. The closer runs it once,
+   over `<the sha before the slice's first PR>..` `main`'s tip for `<open sha>..HEAD`, on the lanes `python
+   tools/tests_for_diff.py --base <that sha> --run` names against the named-reds list (never the whole
+   suite), with the other commands of plan §4.4.
+7. **The 20-minute checkpoint timer stays this skill's own**, armed per track session; the coordinator arms none.
 
 ---
 
@@ -744,12 +783,13 @@ not "one realm, one season", and it is superlinear in them).
 | "the batch was expunged" | a finished position, or its in-flight row, is still present after the boundary commit, or that commit added a narrative, a "done" row or a count beyond what the plan's own rule for finished positions prescribes |
 | "the batch resumed from its row" | a resumed batch rebuilt an item whose handle was in `built`, skipped one that was not, re-ran a BATCH-CLOSE phase at or before `close`, overwrote `open`, or trusted the row over the commits where they disagreed |
 | "BATCH-CLOSE ran once per batch" | the full pytest suite, `/code-review`, `/simplify`, `layer-conformance`, the premise-check run, the agonist/antagonist fan, or the terminal critique ran between two items of the *same* batch (outside a range close the plan names), or the review phases (or a premise-check the trigger required) did not run before the batch's items were reported done (the suite runs per CLAUDE.md §0.4 cl.1, not unconditionally; its one run starts in the background as Phase 2 opens, on the snapshot of the last `Item:` commit that step 0 took, and Phase 3's covering-file re-runs are not a second run); or after a red, the whole suite ran again over trees the fix diff could not reach; or a tree's verdict was not recorded in a `suite verdict:` commit as it finished |
-| "the close ran only what the plan names" | the close ran engine/season/tests, engine/tests or a `-m` lane that neither the batch's lane (the plan's P18 mapping) nor an item's `TESTS:` or `GATE:` line names, or chose a lane by `tools/tests_for_diff.py`, or ran `tests/valoria` whole |
+| "the close ran only what the plan names" | the close ran engine/season/tests, engine/tests or a `-m` lane that neither the batch's lane (the plan's P18 mapping) nor an item's `TESTS:` or `GATE:` line names, or (outside a v16 slice close) chose a lane by `tools/tests_for_diff.py`, or (in one) ran lanes other than `tests_for_diff.py --base`'s, or ran `tests/valoria` whole |
 | "the red was carried, not blocking" | its file, run at `<open sha>`, passed, or failed another way or under another test id; or it is not named in the close commit body; or it was skipped, xfailed or quarantined, or deleted while game-state or asserting live design, or deleted with no successor, retired subject or build-verification class cited |
 | "the timeout was a budget" | a `--timeout` value no `--durations` reading names a multiple of; or a timed-out test was reported as red or green rather than as a measurement failure; or the close run carried `--maxfail` |
 | "CI ran twice per batch" | a CI run started on a commit other than the batch's last `Item:` commit or the confirming head (a pushed head commit without `[skip ci]`), no PR existed when the first run was due, or a full CI run was used to find what a covering test file or a one- or two-season probe could show |
 | "the accretion pass ran" | a tool or test file in the batch's added list has no stated caller or observed behaviour and was neither deleted nor given a stated reason; or a build-verification test (or scaffolding) the batch added or edited survives the close, or a deleted one was the only observer of a named game behaviour, or a deletion's class is not in the close commit body; or a test over its budget in the close run's `--durations` reading was left as it was with no statement of what the cheaper form would miss; or the pass ran after Phase 4; or it added a file, row or document rather than deleting one |
 | "accretion was stopped at the source and across batches" | a producer's brief lacked the 5.1a rule; or an item's commit left a build-verification test, a test with no lane, or a tool with no named caller in the tree; or the batch-open commit lacks the lane and `tools/` counts (`reading @<open sha>`); or a lane's collected count or `tools/`'s file count is larger at the close than in that reading and an added test or tool names no game-state behaviour or caller and was not retired; or a count was kept in an index or handoff rather than taken from the tree |
+| "the v16 track ran as the plan says" | a PR opened from other than `main`'s tip, or before the earlier one's last commit was on `origin/main`; another track's row continued; a ready line missing one of §1.4.3's four conditions or its evidence; a read-gated line read before the coordinator said its row landed; or a close run by a session that is not the slice's closer |
 | every Phase 1–4 claim, at BATCH-CLOSE | `methodology-close`'s own falsifier table, unchanged, checked against the batch's cumulative post-Phase-0 diff |
 
 **If this skill's guidance conflicts with `CLAUDE.md`, `architecture/`, or `methodology-close`, they

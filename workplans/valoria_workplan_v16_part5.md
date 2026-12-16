@@ -1,6 +1,6 @@
 # Valoria workplan v16, part 5 of 5: the code audit of 2026-12-15 (PR #692), finding by finding
 
-## Status: PROPOSED; part of `proposals/2026-12-15-workplan-v16-definitive.md`, whose head (§1) governs. Reference only until adopted (CLAUDE.md §0.05).
+## Status: RATIFIED (2026-12-16, `ED-IN-0412`); part of `workplans/valoria_workplan_v16.md`, whose head (§1) governs. Resolves nothing at runtime (CLAUDE.md §0.05).
 
 ## 14. The code audit of 2026-12-15 (PR #692): where each of its 215 attacked findings went
 
