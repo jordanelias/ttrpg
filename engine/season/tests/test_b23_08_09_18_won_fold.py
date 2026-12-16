@@ -138,6 +138,8 @@ def test_seize_after_won_passes_land_and_anchored_seats(monkeypatch):
     and nothing passes."""
     _patch_field(monkeypatch, _won_outcomes()["conceded"])
     w = _seated_field(_contested(build_realm(0)))
+    # B38.88: a cohort forms only the heavy moves (A-56); the marcher is a cohort and `seize_place` and `raze` are none, so this arm reads the unrestricted offer
+    w.fixtures = w.fixtures.sweep("cohort_moves_on", False)
     _lap_end(w, _fold_one(w, _march_act(MARCHER, FIELD, MARCHER_SEAT)))
     assert FIELD in _formed(w, MARCHER)
     seat_hold = next(t for t in w.tenures if t.kind == "hold" and t.object == TOWN_SEAT and t.until is None)

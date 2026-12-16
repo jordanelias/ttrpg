@@ -8854,6 +8854,19 @@ rows:
     cite:      "MEASURED at the R01.motion/1 close, PYTHONHASHSEED=0, build_realm seeds 0, 1, 2, four seasons, the shipped tree after riot_place named the cohort's own place: riot formed 1/2/1, riot.made 0/0/0, riot.put_down 1/2/1 (a scratch driver, not kept). Before that repair (the seat's rung as the place): formed 0/2/1, put_down 0/2/1."
     source:    "workplan v16 R01.motion/1 close (PR #716); B38.84 Phase 4 T2"
 
+  - id:        H-1158
+    tier:      1
+    hole:      "A STRIFE OPENER TOLD IN THE SETTLEMENT NAMES ITS DOER, SO A COVERT DEED STOPS BEING COVERT (v16 B51.12, R01.motion/1 close; MEASURED, a finding for Jordan). With `Fixtures strife_reach` on, `site.damaged` is told to every resident of the settlement where it happened, and the claim it deposits is `(saboteur, site.damaged, True)`: after one `sabotage` at Success (a planted draw), the duke's ledger and two other persons' (`p_mid`, `p_other`) hold it, where before the claim reached the saboteur's ledger alone and `examine` was how another found the hand (`test_vm_mat_a_mending.py::test_an_examine_finds_the_hand`, which now reads its premise at `strife_reach` False). A settlement that learns THAT a wall was damaged is the row's intent; one that learns WHO did it is not stated by it."
+    kind:      "RULING"
+    owner:     "`epistemic.py::_reach_of` and `STRIFE_REACH`; `rosters.yaml: witness_channels.event_reach.from_strife`; the claim's subject (`epistemic.claim_subjects`)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a ruling between the settlement being told the deed (subject the site, the doer withheld) and being told the doer, which decides whether `examine` and the covert `sabotage` still have a game"
+    cite:      "MEASURED at the R01.motion/1 close, PYTHONHASHSEED=0, on `test_vm_mat_a_mending.py::_resented_world`: with `strife_reach` True the ledgers holding a `site.damaged` claim after the sabotage are p_high, p_mid and p_other; with it False, p_high only. The claim's subject read from the failing assertion, not from `claim_subjects`' code (not opened for this row). Neighbour: H-1143."
+    source:    "workplan v16 R01.motion/1 close (PR #716); B51.12"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."
