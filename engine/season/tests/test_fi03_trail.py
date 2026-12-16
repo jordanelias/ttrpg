@@ -770,7 +770,9 @@ def test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_no_find(
     assert forged, "the realm forged nothing: the pin below would hold vacuously"
     # B26.15: RE-PINNED TO THE NARROWER REASON. At this file's arm (`give_at_success`) the B26.15 trajectory has a forger hand his own forged Record on (seed 0:
     # `p_npc_089` to `p_npc_090`, season 1), and no `research` or `examine` names a forged Record, so the trail is still unreached; the assertions below still read no find.
-    assert given, "the realm gives nothing: the pin below would hold vacuously"
+    # R04.c7 MERGE OF MAIN (R07.fi, R04.c4w, R01.era and others): RE-PINNED TO THE BROADER REASON. The merged trajectory, at this file's arms (seed 0), gives NO Record in two
+    # seasons (B26.15's hand-on of `p_npc_089`'s forgery no longer happens), so the reason is CP-T02-01's again: no forged Record is handed on. The two pins below still read.
+    assert not set(given) & forged, f"a forged Record is handed on again ({sorted(set(given) & forged)}): re-read B26.15's narrower reason"
     # B26.18: RE-PINNED TO THE NARROWER REASON AGAIN. The lead occasion (shipped `occasion_steps`) has the realm research a forged Record (seed 0: `p_npc_089`, its forger,
     # at Success, and `p_npc_011` at Failure): no inquiry by anyone but the Record's forger draws a finding band on it (`trail_of` keeps no deed of the finder's own).
     forger = {c.subject: actor_of(a, e) for e in a.log if e.kind == "record.forged" for c in e.changes}

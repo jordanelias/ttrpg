@@ -11,7 +11,8 @@ from .test_fi03_trail import INVESTIGATOR, sabotaged_site
 
 import pytest
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold,
+              pytest.mark.notice_off]      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 
 def _examines(w):
@@ -49,8 +50,6 @@ from ..harness.scenarios import hear
 from ..loop.driver import SeasonDriver, mint_token
 from ..seam import Resolution
 from ..state.carriers import Act, Record, Tenure
-
-pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 WATCHER, GIVER, TAKER, BY = "p_high", "p_low", "p_mid", "p_by"
 EVERY_BAND_ONE = {"Overwhelming": 1.0, "Success": 1.0, "Partial": 1.0}     # the control: the band alone admits

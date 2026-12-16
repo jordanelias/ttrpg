@@ -4756,7 +4756,10 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # B25.14 (S2C §3): `on` is the topic an `interview` carries (`data/verbs.py::TOPIC_OPERAND`), derived at CHOOSE from the asker's question's `about` claim and read by the
     # `asked` question's producer alone (`world_q.asked_questions`), bound by no cell: `said`'s and `mood`'s case again.
     from ..data.verbs import TOPIC_OPERAND
-    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND}
+    # CP-T01-05 (`npc_effort`, shipped on): `effort` is `said`'s case -- a payload key the chooser forms (`choose.settle_efforts`), read by the roll alone
+    # (`state/carriers.py::effort_of`), bound by no cell and dropped by `binding_of` (outside `requires_operands`).
+    from ..state.carriers import EFFORT
+    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND, EFFORT}
     carried = {k for a in minted for k in (a.payload or {})}
     assert carried <= set(REQUIRES_OPERANDS) | carry_ok | set(CHOICE_RANGES), (
         f"a minted act carries "

@@ -72,14 +72,16 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "seize",                                                                                                                # B26.11: the prize `a task`
           "move", "migrate", "train",                                                                                           # B22.08, B22.13: the prize `a task`
           "give",                                                                                                                 # B28.02: drawn (`contests: "a standing"`)
-          "riot")                                                                                                                 # B38.84: the prize `a task`
+          "riot",                                                                                                                 # B38.84: the prize `a task`
+          "seize_place")                                                                                                          # B23.04: the prize `a task`
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
 #: The control arm, pinned (B05.23 ships the calibrated one): the settings T13 commit 2 and OBS §4 step 5 flipped, each at its control, and
 #: the ceiling's form at its control (`hard`, B05.53), so the arm reads the flat bound whatever form ships (H-213, H-430).
 CONTROL_ARM = dict(pool_add=0, pool_floor=0, opposition_rate=0.5, difficulty_ob=DIFFICULTY_OB_CONTROL, regard_step=0,
-                   proof_admission="off", ceiling_form="hard")
+                   proof_admission="off", ceiling_form="hard",
+                   watch_step=0)      # `H-554`'s control: B98.46 ships 0.5, and `destroy_record` (B26.10) counts the two others at `Hh` as `watch`
 
 
 def _inp(**kw) -> SocialContestInput:
@@ -476,7 +478,7 @@ def test_the_new_members_are_unlisted_at_the_control_and_the_roster_binds_them()
     what they were. FALSIFIER: a member in the roster with no function (refused at import), or a zero entry listed per act."""
     assert ROSTER[:3] == ("even", "difficulty", "opposition") and "capability" in ROSTER, ROSTER   # the three the module composes first (`roll.py::obstacle`)
     assert tuple(sigma.OBSTACLE_TERMS) == ROSTER
-    w = _world()
+    w = _world(watch_step=0)      # `watch`'s control (`H-554`; B98.46 ships 0.5): `destroy_record` (B26.10) counts the two others at `Hh`, a non-zero entry, not a listed zero
     checked = 0
     for verb in SINGLE:
         for subject in ("site_harbour", "p_other", None):

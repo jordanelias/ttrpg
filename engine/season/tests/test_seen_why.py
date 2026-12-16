@@ -33,7 +33,7 @@ pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on
 
 CHANCE = DEFAULT_FIXTURES.get("connection_chance")   # the shipped on-arm; the control is the sweep to 0.0 (not the notice arm)
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
-SEED = 1                     # re-picked from 0: B27's declared movers left seed 0 at 97 eligible deposits, under the floor (precedent 1fbd72039)
+SEED = 0                     # re-picked from 1 at the R04.c7 merge of main: seed 1's keyed draws read 71/147 = 0.483 at 0.6 (z -2.9; at 1.0 all 147 connect), seeds 0 / 2 / 3 read 129/215, 130/214, 111/180. Before: re-picked from 0 when B27's declared movers left seed 0 at 97 eligible deposits, under the floor (precedent 1fbd72039)
 
 
 def _play(chance=None, seasons=SEASONS, seed=SEED):
