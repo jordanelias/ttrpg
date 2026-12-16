@@ -7491,7 +7491,7 @@ rows:
 
   - id:        H-524
     tier:      1
-    hole:      "ENDINGS ARE REACHED BY A DRAW, AND THE DRAW'S TWO [CALIBRATE] VALUES ARE UNSET. `09_WR_B_draws_not_thresholds` edit 3 (A-47: an ending's selector is eligibility, the crossing decides nothing): an eligible `endings` row (its condition stands, an act among its antecedents) takes one keyed draw, the pool from the seasons the condition has stood and the share of the edges it reads that an act opened, the obstacle a fixture row plus the edges no act opened; Success or Overwhelming reaches it, Partial reports it `near`, Failure does not reach it this season. The source names the pool's and the obstacle's sizes as `[CALIBRATE: both, joint calibration, OWED §B]` and gives neither, so `ending_draw_pool_step` (the pool per season stood) and `ending_draw_ob` (the obstacle's base) ship `None` and the arm (`ending_draw: True`) REFUSES with `Unspecified` naming the row until B98 sets them; the shipped `ending_draw: False` is today's reaching. The pool's form (step times seasons stood times the acted share), the seasons stood (the latest opening Event's tick through this season, inclusive: the nearest the record places a crossing that may be authorless) and the edges counted (holds AND the sole commits the condition stands on, so a king who converts counts) are `[ASSUMPTION; medium; Jordan to correct]`."
+    hole:      "ENDINGS ARE REACHED BY A DRAW, AND THE DRAW'S TWO [CALIBRATE] VALUES ARE UNSET. `09_WR_B_draws_not_thresholds` edit 3 (A-47: an ending's selector is eligibility, the crossing decides nothing): an eligible `endings` row (its condition stands, an act among its antecedents) takes one keyed draw, the pool from the seasons the condition has stood and the share of the edges it reads that an act opened, the obstacle a fixture row plus the edges no act opened; Success or Overwhelming reaches it, Partial reports it `near`, Failure does not reach it this season. The source names the pool's and the obstacle's sizes as `[CALIBRATE: both, joint calibration, OWED §B]` and gives neither, so `ending_draw_pool_step` (the pool per season stood) and `ending_draw_ob` (the obstacle's base) shipped `None` and the arm (`ending_draw: True`) REFUSED with `Unspecified` naming the row until B98.24 set (6.0 and 2.4, ON, v16 R01.motion/1; the sentence that follows is the history) them; the shipped `ending_draw: False` is today's reaching. The pool's form (step times seasons stood times the acted share), the seasons stood (the latest opening Event's tick through this season, inclusive: the nearest the record places a crossing that may be authorless) and the edges counted (holds AND the sole commits the condition stands on, so a king who converts counts) are `[ASSUMPTION; medium; Jordan to correct]`."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; B98 sets the two rows (the arm's flip). `engine/season/data/fixtures.py` the one home of the three rows; READER: `engine/season/queries/world_q.py::_ending_draw_rows` and `_ending_degree`, through `endings_reached` and `endings_near`"
     grade:     "assumption"
@@ -8776,7 +8776,7 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_join` the one home. READER: `engine/season/queries/world_q.py::aggrieved_share` and `_gathered_at`, read only while `gathering_band` is set"
     grade:     "assumption"
-    default:   "0.5, SHIPPED (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`); a bar that is not a positive number is refused where read (`aggrieved_toward`)"
+    default:   "0.5, drafted and read only while `gathering_band` is set, which ships None at the close (H-1151, H-1155) (`[ASSUMPTION; medium; Jordan to correct]`); a bar that is not a positive number is refused where read (`aggrieved_toward`)"
     site:      "Fixtures gathering_join, read by `aggrieved_share` once per person under a seat it is asked of, and by `_gathered_at` once per seat over the asker"
     sweep:     [0.25, 0.5, 1.0]
     unblocks:  "B51.11's count; the design measured no cohort past 1.0 toward anyone in any arm, so a join at the petition's own bar would count almost nobody"
@@ -8789,7 +8789,7 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_floor` the one home. READER: `engine/season/queries/world_q.py::_gathered_at`, read only while `gathering_band` is set"
     grade:     "assumption"
-    default:   "3, SHIPPED (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`)"
+    default:   "3, drafted and read only while `gathering_band` is set, which ships None at the close (H-1151, H-1155) (`[ASSUMPTION; medium; Jordan to correct]`)"
     site:      "Fixtures gathering_floor, read by `_gathered_at` once per seat over a person aggrieved at `gathering_join`"
     sweep:     [2, 3, 5]
     unblocks:  "B51.11 (one cohort alone opens nothing), B51.15's defiance floor"

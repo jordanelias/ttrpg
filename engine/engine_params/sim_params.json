@@ -57198,7 +57198,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-1152, B51.11 -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]",
+      "note": "[JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set; ships None) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]",
       "citation": null,
       "citation_grade": null
     },
@@ -57209,7 +57209,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-1153, B51.11 -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]",
+      "note": "[JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set; ships None) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]",
       "citation": null,
       "citation_grade": null
     },
