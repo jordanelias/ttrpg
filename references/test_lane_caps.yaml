@@ -249,6 +249,9 @@ lanes:
       - batch: R04.c1-1
         added: 1
         behaviour: "test_staged_goals.py: ARC-47 on the realm, where she has heard who holds the seat the on-arm and the planted-lie arm stand on resolve with the need question first and one mark and the off-arm on watch with nothing marked, at the seed where she has not heard nothing is marked, and the docket names the king on the on-arm only"
+      - batch: v16-T0.obs
+        added: 1
+        behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
   engine:
     base: 1043
     warrants:
