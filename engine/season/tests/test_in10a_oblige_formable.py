@@ -163,6 +163,8 @@ def test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_
     from engine.season.loop import deliberate as DEL
     from engine.season.state.carriers import Scene
 
+    real_closed = DEL._closed_by_refusal
+
     def season(closure=True, band=None):
         w = P.tiny_world(DEFAULT_FIXTURES.sweep("scene_budget", 5))
         d = SeasonDriver(w)
@@ -175,8 +177,9 @@ def test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_
             n[0] += 1
             a = Act(id=f"ob_{n[0]}", actor=p.id, verb="oblige", payload=_payload_of(got[0]))
             return [Scene(f"sc_{n[0]}", p.id, [a])]
-        if not closure:
-            monkeypatch.setattr(DEL, "_closed_by_refusal", lambda p, refused: set())
+        # set on EVERY call (not only to disable it): a patch left from the control season would otherwise stay on for the band season,
+        # which would then pass with the `degree is None` bar removed, because no closure would be running to be tested.
+        monkeypatch.setattr(DEL, "_closed_by_refusal", real_closed if closure else (lambda p, refused: set()))
         if band is not None:
             orig = d.resolve
 
