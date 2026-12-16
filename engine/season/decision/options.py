@@ -46,7 +46,7 @@ from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
-from ..queries.person_q import addressees_of                    # B28.02: the one reader of a document's addressee key (the delivery occasion)
+from ..queries.person_q import addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
@@ -311,7 +311,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if verb in OWN_STANCE_DECLINES:
             refs = tuple(r for r in refs if held_against(p, r) or holds_dispute(
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-                fx.get("scar_primary_mass"), fx.get("kin_bond")))
+                fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0])))     # B51.08: faded, as the fold reads it
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE

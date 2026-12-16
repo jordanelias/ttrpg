@@ -6966,7 +6966,6 @@ OCCASION_TERMS = (
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
     "complaint", "governor", "petition_held", "field", "occupied",
     "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
-    "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)

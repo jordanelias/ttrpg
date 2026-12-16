@@ -797,7 +797,7 @@ DEFAULT_FIXTURES = Fixtures(
     # share is 1/2 and one unacted edge enters the obstacle), 200 seeds, the condition having stood 1 to 4 seasons. The carried sweep (a step of 0.5 / 1.0 / 2.0
     # against the even line plus a difficulty level) reached the row at NO seed at standing 1 in all twelve pairs (a pool of at most 1 dice cannot clear an even line
     # of 2.4 plus the unacted edge), so the row fell back to its premise: the arm must fire in play, which needs the pool step at the pool rule's base `pool_add`
-    # (6, one base pool per season stood, scaled by the acted share) and the obstacle at the even line `even_line(pool_add)` (0.4 a die, 2.4), the lowest of the
+    # (6, one base pool per season stood, scaled by the acted share) and the obstacle at the even line `even_line(pool_add)` (0.4 a die, 2.4), the highest of the
     # `difficulty_ob` ladder. Reached at 3 / 32 / 79 / 123 of 200 seeds at standing 1 / 2 / 3 / 4, near at 7 / 26 / 33 / 27.
     # [ASSUMPTION; medium; Jordan to correct; revert: `ending_draw` False and both rows `None`] for all three values.
     ending_draw=True,                  # `H-524`, swept False (control) / True (pool step 6, ob 2.4, SHIPPED)
@@ -2314,9 +2314,11 @@ DEFAULT_FIXTURES = Fixtures(
     # v14 B51.11 (J-4; R-15, R-16; ED-IN-0408, `holonic` §22.4 clause 4): THE GATHERING. Of the persons standing under one seat's purview, those whose OWN ledger holds its holder past
     # `gathering_join` (`person_q.aggrieved_toward`, B51.04's predicate) are counted by weight (`world_q.aggrieved_share`); when the counted weigh at least `gathering_band` of all under the seat
     # and number at least `gathering_floor` distinct persons, each of them, and nobody else, is asked: the holder as a matter to petition and the place to rise at (`occasion_answers.gathering`).
-    # `gathering_band` `None` is the CONTROL and the REVERT (no share is read; the join and the floor are read only when the band is set). SHIPS ON on the v16 R01.motion card's "built on".
-    # [ASSUMPTION; medium; Jordan to correct; shipped 1/3, 0.5 and 3; revert: `gathering_band` `None`.]
-    gathering_band=1 / 3,             # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (control, revert) / 1/3 (SHIPPED) / 1/2]
+    # `gathering_band` `None` is the CONTROL and the REVERT (no share is read; the join and the floor are read only when the band is set). (The v16 R01.motion card's "built on" shipped it ON; the close reverted it, below.)
+    # [ASSUMPTION; medium; Jordan to correct; drafted 1/3, 0.5 and 3.] SHIPS OFF at the close (plan 1.2 pt 4, P8; coordinator ruling 2026-12-16): its realm line read 0 at seeds 0 to 2, four seasons,
+    # on the merged tree after one repair round that found no code defect (H-1155: B51.04's side gate, with `betrayal_band` None the gathering stamps 95 / 0 / 99), so the mechanism is reverted,
+    # not tuned, and the row waits on Jordan's ruling in H-1155. Turn it on with `gathering_band=1 / 3`.
+    gathering_band=None,              # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (control, revert) / 1/3 (SHIPPED) / 1/2]
     gathering_join=0.5,               # [JUSTIFIED: hole_register.yaml H-1152, B51.11 -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]
     gathering_floor=3,                # [JUSTIFIED: hole_register.yaml H-1153, B51.11 -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]
 )

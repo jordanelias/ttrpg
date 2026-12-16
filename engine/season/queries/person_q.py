@@ -2323,7 +2323,8 @@ class OwnStateReader:
                     if arg == me else UNKNOWN)
         if stem == "dispute":       # `WorldReader.read`'s own call, from the same `Fixtures`
             return (holds_dispute(self._p, subject, self._fx.get("scar_weight_shift"), self._fx.get("sworn_bond"),
-                                  self._fx.get("deed_counterparty"), self._fx.get("scar_hold"), self._fx.get("scar_primary_mass"), self._fx.get("kin_bond"))
+                                  self._fx.get("deed_counterparty"), self._fx.get("scar_hold"), self._fx.get("scar_primary_mass"), self._fx.get("kin_bond"),
+                                  grievance_fade(self._fx, fade_of(self._p)[0]))     # B51.08: faded as `WorldReader.read`'s own call reads it
                     if arg == me else UNKNOWN)
         if stem == "individual":    # `Person.is_cohort`, the carrier's own predicate, asked of the actor
             return (not self._p.is_cohort) if subject == me else UNKNOWN
@@ -3371,7 +3372,7 @@ def ledger_weigh(p: Person, fx: "Fixtures", tick: int = 0):
     return None
 
 
-def dissents(p: Person, c: Claim, act=None, weigh=None, decay: int = 0) -> bool:
+def dissents(p: Person, c: Claim, act=None, weigh=None, decay: int = 0, fades: bool = False) -> bool:
     """DOES WHAT `p` ALREADY HOLDS DISAGREE WITH `c`? REFRACTION's prior-belief term.
 
     `c` is a claim about to land in `p`'s ledger and not yet in it. Two priors, either of which
@@ -3414,7 +3415,7 @@ def dissents(p: Person, c: Claim, act=None, weigh=None, decay: int = 0) -> bool:
         return False
     pay = act.payload if isinstance(act.payload, dict) else {}
     return belief_contradicts(p, row, pay.get("subject"), pay, act.via, weigh=weigh,
-                              actor=act.actor, tick=tick, decay=decay)
+                              actor=act.actor, tick=tick, decay=decay, fades=fades)     # B51.08: as `opening_set` reads a claim faded to 0
 
 
 # v10 CR-19 / `H-200`: THE ATTRIBUTE `AX-7`'S COMPETENCE READS is a ROW, not a name here: `rosters.yaml: tables.capability_uses`'s
@@ -3521,7 +3522,7 @@ def refracted_confidence(p: Person, c: Claim, channel: str, gain: float,
         raise ValueError(f"refraction_gain {gain!r} is outside [0, 1] (H-199): a factor below 0 "
                          "would turn a deposit's confidence negative")
     decay = 0 if fx is None else fx.claim_decay()
-    factor = ((1.0 - gain * channel_remove(channel)) * (1.0 - gain * dissents(p, c, act, weigh, decay))
+    factor = ((1.0 - gain * channel_remove(channel)) * (1.0 - gain * dissents(p, c, act, weigh, decay, bool(fx is not None and fx.get("grievance_fades"))))
               * (1.0 if fx is None else competence(p, fx)))
     return int(c.confidence * factor + 0.5)
 

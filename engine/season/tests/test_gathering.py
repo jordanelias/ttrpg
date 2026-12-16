@@ -11,6 +11,9 @@ from dataclasses import replace
 
 from ..boot.realm import place_person, seed_seat_news
 from ..data.fixtures import DEFAULT_FIXTURES
+
+#: B51.11's drafted arm: the gathering SHIPS OFF (`gathering_band` None) since the merged-tree reading of its line was 0 (plan 1.2 pt 4, P8; H-1155), so the tests read the arm on.
+GATHERING_ON = DEFAULT_FIXTURES.sweep("gathering_band", 1 / 3)
 from ..decision import assemble
 from ..decision.choose import occasion_of
 from ..decision.options import opening_set
@@ -23,7 +26,7 @@ _WRONGS = ("record.forged", "exchange.made", "transfer.made")     # `test_aggrie
 REALM, TOWN, SEAT, LORD_SEAT, MAYOR, LORD = "r_realm", "r_town", "off_town_mayor", "off_realm_lord", "p_mayor", "p_lord"
 
 
-def _town(n: int, wronged: int, fx=DEFAULT_FIXTURES, weights: dict | None = None) -> World:
+def _town(n: int, wronged: int, fx=GATHERING_ON, weights: dict | None = None) -> World:
     """`n` persons standing in the town, the first `wronged` of them holding the three wrongs by the mayor at the full confidence at tick 0; the mayor's seat is the town's
     and he and the lord (whose seat is the realm's, so a petition has a lord to go to) stand in the realm, outside the town's purview. Each man is told who holds the seats."""
     w = World(world_seed=1, fixtures=fx)
@@ -72,7 +75,7 @@ def test_six_wronged_of_ten_are_asked_and_five_of_twenty_are_not():
         checked += 1
     assert not _gathered(_town(20, 5)) and world_q.aggrieved_share(_town(20, 5), SEAT)[0] == 0.25
     checked += 1
-    off = DEFAULT_FIXTURES.sweep("gathering_band", None)
+    off = DEFAULT_FIXTURES
     assert not _gathered(_town(10, 6, off)) and not _gathered(_town(20, 5, off))
     assert checked >= 2 + 1
 
@@ -92,7 +95,7 @@ def test_aggrieved_share_falls():
     """Fade on, no new deed: read at each later tick, the share never rises and returns to 0 (the deposit decays away); read at the deposit (fade off, a stored
     confidence) it never moves -- the reading that would make the share a ratchet."""
     full = DEFAULT_FIXTURES.get("confidence_default") // DEFAULT_FIXTURES.claim_decay()
-    on, off = _town(10, 6), _town(10, 6, DEFAULT_FIXTURES.sweep("grievance_fades", False))
+    on, off = _town(10, 6), _town(10, 6, GATHERING_ON.sweep("grievance_fades", False))
     faded, stored = [], []
     for tick in range(full + 2):
         on.tick = off.tick = tick
@@ -109,7 +112,7 @@ def test_aggrieved_share_falls():
 def test_gathering_reaches_only_the_counted():
     """Past the band, the questions of every person not counted -- the mayor and the lord among them -- are equal object for object with the band set and `None`; a
     counted person's differ by the classed referents and the occasions only. The mayor never reads the share."""
-    on, off = _town(10, 6), _town(10, 6, DEFAULT_FIXTURES.sweep("gathering_band", None))
+    on, off = _town(10, 6), _town(10, 6, DEFAULT_FIXTURES)
     counted = set(world_q.aggrieved_share(on, SEAT)[1])
     assert len(counted) == 6, counted
     checked = 0
@@ -134,7 +137,7 @@ def test_gathering_writes_nothing():
             asked.add(p.id)
         return []
     hashes = []
-    for fx in (DEFAULT_FIXTURES, DEFAULT_FIXTURES.sweep("gathering_band", None)):
+    for fx in (GATHERING_ON, DEFAULT_FIXTURES):
         w = _town(10, 6, fx)
         SeasonDriver(w).season(holding, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
         hashes.append(w.content_hash())

@@ -7497,7 +7497,7 @@ rows:
     grade:     "assumption"
     default:   "ending_draw True, ending_draw_pool_step 6.0 (pool_add), ending_draw_ob 2.4 (the even line of a pool_add pool) -- SHIPPED at B98.24 [ASSUMPTION; medium; Jordan to correct; revert: ending_draw False and both rows None]. The control is ending_draw False: no draw taken, no row read past the switch, an eligible row reached exactly as before, `endings_near` `[]`. `True` with either row `None` raises `Unspecified`. The eligibility is the control's own (`_ending_edges` and `opened_by_acts`): an ineligible row takes no draw and is neither reached nor near"
     site:      "Fixtures ending_draw, ending_draw_pool_step, ending_draw_ob, read ONLY by `engine/season/queries/world_q.py` (`_ending_draw_rows`, `_ending_degree`); the season's report adds `near` (`engine/season/loop/driver.py`)"
-    sweep:     ["False (the control, SHIPPED: no draw taken, an eligible row reached)", "True with pool step 6.0, ob 0.0 (a test arm, not a chosen value)", "True with pool step 3.0, ob 1.0 (a test arm, not a chosen value)"]
+    sweep:     ["False (the control: no draw taken, an eligible row reached)", "True with pool step 6.0, ob 2.4 (SHIPPED at B98.24)", "True with pool step 3.0, ob 1.0 (a test arm, not a chosen value)"]
     unblocks:  "B98's flip of `ending_draw`; `09_WR_B_draws_not_thresholds` gate (3): a planted world meeting a holds row's condition reaches it at some seeds and not others over 200 seeds, and more often the longer the condition has stood; `site_band` rows (B38) draw on the same arm"
     cite:      "MEASURED at B12a.12 on its working tree, `PYTHONHASHSEED=0`, the planted world of `test_in27_endings.py` (`_reached_world`: one hold opened by a `confer` act and one Crown commit planted by construction, so the pool's acted share is 1/2 and one edge enters the obstacle), seeds 0 to 199, the condition having stood 1 / 2 / 4 / 12 seasons: at pool step 6.0 / ob 0.0 the row was reached at 61 / 114 / 169 / 198 seeds and near at 48 / 34 / 14 / 1; at pool step 3.0 / ob 1.0 it was reached at 2 / 21 / 77 / 175 and near at 11 / 33 / 53 / 10. Both arms are test arms; the realm's calibration is B98's. CONTROL: `build_realm(0)`'s content hash at `ending_draw: False`, 0 / 1 / 2 seasons, equals B12a.10's after-reading (08a3ac15... / 94dc5293... / ba502b30...). FALSIFIERS: `engine/season/tests/test_in27_endings.py` (the control reaches the planted row at every one of 200 seeds, the arm at some and not others; an ineligible world is reached and near at none; reached rises with seasons stood; the two Queries write nothing and the season reports `near`; the arm refuses each unset row)."
     source:    "workplan v12 B12a.12 (`09_WR_B_draws_not_thresholds` edit 3; B12a's H block slot 2)"
@@ -8763,7 +8763,7 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_band` the one home. READER: `engine/season/queries/world_q.py::_gathered_at`, the splice's half of `questions_for`, once per person per barrier"
     grade:     "assumption"
-    default:   "1/3, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: None]`); `None` is the CONTROL and the revert: no share is read and no one carries `gathering`"
+    default:   "None, SHIPPED OFF at the close (plan 1.2 pt 4, P8; its realm line read 0 on the merged tree, H-1155); the drafted 1/3 is the arm to turn on (`[ASSUMPTION; medium; Jordan to correct]`); `None` reads no share and no one carries `gathering`"
     site:      "Fixtures gathering_band, read ONLY by `queries/world_q.py::_gathered_at`; `aggrieved_share` is read only for a seat over a person who is himself aggrieved at `gathering_join`"
     sweep:     [null, 0.333, 0.5]
     unblocks:  "a wronged village asked together (J-4), the `riot` and `petition` it can answer by; B51.15's defiance (it reads `gathering_floor`); B51.07's dose reading"
@@ -8815,7 +8815,7 @@ rows:
     kind:      "RULING"
     owner:     "`engine/season/queries/person_q.py::aggrieved_toward` the one predicate (the side gate); `engine/season/queries/world_q.py::aggrieved_share` and `_gathered_at` call it; `Fixtures.betrayal_band`, `gathering_band`, `gathering_join`, `gathering_floor` (H-1151..H-1153)"
     grade:     "assumption"
-    default:   "left as built: the side gate stands and the gathering calls it (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`; the gathering line reads 0 and P8 reverts the mechanism at the slice close if a merged-tree re-read still reads 0)"
+    default:   "left as built: the side gate stands and the gathering calls it (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`; the gathering line read 0 on the merged tree, so the close reverted the mechanism: `gathering_band` None, P8)"
     site:      "person_q.aggrieved_toward's bar choice, read by `_gathered_at` once per seat"
     sweep:     ["betrayal_band 2.0 (SHIPPED: gate on)", "betrayal_band None (attribution arm only)", "gathering_join 2.0"]
     unblocks:  "whether the gathering's intended population is the commoners under a seat or also the officers of the holder's own faction (cardinals under a cardinal); until ruled B51.11's line is 0"

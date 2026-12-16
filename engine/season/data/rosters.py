@@ -968,7 +968,7 @@ MANAGEMENT_ORDERS = frozenset(roster_list("management_orders", "orders"))
 UNDEPOSITED_KINDS = roster("undeposited_kinds")
 # ED-IN-0306 phase 2: the verbs that change an `army` Record (`loop/effects_army.py`); `data/fixtures.py` withholds them from formation.
 ARMY_VERBS = roster("army_verbs")
-# B38.82 (A-56): the heavy moves of the common people (`rosters.yaml: cohort_moves`), read by nothing yet (B38.83's opening-set intersection). A member that is no
+# B38.82 (A-56): the heavy moves of the common people (`rosters.yaml: cohort_moves`), read by `decision/options.py::_opening_set` (B38.83: a cohort forms only these while `cohort_moves_on`, ON since B38.88). A member that is no
 # `verb_table.yaml` row is refused at load by `data/verbs.py::_check_resolution_classes`. Read as a list: `roster()` refuses an empty set.
 COHORT_MOVES = roster("cohort_moves")
 # v9 SE-01 (`24g`) / `H-51`: the refusal kind a row (`dispatch`) declares and the fold keeps ONLY when
