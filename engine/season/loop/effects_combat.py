@@ -28,8 +28,7 @@ from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, held_against
-from ..queries import faction_q
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_draw_on, entry_ending, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_draw_on, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, governing_hold, holder_faction_of, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -748,7 +747,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     by, and the debit must land on the store that was read. Empty while `field_provisioning` is off.
 
     ⚠ B20.14 (SCN section G, `field_aftermath`; A-80, A-57/58/66's "a routed defender is re-homed"), `Won` ONLY AND `withdraw` SHIPPED: each routed defender who
-    is not removed is re-homed by `_relocate` (`_withdrawal` names where: the nearest rung his own faction holds above the field, else a rung one of the
+    is not removed is re-homed by `_relocate` (`world_q.withdrawal_rung` names where: the nearest rung his own faction holds above the field, else a rung one of the
     faction's seats sits at), and each winner who holds a negative row toward his own faction loses ONE (the newest: a field's morale row is written last). A
     defender is routed when his own part is, else when his side is (the `side` arm names no part), and a side that conceded took all its people off. Title never
     moves here (R-6): the defenders' faction still holds the town, and the aggressor's own `seize` is what passes it. `off` is the field as it was. [ASSUMPTION;
@@ -892,9 +891,10 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             # ⚠ THE GATE'S `muster` BASIS ADMITS A RE-HOME ONLY OF A PERSON THE ACT'S SEAT MAY MUSTER (`may_muster`: committed to the seat's faction, or sworn to it), as
             # `_not_yet_under` asks of the marchers; a beaten defender is the OTHER faction's, so the gate refuses the whole march (`march.refused`, casualties and all) the
             # moment his `contain` is rewritten under this act. He is asked of here for `_eff_seize`'s reason (an act the precondition admitted is not killed at the gate), which
-            # leaves the retreat reaching only a defender the seat may muster: SEE THE RECEIPT, the defenders of the shipped realm are not.
+            # leaves the retreat reaching only a defender the seat may muster. S-R04.c4.05: EVERY OTHER BEATEN DEFENDER WITHDRAWS BY HIS OWN `move` (`T-m`), formed on
+            # `world_q.withdrawals` (the same `withdrawal_rung`) in the season's later laps -- the rival's flight is his own act, not the winner's march.
             if (side.conceded or (part.routed if part is not None else side.routed)) and may_muster(w, a.actor, a.via, pid):
-                dest = _withdrawal(w, target, pid, homes.get(pid))
+                dest = withdrawal_rung(w, target, pid, homes.get(pid))
                 if dest is not None:
                     retreat[pid] = dest
         victors = fielded[0] if fielded[0] is not None else attackers
@@ -905,7 +905,9 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if not touched and not movers and not debits and not win_share and not retreat and not eased:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
-    defender_faction = holder_faction_of(w, target)
+    # B23.10 (RES-V §2 Falsifier: *`sides_of` and the title tail naming different defenders for one act*): the defending faction is `field_defender`'s, the one
+    # owner `loop/sides.py::sides_of` mustered the defence by -- a relief on ground the holder gave leave over, or the marcher holds, is the relief's, never the holder's.
+    defender_faction = field_defender(w, a.via, target)
     winner_faction = defender_faction if attacker_lost else attacker_faction
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:
@@ -1015,23 +1017,6 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                       for rid in dict.fromkeys(rid for rid, _ in debits)),
                               phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform,
                   ending=entry)
-
-
-def _withdrawal(w: "World", target: str, pid: str, home: "str | None") -> "str | None":
-    """B20.14 (SCN section G): WHERE A ROUTED DEFENDER GOES, or `None` where he stays. The rung is the nearest one his own faction holds ABOVE the field
-    on his own chain (`governing_hold`, read from each rung above `target` in `ancestry(home)`, the first whose hold is his faction's): not one at or
-    under `target`, which would leave him on the field. Failing that, a rung one of his faction's seats sits at (`faction_q.resolve(...).seats`, the first by
-    id whose rung is not under `target`). A person committed to no faction, or one with no home, has neither and stays. Reads `World`, writes nothing."""
-    fac = faction_holding(w, pid)
-    chain = ancestry(w, home) if home is not None else ()
-    if fac is None or target not in chain:
-        return None
-    for rung in chain[chain.index(target) + 1:]:
-        t = governing_hold(w, rung)
-        if t is not None and t.object in w.rungs and faction_holding(w, t.subject) == fac:
-            return t.object
-    return next((o.rung for o in (w.offices[i] for i in faction_q.resolve(w, fac).seats)
-                 if o.rung is not None and o.rung in w.rungs and target not in ancestry(w, o.rung)), None)
 
 
 def _siege(w: "World", target: str) -> Change:

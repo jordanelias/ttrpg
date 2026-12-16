@@ -1410,6 +1410,19 @@ rosters:
       `territory` was. `subtree_occupation_kinds` below says how each is occupied.
     values: [settlement, territory]
 
+  march_occasions:
+    source: "B23.12 (IS-B3-FA-04 (1); A-74, A-103, A-47; U4 G-16). The occasions on which a person may think of marching on a place another defends."
+    note: >-
+      A CLOSED, ORDERED ROSTER of three members: `war` (the defender is a faction he knows his own is at war with), `claim` (he, or his faction's
+      head, has a claim to the place: a `successions` title to a seat anchored on it, a seat of his there that another's `seize` or `revoke`
+      closed, or a live `commit` to his faction's `claim:<faction>:<rung>`), `grievance` (his regard for the person holding the place is below the
+      Fixture `march_grievance_regard`). What each member MEANS is code, one reader per member in `queries/world_q.py::MARCH_OCCASION_READERS`,
+      which refuses at import any member here that names no reader; the first that holds, in this order, is the occasion the place is offered on
+      (`world_q.field_occasions`). AN OCCASION, NEVER AN ADMISSION (A-103): no `requires_typed` conjunct of `march` names one, and the fold refuses no
+      march for want of one; the threshold opens the occasion and decides nothing (A-47). [ASSUMPTION: the member names, from IS-B3-FA-04's
+      text; Jordan to correct; revert: the roster `[war]`, which is B22.29's march.]
+    values: [war, claim, grievance]
+
   subtree_occupation_kinds:
     source: "ED-IN-0306 phase 4. Which `march_target_kinds` are occupied by standing ANYWHERE UNDER them."
     note: >-

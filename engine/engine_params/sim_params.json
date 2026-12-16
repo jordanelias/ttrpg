@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 589,
-    "uncited": 464,
+    "total": 590,
+    "uncited": 465,
     "of_which_assumption_grade": 7
   },
-  "count": 589,
+  "count": 590,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 298,
+    "engine.season.settings": 299,
     "engine.season.realm": 10
   },
   "params": [
@@ -54648,6 +54648,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1301`, swept as `entry_draw`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.march_grievance_regard",
+      "name": "march_grievance_regard",
+      "value": -5.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1302`, swept None (control) / -5.0 (SHIPPED) / -2.0",
       "citation": null,
       "citation_grade": null
     },

@@ -40,6 +40,7 @@ from ..queries.world_q import (
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
+    seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
 )
 from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -1315,21 +1316,6 @@ def _held_warrant_names(w: "World", actor: str, rid: str) -> bool:
 # The kind each half earns: the `seize` row's `emits:` in its declared order (`verb_table.yaml`, Record
 # then Rung), read off the table so neither kind is spelt here.
 _SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits
-
-
-def seats_on(w: "World", rid: str, faction: Optional[str]) -> tuple:
-    """B23.02 (U5d-LAND D2): THE SEATS A SEIZED PLACE CARRIES -- `(office_id, live hold)` for each `Office` anchored on `rid` or on a
-    `march_target_kinds` rung beneath it, whose `revocation:` is `holder_of_rung` and whose `seat_faction` is the dispossessed holder's
-    `faction` (`None` for an unheld place: nobody's seat closes). A seat on a duchy or the realm is no `march_target_kinds` rung, so it is
-    never taken this way."""
-    if faction is None:
-        return ()
-    rungs = {rid, *(r for r in descendants(w, rid) if w.rungs.get(r) is not None and w.rungs[r].kind in MARCH_TARGET_KINDS)}
-    out = []
-    for oid, off in w.offices.items():
-        if off.rung in rungs and off.revocation == "holder_of_rung" and seat_faction(w, oid) == faction:
-            out.extend((oid, t) for t in w.tenures if t.kind == "hold" and t.object == oid and t.live)
-    return tuple(out)
 
 
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,

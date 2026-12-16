@@ -2056,7 +2056,7 @@
             "issue"
           ],
           "conferral": "appointed",
-          "revocation": "rung_above_same_faction",
+          "revocation": "holder_of_rung",
           "holder": "NPC-033",
           "obligees": [],
           "source": "systems/factions/reference/faction_politics_v30.md:196; cases/exercises/NPC-033.yaml (authored office overlay)",
@@ -2092,7 +2092,7 @@
             "dispatch"
           ],
           "conferral": "appointed",
-          "revocation": "rung_above_same_faction",
+          "revocation": "holder_of_rung",
           "holder": "NPC-035",
           "obligees": [],
           "source": "faction_canon_v30.md; draft `Captain of the Royal Guard / L\u00f6wenritter Liaison`",
@@ -2110,7 +2110,7 @@
             "issue"
           ],
           "conferral": "appointed",
-          "revocation": "rung_above_same_faction",
+          "revocation": "holder_of_rung",
           "holder": "NPC-009",
           "obligees": [],
           "source": "faction_canon_v30.md -- Crown \"Member NPCs\"",
@@ -3230,6 +3230,15 @@
           "values": [
             "settlement",
             "territory"
+          ]
+        },
+        "march_occasions": {
+          "source": "B23.12 (IS-B3-FA-04 (1); A-74, A-103, A-47; U4 G-16). The occasions on which a person may think of marching on a place another defends.",
+          "note": "A CLOSED, ORDERED ROSTER of three members: `war` (the defender is a faction he knows his own is at war with), `claim` (he, or his faction's head, has a claim to the place: a `successions` title to a seat anchored on it, a seat of his there that another's `seize` or `revoke` closed, or a live `commit` to his faction's `claim:<faction>:<rung>`), `grievance` (his regard for the person holding the place is below the Fixture `march_grievance_regard`). What each member MEANS is code, one reader per member in `queries/world_q.py::MARCH_OCCASION_READERS`, which refuses at import any member here that names no reader; the first that holds, in this order, is the occasion the place is offered on (`world_q.field_occasions`). AN OCCASION, NEVER AN ADMISSION (A-103): no `requires_typed` conjunct of `march` names one, and the fold refuses no march for want of one; the threshold opens the occasion and decides nothing (A-47). [ASSUMPTION: the member names, from IS-B3-FA-04's text; Jordan to correct; revert: the roster `[war]`, which is B22.29's march.]",
+          "values": [
+            "war",
+            "claim",
+            "grievance"
           ]
         },
         "subtree_occupation_kinds": {
@@ -5345,12 +5354,13 @@
         "revocation_bases": {
           "source": "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`).",
           "open": false,
-          "note": "\u26a0 FOUR VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: no shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.]",
+          "note": "\u26a0 FOUR VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: no shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on a place a seizure carries, stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by; no `revoke` reaches a seat by it, the actor holding no seat the rung above. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule, and the three T1 rows back to `rung_above_same_faction`.]",
           "values": [
             "rung_above_same_faction",
             "rung_above_in_holdings",
             "same_rung_same_faction",
-            "joint_concurrence"
+            "joint_concurrence",
+            "holder_of_rung"
           ]
         },
         "concurring_bodies": {
@@ -7212,6 +7222,8 @@
               "comply": -0.6,
               "requisition": -0.6,
               "seize": -0.6,
+              "seize_place": -0.6,
+              "deed:rung.seized": -0.6,
               "dispatch": -0.5,
               "open_case": -0.5,
               "petition": -0.4,
@@ -7257,6 +7269,7 @@
             "precedent_substantive": {
               "restore": -0.2,
               "seize": null,
+              "seize_place": null,
               "destroy_record": 1.0,
               "create_record": -0.8,
               "research": -0.7,
@@ -7309,6 +7322,7 @@
             "partisan_equitable": {
               "restore": null,
               "seize": null,
+              "seize_place": null,
               "determine": 0.6,
               "deed:matter.undetermined": 0.0,
               "deed:matter.dismissed": 0.0,
@@ -7366,6 +7380,7 @@
             "selfish_selfless": {
               "restore": null,
               "seize": null,
+              "seize_place": null,
               "carry": null,
               "commit": null,
               "comply": null,
@@ -7420,6 +7435,7 @@
               "deed:commitment.ended": 0.4,
               "deed:duel.yielded": 0.4,
               "seize": null,
+              "seize_place": null,
               "construe": 0.7,
               "comply": -0.4,
               "commit": -0.4,
@@ -7472,6 +7488,7 @@
             "grandiose_humble": {
               "restore": null,
               "seize": null,
+              "seize_place": null,
               "challenge": -0.6,
               "speak": -0.4,
               "fight": -0.3,
@@ -7529,6 +7546,7 @@
               "restore": null,
               "deed:commitment.ended": 0.8,
               "seize": null,
+              "seize_place": null,
               "forge": 0.8,
               "lie": 0.5,
               "commit": -0.8,
@@ -11613,6 +11631,86 @@
           "grade": "assumption",
           "grade_note": "an argued addition (#453 \u00a710.4 step 6): the matrix rows `(Tenure, until)` and `(Tenure, since)` are the tree's; the row, its `remit:issue` eligibility, the `seizure` basis and the warrant reading are v9 IN-12's, on #453 `:1412` and `:1662`.",
           "source": "v9 IN-12 step 6 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.1 `:1662-1698`"
+        },
+        {
+          "verb": "seize_place",
+          "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B23.04 (MAT-D \u00a76): `routine` plus the sworn weight at the place as the OBS member `watch` (member 22, reused; `seam/wrappers/sigma.py::_takes_a_place`). [ASSUMPTION: the name; not `occupy`, which A-66 uses for holding ground without title; U1 to confirm.]",
+          "capability": "none",
+          "capability_note": "B23.04: `seize`'s -- no skill is named for taking title; the army that occupies is the licence, not the pool. [ASSUMPTION; medium; Jordan to correct; revert: `command`, `raze`'s.]",
+          "stratum": "contested_physical",
+          "contests": "a task",
+          "contests_note": "B23.04 (MAT-D \u00a76, A-66): the carrier of a seizure after a won march -- the field's fold writes no title; the aggressor may form this act (title), stay in occupation (no act), or withdraw. `a task`, `raze`'s shape: one draw, nobody opposite, the bands writing different cells. The draw is `H(world_seed, tick, actor, \"seize_place.task\")` (A-30).",
+          "eligibility": [
+            "remit:issue"
+          ],
+          "eligibility_note": "B23.04: `seize`'s eligibility, unchanged (U5d-LAND 'Not decided here': which person on the winning side may seize is today's rule).",
+          "beneficiary": "none",
+          "governing": [
+            "attr.social.charisma"
+          ],
+          "opposed_attribute": "attr.spirit.will",
+          "governing_note": "B23.04: `seize`'s cells (B05.25) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
+          "beneficiary_note": "`seize`'s: the new holder is the actor, whom no operand carries.",
+          "referent_class": "Occupied",
+          "referent_class_note": "B23.04 (MAT-D \u00a76 row 1, B23.03): FORMED ONLY ON AN `Occupied`-CLASSED REFERENT -- `world_q.places_occupied` over `occupying_faction` (the one owner, `unheld=True` as `_seize_rung` asks it). The class is B22.30's; `raze`'s term (`towns_occupied`) stamps it too, so each row forms on the other's referents and its effect declines what its own licence does not admit. [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `places_occupied` and its term in `questions_for`.]",
+          "requires": "the exercised seat's purview reaches the place, or its faction occupies it",
+          "requires_typed": {
+            "form": "basis",
+            "of": "subject",
+            "basis": "purview_or_occupation",
+            "conjunct": "authority"
+          },
+          "requires_typed_note": "B23.04 step 7 (v14 f5 D-18; GOVERN-047): ONE BASIS, `purview_or_occupation` (`data/requires.py`, read by `world_q.WorldReader`): the exercised seat's purview reaches the place (`purview`, `seize`'s) OR the seat's faction occupies it (`occupying_faction`, its one owner). With `purview` alone a rising faction that won a field and occupied a town outside its purview was refused at `authority` while `_seize_rung` would admit it. No lineage ruling restricts title to a lawful seat (ED-IN-0316 records none). The effect's own occupation test (`_seize_rung`) still guards the act. [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview`.]",
+          "writes": {
+            "Overwhelming": [
+              "Tenure.until",
+              "Tenure.since"
+            ],
+            "Success": [
+              "Tenure.until",
+              "Tenure.since"
+            ],
+            "Partial": [
+              "Site.condition"
+            ],
+            "Failure": []
+          },
+          "writes_note": "B23.04: at Overwhelming and Success `_seize_rung` writes `seize`'s pair -- the holder's `hold` and each seat on the place whose row carries `revocation: holder_of_rung` close (`world_q.seats_on`, B23.02; the seats stand vacant, U5d-LAND reading (i)) and the seizer's `hold` opens. At Partial each garrison Site of the place falls by `_fall` (`raze`'s Partial); Failure writes nothing.",
+          "emits": {
+            "Overwhelming": [
+              "rung.seized"
+            ],
+            "Success": [
+              "rung.seized"
+            ],
+            "Partial": [
+              "seize.resisted"
+            ],
+            "Failure": [
+              "seize.resisted"
+            ]
+          },
+          "emits_note": "B23.04: `rung.seized` is `seize`'s Rung-half kind (a second emitter, so unmapped in `KIND_VERB`, B22.31's precedent for `site.damaged`); `seize.resisted` (new) is the place's: the seizure failed, naming the actor (A-81).",
+          "emits_on_refusal": {
+            "eligibility": [
+              "seize.unauthorized"
+            ],
+            "authority": [
+              "seize.unauthorized"
+            ],
+            "write": [
+              "seize.refused"
+            ],
+            "sequence": [
+              "seize.refused"
+            ]
+          },
+          "refusal_note": "B23.04: `seize`'s kinds, keyed per clause as `seize` keys them: the SEAT at `authority` (neither its purview reaches the place nor its faction occupies it), the WORLD at `write` (`_seize_rung` declined). [ASSUMPTION: the plan's flat `seize.refused`; keyed so the authority control reads `seize.unauthorized` as `seize` does.]",
+          "grade": "assumption",
+          "grade_note": "an argued addition (B23.04, MAT-D \u00a76 and \u00a78; A-58, A-66, A-30, A-81): the effect is `_seize_rung`, unchanged in its licence.",
+          "source": "B23.04 (the v12 master workplan, B23), on MAT-D \u00a76 row 1 and U5d-LAND D1"
         },
         {
           "verb": "speak",

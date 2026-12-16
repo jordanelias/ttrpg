@@ -991,6 +991,12 @@ DEFAULT_FIXTURES = Fixtures(
     entry_draw_levels={"strands": 2, "regard": 2, "war": 4},   # `H-1301`, swept as `entry_draw`
     # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- D6's obstacle [ASSUMPTION; medium; Jordan to correct]: a base, raised when the realm's parliament sits (`world_q.parliament_sits`) and when no war stands between the two]
     entry_draw_ob={"base": 2, "parliament": 1, "peace": 1},    # `H-1301`, swept as `entry_draw`
+    # B23.12 (IS-B3-FA-04 (3); A-74, A-47): THE REGARD BELOW WHICH A PERSON'S DISLIKE OF THE PERSON HOLDING A PLACE IS AN OCCASION TO THINK OF MARCHING ON IT (`rosters.yaml:
+    # march_occasions`' `grievance`, read by `world_q.field_occasions`), in `person_q.regard`'s unit (valence x weight summed, plus the judged terms). It opens the occasion
+    # and decides nothing: whether he marches is his choice, and what the march comes to is the field's. `None` is the control: the reader answers false. SHIPPED ON (v16
+    # §1.2 pt 1): -5.0, one full conviction against him (valence -5 at weight 1), or five lost fields' grudges at the shipped `field_grudge_weight`.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; swept None (control) / -5.0 (SHIPPED) / -2.0]
+    march_grievance_regard=-5.0,       # `H-1302`, swept None (control) / -5.0 (SHIPPED) / -2.0
     # B23.05 (U5d-LAND D7; A-76 (B)): WHAT "THE REALM'S PARLIAMENT IS WORKING" READS. `bench` (SHIPPED): any working realm bench stands in
     # (`world_q.parliament_sits`). `body`: the Court Parliament's own working state (H-90), which is unbuilt, so the arm reads the same interim bench
     # [ASSUMPTION: the `body` arm's reader is B21c's CR-38 bench state -- basis: D7's "until the Court Parliament (H-90) is built"]. `PARLIAMENT_READINGS` closes the arm.
