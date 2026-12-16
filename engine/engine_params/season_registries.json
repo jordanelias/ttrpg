@@ -6367,6 +6367,12 @@
               "petition"
             ],
             "steps": 2.0
+          },
+          "gathering": {
+            "answered_by": [
+              "petition",
+              "riot"
+            ]
           }
         }
       },

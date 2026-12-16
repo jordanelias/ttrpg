@@ -217,6 +217,7 @@ suites:
     - travel
     - thread_operations
     - aggrieved
+    - gathering
   ch:
     - attention_key
     - b01a_generated_attributes
