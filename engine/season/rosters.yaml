@@ -5269,7 +5269,7 @@ rosters:
   # D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered
   # through `regard_sign`, never rostered here. D-6: a producer is rostered only if its ids come from his own ledger or his own edges (the store
   # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`,
-  # `works_sites` (R08.in/1 gives `challenges_heard` and `works_sites` the rows `challenge` and `works`, drafted, the one exception to this rule), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
+  # `works_sites` (R08.in/1 gives `challenges_heard`, `works_sites` and the works records the rows `challenge` and `works`, drafted: the exceptions to this rule), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
   # "no date yet" test) and `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
   occasion_answers:
@@ -5290,7 +5290,7 @@ rosters:
     challenge:   {answered_by: [accept], steps: 6}      # the ONE repair round (plan 1.2 pt 4): at the shipped 4.5 `accept` ranked 10th to 25th of ~500 (seed 1, probe) and was never reached; at 6 it is attempted 0 / 2 / 2 (seeds 0 1 2, two seasons)
     # `works`: a works he holds that is not yet made; the three verbs that make one answer it.
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
-    # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_to_requisition`); `requisition` answers it. No dearth tie: `needs: none`.
+    # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
 
 tables:

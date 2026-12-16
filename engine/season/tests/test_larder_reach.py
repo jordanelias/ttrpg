@@ -239,7 +239,7 @@ def _settlements(calls, w):
 
 def test_an_issuing_seat_is_offered_a_larder_in_the_built_realm(monkeypatch):
     """THE ITEM'S OBSERVABLE (A-116): at the shipped arms (`season`, `believed`) the built realm's `larders_in_purview` offers an `issue` seat's holder a SETTLEMENT's larder. Its falsifier is the
-    twin below: at the control arms no recorded call returns one."""
+    twin below: at the control arms no recorded call returned one, until the `works` row made the king a founder: the twin now asserts the control offers a proper subset of the shipped arms' settlements."""
     assert DEFAULT_FIXTURES.get("stock_report") == "season" and DEFAULT_FIXTURES.get("larder_stock_read") == "believed"
     calls, w = _issuing_asks(monkeypatch, [])
     assert len(calls) >= 1, "no issuing seat's holder was asked: the recorder observed nothing"
