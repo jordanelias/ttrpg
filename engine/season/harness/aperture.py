@@ -137,7 +137,7 @@ from ..state.world import World
 from . import governance_spine, populated
 from ..boot.realm import build_realm
 from . import probes as P
-from .corpus_run import attempts, graded_loss, graded_losses, seats, unrowed_acts
+from .corpus_run import attempts, foreign_kinds, graded_loss, graded_losses, seats, unrowed_acts
 from .storybar import NULL_CLASSES, null_line, null_scenes
 from .decision_spread import goal_class
 
@@ -703,6 +703,7 @@ def instrumented_season(w, seasons: int) -> dict:
             "formed": dict(formed), "attempted": dict(attempted),
             "executed": dict(executed), "refused": dict(refused), "neither": dict(neither),
             "both": dict(both), "graded": dict(graded), "unrowed": unrowed_acts(w),
+            "foreign": {f"{v} -> {k}": n for (v, k), n in sorted(foreign_kinds(w).items())},
             "built_out": built_out(w, d, rows), "fought": fought_fields(w, d, rows),
             "null_scenes": null_scenes(w, seasons, rows=rows, graded=frozenset(a.id for a in graded_acts)),
             "pools": {v: {a: dict(c) for a, c in per.items()} for v, per in pools.items()},
@@ -1133,9 +1134,11 @@ def pool_worlds(ms: list) -> dict:
         for v, c in wk["by_verb"].items():
             wk_verb[v].update(c)
         wk_detail.update(wk["other_detail"])
+    foreign = Counter()
     answered = Counter()
     scene_rows = Counter()
     for m in ms:
+        foreign.update(m["foreign"])
         answered.update(m["answered"])
         scene_rows.update(m["scenes"]["rows"])
     return {
@@ -1149,6 +1152,7 @@ def pool_worlds(ms: list) -> dict:
                        "other_detail": dict(wk_detail)},
         "deaths": {"runs": len(ms), "events": sum(m["deaths"]["events"] for m in ms),
                    "deaths": [{**x, "seed": m["seed"]} for m in ms for x in m["deaths"]["deaths"]]},
+        "foreign": dict(foreign),
         "answered": dict(answered), "deliberations": sum(m["deliberations"] for m in ms),
         "scenes": {"scenes": sum(m["scenes"]["scenes"] for m in ms), "rows": dict(scene_rows),
                    "need": sum(m["scenes"]["need"] for m in ms),
@@ -1287,6 +1291,8 @@ def pooled_report(results: list) -> list:
     out.extend(pooled_engine_lines(ms))
     out.extend(pooled_built_out_lines(ms))
     pm = pool_worlds(ms)
+    out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column: "
+               + (", ".join(f"{pair} {n}" for pair, n in pm["foreign"].items()) or "none"))
     out.extend(_refusal_blocks(pm))
     out.extend(cr14_blocks(pm))
     return out
@@ -1320,6 +1326,8 @@ def report(res: dict) -> list:
         out.append(f"  FUNNEL  (person, verb) pairs attempted but never offered: {stray} · "
                    f"formed but not eligible at build: {gained}")
         out.append(f"  UNROWED  acts in the act store whose verb is no table row: {m['unrowed']}")
+        out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column: "
+                   + (", ".join(f"{pair} {n}" for pair, n in m["foreign"].items()) or "none"))
         nobody = sorted(v for v in verbs if not any(v in e for e in m["eligible"].values()))
         out.append(f"\n  UNFORMABLE FOR EVERY PERSON IN THIS WORLD (a property of the ROW): {nobody}")
         # -- per holder -------------------------------------------------------------------
