@@ -85,6 +85,10 @@ from ..state.gate import NotYours
 from ..state.world import World
 from engine.dice_engine import draw as keyed_draw
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 
 def _code_only(src: str) -> str:
@@ -6633,7 +6637,7 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
 
     # AND THE CONSEQUENCE, WHICH IS THE HALF THAT MATTERS TO THE GAME: the Candidates still form.
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
+    w.fixtures = w.fixtures.sweep("said_choices", 1).sweep("telling_hearers", "known")  # R07.fi B98.17 ships `said_choices` 2: one candidate per hearer is the control reading; B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p = w.persons["p_low"]
     assert not p.ledger, "the fixture person now holds claims; this arm needs an empty ledger"
     q = Question("q:wa_asym", "need", ("Hh",))
@@ -10236,7 +10240,7 @@ def _t4_person(knows=(), holds=("Hh",)):
     """`tiny_world`'s `p_low`, holding a claim on each of `holds` and an `exists:Person` reading of
     each of `knows` -- the `existence` deposit's shape, one of `known_persons`' three sources."""
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
+    w.fixtures = w.fixtures.sweep("said_choices", 1).sweep("telling_hearers", "known")  # R07.fi B98.17 ships `said_choices` 2: one candidate per hearer is the control reading; B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p = w.persons["p_low"]
     for i, s in enumerate(holds):
         p.ledger.append(Claim(f"c_h{i}", p.id, s, "stores:grain", 8, 0, "firsthand", 37, "own"))

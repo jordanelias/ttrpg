@@ -29,6 +29,10 @@ from engine.season.state.carriers import Act, Claim, Office, Tenure, View
 
 from .test_g3_not_yours import _gov_world, _hold
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 KING, VIA, TARGET = "p_king", "off_crown", "off_duke"
 
 
