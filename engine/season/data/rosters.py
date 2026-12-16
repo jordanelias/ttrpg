@@ -762,13 +762,13 @@ if COVER_AS not in (RECORD_CONTENT.get("read_from") or {}):
 # import if the roster stops carrying either key: the mint would write a key the constructor refuses, and
 # the stakes read would match nothing forever.
 CHALLENGE_KIND = "challenge"
-STAKES_KEY, CHALLENGER_KEY = "stakes", "challenger"
-if not {STAKES_KEY, CHALLENGER_KEY} <= set(RECORD_KIND_KEYS.get(CHALLENGE_KIND, ())):
+STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY = "stakes", "challenger", "grounds"     # B28.38: `grounds`, the deed claims the challenge answers
+if not {STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY} <= set(RECORD_KIND_KEYS.get(CHALLENGE_KIND, ())):
     raise Unspecified(
-        f"record kind {CHALLENGE_KIND!r} does not carry {STAKES_KEY!r} and {CHALLENGER_KEY!r} "
+        f"record kind {CHALLENGE_KIND!r} does not carry {STAKES_KEY!r}, {CHALLENGER_KEY!r} and {GROUNDS_KEY!r} "
         f"({RECORD_KIND_KEYS.get(CHALLENGE_KIND)!r})", "rosters.yaml -- record_kinds",
-        needs=f"a `{CHALLENGE_KIND}` row with both keys, or the challenge mint and its stakes read retired",
-        law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`")
+        needs=f"a `{CHALLENGE_KIND}` row with all three keys, or the challenge mint and its stakes read retired",
+        law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`; B28.38 -- its `grounds` the wrongs it answers")
 CHALLENGE_TERMS = roster("challenge_terms", ordered=True)
 # v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its three keys, and the two closed sets
 # its `role` and `retreat_at` range over (`order_roles`, `order_retreat_at`: pointers at the mass-battle module's own

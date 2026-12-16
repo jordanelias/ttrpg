@@ -34,6 +34,11 @@ B28.07 (S1-D edit 6a) -- AN ACCEPTED CHALLENGE IS SPENT BY THE FIGHT IT LICENSED
 
   6. The duel writes the Record's `spent` stage (the accept's id and band); the King no longer hears the challenge and forms no second `accept`
      over every question he is asked. CONTROL: the same world with the stage struck hears it and forms one (the edit reverted).
+
+B28.38 (v14 D-23; c_feud BS-8) -- THE CHALLENGE RECORD NAMES ITS GROUNDS.
+
+  7. The Duke's challenge names under `grounds` the deed claim his dispute with the King rests on, once however often the deed was told him, and
+     not a deed of another man's. CONTROL: a challenge whose dispute conjunct is answered by hand, no wrong behind it, names none.
 """
 
 from __future__ import annotations
@@ -325,3 +330,27 @@ def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):
     w.records[rid].stages = [st for st in w.records[rid].stages if st[1] != world_q.SPENT_STAGE]
     assert world_q.challenges_heard(w, king) == (rid,)
     assert (rid, DUKE) in _accepts(w), _accepts(w)
+
+
+# ======================================================================================
+# B28.38 -- THE CHALLENGE RECORD NAMES ITS GROUNDS
+# ======================================================================================
+
+def test_a_challenge_record_names_the_deeds_it_answers_as_its_grounds(challenge_at, monkeypatch):
+    challenge_at["band"] = BANDS[Degree.SUCCESS]
+    w, d = _scene()
+    duke = w.persons[DUKE]
+    # the same deed told to him again (one triple, one ground), and a deed of another man's (no ground against the King)
+    duke.ledger.append(Claim("c_b28_told", DUKE, OTHER, WRONG, True, w.tick, "told", 60, "p_low"))
+    duke.ledger.append(Claim("c_b28_else", DUKE, "p_low", WRONG, True, w.tick, "firsthand", 100, "own"))
+    _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_g")
+    grounds = w.records["rec:b28_g"].subject_matter["grounds"]
+    assert grounds == ["c_b28_0"], grounds
+    held = {c.id: c for c in duke.ledger}
+    assert all(g in held and held[g].subject == OTHER and held[g].predicate == WRONG for g in grounds), grounds   # each a deed claim he holds against the King
+    # CONTROL: a challenge with no wrong behind it (the dispute conjunct answered by hand, `test_pc10b_challenge_record`'s shape) names none.
+    w, d = _scene()
+    w.persons[DUKE].ledger[:] = [c for c in w.persons[DUKE].ledger if c.id != "c_b28_0"]
+    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read: True)
+    _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_g")
+    assert w.records["rec:b28_g"].subject_matter["grounds"] == []

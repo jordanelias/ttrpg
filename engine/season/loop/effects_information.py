@@ -24,7 +24,7 @@ from ..data.matrix import matrix_row
 from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
-    CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
+    CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, GROUNDS_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
 )
@@ -34,7 +34,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
+from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits, dispute_grounds
 from ..queries.world_q import (
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
@@ -395,7 +395,11 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     nothing there and the fold emits `challenge.failed`: he laughed it off); every other band mints, and the band is written into the content as
     `force` (`FORCE_KEY`, the writ's key and spelling, `_eff_issue`'s), `None` for an undrawn fold. A computed challenge now carries its `stakes`
     (`rosters.yaml: choice_sourced`). The mint earns `challenge.issued` alone: `challenge.declined` is read at WITNESS when a stage of the Record
-    ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`), as `petition.ignored` is."""
+    ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`), as `petition.ignored` is.
+
+    B28.38 (v14 D-23; c_feud BS-8): THE RECORD NAMES ITS GROUNDS -- `grounds` (`GROUNDS_KEY`), the challenger's deed-claim ids his dispute with the
+    challenged rests on (`person_q.dispute_grounds`, one per distinct deed, at the World's fixtures as the `dispute` conjunct reads them), so wrong
+    -> challenge -> accept is read off the Record; `[]` where no wrong stands (a challenge the conjunct was answered for by hand)."""
     d = a.payload if isinstance(a.payload, dict) else {}
     stakes = d.get(STAKES_KEY)
     if stakes is not None and stakes not in CHALLENGE_TERMS:
@@ -411,6 +415,10 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
                if key in RECORD_KIND_KEYS[CHALLENGE_KIND]}
     content.update({RECORD_CONTENT.get("addressee"): _operand(a, "subject"),
                     STAKES_KEY: stakes, CHALLENGER_KEY: a.actor, FORCE_KEY: None if res is None else res.degree})
+    p, fx = w.persons.get(a.actor), w.fixtures
+    content[GROUNDS_KEY] = [] if p is None else list(dispute_grounds(
+        p, _operand(a, "subject"), fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+        fx.get("scar_primary_mass"), fx.get("kin_bond")))
     return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=_CHALLENGE_ISSUED)
 
 
