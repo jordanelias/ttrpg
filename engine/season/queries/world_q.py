@@ -8323,7 +8323,7 @@ class _Chain:
         self.subject_parents |= other.subject_parents
 
 
-def _links(m: Move, up: set, s: _Chain, rule: str = "all") -> bool:
+def _links(m: Move, up: set, s: _Chain, rule: str) -> bool:
     """`strife-00` §4's linking rule (A9), ONE OWNER FOR BOTH READINGS: a shared referent; a referent the parent
     or child of one of the strand's, one rung step apart (`up` is the move's `_parents`, read once per move by the
     caller); or the same doer (`Move.doer`), bounded (A-45): the doer must have opened the strand, or the move must
@@ -8360,7 +8360,7 @@ def _merge(live: list, s0: _Chain, others) -> _Chain:
     return s0
 
 
-def _attach(rd: _StrifeReading, live: list, m: Move, rule: str = "all") -> Optional[_Chain]:
+def _attach(rd: _StrifeReading, live: list, m: Move, rule: str) -> Optional[_Chain]:
     """THE LINKING STEP, one owner for both readings: the chain `m` belongs to, or `None`. A move linking to one or
     more live chains joins them (merged into the oldest, `_merge`) and that one is returned; a move linking to
     none starts a new chain only if it opens (`m.opens`), else `None`. The caller takes the move into the chain
@@ -8499,7 +8499,6 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
     return Flows(strands, _eras(w, rd, strands))
 
 
-RULE_HELD, RULE_VACANT, RULE_CAPTIVE, TROUBLED = ERA_HELD, ERA_VACANT, ERA_CAPTIVE, ERA_TROUBLED     # `data/rosters.py` checks each against its roster
 # The opened twin of `state/gate.py::TENURE_CLOSED` (the gate spells only the closing kind), and the custody kinds a rule turn reads.
 TENURE_OPENED = "tenure.opened"
 # A SEAT IS TAKEN BY AN OPENING (`confer`'s `tenure.opened`) OR BY AN HEIR'S CLAIM (`_eff_succeed` opens its `hold` under `succession.claimed`, never `tenure.opened`).
@@ -8551,7 +8550,7 @@ def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
     tenure Events only]` for the two custody kinds. A-86's conversion turn is B38.17's (`creed_bodies`) and not built here."""
     seat = realm_head_seat(w)
     if seat is None:
-        return (RULE_VACANT, None), []
+        return (ERA_VACANT, None), []
     seen = {c.subject for e in w.log if e.kind in SEAT_OPENING_KINDS for c in e.changes}
     built = min((t for t in rd.tenures.values() if t.kind == "hold" and t.object == seat and t.id not in seen),
                 key=lambda t: (t.since, t.id), default=None)
@@ -8559,7 +8558,7 @@ def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
     holder, held, captive = (built.subject if built is not None else None), built is not None or first == TENURE_CLOSED, False
 
     def standing() -> tuple:
-        return (RULE_VACANT if not held else RULE_CAPTIVE if captive else RULE_HELD), holder
+        return (ERA_VACANT if not held else ERA_CAPTIVE if captive else ERA_HELD), holder
 
     start = before = standing()
     turns: list = []
@@ -8609,7 +8608,7 @@ def _troubled_turns(w: World, rd: _StrifeReading, strands: tuple) -> list:
                 opens = open_referents(w, s.parties, s.referents) if opens is None else opens
                 ended = not opens
             if up == ended:                                  # standing flips: it was up and ended, or was down and a move reopens it
-                out.append(Turn(m.event, m.index, TROUBLED, up, not up))
+                out.append(Turn(m.event, m.index, ERA_TROUBLED, up, not up))
                 up = not up
     return out
 
@@ -8740,7 +8739,7 @@ _ERA_EMITS = {
 
 def era_condition_na() -> tuple:
     """The era conditions the instrument reads `n/a`: a roster member with no reader row, or whose row reads a kind no verb row or MATTER pass emits."""
-    return tuple(c for c in ERA_CONDITIONS if c != TROUBLED
+    return tuple(c for c in ERA_CONDITIONS if c != ERA_TROUBLED
                  and (c not in ERA_CONDITION_READERS or any(k not in EVENT_KINDS for k in _ERA_EMITS.get(c, ("<no kind>",)))))
 
 
@@ -8804,10 +8803,10 @@ def _eras(w: World, rd: _StrifeReading, strands: tuple) -> tuple:
         for t in group:
             if t.fact != "rule":
                 now[t.fact] = max(0, now.get(t.fact, 0) + (1 if t.after else -1))
-        ruled = next((t.after for t in group if t.fact == "rule"), None)
-        if ruled is not None or any(stood.values()) != any(now.values()):
+        new_rule = next((t.after for t in group if t.fact == "rule"), None)
+        if new_rule is not None or any(stood.values()) != any(now.values()):
             close(group[0].event, {c for c, n in now.items() if n > 0})
-            rule = ruled if ruled is not None else rule
+            rule = new_rule if new_rule is not None else rule
         else:
             seen |= {c for c, n in now.items() if n > 0}
         stood = now

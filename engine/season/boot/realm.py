@@ -905,7 +905,7 @@ def seed_seat_news(w: World) -> list:
     return written
 
 
-def seed_held_by(w: World) -> list:
+def seed_held_by(w: World) -> None:
     """WHO HOLDS WHAT IS SOMETHING PEOPLE KNOW, FROM THE START (B38.04, `20_NARRATIVE_C` edit 1; A-32): FOR EVERY PERSON AND EVERY SEAT WITH A LIVE HOLDER,
     ONE CLAIM `(seat, "held_by", holder)` WHEN THE PERSON'S HOME IS WITHIN THE SEAT'S PURVIEW (`state/gate.py::purview_reaches`, the one owner of that walk)
     OR HE IS SWORN TO IT (`is_sworn_to`); AND ONE `(rung, "held_by", holder)` FOR EACH RUNG ON HIS HOME'S ANCESTRY THAT A LIVE `hold` GOVERNS
@@ -915,21 +915,19 @@ def seed_held_by(w: World) -> list:
 
     `seed_seat_news`' shape and reasons: source the `reach` channel's (`told_by`, an empty chain), `confidence_default`, and `when` ONE SEASON BEFORE THE
     FIRST DELIBERATION'S FLOOR (the plan's `-1` is the floor itself, `landing_floor`, and a claim there is NEW to every person in season one: a question
-    on every seat he lives under); no draw. A seat whose holder is no person (a hand-built world's) is not seeded. Returns the claim ids written, in
-    seat then person order, then rung then person order.
+    on every seat he lives under); no draw. A seat whose holder is no person (a hand-built world's) is not seeded. Writes in seat then person order,
+    then rung then person order.
     [ASSUMPTION; medium; Jordan to correct; revert: `build_realm(seed_holders=False)`] the seat's own holder holds the claim too (he is within his own purview)."""
     conf = w.fixtures.get("confidence_default")
     when = landing_floor(w)[0] - 1
     source = CHANNEL_CLAIM_SOURCE["reach"]
     homes = home_of_q(w)
-    written = []
     held = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.subject in w.persons}
     for seat in sorted(o for o in w.offices if o in held):
         for pid in sorted(w.persons):
             if purview_reaches(w, w.offices[seat], homes.get(pid)) or is_sworn_to(w, pid, seat):
                 cid = f"c_held_{pid}_{seat}"
                 w.persons[pid].ledger.append(Claim(cid, pid, seat, HELD_BY_PREDICATE, held[seat], when, source, conf, "own"))
-                written.append(cid)
     for pid in sorted(w.persons):
         home = homes.get(pid)
         for rung in (ancestry(w, home) if home is not None else ()):
@@ -937,8 +935,6 @@ def seed_held_by(w: World) -> list:
             if t is not None and t.subject in w.persons:
                 cid = f"c_held_{pid}_{rung}"
                 w.persons[pid].ledger.append(Claim(cid, pid, rung, HELD_BY_PREDICATE, t.subject, when, source, conf, "own"))
-                written.append(cid)
-    return written
 
 
 def seed_creed_news(w: World) -> list:

@@ -84,7 +84,7 @@ def _tenure_by_id(w: "World", tid: str):
     precedent `state/attribution.py::event_by_id` states for the log: a lookup that is not hot
     does not earn a second structure to keep in step with `w.tenures`. Not called on a hot path
     (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event
-    through `_public_edge_ends`, which is not enough to earn an index either."""
+    through `_public_edge_ends`, and `hold_holder_news` makes the same lookup once more per change; two scans of a few hundred tenures per hold change, which is not enough to earn an index either."""
     for t in w.tenures:
         if t.id == tid:
             return t

@@ -552,9 +552,9 @@ def life_summary(snaps: list) -> list:
     holding more moves now: a new move on a dormant strand) and `open`, `{rung kind: open strands}`, so several strands at several rungs is read, not assumed."""
     out, prev = [], {}
     for snap in snaps:
-        kinds = Counter(str(k) for st, _n, k in snap.values() if st == "open")
-        out.append({"dormant": sum(1 for v in snap.values() if v[0] == "dormant"),
-                    "revived": sum(1 for i, v in snap.items() if i in prev and prev[i][0] == "dormant" and v[1] > prev[i][1]),
+        kinds = Counter(str(k) for st, _n, k in snap.values() if st == world_q.STRAND_OPEN)
+        out.append({"dormant": sum(1 for v in snap.values() if v[0] == world_q.STRAND_DORMANT),
+                    "revived": sum(1 for i, v in snap.items() if i in prev and prev[i][0] == world_q.STRAND_DORMANT and v[1] > prev[i][1]),
                     "open": dict(sorted(kinds.items()))})
         prev = snap
     return out
