@@ -9913,12 +9913,20 @@ def flow_stakes_within(w: World, p: Person, flows: Flows, classes: frozenset = F
     referents and parties, through `_stakes_of`, as `flow_stakes` reads a strand of his own. Reads the log through `flows` and no ledger, so a person who has heard of nothing
     is stamped what a witness is (the within half of L5). Resolver-side and read-only; applies to every person alike (ID-17): the inputs are containment, the log and the closed class set."""
     rd = _StrifeReading(w)
-    slots, _grouped = presented(w, flows)
-    shown = frozenset(i for ids in slots.values() for i in ids)
-    era = frozenset(open_era(flows).strands)
-    held = [s for s in flows.strands
-            if s.rung is not None and _person_within(rd, s.rung, p.id) and (s.id in shown or (s.rung in rd.realm and s.id in era))]
-    return _stakes_of(w, p, held, lambda s: concluded(w, s), classes)
+    return _stakes_of(w, p, within_stamped(w, rd, flows, p.id), lambda s: concluded(w, s), classes)
+
+
+def within_stamped(w: World, rd: "_StrifeReading", flows: Flows, pid: str, shown=None, era=None) -> list:
+    """THE STRANDS THE WITHIN-STAMP READS FOR `pid`, before the concluded test: those of `flows` at a rung he is within that `presented` shows (at most `flow_capacity`
+    per rung below the realm), plus every strand of the open era at a realm-kind rung (`presented` skips the realm kind, so the era's realm strands are stamped whole,
+    bounded by the era's cut and by conclusion alone). One owner: `flow_stakes_within` and the harness's (g) dose both call it. `shown` and `era` may be passed
+    to read them once for many persons."""
+    if shown is None:
+        slots, _grouped = presented(w, flows)
+        shown = frozenset(i for ids in slots.values() for i in ids)
+    era = frozenset(open_era(flows).strands) if era is None else era
+    return [s for s in flows.strands
+            if s.rung is not None and _person_within(rd, s.rung, pid) and (s.id in shown or (s.rung in rd.realm and s.id in era))]
 
 
 def constitution_in_force(w: World) -> str:

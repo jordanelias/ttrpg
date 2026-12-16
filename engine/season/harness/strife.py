@@ -515,13 +515,19 @@ CLOSURE_CLASSES = ("decider", "roll", "threshold", "open")
 
 def _is_turn(e, s, records, tenures) -> bool:
     """Whether Event `e`, a move of strand `s`, WRITES A TURN: a Receipt on a `TURN_CELLS` cell whose Tenure is a restraint on one of `s`'s parties or a `hold` on one of its
-    referents. A conferral writes `until` on the edge it opens and closes nothing, so an `until` on an Event of an opening kind is no turn (`closed_by`'s rule)."""
+    referents. A conferral writes `until` on the edge it opens and closes nothing, so an `until` on an Event of an opening kind is no turn (`closed_by`'s rule). LIMIT: a death
+    that empties a seat is read (the Receipt names the Office, as `death_seats` reads it); any other turn on a Tenure whose holder died before the horizon is not, for its edge left the store with him."""
     opening = MATRIX[("Tenure", "since")].emits
     for r in e.changes:
         if not isinstance(r, Receipt):
             continue
         pair, _owner = records.of(r, e)
         t = tenures.get(r.subject)
+        if t is None and pair == ("Tenure", "until") and r.subject in records.w.offices:
+            # A death pops the dead man's Tenures from the store and closes his seat by a Receipt naming the Office (`death_seats`): the holder changes.
+            if r.subject in s.referents:
+                return True
+            continue
         if pair not in TURN_CELLS or t is None or (pair == ("Tenure", "until") and e.kind in opening):
             continue
         if t.kind in RESTRAINT_KINDS and t.subject in s.parties:
@@ -693,8 +699,8 @@ def emergence_row(w) -> list:
 
 def field_dose(w, fl, pid, memo=None, done=None, shown=None) -> dict:
     """(g) THE FIELD THE STAMP WOULD REACH for `pid` (CR-100's dose, read before it is built): `open_within` the open strands whose rung has `pid` within it
-    (`s.rung` in his ancestry), `presented_within` those a reading presents (`world_q.presented`: at most `flow_capacity` per rung, so the dose is bounded by
-    construction), `stamp` the referents and parties of those, never himself, that meet `FLOW_STAKE_CLASSES`, and `realm_stamp` the part of it that realm-kind
+    (`s.rung` in his ancestry), `presented_within` those the stamp reads (`world_q.within_stamped`, its one owner: those `presented` shows, at most `flow_capacity` per rung below the realm,
+    plus the open era's realm-rung strands, which are bounded by the era's cut alone), `stamp` the referents and parties of those, never himself, that meet `FLOW_STAKE_CLASSES`, and `realm_stamp` the part of it that realm-kind
     strands give."""
     memo = world_q._StrifeReading(w) if memo is None else memo
     done = {s.id: world_q.concluded(w, s) for s in fl.strands} if done is None else done
@@ -703,12 +709,9 @@ def field_dose(w, fl, pid, memo=None, done=None, shown=None) -> dict:
         shown = frozenset(sid for ids in slots.values() for sid in ids)
     anc = set(memo.ancestry(pid))
     within = [s for s in fl.strands if not done[s.id] and s.rung in anc]
-    seen = [s for s in within if s.id in shown]
-
-    def stake(ss):
-        return world_q._of_stamped_class(w, tuple(dict.fromkeys(x for s in ss for x in sorted(s.referents | s.parties) if x != pid)), FLOW_STAKE_CLASSES)
-    return {"open_within": len(within), "presented_within": len(seen), "stamp": stake(seen),
-            "realm_stamp": stake([s for s in seen if _kind_of(w, s.rung) == world_q.REALM_KIND])}
+    seen = [s for s in world_q.within_stamped(w, memo, fl, pid, shown) if not done[s.id]]
+    return {"open_within": len(within), "presented_within": len(seen), "stamp": world_q._stakes_of(w, w.persons[pid], seen, lambda s: False, FLOW_STAKE_CLASSES),
+            "realm_stamp": world_q._stakes_of(w, w.persons[pid], [s for s in seen if _kind_of(w, s.rung) == world_q.REALM_KIND], lambda s: False, FLOW_STAKE_CLASSES)}
 
 
 def _share(a, b) -> float:
@@ -762,7 +765,7 @@ def columns(w, fl, done, memo, seed: int) -> tuple:
     num["e_per_event"] = _share(sum(d for _, d in spread.values()), sum(c for c, _ in spread.values()))
     out.append("  (e) DISSEMINATION (claim.deposited per act-caused move, by influence kind): "
                + (", ".join(f"{k} {d}/{c}" for k, (c, d) in sorted(spread.items(), key=lambda kv: str(kv[0]))) or "none"))
-    on_chain = {rows_c[a]["actor"] for p in paths for a in p}
+    on_chain = {rows_c[a]["actor"] for p in paths for a in p} & set(w.persons)
     num["f_present_share"] = _share(len(on_chain), len(w.persons))
     out.append(f"  (f) PRESENCE: persons doing in a chain of depth {D}+ {len(on_chain)} of {len(w.persons)}")
     slots, _ = world_q.presented(w, fl)
@@ -882,10 +885,10 @@ def strife_guard(off: dict, on: dict) -> tuple:
     """THE STRIFE GUARD as a function over two arms (strife-flows `00_MASTER` section 6, v11 head section 7): `off` and `on`
     each map a seed to that seed's terminal-code histogram (code -> count of strand endings). Returns `(verdict, codes_off)`:
     `codes_off` is the count of distinct codes the off arm reached; `verdict` is
-      BLIND  fewer than two codes reached off (a guard that saw one code, or none, observes nothing: it never reads PASS);
       FAIL   a code reached off is not reached on (a route closed), OR some code's POOLED share on is above its pooled share
              off by more than the off arm's seed-to-seed spread of that code's share (max minus min over the off seeds, a
              seed that reached no terminal reading 0), so a concentration is seen where reachability alone is blind;
+      BLIND  fewer than two codes reached off and no route closed (a guard that saw one code, or none, cannot judge a concentration: it replaces PASS, never the closed-route FAIL);
       PASS   neither clause fires, with a non-blind off arm.
     The spread comes from the off arm, no number is set here. A reading, never a bar on the realm: only the arms handed in are judged."""
     off_p, on_p = Counter(), Counter()
@@ -893,10 +896,12 @@ def strife_guard(off: dict, on: dict) -> tuple:
         for h in arm.values():
             pool.update(h)
     codes_off = sum(1 for v in off_p.values() if v)
-    if codes_off < 2:
-        return "BLIND", codes_off
-    if any(c not in on_p for c in off_p):
+    if not codes_off:
+        return "BLIND", 0
+    if any(v and not on_p.get(c) for c, v in off_p.items()):
         return "FAIL", codes_off
+    if codes_off < 2:
+        return "BLIND", codes_off     # a closed route is seen with one code; a concentration is not (its spread is trivially 0)
     per_seed = [_shares(h) for h in off.values()]
     off_sh, on_sh = _shares(off_p), _shares(on_p)
     for c, share_on in on_sh.items():
