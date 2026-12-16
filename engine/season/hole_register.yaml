@@ -9479,6 +9479,19 @@ rows:
     cite:      "MEASURED 2026-12-16 on this branch's tree and on 74607db: the 9-value grid at seeds 0 1 2 through `decision_spread.read_decisions` (the test's own instrument) and, as a one-off, over each person's first slate. The tie and outvoted split of `Scene.decided` is not read here (no season was played for it)."
     source:    "workplan v16 R08.in/1 (open 74607db); S-R08.04's own rule: if no grid value reads green the temperature stays 0.1 and the grid reading goes to section 11"
 
+  - id:        H-1181
+    tier:      2
+    hole:      "AN OVERDUE DATE FIRES (B36.09) BUT ITS BENCH IS NEVER ASKED. `loop/calendar.py` now fires a Date whose `due_at` has passed unfired at the next CALENDAR barrier, and forms its docket slot; `queries/world_q.py::sittings_before` (and `sitting_asked`) keys the bench question on a `date.fired` claim with `c.when == due_at`, and says in its docstring that CALENDAR fires a date only at its `due_at`. The witness claim of a late firing carries `when` = the firing tick, so `when != due_at` and `sittings_before` returns nothing: the sitting forms a slot and no judge on its bench is asked about the docketed matter. REPRODUCTION (hand-built world, a realm holds no overdue Date): plant `w.dates[d] = dict(id=d, venue=V, due_at=1, holder=<a seat id>, fired=False)` at tick 2 with a judge standing at V, run `SeasonDriver.calendar` then `witness`, and read `world_q.sittings_before(w, judge)`: [] where a Date due at the tick returns the sitting. `sitting_asked` would also count failed stages from `due_at` and not from the real firing tick."
+    kind:      "MECHANISM"
+    owner:     "R04.c3j/2 (the SC lane's bench and docket questions, `queries/world_q.py`), the likely owner; found at R03.in's close (Phase 4), outside R03.in's write set"
+    grade:     "measured"
+    default:   "the key stays `c.when == due_at`; an overdue Date's bench is not asked"
+    site:      "`engine/season/queries/world_q.py` `sittings_before`, `sitting_asked`; `engine/season/loop/calendar.py` the due test"
+    sweep:     ["the key `c.when == due_at` (SHIPPED)", "the key read from the firing tick the Date's `date.fired` Event carries", "store the firing tick on the Date"]
+    unblocks:  "B36.09's overdue firing reaching a bench; a hand-built or future realm source of overdue Dates"
+    cite:      "R03.in PR #712, Phase 4 terminal critique (the third finding); `engine/season/loop/calendar.py` (the due test, B36.09); `engine/season/tests/test_sc01_fired_slot.py::test_due_date_in_the_past_fires_once` (checks flags and event counts only)."
+    source:    "R03.in close, 2026-12-16; needs_jordan: false (a defect of one reader against a contract it states, closes at CLAUDE.md 0's test 5 for its owner)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
