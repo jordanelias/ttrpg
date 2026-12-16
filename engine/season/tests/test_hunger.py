@@ -16,6 +16,7 @@ from ..harness import populated as POP
 from ..boot.realm import build_realm, place_person
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import WriteClass
+from ..data.requires import SHORTFALL_PREDICATE
 from ..gaps import Unspecified, expect_refusal
 from ..harness import scarce as S
 from ..loop.driver import SeasonDriver, mint_token
@@ -509,3 +510,36 @@ def test_empty_treasury_side_fields_fewer_than_a_full_one():
     assert empty_kw["troops_a"] == 0 and full_kw["troops_a"] == weights[0] == 2, (empty_kw, full_kw)
     _, (cweights, ckw) = _shipped_field({}, fixtures=DEFAULT_FIXTURES)
     assert ckw["troops_a"] == cweights[0] == 2, "the control fielded fewer than the whole weight on an empty treasury"
+
+
+def _starved_town():
+    """The short town after one season on the real chooser (`scarce.governed`: the cohort at `set_hungry`, the reeve whose seat reaches it, the far reeve whose seat does not),
+    each man told who holds the seats (`seed_seat_news`) -- so the cohort's own ledger holds a shortfall claim about its town and names its reeve."""
+    from ..boot.chooser import chooser
+    from ..boot.realm import seed_seat_news
+    from ..loop.driver import resolvable_verbs
+    w = S.governed(0, DEFAULT_FIXTURES.sweep("hunger_loss", "per_head"))
+    w.persons[S.POPULACE].weight = 2
+    seed_seat_news(w)
+    SeasonDriver(w).season(chooser(w, verbs=resolvable_verbs() - {"petition"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return w
+
+
+def _person_stamped(w, pid) -> set:
+    """The ids the first question `pid` is asked carries as plain `Person`-classed referents."""
+    qs = world_q.questions_for(w, w.persons[pid])
+    return {i for i, c in (qs[0].classes if qs else ()) if c == "Person"}
+
+
+def test_a_starving_towns_resident_is_asked_about_its_governor():
+    """B21s.03 (v14 D-33): a resident who holds a sign of unrest about his own town (`person_q.stability` below 0: here the larder's shortfall claim) is asked about the
+    holder his own ledger names over it -- the reeve, as a `Person` on his head question -- and not about the far reeve, whose seat does not reach it. Controls: a
+    resident of a town with no such sign (the same cohort with its shortfall claims struck from his ledger) is asked about nobody."""
+    from ..queries.person_q import stability
+    w = _starved_town()
+    p = w.persons[S.POPULACE]
+    assert stability(p, S.HUNGRY, w.fixtures.get("estimate_window_seasons")) < 0, "control failed -- the cohort holds no sign of unrest about its town"
+    stamped = _person_stamped(w, S.POPULACE)
+    assert S.REEVE in stamped and S.FAR_REEVE not in stamped, stamped
+    p.ledger[:] = [c for c in p.ledger if str(c.predicate).partition(":")[0] != SHORTFALL_PREDICATE]
+    assert stability(p, S.HUNGRY, w.fixtures.get("estimate_window_seasons")) == 0 and S.REEVE not in _person_stamped(w, S.POPULACE), "a resident with no sign of unrest was asked about his governor"
