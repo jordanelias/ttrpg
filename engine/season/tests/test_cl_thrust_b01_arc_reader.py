@@ -36,6 +36,8 @@ from ..queries import world_q
 from ..state.carriers import Act, Claim, Event, Question, Receipt, Scene, StateChange
 from ..state.ids import H, ROOT
 from .test_g3_not_yours import _gov_world
+from .test_in10_record_operands import _resolve
+from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world
 
 THRUST = "th_planted"
 CLAIM_LEDGER, TRAVEL_LEG = ("Person", "claim_ledger"), ("Person", "travel_leg")
@@ -388,3 +390,27 @@ def test_the_reader_runs_on_a_real_log_and_changes_nothing(realm, capsys):
               f"ARC_acts={sum(len(a) for ts in r.arcs.values() for a in ts.values())} "
               f"persons_whose_acts_reach_a_death={len(r.deaths)} "
               f"bookkeeping_null={u.count()} shuffled_causes_null={nulls}")
+
+
+def test_who_changed_names_the_person_the_field_the_kinds_and_the_verb():
+    """S-R01.readers.01 (game-state, hand-built world): one `argue` that moves the hearer's pursuits names that person, that field,
+    `pursuit.moved` and the verb `argue`; with no act it names nobody; zero seasons on a built realm reads 0 changed."""
+    for i in range(60):                                       # the band is the draw's: take the first argue that moves the hearer
+        w, d, pid, _keys = _argue_world()
+        before = A.person_snapshot(w)
+        assert A.who_changed(w, before) == {}                 # no act: nobody
+        out = _resolve(w, d, _argue(pid, f"wc_{i}"))
+        if out and out[0].degree in ("Success", "Overwhelming"):
+            break
+    else:
+        raise AssertionError("no argue reached a moving band in 60 acts")
+    read = A.who_changed(w, before)
+    assert set(read) == {HEARER}, read                        # the arguer's pursuits did not move at this band
+    assert set(read[HEARER]) == {"pursuits"}, read
+    assert read[HEARER]["pursuits"]["verbs"] == ("argue",), read
+    assert "pursuit.moved" in read[HEARER]["pursuits"]["kinds"], read
+    assert ARGUER not in read
+    w0 = SB.build_realm(0, None)                              # control: zero seasons reads 0 changed
+    snap0 = A.person_snapshot(w0)
+    w0, _d0, _b = SB.drive(0, 0, "off", None, world=w0)
+    assert len(w0.persons) > 0 and A.who_changed(w0, snap0) == {}
