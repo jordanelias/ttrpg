@@ -167,7 +167,8 @@ class SeasonDriver:
         # its converse). `manifest/registrar.py` and `manifest/registry.py` hold the rules.
         from ..manifest import (
             check_contest_prizes, check_effects, check_graded_tasks, check_inquiry_modules,
-            check_preconditions, check_rows, register_module_entries, require_entries,
+            check_preconditions, check_provider_list, check_rows, register_module_entries,
+            require_entries,
         )
         register_module_entries(VERB_TABLE)
         # v9 IN-07: the host's declared needs, held against the table just filled -- the refusal a
@@ -181,6 +182,8 @@ class SeasonDriver:
         # v9 FI-02 + FI-03 (`SM-3`, `ED-FI-0002`): the `inquiry` role's rows -- provider registered, entry
         # agreeing with its composition row; the declaration that `fieldwork.find`'s row must exist.
         check_inquiry_modules(VERB_TABLE)
+        # GO-12 F2 (B41.02): `PROVIDERS` held to the exported provider list, both ways, after the per-role refusals above.
+        check_provider_list()
         check_effects(VERB_TABLE, EFFECTS)
         check_preconditions(VERB_TABLE, REQUIRES_PREDICATES)
         # `U5a_CORE_owed_edits` §B row 18: a season with no lap is not a season. The fixture's own refusal,

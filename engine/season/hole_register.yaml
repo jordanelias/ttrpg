@@ -8727,6 +8727,58 @@ rows:
     cite:      "R03.in PR #712, Phase 4 terminal critique (the third finding); `engine/season/loop/calendar.py` (the due test, B36.09); `engine/season/tests/test_sc01_fired_slot.py::test_due_date_in_the_past_fires_once` (checks flags and event counts only)."
     source:    "R03.in close, 2026-12-16; needs_jordan: false (a defect of one reader against a contract it states, closes at CLAUDE.md 0's test 5 for its owner)"
 
+  - id:        H-1201
+    tier:      1
+    hole:      "TWO OF B34'S GATE ARMS STILL READ UNMET ON TODAY'S TREE: a person unheard at build of a goal-named seat's holder never learns it in two seasons (gate 3, 'learns later'), and persons are still named through a classed referent outside the closure, each on a `need` question (gate 1)."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/boot/realm.py::seed_seat_news` and the `need` referent source (`questions_for`); readers: `harness/storybar.py::holder_news`, `::outside_closure`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "R-08 and R-05's no-player half: news of a seat reaching those who had not heard"
+    cite:      "MEASURED 2026-12-16 at R04.c1/1 (S-R04.c1.02), PYTHONHASHSEED=0, two seasons. GATE 3: unheard (person, seat) pairs at build 298/300/296/308/311/297/323/291/325/305 at seeds 0-9 (seeds 0-2 equal B34's 291-325); 0 of them gain a holder claim and no goal-named seat's hold opens or closes at any seed; the reader's control (one heard person's claims planted into an unheard ledger) reads learned 1. The only route by which a holder reaches a ledger after build is a seat change, and none happens in two seasons. GATE 1: out-of-closure occurrences 51/25/38 at seeds 0-2, from the same two askers at every seed (p_npc_011, p_npc_075), every one on a `need` question; the reader's closure is wider than B34's scratch one (B34 read 4/6/5 persons), observer hash equals plain run. Neither is repaired: each needs a game change (a producer of seat news after build; the `need` referent source), which this row does not make."
+    source:    "workplan v16 S-R04.c1.02 (B34's close body, `git show dd2333bd8`; H-758's cite)"
+
+  - id:        H-1202
+    tier:      1
+    hole:      "NPC-088 DOES NOT COPY ON THE REALM: with her `setup:` authored (copying skill, a held exemplar Record) neither `record.created` by her nor `term.matured` follows in two seasons, so her case reads BEATS 0/2 on-arm at seeds 0-2."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/decision/` (the ranking of `create_record` against the stance term) and the question source that would link a held exemplar to `create_record`; case content: `cases/exercises/NPC-088.yaml`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "R-07 and the no-player half on a case: a person whose vocation is copying choosing to copy"
+    cite:      "MEASURED 2026-12-16 at R04.c1/1 (B39.13), PYTHONHASHSEED=0, `run_case` at two seasons: BEATS 0/2 at seeds 0, 1, 2 (206 s, 145 s, 156 s); off-arm 0 matched. Positive control (scratch): the same two beats keyed to p_npc_011 or p_npc_035 hold on seed 0 (record made in season 0, the same record matures in season 1), so the matcher and the caused_by chain work on the realm; the red is her choices. At seed 0 she forms a `create_record` candidate in every deliberation, ranked 8th to 60th of 45-74; the stance term decides (argue on fac_restoration_movement and conspire on p_npc_038/p_npc_004 score +8.0; `create_record` on her question's referent scores 0 to -8 on stance, its pursuit term at most 0.08). `copying` only affects the dice of tell/speak/forge/carry; `create_record` draws nothing; holding a Record adds referents but does not enter its ranking. Adding `stability: 0.9` (B39.11's example), with and without the Record: still no record.created by her. The realm already gives her copying 5 (`npc_registry.yaml`), so the skill half of the off-arm is a no-op on this base. NOT forced: the authored case stays and reads its truth; the three expected-red tests were not left in the tree. A fix is game code (stance against pursuit in the ranking, or a source linking a held exemplar to create_record) and may need Jordan."
+    source:    "workplan v16 B39.13 (NPC-088.yaml; `git log` of this row's commit)"
+
+  - id:        H-1203
+    tier:      1
+    hole:      "NPC-087 AND THREE OF THE SEVEN REALM CASES DO NOT SHOW A CLEAN CASE ON THE REALM: NPC-087's beat (`site.worked` by him) never fires (BEATS 0/1); NPC-002, NPC-005 and NPC-075 read BEATS-UNCONTROLLED."
+    kind:      "MECHANISM"
+    owner:     "case content `cases/exercises/NPC-002/-005/-075/-087.yaml`; for NPC-087 the same choice lock as H-1202 (stance against pursuit in the ranking)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a case on the realm that reads BEATS n/n and controlled"
+    cite:      "MEASURED 2026-12-16 at R04.c1/1 (B39.14), seed 0, two seasons, `run_case`: NPC-087 0/1 under three deltas tried (stewardship 1.0; community 1.0 with a held Record; scholastics 1.0): he conspires, argues and utters as on the bare realm, the lock H-1202 records for NPC-088 (they share a workshop and a faction). NPC-002, NPC-005, NPC-075 hold their beat on-arm 1/1 with 0 matched off-arm but the cast-shuffle control matches in 3, 3 and 4 of 5 permutations (two of them are the player-proxy cases, where the beat comes from the pick policy while the shuffle permutes creeds): BEATS-UNCONTROLLED, left as measured. NPC-010, -012, -086 read BEATS 1/1, controlled. Not forced; no game code touched."
+    source:    "workplan v16 B39.14 (the commit of this row)"
+
+  - id:        H-1204
+    tier:      1
+    hole:      "ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/data/verbs.py` and the seat rows' `remit_acts` (`issue` needs `remit:issue`); the `petition` referent class (`Complaint` only); `boot/realm.py::seed_seat_news`; the case runner's `harness/corpus_run.py::fold_prehistory` and `PREHISTORY_KEYS`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "R-06 and R-07 on a case: ARC-47's beat chosen when enough is heard (B10.71, B10.73)"
+    cite:      "MEASURED 2026-12-16 at R04.c1/1 (B39.37), PYTHONHASHSEED=0, two seasons, `build_case` + `SeasonDriver` + `match_beats`: on-arm and off-arm BEATS 0/1 at seeds 0, 1, 2 (48-68 s a run). Her armed stage stands on `resolve` with the mandatory need question first in both seasons at seeds 1 and 2 on-arm, on `watch` with nothing marked off-arm; at seed 0 no stage arms (she has not heard who holds `off_king`: the seed_seat_news draw, H-758). An offer probe on the control pick (`take_ranked`, on-arm, seeds 1 and 2): `issue` and `petition` are offered at 0 of 20 deliberations; the top candidate is `create_record` every time. `issue` never forms: `off_grand_master`'s `remit_acts` are [convene, dispatch], no `remit:issue`. `petition` forms only on a `Complaint` referent and the king is not one for her. The fold cannot deliver the seizure and lost-territory claims: PREHISTORY_KEYS has no `via` (seize/surrender admitted for 0 of 33 seat-holders x 38 settlements at seed 0; open_case on the king 0 of 33) and a folded tell or lie raises S19.4; the lie arm is therefore planted in the test, not folded. Not forced; no game code touched; the row's falsifier (stage rows deleted; pursuits shuffled) has no rate to compare against."
+    source:    "workplan v16 B39.37 (the commit of this row)"
+
   - id:        H-1621
     tier:      1
     hole:      "A FIELD OF NAMED PERSONS IS DEALT BY THE SQUAD ENTRY AND NOTHING ELSE ON THE FIELD'S PATH KNOWS IT. At EXECUTES the squad entry fights a field of single persons on a formation of places; at FIRES it fights the shipped realm's fields (`resolve_squad` called 1, 0 and 1 times at seeds 0, 1, 2 over two seasons, `resolve_field` 0 times at all three: read by a one-off spy run of this session, no artifact kept). Four consumers still read the headcount entry: (1) a chooser's believed odds (`field_estimate` with `believed=` skips the squad branch, read at `seam/wrappers/mass_battle.py`), so a march is priced on an entry that never deals it; (2) the levy bound: the ration is still computed and debited (pinned by `test_levy_feed.py::test_a_squad_field_still_debits_the_ration_it_does_not_field_by`) but no bound limits the fight; (3) [closed at the close: a field whose party the host plays is no squad field and keeps its decider's windows on `resolve_field`; `test_a_side_with_no_person_and_a_played_party_are_not_squad_fields`]; (4) a refused squad round (`contest_max_depth` below 2) is carried in `unresolved_contacts` but nothing downstream reads that field (only tests do), so the field grades Drawn with no losses and nobody is told. Not measured by a run here: (1), (3), (4) are readings of the call sites."

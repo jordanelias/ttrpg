@@ -9,3 +9,9 @@ scale:
     system arc more than a character arc'': the acting institution and the knowledgeable faction holding
     the stalled reveal-or-conceal decision are both named as factions, and a faction (D-11) is a Proposition
     plus its `commit` edges with no geography narrower than its own realm-wide membership.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('ongoing').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span has no end; two seasons is D-17's gate horizon, an observation window
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says the case does not end
