@@ -9658,7 +9658,7 @@ rows:
     grade:     "assumption"
     default:   "left as built: the card's 'built on' ships it ON and the coordinator ruled a finding, not a change (`[ASSUMPTION; medium; Jordan to correct; revert: court_reads_strife False]`)"
     site:      "seam/wrappers/sigma.py::proceeding_input's strife read"
-    sweep:     ["False (the control: every sitting reads peace)", "True (SHIPPED)"]
+    sweep:     ["False (the control: every sitting reads peace)", "True (SHIPPED)", "True with `occupation` also mapped to war"]
     unblocks:  "a decision whether a realm that begins at war should try everything under `war` (shorter sittings: turns -1, unrest 0.5, gravity 0.5), or whether the opening condition should be read by an era turn first"
     cite:      "MEASURED at B51.06's build, seed 0, `proceeding_input` calls whose strife key was not `peace`: 291/291, 1011/1011, 2740/2740 at one, two and four seasons (the commit body)."
     source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
