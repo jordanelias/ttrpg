@@ -9598,6 +9598,19 @@ rows:
     cite:      "`engine/season/tests/test_constitution.py::test_a_court_in_a_realm_at_war_reads_the_war_row` (each condition's row, none standing, two conditions reading the higher-`unrest` row)."
     source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
 
+  - id:        H-1150
+    tier:      1
+    hole:      "WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT. `Fixtures.garrison_step`, the obstacle a fully fortified place (`world_q.fortification_of` 1.0, the garrison Sites' condition) adds to a `riot` in it, through the term `garrison` (v16 B38.84; the design B38.51 §1, ruling 3's default: walls, not the sworn weight `watch` reads). The design drafts 1.0 and no document derives it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.garrison_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_garrison_term`, the `garrison` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]: not shipped at 0 (CLAUDE.md §0.2, nothing ships inert). A DECLARED MOVER of every `riot` roll at a walled place"
+    site:      "Fixtures garrison_step, read by `seam/wrappers/sigma.py::_garrison_term` once per social-roll record of a row offered to `Restive` (`riot`); at 0, or at a place with no garrison, the member is unlisted"
+    sweep:     ["0 (the control, the revert)", "0.5", "1 (SHIPPED)"]
+    unblocks:  "a walled town being harder to rise in than an open one (B38.51 §1); the B38.88 gate's riot counts read at a calibrated step"
+    cite:      "`engine/season/tests/test_riot.py` (the garrison term listed at a walled place and not at an unwalled one). B38.84; B38.51 §1."
+    source:    "workplan v16 B38.84 (v12 B38.84; R01.motion's H block)"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."

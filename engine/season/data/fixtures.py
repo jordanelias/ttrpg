@@ -2279,6 +2279,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; shipped True; revert: `False`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1148 -- a read of the era's conditions by the court, shipped on; a switch, not a number, swept False (control, revert) / True (SHIPPED)]
     court_reads_strife=True,          # `H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)
+    # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT, in obstacle: the term `garrison` is `garrison_step x world_q.fortification_of` of the
+    # subject rung (in [0, 1]; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a fully walled
+    # place adds one unit of obstacle, an unwalled one none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
+    garrison_step=1.0,                # [JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]
 )
 
 

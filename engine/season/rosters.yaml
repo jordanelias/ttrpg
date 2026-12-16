@@ -838,7 +838,10 @@ rosters:
       PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what
       `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before,
       so `move`, `march` and `convene` gain no formations.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable]
+      B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
+      PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
+      per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable, Restive]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -869,7 +872,8 @@ rosters:
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable]
+      `Restive` (B38.84) too: only the `restive` term stamps it.
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable, Restive]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -2119,8 +2123,11 @@ rosters:
       [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` as "his scar shift against the referent" and no
       step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and
       `grievance_step`.]
+      B38.84 adds `garrison` (host, last; the design B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and
+      `garrison_step`]): the walls of the place a riot rises in -- `garrison_step x world_q.fortification_of(subject)` (the garrison Sites' condition in [0, 1]), read for
+      the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (an unwalled place, or `garrison_step` 0).
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2157,6 +2164,7 @@ rosters:
       unwelcome: host
       grievance: host
       scar: host
+      garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the walls of the place a riot rises in, `garrison_step x world_q.fortification_of(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
 
   lifepaths:
     source: >-
@@ -3707,9 +3715,9 @@ rosters:
       THE HEAVY MOVES OF THE COMMON PEOPLE, a list of verbs: the few acts a cohort (a body of common people, `Person.is_cohort`) forms. `data/rosters.py::COHORT_MOVES` is the one
       loader and `data/verbs.py::_check_resolution_classes` refuses, at import, a member that is no `verb_table.yaml` row. Nothing reads it yet (B38.83 intersects a cohort's opening set with it,
       behind a switch at control; B38.88 turns the switch on). A-56's "comply or refuse" is the two rows `comply` and `evade / defy` (the verb table has no `refuse` row; `evade / defy` is the
-      refusal of a writ's terms). `riot` is A-56's seventh move and is NOT a member until B38.84 lands its verb row: a member that is no verb row is refused, so it joins in that row's commit.
-      [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry.]
-    values: [petition, migrate, work, tend, comply, "evade / defy"]
+      refusal of a writ's terms). `riot` is A-56's seventh move; it joined with its verb row (B38.84).
+      [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry; `riot` alone: drop the member with its row.]
+    values: [petition, migrate, work, tend, comply, "evade / defy", riot]
 
   own_title_declines:
     source: >-
@@ -4833,7 +4841,7 @@ rosters:
       `person_q.stability`'s deed half counts nothing.]
     values: [dominance, prestige]
     kinds:
-      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken, requisition.resisted]
+      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken, requisition.resisted, riot.made]   # B38.84 (B38.51 §3; `requisition.resisted`'s precedent): a riot made is unrest (`person_q.UNREST_KINDS`) [ASSUMPTION; medium; Jordan to correct; revert: delete the member]
 
   # ── v9 FI-02 + FI-03 (`SM-3`, `ED-FI-0002`): THE INQUIRY ROLE AND WHAT A FINDING UNCOVERS ─────────
   inquiry_modules:
@@ -5043,7 +5051,7 @@ rosters:
     values: [opens, joins, never, concludes]   # the names of the four lists, in reading order
     lists:
       opens: [field.won, field.lost, rung.seized, rung.razed, record.seized, arrest.made, compliance.withheld,
-              requisition.taken, site.damaged]
+              requisition.taken, site.damaged, riot.made]    # B38.84 (B38.51 §3): a riot made opens a strand; `riot.put_down` is in no list (no ruling names it) [ASSUMPTION; medium; Jordan to correct; revert: delete the member]
       joins: [march.declared, army.arrived, field.unopposed, person.died, succession.claimed, petition.filed,
               petition.carried, covenant.offered, matter.determined, dispensation.issued, rung.ceded,
               detention.ended, ban.ended, record.given, transfer.made, record.destroyed, tenure.closed,
@@ -6128,6 +6136,10 @@ tables:
         not by pursuit (the retired pursuit-cells draft's §3.6, §7.4; G-1, [medium;
         Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled
         axis, so a `tell` is neither a tie nor a discrimination there.
+      riot: >-
+        B38.84 (B38.51 §3): J-6: no lean. NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); the design
+        gives the row no lean on any axis, so the chooser ranks `riot` against `petition`, `migrate` and
+        `evade / defy` on their other scores alone. Revert: the seven cells, IN-08's method.
     # B10.56 (`02_CHAR_choice_alignment` edit 1): AN OPTIONAL `choices:` BLOCK scores a CHOICE VALUE by alignment, and IT SHIPS ABSENT -- a
     # candidate's `choice_sourced` payload values (`marshal`'s `retreat_at`, `role`) then score as they always did. Its shape is
     # `choices: {<key>: {<value>: {<axis>: <cell>}}}`; no value is required to carry a cell. `data/verbs.py::_check_choice_cells` refuses a key
@@ -6695,6 +6707,8 @@ tables:
           - {kind: matter.determined,   sign: -1, weight: 1, actor_faction: any, against: any}
           - {kind: succession.claimed,  sign: -1, weight: 1, actor_faction: any, against: any}
           - {kind: compliance.withheld, sign: +1, weight: 1, actor_faction: any, against: any}   # [JUSTIFIED: hole_register.yaml H-1144, v16 B51.16 (parity rule 5, M2): an open refusal of a standing order counts +1 as `arrest.resisted` does, whoever refuses; `compliance.given` (an uncontested lawful act) stays 0. The kind the `evade / defy` row emits (2 to 5 a run at seeds 0-2); [ASSUMPTION; medium; Jordan to correct; revert: delete this row]]
+          - {kind: riot.made,           sign: +1, weight: 1, actor_faction: any, against: any}   # B38.84 (B38.51 §3; ED-WR-0024): both outcomes of a contest of force count, as `field.won` sits beside `field.lost` [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the next]
+          - {kind: riot.put_down,       sign: +1, weight: 1, actor_faction: any, against: any}   # B38.84: the riot put down, the rioters' own deed (A-81)
         bands:
           - {name: tension,  at: turmoil_tension}
           - {name: crisis,   at: turmoil_crisis}
