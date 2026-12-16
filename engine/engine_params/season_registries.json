@@ -7869,6 +7869,13 @@
                   "weight": 1,
                   "actor_faction": "any",
                   "against": "any"
+                },
+                {
+                  "kind": "compliance.withheld",
+                  "sign": 1,
+                  "weight": 1,
+                  "actor_faction": "any",
+                  "against": "any"
                 }
               ],
               "bands": [

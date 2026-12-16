@@ -94,6 +94,26 @@ def test_an_event_with_no_causing_act_is_not_counted():
     assert (Q.clock(w, CI), Q.clock(w, TURMOIL)) == (29, 1), "control failed -- the act-caused Event was not counted either"
 
 
+def test_a_refusal_feeds_turmoil_and_an_uncontested_lawful_act_does_not():
+    """B51.16 (parity rule 5): `compliance.withheld` is a Turmoil feeder as `arrest.resisted` is, whoever refuses (a Crown man and a Church man alike); the
+    uncontested lawful acts `compliance.given` and `requisition.taken` leave it. The world reads +2 for two refusals; `HEARER`, holding a claim of one refusal
+    and one lawful act, believes +1."""
+    w = build_realm(0)
+    start = Q.clock(w, TURMOIL)
+    checked = 0
+    for n, (kind, actor) in enumerate((("compliance.given", KING), ("requisition.taken", KING), ("compliance.given", CLERIC))):
+        _plant(w, n, kind, actor=actor, verb="comply")
+        assert Q.clock(w, TURMOIL) == start, kind
+        checked += 1
+    refused = [_plant(w, 10, "compliance.withheld", actor=KING, verb="evade / defy"), _plant(w, 11, "compliance.withheld", actor=CLERIC, verb="evade / defy")]
+    given = _plant(w, 12, "compliance.given", actor=KING, verb="comply")
+    assert Q.clock(w, TURMOIL) == start + 2, "a refusal did not feed Turmoil, or only one faction's did"
+    _hold(HEARER, refused[0], w, 20)
+    _hold(HEARER, given, w, 21)
+    assert believed_clock(w.persons[HEARER], TURMOIL, Q.clock_events_by_claim(w)) == start + 1
+    assert checked == 3
+
+
 # v12 B21d.03 (CR-89 commit (2); ED-IN-0341): THE BREAKING POINT. A sitting is one act a proceeding resolved, written on every Event the act emits
 # (`Event.ending`'s head names the arrangement, `loop/resolve.py::_proceeding_ending`); it disposes nothing when none of its Events is the
 # determination (`data/verbs.py::DISPOSAL_EVENTS["determine"]`). `world_q.sittings_failed` counts those among an arrangement's last `window` sittings
