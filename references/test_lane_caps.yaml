@@ -231,6 +231,12 @@ lanes:
       - batch: B25-fi-questioning
         added: 1
         behaviour: 'test_vm_s2_b_word.py (H-947, B25 close): the utter the chooser forms cites the claims of his own ledger that hold the cell it says and not another value of it, and the Proposition the fold mints stores them as its support; the same act with its cites taken off mints an empty support'
+      - batch: R04.c1-1
+        added: 5
+        behaviour: "test_go12_providers.py: the driver refuses at construction a registered provider not on the exported provider list and a listed pair with no provider, the exporter refuses a status outside the head roster and a pair two rows claim, and resolve refuses a role no contract holds"
+      - batch: R04.c1-1
+        added: 3
+        behaviour: "test_surface_trace.py: the traced run's hash equals the plain run's at seed 0 (hash seeds 0-2), a pick that truncates the offer changes every seated person's digest and not the hash, and one seat taking a different row moves the hash"
   engine:
     base: 1043
     warrants:
@@ -248,6 +254,9 @@ lanes:
       - batch: B25-fi-questioning
         added: 1
         behaviour: a Close Knot broken from positive strain lands a Conviction Scar on honour in the conviction record, none at strain 0 or below, and a lateral import that fails raises (test_knots_ed912.py)
+      - batch: R04.c1-1
+        added: 8
+        behaviour: "tests/valoria/test_oracle_pins.py: the committed oracle pins round-trip against the game (slices 1 and 2, the surface block and its seat rule, the integer vectors past 2^63), and the exporter's blocking --check reds on a hand-edited pin, vector, slice or registry row and on a moved game with unmoved pins"
   combat:
     base: 497
     warrants:
@@ -314,3 +323,7 @@ tools:
         behaviour: >-
           tools/export_mb_contact.py (blocking in tools/valoria_local.py; registered in ci_checks_registry.yaml) and
           tools/calibrate_mb_contact.py (run by hand at a calibration pass; imported by the exporter for the grid and the engine fingerprint).
+
+      - batch: R04.c1-1
+        added: 1
+        behaviour: "tools/export_oracle_pins.py: the oracle-pins exporter (--build/--check), registered in ci_checks_registry.yaml and listed in tools/valoria_local.py (its CI workflow line is held for Jordan)"
