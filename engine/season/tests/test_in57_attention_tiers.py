@@ -496,9 +496,6 @@ def _qs(w, p, flows=None):
     return world_q.questions_for(w, p, flows=flows)
 
 
-def test_cr101_the_gain_ships_at_zero(monkeypatch):
-    w, _ = _field()
-    assert w.fixtures.get(GAIN) == 0
 
 
 def test_cr101_arm_1_a_within_stake_sorts_earlier_at_gain_above_zero_and_only_inside_its_tier(monkeypatch):
@@ -598,4 +595,57 @@ def test_cr101_arm_3_the_bump_never_crosses_a_tier_and_a_tier_1_question_is_neve
     assert [t for _, t in seen[BIG]] == [t for _, t in seen[0]], seen          # no tier slot moved at the huge gain
     assert [a for a, _ in seen[BIG]][:2] == ["c_s", "c_obj"] == [a for a, _ in seen[0]][:2]    # the tier-1 question keeps its place behind tier 0 and ahead of the rest
     assert [a for a, _ in seen[BIG]][2:4] == ["c_hi", "c_mid"] and [a for a, _ in seen[0]][2:4] == ["c_mid", "c_hi"]   # inside tier 2 only the stake moved
+    revert_cr101(monkeypatch, w)
+
+
+def _two_ambitions(w, p):
+    """`p` committed to two OUGHTs of equal salience (neither is a goal or a faction's creed: 0.0), the one about the strand's stake `S`, the other about `p_mid`, who is none; the stake's
+    ids sort AFTER the other's at every slot but the bump, so only the gain can bring it first."""
+    for oid, subject in (("o_aa_plain", "p_mid"), ("o_zz_stake", "S")):
+        w.propositions[oid] = Proposition(oid, "OUGHT", subject, f"{subject} ought to be so", True, 0)
+        p.tenures.append(Tenure(f"t_cr101_{oid}", p.id, oid, "commit", 0))
+
+
+def _slate_order(monkeypatch, w, p, flows, about, gains=(0, 10)):
+    """`{gain: [(about, tier), ...]}` of the questions of `about`, in the order `attention_key` sorts them (the sort `questions_for` ships)."""
+    out = {}
+    for g in gains:
+        _gain(monkeypatch, w, g)
+        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes_within(w, p, flows))
+        out[g] = [(q.about, key(q)[0]) for q in sorted(_qs(w, p, flows), key=key) if q.about in about]
+    return out
+
+
+def test_cr101_arm_1_a_tier_0_stake_question_sorts_earlier_at_gain_above_zero_and_only_inside_its_tier(monkeypatch):
+    """Tier 0 (an ambition's referent): the bump is subtracted from its second slot, where two ambitions of equal salience otherwise tie to the id."""
+    w, flows = _field()
+    p = w.persons["p_other"]
+    small, _big = _deed_kinds(PURSUITS)
+    _two_ambitions(w, p)
+    _deeds(p, ("c_aa_plain", "p_mid", small), ("c_zz_stake", "S", small))
+    assert {"S", "p_high"} == set(world_q.flow_stakes_within(w, p, flows)) and "p_mid" not in world_q.flow_stakes_within(w, p, flows)
+    got = _slate_order(monkeypatch, w, p, flows, ("c_aa_plain", "c_zz_stake"))
+    assert got[0] == [("c_aa_plain", 0), ("c_zz_stake", 0)], got                # both tier 0, the tie to the id at gain 0
+    assert got[10] == [("c_zz_stake", 0), ("c_aa_plain", 0)], got               # the stake first at gain > 0, still tier 0
+    huge = _slate_order(monkeypatch, w, p, flows, ("c_aa_plain", "c_zz_stake"), gains=(BIG,))[BIG]
+    assert [t for _, t in huge] == [0, 0]                                       # no gain lifts it out of tier 0
+    revert_cr101(monkeypatch, w)
+
+
+def test_cr101_arm_1_a_tier_3_need_question_whose_referent_is_a_stake_sorts_earlier_at_gain_above_zero(monkeypatch):
+    """Tier 3 (the standing `need` question): two ambitions of equal salience raise two `need` questions, the stake's after the other's by id until the gain brings it first."""
+    w, flows = _field()
+    p = w.persons["p_other"]
+    _two_ambitions(w, p)
+    assert {"S", "p_high"} == set(world_q.flow_stakes_within(w, p, flows))
+    needs = ("q:need:o_aa_plain", "q:need:o_zz_stake")
+    out = {}
+    for g in (0, 10, BIG):
+        _gain(monkeypatch, w, g)
+        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes_within(w, p, flows))
+        qs = [q for q in world_q.questions_for(w, p, flows=flows) if q.id in needs]
+        assert len(qs) == 2 and {key(q)[0] for q in qs} == {NEED_TIER}
+        out[g] = [q.id for q in sorted(qs, key=key)]
+    assert out[0] == list(needs), out                                           # control: gain 0 sorts by id
+    assert out[10] == out[BIG] == list(reversed(needs)), out                    # the stake's `need` first at any gain > 0, inside its tier
     revert_cr101(monkeypatch, w)

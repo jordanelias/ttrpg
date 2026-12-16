@@ -295,6 +295,14 @@ def test_guard_reads_fail_on_a_planted_concentrator():
     assert H.strife_guard(off, lost) == ("FAIL", 2)
     conc = {s: {_A: 9, _B: 1} for s in off}                                                 # every off code still reached; one code's share rises past the spread
     assert H.strife_guard(off, conc) == ("FAIL", 2)
+    # an on-arm key holding an explicit zero count reaches nothing: `Counter.update` keeps the key, but a code with no endings on is not reached on
+    off3 = {0: {_A: 6, _B: 2, _C: 2}, 1: {_A: 2, _B: 6, _C: 2}}
+    zero = {0: {_A: 4, _B: 4, _C: 0}, 1: {_A: 4, _B: 4, _C: 0}}
+    assert H.strife_guard(off3, zero) == ("FAIL", 3)
+    assert H.strife_guard(off3, {s: {c: n for c, n in h.items() if n} for s, h in zero.items()}) == ("FAIL", 3)   # control: the same arm without the zero key reads as ever
+    assert H.strife_guard(off3, {0: {_A: 3, _B: 3, _C: 1}, 1: {_A: 3, _B: 3, _C: 1}})[0] == "PASS"            # control: a nonzero count of every code reached off is no closed route
+    # a closed route is seen even by a one-code off arm, which cannot judge a concentration (BLIND replaces PASS, never FAIL)
+    assert H.strife_guard({0: {_A: 10}}, {0: {_B: 10}}) == ("FAIL", 1)
 
 
 def test_guard_reads_blind_on_a_one_code_off_arm():
@@ -307,3 +315,24 @@ def test_guard_reads_blind_on_a_one_code_off_arm():
 def test_guard_reads_pass_on_two_identical_arms():
     off = {0: {_A: 4, _B: 3, _C: 1}, 1: {_A: 2, _B: 4, _C: 2}}
     assert H.strife_guard(off, {s: dict(h) for s, h in off.items()}) == ("PASS", 3)
+
+
+def test_a_death_that_empties_a_seat_reads_as_a_turn_though_the_dead_mans_tenure_left_the_store():
+    """`_is_turn` reads the Receipt a death's `tenure.closed` writes on the Office (`death_seats` reads the same), since `World.remove_person` took the holder's `hold` edge out of `w.tenures`
+    with him. The Office's Receipt carries field `exists`, the shape MATTER's `_die` writes."""
+    from engine.season.data.matrix import Step, WriteClass
+    from engine.season.harness.corpus_run import death_seats
+    from engine.season.loop.driver import mint_token
+    w = _world()
+    assert any(t.kind == "hold" and t.subject == "p_high" and t.object == "off_duke" and t.live for t in w.tenures)
+    w.step = Step.MATTER
+    w.write("exists", mint_token(w, WriteClass.MATTER), lambda: w.remove_person("p_high"), record_kind="Person", fieldname="exists", driver="Event",
+            emits="person.died", subject="p_high", causes=[ROOT])
+    assert "p_high" not in w.persons and not any(t.object == "off_duke" for t in w.tenures)      # the seat's edge left the store with its holder
+    w.acts.append(Act(id="a_kill", actor="p_low", verb="fight", payload={"subject": "p_high"}))
+    w.log.append(Event("d1", "person.died", [P.apparatus_receipt(w, "p_high", "set", "Event", "exists")], ["a_kill"], 1, None))
+    w.log.append(Event("d2", "tenure.closed", [P.apparatus_receipt(w, "off_duke", "set", "Event", "exists")], ["a_kill"], 1, None))
+    assert death_seats(w)["d1"] == frozenset({"off_duke"})                            # (the write's own `person.died` stays in the log, naming no seat)
+    (s,) = [x for x in W.flows_in(w, H.terminal_for(w)).strands if "d2" in {m.event for m in x.moves}]
+    assert [m.event for m in s.moves][-2:] == ["d1", "d2"] and "off_duke" in s.referents
+    assert H.strand_turns(w, s) == frozenset({"d2"})                                  # the seat's closing is a turn; the death before it is not

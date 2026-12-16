@@ -1699,3 +1699,30 @@ def test_cr100_arm_5_the_rename_falsifier_and_the_field_follows_the_seat():
     moved = _field(_planted(away=("b",)), "")                                                  # one seat to another rung
     assert moved["b"] == () and moved["a"] == plain["a"] and moved != plain
     assert _field(_planted("zz_", away=("b",)), "zz_") == moved                                # and renaming that changes nothing
+
+
+def test_cr100_arm_6_the_realm_rung_strands_of_the_open_era_are_stamped_whole_and_a_duchy_s_beyond_its_capacity_are_not():
+    """`presented` shows no realm-kind strand (so its capacity of one reaches none), yet the within-stamp reads EVERY strand of the open era at the realm rung (`within_stamped`)."""
+    w = _world()
+    for i in range(6):                                           # six settlements under D: three disjoint duchy-rung strands
+        w.rungs[f"X{i}"] = Rung(f"X{i}", "settlement")
+        w.add_tenure(Tenure(f"t_cr100_x{i}", f"X{i}", "D", "contain", 0))
+    ev(w, "e_r1", "rung.seized", ["S", "S2"], tick=1)            # two realm-rung strands: disjoint referent pairs, no step shared
+    ev(w, "e_r2", "rung.seized", ["S3", "S4"], tick=2)
+    for k, (a, b) in enumerate((("X0", "X1"), ("X2", "X3"), ("X4", "X5"))):
+        ev(w, f"e_d{k}", "rung.seized", [a, b], tick=3 + k)
+    flows = W.flows_in(w)
+    by = {s.id: s for s in flows.strands}
+    realm = {i for i, s in by.items() if s.rung == "R"}
+    duchy = {i for i, s in by.items() if s.rung == "D"}
+    assert realm == {"e_r1", "e_r2"} and duchy == {"e_d0", "e_d1", "e_d2"} and not any(W.concluded(w, s) for s in flows.strands)
+    assert W.flow_capacity(W.REALM_KIND) == 1 and realm <= set(W.open_era(flows).strands)
+    slots, grouped = W.presented(w, flows)
+    assert "R" not in slots and realm <= set(grouped)                       # `presented` shows neither realm strand ...
+    assert len(duchy) > W.flow_capacity("duchy") and len(slots["D"]) < len(duchy)
+    got = set(W.flow_stakes_within(w, w.persons["p_other"], flows))
+    assert {"S", "S2", "S3", "S4"} <= got                                   # ... and the stamp carries the referents of BOTH
+    shown = {x for sid in slots["D"] for x in by[sid].referents}
+    hidden = {x for sid in duchy - set(slots["D"]) for x in by[sid].referents}
+    assert shown and hidden and got - {"S", "S2", "S3", "S4"} == shown      # a duchy strand `presented` does not show is still capped
+    assert not got & hidden

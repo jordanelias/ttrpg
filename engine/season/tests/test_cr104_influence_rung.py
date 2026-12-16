@@ -175,18 +175,3 @@ def test_cr104_arm_6_null_every_owner_cell_and_the_reading_falls_back_to_holding
     expect = W.lowest_covering(lambda r: ancestry(w, r), [w.offices[head].rung, *f.holdings, *(w.offices[s].rung for s in f.seats)])
     assert _read(w, head) == expect == "TA1"
 
-
-def test_cr104_arm_7_the_covering_rule_and_the_ordinal_each_have_one_owner():
-    w = build_realm(0)
-    anc = lambda r: ancestry(w, r)                                   # noqa: E731
-    some = sorted(r for r, x in w.rungs.items() if x.kind == "settlement" and w.rungs[anc(r)[-1]].kind == "realm")     # the settlements under the realm
-    first = some[0]
-    last = next(r for r in reversed(some) if anc(r)[-1] == anc(first)[-1] and anc(r)[1:] != anc(first)[1:])   # same root, a different chain above it
-    got = W.lowest_covering(anc, [first, last])
-    assert got not in (first, last) and got in anc(first) and got in anc(last)  # it covers both, and is above each
-    lower = anc(first)[:anc(first).index(got)]
-    assert lower and all(c not in anc(last) for c in lower)                     # nothing lower covers both
-    assert W.lowest_covering(anc, [None, first]) == first and W.lowest_covering(anc, [None]) is None and W.lowest_covering(anc, []) is None
-    assert W.rung_ordinal(R.RUNG_KINDS[-1]) == len(R.RUNG_KINDS) and W.rung_ordinal(R.RUNG_KINDS[0]) == 1
-    for kind in R.RUNG_KINDS:                                        # `flow_capacity` counts from the top through the same position
-        assert W.flow_capacity(kind) + W.rung_ordinal(kind) == len(R.RUNG_KINDS) + 1

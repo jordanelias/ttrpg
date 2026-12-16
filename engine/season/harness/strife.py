@@ -66,6 +66,7 @@ from ..loop.driver import resolvable_verbs
 from ..queries import faction_q, world_q
 from ..state.attribution import causing_act
 from ..state.carriers import Receipt
+from ..state.gate import TENURE_CLOSED
 from . import arc as ARC
 from . import chronicle as CH
 from . import populated
@@ -523,7 +524,7 @@ def _is_turn(e, s, records, tenures) -> bool:
             continue
         pair, _owner = records.of(r, e)
         t = tenures.get(r.subject)
-        if t is None and pair == ("Tenure", "until") and r.subject in records.w.offices:
+        if t is None and e.kind == TENURE_CLOSED and r.subject in records.w.offices:
             # A death pops the dead man's Tenures from the store and closes his seat by a Receipt naming the Office (`death_seats`): the holder changes.
             if r.subject in s.referents:
                 return True
