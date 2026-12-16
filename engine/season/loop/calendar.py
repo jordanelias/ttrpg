@@ -42,7 +42,8 @@ def calendar(self, token: Token) -> list[Event]:
     # exactly what this barrier's writes emitted -- nothing else writes between here and the return.
     _mark = len(w.log)
     for did, d in list(w.dates.items()):
-        if d.get("due_at") != w.tick:
+        due = d.get("due_at")
+        if d.get("fired") or due is None or due > w.tick:
             continue
         vacant = not d.get("holder")
         TRACE.decision(f"date {did} came due", "S24",

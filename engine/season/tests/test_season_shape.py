@@ -3542,7 +3542,7 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
     value they emit under).
 
     CONTROL, FIRST: no date planted at all -- CALENDAR runs and the log gains nothing of this
-    kind. Then a date whose `due_at` is not the tick: nothing fires. Then a date due now: it
+    kind. Then a date whose `due_at` is later than the tick: nothing fires. Then a date due now: it
     fires, and its Event anchors on the venue (`state/attribution.anchor_of`'s tier 2, off the
     minted receipt) with `causes=[ROOT]` -- its GENUINE FIRST emission. A second date, later, at
     the SAME venue: its Event's `causes` names the first one, not `[ROOT]` -- the chain the other
@@ -3559,7 +3559,7 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
     # directly, where its control already exists: nothing emitted, nothing returned.
     assert got0 == [], f"calendar() returned {got0!r} with no date planted"
 
-    # a date whose `due_at` is not the current tick: nothing fires. Due far in the future, not
+    # a date whose `due_at` is later than the current tick: nothing fires. Due far in the future, not
     # `tick + 1` -- the chain check below advances the tick by exactly one and a `due_at` this
     # date shares would make it fire there too, which is a fixture bug, not a second finding.
     w.dates["d_future"] = dict(id="d_future", venue="D", due_at=w.tick + 100, holder=None, fired=False)
