@@ -32,7 +32,7 @@
 #             faction; a faction goal derives only from a faction goal. Acyclic.
 #   axis:     optional (CL-THRUST B2.1): a `rosters.yaml: thrust_axes` member, the line this goal's thrust runs
 #             along. Refused on an `orientation` row -- it mints no Proposition, so no one can be committed to
-#             it. No shipped row carries one.
+#             it. B38.52 drafts one on each non-orientation row whose aim a `thrust_axes` member names (`# axis: seed (D-19)`). No code reads `Goal.axis` yet (premise-check, R06.ch: stripping all eight changes no hash): the values are drafted content that waits for its reader.
 #   source:   a provenance string (`offices.yaml`'s `source:` precedent).
 #   switch:   (v12 B21d.06) a `Fixtures` bool, carried by every row of the top-level `switched_goals:` and by no row of `goals:`.
 #             The row is SHIPPED OFF: held apart from the realm's goals and seeded only while the switch is on (`data/goals.py::switched`).
@@ -67,6 +67,7 @@ goals:
     org: {faction: Valorsmark}
     text: the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal
     object: {kind: seat_holders, seats: [off_king]}
+    axis: political_authority   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     stance: 1
     pursuits: {stability: 0.4, honour: 0.3, stewardship: 0.3}
     source: >-
@@ -95,6 +96,7 @@ goals:
     org: {faction: Löwenritter}
     text: the Loewenritter keep the king's seat secure
     object: {kind: seat_holders, seats: [off_king]}
+    axis: political_authority   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     stance: 1
     pursuits: {honour: 0.5, stability: 0.5}
     derives: {from: goal_crown_peninsular_sovereignty, kind: influences}
@@ -109,6 +111,7 @@ goals:
     org: {body: Riskbreakers}
     text: the Riskbreakers ensure the safety of the royal family and the monarch
     object: {kind: seat_holders, seats: [off_king, off_widow_regent, off_heir, off_princess]}
+    axis: political_authority   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     stance: 1
     pursuits: {stability: 0.5, honour: 0.3, family: 0.2}
     derives: {from: goal_lowenritter_throne_security, kind: establishes}
@@ -150,6 +153,7 @@ goals:
     org: {body: Cardinal of Justice}
     text: the Inquisitors find heretical activity -- whoever an Inquisitor knows to have done a deed the shared vow column engages (any vow-shaped deed, keeping a vow included; Einhir has no column of its own)
     object: {kind: deed_doers, engaging: einhir_restoration}
+    axis: uphold_church   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     pursuits: {doctrine: 0.6, justice: 0.2, stability: 0.2}
     derives: {from: goal_church_root_out_heresy, kind: establishes}
     source: >-
@@ -245,6 +249,7 @@ goals:
     org: {faction: Church of Solmund}
     text: the Church roots out heresy -- whoever a churchman knows to have done a deed the shared vow column engages (any vow-shaped deed, keeping a vow included; Einhir has no column of its own)
     object: {kind: deed_doers, engaging: einhir_restoration}
+    axis: uphold_church   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     pursuits: {doctrine: 0.7, justice: 0.2, stability: 0.1}
     source: >-
       Intent only: `faction_canon_v30` Part B Church, Institutional Beliefs ("heresy is to be rooted out
@@ -256,6 +261,7 @@ goals:
     org: {faction: Church of Solmund}
     text: the Church suppresses the Restoration Movement -- its leader is the Church's rival
     object: {kind: seat_holders, seats: [off_restoration_leader]}
+    axis: suppress_einhir_revival   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     stance: -1
     pursuits: {doctrine: 0.6, stability: 0.4}
     source: >-
@@ -460,6 +466,7 @@ goals:
     org: {faction: Altonia}
     text: Altonia conquers Valoria
     object: {kind: rung, rung: r_valoria}
+    axis: altonian_ascendancy   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     stance: -1
     pursuits: {honour: 0.4, reputation: 0.3, wealth: 0.3}
     source: >-
@@ -475,6 +482,7 @@ goals:
     org: {seat: off_katepano}
     text: the Katepano presses on Valorsplatz, the Crown's capital, through the Lowenskyst pass
     object: {kind: rung, rung: set_s_001}
+    axis: altonian_ascendancy   # axis: seed (D-19) [ASSUMPTION; Jordan to correct]
     pursuits: {honour: 0.5, reputation: 0.3, stability: 0.2}
     derives: {from: goal_altonia_conquer_valoria, kind: influences}
     source: >-

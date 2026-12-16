@@ -125,7 +125,7 @@ from ..state.attribution import causing_act, event_by_id
 from ..state.carriers import is_clock_stage, subject_of
 from . import arc as ARC
 from . import storybar as SB
-from .corpus_run import closed_by, emits_and_writes_nothing
+from .corpus_run import act_first_tick, closed_by, emits_and_writes_nothing
 from ..boot.realm import build_realm
 
 
@@ -167,7 +167,7 @@ def closing_ends(rows: dict, log, act_of: dict, closed: dict) -> dict:
 
 
 def closing_chain(rows: dict, log, act_of: dict, closed: dict, ends: dict = None) -> list:
-    """B36.06 -- the chain that ENDS ON A CLOSE, root first (`--pick close`). `closed` is `corpus_run.closed_by(w, act_of)`: handed in, because which
+    """B36.06 -- the chain that ENDS ON A CLOSE, root first (`--pick close`). `closed` is `corpus_run.closed_by(w)`: handed in, because which
     Events close something reads the World's records and tenures. The end is the act of `closing_ends` whose closing Event kind is rarest in the
     log, then the one of the latest season, then the first logged. Walking back, an act's antecedent is the act among its `cross` antecedents at
     depth - 1 whose verb is rarest among the acts of `act_of`, then the first logged. `deepest_chain(rows)` where no act closed anything. `ends` is `closing_ends`' result
@@ -692,10 +692,7 @@ def tenure_changes_by_cause(w) -> dict:
     made itself; with no act at all a `tenure.closed` is `term` too); else `other`."""
     died = {(tuple(e.causes), e.emitted_at) for e in w.log if e.kind == PERSON_DIED}
     act_of = _act_of(w)
-    first_at: dict = {}
-    for e in w.log:
-        if (a := act_of.get(e.id)) is not None:
-            first_at[a.id] = min(first_at.get(a.id, e.emitted_at), e.emitted_at)
+    first_at = act_first_tick(w, w.log)
     out = {c: 0 for c in TENURE_CAUSES}
     for e in w.log:
         if e.kind not in TENURE_EVENT_KINDS:
@@ -856,7 +853,7 @@ def main(argv=None) -> int:
     rows = res["acts"] if args.all_acts and args.focus is None else res["executed"]
     picked = "depth"
     if args.pick == "close":
-        closed = closed_by(w, d.act_of)
+        closed = closed_by(w)
         ends = closing_ends(rows, w.log, d.act_of, closed)
         picked = "close" if ends else "depth(no-act-closed-anything)"
         chain = closing_chain(rows, w.log, d.act_of, closed, ends)

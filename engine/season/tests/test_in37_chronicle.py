@@ -227,7 +227,7 @@ def _chain(ids, wrote, first_actor, kind="k"):
     for i, aid in enumerate(ids):
         causes = [aid] + ([f"e{ids[i - 1]}"] if i else [])
         events.append(NS(id=f"e{aid}", kind=f"{kind}.{aid}", causes=causes,
-                         changes=[_rc(f"p{first_actor + i}")] if wrote[i] else []))
+                         changes=[_rc(f"p{first_actor + i}")] if wrote[i] else [], emitted_at=0))
     acts = {aid: NS(id=aid, actor=f"p{first_actor + i}", verb="speak") for i, aid in enumerate(ids)}
     return events, {e.id: acts[e.causes[0]] for e in events}
 
@@ -253,7 +253,9 @@ def _through_a_nothing_writing_act():
 def _run_main_over(monkeypatch, capsys, plant, *flags):
     """`chronicle.main` over a planted log: `drive` is replaced, nothing else (the consequence reader is real)."""
     log, act_of = plant()
-    monkeypatch.setattr(SB, "drive", lambda *a, **k: (_world(log), NS(act_of=act_of), [0]))
+    world = _world(log)
+    world.acts = _acts(act_of)
+    monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
     assert CH.main(["--seed", "0", "--seasons", "1", *flags]) == 0
     return capsys.readouterr().out.splitlines()
 
@@ -390,7 +392,7 @@ def _death_chain():
     mode `delete`); logged AFTER a deeper chain of four `utter`s that closes nothing. Subjects: a person, a matter id, a person."""
     acts = {a.id: a for a in (_act("u1", "p6", "utter"), _act("u2", "p7", "utter"), _act("u3", "p8", "utter"), _act("u4", "p9", "utter"),
                               _act("dt", "p1", "detain", "p2"), _act("dm", "p3", "determine", "m1"), _act("ft", "p4", "fight", "p5"))}
-    ev = lambda i, kind, causes, changes=(): NS(id=i, kind=kind, causes=causes, changes=list(changes))
+    ev = lambda i, kind, causes, changes=(): NS(id=i, kind=kind, causes=causes, changes=list(changes), emitted_at=0)
     log = [ev("eu1", "speech.made", ["u1"]), ev("eu2", "speech.made", ["u2", "eu1"]), ev("eu3", "speech.made", ["u3", "eu2"]),
            ev("eu4", "speech.made", ["u4", "eu3"]),
            ev("edt", "act.detained", ["dt"]), ev("edm", "matter.determined", ["dm", "edt"]),
@@ -401,8 +403,15 @@ def _death_chain():
     return log, act_of, persons
 
 
+def _acts(act_of):
+    """The act store's slice `corpus_run.closed_by` reads (`attribution.causing_act`: `acts.get`) beside the one `_world` plants."""
+    return NS(scene_of=lambda act_id: None, get={a.id: a for a in act_of.values()}.get)
+
+
 def _closed(log, act_of):
-    return closed_by(_world(log), act_of, log)
+    w = _world(log)
+    w.acts = _acts(act_of)
+    return closed_by(w, log)
 
 
 def test_every_line_with_a_subject_names_it():
@@ -441,6 +450,7 @@ def test_main_starts_from_a_close_by_default_and_says_when_none_closed(monkeypat
     world = _world(log)
     world.persons = persons
     world.tenures, world.offices = [], {}
+    world.acts = _acts(act_of)
     monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
     monkeypatch.setattr(ARC, "consequence_acts", lambda w, act_of, log=None: frozenset(a.id for a in act_of.values()))
     assert CH.main(["--seed", "0", "--seasons", "1", "--all-acts"]) == 0
@@ -493,7 +503,7 @@ def _witnessed():
     """`a1 -> a2 -> a3`, three persons. `w1` holds a firsthand claim deposited from a1's Event and an `inferred` one deposited beside a
     finding (two causes: the finding's Event, then the trail Event of a2); nothing of a3."""
     acts = {a.id: a for a in (_act("a1", "p1", "speak"), _act("a2", "p2", "answer"), _act("a3", "p3", "accept"), _act("fd", "w1", "research"))}
-    ev = lambda i, kind, causes, changes=(): NS(id=i, kind=kind, causes=causes, changes=list(changes))
+    ev = lambda i, kind, causes, changes=(): NS(id=i, kind=kind, causes=causes, changes=list(changes), emitted_at=0)
     log = [ev("e1", "k.one", ["a1"], [_rc("p1")]), ev("e2", "k.two", ["a2", "e1"], [_rc("p2")]), ev("e3", "k.three", ["a3", "e2"], [_rc("p3")]),
            ev("efd", "finding.made", ["fd"]),
            ev("d1", "claim.deposited", ["e1"], [_rc("c1", "claim_ledger")]),
@@ -518,6 +528,7 @@ def test_main_focus_renders_only_what_the_focalizer_holds(monkeypatch, capsys):
     world = _world(log)
     world.persons = {"w1": w1}
     world.tenures, world.offices = [], {}
+    world.acts = _acts(act_of)
     monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
     assert CH.main(["--seed", "0", "--seasons", "1", "--focus", "w1"]) == 0
     out = capsys.readouterr().out.splitlines()

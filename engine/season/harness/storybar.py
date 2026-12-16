@@ -51,7 +51,7 @@ FORCING ARMS. `ARMS` maps each arm to the fixture values it sets on the freshly 
 (`w.fixtures.get(name)`, then `w.fixtures.sweep(name, value)`, the idiom `harness/arms.py` and `harness/soak.py` use).
 Every value is a member of that fixture's own declared `sweep:` in `hole_register.yaml`, never a number invented here.
 `off` is the shipped loop and sets nothing, so `--arms off off` is the control and must read EQUAL. `weather` sets
-`season_factor_draw` to `()`, H-26's control, which differs from the shipped table; `bodies` and `lattice` raise a
+`season_factor_draw` to `()`, H-26's control (H-549's `off ()`), which differs from the shipped table; `bodies` and `lattice` raise a
 dark switch (`age_step`, H-208; `lattice_coupling`, H-235); `all` is the union of the three. `noconv` (B36.13) is a BUILD arm: it sets no fixture and `drive` clears every `Person.conviction` on the built World (`BUILDS`); `basis_off` sets none and reads EQUAL to `off` until B38's items add the fixtures of `20_NARRATIVE_A` to `E` at their control. `no_calendar` is a CUT arm (B36.12): it sets no fixture and `drive` makes the driver's CALENDAR step return `[]`
 (`CUTS`), so no `date.fired` or `docket.formed` is emitted and no Date comes due; CALENDAR otherwise stays in the loop. An arm that reads EQUAL to
 `off` on every pooled season reading is a fixture the loop does not read, a finding about the fixture. A new forcing
@@ -87,7 +87,6 @@ from __future__ import annotations
 import argparse
 import copy
 import os
-import random
 import sys
 from collections import Counter, defaultdict
 from typing import NamedTuple, Optional
@@ -97,10 +96,11 @@ from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..data.verbs import EVENT_KINDS, VERB_TABLE, opportunity_key
 from ..queries import world_q
 from ..queries.person_q import SOVEREIGN_FACTION, holders_named, legitimacy, stability
-from ..queries.world_q import commensurate
+from ..queries.world_q import _held, commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
-from ..state.ids import ROOT
+from ..state.ids import H, ROOT
+from engine.dice_engine.draw import seeded
 from ..data.rosters import CONVICTION_MOVED, FOLD_KINDS, HEAD_SEAT, SEASONS_OF_YEAR
 from .corpus_run import _Records, attempts, closed_by, closes, graded_losses, refusal_sets, seats
 from . import probes as P
@@ -108,20 +108,19 @@ from .soak import _occasion_row
 from ..boot.realm import COHORT_PREFIX, build_realm
 
 #: arm name -> {fixture name: value}; each value is a member of that fixture's own declared `sweep:`
-#: (hole_register H-26, H-208, H-235), never a number invented here. `off` is the shipped loop.
-_WEATHER = {"season_factor_draw": ()}            # H-26's control arm: the constant factor, nothing drawn (the shipped table differs)
-_BODIES = {"age_step": 0.01}                     # H-208's own test arm (its `sweep:`)
-_LATTICE = {"lattice_coupling": 250}             # H-235's swept arm
+#: (hole_register H-549 for `weather`'s `()`, H-208, H-235), never a number invented here. `off` is the shipped loop.
 ARMS = {
     "off": {},
-    "weather": _WEATHER,
-    "bodies": _BODIES,
-    "lattice": _LATTICE,
-    "all": {**_WEATHER, **_BODIES, **_LATTICE},  # the union of the three
+    "weather": {"season_factor_draw": ()},      # H-26's control arm (H-549's `off ()`): the constant factor, nothing drawn; the shipped table differs
+    # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `sweep:` names `age_step 0.01 (a test arm, not a chosen value)`; the arm reads it, it chooses nothing]
+    "bodies": {"age_step": 0.01},
+    # [JUSTIFIED: engine/season/hole_register.yaml H-235 -- `sweep:` names `250 (a test arm, not a chosen value)`; the arm reads it, it chooses nothing]
+    "lattice": {"lattice_coupling": 250},
     "no_calendar": {},                           # a cut arm, not a fixture: it sets none; `CUTS` names the step `drive` cuts
     "noconv": {},                                # a build arm, not a fixture: it sets none; `BUILDS` names the ablation `drive` applies
     "basis_off": {},                             # every fixture of `20_NARRATIVE_A` to `E` at its control: none exists before B38, so it sets none and reads EQUAL to `off`; each B38 item adds its fixture here as it lands (UNDECIDED (6))
 }
+ARMS["all"] = {**ARMS["weather"], **ARMS["bodies"], **ARMS["lattice"]}     # the union of the three
 
 #: arm name -> the `SeasonDriver` steps `drive` replaces, on the driver instance, with one that returns `[]` (B36.12). The loop is not
 #: edited: `SeasonDriver.season` calls `self.calendar(token)`, and an instance attribute answers before the class's `calendar`. The cut replaces the WHOLE step
@@ -240,13 +239,13 @@ def chain_ends(rows: dict, min_depth: int) -> list:
 
 def edge_null(rows: dict, seed: int) -> dict:
     """`rows` (as `read` returns them: `"acts"` or `"executed"`) with each act's cross antecedents RE-DRAWN: the same
-    number, chosen uniformly among earlier-logged acts by another actor (`random.Random(seed)`). Depth is recomputed
-    by `_depths`. A reading that does not exceed this is what any log with that many cross edges would show.
+    number, chosen uniformly among earlier-logged acts by another actor, WITHOUT replacement, by one keyed draw per act
+    (`H(seed, 0, act id, "edge_null")`, the engine's one draw owner, `dice_engine.draw`). Depth is recomputed by `_depths`.
+    A reading that does not exceed this is what any log with that many cross edges would show.
 
     Defined for an empty log and for a log with no cross edge (it returns the rows, copied). An act with fewer
     earlier-logged other-actor acts than it has cross antecedents (an antecedent logged after its first Event) keeps
     those of its own that the draw did not take, so the number of edges is preserved exactly."""
-    rng = random.Random(seed)
     order = list(rows)
     out: dict = {}
     for i, aid in enumerate(order):
@@ -254,7 +253,11 @@ def edge_null(rows: dict, seed: int) -> dict:
         k = len(row["cross"])
         if k:
             pool = [b for b in order[:i] if rows[b]["actor"] != row["actor"]]
-            drawn = rng.sample(pool, min(k, len(pool)))
+            draw = seeded(H(seed, 0, aid, "edge_null"))
+            for j in range(min(k, len(pool))):                   # a partial Fisher-Yates: the first `m` places are the sample
+                at = j + draw.below(len(pool) - j)
+                pool[j], pool[at] = pool[at], pool[j]
+            drawn = pool[:min(k, len(pool))]
             row["cross"] = sorted(drawn + [b for b in row["cross"] if b not in drawn][:k - len(drawn)])
         out[aid] = row
     depth = _depths(out)
@@ -494,17 +497,20 @@ def estimates(w) -> dict:
 # ---------------------------------------------------------------------------------------------
 
 def told_snapshot(w) -> dict:
-    """`{claim id: (hearer, last teller, confidence, sign, both_convinced)}` for every TOLD claim (a non-empty `chain`) in a ledger
-    as the world stands now: `sign` is `world_q.commensurate(hearer, last teller)`, `both_convinced` whether the hearer and the
-    teller each hold a conviction. Taken in `on_season`, so a pull is read as it stood when the act was formed and never from the
-    end state (a claim a ledger evicts later is still read). Reads only."""
+    """`{claim id: (hearer, last teller or None, confidence, sign or None, both_convinced, told)}` for every claim in a ledger as
+    the world stands now. `told` is whether the claim came by a telling (`Claim.source == "told_by"`); its last teller is
+    `claim.chain[-1]`, `None` where a told deposit names no speaking actor (the channel has none: `Claim.chain` is `()`), and
+    `sign` is `world_q.commensurate(hearer, last teller)` where there is one. `both_convinced`: the hearer and the teller each
+    hold an affiliation (`world_q._held`, so the reading follows `Fixtures held_reading`). Taken in `on_season`, so it is the
+    END-OF-SEASON state: a claim a ledger evicts later is still read, one evicted within its own season is not. Reads only."""
     out = {}
+    held = {pid: bool(_held(w, pid)) for pid in w.persons}               # once per person, not per claim
     for p in w.persons.values():
         for c in p.ledger:
-            if c.chain:
-                teller = c.chain[-1]
-                out[c.id] = (p.id, teller, c.confidence, commensurate(w, p.id, teller),
-                             bool(p.conviction) and teller in w.persons and bool(w.persons[teller].conviction))
+            told = c.source == "told_by"
+            teller = c.chain[-1] if c.chain else None
+            out[c.id] = (p.id, teller, c.confidence, commensurate(w, p.id, teller) if told and teller is not None else None,
+                         held[p.id] and held.get(teller, False), told)
     return out
 
 
@@ -565,11 +571,14 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
     G4, AN ENEMY WITH A PLACE: a contested act (the row declares `contests:`) by `p` on a seat or rung whose `believed_holder` he regards below 0 (`20_NARRATIVE_C`).
 
     G5, ACROSS A FAULT LINE: an executed act whose occasion is a told claim (`claim_landed`, `q.about` a claim id), split by
-    `commensurate(hearer, last teller)` as the snapshot of the act's own season has it: -1 (an incompatible pair), 0, +1.
-    Per sign: the acts, and the mean confidence of the told claims behind them; `convinced`, the acts whose hearer and teller
-    both hold a conviction, per sign (the subset `20_NARRATIVE_A`'s clauses read); `unread`, acts whose claim the snapshot does
-    not hold. Its reader is `person_q.stands_for` through `world_q.commensurate` (`Fixtures held_reading`), so at `any` the
-    signs are -1 and +1 only. [ASSUMPTION; medium; Jordan to correct: the last teller is `claim.chain[-1]`.]
+    `commensurate(hearer, last teller)` as the end-of-season snapshot of the act's own season has it: -1 (an incompatible
+    pair), 0, +1. Per sign: the acts, and the mean confidence of the told claims behind them; `convinced`, the acts whose
+    hearer and teller both hold an affiliation, per sign (the subset `20_NARRATIVE_A`'s clauses read). The acts the signs do
+    NOT count are named apart, so a zero is never a silence: `not_told` (the claim came by sight, by inference or firsthand),
+    `no_teller` (told, but the deposit names no speaking actor), `gone` (the claim is in no ledger at the end of the act's
+    season: evicted, or its hearer died). `commensurate` returns 0 for two persons of whom either holds nothing, so 0 is
+    populated at `any` as well. Its reader is `person_q.stands_for` through `world_q.commensurate` (`Fixtures held_reading`).
+    [ASSUMPTION; medium; Jordan to correct: the last teller is `claim.chain[-1]`.]
 
     G6, A CONVICTION BROKEN AND SEEN: a `conviction.moved` Event (`16_PESSIMIST_CHAR_A`, the one emitter) caused by an executed act, with at least one deposit
     in a ledger other than the moved person's: a claim `(that person, conviction.moved)` at the Event's tick. `moved`, the Events; `seen`, those with a deposit.
@@ -589,7 +598,7 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
             raise NotImplementedError(f"{cls}'s reader {READERS[cls][1]} has landed: build its count here with its proposal (B38); it is not read as n/a or as 0")
         out[cls] = None
     g5 = {sign: {"acts": 0, "confidence": 0, "convinced": 0} for sign in (-1, 0, 1)}
-    unread = 0
+    apart = {"not_told": 0, "no_teller": 0, "gone": 0}
     first: dict = {}                                         # {class label: the first executed act id counted under it}
     for aid in sorted(done):
         a = w.acts.get(aid)
@@ -598,14 +607,19 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
             continue
         hit = snaps[rows[aid]["season"]].get(occ["about"])
         if hit is None:
-            unread += 1
+            apart["gone"] += 1
             continue
-        _hearer, _teller, confidence, sign, both = hit
-        g5[sign]["acts"] += 1
-        first.setdefault(f"G5 {sign:+d}", aid)
-        g5[sign]["confidence"] += confidence
-        g5[sign]["convinced"] += both
-    out["G5"] = {"signs": g5, "unread": unread}
+        _hearer, teller, confidence, sign, both, told = hit
+        if not told:
+            apart["not_told"] += 1
+        elif teller is None:
+            apart["no_teller"] += 1
+        else:
+            g5[sign]["acts"] += 1
+            first.setdefault(f"G5 {sign:+d}", aid)
+            g5[sign]["confidence"] += confidence
+            g5[sign]["convinced"] += both
+    out["G5"] = {"signs": g5, **apart}
     moved = seen = 0
     for e in w.log:
         if e.kind != CONVICTION_MOVED or not any(c in done for c in e.causes):
@@ -616,7 +630,7 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
         seen += any(c.predicate == CONVICTION_MOVED and c.subject in who and c.when == e.emitted_at
                     for p in w.persons.values() if p.id not in who for c in p.ledger)
     out["G6"] = {"moved": moved, "seen": seen}
-    cl = closes(w, d.act_of, bounds)
+    cl = closes(w, bounds)
     out["closes"] = {"by_act": sum(sum(c["by_act"].values()) for c in cl), "by_clock": sum(sum(c["by_clock"].values()) for c in cl)}
     formed, executed = ({v: Counter() for v in STRIFE_VERBS} for _ in range(2))
     for a, _made, _refused in seen_acts:
@@ -647,7 +661,8 @@ def overlap_lines(res: dict) -> list:
     parts = [f"{sign:+d}: {v['acts']} (mean confidence {v['confidence'] / v['acts']:.1f}, both convinced {v['convinced']})"
              if v["acts"] else f"{sign:+d}: 0" for sign, v in r["signs"].items()]
     out.append("  G5 across a fault line (executed acts whose occasion is a told claim, by commensurate(hearer, last teller)): "
-               + " | ".join(parts) + f" | claim not in the snapshot: {r['unread']}")
+               + " | ".join(parts) + f" | not counted: not told {r['not_told']}, told with no teller {r['no_teller']}, "
+               f"claim gone {r['gone']}")
     out.append(f"  G6 a conviction broken and seen: conviction.moved Events of executed acts {res['G6']['moved']}, deposited in another's ledger {res['G6']['seen']}")
     for label, text in res.get("instances", {}).items():
         out.append(f"  instance {label} (the first executed act counted):")
@@ -747,7 +762,7 @@ def turns(w, act_of: dict) -> dict:
     a Tenure is owned by its subject (S15.1), so "another" is any actor but him, whoever opened it. A Tenure closed at no Event of the
     log (planted `until`) is in no key. Reads the Tenure store, the log and `act_of`; grades nothing and stores nothing."""
     ended = {t.id: t for t in w.tenures if t.kind != "contain" and t.until is not None}
-    by = closed_by(w, act_of)
+    by = closed_by(w)
     closing = {}
     killed: dict = {}
     for ev in w.log:
@@ -1321,7 +1336,7 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
         out = read(w.log, d.act_of, bounds)
     out["resolved"] = len(d.resolved)
     out["estimates"] = per
-    out["closes"] = closes(w, d.act_of, bounds)
+    out["closes"] = closes(w, bounds)
     out["turns"] = turns(w, d.act_of)
     if with_verbs:
         out["verbs"] = executed_verbs(w, len(bounds))

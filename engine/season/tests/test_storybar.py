@@ -669,8 +669,8 @@ def test_g5_told_claim_across_an_incompatible_pair_reads_minus_one():
     hearer = w.persons[a.actor]
     teller = next(p for pid, p in sorted(w.persons.items()) if pid != a.actor)
     old = next((c for c in hearer.ledger if c.id == claim_id), None)
-    told = (dataclasses.replace(old, chain=(teller.id,)) if old is not None
-            else Claim(claim_id, hearer.id, teller.id, "stores:grain", 8, 0, "told", 50, "own", chain=(teller.id,)))
+    told = (dataclasses.replace(old, chain=(teller.id,), source="told_by") if old is not None
+            else Claim(claim_id, hearer.id, teller.id, "stores:grain", 8, 0, "told_by", 50, "own", chain=(teller.id,)))
     hearer.ledger = [c for c in hearer.ledger if c.id != claim_id] + [told]
     x, y = sorted(next(iter(sorted(INCOMPATIBLE, key=sorted))))
     hearer.conviction, teller.conviction = {x: 3}, {y: 3}
