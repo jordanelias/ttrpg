@@ -92,7 +92,7 @@ is the driver's own map on a played run) because a World holds no driver; a MATT
 closure cites the act that wound the clock) would be read as that act's.
 
 THE FOCALIZED TELLING (B36.06, `--focus <pid>`, no default). The rows are cut to the acts any of whose Events `pid`'s OWN ledger holds a claim of,
-read through `decision/sheet.py::account(w.persons[pid], since=(0, 0))` -- never `w.log` -- and each line is tagged by how the claim came to
+read through `queries/person_q.py::account(w.persons[pid], since=(0, 0))` -- never `w.log` -- and each line is tagged by how the claim came to
 be held (`Claim.source`, `rosters.yaml: claim_sources`): `saw` (`firsthand`, `firsthand_via_knot`), `inferred` (`inferred`: a finding's two-cause
 deposit and an obligee's) or `told` (`told_by`; the plan names two tags and a told claim is neither, so it is not called `saw`). An act held by
 several claims takes the first of `saw`, `inferred`, `told`. The header gains `focus=<pid>`.
@@ -316,7 +316,7 @@ def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None,
     if not ls:
         return "no acts in the log; nothing to chronicle"
     out = []
-    if len(ls) == 1:
+    if len(ls) == 1 and chain is None:         # a chain handed in is the caller's own pick: it says nothing about antecedents
         out.append("no act answered another person's act; " + ("the first-logged act alone:" if ls[0]["act"] == next(iter(rows)) else "the act alone:"))
     for l in ls:
         if l["answers"] is None:
@@ -343,7 +343,7 @@ _TAG_RANK = {"saw": 0, "inferred": 1, "told": 2}
 
 
 def focus_tags(log, act_of: dict, account_rows) -> dict:
-    """`{act id: "saw" | "inferred" | "told"}` for each act any of whose Events a claim in `account_rows` (`decision/sheet.py::account`, ONE
+    """`{act id: "saw" | "inferred" | "told"}` for each act any of whose Events a claim in `account_rows` (`queries/person_q.py::account`, ONE
     person's own ledger) was deposited from. A claim's Event is read off the `claim.deposited` Event that carried it (`witness._deposit`: its one
     receipt's subject is the claim, its `causes[0]` the witnessed Event, and a finding's deposit adds the trail Event after it, so the claim is of
     THAT Event, `causes[1:]`). The tag is the claim's `source`; the best tag of an act's claims wins (`_TAG_RANK`). Pure."""
@@ -828,7 +828,7 @@ def main(argv=None) -> int:
                     help="the chain's END: `close` (default) an act whose own Event writes a closing cell, the rarest kind first (the depth rule "
                          "where none did, and the header says so); `depth` the act of greatest cross-person depth, as before B36.06")
     ap.add_argument("--focus", metavar="PID", default=None,
-                    help="no default: tell only the acts PID's own ledger holds a claim of (decision/sheet.py::account), each line tagged "
+                    help="no default: tell only the acts PID's own ledger holds a claim of (queries/person_q.py::account), each line tagged "
                          "saw / inferred / told by how the claim came to be held")
     args = ap.parse_args(argv)
     if args.chains and args.min_depth is None:
