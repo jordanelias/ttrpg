@@ -89,7 +89,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -686,6 +686,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _mends_a_fabric(verb):                                                   # B12c.07: a mending is made harder by how far down the fabric stands (OBS member 27)
         site = w.sites.get(subject)
         counts.update(ruin=0 if site is None else _floors_above(fx, site.kind, site.condition))
+    if _ruins_a_town(verb):                                                     # B22.31: a razing is made harder by how much of the town's fabric still stands (OBS member 27, reused)
+        counts.update(ruin=_fabric_standing(fx, w, subject))
     if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
         site = w.sites.get(subject)
         counts.update(watch=0 if site is None else guard_weight(w, site.rung))
@@ -1048,6 +1050,20 @@ def _mends_a_fabric(verb: str) -> bool:
     (`data/verbs.py::WORN_CLASS`), so `ruin` (OBS member 27) is a term of its obstacle and no other row's."""
     row = VERB_TABLE.get(verb)
     return row is not None and row.referent_class == WORN_CLASS
+
+
+def _ruins_a_town(verb: str) -> bool:
+    """DOES AN ACT OF `verb` RUIN A TOWN (B22.31)? `_mends_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Occupied`
+    (`data/verbs.py::OCCUPIED_CLASS`), so `ruin` (OBS member 27) is a term of its obstacle for it too, read as the fabric that STANDS ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]:
+    `restore` reads the wear above a site's condition, which for a razing would make a worn town the harder one)."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == OCCUPIED_CLASS
+
+
+def _fabric_standing(fx: Any, w: Any, rung: Any) -> int:
+    """HOW MUCH OF A TOWN'S FABRIC STANDS (B22.31): over the Sites whose `rung` is `rung`, the `band_floors` floors of each site's kind that `_floors_above` leaves out (the floors at or below its condition). 0 for
+    a subject that is no rung with Sites."""
+    return sum(len(fx.get("band_floors")[s.kind]) - _floors_above(fx, s.kind, s.condition) for s in w.sites.values() if s.rung == rung)
 
 
 def _guards_a_fabric(verb: str) -> bool:
