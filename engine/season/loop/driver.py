@@ -258,7 +258,7 @@ class SeasonDriver:
         self._realised: dict = {}
         # S-R03.01: a PRECONDITION refusal (a refusal event with no degree) closes its opportunity to the same actor through the same
         # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, lap)}}`.
-        # `loop/deliberate.py::_closed_by_refusal` reads it; a lost DRAW or contest (an event at a band) closes nothing (R-09 wants a draw that can be lost and retried).
+        # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
         self._refused: dict = {}
 
     # -- the question projection, built at barrier 2 -----------------------
@@ -378,7 +378,7 @@ class SeasonDriver:
             # `_drop_what_was_already_done` must read that: an act attempted and REFUSED in lap 0
             # must be retryable in lap 3, because a later lap's world may have made its
             # precondition true (R-03's own channel) -- once news of what it asked about has reached the
-            # person's ledger (S-R03.01, `_refused`); a refusal at a band (a lost contest or draw) is retryable at once.
+            # person's ledger (S-R03.01, `_refused`); a refusal at a band (a lost contest) is retryable at once.
             # ⚠ A REFUSAL IS THE ROW'S OWN `emits_on_refusal` KIND, WHICH IS THE ONLY DECLARATION
             # OF WHAT A REFUSAL LOOKS LIKE (§E2: *failure emits, never raises*). An act that emitted
             # nothing at all — eligibility declined before the fold reached the table — is not
@@ -393,7 +393,7 @@ class SeasonDriver:
                 _row = VERB_TABLE.get(a.verb)
                 if _row is not None and e.kind in (_row.emits_on_refusal or ()):
                     _refused_acts.add(a.id)
-                    if e.degree is None:     # a refusal kind AT a band (`Failure`) is a lost contest or draw, not a precondition
+                    if e.degree is None and a.after is None:     # a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                         _barred_acts.add(a.id)
                 else:
                     _acted.add(a.id)

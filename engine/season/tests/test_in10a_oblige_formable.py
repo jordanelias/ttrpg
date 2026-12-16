@@ -153,6 +153,49 @@ def test_in10a_the_seat_holder_is_offered_his_own_seat_and_the_fold_refuses_it()
     assert [e.kind for e in out] == ["duty.own_seat"], [e.kind for e in out]      # B21.83: the `own_seat` clause's kind
 
 
+def test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_contest_does_not(monkeypatch):
+    """S-R03.01 through the DRIVER (the unit test hand-builds `_refused`): the duke offered his own seat every lap is refused `duty.own_seat`
+    (no degree: a precondition) in lap 0 and the seat is closed to him for the rest of the season -- one refusal, not one per lap. THE CONTROLS:
+    with the closure disabled the same chooser is refused every lap (the count can see a re-formation); and a refusal AT a band (a lost
+    contest, `degree` set) is not recorded, so the same seat is offered and refused again."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES
+    from engine.season.harness.play_surface import dispatching_chooser
+    from engine.season.loop import deliberate as DEL
+    from engine.season.state.carriers import Scene
+
+    def season(closure=True, band=None):
+        w = P.tiny_world(DEFAULT_FIXTURES.sweep("scene_budget", 5))
+        d = SeasonDriver(w)
+        _told(w, "p_high", SEAT)
+        _of_its_faction(w, "p_high")
+        got = _oblige_formed(w, "p_high")
+        n = [0]
+
+        def choose(p, v, s, ask_budget, auto):
+            n[0] += 1
+            a = Act(id=f"ob_{n[0]}", actor=p.id, verb="oblige", payload=_payload_of(got[0]))
+            return [Scene(f"sc_{n[0]}", p.id, [a])]
+        if not closure:
+            monkeypatch.setattr(DEL, "_closed_by_refusal", lambda p, refused: set())
+        if band is not None:
+            orig = d.resolve
+
+            def banded(token, acts, *a, **k):
+                out = orig(token, acts, *a, **k)
+                for e in out:
+                    e.degree = band
+                return out
+            d.resolve = banded
+        d.season(dispatching_chooser(P.NOCHOOSE, {"p_high": choose}), question=None,
+                 contest_max_depth=w.fixtures.get("contest_max_depth"))
+        return [e for e in w.log if e.kind == "duty.own_seat"]
+
+    closed = season()
+    assert len(closed) == 1, [e.kind for e in closed]
+    assert len(season(closure=False)) >= 2, "control: without the closure the refused seat is offered every lap"
+    assert len(season(band="Failure")) >= 2, "a refusal at a band is a lost contest, and is retried"
+
+
 @pytest.mark.parametrize("verb,value,match", [
     ("oblige", "true", "is `true` or `false`"),
     ("give", True, "without a referent_class"),

@@ -3549,7 +3549,7 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
     # directly, where its control already exists: nothing emitted, nothing returned.
     assert got0 == [], f"calendar() returned {got0!r} with no date planted"
 
-    # a date whose `due_at` is not the current tick: nothing fires. Due far in the future, not
+    # a date whose `due_at` is later than the current tick: nothing fires. Due far in the future, not
     # `tick + 1` -- the chain check below advances the tick by exactly one and a `due_at` this
     # date shares would make it fire there too, which is a fixture bug, not a second finding.
     w.dates["d_future"] = dict(id="d_future", venue="D", due_at=w.tick + 100, holder=None, fired=False)
