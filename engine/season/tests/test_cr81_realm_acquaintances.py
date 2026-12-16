@@ -37,6 +37,8 @@ from __future__ import annotations
 import pytest
 
 from ..data.rosters import OFFICES_SEATS
+from ..epistemic import SEEN_PREDICATE, Seen
+from ..state.carriers import Claim
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..boot.realm import _first_holder
@@ -92,6 +94,15 @@ def _tell_formers(w) -> int:
     return n
 
 
+def _seeing_those_they_know(w):
+    """B49.04 shipped `telling_hearers` at `seen_since_move`: a teller addresses only a person he has SEEN since he moved, and a build knows without
+    having seen. Each person is given a firsthand sighting of everyone he knows, so `tell` forms on the acquaintance (the premise below)."""
+    for pid, p in w.persons.items():
+        for k in known_persons(p.ledger, pid):
+            p.ledger.append(Claim(f"c_saw_{pid}_{k}", pid, k, SEEN_PREDICATE, Seen(stratum="speech", who=k), 0, "firsthand", 100, "own", 0))
+    return w
+
+
 def _oath_knowers(w) -> set:
     """The persons the B21.55 repair's build step (`boot/realm.py::seed_command_knowledge`) tells of the men sworn to their seats,
     in BOTH arms (an oath is not CR-81's ruling): each holds a `duty.taken` claim and knows those men exist."""
@@ -123,13 +134,14 @@ def test_the_high_status_set_is_the_throne_its_consort_and_the_duchy_seats(world
         assert holders - {a} <= set(known_persons(on.persons[a].ledger, a)), a
 
 
-def test_tell_forms_for_persons_it_formed_for_none(worlds):
+def test_tell_forms_for_persons_it_formed_for_none():
     """CR-03's base: `tell` forms at build for none but the oath step's knowers (`_oath_knowers`: the King, who knows his
     sworn men, forms it, and so does the one other man who holds a `duty.taken` claim; the measured 2). With the step it forms for the
     measured 42. RE-RECORDED AT THE B11 MERGE WITH MAIN (said plainly): off 1 -> 2 (derived now from `_oath_knowers`, so a third knower moves both
     sides of it), on 37 -> 42: every person is told of every seat of his realm (`seed_seat_news`, B11.08), which gives five more of them something
     to tell; B21's oath step is unmoved."""
-    on, off = worlds[0]
+    # fresh builds, not the shared `worlds` (their hash is pinned elsewhere): the sightings go on these two arms only
+    on, off = _seeing_those_they_know(build_realm(0)), _seeing_those_they_know(build_realm(0, acquaintances=False))
     # B21b.02: the guards' oaths give the King, the Duchess and the Duke a `duty.taken` claim each, 2 -> 4 (the test's own derivation)
     assert _tell_formers(off) == len(_oath_knowers(off)) == 4, (_tell_formers(off), sorted(_oath_knowers(off)))
     assert _tell_formers(on) == 42

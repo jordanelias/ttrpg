@@ -20,8 +20,9 @@ from engine.season.data.matrix import Step, WriteClass
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
+from engine.season.epistemic import SEEN_PREDICATE, Seen
 from engine.season.queries.world_q import hold_force
-from engine.season.state.carriers import Act, Question, Tenure
+from engine.season.state.carriers import Act, Claim, Question, Tenure
 from engine.season.tests._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 from engine.season.tests.test_in10_record_operands import _formed, _knows
 
@@ -114,6 +115,7 @@ def test_a_handed_record_still_earns_record_given_not_rung_ceded():
 def _gives(w, pid, referent):
     """The `give` Candidates `pid` FORMS on a question carrying `referent` -- the real `opening_set`."""
     _knows(w.persons[pid], RECEIVER)
+    w.persons[pid].ledger.append(Claim("c_saw_receiver", pid, RECEIVER, SEEN_PREDICATE, Seen(stratum="speech", who=RECEIVER), 0, "firsthand", 100, "own", 0))   # `telling_hearers` is `seen_since_move` (B49.04): he addresses only a man he has seen
     q = Question(f"q:give:{referent}", "claim_landed", (referent,), None)
     return [c for c in _formed(w, pid, q) if c.verb == "give"]
 
