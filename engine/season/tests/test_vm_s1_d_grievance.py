@@ -75,13 +75,13 @@ def test_forgive_resolves_at_three_bands_and_ending_bands_clear_the_dispute():
         if band in ENDING:
             assert not person_q.holds_dispute(p, OTHER), (seed, band, "the mark is not read")
             assert not _forms(w), (seed, band, "a forgiven wrong still forms a forgiveness")
-            assert person_q.forgiven_since(p, OTHER) == (w.tick, 0.0), (seed, band)
+            assert person_q.forgiven_since(p, OTHER) == (((w.tick, 0), 0.0),), (seed, band)
         elif band == BANDS[Degree.PARTIAL]:
             assert person_q.deeds_judged(p, OTHER)[0] == judged * 0.5, (seed, judged, person_q.deeds_judged(p, OTHER))
         else:
             assert [e.kind for e in out] == ["forgive.failed"], (seed, [e.kind for e in out])
             assert person_q.deeds_judged(p, OTHER)[0] == judged and person_q.holds_dispute(p, OTHER), seed
-            assert person_q.forgiven_since(p, OTHER) is None, seed
+            assert person_q.forgiven_since(p, OTHER) == (), seed
         # A LATER DEED is no deed forgiven: done after the mark, it is judged in full -- in a later lap of the SAME season too (the mark's reach is the landing
         # order `(when, lap)` of what he held, not the season tick alone).
         if band in ENDING:
@@ -117,13 +117,13 @@ def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
     other_before = (person_q.stance_toward(other, DUKE), person_q.held_against(other, DUKE))
     out = _forgive(w, d, "b28_m")
     assert [e.kind for e in out] == ["stance.moved"], [e.kind for e in out]
-    marks = [row for row in p.stance if len(row) >= 5]
+    marks = [row for row in p.stance if person_q._is_mark(row)]
     assert marks == [(OTHER, 0.0, 0.0, w.tick, 0.0, 0)], p.stance      # (when, lap) of the newest deed he held: the planted one
-    assert [row for row in p.stance if len(row) < 5] == rows_before, "the mark moved a row it does not own"
+    assert [row for row in p.stance if not person_q._is_mark(row)] == rows_before, "the mark moved a row it does not own"
     assert person_q.stance_toward(p, OTHER) == toward and person_q.held_against(p, OTHER) == against == ()
     assert person_q.held_against(p, "p_low") == low, "a row against another referent moved"
     assert (person_q.stance_toward(other, DUKE), person_q.held_against(other, DUKE)) == other_before
-    assert person_q.forgiven_since(other, DUKE) is None
+    assert person_q.forgiven_since(other, DUKE) == ()
 
 
 def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():

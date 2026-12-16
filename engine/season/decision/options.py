@@ -268,8 +268,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 to_of = tuple(t for t in addressees_of(content_said(c)) if t != p.id)
                 if to_of:
                     delivered[c.subject] = to_of
-            plain = frozenset(refs)
-            refs = tuple(refs) + tuple(r for r in delivered if r not in refs)
+            if delivered:                   # `plain` is read only where a paper is held (`delivered` non-empty)
+                plain = frozenset(refs)
+                refs = tuple(refs) + tuple(r for r in delivered if r not in plain)
         # B21b.08 (IN-30's occasion; `rosters.yaml: referent_classes` `Founder`): THE FOUNDING VERB ALSO FORMS ON HIMSELF WHERE HIS QUESTION STAMPS HIM A FOUNDER
         # (`world_q.creed_occasion`: he has left a faction and holds a seat or land), carrying the creed's mood and predicate (`FACTION_CREED`) -- the one
         # `utter` of himself he forms there is the creed's, not an empty one. His own id off the stamp; no World. REVERT: drop these lines.

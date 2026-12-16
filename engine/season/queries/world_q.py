@@ -1452,7 +1452,7 @@ def reception(w: World, target: str, audience: tuple, actor: str) -> float:
             continue
         called = _UNREAD                       # THE OWN TERM: the actor's own ledger. The latest bluff called, read on the first dominance-route deed
         # B28.05 (S1-D §2): a deed of the target's the actor has forgiven counts at its mark's factor (`person_q.attributed_deeds`' `mark`, his own marks).
-        for c, factor in attributed_deeds(h.ledger, target, forgiven_since(h, target, every=True)):
+        for c, factor in attributed_deeds(h.ledger, target, forgiven_since(h, target)):
             if c.predicate in DOMINANCE_KINDS:
                 if called is _UNREAD:
                     called = max(((s.when, s.lap) for s in suffered_deeds(h.ledger, target)

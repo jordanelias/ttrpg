@@ -27,7 +27,7 @@ from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
-from ..queries.person_q import HAND_PREDICATE, attributed_deeds, held_against, holds_dispute
+from ..queries.person_q import HAND_PREDICATE, attributed_deeds, forgiveness_mark, held_against, holds_dispute
 from ..queries import faction_q
 from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
 from ..seam.ladder import party_degree
@@ -1198,7 +1198,7 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if not against and not holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"),
                                           fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond")):
         return NO_CHANGE
-    factor = 0.0 if res is None or res.degree is None else fx.get("forgive_factor_by_band").get(res.degree)
+    factor = 0.0 if res is None else fx.get("forgive_factor_by_band").get(res.degree)
     if factor is None:
         return NO_CHANGE
     kept = [row if row not in against else (row[0], row[1], float(row[2]) * factor, *row[3:])
@@ -1206,7 +1206,7 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # THE MARK'S REACH is the newest deed of his he holds now, in the order claims land (`(when, lap)`): WITNESS deposits after each lap's RESOLVE, so a wrong done
     # in a later lap of THIS season lands above it and is no wrong forgiven. The effect cannot read the lap (`SeasonDriver.lap` is a driver local), and need not.
     reach = max(((c.when, c.lap) for c in attributed_deeds(p.ledger, who)), default=(w.tick, -1))
-    kept.append((who, 0.0, 0.0, reach[0], float(factor), reach[1]))
+    kept.append(forgiveness_mark(who, reach[0], factor, reach[1]))
 
     def perform() -> None:
         p.stance = kept
