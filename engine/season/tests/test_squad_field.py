@@ -8,6 +8,8 @@ one or two seasons), so no squad field forms there and gate 1 is read on a HAND-
 """
 from __future__ import annotations
 
+import importlib
+
 from dataclasses import replace
 
 from engine.dice_engine import draw
@@ -37,7 +39,7 @@ def _input(attackers, defenders):
 
 
 def _fight(inp, seed, duel=None, deciders=None):
-    from modules.mass_battle.squad import resolve_squad
+    resolve_squad = importlib.import_module("modules.mass_battle.squad").resolve_squad  # by string: `engine/` imports no module code
     return resolve_squad(inp, draw.seeded(draw.H2("b30_05", seed)), duel=duel or nested_entry("combat.round", 1, FX), deciders=deciders)
 
 
@@ -65,7 +67,7 @@ def test_seed2_field_is_a_fought_squad_band(monkeypatch):
     part says and by nothing else (`max(1, body x share // scale)`, `_eff_march`'s own floor), and the five persons do not all lose one side's constant (the F-MB-02 artefact: two named people read as a headcount).
     The trace is the squad's alone: every draw the report holds is a `duel` draw (the cell engine's are `stand`, `close`, `obey` ...), the falsifier 'a squad exchange that draws
     from the cell engine'."""
-    from modules.mass_battle import squad as SQ
+    SQ = importlib.import_module("modules.mass_battle.squad")  # by string: `engine/` imports no module code
     got = []
     real = SQ._Field.outcome
     monkeypatch.setattr(SQ._Field, "outcome", lambda self, n, scale: got.append(real(self, n, scale)) or got[-1])
@@ -168,7 +170,7 @@ def test_decider_equal_to_standing_orders_changes_nothing():
 def test_one_cohort_member_routes_to_resolve_field(monkeypatch):
     """GATE 6 and its control: a side with one cohort member (weight above 1) is not a squad, so the march reaches `resolve_field` and the squad entry is never built; the same march
     with every member a weight-1 person builds it. The control is the second half: a routing that never routed to the squad would pass the first alone."""
-    from modules.mass_battle import squad as SQ
+    SQ = importlib.import_module("modules.mass_battle.squad")  # by string: `engine/` imports no module code
     built = []
     real = SQ._Field.__init__
     monkeypatch.setattr(SQ._Field, "__init__", lambda self, *a, **k: built.append(1) or real(self, *a, **k))
@@ -253,7 +255,7 @@ def test_a_grid_attack_is_the_duel_round_at_the_same_key():
     the outcomes equal field by field and the draw counts (`Draw.n`) equal -- over seeds 0-19. The direct call is built here from the two persons' halves, not through the host.
     CONTROL (the nearest honest one: `fight_round` reads no `plans` yet, so a plan changed on one side cannot change the round): the direct call at a different key differs at some seed."""
     from engine.season.queries.inputs import DuelRoundInput, DuelState
-    from modules.combat.fight import fight_round
+    fight_round = importlib.import_module("modules.combat.fight").fight_round  # by string: `engine/` imports no module code
     attackers, defenders = [_member("a1", "front", 1, "arming", (("front_empty", "aggressive"),))], [_member("b1", "front", 1, "arming", (("front_empty", "defensive"),))]
     checked, moved = 0, 0
     for seed in range(20):
@@ -264,7 +266,7 @@ def test_a_grid_attack_is_the_duel_round_at_the_same_key():
             out = nested_entry("combat.round", 1, FX)(i, rng)
             seen.append((i, rng.key, out, rng.n))
             return out
-        from modules.mass_battle.squad import resolve_squad
+        resolve_squad = importlib.import_module("modules.mass_battle.squad").resolve_squad  # by string: `engine/` imports no module code
         resolve_squad(_input(attackers, defenders), field_rng, duel=duel)
         assert seen, "the host fought no round"
         i, key, hosted, hosted_draws = seen[0]

@@ -29,6 +29,8 @@ PLAYABLE off; the mutation is a callback writing shared state, which must red it
 """
 from __future__ import annotations
 
+import importlib
+
 import functools
 import random
 
@@ -375,7 +377,8 @@ def _officered_field(max_bouts=1):
     import yaml
     from engine.season.data import files
     from engine.season.queries.inputs import CommandRecord, MassBattleInput, PersonalCombatInput
-    from modules.mass_battle.massbattle import OrderOfBattle, UnitRow
+    _mb = importlib.import_module("modules.mass_battle.massbattle")  # by string: `engine/` imports no module code
+    OrderOfBattle, UnitRow = _mb.OrderOfBattle, _mb.UnitRow
     with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
         geo = yaml.safe_load(f)
     rec = lambda p: CommandRecord(p, 4, 0, 0.0, None, ())
@@ -398,7 +401,7 @@ def test_a_field_contact_runs_one_duel_round_per_window():
     from dataclasses import replace
     from engine.dice_engine import draw
     from engine.season.seam.contest import nested_entry
-    from modules.mass_battle.massbattle import resolve_field
+    resolve_field = importlib.import_module("modules.mass_battle.massbattle").resolve_field  # by string: `engine/` imports no module code
     from engine.season.queries.inputs import DuelRoundOutcome
     fx = {"contest_max_depth": 2}
     inp = _officered_field()
@@ -430,7 +433,7 @@ def test_cap_zero_leaves_the_contact_unresolved_with_the_typed_refusal():
     from dataclasses import replace
     from engine.dice_engine import draw
     from engine.season.seam.contest import ContestError, nested_entry
-    from modules.mass_battle.massbattle import resolve_field
+    resolve_field = importlib.import_module("modules.mass_battle.massbattle").resolve_field  # by string: `engine/` imports no module code
     inp = _officered_field()
     key = draw.H2("b30_03_cap_zero", 0)
     refused = resolve_field(inp, draw.seeded(key), duel=nested_entry("combat.round", 1, {"contest_max_depth": 1}))

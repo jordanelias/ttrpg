@@ -482,6 +482,7 @@ def _shipped_field(stores: dict, fixtures=None):
     mp = pytest.MonkeyPatch()
     try:
         mp.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
+        mp.setattr(MB, "squad_field", lambda w, inp: False)      # B30.05, as test_levy_feed.py's `_recording`
         LF._provider_field(w, LF._march_act())
     finally:
         mp.undo()

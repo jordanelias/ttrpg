@@ -711,8 +711,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
         squad_inp = squad_input(w, inp, rung, act.actor if act is not None else None)
         result = squad_inp if isinstance(squad_inp, dict) else composition.require(_SQUAD_ROLE)(squad_inp, rng, duel=duel)
     else:
-        result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, duel=duel) if decide is None
-                  else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide, duel=duel))
+        handed = {} if duel is None else dict(duel=duel)        # a field with no officers' pairs is called as it always was
+        result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, **handed) if decide is None
+                  else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide, **handed))
     if isinstance(result, dict):
         # B17.04: the module's typed refusal (`SCALE-GAP`, or `PARTY-GAP` for two sides of nobody), on `PARTY-GAP`'s shape: handed on
         # whole with this provider named, so `seam/contest.py` folds it as the verb's refusal and no fight was run.
