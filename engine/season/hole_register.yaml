@@ -8714,11 +8714,11 @@ rows:
     kind:      "MECHANISM"
     owner:     "`engine/season/loop/effects_information.py::_mint_dispensation` and `rosters.yaml: record_kinds.dispensation` (the content keys) or `queries/world_q.py::_stamped` (a stamp on `Question`); `decision/choose.py::stance_referent`"
     grade:     "measured"
-    default:   "one answer per writ, the first in his sampled order (`settle_answers`, in `make_chooser`); the occasion row `writ` keeps both answers"
-    site:      "decision/choose.py make_chooser"
+    default:   "one answer per writ, the first in his sampled order (`settle_answers`, in `release`); the occasion row `writ` keeps both answers"
+    site:      "decision/choose.py release"
     sweep:     []
     unblocks:  "a defiance that follows how a man regards the one who ordered him, not only how the answer scores"
-    cite:      "MEASURED 2026-12-16 on this branch (PYTHONHASHSEED=0, two seasons): compliance.given / compliance.withheld at realm seed 0, seed 1: base 4 / 4 and 7 / 3 (the writs answered both ways); argmax settle with the row narrowed to `comply` 4 / 0 and 8 / 0; settle in the sampled order with the row whole 2 / 2 and 7 / 1. Spine `order` world, seeds 0 to 39: 15 given, 25 withheld, 0 worlds with both."
+    cite:      "MEASURED 2026-12-16 on this branch (PYTHONHASHSEED=0, two seasons): compliance.given / compliance.withheld at realm seed 0, seed 1: base 4 / 4 and 7 / 3 (the writs answered both ways); argmax settle with the row narrowed to `comply` 4 / 0 and 8 / 0; settle in the sampled order (the shipped mechanism) with the row whole 2 / 2, 7 / 1 and 5 / 0 at seeds 0, 1, 2, and with the row narrowed to `comply` 4 / 0, 8 / 0 and 5 / 0. Spine `order` world, seeds 0 to 39, sampled-order settle: row whole 15 given and 25 withheld, row narrowed 40 given and 0 withheld; 0 worlds with both either way. (Seed 2's base was not read.)"
     source:    "workplan v16 R08.in/2 (open b9f4ecf28), B43.11"
 
   - id:        H-1181

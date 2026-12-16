@@ -139,22 +139,24 @@ def _offered(w, pid, rid):
 
 def test_an_addressee_takes_one_answer_to_a_writ():
     """B43.11 (ED-FA-0059): `opening_set` forms `comply`, `evade / defy` and `construe` on one writ (the test after it), the ranker's list (the player's sheet) holds all three, and the
-    chooser's `settle_answers` keeps ONE answer, the first in his sampled order, so no man complies and defies the one writ in one deliberation. `construe` (a reading) is kept."""
+    scenes `release` packs from it carry ONE answer, the first in his sampled order, and `construe` (a reading): so no man complies and defies the one writ in one deliberation, whether
+    the automated chooser or a player who named both packs it. CONTROL: the ranker's own list holds both answers. Drawn per candidate, so the order is the sampler's and not the score's."""
     from random import Random
     from engine.season.decision import assemble
-    from ..decision.choose import make_ranker, settle_answers
+    from ..decision.choose import make_ranker, release
     w, d = _issue_scene()
     rec = w.persons[OTHER]
     rid = w.records["rec:fa_is"].id
     answers, checked = {"comply", "evade / defy"}, 0
     for q in world_q.questions_for(w, rec):
-        ranked = make_ranker(w.fixtures, draw=lambda pid, purpose: Random(0))(rec, assemble(rec, q, 12))
+        ranked = make_ranker(w.fixtures, draw=lambda pid, purpose: Random(f"{pid}{purpose}"))(rec, assemble(rec, q, 12))
         whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
         if not whole:
             continue
-        settled = [c.verb for c in settle_answers(ranked) if c.subject == rid and c.verb in THREE]
+        scenes = release(rec, ranked, 99, w.fixtures, lambda *a: "_".join(a), q)
+        packed = [a.verb for sc in scenes for a in sc.acts if a.payload and a.payload.get("subject") == rid and a.verb in THREE]
         assert set(whole) == set(THREE), whole
-        assert [v for v in settled if v in answers] == [next(v for v in whole if v in answers)] and "construe" in settled, (whole, settled)
+        assert [v for v in packed if v in answers] == [next(v for v in whole if v in answers)] and "construe" in packed, (whole, packed)
         checked += 1
     assert checked >= 1
 

@@ -757,8 +757,9 @@ ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KIN
 def settle_answers(ranked: list) -> list:
     """ONE ANSWER PER WRIT (B43.11, ED-FA-0059): in a person's SAMPLED order, the first Candidate of `ANSWER_VERBS` on a writ stands and a later one on the same writ is dropped, so the
     drawn order decides which answer he gives, as it decides every other choice. A man answers an order once: `writs_addressed` nets a writ his ledger already holds an answer to, but both
-    answers form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). It is applied by
-    `make_chooser`, between the ranker and `release`, NOT inside `make_ranker`: the player's sheet (`decision/sheet.py`) reads the ranker's whole list, so a player may still take either answer.
+    answers form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). It is applied
+    by `release`, the one step both choosers share (`make_chooser`'s and the player's `development_space`), NOT inside `make_ranker`: the sheet still OFFERS both answers, and a player who takes both
+    gets the one he named first, so `take_ranked` stays the automated chooser's control.
     A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`."""
     seen: set = set()
     kept = []
@@ -1202,7 +1203,7 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         q = getattr(v, "question", None)
         if q is None:
             return []
-        return release(p, settle_answers(rank(p, v)), ask_budget(), fx, mint, q, geo)   # B43.11: a writ is answered once
+        return release(p, rank(p, v), ask_budget(), fx, mint, q, geo)
     return choose
 
 
@@ -1358,7 +1359,7 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     # B12b.04: `geo`, the loaded geography the host hands the chooser beside `fx`, reaches the packer only when `route_pricing` is `on`, so at `off`
     # (the control) the call is the one it was.
     legs = {"geo": geo} if geo is not None and fx.get("route_pricing") == ROUTE_PRICING_ON else {}
-    return pack_scenes(p, ranked, n_scenes, fx, mint, occasion=q, **legs)
+    return pack_scenes(p, settle_answers(ranked), n_scenes, fx, mint, occasion=q, **legs)      # B43.11: a writ is answered once, for either chooser
 
 
 def _payload_of(c: "Candidate") -> Optional[dict]:
