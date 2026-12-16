@@ -1,8 +1,7 @@
-"""B11.74 (`19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-03; FRES §7 (3)): A PROPOSITION CARRIES ITS SUPPORT.
+"""B11.74 (`19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-03; FRES §7 (3)): A CITE THE UTTERER DOES NOT HOLD IS REFUSED.
 
 `utter` commits a conclusion (a `concluded:<kind>` cell, B11.73's deposit to its maker) and the act carries `cites`, the claim ids and
-Record ids the utterer cited; `_eff_utter` stores them as `Proposition.support`, and a cite he does not hold is refused before anything is
-written. `HOLDS` is the mood a conclusion is uttered in. No computed act forms `utter` with a cite (typed `utter` is B25's), so these plant
+Record ids the utterer cited; a cite he does not hold is refused before anything is written. `HOLDS` is the mood a conclusion is uttered in. No computed act forms `utter` with a cite (typed `utter` is B25's), so these plant
 the act and fold it through the real driver.
 """
 from __future__ import annotations
@@ -50,21 +49,18 @@ def _utter(w, aid: str, cites):
     return [e.kind for e in evs if e.causes and e.causes[0] == aid]
 
 
-def test_a_conclusion_is_uttered_with_a_held_support():
-    """A planted `utter` of the `concluded:` cell citing a claim and a Record he holds mints a Proposition whose `support` is exactly the cited
-    ids, in the order cited; with no `cites` it is `()` (the control: the field is the act's, not a default made up). FALSIFIER: an effect that
-    drops `cites` reads `()` on the first assert; one that stores the payload object reads a list, not a tuple, on the second."""
+def test_a_conclusion_is_uttered_with_held_cites():
+    """A planted `utter` of the `concluded:` cell citing a claim and a Record he holds mints the Proposition; with no `cites` it mints too (the
+    control: a cite-less act is not refused)."""
     w = _world()
     kinds = _utter(w, "u_held", ["c_mine", "r_mine"])
     assert "proposition.uttered" in kinds, kinds
     prop = w.propositions["prop_u_held"]
-    assert prop.support == ("c_mine", "r_mine")
-    assert isinstance(prop.support, tuple), "a Proposition is immutable: its support is a tuple, not the act's list"
     assert (prop.predicate, prop.value) == (CELL, SUSPECT)
-    assert _utter(w, "u_bare", None) and w.propositions["prop_u_bare"].support == ()
+    assert _utter(w, "u_bare", None) and "prop_u_bare" in w.propositions
 
 
-def test_a_cite_the_utterer_does_not_hold_leaves_no_support():
+def test_a_cite_the_utterer_does_not_hold_refuses_the_act():
     """A cite another person holds, and a cite nobody holds, each refuse the whole act at the fold: no Proposition, no `proposition.uttered`,
     no hold Tenure for the maker. The held-cite control in the same world is admitted, so the refusal observes the failure it excludes."""
     w = _world()
@@ -74,7 +70,7 @@ def test_a_cite_the_utterer_does_not_hold_leaves_no_support():
         assert f"prop_{aid}" not in w.propositions, aid
         assert not [t for t in w.persons[UTTERER].tenures if t.object == f"prop_{aid}"], aid
     assert "proposition.uttered" in _utter(w, "u_control", ["c_mine"])
-    assert w.propositions["prop_u_control"].support == ("c_mine",)
+    assert "prop_u_control" in w.propositions
 
 
 # ======================================================================================

@@ -67,6 +67,7 @@ from pathlib import Path
 # `build_realm`/`census` are imported FROM `populated.py` itself, which obviously does not import
 # from itself.
 from ..loop.driver import SeasonDriver, resolvable_verbs
+from ..loop.resolve import stratum_of
 from . import probes as P
 from ..boot.realm import build_realm
 from .populated import census
@@ -170,7 +171,7 @@ def _act_row(seed: int, arm: str, batch: int, season: int, tick: int, a, new_ev:
     return {
         "seed": seed, "arm": arm, "batch": batch, "season": season, "tick": tick,
         "act_id": a.id, "actor": a.actor, "verb": a.verb, "subject": subject_of(a),
-        "operands": operands, "via": a.via, "stratum": a.stratum, "scene": a.scene,
+        "operands": operands, "via": a.via, "stratum": stratum_of(a), "scene": a.scene,
         "occasion": _occasion_row(d, a), "made": list(made), "refused": list(refused),
         "events": events, "occasioned_by": occasioned_by,
     }

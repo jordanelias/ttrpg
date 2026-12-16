@@ -1560,7 +1560,7 @@ def _eff_destroy_record(w: "World", a: "Act", res: "Resolution | None" = None) -
 
 
 def _held_cites(w: "World", actor: str, cites) -> "tuple | None":
-    """THE IDS AN `utter` CITES, AS A PROPOSITION'S `support` -- the act's `cites` in the order given, `()` for an act that cites none, and `None` (the
+    """THE IDS AN `utter` CITES -- the act's `cites` in the order given, `()` for an act that cites none, and `None` (the
     act is refused) when any one is not HELD by the utterer at the act: a claim id is held when it is in his OWN ledger (`Claim.id`, §20: nobody else's), a
     Record id (or any object) when he owns a live `hold` Tenure on it. HELD, NEVER TRUE (`OwnLedger`'s reading, `T3`): a mistaken or lying ledger cites
     what it holds. A `cites` that is no list or tuple of ids is refused, not split into characters. [ASSUMPTION; medium; Jordan to correct; revert: `tuple(cites)`
@@ -1607,8 +1607,8 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     ID-9 note); G3's tenure observation still judges it. What a hold costs is `H-92`'s (it buys
     budget, `decision/budget.py`) -- registered, not decided here.
 
-    v12 B11.74 (R-19-03) -- THE PROPOSITION CARRIES ITS SUPPORT: the act's `cites` (`data/verbs.py::CITES_KEY`), stored as `Proposition.support` and fixed
-    with it, each held by the utterer at the act (`_held_cites`), else the act is declined whole (`NO_CHANGE`, nothing written, no hold opened).
+    v12 B11.74 (R-19-03) -- THE ACT'S `cites` (`data/verbs.py::CITES_KEY`) MUST EACH BE HELD by the utterer at the act (`_held_cites`), else the act is declined whole
+    (`NO_CHANGE`, nothing written, no hold opened).
 
     B21b.13 (CR-91 (1)): A CLAIM TO A TERRITORY (`CLAIM_MOOD`) IS MINTED UNDER ITS OWN ID, `claim:<faction>:<rung>` (`world_q.claim_id` of its subject and value),
     whatever the act names, so one claimant faction has one claim to a rung and a second utterance of it is declined as any id already uttered is. Its ground is
@@ -1634,13 +1634,12 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
            else d.get("proposition") or f"prop:{a.id}")
     if pid in w.propositions:
         return NO_CHANGE                  # immutable: an utterance never overwrites one
-    support = _held_cites(w, a.actor, d.get(CITES_KEY))
-    if support is None:
+    if _held_cites(w, a.actor, d.get(CITES_KEY)) is None:
         return NO_CHANGE                  # a cite he does not hold: refused whole, before any write
     prop, held = _mint_utterance(w, a.actor, pid, mood or "OUGHT",
                                  d.get("subject") or (said.subject if said is not None else None) or a.actor,
                                  d.get("predicate") or (said.predicate if said is not None else ""),
-                                 d.get("value") if "value" in d or said is None else said.value, support)
+                                 d.get("value") if "value" in d or said is None else said.value)
 
     def perform() -> None:
         w.propositions[pid] = prop
@@ -1648,11 +1647,11 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     return Change((Subject.entity("propositions", pid),), perform)
 
 
-def _mint_utterance(w: "World", actor: str, pid: str, mood: str, subject: str, predicate: str, value, support=()) -> tuple:
+def _mint_utterance(w: "World", actor: str, pid: str, mood: str, subject: str, predicate: str, value) -> tuple:
     """THE ONE MINT OF A UTTERED PROPOSITION (B21b.11): the immutable `Proposition` and the maker's `hold` on it, as `(prop, held)`, nothing written. `_eff_utter`
     mints every mood through it and `_eff_declare` the WAR one, so a Proposition and its maker's hold are built in one place. The caller decides whether `pid` is
     free and writes both in its own `perform`. `"hold"` stays a literal in `_makers_hold`, which the opener walk reads through this call."""
-    return Proposition(pid, mood, subject, predicate, value, w.tick, support=support), _makers_hold(w, actor, pid)
+    return Proposition(pid, mood, subject, predicate, value, w.tick), _makers_hold(w, actor, pid)
 
 
 @effect_for("construe")

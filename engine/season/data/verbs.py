@@ -2447,8 +2447,8 @@ CHOICE_RANGES = {ORDER_ROLE_KEY: tuple(ORDER_ROLES), ORDER_RETREAT_KEY: tuple(OR
                  COMMANDER_ACTION_KEY: tuple(WINDOW_KINDS)}
 SITE_KEY = "site"
 # v12 B11.74 (R-19-03, FRES §7 (3)): `CITES_KEY` IS A CHOICE WHOSE RANGE IS NOT A ROSTER -- the claim ids and Record ids the utterer HOLDS and cites for what he
-# asserts, a pick of held ids (`11_GO_player_surface_contract_B.md` §5), carried on the act's payload under its own name and stored by `_eff_utter` as
-# `Proposition.support`. It has no `CHOICE_RANGES` entry (`SAID_KEY`'s shape) and is NOT in `LEDGER_RANGES`: that roster adds referents for a verb to form on
+# asserts, a pick of held ids (`11_GO_player_surface_contract_B.md` §5), carried on the act's payload under its own name and checked held by `_eff_utter`.
+# It has no `CHOICE_RANGES` entry (`SAID_KEY`'s shape) and is NOT in `LEDGER_RANGES`: that roster adds referents for a verb to form on
 # (`opening_set`), and the held ids are what a CONCLUSION cites, not what `utter` forms on, so no Candidate carries `cites` until typed `utter` (B25,
 # `14_VERBS_SOCIAL2_B` §1) forms one from a held claim; `_fanned_choices` never fans it (no closed range), so the shipped season forms what it formed.
 CITES_KEY = "cites"
