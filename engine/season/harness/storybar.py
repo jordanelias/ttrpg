@@ -90,17 +90,18 @@ import os
 import random
 import sys
 from collections import Counter, defaultdict
+from typing import NamedTuple, Optional
 
 from ..data.matrix import MATRIX, Step
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..data.verbs import opportunity_key
+from ..data.verbs import EVENT_KINDS, VERB_TABLE, opportunity_key
 from ..queries import world_q
 from ..queries.person_q import legitimacy, stability
 from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import ROOT
-from ..data.rosters import CONVICTION_MOVED
+from ..data.rosters import CONVICTION_MOVED, SEASONS_OF_YEAR
 from .corpus_run import _Records, attempts, closed_by, closes, graded_losses, refusal_sets, seats
 from . import probes as P
 from ..boot.realm import COHORT_PREFIX, build_realm
@@ -767,6 +768,278 @@ def turns(w, act_of: dict) -> dict:
 def _fmt_turns(t: dict) -> str:
     """`turns by_subject=<n> by_another=<n> by_clock=<n> deaths_by_act=<n>` (B36.11): the per-seed line's reading of `turns`."""
     return "turns " + " ".join(f"{k}={n}" for k, n in t.items())
+
+
+# ---------------------------------------------------------------------------------------------
+# THE STORY COUNT (B36.14). Report-only: a reading over the log, no bar, no carrier (`ED-IN-0225`).
+# ---------------------------------------------------------------------------------------------
+
+class Beat(NamedTuple):
+    kinds: tuple          # Event kinds, any of; `()` is any kind of an EXECUTED act's Event (a refusal kind of its row does not match)
+    role: str = "any"     # "any" | "other" (actor differs from the opening's) | "same" | "counterparty"
+                          # (the Event's subject is the opening's actor) | "world" (no act emitted it)
+    bands: tuple = ()     # degrees admitted; () is any
+
+
+class Shape(NamedTuple):
+    id: str               # "S-32"
+    name: str
+    opening: Beat
+    turn: Optional[Beat]  # None where the table has no turn ("-"): the close then answers the opening
+    close: Beat
+    cost: tuple           # matrix fields a party must lose on: ("Person.body", "Rung.stores", ...); () = none asked
+    window: int           # seasons from opening to close
+    variant: str          # what the close is read by: "kind" | "band" | "kind+band" | "party"
+
+
+class Instance(NamedTuple):
+    season: int           # the season of the close
+    opening: str          # Event ids
+    turn: Optional[str]
+    close: str
+    parties: tuple        # the persons the three beats name (sorted)
+    variant: object       # the close read as the shape's `variant` says
+    cost: str             # "" where the shape asks none; "held" (a receipt with a `delta` on a named field fell on a party); "unread" (no receipt in the log carries a `delta` on a named field, so the cost cannot be read and the instance is counted without it)
+
+
+#: The seasons in a year (`rosters.yaml: seasons_of_year`). The first table gives no `window` column, so every row's window is a year [ASSUMPTION; medium; Jordan to correct;
+#: revert: a per-row integer in `SHAPES`].
+YEAR = len(SEASONS_OF_YEAR)
+
+
+def _emitted_by(*verbs) -> tuple:
+    """The kinds the named verb rows emit on success, read off `VERB_TABLE` (never a hand list)."""
+    return tuple(dict.fromkeys(k for v in verbs for k in VERB_TABLE[v].emits))
+
+
+#: THE FIRST TABLE, copied row for row from `23_STORY_D` "Exact edits" 2: the control set, and one shape per family. DATA, as `ARMS` is; an instrument's reading table, not a fact
+#: the game reads. A kind the table names that `EVENT_KINDS` does not hold makes its row read `n/a (no emitter)` (`stories`): `dearth.observed` (a dearth Observation is no Event
+#: kind) and `failure.shortfall` (`23_STORY_A`'s Failure Event with `shortfall_step` 3). CONDITIONS THE TABLE STATES THAT NO BEAT FIELD CARRIES ARE NOT READ (the link and the
+#: roles stand in for them): S-32's `body.changed` on a cohort under the same rung and "rising"; S-04's "on a seat"; S-02's holder not present and `told_by` of length 1 or more;
+#: C-c's "naming the store"; S-33's believed holder; S-68's staked row and `shortfall_step`. [ASSUMPTION; medium; Jordan to correct: each reads wider than its row]
+SHAPES = (
+    Shape("C-a", "the petition that lapses (control)", Beat(("petition.filed",)), Beat(("docket.formed",)),
+          Beat(("matter.lapsed",), "world"), (), YEAR, "kind"),
+    Shape("C-b", "the march that meets nobody (control)", Beat(("march.declared",)), None,
+          Beat(("field.unopposed", "field.lost")), (), YEAR, "kind"),
+    Shape("C-c", "a stale store corrected (control)", Beat(("transfer.refused",)), None,
+          Beat(("claim.deposited",), "counterparty"), (), YEAR, "kind"),
+    Shape("S-32", "a famine", Beat(("yield.taken",), "world"), Beat(("stores.changed", "residence.changed"), "other"),
+          Beat(("weight.changed", "body.changed")), ("Person.body", "Person.weight"), YEAR, "kind+band"),
+    Shape("S-04", "a contested succession", Beat(("tenure.closed",)), Beat(("succession.claimed", "succession.contested"), "other"),
+          Beat(("tenure.opened",)), ("Tenure.until",), YEAR, "party"),
+    Shape("S-02", "a death reported", Beat(("person.died",)), Beat(("claim.deposited",)),
+          Beat((), "other"), (), YEAR, "kind"),
+    Shape("S-43/S-44", "a verdict, an acquittal", Beat(("petition.filed", "case.opened")), Beat(("matter.advanced", "matter.turned"), "other"),
+          Beat(("matter.determined", "matter.dismissed")), ("Tenure.since",), YEAR, "kind+band"),
+    Shape("S-27", "a duel", Beat(("challenge.issued",)), Beat(("accept.declared",), "counterparty"),
+          Beat(("duel.yielded", "person.died")), ("Person.body",), YEAR, "kind+band"),
+    Shape("S-33", "blame", Beat(("term.matured", "matter.lapsed", "dearth.observed")), None,
+          Beat(_emitted_by("petition", "speak", "tell", "challenge", "release"), "same"), ("Person.stance",), YEAR, "kind"),
+    Shape("S-68", "the disaster", Beat(()), None,
+          Beat(("failure.shortfall",)), (), YEAR, "kind"),
+)
+
+#: The shapes `story_count` counts as STORIES: a famine, a succession, a verdict, a duel. The three controls stay in `SHAPES` as controls and are never counted as stories.
+REALM_STORIES = ("S-32", "S-04", "S-43/S-44", "S-27")
+
+#: What a shape prints in place of a count when a kind of its beats has no emitter.
+NO_EMITTER = "n/a (no emitter)"
+
+_DEPOSIT = "claim.deposited"
+
+
+def unemitted(shape: Shape) -> tuple:
+    """The kinds of `shape`'s beats that no verb row and no MATTER pass emits, sorted: those `data/verbs.py::EVENT_KINDS` (the roster derived from every emission column) does not hold.
+    A shape with any is `n/a (no emitter)`: an absent emitter is not a zero."""
+    return tuple(sorted({k for b in (shape.opening, shape.turn, shape.close) if b is not None for k in b.kinds if k not in EVENT_KINDS}))
+
+
+def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
+    """{shape id: [Instance(season, opening, turn, close, parties, variant, cost)]} -- pure, over the log,
+    `d.act_of`, the act store and the Tenures. A beat matches an Event of one of its kinds whose role
+    constraint holds. Beats are LINKED: the turn has the opening among its ancestors and the close has
+    the turn, through `causes[]`, an act and the Events it emitted being one node (`read`'s graph) and
+    a `claim.deposited` Event a pass-through (so 'the news reached him and he acted' is a link).
+    An instance is counted once, at its close. `cost` holds when a receipt with a non-None `delta` on
+    one of the named fields falls on a party between opening and close.
+
+    A STORY (B36.14 is the one owner of the word) is an `Instance` of a `Shape` in `REALM_STORIES` (a famine, a succession, a verdict, a duel); `story_count` counts them. The
+    three control shapes (C-a a petition that lapses, C-b a march that meets nobody, C-c a stale store corrected) are read here and are not stories.
+    THE TWO OLDER READINGS ARE NOT STORY COUNTS. `chronicle --chains` (`consequence_chains`) counts CHAIN ENDS: consequence acts no other consequence act answers whose
+    cross-person depth is at least `--min-depth`; it names no kind of story, so a chain end is at most where one instance's close act stands (an instance's close answers its turn's act),
+    and a chain end that matches no shape is no story. `strife --strands` (`strands_block`) counts STRANDS: runs of strife-coded Events on one rung, opened by an `opens` move; a
+    concluded strand may hold an instance of C-b (a march) or S-27 (a duel), and a strand matching no shape is no story. Neither reading is edited or read from here: they stay the raw
+    readings they were, and this is the only count that is called one.
+
+    `ANCESTORS` ARE DIRECT: a beat Event answers the one before it when that beat's node is among the node-parents of the Event, one hop, a `claim.deposited` parent also lending its own
+    parents. [ASSUMPTION; medium; Jordan to correct; revert: the transitive closure of `causes[]`] An instance picks, for a close, the earliest opening then the earliest turn that link; a close
+    NODE (an act and its Events being one) is counted once; the window is read in seasons from `bounds` (`read`'s). A role is read against the opening's actor (`None` for a world opening, for which
+    "other" is any act's actor and "same" and "counterparty" match nothing); an Event's subject is its act's `subject_of`, a deposit's holder, else its receipts' subjects.
+
+    `cost`: the receipts between opening and close whose cell (`corpus_run._Records.of`, the one reader of it) is named and whose `delta` is not None, on a party. Where no receipt in the whole
+    log carries a `delta` on any named cell the cost cannot be read, and the instance is counted marked `cost == "unread"`; where some do and none falls on a party it is not counted.
+    A shape any of whose kinds is in `unemitted` maps to `None` and prints `NO_EMITTER`. `seat` (a person id, `None` for the world's view) keeps a beat only where that person holds a claim
+    deposited from it (or it is a deposit in his ledger): S-73's reading, a story a seat can follow. Reads only; calls no draw."""
+    log = list(w.log)
+    act_of = d.act_of
+    pos = {e.id: i for i, e in enumerate(log)}
+    act_ids = {a.id for a in act_of.values()}
+    season_at, s = [], 0
+    for i in range(len(log)):
+        while s + 1 < len(bounds) and i >= bounds[s + 1]:
+            s += 1
+        season_at.append(s)
+    holder = {c.id: pid for pid, p in w.persons.items() for c in p.ledger}
+
+    def node(e) -> str:
+        return act_of[e.id].id if e.id in act_of else e.id
+
+    memo: dict = {}
+
+    def parents(e) -> frozenset:
+        got = memo.get(e.id)
+        if got is None:
+            out: set = set()
+            for c in e.causes:
+                if c in act_ids:
+                    out.add(c)
+                elif c in pos:
+                    ev = log[pos[c]]
+                    out.add(node(ev))
+                    if ev.kind == _DEPOSIT:
+                        out |= parents(ev)
+            out.discard(node(e))
+            got = memo[e.id] = frozenset(out)
+        return got
+
+    def subjects(e) -> set:
+        a = act_of.get(e.id)
+        if a is not None:
+            return {subject_of(a)}
+        if e.kind == _DEPOSIT and e.changes:
+            return {holder.get(e.changes[0].subject)}
+        return {r.subject for r in e.changes}
+
+    seen_by: Optional[set] = None
+    if seat is not None:
+        seen_by = {e.causes[0] for e in log if e.kind == _DEPOSIT and e.causes and e.changes and holder.get(e.changes[0].subject) == seat}
+
+    def fits(beat: Beat, e) -> bool:
+        if beat.kinds and e.kind not in beat.kinds or beat.bands and e.degree not in beat.bands:
+            return False
+        a = act_of.get(e.id)
+        if not beat.kinds:
+            row = VERB_TABLE.get(a.verb) if a is not None else None
+            if a is None or (row is not None and e.kind in row.emits_on_refusal):
+                return False
+        if seat is not None and e.id not in seen_by and not (e.kind == _DEPOSIT and holder.get(e.changes[0].subject) == seat):
+            return False
+        return True
+
+    def playing(beat: Beat, e, ref) -> bool:
+        a = act_of.get(e.id)
+        if beat.role == "world":
+            return a is None
+        if beat.role == "other":
+            return a is not None and (ref is None or a.actor != ref)
+        if beat.role == "same":
+            return a is not None and a.actor == ref
+        if beat.role == "counterparty":
+            return ref is not None and ref in subjects(e)
+        return True
+
+    def answering(e, bucket: dict) -> list:
+        """The Events of `bucket` (`{node: [Event]}`) that `e` answers, earliest first and only those before it."""
+        return sorted((x for n in parents(e) for x in bucket.get(n, ()) if pos[x.id] < pos[e.id]), key=lambda x: pos[x.id])
+
+    def bucket(beat: Beat) -> dict:
+        out: dict = defaultdict(list)
+        for e in log:
+            if fits(beat, e):
+                out[node(e)].append(e)
+        return out
+
+    records = None
+    out: dict = {}
+    for shape in shapes:
+        if unemitted(shape):
+            out[shape.id] = None
+            continue
+        opened, turned = bucket(shape.opening), (bucket(shape.turn) if shape.turn is not None else None)
+        cells = {tuple(c.split(".", 1)) for c in shape.cost}
+        spent: list = []                                     # (log index, owner) of each receipt with a `delta` on a named cell
+        if cells:
+            records = records or _Records(w)
+            for i, e in enumerate(log):
+                for r in e.changes:
+                    if isinstance(r, Receipt) and r.delta is not None:
+                        pair, owner = records.of(r, e)
+                        if pair in cells:
+                            spent.append((i, owner))
+        found: list = []
+        done: set = set()
+        for c in (e for e in log if fits(shape.close, e)):
+            if node(c) in done:
+                continue
+            chain = None
+            for t in (answering(c, turned) if turned is not None else (None,)):
+                for o in answering(c if t is None else t, opened):
+                    ref = act_of[o.id].actor if o.id in act_of else None
+                    if (season_at[pos[c.id]] - season_at[pos[o.id]] <= shape.window and playing(shape.close, c, ref)
+                            and (t is None or playing(shape.turn, t, ref))):
+                        chain = (o, t, c, ref)
+                        break
+                if chain:
+                    break
+            if chain is None:
+                continue
+            o, t, c, ref = chain
+            beats = [x for x in (o, t, c) if x is not None]
+            parties = sorted({p for x in beats for p in ({act_of[x.id].actor} if x.id in act_of else set()) | subjects(x) if p in w.persons})
+            cost = ""
+            if cells:
+                lo, hi = pos[o.id], pos[c.id]
+                if any(lo <= i <= hi and owner in parties for i, owner in spent):
+                    cost = "held"
+                elif spent:
+                    continue
+                else:
+                    cost = "unread"
+            if shape.variant == "kind":
+                variant = c.kind
+            elif shape.variant == "band":
+                variant = c.degree
+            elif shape.variant == "kind+band":
+                variant = (c.kind, c.degree)
+            else:
+                records = records or _Records(w)
+                variant = next((records.tenure_subject.get(r.subject, r.subject) for r in c.changes
+                                if records.tenure_subject.get(r.subject, r.subject) in w.persons), None)
+            done.add(node(c))
+            found.append(Instance(season_at[pos[c.id]], o.id, None if t is None else t.id, c.id, tuple(parties), variant, cost))
+        out[shape.id] = found
+    return out
+
+
+def story_count(res: dict) -> int:
+    """The stories in `stories`' return: the instances of the shapes in `REALM_STORIES`, a shape that reads `n/a` adding none. The controls are not counted."""
+    return sum(len(res[i]) for i in REALM_STORIES if res.get(i) is not None)
+
+
+def story_lines(res: dict, shapes=SHAPES) -> list:
+    """`stories`' return as printed rows, one per shape in `shapes` order: `<id> <name>: <n> [variants] [(cost unread n)]`, or `<id> <name>: n/a (no emitter) [kinds]` for a shape with a kind
+    no verb row or MATTER pass emits."""
+    out = []
+    for s in shapes:
+        r = res[s.id]
+        if r is None:
+            out.append(f"  {s.id} {s.name}: {NO_EMITTER} [{', '.join(unemitted(s))}]")
+            continue
+        variants = ", ".join(f"{v}={n}" for v, n in sorted(Counter(i.variant for i in r).items(), key=lambda kv: (-kv[1], str(kv[0]))))
+        unread = sum(i.cost == "unread" for i in r)
+        out.append(f"  {s.id} {s.name}: {len(r)}" + (f" [{variants}]" if r else "") + (f" (cost unread {unread})" if unread else ""))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------
