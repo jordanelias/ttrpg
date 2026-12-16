@@ -22,6 +22,10 @@ PERSON it takes `most_cited`'s and prints the name. Each seed's report ends on t
 (`removal_verdict`, which also says what each reading is expected to be). This is the only mode that takes
 several seeds.
 
+`--n N --arms A B --strands-life` (B38.64, `strand_life`, `life_summary`): after each season, per realm, `strands-life season k: revived=<n> dormant=<n>; open per rung
+kind: ...` -- the strands of the world reading that no living person holds open (`world_q.strand_state`), those dormant a season before that have a new move since,
+and how many strands stand open at each rung kind. A reading, no bar; nothing is written.
+
 `--base-seed S [S ...] --seasons K --null-scenes` (`null_scenes`, IS-A-07, A-81): one realm per seed under the
 shipped arm, and per seed, per season and pooled the count of acts that left no durable write, as `null_scenes
 total=<n> null=<n> | <verb/class=n, ...>`. Report-only: it asserts no zero. Takes no `--n` or `--arms`;
@@ -94,6 +98,7 @@ from ..data.matrix import MATRIX, Step
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..data.verbs import opportunity_key
 from ..queries.person_q import legitimacy, stability
+from ..queries import world_q
 from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import TENURE_CLOSED
@@ -524,6 +529,36 @@ def overlap_lines(res: dict) -> list:
 # ONE SEEDED REALM, ONE ARM.
 # ---------------------------------------------------------------------------------------------
 
+def strand_life(w) -> dict:
+    """B38.64: `{strand id: (state, moves, rung kind)}` for the world reading's strands as the world stands (`world_q.strand_state`: open, concluded or
+    dormant), each person's own reading taken once. A harness read: nothing is written. A strand merged into an older one by a later move keeps the
+    older id (`world_q.Strand`), so a strand that merges reads as the older strand moving, never as two."""
+    from . import strife as strife_h               # lazy: `strife` reaches `arc`, which reads this module's neighbours
+    fl = world_q.flows_in(w, strife_h.terminal_for(w))
+    known = {pid: world_q.flows_known(w, p) for pid, p in w.persons.items()}
+    memo = world_q._StrifeReading(w)
+    return {s.id: (world_q.strand_state(w, s, known, memo), len(s.moves), w.rungs[s.rung].kind if s.rung in w.rungs else None)
+            for s in fl.strands}
+
+
+def life_summary(snaps: list) -> list:
+    """One dict per season from `strand_life` snapshots: `dormant` (strands dormant at the season's end), `revived` (dormant at the season before and
+    holding more moves now: a new move on a dormant strand) and `open`, `{rung kind: open strands}`, so several strands at several rungs is read, not assumed."""
+    out, prev = [], {}
+    for snap in snaps:
+        kinds = Counter(str(k) for st, _n, k in snap.values() if st == "open")
+        out.append({"dormant": sum(1 for v in snap.values() if v[0] == "dormant"),
+                    "revived": sum(1 for i, v in snap.items() if i in prev and prev[i][0] == "dormant" and v[1] > prev[i][1]),
+                    "open": dict(sorted(kinds.items()))})
+        prev = snap
+    return out
+
+
+def life_lines(summary: list) -> list:
+    return [f"  strands-life season {k}: revived={r['revived']} dormant={r['dormant']}; open per rung kind: "
+            + (", ".join(f"{kind} {n}" for kind, n in r["open"].items()) or "none") for k, r in enumerate(summary)]
+
+
 def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=None,
           draw_seed=None, wrap_chooser=None, watch=None) -> tuple:
     """Build the realm, run `seasons` seasons under `arm`; return `(world, driver, bounds)`.
@@ -566,7 +601,7 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
     return w, d, bounds
 
 
-def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False) -> dict:
+def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False, strands_life: bool = False) -> dict:
     """`drive`, then `read`; the result carries the resolved-act count and each season's
     `estimates` too.
 
@@ -576,12 +611,14 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     ⚠ `resolved` IS `len(d.resolved)`, THE FOLD SET, AND KEEPS IT (REM-10 / HR-8): it is the count of
     acts that reached the fold, printed beside the act-store reading CR-15 adds, not instead of it.
     `corpus_run.attempts` counts what was ATTEMPTED (a contested act refused at admission included)."""
-    per, snaps = [], []
+    per, snaps, life = [], [], []
 
     def on_season(w, _s, _n):
         per.append(estimates(w))
         if with_overlaps:
             snaps.append(told_snapshot(w))
+        if strands_life:
+            life.append(strand_life(w))
     w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season)
     if executed:
         refused, graded = refusal_sets(w, len(bounds))
@@ -594,10 +631,12 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     out["closes"] = closes(w, d.act_of, bounds)
     if with_overlaps:
         out["overlaps"] = overlaps(w, d, bounds, snaps)
+    if strands_life:
+        out["life"] = life_summary(life)
     return out
 
 
-def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False) -> list:
+def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False, strands_life: bool = False) -> list:
     """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order.
 
     `executed` (CR-15) adds, beside each of those, `"executed_per_season"` and `"executed_total"` on a
@@ -608,13 +647,15 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
     for arm in arms:
         by_seed, pooled_rows, pooled_items = {}, [], []
         for seed in seeds:
-            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps)
+            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps, strands_life)
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
                              "estimates": r["estimates"], "closes": r["closes"]}
             if with_overlaps:
                 by_seed[seed]["overlaps"] = r["overlaps"]
+            if strands_life:
+                by_seed[seed]["life"] = r["life"]
             if executed:
                 by_seed[seed]["executed_per_season"] = executed_per_season(r["items"], seasons)
                 by_seed[seed]["executed_total"] = executed_summary(r["items"])
@@ -949,6 +990,10 @@ def main(argv=None) -> int:
     ap.add_argument("--overlaps", action="store_true",
                     help="after each seed print the overlaps block (G5, B38.02): executed acts whose occasion is a told claim, "
                          "by commensurate(hearer, last teller) as the season stood; a reading, no bar. Takes --n and --arms")
+    ap.add_argument("--strands-life", action="store_true",
+                    help="after each season print `strands-life`: the strands dormant (open in the world, held open by no living person) and revived "
+                         "(dormant a season before, a new move since) and the open strands per rung kind (B38.64, `strand_life`); a reading, no bar. "
+                         "Takes --n and --arms")
     ap.add_argument("--executed-only", action="store_true",
                     help="beside each current line print the executed reading (acts none of whose "
                          "Events is a refusal kind, cross antecedents cut to executed acts, depth "
@@ -1046,7 +1091,7 @@ def main(argv=None) -> int:
         ap.error(f"the following arguments are required: {', '.join(missing)}")
 
     seeds = list(range(base_seed, base_seed + args.n))
-    res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps)
+    res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps, args.strands_life)
     print(f"storybar seeds={seeds[0]}..{seeds[-1]} seasons={args.seasons} arms={list(args.arms)} "
           f"cap={args.cap} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')}")
     for i, arm_res in enumerate(res):
@@ -1062,6 +1107,8 @@ def main(argv=None) -> int:
                     print(f"  executed through {s}: {_fmt_exec(ex_cum)}")
                 print(f"  estimates {s}: {_fmt_est(sr['estimates'][s])}")
                 print(f"  {_fmt_closes(s, sr['closes'][s])}")
+                if args.strands_life:
+                    print(life_lines(sr["life"])[s])
             if args.executed_only:
                 print(f"[arm {i}:{arm}] executed seed={seed} total: {_fmt_exec(sr['executed_total'])}")
             if args.overlaps:

@@ -2152,6 +2152,18 @@ def _load_strife_kinds(lists: dict) -> dict:
 #: person reading may count as a strife move, and which may conclude a strand at that reading. Nothing in the
 #: loop reads it yet; `data/verbs.py::_check_strife_kinds` holds it to `EVENT_KINDS` at import.
 STRIFE_KINDS = _load_strife_kinds(roster_map("strife_kinds", "lists"))
+#: B38.57: who rules (`standing`) and what is the matter with the realm (`condition`), the two closed sets an era reads, in roster order.
+ERA_RULE_STANDINGS = roster("era_rule_standings", ordered=True)
+ERA_CONDITIONS = roster("era_conditions", ordered=True)
+#: B38.62: the linking rules of `Fixtures strand_links` (`queries/world_q.py::link_rule`), `all` first (the control).
+STRAND_LINK_RULES = roster("strand_link_rules", ordered=True)
+#: The members the era code names, checked against the rosters at import (a member renamed in the data refuses here, never reads as another), and the one
+#: standing a PERSON reads that the world does not: `unknown`, he has heard nothing of the seat (`person_q.era_known`; no roster member).
+ERA_HELD, ERA_VACANT, ERA_CAPTIVE, ERA_TROUBLED, ERA_UNKNOWN = "held", "vacant", "captive", "troubled", "unknown"
+for _s in (ERA_HELD, ERA_VACANT, ERA_CAPTIVE):
+    require_member(_s, ERA_RULE_STANDINGS, f"era rule standing {_s!r} is not in the roster", "B38.57", law="rosters.yaml -- era_rule_standings")
+require_member(ERA_TROUBLED, ERA_CONDITIONS, f"era condition {ERA_TROUBLED!r} is not in the roster", "B38.57", law="rosters.yaml -- era_conditions")
+del _s
 
 
 def _load_fabric_news(lists: dict) -> dict:
