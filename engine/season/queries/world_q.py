@@ -7236,7 +7236,7 @@ _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
 
 
 def attention_key(w: World, p: Person, ambs: Optional[list] = None,
-                  refs_of: Optional[dict] = None, sittings: Optional[list] = None) -> Callable[[Question], tuple]:
+                  refs_of: Optional[dict] = None, sittings: Optional[list] = None, stakes: tuple = ()) -> Callable[[Question], tuple]:
     """THE ORDER `p` ANSWERS HIS QUESTIONS IN (v9 IN-57, RS-22: *"sorted by saliency to
     ambition/needs then office/tenure then then convictions"*) -- a sort key over `questions_for`'s
     output, built once per call. Five tiers, the first that holds:
@@ -7283,6 +7283,13 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     state against the stores his edges name (AX-2). An org that expects nothing (no template, no goal)
     reads `0.0`.
 
+    A STAKE ORDERS INSIDE TIERS 0, 2 AND 3 (v12 B11F2.08, CR-101; `H-1594`, `Fixtures flow_salience_gain`, SHIPPED 0 [ASSUMPTION; medium; Jordan to correct; revert: tiers 0 and 3 only, which
+    leaves the term inert for a stake that is neither an ambition referent nor the need question, or gain 0]): `stakes` is the ids `questions_for` stamps as the `flow_stake` term -- what is at stake
+    in the flows he holds open (`flow_stakes`) and, with `Fixtures stamp_flow_within`, in those he lives within (`flow_stakes_within`) -- handed in once, never read again here. A question
+    in tier 0, 2 or 3 with a referent among them has the gain subtracted from its second slot (ascending, so it sorts earlier), WITHIN the tier: the first slot is untouched, so a stake
+    cannot lift a stranger's matter over a person's own ambition (tier 0 over tier 1 over the rest stays), and tiers 1 and 4 carry no bump. This widens IN-69's "within tiers 0 and 3" to tier 2,
+    named here; a stake on a tier-4 own-act echo (the screen demotes it) stays tier 4, and a tier-1 question is spared as the screen spares it. At gain 0, or with no `stakes`, no key moves.
+
     S-R04.c3.01: IN TIER 1 A DOCKETED MATTER BEFORE HIS BENCH COMES BEFORE AN UNMET NEED -- the question about a docketing claim whose docketed matter a seat of his granting `determine` sits over
     (`judges_over`: `sits_over` the matter's home, so it reads where that man stands as the summons tier reads a room's docket). He holds no seat in custody (`in_custody`).
 
@@ -7300,12 +7307,15 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     is `sittings_before(w, p)` where the caller already holds it (`questions_for`); `None` computes it once, when
     first asked.
 
-    ⚠ READS ONLY THE QUESTION AND `p`'S OWN STATE: his edges, ledger (a held claim's `doer` among it)
+    ⚠ READS ONLY THE QUESTION, `p`'S OWN STATE AND `stakes`: his edges, ledger (a held claim's `doer` among it)
     and pursuits, the stores those edges name (a proposition's subject, a seat's rung and its
     descendants) and the scar-shift arm (`Fixtures.scar_weight_shift`, the value `choose` projects
     with). And the summons (B25.26): the docket and dates of a room whose bench he sits on, which
     `sittings_before` reads world-side by its own construction (*what is on the room's docket is the room's
-    own business, and its bench is told*). Never the log, never another person EXCEPT through the aim rule of an open stage (B3.2:
+    own business, and its bench is told*). And, since B11F2.08, `stakes`, whose within half reads the LOG: `flow_stakes_within` reads the strands off the log through the driver's `flows`
+    and no ledger, so an unaware person's order follows a flow he has heard nothing of. That is lawful -- `world_q` reads any store (`04:168`), and `decision/` still receives only the sorted
+    `Question[]` -- but the key is no longer a function of the person alone while the gain is above 0 and `Fixtures stamp_flow_within` is on; shipped, both are off and it is. It is read by
+    `questions_for`, which computes `stakes` once for the term and the key, never by the key. Never the log otherwise, never another person EXCEPT through the aim rule of an open stage (B3.2:
     `salience` -> `open_stages` -> `aim_state` reads who holds the rung; dormant while `goal_stages` is empty), never how
     important an event is (intent:
     `07_DYNAMICS.md` §7).
@@ -7391,12 +7401,19 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         cosine = pursuit_cosine_axes(axis_w(), to_axes(target))
         return 0.0 if cosine is None else cosine
 
+    gain = float(w.fixtures.get("flow_salience_gain")) if stakes else 0.0
+    at_stake = frozenset(stakes)
+
+    def bump(about) -> float:
+        """B11F2.08 (CR-101): the gain, for a question one of whose referents is at stake for `p`, else `0.0`; subtracted from the SECOND slot of tiers 0, 2 and 3, never the first."""
+        return gain if gain and any(r in at_stake for r in about) else 0.0
+
     def key(q: Question) -> tuple:
         tie = (_SOURCE_ORDER[q.source], q.id)
-        # Salience orders WITHIN tiers 0 and 3, descending (second slot is ascending); across tiers the
+        # Salience orders WITHIN tiers 0, 2 and 3, descending (second slot is ascending); across tiers the
         # first slot decides, so no salience lifts a question over another tier's.
         if q.source == "need":
-            return (3, -salience(q.about) if q.about in refs_of else 0.0) + tie
+            return (3, (-salience(q.about) if q.about in refs_of else 0.0) - bump(q.asked_about())) + tie
         # v12 B25.03: the tiers read what the question is ABOUT (`Question.asked_about`: its plain referents and the `Matter`s a
         # docket or sitting question carries in place of them), not which rows form on it. REVERT: `q.referents` again.
         about = q.asked_about()
@@ -7413,7 +7430,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
             if own:
                 return (4, 0.0) + tie
             return (0, -max(salience(pid) for pid, refs in refs_of.items()
-                            if any(r in refs for r in about))) + tie
+                            if any(r in refs for r in about)) - bump(about)) + tie
         # S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop this branch and `benches`/`judges_over` above]: A DOCKETED MATTER HEADS TIER 1 FOR THE JUDGE WHOSE BENCH SITS OVER IT -- the
         # question about a docketing claim (`DOCKETING_KINDS`) whose docketed matter (`docketed_by`, never the claim's own subjects) is a person other than himself that a seat of his granting
         # `determine` sits over (`sits_over`); AFTER the aims test, so an ambition's tier 0 stands. `question_aggregation_rule` is `first`, so a docket question below tier 1 reaches nobody
@@ -7427,7 +7444,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # IN-72: a paired claim (death, wound) scores `|lean · bond|` for the doer its `seen.who`
         # pairing names, `person_q.paired_deed_term` -- the scorer `deeds_judged` sums; unpaired: 0.
         v = deed_valence(axis_w(), held) or paired_deed_term(p, axis_w(), held, seen_of)[1]
-        return ((2, -abs(v)) if v else (4, 0.0)) + tie
+        return ((2, -abs(v) - bump(about)) if v else (4, 0.0)) + tie
     return key
 
 
@@ -7759,7 +7776,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
     # B10.71 (A-47): a MANDATORY question sorts ahead of every other, `attention_key` ordering within each side; with none
     # marked the key is `False` throughout and the order is `attention_key`'s alone.
-    order = attention_key(w, p, ambs, refs_of, sittings)
+    # v12 B11F2.08 (CR-101): WHAT IS AT STAKE FOR HIM, read once -- his own ledger's flows (`flow_stakes`, while `stamp_flow_stakes` is on) and the flows he lives within (`flow_stakes_within`, when
+    # `flows` is passed) -- is the `flow_stake` term below AND the ids `attention_key` orders by (`flow_salience_gain`, shipped 0). `()` leaves both as they stood.
+    flow_stake_ids = (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()) + (flow_stakes_within(w, p, flows) if flows is not None else ())
+    order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids)
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces
@@ -7882,8 +7902,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # v12 B11F2.07 (CR-100; `H-1593`, [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]): AND, AFTER IT, WHAT IS AT STAKE
              # IN THE FLOWS HE LIVES WITHIN WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (`flow_stakes_within`), under the same name and the same closed classes. `flows` is the driver's
              # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.
-             ("flow_stake", (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ())
-                            + (flow_stakes_within(w, p, flows) if flows is not None else ())),
+             ("flow_stake", flow_stake_ids),
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
              # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
              ("grievance_creed", grievance_creeds(w, p, tuple(wound_doers))),
