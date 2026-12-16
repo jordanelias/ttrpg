@@ -277,5 +277,6 @@ def test_m_a_clean_realm_passes_the_barrier_check_before_and_after_a_season():
     w._tenure_snapshot()
     w.discard_caches()
     POP.run(1, 0, w=w)
+    w._tenure_snapshot()                       # the season's last write may have reshaped the store and dropped the shadow: cut it again, so the barrier below has one to check
     w.discard_caches()
     assert w._tshadow is not None, "the shadow was never cut: the check observed nothing"
