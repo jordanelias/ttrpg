@@ -97,6 +97,7 @@ from __future__ import annotations
 
 import dataclasses
 import random
+import sys
 from collections import Counter, defaultdict
 
 from ..data.matrix import MATRIX, Step
@@ -468,3 +469,49 @@ def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestric
         deaths[cand[aid].actor].append(aid)
     return ArcReading({p: {t: tuple(sorted(a)) for t, a in ts.items()} for p, ts in arcs.items()},
                       {p: tuple(sorted(a)) for p, a in deaths.items()}, persons)
+
+
+def own_continuations(d, read: ArcReading, log) -> int:
+    """THE FOURTH LINK (B36.16): persons with an arc act that another act of the same person cites as a cause (an Event
+    of the later act lists an Event the arc act emitted; a cause is always earlier in the log), so the arc is one he goes on
+    from, not one that happened to him. Reads only."""
+    arc_acts = {aid: pid for pid, ts in read.arcs.items() for acts in ts.values() for aid in acts}
+    out = set()
+    for ev in log:
+        b = d.act_of.get(ev.id)
+        if b is None:
+            continue
+        for c in ev.causes:
+            a = d.act_of.get(c)
+            if a is not None and a.id != b.id and arc_acts.get(a.id) == b.actor:
+                out.add(b.actor)
+    return len(out)
+
+
+def main(argv=None) -> int:
+    """`python -m engine.season.harness.arc --seed S --seasons N`: persons with an arc, by four readings."""
+    import argparse
+    from . import storybar as SB            # lazy, as `read_arcs` already imports it: storybar builds the realm
+    ap = argparse.ArgumentParser(description=main.__doc__)
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--seasons", type=int, required=True)
+    ap.add_argument("--arm", choices=SB.ARMS, default="off")
+    ap.add_argument("--cap", type=int, default=None)
+    args = ap.parse_args(argv)
+    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap)
+    on = ambition_thrusts(w)
+    read = read_arcs(w, d, on)
+    print(f"arc seed={args.seed} seasons={args.seasons} arm={args.arm} cap={args.cap}")
+    print(f"  actors                        {len(read.persons)}")
+    print(f"  no predicate (control)        {read_arcs(w, d).count()}")          # must be 0
+    print(f"  persons with an on-thrust act writing actor and world  {read.count()}")
+    print(f"  shuffled-causes null          {read_arcs(w, d, on, log=shuffled_causes(w.log, args.seed)).count()}")
+    print(f"  rosters ignored (upper bound) {read_arcs(w, d, on, unrestricted=True).count()}")
+    print(f"  on-thrust acts behind a death {sum(len(v) for v in read.deaths.values())}")
+    print(f"  persons whose later act cites their own arc act (the fourth link) {own_continuations(d, read, w.log)}")
+    print(f"  actors no longer in the world (their acts read off-thrust) {sum(1 for p in read.persons if p not in w.persons)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
