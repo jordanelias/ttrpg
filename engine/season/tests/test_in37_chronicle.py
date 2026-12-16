@@ -33,7 +33,7 @@ import pytest
 from ..harness import arc as ARC
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
-from ..state.carriers import Receipt
+from ..state.carriers import Question, Receipt
 
 SEED, SEASONS, CAP = 0, 2, 10
 
@@ -51,11 +51,11 @@ def test_the_render_changes_nothing_in_the_world(driven):
     w, d, bounds = driven
     before = (w.content_hash(), len(w.log), list(w.writes))
     res = SB.read(w.log, d.act_of, bounds)
-    text = CH.render(w.log, d.act_of, res["acts"], w.persons)
+    text = CH.render(w.log, d.act_of, res["acts"], w.persons, w.acts, w.propositions)   # B36.03: the reads of Scene and Proposition too
     consequence = ARC.consequence_acts(w, d.act_of)
     cut = frozenset(a for a in res["acts"] if a not in consequence)
     cres = SB.read(w.log, d.act_of, bounds, cut)
-    ctext = CH.render(w.log, d.act_of, cres["executed"], w.persons)
+    ctext = CH.render(w.log, d.act_of, cres["executed"], w.persons, w.acts, w.propositions)
     after = (w.content_hash(), len(w.log), list(w.writes))
     assert text and "nothing to chronicle" not in text, "the render read no acts; the check is vacuous"
     assert consequence and cut and ctext and "nothing to chronicle" not in ctext, \
@@ -157,6 +157,29 @@ def test_the_render_picks_the_deepest_chain_and_orders_it():
         "2. season 0 | Bo answer | emitted k.two, k.two_b | answers 1. Ada speak",
         "3. season 0 | p3 accept | emitted k.three | answers 2. Bo answer",    # no name -> the id
     ]
+
+
+def test_a_line_for_a_need_act_says_what_it_pursued():
+    """B36.03: a line says WHY. Over `_planted()`'s chain, the Scene the act store keeps for `a2` answered a `need` question about
+    Proposition `pr1` (the store holds it: its predicate is named) and `a3`'s a `claim_landed` question about Ada's claim `c1`
+    (a claim about `p4`, whom the persons table names Dee). `a1` has no Scene and says nothing. The controls are the same plant with
+    no question in the Scene, and with no act store, which gain no `why`."""
+    log, act_of, persons = _planted()
+    rows = SB.read(log, act_of, [0])["acts"]
+    persons["p2"].ledger = []
+    persons["p3"].ledger = [NS(id="c1", subject="p4", predicate="is_dead")]
+    props = {"pr1": NS(id="pr1", predicate="holds_seat")}
+    asked = {"a2": Question("q:need:pr1", "need", ("p9",), "pr1"),
+             "a3": Question("q:claim:c1", "claim_landed", ("p4",), "c1")}
+    store = lambda qs: NS(scene_of=lambda aid: NS(occasion=qs[aid], decided="") if aid in qs else None)
+    ls = CH.lines(log, act_of, rows, persons, store(asked), props)
+    assert [l["why"] for l in ls] == ["", "pursuing pr1 (holds_seat)", "on learning is_dead about Dee"]
+    out = CH.render(log, act_of, rows, persons, store(asked), props).splitlines()
+    assert "pursuing pr1 (holds_seat)" in out[1] and "on learning is_dead about Dee" in out[2] and "pursuing" not in out[0]
+    assert CH.lines(log, act_of, rows, persons, store(asked))[1]["why"] == "pursuing pr1"      # no store of Propositions: the id alone
+    quiet = {"a2": None, "a3": None}                       # a Scene that carried no question says nothing
+    assert [l["why"] for l in CH.lines(log, act_of, rows, persons, store(quiet), props)] == ["", "", ""]
+    assert [l["why"] for l in CH.lines(log, act_of, rows, persons, None, props)] == ["", "", ""]    # and no act store, nothing
 
 
 def test_the_walk_back_takes_the_antecedent_one_level_shallower_not_the_first_sorted():

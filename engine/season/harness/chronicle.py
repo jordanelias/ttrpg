@@ -203,9 +203,11 @@ def rolled_text(ending: tuple) -> str:
             f"leverage {d['leverage']:+.3g}: {lev}")
 
 
-def lines(log, act_of: dict, rows: dict, persons, acts=None) -> list:
+def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None) -> list:
     """The chain as structured lines: `[{"n", "act", "season", "actor", "verb", "kinds", "rolled",
-    "shape", "decided", "answers"}]`, `rolled` the margin tuple of a social roll's Events (`()` for every act none graded),
+    "shape", "decided", "why", "answers"}]`, `rolled` the margin tuple of a social roll's Events (`()` for every act none graded),
+    `why` (B36.03) the question the act answered, said as `_why` does (`""` for an act the store holds no Scene of, and for a question of
+    any source but `need` and `claim_landed`; `propositions` is `World.propositions`, which names a `need`'s predicate where handed in),
     `shape` a fight's `(n rounds, first blood X, k lead changes)` (`""` for every act whose Events carry no `fight_rounds`, B14.15),
     `decided` what decided the act's Scene (`Scene.decided`, read through `acts.scene_of`, the act store; `""` for an act the store
     does not hold, one with no stamp, or with no `acts` handed in), `answers` the earlier line's `n` (None on the first). Root first.
@@ -224,6 +226,7 @@ def lines(log, act_of: dict, rows: dict, persons, acts=None) -> list:
                     "actor": _name(persons, r["actor"]), "verb": verb.get(aid, "?"),
                     "kinds": kinds.get(aid, []), "rolled": rolled.get(aid, ()),
                     "shape": shapes.get(aid, ""), "decided": _decided(acts, aid),
+                    "why": _why(acts, aid, r["actor"], persons, propositions),
                     "answers": i if i else None})
     return out
 
@@ -234,9 +237,27 @@ def _decided(acts, act_id: str) -> str:
     return getattr(sc, "decided", "")
 
 
-def render(log, act_of: dict, rows: dict, persons, acts=None) -> str:
-    """The deepest cross-person chain as readable text, one line per act in causal order (`acts`: see `lines`)."""
-    ls = lines(log, act_of, rows, persons, acts)
+def _why(acts, act_id: str, actor: str, persons, propositions) -> str:
+    """B36.03: WHY THE ACT WAS TAKEN, off the question its Scene carried (`Scene.occasion`, read through the act store as `occasion_line` does).
+    A `need` question is `pursuing <about>`, `about` the Proposition id, and ` (<predicate>)` where `propositions` holds it; a `claim_landed`
+    one is `on learning <claim predicate> about <the subject's name>`, the claim found in the actor's own ledger (a claim since evicted is
+    named by its id). `""` for no store, no Scene, no question, or any other source. Reads only."""
+    sc = None if acts is None else acts.scene_of(act_id)
+    q = getattr(sc, "occasion", None)
+    if q is None:
+        return ""
+    if q.source == "need":
+        prop = (propositions or {}).get(q.about)
+        return f"pursuing {q.about}" + (f" ({prop.predicate})" if prop is not None else "")
+    if q.source == "claim_landed":
+        c = next((c for c in getattr(persons.get(actor), "ledger", ()) if c.id == q.about), None)
+        return f"on learning {q.about}" if c is None else f"on learning {c.predicate} about {_name(persons, c.subject)}"
+    return ""
+
+
+def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None) -> str:
+    """The deepest cross-person chain as readable text, one line per act in causal order (`acts`, `propositions`: see `lines`)."""
+    ls = lines(log, act_of, rows, persons, acts, propositions)
     if not ls:
         return "no acts in the log; nothing to chronicle"
     out = []
@@ -251,6 +272,7 @@ def render(log, act_of: dict, rows: dict, persons, acts=None) -> str:
         roll = f" (rolled: {rolled_text(l['rolled'])})" if l["rolled"] else ""        # B05.18: beside what it emitted, where a margin graded it
         roll += f" {l['shape']}" if l["shape"] else ""                                                                 # B14.15: and a fight's shape
         roll += f" (decided by: {l['decided']})" if l["decided"] else ""                                               # B10.05: and what decided the Scene
+        roll += f" ({l['why']})" if l["why"] else ""                                                                    # B36.03: and why it was taken
         out.append(f"{l['n']}. season {l['season']} | {l['actor']} {l['verb']} | "
                    f"emitted {', '.join(l['kinds']) or '(nothing)'}{roll} | {tail}")
     return "\n".join(out)
@@ -590,7 +612,7 @@ def main(argv=None) -> int:
     if not rows and res["acts"]:
         print("no consequence act in the log; --all-acts renders over every act")
     else:
-        print(render(w.log, d.act_of, rows, w.persons, w.acts))
+        print(render(w.log, d.act_of, rows, w.persons, w.acts, w.propositions))
     if args.chains:
         if chain:                       # B09.16: what each act of the printed chain was for, read off the act store
             print(render_for(w, chain))
