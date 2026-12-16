@@ -3448,6 +3448,15 @@ def army_of(w: World, faction: str) -> Optional[str]:
     return ids[0] if ids else None
 
 
+def army_commander(w: World, faction: Optional[str], side) -> tuple:
+    """`(army Record id, its commander's person id)` for `faction`'s army when its commander is among `side` (the persons of one side of a field), else
+    `(None, None)`. AN ARMY IS WHERE ITS COMMANDER IS: the Record's holder is its commander. The one owner of the pair: the field's order of battle
+    (`seam/wrappers/mass_battle.py`) and the loser's grudge (`_eff_march`, B23.18, H-342) read it here."""
+    rid = army_of(w, faction) if faction is not None else None
+    held = hold_force(w, rid) if rid is not None else None
+    return (rid, held.subject) if held is not None and held.subject in side else (None, None)
+
+
 def march_origin(w: World, person: str) -> Optional[str]:
     """CP-T04-02 (lifted out of `loop/sides.py::sides_of`, which now calls it): THE PLACE A PERSON MARCHES FROM -- the
     nearest rung of a `march_target_kinds` kind in his home's ancestry (`ancestry`, the one walk): a settlement for anyone
@@ -5758,7 +5767,10 @@ def places_occupied(w: World, p: Person) -> tuple:
     """THE PLACES A SEAT OF `p`'S OCCUPIES (B23.04, MAT-D §6; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and `seize_place`'s
     `referent_class`]), sorted by id: the `march_target_kinds` Rungs for which `occupying_faction` -- the one owner of occupation, with `unheld=True` as `_seize_rung`
     asks it -- names the faction of a seat he holds. Stamped by `questions_for` as `Occupied` (B22.30's class, B23.03), occasion-only. `()` for everyone who holds no
-    seat and for every realm in which no army stands on another's land."""
+    seat and for every realm in which no army stands on another's land.
+    B23.08 (WAR-B edit 6; A-57, A-58, A-66, A-68, A-70, A-85): THE OCCASION OF A-66's TAKING: land the seat's faction occupies by aggression (a won field as
+    aggressor, or an entry read as aggression). `occupies` is that restriction: presence by the holder's leave (`passage_granted`) and an entry read as a
+    trespass (`entry_reading`) occupy nothing and offer no taking. Unheld rungs reach here on presence (`unheld=True`); `uncontrolled_in_purview` keeps them too."""
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices]
     if not seats:
         return ()

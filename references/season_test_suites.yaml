@@ -113,6 +113,7 @@ suites:
     - in12_seize
     - b23_04_seize_place
     - b23_land
+    - b23_08_09_18_won_fold
     - in31_revocation_cost
     - in36_foreign
     - in53_vacancy_need

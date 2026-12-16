@@ -6367,7 +6367,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a grudge that names the person it is held against"
-    cite:      "MEASURED by the agent (slice S9), not re-run by the author."
+    cite:      "CLOSED (B23.18, CF-E8-6): `_eff_march` writes the loser's grudge row toward the winning army's commander (`world_q.army_commander`: the army Record's holder, standing on the winning side), and toward the winning faction only where the winning side fought under no such army; the morale row toward the loser's own faction is unchanged. `engine/season/tests/test_b23_08_09_18_won_fold.py::test_a_lost_field_grudge_names_the_winning_commander`. Before: MEASURED by the agent (slice S9), not re-run by the author."
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S9; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
   - id:        H-343
     tier:      1
