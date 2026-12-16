@@ -4892,6 +4892,18 @@
             "discharge_troops"
           ]
         },
+        "cohort_moves": {
+          "source": "A-56 (Jordan: the common people have \"a few heavy moves (petition, migrate, work, tend, comply or refuse, riot)\"); `proposals/2026-11-12-subsystem-audit-suite/proposals/U5d_SE_cohort_heavy_moves_and_caste.md` \"Exact edits\" 1; workplan v12 B38.82.",
+          "note": "THE HEAVY MOVES OF THE COMMON PEOPLE, a list of verbs: the few acts a cohort (a body of common people, `Person.is_cohort`) forms. `data/rosters.py::COHORT_MOVES` is the one loader and `data/verbs.py::_check_resolution_classes` refuses, at import, a member that is no `verb_table.yaml` row. Nothing reads it yet (B38.83 intersects a cohort's opening set with it, behind a switch at control; B38.88 turns the switch on). A-56's \"comply or refuse\" is the two rows `comply` and `evade / defy` (the verb table has no `refuse` row; `evade / defy` is the refusal of a writ's terms). `riot` is A-56's seventh move and is NOT a member until B38.84 lands its verb row: a member that is no verb row is refused, so it joins in that row's commit. [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry.]",
+          "values": [
+            "petition",
+            "migrate",
+            "work",
+            "tend",
+            "comply",
+            "evade / defy"
+          ]
+        },
         "own_title_declines": {
           "source": "v10 IN-61 (RS-27, B10-09); the person-side own-state decline of `own_stance_declines`' shape (above), one read over: the seat's title instead of a stance row.",
           "note": "WHICH VERBS A PERSON FORMS ONLY ON A SEAT WHOSE `successions` TITLE HE HIMSELF HOLDS -- a list of verbs. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): the objects of his OWN live `hold` Tenures, against `successions` (a roster, the law, not world state). It is the person-side reading of the claim's title conjunct (`state/gate.py::may_claim`): without it every person told of any seat would form a claim on it, refused in the fold every time (the always-refused set `test_u7_own.py` polices). It NARROWS the referents a question carries and widens nothing; the seat's vacancy is still the fold's to read. FORMATION IS GATED ON THE TITLE AND THE SEAT BEING NAMED IN THE HEIR'S LEDGER, NOT ON HIS BELIEF IN A VACANCY: an untyped row's refusal does not decay, so an heir told of the throne (any claim naming it) re-forms `succeed` on it while a King sits, and is refused each time. ONE LOADER, `data/verbs.py::OWN_TITLE_DECLINES`, refused at import when a member names a verb the table lacks or one whose row declares no `referent_class: Office`. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, and `succeed` forms on every seat a question carries.] B10.61 READING, KEPT: the title is read off `successions`, which no cell stem asks, so `OwnStateReader` cannot answer it. Without the roster `succeed` forms on 196, 193 and 299 more (person, question) pairs at seeds 0-2, all at lap 1 or later (none at lap 0, where no heir yet holds a title he was told of).",

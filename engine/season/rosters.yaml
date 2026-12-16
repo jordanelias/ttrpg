@@ -3699,6 +3699,18 @@ rosters:
       one. Each must be a `verb_table.yaml` verb (`opening_set` refuses a withheld name the table lacks).
     values: [recruit, form_unit, assign_troops, order_unit, disband_unit, discharge_troops]
 
+  cohort_moves:
+    source: >-
+      A-56 (Jordan: the common people have "a few heavy moves (petition, migrate, work, tend, comply or refuse, riot)");
+      `proposals/2026-11-12-subsystem-audit-suite/proposals/U5d_SE_cohort_heavy_moves_and_caste.md` "Exact edits" 1; workplan v12 B38.82.
+    note: >-
+      THE HEAVY MOVES OF THE COMMON PEOPLE, a list of verbs: the few acts a cohort (a body of common people, `Person.is_cohort`) forms. `data/rosters.py::COHORT_MOVES` is the one
+      loader and `data/verbs.py::_check_resolution_classes` refuses, at import, a member that is no `verb_table.yaml` row. Nothing reads it yet (B38.83 intersects a cohort's opening set with it,
+      behind a switch at control; B38.88 turns the switch on). A-56's "comply or refuse" is the two rows `comply` and `evade / defy` (the verb table has no `refuse` row; `evade / defy` is the
+      refusal of a writ's terms). `riot` is A-56's seventh move and is NOT a member until B38.84 lands its verb row: a member that is no verb row is refused, so it joins in that row's commit.
+      [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry.]
+    values: [petition, migrate, work, tend, comply, "evade / defy"]
+
   own_title_declines:
     source: >-
       v10 IN-61 (RS-27, B10-09); the person-side own-state decline of `own_stance_declines`' shape (above), one read over: the
